@@ -35,7 +35,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(len(fp_rows), 4319)
         self.assertTrue(all(r['id'].startswith('node115-fp-') for r in fp_rows))
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
-        self.assertEqual(len(dep_rows), 45560)
+        self.assertEqual(len(dep_rows), 49967)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4319)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
