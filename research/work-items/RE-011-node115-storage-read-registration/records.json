@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task": "RE-011",
+  "packet": "RE-011-node115-storage-read-registration",
+  "component": "evm-rpc",
+  "question": "Does the node #115 EVM RPC builder pass the eth_getStorageAt name to a registration handoff whose descriptor contains the callback used by the selected storage-read adapter?",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "source_commit": "2da45cb0a761cff6b478e40421699857d87a94df",
+  "prior_evidence": [
+    "research/work-items/RE-011-storage-read-115/README.md",
+    "research/work-items/RE-011-node115-evm-rpc-closure/README.md"
+  ],
+  "functions": [
+    {"role": "rpc method builder", "start": "0x2a05f60", "end": "0x2a06528"},
+    {"role": "registration descriptor constructor", "start": "0x2cff6a0", "end": "0x2cff77d"},
+    {"role": "storage-read adapter", "start": "0x2d018b0", "end": "0x2d024d5"},
+    {"role": "indirect registration handoff target", "start": "0x2f1bce0", "end": "0x2f1bf50"}
+  ],
+  "sites": [
+    {"role": "method literal address", "va": "0x450c50", "bytes_hex": "6574685f67657453746f726167654174", "text": "eth_getStorageAt"},
+    {"role": "builder passes method name", "va": "0x2a06269", "bytes_hex": "488d15e0a9a4fd4889e7488d742420b910000000e81e942f00", "rip_target": "0x450c50", "call_target": "0x2cff6a0"},
+    {"role": "constructor builds descriptor and calls registration handoff", "va": "0x2cff708", "bytes_hex": "488d0519107503488944241848c7442408000000004c8d4424084889df4c89e64c89fa4c89f1ff15642a7e03", "descriptor_va": "0x6450728", "indirect_slot": "0x64e2198", "handoff_slot": "0x64e2198"}
+  ],
+  "relative_relocations": [
+    {"slot": "0x64e2198", "target": "0x2f1bce0"},
+    {"slot": "0x6450728", "target": "0x2dd6d00"},
+    {"slot": "0x6450748", "target": "0x2d018b0"},
+    {"slot": "0x6450750", "target": "0x2d018b0"}
+  ],
+  "descriptor": {
+    "va": "0x6450728",
+    "size": 48,
+    "hex": "000000000000000008000000000000000800000000000000000000000000000000000000000000000000000000000000"
+  },
+  "accepted_observations": [
+    "The builder materializes the 16-byte method name eth_getStorageAt and passes its address and length at the call site to 0x2cff6a0.",
+    "The constructor allocates a 0x18-byte object and stores 0x6450728 in it; the 0x30-byte static table at 0x6450728 has two RELATIVE pointer slots that both resolve to 0x2d018b0.",
+    "The constructor passes its method-name holder and descriptor pointer through an indirect call slot that resolves to 0x2f1bce0.",
+    "The existing storage-read packet independently identifies 0x2d018b0 as the selected adapter callback reached from the named eth_getStorageAt method context."
+  ],
+  "not_established": [
+    "The complete hash-table insertion/lookup semantics and success behavior of 0x2f1bce0.",
+    "That a live request reaches this callback, or how all JSON-RPC parameters and block selectors affect state selection.",
+    "Original Rust closure/type names, HTTP transport behavior, storage persistence, and full EVM RPC equivalence."
+  ]
+}
