@@ -1,0 +1,1592 @@
+{
+  "work_item": "RE-015-node115-stream-f-logic-wave3-byte-matches",
+  "window_prefix": "node115-stream-f-w3-",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "sources": {
+    "small.rs": "5b9ca9f476d36d1ebdeb2903e05e416e7c35eb332a7e7b679dc5c08a3dcec10e",
+    "harness/Cargo.lock": "f3ca0c4a8d17b23f429e3407f683c5d8125c4d8290f810db0820bd24a0232849",
+    "harness/mylib/src/lib.rs": "201eef2b206cb2b1d8c8f0fb0f180303744f407197f6abd40cc2fc1d759a1b16",
+    "harness/mybin/src/main.rs": "56824571a6823b3eababb87b5d46f69168135910c9aaeef7e7ec1b0d0f087395"
+  },
+  "bodies": {
+    "path": "bodies.bin",
+    "bytes": 4768,
+    "sha256": "6ea5b8fe0613730d0936fa90233bcabce38d0c5fcb60f0ca791cd9ad65c0bd89"
+  },
+  "locations": [
+    {
+      "location_va": "0x6441ad8",
+      "file": "info_server/src/abci_state_info_handler.rs",
+      "line": 664,
+      "col": 120
+    },
+    {
+      "location_va": "0x6442de0",
+      "file": "info_server/src/abci_state_info_handler.rs",
+      "line": 82,
+      "col": 16
+    },
+    {
+      "location_va": "0x6442df8",
+      "file": "info_server/src/abci_state_info_handler.rs",
+      "line": 81,
+      "col": 12
+    },
+    {
+      "location_va": "0x64434d0",
+      "file": "info_server/src/abci_state_info_handler.rs",
+      "line": 127,
+      "col": 12
+    },
+    {
+      "location_va": "0x6445690",
+      "file": "evm_rpc/src/evm_rpc.rs",
+      "line": 332,
+      "col": 38
+    },
+    {
+      "location_va": "0x6446310",
+      "file": "info_server/src/abci_state_info_handler.rs",
+      "line": 693,
+      "col": 1
+    }
+  ],
+  "rodata_anchors": [
+    {
+      "va": "0x4584c0",
+      "text": "RequestedValidatorSetUpdateEvent"
+    },
+    {
+      "va": "0x604ea9",
+      "text": "outcome_meta_compute"
+    },
+    {
+      "va": "0x7d0b30",
+      "text": "Deposit"
+    },
+    {
+      "va": "0x7d0b37",
+      "text": "InvalidatedWithdrawal"
+    },
+    {
+      "va": "0x7d0b4c",
+      "text": "RequestedWithdrawal"
+    },
+    {
+      "va": "0x7d0b5f",
+      "text": "FinalizedWithdrawal"
+    },
+    {
+      "va": "0x7d0b72",
+      "text": "FinalizedValidatorSetUpdate"
+    }
+  ],
+  "summary": {
+    "windows": 20,
+    "total_bytes": 4768,
+    "raw_equal_bytes": 4112,
+    "relocation_qualified_windows": 20,
+    "relaxed_sites": 0,
+    "by_component": {
+      "info-api": {
+        "windows": 18,
+        "bytes": 3764,
+        "raw_equal_bytes": 3232
+      },
+      "evm-rpc": {
+        "windows": 1,
+        "bytes": 856,
+        "raw_equal_bytes": 783
+      },
+      "bridge": {
+        "windows": 1,
+        "bytes": 148,
+        "raw_equal_bytes": 97
+      }
+    }
+  },
+  "windows": [
+    {
+      "id": "node115-stream-f-w3-02968330",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler18bp_len100_u32_r12817h09c2d99f1767923aE",
+      "start": "0x2968330",
+      "end": "0x29683ca",
+      "start_va": "0x2968330",
+      "end_va": "0x29683ca",
+      "bytes": 154,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x2968330)",
+      "body_offset": 0,
+      "body_len": 154,
+      "target_body_sha256": "56d0ef41f1675a9f541fee37400cc7de6bb76b7ea96e2016b78594493f378a0e",
+      "compiled_body_sha256": "5963649256d9bb35e0c1c0ee5dd2a16af7e0b79081d4f7fb844c4951c86f986c",
+      "raw_equal_bytes": 135,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 53,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 123,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 136,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 144,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 150,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-029683d0",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler6bp_str17h91aab068f3f6e100E",
+      "start": "0x29683d0",
+      "end": "0x2968465",
+      "start_va": "0x29683d0",
+      "end_va": "0x2968465",
+      "bytes": 149,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x29683d0)",
+      "body_offset": 154,
+      "body_len": 149,
+      "target_body_sha256": "14cf515fdb52ffe182ae8dcc12ec10548fef6ebe9aba2fa418aae577bdb8934f",
+      "compiled_body_sha256": "9bfc387dcc742835ce56e212c2fd309cdce637855620c897d39d586db32b9bf9",
+      "raw_equal_bytes": 130,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 48,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 131,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 139,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 145,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-029691a0",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mylib20AbciStateInfoHandler11handler_66428_$u7b$$u7b$closure$u7d$$u7d$17h7cdb71ac0b2c4d93E",
+      "start": "0x29691a0",
+      "end": "0x2969331",
+      "start_va": "0x29691a0",
+      "end_va": "0x2969331",
+      "bytes": 401,
+      "label": "info-api abci_state_info_handler.rs:664 async poll (0x29691a0)",
+      "body_offset": 303,
+      "body_len": 401,
+      "target_body_sha256": "7af440d0179e053a9ab303da77d547a0505396798dbc1a0f1e1b69dc99e0bdae",
+      "compiled_body_sha256": "65be422dde9d30e592d964f348397fd3e7c6dfc3a3a7700e2ff6eb20a84879ad",
+      "raw_equal_bytes": 339,
+      "relocation_bytes": 64,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 25,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 79,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 126,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 225,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 258,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 267,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 273,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 280,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 286,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 333,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 345,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 360,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 368,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 379,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 391,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 397,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-02979e70",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "small",
+      "symbol": "_ZN17stream_f_w3_small20AbciStateInfoHandler6qa_ord28_$u7b$$u7b$closure$u7d$$u7d$17h5ae8d56e0eff33e1E",
+      "start": "0x2979e70",
+      "end": "0x2979f4b",
+      "start_va": "0x2979e70",
+      "end_va": "0x2979f4b",
+      "bytes": 219,
+      "label": "info-api abci_state_info_handler inner async poll (0x2979e70)",
+      "body_offset": 704,
+      "body_len": 219,
+      "target_body_sha256": "72a431760f4b8dafe87b3cfd25f640d2ebdfc105608d875ae177c67ebbd7eafa",
+      "compiled_body_sha256": "78e9faf51740115a4cb216d2a67f488afad808b92f396a1a19087b56468f244b",
+      "raw_equal_bytes": 196,
+      "relocation_bytes": 24,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 97,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 112,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 186,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 197,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 203,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 215,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297a670",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "small",
+      "symbol": "_ZN17stream_f_w3_small20AbciStateInfoHandler6qa_ord28_$u7b$$u7b$closure$u7d$$u7d$17h2ac2cbabd31c44b0E",
+      "start": "0x297a670",
+      "end": "0x297a730",
+      "start_va": "0x297a670",
+      "end_va": "0x297a730",
+      "bytes": 192,
+      "label": "info-api abci_state_info_handler inner async poll (0x297a670)",
+      "body_offset": 923,
+      "body_len": 192,
+      "target_body_sha256": "1a33856f824194339ba6da1f58de8cafd082b8271e8fa8b999bdda867b1eccec",
+      "compiled_body_sha256": "5a145118f043b7c1a76047eabb91d2a7cadff2cdaa1d3aab0a3a70063655b6e8",
+      "raw_equal_bytes": 165,
+      "relocation_bytes": 28,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 98,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 115,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 134,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 159,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 170,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 176,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 188,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297c660",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler7bp_bool17ha5fb3dc73642cd0eE",
+      "start": "0x297c660",
+      "end": "0x297c6d8",
+      "start_va": "0x297c660",
+      "end_va": "0x297c6d8",
+      "bytes": 120,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297c660)",
+      "body_offset": 1115,
+      "body_len": 120,
+      "target_body_sha256": "cd625fa5743b291bb2c24a1e1a63d3b6ba923506962e7bad54f839944ec6132d",
+      "compiled_body_sha256": "a5648453ef568269947febf4df0cf55eb63d7bcbc738e999e65e3c8493319140",
+      "raw_equal_bytes": 101,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 37,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 89,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 102,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 110,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 116,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297c6e0",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler6bp_u6417h9c8a5599b2106f88E",
+      "start": "0x297c6e0",
+      "end": "0x297c764",
+      "start_va": "0x297c6e0",
+      "end_va": "0x297c764",
+      "bytes": 132,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297c6e0)",
+      "body_offset": 1235,
+      "body_len": 132,
+      "target_body_sha256": "19913f9e8c3a90af2c839babea6b73e7e90a5db0d830eb8600598d43ed0ec54e",
+      "compiled_body_sha256": "c260bcc4263aabef263a226e15d4feaf2efdce299a998afc1fdd3120bb5cecae",
+      "raw_equal_bytes": 113,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 37,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 99,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 114,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 122,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 128,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297c770",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler6bp_e2117hba5c6faf0d9615b5E",
+      "start": "0x297c770",
+      "end": "0x297c7fd",
+      "start_va": "0x297c770",
+      "end_va": "0x297c7fd",
+      "bytes": 141,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297c770)",
+      "body_offset": 1367,
+      "body_len": 141,
+      "target_body_sha256": "6ab5ce6224c0939f05c615ef1ff3dbaf0562e88168a1460eb7ec836c9407458c",
+      "compiled_body_sha256": "ab75f12a64117e182d521d2e8f69f66bf30edd8c3dc4848e3ab1f5490a6411cd",
+      "raw_equal_bytes": 122,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 49,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 110,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 123,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 131,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 137,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297c800",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler4bp_017h9c138810df30f188E",
+      "start": "0x297c800",
+      "end": "0x297c873",
+      "start_va": "0x297c800",
+      "end_va": "0x297c873",
+      "bytes": 115,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297c800)",
+      "body_offset": 1508,
+      "body_len": 115,
+      "target_body_sha256": "5a1408e3bc27c2fd409d710b9dbf0bed570f0768a41a9c562008b174e65899db",
+      "compiled_body_sha256": "25c5ad61628d45d14903990bff9734f2de4ef62061f07625130a2dd34f146d29",
+      "raw_equal_bytes": 96,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 32,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 84,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 97,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 105,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 111,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297c880",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler6bp_a2017hb03ce2427e3d4191E",
+      "start": "0x297c880",
+      "end": "0x297c90b",
+      "start_va": "0x297c880",
+      "end_va": "0x297c90b",
+      "bytes": 139,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297c880)",
+      "body_offset": 1623,
+      "body_len": 139,
+      "target_body_sha256": "c047fe9125f949338f669c6203444a2c00609312b9af3f5c5ae3bfdedab50c6a",
+      "compiled_body_sha256": "4ecbbb1d0eb4303f0051d47431a87d9a451cc56b66fe7d5a0b66854173633a17",
+      "raw_equal_bytes": 120,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 47,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 108,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 121,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 129,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 135,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297c910",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler6bp_a4017h3c9c339fb5c86cceE",
+      "start": "0x297c910",
+      "end": "0x297c9bb",
+      "start_va": "0x297c910",
+      "end_va": "0x297c9bb",
+      "bytes": 171,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297c910)",
+      "body_offset": 1762,
+      "body_len": 171,
+      "target_body_sha256": "f8e696ea8f03e132bed0015bd3db04470b00225bd5c7964fee5f60124d7c0a7b",
+      "compiled_body_sha256": "b79a4c135faf4ea94142b3f09b05a6313a09e6a8cb104a7deded7c32cea45ae4",
+      "raw_equal_bytes": 152,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 58,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 138,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 153,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 161,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 167,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297c9c0",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler6bp_a9b17h7b65583e673780e1E",
+      "start": "0x297c9c0",
+      "end": "0x297ca44",
+      "start_va": "0x297c9c0",
+      "end_va": "0x297ca44",
+      "bytes": 132,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297c9c0)",
+      "body_offset": 1933,
+      "body_len": 132,
+      "target_body_sha256": "fe97693738fcd40a16fec0a6924b52d216c22bd25031622a17b9f6afb8281ac9",
+      "compiled_body_sha256": "aab5cc4d4eb8bc5250487a2227e5fc696f9ec054bbf3924da995c33d2f7c6af3",
+      "raw_equal_bytes": 113,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 40,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 101,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 114,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 122,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 128,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297ca50",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler7bp_s64d17h16ccab2b7a1c9da6E",
+      "start": "0x297ca50",
+      "end": "0x297cb09",
+      "start_va": "0x297ca50",
+      "end_va": "0x297cb09",
+      "bytes": 185,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297ca50)",
+      "body_offset": 2065,
+      "body_len": 185,
+      "target_body_sha256": "355af01284256c8ef9a702b2194269d1d429fe4abaed628dabb15b284cb9199e",
+      "compiled_body_sha256": "994aeca7fb3fcc67c6e7fa8f9e9f5194a1ab4067fda236e26874266d4ab3bc37",
+      "raw_equal_bytes": 166,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 66,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 154,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 167,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 175,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 181,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297cb10",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler8bp_str2417hea5f74b4db82bedfE",
+      "start": "0x297cb10",
+      "end": "0x297cbb7",
+      "start_va": "0x297cb10",
+      "end_va": "0x297cbb7",
+      "bytes": 167,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297cb10)",
+      "body_offset": 2250,
+      "body_len": 167,
+      "target_body_sha256": "95ae7413d75031de316c1d43287d8624f7700f854d76e53172a4d861e7ba1c1c",
+      "compiled_body_sha256": "5af9cb28935267d084c572137ef39c8581c5db2a6a89f06d89fadd2240d6c072",
+      "raw_equal_bytes": 148,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 57,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 136,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 149,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 157,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 163,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-0297cbc0",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin12LocalHandler6bp_str17h91aab068f3f6e100E",
+      "start": "0x297cbc0",
+      "end": "0x297cc55",
+      "start_va": "0x297cbc0",
+      "end_va": "0x297cc55",
+      "bytes": 149,
+      "label": "info-api abci_state_info_handler Box::pin ctor (0x297cbc0)",
+      "body_offset": 2417,
+      "body_len": 149,
+      "target_body_sha256": "75966ca6f91cb141cee07291cbb532506dc98743a7cf1d20bd8b912c8d8e502e",
+      "compiled_body_sha256": "9bfc387dcc742835ce56e212c2fd309cdce637855620c897d39d586db32b9bf9",
+      "raw_equal_bytes": 130,
+      "relocation_bytes": 20,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 48,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 118,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 131,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 139,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 145,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-02981c80",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mylib20AbciStateInfoHandler12outer_a20_e528_$u7b$$u7b$closure$u7d$$u7d$17h65c4fc89d107f9cdE",
+      "start": "0x2981c80",
+      "end": "0x2981e1b",
+      "start_va": "0x2981c80",
+      "end_va": "0x2981e1b",
+      "bytes": 411,
+      "label": "info-api abci_state_info_handler outer async_trait poll (0x2981c80)",
+      "body_offset": 2566,
+      "body_len": 411,
+      "target_body_sha256": "1c2d41ef2a735520e112ab409a34be7f4be37b637467a470cd4fc7a84948667e",
+      "compiled_body_sha256": "12c5ad15fe006a61fcb54ce290ed94575c4674a9e5c293633c447002492a791e",
+      "raw_equal_bytes": 348,
+      "relocation_bytes": 64,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 24,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 78,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 130,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 226,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 272,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 278,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 285,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 291,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 316,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 350,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 362,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 377,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 389,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 395,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 407,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-02983120",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mylib20AbciStateInfoHandler12outer_a20_e328_$u7b$$u7b$closure$u7d$$u7d$17ha3faaca9ffa9fd40E",
+      "start": "0x2983120",
+      "end": "0x29832bb",
+      "start_va": "0x2983120",
+      "end_va": "0x29832bb",
+      "bytes": 411,
+      "label": "info-api abci_state_info_handler outer async_trait poll (0x2983120)",
+      "body_offset": 2977,
+      "body_len": 411,
+      "target_body_sha256": "d29782d5b59429da310198d8cd30f1b69a349b32d2e9fcdc236f5ede3b24016a",
+      "compiled_body_sha256": "1a65a5d671ede9e959bbd800b8f3abe14db3a0cd3db50f64989ac7224b597e9a",
+      "raw_equal_bytes": 348,
+      "relocation_bytes": 64,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 24,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 78,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 130,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 226,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 263,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 272,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 278,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 285,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 291,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 316,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 350,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 362,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 377,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 389,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 395,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 407,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-02a24880",
+      "component": "evm-rpc",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mybin14LocalRpcServer13__rpc_2a2488028_$u7b$$u7b$closure$u7d$$u7d$17h47205b1bf5080562E",
+      "start": "0x2a24880",
+      "end": "0x2a24bd8",
+      "start_va": "0x2a24880",
+      "end_va": "0x2a24bd8",
+      "bytes": 856,
+      "label": "evm-rpc evm_rpc.rs:332 get_block_by_number async poll (0x2a24880)",
+      "body_offset": 3388,
+      "body_len": 856,
+      "target_body_sha256": "93cac894f9b02b033f7bb574e95b05aa39eb54c0b86965d2c1b90b2d03892566",
+      "compiled_body_sha256": "bac088829b1389df711a4282d29a4adfa594ef898940718dceb481616d42b77e",
+      "raw_equal_bytes": 783,
+      "relocation_bytes": 76,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 33,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 90,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 258,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 497,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 585,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 633,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 663,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 672,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 694,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 730,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 736,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 743,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 749,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 765,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 789,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 822,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 831,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 846,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 852,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-02a6a660",
+      "component": "info-api",
+      "attribution": "first_party_logic",
+      "build_kind": "thinlto_jemalloc",
+      "symbol": "_ZN5mylib20AbciStateInfoHandler20outcome_meta_compute28_$u7b$$u7b$closure$u7d$$u7d$17hfd6c1c0649c46f6fE",
+      "start": "0x2a6a660",
+      "end": "0x2a6a7d8",
+      "start_va": "0x2a6a660",
+      "end_va": "0x2a6a7d8",
+      "bytes": 376,
+      "label": "info-api abci_state_info_handler.rs:693 outcome_meta_compute poll (0x2a6a660)",
+      "body_offset": 4244,
+      "body_len": 376,
+      "target_body_sha256": "d3c9f119dde1251d4619cf91b1e199c36b90a524c93f5d6e280b498379d8eb12",
+      "compiled_body_sha256": "70e07caab67183cfef040cbdf1605c0ee1fe9280e011334a986e60599fd1be3a",
+      "raw_equal_bytes": 310,
+      "relocation_bytes": 68,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 21,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 47,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 69,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 96,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 198,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 227,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 236,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 242,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 249,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 255,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 280,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 314,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 326,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 342,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 354,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 360,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 372,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    },
+    {
+      "id": "node115-stream-f-w3-044e5f40",
+      "component": "bridge",
+      "attribution": "first_party_logic",
+      "build_kind": "small",
+      "symbol": "_ZN76_$LT$stream_f_w3_small..BridgeEventVariant$u20$as$u20$core..fmt..Display$GT$3fmt17h3f38b7fd809c4ed2E",
+      "start": "0x44e5f40",
+      "end": "0x44e5fd4",
+      "start_va": "0x44e5f40",
+      "end_va": "0x44e5fd4",
+      "bytes": 148,
+      "label": "bridge <BridgeEventVariant as Display>::fmt (0x44e5f40)",
+      "body_offset": 4620,
+      "body_len": 148,
+      "target_body_sha256": "75b0faa98ef828dbcb82c89707455dd8cacf2a9fcca8e5ec9787c8d1a9e30cb3",
+      "compiled_body_sha256": "7fa4ab523fbf3f307c828d41359d8d4401dc04a8889cc933452cc56785a9b355",
+      "raw_equal_bytes": 97,
+      "relocation_bytes": 52,
+      "relocation_qualified": true,
+      "relaxed_sites": 0,
+      "relocations": [
+        {
+          "offset": 9,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 25,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 39,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 46,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 60,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 67,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 81,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 88,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 102,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 109,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 123,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 130,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 144,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ]
+    }
+  ]
+}
