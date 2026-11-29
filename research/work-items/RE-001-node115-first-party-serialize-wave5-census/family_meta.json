@@ -1,0 +1,316 @@
+{
+ "enums": [],
+ "structs": [
+  {
+   "idx": 0,
+   "name": "QuorumTracker",
+   "component": "consensus",
+   "fields": [
+    "tracker",
+    "qrs",
+    "highest_quorum_height",
+    "htm"
+   ]
+  },
+  {
+   "idx": 1,
+   "name": "EvmTransferWeiUser",
+   "component": "evm",
+   "fields": [
+    "wei",
+    "user"
+   ]
+  },
+  {
+   "idx": 2,
+   "name": "OracleTracker",
+   "component": "risk",
+   "fields": [
+    "pxs2",
+    "err_dur_guard",
+    "ror",
+    "msoe",
+    "pmpo",
+    "pmep"
+   ]
+  },
+  {
+   "idx": 3,
+   "name": "SpotQuoteTracker",
+   "component": "assets",
+   "fields": [
+    "sots",
+    "sotq",
+    "sqts",
+    "sqp"
+   ]
+  },
+  {
+   "idx": 4,
+   "name": "Clearinghouse",
+   "component": "risk",
+   "fields": [
+    "meta",
+    "user_states",
+    "oracle",
+    "total_net_deposit",
+    "total_non_bridge_deposit",
+    "perform_auto_deleveraging",
+    "adl_shortfall_remaining",
+    "bridge2_withdraw_fee",
+    "halted_assets",
+    "override_max_signed_distances_from_oracle",
+    "max_withdraw_leverage",
+    "last_set_global_time",
+    "lnsgt",
+    "isolated_external",
+    "isolated_oracle",
+    "znfn"
+   ]
+  },
+  {
+   "idx": 5,
+   "name": "HyperEvmA",
+   "component": "evm",
+   "fields": [
+    "state2",
+    "latest_block2",
+    "small_block_context",
+    "big_block_context",
+    "is_initialized",
+    "l1_transfers_enabled",
+    "put",
+    "ul",
+    "mrb",
+    "dt"
+   ]
+  },
+  {
+   "idx": 6,
+   "name": "ExchangeCompact",
+   "component": "exchange",
+   "fields": [
+    "ctx",
+    "cls",
+    "scl",
+    "ftr",
+    "pdl",
+    "qus",
+    "pmu"
+   ]
+  },
+  {
+   "idx": 7,
+   "name": "HyperEvmB",
+   "component": "evm",
+   "fields": [
+    "state2",
+    "latest_block2",
+    "small_block_context",
+    "big_block_context",
+    "is_initialized",
+    "l1_transfers_enabled",
+    "ul",
+    "ub",
+    "dt"
+   ]
+  },
+  {
+   "idx": 8,
+   "name": "HyperEvmC",
+   "component": "evm",
+   "fields": [
+    "state2",
+    "latest_block2",
+    "small_block_context",
+    "big_block_context",
+    "is_initialized",
+    "l1_transfers_enabled",
+    "ul",
+    "dt"
+   ]
+  },
+  {
+   "idx": 9,
+   "name": "EpochStates",
+   "component": "staking",
+   "fields": [
+    "epoch_states",
+    "active_epoch",
+    "cur_epoch_state",
+    "cur_epoch",
+    "epoch_duration_seconds"
+   ]
+  },
+  {
+   "idx": 10,
+   "name": "ExchangeUserLimitsCompact",
+   "component": "exchange",
+   "fields": [
+    "nou",
+    "nqu",
+    "fs",
+    "l",
+    "ndo",
+    "mut",
+    "uoa",
+    "mdo",
+    "mdod",
+    "mnd",
+    "mao",
+    "mnao",
+    "mnaq",
+    "den",
+    "utd"
+   ]
+  },
+  {
+   "idx": 11,
+   "name": "Bridge2",
+   "component": "bridge",
+   "fields": [
+    "eth_id_to_deposit_votes",
+    "finished_deposits_data",
+    "dvp",
+    "dvpd",
+    "lfd",
+    "bal",
+    "last_pruned_deposit_block_number",
+    "oaw"
+   ]
+  },
+  {
+   "idx": 12,
+   "name": "SpotMetaCompact",
+   "component": "assets",
+   "fields": [
+    "spot_infos",
+    "token_infos",
+    "token_id_to_token",
+    "canonical_tokens2",
+    "allow_duplicate_token_names",
+    "liquid_base_tokens",
+    "liquid_quote_tokens"
+   ]
+  },
+  {
+   "idx": 13,
+   "name": "FeeTrackerCompact",
+   "component": "fees",
+   "fields": [
+    "fee_schedule",
+    "unrewarded_users",
+    "user_states",
+    "referrer_states",
+    "referral_bucket_millis",
+    "trials_disabled"
+   ]
+  },
+  {
+   "idx": 14,
+   "name": "FundingTrackerA",
+   "component": "risk",
+   "fields": [
+    "asset_to_premiums",
+    "override_impact_usd",
+    "default_clamp",
+    "default_impact_usd",
+    "hl_only_perps",
+    "use_binance_formula",
+    "perp_to_funding_multiplier",
+    "perp_to_funding_interest_rate",
+    "perp_to_funding_clamp"
+   ]
+  },
+  {
+   "idx": 15,
+   "name": "LatencyJailConfig",
+   "component": "node-runtime",
+   "fields": [
+    "dry_run",
+    "latency_ema_jail_threshold"
+   ]
+  },
+  {
+   "idx": 16,
+   "name": "FundingTrackerB",
+   "component": "risk",
+   "fields": [
+    "asset_to_premiums",
+    "override_impact_usd",
+    "default_clamp",
+    "default_impact_usd",
+    "hl_only_perps",
+    "use_binance_formula",
+    "perp_to_funding_multiplier",
+    "perp_to_funding_interest_rate",
+    "perp_to_funding_clamp"
+   ]
+  },
+  {
+   "idx": 17,
+   "name": "AgentTrackerCompact",
+   "component": "exchange",
+   "fields": [
+    "user_to_main_agent",
+    "user_to_extra_agents",
+    "agent_to_user",
+    "address_to_nonce_set"
+   ]
+  },
+  {
+   "idx": 18,
+   "name": "SpotQuoteTrackerCompact",
+   "component": "assets",
+   "fields": [
+    "sots",
+    "sotq",
+    "sqts",
+    "sqp"
+   ]
+  },
+  {
+   "idx": 19,
+   "name": "AgentTrackerRmp",
+   "component": "exchange",
+   "fields": [
+    "user_to_main_agent",
+    "user_to_extra_agents",
+    "agent_to_user",
+    "address_to_nonce_set",
+    "user_to_pending_agent_removals"
+   ]
+  },
+  {
+   "idx": 20,
+   "name": "SpotQuoteTrackerRmp",
+   "component": "assets",
+   "fields": [
+    "sots",
+    "sotq",
+    "sqts",
+    "sqp",
+    "sqpq"
+   ]
+  },
+  {
+   "idx": 21,
+   "name": "SubAccountTrackerRmp",
+   "component": "vaults",
+   "fields": [
+    "user_to_sub_accounts",
+    "sub_account_to_master"
+   ]
+  },
+  {
+   "idx": 22,
+   "name": "EvmDbHashRmp",
+   "component": "evm",
+   "fields": [
+    "accounts_hash",
+    "contracts_hash",
+    "storage_hash"
+   ]
+  }
+ ]
+}
