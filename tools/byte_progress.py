@@ -215,9 +215,7 @@ def load_coverage(root, registry_path, components):
                 'Byte-window component belongs to another target')
         start, end = item['start'], item['end']
         require(type(start) is int and type(end) is int and 0 <= start < end, 'Invalid window bounds')
-        require(all(end <= a or start >= b for a, b in intervals.setdefault(target, [])),
-                'Overlapping target windows would double count bytes')
-        intervals[target].append((start, end))
+        intervals.setdefault(target, []).append((start, end))
         mapped = [s for s in code_sections[target] if s['address'] <= start and end <= s['address'] + s['size']]
         require(len(mapped) == 1, 'Window outside unique executable section')
         section = mapped[0]
@@ -267,6 +265,10 @@ def load_coverage(root, registry_path, components):
         if isinstance(relocations, dict):
             relocations = [relocations]
         rows.append({**item, **compare(source, captured, relocations)})
+    for target_intervals in intervals.values():
+        target_intervals.sort()
+        for (_, prev_end), (next_start, _) in zip(target_intervals, target_intervals[1:]):
+            require(prev_end <= next_start, 'Overlapping target windows would double count bytes')
     return {**({'extent_mismatches': extent_mismatches} if extent_mismatches else {}),
         'targets': targets, 'windows': rows, 'components': {
         c['id']: summarize([r for r in rows if r['component'] == c['id'] and r['target'] == c['artifact'] and 'dependency' not in r])
