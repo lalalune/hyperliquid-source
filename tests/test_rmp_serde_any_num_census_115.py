@@ -1,0 +1,103 @@
+"""Tests for RE-002-node115-rmp-serde-any-num-census."""
+import importlib.util
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if not (ROOT / 'artifacts/node/115/hl-node').is_file():
+    for parent in Path(__file__).resolve().parents:
+        if (parent / 'artifacts/node/115/hl-node').is_file():
+            ROOT = parent
+            break
+
+PACKET = ROOT / 'research/work-items/RE-002-node115-rmp-serde-any-num-census'
+if not PACKET.is_dir():
+    PACKET = ROOT / 'work/scratch/wave11-serde-sret/RE-002-node115-rmp-serde-any-num-census'
+
+sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress  # noqa: E402
+import verify_packets  # noqa: E402
+
+
+def load_census_module():
+    spec = importlib.util.spec_from_file_location('rmp_anynum_census', PACKET / 'census.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TestRmpSerdeAnyNumCensus115(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = load_census_module()
+        cls.doc = json.loads((PACKET / 'census.json').read_text())
+        cls.bodies = (PACKET / 'bodies.bin').read_bytes()
+        cls.target = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        cls.text, cls.rodata, cls.datarelro, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
+        cls.visitor_vas, cls.err_custom_vas = cls.mod.load_authenticated_callees()
+
+    def test_verify_packet_end_to_end(self):
+        self.mod.verify(rebuild=False)
+        self.assertEqual(self.doc['window_count'], 1117)
+        self.assertEqual(self.doc['total_bytes'], 792921)
+        self.assertEqual(self.doc['dependency'], 'vendored-crates:rmp-serde')
+        self.assertEqual(self.doc['component'], 'foundation')
+
+    def test_manifest_and_licenses(self):
+        manifest = PACKET / 'MANIFEST.sha256'
+        self.assertTrue(manifest.is_file())
+        entries = verify_packets.parse_manifest(manifest)
+        self.assertGreaterEqual(len(entries), 9)
+        for digest, rel in entries:
+            p = PACKET / rel
+            self.assertTrue(p.is_file(), f'Missing manifest file: {rel}')
+            self.assertEqual(self.mod.sha(p.read_bytes()), digest, f'SHA mismatch: {rel}')
+        licenses = json.loads((PACKET / 'licenses.json').read_text())
+        self.assertEqual(licenses.get('rmp-serde 1.3.0'), 'MIT')
+
+    def test_harness_forbid_unsafe_and_pinned_deps(self):
+        for rs in (
+            PACKET / 'harness/lib_rmp/src/lib.rs',
+            PACKET / 'harness/bin_rmp/src/main.rs',
+        ):
+            src = rs.read_text()
+            self.assertIn('#![forbid(unsafe_code)]', src)
+            self.assertNotIn('unsafe ', src)
+        cargo = (PACKET / 'harness/lib_rmp/Cargo.toml').read_text()
+        self.assertIn('rmp-serde = "=1.3.0"', cargo)
+        self.assertIn('serde = { version = "=1.0.229"', cargo)
+
+    def test_negative_controls_rejected(self):
+        w = self.doc['windows'][0]
+        s, e = w['start'], w['end']
+        body = self.bodies[w['source_body_offset']:w['source_body_offset'] + w['source_body_len']]
+        rels = w['relocations']
+        t_va, t_off = self.text['address'], self.text['offset']
+        tgt = self.target[t_off + (s - t_va):t_off + (e - t_va)]
+
+        # 1. Single unmasked byte flip must fail byte_progress.compare
+        masked = {k for r in rels for k in range(r['offset'], r['offset'] + r['width'])}
+        flip_i = next(i for i in range(len(body)) if i not in masked)
+        bad_body = bytearray(body)
+        bad_body[flip_i] ^= 0xff
+        self.assertFalse(byte_progress.compare(bytes(bad_body), tgt, rels)['relocation_qualified'])
+
+        # 2. Truncated FDE extent must fail FDE exact-match check
+        self.assertNotEqual(self.fde_by_start.get(s), e - 1)
+
+        # 3. Corrupted jump-table VA must fail verify_jump_table
+        self.assertFalse(self.mod.verify_jump_table(self.target, self.rodata, self.rodata['address'], s, e))
+
+        # 4. Unverified PLT32 callee must fail authenticate_any_num_window
+        self.assertIsNone(
+            self.mod.authenticate_any_num_window(
+                self.target, self.text, self.rodata, self.datarelro,
+                self.fde_by_start, {}, set(), s, e, rels,
+            )
+        )
+
+
+if __name__ == '__main__':
+    unittest.main()

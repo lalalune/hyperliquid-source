@@ -1,0 +1,10 @@
+[package]
+name = "hl_node115_rmp_anynum_bin"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+hl_node115_rmp_anynum_lib = { path = "../lib_rmp" }
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp-serde = "=1.3.0"
+tikv-jemallocator = "=0.6.0"
