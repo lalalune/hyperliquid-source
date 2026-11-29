@@ -8,10 +8,15 @@
 //! - `0x3c27f30..0x3c28210`: `LtHash` rebuild (`0xf4240` = 1,000,000 batch) & 32-byte `blake3::hash(&hash[..0x800])` checksum
 //! - `.rodata 0x793711`: `LtHashes` 3 fields (`accounts_hash`, `contracts_hash`, `storage_hash`)
 
+use std::io::{self, Write};
+
 use node115_abci_blake3::{blake3_hash, blake3_xof};
 
 /// Exact `LtHash` accumulator width in bytes (`0x800` = 2048 B, proven at `0x36c61e3` & `0x36c5c79`).
 pub const LT_HASH_BYTES: usize = 0x800;
+
+/// Fixed native batch-summary record: payload plus two little-endian u64 counters.
+pub const LT_HASH_RECORD_BYTES: usize = LT_HASH_BYTES + 16;
 
 /// Exact number of 16-bit big-endian homomorphic lanes (`0x400` = 1024, proven at `0x3c27b69`).
 pub const LT_HASH_LANES: usize = LT_HASH_BYTES / 2;
@@ -101,6 +106,34 @@ impl LtHash {
         self.mix_in(new_encoded);
     }
 
+    /// Rebuild one cache lane from already computed native batch summaries.
+    ///
+    /// Starts at the zero record used on cache miss. The inputs are complete
+    /// 0x810-byte fold outputs, not DB keys or encoded elements.
+    pub fn from_rebuild_batches<'a>(
+        records: impl IntoIterator<Item = &'a [u8; LT_HASH_RECORD_BYTES]>,
+    ) -> Self {
+        let mut result = Self::new();
+        for record in records {
+            let (hash, counters) = record.split_at(LT_HASH_BYTES);
+            Self::add_be_u16_lanes(&mut result.hash, hash.try_into().unwrap());
+            let n_elements = u64::from_le_bytes(counters[..8].try_into().unwrap());
+            let n_bytes = u64::from_le_bytes(counters[8..].try_into().unwrap());
+            result.n_elements = result.n_elements.saturating_add(n_elements);
+            result.n_bytes = result.n_bytes.saturating_add(n_bytes);
+        }
+        result
+    }
+
+    /// Encode the hash payload and counters in the cache constructor's native layout.
+    pub fn to_record_bytes(&self) -> [u8; LT_HASH_RECORD_BYTES] {
+        let mut record = [0; LT_HASH_RECORD_BYTES];
+        record[..LT_HASH_BYTES].copy_from_slice(&self.hash);
+        record[LT_HASH_BYTES..LT_HASH_BYTES + 8].copy_from_slice(&self.n_elements.to_le_bytes());
+        record[LT_HASH_BYTES + 8..].copy_from_slice(&self.n_bytes.to_le_bytes());
+        record
+    }
+
     /// Compute the 32-byte BLAKE3 checksum of the 2,048-byte `hash` buffer (`0x3c2808d..0x3c280af`).
     pub fn checksum(&self) -> [u8; 32] {
         blake3_hash(&self.hash)
@@ -122,6 +155,37 @@ impl LtHashes {
             contracts_hash: LtHash::new(),
             storage_hash: LtHash::new(),
         }
+    }
+
+    /// Write the named JSON form used by the selected #115 EVM checkpoint writer.
+    ///
+    /// Each hash is emitted as 2,048 unsigned decimal bytes. File placement and
+    /// atomic persistence belong to the caller.
+    pub fn write_native_checkpoint_sidecar(&self, mut writer: impl Write) -> io::Result<()> {
+        let records = [
+            &self.accounts_hash,
+            &self.contracts_hash,
+            &self.storage_hash,
+        ];
+        writer.write_all(b"{")?;
+        for (index, (name, record)) in LT_HASHES_WIRE_FIELDS.into_iter().zip(records).enumerate() {
+            if index != 0 {
+                writer.write_all(b",")?;
+            }
+            write!(
+                writer,
+                "\"{name}\":{{\"n_elements\":{},\"n_bytes\":{},\"hash\":[",
+                record.n_elements, record.n_bytes
+            )?;
+            for (position, byte) in record.hash.iter().enumerate() {
+                if position != 0 {
+                    writer.write_all(b",")?;
+                }
+                write!(writer, "{byte}")?;
+            }
+            writer.write_all(b"]}")?;
+        }
+        writer.write_all(b"}")
     }
 
     pub fn checksums(&self) -> ([u8; 32], [u8; 32], [u8; 32]) {

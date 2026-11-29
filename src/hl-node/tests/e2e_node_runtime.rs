@@ -189,6 +189,26 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         assert_eq!(chain_id.status_code, 200);
         assert!(chain_id.body.contains("\"result\":\"0x3e6\""));
 
+        for id in [r#""desk\"/quote""#, "null", "18446744073709551615"] {
+            let request = format!(
+                r#"{{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":{id}}}"#
+            );
+            let reply = http_post(addr, "/evm", &request).expect("correlated block number");
+            assert_eq!(
+                reply.body,
+                format!(r#"{{"jsonrpc":"2.0","id":{id},"result":"0x3"}}"#)
+            );
+        }
+
+        let extension = r#"{"jsonrpc":"2.0","context":{"id":"context"},"method":"eth_blockNumber","params":[],"id":"actual"}"#;
+        let reply = http_post(addr, "/evm", extension).expect("top-level correlation");
+        assert_eq!(reply.body, r#"{"jsonrpc":"2.0","id":"actual","result":"0x3"}"#);
+
+        let notice = r#"{"jsonrpc":"2.0","method":"eth_blockNumber","params":[]}"#;
+        let reply = http_post(addr, "/evm", notice).expect("block notification");
+        assert_eq!(reply.status_code, 204);
+        assert!(reply.body.is_empty());
+
         let blk_num = http_post(
             addr,
             "/evm",
@@ -205,7 +225,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         )
         .expect("web3_clientVersion");
         assert_eq!(ver.status_code, 200);
-        assert!(ver.body.contains("hl-node/0.1.0-node115"));
+        assert_eq!(ver.body, r#"{"jsonrpc":"2.0","id":3,"result":"hyperliquid evm Testnet"}"#);
 
         let unknown = http_post(
             addr,
@@ -971,4 +991,29 @@ fn e2e_phase5_full_closure_runtime_integration() {
 
     let _ = fs::remove_dir_all(&mainnet_dir);
     let _ = fs::remove_dir_all(&local_dir);
+}
+
+#[test]
+fn rpc_network_identity_follows_the_selected_chain_configuration() {
+    for (chain, id) in [
+        (ChainName::Local, 996_u64),
+        (ChainName::Sandbox, 997),
+        (ChainName::Testnet, 998),
+        (ChainName::Mainnet, 999),
+    ] {
+        let data_dir = unique_temp_dir(chain.name());
+        let engine = NodeEngine::open_or_restore(chain, &data_dir).expect("open chain");
+        let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), HttpServerConfig {
+            bind_addr: SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)),
+            serve_info: false,
+            serve_evm_rpc: true,
+        }).expect("start RPC server");
+        for (method, expected) in [("net_version", id.to_string()), ("eth_chainId", format!("0x{id:x}"))] {
+            let body = format!(r#"{{"jsonrpc":"2.0","id":1,"method":"{method}","params":[]}}"#);
+            let response = http_post(server.local_addr(), "/evm", &body).expect("network identity");
+            assert_eq!(response.body, format!(r#"{{"jsonrpc":"2.0","id":1,"result":"{expected}"}}"#), "{chain:?} {method}");
+        }
+        server.stop();
+        fs::remove_dir_all(data_dir).expect("clean up node data");
+    }
 }
