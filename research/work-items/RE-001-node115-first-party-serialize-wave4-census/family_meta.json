@@ -1,0 +1,736 @@
+{
+ "enums": [],
+ "structs": [
+  {
+   "idx": 0,
+   "name": "ExchangeState",
+   "component": "exchange",
+   "fields": [
+    "locus",
+    "perp_dexs",
+    "spot_books",
+    "agent_tracker",
+    "funding_distribute_guard",
+    "funding_update_guard",
+    "allowed_liquidators",
+    "cancel_aggressive_orders_at_open_interest_cap_guard",
+    "last_hlp_cancel_time",
+    "post_only_until_time",
+    "post_only_until_height",
+    "book_empty_user_states_pruning_guard",
+    "spot_disabled",
+    "prune_agent_idx",
+    "max_hlp_withdraw_fraction_per_day",
+    "register_token_gas_auction",
+    "perp_deploy_gas_auction",
+    "spot_pair_deploy_gas_auction",
+    "begin_block_logic_guard",
+    "partial_liquidation_cooldown",
+    "evm_enabled",
+    "hip3_stale_mark_px_guard",
+    "lvt",
+    "hip3_no_cross",
+    "initial_usdc_evm_system_balance",
+    "dex_abstraction_enabled",
+    "pmi",
+    "pmn"
+   ]
+  },
+  {
+   "idx": 1,
+   "name": "ExchangeAbciParams",
+   "component": "exchange",
+   "fields": [
+    "uta",
+    "mou",
+    "sgd",
+    "sog",
+    "tde",
+    "tce",
+    "mtpt",
+    "pmc",
+    "sre",
+    "aci"
+   ]
+  },
+  {
+   "idx": 2,
+   "name": "SpotMeta",
+   "component": "assets",
+   "fields": [
+    "spot_infos",
+    "token_infos",
+    "token_id_to_token",
+    "canonical_tokens2",
+    "allow_duplicate_token_names",
+    "liquid_base_tokens",
+    "liquid_quote_tokens"
+   ]
+  },
+  {
+   "idx": 3,
+   "name": "EvmSpotTransfer",
+   "component": "evm",
+   "fields": [
+    "token",
+    "system_address",
+    "contract",
+    "wei",
+    "user"
+   ]
+  },
+  {
+   "idx": 4,
+   "name": "ExchangeUserLimits",
+   "component": "exchange",
+   "fields": [
+    "nou",
+    "nqu",
+    "fs",
+    "l",
+    "ndo",
+    "mut",
+    "uoa",
+    "mdo",
+    "mdod",
+    "mnd",
+    "mao",
+    "mnao",
+    "mnaq",
+    "den"
+   ]
+  },
+  {
+   "idx": 5,
+   "name": "OrderBookCore",
+   "component": "orderbook",
+   "fields": [
+    "halfs",
+    "oid_to_key",
+    "cloid_tracker",
+    "bod",
+    "last_trade_px",
+    "total_sz"
+   ]
+  },
+  {
+   "idx": 6,
+   "name": "AbciContextFull",
+   "component": "abci",
+   "fields": [
+    "hardfork_height",
+    "hardfork",
+    "height",
+    "tx_index",
+    "round",
+    "time",
+    "prev_time",
+    "next_oid",
+    "next_lid",
+    "next_twap_id",
+    "use_system_nonce",
+    "mac"
+   ]
+  },
+  {
+   "idx": 7,
+   "name": "AgentTracker",
+   "component": "exchange",
+   "fields": [
+    "user_to_main_agent",
+    "user_to_extra_agents",
+    "agent_to_user",
+    "address_to_nonce_set"
+   ]
+  },
+  {
+   "idx": 8,
+   "name": "ValidatorProfile",
+   "component": "staking",
+   "fields": [
+    "node_ip",
+    "name",
+    "description",
+    "delegations_disabled",
+    "commission_bps"
+   ]
+  },
+  {
+   "idx": 9,
+   "name": "PerpAssetMeta",
+   "component": "assets",
+   "fields": [
+    "coin",
+    "szDecimals",
+    "oraclePx",
+    "marginTableId"
+   ]
+  },
+  {
+   "idx": 10,
+   "name": "TwapState",
+   "component": "orderbook",
+   "fields": [
+    "coin",
+    "user",
+    "side",
+    "sz",
+    "executedSz",
+    "executedNtl",
+    "minutes",
+    "reduceOnly",
+    "randomize",
+    "timestamp",
+    "stopPx"
+   ]
+  },
+  {
+   "idx": 11,
+   "name": "ApiPosition",
+   "component": "risk",
+   "fields": [
+    "coin",
+    "szi",
+    "leverage",
+    "entryPx",
+    "positionValue",
+    "unrealizedPnl",
+    "returnOnEquity",
+    "liquidationPx",
+    "marginUsed"
+   ]
+  },
+  {
+   "idx": 12,
+   "name": "ClearinghouseUserStates",
+   "component": "risk",
+   "fields": [
+    "user_to_state",
+    "users_with_positions",
+    "check_all_users_for_liquidatables",
+    "asset_to_oi_szi"
+   ]
+  },
+  {
+   "idx": 13,
+   "name": "FeeScheduleFull",
+   "component": "fees",
+   "fields": [
+    "rates",
+    "tiers",
+    "referral_discount",
+    "referrer_keep",
+    "destination",
+    "weigh_spot_volume_double"
+   ]
+  },
+  {
+   "idx": 14,
+   "name": "ExchangeCompactA",
+   "component": "exchange",
+   "fields": [
+    "ctx",
+    "cls",
+    "scl",
+    "ftr",
+    "chn",
+    "pdl",
+    "qus",
+    "pmu"
+   ]
+  },
+  {
+   "idx": 15,
+   "name": "ExchangeCompactB",
+   "component": "exchange",
+   "fields": [
+    "ctx",
+    "cls",
+    "scl",
+    "ftr",
+    "chn",
+    "pdl",
+    "qus",
+    "pmu"
+   ]
+  },
+  {
+   "idx": 16,
+   "name": "ExchangeFlagsA",
+   "component": "exchange",
+   "fields": [
+    "dp",
+    "du",
+    "o",
+    "os",
+    "pmmt",
+    "pmmu",
+    "e",
+    "pmv",
+    "pma",
+    "p",
+    "n",
+    "bog",
+    "pmdl",
+    "pml",
+    "uobc",
+    "ubgl",
+    "ubul",
+    "bwo",
+    "mbs"
+   ]
+  },
+  {
+   "idx": 17,
+   "name": "ExchangeCompactC",
+   "component": "exchange",
+   "fields": [
+    "ctx",
+    "cls",
+    "scl",
+    "ftr",
+    "pdl"
+   ]
+  },
+  {
+   "idx": 18,
+   "name": "ExchangeFlagsB",
+   "component": "exchange",
+   "fields": [
+    "dp",
+    "du",
+    "o",
+    "os",
+    "pmmt",
+    "pmmu",
+    "e",
+    "pmv",
+    "p",
+    "n",
+    "bog",
+    "pmdl",
+    "pml",
+    "ubgl",
+    "ubul",
+    "bwo",
+    "mbs"
+   ]
+  },
+  {
+   "idx": 19,
+   "name": "OutcomeMetaDetails",
+   "component": "dex-registry",
+   "fields": [
+    "outcome",
+    "settleFraction",
+    "details",
+    "nameAndDescription"
+   ]
+  },
+  {
+   "idx": 20,
+   "name": "FeeTrackerFull",
+   "component": "fees",
+   "fields": [
+    "fee_schedule",
+    "unrewarded_users",
+    "user_states",
+    "referrer_states",
+    "referral_bucket_millis",
+    "total_fees_collected",
+    "total_spot_fees_collected",
+    "trials_disabled"
+   ]
+  },
+  {
+   "idx": 21,
+   "name": "LatencyStats",
+   "component": "foundation",
+   "fields": [
+    "time",
+    "total_n",
+    "total_mean",
+    "n_buffer",
+    "work_frac",
+    "mean",
+    "med",
+    "p90",
+    "p95",
+    "max",
+    "std_dev",
+    "bucket_mean",
+    "bucket_work_frac",
+    "bucket_n",
+    "bucket_n_orig"
+   ]
+  },
+  {
+   "idx": 22,
+   "name": "FeeTrackerLite",
+   "component": "fees",
+   "fields": [
+    "fee_schedule",
+    "unrewarded_users",
+    "user_states",
+    "referrer_states",
+    "referral_bucket_millis",
+    "total_spot_fees_collected",
+    "trials_disabled"
+   ]
+  },
+  {
+   "idx": 23,
+   "name": "FrontendOpenOrderA",
+   "component": "orderbook",
+   "fields": [
+    "coin",
+    "side",
+    "limitPx",
+    "sz",
+    "oid",
+    "timestamp",
+    "triggerCondition",
+    "isTrigger",
+    "triggerPx",
+    "isPositionTpsl",
+    "reduceOnly",
+    "orderType",
+    "origSz",
+    "cloid"
+   ]
+  },
+  {
+   "idx": 24,
+   "name": "FrontendOpenOrderB",
+   "component": "orderbook",
+   "fields": [
+    "coin",
+    "side",
+    "limitPx",
+    "sz",
+    "timestamp",
+    "triggerCondition",
+    "isTrigger",
+    "triggerPx",
+    "children",
+    "isPositionTpsl",
+    "reduceOnly",
+    "orderType",
+    "origSz"
+   ]
+  },
+  {
+   "idx": 25,
+   "name": "OracleState",
+   "component": "risk",
+   "fields": [
+    "pxs2",
+    "err_dur_guard",
+    "ror",
+    "msoe",
+    "pmpo",
+    "pmep"
+   ]
+  },
+  {
+   "idx": 26,
+   "name": "ClearinghouseStateApi",
+   "component": "risk",
+   "fields": [
+    "marginSummary",
+    "crossMarginSummary",
+    "crossMaintenanceMarginUsed",
+    "withdrawable",
+    "time"
+   ]
+  },
+  {
+   "idx": 27,
+   "name": "OrderBookWithAsset",
+   "component": "orderbook",
+   "fields": [
+    "halfs",
+    "oid_to_key",
+    "cloid_tracker",
+    "bod",
+    "asset"
+   ]
+  },
+  {
+   "idx": 28,
+   "name": "OrderBookBase",
+   "component": "orderbook",
+   "fields": [
+    "halfs",
+    "oid_to_key",
+    "cloid_tracker",
+    "bod"
+   ]
+  },
+  {
+   "idx": 29,
+   "name": "ReferrerStateEntry",
+   "component": "fees",
+   "fields": [
+    "cumVlm",
+    "cumRewardedFeesSinceReferred",
+    "cumFeesRewardedToReferrer",
+    "timeJoined",
+    "user"
+   ]
+  },
+  {
+   "idx": 30,
+   "name": "UserFeesApi",
+   "component": "fees",
+   "fields": [
+    "dailyUserVlm",
+    "feeSchedule",
+    "userCrossRate",
+    "userAddRate",
+    "userSpotCrossRate",
+    "userSpotAddRate",
+    "activeReferralDiscount",
+    "feeTrialEscrow",
+    "nextTrialAvailableTimestamp"
+   ]
+  },
+  {
+   "idx": 31,
+   "name": "ConsensusStatus",
+   "component": "consensus",
+   "fields": [
+    "home_validator",
+    "round",
+    "last_commit_round",
+    "qc_round",
+    "execution_round",
+    "final_until"
+   ]
+  },
+  {
+   "idx": 32,
+   "name": "PerpDexMetaApi",
+   "component": "dex-registry",
+   "fields": [
+    "name",
+    "fullName",
+    "deployer",
+    "oracleUpdater",
+    "feeRecipient",
+    "assetToStreamingOiCap",
+    "assetToFundingMultiplier",
+    "assetToFundingInterestRate",
+    "assetToFundingClamp"
+   ]
+  },
+  {
+   "idx": 33,
+   "name": "PerpAssetCtxApi",
+   "component": "info-api",
+   "fields": [
+    "funding",
+    "openInterest",
+    "prevDayPx",
+    "dayNtlVlm",
+    "premium",
+    "oraclePx",
+    "markPx",
+    "midPx",
+    "dayBaseVlm"
+   ]
+  },
+  {
+   "idx": 34,
+   "name": "TokenDetailsApi",
+   "component": "assets",
+   "fields": [
+    "token",
+    "spec",
+    "fullName",
+    "deployerTradingFeeShare",
+    "maxSupply",
+    "hyperliquidityGenesisBalance",
+    "totalGenesisBalanceWei"
+   ]
+  },
+  {
+   "idx": 35,
+   "name": "FeeScheduleLite",
+   "component": "fees",
+   "fields": [
+    "rates",
+    "tiers",
+    "referral_discount",
+    "referrer_keep",
+    "weigh_spot_volume_double"
+   ]
+  },
+  {
+   "idx": 36,
+   "name": "DeployGasAuctionLite",
+   "component": "dex-registry",
+   "fields": [
+    "bucket_guard",
+    "start_gas_wei",
+    "end_gas_wei",
+    "token",
+    "min_gas"
+   ]
+  },
+  {
+   "idx": 37,
+   "name": "SpotAssetCtxApi",
+   "component": "info-api",
+   "fields": [
+    "prevDayPx",
+    "dayNtlVlm",
+    "markPx",
+    "midPx",
+    "circulatingSupply",
+    "totalSupply",
+    "dayBaseVlm"
+   ]
+  },
+  {
+   "idx": 38,
+   "name": "TradeAuxEvent",
+   "component": "orderbook",
+   "fields": [
+    "coin",
+    "side",
+    "time",
+    "px",
+    "sz"
+   ]
+  },
+  {
+   "idx": 39,
+   "name": "VaultSummaryApi",
+   "component": "vaults",
+   "fields": [
+    "name",
+    "vaultAddress",
+    "leader",
+    "tvl",
+    "isClosed",
+    "createTimeMillis"
+   ]
+  },
+  {
+   "idx": 40,
+   "name": "FeeRatesApi",
+   "component": "fees",
+   "fields": [
+    "cross",
+    "add",
+    "spotCross",
+    "spotAdd",
+    "referralDiscount"
+   ]
+  },
+  {
+   "idx": 41,
+   "name": "SettledQuestionApi",
+   "component": "dex-registry",
+   "fields": [
+    "question",
+    "name",
+    "description",
+    "fallbackOutcome",
+    "settledNamedOutcomes"
+   ]
+  },
+  {
+   "idx": 42,
+   "name": "BlockTimingAux",
+   "component": "node-runtime",
+   "fields": [
+    "hardfork_version",
+    "height",
+    "evm_block_num",
+    "block_time",
+    "begin_block_wall_time"
+   ]
+  },
+  {
+   "idx": 43,
+   "name": "PerpDexLimitsLite",
+   "component": "dex-registry",
+   "fields": [
+    "total_oi_cap2",
+    "oi_sz_cap_per_perp",
+    "max_transfer_ntl2",
+    "max_under_initial_margin_transfer_ntl2",
+    "max_n_users_with_positions"
+   ]
+  },
+  {
+   "idx": 44,
+   "name": "OrderAuxEvent",
+   "component": "orderbook",
+   "fields": [
+    "user",
+    "oid",
+    "coin",
+    "side",
+    "px"
+   ]
+  },
+  {
+   "idx": 45,
+   "name": "ActionHashAuxEvent",
+   "component": "node-runtime",
+   "fields": [
+    "time",
+    "user",
+    "hash",
+    "builder"
+   ]
+  },
+  {
+   "idx": 46,
+   "name": "ConsensusBlock",
+   "component": "consensus",
+   "fields": [
+    "time",
+    "signed_action_bundles",
+    "round",
+    "parent_round"
+   ]
+  },
+  {
+   "idx": 47,
+   "name": "SubAccountApi",
+   "component": "vaults",
+   "fields": [
+    "name",
+    "subAccountUser",
+    "master",
+    "clearinghouseState"
+   ]
+  },
+  {
+   "idx": 48,
+   "name": "OracleUpdateAuxEvent",
+   "component": "risk",
+   "fields": [
+    "update_class",
+    "mark_px_inputs",
+    "spot_px_inputs",
+    "external_perp_px_inputs"
+   ]
+  },
+  {
+   "idx": 49,
+   "name": "OutcomeTemplateApi",
+   "component": "dex-registry",
+   "fields": [
+    "id",
+    "role",
+    "name",
+    "description"
+   ]
+  }
+ ]
+}
