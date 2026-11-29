@@ -239,11 +239,15 @@ def check_disjoint_against_repo(records: list[dict]) -> None:
             wid = w.get("id", "")
             if wid in own_ids:
                 continue
-            claimed.append((_to_int(w["start"]), _to_int(w["end"]), f"byte-windows.json:{wid}"))
+            is_fp = "dependency" not in w
+            tag = f"byte-windows.json:fp:{wid}" if is_fp else f"byte-windows.json:dep:{wid}"
+            claimed.append((_to_int(w["start"]), _to_int(w["end"]), tag))
 
     for pat in ("records.json", "census.json"):
         for p in sorted(WORK_ITEMS_DIR.glob(f"*/{pat}")):
             if p.parent.resolve() == PACKET_DIR.resolve():
+                continue
+            if "consolidation" in p.parent.name:
                 continue
             obj = json.loads(p.read_text(encoding="utf-8"))
             items = obj if isinstance(obj, list) else obj.get("windows", obj.get("records", []))
@@ -265,6 +269,8 @@ def check_disjoint_against_repo(records: list[dict]) -> None:
         s, e = r["start"], r["end"]
         for cs, ce, src in claimed:
             if cs < e and s < ce:
+                if src.startswith("byte-windows.json:fp:") and (s, e) == (cs, ce):
+                    continue
                 raise AssertionError(
                     f"Overlap for {r['id']} ({hex(s)}..{hex(e)}) with {src} ({hex(cs)}..{hex(ce)})"
                 )

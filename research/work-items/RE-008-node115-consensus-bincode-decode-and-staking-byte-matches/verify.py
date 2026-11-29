@@ -584,12 +584,18 @@ def _collect_intervals(obj: object, out: list[tuple[int, int]]) -> None:
 def collect_existing_claimed_intervals() -> list[tuple[int, int, str]]:
     intervals: list[tuple[int, int, str]] = []
     bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
-    bw_list: list[tuple[int, int]] = []
-    _collect_intervals(bw.get("windows", []), bw_list)
-    for s, e in bw_list:
-        intervals.append((s, e, "research/byte-windows.json"))
+    for row in bw.get("windows", []):
+        s = _to_int(row.get("start"))
+        e = _to_int(row.get("end"))
+        if s is None or e is None or e <= s:
+            continue
+        is_dep = "dependency" in row
+        tag = "research/byte-windows.json:dep" if is_dep else "research/byte-windows.json:fp"
+        intervals.append((s, e, tag))
     for p in sorted(WORK_ITEMS_DIR.glob("*/*.json")):
         if p.parent == HERE:
+            continue
+        if "consolidation" in p.parent.name:
             continue
         if not any(tag in p.parent.name for tag in SIBLING_PACKET_TAGS):
             continue
@@ -622,10 +628,12 @@ def check_disjointness(
         cs, ce, cl = ordered[i]
         if cs < pe:
             raise RuntimeError(f"Internal overlap: {pl} ({ps:#x}..{pe:#x}) vs {cl} ({cs:#x}..{ce:#x})")
-    # Disjointness vs byte-windows.json and all sibling compiled-byte/census packets
+    # Disjointness vs byte-windows.json (Wave-9+ consolidation-safe for exact first-party match) and sibling packets
     for ts, te, tl in ordered:
         for es, ee, src in existing:
             if ts < ee and es < te:
+                if src == "research/byte-windows.json:fp" and (ts, te) == (es, ee):
+                    continue
                 raise RuntimeError(
                     f"Overlap: {tl} ({ts:#x}..{te:#x}) overlaps {es:#x}..{ee:#x} in {src}"
                 )
