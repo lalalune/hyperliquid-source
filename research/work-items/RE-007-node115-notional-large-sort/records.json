@@ -1,0 +1,185 @@
+{
+  "task_id": "RE-007-node115-notional-large-sort",
+  "component_id": "risk",
+  "release": "node #115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_commit": "2da45cb0a761cff6b478e40421699857d87a94df",
+  "fdes": [
+    {
+      "start": "0x36f3280",
+      "end": "0x36f3394",
+      "sha256": "94f3223bb214408831fa1ce966fc79d63ecaf0edbe2ef574ed03c4b0a0b14ba2"
+    },
+    {
+      "start": "0x3e7c1d0",
+      "end": "0x3e7c81e",
+      "sha256": "2c5b7f2c8611a0406e314d124926ea7dfe6f9269d2baaa65c298a200f7c6fc9a"
+    },
+    {
+      "start": "0x426f5a0",
+      "end": "0x426faa9",
+      "sha256": "5173b302218ee550fb8c53da3cc9cd68c0f43dd2d75ec082fb90622b48c19ca4"
+    },
+    {
+      "start": "0x4358680",
+      "end": "0x4358742",
+      "sha256": "8fd03785d5abc139d15cc70f3f20255d82f4af25082f29c4f04ad290ae2f368c"
+    },
+    {
+      "start": "0x439b250",
+      "end": "0x439b791",
+      "sha256": "62f5ef7a7d659408eeb1e1f9b24bcfb2cee6bbc674e454b2a1cffee0ae100d94"
+    }
+  ],
+  "relative_relocations": [
+    {
+      "slot": "0x64ea1d0",
+      "target": "0x426f5a0",
+      "label": "sort helper slot target"
+    }
+  ],
+  "calls": [
+    {
+      "site": "0x36f3327",
+      "target": "0x3e7c1d0",
+      "kind": "direct"
+    },
+    {
+      "site": "0x3e7c343",
+      "slot": "0x64ea1d0",
+      "target": "0x426f5a0",
+      "kind": "indirect-relative"
+    },
+    {
+      "site": "0x3e7c610",
+      "slot": "0x64ea1d0",
+      "target": "0x426f5a0",
+      "kind": "indirect-relative"
+    },
+    {
+      "site": "0x3e7c678",
+      "slot": "0x64ea1d0",
+      "target": "0x426f5a0",
+      "kind": "indirect-relative"
+    },
+    {
+      "site": "0x3e7c806",
+      "slot": "0x64ea1d0",
+      "target": "0x426f5a0",
+      "kind": "indirect-relative"
+    },
+    {
+      "site": "0x426f65b",
+      "target": "0x4358680",
+      "kind": "direct"
+    },
+    {
+      "site": "0x426f868",
+      "slot": "0x64ea1d0",
+      "target": "0x426f5a0",
+      "kind": "indirect-relative"
+    },
+    {
+      "site": "0x426fa38",
+      "target": "0x3e7c1d0",
+      "kind": "direct"
+    },
+    {
+      "site": "0x426fa55",
+      "target": "0x439b250",
+      "kind": "direct"
+    }
+  ],
+  "bytes": [
+    {
+      "address": "0x36f3327",
+      "hex": "e8a48e7800",
+      "label": "large-row helper directly calls 0x3e7c1d0"
+    },
+    {
+      "address": "0x3e7c343",
+      "hex": "ff1587de6602",
+      "label": "first indirect call through the sort helper slot"
+    },
+    {
+      "address": "0x3e7c610",
+      "hex": "ff15badb6602",
+      "label": "second indirect call through the sort helper slot"
+    },
+    {
+      "address": "0x3e7c678",
+      "hex": "ff1552db6602",
+      "label": "third indirect call through the sort helper slot"
+    },
+    {
+      "address": "0x3e7c806",
+      "hex": "ff15c4d96602",
+      "label": "fourth indirect call through the sort helper slot"
+    },
+    {
+      "address": "0x3e7c390",
+      "hex": "4c8b1f4c8b77204d39de",
+      "label": "two adjacent first-qword loads and comparison"
+    },
+    {
+      "address": "0x3e7c39d",
+      "hex": "724a",
+      "label": "initial strict-descending branch"
+    },
+    {
+      "address": "0x3e7c3d0",
+      "hex": "4d89ca4d8b084d39d1726248ffc049",
+      "label": "ascending-run comparison and strict-less stop"
+    },
+    {
+      "address": "0x3e7c410",
+      "hex": "4d89ca4d8b084d39d1732248ffc049",
+      "label": "descending-run comparison and greater-or-equal stop"
+    },
+    {
+      "address": "0x3e7c480",
+      "hex": "0f1046f00f104ff00f114ef00f1147f00f10060f100f0f110e0f11074883c6204883c7e049ffc875d70f1f8000",
+      "label": "32-byte row reversal swap loop"
+    },
+    {
+      "address": "0x3e7c700",
+      "hex": "4531c0493b75e0400f92c7410f93c0480f42d10f1002",
+      "label": "backward merge comparison flags and selection"
+    },
+    {
+      "address": "0x3e7c760",
+      "hex": "4889f2498b4d0031c031f6483b0a0f92c1400f93c64889d7490f42fd0f10070f104f10",
+      "label": "forward merge comparison flags and selection"
+    },
+    {
+      "address": "0x426f65b",
+      "hex": "e820900e00",
+      "label": "resolved sort subhelper calls 0x4358680"
+    },
+    {
+      "address": "0x426f868",
+      "hex": "ff1562a92702",
+      "label": "sort subhelper recursive/indirect call slot"
+    },
+    {
+      "address": "0x426fa38",
+      "hex": "e893c7c0ff",
+      "label": "sort subhelper directly calls 0x3e7c1d0"
+    },
+    {
+      "address": "0x426fa55",
+      "hex": "e8f6b71200",
+      "label": "resolved sort subhelper calls 0x439b250"
+    },
+    {
+      "address": "0x4358707",
+      "hex": "498b06488b0b4839c80f92c2498b374839f00f92c030d048",
+      "label": "nested helper compares first qwords of selected rows"
+    },
+    {
+      "address": "0x439b2d3",
+      "hex": "4e8b5c1f404e8b34074e8b14174d39d64989cf4c0f42f84e3b1c0f4c0f42fa480f42d04e8d0407480f42c14d39d6490f43c8490f",
+      "label": "nested helper reads row qwords and compares them"
+    }
+  ]
+}

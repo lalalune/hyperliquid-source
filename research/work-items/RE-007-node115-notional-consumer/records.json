@@ -1,0 +1,39 @@
+{
+  "task_id": "RE-007-node115-notional-consumer",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "coordinate_system": "original ELF virtual address",
+  "fdes": [
+    {"start": "0x4473d10", "end": "0x44770e5", "sha256": "31333cd99fd618320ec49b1d8ade330be707c538f05f7f2bc8e63752896ac6fc"},
+    {"start": "0x3cc5d00", "end": "0x3cc5ee1", "sha256": "c93da86d7e74961787c87a41b80224cb12bbc49e09e1617b4e9e1ef16432f0c0"},
+    {"start": "0x436d240", "end": "0x436d2f2", "sha256": "9ac897c32350f6b7094065f6df51d7ae9c46c2ddd7efeb4ae8b0c863ac6e4386"},
+    {"start": "0x36f3280", "end": "0x36f3394", "sha256": "94f3223bb214408831fa1ce966fc79d63ecaf0edbe2ef574ed03c4b0a0b14ba2"},
+    {"start": "0x3892060", "end": "0x38921e0", "sha256": "6066d5eb7e92c30545ecf3f4e2272afe3fce6fdbce50bd5faa8175b4744dc556"}
+  ],
+  "bytes": [
+    {"address": "0x4474a92", "hex": "e8d93994ff", "label": "producer call"},
+    {"address": "0x4474a9f", "hex": "4889dee8591285ff", "label": "consumer argument and call"},
+    {"address": "0x3cc5d11", "hex": "4c8b76084c8b6610", "label": "descriptor pointer and row count loads"},
+    {"address": "0x3cc5d23", "hex": "4983fc02", "label": "two-row ordering gate"},
+    {"address": "0x3cc5d6d", "hex": "4983fc15", "label": "twenty-one-row helper gate"},
+    {"address": "0x3cc5e4c", "hex": "4883f940", "label": "sixty-four-row builder gate"},
+    {"address": "0x3cc5e95", "hex": "488d5424084c89f74c89e6ff15e2338202", "label": "large-sort helper slot call"},
+    {"address": "0x436d296", "hex": "488b08", "label": "small-sort current key load"},
+    {"address": "0x436d299", "hex": "483b48e0", "label": "small-sort adjacent key comparison"},
+    {"address": "0x436d29d", "hex": "73ea", "label": "unsigned no-shift branch"},
+    {"address": "0x436d2dd", "hex": "4d8d41e04a3b", "label": "previous-row key comparison setup"},
+    {"address": "0x436d2e1", "hex": "4a3b4c0fc04d89c172d5", "label": "unsigned backward compare and row shift branch"},
+    {"address": "0x36f32cc", "hex": "49c1e405", "label": "large-sort row stride of thirty-two bytes"},
+    {"address": "0x36f3327", "hex": "e8a48e7800", "label": "large-sort nested helper call"},
+    {"address": "0x38920a7", "hex": "bf70010000", "label": "large-count one-row allocation size"},
+    {"address": "0x3892118", "hex": "e8b32acbff", "label": "small-count object builder call"}
+  ],
+  "relative_relocations": [
+    {"slot": "0x64e9288", "target": "0x36f3280", "label": "consumer's large-sort helper"},
+    {"slot": "0x64e9498", "target": "0x3701c60", "label": "builder's additional large-count helper"}
+  ],
+  "limitations": [
+    "The large-sort comparator closure at 0x3e7c1d0 is not semantically closed.",
+    "Equal-key handling, source-level type, output ownership and downstream risk effect remain unknown.",
+    "Static evidence only; no captured code execution or emulation."
+  ]
+}
