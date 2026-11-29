@@ -112,9 +112,9 @@ impl DbHome {
     /// Exact 3-stage latest-checkpoint loader proven in `db/src/db_home.rs:21:24`
     /// (`0x4468e30`, `0x25d3f20`, `0x59ffa30`):
     /// 1. Verifies `<db_home>/checkpoint` exists (`"checkpoint outer dir does not exist ..."`).
-    /// 2. Parses unsigned decimal heights with an optional leading plus, then
-    ///    renders canonical decimal paths. An empty height list produces
-    ///    `"no checkpoints to load: ..."`.
+    /// 2. Scans directories and parses unsigned decimal heights with an optional
+    ///    leading plus, then renders canonical decimal paths. An empty height list
+    ///    produces `"no checkpoints to load: ..."`.
     /// 3. Sorts descending by height and requires a regular global or EVM completion
     ///    marker plus any supplied `required_subdir`. If none qualify, returns
     ///    `"unable to load any current checkpoint from ..."`.
@@ -144,8 +144,11 @@ impl DbHome {
             return Err(LoadLatestCheckpointError::OuterDirDoesNotExist { dir: outer });
         }
         let mut parsed = Vec::new();
-        for entry in fs::read_dir(&outer).map_err(LoadLatestCheckpointError::Io)? {
-            let entry = entry.map_err(LoadLatestCheckpointError::Io)?;
+        let entries = fs::read_dir(&outer).map_err(LoadLatestCheckpointError::Io)?;
+        for entry in entries.filter_map(Result::ok) {
+            if !entry.path().is_dir() {
+                continue;
+            }
             let name = entry.file_name();
             let Some(name_str) = name.to_str() else {
                 continue;

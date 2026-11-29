@@ -7,8 +7,11 @@ license = "MIT"
 publish = false
 
 [dependencies]
+l1-shared = { path = "../l1-shared" }
+node115-checkpoint-clock-text = { path = "../node115-checkpoint-clock-text" }
 node115-client-block-success = { path = "../node115-client-block-success" }
 node115-lz4-decode = { path = "../node115-lz4-decode" }
+node115-tcp-stream-frame-lz4 = { path = "../node115-tcp-stream-frame-lz4" }
 
 [dev-dependencies]
 node115-lz4-literal-encoder = { path = "../node115-lz4-literal-encoder" }

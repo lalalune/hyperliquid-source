@@ -3,6 +3,29 @@
 version = 4
 
 [[package]]
+name = "l1-shared"
+version = "0.1.0"
+dependencies = [
+ "node115-agent-erase-state",
+ "node115-daycount-date",
+]
+
+[[package]]
+name = "node115-agent-erase-state"
+version = "0.1.0"
+dependencies = [
+ "node115-daycount-date",
+]
+
+[[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
+
+[[package]]
 name = "node115-client-block-success"
 version = "0.1.0"
 dependencies = [
@@ -11,6 +34,10 @@ dependencies = [
  "node115-u32-varint",
  "node115-u64-reader-state",
 ]
+
+[[package]]
+name = "node115-date-time-display"
+version = "0.1.0"
 
 [[package]]
 name = "node115-daycount-date"
@@ -28,13 +55,32 @@ version = "0.1.0"
 name = "node115-replay-completed-payload"
 version = "0.1.0"
 dependencies = [
+ "l1-shared",
+ "node115-checkpoint-clock-text",
  "node115-client-block-success",
  "node115-lz4-decode",
  "node115-lz4-literal-encoder",
+ "node115-tcp-stream-frame-lz4",
 ]
 
 [[package]]
 name = "node115-signed-scalar"
+version = "0.1.0"
+
+[[package]]
+name = "node115-tcp-frame-plan"
+version = "0.1.0"
+
+[[package]]
+name = "node115-tcp-stream-frame-lz4"
+version = "0.1.0"
+dependencies = [
+ "node115-lz4-decode",
+ "node115-tcp-frame-plan",
+]
+
+[[package]]
+name = "node115-time-producer"
 version = "0.1.0"
 
 [[package]]

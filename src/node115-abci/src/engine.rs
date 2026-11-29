@@ -18,6 +18,7 @@ use node115_abci_checkpoint_replay_fixture::{
 pub use node115_chain_name_codec::ChainName;
 use node115_digest_reference_handoff::{Digest, Registry, ReplayHandoff, replay_handoff};
 
+use crate::abci_hash::{EncodeError, ReductionRow, compute_reduction_tree_root};
 use crate::hash_signature_tracker::{HashSignatureTracker, RecordVoteResult};
 use crate::state::{AbciState, ApplyBlockPreconditionError};
 
@@ -53,6 +54,19 @@ pub struct EngineBlockReport {
     pub quorum_sink_lines: Vec<String>,
     pub handoff: ReplayHandoff,
     pub local_root: Option<(RootProvenance, SelectorTrace)>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RestoredRootReport {
+    pub height: u64,
+    pub digest: Digest,
+    pub selector: SelectorTrace,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum RestoredRootError {
+    ReplayAlreadyStarted,
+    Encode(EncodeError),
 }
 
 /// Cohesive offline ABCI engine uniting `AbciState`, `HashSignatureTracker` (`S + 0x3e50`),
@@ -128,28 +142,57 @@ impl AbciEngine {
     where
         F: FnMut(&mut RootSelectorCell, usize) -> u64,
     {
+        self.apply_block_with_root_source(
+            block,
+            support,
+            registry,
+            registry_context,
+            |_| block.synthetic_local_root,
+            fallback_cpuid,
+        )
+    }
+
+    /// Apply a local fixture block with a deferred source for its reconstructed root.
+    /// The source sees the updated state only on the post-comparison cadence path.
+    pub fn apply_block_with_root_source<F, R>(
+        &mut self,
+        block: &EngineBlock,
+        support: &SupportContext,
+        registry: &Registry,
+        registry_context: u64,
+        root_source: R,
+        fallback_cpuid: F,
+    ) -> Result<EngineBlockReport, BlockAdmissionError>
+    where
+        F: FnMut(&mut RootSelectorCell, usize) -> u64,
+        R: FnOnce(&AbciState) -> Option<Digest>,
+    {
         self.apply_block_with_history_pruning(
             block,
             support,
             registry,
             registry_context,
             None,
+            root_source,
             fallback_cpuid,
         )
         .map(|(report, _)| report)
     }
 
-    fn apply_block_with_history_pruning<F>(
+    #[allow(clippy::too_many_arguments)]
+    fn apply_block_with_history_pruning<F, R>(
         &mut self,
         block: &EngineBlock,
         support: &SupportContext,
         registry: &Registry,
         registry_context: u64,
         prune_watermark: Option<u64>,
+        root_source: R,
         fallback_cpuid: F,
     ) -> Result<(EngineBlockReport, usize), BlockAdmissionError>
     where
         F: FnMut(&mut RootSelectorCell, usize) -> u64,
+        R: FnOnce(&AbciState) -> Option<Digest>,
     {
         if block.new_round <= block.prev_round {
             return Err(BlockAdmissionError::NonAdvancingRound {
@@ -191,19 +234,20 @@ impl AbciEngine {
         // 4. Sink-before-comparison (`0x5a05c14..0x5a05e3c`) BEFORE `0x5a07ec0`
         let handoff = replay_handoff(&rows, &self.local_raw_history);
 
-        // The native history split precedes the successor root write (0x5a05ee3 -> 0x5a05fc9).
-        let evicted = prune_watermark.map_or(0, |base| self.prune_local_history_through(base));
+        // The native history split precedes the successor root write (0x5a05ee3 -> 0x5a05fc9),
+        // and stops immediately if the comparison prefix ended on a mismatch.
+        let comparison_completed = !handoff.has_mismatch();
+        let evicted = if comparison_completed {
+            prune_watermark.map_or(0, |base| self.prune_local_history_through(base))
+        } else {
+            0
+        };
 
         // 5. Post-comparison local root production (`0x5a05fc9 -> 0x5a07ec0 -> 0x5a03fa0`)
         let post_height = self.state.height();
-        let local_root = if self.root_cadence_matches(post_height) {
-            if let Some(digest) = block.synthetic_local_root {
-                let trace = select_root_impl(
-                    &mut self.selector_cell,
-                    |cell, _| cell.words[0],
-                    fallback_cpuid,
-                );
-                self.local_raw_history.insert(post_height, digest);
+        let local_root = if comparison_completed && self.root_cadence_matches(post_height) {
+            if let Some(digest) = root_source(&self.state) {
+                let trace = self.select_and_record_root(post_height, digest, fallback_cpuid);
                 Some((
                     RootProvenance::LocalPostComparison {
                         height: post_height,
@@ -228,6 +272,50 @@ impl AbciEngine {
             local_root,
         };
         Ok((report, evicted))
+    }
+
+    /// Compute and retain the fixture's reconstructed H root before first replay.
+    pub fn record_restored_root<F>(
+        &mut self,
+        rows: &[ReductionRow],
+        fallback_cpuid: F,
+    ) -> Result<Option<RestoredRootReport>, RestoredRootError>
+    where
+        F: FnMut(&mut RootSelectorCell, usize) -> u64,
+    {
+        let height = self.state.height();
+        let start = self.state.inner.replay_initializer;
+        if height != start.initial_height || self.state.round() != start.initial_round {
+            return Err(RestoredRootError::ReplayAlreadyStarted);
+        }
+        if !self.root_cadence_matches(height) {
+            return Ok(None);
+        }
+        let digest = compute_reduction_tree_root(rows).map_err(RestoredRootError::Encode)?;
+        let selector = self.select_and_record_root(height, digest, fallback_cpuid);
+        Ok(Some(RestoredRootReport {
+            height,
+            digest,
+            selector,
+        }))
+    }
+
+    fn select_and_record_root<F>(
+        &mut self,
+        height: u64,
+        digest: Digest,
+        fallback_cpuid: F,
+    ) -> SelectorTrace
+    where
+        F: FnMut(&mut RootSelectorCell, usize) -> u64,
+    {
+        let trace = select_root_impl(
+            &mut self.selector_cell,
+            |cell, _| cell.words[0],
+            fallback_cpuid,
+        );
+        self.local_raw_history.insert(height, digest);
+        trace
     }
 
     /// Prune `local_raw_history` (`ctx + 0x400`) via `BTreeMap::split_off(&watermark.saturating_add(1))`
@@ -310,18 +398,58 @@ impl AbciEngine {
                 registry,
                 registry_context,
                 input.prune_watermark,
+                |_| input.block.synthetic_local_root,
                 fallback_cpuid,
             )
             .map_err(ApplyBlockPipelineError::Admission)?;
         stages.push(ApplyBlockStage::UpdateDigestQuorum);
         stages.push(ApplyBlockStage::VerifyStateRoot);
-        stages.push(ApplyBlockStage::PruneHistory);
+        if !report.handoff.has_mismatch() {
+            stages.push(ApplyBlockStage::PruneHistory);
+        }
 
         Ok(ApplyBlockPipelineReport {
             stages,
             engine_report: report,
             pruned_history_entries: evicted,
         })
+    }
+
+    /// Apply offline prepared rows, deriving the converted payload count from the rows.
+    /// `input.payload_actions` is the legacy count for the index-only fixture entry point.
+    #[allow(clippy::too_many_arguments)]
+    pub fn apply_block_pipeline_with_rows<T, FBegin, FAction, FEnd, FCpuid>(
+        &mut self,
+        input: &ApplyBlockPipelineInput<'_>,
+        prepared_rows: &[T],
+        support: &SupportContext,
+        registry: &Registry,
+        registry_context: u64,
+        on_begin_block: FBegin,
+        mut on_action: FAction,
+        on_end_block: FEnd,
+        fallback_cpuid: FCpuid,
+    ) -> Result<ApplyBlockPipelineReport, ApplyBlockPipelineError>
+    where
+        FBegin: FnMut(u64),
+        FAction: FnMut(usize, &T),
+        FEnd: FnMut(u64),
+        FCpuid: FnMut(&mut RootSelectorCell, usize) -> u64,
+    {
+        let row_input = ApplyBlockPipelineInput {
+            payload_actions: prepared_rows.len() as u64,
+            ..input.clone()
+        };
+        self.apply_block_pipeline(
+            &row_input,
+            support,
+            registry,
+            registry_context,
+            on_begin_block,
+            |index| on_action(index, &prepared_rows[index]),
+            on_end_block,
+            fallback_cpuid,
+        )
     }
 }
 
@@ -406,6 +534,34 @@ pub fn build_daily_evm_tar_command(
     Some(cmd)
 }
 
+/// Read-only decision after successful EVM tar creation and destination preparation.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DailyEvmArchiveCompletion {
+    /// A regular final archive remains in place.
+    KeepFinal { remove_temporary: bool },
+    /// The regular temporary file is eligible for the native move helper.
+    PromoteTemporary,
+    /// Neither path identifies a regular archive file.
+    NoArchive,
+}
+
+/// Classify the existing paths at the post-tar decision (`0x38c4cdf..0x38c4d55`).
+/// This does not run tar or prepare, unlink or move any path.
+pub fn plan_daily_evm_archive_completion(
+    temporary: &Path,
+    final_archive: &Path,
+) -> DailyEvmArchiveCompletion {
+    if final_archive.is_file() {
+        DailyEvmArchiveCompletion::KeepFinal {
+            remove_temporary: temporary.is_file(),
+        }
+    } else if temporary.is_file() {
+        DailyEvmArchiveCompletion::PromoteTemporary
+    } else {
+        DailyEvmArchiveCompletion::NoArchive
+    }
+}
+
 /// Return the path of the `TAR_COMPLETE` marker for a daily archive directory.
 pub fn tar_complete_marker_path(dir: &Path) -> PathBuf {
     dir.join(TAR_COMPLETE_MARKER)
@@ -428,7 +584,7 @@ pub fn daily_evm_checkpoint_tar_path(
 /// Classification of an EVM checkpoint directory by `0x3d5dca0` (`l1/src/abci/engine.rs:557`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EvmCheckpointFilterOutcome {
-    /// Directory contains `MARKED_FOR_DELETION`; skipped from active filter (`0x3d5ddaa`).
+    /// Regular `MARKED_FOR_DELETION` file bypasses the height checks (`0x3d5ddaa`).
     SkippedMarkedForDeletion,
     /// Height `< min_expected`; flagged as `"straggler evm state checkpoint"` (`0x3d5ddf1..0x3d5de14`) and dropped.
     DroppedStraggler,
@@ -446,7 +602,7 @@ pub fn classify_evm_checkpoint_entry(
     upper_exclusive: u64,
     max_inclusive: u64,
 ) -> EvmCheckpointFilterOutcome {
-    if checkpoint_dir.join(MARKED_FOR_DELETION_MARKER).exists() {
+    if checkpoint_dir.join(MARKED_FOR_DELETION_MARKER).is_file() {
         return EvmCheckpointFilterOutcome::SkippedMarkedForDeletion;
     }
     if height < min_expected {

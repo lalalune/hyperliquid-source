@@ -30,3 +30,18 @@ overflow check first. The [retained range cases](../../research/work-items/RE-01
 and the [branch table](../../research/work-items/RE-011-evm-fee-history-115/branches.tsv)
 record the distinction. The error here is the reconstructed crate's result;
 the RPC wire error representation is a separate boundary.
+
+### Fee history result
+
+The loopback node's `/evm` handler uses `FeeHistoryResult` for the inner
+`eth_feeHistory` result. On node #115, the success serializer at ELF VA
+`0x22e0850` always emits `gasUsedRatio` and `oldestBlock`. Three empty vectors
+are omitted independently; an absent reward differs from a present empty
+reward. The existing [branch and field evidence](../../research/work-items/RE-011-evm-fee-history-115/field-gates.tsv)
+and [literal references](../../research/work-items/RE-011-evm-fee-history-115/literals.json)
+identify the guards and order. The [public Alloy representation](https://github.com/alloy-rs/alloy/blob/59174912873b337ea5868c295cefa70997596f29/crates/rpc-types-eth/src/fee.rs)
+provides an independently inspectable reference for the logical types and JSON
+quantities. The Rust result type accepts collected values and imposes no target
+memory layout. The loopback engine still supplies its existing sample fee and
+ratio; a real history source, parameter decoding, and byte-identical formatting
+of all floating-point values remain outside this result serializer.

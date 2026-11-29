@@ -532,6 +532,36 @@ fn lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check() {
 }
 
 #[test]
+fn checkpoint_restore_accepts_json_spacing_around_colons() {
+    use node115_abci::lt_hash::LtHashes;
+    use node115_abci::state::AbciCheckpointBundle;
+
+    let dir = unique_tmp("ckpt-bundle-json-layout");
+    let mut lt_hashes = LtHashes::new();
+    lt_hashes.accounts_hash.mix_in(b"observed account");
+    let bundle = AbciCheckpointBundle {
+        height: 9_999,
+        round: 500,
+        hardfork_version: 115,
+        hardfork_height: Some(20_000),
+        lt_hashes,
+    };
+    bundle.save_to_checkpoint_dir(&dir).unwrap();
+    let loaded = {
+        fs::write(
+            dir.join("abci_state_meta.json"),
+            "{\n  \"round\" \t: 500,\n  \"hardfork_version\" : 115,\n  \"height\" \n:9999,\n  \"hardfork_height\" : 20000\n}\n",
+        ).unwrap();
+        let lt_path = dir.join("lt_hashes.json");
+        let hashes = fs::read_to_string(&lt_path).unwrap().replace("\":", "\" \t: ");
+        fs::write(lt_path, hashes).unwrap();
+        AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115)
+    };
+    fs::remove_dir_all(&dir).unwrap();
+    assert_eq!(loaded.unwrap(), bundle);
+}
+
+#[test]
 fn snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline() {
     use node115_abci::engine::{
         ApplyBlockPipelineError, ApplyBlockPipelineInput, ApplyBlockStage,
@@ -776,4 +806,154 @@ fn restored_compact_timer_fixture_checks_layout_height_and_delay() {
         let delay = RestoredTimerDelay::from_compact_checkpoint(&state, 0).unwrap();
         assert_eq!(delay.nanos(), nanos);
     }
+}
+
+#[test]
+fn evm_deletion_marker_requires_regular_file_before_bypassing_height_checks() {
+    use node115_abci::engine::{
+        EvmCheckpointFilterOutcome, MARKED_FOR_DELETION_MARKER, classify_evm_checkpoint_entry,
+    };
+
+    let dir = unique_tmp("deletion-marker");
+    let marker = dir.join(MARKED_FOR_DELETION_MARKER);
+    std::fs::create_dir_all(&marker).unwrap();
+    let outcomes = |height| classify_evm_checkpoint_entry(&dir, height, 150, 300, 250);
+    let directory_results = [149, 150, 250, 251, 300].map(outcomes);
+
+    std::fs::remove_dir(&marker).unwrap();
+    std::fs::write(&marker, b"").unwrap();
+    let file_results = [149, 150, 250, 251, 300].map(outcomes);
+    std::fs::remove_dir_all(&dir).unwrap();
+
+    assert_eq!(
+        directory_results,
+        [
+            EvmCheckpointFilterOutcome::DroppedStraggler,
+            EvmCheckpointFilterOutcome::Retained,
+            EvmCheckpointFilterOutcome::Retained,
+            EvmCheckpointFilterOutcome::DroppedOutOfWindow,
+            EvmCheckpointFilterOutcome::DroppedOutOfWindow,
+        ],
+    );
+    assert_eq!(
+        file_results,
+        [EvmCheckpointFilterOutcome::SkippedMarkedForDeletion; 5],
+    );
+}
+
+#[test]
+fn daily_evm_archive_completion_prefers_final_regular_file() {
+    use node115_abci::engine::{DailyEvmArchiveCompletion, plan_daily_evm_archive_completion};
+
+    let dir = unique_tmp("archive-completion");
+    std::fs::create_dir_all(&dir).unwrap();
+    let temporary = dir.join("temporary.tar");
+    let final_archive = dir.join("final.tar");
+    let plan = || plan_daily_evm_archive_completion(&temporary, &final_archive);
+
+    assert_eq!(plan(), DailyEvmArchiveCompletion::NoArchive);
+    std::fs::write(&temporary, b"temporary contents").unwrap();
+    assert_eq!(plan(), DailyEvmArchiveCompletion::PromoteTemporary);
+    std::fs::create_dir(&final_archive).unwrap();
+    assert_eq!(plan(), DailyEvmArchiveCompletion::PromoteTemporary);
+    std::fs::remove_dir(&final_archive).unwrap();
+
+    std::fs::write(&final_archive, b"finished contents").unwrap();
+    assert_eq!(
+        plan(),
+        DailyEvmArchiveCompletion::KeepFinal { remove_temporary: true },
+    );
+    assert_eq!(std::fs::read(&temporary).unwrap(), b"temporary contents");
+    assert_eq!(std::fs::read(&final_archive).unwrap(), b"finished contents");
+
+    std::fs::remove_file(&temporary).unwrap();
+    assert_eq!(
+        plan(),
+        DailyEvmArchiveCompletion::KeepFinal { remove_temporary: false },
+    );
+    std::fs::create_dir(&temporary).unwrap();
+    assert_eq!(
+        plan(),
+        DailyEvmArchiveCompletion::KeepFinal { remove_temporary: false },
+    );
+    std::fs::remove_file(&final_archive).unwrap();
+    assert_eq!(plan(), DailyEvmArchiveCompletion::NoArchive);
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard() {
+    use node115_abci::engine::{ApplyBlockPipelineError, ApplyBlockPipelineInput};
+    use node115_abci::state::{ApplyBlockPreconditionError, REQUIRED_FEATURE_VERSION};
+
+    let dir = unique_tmp("prepared-row-replay");
+    let checkpoint = dir.join("9999");
+    fs::create_dir_all(&checkpoint).unwrap();
+    fs::write(checkpoint.join("CHECKPOINT_COMPLETE"), b"").unwrap();
+    let restored = restore_checkpoint(&dir, 9_999, 9_999, 500, 4).unwrap();
+    fs::remove_dir_all(&dir).unwrap();
+    let mut engine = AbciEngine::new(AbciState::new(restored, 0, None));
+    let (support, registry, reg_ctx) = sample_support_and_registry();
+    let block = EngineBlock {
+        prev_round: 500,
+        new_round: 501,
+        expected_loader_seq: 5,
+        expected_copied_round: 500,
+        external_votes: vec![],
+        timer_eligible_heights: vec![],
+        synthetic_local_root: None,
+    };
+    let mut input = ApplyBlockPipelineInput {
+        block: &block,
+        state_time: (10, 20),
+        block_parent_time: (10, 20),
+        header_actions: 3,
+        payload_actions: 3,
+        feature_version: REQUIRED_FEATURE_VERSION,
+        prune_watermark: None,
+    };
+    let rows = ["fixture-a", "fixture-b"];
+    assert_eq!(
+        engine.apply_block_pipeline_with_rows(
+            &input,
+            &rows,
+            &support,
+            &registry,
+            reg_ctx,
+            |_| panic!("begin before count mismatch"),
+            |_, _| panic!("row dispatched before count mismatch"),
+            |_| panic!("end before count mismatch"),
+            |_, _| panic!("selector entered before count mismatch"),
+        ),
+        Err(ApplyBlockPipelineError::Precondition(
+            ApplyBlockPreconditionError::ActionCountMismatch {
+                header_actions: 3,
+                payload_actions: 2,
+            },
+        )),
+    );
+    assert_eq!(engine.state.height(), 9_999);
+    assert_eq!(engine.state.round(), 500);
+
+    let trace = std::cell::RefCell::new(Vec::new());
+    input.header_actions = 2;
+    let report = engine
+        .apply_block_pipeline_with_rows(
+            &input,
+            &rows,
+            &support,
+            &registry,
+            reg_ctx,
+            |height| trace.borrow_mut().push(format!("begin:{height}")),
+            |index, row| trace.borrow_mut().push(format!("{index}:{row}")),
+            |height| trace.borrow_mut().push(format!("end:{height}")),
+            |_, _| panic!("no candidate local root supplied"),
+        )
+        .unwrap();
+    assert_eq!(
+        trace.into_inner(),
+        ["begin:10000", "0:fixture-a", "1:fixture-b", "end:10000"],
+    );
+    assert_eq!(report.engine_report.height, 10_000);
+    assert_eq!(report.engine_report.round, 501);
 }
