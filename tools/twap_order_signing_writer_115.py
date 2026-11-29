@@ -106,7 +106,7 @@ def verify(data: bytes, check_identity: bool = True) -> dict:
         0x3C20FB0: "458b6648",       # u32 at action +0x48
         0x3C20FB4: "450fb66e4c",     # byte at +0x4c
         0x3C20FB9: "410fb6464d",     # byte at +0x4d
-        0x3C20FC2: "498b7638498b4640",  # pointer/length at +0x38/+0x40
+        0x3C20FC2: "498b7638498b4640",  # u64 quantity / u64 m at +0x38/+0x40
         0x3C20FCF: "410fb6464e",     # byte at +0x4e
         0x3C20FC6: "498b4640",       # qword at action +0x40, later encoded as `m`
         0x3C21473: "458b6e48410fb65e4c410fb6464d",
@@ -187,12 +187,12 @@ def verify(data: bytes, check_identity: bool = True) -> dict:
                           "arm": hex(arm), "writer": "0x3c20f20"},
         "signing_writer": hex(0x3C20F20),
         "action_wire_writer": hex(0x3C213C0),
-        "field_offsets": {"s_input_ptr": "0x38", "m": "0x40",
+        "field_offsets": {"s_quantity_u64": "0x38", "m": "0x40",
                           "a": "0x48", "b": "0x4c", "r": "0x4d",
                           "t": "0x4e"},
         "signing_writer_map_key_order": ["a", "b", "s", "r", "m", "t", "details"],
         "details_calls": {"signing": "0x3c4b7f0", "action_wire": "0x3c4baf0"},
-        "claim_limit": "static field loads, labels, call edges and FDE identities only; no value execution, full details reconstruction, signing preimage, digest or runtime equivalence claim",
+        "claim_limit": "static verifier checks field loads, labels, call edges and FDE identities; companion offline interpreter covers three synthetic details-absent vectors only, not present details, runtime reachability or whole-component equivalence",
     }
 
 

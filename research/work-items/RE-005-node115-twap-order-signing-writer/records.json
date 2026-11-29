@@ -1,6 +1,20 @@
 {
   "action_wire_writer": "0x3c213c0",
-  "claim_limit": "static field loads, labels, call edges and FDE identities only; no value execution, full details reconstruction, signing preimage, digest or runtime equivalence claim",
+  "offline_emulation": {
+    "command": "python3 tools/twap_order_signing_preimage_115.py --verify",
+    "entry": "0x36aa9a0",
+    "fixed_original_helper_closure": [
+      "0x167e9d0", "0x1686260", "0x36b1600", "0x3c20f20", "0x3d34470",
+      "0x3d4f6d0", "0x3d517e0", "0x3d51f40", "0x3d520d0", "0x3d52310",
+      "0x4199640", "0x41c57f0", "0x41c6110", "0x43bd550", "0x43bd910",
+      "0x471b870", "0x5c43040", "0x5c449c0"
+    ],
+    "output": "original Keccak update/final/permutation bytes; digest cross-checked with an independent Python Keccak implementation",
+    "process_execution": false,
+    "scope": "three synthetic twapOrder map cases; details absent",
+    "vectors": "twap_order_signing_vectors.json"
+  },
+  "claim_limit": "static field loads, labels, call edges and FDE identities; companion offline interpreter covers three synthetic details-absent vectors only, not present details, runtime reachability or whole-component equivalence",
   "details_calls": {
     "action_wire": "0x3c4baf0",
     "signing": "0x3c4b7f0"
@@ -36,7 +50,7 @@
     "b": "0x4c",
     "m": "0x40",
     "r": "0x4d",
-    "s_input_ptr": "0x38",
+    "s_quantity_u64": "0x38",
     "t": "0x4e"
   },
   "signing_route": {
