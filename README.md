@@ -16,7 +16,7 @@ an integrated, runnable node remains in progress.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**301 active Rust implementation areas · 265 top-level Cargo manifests · 5711 #115 research work items.**
+**301 active Rust implementation areas · 265 top-level Cargo manifests · 5712 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -36,10 +36,10 @@ These inventory counts describe available work, not completed components.
 | Whole-ELF bytes compared | 12,259,240/105,896,032 | 11.57668% |
 | Whole-ELF bytes raw-equal | 11,436,660/105,896,032 | 10.79989% |
 | First-party .text bytes compared | 1,178,048/83,719,936 | 1.40713% |
-| Compared windows vs. `.eh_frame_hdr` unwind starts | 19,130/135,313 | 14.13759% |
+| Indexed unwind starts with a comparison window at the same address | 19,117/135,313 | 14.12798% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 301/301 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256` | 5,589/5,711 | 97.86% |
+| Research work items with top-level `MANIFEST.sha256` | 5,590/5,712 | 97.86% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
