@@ -65,6 +65,7 @@ pub struct AbciEngine {
     pub quorum_sink_log: Vec<String>,
     pub selector_cell: RootSelectorCell,
     pub seal_target: Option<u64>,
+    root_context_mode: u32,
 }
 
 impl AbciEngine {
@@ -76,10 +77,20 @@ impl AbciEngine {
             quorum_sink_log: Vec::new(),
             selector_cell: RootSelectorCell::default(),
             seal_target: None,
+            root_context_mode: 0,
         }
     }
 
+    /// Use the supplied offline context mode for the #115 post-comparison root gate.
+    pub fn with_root_context_mode(mut self, context_mode: u32) -> Self {
+        self.root_context_mode = context_mode;
+        self
+    }
+
     pub fn root_cadence_matches(&self, height: u64) -> bool {
+        if self.root_context_mode == 2 {
+            return false;
+        }
         if height.is_multiple_of(DEFAULT_ROOT_CADENCE_MODULUS) {
             return true;
         }
@@ -90,6 +101,22 @@ impl AbciEngine {
             && height.is_multiple_of(self.state.periodic_root_cadence)
     }
 
+    fn validate_replay_pair(&self, block: &EngineBlock) -> Result<(), BlockAdmissionError> {
+        if self.state.inner.loader_seq != block.expected_loader_seq {
+            return Err(BlockAdmissionError::LoaderSeqMismatch {
+                state_seq: self.state.inner.loader_seq,
+                block_seq: block.expected_loader_seq,
+            });
+        }
+        if self.state.inner.copied_round != block.expected_copied_round {
+            return Err(BlockAdmissionError::CopiedRoundMismatch {
+                state_copied: self.state.inner.copied_round,
+                block_copied: block.expected_copied_round,
+            });
+        }
+        Ok(())
+    }
+
     pub fn apply_block<F>(
         &mut self,
         block: &EngineBlock,
@@ -98,6 +125,29 @@ impl AbciEngine {
         registry_context: u64,
         fallback_cpuid: F,
     ) -> Result<EngineBlockReport, BlockAdmissionError>
+    where
+        F: FnMut(&mut RootSelectorCell, usize) -> u64,
+    {
+        self.apply_block_with_history_pruning(
+            block,
+            support,
+            registry,
+            registry_context,
+            None,
+            fallback_cpuid,
+        )
+        .map(|(report, _)| report)
+    }
+
+    fn apply_block_with_history_pruning<F>(
+        &mut self,
+        block: &EngineBlock,
+        support: &SupportContext,
+        registry: &Registry,
+        registry_context: u64,
+        prune_watermark: Option<u64>,
+        fallback_cpuid: F,
+    ) -> Result<(EngineBlockReport, usize), BlockAdmissionError>
     where
         F: FnMut(&mut RootSelectorCell, usize) -> u64,
     {
@@ -113,18 +163,7 @@ impl AbciEngine {
                 block_prev_round: block.prev_round,
             });
         }
-        if self.state.inner.loader_seq != block.expected_loader_seq {
-            return Err(BlockAdmissionError::LoaderSeqMismatch {
-                state_seq: self.state.inner.loader_seq,
-                block_seq: block.expected_loader_seq,
-            });
-        }
-        if self.state.inner.copied_round != block.expected_copied_round {
-            return Err(BlockAdmissionError::CopiedRoundMismatch {
-                state_copied: self.state.inner.copied_round,
-                block_copied: block.expected_copied_round,
-            });
-        }
+        self.validate_replay_pair(block)?;
 
         // 1. Advance height H -> H+1 and round (`0x54838d3..0x54838f1`)
         self.state.advance_block(block.new_round);
@@ -152,6 +191,9 @@ impl AbciEngine {
         // 4. Sink-before-comparison (`0x5a05c14..0x5a05e3c`) BEFORE `0x5a07ec0`
         let handoff = replay_handoff(&rows, &self.local_raw_history);
 
+        // The native history split precedes the successor root write (0x5a05ee3 -> 0x5a05fc9).
+        let evicted = prune_watermark.map_or(0, |base| self.prune_local_history_through(base));
+
         // 5. Post-comparison local root production (`0x5a05fc9 -> 0x5a07ec0 -> 0x5a03fa0`)
         let post_height = self.state.height();
         let local_root = if self.root_cadence_matches(post_height) {
@@ -177,14 +219,15 @@ impl AbciEngine {
             None
         };
 
-        Ok(EngineBlockReport {
+        let report = EngineBlockReport {
             height: post_height,
             round: self.state.round(),
             vote_results,
             quorum_sink_lines,
             handoff,
             local_root,
-        })
+        };
+        Ok((report, evicted))
     }
 
     /// Prune `local_raw_history` (`ctx + 0x400`) via `BTreeMap::split_off(&watermark.saturating_add(1))`
@@ -240,6 +283,8 @@ impl AbciEngine {
                 input.feature_version,
             )
             .map_err(ApplyBlockPipelineError::Precondition)?;
+        self.validate_replay_pair(input.block)
+            .map_err(ApplyBlockPipelineError::Admission)?;
         stages.push(ApplyBlockStage::PreGuards);
 
         // Stage 2: Exchange::begin_block (`0x5a04fe9 -> 0x5483850`)
@@ -257,24 +302,19 @@ impl AbciEngine {
         on_end_block(next_height);
         stages.push(ApplyBlockStage::EndBlock);
 
-        // Stages 5 & 6: Digest quorum update (`0x5a0584e -> 0x4de4a60`) + state-root verification (`0x5a05c5e -> 0x4e3a020`)
-        let report = self
-            .apply_block(
+        // Stages 5–7: compare quorum, prune old history, then publish the eligible local root.
+        let (report, evicted) = self
+            .apply_block_with_history_pruning(
                 input.block,
                 support,
                 registry,
                 registry_context,
+                input.prune_watermark,
                 fallback_cpuid,
             )
             .map_err(ApplyBlockPipelineError::Admission)?;
         stages.push(ApplyBlockStage::UpdateDigestQuorum);
         stages.push(ApplyBlockStage::VerifyStateRoot);
-
-        // Stage 7: History cutoff prune (`0x5a05ea1..0x5a05fbd -> 0x4de5ad0`)
-        let evicted = match input.prune_watermark {
-            Some(wm) => self.prune_local_history_through(wm),
-            None => 0,
-        };
         stages.push(ApplyBlockStage::PruneHistory);
 
         Ok(ApplyBlockPipelineReport {
@@ -333,11 +373,11 @@ pub struct ApplyBlockPipelineReport {
     pub pruned_history_entries: usize,
 }
 
-/// Select the lowest checkpoint heights to prune while retaining the newest `keep`
-/// checkpoints (native `0x4d98d51` passes `keep = PRUNE_KEEP_EVM_CHECKPOINTS = 100`).
+/// Select the lowest checkpoint rows by height while retaining the newest `keep` rows.
+/// Equal heights still occupy distinct entries in the count. Returns the selected
+/// heights in ascending order for the offline fixture.
 pub fn select_checkpoints_to_prune(mut heights: Vec<u64>, keep: usize) -> Vec<u64> {
     heights.sort_unstable();
-    heights.dedup();
     if heights.len() <= keep {
         return Vec::new();
     }

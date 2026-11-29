@@ -13,6 +13,8 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
 
+use node115_db::db_home::find_checkpoint;
+
 use crate::lt_hash::{LT_HASH_BYTES, LtHash, LtHashes};
 
 pub use node115_abci_checkpoint_replay_fixture::{
@@ -124,11 +126,11 @@ pub enum CheckpointFormat {
 }
 
 /// Classify a checkpoint output path identically to `0x26a2cda..0x26a2db7`:
-/// - exact `"/dev/null"` -> `SkipDevNull`
+/// - exactly the raw spelling `"/dev/null"` -> `SkipDevNull`
 /// - extension == `"rmp"` -> `MessagePackRmp`
 /// - everything else (including `".."` or missing/other extension) -> `PrettyJson`
 pub fn classify_checkpoint_path(path: &Path) -> CheckpointFormat {
-    if path == Path::new(CHECKPOINT_DEV_NULL_PATH) {
+    if path.as_os_str() == CHECKPOINT_DEV_NULL_PATH {
         return CheckpointFormat::SkipDevNull;
     }
     if path.extension().and_then(|e| e.to_str()) == Some(CHECKPOINT_RMP_EXTENSION) {
@@ -346,24 +348,41 @@ fn parse_lt_hash_section(src: &str, key: &str) -> Option<LtHash> {
     let obj = &rest[..=obj_end];
     let n_elements = extract_u64_field(obj, "\"n_elements\":")?;
     let n_bytes = extract_u64_field(obj, "\"n_bytes\":")?;
-    let hex_rest = obj.split_once("\"hash\":\"0x")?.1;
-    let hex_end = hex_rest.find('"')?;
-    let hex_str = &hex_rest[..hex_end];
-    if hex_str.len() != LT_HASH_BYTES * 2 {
-        return None;
-    }
-    let mut hash = [0u8; LT_HASH_BYTES];
-    let bytes = hex_str.as_bytes();
-    for (i, slot) in hash.iter_mut().enumerate() {
-        let hi = decode_hex_nibble(bytes[i * 2])?;
-        let lo = decode_hex_nibble(bytes[i * 2 + 1])?;
-        *slot = (hi << 4) | lo;
-    }
+    let payload = obj.split_once("\"hash\":")?.1.trim_start();
+    let hash = parse_lt_hash_bytes(payload)?;
     Some(LtHash {
         hash,
         n_elements,
         n_bytes,
     })
+}
+
+fn parse_lt_hash_bytes(payload: &str) -> Option<[u8; LT_HASH_BYTES]> {
+    let mut hash = [0u8; LT_HASH_BYTES];
+    if let Some(hex) = payload.strip_prefix("\"0x") {
+        let bytes = hex.split_once('"')?.0.as_bytes();
+        if bytes.len() != LT_HASH_BYTES * 2 {
+            return None;
+        }
+        for (slot, pair) in hash.iter_mut().zip(bytes.chunks_exact(2)) {
+            *slot = (decode_hex_nibble(pair[0])? << 4) | decode_hex_nibble(pair[1])?;
+        }
+    } else {
+        let mut values = payload.strip_prefix('[')?.split_once(']')?.0.split(',');
+        for slot in &mut hash {
+            let text = values.next()?.trim();
+            if !text.bytes().all(|byte| byte.is_ascii_digit())
+                || (text.len() > 1 && text.starts_with('0'))
+            {
+                return None;
+            }
+            *slot = text.parse().ok()?;
+        }
+        if values.next().is_some() {
+            return None;
+        }
+    }
+    Some(hash)
 }
 
 fn decode_hex_nibble(b: u8) -> Option<u8> {
@@ -390,6 +409,15 @@ pub fn validate_freeze_height(
     Ok(())
 }
 
+const COMPACT_STATE_BYTES: usize = 0x42c8;
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum PostRestoreImageError {
+    WrongSize { actual: usize },
+    InvalidFreezeTag { tag: u32 },
+    Checkpoint(RestoreError),
+}
+
 /// Checked wrapper around `RestoredState` supporting saturating height advance (`0x54838d3..0x54838f1`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct AbciState {
@@ -409,6 +437,51 @@ impl AbciState {
             hardfork_height,
             periodic_root_cadence,
         }
+    }
+
+    /// Initialize replay from a caller-pinned compact image after local startup.
+    /// The two pair words have already been materialized and are copied as-is.
+    pub fn from_post_restore_image(
+        checkpoints_dir: &Path,
+        requested_height: u64,
+        image: &[u8],
+    ) -> Result<Self, PostRestoreImageError> {
+        if image.len() != COMPACT_STATE_BYTES {
+            return Err(PostRestoreImageError::WrongSize { actual: image.len() });
+        }
+        let word = |offset: usize| u64::from_le_bytes(image[offset..][..8].try_into().unwrap());
+        let height = word(0x28);
+        if height != requested_height {
+            return Err(PostRestoreImageError::Checkpoint(RestoreError::HeightMismatch {
+                requested: requested_height,
+                persisted: height,
+            }));
+        }
+        let tag = u32::from_le_bytes(image[0x10e8..0x10ec].try_into().unwrap());
+        let hardfork_height = match tag {
+            0 => None,
+            1 => Some(word(0x10f0)),
+            _ => return Err(PostRestoreImageError::InvalidFreezeTag { tag }),
+        };
+        let candidate = find_checkpoint(checkpoints_dir, requested_height).ok_or(
+            PostRestoreImageError::Checkpoint(RestoreError::CheckpointNotFound { requested_height }),
+        )?;
+        let round = word(0x30);
+        Ok(Self::new(
+            RestoredState {
+                checkpoint_path: candidate.path,
+                height,
+                round,
+                loader_seq: word(0x18),
+                copied_round: word(0x20),
+                replay_initializer: ReplayInitializer {
+                    initial_height: height,
+                    initial_round: round,
+                },
+            },
+            word(0x39c8),
+            hardfork_height,
+        ))
     }
 
     pub fn height(&self) -> u64 {

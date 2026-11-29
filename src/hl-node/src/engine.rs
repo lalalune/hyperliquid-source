@@ -86,7 +86,7 @@ use node115_staking::withdrawal_queue::{
 /// Magic header for `checkpoint.bin` written under `DbHome::checkpoint_dir_for_height`.
 const CHECKPOINT_MAGIC: [u8; 8] = *b"HLN115CP";
 
-/// Maximum compressed checkpoint frame size admitted on restore (16 MiB).
+/// Maximum decompressed local checkpoint payload admitted for restore (16 MiB).
 const MAX_CHECKPOINT_BYTES: u64 = 16 * 1024 * 1024;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -479,7 +479,7 @@ impl NodeEngine {
         fs::create_dir_all(db_home.checkpoint_subdir())?;
         let evm_kv_store = PersistentShardKvStore::open(db_home.root(), RocksDbShard::EvmState)?;
 
-        match db_home.load_latest_checkpoint(Some("checkpoint.bin")) {
+        match db_home.load_latest_checkpoint_with_payload_file("checkpoint.bin") {
             Ok(candidate) => Self::restore_checkpoint(chain, db_home, evm_kv_store, candidate.height),
             Err(
                 LoadLatestCheckpointError::OuterDirDoesNotExist { .. }
@@ -531,13 +531,16 @@ impl NodeEngine {
         let lt_path = db_home.lt_hashes_path(height);
         let meta_path = cp_dir.join("abci_state_meta.json");
 
-        if meta_path.is_file() {
+        let committed_round = if meta_path.is_file() {
             let meta_text = fs::read_to_string(&meta_path)?;
             if let Some(state_hf) = extract_json_u64(&meta_text, "\"hardfork_version\":") {
                 validate_state_hardfork_not_newer(state_hf, BINARY_HARDFORK_VERSION)
                     .map_err(EngineError::StateHardforkNewer)?;
             }
-        }
+            extract_json_u64(&meta_text, "\"committed_round\":")
+        } else {
+            None
+        };
 
         let compressed = fs::read(&cp_path)?;
         let raw = net_utils::decompress_size_prepended(&compressed, MAX_CHECKPOINT_BYTES)
@@ -593,7 +596,7 @@ impl NodeEngine {
             books: Books::new(),
             twap_engine: TwapEngine::new(),
             trigger_book: TriggerBook::new(),
-            commit_store: TwoChainCommitStore::new(rec.round, rec.round),
+            commit_store: TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round),
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             next_bole_oid: 1,
@@ -1304,6 +1307,12 @@ impl NodeEngine {
 
         let raw = encode_to_vec(&rec, standard())
             .map_err(|e| EngineError::Codec(format!("checkpoint encode failed: {e:?}")))?;
+        if raw.len() as u64 > MAX_CHECKPOINT_BYTES {
+            return Err(EngineError::Codec(format!(
+                "checkpoint payload exceeds restore limit: {} > {MAX_CHECKPOINT_BYTES} bytes",
+                raw.len(),
+            )));
+        }
         let compressed = net_utils::compress_prepend_size(&raw)
             .map_err(|e| EngineError::Codec(format!("checkpoint lz4 failed: {e:?}")))?;
 

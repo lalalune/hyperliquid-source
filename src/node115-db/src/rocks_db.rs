@@ -252,8 +252,16 @@ impl PersistentShardKvStore {
         Ok(existed)
     }
 
-    /// Apply a batch of put/delete operations and atomically flush all touched column families.
+    /// Validate all column families before applying any operation, then flush
+    /// the touched families with per-file replacement.
     pub fn write_batch(&mut self, ops: &[DbWriteBatchOp]) -> io::Result<()> {
+        for op in ops {
+            let family = match op {
+                DbWriteBatchOp::Put { cf, .. } | DbWriteBatchOp::Delete { cf, .. } => cf,
+            };
+            self.cf_mut(family)?;
+        }
+
         let mut touched = BTreeMap::<String, ()>::new();
         for op in ops {
             match op {
@@ -283,7 +291,10 @@ impl PersistentShardKvStore {
             write_kv_file_atomic(&shard_ckpt.join(format!("{cf}.kv")), entries)?;
         }
         write_bytes_atomic(&checkpoint_root.join("CHECKPOINT_COMPLETE"), b"")?;
-        write_bytes_atomic(&self.shard.checkpoint_complete_marker_path(checkpoint_root), b"")?;
+        let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);
+        if !shard_marker.is_file() {
+            write_bytes_atomic(&shard_marker, b"")?;
+        }
         Ok(shard_ckpt)
     }
 
@@ -364,6 +375,12 @@ fn read_kv_file(path: &Path) -> io::Result<BTreeMap<Vec<u8>, Vec<u8>>> {
         let val = raw[pos..pos + vlen].to_vec();
         pos += vlen;
         out.insert(key, val);
+    }
+    if pos != raw.len() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "trailing bytes in shard KV snapshot",
+        ));
     }
     Ok(out)
 }

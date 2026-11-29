@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Verify three synthetic node #115 TWAP-order signing vectors offline.
+
+This explicitly runs the pinned original instruction bytes inside the existing
+x86-64 interpreter. It never launches the captured ELF as a process.
+
+    python3 tools/twap_order_signing_preimage_115.py --verify
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+import struct
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-005-node115-twap-order-signing-writer"
+VECTORS = PACKET / "twap_order_signing_vectors.json"
+sys.path.insert(0, str(ROOT / "tools"))
+import action_wire_signing_digest_115 as emu  # noqa: E402
+
+HELPER_CLOSURE = (
+    0x167E9D0,
+    0x1686260,
+    0x36B1600,
+    0x3C20F20,
+    0x3D34470,
+    0x3D4F6D0,
+    0x3D517E0,
+    0x3D51F40,
+    0x3D520D0,
+    0x3D52310,
+    0x4199640,
+    0x41C57F0,
+    0x41C6110,
+    0x43BD550,
+    0x43BD910,
+    0x471B870,
+    0x5C43040,
+    0x5C449C0,
+)
+
+
+class VerificationError(Exception):
+    pass
+
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        raise VerificationError(message)
+
+
+def encode_input(row: dict) -> tuple[bytes, bytes]:
+    """Build only the tagged action record and wrapper suffix used by this packet."""
+    action = bytearray(0x200)
+    struct.pack_into("<Q", action, 0, 0xAA)  # dispatcher tag `twapOrder`
+    struct.pack_into("<Q", action, 8, 0x8000000000000001)  # details absent
+    struct.pack_into("<Q", action, 8 + 0x38, row["quantity"])
+    struct.pack_into("<Q", action, 8 + 0x40, row["m"])
+    struct.pack_into("<I", action, 8 + 0x48, row["asset"])
+    action[8 + 0x4C:8 + 0x4F] = bytes((int(row["b"]), int(row["r"]), int(row["t"])))
+
+    suffix = bytearray(0x30)
+    expiry = row["expiry"]
+    struct.pack_into("<I", suffix, 0, int(expiry is not None))
+    struct.pack_into("<Q", suffix, 8, expiry or 0)
+    struct.pack_into("<Q", suffix, 0x10, row["nonce"])
+    address = row["vaultAddress"]
+    if address is not None:
+        address_bytes = bytes.fromhex(address)
+        require(len(address_bytes) == 20, f"{row['name']}: vault address width")
+        suffix[0x18] = 1
+        suffix[0x19:0x19 + 20] = address_bytes
+    return bytes(action), bytes(suffix)
+
+
+def expected_suffix(row: dict) -> bytes:
+    """Independently encode the observed nonce, vault and optional expiry suffix."""
+    address = row["vaultAddress"]
+    vault = b"\x00" if address is None else b"\x01" + bytes.fromhex(address)
+    expiry = row["expiry"]
+    expiry_part = b"" if expiry is None else b"\x00" + expiry.to_bytes(8, "big")
+    return row["nonce"].to_bytes(8, "big") + vault + expiry_part
+
+
+def run_case(rig: emu.Rig, row: dict) -> dict:
+    action, suffix = encode_input(row)
+    machine, memory = rig.m, rig.m.memory
+    rig.reset()
+    memory.put_bytes(emu.ACT, action)
+    suffix_ptr = emu.ACT + 0x300
+    memory.put_bytes(suffix_ptr, suffix)
+    memory.put_bytes(emu.OUT, bytes(0x80))
+    updates: list[bytes] = []
+    original_step = machine.step
+
+    def capture_update(instruction):
+        if instruction.va == rig.update:
+            ptr, length = machine.regs[emu.RSI], machine.regs[emu.RDX]
+            updates.append(memory.bytes_at(ptr, length) if length else b"")
+        return original_step(instruction)
+
+    machine.step = capture_update
+    try:
+        machine.run(0x36AA9A0, {
+            emu.RDI: emu.OUT,
+            emu.RSI: emu.ACT,
+            emu.RDX: row["selector"],
+            emu.RCX: suffix_ptr,
+        })
+    finally:
+        machine.step = original_step
+
+    require(len(updates) == 1, f"{row['name']}: expected one original update call")
+    preimage = updates[0]
+    output = memory.bytes_at(emu.OUT, 64)
+    tag_ptr = memory.read(emu.OUT + 8, 8)
+    tag = memory.bytes_at(tag_ptr, 1)
+    digest = output[24:56]
+    require(memory.read(emu.OUT, 8) == 1, f"{row['name']}: result variant")
+    require(memory.read(emu.OUT + 16, 8) == 1, f"{row['name']}: tag length")
+    require(memory.read(emu.OUT + 56, 8) == 0x539, f"{row['name']}: result marker")
+
+    action_oracle = bytes.fromhex(row["rustActionHex"])
+    require(preimage.startswith(action_oracle), f"{row['name']}: Rust action-wire oracle mismatch")
+    expected_preimage = action_oracle + expected_suffix(row)
+    require(expected_preimage.hex() == row["expectedPreimageHex"],
+            f"{row['name']}: stored vector does not match independent suffix encoding")
+    require(preimage == expected_preimage, f"{row['name']}: full preimage mismatch")
+    require(tag.hex() == row["expectedTag"], f"{row['name']}: output tag mismatch")
+    require(digest.hex() == row["expectedDigest"], f"{row['name']}: digest vector mismatch")
+    require(digest == emu.keccak256(preimage), f"{row['name']}: independent Keccak mismatch")
+    return {
+        "name": row["name"],
+        "instructionSteps": machine.steps,
+        "updateCalls": len(updates),
+        "preimageBytes": len(preimage),
+        "tag": tag.hex(),
+        "digest": digest.hex(),
+        "checks": ["original update/final/permutation bytes", "Rust action-wire bytes",
+                   "nonce/vault/expiry suffix", "expected digest", "independent Keccak"],
+    }
+
+
+def verify() -> dict:
+    vectors = json.loads(VECTORS.read_text())
+    require(vectors["targetSha256"] == emu.SHA256, "vector target digest")
+    image = emu.load_image()
+    rig = emu.Rig(image)
+    rig.real_extra.update(HELPER_CLOSURE)
+    rig.set_mode(False)  # Run original Keccak update/final/permutation bodies.
+    rows = [run_case(rig, row) for row in vectors["cases"]]
+    return {
+        "targetSha256": emu.SHA256,
+        "interpreter": "tools/action_wire_signing_digest_115.py::Rig",
+        "spongeMode": "original target update/final/permutation instructions",
+        "fixedHelperClosure": [hex(address) for address in HELPER_CLOSURE],
+        "scope": vectors["claimLimit"],
+        "vectors": rows,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--verify", action="store_true",
+                        help="explicitly run the approved offline #115 instruction-emulation vectors")
+    args = parser.parse_args()
+    if not args.verify:
+        parser.error("pass --verify to run the isolated offline instruction interpreter")
+    print(json.dumps(verify(), indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

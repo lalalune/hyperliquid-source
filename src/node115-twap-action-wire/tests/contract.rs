@@ -42,6 +42,51 @@ fn fixed_examples_and_quantity_domain() {
 }
 
 #[test]
+fn signing_preimage_action_oracle_vectors() {
+    let cases = [
+        (
+            Order {
+                asset: 7,
+                b: true,
+                quantity: 123456789,
+                r: false,
+                m: 42,
+                t: true,
+                details: None,
+            },
+            "82a474797065a9747761704f72646572a47477617086a16107a162c3a173aa312e3233343536373839a172c2a16d2aa174c3",
+        ),
+        (
+            Order {
+                asset: 0,
+                b: false,
+                quantity: 0,
+                r: false,
+                m: 0,
+                t: false,
+                details: None,
+            },
+            "82a474797065a9747761704f72646572a47477617086a16100a162c2a173a130a172c2a16d00a174c2",
+        ),
+        (
+            Order {
+                asset: u32::MAX,
+                b: true,
+                quantity: (1u64 << 63) - 1,
+                r: true,
+                m: 1u64 << 32,
+                t: true,
+                details: None,
+            },
+            "82a474797065a9747761704f72646572a47477617086a161ceffffffffa162c3a173b439323233333732303336382e3534373735383037a172c3a16dcf0000000100000000a174c3",
+        ),
+    ];
+    for (value, expected) in cases {
+        assert_eq!(order(value, Mode::Map).unwrap(), unhex(expected));
+    }
+}
+
+#[test]
 fn independent_object_packer_cases() {
     let mut count = 0;
     for line in include_str!("reference-vectors.txt")

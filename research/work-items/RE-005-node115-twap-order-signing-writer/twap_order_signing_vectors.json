@@ -1,0 +1,58 @@
+{
+  "schema": "node115-twap-order-signing-vectors-v1",
+  "targetSha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "claimLimit": "three synthetic twapOrder map cases with details absent; no production execution or reachability claim",
+  "cases": [
+    {
+      "name": "quantity-123456789-expiry-no-vault-chain3",
+      "quantity": 123456789,
+      "asset": 7,
+      "b": true,
+      "r": false,
+      "m": 42,
+      "t": true,
+      "selector": 3,
+      "nonce": 42,
+      "expiry": 123456,
+      "vaultAddress": null,
+      "expectedTag": "61",
+      "rustActionHex": "82a474797065a9747761704f72646572a47477617086a16107a162c3a173aa312e3233343536373839a172c2a16d2aa174c3",
+      "expectedPreimageHex": "82a474797065a9747761704f72646572a47477617086a16107a162c3a173aa312e3233343536373839a172c2a16d2aa174c3000000000000002a0000000000000001e240",
+      "expectedDigest": "99e26679077c80ee20d463a6920656476d218ec40cb4b5a6e9fb6a54e1281405"
+    },
+    {
+      "name": "quantity-zero-no-expiry-no-vault-chain1",
+      "quantity": 0,
+      "asset": 0,
+      "b": false,
+      "r": false,
+      "m": 0,
+      "t": false,
+      "selector": 1,
+      "nonce": 1,
+      "expiry": null,
+      "vaultAddress": null,
+      "expectedTag": "62",
+      "rustActionHex": "82a474797065a9747761704f72646572a47477617086a16100a162c2a173a130a172c2a16d00a174c2",
+      "expectedPreimageHex": "82a474797065a9747761704f72646572a47477617086a16100a162c2a173a130a172c2a16d00a174c2000000000000000100",
+      "expectedDigest": "b79b667a27b14670a0a969eade3efe81726d3d26c42780ed20b0f83bd175db3b"
+    },
+    {
+      "name": "quantity-max-signed-expiry-vault-chain2",
+      "quantity": 9223372036854775807,
+      "asset": 4294967295,
+      "b": true,
+      "r": true,
+      "m": 4294967296,
+      "t": true,
+      "selector": 2,
+      "nonce": 18446744073709551615,
+      "expiry": 18446744073709551615,
+      "vaultAddress": "000102030405060708090a0b0c0d0e0f10111213",
+      "expectedTag": "62",
+      "rustActionHex": "82a474797065a9747761704f72646572a47477617086a161ceffffffffa162c3a173b439323233333732303336382e3534373735383037a172c3a16dcf0000000100000000a174c3",
+      "expectedPreimageHex": "82a474797065a9747761704f72646572a47477617086a161ceffffffffa162c3a173b439323233333732303336382e3534373735383037a172c3a16dcf0000000100000000a174c3ffffffffffffffff01000102030405060708090a0b0c0d0e0f1011121300ffffffffffffffff",
+      "expectedDigest": "ef8c647ed64b149ab5e0ad4aac94cdf6f59ae15934ba4b55eec66c99a33fc6b0"
+    }
+  ]
+}
