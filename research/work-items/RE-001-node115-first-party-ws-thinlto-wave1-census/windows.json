@@ -1,0 +1,4283 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-node115-first-party-ws-thinlto-wave1-census",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "compiler": {
+    "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": [
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "lto=thin"
+    ],
+    "locked_dependencies": [
+      "rmp = \"=0.8.14\"",
+      "rmp-serde = \"=1.3.0\"",
+      "serde = \"=1.0.229\"",
+      "serde_json = \"=1.0.154\"",
+      "tikv-jemallocator = \"=0.6.0\""
+    ]
+  },
+  "bodies_size": 3161,
+  "unique_bodies": 11,
+  "bodies_sha256": "d20554c5cc7c830423dd678ef41b3d691aedcc32ebe6c71bb12ab58e1b4750e0",
+  "summary": {
+    "windows": 53,
+    "total_bytes": 14907,
+    "raw_equal_bytes": 13207,
+    "relocation_qualified_windows": 53,
+    "by_kind": {
+      "debug_fmt": {
+        "windows": 8,
+        "bytes": 793,
+        "raw_equal_bytes": 673
+      },
+      "serialize": {
+        "windows": 6,
+        "bytes": 1110,
+        "raw_equal_bytes": 1011
+      },
+      "visitor_visit_seq": {
+        "windows": 39,
+        "bytes": 13004,
+        "raw_equal_bytes": 11523
+      }
+    },
+    "by_component": {
+      "action-wire": {
+        "windows": 3,
+        "bytes": 729,
+        "raw_equal_bytes": 634
+      },
+      "bridge": {
+        "windows": 6,
+        "bytes": 2154,
+        "raw_equal_bytes": 1942
+      },
+      "consensus": {
+        "windows": 3,
+        "bytes": 1083,
+        "raw_equal_bytes": 967
+      },
+      "evm": {
+        "windows": 4,
+        "bytes": 1686,
+        "raw_equal_bytes": 1492
+      },
+      "exchange": {
+        "windows": 3,
+        "bytes": 1503,
+        "raw_equal_bytes": 1327
+      },
+      "fees": {
+        "windows": 6,
+        "bytes": 1626,
+        "raw_equal_bytes": 1439
+      },
+      "l1-shared": {
+        "windows": 2,
+        "bytes": 722,
+        "raw_equal_bytes": 643
+      },
+      "node-runtime": {
+        "windows": 3,
+        "bytes": 372,
+        "raw_equal_bytes": 312
+      },
+      "orderbook": {
+        "windows": 7,
+        "bytes": 294,
+        "raw_equal_bytes": 238
+      },
+      "risk": {
+        "windows": 10,
+        "bytes": 3211,
+        "raw_equal_bytes": 2849
+      },
+      "staking": {
+        "windows": 3,
+        "bytes": 1083,
+        "raw_equal_bytes": 967
+      },
+      "transport": {
+        "windows": 3,
+        "bytes": 444,
+        "raw_equal_bytes": 397
+      }
+    }
+  },
+  "windows": [
+    {
+      "id": "node115-fp-wst-w1-bridge-1802cc0",
+      "component": "bridge",
+      "kind": "visitor_visit_seq",
+      "label": "UserAndUsd::visit_seq",
+      "start": "0x1802cc0",
+      "end": "0x1802e27",
+      "size": 359,
+      "raw_equal_bytes": 324,
+      "body_offset": 0,
+      "body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "target_body_sha256": "49eb2748dec888cd52fed1ec701a187de43040c8f5a47227a3cab76138f9b01f",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        47,
+        54,
+        106,
+        314,
+        321,
+        337,
+        349,
+        355
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN190_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..SubBuilder$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcef91913c48bb153E",
+      "anchor_kind": "rodata",
+      "anchor": "struct UserAndUsd with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-l1-shared-18037c0",
+      "component": "l1-shared",
+      "kind": "visitor_visit_seq",
+      "label": "UserAndNonce::visit_seq",
+      "start": "0x18037c0",
+      "end": "0x1803929",
+      "size": 361,
+      "raw_equal_bytes": 322,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "7fb084c0ed424c8adfb741d999091639699869429bafe38c3869097e073d0bf3",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct UserAndNonce with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-evm-1808a60",
+      "component": "evm",
+      "kind": "visitor_visit_seq",
+      "label": "EvmContract::visit_seq",
+      "start": "0x1808a60",
+      "end": "0x1808c41",
+      "size": 481,
+      "raw_equal_bytes": 427,
+      "body_offset": 720,
+      "body_sha256": "6fc6720a01b663ae324e1d762c9127ede6cccb130b76f0cf2a7de6469b52ad73",
+      "target_body_sha256": "0beeb950c3b413a48618dbda48424d1b3dcad4fef22d6890502c079de033be84",
+      "relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 405,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        34,
+        41,
+        62,
+        93,
+        276,
+        283,
+        293,
+        331,
+        356,
+        378,
+        390,
+        405,
+        471,
+        477
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN191_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmContract$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17haf7e61846ef676f7E",
+      "anchor_kind": "rodata",
+      "anchor": "struct EvmContract with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-18099e0",
+      "component": "bridge",
+      "kind": "visitor_visit_seq",
+      "label": "DestinationAndUsd::visit_seq",
+      "start": "0x18099e0",
+      "end": "0x1809b47",
+      "size": 359,
+      "raw_equal_bytes": 324,
+      "body_offset": 0,
+      "body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "target_body_sha256": "6a1ac082dbbc102c7c27fb4392e181aafa6a36d8872321d1903ba746e7317ec8",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        47,
+        54,
+        106,
+        314,
+        321,
+        337,
+        349,
+        355
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN190_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..SubBuilder$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcef91913c48bb153E",
+      "anchor_kind": "rodata",
+      "anchor": "struct DestinationAndUsd with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-fees-180de20",
+      "component": "fees",
+      "kind": "visitor_visit_seq",
+      "label": "SubBuilder::visit_seq",
+      "start": "0x180de20",
+      "end": "0x180df89",
+      "size": 361,
+      "raw_equal_bytes": 322,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "3527440ddd8267445207d82398ac3805e088b465d0a2e0ba74da79e5d682ba5a",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct SubBuilder with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-fees-1810aa0",
+      "component": "fees",
+      "kind": "visitor_visit_seq",
+      "label": "StakeDiscountTiers::visit_seq",
+      "start": "0x1810aa0",
+      "end": "0x1810b55",
+      "size": 181,
+      "raw_equal_bytes": 158,
+      "body_offset": 1201,
+      "body_sha256": "6d57ebf82db40a568b6ed248dacb317452a9ec1c9ecb16ca801c1db618bc832a",
+      "target_body_sha256": "d05b9c04a395a58b1752f368106acce47231c32de7c9140a2633dfcca039a1ea",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        22,
+        29,
+        36,
+        63,
+        171,
+        177
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE",
+      "anchor_kind": "rodata",
+      "anchor": "struct StakeDiscountTiers with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-evm-18110a0",
+      "component": "evm",
+      "kind": "visitor_visit_seq",
+      "label": "EvmTxLookup::visit_seq",
+      "start": "0x18110a0",
+      "end": "0x1811193",
+      "size": 243,
+      "raw_equal_bytes": 211,
+      "body_offset": 1382,
+      "body_sha256": "43386e6606536c03dc25c79fd730a9e25c633884eb9ee78ad9b494dcb14eaf5f",
+      "target_body_sha256": "3ded0dbc9fdd0660acda388796923e55dbe8707e15077d654d292900178a5e68",
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        163,
+        170,
+        181,
+        205,
+        212,
+        226,
+        233,
+        239
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN186_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..Cancel$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hddbff383bf1565faE",
+      "anchor_kind": "rodata",
+      "anchor": "struct EvmTxLookup with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-action-wire-18277e0",
+      "component": "action-wire",
+      "kind": "visitor_visit_seq",
+      "label": "DelayedActionId::visit_seq",
+      "start": "0x18277e0",
+      "end": "0x18278d3",
+      "size": 243,
+      "raw_equal_bytes": 211,
+      "body_offset": 1382,
+      "body_sha256": "43386e6606536c03dc25c79fd730a9e25c633884eb9ee78ad9b494dcb14eaf5f",
+      "target_body_sha256": "686e834d13b8abfaecf81947aaeb517264a23dceb92aa64da25d36bbbb3c91ac",
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        163,
+        170,
+        181,
+        205,
+        212,
+        226,
+        233,
+        239
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN186_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..Cancel$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hddbff383bf1565faE",
+      "anchor_kind": "rodata",
+      "anchor": "struct DelayedActionId with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-node-runtime-18376b0",
+      "component": "node-runtime",
+      "kind": "visitor_visit_seq",
+      "label": "GossipPriorityParams::visit_seq",
+      "start": "0x18376b0",
+      "end": "0x183772c",
+      "size": 124,
+      "raw_equal_bytes": 104,
+      "body_offset": 1625,
+      "body_sha256": "52d17e1026ae2e7283efa8802375da5f479a72737e1e4eadf454f55dcd618d4c",
+      "target_body_sha256": "420b815dd1e99048692139ad6f0d7261ac53ff3ce6669eec7d83e3a14f7a6240",
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        60,
+        67,
+        78,
+        114,
+        120
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN199_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..StartFeeTrialAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17heb0f61df1056015bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct GossipPriorityParams with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-consensus-1837850",
+      "component": "consensus",
+      "kind": "visitor_visit_seq",
+      "label": "RetiredSigner::visit_seq",
+      "start": "0x1837850",
+      "end": "0x18379b9",
+      "size": 361,
+      "raw_equal_bytes": 323,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "3c59ff90c21f72e58120c621886fe68a1c80a0c144fcc407adfcb9be87a1af01",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct RetiredSigner with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-staking-184d120",
+      "component": "staking",
+      "kind": "visitor_visit_seq",
+      "label": "CWithdrawal::visit_seq",
+      "start": "0x184d120",
+      "end": "0x184d289",
+      "size": 361,
+      "raw_equal_bytes": 323,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "998fcd78a33514f207d44870937ecd01137b6a412fb62e66c2fa2056d2a38b6c",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct CWithdrawal with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-184dec0",
+      "component": "risk",
+      "kind": "visitor_visit_seq",
+      "label": "OracleSnapshot::visit_seq",
+      "start": "0x184dec0",
+      "end": "0x184df75",
+      "size": 181,
+      "raw_equal_bytes": 158,
+      "body_offset": 1201,
+      "body_sha256": "6d57ebf82db40a568b6ed248dacb317452a9ec1c9ecb16ca801c1db618bc832a",
+      "target_body_sha256": "783fa73f4d66e00450b21c759eab376f372a9c8dd4ee46d408e759308e14fb42",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        22,
+        29,
+        36,
+        63,
+        171,
+        177
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE",
+      "anchor_kind": "rodata",
+      "anchor": "struct OracleSnapshot with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-1850400",
+      "component": "risk",
+      "kind": "visitor_visit_seq",
+      "label": "RawMarginTable::visit_seq",
+      "start": "0x1850400",
+      "end": "0x18505f5",
+      "size": 501,
+      "raw_equal_bytes": 443,
+      "body_offset": 1749,
+      "body_sha256": "75810b920fdeeb3cdae0e5350f45b70c451ca84e612a012e4feb892edec59806",
+      "target_body_sha256": "ad169bb2917299885a7fa14a6285177c8b64b3002c0d09add037eb6aecde7f44",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        41,
+        48,
+        55,
+        110,
+        180,
+        298,
+        305,
+        318,
+        434,
+        446,
+        452,
+        459,
+        465,
+        489,
+        497
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE",
+      "anchor_kind": "rodata",
+      "anchor": "struct RawMarginTable with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-exchange-1874630",
+      "component": "exchange",
+      "kind": "visitor_visit_seq",
+      "label": "UnvalidatedOutcomeNameAndDescription::visit_seq",
+      "start": "0x1874630",
+      "end": "0x1874825",
+      "size": 501,
+      "raw_equal_bytes": 443,
+      "body_offset": 1749,
+      "body_sha256": "75810b920fdeeb3cdae0e5350f45b70c451ca84e612a012e4feb892edec59806",
+      "target_body_sha256": "dc955371f29896739c8dd8c7e9263fb6d8b8f91209707ca15938e5f395dc0b2f",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        41,
+        48,
+        55,
+        110,
+        180,
+        298,
+        305,
+        318,
+        434,
+        446,
+        452,
+        459,
+        465,
+        489,
+        497
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE",
+      "anchor_kind": "rodata",
+      "anchor": "tuple struct UnvalidatedOutcomeNameAndDescription with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-orderbook-2316890",
+      "component": "orderbook",
+      "kind": "debug_fmt",
+      "label": "Side::fmt",
+      "start": "0x2316890",
+      "end": "0x23168ba",
+      "size": 42,
+      "raw_equal_bytes": 34,
+      "body_offset": 2250,
+      "body_sha256": "90524007aead10ce5788b8cad598c60fe4eea8f96cfa4f5f75ee04cf78b61a20",
+      "target_body_sha256": "ee364c8fd0e23146a0a6df71abd11c84044dd6826e8aae8ebd52e10b9c8a84f8",
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        3,
+        10
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE",
+      "anchor_kind": "rodata",
+      "anchor": "Bid"
+    },
+    {
+      "id": "node115-fp-wst-w1-orderbook-243c2e0",
+      "component": "orderbook",
+      "kind": "debug_fmt",
+      "label": "Side::fmt",
+      "start": "0x243c2e0",
+      "end": "0x243c30a",
+      "size": 42,
+      "raw_equal_bytes": 34,
+      "body_offset": 2250,
+      "body_sha256": "90524007aead10ce5788b8cad598c60fe4eea8f96cfa4f5f75ee04cf78b61a20",
+      "target_body_sha256": "46d76b8e39b98ae82fb1282f6178cf2a0cd0279b00e4755b1fb0d644ac407197",
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        3,
+        10
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE",
+      "anchor_kind": "rodata",
+      "anchor": "Bid"
+    },
+    {
+      "id": "node115-fp-wst-w1-orderbook-25fe530",
+      "component": "orderbook",
+      "kind": "debug_fmt",
+      "label": "Side::fmt",
+      "start": "0x25fe530",
+      "end": "0x25fe55a",
+      "size": 42,
+      "raw_equal_bytes": 34,
+      "body_offset": 2250,
+      "body_sha256": "90524007aead10ce5788b8cad598c60fe4eea8f96cfa4f5f75ee04cf78b61a20",
+      "target_body_sha256": "37d59ff59b5f75d7abe0bf5a1819d68c3caf166b7f0db9b5d7e8b76cfa081974",
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        3,
+        10
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE",
+      "anchor_kind": "rodata",
+      "anchor": "Bid"
+    },
+    {
+      "id": "node115-fp-wst-w1-transport-26a7660",
+      "component": "transport",
+      "kind": "serialize",
+      "label": "NodeIp::serialize",
+      "start": "0x26a7660",
+      "end": "0x26a76f4",
+      "size": 148,
+      "raw_equal_bytes": 132,
+      "body_offset": 2292,
+      "body_sha256": "b716ea129e5b0843129e9c3d1da374abd255bc1d648fd7f0a61d51caee460445",
+      "target_body_sha256": "2a00cbe11fa1972faaca10ae60cde97807e845f7ff8c5a81eca052b9fa7824b7",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        30,
+        47,
+        60,
+        80
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-2d180d0",
+      "component": "risk",
+      "kind": "serialize",
+      "label": "OraclePxs::serialize",
+      "start": "0x2d180d0",
+      "end": "0x2d181ae",
+      "size": 222,
+      "raw_equal_bytes": 202,
+      "body_offset": 2440,
+      "body_sha256": "ea814ad68c754ec81cb446ec0b15549b0ec1fc4cb6d6fcd819ff282c389faf54",
+      "target_body_sha256": "2ad77a516bfa4aaa7e2919365932662d72819be2fbbd635d75d531d2cdfb35c8",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        48,
+        92,
+        116,
+        129,
+        149
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN24hl_node115_fp_wst_w1_lib1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmRawTxAction$GT$9serialize17h0ba2f7e327134ee3E",
+      "anchor_kind": "rodata",
+      "anchor": "pxs"
+    },
+    {
+      "id": "node115-fp-wst-w1-orderbook-2e21f80",
+      "component": "orderbook",
+      "kind": "debug_fmt",
+      "label": "Side::fmt",
+      "start": "0x2e21f80",
+      "end": "0x2e21faa",
+      "size": 42,
+      "raw_equal_bytes": 34,
+      "body_offset": 2250,
+      "body_sha256": "90524007aead10ce5788b8cad598c60fe4eea8f96cfa4f5f75ee04cf78b61a20",
+      "target_body_sha256": "0f4147d8740ad3051fc19a0c74cf81134d020bee33832d9d21a90f4f3ba01996",
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        3,
+        10
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE",
+      "anchor_kind": "rodata",
+      "anchor": "Bid"
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-2f87190",
+      "component": "bridge",
+      "kind": "visitor_visit_seq",
+      "label": "UserAndUsd::visit_seq",
+      "start": "0x2f87190",
+      "end": "0x2f872f7",
+      "size": 359,
+      "raw_equal_bytes": 323,
+      "body_offset": 0,
+      "body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "target_body_sha256": "207a45f54b5c40ae210f169de4ccf9194bb10c5738020f7acca4fefbc6bdc2a3",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        47,
+        54,
+        106,
+        314,
+        321,
+        337,
+        349,
+        355
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN190_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..SubBuilder$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcef91913c48bb153E",
+      "anchor_kind": "rodata",
+      "anchor": "struct UserAndUsd with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-l1-shared-2f87c90",
+      "component": "l1-shared",
+      "kind": "visitor_visit_seq",
+      "label": "UserAndNonce::visit_seq",
+      "start": "0x2f87c90",
+      "end": "0x2f87df9",
+      "size": 361,
+      "raw_equal_bytes": 321,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "619c793e2069e453a254d84085f306d78695c036a0f31b4e2f248750b47fed00",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct UserAndNonce with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-evm-2f8d3d0",
+      "component": "evm",
+      "kind": "visitor_visit_seq",
+      "label": "EvmContract::visit_seq",
+      "start": "0x2f8d3d0",
+      "end": "0x2f8d5b1",
+      "size": 481,
+      "raw_equal_bytes": 426,
+      "body_offset": 720,
+      "body_sha256": "6fc6720a01b663ae324e1d762c9127ede6cccb130b76f0cf2a7de6469b52ad73",
+      "target_body_sha256": "eea06c7bc0d68f390648ff06dcfb8b517dd39beeccc81a0958a53fe3cb3a0d69",
+      "relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 405,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        34,
+        41,
+        62,
+        93,
+        276,
+        283,
+        293,
+        331,
+        356,
+        378,
+        390,
+        405,
+        471,
+        477
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN191_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmContract$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17haf7e61846ef676f7E",
+      "anchor_kind": "rodata",
+      "anchor": "struct EvmContract with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-2f8e3b0",
+      "component": "bridge",
+      "kind": "visitor_visit_seq",
+      "label": "DestinationAndUsd::visit_seq",
+      "start": "0x2f8e3b0",
+      "end": "0x2f8e517",
+      "size": 359,
+      "raw_equal_bytes": 323,
+      "body_offset": 0,
+      "body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "target_body_sha256": "423e2319455d7ea3307d503e7309ae937730d9aeb9079b52322883738ac46eb8",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        47,
+        54,
+        106,
+        314,
+        321,
+        337,
+        349,
+        355
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN190_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..SubBuilder$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcef91913c48bb153E",
+      "anchor_kind": "rodata",
+      "anchor": "struct DestinationAndUsd with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-fees-2f92e00",
+      "component": "fees",
+      "kind": "visitor_visit_seq",
+      "label": "SubBuilder::visit_seq",
+      "start": "0x2f92e00",
+      "end": "0x2f92f69",
+      "size": 361,
+      "raw_equal_bytes": 321,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "b5041d86571739076e196431011e0d1869ea22672870aae16ca5361aad7b953b",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct SubBuilder with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-fees-2f95bc0",
+      "component": "fees",
+      "kind": "visitor_visit_seq",
+      "label": "StakeDiscountTiers::visit_seq",
+      "start": "0x2f95bc0",
+      "end": "0x2f95c75",
+      "size": 181,
+      "raw_equal_bytes": 158,
+      "body_offset": 1201,
+      "body_sha256": "6d57ebf82db40a568b6ed248dacb317452a9ec1c9ecb16ca801c1db618bc832a",
+      "target_body_sha256": "a385f36ddacdefeef1eba89c6e8cd958589bd88a140b7b38d09211d616ea58ae",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        22,
+        29,
+        36,
+        63,
+        171,
+        177
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE",
+      "anchor_kind": "rodata",
+      "anchor": "struct StakeDiscountTiers with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-action-wire-2fac0c0",
+      "component": "action-wire",
+      "kind": "visitor_visit_seq",
+      "label": "DelayedActionId::visit_seq",
+      "start": "0x2fac0c0",
+      "end": "0x2fac1b3",
+      "size": 243,
+      "raw_equal_bytes": 211,
+      "body_offset": 1382,
+      "body_sha256": "43386e6606536c03dc25c79fd730a9e25c633884eb9ee78ad9b494dcb14eaf5f",
+      "target_body_sha256": "ceb4b0fd83222047b9e4d4f3a44d5578df30fcf0beebad158ecffdfaf51f9b17",
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        163,
+        170,
+        181,
+        205,
+        212,
+        226,
+        233,
+        239
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN186_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..Cancel$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hddbff383bf1565faE",
+      "anchor_kind": "rodata",
+      "anchor": "struct DelayedActionId with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-node-runtime-2fbd640",
+      "component": "node-runtime",
+      "kind": "visitor_visit_seq",
+      "label": "GossipPriorityParams::visit_seq",
+      "start": "0x2fbd640",
+      "end": "0x2fbd6bc",
+      "size": 124,
+      "raw_equal_bytes": 104,
+      "body_offset": 1625,
+      "body_sha256": "52d17e1026ae2e7283efa8802375da5f479a72737e1e4eadf454f55dcd618d4c",
+      "target_body_sha256": "1d095a82144004a409cadb3786f0ae9f8434b6b388ae92596f31d7615df4d1f9",
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        60,
+        67,
+        78,
+        114,
+        120
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN199_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..StartFeeTrialAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17heb0f61df1056015bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct GossipPriorityParams with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-consensus-2fbd7e0",
+      "component": "consensus",
+      "kind": "visitor_visit_seq",
+      "label": "RetiredSigner::visit_seq",
+      "start": "0x2fbd7e0",
+      "end": "0x2fbd949",
+      "size": 361,
+      "raw_equal_bytes": 321,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "77f3318434430675bf580dbb09abd705b14eca629a3cfbd90bb9861fe62be923",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct RetiredSigner with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-staking-2fd3950",
+      "component": "staking",
+      "kind": "visitor_visit_seq",
+      "label": "CWithdrawal::visit_seq",
+      "start": "0x2fd3950",
+      "end": "0x2fd3ab9",
+      "size": 361,
+      "raw_equal_bytes": 321,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "8450fe3e805be92e6fb3f28813694e4df19ab3e1d48a378e922dfb6ec575d31d",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct CWithdrawal with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-2fd4880",
+      "component": "risk",
+      "kind": "visitor_visit_seq",
+      "label": "OracleSnapshot::visit_seq",
+      "start": "0x2fd4880",
+      "end": "0x2fd4935",
+      "size": 181,
+      "raw_equal_bytes": 158,
+      "body_offset": 1201,
+      "body_sha256": "6d57ebf82db40a568b6ed248dacb317452a9ec1c9ecb16ca801c1db618bc832a",
+      "target_body_sha256": "89a68c3181a03b6406d0cb02a02ee4b5bd8b11d2502dae387e847835ed93ca51",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        22,
+        29,
+        36,
+        63,
+        171,
+        177
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE",
+      "anchor_kind": "rodata",
+      "anchor": "struct OracleSnapshot with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-2fd7060",
+      "component": "risk",
+      "kind": "visitor_visit_seq",
+      "label": "RawMarginTable::visit_seq",
+      "start": "0x2fd7060",
+      "end": "0x2fd7255",
+      "size": 501,
+      "raw_equal_bytes": 441,
+      "body_offset": 1749,
+      "body_sha256": "75810b920fdeeb3cdae0e5350f45b70c451ca84e612a012e4feb892edec59806",
+      "target_body_sha256": "9729dc38adde778f1145e0df2059a94d7fb41f09ef142ff4deb949122157bf8d",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        41,
+        48,
+        55,
+        110,
+        180,
+        298,
+        305,
+        318,
+        434,
+        446,
+        452,
+        459,
+        465,
+        489,
+        497
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE",
+      "anchor_kind": "rodata",
+      "anchor": "struct RawMarginTable with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-exchange-2ffbdd0",
+      "component": "exchange",
+      "kind": "visitor_visit_seq",
+      "label": "UnvalidatedOutcomeNameAndDescription::visit_seq",
+      "start": "0x2ffbdd0",
+      "end": "0x2ffbfc5",
+      "size": 501,
+      "raw_equal_bytes": 441,
+      "body_offset": 1749,
+      "body_sha256": "75810b920fdeeb3cdae0e5350f45b70c451ca84e612a012e4feb892edec59806",
+      "target_body_sha256": "0d6e75490b51d08bdc25e5cd650942103e1e02823e9c618b51bbc17614170c38",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        41,
+        48,
+        55,
+        110,
+        180,
+        298,
+        305,
+        318,
+        434,
+        446,
+        452,
+        459,
+        465,
+        489,
+        497
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE",
+      "anchor_kind": "rodata",
+      "anchor": "tuple struct UnvalidatedOutcomeNameAndDescription with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-38b88b0",
+      "component": "risk",
+      "kind": "serialize",
+      "label": "OraclePxs::serialize",
+      "start": "0x38b88b0",
+      "end": "0x38b898e",
+      "size": 222,
+      "raw_equal_bytes": 206,
+      "body_offset": 2440,
+      "body_sha256": "ea814ad68c754ec81cb446ec0b15549b0ec1fc4cb6d6fcd819ff282c389faf54",
+      "target_body_sha256": "fe49176d3ef508d38ce63e7f48e3dbaa9f7284e6fb7b715981cc859b739805f5",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        48,
+        92,
+        116,
+        129,
+        149
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN24hl_node115_fp_wst_w1_lib1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmRawTxAction$GT$9serialize17h0ba2f7e327134ee3E",
+      "anchor_kind": "rodata",
+      "anchor": "pxs"
+    },
+    {
+      "id": "node115-fp-wst-w1-transport-422fe40",
+      "component": "transport",
+      "kind": "serialize",
+      "label": "NodeIp::serialize",
+      "start": "0x422fe40",
+      "end": "0x422fed4",
+      "size": 148,
+      "raw_equal_bytes": 133,
+      "body_offset": 2292,
+      "body_sha256": "b716ea129e5b0843129e9c3d1da374abd255bc1d648fd7f0a61d51caee460445",
+      "target_body_sha256": "4f0f3b69958602f835cab6c178dfb1299ce536cc20a684e3d7946947e197d397",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        30,
+        47,
+        60,
+        80
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-44e7cc0",
+      "component": "risk",
+      "kind": "debug_fmt",
+      "label": "Leverage::fmt",
+      "start": "0x44e7cc0",
+      "end": "0x44e7eb3",
+      "size": 499,
+      "raw_equal_bytes": 435,
+      "body_offset": 2662,
+      "body_sha256": "1925f7410cd62fab72ec22e3b31021b971b301b3b1624ae82e9ae06924addad5",
+      "target_body_sha256": "c4beff552a91fab7edcfb6963e935356a6f046b96141d1e8eceefafae0fb2014",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 301,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 473,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        46,
+        75,
+        82,
+        89,
+        115,
+        122,
+        193,
+        229,
+        261,
+        301,
+        318,
+        384,
+        404,
+        426,
+        445,
+        473
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN71_$LT$hl_node115_fp_wst_w1_lib..Leverage$u20$as$u20$core..fmt..Debug$GT$3fmt17h41f1b9198372fba3E",
+      "anchor_kind": "rodata",
+      "anchor": "Isolated"
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-47d9fd0",
+      "component": "bridge",
+      "kind": "visitor_visit_seq",
+      "label": "UserAndUsd::visit_seq",
+      "start": "0x47d9fd0",
+      "end": "0x47da137",
+      "size": 359,
+      "raw_equal_bytes": 324,
+      "body_offset": 0,
+      "body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "target_body_sha256": "5eeb011c569d49003c34ab783611b2b4fcd6b6c3c975cfc6127ea927cda6590d",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        47,
+        54,
+        106,
+        314,
+        321,
+        337,
+        349,
+        355
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN190_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..SubBuilder$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcef91913c48bb153E",
+      "anchor_kind": "rodata",
+      "anchor": "struct UserAndUsd with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-evm-47e0110",
+      "component": "evm",
+      "kind": "visitor_visit_seq",
+      "label": "EvmContract::visit_seq",
+      "start": "0x47e0110",
+      "end": "0x47e02f1",
+      "size": 481,
+      "raw_equal_bytes": 428,
+      "body_offset": 720,
+      "body_sha256": "6fc6720a01b663ae324e1d762c9127ede6cccb130b76f0cf2a7de6469b52ad73",
+      "target_body_sha256": "a72a08511ee9d71c1424aa8f8d14cbbfc9276530fc3607538243cd69afa53860",
+      "relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 62,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 356,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 405,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 471,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        34,
+        41,
+        62,
+        93,
+        276,
+        283,
+        293,
+        331,
+        356,
+        378,
+        390,
+        405,
+        471,
+        477
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN191_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmContract$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17haf7e61846ef676f7E",
+      "anchor_kind": "rodata",
+      "anchor": "struct EvmContract with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-bridge-47e10f0",
+      "component": "bridge",
+      "kind": "visitor_visit_seq",
+      "label": "DestinationAndUsd::visit_seq",
+      "start": "0x47e10f0",
+      "end": "0x47e1257",
+      "size": 359,
+      "raw_equal_bytes": 324,
+      "body_offset": 0,
+      "body_sha256": "03ae44e8e27a0c27240eb3401a7d84652067259501327ea2add077e934e47287",
+      "target_body_sha256": "4145125999e018dbc549d4e29c9ad510859b08123a9413935e2e66500a2d5689",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        47,
+        54,
+        106,
+        314,
+        321,
+        337,
+        349,
+        355
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN190_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..SubBuilder$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hcef91913c48bb153E",
+      "anchor_kind": "rodata",
+      "anchor": "struct DestinationAndUsd with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-fees-47e5740",
+      "component": "fees",
+      "kind": "visitor_visit_seq",
+      "label": "SubBuilder::visit_seq",
+      "start": "0x47e5740",
+      "end": "0x47e58a9",
+      "size": 361,
+      "raw_equal_bytes": 323,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "aae6ee574bad690cc6da9989429cfc282817c77a028f8cbcd3b78a15819e4de4",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct SubBuilder with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-fees-47e83c0",
+      "component": "fees",
+      "kind": "visitor_visit_seq",
+      "label": "StakeDiscountTiers::visit_seq",
+      "start": "0x47e83c0",
+      "end": "0x47e8475",
+      "size": 181,
+      "raw_equal_bytes": 157,
+      "body_offset": 1201,
+      "body_sha256": "6d57ebf82db40a568b6ed248dacb317452a9ec1c9ecb16ca801c1db618bc832a",
+      "target_body_sha256": "965572d6efdeaffac576e7ba217765ff61b469efc26d25e127d8c29f97f19a59",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        22,
+        29,
+        36,
+        63,
+        171,
+        177
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE",
+      "anchor_kind": "rodata",
+      "anchor": "struct StakeDiscountTiers with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-action-wire-47ff820",
+      "component": "action-wire",
+      "kind": "visitor_visit_seq",
+      "label": "DelayedActionId::visit_seq",
+      "start": "0x47ff820",
+      "end": "0x47ff913",
+      "size": 243,
+      "raw_equal_bytes": 212,
+      "body_offset": 1382,
+      "body_sha256": "43386e6606536c03dc25c79fd730a9e25c633884eb9ee78ad9b494dcb14eaf5f",
+      "target_body_sha256": "352bac9789b41919fbc87ee79dbd7d9c230ede2c0ad614a947b308e2db11c05f",
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        163,
+        170,
+        181,
+        205,
+        212,
+        226,
+        233,
+        239
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN186_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..Cancel$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17hddbff383bf1565faE",
+      "anchor_kind": "rodata",
+      "anchor": "struct DelayedActionId with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-node-runtime-480fac0",
+      "component": "node-runtime",
+      "kind": "visitor_visit_seq",
+      "label": "GossipPriorityParams::visit_seq",
+      "start": "0x480fac0",
+      "end": "0x480fb3c",
+      "size": 124,
+      "raw_equal_bytes": 104,
+      "body_offset": 1625,
+      "body_sha256": "52d17e1026ae2e7283efa8802375da5f479a72737e1e4eadf454f55dcd618d4c",
+      "target_body_sha256": "c4a4f052f6ef6d2eb5a48889a0440c455ebbc5d2c146f41292cdd357d66aa030",
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 78,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        60,
+        67,
+        78,
+        114,
+        120
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN199_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..StartFeeTrialAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17heb0f61df1056015bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct GossipPriorityParams with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-consensus-480fc60",
+      "component": "consensus",
+      "kind": "visitor_visit_seq",
+      "label": "RetiredSigner::visit_seq",
+      "start": "0x480fc60",
+      "end": "0x480fdc9",
+      "size": 361,
+      "raw_equal_bytes": 323,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "1a8f30e60a07caf1f4fb15e162e941cfe9458bce68fef9d7707c2190e8164406",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct RetiredSigner with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-staking-4824720",
+      "component": "staking",
+      "kind": "visitor_visit_seq",
+      "label": "CWithdrawal::visit_seq",
+      "start": "0x4824720",
+      "end": "0x4824889",
+      "size": 361,
+      "raw_equal_bytes": 323,
+      "body_offset": 359,
+      "body_sha256": "9b39f7b66735692e6c207b002d157b6f72deb3ad43d1c458a89e3bea7a1030b8",
+      "target_body_sha256": "f1039f0774796a7566be8bb71650f7f81f8cee4d2c31be2c571d91d52e14482e",
+      "relocations": [
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 227,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 263,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        38,
+        45,
+        52,
+        80,
+        220,
+        227,
+        243,
+        263,
+        351,
+        357
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..UserAndNonce$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h162dfe748071629bE",
+      "anchor_kind": "rodata",
+      "anchor": "struct CWithdrawal with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-4825500",
+      "component": "risk",
+      "kind": "visitor_visit_seq",
+      "label": "OracleSnapshot::visit_seq",
+      "start": "0x4825500",
+      "end": "0x48255b5",
+      "size": 181,
+      "raw_equal_bytes": 157,
+      "body_offset": 1201,
+      "body_sha256": "6d57ebf82db40a568b6ed248dacb317452a9ec1c9ecb16ca801c1db618bc832a",
+      "target_body_sha256": "0ba106fc3fae4c586adf1f26c1e2769a12d943919313f529e87fec37f1b301ef",
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        22,
+        29,
+        36,
+        63,
+        171,
+        177
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN192_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..CancelAction$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h5a9232d5de37713cE",
+      "anchor_kind": "rodata",
+      "anchor": "struct OracleSnapshot with 1 element"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-4827c70",
+      "component": "risk",
+      "kind": "visitor_visit_seq",
+      "label": "RawMarginTable::visit_seq",
+      "start": "0x4827c70",
+      "end": "0x4827e65",
+      "size": 501,
+      "raw_equal_bytes": 443,
+      "body_offset": 1749,
+      "body_sha256": "75810b920fdeeb3cdae0e5350f45b70c451ca84e612a012e4feb892edec59806",
+      "target_body_sha256": "7715cbe10359dc276281d2d03dbbf3079076028dccf17245cca3fdf43627af7e",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        41,
+        48,
+        55,
+        110,
+        180,
+        298,
+        305,
+        318,
+        434,
+        446,
+        452,
+        459,
+        465,
+        489,
+        497
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE",
+      "anchor_kind": "rodata",
+      "anchor": "struct RawMarginTable with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-exchange-48492d0",
+      "component": "exchange",
+      "kind": "visitor_visit_seq",
+      "label": "UnvalidatedOutcomeNameAndDescription::visit_seq",
+      "start": "0x48492d0",
+      "end": "0x48494c5",
+      "size": 501,
+      "raw_equal_bytes": 443,
+      "body_offset": 1749,
+      "body_sha256": "75810b920fdeeb3cdae0e5350f45b70c451ca84e612a012e4feb892edec59806",
+      "target_body_sha256": "4c96c6e57da6a01794e98d566f4d8bc33bc4b0c37f8f568c4cd2e850e342ab4c",
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 298,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 446,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 452,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 459,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 497,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        41,
+        48,
+        55,
+        110,
+        180,
+        298,
+        305,
+        318,
+        434,
+        446,
+        452,
+        459,
+        465,
+        489,
+        497
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN194_$LT$hl_node115_fp_wst_w1_lib.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$hl_node115_fp_wst_w1_lib..RawMarginTable$GT$..deserialize..__Visitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_seq17h0814fecead06e31aE",
+      "anchor_kind": "rodata",
+      "anchor": "tuple struct UnvalidatedOutcomeNameAndDescription with 2 elements"
+    },
+    {
+      "id": "node115-fp-wst-w1-orderbook-50ffad0",
+      "component": "orderbook",
+      "kind": "debug_fmt",
+      "label": "Side::fmt",
+      "start": "0x50ffad0",
+      "end": "0x50ffafa",
+      "size": 42,
+      "raw_equal_bytes": 34,
+      "body_offset": 2250,
+      "body_sha256": "90524007aead10ce5788b8cad598c60fe4eea8f96cfa4f5f75ee04cf78b61a20",
+      "target_body_sha256": "b8411a6a9d435a9a8776ab591ae4ea6246dd8014aef055c1834ecacf64b29e2c",
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        3,
+        10
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE",
+      "anchor_kind": "rodata",
+      "anchor": "Bid"
+    },
+    {
+      "id": "node115-fp-wst-w1-risk-517fdd0",
+      "component": "risk",
+      "kind": "serialize",
+      "label": "OraclePxs::serialize",
+      "start": "0x517fdd0",
+      "end": "0x517feae",
+      "size": 222,
+      "raw_equal_bytes": 206,
+      "body_offset": 2440,
+      "body_sha256": "ea814ad68c754ec81cb446ec0b15549b0ec1fc4cb6d6fcd819ff282c389faf54",
+      "target_body_sha256": "6c53a7ccd5ddb6927f99d997350e84f5281a268a07230567ac33707d34c59692",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        48,
+        92,
+        116,
+        129,
+        149
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN24hl_node115_fp_wst_w1_lib1_97_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..EvmRawTxAction$GT$9serialize17h0ba2f7e327134ee3E",
+      "anchor_kind": "rodata",
+      "anchor": "pxs"
+    },
+    {
+      "id": "node115-fp-wst-w1-orderbook-51d10a0",
+      "component": "orderbook",
+      "kind": "debug_fmt",
+      "label": "Side::fmt",
+      "start": "0x51d10a0",
+      "end": "0x51d10ca",
+      "size": 42,
+      "raw_equal_bytes": 34,
+      "body_offset": 2250,
+      "body_sha256": "90524007aead10ce5788b8cad598c60fe4eea8f96cfa4f5f75ee04cf78b61a20",
+      "target_body_sha256": "78b8fcec57a8a4903a64f05ee9c39412224b949a0b93c4aa386545928dc400c3",
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        3,
+        10
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE",
+      "anchor_kind": "rodata",
+      "anchor": "Bid"
+    },
+    {
+      "id": "node115-fp-wst-w1-transport-5a2fa70",
+      "component": "transport",
+      "kind": "serialize",
+      "label": "NodeIp::serialize",
+      "start": "0x5a2fa70",
+      "end": "0x5a2fb04",
+      "size": 148,
+      "raw_equal_bytes": 132,
+      "body_offset": 2292,
+      "body_sha256": "b716ea129e5b0843129e9c3d1da374abd255bc1d648fd7f0a61d51caee460445",
+      "target_body_sha256": "cf8906a4eed1210f24c4e0e05142bab09f55ca31e6ab0d4e722c6a8b7ecfb3a8",
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 47,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        30,
+        47,
+        60,
+        80
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-wst-w1-orderbook-5a8a5e0",
+      "component": "orderbook",
+      "kind": "debug_fmt",
+      "label": "Side::fmt",
+      "start": "0x5a8a5e0",
+      "end": "0x5a8a60a",
+      "size": 42,
+      "raw_equal_bytes": 34,
+      "body_offset": 2250,
+      "body_sha256": "90524007aead10ce5788b8cad598c60fe4eea8f96cfa4f5f75ee04cf78b61a20",
+      "target_body_sha256": "30464baf1c150d1cfeeb570e432da8a989cd06e4827716cbbbc56b9502298c74",
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 10,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        3,
+        10
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE",
+      "anchor_kind": "rodata",
+      "anchor": "Bid"
+    }
+  ]
+}
