@@ -16,7 +16,7 @@ an integrated, runnable node remains in progress.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**301 active Rust implementation areas · 265 top-level Cargo manifests · 5730 #115 research work items.**
+**301 active Rust implementation areas · 265 top-level Cargo manifests · 5732 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -30,16 +30,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 22,182,897/83,719,936 | 26.49655% |
-| Target .text bytes raw-equal | 20,433,488/83,719,936 | 24.40696% |
-| Target .text bytes relocation-qualified | 22,182,897/83,719,936 | 26.49655% |
-| Whole-ELF bytes compared | 22,182,897/105,896,032 | 20.94781% |
-| Whole-ELF bytes raw-equal | 20,433,488/105,896,032 | 19.29580% |
+| Target .text bytes compared | 22,297,287/83,719,936 | 26.63319% |
+| Target .text bytes raw-equal | 20,541,090/83,719,936 | 24.53548% |
+| Target .text bytes relocation-qualified | 22,297,287/83,719,936 | 26.63319% |
+| Whole-ELF bytes compared | 22,297,287/105,896,032 | 21.05583% |
+| Whole-ELF bytes raw-equal | 20,541,090/105,896,032 | 19.39741% |
 | First-party .text bytes compared | 1,235,631/83,719,936 | 1.47591% |
-| Indexed unwind starts with a comparison window at the same address | 57,201/135,313 | 42.27310% |
+| Indexed unwind starts with a comparison window at the same address | 58,024/135,313 | 42.88132% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 301/301 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256` | 5,608/5,730 | 97.87% |
+| Research work items with top-level `MANIFEST.sha256` | 5,610/5,732 | 97.87% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -95,16 +95,16 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 26.49655% | 20,433,488/22,182,897 (92.11%) | 1,000/57,214 (1.75%) | 57,214/57,214 (100.00%) |
+| **Node #115 total** | 26.63319% | 20,541,090/22,297,287 (92.12%) | 1,245/58,037 (2.15%) | 58,037/58,037 (100.00%) |
 | compiler-builtins | 0.00343% | 2,769/2,874 (96.35%) | 5/13 (38.46%) | 13/13 (100.00%) |
-| native-libraries | 8.42793% | 6,597,469/7,055,854 (93.50%) | 617/9,342 (6.60%) | 9,342/9,342 (100.00%) |
-| rust-alloc | 2.17124% | 1,702,370/1,817,761 (93.65%) | 37/3,175 (1.17%) | 3,175/3,175 (100.00%) |
-| rust-core | 3.16617% | 2,558,759/2,650,716 (96.53%) | 204/3,068 (6.65%) | 3,068/3,068 (100.00%) |
-| rust-std | 0.44271% | 345,990/370,633 (93.35%) | 26/758 (3.43%) | 758/758 (100.00%) |
-| vendored-crates | 10.80628% | 8,087,341/9,047,010 (89.39%) | 97/36,468 (0.27%) | 36,468/36,468 (100.00%) |
+| native-libraries | 8.42850% | 6,597,857/7,056,334 (93.50%) | 617/9,346 (6.60%) | 9,346/9,346 (100.00%) |
+| rust-alloc | 2.19002% | 1,716,804/1,833,480 (93.64%) | 37/3,300 (1.12%) | 3,300/3,300 (100.00%) |
+| rust-core | 3.17502% | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
+| rust-std | 0.44558% | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
+| vendored-crates | 10.91185% | 8,170,810/9,135,390 (89.44%) | 342/37,100 (0.92%) | 37,100/37,100 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **22,182,897/83,719,936 .text bytes (26.49655%)**.
+Compared code: **22,297,287/83,719,936 .text bytes (26.63319%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
