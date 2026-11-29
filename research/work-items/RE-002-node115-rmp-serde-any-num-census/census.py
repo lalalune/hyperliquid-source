@@ -230,6 +230,8 @@ def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
     for w in bw['windows']:
+        if w.get('id', '').startswith(WINDOW_PREFIX):
+            continue
         intervals.append((w['start'], w['end'], 'byte-windows.json'))
     wi_root = ROOT / 'research/work-items'
     own_dir_name = HERE.name

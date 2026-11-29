@@ -338,7 +338,7 @@ def generate(root=ROOT):
     questions = json.loads(questions_json).get('questions', [])
     accepted, total = progress_totals(components, progress)
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(coverage, indent=2)+'\n',
+              'research/catalogue/byte-coverage.json': json.dumps(coverage, separators=(',', ':'))+'\n',
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, inventory, questions=questions)),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),
