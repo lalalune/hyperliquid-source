@@ -1,0 +1,4098 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-node115-first-party-debug-wave2-census",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "compiler": {
+    "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "flags": [
+      "--edition=2021",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "lto=thin"
+    ],
+    "locked_dependencies": [
+      "tikv-jemallocator = \"=0.6.0\""
+    ]
+  },
+  "bodies_size": 4348,
+  "unique_bodies": 27,
+  "bodies_sha256": "72ea3d86a75b0f3fb02c94040739eda6fd99294e53afa649b826449ec67edb25",
+  "summary": {
+    "windows": 69,
+    "total_bytes": 10817,
+    "raw_equal_bytes": 9392,
+    "relocation_qualified_windows": 69,
+    "by_kind": {
+      "display_fmt": {
+        "windows": 2,
+        "bytes": 100,
+        "raw_equal_bytes": 72
+      },
+      "field_visitor_bytes": {
+        "windows": 55,
+        "bytes": 10078,
+        "raw_equal_bytes": 8776
+      },
+      "field_visitor_str": {
+        "windows": 12,
+        "bytes": 639,
+        "raw_equal_bytes": 544
+      }
+    },
+    "by_component": {
+      "action-dispatch": {
+        "windows": 14,
+        "bytes": 2392,
+        "raw_equal_bytes": 2060
+      },
+      "action-wire": {
+        "windows": 13,
+        "bytes": 1920,
+        "raw_equal_bytes": 1665
+      },
+      "assets": {
+        "windows": 8,
+        "bytes": 1008,
+        "raw_equal_bytes": 865
+      },
+      "evm": {
+        "windows": 8,
+        "bytes": 2148,
+        "raw_equal_bytes": 1951
+      },
+      "l1-shared": {
+        "windows": 8,
+        "bytes": 1062,
+        "raw_equal_bytes": 919
+      },
+      "node-runtime": {
+        "windows": 2,
+        "bytes": 100,
+        "raw_equal_bytes": 72
+      },
+      "orderbook": {
+        "windows": 10,
+        "bytes": 1536,
+        "raw_equal_bytes": 1299
+      },
+      "transport": {
+        "windows": 6,
+        "bytes": 651,
+        "raw_equal_bytes": 561
+      }
+    }
+  },
+  "windows": [
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-23c28e0",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (JSON, code)",
+      "start": "0x23c28e0",
+      "end": "0x23c297c",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 0,
+      "body_sha256": "8c5ee4681323bc6f360a9b40dd56ff07b3d21646865649f0c7896e87698a56b3",
+      "target_body_sha256": "5c2e100405b80c95c28d2fdf3e843ae81d3bec20c9832d98518d5e94a999f563",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1010bytes_json17h48631037c488942eE",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-23c2980",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (RMP, code)",
+      "start": "0x23c2980",
+      "end": "0x23c2a36",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 156,
+      "body_sha256": "0e0dbb472ec38eb7e48a8a603780866fba73d02ea6f5f084b4bd316f50d5a923",
+      "target_body_sha256": "bfdfb0ac8697668a96cd612b709d05fc2c7f1fd30277513214391efe45ffcf5a",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1011bytes_rmp3217ha171fdc85a490650E",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-transport-26745e0",
+      "component": "transport",
+      "kind": "field_visitor_bytes",
+      "label": "NodeIp::visit_bytes (RMP, Ip)",
+      "start": "0x26745e0",
+      "end": "0x267468a",
+      "size": 170,
+      "raw_equal_bytes": 146,
+      "body_offset": 338,
+      "body_sha256": "db5fc75363cd0ebb7401b7a62f09aa53c5080c46f02e42a3957d8deabfce251b",
+      "target_body_sha256": "29f0d9c5d48ed42f1457974bd32ae54b6da5d22a34d52e7c2522d5072078930d",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        46,
+        63,
+        82,
+        124,
+        158,
+        166
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-dbg-w2-transport-2674690",
+      "component": "transport",
+      "kind": "field_visitor_str",
+      "label": "NodeIp::visit_str (RMP, Ip)",
+      "start": "0x2674690",
+      "end": "0x26746bf",
+      "size": 47,
+      "raw_equal_bytes": 39,
+      "body_offset": 508,
+      "body_sha256": "a7c7723bbdb0d2c393853cbd020cb36322495f5104b6372074795d86e804007d",
+      "target_body_sha256": "b903dbbfd48924ca520c07d30dccf9c9c0bf2b0bd13fef1a5577022126c0f2e7",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        24,
+        38
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-2692850",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "ReadPrecompileResult::visit_bytes (RMP, Ok,OutOfGas,Error,UnexpectedError)",
+      "start": "0x2692850",
+      "end": "0x2692a14",
+      "size": 452,
+      "raw_equal_bytes": 424,
+      "body_offset": 555,
+      "body_sha256": "560aed046b997e69fec8b427f4bdd21f2f4851ffa06db799fdfbe703e2e41c25",
+      "target_body_sha256": "3179bf652a1bf6da125b7bf73f81e29a76f37ff6502d1ed1b4d21722e929e7c6",
+      "relocations": [
+        {
+          "offset": 27,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 360,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 406,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 448,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        27,
+        324,
+        341,
+        360,
+        406,
+        440,
+        448
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0511bytes_rmp3217h44e24c0c2e32d24cE",
+      "anchor_kind": "rodata",
+      "anchor": "Ok"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-2888920",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "ScheduleCancelAction::visit_bytes (JSON, time)",
+      "start": "0x2888920",
+      "end": "0x28889bc",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 1007,
+      "body_sha256": "d0421100c3e8a646af935ce54dd3dab20819ab5ce91dec035d185cef90a901b4",
+      "target_body_sha256": "bfbe1299a96dc4880f7d54e3e6e46ecd882333535e2773f451c4cbddd6c2cdff",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1810bytes_json17hbbb7aeb4b11d33b8E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-28889c0",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "ScheduleCancelAction::visit_bytes (RMP, time)",
+      "start": "0x28889c0",
+      "end": "0x2888a76",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 1163,
+      "body_sha256": "7d57157d8d98f7833c18682672e946a2da3dbcbb219a916324dc399519bfb7d3",
+      "target_body_sha256": "f3be608c9ad4b95285e7a6b48ca88809146983537ce44891b4bded6a7b62dfa1",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1811bytes_rmp3217h6571b6b02cf6a8b4E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-2888a80",
+      "component": "action-wire",
+      "kind": "field_visitor_str",
+      "label": "ScheduleCancelAction::visit_str (RMP, time)",
+      "start": "0x2888a80",
+      "end": "0x2888ab0",
+      "size": 48,
+      "raw_equal_bytes": 40,
+      "body_offset": 1345,
+      "body_sha256": "a91be0cde524db8fb8bff9106ddba3094ab756580467320f8e266b7e74f3c24f",
+      "target_body_sha256": "5dbe0e840309267c3c251783c999df9aa466a46431f21c87d98bf05c9db57029",
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        25,
+        39
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_187str_rmp17hee4144ce672b3011E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-288b6e0",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (JSON, code)",
+      "start": "0x288b6e0",
+      "end": "0x288b77c",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 0,
+      "body_sha256": "8c5ee4681323bc6f360a9b40dd56ff07b3d21646865649f0c7896e87698a56b3",
+      "target_body_sha256": "05ff6b165b9bd798ceb5ec8151cf8e7651e151d8ea8657a15eac1b08d99959c3",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1010bytes_json17h48631037c488942eE",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-288b780",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (RMP, code)",
+      "start": "0x288b780",
+      "end": "0x288b836",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 156,
+      "body_sha256": "0e0dbb472ec38eb7e48a8a603780866fba73d02ea6f5f084b4bd316f50d5a923",
+      "target_body_sha256": "201aa4fa1cb631e2a0d29a1e35c1f38bf62d227bb21b37dd39e8919857232d67",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1011bytes_rmp3217ha171fdc85a490650E",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-288b840",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetDisplayNameAction::visit_bytes (JSON, name)",
+      "start": "0x288b840",
+      "end": "0x288b8dc",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 1393,
+      "body_sha256": "1ab552907f4ede9f8a2d63326a3e4674d815161639b08d62832abfc896c2250d",
+      "target_body_sha256": "97450524eee5edddfb689bde9c031334fe031982751d9a4c0e2e13a75bab86f1",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1310bytes_json17h98fc08b45a4543c0E",
+      "anchor_kind": "rodata",
+      "anchor": "name"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-288b8e0",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetDisplayNameAction::visit_bytes (RMP, name)",
+      "start": "0x288b8e0",
+      "end": "0x288b996",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 1549,
+      "body_sha256": "ed0627705af7fe32f1f545b5d02f9e0dae319f36d8406563a119ff53d809a8c5",
+      "target_body_sha256": "160767b7323035fe26e34fb616757c3f676d55cb2a7cd473fe498a66cb2c3097",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1311bytes_rmp3217h51894e2abfa8e70aE",
+      "anchor_kind": "rodata",
+      "anchor": "name"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-288f9b0",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "SignedActionEnvelope::visit_bytes (RMP, action)",
+      "start": "0x288f9b0",
+      "end": "0x288fa72",
+      "size": 194,
+      "raw_equal_bytes": 170,
+      "body_offset": 1731,
+      "body_sha256": "27656dc02b00ac6f820c3ebec2c5c6cd1163926855a39e4171c8b645943415ec",
+      "target_body_sha256": "3dec801273498f8ca55809dfb1333e20e367433a0b1461a532911f38263f093f",
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        70,
+        87,
+        106,
+        148,
+        182,
+        190
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0911bytes_rmp3217hec513953e942589dE",
+      "anchor_kind": "rodata",
+      "anchor": "action"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-288fa80",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "SignedActionEnvelope::visit_bytes (JSON, action)",
+      "start": "0x288fa80",
+      "end": "0x288fb28",
+      "size": 168,
+      "raw_equal_bytes": 145,
+      "body_offset": 1925,
+      "body_sha256": "82827e6705ff4108e5576a5ae01f21c20f4f778a0106e94813e2453f5fa5a5a9",
+      "target_body_sha256": "c61cb06e1935be76b9a7a5af00e05a7b5002dd7146a5ca2d8964884de29ba594",
+      "relocations": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        69,
+        86,
+        99,
+        122,
+        156,
+        164
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0910bytes_json17h3b42636d43270b2eE",
+      "anchor_kind": "rodata",
+      "anchor": "action"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-2890a50",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "OrderGroupingField::visit_bytes (RMP, g)",
+      "start": "0x2890a50",
+      "end": "0x2890af4",
+      "size": 164,
+      "raw_equal_bytes": 140,
+      "body_offset": 2093,
+      "body_sha256": "674a6f0667de4182e98fdbf40f52e638c7590edc59165a9f1e3c245f6ac41cc5",
+      "target_body_sha256": "fb93165021d867b49551d40ee5a07e15a4bc3aaf0bfba7d17d6363af05cf1dff",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        57,
+        76,
+        118,
+        152,
+        160
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E",
+      "anchor_kind": "rodata",
+      "anchor": "g"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-2890b00",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "OrderGroupingField::visit_bytes (JSON, g)",
+      "start": "0x2890b00",
+      "end": "0x2890b8a",
+      "size": 138,
+      "raw_equal_bytes": 115,
+      "body_offset": 2257,
+      "body_sha256": "d968b3f8db3cddd59e279d795358295e4cd82fb6fcd4f9c8bbb093d18f6c2d58",
+      "target_body_sha256": "2784af3b7c8e208aa66dfe7f560ef3e9b2d6f1c2d6ff49491302da88622681ce",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        39,
+        56,
+        69,
+        92,
+        126,
+        134
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1210bytes_json17h722a16bb3b1bf8afE",
+      "anchor_kind": "rodata",
+      "anchor": "g"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-2890b90",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "CancelAssetField::visit_bytes (RMP, a)",
+      "start": "0x2890b90",
+      "end": "0x2890c34",
+      "size": 164,
+      "raw_equal_bytes": 140,
+      "body_offset": 2395,
+      "body_sha256": "1abb1f21686b4078bcf44b61c85608fa9123b1cfa3654756d188eb5355b5b064",
+      "target_body_sha256": "25c55c1eae44e834846ac6ff29cc029d8ef72abbe75eb1c62da1233a1edc3011",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        57,
+        76,
+        118,
+        152,
+        160
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0811bytes_rmp3217h4caaeb039c06b83bE",
+      "anchor_kind": "rodata",
+      "anchor": "a"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-2890c40",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "CancelAssetField::visit_bytes (JSON, a)",
+      "start": "0x2890c40",
+      "end": "0x2890cca",
+      "size": 138,
+      "raw_equal_bytes": 116,
+      "body_offset": 2559,
+      "body_sha256": "b2fc213f3171d769f0787fb88c6808300c791747a084a62997c5a54b33ef245a",
+      "target_body_sha256": "1e4c2e8a78f5fa68d5ff4fb1b39f7da7538c0c8c530acec393b7a54bea7d6488",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        39,
+        56,
+        69,
+        92,
+        126,
+        134
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0810bytes_json17hcab5f94063f379d4E",
+      "anchor_kind": "rodata",
+      "anchor": "a"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-2891910",
+      "component": "l1-shared",
+      "kind": "field_visitor_bytes",
+      "label": "ActionNonceField::visit_bytes (RMP, nonce)",
+      "start": "0x2891910",
+      "end": "0x28919cc",
+      "size": 188,
+      "raw_equal_bytes": 164,
+      "body_offset": 2697,
+      "body_sha256": "2bb37a82d71771ba0e090697ea73044d748ba1c8e652fa35a2bd2ec1c1d1a766",
+      "target_body_sha256": "59a4b36980472d5444a6fe81c8f3212a96635955693c51f28b4798fb9c7d40a6",
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        64,
+        81,
+        100,
+        142,
+        176,
+        184
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-28919d0",
+      "component": "l1-shared",
+      "kind": "field_visitor_bytes",
+      "label": "ActionNonceField::visit_bytes (JSON, nonce)",
+      "start": "0x28919d0",
+      "end": "0x2891a72",
+      "size": 162,
+      "raw_equal_bytes": 139,
+      "body_offset": 2885,
+      "body_sha256": "ed225d663d3db9fa88e31f7fb00a8e6c4fdb480e0614369f27659d1074c49643",
+      "target_body_sha256": "0156d6be76ec2081726ec61ab7d3b2fcc71b805f58ddde2f586a10952728a72f",
+      "relocations": [
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        63,
+        80,
+        93,
+        116,
+        150,
+        158
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1410bytes_json17ha4d0d767f894eb18E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-2891a80",
+      "component": "l1-shared",
+      "kind": "field_visitor_str",
+      "label": "ActionNonceField::visit_str (RMP, nonce)",
+      "start": "0x2891a80",
+      "end": "0x2891aba",
+      "size": 58,
+      "raw_equal_bytes": 50,
+      "body_offset": 3047,
+      "body_sha256": "cb219073c3f11a77f9997e171d3187767fc6e84c48dd2e0bb899c89932d91e6e",
+      "target_body_sha256": "135f4aafd339757c78598f9626a33763c131453dee7063df665412fc83832134",
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        35,
+        49
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-299d570",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "EvmRawTxDataField::visit_bytes (JSON, data)",
+      "start": "0x299d570",
+      "end": "0x299d60c",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 3105,
+      "body_sha256": "47bccaf49b2ec63ce7d7afdd77ab1d6491a2f9c230ad460d3352f0ca09dbe35e",
+      "target_body_sha256": "3ab3d1f985b18b8c0e9a443f378ec65f636b9578e6ce5bffe57370b8cb70a7e6",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1110bytes_json17h5cfe778ea05bb56eE",
+      "anchor_kind": "rodata",
+      "anchor": "data"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-299d610",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "EvmRawTxDataField::visit_bytes (RMP, data)",
+      "start": "0x299d610",
+      "end": "0x299d6c6",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 3261,
+      "body_sha256": "ebe508806f5c0dd5cdf706c8df54b2b1bed2907f01f08879723cb66bdd1ddd80",
+      "target_body_sha256": "c2d1389768f47186d4395f5f50be9f17cbc42b2e09cae113b026aec6789dfdca",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1111bytes_rmp3217h3b9cb5aad03ecb53E",
+      "anchor_kind": "rodata",
+      "anchor": "data"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-299d750",
+      "component": "assets",
+      "kind": "field_visitor_bytes",
+      "label": "WeiField::visit_bytes (JSON, wei)",
+      "start": "0x299d750",
+      "end": "0x299d7e6",
+      "size": 150,
+      "raw_equal_bytes": 127,
+      "body_offset": 3443,
+      "body_sha256": "b387305147eda796e8ccd9eee53078dc4a286b6432d3cf4786850ec6e958dee8",
+      "target_body_sha256": "d8047a065f7dc49e5e71c58070a601075e1adb00a0c4b52c0a55f0111a2fb435",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        51,
+        68,
+        81,
+        104,
+        138,
+        146
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_2010bytes_json17h0a0ab7a8ed1a0dc4E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-299d7f0",
+      "component": "assets",
+      "kind": "field_visitor_bytes",
+      "label": "WeiField::visit_bytes (RMP, wei)",
+      "start": "0x299d7f0",
+      "end": "0x299d8a0",
+      "size": 176,
+      "raw_equal_bytes": 152,
+      "body_offset": 3593,
+      "body_sha256": "7526e32cdd07d54dc6dd4a81f033fea1504acdb4f07ee61c1b61ca905545d5b5",
+      "target_body_sha256": "5f97648f6d563cb11e01979aaec29006b7585c2130332be9354af8c862a6bf98",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        52,
+        69,
+        88,
+        130,
+        164,
+        172
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_2011bytes_rmp3217h8fb8b8ae8d594db1E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-299d8d0",
+      "component": "assets",
+      "kind": "field_visitor_str",
+      "label": "WeiField::visit_str (RMP, wei)",
+      "start": "0x299d8d0",
+      "end": "0x299d90c",
+      "size": 60,
+      "raw_equal_bytes": 52,
+      "body_offset": 3769,
+      "body_sha256": "a6ada30c4a4cb1e370a7f8a10ede2ade4e5a2d6aba8f360b97c18aa56addb3ef",
+      "target_body_sha256": "d80d112ab85bd5fe52752c400cf294977ed1e00daa891c8b185375053b18a9a5",
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        37,
+        51
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_207str_rmp17h5cbf87ed84465274E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-transport-41fd080",
+      "component": "transport",
+      "kind": "field_visitor_bytes",
+      "label": "NodeIp::visit_bytes (RMP, Ip)",
+      "start": "0x41fd080",
+      "end": "0x41fd12a",
+      "size": 170,
+      "raw_equal_bytes": 146,
+      "body_offset": 338,
+      "body_sha256": "db5fc75363cd0ebb7401b7a62f09aa53c5080c46f02e42a3957d8deabfce251b",
+      "target_body_sha256": "1a14418945d3f8ada07c412df3af0f295cd01c332a33885ef398bc6c3fa79fff",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        46,
+        63,
+        82,
+        124,
+        158,
+        166
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-dbg-w2-transport-41fd130",
+      "component": "transport",
+      "kind": "field_visitor_str",
+      "label": "NodeIp::visit_str (RMP, Ip)",
+      "start": "0x41fd130",
+      "end": "0x41fd15f",
+      "size": 47,
+      "raw_equal_bytes": 39,
+      "body_offset": 508,
+      "body_sha256": "a7c7723bbdb0d2c393853cbd020cb36322495f5104b6372074795d86e804007d",
+      "target_body_sha256": "31e0860a6554bce982de6c5e354279c647acbb3d0bd8c848aa98dfb275b6ab2c",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        24,
+        38
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-42000b0",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "SignedActionEnvelope::visit_bytes (JSON, action)",
+      "start": "0x42000b0",
+      "end": "0x4200158",
+      "size": 168,
+      "raw_equal_bytes": 145,
+      "body_offset": 1925,
+      "body_sha256": "82827e6705ff4108e5576a5ae01f21c20f4f778a0106e94813e2453f5fa5a5a9",
+      "target_body_sha256": "30c4461d0c25e9b4d8f56ffeeb0cdc22ce4c7da7650e997cf2afb99c9fa9b557",
+      "relocations": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        69,
+        86,
+        99,
+        122,
+        156,
+        164
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0910bytes_json17h3b42636d43270b2eE",
+      "anchor_kind": "rodata",
+      "anchor": "action"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-4200160",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "SignedActionEnvelope::visit_bytes (RMP, action)",
+      "start": "0x4200160",
+      "end": "0x4200222",
+      "size": 194,
+      "raw_equal_bytes": 170,
+      "body_offset": 1731,
+      "body_sha256": "27656dc02b00ac6f820c3ebec2c5c6cd1163926855a39e4171c8b645943415ec",
+      "target_body_sha256": "0e61e71fd08d13b537bc6209a9c2d842f7e39b4758100b29cc2db0a4997ab45e",
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        70,
+        87,
+        106,
+        148,
+        182,
+        190
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0911bytes_rmp3217hec513953e942589dE",
+      "anchor_kind": "rodata",
+      "anchor": "action"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-44456f0",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "TxTypeWire::visit_bytes (RMP, Legacy,Eip2930,Eip1559,Eip4844)",
+      "start": "0x44456f0",
+      "end": "0x4445893",
+      "size": 419,
+      "raw_equal_bytes": 391,
+      "body_offset": 3829,
+      "body_sha256": "5c526312a0d4b2c1f744f52e0b3b4b9fb2f5da93fbd4bc56d8cde842bbc25e53",
+      "target_body_sha256": "216be64f1a96a6a015b883ac69923c62746be89ede8665f479d2801149762c68",
+      "relocations": [
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        146,
+        291,
+        308,
+        327,
+        373,
+        407,
+        415
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0311bytes_rmp3217h583bf12ac8f27cc6E",
+      "anchor_kind": "rodata",
+      "anchor": "Legacy"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-4453d50",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "EvmRawTxDataField::visit_bytes (JSON, data)",
+      "start": "0x4453d50",
+      "end": "0x4453dec",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 3105,
+      "body_sha256": "47bccaf49b2ec63ce7d7afdd77ab1d6491a2f9c230ad460d3352f0ca09dbe35e",
+      "target_body_sha256": "f2606a657de0bdd4abfe83094c81747a1622102a7e576935e36b010197d8c04f",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1110bytes_json17h5cfe778ea05bb56eE",
+      "anchor_kind": "rodata",
+      "anchor": "data"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-4453df0",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "EvmRawTxDataField::visit_bytes (RMP, data)",
+      "start": "0x4453df0",
+      "end": "0x4453ea6",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 3261,
+      "body_sha256": "ebe508806f5c0dd5cdf706c8df54b2b1bed2907f01f08879723cb66bdd1ddd80",
+      "target_body_sha256": "e55e6c48d5cf71860313bbc406eff7e79ed5a0536935df2493d8c9f8f8bee2be",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1111bytes_rmp3217h3b9cb5aad03ecb53E",
+      "anchor_kind": "rodata",
+      "anchor": "data"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-4455d10",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (RMP, code)",
+      "start": "0x4455d10",
+      "end": "0x4455dc6",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 156,
+      "body_sha256": "0e0dbb472ec38eb7e48a8a603780866fba73d02ea6f5f084b4bd316f50d5a923",
+      "target_body_sha256": "4663cad6a48a30e1aff3c3950e4ce2ce5daf11ea9e661389bb0f4530f6b77865",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1011bytes_rmp3217ha171fdc85a490650E",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-4455dd0",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (JSON, code)",
+      "start": "0x4455dd0",
+      "end": "0x4455e6c",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 0,
+      "body_sha256": "8c5ee4681323bc6f360a9b40dd56ff07b3d21646865649f0c7896e87698a56b3",
+      "target_body_sha256": "647ea5fcdf91b5db4d903633d82cab8a3402c241b47938e3dca4cb6358a8c213",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1010bytes_json17h48631037c488942eE",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-445c250",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "ScheduleCancelAction::visit_bytes (RMP, time)",
+      "start": "0x445c250",
+      "end": "0x445c306",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 1163,
+      "body_sha256": "7d57157d8d98f7833c18682672e946a2da3dbcbb219a916324dc399519bfb7d3",
+      "target_body_sha256": "1c75f2a30030b3e1cabc5f12257a122442dde057de5d73f54fda9b23f8068bcf",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1811bytes_rmp3217h6571b6b02cf6a8b4E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-445c310",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "ScheduleCancelAction::visit_bytes (JSON, time)",
+      "start": "0x445c310",
+      "end": "0x445c3ac",
+      "size": 156,
+      "raw_equal_bytes": 133,
+      "body_offset": 1007,
+      "body_sha256": "d0421100c3e8a646af935ce54dd3dab20819ab5ce91dec035d185cef90a901b4",
+      "target_body_sha256": "6323ebb2a3da6433200164f2416df0faedd6d09bdb3b1307cccd02ad9a2c740f",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1810bytes_json17hbbb7aeb4b11d33b8E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-445c3b0",
+      "component": "action-wire",
+      "kind": "field_visitor_str",
+      "label": "ScheduleCancelAction::visit_str (RMP, time)",
+      "start": "0x445c3b0",
+      "end": "0x445c3e0",
+      "size": 48,
+      "raw_equal_bytes": 40,
+      "body_offset": 1345,
+      "body_sha256": "a91be0cde524db8fb8bff9106ddba3094ab756580467320f8e266b7e74f3c24f",
+      "target_body_sha256": "cac8f0dc3350e33f6cb0e04d6efd4f6747c62e5bd52e6237343c310dc78542d9",
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        25,
+        39
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_187str_rmp17hee4144ce672b3011E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-468bc30",
+      "component": "assets",
+      "kind": "field_visitor_bytes",
+      "label": "WeiField::visit_bytes (RMP, wei)",
+      "start": "0x468bc30",
+      "end": "0x468bce0",
+      "size": 176,
+      "raw_equal_bytes": 152,
+      "body_offset": 3593,
+      "body_sha256": "7526e32cdd07d54dc6dd4a81f033fea1504acdb4f07ee61c1b61ca905545d5b5",
+      "target_body_sha256": "fd55b82eb41e35d40b5f7b5edfdae0105fd5d65e08e53ef54c9e6f9e508bfc06",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        52,
+        69,
+        88,
+        130,
+        164,
+        172
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_2011bytes_rmp3217h8fb8b8ae8d594db1E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-468bce0",
+      "component": "assets",
+      "kind": "field_visitor_bytes",
+      "label": "WeiField::visit_bytes (JSON, wei)",
+      "start": "0x468bce0",
+      "end": "0x468bd76",
+      "size": 150,
+      "raw_equal_bytes": 126,
+      "body_offset": 3443,
+      "body_sha256": "b387305147eda796e8ccd9eee53078dc4a286b6432d3cf4786850ec6e958dee8",
+      "target_body_sha256": "7b0d60044b22f7b96dd121a809dfb69dd29acf31d426832b5cd2f4f7911deb8f",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        51,
+        68,
+        81,
+        104,
+        138,
+        146
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_2010bytes_json17h0a0ab7a8ed1a0dc4E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-468bdb0",
+      "component": "assets",
+      "kind": "field_visitor_str",
+      "label": "WeiField::visit_str (RMP, wei)",
+      "start": "0x468bdb0",
+      "end": "0x468bdec",
+      "size": 60,
+      "raw_equal_bytes": 52,
+      "body_offset": 3769,
+      "body_sha256": "a6ada30c4a4cb1e370a7f8a10ede2ade4e5a2d6aba8f360b97c18aa56addb3ef",
+      "target_body_sha256": "c5745fb55f603ab59501c4ac44422e771ecf5338944a59a4991a088bd9cce6fd",
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        37,
+        51
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_207str_rmp17h5cbf87ed84465274E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-4695a40",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (JSON, code)",
+      "start": "0x4695a40",
+      "end": "0x4695adc",
+      "size": 156,
+      "raw_equal_bytes": 132,
+      "body_offset": 0,
+      "body_sha256": "8c5ee4681323bc6f360a9b40dd56ff07b3d21646865649f0c7896e87698a56b3",
+      "target_body_sha256": "55b8eb93ad0b559e670d552775f6bfcda5726338c9256485f3af0bf7cf2d89ae",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1010bytes_json17h48631037c488942eE",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-4695ae0",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (RMP, code)",
+      "start": "0x4695ae0",
+      "end": "0x4695b96",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 156,
+      "body_sha256": "0e0dbb472ec38eb7e48a8a603780866fba73d02ea6f5f084b4bd316f50d5a923",
+      "target_body_sha256": "23f14ae9eea3de1aafafac6dee2ca47f206f4ac77c3441eb8cb3a634cdb0b0ec",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1011bytes_rmp3217ha171fdc85a490650E",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-4695bc0",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetDisplayNameAction::visit_bytes (JSON, name)",
+      "start": "0x4695bc0",
+      "end": "0x4695c5c",
+      "size": 156,
+      "raw_equal_bytes": 132,
+      "body_offset": 1393,
+      "body_sha256": "1ab552907f4ede9f8a2d63326a3e4674d815161639b08d62832abfc896c2250d",
+      "target_body_sha256": "09d7ce14fe2f3868b2ad1e0d1d21deef77a1ea10d70dbf877aa188d35d0b0da0",
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 74,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        57,
+        74,
+        87,
+        110,
+        144,
+        152
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1310bytes_json17h98fc08b45a4543c0E",
+      "anchor_kind": "rodata",
+      "anchor": "name"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-4695c60",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetDisplayNameAction::visit_bytes (RMP, name)",
+      "start": "0x4695c60",
+      "end": "0x4695d16",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 1549,
+      "body_sha256": "ed0627705af7fe32f1f545b5d02f9e0dae319f36d8406563a119ff53d809a8c5",
+      "target_body_sha256": "5cb57e4394fdc3684a545d953d91d922896d522acb7e61bc06ed81e53b934daa",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1311bytes_rmp3217h51894e2abfa8e70aE",
+      "anchor_kind": "rodata",
+      "anchor": "name"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-4699430",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "OrderGroupingField::visit_bytes (RMP, g)",
+      "start": "0x4699430",
+      "end": "0x46994d4",
+      "size": 164,
+      "raw_equal_bytes": 140,
+      "body_offset": 2093,
+      "body_sha256": "674a6f0667de4182e98fdbf40f52e638c7590edc59165a9f1e3c245f6ac41cc5",
+      "target_body_sha256": "3fe8588874fcc46b1e6b2a8bc2c397a63e30f2935eb46242ee1f37bb04fb68a2",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        57,
+        76,
+        118,
+        152,
+        160
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E",
+      "anchor_kind": "rodata",
+      "anchor": "g"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-46994e0",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "OrderGroupingField::visit_bytes (JSON, g)",
+      "start": "0x46994e0",
+      "end": "0x469956a",
+      "size": 138,
+      "raw_equal_bytes": 114,
+      "body_offset": 2257,
+      "body_sha256": "d968b3f8db3cddd59e279d795358295e4cd82fb6fcd4f9c8bbb093d18f6c2d58",
+      "target_body_sha256": "10d73919943b77f19667cb5bc49518b0f2ead5b24fef2a8308843eb0bd8f2657",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        39,
+        56,
+        69,
+        92,
+        126,
+        134
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1210bytes_json17h722a16bb3b1bf8afE",
+      "anchor_kind": "rodata",
+      "anchor": "g"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-4699570",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "CancelAssetField::visit_bytes (RMP, a)",
+      "start": "0x4699570",
+      "end": "0x4699614",
+      "size": 164,
+      "raw_equal_bytes": 140,
+      "body_offset": 2395,
+      "body_sha256": "1abb1f21686b4078bcf44b61c85608fa9123b1cfa3654756d188eb5355b5b064",
+      "target_body_sha256": "7b3ab5d80b56a7fabef4053a0557bbf8aa243011083e5f0e978d282d6722efd0",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        57,
+        76,
+        118,
+        152,
+        160
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0811bytes_rmp3217h4caaeb039c06b83bE",
+      "anchor_kind": "rodata",
+      "anchor": "a"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-4699620",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "CancelAssetField::visit_bytes (JSON, a)",
+      "start": "0x4699620",
+      "end": "0x46996aa",
+      "size": 138,
+      "raw_equal_bytes": 114,
+      "body_offset": 2559,
+      "body_sha256": "b2fc213f3171d769f0787fb88c6808300c791747a084a62997c5a54b33ef245a",
+      "target_body_sha256": "6827fe617741e92673f3a958f03a601dcbc3398c740ef0b7a48e4adefbad634e",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        39,
+        56,
+        69,
+        92,
+        126,
+        134
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0810bytes_json17hcab5f94063f379d4E",
+      "anchor_kind": "rodata",
+      "anchor": "a"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-469a0e0",
+      "component": "l1-shared",
+      "kind": "field_visitor_bytes",
+      "label": "ActionNonceField::visit_bytes (JSON, nonce)",
+      "start": "0x469a0e0",
+      "end": "0x469a182",
+      "size": 162,
+      "raw_equal_bytes": 138,
+      "body_offset": 2885,
+      "body_sha256": "ed225d663d3db9fa88e31f7fb00a8e6c4fdb480e0614369f27659d1074c49643",
+      "target_body_sha256": "4ccac6ab5514179b141b17cd33fd853ba93498c28f066edc0876e9c35dc7537c",
+      "relocations": [
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 116,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        63,
+        80,
+        93,
+        116,
+        150,
+        158
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1410bytes_json17ha4d0d767f894eb18E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-469a190",
+      "component": "l1-shared",
+      "kind": "field_visitor_bytes",
+      "label": "ActionNonceField::visit_bytes (RMP, nonce)",
+      "start": "0x469a190",
+      "end": "0x469a24c",
+      "size": 188,
+      "raw_equal_bytes": 164,
+      "body_offset": 2697,
+      "body_sha256": "2bb37a82d71771ba0e090697ea73044d748ba1c8e652fa35a2bd2ec1c1d1a766",
+      "target_body_sha256": "222715d20aadcb3b7a1fb2979957997282b844941e5d61c5da858ab5d16582d7",
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        64,
+        81,
+        100,
+        142,
+        176,
+        184
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-469a280",
+      "component": "l1-shared",
+      "kind": "field_visitor_str",
+      "label": "ActionNonceField::visit_str (RMP, nonce)",
+      "start": "0x469a280",
+      "end": "0x469a2ba",
+      "size": 58,
+      "raw_equal_bytes": 50,
+      "body_offset": 3047,
+      "body_sha256": "cb219073c3f11a77f9997e171d3187767fc6e84c48dd2e0bb899c89932d91e6e",
+      "target_body_sha256": "ee58fd0ee56fdf624400fbd6a03b4ca3617413e311fd96bb1efb811676400177",
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        35,
+        49
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-4f08090",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "EvmRawTxDataField::visit_bytes (RMP, data)",
+      "start": "0x4f08090",
+      "end": "0x4f08146",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 3261,
+      "body_sha256": "ebe508806f5c0dd5cdf706c8df54b2b1bed2907f01f08879723cb66bdd1ddd80",
+      "target_body_sha256": "bbbfb89b6a2bc5df10b1e8f9293d889f11d3f6c3199c9179180be250aa332b2a",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1111bytes_rmp3217h3b9cb5aad03ecb53E",
+      "anchor_kind": "rodata",
+      "anchor": "data"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-50ba870",
+      "component": "l1-shared",
+      "kind": "field_visitor_bytes",
+      "label": "ActionNonceField::visit_bytes (RMP, nonce)",
+      "start": "0x50ba870",
+      "end": "0x50ba92c",
+      "size": 188,
+      "raw_equal_bytes": 164,
+      "body_offset": 2697,
+      "body_sha256": "2bb37a82d71771ba0e090697ea73044d748ba1c8e652fa35a2bd2ec1c1d1a766",
+      "target_body_sha256": "e501ee1f892443a12c0e29de7be9a515f06bcc9abd09729d7636ab442e577350",
+      "relocations": [
+        {
+          "offset": 64,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 142,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        64,
+        81,
+        100,
+        142,
+        176,
+        184
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1411bytes_rmp3217hea9f809fec4ad522E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-l1-shared-50ba930",
+      "component": "l1-shared",
+      "kind": "field_visitor_str",
+      "label": "ActionNonceField::visit_str (RMP, nonce)",
+      "start": "0x50ba930",
+      "end": "0x50ba96a",
+      "size": 58,
+      "raw_equal_bytes": 50,
+      "body_offset": 3047,
+      "body_sha256": "cb219073c3f11a77f9997e171d3187767fc6e84c48dd2e0bb899c89932d91e6e",
+      "target_body_sha256": "ff29b7da02ab72db739f1822062058cf51069ce0cb64da22ec6a228beed935bc",
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 49,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        35,
+        49
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_147str_rmp17h6abf779aad820a97E",
+      "anchor_kind": "rodata",
+      "anchor": "nonce"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-53541d0",
+      "component": "assets",
+      "kind": "field_visitor_bytes",
+      "label": "WeiField::visit_bytes (RMP, wei)",
+      "start": "0x53541d0",
+      "end": "0x5354280",
+      "size": 176,
+      "raw_equal_bytes": 152,
+      "body_offset": 3593,
+      "body_sha256": "7526e32cdd07d54dc6dd4a81f033fea1504acdb4f07ee61c1b61ca905545d5b5",
+      "target_body_sha256": "fb5071a21e7afd61b3b80a78b1db654c0cb288745009bf25969ade7f70af3372",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        52,
+        69,
+        88,
+        130,
+        164,
+        172
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_2011bytes_rmp3217h8fb8b8ae8d594db1E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-assets-5354280",
+      "component": "assets",
+      "kind": "field_visitor_str",
+      "label": "WeiField::visit_str (RMP, wei)",
+      "start": "0x5354280",
+      "end": "0x53542bc",
+      "size": 60,
+      "raw_equal_bytes": 52,
+      "body_offset": 3769,
+      "body_sha256": "a6ada30c4a4cb1e370a7f8a10ede2ade4e5a2d6aba8f360b97c18aa56addb3ef",
+      "target_body_sha256": "78dcddfe17b8e702c0c989d4975dbf29074c7a4be2598da11efffd3c2f3aef70",
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        37,
+        51
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_207str_rmp17h5cbf87ed84465274E",
+      "anchor_kind": "rodata",
+      "anchor": "wei"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-5359000",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetReferrerAction::visit_bytes (RMP, code)",
+      "start": "0x5359000",
+      "end": "0x53590b6",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 156,
+      "body_sha256": "0e0dbb472ec38eb7e48a8a603780866fba73d02ea6f5f084b4bd316f50d5a923",
+      "target_body_sha256": "af77d9b552517fa0f16d4a7f0ae7b33b54ada3ed055f72424c979c26c59757f4",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1011bytes_rmp3217ha171fdc85a490650E",
+      "anchor_kind": "rodata",
+      "anchor": "code"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-535abf0",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "ScheduleCancelAction::visit_bytes (RMP, time)",
+      "start": "0x535abf0",
+      "end": "0x535aca6",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 1163,
+      "body_sha256": "7d57157d8d98f7833c18682672e946a2da3dbcbb219a916324dc399519bfb7d3",
+      "target_body_sha256": "73890067b1f6ddc906f188015241ad7ed041cd576b2f97ad36462d655db81da3",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1811bytes_rmp3217h6571b6b02cf6a8b4E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-535acb0",
+      "component": "action-wire",
+      "kind": "field_visitor_str",
+      "label": "ScheduleCancelAction::visit_str (RMP, time)",
+      "start": "0x535acb0",
+      "end": "0x535ace0",
+      "size": 48,
+      "raw_equal_bytes": 40,
+      "body_offset": 1345,
+      "body_sha256": "a91be0cde524db8fb8bff9106ddba3094ab756580467320f8e266b7e74f3c24f",
+      "target_body_sha256": "b0d5e0a0109a8d154edac9b11e0ede1468b100d360f095ff580efc03b8b909eb",
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        25,
+        39
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_187str_rmp17hee4144ce672b3011E",
+      "anchor_kind": "rodata",
+      "anchor": "time"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-dispatch-535ba30",
+      "component": "action-dispatch",
+      "kind": "field_visitor_bytes",
+      "label": "SetDisplayNameAction::visit_bytes (RMP, name)",
+      "start": "0x535ba30",
+      "end": "0x535bae6",
+      "size": 182,
+      "raw_equal_bytes": 158,
+      "body_offset": 1549,
+      "body_sha256": "ed0627705af7fe32f1f545b5d02f9e0dae319f36d8406563a119ff53d809a8c5",
+      "target_body_sha256": "d3ffe803f71a589460bd8015e2561fc9b003b1c136f111743b87fd7eaa2ab892",
+      "relocations": [
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        58,
+        75,
+        94,
+        136,
+        170,
+        178
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1311bytes_rmp3217h51894e2abfa8e70aE",
+      "anchor_kind": "rodata",
+      "anchor": "name"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-535e4b0",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "OrderGroupingField::visit_bytes (RMP, g)",
+      "start": "0x535e4b0",
+      "end": "0x535e554",
+      "size": 164,
+      "raw_equal_bytes": 140,
+      "body_offset": 2093,
+      "body_sha256": "674a6f0667de4182e98fdbf40f52e638c7590edc59165a9f1e3c245f6ac41cc5",
+      "target_body_sha256": "937b1909fb076f487e0487df11462809ce3e73b9c41c92f23ec90e85a06d8ddd",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        57,
+        76,
+        118,
+        152,
+        160
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_1211bytes_rmp3217hd085fb8ba379b0e5E",
+      "anchor_kind": "rodata",
+      "anchor": "g"
+    },
+    {
+      "id": "node115-fp-dbg-w2-orderbook-535e560",
+      "component": "orderbook",
+      "kind": "field_visitor_bytes",
+      "label": "CancelAssetField::visit_bytes (RMP, a)",
+      "start": "0x535e560",
+      "end": "0x535e604",
+      "size": 164,
+      "raw_equal_bytes": 140,
+      "body_offset": 2395,
+      "body_sha256": "1abb1f21686b4078bcf44b61c85608fa9123b1cfa3654756d188eb5355b5b064",
+      "target_body_sha256": "f0bc185d073ad6f6116578658da0cef5a7d099a107d3ddb6f2732b7b61e0d223",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        40,
+        57,
+        76,
+        118,
+        152,
+        160
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0811bytes_rmp3217h4caaeb039c06b83bE",
+      "anchor_kind": "rodata",
+      "anchor": "a"
+    },
+    {
+      "id": "node115-fp-dbg-w2-action-wire-58dc3a0",
+      "component": "action-wire",
+      "kind": "field_visitor_bytes",
+      "label": "SignedActionEnvelope::visit_bytes (RMP, action)",
+      "start": "0x58dc3a0",
+      "end": "0x58dc462",
+      "size": 194,
+      "raw_equal_bytes": 175,
+      "body_offset": 1731,
+      "body_sha256": "27656dc02b00ac6f820c3ebec2c5c6cd1163926855a39e4171c8b645943415ec",
+      "target_body_sha256": "54ed834bcac31f80d395c21d66ffe8929afc78b791d09433bde80dd54dbd779b",
+      "relocations": [
+        {
+          "offset": 70,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        70,
+        87,
+        106,
+        148,
+        182,
+        190
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0911bytes_rmp3217hec513953e942589dE",
+      "anchor_kind": "rodata",
+      "anchor": "action"
+    },
+    {
+      "id": "node115-fp-dbg-w2-transport-59fc2a0",
+      "component": "transport",
+      "kind": "field_visitor_bytes",
+      "label": "NodeIp::visit_bytes (RMP, Ip)",
+      "start": "0x59fc2a0",
+      "end": "0x59fc34a",
+      "size": 170,
+      "raw_equal_bytes": 151,
+      "body_offset": 338,
+      "body_sha256": "db5fc75363cd0ebb7401b7a62f09aa53c5080c46f02e42a3957d8deabfce251b",
+      "target_body_sha256": "3d5353947f7c4174b16f740a9cbf6e5b0af85514847f5e237d3277d64ffcc02e",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        46,
+        63,
+        82,
+        124,
+        158,
+        166
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0211bytes_rmp3217h48d88885340dc85dE",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-dbg-w2-transport-59fc350",
+      "component": "transport",
+      "kind": "field_visitor_str",
+      "label": "NodeIp::visit_str (RMP, Ip)",
+      "start": "0x59fc350",
+      "end": "0x59fc37f",
+      "size": 47,
+      "raw_equal_bytes": 40,
+      "body_offset": 508,
+      "body_sha256": "a7c7723bbdb0d2c393853cbd020cb36322495f5104b6372074795d86e804007d",
+      "target_body_sha256": "3385d74da98ea73579deb5647b4850fdadb24f883895613da7d9408eeee86730",
+      "relocations": [
+        {
+          "offset": 24,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        24,
+        38
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_027str_rmp17h71dfdb078971e76dE",
+      "anchor_kind": "rodata",
+      "anchor": "Ip"
+    },
+    {
+      "id": "node115-fp-dbg-w2-node-runtime-5aab090",
+      "component": "node-runtime",
+      "kind": "display_fmt",
+      "label": "<VisorKind as Display>::fmt",
+      "start": "0x5aab090",
+      "end": "0x5aab0c2",
+      "size": 50,
+      "raw_equal_bytes": 36,
+      "body_offset": 4248,
+      "body_sha256": "5f97f33af11f6344957ebd4478ac086f792270affda506644b0efdee6b62538e",
+      "target_body_sha256": "a9c4b11e85750a2beb5c8f73c8a4a042cf3ede229337db0a4a92ed1730fa3a4e",
+      "relocations": [
+        {
+          "offset": 11,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        11,
+        25,
+        32,
+        46
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN69_$LT$fp_debug_w2_harness..VisorKind$u20$as$u20$core..fmt..Display$GT$3fmt17ha5bb6b9cc8d2f869E",
+      "anchor_kind": "rodata",
+      "anchor": "publisher-visor"
+    },
+    {
+      "id": "node115-fp-dbg-w2-evm-5ae3e10",
+      "component": "evm",
+      "kind": "field_visitor_bytes",
+      "label": "TxTypeWire::visit_bytes (RMP, Legacy,Eip2930,Eip1559,Eip4844)",
+      "start": "0x5ae3e10",
+      "end": "0x5ae3fb3",
+      "size": 419,
+      "raw_equal_bytes": 396,
+      "body_offset": 3829,
+      "body_sha256": "5c526312a0d4b2c1f744f52e0b3b4b9fb2f5da93fbd4bc56d8cde842bbc25e53",
+      "target_body_sha256": "a1c39f7da292da3350a79a9dbc2f8f9ce4dc05fb3f23a7d4f6ef35ff26a094d7",
+      "relocations": [
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 308,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 373,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 407,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        146,
+        291,
+        308,
+        327,
+        373,
+        407,
+        415
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN19fp_debug_w2_harness4m_0311bytes_rmp3217h583bf12ac8f27cc6E",
+      "anchor_kind": "rodata",
+      "anchor": "Legacy"
+    },
+    {
+      "id": "node115-fp-dbg-w2-node-runtime-5b56320",
+      "component": "node-runtime",
+      "kind": "display_fmt",
+      "label": "<NodeKind as Display>::fmt",
+      "start": "0x5b56320",
+      "end": "0x5b56352",
+      "size": 50,
+      "raw_equal_bytes": 36,
+      "body_offset": 4298,
+      "body_sha256": "ecde064da241cbec211f1a98d082aa9196572edfde9214a0f8426730b2ffa8c5",
+      "target_body_sha256": "52a00d856922d511d3c117297cec18b77dbbd88752d8a693f3efda5b367415a6",
+      "relocations": [
+        {
+          "offset": 11,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_offsets": [
+        11,
+        25,
+        32,
+        46
+      ],
+      "non_reloc_diffs": 0,
+      "compiled_symbol": ".text._ZN68_$LT$fp_debug_w2_harness..NodeKind$u20$as$u20$core..fmt..Display$GT$3fmt17h6542a151ab73e0d3E",
+      "anchor_kind": "rodata",
+      "anchor": "validator"
+    }
+  ]
+}
