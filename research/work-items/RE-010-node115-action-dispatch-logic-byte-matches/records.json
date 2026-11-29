@@ -1,0 +1,2219 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-action-dispatch-logic-byte-matches",
+  "component": "action-dispatch",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "toolchain": {
+    "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "edition": "2021",
+    "profile": "opt-level=3, overflow-checks=true, lto=thin, codegen-units=16",
+    "dependencies": [
+      "indexmap = \"=2.5.0\"",
+      "tikv-jemallocator = \"=0.6.0\""
+    ]
+  },
+  "bodies_file": "bodies.bin",
+  "bodies_sha256": "23d80249f04d5539d101f1c4db29b23d8c29a3352668888c62699088aa486cc2",
+  "summary": {
+    "windows": 19,
+    "total_bytes": 20712,
+    "raw_equal_bytes": 19720,
+    "raw_equal_windows": 0,
+    "relocation_qualified_windows": 19,
+    "by_component": {
+      "action-dispatch": {
+        "windows": 19,
+        "bytes": 20712,
+        "raw_equal_bytes": 19720
+      }
+    },
+    "by_family": {
+      "e2b_1042": {
+        "windows": 1,
+        "bytes": 1042,
+        "raw_equal_bytes": 994
+      },
+      "e2b_1087": {
+        "windows": 10,
+        "bytes": 10870,
+        "raw_equal_bytes": 10346
+      },
+      "e2b_1061": {
+        "windows": 6,
+        "bytes": 6366,
+        "raw_equal_bytes": 6053
+      },
+      "e2b_1217": {
+        "windows": 2,
+        "bytes": 2434,
+        "raw_equal_bytes": 2327
+      }
+    }
+  },
+  "windows": [
+    {
+      "id": "node115-action-dispatch-logic-arm00-unit-ok",
+      "component": "action-dispatch",
+      "router_index": 0,
+      "action_tag": "0x86",
+      "crate": "ad_res_unit",
+      "family": "e2b_1042",
+      "label": "exchange::action_handler[arm 0 / tag 0x86] (unit-Ok wrapper)",
+      "start_va": "0x2c11290",
+      "end_va": "0x2c116a2",
+      "size": 1042,
+      "body_offset": 0,
+      "raw_equal_bytes": 994,
+      "raw_equal": false,
+      "relocation_bytes": 52,
+      "non_relocation_bytes": 990,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 213,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 871,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 993,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1008,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1024,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1032,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN11ad_res_unit8e2b_104217hfd1025c645d3ace0E",
+      "target_sha256": "de1f518c8e36803ce78a6fc49a5edbf44fa5fb8a71a949128c41d7ee5987e22c",
+      "compiled_sha256": "7c8cdee46f099ede47da1c02d6ed43be622e2bb0897d4911a094088920d9e62b",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm01-val-sink",
+      "component": "action-dispatch",
+      "router_index": 1,
+      "action_tag": "0x87",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 1 / tag 0x87] (by-value user wrapper)",
+      "start_va": "0x2c05c70",
+      "end_va": "0x2c060af",
+      "size": 1087,
+      "body_offset": 1042,
+      "raw_equal_bytes": 1034,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "d56c008c1920ede435e4d61ec5eb6049dab2561bc45d502ad2fd36f9727da2cf",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm06-val-sink",
+      "component": "action-dispatch",
+      "router_index": 6,
+      "action_tag": "0x8c",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 6 / tag 0x8c] (by-value user wrapper)",
+      "start_va": "0x2c182b0",
+      "end_va": "0x2c186ef",
+      "size": 1087,
+      "body_offset": 2129,
+      "raw_equal_bytes": 1035,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "1f9a1f03c0f1eb6f639c601251ce868d67a32ec1e0b4c1459ea3474aea3a43ad",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm08-val-sink",
+      "component": "action-dispatch",
+      "router_index": 8,
+      "action_tag": "0x8e",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 8 / tag 0x8e] (by-value user wrapper)",
+      "start_va": "0x2c1c240",
+      "end_va": "0x2c1c67f",
+      "size": 1087,
+      "body_offset": 3216,
+      "raw_equal_bytes": 1035,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "2182770472c84b3cbef516f9eca4efbad969d0854f5c2a81f3cde37f08ecf82e",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm21-val-sink",
+      "component": "action-dispatch",
+      "router_index": 21,
+      "action_tag": "0x9b",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 21 / tag 0x9b] (by-value user wrapper)",
+      "start_va": "0x2c13570",
+      "end_va": "0x2c139af",
+      "size": 1087,
+      "body_offset": 4303,
+      "raw_equal_bytes": 1035,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "29657d2839da47dd1c127422c9ebd314d60918cc0b721fa531cbc26ce3ca5552",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm25-val-sink",
+      "component": "action-dispatch",
+      "router_index": 25,
+      "action_tag": "0x9f",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 25 / tag 0x9f] (by-value user wrapper)",
+      "start_va": "0x2c1aee0",
+      "end_va": "0x2c1b31f",
+      "size": 1087,
+      "body_offset": 5390,
+      "raw_equal_bytes": 1035,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "598bebec6acd25da08c3dcdd3ed6a919fd82f8e947219a4698dd1f1eb44c9365",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm27-val-sink",
+      "component": "action-dispatch",
+      "router_index": 27,
+      "action_tag": "0xa1",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 27 / tag 0xa1] (by-value user wrapper)",
+      "start_va": "0x2c0e9a0",
+      "end_va": "0x2c0eddf",
+      "size": 1087,
+      "body_offset": 6477,
+      "raw_equal_bytes": 1033,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "01d5cdead70fc2b875b6cf100478d9dd63367b03c3ee1f594ae99612a3b0ef90",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm45-val-sink",
+      "component": "action-dispatch",
+      "router_index": 45,
+      "action_tag": "0xb3",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 45 / tag 0xb3] (by-value user wrapper)",
+      "start_va": "0x2c14de0",
+      "end_va": "0x2c1521f",
+      "size": 1087,
+      "body_offset": 7564,
+      "raw_equal_bytes": 1035,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "a0b9965663afcceb02b17b60053063f0efe470af310759fc6a7eb71ca201ffa0",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm55-val-sink",
+      "component": "action-dispatch",
+      "router_index": 55,
+      "action_tag": "0xbd",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 55 / tag 0xbd] (by-value user wrapper)",
+      "start_va": "0x2c15220",
+      "end_va": "0x2c1565f",
+      "size": 1087,
+      "body_offset": 8651,
+      "raw_equal_bytes": 1036,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "a3941b7d83c23df1b023b6f601bc16bb5bb311ab78dc7b28132c3e7a5c026f3b",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm80-val-sink",
+      "component": "action-dispatch",
+      "router_index": 80,
+      "action_tag": "0xd6",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 80 / tag 0xd6] (by-value user wrapper)",
+      "start_va": "0x2c16020",
+      "end_va": "0x2c1645f",
+      "size": 1087,
+      "body_offset": 9738,
+      "raw_equal_bytes": 1035,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "832afdd9071a98d5adfe55c1ac95710561860a550527680ab6f965fd84bd6d3e",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm84-val-sink",
+      "component": "action-dispatch",
+      "router_index": 84,
+      "action_tag": "0xda",
+      "crate": "ad_val_ref",
+      "family": "e2b_1087",
+      "label": "exchange::action_handler[arm 84 / tag 0xda] (by-value user wrapper)",
+      "start_va": "0x2c05370",
+      "end_va": "0x2c057af",
+      "size": 1087,
+      "body_offset": 10825,
+      "raw_equal_bytes": 1033,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1031,
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 718,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 776,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 919,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1077,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_108717h7165281780cc20a9E",
+      "target_sha256": "2ea12d509f0e01a6144aa8023bbdf7fed7d663d47b023129bfb114f4120ea6b7",
+      "compiled_sha256": "8b405394821acce28a4c181cd812b8b2203521656aabb70c91bea1ac757f3100",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm09-ref-sink",
+      "component": "action-dispatch",
+      "router_index": 9,
+      "action_tag": "0x8f",
+      "crate": "ad_val_ref",
+      "family": "e2b_1061",
+      "label": "exchange::action_handler[arm 9 / tag 0x8f] (by-ref user wrapper)",
+      "start_va": "0x2c08ad0",
+      "end_va": "0x2c08ef5",
+      "size": 1061,
+      "body_offset": 11912,
+      "raw_equal_bytes": 1007,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1005,
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 887,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1051,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_106117hb3ecd54c313a327fE",
+      "target_sha256": "a24260da1f594c5fe147f1aaad41c25bfd66c5e9d0428e1a86fe0d7cf7e9e7b6",
+      "compiled_sha256": "691547b97f6ef5521182567d98e3bf2e7d7c953e29edb2554c4793d3d929a25a",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm49-ref-sink",
+      "component": "action-dispatch",
+      "router_index": 49,
+      "action_tag": "0xb7",
+      "crate": "ad_val_ref",
+      "family": "e2b_1061",
+      "label": "exchange::action_handler[arm 49 / tag 0xb7] (by-ref user wrapper)",
+      "start_va": "0x2c1f910",
+      "end_va": "0x2c1fd35",
+      "size": 1061,
+      "body_offset": 12973,
+      "raw_equal_bytes": 1011,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1005,
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 887,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1051,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_106117hb3ecd54c313a327fE",
+      "target_sha256": "6e5cfdf4334614377766b02e7e4f9fae42d88274fc7c78f03325aaf460f85fc5",
+      "compiled_sha256": "691547b97f6ef5521182567d98e3bf2e7d7c953e29edb2554c4793d3d929a25a",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm83-ref-sink",
+      "component": "action-dispatch",
+      "router_index": 83,
+      "action_tag": "0xd9",
+      "crate": "ad_val_ref",
+      "family": "e2b_1061",
+      "label": "exchange::action_handler[arm 83 / tag 0xd9] (by-ref user wrapper)",
+      "start_va": "0x2c0d630",
+      "end_va": "0x2c0da55",
+      "size": 1061,
+      "body_offset": 14034,
+      "raw_equal_bytes": 1007,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1005,
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 887,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1051,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_106117hb3ecd54c313a327fE",
+      "target_sha256": "32a91f98f76c4a257a995445aa3959f1a2f996fa1030185c21ea4fd208258cb6",
+      "compiled_sha256": "691547b97f6ef5521182567d98e3bf2e7d7c953e29edb2554c4793d3d929a25a",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm85-ref-sink",
+      "component": "action-dispatch",
+      "router_index": 85,
+      "action_tag": "0xdb",
+      "crate": "ad_val_ref",
+      "family": "e2b_1061",
+      "label": "exchange::action_handler[arm 85 / tag 0xdb] (by-ref user wrapper)",
+      "start_va": "0x2c149b0",
+      "end_va": "0x2c14dd5",
+      "size": 1061,
+      "body_offset": 15095,
+      "raw_equal_bytes": 1010,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1005,
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 887,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1051,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_106117hb3ecd54c313a327fE",
+      "target_sha256": "c89763e2da0debd23f9e2406a40e6498e3e9677af34c842585ff037b84079bb2",
+      "compiled_sha256": "691547b97f6ef5521182567d98e3bf2e7d7c953e29edb2554c4793d3d929a25a",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm86-ref-sink",
+      "component": "action-dispatch",
+      "router_index": 86,
+      "action_tag": "0xdc",
+      "crate": "ad_val_ref",
+      "family": "e2b_1061",
+      "label": "exchange::action_handler[arm 86 / tag 0xdc] (by-ref user wrapper)",
+      "start_va": "0x2c16eb0",
+      "end_va": "0x2c172d5",
+      "size": 1061,
+      "body_offset": 16156,
+      "raw_equal_bytes": 1009,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1005,
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 887,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1051,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_106117hb3ecd54c313a327fE",
+      "target_sha256": "8cdc40a761260c6cfc9f0deabadf694ae031292610d49400ad0d628a9414bb1c",
+      "compiled_sha256": "691547b97f6ef5521182567d98e3bf2e7d7c953e29edb2554c4793d3d929a25a",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm87-ref-sink",
+      "component": "action-dispatch",
+      "router_index": 87,
+      "action_tag": "0xdd",
+      "crate": "ad_val_ref",
+      "family": "e2b_1061",
+      "label": "exchange::action_handler[arm 87 / tag 0xdd] (by-ref user wrapper)",
+      "start_va": "0x2c19610",
+      "end_va": "0x2c19a35",
+      "size": 1061,
+      "body_offset": 17217,
+      "raw_equal_bytes": 1009,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1005,
+      "relocations": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 221,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 499,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 701,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 733,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 887,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1012,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1043,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1051,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1057,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN10ad_val_ref8e2b_106117hb3ecd54c313a327fE",
+      "target_sha256": "6f916d7df9957454df45bfa31bb2c1705147ca2f46b71acfdd34c581ae2e0039",
+      "compiled_sha256": "691547b97f6ef5521182567d98e3bf2e7d7c953e29edb2554c4793d3d929a25a",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm47-res-unit-sink",
+      "component": "action-dispatch",
+      "router_index": 47,
+      "action_tag": "0xb5",
+      "crate": "ad_res_unit",
+      "family": "e2b_1217",
+      "label": "exchange::action_handler[arm 47 / tag 0xb5] (Result<(), ActionError> wrapper)",
+      "start_va": "0x2c08130",
+      "end_va": "0x2c085f1",
+      "size": 1217,
+      "body_offset": 18278,
+      "raw_equal_bytes": 1163,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1161,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 693,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 750,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 802,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1047,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1168,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1183,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1199,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1207,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1213,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN11ad_res_unit8e2b_121717ha7cd6fc73e5b3292E",
+      "target_sha256": "0763c1a54aa5e51ced19682d368a5de7722616ae8bc6457ef58955cc6948c5f7",
+      "compiled_sha256": "4b435e2f1fdd346bb4c9ccaebc10c142350668fd104e29653af7c15b764155e1",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    },
+    {
+      "id": "node115-action-dispatch-logic-arm74-res-unit-sink",
+      "component": "action-dispatch",
+      "router_index": 74,
+      "action_tag": "0xd0",
+      "crate": "ad_res_unit",
+      "family": "e2b_1217",
+      "label": "exchange::action_handler[arm 74 / tag 0xd0] (Result<(), ActionError> wrapper)",
+      "start_va": "0x2c07260",
+      "end_va": "0x2c07721",
+      "size": 1217,
+      "body_offset": 19495,
+      "raw_equal_bytes": 1164,
+      "raw_equal": false,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 1161,
+      "relocations": [
+        {
+          "offset": 35,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 387,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 533,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 693,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 750,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 802,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1047,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1168,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1183,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1199,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1207,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1213,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "compiled_section": ".text._ZN11ad_res_unit8e2b_121717ha7cd6fc73e5b3292E",
+      "target_sha256": "20987f6c3ff3367305cef18cad3e86b466c11d2f07df5792a8f025c976679078",
+      "compiled_sha256": "4b435e2f1fdd346bb4c9ccaebc10c142350668fd104e29653af7c15b764155e1",
+      "anchors": {
+        "router_fde": "0x2bda7c0..0x2bdb225",
+        "alias_override_va": "0x2a8ab70",
+        "check1_va": "0x2c202b0",
+        "check2_va": "0x2c206b0",
+        "prior_key_tag": "0x0120",
+        "action_ok_tag": "0x01a2"
+      }
+    }
+  ]
+}
