@@ -1,0 +1,22 @@
+[package]
+name = "w7_serde_json_rmp_exact"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.229", features = ["derive", "rc"] }
+serde_core = "=1.0.229"
+serde_json = { version = "=1.0.154", features = ["raw_value"] }
+rmp-serde = "=1.3.0"
+serde_path_to_error = "=0.1.20"
+indexmap = { version = "=2.7.1", features = ["serde"] }
+hashbrown = { version = "=0.15.2", features = ["serde"] }
+bytes = { version = "=1.11.1", features = ["serde"] }
+chrono = { version = "=0.4.38", default-features = false, features = ["clock", "std", "serde"] }
+smallvec = { version = "=1.13.2", features = ["serde"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
