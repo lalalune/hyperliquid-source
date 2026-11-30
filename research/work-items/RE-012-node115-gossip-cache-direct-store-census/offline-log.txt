@@ -1,0 +1,28 @@
+Work item RE-012-node115-gossip-cache-direct-store-census
+Target: artifacts/node/115/hl-node
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base commit: a9158912bfe769f3c44ba0b6a5303a0319e82038
+Host: macOS arm64
+Python: 3.14.3
+GNU objdump: GNU Binutils 2.47.20260726
+Capstone: 5.0.7
+
+Commands and results:
+- python3 research/work-items/RE-012-node115-gossip-cache-direct-store-census/scan.py --write
+  PASS: 191 direct stores, 141 distinct FDEs, 155 FDE/base groups, 4 groups writing all three offsets.
+- python3 research/work-items/RE-012-node115-gossip-cache-direct-store-census/scan.py
+  PASS: regenerated census matched records.json; same counts.
+- PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_node115_gossip_cache_direct_store_census -v
+  PASS: 5 tests, including exact group set, registered inflate-window identity, deterministic record check, site-omission negative control and packet manifest.
+- make doctor
+  PASS: analysis_ready=true; exact_rebuild_ready=false because source manifests, target build flags/provenance and accepted reconstruction/comparison harness are not established.
+- make verify
+  PASS: pinned artifacts/signatures, 32 imported files, 5,646 evidence-packet manifests and 37,837 manifest entries verified.
+- make catalogue
+  PASS: README.md and docs/assets/research-progress.svg regenerated.
+- make catalogue-check
+  PASS: catalogue and progress tables match pinned inputs.
+- make test
+  NOT RUN in this local pass. The prior hosted run for PR #7932 and its base both failed on the same seven repository-suite tests; that comparison is documented in the investigation notes. This packet's focused suite and reproducibility checks passed.
+
+No captured binary was executed or emulated. This is static instruction-form evidence only. It does not establish runtime reachability, receiver identity for unlabelled groups, complete alias/bulk/helper writes, source-level function boundaries, a defect, or component acceptance.
