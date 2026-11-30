@@ -1,0 +1,246 @@
+$ python3 -B research/work-items/RE-008-node115-staking-crate-map/profile-conflicts/verify.py
+{
+  "result": "ok",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "fde_extents": 12,
+  "instruction_anchors": 90,
+  "selected_window_denominator": {
+    "nonoverlapping_windows": 19,
+    "native_bytes": 9268,
+    "instructions": 2060,
+    "meaning": "Retained observation bytes only; not compared/reconstructed implementation coverage."
+  },
+  "negative_controls": [
+    {
+      "name": "exclude_other_rows_instead_of_self",
+      "va": "0x3c3ab3d",
+      "mutated_bytes": "0f854dffffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "skip_self_row: expected je, observed jne"
+    },
+    {
+      "name": "ignore_owner_tail_four_bytes",
+      "va": "0x3c3ab22",
+      "mutated_bytes": "66410f6e5f00",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "candidate_owner_tail4: expected 'xmm3, dword ptr [r15 + 0x10]', observed 'xmm3, dword ptr [r15]'"
+    },
+    {
+      "name": "compare_owner_in_place_of_proposed_signer",
+      "va": "0x3c3ab43",
+      "mutated_bytes": "f3410f6f4700",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "candidate_signer_first16: expected 'xmm0, xmmword ptr [r13]', observed 'xmm0, xmmword ptr [r15]'"
+    },
+    {
+      "name": "invert_reverse_alias_guard",
+      "va": "0x3c3abbb",
+      "mutated_bytes": "0f852b010000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "owner_equals_other_signer: expected je, observed jne"
+    },
+    {
+      "name": "route_ip_collision_to_later_signer_error",
+      "va": "0x3c3abc5",
+      "mutated_bytes": "0f8433010000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "ip_collision: expected 63155432, observed 63155454"
+    },
+    {
+      "name": "ignore_signer_tail_four_bytes",
+      "va": "0x3c3abe5",
+      "mutated_bytes": "660f6e9424cc000000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "compare_signer_tail4: expected 'xmm2, dword ptr [rsp + 0xdc]', observed 'xmm2, dword ptr [rsp + 0xcc]'"
+    },
+    {
+      "name": "invert_retired_tree_hit",
+      "va": "0x3c3acbe",
+      "mutated_bytes": "0f85f8000000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "retired_tree_hit: expected je, observed jne"
+    },
+    {
+      "name": "invert_retired_ring_hit",
+      "va": "0x3c3ad53",
+      "mutated_bytes": "7567",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "retired_ring_hit: expected je, observed jne"
+    },
+    {
+      "name": "redirect_unregistration_retirement",
+      "va": "0x3c3e77b",
+      "mutated_bytes": "e82184ffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "unregister_retire: expected 63138720, observed 63138721"
+    },
+    {
+      "name": "retire_only_unchanged_signer",
+      "va": "0x3c3ea31",
+      "mutated_bytes": "0f8549fdffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "unchanged_signer_skip_retirement: expected je, observed jne"
+    },
+    {
+      "name": "redirect_changed_signer_retirement",
+      "va": "0x3c3ea49",
+      "mutated_bytes": "e85381ffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "changed_signer_retire: expected 63138720, observed 63138721"
+    },
+    {
+      "name": "redirect_sorted_search",
+      "va": "0x3cdd807",
+      "mutated_bytes": "e8a5748700",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_sorted_search: expected 72699056, observed 72699057"
+    },
+    {
+      "name": "discard_sorted_insertion_index",
+      "va": "0x3cdd8f6",
+      "mutated_bytes": "4831f6",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_insertion_index: expected mov, observed xor"
+    },
+    {
+      "name": "redirect_indexed_insert",
+      "va": "0x3cdd8ff",
+      "mutated_bytes": "e89dc58600",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_indexed_insert: expected 72654496, observed 72654497"
+    },
+    {
+      "name": "shorten_sorted_key_comparison",
+      "va": "0x4554d83",
+      "mutated_bytes": "ba10000000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "search_comparator_width: expected 20, observed 16"
+    },
+    {
+      "name": "bind_wrong_retired_state_field",
+      "va": "0x3d31163",
+      "mutated_bytes": "498d97c8010000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "retired_field_offset: expected 'rdx, [r15 + 0x1e8]', observed 'rdx, [r15 + 0x1c8]'"
+    }
+  ],
+  "target_executed": false
+}
+
+exit_code: 0
+
+$ python3 -B research/work-items/RE-008-node115-staking-crate-map/profile-precedence/verify.py
+{
+  "result": "ok",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde_extents": 5,
+  "instruction_anchors": 35,
+  "windows": 9,
+  "selected_bytes": 3539,
+  "negative_controls": [
+    {
+      "name": "invert_profile_failure_branch",
+      "va": "0x3c3d86e",
+      "mutated_bytes": "0f840f050000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_failure_branch: expected jne, observed je"
+    },
+    {
+      "name": "redirect_profile_call",
+      "va": "0x3c3d85f",
+      "mutated_bytes": "e89dceffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_wrapper_call: expected 63153920, observed 63153921"
+    },
+    {
+      "name": "alter_duplicate_error_tag",
+      "va": "0x4225b9d",
+      "mutated_bytes": "66b89800",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "duplicate_error_tag: expected 151, observed 152"
+    }
+  ],
+  "target_executed": false
+}
+
+exit_code: 0
+
+$ python3 -B research/work-items/RE-010-node115-validator-unregister-source/verify.py
+{
+  "issue": 3928,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 15,
+  "selected_bytes": 16351,
+  "selected_instructions": 3531,
+  "semantic_facts": 2168,
+  "semantic_corruptions_rejected": [
+    "different selected subtype",
+    "wrong blocking field",
+    "invert blocking gate",
+    "wrong blocked status",
+    "short validator key compare",
+    "wrong missing status",
+    "wrong relatedkey prefix",
+    "wrong relatedkey tail",
+    "wrong first map",
+    "wrong first removal helper",
+    "wrong validator removal helper",
+    "wrong timestamp key",
+    "wrong followup helper",
+    "wrong accepted status",
+    "wrong history collection",
+    "wrong history empty gate",
+    "first past end instead of last",
+    "wrong selected history field",
+    "wrong empty history key",
+    "wrong related set key",
+    "short related set comparison",
+    "wrong actual set insertion",
+    "wrong followup key",
+    "short followup comparison",
+    "wrong history write",
+    "wrong actionkey prefix write",
+    "wrong actionkey tail write",
+    "wrong actual followup insertion",
+    "wrong local95 cleanup arm"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+
+exit_code: 0
+
+$ python3 -B -m unittest discover -s tests -p test_node115_staking_crate_map.py -v
+test_live_binary_verification_and_negative_controls (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_live_binary_verification_and_negative_controls) ... ok
+test_manifest_covers_all_packet_files (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_manifest_covers_all_packet_files) ... ok
+test_no_pycache_in_packet_dir (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_no_pycache_in_packet_dir) ... ok
+test_rust_lifecycle_constants_match_records (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_rust_lifecycle_constants_match_records) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.781s
+
+OK
+
+exit_code: 0
+
+$ rustfmt --edition 2024 --check src/node115-staking/tests/profile_conflicts.rs
+
+exit_code: 0
+
+$ python3 -B tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+
+exit_code: 0
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+exit_code: 0
+
+$ git diff --check
+
+exit_code: 0
+
+Repository-wide limitations are retained in repository-audit.log and ../profile-precedence/checks/validation.log.
+No complete make test, make verify, make reproduce, or hosted CI pass is claimed.

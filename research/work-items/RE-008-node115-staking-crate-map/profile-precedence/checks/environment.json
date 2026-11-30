@@ -1,0 +1,28 @@
+{
+  "base_commit": "79a10fd1405d1a045b393314aa0419b123340b92",
+  "upstream_main_checked_for_overlapping_changes": "19f1359f996daa6e7560b0d17fe68bdb81b83598",
+  "platform": {
+    "os": "Linux",
+    "machine": "x86_64"
+  },
+  "versions": {
+    "python": "3.12.14",
+    "capstone": "5.0.7",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+  },
+  "source_sha256": {
+    "base_validator_lifecycle.rs": "06baecee47b7a1077e38f2cfb0c8b0fe6843fd9e7324756bb4d2f49fcf9437b1",
+    "fixed_validator_lifecycle.rs": "f7a35de22fb6ccd5778827bc1acb739f6cc8cc9237b0a0929e71877314746cc0",
+    "registration_profile_precedence.rs": "ffa12c4066a669972bcc4a0b249170246dbbd07cced7abb6a9af88406f23d3ea"
+  },
+  "full_repository_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 make test",
+    "status": "interrupted; incomplete",
+    "exit_code": 130,
+    "completed_test_files": 51,
+    "active_test_file": 52,
+    "total_test_files": 1779
+  },
+  "target_executed": false
+}
