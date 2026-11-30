@@ -1,0 +1,10 @@
+[package]
+name = "hl_node115_w20_rmpb_bin"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+hl_node115_w20_rmpb_lib = { path = "../lib_rmpb" }
+hl_node115_w20_rmpb_fam_wm = { path = "../fam_wm" }
+hl_node115_w20_rmpb_fam_wm2 = { path = "../fam_wm2" }
+tikv-jemallocator = "=0.6.0"

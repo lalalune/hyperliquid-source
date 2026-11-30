@@ -1,0 +1,136 @@
+{
+ "bucket_fdes": 21642,
+ "bucket_bytes": 6935201,
+ "families": [
+  {
+   "family": "A matched in this packet: Drop impl",
+   "fdes": 130,
+   "bytes": 19397
+  },
+  {
+   "family": "A matched in this packet: closure / FnOnce shim",
+   "fdes": 20,
+   "bytes": 2653
+  },
+  {
+   "family": "A matched in this packet: collections",
+   "fdes": 16,
+   "bytes": 8402
+  },
+  {
+   "family": "A matched in this packet: drop_in_place glue",
+   "fdes": 1285,
+   "bytes": 240551
+  },
+  {
+   "family": "A matched in this packet: fmt (Debug/Display/Write)",
+   "fdes": 34,
+   "bytes": 9521
+  },
+  {
+   "family": "A matched in this packet: other",
+   "fdes": 69,
+   "bytes": 26001
+  },
+  {
+   "family": "A matched in this packet: serde",
+   "fdes": 13,
+   "bytes": 8775
+  },
+  {
+   "family": "A matched in this packet: slice sort",
+   "fdes": 4,
+   "bytes": 2287
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: Clone",
+   "fdes": 57,
+   "bytes": 17583
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: Drop impl",
+   "fdes": 47,
+   "bytes": 5416
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: closure / FnOnce shim",
+   "fdes": 179,
+   "bytes": 5767
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: collections",
+   "fdes": 157,
+   "bytes": 54398
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: drop_in_place glue",
+   "fdes": 2312,
+   "bytes": 347771
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: fmt (Debug/Display/Write)",
+   "fdes": 382,
+   "bytes": 43962
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: other",
+   "fdes": 1603,
+   "bytes": 56057
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: serde",
+   "fdes": 504,
+   "bytes": 30205
+  },
+  {
+   "family": "B structural template match rejected by ambiguity gates: slice sort",
+   "fdes": 4,
+   "bytes": 3794
+  },
+  {
+   "family": "C tiny thunk/accessor (<32 B)",
+   "fdes": 137,
+   "bytes": 2760
+  },
+  {
+   "family": "D serde (de)serialization glue (calls serde/serde_json/rmp)",
+   "fdes": 2213,
+   "bytes": 1431070
+  },
+  {
+   "family": "E async runtime/net glue (calls tokio/hyper/h2/futures/jsonrpsee)",
+   "fdes": 61,
+   "bytes": 30243
+  },
+  {
+   "family": "F fmt glue (calls core::fmt)",
+   "fdes": 2,
+   "bytes": 1017
+  },
+  {
+   "family": "G first-party callers/callees (calls registered first-party windows)",
+   "fdes": 100,
+   "bytes": 86145
+  },
+  {
+   "family": "H drop-glue / destructor-like (dealloc, no .rodata refs)",
+   "fdes": 6034,
+   "bytes": 1869594
+  },
+  {
+   "family": "I collections/sysroot glue (calls alloc/core/std/hashbrown)",
+   "fdes": 1182,
+   "bytes": 767929
+  },
+  {
+   "family": "J indirect-call shims (vtable/FnOnce-like)",
+   "fdes": 2936,
+   "bytes": 1217622
+  },
+  {
+   "family": "K unclassified (no registered callee anchor)",
+   "fdes": 2161,
+   "bytes": 646281
+  }
+ ]
+}

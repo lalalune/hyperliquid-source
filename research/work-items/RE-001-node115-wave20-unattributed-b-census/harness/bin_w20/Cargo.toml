@@ -1,0 +1,11 @@
+[package]
+name = "hl_w20_unb_bin"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+hl_w20_unb_lib = { path = "../lib_w20" }
+hl_w20_unb_probe = { path = "../lib_probe" }
+hl_w20_unb_coll = { path = "../lib_coll2" }
+hl_w20_unb_coll1 = { path = "../lib_coll1" }
+tikv-jemallocator = "=0.6.0"

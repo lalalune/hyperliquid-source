@@ -1,0 +1,20 @@
+[package]
+name = "foundation_l1_map"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "RE-012 Wave-20 clean-room harness: node #115 base/src/l1_map Entry/L1Map monomorphizations (no dependencies)"
+
+[lib]
+path = "src/lib.rs"
+
+# census.py drives rustc directly with the equivalent settings plus `-C relocation-model=pie`
+# (node #115 is a PIE executable; generic instantiations are dso_local there):
+#   rustc +1.95.0 --edition=2021 --crate-type=lib --crate-name=foundation_l1_map -C opt-level=3
+#     -C overflow-checks=on -C relocation-model=pie -C lto=off -C codegen-units=1 --emit=obj
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = false
+codegen-units = 1

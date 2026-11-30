@@ -1,0 +1,78 @@
+# RE-001: node115 Wave 20 Consolidation
+
+- Component IDs: `foundation`, `orderbook`, `assets` (first-party); dependency tags `vendored-crates`, `rust-core`, `rust-alloc`, `rust-std`
+- Target: node #115 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- Toolchain (packets): `rustc 1.95.0 (59807616e 2026-04-14)`, `x86_64-unknown-linux-gnu`
+- Baseline: `research/byte-windows.json` at Wave 19 (`a9158912b`), 58,121 compared windows / 22,324,194 B (26.66533% `.text`)
+- Claim status: observation. Every window is a complete `.eh_frame` `.text` FDE authenticated by its packet verifier and re-authenticated by `tools/byte_progress.py::load_coverage`. No target execution, no whole-module or whole-node equivalence.
+
+## Summary
+
+Registers **8,489 windows (+2,745,892 B, 2,548,727 B raw-equal)** from twelve Wave-20 census packets.
+Node #115 `.text` comparison rises from 26.66533% to **29.94518%** (25,070,086/83,719,936 B).
+Raw-equal positions rise from 24.56485% to **27.60920%** (23,114,402 B).
+Unwind starts with a compared window rise from 58,108 to **66,597/135,313 (49.21700%)**.
+
+Packets merge in a fixed priority order, and an earlier packet wins any overlap.
+A window is skipped when its id is already registered or its interval overlaps a pre-Wave-20 registry window or a window accepted earlier in this consolidation.
+All 839 skipped windows (311,717 B) are **identical-extent** cross-packet duplicates. Each has the same target digest, source body digest, component and dependency tag as the kept copy.
+No packet window overlapped the pre-Wave-20 registry. `records.json` lists every skipped id, its blocking window and blocking packet.
+
+| Bucket | Packet | Packet windows / B | Merged windows / B | Merged raw-equal B | Skipped (identical-extent) windows / B |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `rmp-serde-a` | `RE-005-node115-wave20-rmp-serde-a-census` | 867 / 452,598 | 867 / 452,598 | 426,831 | 0 / 0 |
+| `rmp-serde-c` | `RE-005-node115-wave20-rmp-serde-c-census` | 204 / 198,355 | 75 / 106,679 | 101,543 | 129 / 91,676 (vs `rmp-serde-a`) |
+| `serde-json-a` | `RE-005-node115-wave20-serde-json-a-census` | 242 / 81,529 | 242 / 81,529 | 73,982 | 0 / 0 |
+| `vendored-deps` | `RE-002-node115-wave20-vendored-deps-census` | 534 / 192,641 | 534 / 192,641 | 170,004 | 0 / 0 |
+| `fp-l1` | `RE-004-node115-wave20-fp-l1-census` | 16 / 3,991 | 16 / 3,991 | 3,582 | 0 / 0 |
+| `fp-base-node-forks` | `RE-012-node115-wave20-fp-base-node-forks-census` | 57 / 19,226 | 57 / 19,226 | 18,142 | 0 / 0 |
+| `unattributed-a` | `RE-001-node115-wave20-unattributed-a-census` | 1,571 / 317,587 | 1,560 / 310,110 | 281,118 | 11 / 7,477 (vs `rmp-serde-a`) |
+| `unattributed-b` | `RE-001-node115-wave20-unattributed-b-census` | 2,758 / 597,482 | 2,758 / 597,482 | 553,058 | 0 / 0 |
+| `serde-core` | `RE-005-node115-wave20-serde-core-census` | 352 / 112,286 | 333 / 107,472 | 97,431 | 19 / 4,814 (vs `rmp-serde-a`) |
+| `rmp-serde-b` | `RE-005-node115-wave20-rmp-serde-b-census` | 155 / 142,481 | 143 / 132,353 | 125,064 | 12 / 10,128 (vs `rmp-serde-a`) |
+| `serde-json-b` | `RE-005-node115-wave20-serde-json-b-census` | 1,278 / 283,208 | 1,097 / 227,691 | 203,226 | 181 / 55,517 (vs `serde-json-a`) |
+| `sysroot-mono` | `RE-002-node115-wave20-sysroot-mono-census` | 1,294 / 656,225 | 807 / 514,120 | 494,746 | 487 / 142,105 (372 vs `unattributed-b`, 115 vs `unattributed-a`) |
+| **Total** | | **9,328 / 3,057,609** | **8,489 / 2,745,892** | **2,548,727** | **839 / 311,717** |
+
+### Attribution of merged windows
+
+| Class | Windows | Bytes | Raw-equal B |
+| --- | ---: | ---: | ---: |
+| first-party `foundation` (`fp-base-node-forks`) | 57 | 19,226 | 18,142 |
+| first-party `assets` (`fp-l1`) | 7 | 1,603 | 1,452 |
+| first-party `orderbook` (`fp-l1`) | 5 | 936 | 781 |
+| dependency `vendored-crates` | 3,315 | 1,312,390 | 1,208,845 |
+| dependency `rust-core` | 3,592 | 737,782 | 677,402 |
+| dependency `rust-alloc` | 1,511 | 673,479 | 641,672 |
+| dependency `rust-std` | 2 | 476 | 433 |
+
+The 69 first-party windows lift first-party `.text` comparison from 4,441 windows / 1,250,538 B to 4,510 windows / 1,272,303 B (1.51971%). None are raw-equal; all are relocation-qualified.
+`research/progress.json` `normalized_only_bodies` is synced for those three components only (`foundation` 217→274, `orderbook` 411→416, `assets` 225→232). No gate changed.
+Dependency-tagged windows count toward node #115 totals but not as reconstructed first-party code.
+
+## Packet adjustments required for registration
+
+1. **Per-record relocation ownership.** `load_coverage` requires each `['records', i, 'relocations']` record to carry `source_offset` and `source_body_sha256`.
+   - `unattributed-a` and `fp-base-node-forks` records lacked those fields, so `make catalogue` failed with `Relocation record belongs to another window`.
+   - Both packets' generators (`census.py`) now emit the fields, and their verifiers check them.
+   - The fields were added to the committed `windows.json` records from each window's own `source` entry. No window, body or relocation changed.
+2. **Overlap baseline.** Packet verifiers and tests that checked "no overlap with `research/byte-windows.json`" now check the pre-Wave-20 registry. They exclude ids with the `node115-w20-` prefix.
+   - This applies to the `census.py` of `fp-l1`, `fp-base-node-forks`, `rmp-serde-b`, `rmp-serde-c`, `serde-core`, `serde-json-b`, `sysroot-mono` and `unattributed-a`.
+   - It also applies to the matching `tests/test_wave20_*_115.py`, plus `vendored-deps`.
+   - `consolidate.py --verify` owns cross-packet de-duplication, and `load_coverage` rejects any overlap in the final registry.
+3. Packet `MANIFEST.sha256` files were refreshed for those edits.
+4. `tests/test_first_party_byte_census_115.py` accepts the `node115-w20-fp-` first-party id prefix in addition to `node115-fp-`. It also updates the Wave-19 count expectations.
+
+## Reproduce & Verify
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-node115-wave20-consolidation/consolidate.py --verify
+(cd research/work-items/RE-001-node115-wave20-consolidation && sha256sum -c MANIFEST.sha256)
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_wave20_consolidation_115 -v
+make catalogue-check
+```
+
+## Remaining gaps
+
+- Dependency windows over harness-local stand-in types establish compiled-byte identity for the generic instantiation only. They do not establish the original node type names.
+- No component gains a full code/data identity gate. Whole-ELF identity remains unmet.

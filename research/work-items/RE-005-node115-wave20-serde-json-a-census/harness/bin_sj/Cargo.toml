@@ -1,0 +1,10 @@
+[package]
+name = "hl_node115_w20_sja_bin"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+hl_node115_w20_sja_lib = { path = "../lib_sj" }
+tikv-jemallocator = "=0.6.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }

@@ -1,0 +1,4273 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-012-node115-wave20-fp-base-node-forks-census",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "toolchain": {
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "command": [
+   "rustc",
+   "+1.95.0",
+   "--edition=2021",
+   "--crate-type=lib",
+   "--crate-name=foundation_l1_map",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=on",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "lto=off",
+   "-C",
+   "codegen-units=1",
+   "--emit=obj",
+   "-o",
+   "<tmp>/foundation_l1_map.o",
+   "harness/src/lib.rs"
+  ]
+ },
+ "bodies": {
+  "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+  "size": 11754,
+  "sha256": "7430fb0396438a9fa85e4a2f98bfc9ddde9622caa7a6665d401d4f390f2eb301",
+  "unique_bodies": 38
+ },
+ "summary": {
+  "windows": 57,
+  "bytes": 19226,
+  "raw_equal_bytes": 18142,
+  "relocation_bytes": 1180,
+  "non_relocation_differences": 0
+ },
+ "windows": [
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-24214d0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37885136,
+   "end": 37885563,
+   "target_body_sha256": "cf5fa3d81168fc225ba3976bad3b616b96f5c4cbf6bec88feee88f55e6658d1c",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "body_sha256": "3f6069e49c388ceec55a537ae0c06a5e789fcba92cf86448b7b90b220f05f9dd"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     0,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-24217d0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37885904,
+   "end": 37886309,
+   "target_body_sha256": "6a13e5ecfd0a9e5a8166190f0397b86e99c55b482b9d018d8ffda3c8eedd51c5",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 427,
+    "body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     1,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2421ad0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37886672,
+   "end": 37886961,
+   "target_body_sha256": "211fa095612fbd2c1efa4e24363f04ecfa787318cb94967abeba98f1a7360467",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 832,
+    "body_sha256": "e08e33fcbacf85d544b2bdaa2ac5395825b4c6b3207b95d293694b9a5bfb69d7"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     2,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2421c00",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37886976,
+   "end": 37887381,
+   "target_body_sha256": "68b22afcfdd351a7f71623113e9e04880d9cb2a4e981f76bd1304b319513bae9",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 427,
+    "body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     3,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2422040",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37888064,
+   "end": 37888450,
+   "target_body_sha256": "d9920cd7633bb22e4e15b5ed85493046d0ed32dd5da098317ccfd964fd658054",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1121,
+    "body_sha256": "8bf630d0bfe3cbde01548a6c508570301a477b4df86b0face7406c587041edf9"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     4,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2422cd0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37891280,
+   "end": 37891752,
+   "target_body_sha256": "01b4d22bbac9d4e09f9ce19d385229027d2f998d13454074fe42d0c8ffc521ff",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1507,
+    "body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     5,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-24231d0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37892560,
+   "end": 37892948,
+   "target_body_sha256": "7ff0a8e4e88122b1f7b374f5beef54050dcbc99a102fe9020732bd4b4fb818a5",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1979,
+    "body_sha256": "05dc32c6fb3d93aac758389cf21d4e6bab084aab8b53251ceac13402a4865428"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     6,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2423360",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37892960,
+   "end": 37893432,
+   "target_body_sha256": "8234b7f6afe5b16afbbeb235e3c21bc160953b4150330cc71440a64dd202d25b",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1507,
+    "body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     7,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2423760",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37893984,
+   "end": 37894391,
+   "target_body_sha256": "fcee486d0a59d855ca5abf0656997f356acfadba170fd672e5fb6f3033489c45",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 2367,
+    "body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     8,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2424400",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37897216,
+   "end": 37897579,
+   "target_body_sha256": "b6c63f910566df9d8a988d3d7a84016571bc7319bd1cd2fdfc70017801c49f20",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 2774,
+    "body_sha256": "a4a00214c34ab0b4e21882d7d317b5f5b037a59a1104596a93e9698ba563287a"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     9,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2424880",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37898368,
+   "end": 37898775,
+   "target_body_sha256": "06893158f5d92be26896abfd9f122b3219f5e62b9e75403b25180538edc2698c",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 2367,
+    "body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     10,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-24253e0",
+   "label": "foundation base/src/l1_map OccupiedEntry::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 37901280,
+   "end": 37901447,
+   "target_body_sha256": "85cd027fcf488d3b652e24b6ffd09aaf446749c1d6af6c6cc106af193c8e9da6",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 3137,
+    "body_sha256": "5125c6ae8b1a95e7a60d024d3fe41e1991194470c782877bb27648efda9c2fb9"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     11,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2daed00",
+   "label": "foundation base/src/l1_map L1Map::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 47901952,
+   "end": 47902231,
+   "target_body_sha256": "876953343c7165e986aee8a1c7c6b99d742bf22e898750469d8fbcbb4eb45dfc",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 3304,
+    "body_sha256": "2e9344365f1a38aa04ea1933a9a6acff09e0f789ba2baae4316fba664d3c67d5"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     12,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-2dafc10",
+   "label": "foundation base/src/l1_map L1Map::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 47905808,
+   "end": 47906087,
+   "target_body_sha256": "ec97a83717af35bd8211a044d166070c41c1bec856276470d60efd6b80ec0e3e",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 3304,
+    "body_sha256": "2e9344365f1a38aa04ea1933a9a6acff09e0f789ba2baae4316fba664d3c67d5"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     13,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f147f0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66144240,
+   "end": 66144524,
+   "target_body_sha256": "698a7c40ed94a3369e4ad3d0fbda2f048815bd632975cf62880a5a405a62bdcc",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 3583,
+    "body_sha256": "052ba4ee46ebc9a79f61ece7411da4c58becdbde4403d67a25905294ae1ed003"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     14,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f14910",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66144528,
+   "end": 66144843,
+   "target_body_sha256": "49dbcf5944d806f26d78611c47dcf07493a34fffc31fe44eb048c6ad12255adc",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 3867,
+    "body_sha256": "aeb004d9ccefbec14c4b8c0c5cd25e1e42cc390ca98ca5a018b2e6257458344e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     15,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f14a50",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66144848,
+   "end": 66145214,
+   "target_body_sha256": "739d82a1026b6cbea945e07fd8d4d141bb3579f4b75788ecfa439ae110629f27",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 4182,
+    "body_sha256": "b46516661ed56f918763869ed10f9eca44f4e224ae486bd6d82f6d47a7cc6c6f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     16,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f14f20",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66146080,
+   "end": 66146286,
+   "target_body_sha256": "00e2d62726d0d6da71cf96f72ba4e72ce8b5328beacc57845c7960021e489289",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 4548,
+    "body_sha256": "ca37359eb54b7894c3d4f11fb8708a9df648572680579a1b489ff3c4c32b7ae1"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     17,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f153c0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66147264,
+   "end": 66147520,
+   "target_body_sha256": "4fe42622a13daec15d21654b51b9a00ddcd6b7363e13a7f16facc1d5f1a8b708",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 4754,
+    "body_sha256": "347f1718484ab22c9a11e04df7cb30d29ff40388f15aad6929a0058f2391a9d8"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     18,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f154c0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66147520,
+   "end": 66147860,
+   "target_body_sha256": "86689be785bf9b85287d4e976965b6d210508d42cffd26b7a13e5ad004c2c6d5",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 5010,
+    "body_sha256": "79934b75b44d7dad962ed520e38843b73cc80b7888eb01ce56dd52bf20698a27"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     19,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f15ab0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66149040,
+   "end": 66149377,
+   "target_body_sha256": "9bf1798cd50374c3ecb877903d9bc554f57ab3c7da367fa05cb16a4418d743ef",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 5350,
+    "body_sha256": "d6cce831601c3e8d7ed25e86dcff1d866c91785badf1e5474cce9fbc74bd9db9"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     20,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f15e80",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66150016,
+   "end": 66150378,
+   "target_body_sha256": "7f77871e4780f02051a6aabfb10372164011518b21659797955f693e59c9ab7e",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 5687,
+    "body_sha256": "8bafe807e8b686729f4313c79021943b3165e30dc4e028f799da0f4d9b3c65e8"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     21,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f161e0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66150880,
+   "end": 66151331,
+   "target_body_sha256": "1ded74b0ec33774c0290f25243f4c6d11b9c451881035e31357c24e14695d19d",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 6049,
+    "body_sha256": "62368b9e17a80702f05ccd7dfa021959017f05a361d0e4a95b5ebeb855a2c730"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     22,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f163b0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66151344,
+   "end": 66151574,
+   "target_body_sha256": "04be6ecffcc653fc61d34826e2ecacb945da3ad6d3a6f0adc31e984067627cdc",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 6500,
+    "body_sha256": "5f6eb56deb1a0ca21f56b20ecd23610181695c0a5906b7b6aa53e07bb8b0df26"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     23,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f166d0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66152144,
+   "end": 66152476,
+   "target_body_sha256": "813845d55b7a717f2753ecb9ca6e2021bd1fe15d62e85300c752bc8c4ee7f597",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 6730,
+    "body_sha256": "2112ca4cfc0252a5238a5b5e2059a07084067eca4c84f3492b673a4a439eb266"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     24,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f16a70",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66153072,
+   "end": 66153479,
+   "target_body_sha256": "07acc22fb38728f8c5d765fb7510a1f9da2a46f2a8badb5b37f69038b54f295d",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 2367,
+    "body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     25,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f17320",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66155296,
+   "end": 66155703,
+   "target_body_sha256": "4b220254ecfbeba943b0317d43dc7e1fd7da2ef547bc67678e730ab01557be87",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 7062,
+    "body_sha256": "f8e47af2dcfa298b4dbd38fe0c76e76b13e40aad85a930f9bbe4f9428e8b2027"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     26,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f178b0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66156720,
+   "end": 66157127,
+   "target_body_sha256": "038902326d9d00a5c5f3ae2a8bd88d93edf26e76faab4ad2199f372a000a0eb7",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 7062,
+    "body_sha256": "f8e47af2dcfa298b4dbd38fe0c76e76b13e40aad85a930f9bbe4f9428e8b2027"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     27,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f18080",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66158720,
+   "end": 66159145,
+   "target_body_sha256": "b625214db52d10efb8f9c3ed5b63ba75e32aa0d8113705f6833be509f1293b1e",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 7469,
+    "body_sha256": "f14a9cf9d2680b8bfea391a954087b8b7dfbf0e4f73d4d97b01d744f0d8a2dc2"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     28,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f18230",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66159152,
+   "end": 66159382,
+   "target_body_sha256": "9a9f33689484d9b993fcd34bb288e8be030e421e41fe323911234d718c534fb0",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 6500,
+    "body_sha256": "5f6eb56deb1a0ca21f56b20ecd23610181695c0a5906b7b6aa53e07bb8b0df26"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     29,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f185e0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66160096,
+   "end": 66160525,
+   "target_body_sha256": "a979a3183764ac49f10f76fae2c8b3ca3e1a7195b5798790741b179ff7cba8b9",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 7894,
+    "body_sha256": "aa89d887bb57a4c934fc81023b7d4b928fd72278da330db157a7e5528e5d9bbc"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     30,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f19130",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66162992,
+   "end": 66163307,
+   "target_body_sha256": "dcb95b57f5befaf1715a20675b499f561ce81867b3651824a840efdac37f0464",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 3867,
+    "body_sha256": "aeb004d9ccefbec14c4b8c0c5cd25e1e42cc390ca98ca5a018b2e6257458344e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     31,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f195e0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66164192,
+   "end": 66164569,
+   "target_body_sha256": "2b55168a3a7e203c38d950c9aba1b34b724c453783b88727cb32a4c49cba6bd6",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 8323,
+    "body_sha256": "2e6553626062e97f05f98172118ab53b24b4de89819b025cb995c4c6cb577f07"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     32,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f19760",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66164576,
+   "end": 66164953,
+   "target_body_sha256": "8c5697e4023464d00b963fadf91f35deb91d8b7832bde66301d4d1101b4d12bb",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 8700,
+    "body_sha256": "7318543af6e9e2b5b7ef527690051cd8f8a6879ad45565c5cb63a916ec3a89a4"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     33,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f19c20",
+   "label": "foundation base/src/l1_map Entry::or_insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66165792,
+   "end": 66166088,
+   "target_body_sha256": "afa291537e65f8ba5db14b7451d31e5925fb8cdbaf65f5e11ae48c1a46ec7173",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 9077,
+    "body_sha256": "40ef8d0d68b8604d2cc46503c024d6c1f64abcd846cedc1875145dd3679b6e5e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     34,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f1a2e0",
+   "label": "foundation base/src/l1_map OccupiedEntry::remove_entry monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66167520,
+   "end": 66167800,
+   "target_body_sha256": "eefe6d3512bd2e03a023cc54dd60138920109ce48695142510ecc79511b2f54a",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 9373,
+    "body_sha256": "e2e2af813d4f76defd81928ee7513fc1cb66bb78b3572ce4fa91c4e070ab95f7"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     35,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f1a470",
+   "label": "foundation base/src/l1_map OccupiedEntry::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66167920,
+   "end": 66168051,
+   "target_body_sha256": "471faddde76abdc72cac6c8bf4696c81f9f3e60235f052a0ac2bbca991f05b40",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 9653,
+    "body_sha256": "9dee3bb41d382454b54e93f85d64baaf1616d6c4e095042bd26f574ecdcc720d"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     36,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f1a500",
+   "label": "foundation base/src/l1_map OccupiedEntry::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66168064,
+   "end": 66168209,
+   "target_body_sha256": "31666a58ae209b03147f7f628c60d0f8af9af21e272eec347232f2efae72fa60",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 9784,
+    "body_sha256": "3b644eaa17e2ac2a1a2167445ccb87eec030fa7c14220e5a0dcd2ae333ee5af4"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     37,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f1a5a0",
+   "label": "foundation base/src/l1_map OccupiedEntry::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66168224,
+   "end": 66168332,
+   "target_body_sha256": "1364d82a21c689a324d36fab8f724c064c992e567f9cc8e3e70cc4ab1d99bb5c",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 9929,
+    "body_sha256": "3270d2c680311d2ed3161cd814e516684566cef1cd2bd8e7e26079e478a2efec"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     38,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f1a680",
+   "label": "foundation base/src/l1_map OccupiedEntry::get monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66168448,
+   "end": 66168546,
+   "target_body_sha256": "64cf5ef7e42e902c823e6193f4c7c5709ac658fa7a8447e49d16fde6c5c1cef4",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 10037,
+    "body_sha256": "e254a9de65d647f68c22e4d3c6b116821af416cc8ea0392703c6d33e6ecbd3fd"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     39,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-3f1a830",
+   "label": "foundation base/src/l1_map OccupiedEntry::get monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 66168880,
+   "end": 66168982,
+   "target_body_sha256": "68256c3dd893e82c95a33995cfded00bc9b666a69694dc6223a1523b3df3a85d",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 10135,
+    "body_sha256": "279ab8c4d183da174dbc2f68ef06954f17125bdeba0a2714c3f0288ca8ea401e"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     40,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da4290",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81412752,
+   "end": 81413224,
+   "target_body_sha256": "f413533fb3125419e0913953f27d4002cd24b26e979a4fd0616f37140ce3c643",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1507,
+    "body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     41,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da4470",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81413232,
+   "end": 81413521,
+   "target_body_sha256": "cb3c0f2e416cfa8b66159ddc057b93a3c9271110724ee423ec5dcfe9b2258753",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 832,
+    "body_sha256": "e08e33fcbacf85d544b2bdaa2ac5395825b4c6b3207b95d293694b9a5bfb69d7"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     42,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da48b0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81414320,
+   "end": 81414792,
+   "target_body_sha256": "dbd1d963d7ffaf48525d4775d2c97647dbeb2589b258c2e7932fa0964e4b7ff4",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1507,
+    "body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     43,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da4b90",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81415056,
+   "end": 81415461,
+   "target_body_sha256": "cac5944c4e330fc893e337699958d3c79cd2f1e9c90cf990227eb71dfdbb26da",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 427,
+    "body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     44,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da5520",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81417504,
+   "end": 81417890,
+   "target_body_sha256": "78a43af309af8401f34de3d9a0e1041b943d087b2d32b769338236802a7cc032",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1121,
+    "body_sha256": "8bf630d0bfe3cbde01548a6c508570301a477b4df86b0face7406c587041edf9"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     45,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da56b0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81417904,
+   "end": 81418267,
+   "target_body_sha256": "f9f4e88c6e5b31c07b9833a02be1898bbe4e6a4e874d5476d643563222eb786f",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 2774,
+    "body_sha256": "a4a00214c34ab0b4e21882d7d317b5f5b037a59a1104596a93e9698ba563287a"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     46,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da5bc0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81419200,
+   "end": 81419607,
+   "target_body_sha256": "6b5728e3dffce864cdb359d8af9eb50a79bd79d8e89b765fc3a03763382b4786",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 2367,
+    "body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     47,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da61f0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81420784,
+   "end": 81421189,
+   "target_body_sha256": "03908d542c5455f845c60eed1bea90ff4f5bb6cd95c90d4b637d614c24469038",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 427,
+    "body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     48,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da6c80",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81423488,
+   "end": 81423724,
+   "target_body_sha256": "06989ee4d2bf3be416405a9c9edce6455cf99889fc90b43b5638eaa3b1c6f090",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 10237,
+    "body_sha256": "f95ef41e7181539b8b3552221c06c10c3842baeb847b6cddda42e5a80a90f386"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     49,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da6d70",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81423728,
+   "end": 81424060,
+   "target_body_sha256": "43111cd8ce536cac875c655ddb7e5a48c47891f7623a206ff2291092e1d0d56a",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 10473,
+    "body_sha256": "5a7c47874e81d8e5b1a99af6d06416225080b052fcd77494f1ebd4977b54cd32"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     50,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da7880",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81426560,
+   "end": 81427032,
+   "target_body_sha256": "7b1c7c341dedbfee31ff7060c1f4f98ee9cab3fc725bad5dd51162f0c966b6df",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1507,
+    "body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     51,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da7c80",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81427584,
+   "end": 81427991,
+   "target_body_sha256": "28dc214a9910563c941695215b6d30c7c830253429c3900733c1661ccf2ad7c2",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 2367,
+    "body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     52,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4da81b0",
+   "label": "foundation base/src/l1_map Entry::or_default monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81428912,
+   "end": 81429384,
+   "target_body_sha256": "bf7c628aa360c418de396777514e9188b52c1ffe1e81d735b5abf922d54052b8",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 1507,
+    "body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     53,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4dd0520",
+   "label": "foundation base/src/l1_map L1Map::insert (into_mut replace) monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81593632,
+   "end": 81593941,
+   "target_body_sha256": "5e30a5b5b02ad99afaeac5fb0aca1d7fb6992234afcc7b861fded7c6e6c94703",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 10805,
+    "body_sha256": "a6537db02fc74170bccacfa105b828cabab60bbbf34db036c89856e413c5ff7d"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     54,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4dd3180",
+   "label": "foundation base/src/l1_map L1Map::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81604992,
+   "end": 81605382,
+   "target_body_sha256": "5f19f46c90a00b23cc17f5cf009b7b328633f96a689b3390c3685c43da4aadf0",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 11114,
+    "body_sha256": "bdeff8ecda13ec061a8b210f3d7821dfa11976c93350bc728dff9c980ea3c18d"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     55,
+     "relocations"
+    ]
+   }
+  },
+  {
+   "id": "node115-w20-fp-base-node-forks-foundation-4dd9ad0",
+   "label": "foundation base/src/l1_map L1Map::insert (into_mut replace) monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)",
+   "component": "foundation",
+   "target": "node115",
+   "start": 81631952,
+   "end": 81632202,
+   "target_body_sha256": "22e95e4e0bbbfa502bc3c0ffe59cc0d537f59564af70dec39481217dd5e90d9c",
+   "source": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 11504,
+    "body_sha256": "eebb7f340f6369e49c49caf3dd98f3a3b40f9fb05d9c9d3093a12e52bfb36914"
+   },
+   "source_kind": "first-party clean-room rebuild",
+   "boundary_basis": "Exact node #115 .text .eh_frame FDE extent matched to rustc 1.95.0 opt-level=3 overflow-checks PIE rebuild of the base/src/l1_map Entry/L1Map API (layout-equivalent K/V carriers)",
+   "evidence": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+   "relocations": {
+    "path": "research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json",
+    "pointer": [
+     "records",
+     56,
+     "relocations"
+    ]
+   }
+  }
+ ],
+ "records": [
+  {
+   "start": 37885136,
+   "end": 37885563,
+   "size": 427,
+   "source_offset": 0,
+   "source_body_sha256": "3f6069e49c388ceec55a537ae0c06a5e789fcba92cf86448b7b90b220f05f9dd",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0501ec490fb2372fE",
+   "raw_equal_bytes": 410,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 405,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 412,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 423,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37885904,
+   "end": 37886309,
+   "size": 405,
+   "source_offset": 427,
+   "source_body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h9ef7fe7a192fb980E",
+   "raw_equal_bytes": 388,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 383,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 390,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 401,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37886672,
+   "end": 37886961,
+   "size": 289,
+   "source_offset": 832,
+   "source_body_sha256": "e08e33fcbacf85d544b2bdaa2ac5395825b4c6b3207b95d293694b9a5bfb69d7",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h6e92c3774c11c0e1E",
+   "raw_equal_bytes": 272,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37886976,
+   "end": 37887381,
+   "size": 405,
+   "source_offset": 427,
+   "source_body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h9ef7fe7a192fb980E",
+   "raw_equal_bytes": 388,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 383,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 390,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 401,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37888064,
+   "end": 37888450,
+   "size": 386,
+   "source_offset": 1121,
+   "source_body_sha256": "8bf630d0bfe3cbde01548a6c508570301a477b4df86b0face7406c587041edf9",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17he02c611234a603baE",
+   "raw_equal_bytes": 369,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 364,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 382,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37891280,
+   "end": 37891752,
+   "size": 472,
+   "source_offset": 1507,
+   "source_body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hcf7613306eae5438E",
+   "raw_equal_bytes": 455,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37892560,
+   "end": 37892948,
+   "size": 388,
+   "source_offset": 1979,
+   "source_body_sha256": "05dc32c6fb3d93aac758389cf21d4e6bab084aab8b53251ceac13402a4865428",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h4de63bd27c7bb763E",
+   "raw_equal_bytes": 371,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37892960,
+   "end": 37893432,
+   "size": 472,
+   "source_offset": 1507,
+   "source_body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hcf7613306eae5438E",
+   "raw_equal_bytes": 455,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37893984,
+   "end": 37894391,
+   "size": 407,
+   "source_offset": 2367,
+   "source_body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hd5a9326b4fe47a68E",
+   "raw_equal_bytes": 390,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37897216,
+   "end": 37897579,
+   "size": 363,
+   "source_offset": 2774,
+   "source_body_sha256": "a4a00214c34ab0b4e21882d7d317b5f5b037a59a1104596a93e9698ba563287a",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17haf502465ddc10f6fE",
+   "raw_equal_bytes": 346,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 348,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37898368,
+   "end": 37898775,
+   "size": 407,
+   "source_offset": 2367,
+   "source_body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hd5a9326b4fe47a68E",
+   "raw_equal_bytes": 390,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 37901280,
+   "end": 37901447,
+   "size": 167,
+   "source_offset": 3137,
+   "source_body_sha256": "5125c6ae8b1a95e7a60d024d3fe41e1991194470c782877bb27648efda9c2fb9",
+   "role": "OccupiedEntry::insert",
+   "compiled_symbol": "_ZN17foundation_l1_map26OccupiedEntry$LT$K$C$V$GT$6insert17h11a9b6b3b7458297E",
+   "raw_equal_bytes": 146,
+   "relocation_bytes": 24,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 118,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 136,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 47901952,
+   "end": 47902231,
+   "size": 279,
+   "source_offset": 3304,
+   "source_body_sha256": "2e9344365f1a38aa04ea1933a9a6acff09e0f789ba2baae4316fba664d3c67d5",
+   "role": "L1Map::insert",
+   "compiled_symbol": "_ZN17foundation_l1_map18L1Map$LT$K$C$V$GT$6insert17h02ab3ac7817aa785E",
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 36,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:60:13",
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 47905808,
+   "end": 47906087,
+   "size": 279,
+   "source_offset": 3304,
+   "source_body_sha256": "2e9344365f1a38aa04ea1933a9a6acff09e0f789ba2baae4316fba664d3c67d5",
+   "role": "L1Map::insert",
+   "compiled_symbol": "_ZN17foundation_l1_map18L1Map$LT$K$C$V$GT$6insert17h02ab3ac7817aa785E",
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 36,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:60:13",
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66144240,
+   "end": 66144524,
+   "size": 284,
+   "source_offset": 3583,
+   "source_body_sha256": "052ba4ee46ebc9a79f61ece7411da4c58becdbde4403d67a25905294ae1ed003",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0d7b12f63713f815E",
+   "raw_equal_bytes": 265,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 110,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 196,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 280,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66144528,
+   "end": 66144843,
+   "size": 315,
+   "source_offset": 3867,
+   "source_body_sha256": "aeb004d9ccefbec14c4b8c0c5cd25e1e42cc390ca98ca5a018b2e6257458344e",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h01b06a965c66d8a4E",
+   "raw_equal_bytes": 296,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66144848,
+   "end": 66145214,
+   "size": 366,
+   "source_offset": 4182,
+   "source_body_sha256": "b46516661ed56f918763869ed10f9eca44f4e224ae486bd6d82f6d47a7cc6c6f",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h981fe687cb37e575E",
+   "raw_equal_bytes": 347,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 275,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 351,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66146080,
+   "end": 66146286,
+   "size": 206,
+   "source_offset": 4548,
+   "source_body_sha256": "ca37359eb54b7894c3d4f11fb8708a9df648572680579a1b489ff3c4c32b7ae1",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h7203b9c27942d9b0E",
+   "raw_equal_bytes": 187,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 118,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 184,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 191,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 202,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66147264,
+   "end": 66147520,
+   "size": 256,
+   "source_offset": 4754,
+   "source_body_sha256": "347f1718484ab22c9a11e04df7cb30d29ff40388f15aad6929a0058f2391a9d8",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h4d67d7ef4fb6daecE",
+   "raw_equal_bytes": 237,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 167,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 234,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 252,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66147520,
+   "end": 66147860,
+   "size": 340,
+   "source_offset": 5010,
+   "source_body_sha256": "79934b75b44d7dad962ed520e38843b73cc80b7888eb01ce56dd52bf20698a27",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h3d2d157d6412b9b1E",
+   "raw_equal_bytes": 321,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 142,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 245,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 318,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 325,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66149040,
+   "end": 66149377,
+   "size": 337,
+   "source_offset": 5350,
+   "source_body_sha256": "d6cce831601c3e8d7ed25e86dcff1d866c91785badf1e5474cce9fbc74bd9db9",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17ha3aff5b0ce3f5bd8E",
+   "raw_equal_bytes": 318,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 246,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 322,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 333,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66150016,
+   "end": 66150378,
+   "size": 362,
+   "source_offset": 5687,
+   "source_body_sha256": "8bafe807e8b686729f4313c79021943b3165e30dc4e028f799da0f4d9b3c65e8",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h2b328ec414127bc7E",
+   "raw_equal_bytes": 343,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 271,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 347,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 358,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66150880,
+   "end": 66151331,
+   "size": 451,
+   "source_offset": 6049,
+   "source_body_sha256": "62368b9e17a80702f05ccd7dfa021959017f05a361d0e4a95b5ebeb855a2c730",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hf93e3abd505bb86bE",
+   "raw_equal_bytes": 432,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 159,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 360,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 429,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 436,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 447,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66151344,
+   "end": 66151574,
+   "size": 230,
+   "source_offset": 6500,
+   "source_body_sha256": "5f6eb56deb1a0ca21f56b20ecd23610181695c0a5906b7b6aa53e07bb8b0df26",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17ha32363a60fda70cbE",
+   "raw_equal_bytes": 211,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66152144,
+   "end": 66152476,
+   "size": 332,
+   "source_offset": 6730,
+   "source_body_sha256": "2112ca4cfc0252a5238a5b5e2059a07084067eca4c84f3492b673a4a439eb266",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hf92f45833efe36c6E",
+   "raw_equal_bytes": 313,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 317,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66153072,
+   "end": 66153479,
+   "size": 407,
+   "source_offset": 2367,
+   "source_body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hd5a9326b4fe47a68E",
+   "raw_equal_bytes": 388,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66155296,
+   "end": 66155703,
+   "size": 407,
+   "source_offset": 7062,
+   "source_body_sha256": "f8e47af2dcfa298b4dbd38fe0c76e76b13e40aad85a930f9bbe4f9428e8b2027",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0b7b3b153acffec8E",
+   "raw_equal_bytes": 388,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66156720,
+   "end": 66157127,
+   "size": 407,
+   "source_offset": 7062,
+   "source_body_sha256": "f8e47af2dcfa298b4dbd38fe0c76e76b13e40aad85a930f9bbe4f9428e8b2027",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h0b7b3b153acffec8E",
+   "raw_equal_bytes": 388,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66158720,
+   "end": 66159145,
+   "size": 425,
+   "source_offset": 7469,
+   "source_body_sha256": "f14a9cf9d2680b8bfea391a954087b8b7dfbf0e4f73d4d97b01d744f0d8a2dc2",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h3dc144868396c0d1E",
+   "raw_equal_bytes": 406,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 410,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 421,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66159152,
+   "end": 66159382,
+   "size": 230,
+   "source_offset": 6500,
+   "source_body_sha256": "5f6eb56deb1a0ca21f56b20ecd23610181695c0a5906b7b6aa53e07bb8b0df26",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17ha32363a60fda70cbE",
+   "raw_equal_bytes": 211,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 226,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66160096,
+   "end": 66160525,
+   "size": 429,
+   "source_offset": 7894,
+   "source_body_sha256": "aa89d887bb57a4c934fc81023b7d4b928fd72278da330db157a7e5528e5d9bbc",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hafa3c1f0c443cfa1E",
+   "raw_equal_bytes": 410,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 338,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 414,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 425,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66162992,
+   "end": 66163307,
+   "size": 315,
+   "source_offset": 3867,
+   "source_body_sha256": "aeb004d9ccefbec14c4b8c0c5cd25e1e42cc390ca98ca5a018b2e6257458344e",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h01b06a965c66d8a4E",
+   "raw_equal_bytes": 296,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 117,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 311,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66164192,
+   "end": 66164569,
+   "size": 377,
+   "source_offset": 8323,
+   "source_body_sha256": "2e6553626062e97f05f98172118ab53b24b4de89819b025cb995c4c6cb577f07",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h6541861e862dd996E",
+   "raw_equal_bytes": 358,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66164576,
+   "end": 66164953,
+   "size": 377,
+   "source_offset": 8700,
+   "source_body_sha256": "7318543af6e9e2b5b7ef527690051cd8f8a6879ad45565c5cb63a916ec3a89a4",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hf1ed0c7207937ec5E",
+   "raw_equal_bytes": 358,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 355,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 362,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66165792,
+   "end": 66166088,
+   "size": 296,
+   "source_offset": 9077,
+   "source_body_sha256": "40ef8d0d68b8604d2cc46503c024d6c1f64abcd846cedc1875145dd3679b6e5e",
+   "role": "Entry::or_insert",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$9or_insert17hec0c1042ae1ded82E",
+   "raw_equal_bytes": 277,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 106,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66167520,
+   "end": 66167800,
+   "size": 280,
+   "source_offset": 9373,
+   "source_body_sha256": "e2e2af813d4f76defd81928ee7513fc1cb66bb78b3572ce4fa91c4e070ab95f7",
+   "role": "OccupiedEntry::remove_entry",
+   "compiled_symbol": "_ZN17foundation_l1_map26OccupiedEntry$LT$K$C$V$GT$12remove_entry17h4c71ea4803752538E",
+   "raw_equal_bytes": 261,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:210:39"
+   ],
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66167920,
+   "end": 66168051,
+   "size": 131,
+   "source_offset": 9653,
+   "source_body_sha256": "9dee3bb41d382454b54e93f85d64baaf1616d6c4e095042bd26f574ecdcc720d",
+   "role": "OccupiedEntry::insert",
+   "compiled_symbol": "_ZN17foundation_l1_map26OccupiedEntry$LT$K$C$V$GT$6insert17ha3da86ad22046d9aE",
+   "raw_equal_bytes": 119,
+   "relocation_bytes": 12,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 116,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66168064,
+   "end": 66168209,
+   "size": 145,
+   "source_offset": 9784,
+   "source_body_sha256": "3b644eaa17e2ac2a1a2167445ccb87eec030fa7c14220e5a0dcd2ae333ee5af4",
+   "role": "OccupiedEntry::insert",
+   "compiled_symbol": "_ZN17foundation_l1_map26OccupiedEntry$LT$K$C$V$GT$6insert17h0ac07b930e4e1e10E",
+   "raw_equal_bytes": 133,
+   "relocation_bytes": 12,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 123,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 130,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66168224,
+   "end": 66168332,
+   "size": 108,
+   "source_offset": 9929,
+   "source_body_sha256": "3270d2c680311d2ed3161cd814e516684566cef1cd2bd8e7e26079e478a2efec",
+   "role": "OccupiedEntry::insert",
+   "compiled_symbol": "_ZN17foundation_l1_map26OccupiedEntry$LT$K$C$V$GT$6insert17h842ee4a408d69d05E",
+   "raw_equal_bytes": 96,
+   "relocation_bytes": 12,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 93,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66168448,
+   "end": 66168546,
+   "size": 98,
+   "source_offset": 10037,
+   "source_body_sha256": "e254a9de65d647f68c22e4d3c6b116821af416cc8ea0392703c6d33e6ecbd3fd",
+   "role": "OccupiedEntry::get",
+   "compiled_symbol": "_ZN17foundation_l1_map26OccupiedEntry$LT$K$C$V$GT$3get17hbf8f8f24956ff102E",
+   "raw_equal_bytes": 86,
+   "relocation_bytes": 12,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 94,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 66168880,
+   "end": 66168982,
+   "size": 102,
+   "source_offset": 10135,
+   "source_body_sha256": "279ab8c4d183da174dbc2f68ef06954f17125bdeba0a2714c3f0288ca8ea401e",
+   "role": "OccupiedEntry::get",
+   "compiled_symbol": "_ZN17foundation_l1_map26OccupiedEntry$LT$K$C$V$GT$3get17h6064418c7d4473dfE",
+   "raw_equal_bytes": 90,
+   "relocation_bytes": 12,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 80,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81412752,
+   "end": 81413224,
+   "size": 472,
+   "source_offset": 1507,
+   "source_body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hcf7613306eae5438E",
+   "raw_equal_bytes": 454,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81413232,
+   "end": 81413521,
+   "size": 289,
+   "source_offset": 832,
+   "source_body_sha256": "e08e33fcbacf85d544b2bdaa2ac5395825b4c6b3207b95d293694b9a5bfb69d7",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h6e92c3774c11c0e1E",
+   "raw_equal_bytes": 271,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 198,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81414320,
+   "end": 81414792,
+   "size": 472,
+   "source_offset": 1507,
+   "source_body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hcf7613306eae5438E",
+   "raw_equal_bytes": 454,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81415056,
+   "end": 81415461,
+   "size": 405,
+   "source_offset": 427,
+   "source_body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h9ef7fe7a192fb980E",
+   "raw_equal_bytes": 387,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 383,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 390,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 401,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81417504,
+   "end": 81417890,
+   "size": 386,
+   "source_offset": 1121,
+   "source_body_sha256": "8bf630d0bfe3cbde01548a6c508570301a477b4df86b0face7406c587041edf9",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17he02c611234a603baE",
+   "raw_equal_bytes": 368,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 364,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 371,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 382,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81417904,
+   "end": 81418267,
+   "size": 363,
+   "source_offset": 2774,
+   "source_body_sha256": "a4a00214c34ab0b4e21882d7d317b5f5b037a59a1104596a93e9698ba563287a",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17haf502465ddc10f6fE",
+   "raw_equal_bytes": 345,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 148,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 272,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 348,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81419200,
+   "end": 81419607,
+   "size": 407,
+   "source_offset": 2367,
+   "source_body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hd5a9326b4fe47a68E",
+   "raw_equal_bytes": 389,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81420784,
+   "end": 81421189,
+   "size": 405,
+   "source_offset": 427,
+   "source_body_sha256": "c01efb28db5f79bcf7ceba223597bdb977523291da943041625bb8840260ce38",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17h9ef7fe7a192fb980E",
+   "raw_equal_bytes": 387,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 132,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 383,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 390,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 401,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81423488,
+   "end": 81423724,
+   "size": 236,
+   "source_offset": 10237,
+   "source_body_sha256": "f95ef41e7181539b8b3552221c06c10c3842baeb847b6cddda42e5a80a90f386",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hf37d0629e8ee3616E",
+   "raw_equal_bytes": 218,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 87,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 147,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 214,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81423728,
+   "end": 81424060,
+   "size": 332,
+   "source_offset": 10473,
+   "source_body_sha256": "5a7c47874e81d8e5b1a99af6d06416225080b052fcd77494f1ebd4977b54cd32",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17habd010c13fb686aaE",
+   "raw_equal_bytes": 314,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 144,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 241,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 317,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 328,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81426560,
+   "end": 81427032,
+   "size": 472,
+   "source_offset": 1507,
+   "source_body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hcf7613306eae5438E",
+   "raw_equal_bytes": 454,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81427584,
+   "end": 81427991,
+   "size": 407,
+   "source_offset": 2367,
+   "source_body_sha256": "1a40659cac0029456cefe055757f14fb346f48a055ad25eecdad8fea012a4182",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hd5a9326b4fe47a68E",
+   "raw_equal_bytes": 389,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 174,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 312,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81428912,
+   "end": 81429384,
+   "size": 472,
+   "source_offset": 1507,
+   "source_body_sha256": "ba86cd7aace7fcfa29f3e166b391eaf8fb078cd79c10b8776333e13aa621a85f",
+   "role": "Entry::or_default",
+   "compiled_symbol": "_ZN17foundation_l1_map18Entry$LT$K$C$V$GT$10or_default17hcf7613306eae5438E",
+   "raw_equal_bytes": 454,
+   "relocation_bytes": 20,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 378,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 450,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81593632,
+   "end": 81593941,
+   "size": 309,
+   "source_offset": 10805,
+   "source_body_sha256": "a6537db02fc74170bccacfa105b828cabab60bbbf34db036c89856e413c5ff7d",
+   "role": "L1Map::insert (into_mut replace)",
+   "compiled_symbol": "_ZN17foundation_l1_map18L1Map$LT$K$C$V$GT$8insert_b17h31a762a56fb9ef71E",
+   "raw_equal_bytes": 287,
+   "relocation_bytes": 24,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 154,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 259,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 305,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81604992,
+   "end": 81605382,
+   "size": 390,
+   "source_offset": 11114,
+   "source_body_sha256": "bdeff8ecda13ec061a8b210f3d7821dfa11976c93350bc728dff9c980ea3c18d",
+   "role": "L1Map::insert",
+   "compiled_symbol": "_ZN17foundation_l1_map18L1Map$LT$K$C$V$GT$6insert17he17e23242dac1648E",
+   "raw_equal_bytes": 338,
+   "relocation_bytes": 56,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 114,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 263,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 297,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 315,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 322,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 329,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 361,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 372,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 380,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 386,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "start": 81631952,
+   "end": 81632202,
+   "size": 250,
+   "source_offset": 11504,
+   "source_body_sha256": "eebb7f340f6369e49c49caf3dd98f3a3b40f9fb05d9c9d3093a12e52bfb36914",
+   "role": "L1Map::insert (into_mut replace)",
+   "compiled_symbol": "_ZN17foundation_l1_map18L1Map$LT$K$C$V$GT$8insert_b17hc340b1bfa4463a09E",
+   "raw_equal_bytes": 228,
+   "relocation_bytes": 24,
+   "non_relocation_differences": 0,
+   "location_proof": [
+    "base/src/l1_map/entry.rs:64:17"
+   ],
+   "relocations": [
+    {
+     "offset": 27,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 112,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 235,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 246,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
