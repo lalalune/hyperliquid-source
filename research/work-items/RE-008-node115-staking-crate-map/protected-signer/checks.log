@@ -1,0 +1,161 @@
+RE-008 Linux x86-64 protected signer policy
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+python3 -B research/work-items/RE-008-node115-staking-crate-map/protected-signer/verify.py
+5 FDEs, 67 instructions, 3 relative slots, memcmp import, 10 rejected controls
+
+Base d26dde539b61f9a60adc28c5dc8cfd953f724f94. Added only the three input fields to the old struct so the fixed fixture compiled. All baseline executable method bodies were unchanged.
+cargo +1.95.0 test --offline --locked --manifest-path work/protected-signer-base/src/node115-staking/Cargo.toml --test protected_signer
+running 4 tests
+test retirement_by_another_protected_owner_survives_removal ... FAILED
+test another_protected_current_signer_in_jail_blocks_rotation ... FAILED
+test retirement_filter_compares_the_owner_field_ignoring_the_retired_signer_key ... FAILED
+test unchanged_signer_bypasses_protection_and_other_failures_keep_their_order ... FAILED
+---- retirement_by_another_protected_owner_survives_removal stdout ----
+assertion `left == right` failed
+  left: None
+ right: Some([65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 2])
+---- another_protected_current_signer_in_jail_blocks_rotation stdout ----
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(341)
+---- retirement_filter_compares_the_owner_field_ignoring_the_retired_signer_key stdout ----
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(341)
+---- unchanged_signer_bypasses_protection_and_other_failures_keep_their_order stdout ----
+assertion `left == right` failed
+  left: Err(309)
+ right: Err(341)
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-staking/Cargo.toml
+running 20 tests
+test admission::tests::admission_gate_enforces_all_five_classes_and_chain_selection ... ok
+test delegation::tests::delegate_enforces_available_balance_lockup_and_epoch_min ... ok
+test jailing::tests::peer_votes_jail_when_all_stake_votes_and_prune_removes_expired ... ok
+test admission::tests::class_table_counts_and_niche_match_node115_packet ... ok
+test governance::tests::proposal_gate_enforces_exact_order_bounds_and_durations ... ok
+test delegation::tests::lockup_bits_match_rodata_constants ... ok
+test jailing::tests::manual_unjail_enforces_disabled_jail_until_cooldown_and_exempt_bypass ... ok
+test rewards::tests::periodic_buckets_staging_commission_split_and_decay_work_end_to_end ... ok
+test snapshot::tests::exact_epoch_matching_rejects_nearest_lower_and_32bit_alias ... ok
+test snapshot::tests::quorum_and_profile_extraction_match_staking_rs_semantics ... ok
+test jailing::tests::weighted_median_matches_none_short_circuit_and_2x_threshold ... ok
+test rewards::tests::reward_rate_matches_inverse_sqrt_quadratic_curve_and_floor ... ok
+test stake_requirement::tests::compute_requirements_bumps_target_and_detects_mul_overflow ... ok
+test delegation::tests::self_undelegation_enforces_1yr_lock_and_auto_disables_below_threshold ... ok
+test stake_requirement::tests::rollup_validator_stakes_uses_saturating_sum ... ok
+test stake_requirement::tests::unit_table_matches_node115_rodata_constants ... ok
+test validator_lifecycle::tests::ipv4_global_and_commission_rules_match_0x469b540 ... ok
+test validator_lifecycle::tests::register_cooldown_and_unregister_enforce_native_tags ... ok
+test withdrawal_queue::tests::delay_bits_match_rodata_0x450d00 ... ok
+test withdrawal_queue::tests::withdrawal_queue_enforces_lockup_cap5_balance_and_7d_drain ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test gov_vote_order_lockup_boost_and_boundary_asymmetry_with_pruning ... ok
+test stake_requirements_and_validator_rollup_end_to_end ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 16 tests
+test active_conflicts_precede_both_cooldown_errors ... ok
+test first_conflicting_row_is_selected_by_all_twenty_address_bytes ... ok
+test each_row_checks_address_alias_before_ip_before_signer ... ok
+test own_row_is_skipped_and_own_address_can_be_a_signer ... ok
+test ip_only_change_does_not_retire_the_current_signer ... ok
+test primitive_profile_errors_precede_active_conflicts ... ok
+test private_ip_exemption_does_not_allow_another_validators_ip ... ok
+test profile_changes_use_the_same_active_conflict_rules ... ok
+test registration_rejects_both_address_signer_alias_directions ... ok
+test registration_rejects_duplicate_ip_and_duplicate_signer ... ok
+test rejected_profile_change_does_not_retire_either_signer ... ok
+test rejected_unregister_does_not_retire_the_current_signer ... ok
+test retired_signer_check_runs_after_the_entire_active_scan ... ok
+test successful_signer_change_retires_the_previous_signer ... ok
+test successful_unregister_retires_signer_for_same_and_other_validators ... ok
+test capacity_precedes_profile_and_active_conflict_errors ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test another_protected_current_signer_in_jail_blocks_rotation ... ok
+test retirement_by_another_protected_owner_survives_removal ... ok
+test retirement_filter_compares_the_owner_field_ignoring_the_retired_signer_key ... ok
+test unchanged_signer_bypasses_protection_and_other_failures_keep_their_order ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 6 tests
+test invalid_duplicate_profiles_return_profile_errors_without_mutation ... ok
+test front_end_guards_stay_before_profile_validation ... ok
+test multiple_profile_failures_preserve_profile_check_order ... ok
+test private_ip_exemption_skips_only_the_ip_error ... ok
+test valid_duplicate_does_not_replace_the_existing_validator ... ok
+test capacity_guard_stays_before_profile_and_duplicate_guards ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+cargo +1.95.0 test --offline --locked --release --manifest-path src/hl-node/Cargo.toml
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.79s
+running 1 test
+test latest_local_restore_skips_directory_named_like_checkpoint_payload ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 1 test
+test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
+running 6 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+running 9 tests
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.09s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-validator-unregister/Cargo.toml
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test blocked_precedes_missing_and_does_not_write ... ok
+test empty_history_zero_and_full_twenty_byte_keys ... ok
+test ordered_history_and_same_related_key_replace_followup ... ok
+test independent_list_state_sequences ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest discover -s tests -p test_node115_staking_crate_map.py -v
+test_live_binary_verification_and_negative_controls (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_live_binary_verification_and_negative_controls) ... ok
+test_manifest_covers_all_packet_files (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_manifest_covers_all_packet_files) ... ok
+test_no_pycache_in_packet_dir (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_no_pycache_in_packet_dir) ... ok
+test_protected_signer_native_and_source_decisions (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_protected_signer_native_and_source_decisions) ... 5 FDEs, 67 instructions, 3 relative slots, memcmp import, 10 rejected controls
+test_rust_lifecycle_constants_match_records (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_rust_lifecycle_constants_match_records) ... ok
+Ran 5 tests in 4.071s
+OK

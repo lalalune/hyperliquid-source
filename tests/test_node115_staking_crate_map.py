@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -24,6 +26,14 @@ def load_verify_module():
 
 
 class TestNode115StakingCrateMap(unittest.TestCase):
+    def test_protected_signer_native_and_source_decisions(self) -> None:
+        subprocess.run([sys.executable, "-B", PACKET_DIR / "protected-signer/verify.py"], cwd=ROOT, check=True)
+        subprocess.run(
+            ["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path",
+             ROOT / "src/node115-staking/Cargo.toml", "--test", "protected_signer"],
+            cwd=ROOT, check=True,
+        )
+
     def test_live_binary_verification_and_negative_controls(self) -> None:
         mod = load_verify_module()
         summary = mod.verify_all(generate=False)
