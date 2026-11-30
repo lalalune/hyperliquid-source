@@ -6,17 +6,32 @@ jobs:
   static-research:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           lfs: true
           submodules: recursive
-      - run: sudo apt-get update && sudo apt-get install -y ripgrep gnupg git-lfs llvm bubblewrap
+      - run: sudo apt-get update && sudo apt-get install -y ripgrep gnupg git-lfs llvm bubblewrap apparmor-profiles
+      - name: Check the offline harness under Ubuntu's Bubblewrap profile
+        run: |
+          sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
+          python3 -B -m unittest discover -s tests -p test_offline_differential_harness_115.py -v
       - run: python3 -m pip install --user --break-system-packages capstone==5.0.7 pytest==8.4.1 numpy==2.3.5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: make rea-install rea-smoke
+      - name: Fetch locked inputs for the offline Rust comparisons
+        working-directory: research/work-items
+        run: |
+          for manifest in \
+            RE-001-node115-first-party-debug-wave2-census/harness/Cargo.toml \
+            RE-001-node115-first-party-ws-thinlto-wave1-census/harness/Cargo.toml \
+            RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches/harness/Cargo.toml \
+            RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches/jem/Cargo.toml
+          do
+            cargo +1.95.0 fetch --locked --manifest-path "$manifest"
+          done
       - run: make verify fde-index test catalogue-check index reproduce
         env:
           PYTHONDONTWRITEBYTECODE: "1"

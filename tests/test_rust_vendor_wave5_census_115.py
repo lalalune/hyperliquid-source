@@ -4,8 +4,10 @@ import hashlib
 import importlib.util
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-rust-vendor-wave5-census'
@@ -73,6 +75,22 @@ class RustVendorWave5Census115Tests(unittest.TestCase):
             self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (292, 308000))
             self.assertTrue(all('dependency' in r for r in rows))
             self.assertTrue(all(r['relocation_qualified'] for r in rows))
+
+    def test_peer_comparison_still_reserves_a_disassembled_range(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            peer = root / 'research/work-items/peer'
+            peer.mkdir(parents=True)
+            start, end = 0x4c93920, 0x4c93a7c
+            listing = {'start': start, 'end': end, 'fde': hex(start),
+                       'sha256': 'a' * 64, 'rows': []}
+            records = peer / 'records.json'
+            with patch.object(self.mod, 'ROOT', root):
+                records.write_text(json.dumps({'windows': [listing]}))
+                self.assertEqual(self.mod.collect_peer_intervals(), [])
+                comparison = dict(listing, source_body_sha256='b' * 64)
+                records.write_text(json.dumps({'windows': [listing, comparison]}))
+                self.assertEqual(self.mod.collect_peer_intervals(), [(start, end)])
 
     def test_negative_controls_symbol_and_license_gates(self):
         self.assertIsNone(self.mod.extract_defining_crate_ident('_ZN4core3ptr13drop_in_place17h0000000000000000E'))

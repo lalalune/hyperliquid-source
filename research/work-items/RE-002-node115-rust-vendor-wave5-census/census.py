@@ -328,6 +328,10 @@ def collect_peer_intervals():
             for r in rows:
                 if not isinstance(r, dict):
                     continue
+                # A target-only FDE instruction listing can describe an existing
+                # compiled window without making a second comparison claim.
+                if r.keys() == {'start', 'end', 'fde', 'sha256', 'rows'}:
+                    continue
                 v = _parse_int(r.get('start_va', r.get('start', r.get('vaddr'))))
                 if v is None:
                     continue

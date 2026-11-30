@@ -29,7 +29,7 @@ class TestOrderbookImpactWalkPriceShape115(unittest.TestCase):
                 continue
             digest, rel = line.split(None, 1)
             entries[rel] = digest
-        self.assertEqual(set(entries), {"README.md", "evidence.json"})
+        self.assertEqual(set(entries), {"README.md", "compare_public_l2.py", "evidence.json"})
         for rel, expected in entries.items():
             actual = hashlib.sha256((PACKET_DIR / rel).read_bytes()).hexdigest()
             self.assertEqual(actual, expected, f"manifest mismatch for {rel}")
