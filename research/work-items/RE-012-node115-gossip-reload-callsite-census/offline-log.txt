@@ -1,0 +1,42 @@
+Target: artifacts/node/115/hl-node
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Host: Darwin arm64; Python 3.14.3; GNU objdump 2.47.20260726
+
+Command: PYTHONPATH=tools python3 -B research/work-items/RE-012-node115-gossip-reload-callsite-census/verify.py
+direct E8 calls to 0x5a628d0: 0
+FF 15 calls through slot 0x64e7318: 0x2acd967, 0x2ad1880
+R_X86_64_RELATIVE entry slot: 0x64e7318 -> 0x5a628d0
+
+Command: PYTHONPATH=tools python3 -B -m unittest tests.test_node115_gossip_reload_callsite_census -v
+Ran 2 tests in 1.319s
+OK
+
+Repository checks on base a9158912bfe769f3c44ba0b6a5303a0319e82038:
+Command: make doctor
+PASS: analysis_ready=true; exact_rebuild_ready=false.
+Command: make verify
+PASS: pinned artifacts/signatures, 32 imported files, and 5,646 evidence
+packet manifests / 37,835 entries.
+Command: make catalogue-check
+PASS after make catalogue regenerated the root README counters for the new
+work item.
+
+Command: make test
+INCOMPLETE. The first pass reached test_bole_reserve_interest_engine_115.py,
+which could not find generated work/index/node-115-fde.tsv. After
+make index fde-index generated the index, that file passed separately (3/3)
+and test_bole_rate115.py passed separately (56/56). The full runner reached
+test_bole_reserve_reply115.py at 146/1,778 files and was interrupted during
+its long model setup; the full suite was not rerun. This is not a full-suite
+PASS and the remaining suite is unverified. The separate reply test was also
+interrupted; it is outside this packet's change scope.
+
+Independent disassembler check: see objdump-xref.txt. Its full .text search
+contains the two slot-call sites and the callee entry label; it reports no
+additional reference to the canonical slot or direct call destination.
+
+Scope limit: the verifier scans raw .text bytes for E8 rel32 calls to the
+entry and FF 15 RIP-relative calls through the canonical slot. It validates
+positive hits as instruction starts in the containing FDEs. It makes no claim
+about calls through copied pointers, vtables, computed targets, or other
+dispatch forms, and it does not execute the captured node.

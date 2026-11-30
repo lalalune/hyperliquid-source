@@ -1,0 +1,6 @@
+Command: /opt/homebrew/opt/binutils/bin/gobjdump -d --section=.text artifacts/node/115/hl-node | rg '64e7318|5a628d0'
+GNU objdump (GNU Binutils) 2.47.20260726
+
+ 2acd967: ff 15 ab 99 a1 03     call   *0x3a199ab(%rip)        # 64e7318 <__register_atfork@plt+0xf5788>
+ 2ad1880: ff 15 92 5a a1 03     call   *0x3a15a92(%rip)        # 64e7318 <__register_atfork@plt+0xf5788>
+ 5a628d0: 55                    push   %rbp
