@@ -1,0 +1,1236 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "release": 115,
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "tool": {
+    "capstone": "5.0.7",
+    "mode": "x86-64",
+    "syntax": "Intel",
+    "static_only": true
+  },
+  "coordinate_system": "ELF virtual addresses; intervals are half-open",
+  "fde_extents": [
+    {
+      "inferred_name": "profile_wrapper",
+      "fde": "0x12441b4",
+      "cie": "0x103d604",
+      "start": "0x3c3a700",
+      "end": "0x3c3adf5",
+      "lsda": "0x2f839c"
+    },
+    {
+      "inferred_name": "primitive_profile",
+      "fde": "0xef32ec",
+      "cie": "0xca6ed8",
+      "start": "0x469b540",
+      "end": "0x469b725",
+      "lsda": null
+    },
+    {
+      "inferred_name": "validator_lifecycle",
+      "fde": "0x12442b0",
+      "cie": "0x103d604",
+      "start": "0x3c3d480",
+      "end": "0x3c3f412",
+      "lsda": "0x2f844c"
+    },
+    {
+      "inferred_name": "retire_signer",
+      "fde": "0x1244090",
+      "cie": "0x103d604",
+      "start": "0x3c36ba0",
+      "end": "0x3c374dd",
+      "lsda": "0x2f82f0"
+    },
+    {
+      "inferred_name": "profile_map_insert",
+      "fde": "0x124eb44",
+      "cie": "0x103d604",
+      "start": "0x3cdd700",
+      "end": "0x3cddd4a",
+      "lsda": "0x30000c"
+    },
+    {
+      "inferred_name": "profile_ring_search",
+      "fde": "0xed029c",
+      "cie": "0xca6ed8",
+      "start": "0x4554cb0",
+      "end": "0x4554e77",
+      "lsda": null
+    },
+    {
+      "inferred_name": "profile_ring_insert",
+      "fde": "0x12ae090",
+      "cie": "0x103d604",
+      "start": "0x4549ea0",
+      "end": "0x4549fde",
+      "lsda": "0x33fe24"
+    },
+    {
+      "inferred_name": "profile_tree_next",
+      "fde": "0x121407c",
+      "cie": "0x103d604",
+      "start": "0x37c8560",
+      "end": "0x37c877c",
+      "lsda": "0x2caea0"
+    },
+    {
+      "inferred_name": "retired_ring_search",
+      "fde": "0xed0d8c",
+      "cie": "0xca6ed8",
+      "start": "0x455a9e0",
+      "end": "0x455aba7",
+      "lsda": null
+    },
+    {
+      "inferred_name": "staking_serializer",
+      "fde": "0xe5ae68",
+      "cie": "0xca6ed8",
+      "start": "0x3d30d90",
+      "end": "0x3d3144e",
+      "lsda": null
+    },
+    {
+      "inferred_name": "retired_field_serializer",
+      "fde": "0xe5b2f8",
+      "cie": "0xca6ed8",
+      "start": "0x3d32c00",
+      "end": "0x3d32d1e",
+      "lsda": null
+    },
+    {
+      "inferred_name": "action_error_display",
+      "fde": "0xef82cc",
+      "cie": "0xca6ed8",
+      "start": "0x46ef710",
+      "end": "0x46f312f",
+      "lsda": null
+    }
+  ],
+  "relocations": [
+    {
+      "slot": "0x64e5be8",
+      "type": "R_X86_64_RELATIVE",
+      "addend": "0x46f3fc0"
+    },
+    {
+      "slot": "0x64e9650",
+      "type": "R_X86_64_RELATIVE",
+      "addend": "0x469b540"
+    },
+    {
+      "slot": "0x64e7f00",
+      "type": "R_X86_64_RELATIVE",
+      "addend": "0x3c377b0"
+    },
+    {
+      "slot": "0x64dfb50",
+      "type": "R_X86_64_GLOB_DAT",
+      "symbol": "memcmp",
+      "symbol_index": 12
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "label": "candidate_owner_argument",
+      "va": "0x3c3a717",
+      "bytes": "4989cf",
+      "mnemonic": "mov",
+      "operands": "r15, rcx",
+      "checked_operand": "r15, rcx"
+    },
+    {
+      "label": "private_ip_exemption_getter",
+      "va": "0x3c3a776",
+      "bytes": "ff156cb48a02",
+      "mnemonic": "call",
+      "operands": "qword ptr [rip + 0x28ab46c]",
+      "checked_operand": "0x64e5be8"
+    },
+    {
+      "label": "exempt_member_true",
+      "va": "0x3c3a841",
+      "bytes": "b001",
+      "mnemonic": "mov",
+      "operands": "al, 1",
+      "checked_operand": "0x1"
+    },
+    {
+      "label": "exemption_argument",
+      "va": "0x3c3a85e",
+      "bytes": "0fb6d0",
+      "mnemonic": "movzx",
+      "operands": "edx, al",
+      "checked_operand": "edx, al"
+    },
+    {
+      "label": "primitive_call",
+      "va": "0x3c3a877",
+      "bytes": "ff15d3ed8a02",
+      "mnemonic": "call",
+      "operands": "qword ptr [rip + 0x28aedd3]",
+      "checked_operand": "0x64e9650"
+    },
+    {
+      "label": "primitive_result",
+      "va": "0x3c3a885",
+      "bytes": "3da2010000",
+      "mnemonic": "cmp",
+      "operands": "eax, 0x1a2",
+      "checked_operand": "0x1a2"
+    },
+    {
+      "label": "primitive_failure",
+      "va": "0x3c3a88a",
+      "bytes": "0f85b9000000",
+      "mnemonic": "jne",
+      "operands": "0x3c3a949",
+      "checked_operand": "0x3c3a949"
+    },
+    {
+      "label": "primitive_exemption_or_global",
+      "va": "0x469b5de",
+      "bytes": "4408ca",
+      "mnemonic": "or",
+      "operands": "dl, r9b",
+      "checked_operand": "dl, r9b"
+    },
+    {
+      "label": "registered_profiles",
+      "va": "0x3c3a906",
+      "bytes": "498b86d0000000",
+      "mnemonic": "mov",
+      "operands": "rax, qword ptr [r14 + 0xd0]",
+      "checked_operand": "rax, qword ptr [r14 + 0xd0]"
+    },
+    {
+      "label": "candidate_signer_pointer",
+      "va": "0x3c3aa79",
+      "bytes": "4c8dac24cc000000",
+      "mnemonic": "lea",
+      "operands": "r13, [rsp + 0xcc]",
+      "checked_operand": "r13, [rsp + 0xcc]"
+    },
+    {
+      "label": "candidate_ip",
+      "va": "0x3c3aa81",
+      "bytes": "448bb424c8000000",
+      "mnemonic": "mov",
+      "operands": "r14d, dword ptr [rsp + 0xc8]",
+      "checked_operand": "r14d, dword ptr [rsp + 0xc8]"
+    },
+    {
+      "label": "next_ring_row",
+      "va": "0x3c3aad2",
+      "bytes": "488d4870",
+      "mnemonic": "lea",
+      "operands": "rcx, [rax + 0x70]",
+      "checked_operand": "rcx, [rax + 0x70]"
+    },
+    {
+      "label": "ring_profile_value",
+      "va": "0x3c3aadb",
+      "bytes": "488d5018",
+      "mnemonic": "lea",
+      "operands": "rdx, [rax + 0x18]",
+      "checked_operand": "rdx, [rax + 0x18]"
+    },
+    {
+      "label": "next_tree_row",
+      "va": "0x3c3aaf3",
+      "bytes": "e868dab8ff",
+      "mnemonic": "call",
+      "operands": "0x37c8560",
+      "checked_operand": "0x37c8560"
+    },
+    {
+      "label": "rows_exhausted",
+      "va": "0x3c3aafb",
+      "bytes": "0f8410010000",
+      "mnemonic": "je",
+      "operands": "0x3c3ac11",
+      "checked_operand": "0x3c3ac11"
+    },
+    {
+      "label": "row_owner_first16",
+      "va": "0x3c3ab01",
+      "bytes": "f30f6f00",
+      "mnemonic": "movdqu",
+      "operands": "xmm0, xmmword ptr [rax]",
+      "checked_operand": "xmm0, xmmword ptr [rax]"
+    },
+    {
+      "label": "row_owner_tail4",
+      "va": "0x3c3ab0e",
+      "bytes": "8b4010",
+      "mnemonic": "mov",
+      "operands": "eax, dword ptr [rax + 0x10]",
+      "checked_operand": "eax, dword ptr [rax + 0x10]"
+    },
+    {
+      "label": "candidate_owner_first16",
+      "va": "0x3c3ab18",
+      "bytes": "f3410f6f0f",
+      "mnemonic": "movdqu",
+      "operands": "xmm1, xmmword ptr [r15]",
+      "checked_operand": "xmm1, xmmword ptr [r15]"
+    },
+    {
+      "label": "candidate_owner_tail4",
+      "va": "0x3c3ab22",
+      "bytes": "66410f6e5f10",
+      "mnemonic": "movd",
+      "operands": "xmm3, dword ptr [r15 + 0x10]",
+      "checked_operand": "xmm3, dword ptr [r15 + 0x10]"
+    },
+    {
+      "label": "self_row_equality_mask",
+      "va": "0x3c3ab38",
+      "bytes": "3dffff0000",
+      "mnemonic": "cmp",
+      "operands": "eax, 0xffff",
+      "checked_operand": "0xffff"
+    },
+    {
+      "label": "skip_self_row",
+      "va": "0x3c3ab3d",
+      "bytes": "0f844dffffff",
+      "mnemonic": "je",
+      "operands": "0x3c3aa90",
+      "checked_operand": "0x3c3aa90"
+    },
+    {
+      "label": "candidate_signer_first16",
+      "va": "0x3c3ab43",
+      "bytes": "f3410f6f4500",
+      "mnemonic": "movdqu",
+      "operands": "xmm0, xmmword ptr [r13]",
+      "checked_operand": "xmm0, xmmword ptr [r13]"
+    },
+    {
+      "label": "candidate_signer_tail4",
+      "va": "0x3c3ab52",
+      "bytes": "66410f6e5510",
+      "mnemonic": "movd",
+      "operands": "xmm2, dword ptr [r13 + 0x10]",
+      "checked_operand": "xmm2, dword ptr [r13 + 0x10]"
+    },
+    {
+      "label": "cross_key_tag",
+      "va": "0x3c3ab6d",
+      "bytes": "66b83701",
+      "mnemonic": "mov",
+      "operands": "ax, 0x137",
+      "checked_operand": "0x137"
+    },
+    {
+      "label": "signer_equals_other_owner",
+      "va": "0x3c3ab77",
+      "bytes": "0f846f010000",
+      "mnemonic": "je",
+      "operands": "0x3c3acec",
+      "checked_operand": "0x3c3acec"
+    },
+    {
+      "label": "other_signer_first16",
+      "va": "0x3c3ab7d",
+      "bytes": "f30f6f423c",
+      "mnemonic": "movdqu",
+      "operands": "xmm0, xmmword ptr [rdx + 0x3c]",
+      "checked_operand": "xmm0, xmmword ptr [rdx + 0x3c]"
+    },
+    {
+      "label": "other_signer_tail4",
+      "va": "0x3c3ab8b",
+      "bytes": "8b4a4c",
+      "mnemonic": "mov",
+      "operands": "ecx, dword ptr [rdx + 0x4c]",
+      "checked_operand": "ecx, dword ptr [rdx + 0x4c]"
+    },
+    {
+      "label": "owner_against_other_signer",
+      "va": "0x3c3ab95",
+      "bytes": "f3410f6f0f",
+      "mnemonic": "movdqu",
+      "operands": "xmm1, xmmword ptr [r15]",
+      "checked_operand": "xmm1, xmmword ptr [r15]"
+    },
+    {
+      "label": "owner_equals_other_signer",
+      "va": "0x3c3abbb",
+      "bytes": "0f842b010000",
+      "mnemonic": "je",
+      "operands": "0x3c3acec",
+      "checked_operand": "0x3c3acec"
+    },
+    {
+      "label": "compare_ip",
+      "va": "0x3c3abc1",
+      "bytes": "44397238",
+      "mnemonic": "cmp",
+      "operands": "dword ptr [rdx + 0x38], r14d",
+      "checked_operand": "dword ptr [rdx + 0x38], r14d"
+    },
+    {
+      "label": "ip_collision",
+      "va": "0x3c3abc5",
+      "bytes": "0f841d010000",
+      "mnemonic": "je",
+      "operands": "0x3c3ace8",
+      "checked_operand": "0x3c3ace8"
+    },
+    {
+      "label": "compare_signer_first16",
+      "va": "0x3c3abd3",
+      "bytes": "f30f6f8c24cc000000",
+      "mnemonic": "movdqu",
+      "operands": "xmm1, xmmword ptr [rsp + 0xcc]",
+      "checked_operand": "xmm1, xmmword ptr [rsp + 0xcc]"
+    },
+    {
+      "label": "compare_signer_tail4",
+      "va": "0x3c3abe5",
+      "bytes": "660f6e9424dc000000",
+      "mnemonic": "movd",
+      "operands": "xmm2, dword ptr [rsp + 0xdc]",
+      "checked_operand": "xmm2, dword ptr [rsp + 0xdc]"
+    },
+    {
+      "label": "different_signer_next_row",
+      "va": "0x3c3abff",
+      "bytes": "0f858bfeffff",
+      "mnemonic": "jne",
+      "operands": "0x3c3aa90",
+      "checked_operand": "0x3c3aa90"
+    },
+    {
+      "label": "same_signer_error",
+      "va": "0x3c3ac05",
+      "bytes": "e9f4000000",
+      "mnemonic": "jmp",
+      "operands": "0x3c3acfe",
+      "checked_operand": "0x3c3acfe"
+    },
+    {
+      "label": "retired_collection",
+      "va": "0x3c3ac20",
+      "bytes": "483987e8010000",
+      "mnemonic": "cmp",
+      "operands": "qword ptr [rdi + 0x1e8], rax",
+      "checked_operand": "qword ptr [rdi + 0x1e8], rax"
+    },
+    {
+      "label": "retired_tree_key_width",
+      "va": "0x3c3ac89",
+      "bytes": "ba14000000",
+      "mnemonic": "mov",
+      "operands": "edx, 0x14",
+      "checked_operand": "0x14"
+    },
+    {
+      "label": "retired_tree_key_argument",
+      "va": "0x3c3ac8e",
+      "bytes": "4c89ef",
+      "mnemonic": "mov",
+      "operands": "rdi, r13",
+      "checked_operand": "rdi, r13"
+    },
+    {
+      "label": "retired_tree_hit",
+      "va": "0x3c3acbe",
+      "bytes": "0f84f8000000",
+      "mnemonic": "je",
+      "operands": "0x3c3adbc",
+      "checked_operand": "0x3c3adbc"
+    },
+    {
+      "label": "ip_error_tag",
+      "va": "0x3c3ace8",
+      "bytes": "66b83301",
+      "mnemonic": "mov",
+      "operands": "ax, 0x133",
+      "checked_operand": "0x133"
+    },
+    {
+      "label": "signer_error_tag",
+      "va": "0x3c3acfe",
+      "bytes": "66b83401",
+      "mnemonic": "mov",
+      "operands": "ax, 0x134",
+      "checked_operand": "0x134"
+    },
+    {
+      "label": "retired_ring_argument",
+      "va": "0x3c3ad48",
+      "bytes": "4c89ee",
+      "mnemonic": "mov",
+      "operands": "rsi, r13",
+      "checked_operand": "rsi, r13"
+    },
+    {
+      "label": "retired_ring_lookup",
+      "va": "0x3c3ad4b",
+      "bytes": "e890fc9100",
+      "mnemonic": "call",
+      "operands": "0x455a9e0",
+      "checked_operand": "0x455a9e0"
+    },
+    {
+      "label": "retired_ring_hit",
+      "va": "0x3c3ad53",
+      "bytes": "7467",
+      "mnemonic": "je",
+      "operands": "0x3c3adbc",
+      "checked_operand": "0x3c3adbc"
+    },
+    {
+      "label": "retired_error_tag",
+      "va": "0x3c3adbc",
+      "bytes": "66c7033401",
+      "mnemonic": "mov",
+      "operands": "word ptr [rbx], 0x134",
+      "checked_operand": "0x134"
+    },
+    {
+      "label": "register_wrapper",
+      "va": "0x3c3d85f",
+      "bytes": "e89cceffff",
+      "mnemonic": "call",
+      "operands": "0x3c3a700",
+      "checked_operand": "0x3c3a700"
+    },
+    {
+      "label": "register_profile_map",
+      "va": "0x3c3d935",
+      "bytes": "498db424d0000000",
+      "mnemonic": "lea",
+      "operands": "rsi, [r12 + 0xd0]",
+      "checked_operand": "rsi, [r12 + 0xd0]"
+    },
+    {
+      "label": "register_profile_insert",
+      "va": "0x3c3d96f",
+      "bytes": "e88cfd0900",
+      "mnemonic": "call",
+      "operands": "0x3cdd700",
+      "checked_operand": "0x3cdd700"
+    },
+    {
+      "label": "unregister_old_signer_argument",
+      "va": "0x3c3e76e",
+      "bytes": "488d942400030000",
+      "mnemonic": "lea",
+      "operands": "rdx, [rsp + 0x300]",
+      "checked_operand": "rdx, [rsp + 0x300]"
+    },
+    {
+      "label": "unregister_retire",
+      "va": "0x3c3e77b",
+      "bytes": "e82084ffff",
+      "mnemonic": "call",
+      "operands": "0x3c36ba0",
+      "checked_operand": "0x3c36ba0"
+    },
+    {
+      "label": "capture_old_signer_first16",
+      "va": "0x3c3e062",
+      "bytes": "f30f6f453c",
+      "mnemonic": "movdqu",
+      "operands": "xmm0, xmmword ptr [rbp + 0x3c]",
+      "checked_operand": "xmm0, xmmword ptr [rbp + 0x3c]"
+    },
+    {
+      "label": "capture_old_signer_tail4",
+      "va": "0x3c3e070",
+      "bytes": "8b454c",
+      "mnemonic": "mov",
+      "operands": "eax, dword ptr [rbp + 0x4c]",
+      "checked_operand": "eax, dword ptr [rbp + 0x4c]"
+    },
+    {
+      "label": "change_wrapper",
+      "va": "0x3c3e884",
+      "bytes": "e877beffff",
+      "mnemonic": "call",
+      "operands": "0x3c3a700",
+      "checked_operand": "0x3c3a700"
+    },
+    {
+      "label": "change_wrapper_failure",
+      "va": "0x3c3e893",
+      "bytes": "0f85ba010000",
+      "mnemonic": "jne",
+      "operands": "0x3c3ea53",
+      "checked_operand": "0x3c3ea53"
+    },
+    {
+      "label": "unmodeled_protection_guard",
+      "va": "0x3c3e959",
+      "bytes": "ff15a1958a02",
+      "mnemonic": "call",
+      "operands": "qword ptr [rip + 0x28a95a1]",
+      "checked_operand": "0x64e7f00"
+    },
+    {
+      "label": "unmodeled_protection_error",
+      "va": "0x3c3e95f",
+      "bytes": "66b95501",
+      "mnemonic": "mov",
+      "operands": "cx, 0x155",
+      "checked_operand": "0x155"
+    },
+    {
+      "label": "unmodeled_protection_failure",
+      "va": "0x3c3e96a",
+      "bytes": "0f8417070000",
+      "mnemonic": "je",
+      "operands": "0x3c3f087",
+      "checked_operand": "0x3c3f087"
+    },
+    {
+      "label": "change_profile_insert",
+      "va": "0x3c3e9bc",
+      "bytes": "e83fed0900",
+      "mnemonic": "call",
+      "operands": "0x3cdd700",
+      "checked_operand": "0x3cdd700"
+    },
+    {
+      "label": "new_signer_tail4",
+      "va": "0x3c3ea05",
+      "bytes": "660f6e8c2450020000",
+      "mnemonic": "movd",
+      "operands": "xmm1, dword ptr [rsp + 0x250]",
+      "checked_operand": "xmm1, dword ptr [rsp + 0x250]"
+    },
+    {
+      "label": "old_signer_tail4",
+      "va": "0x3c3ea0e",
+      "bytes": "660f6e9424b0010000",
+      "mnemonic": "movd",
+      "operands": "xmm2, dword ptr [rsp + 0x1b0]",
+      "checked_operand": "xmm2, dword ptr [rsp + 0x1b0]"
+    },
+    {
+      "label": "old_signer_first16_compare",
+      "va": "0x3c3ea17",
+      "bytes": "660f748424a0010000",
+      "mnemonic": "pcmpeqb",
+      "operands": "xmm0, xmmword ptr [rsp + 0x1a0]",
+      "checked_operand": "xmm0, xmmword ptr [rsp + 0x1a0]"
+    },
+    {
+      "label": "unchanged_signer_skip_retirement",
+      "va": "0x3c3ea31",
+      "bytes": "0f8449fdffff",
+      "mnemonic": "je",
+      "operands": "0x3c3e780",
+      "checked_operand": "0x3c3e780"
+    },
+    {
+      "label": "change_old_signer_argument",
+      "va": "0x3c3ea37",
+      "bytes": "488d9424a0010000",
+      "mnemonic": "lea",
+      "operands": "rdx, [rsp + 0x1a0]",
+      "checked_operand": "rdx, [rsp + 0x1a0]"
+    },
+    {
+      "label": "changed_signer_retire",
+      "va": "0x3c3ea49",
+      "bytes": "e85281ffff",
+      "mnemonic": "call",
+      "operands": "0x3c36ba0",
+      "checked_operand": "0x3c36ba0"
+    },
+    {
+      "label": "retirement_key_save",
+      "va": "0x3c36bb1",
+      "bytes": "4889542408",
+      "mnemonic": "mov",
+      "operands": "qword ptr [rsp + 8], rdx",
+      "checked_operand": "qword ptr [rsp + 8], rdx"
+    },
+    {
+      "label": "retirement_map",
+      "va": "0x3c37046",
+      "bytes": "4d8da6e8010000",
+      "mnemonic": "lea",
+      "operands": "r12, [r14 + 0x1e8]",
+      "checked_operand": "r12, [r14 + 0x1e8]"
+    },
+    {
+      "label": "retirement_key_lookup",
+      "va": "0x3c37055",
+      "bytes": "e886399200",
+      "mnemonic": "call",
+      "operands": "0x455a9e0",
+      "checked_operand": "0x455a9e0"
+    },
+    {
+      "label": "retirement_key_reload",
+      "va": "0x3c37148",
+      "bytes": "488b742408",
+      "mnemonic": "mov",
+      "operands": "rsi, qword ptr [rsp + 8]",
+      "checked_operand": "rsi, qword ptr [rsp + 8]"
+    },
+    {
+      "label": "retirement_key_first16",
+      "va": "0x3c37170",
+      "bytes": "0f1006",
+      "mnemonic": "movups",
+      "operands": "xmm0, xmmword ptr [rsi]",
+      "checked_operand": "xmm0, xmmword ptr [rsi]"
+    },
+    {
+      "label": "retirement_map_insert",
+      "va": "0x3c371d9",
+      "bytes": "e8221d9100",
+      "mnemonic": "call",
+      "operands": "0x4548f00",
+      "checked_operand": "0x4548f00"
+    },
+    {
+      "label": "profile_sorted_search",
+      "va": "0x3cdd807",
+      "bytes": "e8a4748700",
+      "mnemonic": "call",
+      "operands": "0x4554cb0",
+      "checked_operand": "0x4554cb0"
+    },
+    {
+      "label": "profile_insertion_index",
+      "va": "0x3cdd8f6",
+      "bytes": "4889d6",
+      "mnemonic": "mov",
+      "operands": "rsi, rdx",
+      "checked_operand": "rsi, rdx"
+    },
+    {
+      "label": "profile_indexed_insert",
+      "va": "0x3cdd8ff",
+      "bytes": "e89cc58600",
+      "mnemonic": "call",
+      "operands": "0x4549ea0",
+      "checked_operand": "0x4549ea0"
+    },
+    {
+      "label": "search_comparator_width",
+      "va": "0x4554d83",
+      "bytes": "ba14000000",
+      "mnemonic": "mov",
+      "operands": "edx, 0x14",
+      "checked_operand": "0x14"
+    },
+    {
+      "label": "search_comparator_import",
+      "va": "0x4554d8e",
+      "bytes": "ff15bcadf801",
+      "mnemonic": "call",
+      "operands": "qword ptr [rip + 0x1f8adbc]",
+      "checked_operand": "0x64dfb50"
+    },
+    {
+      "label": "search_unsigned_lex_order",
+      "va": "0x4554d9c",
+      "bytes": "4d0f4fec",
+      "mnemonic": "cmovg",
+      "operands": "r13, r12",
+      "checked_operand": "r13, r12"
+    },
+    {
+      "label": "search_returns_index",
+      "va": "0x4554e65",
+      "bytes": "4c89f2",
+      "mnemonic": "mov",
+      "operands": "rdx, r14",
+      "checked_operand": "rdx, r14"
+    },
+    {
+      "label": "insert_saves_logical_index",
+      "va": "0x4549eb8",
+      "bytes": "4989f7",
+      "mnemonic": "mov",
+      "operands": "r15, rsi",
+      "checked_operand": "r15, rsi"
+    },
+    {
+      "label": "insert_row_stride",
+      "va": "0x4549f62",
+      "bytes": "496bc770",
+      "mnemonic": "imul",
+      "operands": "rax, r15, 0x70",
+      "checked_operand": "0x70"
+    },
+    {
+      "label": "retired_field_offset",
+      "va": "0x3d31163",
+      "bytes": "498d97e8010000",
+      "mnemonic": "lea",
+      "operands": "rdx, [r15 + 0x1e8]",
+      "checked_operand": "rdx, [r15 + 0x1e8]"
+    },
+    {
+      "label": "retired_field_call",
+      "va": "0x3d31172",
+      "bytes": "e8891a0000",
+      "mnemonic": "call",
+      "operands": "0x3d32c00",
+      "checked_operand": "0x3d32c00"
+    },
+    {
+      "label": "retired_field_keeps_value",
+      "va": "0x3d32c0b",
+      "bytes": "4889d3",
+      "mnemonic": "mov",
+      "operands": "rbx, rdx",
+      "checked_operand": "rbx, rdx"
+    },
+    {
+      "label": "retired_field_name",
+      "va": "0x3d32c1e",
+      "bytes": "488d055374a8fc",
+      "mnemonic": "lea",
+      "operands": "rax, [rip - 0x3578bad]",
+      "checked_operand": "0x7ba078"
+    },
+    {
+      "label": "retired_field_name_length",
+      "va": "0x3d32c25",
+      "bytes": "ba0f000000",
+      "mnemonic": "mov",
+      "operands": "edx, 0xf",
+      "checked_operand": "0xf"
+    },
+    {
+      "label": "retired_field_name_writer",
+      "va": "0x3d32c36",
+      "bytes": "e8d5344900",
+      "mnemonic": "call",
+      "operands": "0x41c6110",
+      "checked_operand": "0x41c6110"
+    },
+    {
+      "label": "error_display_tag_load",
+      "va": "0x46ef714",
+      "bytes": "0fb707",
+      "mnemonic": "movzx",
+      "operands": "eax, word ptr [rdi]",
+      "checked_operand": "eax, word ptr [rdi]"
+    },
+    {
+      "label": "error_display_table",
+      "va": "0x46ef717",
+      "bytes": "488d0dfe940efc",
+      "mnemonic": "lea",
+      "operands": "rcx, [rip - 0x3f16b02]",
+      "checked_operand": "0x7d8c1c"
+    },
+    {
+      "label": "ip_error_string",
+      "va": "0x46f03ef",
+      "bytes": "488d35cbd40efc",
+      "mnemonic": "lea",
+      "operands": "rsi, [rip - 0x3f12b35]",
+      "checked_operand": "0x7dd8c1"
+    },
+    {
+      "label": "signer_error_string",
+      "va": "0x46f05a2",
+      "bytes": "488d3533d30efc",
+      "mnemonic": "lea",
+      "operands": "rsi, [rip - 0x3f12ccd]",
+      "checked_operand": "0x7dd8dc"
+    },
+    {
+      "label": "cross_key_error_string",
+      "va": "0x46f0650",
+      "bytes": "488d35fad20efc",
+      "mnemonic": "lea",
+      "operands": "rsi, [rip - 0x3f12d06]",
+      "checked_operand": "0x7dd951"
+    }
+  ],
+  "windows": [
+    {
+      "name": "profile_wrapper",
+      "start": "0x3c3a700",
+      "end": "0x3c3adf5",
+      "file_offset": "0x3c39700",
+      "size": 1781,
+      "sha256": "490dc3f509f68de3cdc8d54cb23f6305514ed075839ae65a0634d758b28f1ebf",
+      "instructions": 370,
+      "containing_fde_name": "profile_wrapper"
+    },
+    {
+      "name": "primitive_profile",
+      "start": "0x469b540",
+      "end": "0x469b725",
+      "file_offset": "0x469a540",
+      "size": 485,
+      "sha256": "4aabef52b1419b824a525df8aa81975a366127f31e4185b0be5a3e52d4fe38f6",
+      "instructions": 132,
+      "containing_fde_name": "primitive_profile"
+    },
+    {
+      "name": "register_profile_call",
+      "start": "0x3c3d83f",
+      "end": "0x3c3d874",
+      "file_offset": "0x3c3c83f",
+      "size": 53,
+      "sha256": "6f8017594c59ce0819dcd83e8bbe8acb7bc17cba19a47f01a15a203178922c62",
+      "instructions": 12,
+      "containing_fde_name": "validator_lifecycle"
+    },
+    {
+      "name": "register_profile_insert",
+      "start": "0x3c3d930",
+      "end": "0x3c3d974",
+      "file_offset": "0x3c3c930",
+      "size": 68,
+      "sha256": "26aaa1d52b9a7d8d7ffeda1ed3ab75f000347c1adc080f83bff063b693b925b1",
+      "instructions": 10,
+      "containing_fde_name": "validator_lifecycle"
+    },
+    {
+      "name": "unregister_retirement_call",
+      "start": "0x3c3e76b",
+      "end": "0x3c3e794",
+      "file_offset": "0x3c3d76b",
+      "size": 41,
+      "sha256": "53e51a7d5456b69a8deee010b53129532887cecb44f0765f5b96f30ff39a01b8",
+      "instructions": 7,
+      "containing_fde_name": "validator_lifecycle"
+    },
+    {
+      "name": "change_old_signer_capture",
+      "start": "0x3c3e062",
+      "end": "0x3c3e07a",
+      "file_offset": "0x3c3d062",
+      "size": 24,
+      "sha256": "e09918b4a273e47672bda51aa3bd31853b7d2d4834581122dbcadd09e5555d67",
+      "instructions": 4,
+      "containing_fde_name": "validator_lifecycle"
+    },
+    {
+      "name": "change_validation_write_and_retirement",
+      "start": "0x3c3e7c2",
+      "end": "0x3c3ea53",
+      "file_offset": "0x3c3d7c2",
+      "size": 657,
+      "sha256": "f00abb68195498b19eeda0d6e2ea5c1c36c4a9de508dbea130037338f6e59a11",
+      "instructions": 113,
+      "containing_fde_name": "validator_lifecycle"
+    },
+    {
+      "name": "retirement_helper",
+      "start": "0x3c36ba0",
+      "end": "0x3c374dd",
+      "file_offset": "0x3c35ba0",
+      "size": 2365,
+      "sha256": "7393c0327d70771185157c6ad56c6450897e7fedb469ab3bd375ba07ef6231d6",
+      "instructions": 460,
+      "containing_fde_name": "retire_signer"
+    },
+    {
+      "name": "profile_map_insert",
+      "start": "0x3cdd700",
+      "end": "0x3cddd4a",
+      "file_offset": "0x3cdc700",
+      "size": 1610,
+      "sha256": "e376f42b224ae54086a5b05833b4794c2e5f6dcd5326d995c5d2c87621823c3c",
+      "instructions": 343,
+      "containing_fde_name": "profile_map_insert"
+    },
+    {
+      "name": "profile_ring_search",
+      "start": "0x4554cb0",
+      "end": "0x4554e77",
+      "file_offset": "0x4553cb0",
+      "size": 455,
+      "sha256": "a8a7f7ea5382f8e464a6b4100d23ffa0beefe2755502273ed0f776c467693c6b",
+      "instructions": 137,
+      "containing_fde_name": "profile_ring_search"
+    },
+    {
+      "name": "profile_ring_insert",
+      "start": "0x4549ea0",
+      "end": "0x4549fde",
+      "file_offset": "0x4548ea0",
+      "size": 318,
+      "sha256": "4c76e526a26e54aee26a621f948e54b865559d39be59795a2b79df8881269f30",
+      "instructions": 92,
+      "containing_fde_name": "profile_ring_insert"
+    },
+    {
+      "name": "profile_tree_next",
+      "start": "0x37c8560",
+      "end": "0x37c877c",
+      "file_offset": "0x37c7560",
+      "size": 540,
+      "sha256": "4229f8d7d9f7f0c1e938363a0f9ae55c2e97399dc89fbd28a4da4f8ee3fa701e",
+      "instructions": 128,
+      "containing_fde_name": "profile_tree_next"
+    },
+    {
+      "name": "retired_ring_search",
+      "start": "0x455a9e0",
+      "end": "0x455aba7",
+      "file_offset": "0x45599e0",
+      "size": 455,
+      "sha256": "3d5e5db3283aaf3196d0c97a7b36f148efc9cbadcb5976ec4891704f8316d873",
+      "instructions": 137,
+      "containing_fde_name": "retired_ring_search"
+    },
+    {
+      "name": "retired_field_connection",
+      "start": "0x3d31163",
+      "end": "0x3d31177",
+      "file_offset": "0x3d30163",
+      "size": 20,
+      "sha256": "5d056fe97e1156bdee444a9ff788f785c26afee0d365f15ef67d1c7e44b3c874",
+      "instructions": 4,
+      "containing_fde_name": "staking_serializer"
+    },
+    {
+      "name": "retired_field_serializer",
+      "start": "0x3d32c00",
+      "end": "0x3d32d1e",
+      "file_offset": "0x3d31c00",
+      "size": 286,
+      "sha256": "18585bc9ff073c2cc238736e636c3ee646a051efc6a09a762e8293e3d6c879a4",
+      "instructions": 84,
+      "containing_fde_name": "retired_field_serializer"
+    },
+    {
+      "name": "error_display_dispatch",
+      "start": "0x46ef710",
+      "end": "0x46ef727",
+      "file_offset": "0x46ee710",
+      "size": 23,
+      "sha256": "35f169e3f16b6965f7680de7f5c46e6862165255cd60d1f1a901d7812b8a7c66",
+      "instructions": 6,
+      "containing_fde_name": "action_error_display"
+    },
+    {
+      "name": "ip_error_display",
+      "start": "0x46f03e4",
+      "end": "0x46f0401",
+      "file_offset": "0x46ef3e4",
+      "size": 29,
+      "sha256": "8d641fed6c2d8ed44b69a9c4ab6c632d0e86a513b7a1e315cac03f6634ca97aa",
+      "instructions": 7,
+      "containing_fde_name": "action_error_display"
+    },
+    {
+      "name": "signer_error_display",
+      "start": "0x46f0597",
+      "end": "0x46f05b4",
+      "file_offset": "0x46ef597",
+      "size": 29,
+      "sha256": "c7490efe580194cf9222a21672d619765183fd9cb0220e976b967eacee9dc4ed",
+      "instructions": 7,
+      "containing_fde_name": "action_error_display"
+    },
+    {
+      "name": "cross_key_error_display",
+      "start": "0x46f0645",
+      "end": "0x46f0662",
+      "file_offset": "0x46ef645",
+      "size": 29,
+      "sha256": "526534a8b0c7787ba68b7b75ac9837e48755cf5ba00f6038ee9037da6ee5f1a1",
+      "instructions": 7,
+      "containing_fde_name": "action_error_display"
+    }
+  ],
+  "selected_window_denominator": {
+    "nonoverlapping_windows": 19,
+    "native_bytes": 9268,
+    "instructions": 2060,
+    "meaning": "Retained observation bytes only; not compared/reconstructed implementation coverage."
+  },
+  "data_literals": [
+    {
+      "va": "0x7ba078",
+      "length": 15,
+      "bytes": "726574697265645f7369676e657273",
+      "text": "retired_signers"
+    },
+    {
+      "va": "0x7dd8c1",
+      "length": 27,
+      "bytes": "56616c696461746f7220495020616c726561647920696e20757365",
+      "text": "Validator IP already in use"
+    },
+    {
+      "va": "0x7dd8dc",
+      "length": 31,
+      "bytes": "56616c696461746f72207369676e657220616c726561647920696e20757365",
+      "text": "Validator signer already in use"
+    },
+    {
+      "va": "0x7dd951",
+      "length": 44,
+      "bytes": "56616c696461746f72207369676e6572206d757374206e6f74206265206f746865722076616c696461746f72",
+      "text": "Validator signer must not be other validator"
+    }
+  ],
+  "error_display_arms": [
+    {
+      "tag": "0x133",
+      "slot": "0x7d90e8",
+      "bytes": "c877f103",
+      "target": "0x46f03e4"
+    },
+    {
+      "tag": "0x134",
+      "slot": "0x7d90ec",
+      "bytes": "7b79f103",
+      "target": "0x46f0597"
+    },
+    {
+      "tag": "0x137",
+      "slot": "0x7d90f8",
+      "bytes": "297af103",
+      "target": "0x46f0645"
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "exclude_other_rows_instead_of_self",
+      "va": "0x3c3ab3d",
+      "mutated_bytes": "0f854dffffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "skip_self_row: expected je, observed jne"
+    },
+    {
+      "name": "ignore_owner_tail_four_bytes",
+      "va": "0x3c3ab22",
+      "mutated_bytes": "66410f6e5f00",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "candidate_owner_tail4: expected 'xmm3, dword ptr [r15 + 0x10]', observed 'xmm3, dword ptr [r15]'"
+    },
+    {
+      "name": "compare_owner_in_place_of_proposed_signer",
+      "va": "0x3c3ab43",
+      "mutated_bytes": "f3410f6f4700",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "candidate_signer_first16: expected 'xmm0, xmmword ptr [r13]', observed 'xmm0, xmmword ptr [r15]'"
+    },
+    {
+      "name": "invert_reverse_alias_guard",
+      "va": "0x3c3abbb",
+      "mutated_bytes": "0f852b010000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "owner_equals_other_signer: expected je, observed jne"
+    },
+    {
+      "name": "route_ip_collision_to_later_signer_error",
+      "va": "0x3c3abc5",
+      "mutated_bytes": "0f8433010000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "ip_collision: expected 63155432, observed 63155454"
+    },
+    {
+      "name": "ignore_signer_tail_four_bytes",
+      "va": "0x3c3abe5",
+      "mutated_bytes": "660f6e9424cc000000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "compare_signer_tail4: expected 'xmm2, dword ptr [rsp + 0xdc]', observed 'xmm2, dword ptr [rsp + 0xcc]'"
+    },
+    {
+      "name": "invert_retired_tree_hit",
+      "va": "0x3c3acbe",
+      "mutated_bytes": "0f85f8000000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "retired_tree_hit: expected je, observed jne"
+    },
+    {
+      "name": "invert_retired_ring_hit",
+      "va": "0x3c3ad53",
+      "mutated_bytes": "7567",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "retired_ring_hit: expected je, observed jne"
+    },
+    {
+      "name": "redirect_unregistration_retirement",
+      "va": "0x3c3e77b",
+      "mutated_bytes": "e82184ffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "unregister_retire: expected 63138720, observed 63138721"
+    },
+    {
+      "name": "retire_only_unchanged_signer",
+      "va": "0x3c3ea31",
+      "mutated_bytes": "0f8549fdffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "unchanged_signer_skip_retirement: expected je, observed jne"
+    },
+    {
+      "name": "redirect_changed_signer_retirement",
+      "va": "0x3c3ea49",
+      "mutated_bytes": "e85381ffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "changed_signer_retire: expected 63138720, observed 63138721"
+    },
+    {
+      "name": "redirect_sorted_search",
+      "va": "0x3cdd807",
+      "mutated_bytes": "e8a5748700",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_sorted_search: expected 72699056, observed 72699057"
+    },
+    {
+      "name": "discard_sorted_insertion_index",
+      "va": "0x3cdd8f6",
+      "mutated_bytes": "4831f6",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_insertion_index: expected mov, observed xor"
+    },
+    {
+      "name": "redirect_indexed_insert",
+      "va": "0x3cdd8ff",
+      "mutated_bytes": "e89dc58600",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_indexed_insert: expected 72654496, observed 72654497"
+    },
+    {
+      "name": "shorten_sorted_key_comparison",
+      "va": "0x4554d83",
+      "mutated_bytes": "ba10000000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "search_comparator_width: expected 20, observed 16"
+    },
+    {
+      "name": "bind_wrong_retired_state_field",
+      "va": "0x3d31163",
+      "mutated_bytes": "498d97c8010000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "retired_field_offset: expected 'rdx, [r15 + 0x1e8]', observed 'rdx, [r15 + 0x1c8]'"
+    }
+  ],
+  "manual_interpretation": [
+    "After primitive validation, skip the candidate's own validator row. For each other row: candidate signer equals row owner OR candidate owner equals row signer gives 0x137; equal IP gives 0x133; equal signer gives 0x134. First failing row wins.",
+    "Private-IP exemption affects the primitive global-IP check; no separate exemption branch skips the subsequent conflict scan.",
+    "After all rows pass, candidate signer membership in state+0x1e8 gives 0x134. The serializer names this collection retired_signers.",
+    "Both unregister and successful signer-changing profile updates call the retirement helper with the old signer. Equality of all 20 signer bytes skips that call, so IP-only changes do not retire a signer.",
+    "Ascending full-20-byte validator order is a valid hybrid-map premise supported by forward iteration, memcmp-based binary search and indexed insertion; see order-provenance.md."
+  ],
+  "related_evidence": [
+    "../profile-precedence/",
+    "../../RE-010-node115-validator-unregister-source/",
+    "../../RE-009-quantities-map-entry-115/",
+    "order-provenance.md"
+  ],
+  "limitations": [
+    "Selected instruction checks and mutation rejection are not a full symbolic CFG proof or native runtime comparison.",
+    "Retired-signers membership is a key-only projection. History payloads, expiry/removal and shared jailing/epoch integration are not reconstructed here; reservation is not claimed to be permanent.",
+    "Successful ChangeProfile examples presume passage of the existing unmodeled protection guard at 0x3c3e959 (failure tag 0x155) before cooldowns and insertion.",
+    "Sorted valid map state is a premise. Promotion/sort/bulk-construction closure and malformed native storage are not established.",
+    "FDEs are unwind-described ranges, not complete logical functions or ownership proof. No component gate, byte-equivalence or full lifecycle claim is made."
+  ]
+}

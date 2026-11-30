@@ -1,0 +1,156 @@
+Bounded repository validation audit
+UTC: 2026-11-30T03:15:04.626621+00:00
+Working directory: /workspace/scratch/19637dad6274/hyperliquid-source
+Environment override: PYTHONDONTWRITEBYTECODE=1
+No full suite, captured executable, GPG retry, privilege escalation or isolation-policy change was attempted.
+
+$ git rev-parse HEAD
+5f8963a5b3e93f2afb4718d46bda33f05ea533ad
+
+exit_code: 0
+elapsed_seconds: 0.002
+
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B tools/run_tests.py --help
+usage: run_tests.py [-h] [start_directory]
+
+Run the complete flat test file set with fresh imports for every file. Some
+tests retain full captured images in module globals. Sequential children
+release that memory after each file without changing any tests or suppressing
+their ordinary unittest output. Packages need a separate discovery design;
+refuse them instead of silently omitting their tests or load_tests hooks.
+
+positional arguments:
+  start_directory
+
+options:
+  -h, --help       show this help message and exit
+
+exit_code: 0
+elapsed_seconds: 0.038
+
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B tools/verify_packets.py
+Verified 5648 evidence-packet manifests and 37852 entries (0 grandfathered rows reference no committed file).
+
+exit_code: 0
+elapsed_seconds: 4.437
+
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3 -B -m unittest discover -s tests -p test_offline_differential_harness_115.py -v
+test_fail_closed_when_bwrap_missing_and_forbidden_env_rejected (test_offline_differential_harness_115.TestOfflineDifferentialHarness115.test_fail_closed_when_bwrap_missing_and_forbidden_env_rejected) ... ok
+test_records_json_matches_expected_schema (test_offline_differential_harness_115.TestOfflineDifferentialHarness115.test_records_json_matches_expected_schema) ... ok
+test_self_test_passes_all_controls_without_running_target (test_offline_differential_harness_115.TestOfflineDifferentialHarness115.test_self_test_passes_all_controls_without_running_target) ... FAIL
+
+======================================================================
+FAIL: test_self_test_passes_all_controls_without_running_target (test_offline_differential_harness_115.TestOfflineDifferentialHarness115.test_self_test_passes_all_controls_without_running_target)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/19637dad6274/hyperliquid-source/tests/test_offline_differential_harness_115.py", line 33, in test_self_test_passes_all_controls_without_running_target
+    summary = self.harness.run_self_test()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/19637dad6274/hyperliquid-source/research/work-items/RE-003-node115-offline-differential-harness/harness.py", line 623, in run_self_test
+    assert c1["outcome"] == "match", c1
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'case_id': 'C1_valid_deterministic_match', 'bounded_question': 'Synthetic sum check', 'policy_id': 're003-bwrap-unshare-all-seccomp-x86_64-v1', 'admission': {'status': 'admitted', 'reason': 'ok'}, 'metadata': {'target_sha256': '61331f6354827a7de02ca2e5eddc6fe5c55dcc94bdc0548729b13c5bbf2d06f4', 'independent_sha256': '5c581fd409b2599eaf61007a60c5044115a962abf5f918ae49a6f8c584097966', 'fixture_sha256': 'f29637746eff57271eaee1310e34f7674f106c713edfb716d339672bccf82d9b', 'fixture_len': 18, 'policy_id': 're003-bwrap-unshare-all-seccomp-x86_64-v1'}, 'env_allowlist': {'LC_ALL': 'C', 'TZ': 'UTC', 'PATH': '/usr/bin:/bin'}, 'normalization_masks': [], 'runs': {'target': {'role': 'target', 'exit_code': 1, 'timed_out': False, 'output_limit_exceeded': False, 'undeclared_scratch_files': [], 'stdout_len': 0, 'stderr_len': 80, 'stdout_sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'stderr_sha256': '31c2cb0dffdeb9049fa2269e24af62df15e4161d4f752a648faf9630259725fe', 'stdout_utf8_preview': '', 'stderr_utf8_preview': 'bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted\n', 'allowed_outputs_sha256': {}, 'duration_ms': 3.43}, 'independent': {'role': 'independent', 'exit_code': 1, 'timed_out': False, 'output_limit_exceeded': False, 'undeclared_scratch_files': [], 'stdout_len': 0, 'stderr_len': 80, 'stdout_sha256': 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', 'stderr_sha256': '31c2cb0dffdeb9049fa2269e24af62df15e4161d4f752a648faf9630259725fe', 'stdout_utf8_preview': '', 'stderr_utf8_preview': 'bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted\n', 'allowed_outputs_sha256': {}, 'duration_ms': 2.758}}, 'outcome': 'failed', 'failure_detail': {'target_clean': False, 'independent_clean': False}}
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.025s
+
+FAILED (failures=1)
+
+exit_code: 1
+elapsed_seconds: 0.085
+
+$ git status --short
+
+exit_code: 0
+elapsed_seconds: 0.114
+
+Read-only inventory/environment diagnostics (Python stdlib/importlib.metadata):
+{
+  "test_files": 1779,
+  "dispatch_counts": {
+    "unittest": 1356,
+    "script": 204,
+    "pytest": 219
+  },
+  "prior_log_completed_files": 51,
+  "prior_log_completed_tests": 1137,
+  "prior_log_reported_seconds": 271.904,
+  "cpu_count": 9,
+  "affinity_count": 9,
+  "disk_bytes": {
+    "total": 20957446144,
+    "used": 5668360192,
+    "free": 14198566912
+  },
+  "tools": {
+    "gpg": "/usr/bin/gpg",
+    "bwrap": "/usr/bin/bwrap",
+    "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "npm": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/npm",
+    "rustc": null,
+    "cargo": null,
+    "objdump": "/usr/bin/objdump",
+    "readelf": "/usr/bin/readelf"
+  },
+  "node_version": "v24.22.3",
+  "rea_package_present": false,
+  "task_local_cargo_registry_cached_crates": 0,
+  "capstone": "5.0.7",
+  "pytest": null,
+  "numpy": "2.3.5",
+  "pytest-xdist": null
+}
+
+/proc/meminfo:
+MemTotal:       10206472 kB
+MemFree:         7867328 kB
+MemAvailable:    9199492 kB
+Buffers:           33356 kB
+Cached:          1471812 kB
+SwapCached:            0 kB
+Active:          1368208 kB
+Inactive:         338412 kB
+Active(anon):      16136 kB
+Inactive(anon):   231260 kB
+Active(file):    1352072 kB
+Inactive(file):   107152 kB
+Unevictable:       29944 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:              1408 kB
+Writeback:             0 kB
+AnonPages:        231532 kB
+Mapped:            89356 kB
+Shmem:             15996 kB
+KReclaimable:     186640 kB
+Slab:             252612 kB
+SReclaimable:     186640 kB
+SUnreclaim:        65972 kB
+KernelStack:        4544 kB
+PageTables:         8936 kB
+SecPageTables:         0 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:     5103236 kB
+Committed_AS:     996444 kB
+VmallocTotal:   34359738367 kB
+VmallocUsed:        5912 kB
+VmallocChunk:          0 kB
+Percpu:             3024 kB
+AnonHugePages:         0 kB
+ShmemHugePages:        0 kB
+ShmemPmdMapped:        0 kB
+FileHugePages:     22528 kB
+FilePmdMapped:         0 kB
+Balloon:               0 kB
+HugePages_Total:       0
+HugePages_Free:        0
+HugePages_Rsvd:        0
+HugePages_Surp:        0
+Hugepagesize:       2048 kB
+Hugetlb:               0 kB
+DirectMap4k:      241664 kB
+DirectMap2M:     8048640 kB
+DirectMap1G:    18874368 kB

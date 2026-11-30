@@ -1,0 +1,79 @@
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml -- --test-threads=1
+   Compiling node115-staking v0.1.0 (/workspace/scratch/19637dad6274/hyperliquid-source/src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.03s
+     Running unittests src/lib.rs (work/profile-conflicts-target/debug/deps/node115_staking-10509a18abc10cf1)
+
+running 20 tests
+test admission::tests::admission_gate_enforces_all_five_classes_and_chain_selection ... ok
+test admission::tests::class_table_counts_and_niche_match_node115_packet ... ok
+test delegation::tests::delegate_enforces_available_balance_lockup_and_epoch_min ... ok
+test delegation::tests::lockup_bits_match_rodata_constants ... ok
+test delegation::tests::self_undelegation_enforces_1yr_lock_and_auto_disables_below_threshold ... ok
+test governance::tests::proposal_gate_enforces_exact_order_bounds_and_durations ... ok
+test jailing::tests::manual_unjail_enforces_disabled_jail_until_cooldown_and_exempt_bypass ... ok
+test jailing::tests::peer_votes_jail_when_all_stake_votes_and_prune_removes_expired ... ok
+test jailing::tests::weighted_median_matches_none_short_circuit_and_2x_threshold ... ok
+test rewards::tests::periodic_buckets_staging_commission_split_and_decay_work_end_to_end ... ok
+test rewards::tests::reward_rate_matches_inverse_sqrt_quadratic_curve_and_floor ... ok
+test snapshot::tests::exact_epoch_matching_rejects_nearest_lower_and_32bit_alias ... ok
+test snapshot::tests::quorum_and_profile_extraction_match_staking_rs_semantics ... ok
+test stake_requirement::tests::compute_requirements_bumps_target_and_detects_mul_overflow ... ok
+test stake_requirement::tests::rollup_validator_stakes_uses_saturating_sum ... ok
+test stake_requirement::tests::unit_table_matches_node115_rodata_constants ... ok
+test validator_lifecycle::tests::ipv4_global_and_commission_rules_match_0x469b540 ... ok
+test validator_lifecycle::tests::register_cooldown_and_unregister_enforce_native_tags ... ok
+test withdrawal_queue::tests::delay_bits_match_rodata_0x450d00 ... ok
+test withdrawal_queue::tests::withdrawal_queue_enforces_lockup_cap5_balance_and_7d_drain ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/profile-conflicts-target/debug/deps/integration-a16db47aa593b719)
+
+running 2 tests
+test gov_vote_order_lockup_boost_and_boundary_asymmetry_with_pruning ... ok
+test stake_requirements_and_validator_rollup_end_to_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/profile_conflicts.rs (work/profile-conflicts-target/debug/deps/profile_conflicts-1015c60cb7a3551a)
+
+running 16 tests
+test active_conflicts_precede_both_cooldown_errors ... ok
+test capacity_precedes_profile_and_active_conflict_errors ... ok
+test each_row_checks_address_alias_before_ip_before_signer ... ok
+test first_conflicting_row_is_selected_by_all_twenty_address_bytes ... ok
+test ip_only_change_does_not_retire_the_current_signer ... ok
+test own_row_is_skipped_and_own_address_can_be_a_signer ... ok
+test primitive_profile_errors_precede_active_conflicts ... ok
+test private_ip_exemption_does_not_allow_another_validators_ip ... ok
+test profile_changes_use_the_same_active_conflict_rules ... ok
+test registration_rejects_both_address_signer_alias_directions ... ok
+test registration_rejects_duplicate_ip_and_duplicate_signer ... ok
+test rejected_profile_change_does_not_retire_either_signer ... ok
+test rejected_unregister_does_not_retire_the_current_signer ... ok
+test retired_signer_check_runs_after_the_entire_active_scan ... ok
+test successful_signer_change_retires_the_previous_signer ... ok
+test successful_unregister_retires_signer_for_same_and_other_validators ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/registration_profile_precedence.rs (work/profile-conflicts-target/debug/deps/registration_profile_precedence-1f487a8fbe4343a4)
+
+running 6 tests
+test capacity_guard_stays_before_profile_and_duplicate_guards ... ok
+test front_end_guards_stay_before_profile_validation ... ok
+test invalid_duplicate_profiles_return_profile_errors_without_mutation ... ok
+test multiple_profile_failures_preserve_profile_check_order ... ok
+test private_ip_exemption_skips_only_the_ip_error ... ok
+test valid_duplicate_does_not_replace_the_existing_validator ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_staking
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+exit_code: 0
