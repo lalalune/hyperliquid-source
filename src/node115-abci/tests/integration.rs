@@ -281,11 +281,52 @@ fn checkpoint_output_requires_exact_null_path_spelling() {
         classify_checkpoint_path(Path::new("checkpoint//state.rmp")),
         CheckpointFormat::MessagePackRmp,
     );
-    for spelling in ["state.RMP", ".rmp", "state.rmp.json"] {
+    for spelling in [".rmp", "state.rmp.json"] {
         assert_eq!(
             classify_checkpoint_path(Path::new(spelling)),
             CheckpointFormat::PrettyJson,
             "{spelling}",
+        );
+    }
+}
+
+#[test]
+fn checkpoint_format_folds_ascii_case_in_the_last_extension() {
+    use std::path::Path;
+
+    use node115_abci::state::{CheckpointFormat, classify_checkpoint_path};
+
+    for suffix in ["rmp", "rmP", "rMp", "rMP", "Rmp", "RmP", "RMp", "RMP"] {
+        let name = format!("state.v2.{suffix}");
+        assert_eq!(
+            classify_checkpoint_path(Path::new(&name)),
+            CheckpointFormat::MessagePackRmp,
+            "{name}",
+        );
+    }
+    for name in [
+        ".RMP",
+        "nested/.RmP",
+        "state.rmp.",
+        "state.RMP.json",
+        "state.rm",
+        "state.rmpx",
+        "state.ＲＭＰ",
+    ] {
+        assert_eq!(
+            classify_checkpoint_path(Path::new(name)),
+            CheckpointFormat::PrettyJson,
+            "{name}",
+        );
+    }
+    #[cfg(unix)]
+    {
+        use std::ffi::OsStr;
+        use std::os::unix::ffi::OsStrExt;
+        let name = OsStr::from_bytes(b"\xff.state.RmP");
+        assert_eq!(
+            classify_checkpoint_path(Path::new(name)),
+            CheckpointFormat::MessagePackRmp,
         );
     }
 }
