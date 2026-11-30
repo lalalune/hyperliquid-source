@@ -30,6 +30,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "autocfg"
+version = "1.5.1"
+
+[[package]]
 name = "bincode-fork"
 version = "0.1.0"
 dependencies = [
@@ -56,6 +60,10 @@ dependencies = [
  "node115-bridge-word-flatten",
  "node115-token-id",
 ]
+
+[[package]]
+name = "byteorder"
+version = "1.5.0"
 
 [[package]]
 name = "clearinghouse"
@@ -189,12 +197,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "itoa"
+version = "1.0.19"
+
+[[package]]
 name = "l1-shared"
 version = "0.1.0"
 dependencies = [
  "node115-agent-erase-state",
  "node115-daycount-date",
 ]
+
+[[package]]
+name = "memchr"
+version = "2.8.3"
 
 [[package]]
 name = "net-utils"
@@ -228,6 +244,7 @@ version = "0.1.0"
 dependencies = [
  "bincode-fork",
  "dex-registry",
+ "global-constants",
  "net-utils",
  "node115-base",
  "node115-cli-validators",
@@ -237,6 +254,9 @@ dependencies = [
  "node115-startup-output",
  "node115-startup-path-join",
  "node115-startup-sorted-admission",
+ "rmp-serde",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1384,6 +1404,91 @@ name = "node115-write-progress"
 version = "0.1.0"
 
 [[package]]
+name = "num-traits"
+version = "0.2.19"
+dependencies = [
+ "autocfg",
+]
+
+[[package]]
+name = "proc-macro2"
+version = "1.0.107"
+dependencies = [
+ "unicode-ident",
+]
+
+[[package]]
+name = "quote"
+version = "1.0.47"
+dependencies = [
+ "proc-macro2",
+]
+
+[[package]]
+name = "rmp"
+version = "0.8.15"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
+name = "rmp-serde"
+version = "1.3.0"
+dependencies = [
+ "byteorder",
+ "rmp",
+ "serde",
+]
+
+[[package]]
+name = "serde"
+version = "1.0.229"
+dependencies = [
+ "serde_core",
+ "serde_derive",
+]
+
+[[package]]
+name = "serde_core"
+version = "1.0.229"
+dependencies = [
+ "serde_derive",
+]
+
+[[package]]
+name = "serde_derive"
+version = "1.0.229"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn",
+]
+
+[[package]]
+name = "serde_json"
+version = "1.0.154"
+dependencies = [
+ "itoa",
+ "memchr",
+ "serde",
+ "serde_core",
+ "zmij",
+]
+
+[[package]]
+name = "syn"
+version = "3.0.10"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "unicode-ident",
+]
+
+[[package]]
+name = "unicode-ident"
+version = "1.0.27"
+
+[[package]]
 name = "vaults"
 version = "0.1.0"
 dependencies = [
@@ -1393,3 +1498,7 @@ dependencies = [
  "node115-vault-redistribution",
  "node115-vault-weight-update",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"

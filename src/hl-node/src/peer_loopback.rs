@@ -43,6 +43,8 @@ pub fn run_loopback_peer_sync(
     follower: &mut NodeEngine,
 ) -> Result<LoopbackSyncReport, NodeError> {
     let seed_height = seed.latest_height();
+    let follower_height = follower.latest_height();
+    let needs_blocks = follower_height < seed_height;
     let seed_round = seed.latest_round();
     let seed_root = seed.abci_state_root();
 
@@ -69,7 +71,7 @@ pub fn run_loopback_peer_sync(
         latest_consensus_round: Some(seed_round),
     };
 
-    // 1. Bind loopback Gossip RPC listener and serve 3 RPC calls (Peers, Status, ClientBlocks).
+    // Peers and Status are always requested. Only a behind follower requests ClientBlocks.
     let gossip_listener = TcpListener::bind(SocketAddr::V4(SocketAddrV4::new(
         Ipv4Addr::LOCALHOST,
         0,
@@ -84,9 +86,9 @@ pub fn run_loopback_peer_sync(
     };
 
     let gossip_server = thread::spawn(move || -> Result<(), NodeError> {
-        let _ = serve_one_gossip_rpc(&gossip_listener, &seed_peers, &mem_blocks, Some(seed_status))?;
-        let _ = serve_one_gossip_rpc(&gossip_listener, &seed_peers, &mem_blocks, Some(seed_status))?;
-        let _ = serve_one_gossip_rpc(&gossip_listener, &seed_peers, &mem_blocks, Some(seed_status))?;
+        for _ in 0..(2 + usize::from(needs_blocks)) {
+            serve_one_gossip_rpc(&gossip_listener, &seed_peers, &mem_blocks, Some(seed_status))?;
+        }
         Ok(())
     });
 
@@ -96,10 +98,10 @@ pub fn run_loopback_peer_sync(
     let mut peer_table = PeerTable::from_config(&cfg);
     let discovered_peers = discover_peers_from(gossip_addr, &mut peer_table)?;
     let remote_status = query_gossip_status(gossip_addr)?;
-    let blocks_synced = if seed_height > follower.latest_height() {
+    let blocks_synced = if needs_blocks {
         sync_client_blocks(
             gossip_addr,
-            follower.latest_height() + 1,
+            follower_height + 1,
             seed_height,
             &StrictConsensusHook,
             follower,
@@ -147,10 +149,31 @@ pub fn run_loopback_peer_sync(
         .map_err(|_| NodeError::Gossip("abci stream thread panicked".to_string()))??;
     let greeting_height = match ack {
         AbciStreamGreeting::Kind0 { height, .. } => height,
-        _ => 0,
+        _ => return Err(NodeError::PeerInconsistentGreeting),
     };
 
-    // 3. Bind loopback EvmKvs listener and stream seed's EVM KVS snapshot (port 3998 protocol).
+    // EvmKvs batches contain only key/value pairs. Associate them with the height in the greeting.
+    let evm_kvs_synced = if greeting_height == follower.latest_height() {
+        sync_loopback_evm_snapshot(seed, follower)?
+    } else {
+        0
+    };
+
+    Ok(LoopbackSyncReport {
+        discovered_peers,
+        remote_status,
+        greeting_height,
+        evm_kvs_synced,
+        blocks_synced,
+        follower_height: follower.latest_height(),
+        follower_abci_root: follower.abci_state_root(),
+    })
+}
+
+fn sync_loopback_evm_snapshot(
+    seed: &NodeEngine,
+    follower: &mut NodeEngine,
+) -> Result<usize, NodeError> {
     let kvs_listener = TcpListener::bind(SocketAddr::V4(SocketAddrV4::new(
         Ipv4Addr::LOCALHOST,
         0,
@@ -178,13 +201,5 @@ pub fn run_loopback_peer_sync(
         .apply_evm_kvs_pairs(received_pairs)
         .map_err(|e| NodeError::EvmKvsRead(e.to_string()))?;
 
-    Ok(LoopbackSyncReport {
-        discovered_peers,
-        remote_status,
-        greeting_height,
-        evm_kvs_synced,
-        blocks_synced,
-        follower_height: follower.latest_height(),
-        follower_abci_root: follower.abci_state_root(),
-    })
+    Ok(evm_kvs_synced)
 }

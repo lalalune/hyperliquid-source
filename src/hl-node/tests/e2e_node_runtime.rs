@@ -314,6 +314,46 @@ fn e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence() {
 }
 
 #[test]
+fn loopback_reconnect_preserves_caught_up_and_newer_state() {
+    let seed_dir = unique_temp_dir("reconnect-seed");
+    let follower_dir = unique_temp_dir("reconnect-follower");
+    let mut seed = NodeEngine::open_or_restore(ChainName::Testnet, &seed_dir).unwrap();
+    let mut follower = NodeEngine::open_or_restore(ChainName::Testnet, &follower_dir).unwrap();
+    let mut blocks = sample_blocks(2).into_iter();
+    let first = blocks.next().unwrap();
+    seed.apply_block(first.clone()).unwrap();
+    follower.apply_block(first).unwrap();
+    let (finished, wait) = std::sync::mpsc::channel();
+    let worker = std::thread::spawn(move || {
+        let first_root = seed.abci_state_root();
+        let equal = run_loopback_peer_sync(&seed, &mut follower).unwrap();
+        assert_eq!(equal.blocks_synced, 0);
+        assert_eq!(equal.greeting_height, 1);
+        assert_eq!(equal.follower_abci_root, first_root);
+
+        let mut second = blocks.next().unwrap();
+        second.evm_kvs_writes = vec![(b"slot:1".to_vec(), b"newer".to_vec())];
+        follower.apply_block(second).unwrap();
+        let newer_root = follower.abci_state_root();
+        let newer_kvs = follower.evm_kvs_snapshot();
+        let ahead = run_loopback_peer_sync(&seed, &mut follower).unwrap();
+        assert_eq!(format_hex_32(&ahead.follower_abci_root), format_hex_32(&newer_root));
+        assert_eq!(follower.evm_kvs_snapshot(), newer_kvs);
+        assert_eq!(ahead.blocks_synced, 0);
+        assert_eq!(ahead.evm_kvs_synced, 0);
+        assert_eq!(ahead.follower_height, 2);
+        finished.send(()).unwrap();
+    });
+    let result = wait.recv_timeout(std::time::Duration::from_secs(15));
+    let _ = fs::remove_dir_all(&seed_dir);
+    let _ = fs::remove_dir_all(&follower_dir);
+    if result == Err(std::sync::mpsc::RecvTimeoutError::Timeout) {
+        panic!("loopback reconnect did not finish after the peer status reply");
+    }
+    worker.join().unwrap();
+}
+
+#[test]
 fn e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue() {
     let data_dir = unique_temp_dir("subsystems-guards");
     let mut eng = NodeEngine::open_or_restore(ChainName::Mainnet, &data_dir).expect("open");
