@@ -1,0 +1,114 @@
+Target: artifacts/node/115/hl-node; SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+GNU objdump 2.47; linked virtual addresses; target was not executed.
+
+$ objdump -d --start-address=0x2ae45b0 --stop-address=0x2ae4649 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002ae45b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3263e80>:
+ 2ae45b0:	14 91                	adc    $0x91,%al
+ 2ae45b2:	48 01 ca             	add    %rcx,%rdx
+ 2ae45b5:	ff e2                	jmp    *%rdx
+ 2ae45b7:	c6 83 0b 02 00 00 00 	movb   $0x0,0x20b(%rbx)
+ 2ae45be:	4c 8b ab c8 00 00 00 	mov    0xc8(%rbx),%r13
+ 2ae45c5:	4c 8b bb d0 00 00 00 	mov    0xd0(%rbx),%r15
+ 2ae45cc:	0f b6 83 e8 01 00 00 	movzbl 0x1e8(%rbx),%eax
+ 2ae45d3:	c6 83 08 02 00 00 00 	movb   $0x0,0x208(%rbx)
+ 2ae45da:	0f 10 83 c8 00 00 00 	movups 0xc8(%rbx),%xmm0
+ 2ae45e1:	0f 11 83 20 02 00 00 	movups %xmm0,0x220(%rbx)
+ 2ae45e8:	0f 10 83 d8 00 00 00 	movups 0xd8(%rbx),%xmm0
+ 2ae45ef:	0f 11 83 30 02 00 00 	movups %xmm0,0x230(%rbx)
+ 2ae45f6:	48 8b 8b e8 00 00 00 	mov    0xe8(%rbx),%rcx
+ 2ae45fd:	48 89 8b 40 02 00 00 	mov    %rcx,0x240(%rbx)
+ 2ae4604:	c6 83 48 02 00 00 02 	movb   $0x2,0x248(%rbx)
+ 2ae460b:	88 83 90 02 00 00    	mov    %al,0x290(%rbx)
+ 2ae4611:	c6 83 91 02 00 00 00 	movb   $0x0,0x291(%rbx)
+ 2ae4618:	48 8b 74 24 08       	mov    0x8(%rsp),%rsi
+ 2ae461d:	4c 8d b3 20 02 00 00 	lea    0x220(%rbx),%r14
+ 2ae4624:	4c 89 f7             	mov    %r14,%rdi
+ 2ae4627:	e8 c4 68 00 00       	call   2aeaef0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x325d540>
+ 2ae462c:	84 c0                	test   %al,%al
+ 2ae462e:	74 09                	je     2ae4639 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3263df7>
+ 2ae4630:	b0 01                	mov    $0x1,%al
+ 2ae4632:	b1 04                	mov    $0x4,%cl
+ 2ae4634:	e9 24 18 00 00       	jmp    2ae5e5d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32625d3>
+ 2ae4639:	4c 89 f7             	mov    %r14,%rdi
+ 2ae463c:	e8 cf 97 fd ff       	call   2abde10 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x328a620>
+ 2ae4641:	c6 83 08 02 00 00 00 	movb   $0x0,0x208(%rbx)
+ 2ae4648:	e9                   	.byte 0xe9
+
+
+$ objdump -d --start-address=0x2aec141 --stop-address=0x2aec18c artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002aec141 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x325c2ef>:
+ 2aec141:	48 8d bc 24 e0 03 00 	lea    0x3e0(%rsp),%rdi
+ 2aec148:	00
+ 2aec149:	4c 89 f6             	mov    %r14,%rsi
+ 2aec14c:	48 8b 54 24 18       	mov    0x18(%rsp),%rdx
+ 2aec151:	e8 0a 45 00 00       	call   2af0660 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3257dd0>
+ 2aec156:	83 bc 24 e0 03 00 00 	cmpl   $0x2,0x3e0(%rsp)
+ 2aec15d:	02
+ 2aec15e:	75 09                	jne    2aec169 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x325c2c7>
+ 2aec160:	41 c6 07 03          	movb   $0x3,(%r15)
+ 2aec164:	e9 94 08 00 00       	jmp    2aec9fd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x325ba33>
+ 2aec169:	48 8d bc 24 d0 1b 00 	lea    0x1bd0(%rsp),%rdi
+ 2aec170:	00
+ 2aec171:	48 8d b4 24 e0 03 00 	lea    0x3e0(%rsp),%rsi
+ 2aec178:	00
+ 2aec179:	ba 80 03 00 00       	mov    $0x380,%edx
+ 2aec17e:	ff 15 84 33 9f 03    	call   *0x39f3384(%rip)        # 64df508 <__register_atfork@plt+0xed978>
+ 2aec184:	48 8b ac 24 60 07 00 	mov    0x760(%rsp),%rbp
+ 2aec18b:	00
+
+
+$ objdump -d --start-address=0x2aec3e0 --stop-address=0x2aec3f5 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002aec3e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x325c050>:
+ 2aec3e0:	41 0f b6 94 24 1a 2a 	movzbl 0x2a1a(%r12),%edx
+ 2aec3e7:	00 00
+ 2aec3e9:	48 89 ef             	mov    %rbp,%rdi
+ 2aec3ec:	4c 89 f6             	mov    %r14,%rsi
+ 2aec3ef:	ff 15 4b b0 9f 03    	call   *0x39fb04b(%rip)        # 64e7440 <__register_atfork@plt+0xf58b0>
+
+
+$ objdump -d --start-address=0x2af0a5f --stop-address=0x2af0a64 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002af0a5f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32579d1>:
+ 2af0a5f:	e8 0c 11 05 00       	call   2b41b70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32068c0>
+
+
+$ objdump -d --start-address=0x2b41f20 --stop-address=0x2b41f33 artifacts/node/115/hl-node
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002b41f20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3206510>:
+ 2b41f20:	48 8d bc 24 30 04 00 	lea    0x430(%rsp),%rdi
+ 2b41f27:	00
+ 2b41f28:	48 8d 74 24 70       	lea    0x70(%rsp),%rsi
+ 2b41f2d:	ff 15 f5 57 9a 03    	call   *0x39a57f5(%rip)        # 64e7728 <__register_atfork@plt+0xf5b98>
+
+
+$ readelf -rW artifacts/node/115/hl-node (selected RELATIVE rows)
+00000000064e7440  0000000000000008 R_X86_64_RELATIVE                         5a6bfb0
+00000000064e7728  0000000000000008 R_X86_64_RELATIVE                         3c12800
