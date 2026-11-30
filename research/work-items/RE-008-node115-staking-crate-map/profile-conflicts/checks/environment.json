@@ -1,0 +1,46 @@
+{
+  "source_base_commit": "5f8963a5b3e93f2afb4718d46bda33f05ea533ad",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "platform": {
+    "os": "Linux",
+    "machine": "x86_64"
+  },
+  "versions": {
+    "python": "3.12.14",
+    "capstone": "5.0.7",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)"
+  },
+  "base_source_sha256": {
+    "src/node115-staking/src/validator_lifecycle.rs": "f7a35de22fb6ccd5778827bc1acb739f6cc8cc9237b0a0929e71877314746cc0",
+    "src/node115-staking/src/lib.rs": "b5fd7fdd3d7b3d9c76bd6a169fae3c58cc4da3f3cc49889b4c58f1333d9f3db0"
+  },
+  "tested_source_sha256": {
+    "src/node115-staking/src/validator_lifecycle.rs": "fa39c3265c588832d859571101dd04847dfe5f688330bb76c9465cfef18dea83",
+    "src/node115-staking/src/lib.rs": "f208ee78ea12438a3165716305d23b1a3438cd7efc84ebc5f57b109a11e1f5c5",
+    "src/node115-staking/tests/profile_conflicts.rs": "4fa2a4c0b803afe2d04688dc9b45f4ba88b524b9ca9a9d0b4617f608e11b4420",
+    "src/node115-staking/tests/registration_profile_precedence.rs": "ffa12c4066a669972bcc4a0b249170246dbbd07cced7abb6a9af88406f23d3ea"
+  },
+  "results": {
+    "base_conflict_fixture": {
+      "passed": 5,
+      "failed": 11,
+      "exit_code": 101
+    },
+    "fixed_staking": {
+      "unit_passed": 20,
+      "existing_integration_passed": 2,
+      "precedence_integration_passed": 6,
+      "conflict_integration_passed": 16,
+      "exit_code": 0
+    },
+    "static_profile_conflicts_controls_rejected": 16,
+    "static_profile_precedence_controls_rejected": 3,
+    "static_unregister_controls_rejected": 29,
+    "existing_staking_map_tests_passed": 4
+  },
+  "target_executed": false,
+  "captured_instructions_emulated": false,
+  "repository_wide_status": "incomplete; local GPG and Bubblewrap restrictions, missing broader-suite dependencies, hosted run action_required with no jobs",
+  "historical_evidence_note": "The profile-precedence packet remains the immutable evidence snapshot for its original source change; this file records the later tested source."
+}

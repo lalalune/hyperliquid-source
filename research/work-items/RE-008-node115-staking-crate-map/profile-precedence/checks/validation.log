@@ -1,0 +1,172 @@
+$ python3 -B research/work-items/RE-008-node115-staking-crate-map/profile-precedence/verify.py
+{
+  "result": "ok",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde_extents": 5,
+  "instruction_anchors": 35,
+  "windows": 9,
+  "selected_bytes": 3539,
+  "negative_controls": [
+    {
+      "name": "invert_profile_failure_branch",
+      "va": "0x3c3d86e",
+      "mutated_bytes": "0f840f050000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_failure_branch: expected jne, observed je"
+    },
+    {
+      "name": "redirect_profile_call",
+      "va": "0x3c3d85f",
+      "mutated_bytes": "e89dceffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_wrapper_call: expected 63153920, observed 63153921"
+    },
+    {
+      "name": "alter_duplicate_error_tag",
+      "va": "0x4225b9d",
+      "mutated_bytes": "66b89800",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "duplicate_error_tag: expected 151, observed 152"
+    }
+  ],
+  "target_executed": false
+}
+
+exit_code: 0
+
+$ python3 -B -m unittest discover -s tests -p test_node115_staking_crate_map.py -v
+test_live_binary_verification_and_negative_controls (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_live_binary_verification_and_negative_controls) ... ok
+test_manifest_covers_all_packet_files (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_manifest_covers_all_packet_files) ... ok
+test_no_pycache_in_packet_dir (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_no_pycache_in_packet_dir) ... ok
+test_rust_lifecycle_constants_match_records (test_node115_staking_crate_map.TestNode115StakingCrateMap.test_rust_lifecycle_constants_match_records) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.017s
+
+OK
+
+exit_code: 0
+
+$ rustfmt --edition 2024 --check src/node115-staking/tests/registration_profile_precedence.rs
+
+exit_code: 0
+
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Traceback (most recent call last):
+  File "<repo>/tools/artifacts.py", line 217, in <module>
+    main()
+  File "<repo>/tools/artifacts.py", line 210, in main
+    verify_signatures(ROOT, manifest)
+  File "<repo>/tools/artifacts.py", line 162, in verify_signatures
+    subprocess.run(base + ['--import', gpg_path(root / KEY)],
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gpg', '--batch', '--no-options', '--no-autostart', '--homedir', '/tmp/hl-verify-lvtw_w5x', '--import', '<repo>/artifacts/keys/pub_key.asc']' returned non-zero exit status 2.
+make: *** [Makefile:12: verify] Error 1
+
+exit_code: 2
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Traceback (most recent call last):
+  File "<repo>/tools/artifacts.py", line 217, in <module>
+    main()
+  File "<repo>/tools/artifacts.py", line 210, in main
+    verify_signatures(ROOT, manifest)
+  File "<repo>/tools/artifacts.py", line 162, in verify_signatures
+    subprocess.run(base + ['--import', gpg_path(root / KEY)],
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['gpg', '--batch', '--no-options', '--no-autostart', '--homedir', '/tmp/hl-verify-sf_vld1q', '--import', '<repo>/artifacts/keys/pub_key.asc']' returned non-zero exit status 2.
+Traceback (most recent call last):
+  File "<repo>/tools/reproduce.py", line 11, in <module>
+    subprocess.run([sys.executable, str(root / 'tools/artifacts.py'), 'verify'], check=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3', '<repo>/tools/artifacts.py', 'verify']' returned non-zero exit status 1.
+make: *** [Makefile:20: reproduce] Error 1
+
+exit_code: 2
+
+$ gpg --batch --no-options --dearmor --output /tmp/profile-precedence-signature-ogwx1ckq/hyperliquid.gpg artifacts/keys/pub_key.asc
+
+exit_code: 0
+
+$ gpg --batch --no-options --no-autostart --homedir /tmp/profile-precedence-signature-ogwx1ckq --no-default-keyring --keyring /tmp/profile-precedence-signature-ogwx1ckq/hyperliquid.gpg --status-fd 1 --verify artifacts/node/115/hl-node.asc artifacts/node/115/hl-node
+[GNUPG:] NEWSIG
+gpg: Signature made Sun Oct 25 05:01:46 2026 EDT
+gpg:                using EDDSA key CF2C2EA3DC3E8F042A55FB6503254A9349F1820B
+[GNUPG:] KEY_CONSIDERED CF2C2EA3DC3E8F042A55FB6503254A9349F1820B 0
+[GNUPG:] SIG_ID K2MEHtKboor32F2zUBXOs2wR0QI 2026-10-25 1792918906
+gpg: /tmp/profile-precedence-signature-ogwx1ckq/trustdb.gpg: trustdb created
+[GNUPG:] GOODSIG 03254A9349F1820B Hyperliquid <notices@hyperfoundation.org>
+gpg: Good signature from "Hyperliquid <notices@hyperfoundation.org>" [unknown]
+[GNUPG:] VALIDSIG CF2C2EA3DC3E8F042A55FB6503254A9349F1820B 2026-10-25 1792918906 0 4 0 22 10 00 CF2C2EA3DC3E8F042A55FB6503254A9349F1820B
+[GNUPG:] TRUST_UNDEFINED 0 pgp
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: CF2C 2EA3 DC3E 8F04 2A55  FB65 0325 4A93 49F1 820B
+
+exit_code: 0
+
+$ gpg --batch --no-options --no-autostart --homedir /tmp/profile-precedence-signature-ogwx1ckq --no-default-keyring --keyring /tmp/profile-precedence-signature-ogwx1ckq/hyperliquid.gpg --status-fd 1 --verify artifacts/visor/captured/hl-visor.asc artifacts/visor/captured/hl-visor
+[GNUPG:] NEWSIG
+gpg: Signature made Wed Sep  9 05:29:14 2026 EDT
+gpg:                using EDDSA key CF2C2EA3DC3E8F042A55FB6503254A9349F1820B
+[GNUPG:] KEY_CONSIDERED CF2C2EA3DC3E8F042A55FB6503254A9349F1820B 0
+[GNUPG:] SIG_ID JOY2h5cbg+zQe7Z6atVvI0xPMPI 2026-09-09 1788946154
+[GNUPG:] GOODSIG 03254A9349F1820B Hyperliquid <notices@hyperfoundation.org>
+gpg: Good signature from "Hyperliquid <notices@hyperfoundation.org>" [unknown]
+[GNUPG:] VALIDSIG CF2C2EA3DC3E8F042A55FB6503254A9349F1820B 2026-09-09 1788946154 0 4 0 22 10 00 CF2C2EA3DC3E8F042A55FB6503254A9349F1820B
+[GNUPG:] TRUST_UNDEFINED 0 pgp
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: CF2C 2EA3 DC3E 8F04 2A55  FB65 0325 4A93 49F1 820B
+
+exit_code: 0
+
+Both signatures validate the pinned primary fingerprint CF2C2EA3DC3E8F042A55FB6503254A9349F1820B.
+
+$ python3 -B tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+
+exit_code: 0
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+exit_code: 0
+
+$ git diff --check
+
+exit_code: 0
+
+Full repository suite: PYTHONDONTWRITEBYTECODE=1 make test
+Interrupted with exit 130 during test file 52 of 1779; first 51 files completed.
+The repository-wide suite is incomplete. No full-suite pass is claimed.
+
+Direct diagnostic for the public-key import failure:
+$ gpg --batch --no-options --no-autostart --homedir /tmp/profile-precedence-import-6iktwk6q --import artifacts/keys/pub_key.asc
+gpg: keybox '/tmp/profile-precedence-import-6iktwk6q/pubring.kbx' created
+gpg: /tmp/profile-precedence-import-6iktwk6q/trustdb.gpg: trustdb created
+gpg: key 03254A9349F1820B: public key "Hyperliquid <notices@hyperfoundation.org>" imported
+gpg: can't connect to the gpg-agent: Operation not permitted
+gpg: no gpg-agent running in this session
+gpg: Total number processed: 1
+gpg:               imported: 1
+
+exit_code: 2

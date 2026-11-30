@@ -8,13 +8,15 @@
 //! - `0x4225b80..0x4225c74` (`register_active_validator`)
 //!
 //! Backed by `research/work-items/RE-008-node115-staking-crate-map`.
+//! Registration error precedence is backed by its `profile-precedence/` follow-up.
+//! Stateful profile checks and signer retirement are backed by `profile-conflicts/`.
 
 use std::collections::{BTreeMap, BTreeSet};
 
 use crate::delegation::{StakingChain, add_secs_saturating};
 use crate::jailing::{Address, JailingTime};
 
-/// Verified native error / success tags from `0x2c77640`, `0x3c3d480`, `0x469b540`, `0x4225b80`.
+/// Native tags from `0x2c77640`, `0x3c3d480`, `0x3c3a700`, `0x469b540`, `0x4225b80`.
 pub const TAG_ACTION_DISABLED_ON_CHAIN: u16 = 0x092; // 146
 pub const TAG_TOO_MANY_VALIDATORS: u16 = 0x096; // 150
 pub const TAG_VALIDATOR_ALREADY_REGISTERED: u16 = 0x097; // 151
@@ -23,8 +25,11 @@ pub const TAG_VALIDATOR_IP_NOT_GLOBAL: u16 = 0x12f; // 303
 pub const TAG_VALIDATOR_NAME_LEN: u16 = 0x130; // 304
 pub const TAG_VALIDATOR_DESC_LEN: u16 = 0x131; // 305
 pub const TAG_VALIDATOR_COMMISSION_INVALID: u16 = 0x132; // 306
+pub const TAG_VALIDATOR_IP_ALREADY_USED: u16 = 0x133; // 307
+pub const TAG_VALIDATOR_SIGNER_ALREADY_USED: u16 = 0x134; // 308
 pub const TAG_VALIDATOR_RECENT_SIGNER_OR_IP_CHANGE: u16 = 0x135; // 309
 pub const TAG_OTHER_VALIDATOR_RECENT_SIGNER_OR_IP_CHANGE: u16 = 0x136; // 310
+pub const TAG_VALIDATOR_SIGNER_ADDRESS_CONFLICT: u16 = 0x137; // 311
 pub const TAG_CANNOT_UNREGISTER_WITH_DELEGATIONS: u16 = 0x144; // 324
 pub const TAG_INVALID_INPUT_NUMBER: u16 = 0x154; // 340
 pub const TAG_INVALID_INPUT: u16 = 0x155; // 341
@@ -39,7 +44,7 @@ pub const VALIDATOR_DESC_MAX_LEN: usize = 1_000; // 0x3e8
 pub const MAX_COMMISSION_BPS: u64 = 10_000; // 0x2710 (100%)
 pub const MAX_COMMISSION_INCREASE_BPS: u64 = 100; // < 0x65 (1%)
 
-/// Errors emitted by `0x2c77640`, `0x3c3d480`, `0x469b540`, and `0x4225b80`.
+/// Errors from the action front end, lifecycle, profile wrapper/primitive, and active map.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ValidatorLifecycleError {
     ActionDisabledOnChain,
@@ -57,6 +62,9 @@ pub enum ValidatorLifecycleError {
     NameLengthOutOfRange { len: usize },
     DescriptionLengthOutOfRange { len: usize },
     CommissionInvalid { commission_bps: u64 },
+    IpAddressAlreadyUsed,
+    SignerAlreadyUsed,
+    SignerValidatorAddressConflict,
     ValidatorSignerOrIpChangedRecently,
     OtherValidatorSignerOrIpChangedRecently,
     CannotUnregisterWithDelegations { total_delegated: u64 },
@@ -84,6 +92,9 @@ impl ValidatorLifecycleError {
             Self::NameLengthOutOfRange { .. } => TAG_VALIDATOR_NAME_LEN,
             Self::DescriptionLengthOutOfRange { .. } => TAG_VALIDATOR_DESC_LEN,
             Self::CommissionInvalid { .. } => TAG_VALIDATOR_COMMISSION_INVALID,
+            Self::IpAddressAlreadyUsed => TAG_VALIDATOR_IP_ALREADY_USED,
+            Self::SignerAlreadyUsed => TAG_VALIDATOR_SIGNER_ALREADY_USED,
+            Self::SignerValidatorAddressConflict => TAG_VALIDATOR_SIGNER_ADDRESS_CONFLICT,
             Self::ValidatorSignerOrIpChangedRecently => TAG_VALIDATOR_RECENT_SIGNER_OR_IP_CHANGE,
             Self::OtherValidatorSignerOrIpChangedRecently => {
                 TAG_OTHER_VALIDATOR_RECENT_SIGNER_OR_IP_CHANGE
@@ -188,9 +199,47 @@ pub struct ValidatorLifecycleState {
     pub global_change_cooldown_secs: u64,
     pub last_global_signer_or_ip_change: Option<JailingTime>,
     pub validators: BTreeMap<Address, RegisteredValidator>,
+    /// Key-only projection of native state `+0x1e8` (`retired_signers`).
+    /// Successful signer changes and unregistrations add the previous signer.
+    /// History payloads and retirement pruning are outside this projection.
+    pub retired_signers: BTreeSet<Address>,
 }
 
 impl ValidatorLifecycleState {
+    /// Logical state checks in `0x3c3a700`, assuming valid sorted native maps.
+    fn validate_profile_in_state(
+        &self,
+        validator: Address,
+        profile: &ValidatorProfileInput,
+        previous_commission_bps: Option<u64>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let allow_private_ip = self.private_ip_exempt.contains(&validator);
+        validate_validator_profile(profile, allow_private_ip, previous_commission_bps)?;
+
+        // Native small-map insertion preserves full 20-byte key order, as does
+        // its tree iterator. Checks are per row, not global passes by error.
+        for (other_address, other) in &self.validators {
+            if *other_address == validator {
+                continue;
+            }
+            if profile.signer == *other_address || other.profile.signer == validator {
+                return Err(ValidatorLifecycleError::SignerValidatorAddressConflict);
+            }
+            if profile.node_ip == other.profile.node_ip {
+                return Err(ValidatorLifecycleError::IpAddressAlreadyUsed);
+            }
+            if profile.signer == other.profile.signer {
+                return Err(ValidatorLifecycleError::SignerAlreadyUsed);
+            }
+        }
+        // The native +0x1e8 lookup follows every active-profile row; a private
+        // IP exemption affects only the primitive validation above.
+        if self.retired_signers.contains(&profile.signer) {
+            return Err(ValidatorLifecycleError::SignerAlreadyUsed);
+        }
+        Ok(())
+    }
+
     /// Reconstructs `CValidatorAction::Register` (`0x2c77890..0x2c779e4` -> `0x3c3d480` -> `0x469b540` -> `0x4225b80`).
     #[allow(clippy::too_many_arguments)]
     pub fn register_validator(
@@ -228,11 +277,12 @@ impl ValidatorLifecycleState {
         if self.validators.len() >= MAX_REGISTERED_VALIDATORS {
             return Err(ValidatorLifecycleError::TooManyValidators);
         }
+        // Native 0x3c3d85f propagates profile errors before the duplicate check
+        // at 0x3c3d911, so invalid profiles win even for registered addresses.
+        self.validate_profile_in_state(validator, &profile, None)?;
         if self.validators.contains_key(&validator) {
             return Err(ValidatorLifecycleError::ValidatorAlreadyRegistered);
         }
-        let allow_private_ip = self.private_ip_exempt.contains(&validator);
-        validate_validator_profile(&profile, allow_private_ip, None)?;
 
         self.validators.insert(
             validator,
@@ -260,12 +310,13 @@ impl ValidatorLifecycleState {
             .get(&validator)
             .ok_or(ValidatorLifecycleError::UnknownValidator)?;
         let prev_commission = existing.profile.commission_bps;
-        let signer_or_ip_changed = existing.profile.signer != new_profile.signer
-            || existing.profile.node_ip != new_profile.node_ip;
+        let old_signer = existing.profile.signer;
+        let signer_changed = old_signer != new_profile.signer;
+        let signer_or_ip_changed =
+            signer_changed || existing.profile.node_ip != new_profile.node_ip;
         let last_val_change = existing.last_signer_or_ip_change;
 
-        let allow_private_ip = self.private_ip_exempt.contains(&validator);
-        validate_validator_profile(&new_profile, allow_private_ip, Some(prev_commission))?;
+        self.validate_profile_in_state(validator, &new_profile, Some(prev_commission))?;
 
         if signer_or_ip_changed {
             let val_unlock =
@@ -289,6 +340,11 @@ impl ValidatorLifecycleState {
                 entry.last_signer_or_ip_change = now;
             }
         }
+        // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
+        // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
+        if signer_changed {
+            self.retired_signers.insert(old_signer);
+        }
         Ok(())
     }
 
@@ -303,7 +359,11 @@ impl ValidatorLifecycleState {
                 total_delegated: entry.total_delegated,
             });
         }
+        let signer = entry.profile.signer;
         self.validators.remove(&validator);
+        // The native unregister arm calls the same retirement writer at
+        // 0x3c3e77b; retaining membership prevents immediate signer reuse.
+        self.retired_signers.insert(signer);
         Ok(())
     }
 }
@@ -417,9 +477,18 @@ mod tests {
         st.change_profile(t(1, 600), addr(1), moved).unwrap();
 
         // Second validator changing IP within 120s of validator 1's change fails with 0x136
-        st.register_validator(StakingChain::Mainnet, t(0, 0), addr(2), good_profile(100), 1_000, 2_000)
-            .unwrap();
-        let mut moved2 = good_profile(100);
+        let mut second_profile = good_profile(100);
+        second_profile.signer = addr(0x22);
+        st.register_validator(
+            StakingChain::Mainnet,
+            t(0, 0),
+            addr(2),
+            second_profile.clone(),
+            1_000,
+            2_000,
+        )
+        .unwrap();
+        let mut moved2 = second_profile;
         moved2.node_ip = [9, 9, 9, 9];
         assert_eq!(
             st.change_profile(t(1, 650), addr(2), moved2),

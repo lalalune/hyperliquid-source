@@ -1,0 +1,115 @@
+Source: 5f8963a5b3e93f2afb4718d46bda33f05ea533ad
+Fixture SHA-256: 4fa2a4c0b803afe2d04688dc9b45f4ba88b524b9ca9a9d0b4617f608e11b4420
+Working directory: /workspace/scratch/19637dad6274/profile-conflicts-base
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test profile_conflicts -- --test-threads=1
+   Compiling node115-staking-projection v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-staking-projection)
+   Compiling node115-validator-epoch-ring v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-validator-epoch-ring)
+   Compiling node115-staking-weight-comparison v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-staking-weight-comparison)
+   Compiling node115-staking-error-text v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-staking-error-text)
+   Compiling node115-validator-snapshot-publication v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-validator-snapshot-publication)
+   Compiling node115-validator-unregister v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-validator-unregister)
+   Compiling node115-governance-vote-state v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-governance-vote-state)
+   Compiling node115-governance-codec v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-governance-codec)
+   Compiling node115-vote-choice-weight v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-vote-choice-weight)
+   Compiling node115-link-staking-state v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-link-staking-state)
+   Compiling node115-staking v0.1.0 (/workspace/scratch/19637dad6274/profile-conflicts-base/src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.23s
+     Running tests/profile_conflicts.rs (src/node115-staking/target/debug/deps/profile_conflicts-2d243c6b784765c4)
+
+running 16 tests
+test active_conflicts_precede_both_cooldown_errors ... FAILED
+test capacity_precedes_profile_and_active_conflict_errors ... ok
+test each_row_checks_address_alias_before_ip_before_signer ... FAILED
+test first_conflicting_row_is_selected_by_all_twenty_address_bytes ... FAILED
+test ip_only_change_does_not_retire_the_current_signer ... ok
+test own_row_is_skipped_and_own_address_can_be_a_signer ... ok
+test primitive_profile_errors_precede_active_conflicts ... ok
+test private_ip_exemption_does_not_allow_another_validators_ip ... FAILED
+test profile_changes_use_the_same_active_conflict_rules ... FAILED
+test registration_rejects_both_address_signer_alias_directions ... FAILED
+test registration_rejects_duplicate_ip_and_duplicate_signer ... FAILED
+test rejected_profile_change_does_not_retire_either_signer ... FAILED
+test rejected_unregister_does_not_retire_the_current_signer ... ok
+test retired_signer_check_runs_after_the_entire_active_scan ... FAILED
+test successful_signer_change_retires_the_previous_signer ... FAILED
+test successful_unregister_retires_signer_for_same_and_other_validators ... FAILED
+
+failures:
+
+---- active_conflicts_precede_both_cooldown_errors stdout ----
+
+thread 'active_conflicts_precede_both_cooldown_errors' (407) panicked at tests/profile_conflicts.rs:80:5:
+assertion `left == right` failed: ValidatorSignerOrIpChangedRecently
+  left: 309
+ right: 307
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- each_row_checks_address_alias_before_ip_before_signer stdout ----
+
+thread 'each_row_checks_address_alias_before_ip_before_signer' (409) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+---- first_conflicting_row_is_selected_by_all_twenty_address_bytes stdout ----
+
+thread 'first_conflicting_row_is_selected_by_all_twenty_address_bytes' (410) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+---- private_ip_exemption_does_not_allow_another_validators_ip stdout ----
+
+thread 'private_ip_exemption_does_not_allow_another_validators_ip' (414) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+---- profile_changes_use_the_same_active_conflict_rules stdout ----
+
+thread 'profile_changes_use_the_same_active_conflict_rules' (415) panicked at tests/profile_conflicts.rs:79:10:
+conflicting profile change was accepted: ()
+
+---- registration_rejects_both_address_signer_alias_directions stdout ----
+
+thread 'registration_rejects_both_address_signer_alias_directions' (416) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+---- registration_rejects_duplicate_ip_and_duplicate_signer stdout ----
+
+thread 'registration_rejects_duplicate_ip_and_duplicate_signer' (417) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+---- rejected_profile_change_does_not_retire_either_signer stdout ----
+
+thread 'rejected_profile_change_does_not_retire_either_signer' (418) panicked at tests/profile_conflicts.rs:79:10:
+conflicting profile change was accepted: ()
+
+---- retired_signer_check_runs_after_the_entire_active_scan stdout ----
+
+thread 'retired_signer_check_runs_after_the_entire_active_scan' (420) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+---- successful_signer_change_retires_the_previous_signer stdout ----
+
+thread 'successful_signer_change_retires_the_previous_signer' (421) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+---- successful_unregister_retires_signer_for_same_and_other_validators stdout ----
+
+thread 'successful_unregister_retires_signer_for_same_and_other_validators' (422) panicked at tests/profile_conflicts.rs:64:10:
+conflicting registration was accepted: ()
+
+
+failures:
+    active_conflicts_precede_both_cooldown_errors
+    each_row_checks_address_alias_before_ip_before_signer
+    first_conflicting_row_is_selected_by_all_twenty_address_bytes
+    private_ip_exemption_does_not_allow_another_validators_ip
+    profile_changes_use_the_same_active_conflict_rules
+    registration_rejects_both_address_signer_alias_directions
+    registration_rejects_duplicate_ip_and_duplicate_signer
+    rejected_profile_change_does_not_retire_either_signer
+    retired_signer_check_runs_after_the_entire_active_scan
+    successful_signer_change_retires_the_previous_signer
+    successful_unregister_retires_signer_for_same_and_other_validators
+
+test result: FAILED. 5 passed; 11 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test profile_conflicts`
+
+exit_code: 101

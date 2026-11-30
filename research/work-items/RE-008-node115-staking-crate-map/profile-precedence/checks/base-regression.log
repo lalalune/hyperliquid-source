@@ -1,0 +1,53 @@
+$ cargo test --offline --locked --quiet --manifest-path src/node115-staking/Cargo.toml --test registration_profile_precedence -- --test-threads=1
+base: 79a10fd1405d1a045b393314aa0419b123340b92
+
+running 6 tests
+capacity_guard_stays_before_profile_and_duplicate_guards --- FAILED
+. 2/6
+invalid_duplicate_profiles_return_profile_errors_without_mutation --- FAILED
+multiple_profile_failures_preserve_profile_check_order --- FAILED
+private_ip_exemption_skips_only_the_ip_error --- FAILED
+.
+failures:
+
+---- capacity_guard_stays_before_profile_and_duplicate_guards stdout ----
+
+thread 'capacity_guard_stays_before_profile_and_duplicate_guards' (401) panicked at tests/registration_profile_precedence.rs:64:5:
+assertion `left == right` failed
+  left: ValidatorAlreadyRegistered
+ right: NameLengthOutOfRange { len: 0 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- invalid_duplicate_profiles_return_profile_errors_without_mutation stdout ----
+
+thread 'invalid_duplicate_profiles_return_profile_errors_without_mutation' (403) panicked at tests/registration_profile_precedence.rs:64:5:
+assertion `left == right` failed
+  left: ValidatorAlreadyRegistered
+ right: IpAddressNotGlobal
+
+---- multiple_profile_failures_preserve_profile_check_order stdout ----
+
+thread 'multiple_profile_failures_preserve_profile_check_order' (404) panicked at tests/registration_profile_precedence.rs:64:5:
+assertion `left == right` failed
+  left: ValidatorAlreadyRegistered
+ right: IpAddressNotGlobal
+
+---- private_ip_exemption_skips_only_the_ip_error stdout ----
+
+thread 'private_ip_exemption_skips_only_the_ip_error' (405) panicked at tests/registration_profile_precedence.rs:64:5:
+assertion `left == right` failed
+  left: ValidatorAlreadyRegistered
+ right: NameLengthOutOfRange { len: 0 }
+
+
+failures:
+    capacity_guard_stays_before_profile_and_duplicate_guards
+    invalid_duplicate_profiles_return_profile_errors_without_mutation
+    multiple_profile_failures_preserve_profile_check_order
+    private_ip_exemption_skips_only_the_ip_error
+
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test registration_profile_precedence`
+
+exit_code: 101
