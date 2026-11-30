@@ -1,0 +1,99 @@
+RE-012 delivery check for the source-built node with the file reload implementation
+Target identified by SHA-256
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Base 576fbd049a77bc4a6f3f6fb467c75845af4c42d8, Linux x86-64
+
+The Docker build context included tracked src files and the root Rust toolchain
+descriptor. The captured ELF is excluded. The host used an isolated rootless
+Docker daemon. Registry access supplied the public builder, runtime and
+Dockerfile frontend images. Each RUN used --network none.
+
+$ docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+client=29.9.2 server=29.9.2
+$ docker buildx version
+github.com/docker/buildx 0.38.1 0dbe87f36ed472fe36b6796c3f70b4210a731fc5
+$ docker buildx inspect hl115-offline
+Driver: docker-container
+BuildKit version: v0.35.1
+$ sha256sum src/hl-node/Dockerfile
+2ff133c1a21b199ae63aca66b88f226e429e6e02320f28d5195fff739d16c4d7  src/hl-node/Dockerfile
+
+Before the Dockerfile correction, the source build with the root override
+failed under --network none. The Rust image already had the release compiler.
+$ git ls-files -z --cached --others --exclude-standard -- src rust-toolchain.toml | tar -cf - --null -T - | docker build --network=none --platform linux/amd64 --progress=plain -t hl-node115:offline-check -f src/hl-node/Dockerfile -
+#13 0.700 info: syncing channel updates for 1.95.0-x86_64-unknown-linux-gnu
+#13 0.720 error: could not download file from 'https://static.rust-lang.org/dist/channel-rust-1.95.0.toml.sha256' to '/usr/local/rustup/tmp/jegmenoj06kn8xso_file': error downloading file: error sending request for url (https://static.rust-lang.org/dist/channel-rust-1.95.0.toml.sha256): client error (Connect): dns error: failed to lookup address information: Temporary failure in name resolution
+exit 1
+
+$ rustup show active-toolchain && rustc -V && rustup component list --installed
+# Run in the pinned rust:1.95.0-bookworm image, outside the project override.
+1.95.0-x86_64-unknown-linux-gnu (default)
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo-x86_64-unknown-linux-gnu
+rust-std-x86_64-unknown-linux-gnu
+rustc-x86_64-unknown-linux-gnu
+
+After removing the developer override and pinning the bases, two builds returned
+the same executable. Their default exporter used build-time image metadata.
+$ docker inspect --format '{{.Id}} platform={{.Os}}/{{.Architecture}} user={{.Config.User}}' IMAGE
+$ docker run --rm --network none --entrypoint /usr/bin/sha256sum IMAGE /usr/local/bin/hl-node
+sha256:fca78bdacc42a9ad28f5110051bcabca5bbe3a75bab5fe9724ebf531853939ad platform=linux/amd64 user=hluser
+3e614ba75d037dfc62fc2d3c3c5c79788ed325ccf0bb15388d84b7c4f02effb3  /usr/local/bin/hl-node
+sha256:e2fa36c76da8fcd14783bd57227a3eb6582a52d9223f2268238c71fbf52af326 platform=linux/amd64 user=hluser
+3e614ba75d037dfc62fc2d3c3c5c79788ed325ccf0bb15388d84b7c4f02effb3  /usr/local/bin/hl-node
+
+The runtime stage passes SOURCE_DATE_EPOCH to useradd, which records an
+account age in days. Without that argument the account field was 20787,
+even with an exporter epoch. With the fixed argument it was 19723.
+The following two full builds used a single source snapshot, rebuilt every
+RUN step and exported with normalized timestamps. BuildKit used its native
+snapshotter. The exporter omits attestations for this image comparison.
+
+$ mkdir -p work/containers
+$ git ls-files -z --cached --others --exclude-standard -- src rust-toolchain.toml | tar -cf work/containers/final-context.tar --null -T -
+$ for trial in 1 2; do
+    docker buildx build --builder hl115-offline --platform linux/amd64 --network none --no-cache --provenance=false --progress=plain --build-arg SOURCE_DATE_EPOCH=1704067200 -t hl-node115:reproducible -f src/hl-node/Dockerfile --output "type=docker,rewrite-timestamp=true,dest=work/containers/final-$trial.tar" - < work/containers/final-context.tar
+  done
+Build 1 (selected raw output)
+#12 137.1     Finished `release` profile [optimized] target(s) in 21.87s
+#15 exporting manifest sha256:75ae0d61cf5aaacfffe720f5f9626a336d44f64939a276dd89aba05c407dfc4c 0.0s done
+#15 exporting config sha256:232db401a78defb4b4f660f4fcaa998696f312719fdd4cd3b624ac3ada856dbb 0.0s done
+Build 2 (selected raw output)
+#12 73.34     Finished `release` profile [optimized] target(s) in 22.79s
+#15 exporting manifest sha256:75ae0d61cf5aaacfffe720f5f9626a336d44f64939a276dd89aba05c407dfc4c done
+#15 exporting config sha256:232db401a78defb4b4f660f4fcaa998696f312719fdd4cd3b624ac3ada856dbb done
+Both builds emitted two FromPlatformFlagConstDisallowed lint warnings for the
+deliberate linux/amd64 target on the FROM lines.
+$ sha256sum work/containers/final-{1,2}.tar
+53a183fa236efb6edfa849eb758e14f54be84136c77e7c77e032af864b843d76  work/containers/final-1.tar
+53a183fa236efb6edfa849eb758e14f54be84136c77e7c77e032af864b843d76  work/containers/final-2.tar
+$ cmp work/containers/final-1.tar work/containers/final-2.tar
+exit 0, 30139392 bytes each
+
+$ docker load --input work/containers/final-1.tar
+$ docker inspect --format '{{.Id}} {{.Os}}/{{.Architecture}} user={{.Config.User}} health={{json .Config.Healthcheck.Test}}' hl-node115:reproducible
+$ docker run --rm --network none --entrypoint /usr/bin/id hl-node115:reproducible
+$ docker run --rm --network none --entrypoint /usr/bin/sha256sum hl-node115:reproducible /usr/local/bin/hl-node
+$ docker run --rm --network none --user 0 --entrypoint /usr/bin/awk hl-node115:reproducible -F: '$1=="hluser"{print "hluser account day",$3}' /etc/shadow
+$ docker run --rm --network none hl-node115:reproducible --version
+$ docker run --rm --network none hl-node115:reproducible
+$ docker volume create hl115-proof-data
+$ for boot in 1 2; do
+    docker run --rm --network none -v hl115-proof-data:/home/hluser/hl/data hl-node115:reproducible --chain Testnet run-non-validator --replica-cmds-style recent-actions --dry-run --data-dir /home/hluser/hl/data
+  done
+$ docker run --rm --network none -v hl115-proof-data:/home/hluser/hl/data --entrypoint find hl-node115:reproducible /home/hluser/hl/data -maxdepth 2 -type d
+$ docker volume rm hl115-proof-data
+Loaded image: hl-node115:reproducible
+sha256:232db401a78defb4b4f660f4fcaa998696f312719fdd4cd3b624ac3ada856dbb linux/amd64 user=hluser health=["CMD","/usr/local/bin/hl-node","--version"]
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+3e614ba75d037dfc62fc2d3c3c5c79788ed325ccf0bb15388d84b7c4f02effb3  /usr/local/bin/hl-node
+hluser account day 19723
+hl-node 0.1.0
+hl-node 0.1.0 dry-run ok: chain=Testnet subcommand=run-non-validator replica_style=recent-actions serve_evm_rpc=false serve_info=false subsystems=26
+hl115-proof-data
+hl-node 0.1.0 dry-run ok: chain=Testnet subcommand=run-non-validator replica_style=recent-actions serve_evm_rpc=false serve_info=false subsystems=26 height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
+hl-node 0.1.0 dry-run ok: chain=Testnet subcommand=run-non-validator replica_style=recent-actions serve_evm_rpc=false serve_info=false subsystems=26 height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee
+/home/hluser/hl/data
+/home/hluser/hl/data/checkpoint
+/home/hluser/hl/data/EvmState
+hl115-proof-data
