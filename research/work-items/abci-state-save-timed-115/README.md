@@ -115,3 +115,9 @@ digest, mid-function start, `rmp` literal byte, 0x80 size immediate, unknown cal
 - No component gate is requested.
 - Next question: the serializer behind the MessagePack route (0x22EBDC0, 228 bytes) and the two JSON-side
   helpers 0x22EBC70 / 0x26A6AF0, then the normaliser 0x5CAB560.
+
+## Rust checkpoint format selection (RE-009)
+
+`node115_abci::state::classify_checkpoint_path` selected pretty JSON for `state.v2.rmP` on base `576fbd049a77bc4a6f3f6fb467c75845af4c42d8`. The call at `0x26a2db0` compares the last extension with the three bytes at `0x4659e5`. The scalar path of `0x159fca0` folds ASCII letters on both sides. The Rust classifier now uses `OsStr::eq_ignore_ascii_case` on the final extension. The normal component returned by `0x5cab560` also explains why a nested hidden file such as `dir/.RmP` takes the JSON route. [Reverse path components](../RE-012-reverse-path-components-115/README.md)
+
+The regression exercises all eight ASCII capitalizations, nested and top-level hidden files, trailing dots, length and Unicode controls, and a non-UTF-8 Unix path. It covers the format decision. The serializer bodies and file writes are outside this Rust change. [Target disassembly, failing base case and passing offline checks](rust-extension.log)
