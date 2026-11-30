@@ -127,13 +127,16 @@ pub enum CheckpointFormat {
 
 /// Classify a checkpoint output path identically to `0x26a2cda..0x26a2db7`:
 /// - exactly the raw spelling `"/dev/null"` -> `SkipDevNull`
-/// - extension == `"rmp"` -> `MessagePackRmp`
+/// - final extension equal to `"rmp"` ignoring ASCII case -> `MessagePackRmp`
 /// - everything else (including `".."` or missing/other extension) -> `PrettyJson`
 pub fn classify_checkpoint_path(path: &Path) -> CheckpointFormat {
     if path.as_os_str() == CHECKPOINT_DEV_NULL_PATH {
         return CheckpointFormat::SkipDevNull;
     }
-    if path.extension().and_then(|e| e.to_str()) == Some(CHECKPOINT_RMP_EXTENSION) {
+    if path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case(CHECKPOINT_RMP_EXTENSION))
+    {
         CheckpointFormat::MessagePackRmp
     } else {
         CheckpointFormat::PrettyJson

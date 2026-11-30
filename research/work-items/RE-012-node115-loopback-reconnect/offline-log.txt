@@ -1,0 +1,98 @@
+RE-012, #115 loopback reconnect, Linux x86-64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ git rev-parse HEAD
+79a10fd1405d1a045b393314aa0419b123340b92
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 --version
+Python 3.14.8
+
+Base with the reconnect test.
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime loopback_reconnect_preserves_caught_up_and_newer_state -- --exact
+loopback reconnect did not finish after the peer status reply
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 15.13s
+exit 101
+
+Control with only the optional ClientBlocks count fixed, checking number of KVS pairs.
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime loopback_reconnect_preserves_caught_up_and_newer_state -- --exact
+assertion `left == right` failed
+  left: 2
+ right: 0
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.07s
+exit 101
+
+Same control, checking the height-two root before the KVS count.
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime loopback_reconnect_preserves_caught_up_and_newer_state -- --exact
+assertion `left == right` failed
+  left: "0x3f8807f4e6e3b5f43ea677c7dab5d913edea302f8ce0cb187c6a31c75aebf7bd"
+ right: "0xfc2301f7e3a97cb110bed73e2875e2578bc60a2dd4d4abc27ce8c4d72afbed94"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.03s
+exit 101
+
+Updated source.
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/hl-node/Cargo.toml --test e2e_node_runtime loopback_reconnect_preserves_caught_up_and_newer_state -- --exact
+Finished `release` profile [optimized] target(s) in 0.11s
+     Running tests/e2e_node_runtime.rs (work/peer-reconnect/target/release/deps/e2e_node_runtime-fa3675385fcfcf64)
+
+running 1 test
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/hl-node/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test latest_local_restore_skips_directory_named_like_checkpoint_payload ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test e2e_phase5_full_closure_runtime_integration ... ok
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B -m unittest discover -s tests -p test_gossip_rpc_connections_local_state_115.py -v
+test_client_blocks_error_jump_tables (test_gossip_rpc_connections_local_state_115.TestGossipRpcConnectionsLocalState115.test_client_blocks_error_jump_tables) ... ok
+test_negative_control_and_manifest (test_gossip_rpc_connections_local_state_115.TestGossipRpcConnectionsLocalState115.test_negative_control_and_manifest) ... ok
+test_pinned_binary_sha256 (test_gossip_rpc_connections_local_state_115.TestGossipRpcConnectionsLocalState115.test_pinned_binary_sha256) ... ok
+test_rodata_anchors (test_gossip_rpc_connections_local_state_115.TestGossipRpcConnectionsLocalState115.test_rodata_anchors) ... ok
+test_timeout_and_threshold_constants (test_gossip_rpc_connections_local_state_115.TestGossipRpcConnectionsLocalState115.test_timeout_and_threshold_constants) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.304s
+
+OK
+
+$ python3 -B -m unittest discover -s tests -p test_stream_protocols_115.py -v
+test_abci_stream_greeting_6_variant_jump_table (test_stream_protocols_115.TestStreamProtocols115.test_abci_stream_greeting_6_variant_jump_table) ... ok
+test_artifact_digest_pinned (test_stream_protocols_115.TestStreamProtocols115.test_artifact_digest_pinned) ... ok
+test_evm_kvs_msg_dispatch_and_type_name (test_stream_protocols_115.TestStreamProtocols115.test_evm_kvs_msg_dispatch_and_type_name) ... ok
+test_greeting_hash_type_name (test_stream_protocols_115.TestStreamProtocols115.test_greeting_hash_type_name) ... ok
+test_packet_manifest_valid (test_stream_protocols_115.TestStreamProtocols115.test_packet_manifest_valid) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.245s
+
+OK

@@ -63,8 +63,8 @@ class TestHlNodeWorkspace115(unittest.TestCase):
 
     def test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged(self) -> None:
         text = DOCKERFILE.read_text(encoding="utf-8")
-        self.assertIn("FROM --platform=linux/amd64 rust:1.95.0-bookworm AS builder", text)
-        self.assertIn("FROM --platform=linux/amd64 ubuntu:24.04 AS runtime", text)
+        self.assertRegex(text, r"(?m)^FROM --platform=linux/amd64 rust:1\.95\.0-bookworm@sha256:[0-9a-f]{64} AS builder$")
+        self.assertRegex(text, r"(?m)^FROM --platform=linux/amd64 ubuntu:24\.04@sha256:[0-9a-f]{64} AS runtime$")
         self.assertIn("--offline", text)
         self.assertIn("--locked", text)
         self.assertIn("--release", text)

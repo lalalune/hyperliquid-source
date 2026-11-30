@@ -1,0 +1,182 @@
+RE-009 Rust checkpoint format selection, Linux x86-64
+$ git rev-parse HEAD (implementation base)
+576fbd049a77bc4a6f3f6fb467c75845af4c42d8
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 --version
+Python 3.14.8
+$ objdump --version
+GNU objdump (GNU Binutils) 2.47
+$ objdump -dw -Mintel --start-address=0x26a2d9e --stop-address=0x26a2db9 artifacts/node/115/hl-node
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000026a2d9e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36a5692>:
+ 26a2d9e:	48 f7 d6             	not    rsi
+ 26a2da1:	48 01 c6             	add    rsi,rax
+ 26a2da4:	48 8d 15 3a 2c dc fd 	lea    rdx,[rip+0xfffffffffddc2c3a]        # 4659e5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e2a4b>
+ 26a2dab:	b9 03 00 00 00       	mov    ecx,0x3
+ 26a2db0:	e8 eb ce ef fe       	call   159fca0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47a8790>
+ 26a2db5:	84 c0                	test   al,al
+ 26a2db7:	74 62                	je     26a2e1b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x36a5615>
+$ objdump -s --start-address=0x4659e5 --stop-address=0x4659e8 artifacts/node/115/hl-node
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 4659e5 726d70                               rmp
+$ objdump -dw -Mintel --start-address=0x159fda0 --stop-address=0x159fde1 artifacts/node/115/hl-node
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000159fda0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47a8690>:
+ 159fda0:	48 39 ce             	cmp    rsi,rcx
+ 159fda3:	0f 94 c0             	sete   al
+ 159fda6:	74 38                	je     159fde0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47a8650>
+ 159fda8:	44 0f b6 04 0f       	movzx  r8d,BYTE PTR [rdi+rcx*1]
+ 159fdad:	45 8d 48 bf          	lea    r9d,[r8-0x41]
+ 159fdb1:	41 80 f9 1a          	cmp    r9b,0x1a
+ 159fdb5:	41 0f 92 c1          	setb   r9b
+ 159fdb9:	41 c0 e1 05          	shl    r9b,0x5
+ 159fdbd:	45 08 c1             	or     r9b,r8b
+ 159fdc0:	44 0f b6 04 0a       	movzx  r8d,BYTE PTR [rdx+rcx*1]
+ 159fdc5:	45 8d 50 bf          	lea    r10d,[r8-0x41]
+ 159fdc9:	41 80 fa 1a          	cmp    r10b,0x1a
+ 159fdcd:	41 0f 92 c2          	setb   r10b
+ 159fdd1:	41 c0 e2 05          	shl    r10b,0x5
+ 159fdd5:	45 08 c2             	or     r10b,r8b
+ 159fdd8:	48 ff c1             	inc    rcx
+ 159fddb:	45 38 d1             	cmp    r9b,r10b
+ 159fdde:	74 c0                	je     159fda0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47a8690>
+ 159fde0:	c3                   	ret
+
+Base with the regression added, before changing the classifier.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test integration checkpoint_format_folds_ascii_case_in_the_last_extension -- --exact
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... FAILED
+assertion `left == right` failed: state.v2.rmP
+  left: PrettyJson
+ right: MessagePackRmp
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.00s
+exit 101
+
+Updated implementation.
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test capture_happens_only_at_the_eligible_successor_after_state_advance ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_output_requires_exact_null_path_spelling ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
+test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
+test checkpoint_restore_accepts_json_spacing_around_colons ... ok
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test matches_independent_linked_l1_vectors ... ok
+test binds_active_span_and_preserves_raw_digest_order ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test compact_input_must_have_the_exact_size_and_requested_height ... ok
+test materialized_records_feed_the_existing_rust_lthash_operations ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test sidecar_writer_propagates_partial_write_failure ... ok
+test named_sidecar_uses_decimal_arrays_and_ordered_counter_fields ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test empty_input_yields_native_zero_record ... ok
+test native_batch_records_preserve_all_lanes_and_saturate_counters_independently ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_pair ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_replay_paths_keep_history_and_skip_successor_root_after_mismatch ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test first_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test second_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test restored_root_outside_cadence_does_not_enter_selector ... ok
+test restored_height_root_is_available_before_successor_root ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_retention_counts_rows_with_equal_heights ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test mode_two_finishes_successor_without_publishing_a_raw_root ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test direct_block_entry_keeps_the_existing_history ... ok
+test pipeline_prunes_old_history_before_recording_the_eligible_successor_root ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test nested_root_uses_the_existing_reduction_tree_contract ... ok
+test root_leaf_is_hashed_as_a_messagepack_string ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test timed_drain_uses_snapshot_budget_and_independently_delivers_primary_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B -m unittest discover -s tests -p test_abci_state_save_timed_115.py -v
+test_calls_table_matches_the_stub_tables (test_abci_state_save_timed_115.CommittedEvidence.test_calls_table_matches_the_stub_tables) ... ok
+test_manifest_hashes_match_files (test_abci_state_save_timed_115.CommittedEvidence.test_manifest_hashes_match_files) ... ok
+test_measure_matches_summary (test_abci_state_save_timed_115.CommittedEvidence.test_measure_matches_summary) ... ok
+test_no_mutant_survived_and_unreached_are_pads (test_abci_state_save_timed_115.CommittedEvidence.test_no_mutant_survived_and_unreached_are_pads) ... ok
+test_packet_carries_no_server_paths (test_abci_state_save_timed_115.CommittedEvidence.test_packet_carries_no_server_paths) ... ok
+test_rodata_literals_come_from_bytes (test_abci_state_save_timed_115.CommittedEvidence.test_rodata_literals_come_from_bytes) ... ok
+test_sample_rows_cover_every_outcome_family (test_abci_state_save_timed_115.CommittedEvidence.test_sample_rows_cover_every_outcome_family) ... ok
+test_twins_have_identical_digests (test_abci_state_save_timed_115.CommittedEvidence.test_twins_have_identical_digests) ... ok
+test_corrupt_target_digest_rejected (test_abci_state_save_timed_115.Controls.test_corrupt_target_digest_rejected) ... ok
+test_corrupted_buffer_size_constant_changes_the_allocation (test_abci_state_save_timed_115.Controls.test_corrupted_buffer_size_constant_changes_the_allocation) ... ok
+test_corrupted_extension_literal_changes_the_comparison (test_abci_state_save_timed_115.Controls.test_corrupted_extension_literal_changes_the_comparison) ... ok
+test_flipped_jumps_change_results (test_abci_state_save_timed_115.Controls.test_flipped_jumps_change_results) ... ok
+test_out_of_range_and_mid_function_start_rejected (test_abci_state_save_timed_115.Controls.test_out_of_range_and_mid_function_start_rejected) ... ok
+test_scalar_double_ops_cover_the_bytes (test_abci_state_save_timed_115.Controls.test_scalar_double_ops_cover_the_bytes) ... ok
+test_static_facts_from_bytes (test_abci_state_save_timed_115.Controls.test_static_facts_from_bytes) ... ok
+test_unknown_callee_stops_run (test_abci_state_save_timed_115.Controls.test_unknown_callee_stops_run) ... ok
+test_utc_words_layout (test_abci_state_save_timed_115.Controls.test_utc_words_layout) ... ok
+test_regeneration_matches_committed_files (test_abci_state_save_timed_115.Evidence.test_regeneration_matches_committed_files) ... ok
+test_allocation_failure_stops_before_serializing (test_abci_state_save_timed_115.FailureBranches.test_allocation_failure_stops_before_serializing) ... ok
+test_buffer_released_only_when_capacity_nonzero (test_abci_state_save_timed_115.FailureBranches.test_buffer_released_only_when_capacity_nonzero) ... ok
+test_marker_capacity_from_json_is_an_error (test_abci_state_save_timed_115.FailureBranches.test_marker_capacity_from_json_is_an_error) ... ok
+test_prepare_then_write_order_and_errors (test_abci_state_save_timed_115.FailureBranches.test_prepare_then_write_order_and_errors) ... ok
+test_serializer_errors_unwrap_with_the_converted_error (test_abci_state_save_timed_115.FailureBranches.test_serializer_errors_unwrap_with_the_converted_error) ... ok
+test_serializer_error_unwraps_without_timing (test_abci_state_save_timed_115.PlainTwins.test_serializer_error_unwraps_without_timing) ... ok
+test_twins_agree_and_only_differ_in_the_serializer (test_abci_state_save_timed_115.PlainTwins.test_twins_agree_and_only_differ_in_the_serializer) ... ok
+test_default_writer_configuration_constants (test_abci_state_save_timed_115.SaveRoutes.test_default_writer_configuration_constants) ... ok
+test_dev_null_skips_serialization_but_still_logs (test_abci_state_save_timed_115.SaveRoutes.test_dev_null_skips_serialization_but_still_logs) ... ok
+test_everything_else_is_pretty_json (test_abci_state_save_timed_115.SaveRoutes.test_everything_else_is_pretty_json) ... ok
+test_extension_comes_from_the_normalised_path (test_abci_state_save_timed_115.SaveRoutes.test_extension_comes_from_the_normalised_path) ... ok
+test_hidden_file_and_dot_dot_have_no_extension (test_abci_state_save_timed_115.SaveRoutes.test_hidden_file_and_dot_dot_have_no_extension) ... ok
+test_normaliser_receives_path_and_absolute_flag (test_abci_state_save_timed_115.SaveRoutes.test_normaliser_receives_path_and_absolute_flag) ... ok
+test_only_the_exact_nine_bytes_skip (test_abci_state_save_timed_115.SaveRoutes.test_only_the_exact_nine_bytes_skip) ... ok
+test_rmp_extension_picks_message_pack_any_case (test_abci_state_save_timed_115.SaveRoutes.test_rmp_extension_picks_message_pack_any_case) ... ok
+test_boundary_characters_do_not_fold (test_abci_state_save_timed_115.SharedEqual.test_boundary_characters_do_not_fold) ... ok
+test_real_comparison_matches_ascii_fold (test_abci_state_save_timed_115.SharedEqual.test_real_comparison_matches_ascii_fold) ... ok
+test_wrong_models_caught (test_abci_state_save_timed_115.SharedEqual.test_wrong_models_caught) ... ok
+test_clock_error_logs_zero (test_abci_state_save_timed_115.TimedRecord.test_clock_error_logs_zero) ... ok
+test_huge_seconds_round_once (test_abci_state_save_timed_115.TimedRecord.test_huge_seconds_round_once) ... ok
+test_log_names_the_message_and_timestamp_format (test_abci_state_save_timed_115.TimedRecord.test_log_names_the_message_and_timestamp_format) ... ok
+test_nanoseconds_are_read_as_signed (test_abci_state_save_timed_115.TimedRecord.test_nanoseconds_are_read_as_signed) ... ok
+test_once_cell_called_only_when_flag_set (test_abci_state_save_timed_115.TimedRecord.test_once_cell_called_only_when_flag_set) ... ok
+test_seconds_value (test_abci_state_save_timed_115.TimedRecord.test_seconds_value) ... ok
+test_utc_stamp_fields_are_reordered (test_abci_state_save_timed_115.TimedRecord.test_utc_stamp_fields_are_reordered) ... ok
+test_full_variants_caught (test_abci_state_save_timed_115.WrongModels.test_full_variants_caught) ... ok
+test_plain_variants_caught (test_abci_state_save_timed_115.WrongModels.test_plain_variants_caught) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 29.623s
+
+OK
