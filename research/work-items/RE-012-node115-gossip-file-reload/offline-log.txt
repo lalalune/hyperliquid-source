@@ -1,0 +1,88 @@
+RE-012 gossip file reload, Linux x86-64
+$ git rev-parse HEAD (implementation base)
+576fbd049a77bc4a6f3f6fb467c75845af4c42d8
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 --version
+Python 3.14.8
+$ PYTHONPATH=tools python3 -B research/work-items/RE-012-node115-gossip-mtime-precision/verify.py
+5 indexed FDEs, 93 exact spans, 6 call targets, 3 relocations, reciprocal proof and 4 corruptions: OK
+$ PYTHONPATH=tools python3 -B research/work-items/RE-012-node115-gossip-stat64/verify.py
+2 indexed FDEs, 17 exact instruction spans, 2 call targets, ABI/result-offset join, relocation identity: OK
+$ PYTHONPATH=tools python3 -B - <<'PY'
+from pathlib import Path
+from daycount115_rust import NativeDateOracle
+date = NativeDateOracle(Path('artifacts/node/115/hl-node').read_bytes())
+for seconds in (0, 1, 86399, 86400, 951782400, 4294967295):
+    days, remaining = divmod(seconds, 86400)
+    print(seconds, hex(date.date(719163 + days)), remaining, 0)
+PY
+0 0xf6401a 0 0
+1 0xf6401a 1 0
+86399 0xf6401a 86399 0
+86400 0xf6402a 0 0
+951782400 0xfa03c4 0 0
+4294967295 0x107426b 23295 0
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test gossip_file_reload (base with the new test only)
+error[E0599]: no method named `try_reload_from_path` found for struct `GossipConfigReloader` in the current scope
+exit 101
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test priority_channel_group_sampler_and_block_on_guard ... ok
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test local_abci_state_matches_exact_node115_boundaries ... ok
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test emits_named_replica_envelope_and_shares_the_encoded_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test cli_parsing_and_node115_validators ... ok
+test gossip_config_reload_firewall_and_restart_backoff ... ok
+test node_port_exact_mapping_and_compression_exemption ... ok
+test loopback_peer_discovery_and_block_sync_over_net_utils ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+$ cargo +1.95.0 test --offline --locked --release --manifest-path src/hl-node/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test latest_local_restore_skips_directory_named_like_checkpoint_payload ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
