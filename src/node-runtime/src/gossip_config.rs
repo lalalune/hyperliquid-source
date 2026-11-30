@@ -2,6 +2,8 @@
 //! `node/src/gossip_config.rs` (`.rodata 0x92a77b..0x92a878`, `node115-gossip-reload`).
 
 use std::net::Ipv4Addr;
+#[cfg(unix)]
+use std::{fs, os::unix::fs::MetadataExt, path::Path};
 
 use crate::cli::Chain;
 use crate::error::NodeError;
@@ -33,7 +35,10 @@ impl GossipConfigInner {
         Ok(())
     }
 
-    pub fn default_for_chain(chain: Chain, root_node_ips: Vec<Ipv4Addr>) -> Result<Self, NodeError> {
+    pub fn default_for_chain(
+        chain: Chain,
+        root_node_ips: Vec<Ipv4Addr>,
+    ) -> Result<Self, NodeError> {
         let cfg = Self {
             root_node_ips,
             try_new_peers: true,
@@ -49,10 +54,19 @@ impl GossipConfigInner {
 }
 
 /// Raw metadata comparison matching `src/node115-gossip-reload/lib.rs`:
-/// strict lexicographic comparison with signed first dword (`[sec_lo/hi, nsec]`).
+/// strict lexicographic comparison with a signed first dword. File metadata
+/// supplies a packed date, seconds within the day, and a zero fractional word.
 pub fn metadata_gate_opens(new: [u32; 3], cached: [u32; 3]) -> bool {
     let normalize = |v: [u32; 3]| (v[0] as i32, v[1], v[2]);
     normalize(new) > normalize(cached)
+}
+
+#[cfg(unix)]
+fn file_mtime_stamp(seconds: i64, nanos: i64) -> Option<[u32; 3]> {
+    // The producer rejects out-of-range nanoseconds and accepts only elapsed
+    // seconds in 0..=u32::MAX. Negative raw fields fall outside these bounds.
+    let time = node115_base::time::split_unix_day_seconds(seconds as u64, nanos as u64).ok()?;
+    Some([time.packed_date, time.secs_of_day, 0])
 }
 
 /// Hot-reloadable gossip config holder gated by node #115's metadata stamp check.
@@ -86,12 +100,59 @@ impl GossipConfigReloader {
         stamp: [u32; 3],
         candidate: GossipConfigInner,
     ) -> Result<bool, NodeError> {
+        self.try_reload_with(stamp, || Ok(candidate))
+    }
+
+    /// Check the file's modification time before reading its configuration.
+    /// A failed load leaves the last accepted stamp available for a retry.
+    #[cfg(unix)]
+    pub fn try_reload_from_path(
+        &mut self,
+        path: &Path,
+        load: impl FnOnce(&Path) -> Result<GossipConfigInner, NodeError>,
+    ) -> Result<bool, NodeError> {
+        let metadata = fs::metadata(path)
+            .map_err(|err| NodeError::Config(format!("metadata for {}: {err}", path.display())))?;
+        let stamp = file_mtime_stamp(metadata.mtime(), metadata.mtime_nsec()).ok_or_else(|| {
+            NodeError::Config(format!("invalid modification time for {}", path.display()))
+        })?;
+        self.try_reload_with(stamp, || load(path))
+    }
+
+    fn try_reload_with(
+        &mut self,
+        stamp: [u32; 3],
+        load: impl FnOnce() -> Result<GossipConfigInner, NodeError>,
+    ) -> Result<bool, NodeError> {
         if !metadata_gate_opens(stamp, self.cached_stamp) {
             return Ok(false);
         }
+        let candidate = load()?;
         candidate.validate()?;
         self.current = candidate;
         self.cached_stamp = stamp;
         Ok(true)
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::file_mtime_stamp;
+
+    #[test]
+    fn file_stamp_matches_node115_projection_boundaries() {
+        for (secs, nanos, expected) in [
+            (0, 0, Some([0xf6401a, 0, 0])),
+            (86_399, 999_999_999, Some([0xf6401a, 86_399, 0])),
+            (86_400, 1, Some([0xf6402a, 0, 0])),
+            (951_782_400, 1, Some([0xfa03c4, 0, 0])),
+            (i64::from(u32::MAX), 0, Some([0x107426b, 23_295, 0])),
+            (i64::from(u32::MAX) + 1, 0, None),
+            (-1, 999_999_999, None),
+            (0, -1, None),
+            (0, 1_000_000_000, None),
+        ] {
+            assert_eq!(file_mtime_stamp(secs, nanos), expected, "({secs}, {nanos})");
+        }
     }
 }
