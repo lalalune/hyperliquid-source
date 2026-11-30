@@ -26,6 +26,26 @@ fn main() -> ExitCode {
             let health = workspace_health(cmd.chain);
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
+                #[cfg(unix)]
+                match node_runtime::GossipConfigReloader::from_startup_override(
+                    Path::new("."),
+                    cmd.chain.into(),
+                ) {
+                    Ok(Some(config)) => {
+                        let current = config.current();
+                        println!(
+                            "gossip override loaded: chain={} roots={} reserved={}",
+                            current.chain.as_str(),
+                            current.root_node_ips.len(),
+                            current.reserved_peer_ips.len()
+                        );
+                    }
+                    Ok(None) => {}
+                    Err(err) => {
+                        eprintln!("error: gossip configuration failed: {err}");
+                        return ExitCode::from(4);
+                    }
+                }
                 if let Some(dir) = cmd.values.get("data-dir") {
                     match NodeEngine::open_or_restore(cmd.chain, Path::new(dir)) {
                         Ok(eng) => {
