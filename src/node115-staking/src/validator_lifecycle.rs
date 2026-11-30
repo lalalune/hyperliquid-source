@@ -8,6 +8,7 @@
 //! - `0x4225b80..0x4225c74` (`register_active_validator`)
 //!
 //! Backed by `research/work-items/RE-008-node115-staking-crate-map`.
+//! Registration error precedence is backed by its `profile-precedence/` follow-up.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -228,11 +229,13 @@ impl ValidatorLifecycleState {
         if self.validators.len() >= MAX_REGISTERED_VALIDATORS {
             return Err(ValidatorLifecycleError::TooManyValidators);
         }
+        // Native 0x3c3d85f propagates profile errors before the duplicate check
+        // at 0x3c3d911, so invalid profiles win even for registered addresses.
+        let allow_private_ip = self.private_ip_exempt.contains(&validator);
+        validate_validator_profile(&profile, allow_private_ip, None)?;
         if self.validators.contains_key(&validator) {
             return Err(ValidatorLifecycleError::ValidatorAlreadyRegistered);
         }
-        let allow_private_ip = self.private_ip_exempt.contains(&validator);
-        validate_validator_profile(&profile, allow_private_ip, None)?;
 
         self.validators.insert(
             validator,

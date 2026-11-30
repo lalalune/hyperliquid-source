@@ -1,0 +1,476 @@
+{
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "release": 115,
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "tool": {
+    "capstone": "5.0.7",
+    "mode": "x86-64",
+    "syntax": "Intel",
+    "static_only": true
+  },
+  "coordinate_system": "ELF virtual addresses; intervals are half-open",
+  "fde_extents": [
+    {
+      "inferred_name": "c_validator_action_handler",
+      "fde": "0xd86bc8",
+      "cie": "0xca6ed8",
+      "start": "0x2c77640",
+      "end": "0x2c77ba5",
+      "lsda": null
+    },
+    {
+      "inferred_name": "c_staking_validator_lifecycle",
+      "fde": "0x12442b0",
+      "cie": "0x103d604",
+      "start": "0x3c3d480",
+      "end": "0x3c3f412",
+      "lsda": "0x2f844c"
+    },
+    {
+      "inferred_name": "c_staking_validate_profile",
+      "fde": "0x12441b4",
+      "cie": "0x103d604",
+      "start": "0x3c3a700",
+      "end": "0x3c3adf5",
+      "lsda": "0x2f839c"
+    },
+    {
+      "inferred_name": "validator_profile_validate",
+      "fde": "0xef32ec",
+      "cie": "0xca6ed8",
+      "start": "0x469b540",
+      "end": "0x469b725",
+      "lsda": null
+    },
+    {
+      "inferred_name": "register_active_validator",
+      "fde": "0xe8bfc4",
+      "cie": "0xca6ed8",
+      "start": "0x4225b80",
+      "end": "0x4225c74",
+      "lsda": null
+    }
+  ],
+  "relocations": [
+    {
+      "slot": "0x64e7f10",
+      "type": "R_X86_64_RELATIVE",
+      "addend": "0x3c3d480"
+    },
+    {
+      "slot": "0x64e9650",
+      "type": "R_X86_64_RELATIVE",
+      "addend": "0x469b540"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "label": "action_lifecycle_slot",
+      "va": "0x2c77a3c",
+      "bytes": "ff15ce048703",
+      "mnemonic": "call",
+      "operands": "qword ptr [rip + 0x38704ce]",
+      "checked_operand": "0x64e7f10"
+    },
+    {
+      "label": "register_dispatch",
+      "va": "0x3c3d4dd",
+      "bytes": "0f84eb000000",
+      "mnemonic": "je",
+      "operands": "0x3c3d5ce",
+      "checked_operand": "0x3c3d5ce"
+    },
+    {
+      "label": "capacity_bound",
+      "va": "0x3c3d5d3",
+      "bytes": "4881bee8000000e7030000",
+      "mnemonic": "cmp",
+      "operands": "qword ptr [rsi + 0xe8], 0x3e7",
+      "checked_operand": "0x3e7"
+    },
+    {
+      "label": "capacity_success",
+      "va": "0x3c3d5de",
+      "bytes": "0f865b020000",
+      "mnemonic": "jbe",
+      "operands": "0x3c3d83f",
+      "checked_operand": "0x3c3d83f"
+    },
+    {
+      "label": "capacity_error_tag",
+      "va": "0x3c3d5f0",
+      "bytes": "6641c704249600",
+      "mnemonic": "mov",
+      "operands": "word ptr [r12], 0x96",
+      "checked_operand": "0x96"
+    },
+    {
+      "label": "registration_previous_commission_none",
+      "va": "0x3c3d85c",
+      "bytes": "4531c9",
+      "mnemonic": "xor",
+      "operands": "r9d, r9d",
+      "checked_operand": "r9d, r9d"
+    },
+    {
+      "label": "profile_wrapper_call",
+      "va": "0x3c3d85f",
+      "bytes": "e89cceffff",
+      "mnemonic": "call",
+      "operands": "0x3c3a700",
+      "checked_operand": "0x3c3a700"
+    },
+    {
+      "label": "profile_tag_load",
+      "va": "0x3c3d864",
+      "bytes": "0fb7442450",
+      "mnemonic": "movzx",
+      "operands": "eax, word ptr [rsp + 0x50]",
+      "checked_operand": "eax, word ptr [rsp + 0x50]"
+    },
+    {
+      "label": "profile_success_tag",
+      "va": "0x3c3d869",
+      "bytes": "3da2010000",
+      "mnemonic": "cmp",
+      "operands": "eax, 0x1a2",
+      "checked_operand": "0x1a2"
+    },
+    {
+      "label": "profile_failure_branch",
+      "va": "0x3c3d86e",
+      "bytes": "0f850f050000",
+      "mnemonic": "jne",
+      "operands": "0x3c3dd83",
+      "checked_operand": "0x3c3dd83"
+    },
+    {
+      "label": "active_registration_call",
+      "va": "0x3c3d911",
+      "bytes": "e86a825e00",
+      "mnemonic": "call",
+      "operands": "0x4225b80",
+      "checked_operand": "0x4225b80"
+    },
+    {
+      "label": "lifecycle_error_tag_store",
+      "va": "0x3c3de3e",
+      "bytes": "6641890424",
+      "mnemonic": "mov",
+      "operands": "word ptr [r12], ax",
+      "checked_operand": "word ptr [r12], ax"
+    },
+    {
+      "label": "lifecycle_error_return",
+      "va": "0x3c3de43",
+      "bytes": "e99e120000",
+      "mnemonic": "jmp",
+      "operands": "0x3c3f0e6",
+      "checked_operand": "0x3c3f0e6"
+    },
+    {
+      "label": "primitive_profile_slot",
+      "va": "0x3c3a877",
+      "bytes": "ff15d3ed8a02",
+      "mnemonic": "call",
+      "operands": "qword ptr [rip + 0x28aedd3]",
+      "checked_operand": "0x64e9650"
+    },
+    {
+      "label": "primitive_tag_load",
+      "va": "0x3c3a87d",
+      "bytes": "0fb7842490000000",
+      "mnemonic": "movzx",
+      "operands": "eax, word ptr [rsp + 0x90]",
+      "checked_operand": "eax, word ptr [rsp + 0x90]"
+    },
+    {
+      "label": "primitive_success_tag",
+      "va": "0x3c3a885",
+      "bytes": "3da2010000",
+      "mnemonic": "cmp",
+      "operands": "eax, 0x1a2",
+      "checked_operand": "0x1a2"
+    },
+    {
+      "label": "primitive_failure_branch",
+      "va": "0x3c3a88a",
+      "bytes": "0f85b9000000",
+      "mnemonic": "jne",
+      "operands": "0x3c3a949",
+      "checked_operand": "0x3c3a949"
+    },
+    {
+      "label": "wrapper_error_tag_store",
+      "va": "0x3c3a9e1",
+      "bytes": "668903",
+      "mnemonic": "mov",
+      "operands": "word ptr [rbx], ax",
+      "checked_operand": "word ptr [rbx], ax"
+    },
+    {
+      "label": "wrapper_error_return",
+      "va": "0x3c3a9e4",
+      "bytes": "e9c1030000",
+      "mnemonic": "jmp",
+      "operands": "0x3c3adaa",
+      "checked_operand": "0x3c3adaa"
+    },
+    {
+      "label": "wrapper_skip_same_validator",
+      "va": "0x3c3ab3d",
+      "bytes": "0f844dffffff",
+      "mnemonic": "je",
+      "operands": "0x3c3aa90",
+      "checked_operand": "0x3c3aa90"
+    },
+    {
+      "label": "ip_error_tag",
+      "va": "0x469b5e1",
+      "bytes": "66b82f01",
+      "mnemonic": "mov",
+      "operands": "ax, 0x12f",
+      "checked_operand": "0x12f"
+    },
+    {
+      "label": "ip_failure",
+      "va": "0x469b5e8",
+      "bytes": "0f8500010000",
+      "mnemonic": "jne",
+      "operands": "0x469b6ee",
+      "checked_operand": "0x469b6ee"
+    },
+    {
+      "label": "name_error_tag",
+      "va": "0x469b5f6",
+      "bytes": "66b83001",
+      "mnemonic": "mov",
+      "operands": "ax, 0x130",
+      "checked_operand": "0x130"
+    },
+    {
+      "label": "name_failure",
+      "va": "0x469b5fe",
+      "bytes": "0f86ea000000",
+      "mnemonic": "jbe",
+      "operands": "0x469b6ee",
+      "checked_operand": "0x469b6ee"
+    },
+    {
+      "label": "description_error_tag",
+      "va": "0x469b60f",
+      "bytes": "66b83101",
+      "mnemonic": "mov",
+      "operands": "ax, 0x131",
+      "checked_operand": "0x131"
+    },
+    {
+      "label": "description_failure",
+      "va": "0x469b61a",
+      "bytes": "0f82ce000000",
+      "mnemonic": "jb",
+      "operands": "0x469b6ee",
+      "checked_operand": "0x469b6ee"
+    },
+    {
+      "label": "commission_error_tag",
+      "va": "0x469b624",
+      "bytes": "66b83201",
+      "mnemonic": "mov",
+      "operands": "ax, 0x132",
+      "checked_operand": "0x132"
+    },
+    {
+      "label": "commission_bound",
+      "va": "0x469b628",
+      "bytes": "4881fa10270000",
+      "mnemonic": "cmp",
+      "operands": "rdx, 0x2710",
+      "checked_operand": "0x2710"
+    },
+    {
+      "label": "commission_failure",
+      "va": "0x469b62f",
+      "bytes": "0f87b9000000",
+      "mnemonic": "ja",
+      "operands": "0x469b6ee",
+      "checked_operand": "0x469b6ee"
+    },
+    {
+      "label": "primitive_error_tag_store",
+      "va": "0x469b6ee",
+      "bytes": "668903",
+      "mnemonic": "mov",
+      "operands": "word ptr [rbx], ax",
+      "checked_operand": "word ptr [rbx], ax"
+    },
+    {
+      "label": "active_entry_lookup",
+      "va": "0x4225b98",
+      "bytes": "e8b34baaff",
+      "mnemonic": "call",
+      "operands": "0x3cca750",
+      "checked_operand": "0x3cca750"
+    },
+    {
+      "label": "duplicate_error_tag",
+      "va": "0x4225b9d",
+      "bytes": "66b89700",
+      "mnemonic": "mov",
+      "operands": "ax, 0x97",
+      "checked_operand": "0x97"
+    },
+    {
+      "label": "duplicate_error_branch",
+      "va": "0x4225ba6",
+      "bytes": "0f859c000000",
+      "mnemonic": "jne",
+      "operands": "0x4225c48",
+      "checked_operand": "0x4225c48"
+    },
+    {
+      "label": "registration_success_tag",
+      "va": "0x4225c3e",
+      "bytes": "66b8a201",
+      "mnemonic": "mov",
+      "operands": "ax, 0x1a2",
+      "checked_operand": "0x1a2"
+    },
+    {
+      "label": "registration_tag_store",
+      "va": "0x4225c48",
+      "bytes": "668903",
+      "mnemonic": "mov",
+      "operands": "word ptr [rbx], ax",
+      "checked_operand": "word ptr [rbx], ax"
+    }
+  ],
+  "windows": [
+    {
+      "name": "action_register_guards_and_lifecycle_call",
+      "start": "0x2c77890",
+      "end": "0x2c77a4b",
+      "file_offset": "0x2c76890",
+      "size": 443,
+      "sha256": "cedf33539e52eb9e9246d5b7b38ee769e83e94361b6c7e034ff9ca6ca743be36",
+      "instructions": 83,
+      "containing_fde_name": "c_validator_action_handler"
+    },
+    {
+      "name": "lifecycle_register_dispatch",
+      "start": "0x3c3d480",
+      "end": "0x3c3d4e3",
+      "file_offset": "0x3c3c480",
+      "size": 99,
+      "sha256": "a02c231a72ba1a97cacd72bab4316aa35c1283746630fca7f024b5302d1e4310",
+      "instructions": 24,
+      "containing_fde_name": "c_staking_validator_lifecycle"
+    },
+    {
+      "name": "lifecycle_capacity_gate",
+      "start": "0x3c3d5ce",
+      "end": "0x3c3d5f7",
+      "file_offset": "0x3c3c5ce",
+      "size": 41,
+      "sha256": "37e876dcc1142d8db8e4f078582a1cce658dc78361c5fe7f0721d24db147bc53",
+      "instructions": 7,
+      "containing_fde_name": "c_staking_validator_lifecycle"
+    },
+    {
+      "name": "lifecycle_profile_then_registration",
+      "start": "0x3c3d83f",
+      "end": "0x3c3d923",
+      "file_offset": "0x3c3c83f",
+      "size": 228,
+      "sha256": "6f2473ee2205f472ce911a1b06b6bd565a6e96da883bce67f1e5c533a470e40e",
+      "instructions": 38,
+      "containing_fde_name": "c_staking_validator_lifecycle"
+    },
+    {
+      "name": "lifecycle_profile_error_copy",
+      "start": "0x3c3dd83",
+      "end": "0x3c3de48",
+      "file_offset": "0x3c3cd83",
+      "size": 197,
+      "sha256": "d3bc7aa17ccb277f0d879c169b186ba475aed80e0bfcdf37f7129785f8d6a3b4",
+      "instructions": 28,
+      "containing_fde_name": "c_staking_validator_lifecycle"
+    },
+    {
+      "name": "lifecycle_return",
+      "start": "0x3c3f0e6",
+      "end": "0x3c3f0fb",
+      "file_offset": "0x3c3e0e6",
+      "size": 21,
+      "sha256": "8b92cb7bfd0ca42660788fd79856c29086bc363a22a9ad3fe8a6e8b7c6b15c9c",
+      "instructions": 9,
+      "containing_fde_name": "c_staking_validator_lifecycle"
+    },
+    {
+      "name": "profile_wrapper",
+      "start": "0x3c3a700",
+      "end": "0x3c3adf5",
+      "file_offset": "0x3c39700",
+      "size": 1781,
+      "sha256": "490dc3f509f68de3cdc8d54cb23f6305514ed075839ae65a0634d758b28f1ebf",
+      "instructions": 370,
+      "containing_fde_name": "c_staking_validate_profile"
+    },
+    {
+      "name": "primitive_profile_validation",
+      "start": "0x469b540",
+      "end": "0x469b725",
+      "file_offset": "0x469a540",
+      "size": 485,
+      "sha256": "4aabef52b1419b824a525df8aa81975a366127f31e4185b0be5a3e52d4fe38f6",
+      "instructions": 132,
+      "containing_fde_name": "validator_profile_validate"
+    },
+    {
+      "name": "active_registration",
+      "start": "0x4225b80",
+      "end": "0x4225c74",
+      "file_offset": "0x4224b80",
+      "size": 244,
+      "sha256": "34ac5d89dd487992581fb259d36fe7848c680deb6d35e93b6ddce6398cdaaea7",
+      "instructions": 59,
+      "containing_fde_name": "register_active_validator"
+    }
+  ],
+  "negative_controls": [
+    {
+      "name": "invert_profile_failure_branch",
+      "va": "0x3c3d86e",
+      "mutated_bytes": "0f840f050000",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_failure_branch: expected jne, observed je"
+    },
+    {
+      "name": "redirect_profile_call",
+      "va": "0x3c3d85f",
+      "mutated_bytes": "e89dceffff",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "profile_wrapper_call: expected 63153920, observed 63153921"
+    },
+    {
+      "name": "alter_duplicate_error_tag",
+      "va": "0x4225b9d",
+      "mutated_bytes": "66b89800",
+      "rejected_by": "decoded_instruction_check",
+      "reason": "duplicate_error_tag: expected 151, observed 152"
+    }
+  ],
+  "interpretation": [
+    "Manual CFG reading: after front-end guards, Register checks count <= 999, then calls profile validation; only success reaches active registration and its duplicate tag 0x97.",
+    "Primitive profile tags 0x12f, 0x130, 0x131 and 0x132 propagate through the wrapper and lifecycle error-copy blocks before duplicate lookup.",
+    "The wrapper also has later profile-collision errors 0x133, 0x134 and 0x137; this change does not reconstruct those rules."
+  ],
+  "limitations": [
+    "Mechanical checks bind selected observations, not a complete CFG or symbolic proof.",
+    "FDEs describe unwind ranges, not complete logical function boundaries or ownership.",
+    "No captured-target execution, compiled Rust byte comparison or full lifecycle equivalence is claimed."
+  ]
+}
