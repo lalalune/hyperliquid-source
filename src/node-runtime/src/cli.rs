@@ -18,12 +18,24 @@ pub const PROGRAM_VERSION: &str = "0.1.0";
 pub const PROGRAM_ABOUT: &str = "Reference implementation of Hyperliquid protocol";
 
 /// Chain identifiers observed at `.rodata 0x92ab52` (`Local`, `Sandbox`, `Testnet`, `Mainnet`).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, serde::Deserialize)]
 pub enum Chain {
     Local,
     Sandbox,
     Testnet,
     Mainnet,
+}
+
+impl From<global_constants::ChainName> for Chain {
+    fn from(chain: global_constants::ChainName) -> Self {
+        use global_constants::ChainName;
+        match chain {
+            ChainName::Local => Self::Local,
+            ChainName::Sandbox => Self::Sandbox,
+            ChainName::Testnet => Self::Testnet,
+            ChainName::Mainnet => Self::Mainnet,
+        }
+    }
 }
 
 impl Chain {

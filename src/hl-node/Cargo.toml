@@ -41,3 +41,22 @@ overflow-checks = true
 codegen-units = 16
 lto = false
 panic = "unwind"
+
+# Keep the locked gossip config codecs buildable with an empty Cargo registry.
+[patch.crates-io]
+autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+byteorder = { path = "../node-runtime/vendor/byteorder-1.5.0" }
+itoa = { path = "../node-runtime/vendor/itoa-1.0.19" }
+memchr = { path = "../node-runtime/vendor/memchr-2.8.3" }
+num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
+proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../node-runtime/vendor/quote-1.0.47" }
+rmp = { path = "../node-runtime/vendor/rmp-0.8.15" }
+rmp-serde = { path = "../node-runtime/vendor/rmp-serde-1.3.0" }
+serde = { path = "../node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
+syn = { path = "../node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }

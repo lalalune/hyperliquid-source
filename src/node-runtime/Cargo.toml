@@ -7,8 +7,12 @@ license = "MIT"
 description = "Independently authored Rust reconstruction of Hyperliquid node #115 node runtime (CLI, startup, gossip config, peer discovery, block sync, firewall, restart)"
 
 [dependencies]
+rmp-serde = { path = "vendor/rmp-serde-1.3.0" }
+serde = { path = "vendor/serde-1.0.229", features = ["derive"] }
+serde_json = { path = "vendor/serde_json-1.0.154" }
 bincode-fork = { path = "../bincode-fork" }
 dex-registry = { path = "../dex-registry" }
+global-constants = { path = "../global-constants" }
 net-utils = { path = "../net-utils" }
 node115-base = { path = "../node115-base" }
 node115-cli-validators = { path = "../node115-cli-validators" }
@@ -23,3 +27,22 @@ node115-startup-sorted-admission = { path = "../node115-startup-sorted-admission
 opt-level = 3
 panic = "abort"
 codegen-units = 1
+
+# Keep the locked gossip config codecs buildable with an empty Cargo registry.
+[patch.crates-io]
+autocfg = { path = "vendor/autocfg-1.5.1" }
+byteorder = { path = "vendor/byteorder-1.5.0" }
+itoa = { path = "vendor/itoa-1.0.19" }
+memchr = { path = "vendor/memchr-2.8.3" }
+num-traits = { path = "vendor/num-traits-0.2.19" }
+proc-macro2 = { path = "vendor/proc-macro2-1.0.107" }
+quote = { path = "vendor/quote-1.0.47" }
+rmp = { path = "vendor/rmp-0.8.15" }
+rmp-serde = { path = "vendor/rmp-serde-1.3.0" }
+serde = { path = "vendor/serde-1.0.229" }
+serde_core = { path = "vendor/serde_core-1.0.229" }
+serde_derive = { path = "vendor/serde_derive-1.0.229" }
+serde_json = { path = "vendor/serde_json-1.0.154" }
+syn = { path = "vendor/syn-3.0.10" }
+unicode-ident = { path = "vendor/unicode-ident-1.0.27" }
+zmij = { path = "vendor/zmij-1.0.23" }

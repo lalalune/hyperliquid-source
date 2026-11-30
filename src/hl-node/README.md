@@ -1,6 +1,6 @@
 # `hl-node` Unified Workspace & Binary Skeleton (Node #115)
 
-Independently authored, `#![forbid(unsafe_code)]`, zero-external-dependency Cargo workspace and runnable `hl-node` CLI binary unifying the reconstructed node #115 first-party library crates:
+The `hl-node` Cargo workspace builds the independently authored first-party crates with `#![forbid(unsafe_code)]`. Its gossip configuration reader uses pinned, locally vendored Serde, JSON and MessagePack libraries. The source build works offline with an empty Cargo registry.
 
 - **Foundation (`base`)**: `node115-base` (linking 39 verified foundation micro-crates)
 - **Global constants (`global_constants`)**: `global-constants`

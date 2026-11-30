@@ -1,0 +1,131 @@
+node115	a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+capstone	5.0.7	x86-64 Intel
+fde	0x1500c10	0x1500d1a	9c3d5ea1824737db7a68eea06b71b8f4603d52ba1f42c12aebd8f2d8cce38108
+fde	0x1500d20	0x1500e43	d5fc38bd3f523509186d003072bb9922db7ab2ec613f6fb2edbbb4365d22b895
+fde	0x48d0280	0x48d247e	a08c1e6ab0a21e1c0ab55ea7eefc53b69bc98cf5f6bcfb2011bf0c0f40c86568
+fde	0x50dbcb0	0x50dc02c	7e8c20743cb0a263119c2cc665c08ba2cc1e64d04100f4554479740de58760c2
+fde	0x51d3ca0	0x51d3e30	e7171cbf16021023f5db43a9941e2510ef96243e89590364bb485e5893f76475
+fde	0x5257e30	0x5257fbc	114e5f0bfd794eb1e12bea8c129ef05767216d100b19bd20877a2ec6513b1058
+fde	0x525d5b0	0x525d773	e9c9f5ed9409262d77a9a410e2b5ec0257d04a208971db291b27789a54a2fc97
+fde	0x525da90	0x525dba9	42f04b89ff4dbe142d0c8a77c62be3ad29ac0e512a936b02f77d0ca74d9f3fcc
+fde	0x525e070	0x525e272	ab943ae824c4e084e7676aa6dc7fa99f59e3c131ba25bd12085652d4265cee13
+fde	0x525e6a0	0x525e990	523237d29035a7a0ebc389176cc8e93ee0b5fc3f4e6d08cf7fe1d71a8baf3ef2
+fde	0x525f3f0	0x525f52b	7725d8d2088b1b0734b04d77038b6d2c6648b4cdc3b09a62b407c3331e96d878
+fde	0x5261d90	0x52633b6	099952ec788c3d74b80b011f2ea33f4977fa4181e2356c97ab7458fdd8569005
+fde	0x5644fd0	0x5645ffb	c8a22ed17a94be779ea9b78f34dd23d5734780d055047d2c6fa7a3ec878b007e
+fde	0x57d25e0	0x57d27c8	52a508871479db4dc49c4c162af0caba278e3d36e1a029bceb3a49f3ed98ff57
+fde	0x57d2f80	0x57d329b	2d0888c35ad76496ae435dfe159b7053f3ffe7edd091746e8109a1ca79808f58
+fde	0x58cb880	0x58cb9a9	f7c942591ac1260e55cd22fc6b3f276ca3b52ffaee606159c8ebdbaff00019df
+fde	0x5ca4940	0x5ca4d49	f69929f3441513d73ac7b86fba8a7a303ad434ca39c31eb3e2307ff180bac674
+insn	0x1500c37	6641813f7e2f	cmp word ptr [r15], 0x2f7e	12158
+insn	0x1500c8f	4c8b3582fcfd04	mov r14, qword ptr [rip + 0x4fdfc82]	105777432
+insn	0x1500c96	418b4650	mov eax, dword ptr [r14 + 0x50]	'eax, dword ptr [r14 + 0x50]'
+insn	0x1500c9c	753e	jne 0x1500cdc	22023388
+insn	0x1500c9e	4c89742408	mov qword ptr [rsp + 8], r14	'qword ptr [rsp + 8], r14'
+insn	0x1500cc5	488d35b89df3fe	lea rsi, [rip - 0x10c6248]	b'\xc0\x01/\xc0\x00'
+insn	0x1500d3d	ff15edfbfd04	call qword ptr [rip + 0x4fdfbed]	105777456
+insn	0x1500dda	b800f00000	mov eax, 0xf000	61440
+insn	0x1500de3	3d00800000	cmp eax, 0x8000	32768
+insn	0x48d1169	488d05e7e703fc	lea rax, [rip - 0x3fc1819]	b'root_node_ips'
+insn	0x48d1175	48c74424180d000000	mov qword ptr [rsp + 0x18], 0xd	13
+insn	0x48d154a	488d0513e403fc	lea rax, [rip - 0x3fc1bed]	b'try_new_peers'
+insn	0x48d1556	48c74424180d000000	mov qword ptr [rsp + 0x18], 0xd	13
+insn	0x48d15b0	488d05eed303fc	lea rax, [rip - 0x3fc2c12]	b'chain'
+insn	0x48d15bc	48c744241805000000	mov qword ptr [rsp + 0x18], 5	5
+insn	0x48d1fc3	488d059ad903fc	lea rax, [rip - 0x3fc2666]	b'try_new_peers'
+insn	0x48d1fcf	48c74424180d000000	mov qword ptr [rsp + 0x18], 0xd	13
+insn	0x48d2017	488d0572d903fc	lea rax, [rip - 0x3fc268e]	b'split_client_blocks'
+insn	0x48d2023	48c744241813000000	mov qword ptr [rsp + 0x18], 0x13	19
+insn	0x48d206b	488d05ffd803fc	lea rax, [rip - 0x3fc2701]	b'reserved_peer_ips'
+insn	0x48d2077	48c744241811000000	mov qword ptr [rsp + 0x18], 0x11	17
+insn	0x48d20bf	488d05dfc803fc	lea rax, [rip - 0x3fc3721]	b'chain'
+insn	0x48d20cb	48c744241805000000	mov qword ptr [rsp + 0x18], 5	5
+insn	0x48d2113	488d0568d803fc	lea rax, [rip - 0x3fc2798]	b'n_gossip_peers'
+insn	0x48d211f	48c74424180e000000	mov qword ptr [rsp + 0x18], 0xe	14
+insn	0x48d2164	488d05ecd703fc	lea rax, [rip - 0x3fc2814]	b'root_node_ips'
+insn	0x48d2170	48c74424180d000000	mov qword ptr [rsp + 0x18], 0xd	13
+insn	0x50dbcc7	ff157b4c4001	call qword ptr [rip + 0x1404c7b]	105777480
+insn	0x50dbcdd	ff156d4c4001	call qword ptr [rip + 0x1404c6d]	105777488
+insn	0x50dbd8d	ff15a54b4001	call qword ptr [rip + 0x1404ba5]	105777464
+insn	0x50dbde0	488d15230584fb	lea rdx, [rip - 0x47bfadd]	b'rmp'
+insn	0x50dbde7	b903000000	mov ecx, 3	3
+insn	0x50dbdec	e8af3e4cfc	call 0x159fca0	22674592
+insn	0x50dbdf3	7438	je 0x50dbe2d	84786733
+insn	0x50dbe04	ff15ae4b4001	call qword ptr [rip + 0x1404bae]	105777592
+insn	0x50dbe3c	ff157e4b4001	call qword ptr [rip + 0x1404b7e]	105777600
+insn	0x50dbec3	e868bf1700	call 0x5257e30	86343216
+insn	0x50dbf55	c684248400000000	mov byte ptr [rsp + 0x84], 0	0
+insn	0x50dbf5d	c684248000000001	mov byte ptr [rsp + 0x80], 1	1
+insn	0x50dbf65	66c78424820000002000	mov word ptr [rsp + 0x82], 0x20	32
+insn	0x50dbf7b	e800437fff	call 0x48d0280	76350080
+insn	0x50dbf89	7528	jne 0x50dbfb3	84787123
+insn	0x51d3cf3	410fca	bswap r10d	'r10d'
+insn	0x51d3cf6	410fcb	bswap r11d	'r11d'
+insn	0x51d3cf9	4539da	cmp r10d, r11d	'r10d, r11d'
+insn	0x5257e79	e8129f0000	call 0x5261d90	86384016
+insn	0x5257ed7	48be0026000001000000	movabs rsi, 0x100002600	4294977024
+insn	0x525d685	663b0574cb6dfb	cmp ax, word ptr [rip - 0x492348c]	b'Ip'
+insn	0x525db42	663b0db7c66dfb	cmp cx, word ptr [rip - 0x4923949]	b'Ip'
+insn	0x525e131	e84ad76600	call 0x58cb880	93108352
+insn	0x525e7bc	e82f0c0000	call 0x525f3f0	86373360
+insn	0x525e7cf	e8cc54f7ff	call 0x51d3ca0	85802144
+insn	0x525f4c4	e8e7d741fc	call 0x167ccb0	23579824
+insn	0x5262925	488d0535da6bfb	lea rax, [rip - 0x49425cb]	b'root_node_ips'
+insn	0x5262931	48c74424200d000000	mov qword ptr [rsp + 0x20], 0xd	13
+insn	0x5262a6c	488d05fbd86bfb	lea rax, [rip - 0x4942705]	b'try_new_peers'
+insn	0x5262a78	48c74424200d000000	mov qword ptr [rsp + 0x20], 0xd	13
+insn	0x5262b3c	488d0579d66bfb	lea rax, [rip - 0x4942987]	b'chain'
+insn	0x5262b48	48c744242005000000	mov qword ptr [rsp + 0x20], 5	5
+insn	0x5262bee	80bc24f000000000	cmp byte ptr [rsp + 0xf0], 0	0
+insn	0x5262bf6	ba00000000	mov edx, 0	0
+insn	0x5262bfb	be00000000	mov esi, 0	0
+insn	0x5262c1a	4883ff02	cmp rdi, 2	2
+insn	0x5262c1e	480f45cf	cmovne rcx, rdi	'rcx, rdi'
+insn	0x5262c28	4180e101	and r9b, 1	1
+insn	0x5262f32	488d0542d46bfb	lea rax, [rip - 0x4942bbe]	b'reserved_peer_ips'
+insn	0x5262f3e	48c744242011000000	mov qword ptr [rsp + 0x20], 0x11	17
+insn	0x5262f98	488d051dd26bfb	lea rax, [rip - 0x4942de3]	b'chain'
+insn	0x5262fa4	48c744242005000000	mov qword ptr [rsp + 0x20], 5	5
+insn	0x5262fe3	488d0577d36bfb	lea rax, [rip - 0x4942c89]	b'root_node_ips'
+insn	0x5262fef	48c74424200d000000	mov qword ptr [rsp + 0x20], 0xd	13
+insn	0x526302e	488d0557d36bfb	lea rax, [rip - 0x4942ca9]	b'n_gossip_peers'
+insn	0x526303a	48c74424200e000000	mov qword ptr [rsp + 0x20], 0xe	14
+insn	0x5263079	488d051ad36bfb	lea rax, [rip - 0x4942ce6]	b'split_client_blocks'
+insn	0x5263085	48c744242013000000	mov qword ptr [rsp + 0x20], 0x13	19
+insn	0x52630c4	488d05a3d26bfb	lea rax, [rip - 0x4942d5d]	b'try_new_peers'
+insn	0x52630d0	48c74424200d000000	mov qword ptr [rsp + 0x20], 0xd	13
+insn	0x5645019	0f100546582efb	movups xmm0, xmmword ptr [rip - 0x4d1a7ba]	b'ssip_config.json'
+insn	0x5645024	0f100530582efb	movups xmm0, xmmword ptr [rip - 0x4d1a7d0]	b'override_gossip_'
+insn	0x564502e	be1b000000	mov esi, 0x1b	27
+insn	0x5645036	ff1514b9e900	call qword ptr [rip + 0xe9b914]	105777488
+insn	0x5645052	0f843c040000	je 0x5645494	90461332
+insn	0x56450c3	e818d51800	call 0x57d25e0	92087776
+insn	0x5645c56	403aac2472010000	cmp bpl, byte ptr [rsp + 0x172]	'bpl, byte ptr [rsp + 0x172]'
+insn	0x5645c5e	0f85f8000000	jne 0x5645d5c	90463580
+insn	0x5645d74	ff154e17ea00	call qword ptr [rip + 0xea174e]	105805000
+insn	0x5645dce	488d3d88492efb	lea rdi, [rip - 0x4d1b678]	b'assertion failed: !res.read().root_node_ips.is_empty()'
+insn	0x57d260d	ff15fde3d000	call qword ptr [rip + 0xd0e3fd]	105777680
+insn	0x57d263d	e86e9690ff	call 0x50dbcb0	84786352
+insn	0x57d304d	e85e8c90ff	call 0x50dbcb0	84786352
+insn	0x58cb8d5	468924ab	mov dword ptr [rbx + r13*4], r12d	'dword ptr [rbx + r13*4], r12d'
+insn	0x58cb902	e8095c1e00	call 0x5ab1510	95098128
+insn	0x5ca4c25	ff157db08300	call qword ptr [rip + 0x83b07d]	105774248
+relative	0x64dfca8	0x16815e0
+relative	0x64e0918	0x64f06c0
+relative	0x64e0930	0x5c9c810
+relative	0x64e0938	0x5cab560
+relative	0x64e0948	0x1500c10
+relative	0x64e0950	0x1500d20
+relative	0x64e09b8	0x5ca4d50
+relative	0x64e09c0	0x5ca4940
+relative	0x64e0a10	0x15027d0
+relative	0x64e74c8	0x5a5d3b7
+rejected	0x50dbdf3	7538
+rejected	0x50dbf65	66c78424820000002100
+rejected	0x50dbdec	e8a73e4cfc
+rejected	0x5257ed7	48be0126000001000000
+rejected	0x5262931	48c74424200c000000
+rejected	0x5645c5e	0f84f8000000
+rejected	0x525e7cf	e8ce54f7ff
+rejected	0x1500c37	6641813f7e2e
+rejected	0x1500c8f	4c8b358afcfd04

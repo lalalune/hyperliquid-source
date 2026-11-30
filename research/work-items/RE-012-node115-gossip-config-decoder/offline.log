@@ -1,0 +1,149 @@
+RE-012 local Linux x86-64 evidence
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+Original CLI regression, source base 08dc1e31e365a1631eb4cec79e651b3040abba67.
+git archive 08dc1e31e365a1631eb4cec79e651b3040abba67 src rust-toolchain.toml | tar -x -C work/gossip-grammar/baseline
+cp src/hl-node/tests/gossip_override.rs work/gossip-grammar/baseline/src/hl-node/tests/
+cargo +1.95.0 test --locked --offline --release --manifest-path work/gossip-grammar/baseline/src/hl-node/Cargo.toml --test gossip_override
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... FAILED
+assertion `left == right` failed
+  left: Some(0)
+ right: Some(4)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Fixed source, registry-free compilation of both Cargo roots.
+CARGO_HOME=$PWD/work/gossip-grammar/empty-registry
+CARGO_TARGET_DIR=$PWD/work/gossip-grammar/cold-target
+RUSTC and RUSTDOC selected from the installed 1.95.0 toolchain.
+The registry directory contained CACHEDIR.TAG and no archives, index or extracted packages.
+
+cargo +1.95.0 test --locked --offline --release --manifest-path src/node-runtime/Cargo.toml
+running 2 tests
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test local_abci_state_matches_exact_node115_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test map_sequence_and_binary_project_the_same_fields ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test file_routes_and_retries_use_real_decoders ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test emits_named_replica_envelope_and_shares_the_encoded_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test cli_parsing_and_node115_validators ... ok
+test gossip_config_reload_firewall_and_restart_backoff ... ok
+test node_port_exact_mapping_and_compression_exemption ... ok
+test loopback_peer_discovery_and_block_sync_over_net_utils ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --locked --offline --release --manifest-path src/hl-node/Cargo.toml
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test latest_local_restore_skips_directory_named_like_checkpoint_payload ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+running 6 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test root_help_and_unknown_help_targets_stay_separate ... ok
+test both_help_forms_select_each_of_the_fourteen_commands ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 10 tests
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-012-node115-gossip-config-decoder/verify.py --archives <local-cargo-archive-directory>
+17 FDEs, 93 instructions, 10 relocations, 9 decoded corruption controls
+16 vendored packages, 600 upstream files verified
+616 vendored Git blobs equal the verified working files byte for byte
+
+Existing Python regression tests, with make fde-index run first.
+test_hl_node_workspace_115.py
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_manifest_is_offline_zero_external_deps_with_overflow_checks) ... ok
+test_cli_covers_all_14_node115_subcommands (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cli_covers_all_14_node115_subcommands) ... ok
+test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_dockerfile_is_pinned_linux_amd64_source_build_and_unprivileged) ... ok
+Ran 4 tests in 0.006s
+OK
+test_node_runtime_115.py, test_node115_gossip_reload.py, test_node115_gossip_reload_callsite_census.py
+test_all_21_node_runtime_source_paths (test_node_runtime_115.TestNodeRuntime115.test_all_21_node_runtime_source_paths) ... ok
+test_all_7_node_port_jump_table_arms_and_ports (test_node_runtime_115.TestNodeRuntime115.test_all_7_node_port_jump_table_arms_and_ports) ... ok
+test_artifact_digest_pinned (test_node_runtime_115.TestNodeRuntime115.test_artifact_digest_pinned) ... ok
+test_packet_manifest_valid (test_node_runtime_115.TestNodeRuntime115.test_packet_manifest_valid) ... ok
+test_rodata_cli_config_and_build_stamp_anchors (test_node_runtime_115.TestNodeRuntime115.test_rodata_cli_config_and_build_stamp_anchors) ... ok
+Ran 5 tests in 0.250s
+OK
+test_actual_instruction_corruptions_change_routes (test_node115_gossip_reload.GossipReload115.test_actual_instruction_corruptions_change_routes) ... ok
+test_error_payload_metadata_store_order_is_byte_bound (test_node115_gossip_reload.GossipReload115.test_error_payload_metadata_store_order_is_byte_bound) ... ok
+test_frozen_corpus_and_no_fabricated_input (test_node115_gossip_reload.GossipReload115.test_frozen_corpus_and_no_fabricated_input) ... ok
+test_indirect_and_dynamic_call_closure (test_node115_gossip_reload.GossipReload115.test_indirect_and_dynamic_call_closure) ... ok
+test_owner_and_real_source_callers (test_node115_gossip_reload.GossipReload115.test_owner_and_real_source_callers) ... ok
+Ran 5 tests in 2.708s
+OK
+test_call_encoding_mutation_is_rejected_by_target_pin (test_node115_gossip_reload_callsite_census.GossipReloadCallsiteCensusTests.test_call_encoding_mutation_is_rejected_by_target_pin) ... ok
+test_target_wide_census_and_relocation (test_node115_gossip_reload_callsite_census.GossipReloadCallsiteCensusTests.test_target_wide_census_and_relocation) ... ok
+Ran 2 tests in 1.852s
+OK
+
+python3 -B tests/test_node115_gossip_config_decoder.py -v
+Ran 2 tests in 46.916s
+OK

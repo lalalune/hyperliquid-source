@@ -8,6 +8,9 @@ use std::{fs, os::unix::fs::MetadataExt, path::Path};
 use crate::cli::Chain;
 use crate::error::NodeError;
 
+mod file;
+pub use file::{GossipConfigFile, RootNodeIp};
+
 /// Override config filename observed at `.rodata 0x92a85b`.
 pub const OVERRIDE_GOSSIP_CONFIG_FILENAME: &str = "override_gossip_config.json";
 
@@ -69,6 +72,13 @@ fn file_mtime_stamp(seconds: i64, nanos: i64) -> Option<[u32; 3]> {
     Some([time.packed_date, time.secs_of_day, 0])
 }
 
+#[cfg(unix)]
+fn metadata_stamp(path: &Path, metadata: &fs::Metadata) -> Result<[u32; 3], NodeError> {
+    file_mtime_stamp(metadata.mtime(), metadata.mtime_nsec()).ok_or_else(|| {
+        NodeError::Config(format!("invalid modification time for {}", path.display()))
+    })
+}
+
 /// Hot-reloadable gossip config holder gated by node #115's metadata stamp check.
 #[derive(Clone, Debug)]
 pub struct GossipConfigReloader {
@@ -93,6 +103,32 @@ impl GossipConfigReloader {
         self.cached_stamp
     }
 
+    /// Load the regular override file from the working directory when no roots were supplied.
+    #[cfg(unix)]
+    pub fn from_startup_override(
+        directory: &Path,
+        chain: Chain,
+    ) -> Result<Option<Self>, NodeError> {
+        let path = directory.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+        let Ok(metadata) = fs::metadata(&path) else {
+            return Ok(None);
+        };
+        if !metadata.is_file() {
+            return Ok(None);
+        }
+        let stamp = metadata_stamp(&path, &metadata)?;
+        let file = GossipConfigFile::read_resolved(&path)?;
+        if file.chain != chain {
+            return Err(NodeError::Config(format!(
+                "{} specifies chain {}, expected {}",
+                path.display(),
+                file.chain.as_str(),
+                chain.as_str()
+            )));
+        }
+        Self::new(file.into_runtime()?, stamp).map(Some)
+    }
+
     /// Apply `candidate` only if `metadata_gate_opens(stamp, cached_stamp)` is true
     /// and `candidate.validate()` succeeds. Returns `Ok(true)` if reloaded.
     pub fn try_reload(
@@ -113,10 +149,17 @@ impl GossipConfigReloader {
     ) -> Result<bool, NodeError> {
         let metadata = fs::metadata(path)
             .map_err(|err| NodeError::Config(format!("metadata for {}: {err}", path.display())))?;
-        let stamp = file_mtime_stamp(metadata.mtime(), metadata.mtime_nsec()).ok_or_else(|| {
-            NodeError::Config(format!("invalid modification time for {}", path.display()))
-        })?;
+        let stamp = metadata_stamp(path, &metadata)?;
         self.try_reload_with(stamp, || load(path))
+    }
+
+    /// Reload the native gossip configuration file, including its extension-selected decoder.
+    #[cfg(unix)]
+    pub fn try_reload_file(&mut self, path: &Path) -> Result<bool, NodeError> {
+        let path = file::resolve_path(path);
+        self.try_reload_from_path(&path, |resolved| {
+            GossipConfigFile::read_resolved(resolved)?.into_runtime()
+        })
     }
 
     fn try_reload_with(
