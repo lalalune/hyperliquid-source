@@ -1,0 +1,42 @@
+5db0956:	0f 29 84 24 b0 00 00 00 	movaps XMMWORD PTR [rsp+0xb0],xmm0
+5db095e:	e8 6d 5d 00 00       	call   5db66d0
+5db0963:	80 7c 24 30 00       	cmp    BYTE PTR [rsp+0x30],0x0
+5db0981:	48 8b 54 24 70       	mov    rdx,QWORD PTR [rsp+0x70]
+5db0986:	48 3b 50 08          	cmp    rdx,QWORD PTR [rax+0x8]
+5db098a:	0f 85 a0 00 00 00    	jne    5db0a30
+5db0990:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+5db0995:	48 39 44 24 78       	cmp    QWORD PTR [rsp+0x78],rax
+5db099a:	0f 85 48 02 00 00    	jne    5db0be8
+5db09be:	48 89 ac 24 90 00 00 00 	mov    QWORD PTR [rsp+0x90],rbp
+5db09c6:	e8 d5 00 64 00       	call   63f0aa0 <memcmp@plt>
+5db09cb:	48 8b 14 24          	mov    rdx,QWORD PTR [rsp]
+5db09ef:	48 89 84 24 a8 00 00 00 	mov    QWORD PTR [rsp+0xa8],rax
+5db09f7:	e8 f4 5d 00 00       	call   5db67f0
+5db09fc:	80 7c 24 30 00       	cmp    BYTE PTR [rsp+0x30],0x0
+5e11df4:	4c 89 e6             	mov    rsi,r12
+5e11df7:	e8 44 b7 3a 00       	call   61bd540
+5e11dfc:	48 89 c7             	mov    rdi,rax
+5e11e1c:	4c 89 e6             	mov    rsi,r12
+5e11e1f:	e8 1c b7 3a 00       	call   61bd540
+5e11e24:	48 85 c0             	test   rax,rax
+5e11e29:	49 29 c4             	sub    r12,rax
+5e11e2c:	49 83 fc 01          	cmp    r12,0x1
+5e11e30:	0f 84 6d 04 00 00    	je     5e122a3
+5db66ed:	31 c0                	xor    eax,eax
+5db66ef:	48 83 f9 20          	cmp    rcx,0x20
+5db66f3:	74 6b                	je     5db6760
+5db676d:	48 89 de             	mov    rsi,rbx
+5db6770:	e8 7b be 40 00       	call   61c25f0
+5db6775:	48 8b 13             	mov    rdx,QWORD PTR [rbx]
+5db6818:	31 c0                	xor    eax,eax
+5db681a:	e8 d1 bd 40 00       	call   61c25f0
+5db681f:	48 8b 53 38          	mov    rdx,QWORD PTR [rbx+0x38]
+5db6827:	89 c7                	mov    edi,eax
+5db6829:	e8 c2 bd 40 00       	call   61c25f0
+5db682e:	c1 c8 0f             	ror    eax,0xf
+5db648d:	48 89 de             	mov    rsi,rbx
+5db6490:	e8 5b c1 40 00       	call   61c25f0
+5db6495:	48 8b 53 04          	mov    rdx,QWORD PTR [rbx+0x4]
+5db64b4:	41 89 54 24 18       	mov    DWORD PTR [r12+0x18],edx
+5db64b9:	81 f9 37 8f 24 00    	cmp    ecx,0x248f37
+5db64bf:	75 2f                	jne    5db64f0
