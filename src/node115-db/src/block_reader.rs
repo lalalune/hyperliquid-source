@@ -22,6 +22,8 @@ pub enum BlockReadError {
     },
 }
 
+pub mod index_policy;
+
 /// Offline slice-backed reader using the exact node #115 `BlockHandle` wire codec.
 #[derive(Clone, Copy, Debug)]
 pub struct OfflineBlockReader<'a> {
