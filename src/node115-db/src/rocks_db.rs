@@ -54,6 +54,8 @@ pub const EVM_STATE_COLUMN_FAMILIES: [&str; 4] = [
     "EvmStateStorage",
 ];
 
+pub mod persisted_layout;
+
 /// On-disk RocksDB shard identity proven in `0x5a007c0` (`Exchange`/`Rpc`) and `0x44699c0` (`EvmState`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub enum RocksDbShard {
