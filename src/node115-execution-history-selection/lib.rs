@@ -66,6 +66,41 @@ fn select<const N: usize>(
     Ok(selected)
 }
 
+/// Flat storage for a history in the selected execution producer.
+pub struct FlatHistory<'a, const WIDTH: usize> {
+    pub slots: &'a [[u8; WIDTH]],
+    pub head: usize,
+    pub len: usize,
+}
+
+/// Project the two observable owner words after the selected producer returns normally.
+/// The previous words at +0x2d0 and +0x2d8 are also the two exclusive cutoffs.
+/// Empty selections preserve the corresponding word.
+pub fn advance_owner_words(
+    previous: [u64; 2],
+    first: FlatHistory<'_, 32>,
+    second: FlatHistory<'_, 80>,
+) -> Result<[u64; 2], InvalidRing> {
+    let short = select32(first.slots, first.head, first.len, Some(previous[0]))?;
+    let wide = select80(second.slots, second.head, second.len, Some(previous[1]))?;
+    Ok([
+        largest_admitted_word(first.slots, short, previous[0]),
+        largest_admitted_word(second.slots, wide, previous[1]),
+    ])
+}
+
+fn largest_admitted_word<const WIDTH: usize>(
+    slots: &[[u8; WIDTH]],
+    members: Vec<usize>,
+    previous: u64,
+) -> u64 {
+    members
+        .into_iter()
+        .map(|index| u64::from_le_bytes(slots[index][..8].try_into().unwrap()))
+        .max()
+        .unwrap_or(previous)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
