@@ -1,0 +1,28 @@
+6129c62:	0f 86 ff 00 00 00    	jbe    6129d67
+6129c68:	ba 04 00 00 00       	mov    edx,0x4
+6129c6d:	48 8d 74 24 10       	lea    rsi,[rsp+0x10]
+6129c75:	48 83 c5 01          	add    rbp,0x1
+6129c79:	e8 c2 72 2c 00       	call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+6129c7e:	48 8b 53 28          	mov    rdx,QWORD PTR [rbx+0x28]
+6129c9d:	89 c6                	mov    esi,eax
+6129c9f:	e8 ec 31 00 00       	call   612ce90
+6129ca4:	89 44 24 14          	mov    DWORD PTR [rsp+0x14],eax
+6129cba:	0f 86 a7 00 00 00    	jbe    6129d67
+6129cc0:	ba 04 00 00 00       	mov    edx,0x4
+6129cc5:	48 8d 74 24 14       	lea    rsi,[rsp+0x14]
+6129cca:	4c 89 e7             	mov    rdi,r12
+6129ccd:	e8 6e 72 2c 00       	call   63f0f40 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_appendEPKcm@plt>
+6129cd2:	c6 43 4c 01          	mov    BYTE PTR [rbx+0x4c],0x1
+6129cd6:	48 8b 53 10          	mov    rdx,QWORD PTR [rbx+0x10]
+60fbf36:	48 89 de             	mov    rsi,rbx
+60fbf39:	e8 b2 15 0c 00       	call   61bd4f0
+60fbf3e:	48 89 c7             	mov    rdi,rax
+60fbf5b:	48 89 de             	mov    rsi,rbx
+60fbf5e:	e8 8d 15 0c 00       	call   61bd4f0
+60fbf63:	48 89 c7             	mov    rdi,rax
+60fbf7e:	48 8d 54 24 14       	lea    rdx,[rsp+0x14]
+60fbf83:	e8 68 15 0c 00       	call   61bd4f0
+60fbf88:	48 89 c3             	mov    rbx,rax
+60fbf94:	41 89 d4             	mov    r12d,edx
+60fbf97:	4c 39 65 58          	cmp    QWORD PTR [rbp+0x58],r12
+60fbf9b:	73 20                	jae    60fbfbd
