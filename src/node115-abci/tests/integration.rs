@@ -998,3 +998,26 @@ fn first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard(
     assert_eq!(report.engine_report.height, 10_000);
     assert_eq!(report.engine_report.round, 501);
 }
+
+#[test]
+fn invalid_vote_rejects_block_before_state_or_vote_mutation() {
+    use node115_abci::checkpoint_replay_fixture::BlockAdmissionError;
+    let dir = unique_tmp("invalid-vote-preflight");
+    fs::create_dir_all(dir.join("9999")).unwrap();
+    fs::write(dir.join("9999/CHECKPOINT_COMPLETE"), b"").unwrap();
+    let restored = restore_checkpoint(&dir, 9999, 9999, 500, 4).unwrap();
+    let mut engine = AbciEngine::new(AbciState::new(restored, 0, None));
+    let (support, registry, ctx) = sample_support_and_registry();
+    let valid = ExternalDigestVote { action_tag: ACTION_TAG_ABCI_DIGEST_VOTE, height: 100,
+        digest: [1; 32], voter_32: Some(([0x11; 32], true)), voter_20: None };
+    let invalid = ExternalDigestVote { action_tag: 0, ..valid.clone() };
+    let block = EngineBlock { prev_round: 500, new_round: 501, expected_loader_seq: 5,
+        expected_copied_round: 500, external_votes: vec![valid, invalid],
+        timer_eligible_heights: vec![], synthetic_local_root: None };
+    let result = engine.apply_block(&block, &support, &registry, ctx, |_, _| 0);
+    assert!(matches!(result, Err(BlockAdmissionError::InvalidActionTag { tag: 0 })));
+    assert_eq!(engine.state.height(), 9999);
+    assert_eq!(engine.state.round(), 500);
+    assert!(engine.tracker.snapshot.is_empty());
+    fs::remove_dir_all(dir).unwrap();
+}

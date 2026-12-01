@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use node115_abci_checkpoint_replay_fixture::{
-    BlockAdmissionError, DEFAULT_ROOT_CADENCE_MODULUS, ExternalDigestVote, RootProvenance,
+    ACTION_TAG_ABCI_DIGEST_VOTE, BlockAdmissionError, DEFAULT_ROOT_CADENCE_MODULUS, ExternalDigestVote, RootProvenance,
     RootSelectorCell, SelectorTrace, SupportContext, select_root_impl,
 };
 pub use node115_chain_name_codec::ChainName;
@@ -207,6 +207,10 @@ impl AbciEngine {
             });
         }
         self.validate_replay_pair(block)?;
+        // Reject invalid offline input before mutating state or recording prior votes.
+        if let Some(vote) = block.external_votes.iter().find(|vote| vote.action_tag != ACTION_TAG_ABCI_DIGEST_VOTE) {
+            return Err(BlockAdmissionError::InvalidActionTag { tag: vote.action_tag });
+        }
 
         // 1. Advance height H -> H+1 and round (`0x54838d3..0x54838f1`)
         self.state.advance_block(block.new_round);
