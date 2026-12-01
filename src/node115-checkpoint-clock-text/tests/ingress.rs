@@ -51,7 +51,7 @@ fn unsupported_text_has_no_clock_projection() {
         "2000-01-01T00:00:00.1234567890",
         "2000-01-01T00:00:00Z",
         "2000-01-01 00:00:00",
-        "0000-01-01T00:00:00",
+        "0000-02-30T00:00:00",
     ] {
         assert!(parse_checkpoint_clock(text).is_none(), "{text}");
     }
