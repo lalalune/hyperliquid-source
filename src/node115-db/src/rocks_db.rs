@@ -109,6 +109,8 @@ impl RocksDbShard {
     }
 }
 
+pub mod manifest_tables;
+
 /// Binary-grounded open option profile for a node #115 RocksDB shard.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct RocksDbShardProfile {
