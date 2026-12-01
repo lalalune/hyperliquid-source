@@ -87,3 +87,26 @@ fn restored_root_outside_cadence_does_not_enter_selector() {
     );
     assert!(engine.local_raw_history.is_empty());
 }
+
+#[test]
+fn computed_line_uses_the_hashed_rows_in_stored_order() {
+    let mut engine = engine_at(10_000, 73);
+    let mut leaf = [0u8; 32];
+    leaf[31] = 0xaf;
+    let rows = [
+        ReductionRow { index: 300, value: ReductionNode::Nested(vec![]) },
+        ReductionRow { index: 2, value: ReductionNode::Leaf(leaf) },
+    ];
+    let bytes = b"\x92\x92\xcd\x01\x2c\x90\x92\x02\xd9\x420x00000000000000000000000000000000000000000000000000000000000000af";
+    let expected = blake3_hash(bytes);
+    let (report, line) = engine.record_restored_root_with_line(&rows, |_, _| 0)
+        .unwrap().unwrap();
+    assert_eq!(report.digest, expected);
+    let hex: String = expected.iter().map(|byte| format!("{byte:02x}")).collect();
+    assert_eq!(line, format!(
+        "{{\"height\":10000,\"abci_digest\":\"0x{hex}\",\"exchange_abci_hash\":[[300,[]],[2,\"0x00000000000000000000000000000000000000000000000000000000000000af\"]]}}\n"
+    ));
+    let mut off_cadence = engine_at(1, 73);
+    assert!(off_cadence.record_restored_root_with_line(&rows, |_, _| panic!("unexpected selector"))
+        .unwrap().is_none());
+}

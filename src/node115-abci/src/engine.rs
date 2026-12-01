@@ -300,6 +300,23 @@ impl AbciEngine {
         }))
     }
 
+    /// Record a restored indexed tree and return its computed abci_hashes line
+    /// when the cadence gate admits it. Formatting borrows the hash input so a
+    /// different exchange tree cannot be attached to this result.
+    pub fn record_restored_root_with_line<F>(
+        &mut self,
+        rows: &[ReductionRow],
+        fallback_cpuid: F,
+    ) -> Result<Option<(RestoredRootReport, String)>, RestoredRootError>
+    where
+        F: FnMut(&mut RootSelectorCell, usize) -> u64,
+    {
+        Ok(self.record_restored_root(rows, fallback_cpuid)?.map(|report| {
+            let line = crate::abci_hash::computed_hash_line(report.height, &report.digest, rows);
+            (report, line)
+        }))
+    }
+
     fn select_and_record_root<F>(
         &mut self,
         height: u64,
