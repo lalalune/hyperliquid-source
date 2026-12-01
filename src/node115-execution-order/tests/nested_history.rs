@@ -1,0 +1,51 @@
+use node115_execution_order::{compare_keys, nested_history::*, Key};
+use std::collections::BTreeMap;
+fn node(parent: u64, edge: u16, keys: &[Key], children: &[u64]) -> Vec<u8> {
+    let mut out = vec![0; 0xe8 + 8 * children.len()];
+    out[..8].copy_from_slice(&parent.to_le_bytes());
+    out[0xe4..0xe6].copy_from_slice(&edge.to_le_bytes());
+    out[0xe6..0xe8].copy_from_slice(&(keys.len() as u16).to_le_bytes());
+    for (i, k) in keys.iter().enumerate() {
+        out[8 + 20 * i..28 + 20 * i].copy_from_slice(k);
+    }
+    for (i, c) in children.iter().enumerate() {
+        out[0xe8 + 8 * i..0xf0 + 8 * i].copy_from_slice(&c.to_le_bytes());
+    }
+    out
+}
+fn key(n: u8) -> Key {
+    let mut k = [0x80; 20];
+    k[19] = n;
+    k
+}
+#[test]
+fn projects_twenty_keys_including_an_internal_separator() {
+    let all: Vec<_> = (0..20).map(key).collect();
+    let root = node(0, 0, &all[9..10], &[2, 3]);
+    let a = node(1, 0, &all[..9], &[]);
+    let b = node(1, 1, &all[10..], &[]);
+    let nodes = BTreeMap::from([(1, root.as_slice()), (2, a.as_slice()), (3, b.as_slice())]);
+    let result = nested_history_keys(&nodes, 1, 1, 20).unwrap();
+    assert_eq!(result, all);
+    assert!(compare_keys(&result, &all[..19]).is_gt());
+    assert_eq!(
+        nested_history_keys(&nodes, 1, 1, 19),
+        Err(KeyProjectionError::CountMismatch)
+    );
+    assert_eq!(
+        nested_history_keys(&nodes, 1, 1, 21),
+        Err(KeyProjectionError::LongSortRequired)
+    );
+}
+#[test]
+fn short_sort_keeps_distinct_twentieth_bytes_and_compacts_exact_duplicates() {
+    let bytes = node(0, 0, &[key(200), key(1), key(1), key(190)], &[]);
+    let map = BTreeMap::from([(1, bytes.as_slice())]);
+    assert_eq!(
+        nested_history_keys(&map, 1, 0, 4).unwrap(),
+        [key(1), key(190), key(200)]
+    );
+    assert!(nested_history_keys(&BTreeMap::new(), 0, 0, 0)
+        .unwrap()
+        .is_empty());
+}
