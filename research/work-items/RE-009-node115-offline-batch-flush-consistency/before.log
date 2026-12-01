@@ -1,0 +1,25 @@
+   Compiling node115-replica-end-height v0.1.0 (/Users/a1/Documents/Codex/2026-10-31/ni-x/work/hyperliquid-source/src/node115-replica-end-height)
+   Compiling node115-db v0.1.0 (/Users/a1/Documents/Codex/2026-10-31/ni-x/work/hyperliquid-source/src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.60s
+     Running tests/batch_flush_failure.rs (src/node115-db/target/debug/deps/batch_flush_failure-f8bcbb0c6fd8e38b)
+
+running 1 test
+test failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... FAILED
+
+failures:
+
+---- failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes stdout ----
+
+thread 'failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes' (214095733) panicked at tests/batch_flush_failure.rs:23:5:
+assertion `left == right` failed: failed flush must not leave unpersisted updates in memory
+  left: ([110, 101, 119, 45, 97], [110, 101, 119, 45, 98])
+ right: ([110, 101, 119, 45, 97], [111, 108, 100, 45, 98])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test batch_flush_failure`
