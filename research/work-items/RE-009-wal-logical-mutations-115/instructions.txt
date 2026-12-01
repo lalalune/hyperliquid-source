@@ -1,0 +1,34 @@
+5fbab1f:	4c 8b 74 24 68       	mov    r14,QWORD PTR [rsp+0x68]
+5fbab24:	0f b6 12             	movzx  edx,BYTE PTR [rdx]
+5fbab27:	88 10                	mov    BYTE PTR [rax],dl
+5fbab32:	c7 01 00 00 00 00    	mov    DWORD PTR [rcx],0x0
+5fbab38:	80 38 17             	cmp    BYTE PTR [rax],0x17
+5fbab3b:	0f 87 6f 03 00 00    	ja     5fbaeb0
+5fbab41:	0f b6 00             	movzx  eax,BYTE PTR [rax]
+5fbab44:	48 8d 15 5d 71 9b fa 	lea    rdx,[rip+0xfffffffffa9b715d]        # 971ca8
+5fbab55:	48 01 d0             	add    rax,rdx
+5fbab58:	3e ff e0             	notrack jmp rax
+5fbab5b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+5fbac35:	e8 36 4a 21 00       	call   61cf670
+5fbac3a:	e9 66 ff ff ff       	jmp    5fbaba5
+5fbac3f:	90                   	nop
+5fbac82:	48 c7 44 24 08 18 00 00 00 	mov    QWORD PTR [rsp+0x8],0x18
+5fbac8b:	eb 93                	jmp    5fbac20
+5fbac8d:	0f 1f 00             	nop    DWORD PTR [rax]
+5fbb089:	31 c0                	xor    eax,eax
+5fbb08b:	4c 39 c1             	cmp    rcx,r8
+5fbb08e:	4c 89 c0             	mov    rax,r8
+5fbb091:	48 0f 43 c1          	cmovae rax,rcx
+5fbb095:	49 39 c6             	cmp    r14,rax
+5fbb098:	0f 92 c0             	setb   al
+5fbb09b:	49 39 c8             	cmp    r8,rcx
+5fbb09e:	0f 92 c2             	setb   dl
+5fbb0d5:	48 c7 45 a8 24 00 00 00 	mov    QWORD PTR [rbp-0x58],0x24
+5fbb0dd:	e8 8e 45 21 00       	call   61cf670
+5fbb0e2:	48 8b 45 c8          	mov    rax,QWORD PTR [rbp-0x38]
+5fbb1f2:	49 c7 44 24 08 00 00 00 00 	mov    QWORD PTR [r12+0x8],0x0
+5fbb1fb:	e8 b0 bf ff ff       	call   5fb71b0
+5fbb200:	48 8b 7d 88          	mov    rdi,QWORD PTR [rbp-0x78]
+5fbb207:	0f 84 d5 fe ff ff    	je     5fbb0e2
+5fbb20d:	e8 ae 5b 43 00       	call   63f0dc0 <_ZdaPv@plt>
+5fbb212:	e9 cb fe ff ff       	jmp    5fbb0e2
