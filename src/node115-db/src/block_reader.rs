@@ -83,6 +83,8 @@ impl<'a> OfflineBlockReader<'a> {
     }
 }
 
+pub mod block_contents;
+
 /// Offline height-indexed block store modeling `BlockReader::block` (`0x2a191e0`)
 /// and `BlockReader::range_query_inclusive` (`0x2a0acc0`).
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
