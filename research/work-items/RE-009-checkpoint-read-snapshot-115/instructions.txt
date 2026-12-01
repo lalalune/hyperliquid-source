@@ -1,0 +1,15 @@
+5d54778:	48 c7 43 38 ff ff ff ff 	mov    QWORD PTR [rbx+0x38],0xffffffffffffffff
+5d54780:	48 89 43 30          	mov    QWORD PTR [rbx+0x30],rax
+5d54784:	48 8b 85 f8 11 00 00 	mov    rax,QWORD PTR [rbp+0x11f8]
+5d5478f:	66 48 0f 6e c0       	movq   xmm0,rax
+5d54794:	48 89 53 28          	mov    QWORD PTR [rbx+0x28],rdx
+5d54798:	66 0f 6c c1          	punpcklqdq xmm0,xmm1
+5d5479c:	0f 11 43 18          	movups XMMWORD PTR [rbx+0x18],xmm0
+5d547a0:	48 89 58 20          	mov    QWORD PTR [rax+0x20],rbx
+5d547a4:	48 8b 43 20          	mov    rax,QWORD PTR [rbx+0x20]
+5d54848:	4c 89 f7             	mov    rdi,r14
+5d5484b:	e8 a0 0a 38 00       	call   60d52f0
+5d54850:	e9 68 ff ff ff       	jmp    5d547bd
+5d54868:	4c 89 f7             	mov    rdi,r14
+5d5486b:	e8 80 0a 38 00       	call   60d52f0
+5d54870:	eb a0                	jmp    5d54812
