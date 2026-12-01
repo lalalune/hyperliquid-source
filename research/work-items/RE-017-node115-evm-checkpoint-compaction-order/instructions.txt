@@ -1,0 +1,52 @@
+5d3473e:	48 8b 3e             	mov    rdi,QWORD PTR [rsi]
+5d34741:	4c 8b 8f 30 02 00 00 	mov    r9,QWORD PTR [rdi+0x230]
+5d34748:	48 85 c9             	test   rcx,rcx
+5d3474b:	74 0f                	je     5d3475c
+5d34757:	48 8d 4c 24 10       	lea    rcx,[rsp+0x10]
+5d3475c:	48 85 c0             	test   rax,rax
+5d3475f:	74 0c                	je     5d3476d
+5d347af:	0f 29 44 24 40       	movaps XMMWORD PTR [rsp+0x40],xmm0
+5d347b4:	41 ff d1             	call   r9
+5d347b7:	48 8b 7c 24 28       	mov    rdi,QWORD PTR [rsp+0x28]
+5d347bc:	48 85 ff             	test   rdi,rdi
+5d347bf:	74 05                	je     5d347c6
+2ad964c:	89 d5                	mov    ebp,edx
+2ad964e:	48 8b bb 78 06 00 00 	mov    rdi,QWORD PTR [rbx+0x678]
+2ad9655:	31 f6                	xor    esi,esi
+2ad9657:	31 d2                	xor    edx,edx
+2ad9659:	31 c9                	xor    ecx,ecx
+2ad965b:	45 31 c0             	xor    r8d,r8d
+2ad965e:	ff 15 04 d9 a0 03    	call   QWORD PTR [rip+0x3a0d904]        # 64e6f68 <__register_atfork@plt+0xf53d8>
+2ad9664:	bf 01 00 00 00       	mov    edi,0x1
+2ad96b5:	66 0f 57 c9          	xorpd  xmm1,xmm1
+2ad96b9:	75 3c                	jne    2ad96f7
+2ad96bb:	f2 0f 10 94 24 58 03 00 00 	movsd  xmm2,QWORD PTR [rsp+0x358]
+2ad96f7:	66 0f 2e 0d 11 f9 97 fd 	ucomisd xmm1,QWORD PTR [rip+0xfffffffffd97f911]        # 459010
+2ad96ff:	74 04                	je     2ad9705
+2ad9701:	66 0f 28 c1          	movapd xmm0,xmm1
+2ad9746:	4c 89 f2             	mov    rdx,r14
+2ad9749:	e8 42 d4 bb fe       	call   1696b90
+2ad974e:	4c 8b bc 24 58 03 00 00 	mov    r15,QWORD PTR [rsp+0x358]
+2ad9765:	4c 89 ff             	mov    rdi,r15
+2ad9768:	ff 15 72 72 a0 03    	call   QWORD PTR [rip+0x3a07272]        # 64e09e0 <__register_atfork@plt+0xeee50>
+2ad976e:	48 85 c0             	test   rax,rax
+2cb10d9:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+2cb10de:	48 8b b8 10 04 00 00 	mov    rdi,QWORD PTR [rax+0x410]
+2cb10e5:	31 f6                	xor    esi,esi
+2cb10e7:	31 d2                	xor    edx,edx
+2cb10e9:	31 c9                	xor    ecx,ecx
+2cb10eb:	45 31 c0             	xor    r8d,r8d
+2cb10ee:	ff 15 74 5e 83 03    	call   QWORD PTR [rip+0x3835e74]        # 64e6f68 <__register_atfork@plt+0xf53d8>
+2cb10f4:	bf 01 00 00 00       	mov    edi,0x1
+2cb113f:	66 0f 57 c9          	xorpd  xmm1,xmm1
+2cb1143:	75 36                	jne    2cb117b
+2cb1145:	f2 0f 10 54 24 48    	movsd  xmm2,QWORD PTR [rsp+0x48]
+2cb117b:	66 0f 2e 0d 8d 7e 7a fd 	ucomisd xmm1,QWORD PTR [rip+0xfffffffffd7a7e8d]        # 459010
+2cb1183:	74 04                	je     2cb1189
+2cb1185:	66 0f 28 c1          	movapd xmm0,xmm1
+2cb11cc:	4c 89 fa             	mov    rdx,r15
+2cb11cf:	e8 bc 59 9e fe       	call   1696b90
+2cb11d4:	4c 8b 74 24 48       	mov    r14,QWORD PTR [rsp+0x48]
+2cb11e5:	4c 89 f7             	mov    rdi,r14
+2cb11e8:	ff 15 f2 f7 82 03    	call   QWORD PTR [rip+0x382f7f2]        # 64e09e0 <__register_atfork@plt+0xeee50>
+2cb11ee:	48 85 c0             	test   rax,rax
