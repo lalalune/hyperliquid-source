@@ -17,3 +17,11 @@ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test e2e_
 ```
 
 The [offline log](offline-log.txt) records the failing baseline, passing restart controls and static checks. The captured binary is read as data.
+
+## JSON fields on local restart
+
+The reconstruction writes two JSON documents during local checkpoint persistence. The applied round and committed round can differ, so reading a reformatted metadata file must preserve the committed watermark. The companion hash summary carries a root and three objects, each with two counts and a checksum. Restore reads their named fields independently of whitespace and member order. It reports the path when a required hash field is invalid or disagrees with the reconstructed state. Older metadata without a committed round retains the existing applied-round fallback.
+
+An offline regression starts the reconstructed engine, applies an empty block at height 1 and round 7, and rewrites only the presentation of the sidecars. The base failed to reopen the checkpoint at the root check. After the change, the same checkpoint restores with its original root and committed round 0. Additional controls change the storage byte count and provide a nonnumeric saved round.
+
+These checks cover the local summary files written by hl-node. The selected native [LtHash lane sidecar](../RE-017-node115-native-lthash-sidecar/README.md) carries the full 2,048 bytes of each lane record and has its own reader.
