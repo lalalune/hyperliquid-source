@@ -532,12 +532,13 @@ impl NodeEngine {
         let meta_path = cp_dir.join("abci_state_meta.json");
 
         let committed_round = if meta_path.is_file() {
-            let meta_text = fs::read_to_string(&meta_path)?;
-            if let Some(state_hf) = extract_json_u64(&meta_text, "\"hardfork_version\":") {
+            let meta: CheckpointMetadata = serde_json::from_slice(&fs::read(&meta_path)?)
+                .map_err(|e| EngineError::CheckpointLoad(format!("{}: {e}", meta_path.display())))?;
+            if let Some(state_hf) = meta.hardfork_version {
                 validate_state_hardfork_not_newer(state_hf, BINARY_HARDFORK_VERSION)
                     .map_err(EngineError::StateHardforkNewer)?;
             }
-            extract_json_u64(&meta_text, "\"committed_round\":")
+            meta.committed_round
         } else {
             None
         };
@@ -628,17 +629,25 @@ impl NodeEngine {
             path: lt_path.clone(),
             reason: e.to_string(),
         })?;
-        let (acc_cs, ctr_cs, stg_cs) = engine.lt_hashes.checksums();
-        for needle in [
-            format!("\"abci_state_root\":\"{}\"", format_hex_32(&computed)),
-            format!("\"accounts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}", engine.lt_hashes.accounts_hash.n_elements, engine.lt_hashes.accounts_hash.n_bytes, format_hex_32(&acc_cs)),
-            format!("\"contracts_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}", engine.lt_hashes.contracts_hash.n_elements, engine.lt_hashes.contracts_hash.n_bytes, format_hex_32(&ctr_cs)),
-            format!("\"storage_hash\":{{\"n_elements\":{},\"n_bytes\":{},\"checksum\":\"{}\"}}", engine.lt_hashes.storage_hash.n_elements, engine.lt_hashes.storage_hash.n_bytes, format_hex_32(&stg_cs)),
+        let sidecar: CheckpointHashSummary = serde_json::from_str(&lt_text).map_err(|e| {
+            EngineError::LtHashesMismatch { path: lt_path.clone(), reason: e.to_string() }
+        })?;
+        let (accounts, contracts, storage) = engine.lt_hashes.checksums();
+        if sidecar.abci_state_root != format_hex_32(&computed) {
+            return Err(EngineError::LtHashesMismatch {
+                path: lt_path, reason: "abci_state_root differs".into(),
+            });
+        }
+        for (name, recorded, actual, checksum) in [
+            ("accounts_hash", sidecar.accounts_hash, &engine.lt_hashes.accounts_hash, accounts),
+            ("contracts_hash", sidecar.contracts_hash, &engine.lt_hashes.contracts_hash, contracts),
+            ("storage_hash", sidecar.storage_hash, &engine.lt_hashes.storage_hash, storage),
         ] {
-            if !lt_text.contains(&needle) {
+            if recorded.n_elements != actual.n_elements || recorded.n_bytes != actual.n_bytes
+                || recorded.checksum != format_hex_32(&checksum)
+            {
                 return Err(EngineError::LtHashesMismatch {
-                    path: lt_path,
-                    reason: format!("missing expected {needle}"),
+                    path: lt_path, reason: format!("{name} differs"),
                 });
             }
         }
@@ -1363,12 +1372,25 @@ impl NodeEngine {
     }
 }
 
-fn extract_json_u64(src: &str, key: &str) -> Option<u64> {
-    let rest = src.split_once(key)?.1.trim_start();
-    let end = rest
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(rest.len());
-    rest[..end].parse::<u64>().ok()
+#[derive(serde::Deserialize)]
+struct CheckpointMetadata {
+    hardfork_version: Option<u64>,
+    committed_round: Option<u64>,
+}
+
+#[derive(serde::Deserialize)]
+struct CheckpointHashSummary {
+    abci_state_root: String,
+    accounts_hash: LaneSummary,
+    contracts_hash: LaneSummary,
+    storage_hash: LaneSummary,
+}
+
+#[derive(serde::Deserialize)]
+struct LaneSummary {
+    n_elements: u64,
+    n_bytes: u64,
+    checksum: String,
 }
 
 /// Wire `NodeEngine` directly into `node_runtime::peer_sync::BlockSink` so blocks
