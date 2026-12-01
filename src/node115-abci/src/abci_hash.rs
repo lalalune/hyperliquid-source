@@ -164,3 +164,40 @@ fn encode_rows_into(out: &mut Vec<u8>, rows: &[ReductionRow]) -> Result<(), Enco
     }
     Ok(())
 }
+
+/// Compact JSON record for the indexed tree arm of the computed ABCI digest writer.
+/// The caller passes the same rows it used for MessagePack hashing.
+pub(crate) fn computed_hash_line(height: u64, digest: &[u8; 32], rows: &[ReductionRow]) -> String {
+    fn quoted_digest(out: &mut String, digest: &[u8; 32]) {
+        out.push_str("\"0x");
+        for &byte in digest {
+            out.push(HEX_LOWER[usize::from(byte >> 4)] as char);
+            out.push(HEX_LOWER[usize::from(byte & 15)] as char);
+        }
+        out.push('"');
+    }
+
+    fn write_rows(out: &mut String, rows: &[ReductionRow]) {
+        use std::fmt::Write;
+        out.push('[');
+        for (ordinal, row) in rows.iter().enumerate() {
+            if ordinal > 0 {
+                out.push(',');
+            }
+            write!(out, "[{},", row.index).expect("writing to a String cannot fail");
+            match &row.value {
+                ReductionNode::Leaf(digest) => quoted_digest(out, digest),
+                ReductionNode::Nested(children) => write_rows(out, children),
+            }
+            out.push(']');
+        }
+        out.push(']');
+    }
+
+    let mut out = format!("{{\"height\":{height},\"abci_digest\":");
+    quoted_digest(&mut out, digest);
+    out.push_str(",\"exchange_abci_hash\":");
+    write_rows(&mut out, rows);
+    out.push_str("}\n");
+    out
+}
