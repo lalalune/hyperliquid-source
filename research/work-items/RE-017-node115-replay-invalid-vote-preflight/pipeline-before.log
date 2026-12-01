@@ -1,0 +1,34 @@
+   Compiling node115-abci v0.1.0 (/Users/a1/Documents/Codex/2026-10-31/ni-x/work/hyperliquid-source/src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.32s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-4c365d5140b9050f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deferred_successor_root.rs (src/node115-abci/target/debug/deps/deferred_successor_root-b2a0a633dbe73167)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/node115-abci/target/debug/deps/integration-df3e2d0f6e3b44cf)
+
+running 1 test
+test invalid_vote_rejects_block_before_state_or_vote_mutation ... FAILED
+
+failures:
+
+---- invalid_vote_rejects_block_before_state_or_vote_mutation stdout ----
+
+thread 'invalid_vote_rejects_block_before_state_or_vote_mutation' (214114338) panicked at tests/integration.rs:1032:5:
+rejected inputs must not call execution hooks
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    invalid_vote_rejects_block_before_state_or_vote_mutation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
