@@ -54,6 +54,26 @@ def main():
         assert run(A)["first_tree_difference"] == {"path": (), "kind": "leaf_vs_branch"}
         print("PASS: synthetic equality, independent raw-root flag, nested leaf, order, index, count and shape controls")
 
+        def owners(left, right):
+            result = compare(reference, write(reference, left, A), observation,
+                             write(observation, right, A), 30, checkpoint_fields=True)
+            return result["checkpoint_fields"]
+
+        first = {"slot": 1, "field": "perp_dexs"}
+        second = {"slot": 2, "field": "spot_books"}
+        group = {"slot": 0, "group": "Locus"}
+        assert owners([[1, A]], [[1, B]]) == {"reference": first, "observation": first}
+        assert owners([[1, A], [2, B]], [[2, B], [1, A]]) == {"reference": first, "observation": second}
+        assert owners([[1, A]], [[1, A], [2, B]]) == {"reference": None, "observation": second}
+        assert owners([[1, A], [2, B]], [[1, A]]) == {"reference": second, "observation": None}
+        assert owners([[0, [[7, A]]]], [[0, [[7, B]]]]) == {"reference": group, "observation": group}
+        assert owners([[999, A]], [[2, B]]) == {"reference": {"slot": 999, "field": None}, "observation": second}
+        assert owners(A, B) is None and owners([], []) is None
+        assert owners(A, [[2, B]]) is None
+        # Recreate the pinned reference for the existing rejection controls.
+        assert write(reference, [[3, [[7, A], [9, B]]], [4, []]], A) == ref_sha
+        print("PASS: field owners for nested, order, count, unknown and unindexed differences")
+
         def rejects(sha, reason):
             try:
                 compare(reference, ref_sha, observation, sha, 30)
