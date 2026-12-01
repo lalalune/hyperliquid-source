@@ -8,6 +8,8 @@
 
 use std::collections::BTreeMap;
 
+pub mod stored_block;
+
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
 
 use node115_block_handle_codec::{BlockHandle, DecodeStatus, InputSlice, decode_into};
