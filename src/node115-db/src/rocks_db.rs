@@ -14,6 +14,8 @@
 use std::collections::BTreeMap;
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
+pub mod wal_records;
+
 use std::path::{Path, PathBuf};
 
 pub use node115_block_handle_codec::{
