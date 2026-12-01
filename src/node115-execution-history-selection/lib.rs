@@ -1,6 +1,8 @@
 //! Row membership for the flat-history arms of node #115's 0x2af6580.
 //! Returns physical slot indices in native visit order. It does not project the
-//! selected rows into owned result payloads or implement the tree variant.
+//! selected rows into owned payloads. See `tree` for the two tree-history variants.
+
+pub mod tree;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum InvalidRing {
