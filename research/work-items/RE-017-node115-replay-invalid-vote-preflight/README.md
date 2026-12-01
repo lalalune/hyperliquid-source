@@ -13,3 +13,5 @@ cargo clippy --offline --locked --manifest-path src/node115-abci/Cargo.toml --al
 ```
 
 This does not establish transaction rollback for native block execution, other errors, or full replay equivalence. Native vote tag and admission boundaries are separately described by `RE-017-node115-digest-vote-admission` and the fixture's target-bound evidence.
+
+The additional pipeline regression in `pipeline-before.log` was run on prior PR head `26ae415e9`: the direct method rejected the input but the pipeline had already executed its begin/action/end callbacks. The updated preflight runs before those callbacks as well.

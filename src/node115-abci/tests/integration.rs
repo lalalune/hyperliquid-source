@@ -1019,5 +1019,16 @@ fn invalid_vote_rejects_block_before_state_or_vote_mutation() {
     assert_eq!(engine.state.height(), 9999);
     assert_eq!(engine.state.round(), 500);
     assert!(engine.tracker.snapshot.is_empty());
+    let events = std::cell::RefCell::new(Vec::new());
+    let input = node115_abci::engine::ApplyBlockPipelineInput {
+        block: &block, state_time: (10, 20), block_parent_time: (10, 20),
+        header_actions: 1, payload_actions: 1,
+        feature_version: node115_abci::state::REQUIRED_FEATURE_VERSION, prune_watermark: None,
+    };
+    let result = engine.apply_block_pipeline(&input, &support, &registry, ctx,
+        |_| events.borrow_mut().push("begin"), |_| events.borrow_mut().push("action"),
+        |_| events.borrow_mut().push("end"), |_, _| 0);
+    assert!(matches!(result, Err(node115_abci::engine::ApplyBlockPipelineError::Admission(BlockAdmissionError::InvalidActionTag { tag: 0 }))));
+    assert!(events.borrow().is_empty(), "rejected inputs must not call execution hooks");
     fs::remove_dir_all(dir).unwrap();
 }

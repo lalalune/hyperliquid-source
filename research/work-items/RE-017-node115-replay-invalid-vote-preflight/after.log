@@ -1,5 +1,5 @@
    Compiling node115-abci v0.1.0 (/Users/a1/Documents/Codex/2026-10-31/ni-x/work/hyperliquid-source/src/node115-abci)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.83s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.95s
      Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-4c365d5140b9050f)
 
 running 0 tests
@@ -18,25 +18,25 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 19 tests
 test checkpoint_output_requires_exact_null_path_spelling ... ok
 test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
 test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
 test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
 test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
-test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
 test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
 test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
-test tracker_watermark_seal_prune_window_and_recheck ... ok
 test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
-test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
-test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
-test invalid_vote_rejects_block_before_state_or_vote_mutation ... ok
-test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
 test daily_evm_archive_completion_prefers_final_regular_file ... ok
-test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test invalid_vote_rejects_block_before_state_or_vote_mutation ... ok
 test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
 test checkpoint_restore_accepts_json_spacing_around_colons ... ok
 test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
 
-test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running tests/linked_checkpoint_digest.rs (src/node115-abci/target/debug/deps/linked_checkpoint_digest-8a9839ae3e278ab9)
 
@@ -75,7 +75,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running tests/post_restore_image.rs (src/node115-abci/target/debug/deps/post_restore_image-f4b770e233d601c9)
 

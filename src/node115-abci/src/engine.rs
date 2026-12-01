@@ -128,6 +128,10 @@ impl AbciEngine {
                 block_copied: block.expected_copied_round,
             });
         }
+        // Reject invalid offline input before mutating state or recording prior votes.
+        if let Some(vote) = block.external_votes.iter().find(|vote| vote.action_tag != ACTION_TAG_ABCI_DIGEST_VOTE) {
+            return Err(BlockAdmissionError::InvalidActionTag { tag: vote.action_tag });
+        }
         Ok(())
     }
 
@@ -207,10 +211,6 @@ impl AbciEngine {
             });
         }
         self.validate_replay_pair(block)?;
-        // Reject invalid offline input before mutating state or recording prior votes.
-        if let Some(vote) = block.external_votes.iter().find(|vote| vote.action_tag != ACTION_TAG_ABCI_DIGEST_VOTE) {
-            return Err(BlockAdmissionError::InvalidActionTag { tag: vote.action_tag });
-        }
 
         // 1. Advance height H -> H+1 and round (`0x54838d3..0x54838f1`)
         self.state.advance_block(block.new_round);
