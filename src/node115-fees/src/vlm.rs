@@ -243,7 +243,7 @@ pub fn check_open_order_cap(
         // Exact `#115` `0x5495210` step 3: sum perp (+0x50/+0x58) + spot (+0x40), reporting
         // overflow on spot (+0x48) as well, then use the summed raw/scaled threshold input.
         let totals = fold_user_volumes(perp_dex_volumes, spot_volume, sink);
-        BASE_OPEN_ORDER_CAP + (totals.raw.0 / VOLUME_PER_EXTRA_ORDER).min(MAX_BONUS_OPEN_ORDERS)
+        BASE_OPEN_ORDER_CAP + (totals.scaled.0 / VOLUME_PER_EXTRA_ORDER).min(MAX_BONUS_OPEN_ORDERS)
     };
     if open_count < limit {
         OpenOrderDecision::Pass
