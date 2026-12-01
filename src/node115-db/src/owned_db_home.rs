@@ -66,7 +66,10 @@ impl OwnedDbOpenConfig {
         Self {
             profile,
             cache_budget_bytes: open_cache_budget(profile, flag, gib_override),
-            block_size: BLOCK_SIZE,
+            block_size: match profile {
+                OpenProfile::Live => BLOCK_SIZE,
+                OpenProfile::Slow => crate::rocks_db::CORE_BLOCK_SIZE as u32,
+            },
             options_flag: OPTIONS_FLAG,
             companion_bytes: COMPANION_BYTES,
         }
