@@ -235,7 +235,6 @@ fn volume_fold_and_open_order_cap_match_node115() {
     );
     assert_eq!(r, OpenOrderDecision::Reject);
     assert_eq!(r.raw_head(), OPEN_ORDER_REJECT_HEAD);
-
     // Cap follows the SCALED chain, not raw: raw=0 / scaled=500M -> limit 1001.
     let scaled_only = check_open_order_cap(
         &addr(1),
