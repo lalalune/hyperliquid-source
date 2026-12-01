@@ -330,23 +330,30 @@ fn field_value<'a>(src: &'a str, quoted_key: &str) -> Option<&'a str> {
     Some(suffix.trim_start().strip_prefix(':')?.trim_start())
 }
 
+fn json_value_ended(rest: &str) -> bool {
+    let rest = rest.trim_start_matches([' ', '\t', '\n', '\r']);
+    rest.starts_with(',') || rest.starts_with('}')
+}
+
+fn parse_unsigned_value(rest: &str) -> Option<u64> {
+    let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+    let digits = &rest[..end];
+    if digits.is_empty() || (digits.len() > 1 && digits.starts_with('0')) || !json_value_ended(&rest[end..]) {
+        return None;
+    }
+    digits.parse().ok()
+}
+
 fn extract_u64_field(src: &str, key: &str) -> Option<u64> {
-    let rest = field_value(src, key)?;
-    let end = rest
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(rest.len());
-    rest[..end].parse::<u64>().ok()
+    parse_unsigned_value(field_value(src, key)?)
 }
 
 fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
     let rest = field_value(src, key)?;
-    if rest.starts_with("null") {
-        Some(None)
+    if let Some(tail) = rest.strip_prefix("null") {
+        json_value_ended(tail).then_some(None)
     } else {
-        let end = rest
-            .find(|c: char| !c.is_ascii_digit())
-            .unwrap_or(rest.len());
-        rest[..end].parse::<u64>().ok().map(Some)
+        parse_unsigned_value(rest).map(Some)
     }
 }
 

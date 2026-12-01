@@ -1,0 +1,159 @@
+   Compiling node115-abci v0.1.0 (/Users/a1/Documents/Codex/2026-10-31/ni-x/work/hyperliquid-source/src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.82s
+     Running unittests src/lib.rs (src/node115-abci/target/debug/deps/node115_abci-4c365d5140b9050f)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deferred_successor_root.rs (src/node115-abci/target/debug/deps/deferred_successor_root-b2a0a633dbe73167)
+
+running 1 test
+test capture_happens_only_at_the_eligible_successor_after_state_advance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/node115-abci/target/debug/deps/integration-df3e2d0f6e3b44cf)
+
+running 19 tests
+test checkpoint_output_requires_exact_null_path_spelling ... ok
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
+test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
+test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
+test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test checkpoint_metadata_rejects_non_integer_height_and_round ... ok
+test checkpoint_restore_accepts_json_spacing_around_colons ... ok
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/linked_checkpoint_digest.rs (src/node115-abci/target/debug/deps/linked_checkpoint_digest-8a9839ae3e278ab9)
+
+running 2 tests
+test binds_active_span_and_preserves_raw_digest_order ... ok
+test matches_independent_linked_l1_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_compact_restore.rs (src/node115-abci/target/debug/deps/lthash_compact_restore-10103eccf11fa271)
+
+running 2 tests
+test compact_input_must_have_the_exact_size_and_requested_height ... ok
+test materialized_records_feed_the_existing_rust_lthash_operations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_native_sidecar.rs (src/node115-abci/target/debug/deps/lthash_native_sidecar-f63824acaad96cfc)
+
+running 2 tests
+test sidecar_writer_propagates_partial_write_failure ... ok
+test named_sidecar_uses_decimal_arrays_and_ordered_counter_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_rebuild.rs (src/node115-abci/target/debug/deps/lthash_rebuild-457e58f5798a0634)
+
+running 2 tests
+test empty_input_yields_native_zero_record ... ok
+test native_batch_records_preserve_all_lanes_and_saturate_counters_independently ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_lthash_sidecar_read.rs (src/node115-abci/target/debug/deps/native_lthash_sidecar_read-6034a5836c004b5c)
+
+running 1 test
+test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/post_restore_image.rs (src/node115-abci/target/debug/deps/post_restore_image-f4b770e233d601c9)
+
+running 1 test
+test pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_pair ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_mismatch_stop.rs (src/node115-abci/target/debug/deps/replay_mismatch_stop-639e7de3cad74d2d)
+
+running 1 test
+test both_replay_paths_keep_history_and_skip_successor_root_after_mismatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_pair_guard.rs (src/node115-abci/target/debug/deps/replay_pair_guard-adf251e87c1044b8)
+
+running 2 tests
+test first_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test second_pair_word_mismatch_precedes_begin_action_and_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restored_root.rs (src/node115-abci/target/debug/deps/restored_root-baf5c35ff2bdd177)
+
+running 2 tests
+test restored_root_outside_cadence_does_not_enter_selector ... ok
+test restored_height_root_is_available_before_successor_root ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retention_row_count.rs (src/node115-abci/target/debug/deps/retention_row_count-6699d16c7832e1eb)
+
+running 1 test
+test checkpoint_retention_counts_rows_with_equal_heights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_context_mode.rs (src/node115-abci/target/debug/deps/root_context_mode-6ab73d5d2a3b1ffe)
+
+running 1 test
+test mode_two_finishes_successor_without_publishing_a_raw_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_history_order.rs (src/node115-abci/target/debug/deps/root_history_order-51d6facd4ffe3983)
+
+running 2 tests
+test pipeline_prunes_old_history_before_recording_the_eligible_successor_root ... ok
+test direct_block_entry_keeps_the_existing_history ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_node.rs (src/node115-abci/target/debug/deps/root_node-6fc308e3804a0c90)
+
+running 2 tests
+test nested_root_uses_the_existing_reduction_tree_contract ... ok
+test root_leaf_is_hashed_as_a_messagepack_string ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timed_drain.rs (src/node115-abci/target/debug/deps/timed_drain-eb338b30db033109)
+
+running 1 test
+test timed_drain_uses_snapshot_budget_and_independently_delivers_primary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/top_level_root_capture.rs (src/node115-abci/target/debug/deps/top_level_root_capture-9a6a39ff8ed3ddee)
+
+running 2 tests
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

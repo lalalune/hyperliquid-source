@@ -998,3 +998,25 @@ fn first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard(
     assert_eq!(report.engine_report.height, 10_000);
     assert_eq!(report.engine_report.round, 501);
 }
+
+#[test]
+fn checkpoint_metadata_rejects_non_integer_height_and_round() {
+    use node115_abci::lt_hash::LtHashes;
+    use node115_abci::state::{AbciCheckpointBundle, CheckpointBundleError};
+
+    let dir = unique_tmp("ckpt-invalid-json-number");
+    let bundle = AbciCheckpointBundle { height: 7, round: 1, hardfork_version: 115,
+        hardfork_height: None, lt_hashes: LtHashes::new() };
+    bundle.save_to_checkpoint_dir(&dir).unwrap();
+    let meta = dir.join("abci_state_meta.json");
+    for (value, field) in [
+        ("{\"height\":7.5,\"round\":1,\"hardfork_version\":115,\"hardfork_height\":null}", "height"),
+        ("{\"height\":7,\"round\":1e2,\"hardfork_version\":115,\"hardfork_height\":null}", "round"),
+        ("{\"height\":7,\"round\":1,\"hardfork_version\":115,\"hardfork_height\":nulltrue}", "hardfork_height"),
+    ] {
+        fs::write(&meta, value).unwrap();
+        assert!(matches!(AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115),
+            Err(CheckpointBundleError::CorruptPayload(name)) if name == field));
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}
