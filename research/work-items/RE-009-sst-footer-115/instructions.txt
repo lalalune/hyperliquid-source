@@ -1,0 +1,17 @@
+6168f0c:	44 89 65 08          	mov    DWORD PTR [rbp+0x8],r12d
+6168f10:	41 83 fc 05          	cmp    r12d,0x5
+6168f14:	0f 87 36 03 00 00    	ja     6169250
+6168f1a:	48 83 fa 34          	cmp    rdx,0x34
+6168f1e:	0f 86 cc 02 00 00    	jbe    61691f0
+6168f3a:	89 4d 30             	mov    DWORD PTR [rbp+0x30],ecx
+6168f3d:	80 f9 04             	cmp    cl,0x4
+6168f40:	0f 87 42 09 00 00    	ja     6169888
+6168f7c:	c6 45 34 05          	mov    BYTE PTR [rbp+0x34],0x5
+6168f80:	48 8d 44 02 d0       	lea    rax,[rdx+rax*1-0x30]
+6168f85:	c7 45 08 00 00 00 00 	mov    DWORD PTR [rbp+0x8],0x0
+6168faf:	4c 89 e2             	mov    rdx,r12
+6168fb2:	e8 79 ee ff ff       	call   6167e30
+6168fb7:	0f b6 44 24 30       	movzx  eax,BYTE PTR [rsp+0x30]
+6168fcd:	4c 89 e2             	mov    rdx,r12
+6168fd0:	e8 5b ee ff ff       	call   6167e30
+6168fd5:	31 c9                	xor    ecx,ecx
