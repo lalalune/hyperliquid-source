@@ -236,6 +236,12 @@ impl AbciCheckpointBundle {
     /// Atomically persist metadata + `lt_hashes.json` + `CHECKPOINT_COMPLETE` into `checkpoint_dir`.
     pub fn save_to_checkpoint_dir(&self, checkpoint_dir: &Path) -> io::Result<()> {
         fs::create_dir_all(checkpoint_dir)?;
+        // A previous completed save must not make a partially overwritten bundle loadable.
+        match fs::remove_file(checkpoint_dir.join("CHECKPOINT_COMPLETE")) {
+            Ok(()) => (),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+            Err(error) => return Err(error),
+        }
         let hf_height_json = match self.hardfork_height {
             Some(h) => h.to_string(),
             None => "null".to_string(),
