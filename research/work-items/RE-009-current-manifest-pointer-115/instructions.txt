@@ -1,0 +1,12 @@
+5f6ed3a:	4c 89 f7             	mov    rdi,r14
+5f6ed3d:	e8 be 93 07 00       	call   5fe8100
+5f6ed42:	8b 54 24 50          	mov    edx,DWORD PTR [rsp+0x50]
+5f6eda9:	48 8d 70 ff          	lea    rsi,[rax-0x1]
+5f6edad:	80 7c 02 ff 0a       	cmp    BYTE PTR [rdx+rax*1-0x1],0xa
+5f6edb2:	0f 84 c8 00 00 00    	je     5f6ee80
+5f6ee96:	4c 89 ff             	mov    rdi,r15
+5f6ee99:	e8 e2 0a 0d 00       	call   603f980
+5f6ee9e:	84 c0                	test   al,al
+5f6eea0:	74 07                	je     5f6eea9
+5f6eea2:	83 7c 24 2c 03       	cmp    DWORD PTR [rsp+0x2c],0x3
+5f6eea7:	74 37                	je     5f6eee0
