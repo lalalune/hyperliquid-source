@@ -116,6 +116,8 @@ impl IndexedBlockReader {
     }
 }
 
+pub mod range_deletions;
+
 /// Single-run blocking-task wrapper modeling `db/src/block_reader.rs:29:26` (`0x2b2be60`:
 /// `[internal exception] blocking task ran twice`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
