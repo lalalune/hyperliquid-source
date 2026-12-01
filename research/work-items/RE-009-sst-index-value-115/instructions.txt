@@ -1,0 +1,11 @@
+61682a7:	48 01 c8             	add    rax,rcx
+61682aa:	48 83 c0 05          	add    rax,0x5
+61682ae:	49 89 04 24          	mov    QWORD PTR [r12],rax
+61682b2:	48 89 d0             	mov    rax,rdx
+61682b5:	48 d1 ea             	shr    rdx,1
+61682b8:	83 e0 01             	and    eax,0x1
+61682bb:	48 f7 d8             	neg    rax
+61682be:	48 31 d0             	xor    rax,rdx
+6168375:	4c 89 ff             	mov    rdi,r15
+6168378:	e8 b3 fa ff ff       	call   6167e30
+616837d:	80 7c 24 20 00       	cmp    BYTE PTR [rsp+0x20],0x0
