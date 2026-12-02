@@ -280,12 +280,12 @@ impl AbciCheckpointBundle {
         let hardfork_height = extract_opt_u64_field(&meta_str, "\"hardfork_height\"")
             .ok_or(CheckpointBundleError::CorruptPayload("hardfork_height"))?;
 
-        let lt_str = fs::read_to_string(checkpoint_dir.join("lt_hashes.json"))?;
-        let accounts_hash = parse_lt_hash_section(&lt_str, "\"accounts_hash\"")
+        let sidecar = fs::read(checkpoint_dir.join("lt_hashes.json"))?;
+        let accounts_hash = crate::lt_hash_sidecar::parse_section(&sidecar, b"accounts_hash")
             .ok_or(CheckpointBundleError::CorruptPayload("accounts_hash"))?;
-        let contracts_hash = parse_lt_hash_section(&lt_str, "\"contracts_hash\"")
+        let contracts_hash = crate::lt_hash_sidecar::parse_section(&sidecar, b"contracts_hash")
             .ok_or(CheckpointBundleError::CorruptPayload("contracts_hash"))?;
-        let storage_hash = parse_lt_hash_section(&lt_str, "\"storage_hash\"")
+        let storage_hash = crate::lt_hash_sidecar::parse_section(&sidecar, b"storage_hash")
             .ok_or(CheckpointBundleError::CorruptPayload("storage_hash"))?;
 
         Ok(Self {
@@ -347,58 +347,6 @@ fn extract_opt_u64_field(src: &str, key: &str) -> Option<Option<u64>> {
             .find(|c: char| !c.is_ascii_digit())
             .unwrap_or(rest.len());
         rest[..end].parse::<u64>().ok().map(Some)
-    }
-}
-
-fn parse_lt_hash_section(src: &str, key: &str) -> Option<LtHash> {
-    let rest = field_value(src, key)?;
-    let obj_end = rest.find('}')?;
-    let obj = &rest[..=obj_end];
-    let n_elements = extract_u64_field(obj, "\"n_elements\"")?;
-    let n_bytes = extract_u64_field(obj, "\"n_bytes\"")?;
-    let payload = field_value(obj, "\"hash\"")?;
-    let hash = parse_lt_hash_bytes(payload)?;
-    Some(LtHash {
-        hash,
-        n_elements,
-        n_bytes,
-    })
-}
-
-fn parse_lt_hash_bytes(payload: &str) -> Option<[u8; LT_HASH_BYTES]> {
-    let mut hash = [0u8; LT_HASH_BYTES];
-    if let Some(hex) = payload.strip_prefix("\"0x") {
-        let bytes = hex.split_once('"')?.0.as_bytes();
-        if bytes.len() != LT_HASH_BYTES * 2 {
-            return None;
-        }
-        for (slot, pair) in hash.iter_mut().zip(bytes.chunks_exact(2)) {
-            *slot = (decode_hex_nibble(pair[0])? << 4) | decode_hex_nibble(pair[1])?;
-        }
-    } else {
-        let mut values = payload.strip_prefix('[')?.split_once(']')?.0.split(',');
-        for slot in &mut hash {
-            let text = values.next()?.trim();
-            if !text.bytes().all(|byte| byte.is_ascii_digit())
-                || (text.len() > 1 && text.starts_with('0'))
-            {
-                return None;
-            }
-            *slot = text.parse().ok()?;
-        }
-        if values.next().is_some() {
-            return None;
-        }
-    }
-    Some(hash)
-}
-
-fn decode_hex_nibble(b: u8) -> Option<u8> {
-    match b {
-        b'0'..=b'9' => Some(b - b'0'),
-        b'a'..=b'f' => Some(b - b'a' + 10),
-        b'A'..=b'F' => Some(b - b'A' + 10),
-        _ => None,
     }
 }
 
