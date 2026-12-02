@@ -1,0 +1,213 @@
+$ python3.12 -B research/work-items/RE-017-node115-quoted-lthash-bytes/verify.py
+219 selected native instructions matched in 5 indexed ranges
+checkpoint quoted-hash decoder relocation matched
+
+$ python3.12 -B research/work-items/RE-017-node115-quoted-lthash-bytes/check_reference.py
+warning: struct `SensibleMoveMask` is never constructed
+   --> [checkout]/src/node-runtime/vendor/memchr-2.8.3/src/vector.rs:118:19
+    |
+118 | pub(crate) struct SensibleMoveMask(u32);
+    |                   ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `get_for_offset` is never used
+   --> [checkout]/src/node-runtime/vendor/memchr-2.8.3/src/vector.rs:126:8
+    |
+120 | impl SensibleMoveMask {
+    | --------------------- method in this implementation
+...
+126 |     fn get_for_offset(self) -> u32 {
+    |        ^^^^^^^^^^^^^^
+
+66096 quoted-byte results matched serde_json 1.0.154 deserialize_bytes
+
+$ cargo test --offline --locked --manifest-path src/node115-json-string-scanner/Cargo.toml
+   Compiling node115-json-string-scanner v0.1.0 ([checkout]/src/node115-json-string-scanner)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_json_string_scanner-f3f86558ad5ff442)
+
+running 5 tests
+test tests::borrowed_and_existing_scratch_lifetimes ... ok
+test tests::malformed_cursor_and_partial_scratch ... ok
+test tests::ordinary_escapes_and_raw_high_bytes ... ok
+test tests::every_byte_and_special_offset ... ok
+test tests::all_unicode_scalars_against_standard_encoder ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+   Doc-tests node115_json_string_scanner
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml
+   Compiling node115-abci v0.1.0 ([checkout]/src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.68s
+     Running unittests src/lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_abci-90a09cc7a4589aef)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deferred_successor_root.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/deferred_successor_root-5e437bc7b7e83cc5)
+
+running 1 test
+test capture_happens_only_at_the_eligible_successor_after_state_advance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/integration-d52f0935c6ee754a)
+
+running 18 tests
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
+test checkpoint_output_requires_exact_null_path_spelling ... ok
+test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test checkpoint_restore_accepts_json_spacing_around_colons ... ok
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/linked_checkpoint_digest.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/linked_checkpoint_digest-1b02f9c161b16a12)
+
+running 2 tests
+test binds_active_span_and_preserves_raw_digest_order ... ok
+test matches_independent_linked_l1_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_compact_restore.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/lthash_compact_restore-5d004a7180059605)
+
+running 2 tests
+test compact_input_must_have_the_exact_size_and_requested_height ... ok
+test materialized_records_feed_the_existing_rust_lthash_operations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lthash_native_sidecar.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/lthash_native_sidecar-207e277489fc5c02)
+
+running 2 tests
+test sidecar_writer_propagates_partial_write_failure ... ok
+test named_sidecar_uses_decimal_arrays_and_ordered_counter_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_rebuild.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/lthash_rebuild-059bff9f5daac1eb)
+
+running 2 tests
+test empty_input_yields_native_zero_record ... ok
+test native_batch_records_preserve_all_lanes_and_saturate_counters_independently ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_lthash_sidecar_read.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/native_lthash_sidecar_read-481c69257e30dac1)
+
+running 2 tests
+test checkpoint_bundle_loads_quoted_bytes_at_decoded_width ... ok
+test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/post_restore_image.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/post_restore_image-4e5ac2274bebb7a7)
+
+running 1 test
+test pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_pair ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_mismatch_stop.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/replay_mismatch_stop-d7a78d8962bc3d04)
+
+running 1 test
+test both_replay_paths_keep_history_and_skip_successor_root_after_mismatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_pair_guard.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/replay_pair_guard-172ae25ba029a6fe)
+
+running 2 tests
+test first_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test second_pair_word_mismatch_precedes_begin_action_and_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restored_root.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/restored_root-cb757d2d52f6b37d)
+
+running 2 tests
+test restored_root_outside_cadence_does_not_enter_selector ... ok
+test restored_height_root_is_available_before_successor_root ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retention_row_count.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/retention_row_count-d6c76975a4b3091c)
+
+running 1 test
+test checkpoint_retention_counts_rows_with_equal_heights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_context_mode.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/root_context_mode-a9a6a4677d207d56)
+
+running 1 test
+test mode_two_finishes_successor_without_publishing_a_raw_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_history_order.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/root_history_order-67a22cf10e922b05)
+
+running 2 tests
+test direct_block_entry_keeps_the_existing_history ... ok
+test pipeline_prunes_old_history_before_recording_the_eligible_successor_root ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_node.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/root_node-b84495e430f995d2)
+
+running 2 tests
+test nested_root_uses_the_existing_reduction_tree_contract ... ok
+test root_leaf_is_hashed_as_a_messagepack_string ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timed_drain.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/timed_drain-ad8dd5520d8d6411)
+
+running 1 test
+test timed_drain_uses_snapshot_budget_and_independently_delivers_primary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/top_level_root_capture.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/top_level_root_capture-d728e85c4e966601)
+
+running 2 tests
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ python3 -m unittest tests.test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+OK
