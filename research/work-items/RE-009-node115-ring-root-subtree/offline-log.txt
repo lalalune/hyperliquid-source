@@ -1,0 +1,16 @@
+$ python3.12 -B research/work-items/RE-009-node115-ring-root-subtree/verify.py
+109 selected native instructions matched in 9 indexed ranges
+six descriptor and thunk relocations matched
+
+$ python3.12 -B research/work-items/RE-009-node115-ring-root-subtree/reference.py
+eight complete subtree preimages independently reproduced
+
+$ cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test qword_ring_root
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/qword_ring_root.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/qword_ring_root-afc08edacfb5cd03)
+
+running 2 tests
+test validates_the_two_contiguous_ranges_and_ignores_unused_storage ... ok
+test physical_ring_matches_complete_sparse_subtree_before_at_and_after_flush ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
