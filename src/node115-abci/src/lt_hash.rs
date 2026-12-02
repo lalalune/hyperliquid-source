@@ -8,6 +8,8 @@
 //! - `0x3c27f30..0x3c28210`: `LtHash` rebuild (`0xf4240` = 1,000,000 batch) & 32-byte `blake3::hash(&hash[..0x800])` checksum
 //! - `.rodata 0x793711`: `LtHashes` 3 fields (`accounts_hash`, `contracts_hash`, `storage_hash`)
 
+pub mod contract;
+
 use std::io::{self, Write};
 
 use node115_abci_blake3::{blake3_hash, blake3_xof};
