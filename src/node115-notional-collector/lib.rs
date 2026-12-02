@@ -8,6 +8,7 @@ pub mod prior;
 pub type Row = [u8; 72];
 pub type OracleRow = [u8; 96];
 pub type Output = [u64; 4];
+pub mod consumer;
 fn word(bytes: &[u8], offset: usize) -> u64 {
     u64::from_le_bytes(bytes[offset..offset + 8].try_into().unwrap())
 }
