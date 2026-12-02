@@ -1,0 +1,16 @@
+$ python3.12 -B research/work-items/RE-009-node115-shared-presence-subtrees/verify.py
+225 selected native instructions matched in 30 indexed ranges
+constructor, writer and presence-constant relocations matched
+
+$ python3.12 -B research/work-items/RE-009-node115-shared-presence-subtrees/reference.py
+five complete three-field encodings independently reproduced
+
+$ cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test shared_presence
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/shared_presence.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/shared_presence-299bb51b6b9aced5)
+
+running 2 tests
+test requires_the_referenced_vector_only_when_visited ... ok
+test compares_all_three_subtrees_including_grouped_vector_lanes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
