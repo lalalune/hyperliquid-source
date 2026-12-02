@@ -19,7 +19,8 @@ pub enum ActionResult<'a> {
     ValidatorVote(bool),
 }
 
-fn quoted_text(out: &mut impl Write, value: &str) -> io::Result<()> {
+/// Write one compact JSON string including its delimiters.
+pub fn write_quoted_text(out: &mut impl Write, value: &str) -> io::Result<()> {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     out.write_all(b"\"")?;
     let bytes = value.as_bytes();
@@ -63,7 +64,7 @@ pub fn write_entry<W: Write>(out: &mut W, entry: &Entry<'_>) -> io::Result<()> {
     };
     write!(out, ",\"res\":{{\"status\":\"{status}\",\"response\":")?;
     match entry.result {
-        ActionResult::Error(text) => quoted_text(out, text)?,
+        ActionResult::Error(text) => write_quoted_text(out, text)?,
         ActionResult::Default => out.write_all(b"{\"type\":\"default\"}")?,
         ActionResult::Token(number) => write!(out, "{{\"type\":\"token\",\"data\":{number}}}")?,
         ActionResult::Spot(number) => write!(out, "{{\"type\":\"spot\",\"data\":{number}}}")?,
