@@ -1,0 +1,45 @@
+$ python3.12 -B research/work-items/RE-006-node115-owner-target-snapshot/verify.py
+293 selected native instructions matched in 7 indexed ranges
+
+$ python3.12 -B research/work-items/RE-006-node115-owner-target-snapshot/compare.py
+1611 public Book transitions matched SQLite owner, unsigned OID order and live counts
+
+$ cargo test --locked --offline --manifest-path src/node115-orderbook/Cargo.toml
+   Compiling node115-orderbook v0.1.0 ([checkout]/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.11s
+     Running unittests src/lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_orderbook-445f02ec8e366acb)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/integration-37152c3c97b01768)
+
+running 11 tests
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/price_shape_tick.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/price_shape_tick-4265492a297038d6)
+
+running 2 tests
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_orderbook
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
