@@ -198,7 +198,37 @@ pub struct Hip3State {
     pub m: bool,
 }
 
+/// Results of the selected quote-token migration state gate, after the parent
+/// action has admitted and selected the HIP-3 row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MigrationError<E> {
+    /// The separate serialized `m` byte was set (native status 0x156).
+    Marked,
+    Operation(E),
+}
+
 impl Hip3State {
+    /// Stage disabled-state M while running the selected migration body.
+    /// A normal error restores only the saved disabled-state byte. The
+    /// callback represents the downstream work for the same stable row.
+    /// Native panic / unwind and registry replacement are outside this path.
+    pub fn run_quote_token_migration<T, E>(
+        &mut self,
+        operation: impl FnOnce(&mut Self) -> Result<T, E>,
+    ) -> Result<T, MigrationError<E>> {
+        let saved = std::mem::replace(&mut self.disabled_state, DisabledState::M);
+        let result = if self.m {
+            Err(MigrationError::Marked)
+        } else {
+            operation(self).map_err(MigrationError::Operation)
+        };
+        if result.is_err() {
+            self.disabled_state = saved;
+        }
+        result
+    }
+
+
     /// Encodes `state` by delegating to the validated `node115-hip3-disabled-record` encoder.
     pub fn encode_msgpack(&self, mode: WireMode, out: &mut Vec<u8>) {
         let rec = StateRecord {
