@@ -10,6 +10,27 @@ pub enum Output<'a> {
     Borrowed(&'a [u8]),
     Scratch(&'a [u8]),
 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum TextOutput<'a> {
+    Borrowed(&'a str),
+    Scratch(&'a str),
+}
+
+/// Scan after the opening quote, retaining the original backing buffer.
+/// Check UTF-8 after the closing quote and preserve earlier escape errors.
+pub fn scan_utf8<'a>(
+    input: &'a [u8],
+    cursor: &mut usize,
+    scratch: &'a mut Vec<u8>,
+) -> Result<TextOutput<'a>, Error> {
+    let text = match scan(input, cursor, scratch)? {
+        Output::Borrowed(bytes) => std::str::from_utf8(bytes).map(TextOutput::Borrowed),
+        Output::Scratch(bytes) => std::str::from_utf8(bytes).map(TextOutput::Scratch),
+    };
+    text.map_err(|_| error(15))
+}
+
 fn error(code: u64) -> Error {
     Error { code }
 }
