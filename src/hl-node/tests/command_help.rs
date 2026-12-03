@@ -68,3 +68,16 @@ fn root_help_and_unknown_help_targets_stay_separate() {
             .contains("absent")
     );
 }
+
+#[test]
+fn missing_subcommand_reports_root_help_as_a_failure() {
+    let explicit = run(&["--help"]);
+    assert!(explicit.status.success());
+    assert!(explicit.stderr.is_empty());
+    for args in [&[][..], &["--chain", "Local"][..]] {
+        let missing = run(args);
+        assert_eq!(missing.status.code(), Some(2), "{args:?}");
+        assert!(missing.stdout.is_empty(), "{args:?}");
+        assert_eq!(missing.stderr, explicit.stdout, "{args:?}");
+    }
+}
