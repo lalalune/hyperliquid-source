@@ -87,3 +87,16 @@ fn nonfinite_ratio_values_emit_json_null() {
         r#"{"gasUsedRatio":[null,null,null,-0.0],"oldestBlock":"0x0"}"#
     );
 }
+
+#[test]
+fn finite_ratios_follow_the_fixed_decimal_window_on_both_arrays() {
+    let result = FeeHistoryResult {
+        gas_used_ratio: vec![0.00001, 0.000001, 1.0e15, 1.0e16],
+        blob_gas_used_ratio: vec![0.00001, -0.0, f64::from_bits(1), f64::MAX],
+        ..Default::default()
+    };
+    assert_eq!(result.to_string(), concat!(
+        r#"{"gasUsedRatio":[0.00001,1e-6,1000000000000000.0,1e+16],"#,
+        r#""blobGasUsedRatio":[0.00001,-0.0,5e-324,1.7976931348623157e+308],"oldestBlock":"0x0"}"#
+    ));
+}
