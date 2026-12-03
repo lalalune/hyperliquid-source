@@ -1,0 +1,26 @@
+node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+6 indexed FDEs, 12 operand anchors, 7 call/tail edges, 3 relative slots, 309 powers of ten
+19/19 local instruction edits rejected
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.000s
+
+OK
+warning: struct `SensibleMoveMask` is never constructed
+   --> REPO/src/node-runtime/vendor/memchr-2.8.3/src/vector.rs:118:19
+    |
+118 | pub(crate) struct SensibleMoveMask(u32);
+    |                   ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `get_for_offset` is never used
+   --> REPO/src/node-runtime/vendor/memchr-2.8.3/src/vector.rs:126:8
+    |
+120 | impl SensibleMoveMask {
+    | --------------------- method in this implementation
+...
+126 |     fn get_for_offset(self) -> u32 {
+    |        ^^^^^^^^^^^^^^
+
+4096/4096 results matched serde_json 1.0.154 binary64 bits and cursors
