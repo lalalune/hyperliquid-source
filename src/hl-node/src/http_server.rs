@@ -17,6 +17,7 @@ use evm_rpc::{
 use global_constants::ChainName;
 use info_api::node115_json_string_scanner::{Output as ScanOutput, scan as scan_json_string};
 use info_api::request::{InfoRequestKind, parse_info_request_kind};
+use info_api::response::spot_meta::SpotMetadata;
 use info_api::router::{INFO_HTTP_PATH, RequestAccess, check_request_access};
 use node115_abci::abci_hash::blake3_hash;
 
@@ -296,11 +297,14 @@ fn handle_info_request(
             eng.chain_display(),
             eng.latest_height(),
         ),
-        InfoRequestKind::SpotMeta => format!(
-            "{{\"type\":\"spotMeta\",\"chain\":\"{}\",\"height\":{},\"tokens\":[],\"universe\":[]}}",
-            eng.chain_display(),
-            eng.latest_height(),
-        ),
+        InfoRequestKind::SpotMeta => {
+            // Market metadata is absent from the locally reconstructed engine.
+            let mut body = Vec::new();
+            SpotMetadata::default()
+                .write_json(&mut body)
+                .expect("writing spot metadata to memory");
+            String::from_utf8(body).expect("spot metadata writer emits UTF-8")
+        }
         InfoRequestKind::ClearinghouseState | InfoRequestKind::SpotClearinghouseState => format!(
             "{{\"type\":\"{wire_name}\",\"chain\":\"{}\",\"height\":{},\"abciStateRoot\":\"{}\",\"marginSummary\":{{\"accountValue\":\"0.0\",\"totalMarginUsed\":\"0.0\"}},\"assetPositions\":[]}}",
             eng.chain_display(),
@@ -663,4 +667,27 @@ fn http_request(
         status_code,
         body: resp_body.to_string(),
     })
+}
+
+#[cfg(test)]
+mod spot_meta_tests {
+    use super::*;
+
+    #[test]
+    fn spot_meta_without_imported_market_data_returns_the_wire_object() {
+        let dir = std::env::temp_dir().join(format!("hl-spot-meta-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let engine = Arc::new(RwLock::new(
+            NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap(),
+        ));
+        let (status, _, body) = handle_info_request(
+            br#"{"type":"spotMeta"}"#,
+            IpAddr::V4(std::net::Ipv4Addr::LOCALHOST),
+            &engine,
+        );
+        drop(engine);
+        std::fs::remove_dir_all(dir).unwrap();
+        assert_eq!(status, 200);
+        assert_eq!(body, r#"{"universe":[],"tokens":[]}"#);
+    }
 }
