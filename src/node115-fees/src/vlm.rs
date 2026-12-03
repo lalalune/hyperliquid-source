@@ -2,7 +2,7 @@
 //! and open-order cap thresholds (`0x5495210`, `0x5495680`, `0x2a82220`) grounded in node #115.
 //!
 //! Binary evidence:
-//! - `0x2a8b0a0` (576B FDE): folds `(raw_vlm, scaled_vlm)` across all perp DEX clearinghouses
+//! - `0x2a8b0a0` (576B FDE): folds `(scaled_vlm, raw_vlm)` across all perp DEX clearinghouses
 //!   (`+0x50`, `+0x58`, stride `0x510`) and the spot clearinghouse (`+0x40`, `+0x48`), saturating
 //!   at `u64::MAX` with overflow reports to `0x64e4ea8` (`0x6492e68` / `0x6483fe0`).
 //! - `0x56195a0` (672B FDE): same cross-DEX + spot fold plus saturating add of an extra `raw_vlm`.
