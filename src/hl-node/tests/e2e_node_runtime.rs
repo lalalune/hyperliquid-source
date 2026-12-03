@@ -605,7 +605,6 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
 
     for (info_type, expected_substr) in [
         ("exchangeStatus", "\"ltHashes\""),
-        ("spotMeta", "\"type\":\"spotMeta\""),
         ("clearinghouseState", "\"marginSummary\""),
         ("openOrders", "\"orders\":[]"),
         ("userFees", "\"protocolFeeScalesCount\":6"),
@@ -620,6 +619,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
             resp.body
         );
     }
+
+    let spot_meta = http_post(addr, "/info", r#"{"type":"spotMeta"}"#).expect("POST spotMeta");
+    assert_eq!(spot_meta.status_code, 200);
+    assert_eq!(spot_meta.body, r#"{"universe":[],"tokens":[]}"#);
 
     let block_rpc = http_post(
         addr,

@@ -2,6 +2,7 @@
 //! `save_l4_snapshots.rs` configuration types for node #115.
 
 pub mod spot;
+pub mod spot_meta;
 
 use std::io::{self, Write};
 
@@ -40,7 +41,7 @@ pub struct DelegatorSummary {
 
 // The fixed-precision Display template is shared with the order quantity writer.
 // Keep one digit after the decimal point and canonicalize rounded negative zero.
-fn staking_amount(value: f64) -> String {
+fn wire_amount(value: f64) -> String {
     let mut text = format!("{value:.10}");
     let trimmed = text.trim_end_matches('0');
     let len = trimmed.len() + usize::from(trimmed.ends_with('.'));
@@ -57,9 +58,9 @@ impl DelegatorSummary {
         write!(
             out,
             r#"{{"delegated":"{}","undelegated":"{}","totalPendingWithdrawal":"{}","nPendingWithdrawals":{}}}"#,
-            staking_amount(self.delegated),
-            staking_amount(self.undelegated),
-            staking_amount(self.total_pending_withdrawal),
+            wire_amount(self.delegated),
+            wire_amount(self.undelegated),
+            wire_amount(self.total_pending_withdrawal),
             self.n_pending_withdrawals,
         )
     }
@@ -96,7 +97,7 @@ mod staking_tests {
             (f64::NEG_INFINITY, "-inf"),
             (f64::NAN, "NaN"),
         ] {
-            assert_eq!(staking_amount(input), expected);
+            assert_eq!(wire_amount(input), expected);
         }
     }
 }
