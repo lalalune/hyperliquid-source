@@ -14,6 +14,7 @@ pub mod l1_map;
 pub mod lock_id;
 pub mod log_settings;
 pub mod rfc2822;
+pub mod iso_calendar_date;
 pub mod runtime_utils;
 pub mod short_string;
 pub mod time;
