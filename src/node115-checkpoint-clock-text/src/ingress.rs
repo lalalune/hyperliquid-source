@@ -13,28 +13,33 @@ fn digits(bytes: &[u8]) -> Option<u32> {
     Some(result)
 }
 
+// Numeric format items consume one or two ASCII digits. Whitespace is
+// accepted before the item, including immediately after a literal separator.
+fn civil_number(input: &mut &str, separator: char) -> Option<u32> {
+    let field = input.trim_start().strip_prefix(separator)?.trim_start();
+    let width = field.bytes().take(2).take_while(u8::is_ascii_digit).count();
+    if width == 0 {
+        return None;
+    }
+    *input = &field[width..];
+    digits(&field.as_bytes()[..width])
+}
+
 /// Parse the selected checkpoint calendar spelling for positive four-digit years.
 ///
 /// The date word is produced by the reconstructed CE-day constructor. The
 /// second-60 representation uses the preceding second with a one-billion
 /// nanosecond bias. Optional fractions preserve up to nine decimal digits.
 pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
-    let bytes = text.as_bytes();
-    let base = bytes.get(..19)?;
-    if base[4] != b'-'
-        || base[7] != b'-'
-        || base[10] != b'T'
-        || base[13] != b':'
-        || base[16] != b':'
-    {
-        return None;
-    }
-    let year = digits(&base[..4])?;
-    let month = digits(&base[5..7])?;
-    let day = digits(&base[8..10])?;
-    let hour = digits(&base[11..13])?;
-    let minute = digits(&base[14..16])?;
-    let second = digits(&base[17..19])?;
+    let text = text.trim();
+    let year = digits(text.as_bytes().get(..4)?)?;
+    // A successfully parsed year consisted of four ASCII bytes.
+    let mut rest = &text[4..];
+    let month = civil_number(&mut rest, '-')?;
+    let day = civil_number(&mut rest, '-')?;
+    let hour = civil_number(&mut rest, 'T')?;
+    let minute = civil_number(&mut rest, ':')?;
+    let second = civil_number(&mut rest, ':')?;
     if year == 0 || !(1..=12).contains(&month) || hour > 23 || minute > 59 || second > 60 {
         return None;
     }
@@ -62,7 +67,7 @@ pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
     let ce_day = prior * 365 + prior / 4 - prior / 100 + prior / 400 + ordinal;
     let date = from_ce_day(ce_day as i32)?;
 
-    let fraction = match &bytes[19..] {
+    let fraction = match rest.as_bytes() {
         [] => 0,
         [b'.', tail @ ..] if (1..=9).contains(&tail.len()) => {
             digits(tail)? * 10_u32.pow(9 - tail.len() as u32)
