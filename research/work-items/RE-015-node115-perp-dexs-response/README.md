@@ -48,8 +48,9 @@ python3 research/work-items/RE-015-node115-perp-dexs-response/verify.py
 
 Live GitHub all-state searches for `perpDexs`, `PerpDexMetaApi`, `subDeployers`,
 `2f151b0`, `2eb4e10` and alternate metadata terminology located no prior
-work for this HTTP response. #2629 addresses publication of a different
-per-DEX collector and #3361 covers a persisted state codec.
+work for this HTTP response. #2629 addresses completed-prefix publication
+in the upstream per-DEX row collector. The HTTP response work here starts
+after those rows are produced. #3361 covers a persisted state codec.
 
 ## Prior evidence and affected source
 
