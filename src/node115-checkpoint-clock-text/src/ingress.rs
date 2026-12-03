@@ -17,7 +17,7 @@ fn digits(bytes: &[u8]) -> Option<u32> {
 ///
 /// The date word is produced by the reconstructed CE-day constructor. The
 /// second-60 representation uses the preceding second with a one-billion
-/// nanosecond bias. Optional fractions preserve up to nine decimal digits.
+/// nanosecond bias. Fractional seconds consume all ASCII digits and retain the first nine.
 pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
     let bytes = text.as_bytes();
     let base = bytes.get(..19)?;
@@ -64,8 +64,12 @@ pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
 
     let fraction = match &bytes[19..] {
         [] => 0,
-        [b'.', tail @ ..] if (1..=9).contains(&tail.len()) => {
-            digits(tail)? * 10_u32.pow(9 - tail.len() as u32)
+        [b'.', tail @ ..] if !tail.is_empty() => {
+            let (significant, extra) = tail.split_at(tail.len().min(9));
+            if !extra.iter().all(u8::is_ascii_digit) {
+                return None;
+            }
+            digits(significant)? * 10_u32.pow(9 - significant.len() as u32)
         }
         _ => return None,
     };
