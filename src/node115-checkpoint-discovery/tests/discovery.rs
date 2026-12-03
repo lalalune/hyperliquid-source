@@ -102,3 +102,42 @@ fn admits_the_node115_uppercase_evm_marker() {
     marker(&directory, "CHECKPOINT_COMPLETE_EVMSTATE");
     assert_eq!(find_checkpoint(&tree.0, 42).unwrap().path, directory);
 }
+
+#[test]
+fn selects_from_a_large_directory_with_aliases_and_missing_markers() {
+    let tree = Tree::new();
+    let first = u64::MAX - 511;
+    for i in 0..512 {
+        let height = first + (37 * i + 13) % 512;
+        let dir = tree.dir(&height.to_string());
+        if height != first + 1 {
+            marker(&dir, COMPLETE);
+        }
+    }
+    let selected = first + 269;
+    tree.dir(&format!("+{selected}"));
+
+    let rows = candidates(&tree.0).unwrap();
+    let mut expected = Vec::new();
+    for height in (first..=u64::MAX).rev() {
+        if height != first + 1 {
+            expected.push(height);
+        }
+        if height == selected {
+            expected.push(height);
+        }
+    }
+    assert_eq!(
+        rows.iter().map(|row| row.height).collect::<Vec<_>>(),
+        expected
+    );
+    assert!(
+        rows.iter()
+            .all(|row| row.path == tree.0.join(row.height.to_string()))
+    );
+    assert_eq!(
+        find_checkpoint(&tree.0, selected).unwrap().path,
+        tree.0.join(selected.to_string())
+    );
+    assert!(find_checkpoint(&tree.0, first + 1).is_none());
+}
