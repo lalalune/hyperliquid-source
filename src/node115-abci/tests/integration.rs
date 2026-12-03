@@ -219,21 +219,12 @@ fn engine_offline_replay_freeze_guard_and_checkpoint_maintenance() {
     assert_eq!(rep2.quorum_sink_lines.len(), 1);
     assert_eq!(engine.quorum_sink_log.len(), 1);
 
-    // EVM checkpoint prune (keep=100) and daily tar command (`TAR_COMPLETE` skip)
+    // EVM checkpoint prune (keep=100).
     let heights: Vec<u64> = (1..=105).collect();
     assert_eq!(
         select_checkpoints_to_prune(heights, PRUNE_KEEP_EVM_CHECKPOINTS),
         vec![1, 2, 3, 4, 5]
     );
-    let tar_dir = dir.join("tar_out");
-    fs::create_dir_all(&tar_dir).unwrap();
-    let cmd = build_daily_evm_tar_command(&dir, "10000", &tar_dir.join("10000.tar"), &tar_dir);
-    assert!(cmd.is_some());
-    fs::write(tar_dir.join(TAR_COMPLETE_MARKER), b"").unwrap();
-    assert!(
-        build_daily_evm_tar_command(&dir, "10000", &tar_dir.join("10000.tar"), &tar_dir).is_none()
-    );
-
     let _ = fs::remove_dir_all(&dir);
 }
 
@@ -997,4 +988,58 @@ fn first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard(
     );
     assert_eq!(report.engine_report.height, 10_000);
     assert_eq!(report.engine_report.round, 501);
+}
+
+#[test]
+fn daily_evm_archive_checks_final_tar_and_excludes_nested_markers() {
+    use std::ffi::OsStr;
+
+    let dir = unique_tmp("daily-tar");
+    let home = dir.join("db");
+    let checkpoint = home.join("checkpoint");
+    let member = checkpoint.join("42");
+    let temporary = dir.join("staged.tar");
+    let final_tar = dir.join("published.tar");
+    fs::create_dir_all(&member).unwrap();
+    fs::write(member.join(TAR_COMPLETE_MARKER), b"marker").unwrap();
+
+    let heights = [42, 7, 42, u64::MAX];
+    let plan = |heights: &[u64]| build_daily_evm_tar_command(&home, heights, &temporary, &final_tar);
+    assert!(plan(&[]).is_none());
+
+    // A directory at the destination is not a finished archive.
+    fs::create_dir(&final_tar).unwrap();
+    let cmd = plan(&heights).expect("a nested marker is not an archive-completion signal");
+    assert_eq!(cmd.get_program(), "tar");
+    assert_eq!(
+        cmd.get_args().collect::<Vec<_>>(),
+        [
+            OsStr::new("--exclude=**/TAR_COMPLETE"),
+            OsStr::new("-C"),
+            checkpoint.as_os_str(),
+            OsStr::new("-cf"),
+            temporary.as_os_str(),
+            OsStr::new("42"),
+            OsStr::new("7"),
+            OsStr::new("42"),
+            OsStr::new("18446744073709551615"),
+        ],
+    );
+    assert!(!temporary.exists());
+    fs::remove_dir(&final_tar).unwrap();
+    fs::write(&final_tar, b"existing archive").unwrap();
+    assert!(plan(&heights).is_none());
+    assert_eq!(fs::read(final_tar).unwrap(), b"existing archive");
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn daily_evm_archive_is_not_gated_by_a_sibling_marker() {
+    let dir = unique_tmp("daily-tar-sibling");
+    let temporary = dir.join("staged.tar");
+    let final_tar = dir.join("published.tar");
+    fs::create_dir_all(dir.join("checkpoint/7")).unwrap();
+    fs::write(dir.join(TAR_COMPLETE_MARKER), b"marker").unwrap();
+    assert!(build_daily_evm_tar_command(&dir, &[7], &temporary, &final_tar).is_some());
+    fs::remove_dir_all(dir).unwrap();
 }
