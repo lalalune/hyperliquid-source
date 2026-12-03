@@ -1,0 +1,131 @@
+Apple LLVM version 21.0.0
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 2631bb4: 48 83 c6 18                  	addq	$0x18, %rsi
+ 2631bb8: 48 ff c0                     	incq	%rax
+ 2631bbb: 48 89 42 28                  	movq	%rax, 0x28(%rdx)
+ 2631bbf: 48 c7 42 10 00 00 00 00      	movq	$0x0, 0x10(%rdx)
+ 2631bc7: 48 8d 7c 24 08               	leaq	0x8(%rsp), %rdi
+ 2631bcc: ff 15 0e 31 eb 03            	callq	*0x3eb310e(%rip)        # 0x64e4ce0
+ 2631bd2: 48 8b 44 24 08               	movq	0x8(%rsp), %rax
+ 2631bd7: 4c 8b 64 24 10               	movq	0x10(%rsp), %r12
+ 2631bdc: 48 83 f8 02                  	cmpq	$0x2, %rax
+ 2631be0: 75 18                        	jne	0x2631bfa <.text+0x12188fa>
+ 2631be2: 4c 89 63 08                  	movq	%r12, 0x8(%rbx)
+ 2631be6: c6 03 16                     	movb	$0x16, (%rbx)
+ 2631be9: 48 89 d8                     	movq	%rbx, %rax
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5c572e0: 48 01 ef                     	addq	%rbp, %rdi
+ 5c572e3: 49 89 7c 24 10               	movq	%rdi, 0x10(%r12)
+ 5c572e8: 49 ff c7                     	incq	%r15
+ 5c572eb: 4d 89 7e 10                  	movq	%r15, 0x10(%r14)
+ 5c572ef: 4c 89 f7                     	movq	%r14, %rdi
+ 5c572f2: be 01 00 00 00               	movl	$0x1, %esi
+ 5c572f7: 4c 89 e2                     	movq	%r12, %rdx
+ 5c572fa: e8 51 ec ff ff               	callq	0x5c55f50 <.text+0x483cc50>
+ 5c572ff: 48 85 c0                     	testq	%rax, %rax
+ 5c57302: 0f 85 35 01 00 00            	jne	0x5c5743d <.text+0x483e13d>
+ 5c57308: 4d 8b 6e 10                  	movq	0x10(%r14), %r13
+ 5c5730c: 4c 89 f7                     	movq	%r14, %rdi
+ 5c5730f: e8 ac f4 ff ff               	callq	0x5c567c0 <.text+0x483d4c0>
+ 5c57314: 49 8b 56 08                  	movq	0x8(%r14), %rdx
+
+artifacts/node/115/hl-node:	file format elf64-x86-64
+
+Disassembly of section .text:
+
+0000000001419300 <.text>:
+ 5c57400: 49 ff c7                     	incq	%r15
+ 5c57403: 4d 89 7e 10                  	movq	%r15, 0x10(%r14)
+ 5c57407: 49 8b 74 24 08               	movq	0x8(%r12), %rsi
+ 5c5740c: 48 8d 7c 24 20               	leaq	0x20(%rsp), %rdi
+ 5c57411: 48 89 c2                     	movq	%rax, %rdx
+ 5c57414: ff 15 8e 88 88 00            	callq	*0x88888e(%rip)         # 0x64dfca8
+ 5c5741a: 80 7c 24 20 00               	cmpb	$0x0, 0x20(%rsp)
+ 5c5741f: 0f 85 bb 00 00 00            	jne	0x5c574e0 <.text+0x483e1e0>
+ 5c57425: 48 8b 44 24 28               	movq	0x28(%rsp), %rax
+ 5c5742a: 48 8b 4c 24 30               	movq	0x30(%rsp), %rcx
+ 5c5742f: 48 8b 5c 24 08               	movq	0x8(%rsp), %rbx
+ 5c57434: 48 c7 03 01 00 00 00         	movq	$0x1, (%rbx)
+ 5c5743b: eb 57                        	jmp	0x5c57494 <.text+0x483e194>
+ 5c5743d: 48 8b 5c 24 08               	movq	0x8(%rsp), %rbx
+ 5c57442: 48 89 43 08                  	movq	%rax, 0x8(%rbx)
+ 5c57446: 48 c7 03 02 00 00 00         	movq	$0x2, (%rbx)
+ 5c5744d: eb 4d                        	jmp	0x5c5749c <.text+0x483e19c>
+ 5c5744f: 4c 89 f8                     	movq	%r15, %rax
+ 5c57452: 4c 29 e8                     	subq	%r13, %rax
+ 5c57455: 0f 82 24 01 00 00            	jb	0x5c5757f <.text+0x483e27f>
+ 5c5745b: 49 ff c7                     	incq	%r15
+ 5c5745e: 4c 01 ee                     	addq	%r13, %rsi
+ 5c57461: 4d 89 7e 10                  	movq	%r15, 0x10(%r14)
+ 5c57465: 48 8d 7c 24 20               	leaq	0x20(%rsp), %rdi
+ 5c5746a: 48 89 c2                     	movq	%rax, %rdx
+ 5c5746d: ff 15 35 88 88 00            	callq	*0x888835(%rip)         # 0x64dfca8
+ 5c57473: 80 7c 24 20 00               	cmpb	$0x0, 0x20(%rsp)
+ 5c57478: 0f 85 b0 00 00 00            	jne	0x5c5752e <.text+0x483e22e>
+ 5c5747e: 48 8b 44 24 28               	movq	0x28(%rsp), %rax
+ 5c57483: 48 8b 4c 24 30               	movq	0x30(%rsp), %rcx
+ 5c57488: 48 8b 5c 24 08               	movq	0x8(%rsp), %rbx
+ 5c5748d: 48 c7 03 00 00 00 00         	movq	$0x0, (%rbx)
+ 5c57494: 48 89 43 08                  	movq	%rax, 0x8(%rbx)
+ 5c57498: 48 89 4b 10                  	movq	%rcx, 0x10(%rbx)
+ 5c5749c: 48 89 d8                     	movq	%rbx, %rax
+ 5c5749f: 48 83 c4 58                  	addq	$0x58, %rsp
+ 5c574a3: 5b                           	popq	%rbx
+ 5c574a4: 41 5c                        	popq	%r12
+ 5c574a6: 41 5d                        	popq	%r13
+ 5c574a8: 41 5e                        	popq	%r14
+ 5c574aa: 41 5f                        	popq	%r15
+ 5c574ac: 5d                           	popq	%rbp
+ 5c574ad: c3                           	retq
+ 5c574ae: 48 c7 44 24 38 04 00 00 00   	movq	$0x4, 0x38(%rsp)
+ 5c574b7: eb 10                        	jmp	0x5c574c9 <.text+0x483e1c9>
+ 5c574b9: 49 ff c7                     	incq	%r15
+ 5c574bc: 4d 89 7e 10                  	movq	%r15, 0x10(%r14)
+ 5c574c0: 48 c7 44 24 38 10 00 00 00   	movq	$0x10, 0x38(%rsp)
+ 5c574c9: 48 8d 54 24 38               	leaq	0x38(%rsp), %rdx
+ 5c574ce: 48 8b 5c 24 08               	movq	0x8(%rsp), %rbx
+ 5c574d3: 48 89 df                     	movq	%rbx, %rdi
+ 5c574d6: 4c 89 f6                     	movq	%r14, %rsi
+ 5c574d9: e8 22 f1 ff ff               	callq	0x5c56600 <.text+0x483d300>
+ 5c574de: eb bc                        	jmp	0x5c5749c <.text+0x483e19c>
+ 5c574e0: 48 c7 44 24 38 0f 00 00 00   	movq	$0xf, 0x38(%rsp)
+ 5c574e9: 48 8d 7c 24 10               	leaq	0x10(%rsp), %rdi
+ 5c574ee: 48 8d 54 24 38               	leaq	0x38(%rsp), %rdx
+ 5c574f3: 4c 89 f6                     	movq	%r14, %rsi
+ 5c574f6: e8 05 f2 ff ff               	callq	0x5c56700 <.text+0x483d400>
+ 5c574fb: 48 8b 44 24 10               	movq	0x10(%rsp), %rax
+ 5c57500: 48 85 c0                     	testq	%rax, %rax
+ 5c57503: 48 8b 5c 24 08               	movq	0x8(%rsp), %rbx
+ 5c57508: 74 58                        	je	0x5c57562 <.text+0x483e262>
+ 5c5750a: 48 8b 4c 24 18               	movq	0x18(%rsp), %rcx
+ 5c5750f: 48 c7 03 01 00 00 00         	movq	$0x1, (%rbx)
+ 5c57516: e9 79 ff ff ff               	jmp	0x5c57494 <.text+0x483e194>
+ 5c5751b: 48 8d 0d 16 af 86 00         	leaq	0x86af16(%rip), %rcx    # 0x64c2438
+ 5c57522: 4c 89 ef                     	movq	%r13, %rdi
+ 5c57525: 4c 89 fe                     	movq	%r15, %rsi
+ 5c57528: ff 15 42 80 88 00            	callq	*0x888042(%rip)         # 0x64df570
+ 5c5752e: 48 c7 44 24 38 0f 00 00 00   	movq	$0xf, 0x38(%rsp)
+ 5c57537: 48 8d 7c 24 10               	leaq	0x10(%rsp), %rdi
+ 5c5753c: 48 8d 54 24 38               	leaq	0x38(%rsp), %rdx
+ 5c57541: 4c 89 f6                     	movq	%r14, %rsi
+ 5c57544: e8 b7 f1 ff ff               	callq	0x5c56700 <.text+0x483d400>
+ 5c57549: 48 8b 44 24 10               	movq	0x10(%rsp), %rax
+ 5c5754e: 48 85 c0                     	testq	%rax, %rax
+ 5c57551: 48 8b 5c 24 08               	movq	0x8(%rsp), %rbx
+ 5c57556: 74 0a                        	je	0x5c57562 <.text+0x483e262>
+ 5c57558: 48 8b 4c 24 18               	movq	0x18(%rsp), %rcx
+ 5c5755d: e9 2b ff ff ff               	jmp	0x5c5748d <.text+0x483e18d>
+ 5c57562: 48 8b 44 24 18               	movq	0x18(%rsp), %rax
+ 5c57567: e9 d6 fe ff ff               	jmp	0x5c57442 <.text+0x483e142>
+00000000064dfca8  0000000000000008 R_X86_64_RELATIVE                         16815e0
+00000000064e4ce0  0000000000000008 R_X86_64_RELATIVE                         5c572b0
