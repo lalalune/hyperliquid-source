@@ -3,7 +3,9 @@
 use std::path::Path;
 use std::process::ExitCode;
 
-use hl_node::cli::{CliAction, Subcommand, command_help_text, help_text, parse_args, replica_style_label};
+use hl_node::cli::{
+    CliAction, CliError, Subcommand, command_help_text, help_text, parse_args, replica_style_label,
+};
 use hl_node::engine::NodeEngine;
 use hl_node::wiring::workspace_health;
 
@@ -100,6 +102,10 @@ fn main() -> ExitCode {
                     ExitCode::from(3)
                 }
             }
+        }
+        Err(CliError::MissingSubcommand) => {
+            eprint!("{}", help_text());
+            ExitCode::from(2)
         }
         Err(err) => {
             eprintln!("error: {err}");
