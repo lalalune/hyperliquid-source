@@ -1,5 +1,9 @@
-//! Pure-std localhost HTTP/1.1 server for node #115 `/health`, `/info` (`info-api`),
-//! and `/evm` EVM JSON-RPC (`evm-rpc`), with zero external dependencies.
+//! Localhost HTTP/1.1 server for node #115 `/health`, `/info` (`info-api`),
+//! and `/evm` EVM JSON-RPC (`evm-rpc`).
+
+mod fee_history;
+#[cfg(test)]
+mod fee_history_rpc_tests;
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
@@ -436,19 +440,25 @@ fn dispatch_evm_call(
             eng.abci_state_root_hex(),
             eng.evm_block_gas_limit(),
         ),
-        "eth_feeHistory" => {
-            let selector = parse_number_text("latest").expect("latest selector");
-            let history = match compute_fee_history_range(5, selector, eng.latest_height()) {
-                Ok(Some(range)) => FeeHistoryResult {
-                    oldest_block: range.oldest_block,
-                    base_fee_per_gas: vec![1_000_000_000],
-                    gas_used_ratio: vec![0.0],
-                    ..Default::default()
-                },
-                Ok(None) | Err(_) => FeeHistoryResult::default(),
-            };
-            history.to_string()
-        }
+        "eth_feeHistory" => match fee_history::admit(json_field(body, b"params"), || eng.latest_height()) {
+            Err(error) => return (200, "OK", error.response(id_json)),
+            Ok(fee_history::Admission::Empty) => FeeHistoryResult::default().to_string(),
+            Ok(fee_history::Admission::RequiresHistory) => {
+                // The existing local history fixture represents only its fixed latest window.
+                // Serving other historical rows needs a real EVM history reader.
+                let selector = parse_number_text("latest").expect("latest selector");
+                let history = match compute_fee_history_range(5, selector, eng.latest_height()) {
+                    Ok(Some(range)) => FeeHistoryResult {
+                        oldest_block: range.oldest_block,
+                        base_fee_per_gas: vec![1_000_000_000],
+                        gas_used_ratio: vec![0.0],
+                        ..Default::default()
+                    },
+                    Ok(None) | Err(_) => FeeHistoryResult::default(),
+                };
+                history.to_string()
+            }
+        },
         "eth_getLogs" => {
             if !validate_log_filter_limits(0, [0, 0, 0, 0]) {
                 return (

@@ -1,0 +1,22 @@
+RE-011 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Base e1a6cc9d0d4ea8036c929ef5d640857e99dff502 with only the new request regression
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib fee_history_requests_reach_empty_invalid_and_historical_branches
+  left: "{\"jsonrpc\":\"2.0\",\"id\":\"history\",\"result\":{\"baseFeePerGas\":[\"0x3b9aca00\"],\"gasUsedRatio\":[0.0],\"oldestBlock\":\"0x0\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":\"history\",\"result\":{\"gasUsedRatio\":[],\"oldestBlock\":\"0x0\"}}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Changed source, selected output
+$ python3.12 -B research/work-items/RE-011-node115-fee-history-request-admission/verify.py
+112 selected native instructions matched in 12 indexed ranges
+both native semantic error tags reach code -32602 and their distinct wire messages
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib fee_history
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --release --locked --offline --manifest-path src/hl-node/Cargo.toml --lib fee_history
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
