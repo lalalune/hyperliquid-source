@@ -33,7 +33,7 @@ fn quantity<W: Write>(out: &mut W, value: &u128) -> fmt::Result {
 
 fn ratio<W: Write>(out: &mut W, value: &f64) -> fmt::Result {
     if value.is_finite() {
-        write!(out, "{value:?}")
+        out.write_str(zmij::Buffer::new().format_finite(*value))
     } else {
         out.write_str("null")
     }
