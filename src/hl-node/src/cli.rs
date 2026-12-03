@@ -99,6 +99,7 @@ pub enum CliAction {
     Help,
     CommandHelp(Subcommand),
     Version,
+    CommandVersion(Subcommand),
     Command(ParsedCommand),
 }
 
@@ -249,7 +250,7 @@ where
             return Ok(subcommand.map_or(CliAction::Help, CliAction::CommandHelp));
         }
         if tok == "--version" || tok == "-V" {
-            return Ok(CliAction::Version);
+            return Ok(subcommand.map_or(CliAction::Version, CliAction::CommandVersion));
         }
         if tok == "--chain" {
             idx += 1;
