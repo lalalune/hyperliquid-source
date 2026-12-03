@@ -1,0 +1,17 @@
+[package]
+name = "block-id-reference"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "block-id-reference"
+path = "compare.rs"
+
+[dependencies]
+alloy-eips = { version = "=1.8.3", default-features = false, features = ["serde"] }
+serde_json = "=1.0.154"
+
+evm-rpc = { path = "../../../../src/evm-rpc" }
+
+[workspace]

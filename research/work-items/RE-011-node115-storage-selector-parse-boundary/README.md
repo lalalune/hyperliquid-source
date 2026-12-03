@@ -66,8 +66,8 @@ The direct string arm of `0x26e32c0` treats length **66** specially: it calls
 hash parser `0x2a31740`. Otherwise it calls `0x143e0e0` through relocation
 `0x64dfae0` at `0x26e3951`. On numeric/name success, `0x26e3962..3997` and
 `0x26e3e69..3edb` construct a `BlockId` with outer byte 1, raw mode at +8 and
-numeric payload at +0x10. Hash/object/canonical parsing is retained as context
-but not reconstructed here. In particular a length-66 string accepted by the
+numeric payload at +0x10. The [string hash reconstruction](hash-string.md) covers the fixed-width string arm.
+Object and canonical-flag parsing remain separate. In particular a length-66 string accepted by the
 standalone number parser need not take that path in `BlockId`.
 
 The actual callback chain for the third positional argument is:
