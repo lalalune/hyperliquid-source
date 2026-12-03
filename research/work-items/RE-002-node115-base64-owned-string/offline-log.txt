@@ -1,0 +1,7 @@
+$ python3.12 -B research/work-items/RE-002-node115-base64-owned-string/verify.py
+43 selected native instructions matched in 4 indexed ranges
+three callers select the same verified STANDARD/PAD engine
+Base64 buffer, alphabet and padding matched for 770 inputs
+
+$ python3 -B compare_source.py /path/to/base64-0.20.0.crate
+base64 0.20.0 reference matched all three configurations for 770 ordinary inputs
