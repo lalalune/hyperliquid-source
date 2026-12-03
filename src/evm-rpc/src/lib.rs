@@ -7,6 +7,7 @@
 pub mod fee_history;
 mod fee_history_result;
 pub mod forwarder;
+pub mod gas_price;
 pub mod limiter;
 pub mod method_router;
 pub mod store;
