@@ -8,6 +8,7 @@
 pub mod api_url;
 pub mod bucket_guard;
 pub mod build_mode;
+pub mod cgroup_v2;
 pub mod cid;
 pub mod guards;
 pub mod l1_map;
