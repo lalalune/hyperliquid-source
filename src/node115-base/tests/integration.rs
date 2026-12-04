@@ -329,6 +329,12 @@ fn runtime_utils_cover_remaining_foundation_subsystems() {
         "0x0123456789abcdef0123456789abcdef01234567"
     );
     assert!(WalletAddress::parse_hex("0x1234").is_err());
+    // A 40-byte body containing a multi-byte character ("a" + U+20AC +
+    // 36 ASCII zeros) must fail cleanly instead of panicking on a
+    // non-char-boundary slice.
+    let non_ascii = format!("0xa\u{20ac}{}", "0".repeat(36));
+    assert_eq!(non_ascii.len(), 42);
+    assert!(WalletAddress::parse_hex(&non_ascii).is_err());
 }
 
 #[test]
