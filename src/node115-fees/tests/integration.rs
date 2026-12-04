@@ -235,6 +235,39 @@ fn volume_fold_and_open_order_cap_match_node115() {
     );
     assert_eq!(r, OpenOrderDecision::Reject);
     assert_eq!(r.raw_head(), OPEN_ORDER_REJECT_HEAD);
+    // Cap follows the SCALED chain, not raw: raw=0 / scaled=500M -> limit 1001.
+    let scaled_only = check_open_order_cap(
+        &addr(1),
+        1_000,
+        OpenOrderDescriptor::Other {
+            flag_31: false,
+            tag_19: 2,
+        },
+        &[UserVolumeTotals {
+            raw: RawVlm(0),
+            scaled: ScaledVlm(500_000_000),
+        }],
+        UserVolumeTotals::default(),
+        &mut sink,
+        );
+    assert_eq!(scaled_only, OpenOrderDecision::Pass);
+
+    // Raw volume alone must NOT raise the cap: raw=500M / scaled=0 -> limit 1000.
+    let raw_only = check_open_order_cap(
+        &addr(1),
+        1_000,
+        OpenOrderDescriptor::Other {
+            flag_31: false,
+            tag_19: 2,
+        },
+        &[UserVolumeTotals {
+            raw: RawVlm(500_000_000),
+            scaled: ScaledVlm(0),
+        }],
+        UserVolumeTotals::default(),
+        &mut sink,
+        );
+    assert_eq!(raw_only, OpenOrderDecision::Reject);
 
     // All-ones key always passes
     assert_eq!(
