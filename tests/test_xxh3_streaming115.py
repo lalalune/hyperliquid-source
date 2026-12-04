@@ -69,6 +69,15 @@ class LifecycleTests(unittest.TestCase):
         self.assertEqual(st.use_seed, 0)
         self.assertEqual(st.custom_secret, m.KSECRET)
 
+    def test_use_before_reset_raises(self):
+        st = m.XXH3State()
+        with self.assertRaises(ValueError):
+            st.update(b"a")
+        with self.assertRaises(ValueError):
+            st.digest()
+        st.reset()
+        self.assertEqual(st.digest(), EMPTY)
+
     def test_null_update_is_noop(self):
         st = m.XXH3State()
         st.reset()
