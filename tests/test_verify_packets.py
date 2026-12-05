@@ -132,6 +132,21 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             self.run_all()
 
+    def test_case_differing_packet_directories_are_both_checked(self):
+        lower = self.packet('pkt-case')
+        (lower / 'README.md').write_bytes(b'tampered')
+        self.manifest(lower, f'{sha(b"good")}  README.md\n')
+        upper = self.root / 'research/work-items' / 'PKT-CASE'
+        try:
+            upper.mkdir()
+        except FileExistsError:
+            self.skipTest('case-insensitive filesystem')
+        if upper.samefile(lower):
+            self.skipTest('case-insensitive filesystem')
+        self.manifest(upper, self.entry(upper, 'README.md', b'good'))
+        with self.assertRaisesRegex(ValueError, 'digest mismatch'):
+            self.run_all()
+
     def test_missing_packet_tree_rejected(self):
         (self.root / 'research/work-items').rmdir()
         with self.assertRaisesRegex(ValueError, 'Missing packet tree'):
