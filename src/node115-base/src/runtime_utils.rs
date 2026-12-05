@@ -284,7 +284,14 @@ impl FileModTimeTracker {
 /// Formatted date/hour/name path helper (`base/src/fodname.rs`).
 #[must_use]
 pub fn fodname(base_dir: &Path, date_yyyymmdd: &str, hour: u8, stem: &str) -> Option<PathBuf> {
-    if hour >= 24 || date_yyyymmdd.len() != 8 || !date_yyyymmdd.bytes().all(|b| b.is_ascii_digit()) {
+    // The stem must be one relative segment: `Path::join` would otherwise
+    // let an absolute stem discard the base entirely, and `..` components
+    // would escape the dated directory.
+    if hour >= 24
+        || date_yyyymmdd.len() != 8
+        || !date_yyyymmdd.bytes().all(|b| b.is_ascii_digit())
+        || sanitize_rel_segment(stem).is_none()
+    {
         return None;
     }
     Some(base_dir.join(date_yyyymmdd).join(format!("{hour}")).join(stem))
