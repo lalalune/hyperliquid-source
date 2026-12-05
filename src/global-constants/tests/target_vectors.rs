@@ -145,6 +145,15 @@ fn static_config_json_grammar_and_whitespace_mask() {
         parse_static_config_json("{\"aws_name\":\"Ec\"}\t\n\r ", never),
         Ok(AwsName::Ec)
     );
+    // Trailing bytes are a parse error even when aws_name is missing:
+    // the fallback (which may panic on a missing aws_name file) must not
+    // run before the trailing-character check.
+    for doc in ["{} garbage", "[] garbage", r#"{"other": 123} garbage"#] {
+        assert_eq!(
+            parse_static_config_json(doc, never),
+            Err(StaticConfigParseError::TrailingCharacters)
+        );
+    }
     for bad_ws in ["\x0b", "\x0c", "\u{00a0}", "x"] {
         let doc = format!("{{\"aws_name\":\"Ec\"}}{bad_ws}");
         assert_eq!(
