@@ -405,11 +405,29 @@ impl QuorumPolicy {
         if total_stake == 0 || self.denominator == 0 {
             return false;
         }
-        stake
-            .checked_mul(self.denominator)
-            .zip(total_stake.checked_mul(self.numerator))
-            .is_some_and(|(lhs, rhs)| lhs > rhs)
+        // Compare cross products at full 256-bit width: checked_mul
+        // overflows for large u128 stake (even unanimous stake), which
+        // would incorrectly report no quorum.
+        mul_wide(stake, self.denominator) > mul_wide(total_stake, self.numerator)
     }
+}
+
+/// Full 256-bit product of two u128 values as (high, low) words, so
+/// tuple comparison orders by the high word first.
+fn mul_wide(x: u128, y: u128) -> (u128, u128) {
+    const MASK64: u128 = u64::MAX as u128;
+    let x_lo = x & MASK64;
+    let x_hi = x >> 64;
+    let y_lo = y & MASK64;
+    let y_hi = y >> 64;
+    let p0 = x_lo * y_lo;
+    let p1 = x_lo * y_hi;
+    let p2 = x_hi * y_lo;
+    let p3 = x_hi * y_hi;
+    let mid_lo_sum = (p1 & MASK64) + (p2 & MASK64) + (p0 >> 64);
+    let hi = p3 + (p1 >> 64) + (p2 >> 64) + (mid_lo_sum >> 64);
+    let lo = ((mid_lo_sum & MASK64) << 64) | (p0 & MASK64);
+    (hi, lo)
 }
 
 /// Sanitized shell command specification (`base/src/shell.rs`).
@@ -465,5 +483,28 @@ impl WalletAddress {
 impl fmt::Debug for WalletAddress {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.to_hex_lower())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::QuorumPolicy;
+
+    #[test]
+    fn strict_quorum_at_full_u128_width() {
+        let policy = QuorumPolicy::TWO_THIRDS;
+        let k = 1u128 << 126;
+        assert!(!policy.has_strict_quorum(2 * k, 3 * k));
+        assert!(policy.has_strict_quorum(2 * k + 1, 3 * k));
+        assert!(policy.has_strict_quorum(u128::MAX, u128::MAX));
+        assert!(policy.has_strict_quorum(u128::MAX, u128::MAX - 1));
+        assert!(!policy.has_strict_quorum(2, 3));
+        assert!(policy.has_strict_quorum(7, 10));
+        assert!(!policy.has_strict_quorum(0, 0));
+        let zero_denominator = QuorumPolicy {
+            numerator: 2,
+            denominator: 0,
+        };
+        assert!(!zero_denominator.has_strict_quorum(1, 1));
     }
 }
