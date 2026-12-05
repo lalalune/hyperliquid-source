@@ -53,6 +53,15 @@ def _unique_object(pairs):
     return result
 
 
+def _relative_artifact_path(relative):
+    if not isinstance(relative, str) or not relative:
+        raise ValueError(f'Invalid artifact path: {relative!r}')
+    path = Path(relative)
+    if path.is_absolute() or '..' in path.parts:
+        raise ValueError(f'Artifact path escapes repository root: {relative}')
+    return path
+
+
 def load_manifest(root=ROOT):
     """Load artifact identities without ambiguous keys, paths or record shapes."""
     manifest = json.loads((root / 'provenance/artifacts.json').read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
@@ -60,7 +69,7 @@ def load_manifest(root=ROOT):
         raise ValueError('Invalid artifact manifest')
     if any(not isinstance(item, dict) or 'path' not in item for item in manifest['files']):
         raise ValueError('Invalid artifact record')
-    paths = [item['path'] for item in manifest['files']]
+    paths = [_relative_artifact_path(item['path']) for item in manifest['files']]
     if len(set(paths)) != len(paths):
         raise ValueError('Duplicate path in artifact manifest')
     return manifest
@@ -74,7 +83,7 @@ def manifest_item(root, relative):
 
 
 def fetch_one(root, item):
-    path = root / item['path']
+    path = root / _relative_artifact_path(item['path'])
     if path.exists():
         check(path, item)
         return
