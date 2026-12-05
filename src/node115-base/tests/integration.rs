@@ -293,6 +293,12 @@ fn runtime_utils_cover_remaining_foundation_subsystems() {
         fodname(Path::new("/data"), "20261127", 5, "x"),
         Some(Path::new("/data/20261127/5/x").to_path_buf())
     );
+    // An absolute or traversing stem must not escape the dated directory:
+    // `Path::join` discards the base for absolute paths.
+    assert!(fodname(Path::new("/data"), "20261127", 5, "/etc/passwd").is_none());
+    assert!(fodname(Path::new("/data"), "20261127", 5, "../../etc/passwd").is_none());
+    assert!(fodname(Path::new("/data"), "20261127", 5, "a/b").is_none());
+    assert!(fodname(Path::new("/data"), "20261127", 5, "").is_none());
     assert!(sanitize_rel_segment("..").is_none());
     assert_eq!(sanitize_rel_segment("state.bin"), Some("state.bin"));
     assert_eq!(
