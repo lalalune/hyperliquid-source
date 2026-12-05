@@ -41,7 +41,10 @@ def manifests_under(root):
     seen = set()
     for name in MANIFEST_NAMES:
         for path in sorted(packets.rglob(name)):
-            key = str(path).lower()  # One spelling per directory.
+            # Both spellings denote one file on a case-insensitive host;
+            # dedupe that alias only, never distinct case-differing paths.
+            info = path.stat()
+            key = (str(path.parent), info.st_dev, info.st_ino)
             if key in seen:
                 continue
             seen.add(key)
