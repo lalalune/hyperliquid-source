@@ -123,6 +123,32 @@ class DigestTests(unittest.TestCase):
             st.update(data)
             self.assertEqual(st.digest(), m.ref_oneshot(data, m.KSECRET, seed))
 
+    def test_seeded_long_digest(self):
+        # Past 240 bytes a nonzero seed must select the seed-derived
+        # custom secret (XXH3_initCustomSecret); hashing with the
+        # default secret silently ignores the seed. Expected values
+        # are XXH3_64bits_withSeed from the published xxHash
+        # algorithm; the hashLong model agrees on all of them.
+        import xxh3_hashlong_64b115 as hl
+
+        vectors = (
+            (241, 0x53B1A91D6A4C8B00, 0x83E3EFCD67CFF175),
+            (300, 0x0000000000000007, 0xF69B78F6E39685CF),
+            (1000, 0xDEADBEEFCAFEBABE, 0xDD5352A70858E5D4),
+            (5000, 0x0000000000000001, 0x448D0C9CA3715598),
+            (4096, 0x123456789ABCDEF0, 0xE1279865B4BDD730),
+        )
+        for n, seed, want in vectors:
+            data = bytes((i * 37 + 11) % 256 for i in range(n))
+            self.assertEqual(m.ref_oneshot(data, m.KSECRET, seed), want)
+            self.assertEqual(hl.hashlong_64b_with_seed(data, seed), want)
+        rng = random.Random(41)
+        for n in (241, 300, 1000, 5000):
+            data = bytes(rng.randrange(256) for _ in range(n))
+            seed = rng.randrange(1 << 64)
+            self.assertEqual(m.ref_oneshot(data, m.KSECRET, seed),
+                             hl.hashlong_64b_with_seed(data, seed))
+
     def test_secret_windows_matter(self):
         # A 2-byte input reads only secret[0..8) on the short path.
         base = m.ref_oneshot(b"ab", m.KSECRET, 0)
