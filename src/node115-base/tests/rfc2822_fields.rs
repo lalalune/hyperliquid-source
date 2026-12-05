@@ -61,6 +61,8 @@ fn reports_distinct_failures_and_leaves_an_unclosed_comment() {
         ("Mon 1 Jan 24 12:00 GMT", Invalid),
         ("1 Jan 24 24:00 GMT", OutOfRange),
         ("1 Jan 24 12:00 +0060", OutOfRange),
+        ("1 Jan 24 12:00 +2400", OutOfRange),
+        ("1 Jan 24 12:00 -9959", OutOfRange),
         ("1 Jan 24 00:00: 30 GMT", Invalid),
     ] {
         assert_eq!(ParsedFields::default().parse(text), Err(error), "{text}");
@@ -69,4 +71,7 @@ fn reports_distinct_failures_and_leaves_an_unclosed_comment() {
         ParsedFields::default().parse("1 Jan 24 00:00 EDT (open"),
         Ok(" (open")
     );
+    let mut fields = ParsedFields::default();
+    assert_eq!(fields.parse("1 Jan 24 00:00 +2359"), Ok(""));
+    assert_eq!(fields.offset_seconds, Some(86_340));
 }
