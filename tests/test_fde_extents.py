@@ -195,6 +195,19 @@ class FdeExtentTests(unittest.TestCase):
         data[OFFSET[FRAME] + size] = 1
         with self.assertRaises(ValueError): eh_frame_records(data)
 
+    def test_rejects_fde_in_executable_nobits_section(self):
+        # SHT_NOBITS has no file contents: an FDE there must not be assigned
+        # to it and have its gaps classified from unrelated bytes at sh_offset.
+        functions = FUNCTIONS + [(0x4000, 4, None, 'zR'), (0x400c, 4, None, 'zR')]
+        data, _ = build(functions)
+        struct.pack_into('<I', data, OFFSET[HDR] + 8, len(FUNCTIONS))  # index only .text FDEs
+        header = SHOFF + 5 * 64  # .gcc_except_table section header
+        struct.pack_into('<I', data, header + 4, 8)   # SHT_NOBITS
+        struct.pack_into('<Q', data, header + 8, 6)   # SHF_ALLOC | SHF_EXECINSTR
+        data[OFFSET[EXCEPT]:OFFSET[EXCEPT] + 0x10] = b'\xcc' * 0x10
+        with self.assertRaisesRegex(ValueError, 'FDE start outside executable sections'):
+            fde_extents(data)
+
     def test_rejects_header_frame_pointer_mismatch(self):
         data, _ = build()
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
