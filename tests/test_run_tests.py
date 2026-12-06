@@ -107,6 +107,18 @@ class ProcessIsolationTests(unittest.TestCase):
         self.assertIn('function assertion ran', result.stdout)
         self.assertIn('1 files attempted; 1 failed', result.stderr)
 
+    def test_uppercase_stem_test_files_are_not_silently_omitted(self):
+        self.write('Test_upper.py', '''
+            import unittest
+            class Upper(unittest.TestCase):
+                def test_upper(self): print('uppercase stem ran')
+        ''')
+        result = self.invoke()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('uppercase stem ran', result.stdout)
+        self.assertIn('Test_upper.Upper.test_upper', result.stderr)
+        self.assertIn('1 files attempted; 0 failed', result.stderr)
+
     def test_script_main_checks_run_and_failures_propagate(self):
         self.write('test_script.py', "if __name__ == '__main__':\n    raise ValueError('script check ran')\n")
         result = self.invoke()
