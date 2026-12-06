@@ -154,7 +154,7 @@ fn vault_move_core_enforces_identity_protected_sets_and_leader_5_percent() {
     let mut state = MoveState {
         global_balance: 500_000_000,
         entries: BTreeMap::from([(
-        leader,
+            leader,
             DepositorRecord {
                 weight: 0.06,
                 deposited_u64: 60_000_000,
@@ -276,7 +276,7 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
             },
         ),
         (
-        leader,
+            leader,
             WithdrawDepositor {
                 share_fraction: 0.10,
                 unlock_time: unlock,
@@ -397,7 +397,7 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
             kind: 1,
             shown_ratio: Some(KIND_RATIO_FLOOR),
             taken: 100_000_000,
-        ratio: 0.1,
+            ratio: 0.1,
             vault_equity: 1_000_000_000,
             sum_overflows: 0,
         }
@@ -634,7 +634,7 @@ fn end_to_end_vault_creation_handoff_and_reweight_pipeline() {
     let mut weights = BTreeMap::from([(
         creator,
         WeightValue {
-        ratio: 1.0,
+            ratio: 1.0,
             tail: [0; 40],
         },
     )]);
