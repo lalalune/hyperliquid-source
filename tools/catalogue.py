@@ -157,8 +157,11 @@ def validate_progress(components, progress, root):
     if set(progress['components']) != ids:
         raise ValueError('Progress components differ from scope')
     for c in components:
-        if not set(c['depends_on']) <= ids:
+        deps = c['depends_on']
+        if any(not isinstance(dep, str) for dep in deps) or not set(deps) <= ids:
             raise ValueError('Unknown dependency')
+        if len(set(deps)) != len(deps) or c['id'] in deps:
+            raise ValueError('Duplicate or self dependency')
         row = progress['components'][c['id']]
         if (not isinstance(row, dict) or not {'gates', 'raw_equal_bodies', 'normalized_only_bodies',
                 'total_function_windows', 'evidence'} <= row.keys()):
