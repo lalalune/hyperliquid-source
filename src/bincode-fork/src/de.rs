@@ -711,7 +711,40 @@ impl<R: Reader> DecoderImpl<R> {
             }
             return res;
         }
-        self.read_varint_u64(IntegerType::I32, IntegerType::I64)
+        // Streaming reader: no slice to peek, so handle the marker directly. The unsigned
+        // fallback would report marker 254 as found=U128, but a signed varint's 254 marker
+        // means the value needs i128 (`node115-signed-scalar`): report found=I128, matching
+        // the slice path above and the doc comment on `read_i64`. Expected stays the slow
+        // value, the same convention the unsigned streaming fallback uses.
+        let mut marker = [0u8; 1];
+        self.reader.read(&mut marker)?;
+        if marker[0] < 251 {
+            return Ok(u64::from(marker[0]));
+        }
+        let payload_len = match marker[0] {
+            251 => 2,
+            252 => 4,
+            253 => 8,
+            254 => {
+                return Err(DecodeError::InvalidIntegerType {
+                    expected: IntegerType::I64,
+                    found: IntegerType::I128,
+                });
+            }
+            _ => {
+                return Err(DecodeError::InvalidIntegerType {
+                    expected: IntegerType::I64,
+                    found: IntegerType::Reserved,
+                });
+            }
+        };
+        let mut buf = [0u8; 8];
+        self.reader.read(&mut buf[..payload_len])?;
+        Ok(decode_endian_u64(
+            &buf[..payload_len],
+            payload_len,
+            self.config.endian,
+        ))
     }
 
     fn read_varint_u128(&mut self) -> Result<u128, DecodeError> {
