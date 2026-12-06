@@ -69,6 +69,22 @@ pub enum SplitOutcome {
     Settled(SplitReceipt),
 }
 
+/// Float-to-`i64` cast of `0x44af2f0` (`vaults-split-body-115`).
+///
+/// The native cast returns `0` for a non-finite product (NaN or `±inf`) and
+/// saturates finite out-of-range products; it does NOT saturate an infinity
+/// to `i64::MAX`/`i64::MIN` the way Rust's `f64 as i64` does. The packet's
+/// rule list (`cast` in steps 3, 9, 12, 14) was validated against the real
+/// bytes on 10,030 generated cases plus 30 named cases with 0 mismatches,
+/// and "cast saturates an infinity" is one of its refused wrong readings.
+fn split_cast(x: f64) -> i64 {
+        if x.is_finite() {
+                    sat_trunc_i64(x)
+        } else {
+                    0
+        }
+}
+
 /// Executes node #115's vault share-split body `0x44af2f0`.
 ///
 /// - `equity_of(addr)` supplies each vault's signed equity from `0x44a9430`.
@@ -92,7 +108,7 @@ where
         }
     }
 
-    let cut = sat_trunc_i64(req.ratio * (total as f64));
+    let cut = split_cast(req.ratio * (total as f64));
     let (rest, _) = sat_sub_i64(total, cut);
     let (base, _) = sat_sub_i64(total, rest);
 
@@ -133,7 +149,7 @@ where
     let Some(q) = checked_ratio(g, v) else {
         return SplitOutcome::None;
     };
-    let units = sat_trunc_i64(q * (units_before as f64));
+    let units = split_cast(q * (units_before as f64));
     if units < 0 {
         return SplitOutcome::None;
     }
@@ -146,7 +162,7 @@ where
     let (c1, _) = sat_sub_i64(state.counter, spend);
     state.counter = c1;
 
-    let raw_apply = sat_trunc_i64(g * (total as f64));
+    let raw_apply = split_cast(g * (total as f64));
     let negative_delta = if raw_apply == i64::MIN {
         i64::MAX
     } else {
@@ -167,7 +183,7 @@ where
     };
 
     let (left, _) = sat_sub_i64(held, units);
-    let raw_commission = sat_trunc_i64((left as f64) * req.commission_rate);
+    let raw_commission = split_cast((left as f64) * req.commission_rate);
     let leader_payout = raw_commission.max(0);
     if raw_commission > 0 {
         let (c2, _) = sat_add_i64(state.counter, leader_payout);
