@@ -80,7 +80,8 @@ def parse_cie(data, start, body, end, va, base):
         augmentation = data[body + 1:terminator].decode('ascii')
     except UnicodeDecodeError:
         raise ValueError(f'Unsupported CIE augmentation {data[body + 1:terminator]!r}; do not guess')
-    if not augmentation.startswith('z') or set(augmentation) - AUGMENTATION_CHARS or augmentation.count('z') != 1:
+    if (not augmentation.startswith('z') or set(augmentation) - AUGMENTATION_CHARS
+            or len(set(augmentation)) != len(augmentation)):
         raise ValueError(f'Unsupported CIE augmentation {augmentation!r}; do not guess')
     pos = terminator + 1
     code_align, pos = uleb(data, pos, end)
