@@ -154,7 +154,7 @@ fn vault_move_core_enforces_identity_protected_sets_and_leader_5_percent() {
     let mut state = MoveState {
         global_balance: 500_000_000,
         entries: BTreeMap::from([(
-            leader,
+        leader,
             DepositorRecord {
                 weight: 0.06,
                 deposited_u64: 60_000_000,
@@ -276,7 +276,7 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
             },
         ),
         (
-            leader,
+        leader,
             WithdrawDepositor {
                 share_fraction: 0.10,
                 unlock_time: unlock,
@@ -397,7 +397,7 @@ fn withdraw_gate_enforces_lockup_dust_leader_slack_and_kind_floor() {
             kind: 1,
             shown_ratio: Some(KIND_RATIO_FLOOR),
             taken: 100_000_000,
-            ratio: 0.1,
+        ratio: 0.1,
             vault_equity: 1_000_000_000,
             sum_overflows: 0,
         }
@@ -464,31 +464,31 @@ fn share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0() {
         let depositor = [0x30; 20];
 
         let mut state = SplitState {
-                    counter: 0,
-                    entries: BTreeMap::from([(
-                                    depositor,
-                                    SplitEntry {
-                                                        share_fraction: 1e308,
-                                                        basis_units: 100,
-                                                        net_slot: 300_000_000,
-                                    },
-                                )]),
+        counter: 0,
+        entries: BTreeMap::from([(
+            depositor,
+            SplitEntry {
+                share_fraction: 1e308,
+                basis_units: 100,
+                net_slot: 300_000_000,
+            },
+        )]),
         };
         let req = SplitRequest {
-                    vault_tag: 0,
-                    vault,
-                    leader,
-                    depositor,
-                    child_vaults: vec![],
-                    ratio: 1e308,
-                    commission_rate: 0.10,
-                    limit: 1_000_000_000,
-                    first_balance: 1_000_000,
-                    second_balance: 1_000_000,
+        vault_tag: 0,
+        vault,
+        leader,
+        depositor,
+        child_vaults: vec![],
+        ratio: 1e308,
+        commission_rate: 0.10,
+        limit: 1_000_000_000,
+        first_balance: 1_000_000,
+        second_balance: 1_000_000,
         };
         let res = execute_vault_split(&req, &mut state, |_| 1_000_000_000_000_000_000, |_, _, _, _| {});
         let SplitOutcome::Settled(receipt) = res else {
-                    panic!"expected Settled, got {res:?}");
+        panic!("expected Settled, got {res:?}");
 };
     // Native: cut = 0 -> base = 0 -> held = 0, g = ratio; q = 1, units = 100;
     // raw_apply = -cast(inf) = 0; no leader commission, depositor keeps 0.
@@ -516,31 +516,31 @@ fn share_split_infinite_commission_rate_pays_no_leader_commission() {
         let depositor = [0x30; 20];
 
         let mut state = SplitState {
-                    counter: 1_000_000_000,
-                    entries: BTreeMap::from([(
-                                    depositor,
-                                    SplitEntry {
-                                                        share_fraction: 0.5,
-                                                        basis_units: 300_000_000,
-                                                        net_slot: 300_000_000,
-                                    },
-                                )]),
+        counter: 1_000_000_000,
+        entries: BTreeMap::from([(
+            depositor,
+            SplitEntry {
+                share_fraction: 0.5,
+                basis_units: 300_000_000,
+                net_slot: 300_000_000,
+            },
+        )]),
         };
         let req = SplitRequest {
-                    vault_tag: 0,
-                    vault,
-                    leader,
-                    depositor,
-                    child_vaults: vec![],
-                    ratio: 0.25,
-                    commission_rate: f64::INFINITY,
-                    limit: 250_000_000,
-                    first_balance: 500_000_000,
-                    second_balance: 500_000_000,
+        vault_tag: 0,
+        vault,
+        leader,
+        depositor,
+        child_vaults: vec![],
+        ratio: 0.25,
+        commission_rate: f64::INFINITY,
+        limit: 250_000_000,
+        first_balance: 500_000_000,
+        second_balance: 500_000_000,
         };
         let res = execute_vault_split(&req, &mut state, |_| 1_000_000_000, |_, _, _, _| {});
         let SplitOutcome::Settled(receipt) = res else {
-                    panic!"expected Settled, got {res:?}");
+        panic!("expected Settled, got {res:?}");
 };
     assert_eq!(receipt.leader_payout_raw, 0);
     assert_eq!(receipt.leader_recipient, None);
@@ -634,7 +634,7 @@ fn end_to_end_vault_creation_handoff_and_reweight_pipeline() {
     let mut weights = BTreeMap::from([(
         creator,
         WeightValue {
-            ratio: 1.0,
+        ratio: 1.0,
             tail: [0; 40],
         },
     )]);
