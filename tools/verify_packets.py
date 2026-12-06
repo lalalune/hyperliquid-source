@@ -61,7 +61,11 @@ def resolved(root, packet, relative):
         if not ancestor.is_relative_to(root):
             break
         candidate = ancestor / relative
-        if candidate.exists():
+        # lexists, not exists: a broken symlink is a committed packet
+        # entry whose payload vanished, not a grandfathered row that
+        # resolves nowhere. It must stop the ancestor fallback and
+        # fail the is_file check in verify().
+        if os.path.lexists(candidate):
             absolute = candidate.resolve()
             if not absolute.is_relative_to(root):
                 raise ValueError(f'Manifest path outside the repository: {relative}')
