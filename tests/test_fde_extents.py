@@ -4,7 +4,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from fde_extents import eh_frame_records, fde_extents
+from fde_extents import eh_frame_records, fde_extents, parse_cie
 
 TEXT, HDR, FRAME, EXCEPT = 0x1000, 0x2000, 0x3000, 0x4000
 OFFSET = {TEXT: 0x400, HDR: 0x500, FRAME: 0x600, EXCEPT: 0x700}
@@ -166,6 +166,15 @@ class FdeExtentTests(unittest.TestCase):
         data, layout = build()
         data[OFFSET[FRAME] + layout['cie']['zR'] + 10] = ord('X')
         with self.assertRaises(ValueError): eh_frame_records(data)
+
+    def test_rejects_duplicate_augmentation_characters(self):
+        # Each augmentation character names one CIE field; a repeat (zRR)
+        # is not an observed encoding and must fail closed like 'X' above,
+        # instead of consuming a second FDE-encoding byte.
+        record = (struct.pack('<I', 0) + b'\1zRR\0' + bytes([1, 0x78, 16])
+                  + b'\2\x1b\x1b')
+        with self.assertRaisesRegex(ValueError, 'Unsupported CIE augmentation'):
+            parse_cie(record, 0, 4, len(record), FRAME, 0)
 
     def test_rejects_64_bit_record(self):
         data, layout = build()
