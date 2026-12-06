@@ -39,4 +39,10 @@ class EvidenceSnapshotTests(unittest.TestCase):
    byte_progress.load_coverage(root,'research/byte-windows.json',components)
    data=bytearray(source.read_bytes());data[0]^=1;source.write_bytes(data)
    with self.assertRaisesRegex(ValueError,'Byte evidence digest changed'):byte_progress.load_coverage(root,'research/byte-windows.json',components)
+ def test_duplicate_component_id_is_rejected(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);components,_=self.fixture(root)
+   components.append(dict(components[0]))
+   with self.assertRaisesRegex(ValueError,'Duplicate component id'):
+    byte_progress.load_coverage(root,'research/byte-windows.json',components)
 if __name__=='__main__':unittest.main()
