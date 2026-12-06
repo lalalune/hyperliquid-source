@@ -456,6 +456,107 @@ fn share_split_computes_leader_profit_commission_and_updates_state() {
 }
 
 #[test]
+fn share_split_cast_sends_nonfinite_products_to_zero_like_0x44af2f0() {
+        // Native `cast` (vaults-split-body-115, steps 3/12): a non-finite product is
+        // 0, not i64::MAX/MIN. ratio = 1e308 with total = 1e18 overflows to +inf.
+        let vault = [0x10; 20];
+        let leader = [0x20; 20];
+        let depositor = [0x30; 20];
+
+        let mut state = SplitState {
+                    counter: 0,
+                    entries: BTreeMap::from([(
+                                    depositor,
+                                    SplitEntry {
+                                                        share_fraction: 1e308,
+                                                        basis_units: 100,
+                                                        net_slot: 300_000_000,
+                                    },
+                                )]),
+        };
+        let req = SplitRequest {
+                    vault_tag: 0,
+                    vault,
+                    leader,
+                    depositor,
+                    child_vaults: vec![],
+                    ratio: 1e308,
+                    commission_rate: 0.10,
+                    limit: 1_000_000_000,
+                    first_balance: 1_000_000,
+                    second_balance: 1_000_000,
+        };
+        let res = execute_vault_split(&req, &mut state, |_| 1_000_000_000_000_000_000, |_, _, _, _| {});
+        let SplitOutcome::Settled(receipt) = res else {
+                    panic!"expected Settled, got {res:?}");
+};
+    // Native: cut = 0 -> base = 0 -> held = 0, g = ratio; q = 1, units = 100;
+    // raw_apply = -cast(inf) = 0; no leader commission, depositor keeps 0.
+    assert_eq!(receipt.limit_usd, 1000.0);
+    assert_eq!(receipt.leader_commission_usd, 0.0);
+    assert_eq!(receipt.closing_gap_usd, 1000.0);
+    assert_eq!(receipt.basis_units_usd, 100.0 / 1_000_000.0);
+    assert_eq!(receipt.depositor_keep_usd, 0.0);
+    assert_eq!(receipt.depositor_keep_raw, 0);
+    assert_eq!(receipt.leader_payout_raw, 0);
+    assert_eq!(receipt.leader_recipient, None);
+    assert_eq!(receipt.debit_spend, 0);
+    assert_eq!(receipt.apply_negative_delta, 0);
+    assert_eq!(state.entries[&depositor].basis_units, 0);
+    assert_eq!(state.entries[&depositor].net_slot, 300_000_000);
+    assert_eq!(state.counter, 0);
+}
+
+#[test]
+fn share_split_infinite_commission_rate_pays_no_leader_commission() {
+        // Same split as share_split_computes_leader_profit_commission_and_updates_state,
+        // but commission_rate = inf: native cast(left * inf) = 0, so no commission.
+        let vault = [0x10; 20];
+        let leader = [0x20; 20];
+        let depositor = [0x30; 20];
+
+        let mut state = SplitState {
+                    counter: 1_000_000_000,
+                    entries: BTreeMap::from([(
+                                    depositor,
+                                    SplitEntry {
+                                                        share_fraction: 0.5,
+                                                        basis_units: 300_000_000,
+                                                        net_slot: 300_000_000,
+                                    },
+                                )]),
+        };
+        let req = SplitRequest {
+                    vault_tag: 0,
+                    vault,
+                    leader,
+                    depositor,
+                    child_vaults: vec![],
+                    ratio: 0.25,
+                    commission_rate: f64::INFINITY,
+                    limit: 250_000_000,
+                    first_balance: 500_000_000,
+                    second_balance: 500_000_000,
+        };
+        let res = execute_vault_split(&req, &mut state, |_| 1_000_000_000, |_, _, _, _| {});
+        let SplitOutcome::Settled(receipt) = res else {
+                    panic!"expected Settled, got {res:?}");
+};
+    assert_eq!(receipt.leader_payout_raw, 0);
+    assert_eq!(receipt.leader_recipient, None);
+    assert_eq!(receipt.leader_commission_usd, 0.0);
+    assert_eq!(receipt.depositor_keep_raw, 250_000_000);
+    assert_eq!(receipt.depositor_keep_usd, 250.0);
+    assert_eq!(receipt.basis_units_usd, 150.0);
+    assert_eq!(receipt.closing_gap_usd, 0.0);
+    assert_eq!(receipt.debit_spend, 250_000_000);
+    assert_eq!(receipt.apply_negative_delta, -250_000_000);
+    assert_eq!(state.entries[&depositor].basis_units, 150_000_000);
+    assert_eq!(state.entries[&depositor].net_slot, 50_000_000);
+    assert_eq!(state.counter, 1_000_000_000);
+}
+
+#[test]
 fn sub_account_admission_and_label_guard_match_0x366a620_and_0x366b350() {
     // Volume below 10_000_000 -> 0xec with volume / 100.0.
     let err = admit_sub_account(MIN_VOLUME_RAW - 1, [1; 20], "alpha", &[], false).unwrap_err();
