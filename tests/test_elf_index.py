@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from elf_index import generate, unwind_index
+from elf_index import entry_file_offset, generate, unwind_index
 
 NAMES = b'\0.text\0.eh_frame\0.eh_frame_hdr\0.shstrtab\0'
 # Name offsets inside NAMES: .text=1, .eh_frame=7, .eh_frame_hdr=17, .shstrtab=31.
@@ -57,6 +57,15 @@ class UnwindIndexOrderingTests(unittest.TestCase):
         self.assertEqual([e['start'] for e in entries], [0x400100, 0x400200])
         self.assertEqual(entries[0]['next_index_upper_bound'], 0x400200)
         self.assertEqual(entries[1]['next_index_upper_bound'], 0x402000)
+
+    def test_non_alloc_executable_section_is_not_loaded_code(self):
+        data = bytearray(build([(0x400100, 0x401010)]))
+        struct.pack_into('<Q', data, 24, 0x400100)  # e_entry inside .text
+        struct.pack_into('<Q', data, 64 + 64 + 8, 0x4)  # .text: SHF_EXECINSTR, no SHF_ALLOC
+        with self.assertRaisesRegex(ValueError, 'outside executable sections'):
+            unwind_index(bytes(data))
+        with self.assertRaisesRegex(ValueError, 'unambiguous executable'):
+            entry_file_offset(bytes(data))
 
     def test_unsorted_starts_still_rejected(self):
         data = build([(0x400200, 0x401010), (0x400100, 0x401020)])
