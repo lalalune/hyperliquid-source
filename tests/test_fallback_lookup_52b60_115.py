@@ -96,6 +96,17 @@ def main():
     except ValueError:
         check("null array raises", True)
 
+    # 7. A negative index is out of range for the pointer array:
+    # it must raise like a too-large index, not wrap to the last
+    # entry the way Python list indexing would.
+    try:
+        fallback_lookup({"array_0xd10": ["a0", "a1", "a2"],
+                         "default_0xd08": "default"},
+                        "query", -1, callee_miss)
+        check("negative index raises", False)
+    except IndexError:
+        check("negative index raises", True)
+
     print("%d checks pass" % len(CHECKS))
 
 
