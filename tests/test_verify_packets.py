@@ -78,6 +78,17 @@ class VerifyPacketsTests(unittest.TestCase):
             verify_packets.verify(self.root)
         self.assertIn('1 grandfathered', buffer.getvalue())
 
+    def test_broken_symlink_entry_rejected(self):
+        room = self.packet()
+        try:
+            (room / 'gone.txt').symlink_to('missing-target.txt')
+        except OSError:
+            self.skipTest('symlinks unavailable')
+        self.manifest(room, self.entry(room, 'kept.txt', b'ok')
+                      + f'{sha(b"payload")}  gone.txt\n')
+        with self.assertRaisesRegex(ValueError, 'missing file'):
+            self.run_all()
+
     def test_malformed_line_rejected(self):
         room = self.packet()
         self.manifest(room, self.entry(room, 'a.txt') + 'notadigest  a.txt\n')
