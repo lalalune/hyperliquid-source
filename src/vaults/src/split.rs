@@ -79,9 +79,9 @@ pub enum SplitOutcome {
 /// and "cast saturates an infinity" is one of its refused wrong readings.
 fn split_cast(x: f64) -> i64 {
         if x.is_finite() {
-                    sat_trunc_i64(x)
+        sat_trunc_i64(x)
         } else {
-                    0
+        0
         }
 }
 
