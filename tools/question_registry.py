@@ -203,7 +203,9 @@ def read_ownership_snapshot(root):
     try:
         data = read_json(path)
         fetched = datetime.fromisoformat(data["fetched_at"].replace("Z", "+00:00"))
-    except (KeyError, TypeError, ValueError):
+    except (AttributeError, KeyError, TypeError, ValueError):
+        return None
+    if fetched.tzinfo is None:
         return None
     if not isinstance(data.get("issues"), dict) or not isinstance(data.get("pull_requests"), dict):
         return None
