@@ -219,7 +219,7 @@ def implementation_inventory(root):
     return {'rust_areas': len({p[1] for p in paths if p[0] == 'src' and len(p) >= 3 and p[-1].endswith('.rs')}),
             'cargo_manifests': sum(p[0] == 'src' and len(p) == 3 and p[-1] == 'Cargo.toml' for p in paths),
             'work_items': sum(tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] == 'README.md' for p in paths),
-            'work_item_manifests': sum(tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] == 'MANIFEST.sha256' for p in paths)}
+            'work_item_manifests': len({p[2] for p in paths if tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] in ('MANIFEST.sha256', 'manifest.sha256')})}
 
 
 def unwind_start_coverage(index, windows, target):
@@ -275,7 +275,7 @@ def render_readme_progress(components, progress, coverage=None, inventory=None, 
         if inventory.get('rust_areas'):
             lines.append(f"| Active `src/` Rust areas registered in `components.json` | {paths}/{inventory['rust_areas']} | {100 * paths / inventory['rust_areas']:.2f}% |")
         if inventory.get('work_items') and 'work_item_manifests' in inventory:
-            lines.append(f"| Research work items with top-level `MANIFEST.sha256` | {inventory['work_item_manifests']:,}/{inventory['work_items']:,} | {100 * inventory['work_item_manifests'] / inventory['work_items']:.2f}% |")
+            lines.append(f"| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | {inventory['work_item_manifests']:,}/{inventory['work_items']:,} | {100 * inventory['work_item_manifests'] / inventory['work_items']:.2f}% |")
     if questions:
         reviewed_q = sum(q.get('evidence_status') == 'reviewed' for q in questions)
         lines.append(f'| Tracked research questions with reviewed evidence | {reviewed_q}/{len(questions)} | {100 * reviewed_q / len(questions):.2f}% |')
