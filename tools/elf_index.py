@@ -48,7 +48,7 @@ def entry_file_offset(data):
     secs = sections(data)
     entry = struct.unpack_from('<Q', data, 24)[0]
     offsets = {s['offset'] + entry - s['address'] for s in secs
-               if s['type'] != 8 and s['flags'] & 4 and s['address'] <= entry < s['address'] + s['size']}
+               if s['type'] != 8 and s['flags'] & 2 and s['flags'] & 4 and s['address'] <= entry < s['address'] + s['size']}
     if len(offsets) != 1:
         raise ValueError('ELF entry does not have one unambiguous executable file mapping')
     return offsets.pop()
@@ -71,7 +71,7 @@ def unwind_index(data):
     count = struct.unpack_from('<I', data, off + 8)[0]
     if 12 + count * 8 > header['size']:
         raise ValueError('Unwind table is truncated')
-    executable = [s for s in secs if s['type'] != 8 and s['flags'] & 4 and s['size']]
+    executable = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['flags'] & 4 and s['size']]
     entries = []
     for i in range(count):
         start_delta, fde_delta = struct.unpack_from('<ii', data, off + 12 + i * 8)
