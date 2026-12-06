@@ -1,4 +1,5 @@
 '''Run the node #115 RE-015 literal inventory checker against saved evidence.'''
+import copy
 import importlib.util
 import unittest
 from pathlib import Path
@@ -46,7 +47,13 @@ class LiteralInventoryTest(unittest.TestCase):
             self.assertTrue((PACKET / name).is_file(), name)
 
     def test_corruption_controls_are_rejected(self):
-        self.assertGreaterEqual(self.tool.run_controls(self.derived), 8)
+        self.assertGreaterEqual(self.tool.run_controls(self.derived), 9)
+
+    def test_unrecorded_top_level_field_is_rejected(self):
+        recorded = copy.deepcopy(self.derived)
+        recorded['unverified_claim'] = 'not derived from pinned bytes'
+        self.assertIn('evidence fields', self.tool.compare(recorded, self.derived))
+        self.assertEqual(['evidence record'], self.tool.compare([], self.derived))
 
 
 if __name__ == '__main__':
