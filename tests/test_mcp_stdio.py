@@ -77,9 +77,9 @@ class PipeTests(unittest.TestCase):
     def test_bool_and_float_ids_do_not_match_integer_request(self):
         _, reader = self.start(
             "import sys;sys.stdout.buffer.write("
-            "b'{\"id\":true,\"result\":\"wrong\"}\n'"
-            "+ b'{\"id\":1.0,\"result\":\"wrong\"}\n'"
-            "+ b'{\"id\":1,\"result\":\"ready\"}\n')")
+            "b'{\"id\":true,\"result\":\"wrong\"}\\n'"
+            "+ b'{\"id\":1.0,\"result\":\"wrong\"}\\n'"
+            "+ b'{\"id\":1,\"result\":\"ready\"}\\n')")
         self.assertEqual(reader.receive(1, 5), 'ready')
 
     def test_response_without_result_or_error_is_a_runtime_error(self):
