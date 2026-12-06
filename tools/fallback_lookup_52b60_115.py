@@ -62,6 +62,10 @@ def fallback_lookup(obj, query, index, callee):
     array = obj["array_0xd10"]
     if array is None:
         raise ValueError("null array pointer at +0xd10")
+    if index < 0:
+        # A negative index is out of range for the binary's pointer
+        # array; Python would silently wrap it to the last entry.
+        raise IndexError("array index out of range: %r" % (index,))
     entry = array[index]
     if entry is not None:
         return entry
