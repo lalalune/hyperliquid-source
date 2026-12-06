@@ -142,7 +142,11 @@ def load_evidence():
 
 def compare(recorded, derived):
     '''Return the list of fields whose saved value differs from the bytes.'''
+    if not isinstance(recorded, dict):
+        return ['evidence record']
     problems = []
+    if set(recorded) != set(derived):
+        problems.append('evidence fields')
     if recorded.get('target') != derived['target']:
         problems.append('target identity')
     if recorded.get('captured_code_executed') is not False:
@@ -188,6 +192,10 @@ def _mark_executed(record):
     record['captured_code_executed'] = True
 
 
+def _add_unrecorded_field(record):
+    record['unverified_claim'] = 'not derived from pinned bytes'
+
+
 CONTROLS = (('literal bytes', _flip_literal_byte),
             ('occurrence address', _shift_second_va),
             ('relative slot', _claim_relative_slot),
@@ -195,7 +203,8 @@ CONTROLS = (('literal bytes', _flip_literal_byte),
             ('rela count', _add_relative_relocation),
             ('section bound', _shorten_rodata),
             ('target digest', _replace_digest),
-            ('execution flag', _mark_executed))
+            ('execution flag', _mark_executed),
+            ('unrecorded field', _add_unrecorded_field))
 
 
 def run_controls(derived):
