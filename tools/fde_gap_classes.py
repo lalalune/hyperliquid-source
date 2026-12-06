@@ -370,9 +370,9 @@ def main():
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'work/index')
     parser.add_argument('--objdump', default='objdump')
     args = parser.parse_args()
-    from artifacts import check
+    from artifacts import check, manifest_item
     rel = f'artifacts/node/{args.release}/hl-node'
-    item = next(i for i in json.loads((ROOT / 'provenance/artifacts.json').read_text())['files'] if i['path'] == rel)
+    item = manifest_item(ROOT, rel)
     check(ROOT / rel, item)
     data, fde_summary, classes, islands, refs = analyze(ROOT / rel, args.objdump)
     if len(classes) != fde_summary['same_section_gaps']['other_bytes_gaps']:
