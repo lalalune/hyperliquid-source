@@ -181,6 +181,7 @@ def load_coverage(root, registry_path, components):
     for path in pinned:
         evidence(path)
     component_targets = {c['id']: c['artifact'] for c in components}
+    require(len(component_targets) == len(components), 'Duplicate component id')
     manifest = {x['path']: x for x in json.loads(read('provenance/artifacts.json'),
                                                 object_pairs_hook=unique_object)['files']}
     targets, images, code_sections = {}, {}, {}
