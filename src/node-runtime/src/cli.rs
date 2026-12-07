@@ -141,6 +141,12 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
 
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
+            if let Some(flag) = ["serve-evm-rpc", "serve-eth-rpc"]
+                .into_iter()
+                .find(|flag| values.contains_key(*flag))
+            {
+                return Err(NodeError::Cli(format!("--{flag} does not take a value")));
+            }
             let output = OutputSettings::read(
                 |name| {
                     flags.contains_key(name)

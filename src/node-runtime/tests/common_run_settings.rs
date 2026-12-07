@@ -40,3 +40,20 @@ fn an_unrelated_flag_does_not_enable_rpc() {
     assert!(output.serve_info);
     assert_eq!(output.replica_style, ReplicaStyle::Actions);
 }
+
+#[test]
+fn rpc_switches_reject_explicit_values_in_both_run_modes() {
+    for command in ["run-non-validator", "run-validator"] {
+        for flag in ["--serve-evm-rpc", "--serve-eth-rpc"] {
+            for value in ["false", "true", ""] {
+                let inline = format!("{flag}={value}");
+                for suffix in [&[inline.as_str()][..], &[flag, value][..]] {
+                    let mut args = vec!["--chain", "Testnet", command];
+                    args.extend_from_slice(suffix);
+                    let error = parse_args(&args).expect_err("RPC switch takes no value");
+                    assert!(error.to_string().contains(flag), "{error}");
+                }
+            }
+        }
+    }
+}

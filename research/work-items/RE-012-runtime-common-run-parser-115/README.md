@@ -10,3 +10,14 @@ Both commands now reach the shared settings reader with the RPC option present f
 python3 -B research/work-items/RE-012-node115-cli-common-settings/verify.py
 cargo test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test common_run_settings
 ```
+
+## Review follow-up
+
+The constructor registers the canonical option as a presence flag with initial
+flags `0x404`. The alias entry attaches to that same declaration. Both run
+modes now reject explicit values on either spelling, including the inline and
+space forms. Bare flags still enable RPC and an unrelated option still leaves
+it off. The old head accepted `run-non-validator --serve-evm-rpc=false` with
+`serve_evm_rpc: true`. The focused suite went from 2 passes and 1 failure to
+3 passes using Rust 1.95.0 on macOS arm64. The existing static verifier checked
+1,575 instruction rows. No service was started.
