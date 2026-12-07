@@ -36,6 +36,12 @@ def probe_passes(hash32, count, words, rounds):
     Round k tests words[base XOR k] against the mask of the product
     ror'd k times; round 0 is always tested even when rounds is 0.
     """
+    if type(hash32) is not int or not 0 <= hash32 < (1 << 32):
+        raise ValueError("hash32 must be an unsigned 32-bit integer")
+    if type(count) is not int or count < 0:
+        raise ValueError("count must be a non-negative integer")
+    if type(rounds) is not int or rounds < 0:
+        raise ValueError("rounds must be a non-negative integer")
     base = probe_base(count, hash32)
     prod = (hash32 * MASK_CONST) & MASK64
     n = rounds if rounds >= 1 else 1
