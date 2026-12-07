@@ -1,6 +1,6 @@
 //! Observable SST inventory from a sequence of complete logical RocksDB MANIFEST records.
 use node115_block_handle_codec::decode_varint64;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, btree_map::Entry};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Table {
@@ -24,9 +24,11 @@ pub enum ManifestError {
     UnsupportedFileField(u32),
     NonDefaultPath(u8),
     InvalidGroup,
+    InvalidTableRemoval { family: u32, level: u32, file: u64 },
+    DuplicateLiveTable { family: u32, file: u64 },
 }
 
-type Tables = BTreeMap<(u32, u32, u64), u64>;
+type Tables = BTreeMap<(u32, u64), Table>;
 
 fn number(data: &mut &[u8]) -> Result<u64, ManifestError> {
     let (value, end) = decode_varint64(data, 0).ok_or(ManifestError::BadEncoding)?;
@@ -87,17 +89,40 @@ impl Edit {
         Ok(edit)
     }
 
-    fn apply(self, tables: &mut Tables) {
+    fn apply(self, tables: &mut Tables) -> Result<(), ManifestError> {
         if self.drop_family {
-            tables.retain(|&(family, _, _), _| family != self.family);
-            return;
+            tables.retain(|&(family, _), _| family != self.family);
+            return Ok(());
         }
         for (level, file) in self.removed {
-            tables.remove(&(self.family, level, file));
+            match tables.entry((self.family, file)) {
+                Entry::Occupied(entry) if entry.get().level == level => {
+                    entry.remove();
+                }
+                _ => {
+                    return Err(ManifestError::InvalidTableRemoval {
+                        family: self.family,
+                        level,
+                        file,
+                    });
+                }
+            }
         }
-        for (level, file, size) in self.added {
-            tables.insert((self.family, level, file), size);
+        for (level, file, bytes) in self.added {
+            let Entry::Vacant(entry) = tables.entry((self.family, file)) else {
+                return Err(ManifestError::DuplicateLiveTable {
+                    family: self.family,
+                    file,
+                });
+            };
+            entry.insert(Table {
+                family: self.family,
+                level,
+                file,
+                bytes,
+            });
         }
+        Ok(())
     }
 }
 
@@ -144,7 +169,7 @@ pub fn live_tables<'a>(
         let edit = Edit::read(record)?;
         match edit.remaining {
             None if expected.is_some() => return Err(ManifestError::InvalidGroup),
-            None => edit.apply(&mut tables),
+            None => edit.apply(&mut tables)?,
             Some(remaining) => {
                 if expected.is_some_and(|n| n != remaining) {
                     return Err(ManifestError::InvalidGroup);
@@ -153,21 +178,14 @@ pub fn live_tables<'a>(
                 expected = remaining.checked_sub(1);
                 if remaining == 0 {
                     for item in group.drain(..) {
-                        item.apply(&mut tables);
+                        item.apply(&mut tables)?;
                     }
                 }
             }
         }
     }
-    let tables = tables
-        .into_iter()
-        .map(|((family, level, file), bytes)| Table {
-            family,
-            level,
-            file,
-            bytes,
-        })
-        .collect();
+    let mut tables: Vec<_> = tables.into_values().collect();
+    tables.sort_unstable();
     Ok(TableInventory {
         tables,
         buffered_edits: group.len(),

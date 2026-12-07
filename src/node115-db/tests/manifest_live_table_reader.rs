@@ -79,3 +79,49 @@ fn rejects_broken_countdowns_and_unsupported_required_fields() {
         Err(ManifestError::UnsupportedTag(8))
     );
 }
+
+fn table_addition(level: u8) -> Vec<u8> {
+    let mut record = vec![103, level, 7, 64];
+    for _ in 0..2 {
+        record.extend_from_slice(&[8, 0, 0, 0, 0, 0, 0, 0, 0]);
+    }
+    record.extend_from_slice(&[0, 0, 1]);
+    record
+}
+
+#[test]
+fn rejects_conflicting_live_table_edits_and_preserves_trivial_moves() {
+    let added = table_addition(0);
+    let other_level = table_addition(1);
+
+    for duplicate in [&added, &other_level] {
+        assert_eq!(
+            live_tables([added.as_slice(), duplicate.as_slice()]),
+            Err(ManifestError::DuplicateLiveTable { family: 0, file: 7 })
+        );
+    }
+    for removal in [[6, 0, 8], [6, 1, 7]] {
+        assert_eq!(
+            live_tables([added.as_slice(), &removal]),
+            Err(ManifestError::InvalidTableRemoval {
+                family: 0,
+                level: u32::from(removal[1]),
+                file: u64::from(removal[2])
+            })
+        );
+    }
+
+    let mut moved = vec![6, 0, 7];
+    moved.extend_from_slice(&other_level);
+    assert_eq!(
+        live_tables([added.as_slice(), moved.as_slice()])
+            .unwrap()
+            .tables,
+        [Table {
+            family: 0,
+            level: 1,
+            file: 7,
+            bytes: 64
+        }]
+    );
+}
