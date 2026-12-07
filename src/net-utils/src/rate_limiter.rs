@@ -77,7 +77,7 @@ impl RateLimiter {
     }
 
     pub fn maybe_reset(&mut self, now: Instant) {
-        if now.duration_since(self.window_start) >= self.window {
+        if now.saturating_duration_since(self.window_start) >= self.window {
             self.reset_window(now);
         }
     }
