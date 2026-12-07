@@ -531,16 +531,17 @@ impl NodeEngine {
         let lt_path = db_home.lt_hashes_path(height);
         let meta_path = cp_dir.join("abci_state_meta.json");
 
-        let committed_round = if meta_path.is_file() {
-            let meta: CheckpointMetadata = serde_json::from_slice(&fs::read(&meta_path)?)
-                .map_err(|e| EngineError::CheckpointLoad(format!("{}: {e}", meta_path.display())))?;
-            if let Some(state_hf) = meta.hardfork_version {
-                validate_state_hardfork_not_newer(state_hf, BINARY_HARDFORK_VERSION)
+        let committed_round = match fs::read(&meta_path) {
+            Ok(bytes) => {
+                let meta: CheckpointMetadata = serde_json::from_slice(&bytes).map_err(|e| {
+                    EngineError::CheckpointLoad(format!("{}: {e}", meta_path.display()))
+                })?;
+                validate_state_hardfork_not_newer(meta.hardfork_version, BINARY_HARDFORK_VERSION)
                     .map_err(EngineError::StateHardforkNewer)?;
+                meta.committed_round
             }
-            meta.committed_round
-        } else {
-            None
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => None,
+            Err(err) => return Err(err.into()),
         };
 
         let compressed = fs::read(&cp_path)?;
@@ -1374,8 +1375,18 @@ impl NodeEngine {
 
 #[derive(serde::Deserialize)]
 struct CheckpointMetadata {
-    hardfork_version: Option<u64>,
+    hardfork_version: u64,
+    #[serde(default, deserialize_with = "deserialize_saved_committed_round")]
     committed_round: Option<u64>,
+}
+
+fn deserialize_saved_committed_round<'de, D>(deserializer: D) -> Result<Option<u64>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    // Missing fields on older checkpoints use the serde default. If a
+    // watermark is present, it has to be a numeric round.
+    serde::Deserialize::deserialize(deserializer).map(Some)
 }
 
 #[derive(serde::Deserialize)]
