@@ -44,3 +44,25 @@ fn distinguishes_missing_absolute_delta_and_key_inputs() {
         Err(IndexError::FirstKey)
     );
 }
+
+#[test]
+fn preserves_reference_varint32_first_key_width() {
+    let previous = Some(BlockHandle { offset: 2, size: 1 });
+    let (entry, tail) = IndexEntry::read(
+        &[0, 0x83, 0x80, 0x80, 0x80, 0x10, b'k', 0, b'x', 0xfe],
+        previous,
+        true,
+    )
+    .unwrap();
+    assert_eq!(entry.first_internal_key, Some(&[b'k', 0, b'x'][..]));
+    assert_eq!(tail, [0xfe]);
+
+    assert_eq!(
+        IndexEntry::read(
+            &[0, 0x83, 0x80, 0x80, 0x80, 0x90, 0, b'k', 0, b'x'],
+            previous,
+            true
+        ),
+        Err(IndexError::FirstKey)
+    );
+}

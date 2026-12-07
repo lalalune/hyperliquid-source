@@ -9,3 +9,9 @@
 6168375:	4c 89 ff             	mov    rdi,r15
 6168378:	e8 b3 fa ff ff       	call   6167e30
 616837d:	80 7c 24 20 00       	cmp    BYTE PTR [rsp+0x20],0x0
+61683d0:	e8 1b 51 05 00       	call   61bd4f0
+61683da:	8b 54 24 20          	mov    edx,DWORD PTR [rsp+0x20]
+61bd513:	83 f9 1c             	cmp    ecx,0x1c
+61bd516:	77 20                	ja     61bd538
+61bd529:	d3 e7                	shl    edi,cl
+61bd52e:	89 3a                	mov    DWORD PTR [rdx],edi

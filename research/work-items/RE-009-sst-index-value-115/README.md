@@ -16,6 +16,16 @@ Twelve rows from the public index-value encoder and decoder combine positive, ze
 
 This API starts with one index value, optional previous handle, and known format flags. Restart/key-prefix processing and selecting those flags from table properties are separate steps.
 
+## First-key varint compatibility
+
+The reference length-prefixed slice reader uses a varint32 decoder. Its
+five-byte fallback accumulates in 32 bits and discards terminal bits above
+bit 31 before checking the key against the remaining input. In #115 the
+call at 0x61683d0 reaches that fallback. The 32-bit shift and store at
+0x61bd529 and 0x61bd52e use only the low 32 bits before the caller loads
+the length at 0x61683da. The regression
+test covers this behavior and rejects a prefix extending into a sixth byte.
+
 ## Reproduce
 
 From the repository root, with the node artifact materialized:
@@ -42,7 +52,7 @@ for line in (p/'instructions.txt').read_text().splitlines():
     va, raw, _ = line.split('\t', 2)
     expected = bytes.fromhex(raw)
     assert read_va(data, int(va[:-1],16),len(expected)) == expected
-print('1 ELF function ranges and 11 instruction windows matched')
+print('2 ELF function ranges and 17 instruction windows matched')
 PYVERIFY
 cargo test --locked --offline --manifest-path src/node115-db/Cargo.toml --test sst_index_value
 ```

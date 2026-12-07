@@ -47,7 +47,9 @@ impl<'a> IndexEntry<'a> {
                 rest,
             ));
         }
-        // RocksDB's length prefix is a varint32 (at most five bytes).
+        // The reference varint32 fallback consumes at most five bytes and
+        // accumulates in a u32, discarding high bits of the fifth byte.
+        // Preserve that width before checking the remaining first-key bytes.
         let (size, used) = decode_varint64(rest, 0)
             .filter(|(_, n)| *n <= 5)
             .ok_or(IndexError::FirstKey)?;
