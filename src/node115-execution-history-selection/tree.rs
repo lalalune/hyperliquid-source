@@ -56,6 +56,7 @@ fn child(kind: History, data: &[u8], index: usize) -> Result<u64, TreeError> {
 
 /// Consume the declared reverse iterator length, stopping at the first key at or below the
 /// unsigned cutoff. Internal separator keys have associated values and participate in selection.
+/// A nonempty iterator starts at a parentless root.
 pub fn select_tree<'a>(
     kind: History,
     nodes: &Nodes<'a>,
@@ -73,7 +74,11 @@ pub fn select_tree<'a>(
     }
     let mut addr = root;
     let mut depth = height;
-    let mut edge = length(kind, image(nodes, addr)?)?;
+    let root_bytes = image(nodes, root)?;
+    if u64::from_le_bytes(word(root_bytes, 0)?) != 0 {
+        return Err(TreeError::InvalidImage);
+    }
+    let mut edge = length(kind, root_bytes)?;
     for _ in 0..remaining {
         // On first use descend the right spine. After a separator descend its left subtree.
         while depth > 0 {

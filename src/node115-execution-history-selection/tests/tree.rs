@@ -84,3 +84,15 @@ fn empty_iterator_and_invalid_paths() {
         Err(TreeError::InvalidImage)
     );
 }
+
+#[test]
+fn declared_root_cannot_be_a_child_of_another_node() {
+    for kind in [History::First, History::Second] {
+        let storage = build(kind);
+        let nodes = storage.iter().map(|(&a, d)| (a, d.as_slice())).collect();
+        assert_eq!(
+            select_tree(kind, &nodes, 22, 1, 3, None),
+            Err(TreeError::InvalidImage)
+        );
+    }
+}
