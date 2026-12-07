@@ -35,7 +35,7 @@ def insertion_sort(pairs):
     """Sort a list of (first, second) pairs in place, return the list."""
     out = list(pairs)
     for first, second in out:
-        if not (0 <= first <= MASK and 0 <= second <= MASK):
+        if type(first) is not int or type(second) is not int or not (0 <= first <= MASK and 0 <= second <= MASK):
             raise ValueError("qword out of range")
     for i in range(1, len(out)):
         cur = out[i]
