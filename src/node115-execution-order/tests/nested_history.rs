@@ -49,3 +49,15 @@ fn short_sort_keeps_distinct_twentieth_bytes_and_compacts_exact_duplicates() {
         .unwrap()
         .is_empty());
 }
+
+#[test]
+fn nested_projection_requires_a_parentless_root() {
+    let child = node(9, 2, &[key(1)], &[]);
+    let root = node(0, u16::MAX, &[key(1)], &[]);
+    let nodes = BTreeMap::from([(1, child.as_slice()), (2, root.as_slice())]);
+    assert_eq!(
+        nested_history_keys(&nodes, 1, 0, 1),
+        Err(KeyProjectionError::InvalidNode)
+    );
+    assert_eq!(nested_history_keys(&nodes, 2, 0, 1).unwrap(), [key(1)]);
+}

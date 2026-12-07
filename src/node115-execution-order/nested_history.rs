@@ -11,6 +11,8 @@ pub enum KeyProjectionError {
 
 /// For the recovered short-sort path, copy the declared nested tree's keys and return the
 /// logical sequence consumed by `compare_keys`. Addresses are local fixture identifiers.
+/// A nonempty image starts at a parentless root and must contain enough distinct nodes
+/// and keys for the declared depth. The root's parent-edge field has no meaning.
 pub fn nested_history_keys(
     nodes: &BTreeMap<u64, &[u8]>,
     root: u64,
@@ -60,12 +62,16 @@ fn walk(
     if length == 0 || length > 11 {
         return Err(KeyProjectionError::InvalidNode);
     }
-    if let Some((up, edge)) = parent {
-        if u64::from_le_bytes(get(bytes, 0)?) != up
-            || usize::from(u16::from_le_bytes(get(bytes, 0xe4)?)) != edge
+    let actual_parent = u64::from_le_bytes(get(bytes, 0)?);
+    match parent {
+        None if actual_parent != 0 => return Err(KeyProjectionError::InvalidNode),
+        Some((up, edge))
+            if actual_parent != up
+                || usize::from(u16::from_le_bytes(get(bytes, 0xe4)?)) != edge =>
         {
             return Err(KeyProjectionError::InvalidNode);
         }
+        _ => {}
     }
     for slot in 0..=length {
         if depth > 0 {
@@ -88,4 +94,31 @@ fn walk(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn walk_visits_left_child_separator_then_right_child_before_sorting() {
+        let mut bytes = [[0_u8; 0xf8]; 3];
+        for (index, key) in [2, 1, 3].into_iter().enumerate() {
+            bytes[index][8] = key;
+            bytes[index][0xe6] = 1;
+        }
+        bytes[0][0xe8] = 2;
+        bytes[0][0xf0] = 3;
+        bytes[1][0] = 1;
+        bytes[2][0] = 1;
+        bytes[2][0xe4] = 1;
+        let nodes = BTreeMap::from([
+            (1, bytes[0].as_slice()),
+            (2, bytes[1].as_slice()),
+            (3, bytes[2].as_slice()),
+        ]);
+        let mut keys = Vec::new();
+        walk(&nodes, 1, 1, None, 3, &mut BTreeSet::new(), &mut keys).unwrap();
+        assert_eq!(keys.iter().map(|key| key[0]).collect::<Vec<_>>(), [1, 2, 3]);
+    }
 }
