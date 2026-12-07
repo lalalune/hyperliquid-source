@@ -36,9 +36,9 @@ fn main() {
                     };
                     let before = encoded(&s, mode);
                     let mut during = "-".to_string();
-                    let outcome = s.run_quote_token_migration(|s| {
-                        during = encoded(s, mode);
-                        s.n_reserve_deployments_used = 43;
+                    let outcome = s.run_quote_token_migration(|mut staged| {
+                        during = encoded(staged.state(), mode);
+                        *staged.n_reserve_deployments_used_mut() = 43;
                         if success {
                             Ok(())
                         } else {

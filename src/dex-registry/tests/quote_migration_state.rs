@@ -34,10 +34,10 @@ fn stable_row_migration_stages_m_and_restores_the_saved_byte_on_error() {
             let mut row = state(initial, false);
             let expected_stage = bytes(&state(DisabledState::M, false), mode);
             let mut visited = 0;
-            let answer = row.run_quote_token_migration(|s| {
+            let answer = row.run_quote_token_migration(|mut staged| {
                 visited += 1;
-                assert_eq!(bytes(s, mode), expected_stage);
-                s.n_reserve_deployments_used += 3;
+                assert_eq!(bytes(staged.state(), mode), expected_stage);
+                *staged.n_reserve_deployments_used_mut() += 3;
                 Err::<(), _>(17)
             });
             assert_eq!(answer, Err(MigrationError::Operation(17)));

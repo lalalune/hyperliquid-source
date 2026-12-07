@@ -10,7 +10,7 @@ The callee checks the index against owner+0x7d0 and forms row D from the array a
 
 With a stable HIP-3 row the existing serializer visits 0x510-byte clearinghouse rows, takes D+0x378 then +0xd0, and reads +0x20 for the disabled tag. Its table entry 3 points to a one-byte lowercase `m` string at 0x449de16. At +0x21 it reads the separate boolean `m`. Thus the staged `disabled_state = "m"` can coexist with `m = false`. This is a serialization observation if the state is read at that point; no durable checkpoint, live transaction, or publication of that intermediate state is claimed.
 
-The source method takes a typed stable row after admission. Its callback supplies the real operation's normal success or error. It preserves unrelated state updates on error, matching the single observed restoration store. Out-of-range/replaced rows, nonreturning helpers and the internals of token migration are outside this scope.
+The source method takes a typed stable row after admission. Its callback supplies the real operation's normal success or error. The callback can read the complete staged row and update the other three fields through mutable accessors. The two control fields are read-only through this view. This API contract protects the selected stable-row boundary without introducing additional restoration stores or claiming the behavior of opaque native nested helpers. It preserves unrelated state updates on error, matching the single observed restoration store. Out-of-range/replaced rows, nonreturning helpers and the internals of token migration are outside this scope.
 
 ## Reproduce offline
 
@@ -23,3 +23,5 @@ cargo test --locked --offline --manifest-path src/dex-registry/Cargo.toml
 ```
 
 The independent MessagePack reader checks the complete logical before/during/after records in compact and named modes over all four starting tags, both marker bits, and either downstream outcome. The entered cases include an unrelated counter change; a field-only restore is distinguishable from rolling the entire record back. Source-owned fixtures and static instruction reads only.
+
+Two compile-fail tests ensure an operation cannot replace the staged disabled-state tag on success or change the independent marker on an error path.
