@@ -47,8 +47,11 @@ def aggregate_sum(obj):
     count = obj["count"]
     if count <= 0:
         return 0
+    groups = obj["groups"]
+    if len(groups) < count:
+        raise ValueError("fewer groups than count")
     total = 0
-    for group in obj["groups"][:count]:
+    for group in groups[:count]:
         for value in group:
             total = (total + value) & MASK64
     return total
