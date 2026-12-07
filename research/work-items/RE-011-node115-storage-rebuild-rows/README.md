@@ -24,3 +24,5 @@ replay:
 	$(OUT) | diff - $(p)/expected.txt
 MAKE
 ```
+
+[Offline verification transcript](offline-log.txt).
