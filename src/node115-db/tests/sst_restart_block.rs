@@ -36,3 +36,14 @@ fn rejects_nonboundary_restarts_and_an_impossible_shared_prefix() {
     block[9] = 6;
     assert_eq!(read_data_entries(&block), Err(DataBlockError::Entry));
 }
+
+#[test]
+fn reconstructs_rows_before_table_key_order_validation() {
+    // Two entries sharing the entire first key, then one restart at offset 0.
+    let block = [0, 1, 1, b'a', b'x', 1, 0, 1, b'y', 0, 0, 0, 0, 1, 0, 0, 0];
+    let rows = read_data_entries(&block).unwrap();
+    assert_eq!(
+        rows,
+        [(b"a".to_vec(), &b"x"[..]), (b"a".to_vec(), &b"y"[..])]
+    );
+}

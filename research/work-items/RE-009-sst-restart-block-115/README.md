@@ -16,6 +16,13 @@ The upstream builder emits identical logical rows at restart intervals one, two 
 
 This reader handles ordinary binary-search data blocks with full values. Index-value delta blocks, hashed restart annexes and the file-level compression trailer are separate formats.
 
+## Table ordering contract
+
+The reference table builder requires strictly increasing keys under its internal
+comparator. Its forward iterator reconstructs the keys without comparing them.
+This reader likewise checks entry and restart structure. Strict internal-key
+order and uniqueness belong to the table layer, which knows the comparator.
+
 ## Reproduce
 
 From the repository root, with the node artifact materialized:

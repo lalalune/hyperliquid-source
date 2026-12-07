@@ -18,6 +18,10 @@ fn length(input: &[u8], position: &mut usize) -> Result<usize, DataBlockError> {
 }
 
 /// Return reconstructed keys and borrowed values in stored order.
+///
+/// This checks entry and restart structure. A caller using these rows for
+/// lookup is responsible for validating strict internal-key order under the
+/// table's comparator, including uniqueness.
 pub fn read_data_entries(block: &[u8]) -> Result<Vec<(Vec<u8>, &[u8])>, DataBlockError> {
     let (content, footer) = block
         .split_last_chunk::<4>()
