@@ -68,3 +68,66 @@ fn only_a_regular_typed_marker_skips_the_second_copy() {
     assert!(live.prepare_checkpoint_backup(&selected).unwrap().is_none());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn retry_refuses_an_existing_destination_and_preserves_its_contents() {
+    let (dir, live, selected) = fixture("retry");
+    let source = selected.path.join("EvmState");
+    let checkpoint = live.checkpoint_dir_for_height(selected.height);
+    let destination = checkpoint.join("EvmState");
+    fs::create_dir_all(&source).unwrap();
+    fs::write(source.join("part"), b"historical payload").unwrap();
+    fs::create_dir_all(&destination).unwrap();
+    fs::write(destination.join("part"), b"partial copy").unwrap();
+
+    let error = live.prepare_checkpoint_backup(&selected).unwrap_err();
+    assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+    assert_eq!(fs::read(destination.join("part")).unwrap(), b"partial copy");
+    assert!(!destination.join("EvmState").exists());
+    assert!(!checkpoint.join("CHECKPOINT_COMPLETE_EVMSTATE").exists());
+
+    fs::remove_dir_all(&destination).unwrap();
+    std::os::unix::fs::symlink(dir.join("missing-destination"), &destination).unwrap();
+    assert_eq!(
+        live.prepare_checkpoint_backup(&selected)
+            .unwrap_err()
+            .kind(),
+        io::ErrorKind::AlreadyExists
+    );
+    assert!(fs::symlink_metadata(&destination).unwrap().is_symlink());
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn typed_marker_follows_symlinks_like_the_native_predicate() {
+    use std::os::unix::fs::symlink;
+
+    let (dir, live, selected) = fixture("marker-symlink");
+    let checkpoint = live.checkpoint_dir_for_height(selected.height);
+    fs::create_dir_all(checkpoint.join("EvmState")).unwrap();
+    let marker = checkpoint.join("CHECKPOINT_COMPLETE_EVMSTATE");
+    let target = dir.join("referent");
+    symlink(&target, &marker).unwrap();
+
+    // A dangling link and one resolving to a directory do not suppress copy checks.
+    assert_eq!(
+        live.prepare_checkpoint_backup(&selected)
+            .unwrap_err()
+            .kind(),
+        io::ErrorKind::NotADirectory
+    );
+    fs::create_dir(&target).unwrap();
+    assert_eq!(
+        live.prepare_checkpoint_backup(&selected)
+            .unwrap_err()
+            .kind(),
+        io::ErrorKind::NotADirectory
+    );
+    fs::remove_dir(&target).unwrap();
+
+    fs::write(&target, b"complete").unwrap();
+    // The marker check precedes the missing-source and pre-existing-destination checks.
+    assert!(live.prepare_checkpoint_backup(&selected).unwrap().is_none());
+    assert_eq!(fs::read(target).unwrap(), b"complete");
+    fs::remove_dir_all(dir).unwrap();
+}

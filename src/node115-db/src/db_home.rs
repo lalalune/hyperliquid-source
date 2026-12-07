@@ -110,14 +110,15 @@ impl DbHome {
     }
 
     /// Prepare the second mode-1 copy after the historical tree was restored to the live home.
-    /// A regular typed completion marker skips this copy, including its source check.
+    /// A typed marker resolving to a regular file skips the source and destination checks.
+    /// An unmarked backup with an existing destination returns AlreadyExists.
     pub fn prepare_checkpoint_backup(
         &self,
         selected: &CheckpointCandidate,
     ) -> io::Result<Option<Command>> {
         let checkpoint = self.checkpoint_dir_for_height(selected.height);
-        let marker = crate::rocks_db::RocksDbShard::EvmState
-            .checkpoint_complete_marker_path(&checkpoint);
+        let marker =
+            crate::rocks_db::RocksDbShard::EvmState.checkpoint_complete_marker_path(&checkpoint);
         if marker.is_file() {
             return Ok(None);
         }
@@ -130,9 +131,24 @@ impl DbHome {
                 "checkpoint EvmState directory unavailable",
             ));
         }
+        let destination = checkpoint.join(EVM_STATE_SUBDIR);
+        match fs::symlink_metadata(&destination) {
+            Ok(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    format!(
+                        "checkpoint backup destination already exists: {}",
+                        destination.display()
+                    ),
+                ));
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+
         fs::create_dir_all(&checkpoint)?;
         let mut command = Command::new("cp");
-        command.arg("-al").arg(source).arg(checkpoint.join(EVM_STATE_SUBDIR));
+        command.arg("-al").arg(source).arg(destination);
         Ok(Some(command))
     }
 
