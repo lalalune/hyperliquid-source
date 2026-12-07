@@ -36,7 +36,14 @@ def clone_string(text, tracker):
 
     Returns a fresh allocation id whose string equals the input.
     """
-    new_id = f"alloc{len(tracker['strings'])}"
+    # The id must be fresh: len() alone collides when the tracker was
+    # seeded with non-contiguous ids (e.g. only "alloc1" present), which
+    # would alias the clone to a live string and overwrite its entry.
+    suffix = len(tracker["strings"])
+    new_id = f"alloc{suffix}"
+    while new_id in tracker["strings"]:
+        suffix += 1
+        new_id = f"alloc{suffix}"
     tracker["strings"][new_id] = text
     return new_id
 

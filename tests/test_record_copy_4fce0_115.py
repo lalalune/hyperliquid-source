@@ -79,6 +79,18 @@ class RecordCopyTest(unittest.TestCase):
         new_id = clone_string("abc", tracker)
         self.assertEqual(tracker["strings"][new_id], "abc")
 
+    def test_clone_id_fresh_with_noncontiguous_tracker(self):
+        # Seeded tracker whose only id is alloc1: len() == 1, so a
+        # len-derived id would alias the source allocation itself.
+        tracker = {"strings": {"alloc1": "hello"}, "freed": set()}
+        src = {"field32": 1, "field16": 2, "pad": "P", "text": "alloc1"}
+        dest = {"field32": 0, "field16": 0, "pad": "P", "text": None}
+        copy_record(dest, src, tracker)
+        self.assertNotEqual(dest["text"], "alloc1")
+        self.assertEqual(tracker["strings"]["alloc1"], "hello")
+        self.assertEqual(tracker["strings"][dest["text"]], "hello")
+        self.assertEqual(len(tracker["strings"]), 2)
+
     def test_null_guards(self):
         tracker = new_tracker()
         src = {"field32": 0, "field16": 0, "pad": "P", "text": None}
