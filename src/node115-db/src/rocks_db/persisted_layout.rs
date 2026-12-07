@@ -144,15 +144,28 @@ pub fn read_family_layouts(text: &str) -> Result<BTreeMap<String, FamilyLayout>,
             let table = tables
                 .get(&name)
                 .ok_or(LayoutError::Missing("TableOptions/BlockBasedTable"))?;
-            Ok((
-                name,
-                FamilyLayout {
-                    write_buffer_size: number(&fields, "write_buffer_size")?,
-                    block_size: number(table, "block_size")?,
-                    block_restart_interval: number(table, "block_restart_interval")?,
-                    format_version: number(table, "format_version")?,
-                },
-            ))
+            let layout = FamilyLayout {
+                write_buffer_size: number(&fields, "write_buffer_size")?,
+                block_size: number(table, "block_size")?,
+                block_restart_interval: number(table, "block_restart_interval")?,
+                format_version: number(table, "format_version")?,
+            };
+            // RocksDB 8.1.1 sanitizes these values before the OPTIONS writer sees them.
+            if layout.write_buffer_size == 0 {
+                return Err(LayoutError::InvalidValue("write_buffer_size"));
+            }
+            if layout.block_restart_interval < 1 {
+                return Err(LayoutError::InvalidValue("block_restart_interval"));
+            }
+            // The block factory accepts zero but rejects sizes wider than a u32.
+            if layout.block_size > u64::from(u32::MAX) {
+                return Err(LayoutError::InvalidValue("block_size"));
+            }
+            // IsSupportedFormatVersion in RocksDB 8.1.1 accepts versions 0 through 5.
+            if layout.format_version > 5 {
+                return Err(LayoutError::InvalidValue("format_version"));
+            }
+            Ok((name, layout))
         })
         .collect()
 }

@@ -48,3 +48,35 @@ fn rejects_unbound_tables_missing_values_and_unknown_versions() {
         Err(LayoutError::InvalidValue("options_file_version"))
     );
 }
+
+#[test]
+fn checks_persisted_layout_ranges() {
+    let text = input();
+    for (original, replacement, field) in [
+        (
+            "write_buffer_size=4194304",
+            "write_buffer_size=0",
+            "write_buffer_size",
+        ),
+        (
+            "block_restart_interval=8",
+            "block_restart_interval=-1",
+            "block_restart_interval",
+        ),
+        ("block_size=4096", "block_size=4294967296", "block_size"),
+        ("format_version=4", "format_version=6", "format_version"),
+    ] {
+        assert!(text.contains(original), "fixture missing {original}");
+        let altered = text.replacen(original, replacement, 1);
+        assert_eq!(
+            read_family_layouts(&altered),
+            Err(LayoutError::InvalidValue(field))
+        );
+    }
+
+    let zero_size = text.replacen("block_size=4096", "block_size=0", 1);
+    assert_eq!(
+        read_family_layouts(&zero_size).unwrap()["default"].block_size,
+        0
+    );
+}
