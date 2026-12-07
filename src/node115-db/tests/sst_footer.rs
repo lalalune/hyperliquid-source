@@ -48,3 +48,21 @@ fn rejects_invalid_table_identity_version_checksum_and_short_tails() {
         Err(FooterError::UnsupportedChecksum(5))
     );
 }
+
+#[test]
+fn matches_reference_error_precedence_for_short_current_footers() {
+    let mut tail = [0u8; 53];
+    tail[45..].copy_from_slice(&0x88e241b785f4cff7u64.to_le_bytes());
+    for missing in 1..=5 {
+        tail[41] = 5;
+        assert_eq!(
+            TableFooter::read_block_based(&tail[missing..]),
+            Err(FooterError::TooShort)
+        );
+        tail[41] = 6;
+        assert_eq!(
+            TableFooter::read_block_based(&tail[missing..]),
+            Err(FooterError::UnsupportedVersion(6))
+        );
+    }
+}

@@ -20,6 +20,11 @@ pub enum FooterError {
 
 impl TableFooter {
     /// Read the tail of a complete file, or a suffix containing its entire footer.
+    ///
+    /// For current-format magic, the native decoder checks the version before the
+    /// 53-byte requirement. A 48–52-byte suffix with an unsupported version
+    /// therefore returns UnsupportedVersion. Callers doing partial reads should
+    /// supply a full 53-byte suffix when available.
     pub fn read_block_based(file: &[u8]) -> Result<Self, FooterError> {
         const LEGACY: u64 = 0xdb4775248b80fb57;
         const CURRENT: u64 = 0x88e241b785f4cff7;

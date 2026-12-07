@@ -16,6 +16,14 @@ The published FooterBuilder emitted both legacy and v5 footers with nontrivial h
 
 The fixture independently validates the footer bytes and their two handles. Compression, block checksums and interpretation of the block contents are subsequent operations. No production SST was needed.
 
+## Error precedence for incomplete suffixes
+
+The native current-magic branch tests the version at 0x6168f14 before the
+length at 0x6168f1a. The reference checks these in the same order. The test
+covers 48–52 byte suffixes carrying a supported version or version 6. Readers
+doing partial I/O should request the complete 53-byte suffix when available
+before interpreting the typed decoding error.
+
 ## Reproduce
 
 From the repository root, with the node artifact materialized:
