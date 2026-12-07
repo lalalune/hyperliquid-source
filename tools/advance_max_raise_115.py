@@ -14,6 +14,14 @@ field, makes calls, or reads anything else.
 MASK64 = (1 << 64) - 1
 
 
+def _u64(value, label):
+    if not isinstance(value, int) or isinstance(value, bool) \
+            or not 0 <= value <= MASK64:
+        raise ValueError("%s is not an unsigned 64-bit value: %r"
+                         % (label, value))
+    return value
+
+
 def advance_past(obj, value):
     """Apply the 0x5f6f400 rule to a mapping keyed by field offset.
 
@@ -22,7 +30,8 @@ def advance_past(obj, value):
     """
     if 0xD8 not in obj:
         raise ValueError("obj is missing field 0xd8")
-    if value >= obj[0xD8]:
+    value = _u64(value, "value")
+    if value >= _u64(obj[0xD8], "field 0xd8"):
         obj[0xD8] = (value + 1) & MASK64
 
 
@@ -34,7 +43,8 @@ def max_store(obj, value):
     """
     if 0xE0 not in obj:
         raise ValueError("obj is missing field 0xe0")
-    if obj[0xE0] < value:
+    value = _u64(value, "value")
+    if _u64(obj[0xE0], "field 0xe0") < value:
         obj[0xE0] = value
 
 
