@@ -13,3 +13,5 @@ cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml --test
 ```
 
 The Python oracle writes balance and nonce as big-endian integers and uses an independent BLAKE3 implementation. The Rust test removes that entire 2,048-byte mask, verifies counters and verifies the two other accumulators. One changed code hash and an absent prior account are controls. The entry receives a materialized account; lookup errors, native deletion persistence and full EVM root parity are outside the tested path.
+
+[Offline verification transcript](offline-log.txt).
