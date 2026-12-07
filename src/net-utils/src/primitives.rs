@@ -198,6 +198,7 @@ impl<T> BoundedChannel<T> {
                 }
             }
         }
+
         pub fn close(&self) {
         let (lock, cvar) = &*self.state;
         let mut st = lock.lock().unwrap();
