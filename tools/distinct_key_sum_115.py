@@ -40,7 +40,8 @@ LEAF_ADDEND = 62
 
 
 def _u64(value):
-    if not 0 <= value <= MASK64:
+    if not isinstance(value, int) or isinstance(value, bool) \
+            or not 0 <= value <= MASK64:
         raise ValueError("field value %r is outside unsigned 64-bit range" % (value,))
     return value
 
