@@ -38,3 +38,7 @@ Add `--checkpoint-fields` to the existing command to identify the owning checkpo
 The [named checkpoint writer crosswalk](../RE-009-node115-checkpoint-to-root-slots/README.md) supplies Exchange fields 1–58 from both compact and expanded layouts. Slot 0 is the grouped Locus input. Its nested child indexes do not identify serialized Locus members. An undocumented slot retains its numeric index and a null field. A difference at an unindexed root, or equal trees with different separately supplied raw roots, has no checkpoint-field attribution.
 
 The existing invocation and mismatch exit status are preserved. Reading the field map is needed only for the optional annotation.
+
+The comparison addresses a specific gap in HL115-004. After the retained row and tree checks locate a mismatch, the numeric path alone leaves the checkpoint serializer input unidentified. The crosswalk verifies that slots 1 and 2 have distinct writer inputs. A same-height order mismatch gives the same numeric result before and after this change, and the optional fields now select the two checkpoint writers to inspect. Synthetic fixtures exercise this attribution. No captured H/H+1 pair was available.
+
+[Offline verification transcript](offline-log.txt).
