@@ -408,3 +408,15 @@ fn node115_net_utils_binary_constants_and_error_contracts() {
     assert_eq!(ex.attempts, 3);
     assert_eq!(ex.to_string(), "async_sleep_retry retries exhausted: boom");
 }
+
+#[test]
+fn bounded_channel_recv_timeout_tolerates_unrepresentable_timeout() {
+    let channel = BoundedChannel::new("recv_timeout_max", 1);
+    channel.try_send(7).unwrap();
+    assert_eq!(channel.recv_timeout(Duration::MAX), Ok(7));
+    channel.close();
+    assert_eq!(
+        channel.recv_timeout(Duration::MAX),
+        Err(ChannelError::Closed)
+    );
+}
