@@ -14,9 +14,11 @@ The [selected instructions](instructions.txt) use ELF virtual addresses. [Native
 
 Write three pairs of complete SSTs with the public reference library. Within each pair the same key/value workload uses no compression and Snappy respectively. Native iteration verifies the logical values and upstream Snappy expands the compressed block to exactly the payload of the uncompressed file. The Rust comparison consumes the stored trailer and checks every output byte. The [reference program](reference.cc) was compiled against the public `librocksdb-sys 0.11.0+8.1.1` RocksDB source archive (SHA-256 `d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e`). Its [recorded output](expected.txt) is from running that source build on macOS arm64. The [source hashes](sources.sha256) identify the files consulted. The captured node was read as data.
 
-The caller supplies a known block extent and an expansion limit. Checksum validation remains a separate operation. Rust uses the pure-Rust snap 1.1.1 implementation as a reconstruction dependency. This does not establish which codec was used by a particular live checkpoint.
+The caller supplies a known block extent and an expansion limit. `read_block_contents` returns `UnverifiedBlockContents`, with the exact stored payload, its compression byte, the little-endian stored checksum, and separately labeled unverified logical contents. Before trusting those contents, compare the stored checksum against the original on-disk bytes using the checksum type from the table footer. The regression flips a payload byte under a CRC32C trailer for both raw and valid Snappy blocks, demonstrating that successful decoding is not evidence of integrity and that the exposed trailer detects the change. This does not establish which codec was used by a particular live checkpoint.
 
 ## Reproduce
+
+The Rust build uses the checked-in `src/node115-db/vendor/snap-1.1.1` path dependency (BSD-3-Clause); it retains the upstream license and unmodified build inputs. The [published crate archive](https://static.crates.io/crates/snap/snap-1.1.1.crate) has SHA-256 `1b6b67fb9a61334225b5b790716f609cd58395f895b3fe8b328786812a40bc3b`. The embedded Cargo workspace excludes the vendor package from workspace membership so its upstream development dependencies remain outside the offline lock graph.
 
 From the repository root, with the node artifact materialized:
 
