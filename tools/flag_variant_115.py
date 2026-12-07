@@ -46,6 +46,9 @@ def site_disposition(leaf_result, ebx, virtual_result):
     """
     if (leaf_result & MASK32) != (ebx & MASK32):
         return "away"
-    if virtual_result <= 0:
+    virtual = virtual_result & MASK32
+    if virtual >= 0x80000000:
+        virtual -= 1 << 32
+    if virtual <= 0:
         return "away"
     return "continue"
