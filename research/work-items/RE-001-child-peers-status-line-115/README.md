@@ -14,3 +14,14 @@ The test compares the complete byte string for an empty snapshot and for a delib
 python3 -B research/work-items/RE-001-child-peers-status-line-115/verify.py
 cargo test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test child_peers_report
 ```
+
+## Review follow-up
+
+The native writer traverses keyed peer state. The slice accepted by this
+encoder now enforces one row per IPv4 key and returns the first repeated
+address before producing any JSON. For unique keys, the input traversal order
+and exact bytes still match the existing test fixtures. The old head emitted
+two entries for `192.0.2.10` with different flag and count fields. The focused
+suite went from 2 passes and 1 failure to 3 passes on Rust 1.95.0, macOS arm64.
+The static verifier still matched the IP key, dotted-address call and all
+seven framing stores.
