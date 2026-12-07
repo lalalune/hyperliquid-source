@@ -1,0 +1,56 @@
+Tested head 7e8b6878addb5093b711f69043e00d0d62be1e21
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+arm64
+Python 3.14.7
+Python 3.12.13
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+blake3 1.0.8
++ python3.12 -B research/work-items/RE-008-node115-owner-history-key-difference/verify.py
+60 selected native instructions matched in 7 indexed ranges
++ cargo +1.95.0 test --locked --offline --manifest-path src/node115-execution-history-selection/Cargo.toml
+   Compiling node115-execution-history-selection v0.1.0 (./src/node115-execution-history-selection)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.56s
+     Running unittests lib.rs ($CARGO_TARGET_DIR/debug/deps/node115_execution_history_selection-5c9111061f013bef)
+
+running 3 tests
+test tests::cutoff_stops_instead_of_filtering_and_precedes_empty_gate ... ok
+test tests::valid_domain_and_inactive_fields ... ok
+test tests::all_small_wraps_against_logical_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/owner_difference.rs ($CARGO_TARGET_DIR/debug/deps/owner_difference-50cb3cd5766d595f)
+
+running 2 tests
+test observes_short_domain_and_excludes_only_complete_equal_keys ... ok
+test wrapped_history_matches_independent_membership_and_exclusion ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_execution_history_selection
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cd research/work-items/RE-008-node115-owner-history-key-difference
++ shasum -a 256 -c MANIFEST.sha256
+README.md: OK
+instructions.json: OK
+verify.py: OK
+
+$ cargo +1.95.0 test --locked --offline --manifest-path src/node115-execution-history-selection/Cargo.toml --test owner_difference
+   Compiling node115-execution-history-selection v0.1.0 (./src/node115-execution-history-selection)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.76s
+     Running tests/owner_difference.rs ($CARGO_TARGET_DIR/debug/deps/owner_difference-50cb3cd5766d595f)
+
+running 3 tests
+test wrapped_partial_ring_selects_the_head_and_its_forward_neighbor ... ok
+test observes_short_domain_and_excludes_only_complete_equal_keys ... ok
+test wrapped_history_matches_independent_membership_and_exclusion ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

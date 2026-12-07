@@ -63,3 +63,15 @@ fn observes_short_domain_and_excludes_only_complete_equal_keys() {
         .unwrap()
         .is_empty());
 }
+
+#[test]
+fn wrapped_partial_ring_selects_the_head_and_its_forward_neighbor() {
+    let mut slots = [[0; 112]; 4];
+    let keys = [[0x10; 20], [0x21; 20], [0x32; 20], [0x43; 20]];
+    for (slot, key) in slots.iter_mut().zip(keys) {
+        slot[0x54..0x68].copy_from_slice(&key);
+    }
+
+    let selected = owner_history_difference(&slots, 3, 2, &BTreeSet::new()).unwrap();
+    assert_eq!(selected, BTreeSet::from([keys[3], keys[0]]));
+}
