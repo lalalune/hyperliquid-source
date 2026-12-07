@@ -59,7 +59,7 @@ impl Chain {
     }
 }
 
-/// Parsed top-level `hl-node` CLI command covering all 9 subcommands observed in
+/// Parsed top-level `hl-node` CLI command covering all 8 subcommands observed in
 /// `.rodata 0x92aca7..0x92adc5`.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
@@ -95,7 +95,6 @@ pub enum Command {
     ApproveNonExpiringAgent {
         max: bool,
     },
-    ServeEthRpc,
 }
 
 /// Top-level parsed CLI arguments (`--chain <Chain> <subcommand> [flags...]`).
@@ -139,8 +138,12 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
 
     let command = match subcmd {
         "run-non-validator" => {
+            // Hidden alias observed at 0x5658d67 / 0x5658dc6 (`serve-eth-rpc` -> `serve-evm-rpc`).
             let output = OutputSettings::read(
-                |name| flags.contains_key(name),
+                |name| {
+                    flags.contains_key(name)
+                        || (name == "serve-evm-rpc" && flags.contains_key("serve-eth-rpc"))
+                },
                 |name| {
                     values
                         .get(name)
@@ -206,7 +209,6 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         "approve-non-expiring-agent" => Command::ApproveNonExpiringAgent {
             max: flags.contains_key("max"),
         },
-        "serve-eth-rpc" => Command::ServeEthRpc,
         other => return Err(NodeError::Cli(format!("unknown subcommand: {other}"))),
     };
 
@@ -272,5 +274,80 @@ pub const fn replica_style_str(style: &ReplicaStyle) -> &'static str {
         ReplicaStyle::Actions => "actions",
         ReplicaStyle::ActionsAndResponses => "actions-and-responses",
         ReplicaStyle::RecentActions => "recent-actions",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The binary's CLI table (`.rodata 0x92aca7..0x92adc5`) registers exactly
+    /// these 8 subcommands; `serve-eth-rpc` is a hidden alias of the
+    /// `--serve-evm-rpc` flag on the run commands (common-settings builder
+    /// `0x5658cf4` primary / `0x5658d67` alias), not a subcommand.
+    #[test]
+    fn parses_all_eight_node115_subcommands() {
+        let cases: &[&[&str]] = &[
+            &["--chain", "Mainnet", "run-non-validator"],
+            &[
+                "--chain",
+                "Mainnet",
+                "translate-abci-state",
+                "--in-fln",
+                "/tmp/in",
+                "--out-fln",
+                "/tmp/out",
+            ],
+            &["--chain", "Mainnet", "send-signed-action", "--action", "noop"],
+            &[
+                "--chain",
+                "Mainnet",
+                "check-reachability",
+                "--abci-state-fln",
+                "/tmp/state",
+            ],
+            &["--chain", "Mainnet", "compute-referrer-states"],
+            &["--chain", "Mainnet", "compute-l4-snapshots"],
+            &["--chain", "Mainnet", "change-validator-profile"],
+            &["--chain", "Mainnet", "approve-non-expiring-agent"],
+        ];
+        for args in cases {
+            assert!(parse_args(args).is_ok(), "{args:?}");
+        }
+    }
+
+    #[test]
+    fn rejects_serve_eth_rpc_as_a_subcommand() {
+        let err = parse_args(&["--chain", "Mainnet", "serve-eth-rpc"]).unwrap_err();
+        assert!(
+            err.to_string().contains("unknown subcommand: serve-eth-rpc"),
+            "{err}"
+        );
+    }
+
+    #[test]
+    fn serve_eth_rpc_flag_sets_serve_evm_rpc_on_run_non_validator() {
+        let args = parse_args(&[
+            "--chain",
+            "Mainnet",
+            "run-non-validator",
+            "--serve-eth-rpc",
+        ])
+        .unwrap();
+        assert!(
+            matches!(&args.command, Command::RunNonValidator { output } if output.serve_evm_rpc),
+            "{args:?}"
+        );
+        let control = parse_args(&[
+            "--chain",
+            "Mainnet",
+            "run-non-validator",
+            "--serve-evm-rpc",
+        ])
+        .unwrap();
+        assert!(
+            matches!(&control.command, Command::RunNonValidator { output } if output.serve_evm_rpc),
+            "{control:?}"
+        );
     }
 }
