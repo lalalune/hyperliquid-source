@@ -21,7 +21,7 @@ fn classifies_checkpoint_filenames_and_preserves_archive_identity() {
     }
 }
 #[test]
-fn excludes_unrelated_or_noncanonical_names() {
+fn excludes_names_outside_the_supported_syntax() {
     for n in [
         "MANIFEST-1.tmp",
         "archive/000130.sst",
@@ -33,4 +33,19 @@ fn excludes_unrelated_or_noncanonical_names() {
     ] {
         assert_eq!(checkpoint_file(n), None);
     }
+}
+
+#[test]
+fn retains_rocksdb_aliases_without_treating_them_as_unique_paths() {
+    for name in ["1.sst", "000001.sst", "0000000001.sst", "/000001.sst"] {
+        assert_eq!(checkpoint_file(name), Some((Table, 1)), "{name}");
+    }
+    for name in ["MANIFEST-1", "MANIFEST-000001"] {
+        assert_eq!(checkpoint_file(name), Some((Manifest, 1)), "{name}");
+    }
+    assert_eq!(
+        checkpoint_file("/archive/1.log"),
+        Some((Wal { archived: true }, 1))
+    );
+    assert_eq!(checkpoint_file("//000001.sst"), None);
 }

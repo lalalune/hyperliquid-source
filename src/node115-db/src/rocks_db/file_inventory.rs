@@ -1,4 +1,4 @@
-//! Classify the canonical data and metadata names expected in an offline checkpoint.
+//! Classify recognized RocksDB data and metadata filename spellings in an offline checkpoint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StorageFile {
     Identity,
@@ -13,6 +13,11 @@ pub enum StorageFile {
     Wal { archived: bool },
 }
 
+/// Return the file class and numeric ID, not a unique path identity.
+///
+/// As in RocksDB's parser, the decimal field can use any width and a single
+/// leading slash is accepted. Preserve each original path when enumerating
+/// a directory and check for duplicate class/ID pairs before indexing by them.
 pub fn checkpoint_file(name: &str) -> Option<(StorageFile, u64)> {
     use StorageFile::*;
     fn number(s: &str) -> Option<u64> {

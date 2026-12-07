@@ -62,3 +62,9 @@ replay:
 	$(OUT) | diff - $(p)/expected.txt
 MAKE
 ```
+
+## Review follow-up
+
+The native parse path at `0x603f1dc` recognizes one leading slash and the decimal helper at `0x61d0df0` accepts variable-width digit runs. Six-digit formatting is a writer convention. The parser's class/number pair is a logical ID, so inventory consumers must retain the original path and detect duplicate IDs before creating an index. The independent source probe now records narrow and wide numbers, a single slash, and a rejected second slash. The Rust compatibility test covers the same cases.
+
+[RocksDB 8.1.1 filename parser](https://github.com/facebook/rocksdb/blob/v8.1.1/file/filename.cc#L272-L389)
