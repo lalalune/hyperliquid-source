@@ -1,6 +1,8 @@
 //! Typed, offline projection of an indexed NodeMetadata document.
 use serde::{Deserialize, Deserializer, de};
-use std::io::Read;
+use std::io::{self, Read};
+
+const MAX_ENVELOPE_BYTES: usize = 64 * 1024;
 
 #[derive(Debug, Deserialize, PartialEq, Eq)]
 pub struct NodeMetadata {
@@ -16,8 +18,8 @@ pub struct IndexedNodeMetadata {
 }
 
 impl IndexedNodeMetadata {
-    /// Read the indexed fields from the public metadata document. This projects
-    /// ordinary hex text and does not authenticate the envelope's signatures.
+    /// Read the indexed fields from a public metadata document of at most 64 KiB.
+    /// This projects ordinary hex text without authenticating the envelope's signatures.
     pub fn from_reader(reader: impl Read) -> serde_json::Result<Self> {
         #[derive(Deserialize)]
         struct Envelope {
@@ -33,7 +35,18 @@ impl IndexedNodeMetadata {
             NodeMetadata(NodeMetadata),
         }
 
-        let envelope: Envelope = serde_json::from_reader(reader)?;
+        let mut document = Vec::new();
+        reader
+            .take((MAX_ENVELOPE_BYTES + 1) as u64)
+            .read_to_end(&mut document)
+            .map_err(serde_json::Error::io)?;
+        if document.len() > MAX_ENVELOPE_BYTES {
+            return Err(serde_json::Error::io(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "indexed NodeMetadata document exceeds 64 KiB",
+            )));
+        }
+        let envelope: Envelope = serde_json::from_slice(&document)?;
         let Content::NodeMetadata(metadata) = envelope.hvs.c;
         Ok(Self {
             index: envelope.hvs.hyperliquid_index,

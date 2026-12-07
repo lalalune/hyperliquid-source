@@ -38,6 +38,7 @@ fn rejects_missing_fields_bad_width_and_the_wrong_variant() {
     for payload in [
         serde_json::json!({"hv": 1}),
         serde_json::json!([1, "0x12"]),
+        serde_json::json!([1, "00".repeat(33)]),
         serde_json::json!([-1, "00".repeat(32)]),
         serde_json::json!([1, "é".repeat(32)]),
         serde_json::json!([1, "00".repeat(32), 3]),
@@ -46,4 +47,36 @@ fn rejects_missing_fields_bad_width_and_the_wrong_variant() {
     }
     let doc = br#"{"hvs":{"hyperliquid_index":115,"c":{"VisorMetadata":{"hv":109,"bh":""}}}}"#;
     assert!(IndexedNodeMetadata::from_reader(&doc[..]).is_err());
+}
+
+#[test]
+fn stops_reading_an_overlong_hash_at_the_envelope_limit() {
+    use std::io::{Cursor, Read};
+
+    let prefix = br#"{"hvs":{"hyperliquid_index":115,"c":{"NodeMetadata":{"hv":109,"bh":""#;
+    let mut doc = prefix.to_vec();
+    doc.resize(64 * 1024 + 128, b'0');
+    doc.extend_from_slice(br#""}}}}"#);
+    let mut reader = Cursor::new(doc);
+    let error = IndexedNodeMetadata::from_reader(reader.by_ref()).unwrap_err();
+    assert_eq!(reader.position(), 64 * 1024 + 1);
+    assert!(error.to_string().contains("64 KiB"));
+}
+
+#[test]
+fn accepts_exactly_the_limit_and_rejects_a_byte_beyond_even_after_complete_json() {
+    let sample = include_bytes!("../../../artifacts/node/115/node_metadata.json");
+    let mut document = sample.to_vec();
+    document.resize(64 * 1024, b' ');
+    assert_eq!(
+        IndexedNodeMetadata::from_reader(&document[..]).unwrap(),
+        IndexedNodeMetadata::from_reader(&sample[..]).unwrap()
+    );
+    document.push(b' ');
+    assert!(
+        IndexedNodeMetadata::from_reader(&document[..])
+            .unwrap_err()
+            .to_string()
+            .contains("64 KiB")
+    );
 }

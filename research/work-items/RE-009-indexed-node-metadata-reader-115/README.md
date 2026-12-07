@@ -11,3 +11,19 @@ python3 -B research/work-items/RE-009-node115-node-metadata-visitor/verify.py
 python3 -B research/work-items/RE-009-indexed-node-metadata-reader-115/verify.py
 cargo test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test indexed_node_metadata
 ```
+
+## Review follow-up
+
+The offline envelope reader limits document input to 64 KiB. It reads at
+most one additional byte to distinguish a document at the limit from an
+oversized document, then passes only an accepted buffer to the JSON parser.
+This is the Rust reader's resource policy. The native evidence establishes
+the width of the decoded hash. The direct `NodeMetadata` Serde projection
+retains its existing interface.
+
+A small overlong hash test reached byte 65,668 on the old head. The new
+reader stops at byte 65,537 and reports the document limit. A valid document
+padded to exactly the limit still parses, and the same document with one
+additional whitespace byte is rejected. The focused suite went from 3
+passes and 1 failure to 5 passes on Rust 1.95.0, macOS arm64. The native
+verifier still checks the pinned document and all 32 decoded hash bytes.
