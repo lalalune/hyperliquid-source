@@ -41,7 +41,9 @@ fn masked_crc(bytes: &[u8]) -> u32 {
     (!crc).rotate_right(15).wrapping_add(0xa282_ead8)
 }
 
-/// Check a complete companion file and return the borrowed value at the SST index.
+/// Validate the companion file framing and return the borrowed value at the SST index.
+/// A resolved record requires a nonzero footer count. This point lookup does
+/// not enumerate all records to verify the exact total.
 /// The file number is supplied by the file inventory, and the column-family ID by the caller.
 pub fn read_external_blob<'a>(
     file: &'a [u8],
@@ -83,7 +85,10 @@ pub fn read_external_blob<'a>(
         .filter(|&x| x >= HEADER)
         .ok_or(BlobError::BadFooter)?;
     let footer = &file[footer_start..];
-    if u32le(footer) != MAGIC || masked_crc(&footer[..28]) != u32le(&footer[28..]) {
+    if u32le(footer) != MAGIC
+        || masked_crc(&footer[..28]) != u32le(&footer[28..])
+        || u64le(&footer[4..]) == 0
+    {
         return Err(BlobError::BadFooter);
     }
     if footer[12..28] != [0; 16] {

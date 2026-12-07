@@ -71,6 +71,16 @@ fn resolves_both_indexes_written_by_a_flushed_blob_enabled_database() {
             Err(error)
         );
     }
+    let mut zero_count = file.clone();
+    let footer = zero_count.len() - 32;
+    zero_count[footer + 4..footer + 12].fill(0);
+    // Masked CRC32C for the fixture's footer with the count set to zero.
+    zero_count[footer + 28..].copy_from_slice(&0x635dde94_u32.to_le_bytes());
+    assert_eq!(
+        read_external_blob(&zero_count, number, 0, b"one", &first),
+        Err(BlobError::BadFooter)
+    );
+
     first[3] = 4;
     assert_eq!(
         read_external_blob(&file, number, 0, b"one", &first),

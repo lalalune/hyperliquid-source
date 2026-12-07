@@ -63,3 +63,9 @@ replay:
 	$(OUT) | diff - $(p)/expected.txt
 MAKE
 ```
+
+## Review follow-up
+
+The footer stores a fixed-width record count after its magic. The 8.1.1 writer records the total number of blobs, while the point reader decodes the footer without scanning records to reconcile the count. The local complete-file lookup rejects a zero count when resolving a value because a reported empty file cannot contain the requested record. This is a local consistency check. It does not certify the exact count for a nonzero footer. The test changes the count and supplies a valid replacement footer checksum, so rejection does not depend on CRC failure.
+
+[RocksDB 8.1.1 footer codec](https://github.com/facebook/rocksdb/blob/v8.1.1/db/blob/blob_log_format.cc) · [Point reader](https://github.com/facebook/rocksdb/blob/v8.1.1/db/blob/blob_file_reader.cc)
