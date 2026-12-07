@@ -101,3 +101,38 @@ fn checks_the_complete_payload_count_and_sequence_range() {
     bytes.extend([0xff, 0xff, 0xff, 0xff, 0x10]);
     assert_eq!(WriteBatch::decode(&bytes), Err(InvalidVarint));
 }
+
+#[test]
+fn checks_the_internal_key_sequence_ceiling_without_charging_log_data() {
+    let max = (1_u64 << 56) - 1;
+    let batch = |first: u64, count: u32, payload: &[u8]| {
+        let mut bytes = first.to_le_bytes().to_vec();
+        bytes.extend_from_slice(&count.to_le_bytes());
+        bytes.extend_from_slice(payload);
+        bytes
+    };
+    let one = [0, 1, b'k'];
+    let two = [0, 1, b'k', 3, 0, 0, 1, b'l'];
+    let bytes = batch(max - 1, 2, &two);
+    let decoded = WriteBatch::decode(&bytes).unwrap();
+    assert!(matches!(
+        decoded.records.as_slice(),
+        [Record::Mutation { sequence: first, .. }, Record::LogData(b""), Record::Mutation { sequence: last, .. }]
+            if (*first, *last) == (max - 1, max)
+    ));
+    assert!(WriteBatch::decode(&batch(max, 1, &one)).is_ok());
+    assert_eq!(
+        WriteBatch::decode(&batch(max + 1, 1, &one)),
+        Err(BatchError::SequenceOverflow)
+    );
+    assert_eq!(
+        WriteBatch::decode(&batch(max, 2, &two)),
+        Err(BatchError::SequenceOverflow)
+    );
+    assert_eq!(
+        WriteBatch::decode(&batch(max + 1, 0, &[3, 0]))
+            .unwrap()
+            .records,
+        [Record::LogData(b"")]
+    );
+}

@@ -1,4 +1,7 @@
 //! Read ordinary per-key-sequence RocksDB WriteBatch payloads from a completed WAL.
+// RocksDB packs the value type into the low byte of the internal key trailer.
+const MAX_SEQUENCE: u64 = (1 << 56) - 1;
+
 #[derive(Debug, PartialEq, Eq)]
 pub struct WriteBatch<'a> {
     pub first_sequence: u64,
@@ -83,6 +86,7 @@ impl<'a> WriteBatch<'a> {
             }
             let sequence = first_sequence
                 .checked_add(u64::from(count))
+                .filter(|&sequence| sequence <= MAX_SEQUENCE)
                 .ok_or(BatchError::SequenceOverflow)?;
             let key = field(&mut input)?;
             let operation = match kind {

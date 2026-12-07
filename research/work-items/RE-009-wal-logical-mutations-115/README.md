@@ -63,3 +63,9 @@ replay:
 	$(OUT) | diff - $(p)/expected.txt
 MAKE
 ```
+
+## Review follow-up
+
+RocksDB puts the value type in the low byte of each internal key trailer, leaving 56 bits for the sequence. The offline decoder rejects any counted mutation above `(1 << 56) - 1` as `SequenceOverflow`. The header still carries a full-width word and auxiliary log data consumes no slot. Controls cover the maximum, the next value, a batch crossing the boundary and a log-only batch.
+
+[RocksDB 8.1.1 internal key contract](https://github.com/facebook/rocksdb/blob/v8.1.1/db/dbformat.h#L87-L140)
