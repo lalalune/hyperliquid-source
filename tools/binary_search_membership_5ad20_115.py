@@ -42,6 +42,8 @@ def _byte_sign(a, b):
 
 def _effective(record):
     buffer, length = record
+    if type(length) is not int or length < 0:
+        raise ValueError("record length must be a non-negative integer")
     return bytes(buffer)[:length]
 
 
@@ -73,6 +75,7 @@ def key_less_candidate(key, cand):
 
 def lower_bound(records, key):
     """Index of the first record not less than key (len if none)."""
+    _effective(key)
     first, count = 0, len(records)
     while count > 0:
         step = count // 2
