@@ -204,6 +204,7 @@ impl RecurringOffset {
             higher: high,
         };
         let t = civil_seconds;
+        // The native civil selector compares nominal months, including ties.
         let rise_first = rising_at_start == (start_month < end_month);
         Some(if rise_first {
             if t <= rise {

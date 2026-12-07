@@ -23,6 +23,13 @@ classifying gaps and folds using the local rule and change in offset.
 The inclusive upper fold bound at `0x1624074` is intentional, as is
 the branch-specific ownership of the first second of a spring gap.
 
+The civil helper orders seasons by nominal month. Equal months follow
+the same local branch even when the transition days are reversed.
+For example, both March week-two/week-four orders report daylight time
+for January 1 as a local value. UTC distinguishes the two rules by
+their actual transition instants. The reference probe covers both
+same-month orders and samples each transition boundary.
+
 The Rust API uses seconds east of UTC and the existing packed calendar
 range (Gregorian years −262143 through 262142) for requested seconds.
 It checks rule and offset bounds at construction. It does not parse a
