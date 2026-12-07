@@ -46,6 +46,8 @@ def encode_block_handle(offset, size):
     0x6167dd0 (rocksdb::BlockHandle::EncodeTo)."""
     out = bytearray()
     for value in (offset, size):
+        if not 0 <= value <= (1 << 64) - 1:
+            raise ValueError("block handle field out of varint64 range")
         while True:
             byte = value & 0x7F
             value >>= 7
