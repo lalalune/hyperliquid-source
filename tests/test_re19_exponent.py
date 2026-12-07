@@ -47,3 +47,16 @@ class Exponent(unittest.TestCase):
             self.assertEqual((tag, end), (expected_tag, len(text)))
             if value is not None:
                 self.assertEqual(bits, number.fbits(value))
+
+    def test_written_magnitude_limit_precedes_signed_scale(self):
+        for text, scale, positive, want in [
+            (b"e+2147483647,", -2147483647, True, (0, number.fbits(1.0), 12)),
+            (b"e-2147483647,", 2147483647, False, (0, number.fbits(-1.0), 12)),
+            (b"e+214748364899,", -2147483647, True, (3, number.error_word(2, 14, 12), 12)),
+            (b"e-214748364899,", 2147483647, False, (0, number.fbits(-0.0), 14)),
+        ]:
+            with self.subTest(text=text, scale=scale):
+                tag, bits, cursor, _ = number.exponent_handoff(
+                    text, 1, scale, positive, self.env, number.DEFAULT, [], {"idx": 0}, True
+                )
+                self.assertEqual((tag, bits, cursor), want)

@@ -13,3 +13,5 @@ $ python3 -B research/work-items/RE-019-node115-json-scientific-exponent/compare
 resolved= False tag= 0 payload=0x55ef10f930cc6423 cursor= 4 input=1.25e-2]
 resolved= True tag= 0 payload=0x3f8999999999999a cursor= 7 input=1.25e-2]
 2700 ordinary exponent cases matched Python JSON by binary64 bits and delimiter cursor
+
+Review follow-up (macOS arm64, Python 3.12.13, Capstone 5.0.7): 57 native instructions verified. All four exponent unit tests and 2,700 ordinary Python JSON comparisons passed. The new cases assert both scale extremes at the accepted magnitude and at the first rejected magnitude, including the distinct terminal cursors.

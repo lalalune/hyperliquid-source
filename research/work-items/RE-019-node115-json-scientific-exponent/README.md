@@ -6,6 +6,8 @@ The integer tail calls 0x3ef2820 at 0x3ef2134 with zero scale. The fraction tail
 
 The callee consumes the e/E marker and optional sign. EOF at this point produces code 5. A non-digit in the first position produces code 13 *after consuming the byte*. A delimiter after valid digits is left for the caller. The magnitude is bounded by 2,147,483,647. The callee saturates addition or subtraction against the supplied signed scale, converts the unsigned significand to binary64, then scales using its power-of-ten table. Negative scales below −308 divide by 1e308 in stages. A positive unrepresentable nonzero result produces code 14. Zero retains the input sign. Signed exponent overflow has its own branch: the digit that crosses the limit is consumed, a positive exponent and nonzero coefficient return an error immediately, and otherwise the remaining digits are consumed and signed zero is returned. The cold target is 0x5c525c0, recovered through the relative relocation at 0x64e1348.
 
+The native magnitude checks at `0x3ef28c4..0x3ef28de` branch to the cold handler before the signed-scale arithmetic at `0x3ef291c` and `0x3ef292e`. Thus an opposite, extreme scale can cancel an accepted magnitude of 2,147,483,647. It cannot rescue the next magnitude, 2,147,483,648. A positive written exponent still fails after the crossing digit for a nonzero significand, whereas a negative written exponent drains the remaining digits and preserves the sign of zero. The normal callers supply zero or a nonpositive retained-fraction scale.
+
 To reproduce from the root with Python and Capstone 5.0.7:
 
 ```sh
