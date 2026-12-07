@@ -10,6 +10,7 @@ third-party dependencies.
 | Other `upstream/*` submodules | hyperliquid-dex public repositories | Use each repository's terms. Several do not declare a license; no MIT grant is asserted. |
 | `artifacts/` | Hyperliquid published binaries, signatures and public signing key | Original upstream material; no new license grant. |
 | `src/node-runtime/vendor/` | Published Cargo packages used by the gossip configuration reader, including Serde, serde_json and rmp-serde | Each package retains its upstream license files. The [package inventory](research/work-items/RE-012-node115-gossip-config-decoder/packages.tsv) records the individual SPDX expressions and published archive checksums. |
+| `src/node115-db/vendor/twox-hash-2.1.5/` | Published Cargo package for the offline SSTable reader | MIT; retains upstream license and source. The [evidence packet](research/work-items/RE-009-sst-block-trailer-115/README.md) records the published archive checksum. |
 | `research/upstream-docs/` | Existing collected Hyperliquid documentation and repository inventories | Upstream documentation; retain original attribution and terms. |
 | `research/imported/`, `tools/legacy/` | User-supplied research copied from hlproject | Preserved research; external excerpts remain subject to their original rights. |
 

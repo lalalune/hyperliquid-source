@@ -18,6 +18,8 @@ Scope is one stored SST block. Checksum type comes from the file footer; decompr
 
 ## Reproduce
 
+The Rust build uses the checked-in `src/node115-db/vendor/twox-hash-2.1.5` path dependency (MIT); it retains the upstream license and unmodified build inputs. The [published crate archive](https://static.crates.io/crates/twox-hash/twox-hash-2.1.5.crate) has SHA-256 `86a801b3cea342a06d468c8710662aa29e5e05e4f5c0d62f00bbb7f2ad7941c2`. The embedded Cargo workspace excludes the vendor package from workspace membership so its upstream development dependencies remain outside the offline lock graph.
+
 From the repository root, with the node artifact materialized:
 
 ```sh
