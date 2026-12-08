@@ -113,6 +113,13 @@ def test_guards():
         raise AssertionError("expected ValueError for negative group")
 
 
+def test_group_is_masked_to_ecx_width():
+    # ecx is 32-bit: group 2**32 is group 0, so the group-0 arm decides.
+    entries = [(0x1000, 0x1018), (0, 0), (0, 0)]
+    assert pred(3, entries, 1 << 32, 0).run() == 1
+    assert pred(3, entries, 1 << 32, 2).run() == 0
+
+
 def test_packet_records_match_model_windows():
     here = os.path.dirname(os.path.abspath(__file__))
     rec = json.load(open(os.path.join(
