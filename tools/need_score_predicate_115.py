@@ -79,7 +79,7 @@ def need_sum(first, second, base):
 
 def level_gate(obj):
     """The 0x5f6b720 gate: 0 when flag set, else count - 2 (s32 wrap)."""
-    if obj["flag"] != 0:
+    if obj["flag"] & 0xFF != 0:
         return 0
     return _s32(obj["count"] - 2)
 
