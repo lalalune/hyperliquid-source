@@ -36,7 +36,7 @@ class LaterGroupPredicate:
             raise ValueError("group must be a non-negative index")
         self.count = _s32(count)
         self.entries = list(entries)
-        self.group = group
+        self.group = group & MASK32
         self.elem_index = elem_index & MASK32
         self.selector = selector
 
