@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import os
 import subprocess
@@ -8,9 +9,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-001-node115-first-party-serialize-wave4-census"
 sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(PACKET))
 
-import census  # noqa: E402
+# Load this packet's census.py by path, not by bare `import census`:
+# five packets each ship a top-level `census` module, so in one pytest
+# process the first import won and later files silently tested another
+# packet's data (wave2-5 failed together, passed alone).
+_spec = importlib.util.spec_from_file_location('fp_serialize_w4_census_115', PACKET / "census.py")
+census = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(census)
 import verify_packets  # noqa: E402
 
 
