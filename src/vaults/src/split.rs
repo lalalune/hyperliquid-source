@@ -78,11 +78,11 @@ pub enum SplitOutcome {
 /// bytes on 10,030 generated cases plus 30 named cases with 0 mismatches,
 /// and "cast saturates an infinity" is one of its refused wrong readings.
 fn split_cast(x: f64) -> i64 {
-        if x.is_finite() {
+    if x.is_finite() {
         sat_trunc_i64(x)
-        } else {
+    } else {
         0
-        }
+    }
 }
 
 /// Executes node #115's vault share-split body `0x44af2f0`.
