@@ -158,12 +158,20 @@ def test_mutex_ok():
     assert mutex_ok(110) is True
     assert mutex_ok(1) is False
     assert mutex_ok(22) is False
+    # rc is compared as %eax (dword): high bits are dropped natively.
+    assert mutex_ok(2**32) is True
+    assert mutex_ok(2**32 + 16) is True
+    assert mutex_ok(2**32 + 110) is True
+    assert mutex_ok(2**32 + 1) is False
 
 
 def test_allocator_return():
     assert allocator_return(0, 0xDEAD) == 0xDEAD
     assert allocator_return(12, 0xDEAD) is None  # ENOMEM -> NULL
     assert allocator_return(22, 0xDEAD) is None  # EINVAL -> NULL
+    # posix_error is tested as %eax (dword): high bits dropped natively.
+    assert allocator_return(2**32, 0xDEAD) == 0xDEAD
+    assert allocator_return(2**32 + 12, 0xDEAD) is None
 
 
 def test_destroyer_skips():
