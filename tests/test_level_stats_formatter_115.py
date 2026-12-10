@@ -96,6 +96,20 @@ def test_wide_level_index():
     assert level_line(100, group([1048576])).startswith("100 ")
 
 
+def test_count_and_index_read_at_signed_32_bit_width():
+    # The bound at [outer + 0x778] is loaded into %edi and tested
+    # signed (5eecc50/5eecc57), and the loop index in %ebx is what
+    # %3d prints: both are signed 32-bit reads, so values past
+    # 2**32 wrap instead of widening the loop or the printed index.
+    one = group([1048576])
+    assert format_levels(2**32 + 1, [one, one]) == HEADER_TEXT + (
+        "%3d %8d %8.0f\n" % (0, 1, 1)
+    )
+    assert format_levels(0x80000000, [one]) == HEADER_TEXT
+    assert level_line(2**32 + 1, one) == "%3d %8d %8.0f\n" % (1, 1, 1)
+    assert level_line(0x80000000, one).startswith("-2147483648 ")
+
+
 def test_missing_group_raises():
     try:
         format_levels(2, [group([1])])
