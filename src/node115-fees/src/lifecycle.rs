@@ -216,6 +216,12 @@ impl FeeLifecycleTracker {
     }
 
     /// Registers a referral code owned by `referrer`.
+    ///
+    /// The fresh record starts with zero remaining quota in bucket 0, matching
+    /// native `0x3c193d0` (`RE-010-node115-referral-code-source`: "a referrer
+    /// record with the owned code, empty history, zero remaining quota, zero
+    /// bucket and supplied configured quota"). The `max(custom, 1000)` refresh
+    /// happens on the first `set_referrer` in a later bucket, not here.
     pub fn register_referrer_code(
         &mut self,
         code: impl Into<String>,
@@ -227,7 +233,7 @@ impl FeeLifecycleTracker {
             ReferrerBucketState {
                 referrer,
                 last_bucket: 0,
-                remaining_in_bucket: custom_bucket_limit.max(DEFAULT_REFERRALS_PER_BUCKET),
+                remaining_in_bucket: 0,
                 custom_bucket_limit,
                 referred_users: BTreeSet::new(),
             },
