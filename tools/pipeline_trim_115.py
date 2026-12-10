@@ -137,7 +137,7 @@ def pipeline_prologue(count, groups, flag, steps=None):
     seq.append(("0x5f9c7b0", trimmed))
     seq.append(("0x5f801f0",))
     seq.append(("0x5f6bc90",))
-    if flag != 0:
+    if flag & 0xFF:
         seq.append(("tail 0x5f880b0",))
         return trimmed, seq, "tail-direct"
     seq.append(("0x5f6d700",))
