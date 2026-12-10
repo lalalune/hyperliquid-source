@@ -110,6 +110,16 @@ def test_packet_records():
         assert "placeholder" not in text
 
 
+def test_consumer_branches_read_result_as_one_byte():
+    # Consumers test the returned byte: 256 is byte 0, 257 is byte 1.
+    assert branch_gate_caller_5e8d1e6(256) == "continue"
+    assert branch_gate_caller_5e8d1e6(257) == "skip"
+    assert branch_compare_caller_5ddafe7(256) == "away"
+    assert branch_compare_caller_5ddafe7(257) == "proceed"
+    assert branch_compare_caller_5de860e(256) == "away"
+    assert branch_compare_caller_5de860e(257) == "proceed"
+
+
 TESTS = [
     test_flag_zero_always_compares,
     test_flag_nonzero_positive_value_returns_flag_byte,
@@ -120,6 +130,7 @@ TESTS = [
     test_gate_missing_link_raises,
     test_getter_stores_raw_byte_and_returns_one,
     test_consumer_branches,
+    test_consumer_branches_read_result_as_one_byte,
     test_packet_records,
 ]
 
@@ -134,13 +145,3 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
-
-
-def test_consumer_branches_read_result_as_one_byte():
-    # Consumers test the returned byte: 256 is byte 0, 257 is byte 1.
-    assert branch_gate_caller_5e8d1e6(256) == "continue"
-    assert branch_gate_caller_5e8d1e6(257) == "skip"
-    assert branch_compare_caller_5ddafe7(256) == "away"
-    assert branch_compare_caller_5ddafe7(257) == "proceed"
-    assert branch_compare_caller_5de860e(256) == "away"
-    assert branch_compare_caller_5de860e(257) == "proceed"
