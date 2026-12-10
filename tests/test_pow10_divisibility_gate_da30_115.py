@@ -199,6 +199,8 @@ def main():
     expect_raises(lambda: divisor_for(256), (ValueError,),
                   "class byte above 255 raises")
 
+    expect_raises(lambda: GateContext(4, [0, 0], 100, b""), (ValueError,), "count exceeds supplied elements raises")
+    check(GateContext(1, [0, 0], 100, b"").count == 1, "count below supplied elements passes")
     print("%d checks pass" % CHECKS[0])
 
 
