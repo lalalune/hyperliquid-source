@@ -79,8 +79,15 @@ def site_disposition(pred, begin, end, stack70):
     "loop:<n>:followup" when the range is nonempty, where <n>
     is the head/back-edge step count.
     """
-    if pred == 0:
+    # Native widths: the result is tested as %al (test %al,%al
+    # at 0x5fa15a2), the stack flag as a byte (cmpb $0,0x70(%rsp)
+    # at 0x5fa1786), and begin/end as qwords (cmp %rax,%r12 at
+    # 0x5fa15b7), so mask each input to the width the binary
+    # actually reads before comparing.
+    if pred & 0xFF == 0:
         return "cleanup"
+    begin &= MASK64
+    end &= MASK64
     if begin == end:
-        return "followup" if stack70 == 0 else "block-0x5fa1674"
+        return "followup" if stack70 & 0xFF == 0 else "block-0x5fa1674"
     return "loop:%d:followup" % loop_steps(begin, end)
