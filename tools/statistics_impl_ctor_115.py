@@ -174,5 +174,12 @@ def allocator_return(posix_error, out_ptr):
 
 
 def destroyer_skips(slot0):
-    """0x606fd30 skips the call when slot 0 is the no-op dtor."""
-    return slot0 == NOOP_DTOR
+    """0x606fd30 skips the call when slot 0 is the no-op dtor.
+
+    0x606fd5a/0x606fd5e load the vtable pointer and slot 0 as
+    qwords (mov (%r12),%rax; mov (%rax),%rax) and 0x606fd61
+    compares the full %rax against *(GOT 0x64ed2b8), which the
+    RELATIVE entry resolves to 0x5d89570: the slot is read at
+    qword width, so bits above bit 63 never reach the comparison.
+    """
+    return (slot0 & MASK64) == NOOP_DTOR
