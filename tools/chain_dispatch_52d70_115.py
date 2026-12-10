@@ -56,6 +56,7 @@ GLOBAL_VALUE = 0x5D4B320
 RSI_TARGET = 0x5DD6060
 DISPATCH_COUNT = 2
 MASK64 = 0xFFFFFFFFFFFFFFFF
+MASK32 = 0xFFFFFFFF
 
 
 class Node:
@@ -79,7 +80,7 @@ class Owner:
 
     def __init__(self, head_node, counter=0, previous=GLOBAL_VALUE):
         self.head_node = head_node
-        self.counter = counter
+        self.counter = counter & MASK32
         self.previous = previous & MASK64
 
 
@@ -93,7 +94,7 @@ def chain_dispatch(owner, events):
     if owner is None:
         raise ValueError("null owner pointer")
     events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
-    owner.counter += 1
+    owner.counter = (owner.counter + 1) & MASK32
     events.append("counter at owner +0x1444 incremented to %d"
                   % owner.counter)
     node = owner.head_node
