@@ -967,3 +967,45 @@ fn fee_tracker_closure_zero_fee_state_referrer_reward_and_code_registration() {
         Err(FeeLifecycleError::ReferralCodeTooLong)
     );
 }
+
+#[test]
+fn fresh_referrer_code_starts_with_zero_bucket_quota() {
+    use node115_fees::{
+        BaseFeeRates, FeeLifecycleError, FeeLifecycleTracker, FeeSchedule,
+    };
+    let sched = FeeSchedule {
+        rates: BaseFeeRates {
+            perp_cross: 0.00045,
+            perp_add: 0.00015,
+            spot_cross: 0.00070,
+            spot_add: 0.00040,
+        },
+        vip_tiers: vec![],
+        mm_tiers: vec![],
+        referral_discount: 0.04,
+        referrer_keep: 0.10,
+        destination: addr(1),
+        extra_destination_fractions: vec![],
+        stake_discount_tiers: vec![],
+        weigh_spot_volume_double: false,
+    };
+    let mut tracker = FeeLifecycleTracker::new(sched, 86_400_000);
+    let referrer = addr(10);
+    let user = addr(11);
+    tracker.register_referrer_code("FRESH", referrer, 0);
+    // Native 0x3c193d0 inserts the record with zero remaining quota, zero
+    // bucket (RE-010-node115-referral-code-source), so no referral can be
+    // spent while the current bucket is still bucket 0 (0x3c17590 -> 0xa5).
+    assert_eq!(tracker.code_to_referrer["FRESH"].remaining_in_bucket, 0);
+    assert_eq!(tracker.code_to_referrer["FRESH"].last_bucket, 0);
+    assert_eq!(
+        tracker.set_referrer(user, "FRESH", 0),
+        Err(FeeLifecycleError::NoMoreReferralsInBucket)
+    );
+    // The first call in a later bucket refreshes to max(custom, 1000) and succeeds.
+    assert_eq!(tracker.set_referrer(user, "FRESH", 86_400_000), Ok(()));
+    assert_eq!(
+        tracker.code_to_referrer["FRESH"].remaining_in_bucket,
+        999
+    );
+}
