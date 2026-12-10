@@ -16,7 +16,11 @@ class Machine(cpu.Machine):
  def call(self,*args):raise ValueError('no bootstrap115 helper execution')
 def put(m,a,v):
  for j,b in enumerate(v.to_bytes(8,'little')):m.mem[a+j]=b
+def qword(value):
+ if isinstance(value,bool) or not isinstance(value,int):raise ValueError('bootstrap115 qword input')
+ return value&cpu.U64
 def evaluate(image,lower,target):
+ lower,target=qword(lower),qword(target)
  m=Machine(image);m.set_reg(cpu.RBX,STATE);m.set_reg(cpu.R14,LOW);m.set_reg(cpu.R15,TARGET_WORD);m.set_reg(cpu.RSP,cpu.STACK);m.set_reg(cpu.RBP,0x115)
  put(m,LOW,lower);put(m,TARGET_WORD,target);m.pc=0x5a88391
  for _ in range(48):
@@ -29,6 +33,7 @@ def evaluate(image,lower,target):
   m.step()
  raise ValueError('instruction bound')
 def model(lower,target):
+ lower,target=qword(lower),qword(target)
  if target>=lower and target-lower>30000:return 'S'
  if lower>target:return 'R'
  return f'W\t{lower}\t{min(target,lower+99,cpu.U64)}'
