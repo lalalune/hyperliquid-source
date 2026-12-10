@@ -108,6 +108,22 @@ def test_guards():
         raise AssertionError("expected ValueError for negative count")
 
 
+def test_native_widths():
+    # count is the signed 32-bit field at obj+0x10: 2**31 reads as
+    # a negative count, and 2**32 + 1 reads as 1.
+    assert has_zero_stamp([[0]], 1 << 31) is False
+    assert max_stamp([[7]], 1 << 31) == 0
+    out = apply_group_stamp((1 << 32) + 1, [[5, 9], [0]], 999, 0)
+    assert out["groups"] == [[5, 9], [0]]
+    # Stamps are qwords: 2**64 reads as stamp 0.
+    assert has_zero_stamp([[1 << 64]], 1) is True
+    # The flag at arg2+0x4fb is one byte: 256 reads as flag 0, so
+    # the entry slot is not incremented before stamping.
+    out = apply_group_stamp(1, [[9, 0, 4]], 999, 256)
+    assert out["groups"] == [[3, 2, 1]]
+    assert out["slot"] == 4
+
+
 def test_packet_records():
     import json
 

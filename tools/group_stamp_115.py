@@ -27,15 +27,21 @@ def _u64(value):
     return value & MASK
 
 
+def _s32(value):
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
 def has_zero_stamp(groups, count):
     """Predicate 0x5f6c4e0: 1 when any element in groups[0:count]
     has stamp 0, else 0. A non-positive count returns 0 without
     reading any group."""
+    count = _s32(count)
     if count <= 0:
         return False
     for group in groups[:count]:
         for stamp in group:
-            if stamp == 0:
+            if _u64(stamp) == 0:
                 return True
     return False
 
@@ -45,6 +51,7 @@ def max_stamp(groups, count):
     groups[0:count] under an unsigned compare, starting from 0,
     so an empty selection yields 0."""
     result = 0
+    count = _s32(count)
     if count <= 0:
         return 0
     for group in groups[:count]:
@@ -80,13 +87,14 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     path, previous slot value on the max path) is not a pinned
     part of this contract.
     """
+    count = _s32(count)
     if count < 0:
         raise ValueError("negative group count")
     if len(groups) < count:
         raise ValueError("fewer groups than count")
     stamps = [[_u64(s) for s in group] for group in groups]
     slot = 1  # entry xchg writes 1 to the slot
-    if flag_byte != 0:
+    if flag_byte & 0xFF:
         slot = _u64(slot + 1)  # lock xadd before the first log call
     if has_zero_stamp(stamps, count):
         for gi in range(count - 1, 0, -1):
