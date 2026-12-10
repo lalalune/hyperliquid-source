@@ -134,3 +134,13 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def test_consumer_branches_read_result_as_one_byte():
+    # Consumers test the returned byte: 256 is byte 0, 257 is byte 1.
+    assert branch_gate_caller_5e8d1e6(256) == "continue"
+    assert branch_gate_caller_5e8d1e6(257) == "skip"
+    assert branch_compare_caller_5ddafe7(256) == "away"
+    assert branch_compare_caller_5ddafe7(257) == "proceed"
+    assert branch_compare_caller_5de860e(256) == "away"
+    assert branch_compare_caller_5de860e(257) == "proceed"
