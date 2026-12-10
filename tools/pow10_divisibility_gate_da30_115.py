@@ -103,16 +103,16 @@ class GateContext:
         _check_u64(bound, "bound")
         if not isinstance(elements, (list, tuple)):
             raise TypeError("elements must be a list or tuple of u64")
-        if count > len(elements):    
-          raise ValueError("count exceeds supplied elements")
-      for element in elements:
+        if count > len(elements):
+            raise ValueError("count exceeds supplied elements")
+        for element in elements:
             _check_u64(element, "element")
         if not isinstance(record_area, (bytes, bytearray)):
-                raise TypeError("record_area must be bytes")
+            raise TypeError("record_area must be bytes")
         self.count = count
         self.elements = list(elements)
         self.bound = bound
-self.record_area = bytes(record_area)
+        self.record_area = bytes(record_area)
 
 
 def divisor_for(class_byte):
