@@ -129,9 +129,28 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(flag_after, 1)
         self.assertFalse(result)
 
+    def test_flag_read_as_one_byte(self):
+        # 256 is the byte 0: no reversal. 257 is the byte 1.
+        elems, flag_after, _ = check(
+            Holder([el(1, 0x8000), el(2, 0x8000)], flag=256))
+        self.assertEqual(elems, [el(1, 0x8000), el(2, 0x8000)])
+        self.assertEqual(flag_after, 0)
+        elems, flag_after, _ = check(
+            Holder([el(1, 0x8000), el(2, 0x8000)], flag=257))
+        self.assertEqual(elems, [el(2, 0x8000), el(1, 0x8000)])
+        self.assertEqual(flag_after, 0)
+
+    def test_null_pair_preserves_nonzero_flag_byte(self):
+        _elems, flag_after, _ = check(
+            Holder(None, flag=2), global_pair=[el(0, 0x8000)])
+        self.assertEqual(flag_after, 2)
+
     def test_consumer_branch(self):
         self.assertEqual(consumer_branch(True), "allocate")
         self.assertEqual(consumer_branch(False), "walk")
+        # The consumer tests the returned byte: 256 is byte 0.
+        self.assertEqual(consumer_branch(256), "walk")
+        self.assertEqual(consumer_branch(257), "allocate")
 
 
 if __name__ == "__main__":
