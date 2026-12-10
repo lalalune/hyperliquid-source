@@ -52,6 +52,21 @@ def main():
             check("null mutex raises", False)
         except ValueError:
             check("null mutex raises", True)
+    # The wrappers test the pthread result at dword width
+    # (test $0xffffffef,%eax / cmp $0x6e,%eax), so only the low
+    # 32 bits of the result code are ever observed.
+    for code in (2 ** 32, 2 ** 32 + 16, 2 ** 32 + 110, -(2 ** 32)):
+        check("lock accepts dword %d" % code, lock("m", code) == ("ok", []))
+        check("unlock accepts dword %d" % code,
+              unlock("m", code) == ("ok", []))
+        check("stub accepts dword %d" % code,
+              lock_via_stub("m", code) == ("ok", []))
+    status, events = lock("m", 2 ** 32 + 1, "oops")
+    check("lock fatal dword wraps to 1", status == "fatal" and
+          events[0] == "build_error_string:1")
+    status, events = unlock("m", 2 ** 31, "oops")
+    check("unlock fatal dword is signed", status == "fatal" and
+          events[0] == "build_error_string:-2147483648")
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
 
