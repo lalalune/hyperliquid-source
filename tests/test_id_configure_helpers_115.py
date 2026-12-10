@@ -123,6 +123,21 @@ class TestSlot9Path(unittest.TestCase):
             slot9_path(False, 1, 1, True, False),
             ["call_apply_609c8c0", "call_setter_6099e70"])
 
+    def test_config_bytes_read_as_one_byte(self):
+        # config_byte0/config_byte3 are single bytes: 0x100 has low
+        # byte 0 and 0x101 has low byte 1.
+        self.assertEqual(slot9_path(True, 1, 0x100, True, False),
+                         ["return_kok"])
+        self.assertEqual(slot9_path(True, 1, 0x101, True, False),
+                         ["call_slot5", "return_kok"])
+        self.assertEqual(
+            slot9_path(False, 0x100, 0x100, True, False),
+            ["delimiter_prestep", "call_prestep_6098510",
+             "call_apply_609c8c0", "return_kok"])
+        self.assertEqual(
+            slot9_path(False, 0x101, 0x101, True, False),
+            ["call_apply_609c8c0", "call_setter_6099e70"])
+
     def test_nonempty_map_apply_failure_with_nonempty_s0_calls_setter(self):
         self.assertEqual(
             slot9_path(False, 1, 0, False, True),
