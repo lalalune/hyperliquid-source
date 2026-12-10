@@ -90,14 +90,17 @@ def bisect_leaf(records, target, byte_span=None):
     byte difference; it defaults to 16 * len(records).
     """
     target = _u64(target)
-    keys = [_u64(k) for k in records]
     if byte_span is None:
+        keys = [_u64(k) for k in records]
         span = 16 * len(keys)
     else:
         if not isinstance(byte_span, int) or isinstance(byte_span, bool):
             raise BisectLeafError("byte_span is not an integer: %r"
                                   % (byte_span,))
         span = byte_span & MASK64
+        if _s64(span) <= 0:
+            return 0
+        keys = [_u64(k) for k in records]
     diff = _s64(span)
     if diff <= 0:
         return 0
