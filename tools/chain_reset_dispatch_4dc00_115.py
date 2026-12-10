@@ -113,10 +113,10 @@ def run(first_object, second_object, third_value, fourth_struct,
     produced = produce(second_object)
     trace.append(("produce", second_object))
 
-    if lookup_result is None or lookup_result.field28 == 0:
+    if lookup_result is None or lookup_result.field28 & ((1 << 64) - 1) == 0:
         return 0, trace
     acquire_arg = first_object + 0x700
-    if lookup_result.first_byte == 0:
+    if lookup_result.first_byte & 0xFF == 0:
         acquire(acquire_arg)
         trace.append(("acquire", acquire_arg))
         value = dispatch(produced.field8d8, lookup_result,
