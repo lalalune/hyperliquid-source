@@ -154,6 +154,16 @@ impl JailingState {
     /// Reconstructs `0x3c35a10` (`jail_validator`): protected/exempt validators
     /// are guarded against jailing when `guard_blocks_exempt` is true; otherwise
     /// inserts into `jailed_validators` and records `jailed_until` if `Some`.
+    ///
+    /// `Some(t)` stores `max(existing, t)`, not an overwrite: the tail of
+    /// `0x3c35a10` (`0x3c35f54..0x3c35fc0`) loads the stored 12-byte Time,
+    /// compares it lexicographically with the new Time (signed `major`,
+    /// unsigned `seconds`, unsigned `nanos`) and writes the new Time only if
+    /// new > existing. `None` leaves `jailed_until` untouched (the tail
+    /// returns at `0x3c35f61` without touching the map). This matters because
+    /// manual unjail (`0x3c3c260`) never removes `jailed_until`, so a stale
+    /// later entry survives an unjail and must win a later re-vote carrying
+    /// an earlier median.
     pub fn jail_validator(
         &mut self,
         validator: Address,
@@ -165,7 +175,10 @@ impl JailingState {
         }
         self.jailed_validators.insert(validator);
         if let Some(t) = until {
-            self.jailed_until.insert(validator, t);
+            self.jailed_until
+                .entry(validator)
+                .and_modify(|e| *e = (*e).max(t))
+                .or_insert(t);
         }
         true
     }
@@ -408,5 +421,86 @@ mod tests {
         // Expire & prune at t_late removes expired jailed_until entry.
         st.expire_and_prune(t_late);
         assert!(!st.jailed_until.contains_key(&v1));
+    }
+
+    #[test]
+    fn vote_jail_keeps_later_jail_until_on_revote_with_earlier_time() {
+        // Regression: native `jail_validator` (0x3c35a10 tail) stores
+        // max(existing, new); it must not overwrite a later stale entry
+        // left behind by a manual unjail (0x3c3c260 never removes it).
+        let mut st = JailingState::new();
+        let v1 = addr(1);
+        let v2 = addr(2);
+        let t_now = JailingTime::new(100, 50, 0);
+        let t2 = JailingTime::new(100, 400, 0); // later
+        let t1 = JailingTime::new(100, 200, 0); // earlier
+        st.active_validators.insert(v1, 40);
+        st.active_validators.insert(v2, 60);
+
+        // Both vote to jail v1 until T2 -> median T2.
+        st.apply_action(
+            v1,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t2,
+            },
+            false,
+        )
+        .unwrap();
+        st.apply_action(
+            v2,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t2,
+            },
+            false,
+        )
+        .unwrap();
+        assert!(st.jailed_validators.contains(&v1));
+        assert_eq!(st.jailed_until.get(&v1), Some(&t2));
+
+        // Manual unjail exactly at T2 -> Ok; jailed_until T2 lingers.
+        assert_eq!(
+            st.apply_action(v1, t2, JailingAction::ManualUnjail, false),
+            Ok(())
+        );
+        assert_eq!(st.jailed_until.get(&v1), Some(&t2));
+
+        // Re-vote with the earlier T1. The 60-stake voter votes first so the
+        // median is T1 already on the first re-vote (entries (T1, 60),
+        // (T2, 40): cum 60, 2*60 >= 100). Native keeps max(T2, T1) = T2.
+        st.apply_action(
+            v2,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t1,
+            },
+            false,
+        )
+        .unwrap();
+        st.apply_action(
+            v1,
+            t_now,
+            JailingAction::VoteToJail {
+                target: v1,
+                jail_until: t1,
+            },
+            false,
+        )
+        .unwrap();
+        assert!(st.jailed_validators.contains(&v1));
+        assert_eq!(st.jailed_until.get(&v1), Some(&t2));
+
+        // Manual unjail in the (T1, T2) window: native -> 0xa0 JailedUntil(T2),
+        // not 0x9f ManualUnjailCooldown.
+        let now_mid = JailingTime::new(100, 300, 0);
+        let err = st
+            .apply_action(v1, now_mid, JailingAction::ManualUnjail, false)
+            .unwrap_err();
+        assert_eq!(err, JailingError::JailedUntil(t2));
+        assert_eq!(err.status_code(), 0xa0);
     }
 }
