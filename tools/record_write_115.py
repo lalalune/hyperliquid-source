@@ -88,7 +88,12 @@ VALIDATE_MESSAGES = {
 
 
 def varint_len(value):
-    """Bytes of the varint32 encoding of `value`."""
+    """Bytes of the varint32 encoding of `value`.
+
+    The encoder 0x61bd410 takes the value in esi, so it is
+    read at dword width before measuring.
+    """
+    value &= MASK32
     n = 1
     while value >= 0x80:
         value >>= 7
@@ -97,7 +102,13 @@ def varint_len(value):
 
 
 def encode_varint32(value):
-    """The 0x61bd410 encoder: little-endian base-128."""
+    """The 0x61bd410 encoder: little-endian base-128.
+
+    The value arrives in esi and every compare/shift in the
+    window is 32-bit, so it is read at dword width (at most
+    5 bytes out).
+    """
+    value &= MASK32
     out = bytearray()
     while True:
         byte = value & 0x7F
@@ -115,6 +126,9 @@ def decode_varint32(buf, pos, limit=None):
     Reads at most 5 bytes (shifts 0, 7, 14, 21, 28); fails
     when the pointer reaches `limit` (default pos + 5, the
     bound the callers pass) or the shift would exceed 28.
+    The accumulator is r8d/edi and the result is stored as a
+    dword (mov %edi,(%rdx) at 0x61bd52e), so bits above
+    bit 31 from an over-wide fifth byte are dropped.
     """
     if limit is None:
         limit = pos + 5
@@ -129,7 +143,7 @@ def decode_varint32(buf, pos, limit=None):
         byte = buf[i]
         i += 1
         if byte < 0x80:
-            return (result | (byte << shift), i - pos)
+            return ((result | (byte << shift)) & MASK32, i - pos)
         result |= (byte & 0x7F) << shift
         shift += 7
         if shift > 0x1C:
