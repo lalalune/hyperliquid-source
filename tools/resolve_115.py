@@ -26,7 +26,9 @@ binary would simply read whatever bytes lie at that address,
 so a missing field is a modelling gap, not a binary behavior.
 The id is masked to its low 32 bits, matching the esi
 register: an id whose low dword is zero takes the default
-arm.
+arm. The default qword and the lookup's returned pointer are
+likewise read at their low 64 bits before being stored and
+tested for zero.
 
 NOT claimed: what the object, its subobject, the ids or the
 values denote; the value lookup's internals (see open PR
@@ -36,13 +38,14 @@ semantics beyond the census in the packet.
 """
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 
 
 def default_leaf(subobject):
     """The leaf at 0x5d8ce80: return subobject+0x118."""
     if not isinstance(subobject, dict) or "default" not in subobject:
         raise ValueError("missing subobject +0x118 field")
-    return subobject["default"]
+    return subobject["default"] & MASK64
 
 
 def resolve(obj, obj_id, value_lookup):
@@ -63,6 +66,9 @@ def resolve(obj, obj_id, value_lookup):
         result = default_leaf(subobject)
     else:
         result = value_lookup(subobject, id_dword)
+    # The resolved value is a qword pointer: it is stored and
+    # tested for zero at 64-bit width on either arm.
+    result &= MASK64
     obj["slot_0x10"] = result
     obj["slot_0x38"] = result
     return 1 if result != 0 else 0

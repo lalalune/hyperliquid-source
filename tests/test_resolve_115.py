@@ -99,6 +99,24 @@ def main():
     resolve(obj, 3, lambda s, i: 909)
     check("sub-untouched", sub, {"default": 808})
 
+    # Qword width: the default at +0x118 and the lookup result are
+    # qwords, so values at/above 2**64 (or negative) read at their
+    # low 64 bits, exactly like the id dword above.
+    check("leaf-wide", default_leaf({"default": 1 << 64}), 0)
+    check("leaf-negative", default_leaf({"default": -1}), (1 << 64) - 1)
+    obj = {"sub": {"default": 1 << 64}}
+    check("wide-default-bool", resolve(obj, 0, lambda s, i: 9999), 0)
+    check("wide-default-slot10", obj["slot_0x10"], 0)
+    check("wide-default-slot38", obj["slot_0x38"], 0)
+    obj = {"sub": {"default": 1234}}
+    check("wide-lookup-bool",
+          resolve(obj, 7, lambda s, i: 1 << 64), 0)
+    check("wide-lookup-slot10", obj["slot_0x10"], 0)
+    check("wide-lookup-hit-bool",
+          resolve(obj, 7, lambda s, i: (1 << 64) + 5), 1)
+    check("wide-lookup-hit-slot10", obj["slot_0x10"], 5)
+    check("wide-lookup-hit-slot38", obj["slot_0x38"], 5)
+
     # Guards.
     check_raises("missing-sub", lambda: resolve({}, 0, lambda s, i: 1))
     check_raises("missing-default", lambda: resolve({"sub": {}}, 0, lambda s, i: 1))
