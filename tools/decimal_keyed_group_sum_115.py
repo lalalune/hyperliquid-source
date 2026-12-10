@@ -91,10 +91,13 @@ def keyed_group_sum(key_text, count, groups):
     total = 0
     if count is None:
         raise ValueError("count is required")
+    # Read count at its native signed 32-bit width and each element
+    # key at its native byte width, as the binary does.
+    count = to_i32(count)
     if count > 0:
         for group in groups[:count]:
             for key_byte, value in group:
-                if key_byte == key:
+                if (key_byte & 0xFF) == key:
                     total = (total + value) & U64_MAX
     return True, total
 
