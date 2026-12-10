@@ -104,8 +104,13 @@ def shard_index(cpuid, shift_byte):
 
 
 def entry_route(field40, size):
-    """'tls' when (field40 >> 2) >= size, else 'global'."""
-    return "tls" if (field40 >> 2) >= size else "global"
+    """'tls' when (field40 >> 2) >= size, else 'global'.
+
+    Both operands are qwords: the window shr's the field +0x40 load
+    and cmp/jb's it unsigned against the size register, so values
+    are read at 64-bit width like grow_size already does.
+    """
+    return "tls" if ((field40 & MASK64) >> 2) >= (size & MASK64) else "global"
 
 
 def grow_size(field40, snapshot_remaining):
@@ -125,6 +130,9 @@ def shard_bump(cursor, remaining, size):
     Aligned sizes carve from the front (cursor advances); unaligned
     sizes carve from the back (cursor untouched, result is the tail).
     """
+    cursor &= MASK64
+    remaining &= MASK64
+    size &= MASK64
     if remaining < size:
         return None
     new_remaining = (remaining - size) & MASK64
@@ -135,6 +143,9 @@ def shard_bump(cursor, remaining, size):
 
 def current_carve(end, remaining, size):
     """Current-block top carve: None when short, else (result, end, remaining)."""
+    end &= MASK64
+    remaining &= MASK64
+    size &= MASK64
     if remaining < size:
         return None
     new_end = (end - size) & MASK64
@@ -144,6 +155,13 @@ def current_carve(end, remaining, size):
 def refill_route(snapshot_remaining, size, gate888, gate8a8,
                  gate8d8, gate8f8, current_remaining):
     """Refill route: 'direct', 'slow' (slow + post-direct) or 'grow'."""
+    snapshot_remaining &= MASK64
+    size &= MASK64
+    gate888 &= MASK64
+    gate8a8 &= MASK64
+    gate8d8 &= MASK64
+    gate8f8 &= MASK64
+    current_remaining &= MASK64
     if snapshot_remaining < size:
         return "grow"
     if gate888 != gate8a8:
