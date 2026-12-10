@@ -93,7 +93,7 @@ def slot_replace(owner, key, a, b, slot, hooks):
         raise ValueError("key object must be non-null: the routine "
                          "reads its +0x4c9 flag byte unconditionally")
     node = hooks.alloc(NODE_SIZE)
-    flag_zero = (key.flag_byte == 0)
+    flag_zero = (key.flag_byte & 0xFF) == 0
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
         node.fields[0x00] = VTABLE_FLAG_ZERO

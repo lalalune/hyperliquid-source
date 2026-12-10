@@ -132,6 +132,27 @@ def test_flag_is_zero_vs_nonzero_only():
               slot[0].fields[0x08] == 0)
 
 
+def test_flag_read_as_one_byte():
+    # The flag is the byte at +0x4c9: only its low byte is read,
+    # so 0x100 is a zero flag and 0x1ff a nonzero one.
+    for flag, kinds, vtable in (
+            (0x100, ["alloc", "insert_a", "notify"], VTABLE_FLAG_ZERO),
+            (0x1FF, ["alloc", "insert_b", "notify"],
+             VTABLE_FLAG_NONZERO)):
+        hooks = RecordingHooks()
+        slot = [None]
+        slot_replace(object(), Key(flag), "a", "b", slot, hooks)
+        check("flag read as one byte: path for %#x" % flag,
+              [e[0] for e in hooks.events] == kinds)
+        check("flag read as one byte: vtable for %#x" % flag,
+              slot[0].fields[0x00] == vtable)
+    hooks = RecordingHooks()
+    slot = [None]
+    slot_replace(object(), Key(0x100), "a", "b", slot, hooks)
+    check("0x100 flag leaves +0x08 untouched",
+          0x08 not in slot[0].fields)
+
+
 def test_guards():
     hooks = RecordingHooks()
     try:
@@ -153,6 +174,7 @@ def main():
     test_flag_zero_path_empty_slot()
     test_flag_nonzero_path_with_old_node()
     test_flag_is_zero_vs_nonzero_only()
+    test_flag_read_as_one_byte()
     test_guards()
     print("%d checks pass" % len(CHECKS))
 
