@@ -43,11 +43,17 @@ and a negative group total would loop rather than return; the
 model raises ValueError for a negative total instead of looping.
 Descriptor lists shorter than the addressed index raise IndexError
 naturally, mirroring an out-of-range read the binary would fault
-on. Sums use plain Python integers (the binary wraps at 64 bits;
-tests stay inside the range where wrapping is invisible).
+on. The group total, each descriptor count and the running sum
+are read at qword width, wrapping modulo 2**64 as the binary's
+sar/add, cmpq/jb and add do.
 """
 
 MASK64 = (1 << 64) - 1
+
+
+def _signed64(value):
+    value &= MASK64
+    return value - (1 << 64) if value >> 63 else value
 
 
 def group_sum(obj, callee):
@@ -60,9 +66,10 @@ def group_sum(obj, callee):
     callee(field10.field8c0, obj.addr + 0x1040,
     field10.addr + 0x40, item.field28, obj.addr + 0x1118).
     """
-    total = ((obj["vec_end"] - obj["vec_begin"]) >> 4) + obj["field70"]
-    if total < 0:
-        raise ValueError("negative group total %d" % total)
+    total = ((_signed64(obj["vec_end"] - obj["vec_begin"]) >> 4)
+             + obj["field70"]) & MASK64
+    if total >> 63:
+        raise ValueError("negative group total %d" % _signed64(total))
     if total == 0:
         return 0
     result = 0
@@ -71,15 +78,16 @@ def group_sum(obj, callee):
             count, items = obj["inline_descs"][i]
         else:
             count, items = obj["vec_descs"][i - 8]
+        count &= MASK64
         for j in range(count):
             field10 = obj["field10"]
-            result += callee(
+            result = (result + callee(
                 field10["field8c0"],
                 obj["addr"] + 0x1040,
                 field10["addr"] + 0x40,
                 items[j]["field28"],
                 obj["addr"] + 0x1118,
-            )
+            )) & MASK64
     return result
 
 
