@@ -110,6 +110,19 @@ def test_non_returning_chain_raises():
     raise AssertionError("expected ValueError for a non-returning chain")
 
 
+def test_non_qword_key_or_field_rejected():
+    # A float/bool key is not a qword: 1.0 and True would otherwise
+    # collide with key 1 in the seen set, and a float field10
+    # crashed with TypeError instead of the documented ValueError.
+    for key, field10 in [(1.0, 0), (True, 0), ("1", 0), (1, 1.5), (1, True)]:
+        nodes, objects = _nodes({"h": ("a", []), "a": ("h", [(key, field10, 0)])})
+        try:
+            distinct_key_sum("h", nodes, objects)
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError for key=%r field10=%r" % (key, field10))
+
+
 def test_packet_records_match_model():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
@@ -139,6 +152,7 @@ TESTS = [
     test_missing_node_raises,
     test_missing_object_raises,
     test_non_returning_chain_raises,
+    test_non_qword_key_or_field_rejected,
     test_packet_records_match_model,
     test_packet_excerpts_present,
 ]
