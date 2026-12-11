@@ -126,6 +126,34 @@ def main():
     count += 1
     expect_raises("loop steps inverted", loop_steps, 0x2000, 0x1000)
     count += 1
+    # Native widths at the site: the predicate result is tested
+    # as %al (test %al,%al at 0x5fa15a2) and the stack flag as a
+    # byte (cmpb $0,0x70(%rsp) at 0x5fa1786), so only the low
+    # byte decides; begin/end are qwords (cmp %rax,%r12 at
+    # 0x5fa15b7), so they compare modulo 2**64.
+    check("site pred 0x100 is zero in %al",
+          site_disposition(0x100, 0x1000, 0x2000, 0), "cleanup")
+    count += 1
+    check("site pred -256 is zero in %al",
+          site_disposition(-256, 0x1000, 0x2000, 0), "cleanup")
+    count += 1
+    check("site pred 0x101 is nonzero in %al",
+          site_disposition(0x101, 0x1000, 0x1000, 0), "followup")
+    count += 1
+    check("site stack byte 0x100 is zero",
+          site_disposition(1, 0x1000, 0x1000, 0x100), "followup")
+    count += 1
+    check("site stack byte -256 is zero",
+          site_disposition(1, 0x1000, 0x1000, -256), "followup")
+    count += 1
+    check("site stack byte 0x101 is nonzero",
+          site_disposition(1, 0x1000, 0x1000, 0x101),
+          "block-0x5fa1674")
+    count += 1
+    check("site begin wraps to end modulo 2**64",
+          site_disposition(1, 0x1000 + (1 << 64), 0x1000, 0),
+          "followup")
+    count += 1
     # Packet checks: the semantic records name the predicate, its
     # sole site and the digest-bound artifact.
     records = json.loads((PACKET / "records.json").read_text())
