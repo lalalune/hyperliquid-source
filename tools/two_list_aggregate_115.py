@@ -16,6 +16,11 @@ Consumers modelled thinly from their own windows:
 MASK = (1 << 64) - 1
 
 
+def _signed(value, bits):
+    value &= (1 << bits) - 1
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
 class Payload:
     """One list node's payload, as the window reads it."""
 
@@ -63,8 +68,10 @@ def threshold_check(limit38, seed30, field10, field28, base, total):
     as the window's setae/setb implement them; the limit38 > 0
     test itself is signed.
     """
+    limit38 = _signed(limit38, 64)
     if limit38 > 0:
         return ((base + total) & MASK) >= (limit38 & MASK)
+    seed30 = _signed(seed30, 32)
     if seed30 <= 0:
         return False
     return ((field10 + field28) & MASK) > (seed30 & MASK)

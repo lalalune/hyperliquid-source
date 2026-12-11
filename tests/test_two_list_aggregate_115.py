@@ -110,6 +110,18 @@ def test_packet_records_digest():
         "0x5f1327b", "0x5f1345c"]
 
 
+def test_threshold_inputs_read_at_native_width():
+    # limit38 is a signed 64-bit field: 2**64 reads as 0 and 2**63
+    # as a negative limit, so both take the seed fallback arm.
+    assert threshold_check(2 ** 64, 0, 999, 999, 0, 0) is False
+    assert threshold_check(2 ** 63, 10, 4, 7, 0, 0) is True
+    # seed30 is a sign-extended dword: 2**32 + 10 reads as seed 10,
+    # and 0x80000000 sign-extends to a non-positive seed.
+    assert threshold_check(0, 2 ** 32 + 10, 4, 7, 0, 0) is True
+    assert threshold_check(0, 2 ** 32 + 10, 4, 5, 0, 0) is False
+    assert threshold_check(0, 0x80000000, 2 ** 33, 0, 0, 0) is False
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
