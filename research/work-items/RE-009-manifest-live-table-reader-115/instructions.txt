@@ -1,0 +1,53 @@
+5f5c1f4:	31 c0                	xor    eax,eax
+5f5c1f6:	e8 e5 8c ff ff       	call   5f54ee0
+5f5c1fb:	f3 0f 6f 55 00       	movdqu xmm2,XMMWORD PTR [rbp+0x0]
+5f5c229:	0f 29 94 24 90 00 00 00 	movaps XMMWORD PTR [rsp+0x90],xmm2
+5f5c231:	e8 4a 84 ff ff       	call   5f54680
+5f5c236:	66 0f ef c0          	pxor   xmm0,xmm0
+5f5c407:	4c 89 ee             	mov    rsi,r13
+5f5c40a:	e8 e1 10 26 00       	call   61bd4f0
+5f5c40f:	48 89 c7             	mov    rdi,rax
+5f5c42d:	48 89 94 24 98 00 00 00 	mov    QWORD PTR [rsp+0x98],rdx
+5f5c435:	3d c8 00 00 00       	cmp    eax,0xc8
+5f5c43a:	0f 84 90 0e 00 00    	je     5f5d2d0
+5f5c440:	0f 86 e6 08 00 00    	jbe    5f5cd2c
+5f5c446:	3d 08 20 00 00       	cmp    eax,0x2008
+5f5c44b:	0f 87 ac 12 00 00    	ja     5f5d6fd
+5f5c451:	3d 00 20 00 00       	cmp    eax,0x2000
+5f5c456:	0f 86 e4 0c 00 00    	jbe    5f5d140
+5f5b233:	48 c7 84 24 80 00 00 00 00 00 00 00 	mov    QWORD PTR [rsp+0x80],0x0
+5f5b23f:	e8 3c 94 ff ff       	call   5f54680
+5f5b244:	66 0f ef c0          	pxor   xmm0,xmm0
+5f5b37c:	0f 11 84 24 98 01 00 00 	movups XMMWORD PTR [rsp+0x198],xmm0
+5f5b384:	e8 17 d1 ff ff       	call   5f584a0
+5f5b389:	84 c0                	test   al,al
+5f5b3ad:	48 8d 70 01          	lea    rsi,[rax+0x1]
+5f5b3b1:	e8 ca 59 49 00       	call   63f0d80 <_ZdlPvm@plt>
+5f5b3b6:	48 8b bc 24 58 01 00 00 	mov    rdi,QWORD PTR [rsp+0x158]
+5f5b59e:	48 89 53 08          	mov    QWORD PTR [rbx+0x8],rdx
+5f5b5a2:	83 f8 01             	cmp    eax,0x1
+5f5b5a5:	0f 84 29 04 00 00    	je     5f5b9d4
+5f5b618:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+5f5b61c:	83 fe 41             	cmp    esi,0x41
+5f5b61f:	77 1f                	ja     5f5b640
+5f5b655:	0f 1f 00             	nop    DWORD PTR [rax]
+5f5b658:	48 83 fa 01          	cmp    rdx,0x1
+5f5b65c:	0f 85 05 09 00 00    	jne    5f5bf67
+5f7ac37:	48 8b 46 10          	mov    rax,QWORD PTR [rsi+0x10]
+5f7ac3b:	80 ba 58 01 00 00 00 	cmp    BYTE PTR [rdx+0x158],0x0
+5f7ac42:	0f 84 a8 00 00 00    	je     5f7acf0
+5f7acba:	48 c7 44 24 28 16 00 00 00 	mov    QWORD PTR [rsp+0x28],0x16
+5f7acc3:	e8 a8 49 25 00       	call   61cf670
+5f7acc8:	48 8b 44 24 48       	mov    rax,QWORD PTR [rsp+0x48]
+5f7ad26:	89 03                	mov    DWORD PTR [rbx],eax
+5f7ad28:	e8 d3 61 47 00       	call   63f0f00 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_assignERKS4_@plt>
+5f7ad2d:	48 8d 75 28          	lea    rsi,[rbp+0x28]
+5f7ad31:	48 8d 7b 28          	lea    rdi,[rbx+0x28]
+5f7ad35:	e8 c6 61 47 00       	call   63f0f00 <_ZNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEE9_M_assignERKS4_@plt>
+5f7ad3a:	48 8b 45 48          	mov    rax,QWORD PTR [rbp+0x48]
+5f7ae6d:	48 01 d0             	add    rax,rdx
+5f7ae70:	48 39 44 24 08       	cmp    QWORD PTR [rsp+0x8],rax
+5f7ae75:	74 25                	je     5f7ae9c
+5f7ae91:	48 83 c0 28          	add    rax,0x28
+5f7ae95:	48 39 44 24 08       	cmp    QWORD PTR [rsp+0x8],rax
+5f7ae9a:	75 e4                	jne    5f7ae80
