@@ -60,6 +60,15 @@ def test_only_first_count_groups_counted():
     assert aggregate_sum(obj) == 7
 
 
+def test_short_group_list_raises():
+    try:
+        aggregate_sum({"count": 2, "groups": [[7]]})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for a short group list")
+
+
 def test_64_bit_wrap():
     obj = {"count": 1, "groups": [[(1 << 64) - 1, 2]]}
     assert aggregate_sum(obj) == 1
