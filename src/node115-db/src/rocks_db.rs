@@ -22,6 +22,8 @@ pub mod wal_records;
 
 use std::path::{Path, PathBuf};
 
+pub mod blob_record;
+
 pub use node115_block_handle_codec::{
     BAD_BLOCK_HANDLE, BlockHandle, DecodeStatus, InputSlice, decode_into, decode_varint64, encode,
     encode_varint64,
@@ -284,6 +286,17 @@ impl PersistentShardKvStore {
             self.cf_mut(family)?;
         }
 
+        // Retain each original family until its file replacement succeeds.
+        // A later family can fail after earlier families have already persisted.
+        let mut originals = BTreeMap::new();
+        for op in ops {
+            let family = match op {
+                DbWriteBatchOp::Put { cf, .. } | DbWriteBatchOp::Delete { cf, .. } => cf,
+            };
+            if !originals.contains_key(family) {
+                originals.insert(family.clone(), self.cf_mut(family)?.clone());
+            }
+        }
         let mut touched = BTreeMap::<String, ()>::new();
         for op in ops {
             match op {
@@ -298,7 +311,13 @@ impl PersistentShardKvStore {
             }
         }
         for cf in touched.keys() {
-            self.flush_cf(cf)?;
+            if let Err(error) = self.flush_cf(cf) {
+                for (family, original) in originals {
+                    self.data.insert(family, original);
+                }
+                return Err(error);
+            }
+            originals.remove(cf);
         }
         Ok(())
     }
@@ -309,14 +328,25 @@ impl PersistentShardKvStore {
     pub fn create_checkpoint(&self, checkpoint_root: &Path) -> io::Result<PathBuf> {
         let shard_ckpt = checkpoint_root.join(self.shard.dir_name());
         fs::create_dir_all(&shard_ckpt)?;
+        let marker = checkpoint_root.join("CHECKPOINT_COMPLETE");
+        let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);
+        let prior_shard_marker = match fs::read(&shard_marker) {
+            Ok(contents) => Some(contents),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error),
+        };
+        for path in [&marker, &shard_marker] {
+            match fs::remove_file(path) {
+                Ok(()) => (),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+                Err(error) => return Err(error),
+            }
+        }
         for (cf, entries) in &self.data {
             write_kv_file_atomic(&shard_ckpt.join(format!("{cf}.kv")), entries)?;
         }
-        write_bytes_atomic(&checkpoint_root.join("CHECKPOINT_COMPLETE"), b"")?;
-        let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);
-        if !shard_marker.is_file() {
-            write_bytes_atomic(&shard_marker, b"")?;
-        }
+        write_bytes_atomic(&shard_marker, prior_shard_marker.as_deref().unwrap_or(b""))?;
+        write_bytes_atomic(&marker, b"")?;
         Ok(shard_ckpt)
     }
 
