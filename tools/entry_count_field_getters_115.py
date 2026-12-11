@@ -80,7 +80,9 @@ def guarded_field_getter(obj):
     read on the non-sentinel arm, so the sentinel arm passes with
     field30 absent, exactly as the native code skips the dereference.
     """
-    if obj["ptr"] == obj["sentinel"]:
+    # Native cmp %rdx,%rax compares the full qwords, so both sides are
+    # read at 64-bit width like every other field in this run.
+    if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
         return 1, 0
     return 1, _wrap64(obj["field30"])
 
