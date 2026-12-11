@@ -1,0 +1,64 @@
+Tested head 2ae9ff3ad467b95a16e0c4621ad7eaf44be18276
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+arm64
+Python 3.14.7
+Python 3.12.13
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+blake3 1.0.8
++ python3.12 -B research/work-items/RE-011-node115-storage-rebuild-rows/verify.py
+42 selected native instructions matched in 2 indexed ranges
++ cargo +1.95.0 test --locked --offline --manifest-path src/node115-db/Cargo.toml --test storage_rebuild_rows
+   Compiling node115-db v0.1.0 (./src/node115-db)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.61s
+     Running tests/storage_rebuild_rows.rs ($CARGO_TARGET_DIR/debug/deps/storage_rebuild_rows-5286f915e914e5e0)
+
+running 1 test
+test replays_rows_from_a_reopened_two_flush_database ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cd research/work-items/RE-011-node115-storage-rebuild-rows
++ shasum -a 256 -c MANIFEST.sha256
+README.md: OK
+expected.txt: OK
+instructions.json: OK
+reference.cc: OK
+verify.py: OK
+Reference replay for RE-011-node115-storage-rebuild-rows
+Input packet commit 2ae9ff3ad467b95a16e0c4621ad7eaf44be18276
+Host Darwin arm64 26.7.1
+$ clang++ --version
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin25.6.0
+Thread model: posix
+InstalledDir: /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin
+[exit 0]
+librocksdb-sys 0.11.0+8.1.1 crate SHA-256 d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e
+reference.cc SHA-256 4bd4c68135229be5ed77b3091f7ddc139e5bfc328ba0ad5b06490907ea9a7a37
+$ cd "$ROCKS" && env ROCKSDB_DISABLE_JEMALLOC=1 ROCKSDB_DISABLE_SNAPPY=1 ROCKSDB_DISABLE_TBB=1 ROCKSDB_DISABLE_LZ4=1 ROCKSDB_DISABLE_ZSTD=1 DEBUG_LEVEL=0 PORTABLE=1 DISABLE_WARNING_AS_ERROR=1 make -j4 static_lib
+Final lines of library build output:
+  GEN      util/build_version.cc
+  CC       util/build_version.o
+  AR       librocksdb.a
+ar: creating archive librocksdb.a
+[exit 0]
+$ make -s -f replay.mk ROCKS="$ROCKS" OUT=./reference replay
+
+[exit 0]
+$ ./reference
+4573 6E6F20737566666978
+45730102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F3031323334 C50020505152535455565758595A5B5C5D5E5F606162636465666768696A6B6C6D6E6F7461696C
+457302030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435 62616420686561646572
+45730405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F3031323334353637 C420404142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F
+457305060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F303132333435363738 D920808182838485868788898A8B8C8D8E8F909192939495969798999A9B9C9D9E9F
+4573060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F202122232425262728292A2B2C2D2E2F30313233343536373839 D9204142434445464748494A4B4C4D4E4F505152535455565758595A5B5C5D5E5F60
+4574 6E657874206E616D657370616365
+[exit 0]
+$ cmp expected.txt observed.txt
+
+[exit 0]
+Physical rows 7, bytes 910, SHA-256 b70575c180c8cd21cac21e1151f801a3f121ec6dce03a753eccbbe906e83b127
