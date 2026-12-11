@@ -113,10 +113,17 @@ and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
 </details>
 <!-- END GENERATED PROGRESS -->
 
+As of the 2026-12-11 integration of `develop` and 230 merged contributor pull
+requests, the generated table above reports **29.94784% of target `.text` bytes
+compared, 27.61415% raw-equal (21.83137% of the whole ELF), 1.52010% of `.text`
+compared in first-party windows, and 69/92 full-scope gates accepted**. No
+component has full code/data identity and the whole ELF is not reproduced; these
+are measurement and gate counts, not an integrated runnable node.
+
 The [2026-11-09 post-merge evidence review](research/work-items/RE-001-node115-progress-review-2026-11-09/README.md#post-merge-refresh)
-rechecks the merged-main snapshot: **6.35234% of target `.text` bytes compared,
-5.93451% raw-equal, and 0.00% of full-scope gates accepted**. The earlier review
-snapshots and unmatched results remain preserved.
+recorded the earlier snapshot (6.35234% compared, 5.93451% raw-equal, 0.00% of
+full-scope gates accepted). Earlier review snapshots and unmatched results remain
+preserved.
 
 ## Target: node #115
 
