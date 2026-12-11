@@ -97,6 +97,18 @@ def test_probe_filter():
     check("round 0 failure fails even when rounds is 0",
           probe_passes(h, count,
                        words_for(h, count, 0, flip_round=0), 0) is False)
+    for name, args in (
+            ("negative count rejected instead of wrapping to words[-1]",
+             (1 << 30, -4, [0] * 8, 1)),
+            ("bool count rejected", (h, True, words_for(h, count, 1), 1)),
+            ("hash32 above u32 rejected", (1 << 32, count, [0] * 8, 1)),
+            ("negative rounds rejected", (h, count, words_for(h, count, 1), -1))):
+        try:
+            probe_passes(*args)
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
     # Corruption control: flipping one bit in a passing word fails.
     words = words_for(h, count, 1)
     base = probe_base(count, h)
