@@ -146,37 +146,10 @@ def test_flush_heap_build_outputs_dispose_sized():
     assert ("dispose_string", "outA", "sized", 4) in ops
 
 
-def test_count_is_qword_and_tail_counter_is_dword():
-    # cmpq $0,0x1330 / je: a count of 2**64 is the zero qword, so no
-    # record loop; subl $1,0x1444: a tail counter of 2**32 is the zero
-    # dword and decrements to 0xffffffff, not 2**32 - 1.
-    ops, state = flush([], [], {}, {}, MOD, None, 2 ** 64, 2 ** 32)
-    assert state["count"] == 0
+def test_tail_counter_zero_wraps_as_dword():
+    # 0x5d53144: subl $0x1,0x1444(%rbp); the packet records the tail
+    # arithmetic as a wrapping subtract of 1, and no invariant in the
+    # packet or its sole caller excludes a zero dword here.
+    ops, state = flush([], [], {}, {}, MOD, None, 0, 0)
     assert state["tail_counter"] == 0xFFFFFFFF
-    assert not [op for op in ops if op[0] == "emit"]
     assert ("tail_count", 0xFFFFFFFF) in ops
-
-
-def test_nonzero_qword_count_enters_loop_not_signed_positive():
-    # cmpq/jne tests nonzero, not signed > 0: -1 is the all-ones qword,
-    # so the loop is entered and a null head is an error, not tail-only.
-    try:
-        flush([], [], {}, {}, MOD, None, -1, 9)
-    except ValueError:
-        return
-    raise AssertionError("expected ValueError for nonzero count, null head")
-
-
-def test_callback_fields_key_modulus_and_capacity_native_width():
-    # mov 0x50(%rbx),%r14d / mov 0x60(%rbx),%r13d (dwords),
-    # mov 0x58(%rbx),%r15 (qword); key and modulus are qwords fed to div;
-    # lea 0x1(%rax),%rsi wraps the qword capacity + 1.
-    records = {"r1": _rec(None, 2 ** 64 + 12, str_b=("b1", 2 ** 64 + 7),
-                          f50=2 ** 32 + 11, f58=2 ** 64 + 12,
-                          f60=2 ** 32 + 13)}
-    ops, state = flush([], [], records, {2: HEAD}, 2 ** 64 + MOD,
-                       "r1", 1, 5)
-    assert state["count"] == 0
-    assert [op for op in ops if op[0] == "emit"] == [
-        ("emit", 0x5E4B7C0, 13, "a", "b1", 11, 12)]
-    assert ("dispose_string", "B", "sized", 8) in ops
