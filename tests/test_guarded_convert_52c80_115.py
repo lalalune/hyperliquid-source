@@ -78,6 +78,41 @@ def test_predicate_value_direct():
     assert value == 0x123400, hex(value)
 
 
+def test_slot_compare_at_qword_width():
+    # The +0xb50/+0xb58 slots are qwords: values differing only
+    # above bit 63 are equal, so the end-slot chain runs, not
+    # the A - 0x18 branch.
+    memory = {
+        0x4000 - 8: 0x5000,
+        0x5000 + 0x200 - 0x18: 0x9000,
+        0x9000: 0x600077,
+        0x600077 + 0x58: 0,
+    }
+    events = []
+    result = guarded_convert(
+        make_owner(0x4000 + 2 ** 64, 0x4000, 0x4000), memory, events)
+    assert result == 0x600001, hex(result)
+    assert events[1] == ("convert", 0x9000, 0x600077)
+
+
+def test_predicate_field_read_at_qword_width():
+    # The +0x58 field is a qword: 2**64 reads as 0, so the
+    # sete flag is 1 and the low byte becomes 1, not 0.
+    memory = {0x1000 - 0x18: 0x8000, 0x8000: 0x1000AB,
+              0x1000AB + 0x58: 2 ** 64}
+    result = guarded_convert(make_owner(0x1000, 0x2000, 0x3000), memory)
+    assert result == 0x100001, hex(result)
+
+
+def test_target_read_at_qword_width():
+    # Q is a qword loaded from P: bits above bit 63 do not
+    # move the +0x58 predicate read or the returned target.
+    memory = {0x9000: 0x123456 + 2 ** 64, 0x123456 + 0x58: 0}
+    value, target = predicate_value(memory, 0x9000)
+    assert target == 0x123456, hex(target)
+    assert value == 0x123401, hex(value)
+
+
 def test_null_owner_raises():
     try:
         guarded_convert(None, {})
@@ -108,6 +143,9 @@ if __name__ == "__main__":
         test_first_branch_predicate_clear_keeps_upper_bytes,
         test_equal_branch_uses_end_slot_chain,
         test_predicate_value_direct,
+        test_slot_compare_at_qword_width,
+        test_predicate_field_read_at_qword_width,
+        test_target_read_at_qword_width,
         test_null_owner_raises,
         test_unmapped_selection_raises,
         test_release_is_last_even_when_flag_clear,
