@@ -41,6 +41,7 @@ call at 0x6071904 is dead for the same reason.
 """
 
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 
 SHARD_STRIDE = 0xCE40
 RECORD_STRIDE = 0x3C8
@@ -164,13 +165,22 @@ def ctor_record_name():
 
 
 def mutex_ok(return_code):
-    """pthread init/destroy wrappers accept 0, 16 and 110, else abort."""
-    return return_code in (0, 16, 110)
+    """pthread init/destroy wrappers accept 0, 16 and 110, else abort.
+
+    0x60d50e1/0x60d518e test $0xffffffef,%eax then cmp $0x6e,%eax:
+    the pthread return code is read at dword width, so bits above
+    bit 31 never reach the comparison.
+    """
+    return (return_code & MASK32) in (0, 16, 110)
 
 
 def allocator_return(posix_error, out_ptr):
-    """0x60d5d50: the aligned pointer on success, else NULL."""
-    return out_ptr if posix_error == 0 else None
+    """0x60d5d50: the aligned pointer on success, else NULL.
+
+    0x60d5d89 tests %eax,%eax: the posix_memalign return code is
+    read at dword width, so bits above bit 31 never reach the test.
+    """
+    return out_ptr if (posix_error & MASK32) == 0 else None
 
 
 def destroyer_skips(slot0):
