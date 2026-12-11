@@ -48,6 +48,14 @@ class Crc32cCombineTests(unittest.TestCase):
         self.assertEqual(
             m.crc32c_combine(0xFFFFFFFF, 0, 9, self.table), 0x441A975C)
 
+    def test_len_is_read_at_usize_width(self):
+        self.assertEqual(m.crc32c_combine(1, 0, 1 << 64, self.table), 1)
+        self.assertEqual(m.crc32c_combine(0xFFFFFFFF, 0, (1 << 64) + 9, self.table), m.crc32c_combine(0xFFFFFFFF, 0, 9, self.table))
+        self.assertEqual(m.crc32c_combine(1, 0, -1, self.table), m.crc32c_combine(1, 0, (1 << 64) - 1, self.table))
+        for bad in (True, 1.5, 'a'):
+            with self.assertRaises(ValueError):
+                m.crc32c_combine(1, 0, bad, self.table)
+
     def test_split_concatenation(self):
         # Stored-form concatenation needs the extra advance(0xFFFFFFFF, n)
         # term; a bare ~combine(~s1, ~s2, n) is not the stored CRC.
