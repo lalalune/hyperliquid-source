@@ -24,8 +24,11 @@ and `0x60d52f0`, used below.
 
 ### Drain path (flag byte at H+0x489)
 
-While the byte at `H+0x489` reads nonzero, the routine repeats this
-cycle, then re-tests both flags:
+If the byte at `H+0x489` reads nonzero, the routine runs this cycle
+once, then tests the wait flag: `0x5d51bbc` jumps to `0x5d51aeb`
+(the wait-flag test), not back to the drain-flag test at
+`0x5d51ade`, so the cycle does not repeat even if the drain flag
+stays set:
 
 1. call `0x60d52f0` on `H+0x700` (the unlock-shaped call);
 2. call `0x5fcbe20` on `H+0xd40` (the teardown; its return value
@@ -40,7 +43,8 @@ routine's own cycle, not the timing of those writes.
 
 ### Wait path (flag byte at H+0x48a)
 
-The wait path is tested only after the drain flag reads zero:
+The wait flag is tested at `0x5d51aeb`, reached directly when the
+drain flag reads zero and after the single drain cycle otherwise:
 
 - If the byte at `H+0x48a` reads zero, the routine returns.
 - If it reads nonzero and the watched field at `H+0x1508` is zero,
@@ -107,16 +111,17 @@ excerpt line byte-for-byte against the raw binary.
 
 `tools/flag_drain_wait_51ab0_115.py` models the routine's control
 flow end to end: the entry no-op, the drain cycle (unlock, teardown,
-relock, re-test), the wait path (skip when the watched field is
+relock, then the wait-flag test), the wait path (skip when the watched field is
 already zero, lock-failure throw, wait loop until the watched field
 clears, unlock), with hooks standing in for the other threads that
 clear flags and the watched field. `tests/test_flag_drain_wait_51ab0_115.py`
-checks the no-op-only return, single and repeated drains, the
+checks the no-op-only return, the single drain cycle (including
+when the drain flag stays set), byte-width flag reads, the
 unlock-teardown-relock order, drain-then-wait, the already-clear
 wait skip, the wait loop count and unlock, the lock-failure throw
-with no wait and no unlock, that the wait path is not entered while
-the drain flag is set, the pinned offsets, and that normal returns
-are void.
+with no wait and no unlock, the signed 32-bit lock-result width,
+that a teardown clearing the wait flag skips the wait, the pinned
+offsets, and that normal returns are void.
 
 ## Verification
 

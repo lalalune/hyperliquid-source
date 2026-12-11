@@ -37,20 +37,47 @@ def test_drain_once_then_returns():
                             ("lock", LOCK_SLOT)]
 
 
-def test_drain_repeats_until_flag_clears():
+def test_drain_runs_once_even_if_flag_stays_set():
+    # 0x5d51bbc jumps to 0x5d51aeb (the wait-flag test), not back to
+    # the drain-flag test at 0x5d51ade, so the cycle runs at most once.
     holder = Holder(flag_drain=True)
-    calls = []
-
-    def teardown():
-        calls.append(1)
-        if len(calls) == 3:
-            holder.flag_drain = False
-
-    routine = DrainWait(on_teardown=teardown)
+    routine = DrainWait()
     assert routine.run(holder) is None
-    assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 3
-    assert routine.trace.count(("unlock", LOCK_SLOT)) == 3
-    assert routine.trace.count(("lock", LOCK_SLOT)) == 3
+    assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 1
+    assert routine.trace.count(("unlock", LOCK_SLOT)) == 1
+    assert routine.trace.count(("lock", LOCK_SLOT)) == 1
+
+
+def test_flag_bytes_are_read_at_byte_width():
+    # cmpb $0x0 at 0x5d51ade / 0x5d51aeb: 0x100 has a zero low byte.
+    routine = DrainWait()
+    assert routine.run(Holder(flag_drain=0x100, flag_wait=0x100,
+                              watched=object())) is None
+    assert routine.trace == [("entry_noop", LOCK_SLOT)]
+
+
+def test_mutex_lock_result_is_read_at_dword_width():
+    # test %eax,%eax at 0x5d51b40: 2**32 is zero in eax, so the lock
+    # counts as acquired and the wait proceeds.
+    holder = Holder(flag_wait=True, watched=object())
+    routine = DrainWait(on_mutex_lock=lambda: 2 ** 32,
+                        on_wait=lambda: setattr(holder, "watched", None))
+    assert routine.run(holder) is None
+    assert ("mutex_lock", MUTEX_OFFSET, 0) in routine.trace
+    assert ("condvar_wait", CONDVAR_OFFSET) in routine.trace
+    assert ("mutex_unlock", MUTEX_OFFSET) in routine.trace
+
+
+def test_mutex_lock_error_code_is_signed_32_bit():
+    # mov %eax,%edi at 0x5d51bf6 passes the signed 32-bit code.
+    routine = DrainWait(on_mutex_lock=lambda: 0x80000000)
+    try:
+        routine.run(Holder(flag_wait=True, watched=object()))
+    except SystemError as exc:
+        assert exc.args == (-(2 ** 31),)
+    else:
+        raise AssertionError("expected SystemError")
+    assert routine.trace[-1] == ("throw_system_error", -(2 ** 31))
 
 
 def test_unlock_precedes_teardown_precedes_relock():
@@ -125,9 +152,9 @@ def test_mutex_lock_failure_raises_without_wait_or_unlock():
     assert routine.trace[-1] == ("throw_system_error", 16)
 
 
-def test_wait_flag_ignored_while_drain_flag_set():
-    # The wait path is only tested after the drain flag reads zero:
-    # a drain that never sets the wait flag returns without waiting.
+def test_wait_flag_cleared_by_teardown_skips_wait():
+    # The wait flag is tested after the drain cycle (0x5d51bbc jumps
+    # to 0x5d51aeb): a teardown that clears it returns without waiting.
     holder = Holder(flag_drain=True, flag_wait=True)
 
     def teardown():

@@ -5,7 +5,12 @@ research/work-items/RE-001-flag-drain-wait-51ab0-115/: the routine takes
 one argument, a holder pointer in rdi, and returns nothing. Its
 observable outcome is the sequence of lock, teardown, wait and unlock
 operations it performs, driven by two flag bytes and one watched field
-that other threads write. The hooks (teardown, wait, lock) are the
+that other threads write. The drain cycle runs at most once: after it,
+0x5d51bbc jumps to the wait-flag test at 0x5d51aeb, not back to the
+drain-flag test at 0x5d51ade. Both flags are read as single bytes
+(cmpb $0x0 at 0x5d51ade and 0x5d51aeb), and the mutex-lock result is
+read as a signed 32-bit value (test %eax,%eax at 0x5d51b40, passed on
+as %edi at 0x5d51bf6). The hooks (teardown, wait, lock) are the
 points where other threads act: a hook may clear a flag or the watched
 field, exactly as another thread would between the routine's own steps.
 
@@ -26,6 +31,17 @@ TEARDOWN_ARG = 0xD40
 CONDVAR_OFFSET = 0x14B0
 MUTEX_OFFSET = 0x14E0
 WATCHED_OFFSET = 0x1508
+
+
+def _flag_byte(value):
+    """The single byte the binary's cmpb reads; bools are 0/1."""
+    return value & 0xFF
+
+
+def _signed32(value):
+    """The signed 32-bit value held in %eax / passed in %edi."""
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 class Holder:
@@ -62,22 +78,24 @@ class DrainWait:
         """Run the routine to its normal return; returns None."""
         # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
         self.trace.append(("entry_noop", LOCK_SLOT))
-        # Drain path: while the drain flag reads nonzero, release the
-        # H+0x700 lock, run the teardown on H+0xd40, re-acquire the
-        # lock, then re-test both flags.
-        while holder.flag_drain:
+        # Drain path: if the drain flag byte reads nonzero, release
+        # the H+0x700 lock, run the teardown on H+0xd40, re-acquire
+        # the lock, then test the wait flag (0x5d51bbc jumps to
+        # 0x5d51aeb): the cycle runs at most once, even when the
+        # drain flag stays set.
+        if _flag_byte(holder.flag_drain):
             self.trace.append(("unlock", LOCK_SLOT))
             self.on_unlock_700()
             self.trace.append(("teardown", TEARDOWN_ARG))
             self.on_teardown()
             self.trace.append(("lock", LOCK_SLOT))
             self.on_lock_700()
-        # Wait path: only reached when the drain flag reads zero.
-        if not holder.flag_wait:
+        # Wait path: tested whether or not the drain cycle ran.
+        if not _flag_byte(holder.flag_wait):
             return None
         if holder.watched is None:
             return None
-        errno = self.on_mutex_lock()
+        errno = _signed32(self.on_mutex_lock())
         self.trace.append(("mutex_lock", MUTEX_OFFSET, errno))
         if errno != 0:
             # Landing at 0x5d51be6: the system-error thrower; no
