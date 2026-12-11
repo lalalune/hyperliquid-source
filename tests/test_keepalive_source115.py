@@ -110,12 +110,13 @@ class KeepaliveEvidence(unittest.TestCase):
             with self.subTest(control=label):
                 changed = copy.deepcopy(registry)
                 row = next(r for r in changed['windows'] if r['id'] == 'node115-socket2-keepalive-5c68520')
+                prior = row.get('prior_candidate', row)
                 if label == 'missing_alternative':
-                    row['alternative_candidates'].pop()
+                    prior['alternative_candidates'].pop()
                 elif label == 'changed_source_extent':
-                    row['alternative_candidates'][1]['source']['length'] -= 1
+                    prior['alternative_candidates'][1]['source']['length'] -= 1
                 elif label == 'changed_comparison_pointer':
-                    row['alternative_candidates'][1]['comparison_pointer'][1] = 3
+                    prior['alternative_candidates'][1]['comparison_pointer'][1] = 3
                 elif label == 'asserted_version_assignment':
                     row['version_assignment_proved'] = True
                 elif label == 'duplicate_target':
