@@ -1,0 +1,12 @@
+5fa249a:	48 89 85 58 01 00 00 	mov    QWORD PTR [rbp+0x158],rax
+5fa24a1:	80 7b 79 00          	cmp    BYTE PTR [rbx+0x79],0x0
+5fa24a5:	0f 84 dd 00 00 00    	je     5fa2588
+5fa24af:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+5fa24b2:	ff 50 70             	call   QWORD PTR [rax+0x70]
+5fa24b5:	4c 8b 73 30          	mov    r14,QWORD PTR [rbx+0x30]
+5fa280a:	ba 23 00 00 00       	mov    edx,0x23
+5fa280f:	48 8d 35 12 91 9c fa 	lea    rsi,[rip+0xfffffffffa9c9112]        # 96b928
+5fa2816:	4c 89 ff             	mov    rdi,r15
+5fa285d:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+5fa2860:	ff 50 70             	call   QWORD PTR [rax+0x70]
+5fa2863:	48 89 c7             	mov    rdi,rax

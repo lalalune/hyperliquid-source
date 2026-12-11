@@ -49,10 +49,10 @@ a fresh scratch directory:
 
     python -B research/work-items/RE-010-link-staking-state-115/extract_native.py --target TARGET_INPUT --objdump /absolute/path/to/objdump --output OUTPUT
     python -B research/work-items/RE-010-link-staking-state-115/evidence_tests.py
-    cargo test --offline --locked --manifest-path src/node115-link-staking-state/Cargo.toml
-    cargo test --release --offline --locked --manifest-path src/node115-link-staking-state/Cargo.toml
-    cargo clippy --offline --locked --manifest-path src/node115-link-staking-state/Cargo.toml --all-targets -- -D warnings
-    cargo fmt --manifest-path src/node115-link-staking-state/Cargo.toml --all -- --check
+    cargo test --offline --locked --manifest-path src/node115-link-staking-logical-state/Cargo.toml
+    cargo test --release --offline --locked --manifest-path src/node115-link-staking-logical-state/Cargo.toml
+    cargo clippy --offline --locked --manifest-path src/node115-link-staking-logical-state/Cargo.toml --all-targets -- -D warnings
+    cargo fmt --manifest-path src/node115-link-staking-logical-state/Cargo.toml --all -- --check
     python -B research/work-items/RE-010-link-staking-state-115/rust_counterfactuals.py --cargo /absolute/path/to/cargo --output FRESH_NEGATIVE_OUTPUT
     make doctor
     make verify
@@ -140,7 +140,7 @@ It performs static decoding/data comparisons, never machine execution.
 
 ## Implementation and comparison
 
-src/node115-link-staking-state has independently authored Rust types and apply.
+src/node115-link-staking-logical-state has independently authored Rust types and apply.
 Expectations are never passed to it. The implementation receives actual typed
 keys, a stake-key set and a complete map; it returns the ordinary outcome and
 ordered writes and mutates the real map. Its storage/types are ours, not an
@@ -211,3 +211,11 @@ New source is MIT; no unlicensed inferred implementation was copied.
 Next question: close native container conversions and exceptional update paths
 against their original dependency graph before making any native-ABI or
 full-function equivalence claim.
+
+## Landing note
+
+On merge, main already contained a different crate at
+src/node115-link-staking-state (from RE-010-node115-link-staking-source). This
+packet's Rust package was relocated unchanged to
+src/node115-link-staking-logical-state so both implementations remain intact.
+Captured logs under results/ predate the move and show the original path.

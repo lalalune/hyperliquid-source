@@ -3,7 +3,7 @@ from pathlib import Path
 import hashlib,json,os,shutil,subprocess
 import argparse
 p=argparse.ArgumentParser();p.add_argument("--cargo",required=True);p.add_argument("--output",required=True,type=Path);a=p.parse_args()
-W=Path(__file__).resolve().parents[3];C=W/"src/node115-link-staking-state";E=Path(__file__).resolve().parent;O=a.output
+W=Path(__file__).resolve().parents[3];C=W/"src/node115-link-staking-logical-state";E=Path(__file__).resolve().parent;O=a.output
 assert not O.resolve().is_relative_to(W.resolve()),"Use a fresh output directory outside the source tree"
 O.mkdir(parents=True,exist_ok=False)
 source=(C/"src/lib.rs").read_text(encoding="utf-8");original=hashlib.sha256((C/"src/lib.rs").read_bytes()).hexdigest()
@@ -30,7 +30,7 @@ cargo=Path(a.cargo);records=[]
 for name,(old,new) in changes.items():
  assert source.count(old)==1,(name,source.count(old))
  dest=O/"rust-counterfactuals"/name;assert not dest.exists()
- crate=dest/"src/node115-link-staking-state";shutil.copytree(C,crate)
+ crate=dest/"src/node115-link-staking-logical-state";shutil.copytree(C,crate)
  fixtures=dest/"research/work-items/RE-010-link-staking-state-115";fixtures.mkdir(parents=True)
  for f in ["frozen-cases.tsv","messages.tsv"]:(fixtures/f).write_bytes((E/f).read_bytes())
  (crate/"src/lib.rs").write_text(source.replace(old,new),encoding="utf-8",newline="\n")
