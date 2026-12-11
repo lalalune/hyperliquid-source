@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 60,283 | 281 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 60,039 | 280 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 12,932 | 59 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 6,135 | 30 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 7,963 | 44 |
@@ -46,16 +46,16 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | native-libraries | 6,599,859/7,056,429 (93.53%) | 679/9,349 (7.26%) | 9,349/9,349 (100.00%) |
 | node115 | rust-alloc | 1,721,976/1,838,964 (93.64%) | 41/3,318 (1.24%) | 3,318/3,318 (100.00%) |
 | node115 | rust-core | 2,566,042/2,658,191 (96.53%) | 204/3,100 (6.58%) | 3,100/3,100 (100.00%) |
-| node115 | rust-std | 348,173/373,167 (93.30%) | 26/792 (3.28%) | 792/792 (100.00%) |
+| node115 | rust-std | 348,866/373,952 (93.29%) | 26/797 (3.26%) | 797/797 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 8,580,421/9,147,390 (93.80%) | 21,394/37,131 (57.62%) | 37,131/37,131 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ## Full target coverage
 
-Compared .text: 22,350,546/83,719,936 bytes (26.69680%). Raw-equal positions: 20,990,681/83,719,936 (25.07250%). Whole ELF reproduced: no.
+Compared .text: 22,351,087/83,719,936 bytes (26.69745%). Raw-equal positions: 20,991,150/83,719,936 (25.07306%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,200 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,204 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -58278,5 +58278,9 @@ Of 135,313 node #115 unwind-index entries, 58,200 start at the address of a comp
 | [held lock borrow panic](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x1680ba0..0x1680bcf` | pinned Rust sysroot object | 35/47 (74.47%) |
 | [held lock access panic](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x5c9d1c0..0x5c9d1ef` | pinned Rust sysroot object | 37/47 (78.72%) |
 | [held lock borrow display](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x168a550..0x168a565` | pinned Rust sysroot object | 13/21 (61.90%) |
+| [held-lock snapshot](../research/work-items/RE-001-node115-held-lifecycle/comparison.json) | `0x15d3300..0x15d33f3` | ThinLTO standard-library specialization with tikv-jemallocator | 211/243 (86.83%) |
+| [held-lock snapshot](../research/work-items/RE-001-node115-held-lifecycle/comparison.json) | `0x476a290..0x476a383` | ThinLTO standard-library specialization with tikv-jemallocator | 211/243 (86.83%) |
+| [held-lock destroy](../research/work-items/RE-001-node115-held-lifecycle/comparison.json) | `0x15b6ca0..0x15b6cbe` | ThinLTO standard-library specialization with tikv-jemallocator | 26/30 (86.67%) |
+| [held-lock access_fmt](../research/work-items/RE-001-node115-held-lifecycle/comparison.json) | `0x5ca9930..0x5ca9949` | ThinLTO standard-library specialization with tikv-jemallocator | 21/25 (84.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
