@@ -3,7 +3,8 @@
 Implements the semantics pinned by research/work-items/RE-001-predicate-gate-115:
 the flag-gated compare at 0x5f132a0, the two-stage gate at 0x5f132c0 that
 tail-delegates to it, the getter at 0x5eeb460 that exposes the compare,
-and the branch direction each confirmed consumer takes on the result.
+and the branch direction each confirmed consumer takes on the result
+byte (only its low 8 bits are tested: 256 takes the zero arm).
 
 A record is a dict with keys: link_value (unsigned 64-bit at the linked
 record's +0x10, or None when the link is absent), value (signed 32-bit at
@@ -45,14 +46,14 @@ def getter(record):
 
 def branch_gate_caller_5e8d1e6(result):
     """0x5e8d1e6 consumer: nonzero -> skip path, zero -> continue."""
-    return "skip" if result != 0 else "continue"
+    return "skip" if (result & 0xFF) != 0 else "continue"
 
 
 def branch_compare_caller_5ddafe7(result):
     """0x5ddafe7 consumer: zero -> jump away, nonzero -> proceed."""
-    return "proceed" if result != 0 else "away"
+    return "proceed" if (result & 0xFF) != 0 else "away"
 
 
 def branch_compare_caller_5de860e(result):
     """0x5de860e consumer: zero -> jump away, nonzero -> proceed."""
-    return "proceed" if result != 0 else "away"
+    return "proceed" if (result & 0xFF) != 0 else "away"
