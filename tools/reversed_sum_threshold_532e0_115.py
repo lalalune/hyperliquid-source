@@ -62,12 +62,13 @@ class Holder:
 
     range_pair is None (null range pointer) or a list of
     (first, second) element pairs; flag is the holder + 0x10 byte
-    (any nonzero value counts as set).
+    (any nonzero byte counts as set, so only its low 8 bits are
+    read: 256 is the byte 0, and 257 is the byte 1).
     """
 
     def __init__(self, range_pair, flag=0):
         self.range_pair = None if range_pair is None else list(range_pair)
-        self.flag = 1 if flag else 0
+        self.flag = flag & 0xFF
 
 
 def reverse_in_place(elements):
@@ -108,12 +109,13 @@ def check(holder, global_pair=()):
     not on a holder-owned list) and flag_after is the holder's flag
     byte afterwards (untouched on the null-pair path).
     """
+    flag = holder.flag & 0xFF
     if holder.range_pair is None:
         # Globals path: the flag byte is never read or written.
-        return None, holder.flag, evaluate_range(list(global_pair))
+        return None, flag, evaluate_range(list(global_pair))
     elements = list(holder.range_pair)
-    flag_after = holder.flag
-    if holder.flag:
+    flag_after = flag
+    if flag:
         elements = reverse_in_place(elements)
         flag_after = 0
     return elements, flag_after, evaluate_range(elements)
@@ -121,4 +123,4 @@ def check(holder, global_pair=()):
 
 def consumer_branch(result):
     """The single consumer's branch on the returned byte."""
-    return "allocate" if result else "walk"
+    return "allocate" if result & 0xFF else "walk"
