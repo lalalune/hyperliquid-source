@@ -6,6 +6,8 @@
 //! - `0x2b2be60..0x2b2c4f1` (`block_reader.rs:29:26`)
 //! - `0x2a0acc0..0x2a0b327` (`block_reader.rs:45:114`, `BlockReader::range_query_inclusive` at `0x449de1`)
 
+pub mod footer;
+
 use std::collections::BTreeMap;
 
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
