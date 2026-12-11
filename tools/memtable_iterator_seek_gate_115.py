@@ -99,6 +99,9 @@ def seek_gate(table, holder28, target_len, levels, words, count,
     (perf_byte > 2) and its start value is nonzero, else None; the
     timer record is destroyed on every exit path in that case.
     """
+    # The native gates are unsigned byte compares (cmpb $0x1 and
+    # cmpb $0x2, ja/jbe), so only the low byte is ever read.
+    perf_byte &= 0xFF
     counters = {}
     if perf_byte > 1:
         counters[0x140] = 1
