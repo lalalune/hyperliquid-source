@@ -1,0 +1,23 @@
+5f3291e:	31 c0                	xor    eax,eax
+5f32920:	e8 ab ed ff ff       	call   5f316d0
+5f32925:	48 8b 03             	mov    rax,QWORD PTR [rbx]
+5f3292f:	48 8b 40 10          	mov    rax,QWORD PTR [rax+0x10]
+5f32933:	48 39 d0             	cmp    rax,rdx
+5f32936:	75 78                	jne    5f329b0
+5f32938:	48 8b 43 68          	mov    rax,QWORD PTR [rbx+0x68]
+5f3293c:	48 85 c0             	test   rax,rax
+5f3293f:	74 7f                	je     5f329c0
+5f32941:	48 8b 93 88 00 00 00 	mov    rdx,QWORD PTR [rbx+0x88]
+5f32948:	48 39 50 08          	cmp    QWORD PTR [rax+0x8],rdx
+5f3294c:	74 72                	je     5f329c0
+5f32956:	48 8d 04 c8          	lea    rax,[rax+rcx*8]
+5f3295a:	48 39 83 90 00 00 00 	cmp    QWORD PTR [rbx+0x90],rax
+5f32961:	74 5d                	je     5f329c0
+5f32998:	48 89 cf             	mov    rdi,rcx
+5f3299b:	ff 50 10             	call   QWORD PTR [rax+0x10]
+5f3299e:	85 c0                	test   eax,eax
+5f329a0:	7f 1e                	jg     5f329c0
+5f329b0:	48 89 df             	mov    rdi,rbx
+5f329b3:	ff d0                	call   rax
+5f329b5:	84 c0                	test   al,al
+5f329b7:	75 27                	jne    5f329e0
