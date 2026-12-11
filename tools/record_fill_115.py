@@ -34,17 +34,20 @@ def record_fill(src, dst, ptr_qword, oracle):
     for offset in (0x58, 0x7C, 0x7F, 0x70, 0x134):
         if offset not in dst:
             raise ValueError("dst is missing field %#x" % offset)
+    if dst[0x134] != 0:
+        # Validate the taken arm's fields before any write, so a
+        # missing field raises without leaving dst half-filled.
+        if 0x40 not in src:
+            raise ValueError("src is missing field 0x40")
+        for offset in (0x7D, 0x60):
+            if offset not in dst:
+                raise ValueError("dst is missing field %#x" % offset)
     dst[0x58] = src[0xD8]
     dst[0x7C] = 1
     dst[0x7F] = 1
     dst[0x70] = ptr_qword
     if dst[0x134] == 0:
         return dst
-    if 0x40 not in src:
-        raise ValueError("src is missing field 0x40")
-    for offset in (0x7D, 0x60):
-        if offset not in dst:
-            raise ValueError("dst is missing field %#x" % offset)
     result = oracle(src[0x40], dst)
     dst[0x7D] = 1
     dst[0x60] = result & MASK32

@@ -95,6 +95,21 @@ def main():
                   {0xD8: 1}, fresh_dst(3), 0, lambda a, d: 0)
     count += 1
 
+    # A missing taken-arm field raises before any write: dst must
+    # not be left half-filled for a caller that catches ValueError.
+    dst = fresh_dst(3)
+    before = dict(dst)
+    expect_raises("missing src+0x40 leaves dst untouched", record_fill,
+                  {0xD8: 1}, dst, 9, lambda a, d: 0)
+    check("dst untouched on missing src+0x40", dst, before)
+    dst = fresh_dst(3)
+    del dst[0x7D]
+    before = dict(dst)
+    expect_raises("missing dst+0x7d leaves dst untouched", record_fill,
+                  {0xD8: 1, 0x40: 2}, dst, 9, lambda a, d: 0)
+    check("dst untouched on missing dst+0x7d", dst, before)
+    count += 1
+
     # Packet checks: semantic records only, bound to the digest,
     # with the single census site.
     records = json.loads((PACKET / "records.json").read_text())
