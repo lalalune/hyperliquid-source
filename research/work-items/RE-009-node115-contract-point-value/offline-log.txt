@@ -1,0 +1,16 @@
+$ python3.12 -B research/work-items/RE-009-node115-contract-point-value/verify.py
+162 selected native instructions matched in 11 indexed ranges
+bin marker targets and pinned-read relocations matched
+
+$ python3.12 -B research/work-items/RE-009-node115-contract-point-value/check_reference.py
+four persisted binary values and the exact-key miss reproduced
+
+$ cargo test --locked --offline --manifest-path src/node115-db/Cargo.toml --test contract_value
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/contract_value.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/contract_value-090429106b5c022b)
+
+running 2 tests
+test distinguishes_invalid_designators_from_short_or_unsupported_frames ... ok
+test persisted_contract_point_lookups_match_the_upstream_pinned_reader ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
