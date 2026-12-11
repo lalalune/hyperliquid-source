@@ -112,6 +112,37 @@ def test_getter_ignores_outer():
     assert out[0] == 7
 
 
+def test_qword_width_total_count_and_sum():
+    # 0x5f6abb0 computes the total, the per-group count test and the
+    # running sum at qword width: sar/add for the total
+    # (0x5f6abd0/0x5f6abd4), cmpq/jb for the count
+    # (0x5f6ac1f/0x5f6ac64) and add %rax,%rbx for the sum
+    # (0x5f6ac61). Values are read modulo 2**64, not as unbounded
+    # Python integers.
+    big = (1 << 64) - 1
+    # Running sum wraps: big + big == 2**64 - 2, not 2**65 - 2.
+    obj = _obj([(2, [{"field28": 1}, {"field28": 2}])], [], 1)
+    assert m.group_sum(obj, lambda *a: big) == (1 << 64) - 2
+    # Total wraps to zero: span 16 sar 4 == 1, plus field70 big
+    # wraps the qword total to 0, so the callee is never called.
+    calls = []
+    obj = _obj([], [], big, vec_span=16)
+    assert m.group_sum(obj, calls.append) == 0
+    assert calls == []
+    # The span difference is a signed qword before the sar: an end
+    # 16 below the begin (mod 2**64) shifts to -1, cancelling
+    # field70 == 1 for a zero total.
+    obj = _obj([], [], 1)
+    obj["vec_begin"] = 0
+    obj["vec_end"] = (1 << 64) - 16
+    assert m.group_sum(obj, calls.append) == 0
+    assert calls == []
+    # A group count of 2**64 is the qword 0: the group contributes
+    # nothing instead of indexing past its items.
+    obj = _obj([((1 << 64), [])], [], 1)
+    assert m.group_sum(obj, lambda *a: 5) == 0
+
+
 def test_packet_checks():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
