@@ -166,3 +166,34 @@ def test_null_out_pair_second_element_frees_nothing():
     node = link_node(holder, 0x00, 1)
     assert node is not None
     assert holder.freed == []
+
+
+def test_flag_read_as_byte_and_count_wraps_qword():
+    # edx is copied to r12d at 0x5d5463d and only r12b is tested
+    # (test %r12b,%r12b at 0x5d54718 and 0x5d547b4), so flag=0x100
+    # takes the flag-clear arm: entry helper, no release -- on both
+    # the success and the c98-zero destroy paths. flag=0x101 is
+    # nonzero at byte width and takes acquire + release.
+    holder, tail = _holder(_std_chain())
+    node = link_node(holder, 0x00, 0x100)
+    assert node is not None
+    assert holder.mutex_calls == [("entry_60d5390", 0x700)]
+
+    holder, tail = _holder(_std_chain(), flag_c98=False)
+    node = link_node(holder, 0x00, 0x100)
+    assert node is None
+    assert holder.mutex_calls == [("entry_60d5390", 0x700)]
+    assert len(holder.destroyed) == 1
+
+    holder, tail = _holder(_std_chain())
+    node = link_node(holder, 0x00, 0x101)
+    assert node is not None
+    assert holder.mutex_calls == [("acquire_606ca40", 0x700),
+                                  ("release_60d52f0", 0x700)]
+
+    # addq $0x1,0x1228(%rbp) at 0x5d547ac wraps the qword count.
+    holder, tail = _holder(_std_chain())
+    holder.count = (1 << 64) - 1
+    node = link_node(holder, 0x00, 1)
+    assert node is not None
+    assert holder.count == 0
