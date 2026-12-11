@@ -137,6 +137,35 @@ def main():
         check(calls[0][0] == "build",
               "gate byte %d proceeds to build" % gate)
 
+    # Both gates are single bytes: values whose low byte is zero
+    # take the zero arm even when the Python int is non-zero.
+    for gate in (0x100, -0x100):
+        record = make_record(gate, "old")
+        _r, calls, events = run(make_obj(0), record,
+                                TempString("t", 0, True))
+        check(calls == [] and
+              events == ["early-return: record gate byte zero"],
+              "gate %#x reads as byte 0 and returns early" % gate)
+        check(record["ptr_0x08"] == "old",
+              "gate %#x leaves the record untouched" % gate)
+    for flag in (0x100, -0x100):
+        record = make_record(1, None)
+        _r, calls, _e = run(make_obj(flag), record,
+                            TempString("t", 0, True))
+        check(calls[0][0] == "build",
+              "flag %#x reads as byte 0 and proceeds" % flag)
+        check(record["byte_0x00"] == 0,
+              "flag %#x still resets the record" % flag)
+    # Controls: a low byte of 1 keeps the non-zero arm on both gates.
+    record = make_record(0x101, None)
+    _r, calls, _e = run(make_obj(0), record, TempString("t", 0, True))
+    check(calls[0][0] == "build", "gate 0x101 reads as byte 1")
+    _r, calls, events = run(make_obj(0x101), make_record(1, "old"),
+                            TempString("t", 0, True))
+    check(calls == [] and
+          events[-1] == "early-return: object flag non-zero",
+          "flag 0x101 reads as byte 1 and blocks")
+
     # Null object or record raises (binary dereferences unconditionally).
     expect_raises(lambda: run(None, make_record(1, None),
                               TempString("t", 0, True)),
