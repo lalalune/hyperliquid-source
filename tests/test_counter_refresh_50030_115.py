@@ -94,3 +94,31 @@ def test_counter_arithmetic_wraps_64_bit():
                                   slot98=OTHER_PRODUCER)
     assert counter == (1 << 64) - 1
     assert exit_ == "return"
+
+
+def test_waiter_byte_is_read_as_byte():
+    # waiter_byte is the byte at waiter + 0x20 (loaded with movzbl), so
+    # 0x100 behaves as 0x00 and takes the return arm.
+    counter, exit_, ops = refresh(4, 0, 1, 0, 1, 0, 2,
+                                  slot98=OTHER_PRODUCER,
+                                  slot_c8=KNOWN_HANDLER, waiter_byte=0x100)
+    assert (counter, exit_) == (5, "return")
+    assert ops == [("producer", "direct"), ("store", 5)]
+
+
+def test_waiter_byte_0x103_tail_dispatches():
+    # Control case: 0x103 masks to byte 0x03, which tail-dispatches.
+    counter, exit_, ops = refresh(4, 0, 1, 0, 1, 0, 2,
+                                  slot98=OTHER_PRODUCER,
+                                  slot_c8=KNOWN_HANDLER, waiter_byte=0x103)
+    assert (counter, exit_) == (5, "tail_dispatch")
+    assert ops == [("producer", "direct"), ("store", 5),
+                   ("handler", "tail_dispatch")]
+
+
+def test_null_counter_waiter_byte_is_read_as_byte():
+    counter, exit_, ops = refresh(None, 0, 1, 0, 3, 0, 8,
+                                  slot_c8=KNOWN_HANDLER, waiter_byte=0x100)
+    assert counter is None
+    assert exit_ == "return"
+    assert ops == [("producer_null_path", 5, "computed_unconsumed")]

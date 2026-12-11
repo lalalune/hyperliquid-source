@@ -25,6 +25,7 @@ KNOWN_HANDLER = 0x5D48960
 
 def _phase_b(counter, ops, slot_c8, waiter_byte):
     """Run phase B; return (counter, exit, ops)."""
+    waiter_byte &= 0xFF  # waiter_byte is the byte at waiter + 0x20
     if slot_c8 != KNOWN_HANDLER:
         ops.append(("handler", "direct_call"))
         return counter, "handler_call", ops
