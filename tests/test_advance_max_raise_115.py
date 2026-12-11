@@ -123,6 +123,26 @@ def main():
     check("shared descending second no-op", obj[0xD8], 51)
     count += 1
 
+    # Out-of-domain values are not qwords: reject them instead of
+    # taking the wrong branch or storing a non-qword, and leave the
+    # field unchanged. The current field is validated too.
+    for leaf, obj, bad in (
+            (advance_past, {0xD8: 5}, 1 << 64),
+            (advance_past, {0xD8: 0}, -1),
+            (advance_past, {0xD8: 1 << 64}, 5),
+            (max_store, {0xE0: 0}, 1 << 64),
+            (max_store, {0xE0: 0}, -1),
+            (max_store, {0xE0: 0}, True),
+            (max_store, {0xE0: 0}, 1.5)):
+        before = dict(obj)
+        try:
+            leaf(obj, bad)
+            raise AssertionError("non-u64 value did not raise: %r" % (bad,))
+        except ValueError:
+            pass
+        check("non-u64 leaves field unchanged", obj, before)
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
