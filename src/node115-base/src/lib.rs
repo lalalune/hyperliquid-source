@@ -15,6 +15,8 @@ pub mod l1_map;
 pub mod lock_id;
 pub mod log_settings;
 pub mod rfc2822;
+pub mod posix_recurrence;
+
 pub mod runtime_utils;
 pub mod short_string;
 pub mod time;
