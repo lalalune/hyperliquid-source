@@ -198,7 +198,84 @@ pub struct Hip3State {
     pub m: bool,
 }
 
+/// Results of the selected quote-token migration state gate, after the parent
+/// action has admitted and selected the HIP-3 row.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MigrationError<E> {
+    /// The separate serialized `m` byte was set (native status 0x156).
+    Marked,
+    Operation(E),
+}
+
+/// Access to the staged row during the downstream migration operation.
+/// The operation can inspect both migration control fields and update unrelated
+/// state fields. Only the migration gate can write the control fields.
+///
+/// ```compile_fail,E0594
+/// use dex_registry::schema::Hip3State;
+/// use dex_registry::disabled_state_codec::DisabledState;
+/// fn overwrite_tag(row: &mut Hip3State) {
+///     let _ = row.run_quote_token_migration(|staged| {
+///         staged.state().disabled_state = DisabledState::Na;
+///         Ok::<_, ()>(())
+///     });
+/// }
+/// ```
+///
+/// ```compile_fail,E0594
+/// use dex_registry::schema::Hip3State;
+/// fn overwrite_marker(row: &mut Hip3State) {
+///     let _ = row.run_quote_token_migration(|staged| {
+///         staged.state().m = true;
+///         Err::<(), _>(())
+///     });
+/// }
+/// ```
+pub struct MigrationRow<'a> {
+    row: &'a mut Hip3State,
+}
+
+impl MigrationRow<'_> {
+    pub fn state(&self) -> &Hip3State {
+        self.row
+    }
+
+    pub fn last_settlement_time_mut(&mut self) -> &mut Timestamp {
+        &mut self.row.last_settlement_time
+    }
+
+    pub fn deploy_time_mut(&mut self) -> &mut Timestamp {
+        &mut self.row.deploy_time
+    }
+
+    pub fn n_reserve_deployments_used_mut(&mut self) -> &mut u64 {
+        &mut self.row.n_reserve_deployments_used
+    }
+}
+
 impl Hip3State {
+    /// Stage disabled-state M while running the selected migration body.
+    /// A normal error restores only the saved disabled-state byte. The
+    /// callback represents downstream work on the stable row through a
+    /// view that protects the migration controls.
+    /// Native panic / unwind and registry replacement are outside this path.
+    pub fn run_quote_token_migration<T, E>(
+        &mut self,
+        operation: impl FnOnce(MigrationRow<'_>) -> Result<T, E>,
+    ) -> Result<T, MigrationError<E>> {
+        let saved = std::mem::replace(&mut self.disabled_state, DisabledState::M);
+        let result = if self.m {
+            Err(MigrationError::Marked)
+        } else {
+            operation(MigrationRow { row: self }).map_err(MigrationError::Operation)
+        };
+        if result.is_err() {
+            self.disabled_state = saved;
+        }
+        result
+    }
+
+
     /// Encodes `state` by delegating to the validated `node115-hip3-disabled-record` encoder.
     pub fn encode_msgpack(&self, mode: WireMode, out: &mut Vec<u8>) {
         let rec = StateRecord {
