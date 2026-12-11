@@ -125,6 +125,19 @@ class PredicateTests(unittest.TestCase):
             subject.lazy_materialize_predicate(
                 {}, e, lambda o, x: (0, {"f58": 1}))
 
+    def test_flag_and_status_are_read_as_bytes(self):
+        def run(flag, status):
+            errors = []
+            value = subject.lazy_materialize_predicate({}, elt(flag=flag), lambda obj, e: (status, result()), error_calls=errors)
+            return value, errors
+
+        self.assertEqual(run(0x100, 0)[0], 1)
+        self.assertEqual(run(0x101, 0)[0], 0)
+        self.assertEqual(run(0, 0x100)[0], 1)
+        value, errors = run(0, 0x101)
+        self.assertEqual(value, 0)
+        self.assertEqual(errors[0]["status"], 1)
+
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")

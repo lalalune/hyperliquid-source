@@ -92,12 +92,13 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         dict with code, target, masked_p08 and status.
     """
     flag = _need(elt, FLAG_FIELD)
-    if flag != 0:
+    if flag & 0xFF != 0:
         return 0
     p78 = _need(elt, P78_FIELD)
     if p78 != 0:
         return 0
     status, result = oracle(obj, elt)
+    status &= 0xFF  # status is a byte
     elt[FLAG_FIELD] = 1
     if status != 0:
         if error_calls is not None:
