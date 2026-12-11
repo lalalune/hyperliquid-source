@@ -23,8 +23,12 @@ After the produce call the out pair's second element is freed with
 delete[] when non-null, and the aux value becomes node +0x30.
 
 Mutex entry: flag != 0 calls 0x606ca40 on holder +0x700, flag == 0
-calls 0x60d5390 on the same object. If holder +0xc98 is zero the
-node is destroyed through its vtable slot 0x20 (relocation value
+calls 0x60d5390 on the same object. Only the flag's low byte is
+tested (``mov %edx,%r12d`` at 0x5d5463d, ``test %r12b,%r12b`` at
+0x5d54718 and 0x5d547b4), so a flag of 0x100 takes the flag-clear
+arm on every path, including the release gate. If holder +0xc98
+is zero the node
+is destroyed through its vtable slot 0x20 (relocation value
 0x5d54f30) and NULL is returned; on that path the flag != 0 case
 first calls 0x60d52f0 (release), while the flag == 0 case destroys
 directly with no release call. That asymmetry is literal.
@@ -38,7 +42,8 @@ Node layout: +0x00 vptr 0x64c92d0, +0x10 = 1, +0x18 =
 holder +0x11e0, +0x20 = [holder +0x11f8] (anchor tail), +0x28 =
 holder +0x11e0, +0x30 = aux, +0x38 = -1, +0x40 = esi byte.
 Splice (literal): [tail + 0x20] = node, [tail + 0x18] = node,
-holder +0x1228 count += 1. On success with flag != 0 the routine
+holder +0x1228 count += 1 (``addq`` at 0x5d547ac, wrapping at
+64 bits). On success with flag != 0 the routine
 calls 0x60d52f0 (release) and returns the node; with flag == 0 it
 returns the node with no release call.
 """
@@ -107,6 +112,7 @@ def walk_chain(head, global_slot):
 
 def link_node(holder, byte_arg, flag):
     """Run the routine. Returns the new Node, or None on destroy."""
+    flag &= 0xFF
     chain_node = walk_chain(holder.chain_head, holder.global_slot)
     out_pair = [None, None]
     aux = [None]
@@ -140,7 +146,7 @@ def link_node(holder, byte_arg, flag):
     node.f40 = byte_arg & 0xFF
     tail.f20 = node
     tail.f18 = node
-    holder.count += 1
+    holder.count = (holder.count + 1) & ((1 << 64) - 1)
     if flag != 0:
         holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
     return node
