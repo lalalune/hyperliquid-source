@@ -77,6 +77,7 @@ def key_less_candidate(key, cand):
 
 def lower_bound(records, key):
     """Index of the first record not less than key (len if none)."""
+    _effective(key)
     first, count = 0, len(records)
     while count > 0:
         step = count // 2

@@ -73,3 +73,14 @@ def test_halving_path_over_larger_range():
         assert present(records, _rec(bytes([c]))) is True
     assert present(records, _rec(b"aa")) is False
     assert lower_bound(records, _rec(b"aa")) == 1
+
+
+def test_negative_or_noninteger_length_is_rejected():
+    for bad in (-1, True, 1.0):
+        for records, key in ([(b"abc", bad)], _rec(b"ab")), ([], (b"abc", bad)):
+            try:
+                present(records, key)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"length {bad!r} was accepted")
