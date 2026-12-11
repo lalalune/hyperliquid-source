@@ -62,17 +62,20 @@ class DrainWait:
         """Run the routine to its normal return; returns None."""
         # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
         self.trace.append(("entry_noop", LOCK_SLOT))
-        # Drain path: while the drain flag reads nonzero, release the
-        # H+0x700 lock, run the teardown on H+0xd40, re-acquire the
-        # lock, then re-test both flags.
-        while holder.flag_drain:
+        # Drain path: when the drain flag reads nonzero, release the
+        # H+0x700 lock, run the teardown on H+0xd40, and re-acquire
+        # the lock -- once. 0x5d51bbc then jumps to 0x5d51aeb, the
+        # wait-flag test, not back to the drain-flag test at
+        # 0x5d51ade, so a drain flag that stays set is not re-tested.
+        if holder.flag_drain:
             self.trace.append(("unlock", LOCK_SLOT))
             self.on_unlock_700()
             self.trace.append(("teardown", TEARDOWN_ARG))
             self.on_teardown()
             self.trace.append(("lock", LOCK_SLOT))
             self.on_lock_700()
-        # Wait path: only reached when the drain flag reads zero.
+        # Wait path: reached after the single drain, or at once when
+        # the drain flag reads zero.
         if not holder.flag_wait:
             return None
         if holder.watched is None:

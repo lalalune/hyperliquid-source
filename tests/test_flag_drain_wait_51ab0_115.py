@@ -37,20 +37,27 @@ def test_drain_once_then_returns():
                             ("lock", LOCK_SLOT)]
 
 
-def test_drain_repeats_until_flag_clears():
+def test_drain_runs_once_even_when_flag_stays_set():
+    # 0x5d51bbc jumps to 0x5d51aeb, the +0x48a wait-flag test, not
+    # back to the +0x489 drain-flag test at 0x5d51ade: the teardown
+    # runs at most once, however the drain flag reads afterwards.
     holder = Holder(flag_drain=True)
     calls = []
-
-    def teardown():
-        calls.append(1)
-        if len(calls) == 3:
-            holder.flag_drain = False
-
-    routine = DrainWait(on_teardown=teardown)
+    routine = DrainWait(on_teardown=lambda: calls.append(1))
     assert routine.run(holder) is None
-    assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 3
-    assert routine.trace.count(("unlock", LOCK_SLOT)) == 3
-    assert routine.trace.count(("lock", LOCK_SLOT)) == 3
+    assert len(calls) == 1
+    assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 1
+    assert routine.trace.count(("unlock", LOCK_SLOT)) == 1
+    assert routine.trace.count(("lock", LOCK_SLOT)) == 1
+
+
+def test_still_set_drain_flag_still_reaches_the_wait_path():
+    holder = Holder(flag_drain=True, flag_wait=True, watched=object())
+    routine = DrainWait(on_wait=lambda: setattr(holder, "watched", None))
+    assert routine.run(holder) is None
+    assert routine.trace.count(("teardown", TEARDOWN_ARG)) == 1
+    assert routine.trace.count(("condvar_wait", CONDVAR_OFFSET)) == 1
+    assert routine.trace[-1] == ("mutex_unlock", MUTEX_OFFSET)
 
 
 def test_unlock_precedes_teardown_precedes_relock():
