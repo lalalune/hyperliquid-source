@@ -123,7 +123,7 @@ impl Cursor<'_> {
         self.0 = &self.0[1..];
         let (hours, _) = self.number(2, 2)?;
         let (minutes, _) = self.number(2, 2)?;
-        if hours > 23 || minutes >= 60 {
+        if minutes >= 60 {
             return Err(ParseError::OutOfRange);
         }
         Ok(sign * (hours as i32 * 3600 + minutes as i32 * 60))
