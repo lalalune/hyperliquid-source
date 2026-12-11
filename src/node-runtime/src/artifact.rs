@@ -1,6 +1,9 @@
 //! Indexed node artifact loader and monotonic updater matching node #115
 //! `node/src/artifact.rs` (`0x4ec71b0..0x4ec79f7`, `0x4e4cbb0..0x4e4d69b`).
 
+mod metadata;
+pub use metadata::{IndexedNodeMetadata, NodeMetadata};
+
 use crate::error::NodeError;
 
 /// Observed artifact directory/name in `.rodata 0x9188e2`.
