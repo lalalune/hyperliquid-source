@@ -53,13 +53,36 @@ class TestParseBlockSize(unittest.TestCase):
             parse_block_size("ROT13:")
 
     def test_non_numeric_suffix_rejected(self):
-        for bad in ("ROT13:abc", "ROT13:16x", "ROT13:-1", "ROT13: 16"):
+        for bad in ("ROT13:abc", "ROT13:  ", "ROT13:+", "ROT13:-x"):
             with self.assertRaises(SpecError, msg=bad):
                 parse_block_size(bad)
+
+    def test_strtoull_suffix_semantics(self):
+        # 0x61d1540 is __isoc23_strtoull base 10 plus one trailing-character
+        # dispatch: leading whitespace/sign are consumed, an unrecognised
+        # trailing character (and anything after it) is ignored, and a
+        # single K/M/G/T letter shifts the u64 left by 10/20/30/40.
+        self.assertEqual(parse_block_size("ROT13:16x"), 16)
+        self.assertEqual(parse_block_size("ROT13: 16"), 16)
+        self.assertEqual(parse_block_size("ROT13:+16"), 16)
+        self.assertEqual(parse_block_size("ROT13:-1"), 2**64 - 1)
+        self.assertEqual(parse_block_size("ROT13:1K"), 1 << 10)
+        self.assertEqual(parse_block_size("ROT13:2m"), 2 << 20)
+        self.assertEqual(parse_block_size("ROT13:1G"), 1 << 30)
+        self.assertEqual(parse_block_size("ROT13:1t"), 1 << 40)
+        self.assertEqual(parse_block_size("ROT13:1Kjunk"), 1 << 10)
+        self.assertEqual(parse_block_size("ROT13:16777216T"), 0)  # shift wraps
 
     def test_overflow_rejected(self):
         with self.assertRaises(OverflowError):
             parse_block_size("ROT13:18446744073709551616")  # 2**64
+        # A digit run past Python's int() conversion limit is still the
+        # documented OverflowError, not int()'s ValueError.
+        with self.assertRaises(OverflowError):
+            parse_block_size("ROT13:" + "9" * 5000)
+        # ...while a small value zero-padded past that limit parses, as
+        # strtoull would return it.
+        self.assertEqual(parse_block_size("ROT13:" + "0" * 5000 + "16"), 16)
 
 
 class TestRot13Block(unittest.TestCase):
