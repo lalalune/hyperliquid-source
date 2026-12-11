@@ -7,6 +7,7 @@
 //! - `RE-009-node115-root-digest-selector` / `RE-009-node115-root-digest-cell-writer`
 
 pub mod compact_exchange;
+pub mod qword_ring;
 
 pub use node115_abci_blake3::{
     Blake3Hasher, IV as BLAKE3_IV, blake3_hash, compute_leaf_root, compute_preimage_root,
