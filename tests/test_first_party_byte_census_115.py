@@ -49,7 +49,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual({r['id']: r['dependency'] for r in dep_rows
                           if r['id'].startswith('node115-held-identity-')}, helpers)
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
-        self.assertEqual(len(dep_rows), 53715)
+        self.assertEqual(len(dep_rows), 53717)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4503)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),

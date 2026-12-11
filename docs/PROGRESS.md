@@ -43,19 +43,19 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | Target | Dependency | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,900/2,900 (100.00%) | 16/16 (100.00%) | 16/16 (100.00%) |
-| node115 | native-libraries | 6,611,703/7,056,631 (93.69%) | 1,107/9,354 (11.83%) | 9,354/9,354 (100.00%) |
+| node115 | native-libraries | 6,612,784/7,056,669 (93.71%) | 1,121/9,356 (11.98%) | 9,356/9,356 (100.00%) |
 | node115 | rust-alloc | 1,727,554/1,838,964 (93.94%) | 337/3,318 (10.16%) | 3,318/3,318 (100.00%) |
-| node115 | rust-core | 2,583,277/2,658,191 (97.18%) | 864/3,100 (27.87%) | 3,100/3,100 (100.00%) |
-| node115 | rust-std | 348,173/373,167 (93.30%) | 26/792 (3.28%) | 792/792 (100.00%) |
+| node115 | rust-core | 2,583,297/2,658,191 (97.18%) | 866/3,100 (27.94%) | 3,100/3,100 (100.00%) |
+| node115 | rust-std | 348,196/373,167 (93.31%) | 28/792 (3.54%) | 792/792 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 8,580,421/9,147,390 (93.80%) | 21,394/37,131 (57.62%) | 37,131/37,131 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ## Full target coverage
 
-Compared .text: 22,350,748/83,719,936 bytes (26.69704%). Raw-equal positions: 21,025,338/83,719,936 (25.11390%). Whole ELF reproduced: no.
+Compared .text: 22,350,786/83,719,936 bytes (26.69709%). Raw-equal positions: 21,026,462/83,719,936 (25.11524%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,207 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6438,7 +6438,7 @@ Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a comp
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_decompressBegin_usingDict](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x628cc30..0x628cdad` | placed zstd-sys C build | 381/381 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_decompressBegin_usingDDict](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x628cdb0..0x628cebe` | placed zstd-sys C build | 270/270 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_DCtx_reset](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x628df00..0x628dfb9` | placed zstd-sys C build | 185/185 (100.00%) |
-| [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: ZSTD_decompressStream](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x628dfd0..0x628f5a2` | published-crate rebuild | 5,400/5,586 (96.67%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_decompressStream](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x628dfd0..0x628f5a2` | placed zstd-sys C build | 5,586/5,586 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_safecopy](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x629f580..0x629fb03` | placed zstd-sys C build | 1,411/1,411 (100.00%) |
 | [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: ZSTD_safecopyDstBeforeSrc](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x629fb10..0x629fe33` | published-crate rebuild | 803/803 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_execSequenceEndSplitLitBuffer](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x629fe40..0x629ff5d` | placed zstd-sys C build | 285/285 (100.00%) |
@@ -6466,12 +6466,12 @@ Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a comp
 | [zstd-sys 2.0.13+zstd.1.5.6 COVER_best_destroy](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62ad9d0..0x62ada01` | placed zstd-sys C build | 49/49 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 COVER_best_finish](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62ada20..0x62adac9` | placed zstd-sys C build | 169/169 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 COVER_selectDict](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62adb20..0x62adf28` | placed zstd-sys C build | 1,032/1,032 (100.00%) |
-| [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: FASTCOVER_buildDictionary.isra.0](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x62abd40..0x62ac22b` | published-crate rebuild | 1,190/1,259 (94.52%) |
-| [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: FASTCOVER_tryParameters](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x62ac230..0x62ac516` | published-crate rebuild | 669/742 (90.16%) |
-| [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: FASTCOVER_ctx_init](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x62ac520..0x62ac9c9` | published-crate rebuild | 1,058/1,193 (88.68%) |
-| [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: ZDICT_optimizeTrainFromBuffer_fastCover](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x62ac9d0..0x62ad5df` | published-crate rebuild | 2,748/3,087 (89.02%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 FASTCOVER_buildDictionary.isra.0](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x62abd40..0x62ac22b` | placed zstd-sys C build | 1,259/1,259 (100.00%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 FASTCOVER_tryParameters](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x62ac230..0x62ac516` | placed zstd-sys C build | 742/742 (100.00%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 FASTCOVER_ctx_init](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x62ac520..0x62ac9c9` | placed zstd-sys C build | 1,193/1,193 (100.00%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 ZDICT_optimizeTrainFromBuffer_fastCover](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x62ac9d0..0x62ad5df` | placed zstd-sys C build | 3,087/3,087 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZDICT_analyzeEntropy](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62aa6f0..0x62ab6bc` | placed zstd-sys C build | 4,044/4,044 (100.00%) |
-| [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: ZDICT_finalizeDictionary](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x62ab6d0..0x62abcc5` | published-crate rebuild | 1,485/1,525 (97.38%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 ZDICT_finalizeDictionary](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x62ab6d0..0x62abcc5` | placed zstd-sys C build | 1,525/1,525 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZDICT_trainFromBuffer](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62abcd0..0x62abd3d` | placed zstd-sys C build | 109/109 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 FSE_readNCount](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62adf60..0x62ae271` | placed zstd-sys C build | 785/785 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 FSE_buildDTable](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62ae280..0x62ae427` | placed zstd-sys C build | 423/423 (100.00%) |
@@ -13297,7 +13297,7 @@ Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a comp
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_copySequencesToSeqStoreExplicitBlockDelim](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x620eff0..0x620f6ce` | placed zstd-sys C build | 1,758/1,758 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_buildSeqStore](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x620f6d0..0x620fc53` | placed zstd-sys C build | 1,411/1,411 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_loadDictionaryContent](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x620fc60..0x621000d` | placed zstd-sys C build | 941/941 (100.00%) |
-| [zstd-sys (2.0.13+zstd.1.5.6) ZSTD_resetCCtx_internal](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6210360..0x621177f` | published-crate rebuild | 5,075/5,151 (98.52%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_resetCCtx_internal](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x6210360..0x621177f` | placed zstd-sys C build | 5,151/5,151 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_cParam_getBounds](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62117e0..0x62119d9` | placed zstd-sys C build | 505/505 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_cParam_withinBounds](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62119e0..0x6211a08` | placed zstd-sys C build | 40/40 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_CCtxParams_setParameter](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x6211a10..0x621200c` | placed zstd-sys C build | 1,532/1,532 (100.00%) |
@@ -13312,7 +13312,7 @@ Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a comp
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_compressBlock, ZSTD_compressBlock_deprecated](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x6215ce0..0x6215f71` | placed zstd-sys C build | 657/657 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_compressBegin_internal](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x6216490..0x6216e7a` | placed zstd-sys C build | 2,538/2,538 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_compressBegin_usingCDict_internal](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x6216e80..0x62170c9` | placed zstd-sys C build | 585/585 (100.00%) |
-| [zstd-sys (2.0.13+zstd.1.5.6) ZSTD_initCDict_internal](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x62170d0..0x62175c4` | published-crate rebuild | 1,235/1,268 (97.40%) |
+| [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_initCDict_internal](../research/work-items/RE-002-node115-zstd-tail-link/linked-comparison.json) | `0x62170d0..0x62175c4` | placed zstd-sys C build | 1,268/1,268 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_compressEnd_public](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x62175d0..0x6217d7a` | placed zstd-sys C build | 1,962/1,962 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_compressStream_generic](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x6217d80..0x6218509` | placed zstd-sys C build | 1,929/1,929 (100.00%) |
 | [zstd-sys 2.0.13+zstd.1.5.6 ZSTD_compress_usingDict](../research/work-items/RE-002-node115-zstd-source-link/linked-comparison.json) | `0x6218510..0x6218797` | placed zstd-sys C build | 647/647 (100.00%) |
@@ -58085,10 +58085,10 @@ Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a comp
 | [revm-precompile () _ZN15revm_precompile6modexp16osaka_precompile17h449ce3daed750c03E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c3b800..0x5c3b892` | published-crate rebuild | 140/146 (95.89%) |
 | [std () _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hcff3ea5de9b370f3E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c3cc20..0x5c3cc6a` | published-crate rebuild | 62/74 (83.78%) |
 | [std () _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hcff3ea5de9b370f3E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c3cd00..0x5c3cd4a` | published-crate rebuild | 62/74 (83.78%) |
-| [secp256k1-sys () rustsecp256k1_v0_11_default_error_callback_fn](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c4e3c0..0x5c4e438` | published-crate rebuild | 97/120 (80.83%) |
-| [secp256k1-sys () rustsecp256k1_v0_11_default_error_callback_fn](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c4e440..0x5c4e4b8` | published-crate rebuild | 97/120 (80.83%) |
-| [secp256k1-sys () rustsecp256k1_v0_11_default_error_callback_fn](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c4e4e0..0x5c4e558` | published-crate rebuild | 97/120 (80.83%) |
-| [secp256k1-sys () rustsecp256k1_v0_11_default_error_callback_fn](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c4e560..0x5c4e5d8` | published-crate rebuild | 97/120 (80.83%) |
+| [secp256k1-sys 0.10.0 rustsecp256k1_v0_10_0_default_error_callback_fn](../research/work-items/RE-002-node115-secp-rust-callbacks/linked-comparison.json) | `0x5c4e3c0..0x5c4e438` | placed Rust secp256k1-sys build | 120/120 (100.00%) |
+| [secp256k1-sys 0.10.0 rustsecp256k1_v0_10_0_default_illegal_callback_fn](../research/work-items/RE-002-node115-secp-rust-callbacks/linked-comparison.json) | `0x5c4e440..0x5c4e4b8` | placed Rust secp256k1-sys build | 120/120 (100.00%) |
+| [secp256k1-sys 0.11.0 rustsecp256k1_v0_11_default_error_callback_fn](../research/work-items/RE-002-node115-secp-rust-callbacks/linked-comparison.json) | `0x5c4e4e0..0x5c4e558` | placed Rust secp256k1-sys build | 120/120 (100.00%) |
+| [secp256k1-sys 0.11.0 rustsecp256k1_v0_11_default_illegal_callback_fn](../research/work-items/RE-002-node115-secp-rust-callbacks/linked-comparison.json) | `0x5c4e560..0x5c4e5d8` | placed Rust secp256k1-sys build | 120/120 (100.00%) |
 | [alloc () _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$14grow_amortized17h7a36dd50de222223E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c5f360..0x5c5f3d1` | published-crate rebuild | 109/113 (96.46%) |
 | [alloc () _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h7de5d233018a12e6E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c66f70..0x5c66fdc` | published-crate rebuild | 102/108 (94.44%) |
 | [alloc () _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h85f011125ce17a50E](../research/work-items/RE-002-node115-revm-alloy-wave18-census/census.json) | `0x5c66fe0..0x5c6704f` | published-crate rebuild | 101/111 (90.99%) |
@@ -58274,14 +58274,16 @@ Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a comp
 | [base launch I/O diagnostic](../research/work-items/RE-001-node115-foundation-io-diagnostics/comparisons.json) | `0x1565ec0..0x1565f38` | first-party clean-room rebuild | 86/120 (71.67%) |
 | [held lock enabled probe](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x154cd10..0x154ce3b` | first-party clean-room rebuild | 258/299 (86.29%) |
 | [held lock supplied key probe](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x15d3ff0..0x15d40e4` | first-party clean-room rebuild | 224/244 (91.80%) |
-| [held lock key callback](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x154d330..0x154d383` | compiled standard-library TLS expansion | 70/83 (84.34%) |
-| [held lock borrow panic](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x1680ba0..0x1680bcf` | pinned Rust sysroot object | 35/47 (74.47%) |
-| [held lock access panic](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x5c9d1c0..0x5c9d1ef` | pinned Rust sysroot object | 37/47 (78.72%) |
-| [held lock borrow display](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x168a550..0x168a565` | pinned Rust sysroot object | 13/21 (61.90%) |
+| [held lock key callback](../research/work-items/RE-002-node115-held-helper-link/linked-comparison.json) | `0x154d330..0x154d383` | placed Rust std and core build | 83/83 (100.00%) |
+| [held lock borrow panic](../research/work-items/RE-002-node115-held-helper-link/linked-comparison.json) | `0x1680ba0..0x1680bcf` | placed Rust std and core build | 47/47 (100.00%) |
+| [held lock access panic](../research/work-items/RE-002-node115-held-helper-link/linked-comparison.json) | `0x5c9d1c0..0x5c9d1ef` | placed Rust std and core build | 47/47 (100.00%) |
+| [held lock borrow display](../research/work-items/RE-002-node115-held-helper-link/linked-comparison.json) | `0x168a550..0x168a565` | placed Rust std and core build | 21/21 (100.00%) |
 | [secp256k1-sys rustsecp256k1_v0_10_0_scalar_get_b32](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x631dce0..0x631dd0b` | linked secp256k1-sys C build | 43/43 (100.00%) |
 | [secp256k1-sys rustsecp256k1_v0_10_0_context_preallocated_clone_size](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x632b340..0x632b372` | linked secp256k1-sys C build | 50/50 (100.00%) |
 | [secp256k1-sys rustsecp256k1_v0_11_scalar_get_b32](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x632c7e0..0x632c80b` | linked secp256k1-sys C build | 43/43 (100.00%) |
 | [secp256k1-sys rustsecp256k1_v0_11_context_preallocated_clone_size](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x6339a10..0x6339a42` | linked secp256k1-sys C build | 50/50 (100.00%) |
 | [libbzip2 1.0.8 BZ2_bsInitWrite](../research/work-items/RE-002-node115-bzip2-c-link/linked-comparison.json) | `0x630e450..0x630e460` | linked libbzip2 C build | 16/16 (100.00%) |
+| [secp256k1-sys 0.10.0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hcb9d902b8341e41eE](../research/work-items/RE-002-node115-secp-rust-callbacks/linked-comparison.json) | `0x5c4e3a0..0x5c4e3b3` | placed Rust secp256k1-sys build | 19/19 (100.00%) |
+| [secp256k1-sys 0.11.0 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hcb9d902b8341e41eE](../research/work-items/RE-002-node115-secp-rust-callbacks/linked-comparison.json) | `0x5c4e4c0..0x5c4e4d3` | placed Rust secp256k1-sys build | 19/19 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
