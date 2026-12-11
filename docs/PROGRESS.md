@@ -43,27 +43,19 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | Target | Dependency | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,769/2,874 (96.35%) | 5/13 (38.46%) | 13/13 (100.00%) |
-| node115 | native-libraries | 6,597,857/7,056,334 (93.50%) | 617/9,346 (6.60%) | 9,346/9,346 (100.00%) |
+| node115 | native-libraries | 6,598,603/7,056,334 (93.51%) | 629/9,346 (6.73%) | 9,346/9,346 (100.00%) |
 | node115 | rust-alloc | 1,716,804/1,833,480 (93.64%) | 37/3,300 (1.12%) | 3,300/3,300 (100.00%) |
 | node115 | rust-core | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
 | node115 | rust-std | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
+| node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 8,182,188/9,147,390 (89.45%) | 342/37,131 (0.92%) | 37,131/37,131 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-### Unmatched candidates with different extents
-
-Both complete source and target extents are authenticated. These candidates have no aligned-byte comparison and contribute no byte-equality credit or aligned-window denominator. Their full hashes, bounds and evidence remain in the byte registry and generated records.
-
-| Target / candidate | Attribution | Target bytes | Source bytes | Result |
-| --- | --- | ---: | ---: | --- |
-| node115: socket2 internal keepalive at 0x5c68520 (unequal source extent) | socket2 | 227 | 418 | Unmatched; no aligned-byte comparison |
-| node115: socket2 internal keepalive at 0x5c68610 (unequal source extent) | socket2 | 227 | 418 | Unmatched; no aligned-byte comparison |
-
 ## Full target coverage
 
-Compared .text: 22,324,194/83,719,936 bytes (26.66533%). Raw-equal positions: 20,565,675/83,719,936 (24.56485%). Whole ELF reproduced: no.
+Compared .text: 22,324,648/83,719,936 bytes (26.66587%). Raw-equal positions: 20,566,875/83,719,936 (24.56628%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,108 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77,6 +69,8 @@ Of 135,313 node #115 unwind-index entries, 58,108 start at the address of a comp
 | [Zstandard HUF B](../research/work-items/RE-002-node115-dependency-windows/zstd-REPORT.json) | `0x62e4b7d..0x62e5072` | licensed-assembly build | 1,269/1,269 (100.00%) |
 | [DebugStruct field](../research/work-items/RE-014-node115-field-adapter-drift/observed/records.json) | `0x167d950..0x167dad6` | published-artifact | 355/390 (91.03%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
+| [socket2 internal keepalive at 0x5c68520 (0.4.10 and 0.5.7 release candidates)](../research/work-items/RE-002-node115-public-rust-dependency-recovery/comparison.json) | `0x5c68520..0x5c68603` | placed licensed Rust build | 227/227 (100.00%) |
+| [socket2 internal keepalive at 0x5c68610 (0.4.10 and 0.5.7 release candidates)](../research/work-items/RE-002-node115-public-rust-dependency-recovery/comparison.json) | `0x5c68610..0x5c686f3` | placed licensed Rust build | 227/227 (100.00%) |
 | [rustc 1.95.0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalEBa_](../research/work-items/RE-002-node115-std-census/census.json) | `0x141c980..0x141c9f2` | published-artifact | 104/114 (91.23%) |
 | [rustc 1.95.0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char](../research/work-items/RE-002-node115-std-census/census.json) | `0x141e7e0..0x141e8e7` | published-artifact | 259/263 (98.48%) |
 | [rustc 1.95.0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str](../research/work-items/RE-002-node115-std-census/census.json) | `0x141e8f0..0x141e951` | published-artifact | 89/97 (91.75%) |
@@ -13431,21 +13425,21 @@ Of 135,313 node #115 unwind-index entries, 58,108 start at the address of a comp
 | [secp256k1-sys (0.10.0,0.11.0) rustsecp256k1_v0_10_0_ecdsa_sig_recover (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x63374e0..0x63377bf` | published-crate rebuild | 676/735 (91.97%) |
 | [secp256k1-sys (0.10.0,0.11.0) rustsecp256k1_v0_10_0_context_preallocated_create (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6339a50..0x6339acd` | published-crate rebuild | 103/125 (82.40%) |
 | [secp256k1-sys (0.10.0,0.11.0) rustsecp256k1_v0_10_0_ecdsa_recoverable_signature_parse_compact (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6339d40..0x6339e90` | published-crate rebuild | 313/336 (93.15%) |
-| [sha3-asm (0.1.9) __KeccakF1600](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633a000..0x633a2d8` | published-crate rebuild | 728/728 (100.00%) |
-| [sha3-asm (0.1.9) KeccakF1600](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633a2e0..0x633a363` | published-crate rebuild | 131/131 (100.00%) |
-| [sha3-asm (0.1.9) KECCAK_ASM_SHA3_absorb](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633a380..0x633a460` | published-crate rebuild | 224/224 (100.00%) |
-| [sha3-asm (0.1.9) KECCAK_ASM_SHA3_squeeze](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633a460..0x633a4d2` | published-crate rebuild | 110/114 (96.49%) |
-| [blake3 (1.8.5) blake3_hash_many_sse2](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633a680..0x633d0c0` | published native assembly rebuild | 10,717/10,816 (99.08%) |
-| [blake3 (1.8.5) blake3_compress_in_place_sse2](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633d0c0..0x633d2c0` | published native assembly rebuild | 492/512 (96.09%) |
-| [blake3 (1.8.5) blake3_compress_xof_sse2](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633d2c0..0x633d4d8` | published native assembly rebuild | 516/536 (96.27%) |
-| [blake3 (1.8.5) blake3_hash_many_sse41](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633d500..0x633fac0` | published native assembly rebuild | 9,473/9,664 (98.02%) |
-| [blake3 (1.8.5) blake3_compress_in_place_sse41](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633fac0..0x633fc80` | published native assembly rebuild | 436/448 (97.32%) |
-| [blake3 (1.8.5) blake3_compress_xof_sse41](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633fc80..0x633fe5d` | published native assembly rebuild | 465/477 (97.48%) |
-| [blake3 (1.8.5) blake3_hash_many_avx2](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x633fe80..0x634240c` | published native assembly rebuild | 9,396/9,612 (97.75%) |
-| [blake3 (1.8.5) blake3_hash_many_avx512](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6342440..0x6345bc0` | published native assembly rebuild | 14,108/14,208 (99.30%) |
-| [blake3 (1.8.5) blake3_compress_in_place_avx512](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6345bc0..0x6345d40` | published native assembly rebuild | 380/384 (98.96%) |
-| [blake3 (1.8.5) blake3_compress_xof_avx512](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6345d40..0x6345f00` | published native assembly rebuild | 444/448 (99.11%) |
-| [blake3 (1.8.5) blake3_xof_many_avx512](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6345f00..0x634935a` | published native assembly rebuild | 13,338/13,402 (99.52%) |
+| [sha3-asm (0.1.9) __KeccakF1600](../research/work-items/RE-002-node115-keccak-native-link/linked-comparison.json) | `0x633a000..0x633a2d8` | linked native assembly rebuild | 728/728 (100.00%) |
+| [sha3-asm (0.1.9) KeccakF1600](../research/work-items/RE-002-node115-keccak-native-link/linked-comparison.json) | `0x633a2e0..0x633a363` | linked native assembly rebuild | 131/131 (100.00%) |
+| [sha3-asm (0.1.9) KECCAK_ASM_SHA3_absorb](../research/work-items/RE-002-node115-keccak-native-link/linked-comparison.json) | `0x633a380..0x633a460` | linked native assembly rebuild | 224/224 (100.00%) |
+| [sha3-asm (0.1.9) KECCAK_ASM_SHA3_squeeze](../research/work-items/RE-002-node115-keccak-native-link/linked-comparison.json) | `0x633a460..0x633a4d2` | linked native assembly rebuild | 114/114 (100.00%) |
+| [blake3 (1.8.5) blake3_hash_many_sse2](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x633a680..0x633d0c0` | linked native assembly rebuild | 10,816/10,816 (100.00%) |
+| [blake3 (1.8.5) blake3_compress_in_place_sse2](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x633d0c0..0x633d2c0` | linked native assembly rebuild | 512/512 (100.00%) |
+| [blake3 (1.8.5) blake3_compress_xof_sse2](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x633d2c0..0x633d4d8` | linked native assembly rebuild | 536/536 (100.00%) |
+| [blake3 (1.8.5) blake3_hash_many_sse41](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x633d500..0x633fac0` | linked native assembly rebuild | 9,664/9,664 (100.00%) |
+| [blake3 (1.8.5) blake3_compress_in_place_sse41](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x633fac0..0x633fc80` | linked native assembly rebuild | 448/448 (100.00%) |
+| [blake3 (1.8.5) blake3_compress_xof_sse41](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x633fc80..0x633fe5d` | linked native assembly rebuild | 477/477 (100.00%) |
+| [blake3 (1.8.5) blake3_hash_many_avx2](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x633fe80..0x634240c` | linked native assembly rebuild | 9,612/9,612 (100.00%) |
+| [blake3 (1.8.5) blake3_hash_many_avx512](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x6342440..0x6345bc0` | linked native assembly rebuild | 14,208/14,208 (100.00%) |
+| [blake3 (1.8.5) blake3_compress_in_place_avx512](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x6345bc0..0x6345d40` | linked native assembly rebuild | 384/384 (100.00%) |
+| [blake3 (1.8.5) blake3_compress_xof_avx512](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x6345d40..0x6345f00` | linked native assembly rebuild | 448/448 (100.00%) |
+| [blake3 (1.8.5) blake3_xof_many_avx512](../research/work-items/RE-002-node115-native-dependency-recovery/linked-comparison.json) | `0x6345f00..0x634935a` | linked native assembly rebuild | 13,402/13,402 (100.00%) |
 | [tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) malloc_conf_error](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x63493c0..0x63493fc` | published-crate rebuild | 43/60 (71.67%) |
 | [tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) sz_size2index_compute.part.0](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6349510..0x6349552` | published-crate rebuild | 66/66 (100.00%) |
 | [tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) malloc_conf_error.constprop.0](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6349560..0x63495a5` | published-crate rebuild | 49/69 (71.01%) |

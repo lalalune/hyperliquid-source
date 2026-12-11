@@ -63,7 +63,14 @@ def registry_checks(registry, expected, authority):
     rows = [r for r in registry['windows'] if r['id'].startswith('node115-socket2-keepalive-')]
     need(len(rows) == 2, 'two unique keepalive registry entries')
     need({r['start'] for r in rows} == set(static.CALLERS), 'registry target starts')
-    for row in rows:
+    for canonical in rows:
+        # A later optimized source build can supersede the opt0 comparison.
+        # Authenticate the retained negative against the same target interval.
+        row = canonical.get('prior_candidate', canonical)
+        need(all(canonical[k] == row[k] for k in
+                 ('id', 'target', 'component', 'dependency', 'start', 'end',
+                  'target_body_sha256', 'version_assignment_proved')),
+             'prior candidate belongs to another target or version assignment')
         start = row['start']
         body = next(b for b in authority['bodies'] if int(b['start'], 16) == start)
         need(row['id'] == f'node115-socket2-keepalive-{start:x}' and
@@ -101,6 +108,10 @@ def registry_checks(registry, expected, authority):
 def check_inventory(root, packet, manifest):
     prefix=packet.relative_to(root).as_posix()+'/'
     external={'tools/keepalive_source115.py','tests/test_keepalive_source115.py','tools/byte_progress.py'}
+    expected_directories = {'static', 'comparison'}
+    if prefix + 'tools/byte_progress.py' in manifest:
+        external.remove('tools/byte_progress.py')
+        expected_directories.add('tools')
     need({n for n in manifest if not n.startswith(prefix)}==external,'manifest external inventory')
     expected={n[len(prefix):] for n in manifest if n.startswith(prefix)}|{'MANIFEST.sha256'}
     files=set();directories=set()
@@ -111,7 +122,7 @@ def check_inventory(root, packet, manifest):
         name=path.relative_to(packet).as_posix()
         if stat.S_ISDIR(mode):directories.add(name)
         else:need(stat.S_ISREG(mode),'nonregular packet entry');files.add(name)
-    need(files==expected and directories=={'static','comparison'},'closed packet inventory')
+    need(files==expected and directories==expected_directories,'closed packet inventory')
     for name in manifest:
         path=root/name
         need(not path.is_symlink() and path.is_file(),'manifest regular file')
