@@ -164,8 +164,22 @@ def refresh_ownership(root=ROOT):
     for number in sorted(pulls, key=int):
         raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}"], text=True)
         pull = json.loads(raw)
-        reviews_raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}/reviews?per_page=100"], text=True)
-        reviews = json.loads(reviews_raw)
+        # The reviews endpoint caps a page at 100 entries; a prior-attempt
+        # PR with more reviews would otherwise lose its latest current-head
+        # decision and be reported with a stale review state.
+        reviews = []
+        page = 1
+        while True:
+            suffix = "?per_page=100" if page == 1 else f"?per_page=100&page={page}"
+            reviews_raw = subprocess.check_output(
+                ["gh", "api", f"repos/{REPO}/pulls/{number}/reviews{suffix}"], text=True)
+            batch = json.loads(reviews_raw)
+            if not isinstance(batch, list):
+                raise ValueError(f"Unexpected reviews response for pull request {number}")
+            reviews.extend(batch)
+            if len(batch) < 100:
+                break
+            page += 1
         latest_by_reviewer = {}
         for review in reviews:
             if review.get("commit_id") == pull["head"]["sha"]:
