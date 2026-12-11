@@ -31,10 +31,10 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
 | Target .text bytes compared | 22,349,805/83,719,936 | 26.69592% |
-| Target .text bytes raw-equal | 20,591,811/83,719,936 | 24.59607% |
+| Target .text bytes raw-equal | 20,990,044/83,719,936 | 25.07174% |
 | Target .text bytes relocation-qualified | 22,349,805/83,719,936 | 26.69592% |
 | Whole-ELF bytes compared | 22,349,805/105,896,032 | 21.10542% |
-| Whole-ELF bytes raw-equal | 20,591,811/105,896,032 | 19.44531% |
+| Whole-ELF bytes raw-equal | 20,990,044/105,896,032 | 19.82137% |
 | First-party .text bytes compared | 1,270,090/83,719,936 | 1.51707% |
 | Indexed unwind starts with a comparison window at the same address | 58,194/135,313 | 43.00695% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
@@ -95,14 +95,14 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 26.69592% | 20,591,811/22,349,805 (92.13%) | 1,324/58,207 (2.27%) | 58,207/58,207 (100.00%) |
+| **Node #115 total** | 26.69592% | 20,990,044/22,349,805 (93.92%) | 22,376/58,207 (38.44%) | 58,207/58,207 (100.00%) |
 | compiler-builtins | 0.00346% | 2,900/2,900 (100.00%) | 16/16 (100.00%) | 16/16 (100.00%) |
 | native-libraries | 8.42861% | 6,599,859/7,056,429 (93.53%) | 679/9,349 (7.26%) | 9,349/9,349 (100.00%) |
 | rust-alloc | 2.19657% | 1,721,976/1,838,964 (93.64%) | 41/3,318 (1.24%) | 3,318/3,318 (100.00%) |
 | rust-core | 3.17502% | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
 | rust-std | 0.44558% | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 10.92618% | 8,182,188/9,147,390 (89.45%) | 342/37,131 (0.92%) | 37,131/37,131 (100.00%) |
+| vendored-crates | 10.92618% | 8,580,421/9,147,390 (93.80%) | 21,394/37,131 (57.62%) | 37,131/37,131 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 Compared code: **22,349,805/83,719,936 .text bytes (26.69592%)**.
