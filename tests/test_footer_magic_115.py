@@ -22,6 +22,18 @@ def test_encode_block_handle_varint_pair():
     assert encode_block_handle(0xFFFFFFFF, 1) == b"\xff\xff\xff\xff\x0f\x01"
 
 
+def test_encode_block_handle_rejects_out_of_varint64_range():
+    # A negative field would shift arithmetically forever (-1 >> 7
+    # stays -1) and hang; a field above u64 encodes bits the varint64
+    # decoder drops. Both must raise instead.
+    for pair in ((-1, 0), (0, -5), (1 << 64, 0), (0, 1 << 64)):
+        try:
+            encode_block_handle(*pair)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (pair,))
+
+
 def test_build_legacy_form_layout_and_length():
     footer = build_footer(0, 0, BLOCK_CURRENT, (0x1000, 0x200), (0x3000, 0x40))
     assert len(footer) == 48
