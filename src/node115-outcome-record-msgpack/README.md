@@ -9,7 +9,7 @@ separately written rule list.
 
 The value encoder preserves the observed field order, named/compact marker,
 three copy-family key conditions, smallest unsigned MessagePack encoding, and
-two-string array fields. It excludes the outer set header/iterator, allocator
+two-string array fields. The single-record API excludes the outer set header/iterator, allocator
 and reserve behavior, and writer failure paths. Strings at or above 65,536
 bytes are rejected by this host API because that range was not covered by the
 packet's generated cases; this is not a claim about native rejection behavior.
@@ -24,3 +24,5 @@ Build and test with Rust 1.95.0:
 ```sh
 cargo test --offline --locked --manifest-path src/node115-outcome-record-msgpack/Cargo.toml
 ```
+
+The [direct set writer](../../research/work-items/RE-015-node115-direct-outcome-set/README.md) accepts ordered rows in the two ordinary layouts. It emits the outer count and complete records. Physical tree traversal and the buffered overflow path remain outside this API.
