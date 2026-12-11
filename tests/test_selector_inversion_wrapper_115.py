@@ -83,6 +83,24 @@ def test_wrapping_subtractions_and_object_add():
     check("wrapped case still inverts", result == 0)
 
 
+def test_record_first_fields_read_at_qword_width():
+    # Record fields are copied qwords: f20/f40 read at their low
+    # 64 bits, like the wrapping f28/f48 subtractions beside them.
+    oracle = Capture(0)
+    selector_inversion_wrapper(
+        5, oracle, link=0x5000,
+        source=((1 << 64) + 0x1000, 0x2008, (1 << 64) + 0x3000, 0x4008))
+    _obj, _index, rec1, rec2 = oracle.calls[0]
+    check("wide f20 reads at qword width", rec1 == (0x1000, 0x2000))
+    check("wide f40 reads at qword width", rec2 == (0x3000, 0x4000))
+    oracle = Capture(0)
+    selector_inversion_wrapper(
+        5, oracle, link=0x5000, source=(-1, 8, -2, 8))
+    _obj, _index, rec1, rec2 = oracle.calls[0]
+    check("negative f20 reads at qword width", rec1 == (MASK64, 0))
+    check("negative f40 reads at qword width", rec2 == (MASK64 - 1, 0))
+
+
 def test_signed_index_passed_to_selector():
     oracle = Capture(0)
     selector_inversion_wrapper(0xFFFFFFFF, oracle, link=0x1000,
@@ -126,6 +144,7 @@ def main():
     test_inversion_both_ways()
     test_record_construction_and_selector_object()
     test_wrapping_subtractions_and_object_add()
+    test_record_first_fields_read_at_qword_width()
     test_signed_index_passed_to_selector()
     test_nonzero_index_requires_inputs()
     test_packet_sanity()

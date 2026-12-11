@@ -74,6 +74,6 @@ def selector_inversion_wrapper(index, selector, link=None, source=None):
         raise ValueError("nonzero index requires link and source")
     f20, f28, f40, f48 = source
     selector_obj = _wrap64(link + 0x40)
-    rec1 = (f20, _wrap64(f28 - 8))
-    rec2 = (f40, _wrap64(f48 - 8))
+    rec1 = (_wrap64(f20), _wrap64(f28 - 8))
+    rec2 = (_wrap64(f40), _wrap64(f48 - 8))
     return selector(selector_obj, _signed32(index32), rec1, rec2) ^ 1
