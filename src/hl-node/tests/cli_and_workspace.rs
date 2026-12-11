@@ -168,7 +168,10 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
 
     let ver = Command::new(bin).arg("--version").output().unwrap();
     assert!(ver.status.success());
-    assert_eq!(String::from_utf8_lossy(&ver.stdout).trim(), "hl-node 0.1.0");
+    assert_eq!(
+        String::from_utf8_lossy(&ver.stdout).trim(),
+        format!("hl-node {}", node_runtime::cli::NODE115_BUILD_STAMP)
+    );
 
     let dry = Command::new(bin)
         .args([

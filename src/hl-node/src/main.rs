@@ -8,6 +8,7 @@ use hl_node::cli::{
 };
 use hl_node::engine::NodeEngine;
 use hl_node::wiring::workspace_health;
+use node_runtime::cli::{NODE115_BUILD_STAMP, PROGRAM_NAME};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -21,7 +22,11 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(CliAction::Version) => {
-            println!("hl-node {}", hl_node::cli::VERSION);
+            println!("{PROGRAM_NAME} {NODE115_BUILD_STAMP}");
+            ExitCode::SUCCESS
+        }
+        Ok(CliAction::CommandVersion(sub)) => {
+            println!("{PROGRAM_NAME}-{} {}", sub.as_str(), hl_node::cli::VERSION);
             ExitCode::SUCCESS
         }
         Ok(CliAction::Command(cmd)) => {
