@@ -145,6 +145,54 @@ def test_packet_records_digest():
         "0x5d8bd5c", "0x5e4bfca", "0x5e4c2d5"]
 
 
+def test_value_field_is_native_qword():
+    # The value callee is `mov 0xc38(%rdi),%rax`: a 64-bit load, so
+    # bits above bit 63 (or a negative Python int) cannot survive.
+    # 2**64 reads back as 0 and is skipped like any zero result.
+    assert scan([KeyRecord(1 << 64, 1), KeyRecord(5, 2)], None) == 5
+    assert scan([KeyRecord((1 << 64) + 3, 1), KeyRecord(7, 2)],
+                None) == 3
+    # -1 is the all-ones qword, the largest unsigned value, not a
+    # negative minimum.
+    assert scan([KeyRecord(-1, 1), KeyRecord(7, 2)], None) == 7
+    assert scan([KeyRecord(-1, 1)], None) == (1 << 64) - 1
+
+
+def test_hash_divisor_and_key_are_native_qwords():
+    # Bucket count is `mov 0x8(%rbp),%r8` feeding a 64-bit `div %r8`:
+    # 2**64 reads back as 0, which faults like any zero divisor.
+    node = KeyRecord(3, 6)
+    try:
+        scan([node], HashQuery(1 << 64, [None] * 7))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected a fault for divisor 2**64")
+    # The divided key is the 64-bit pointer value: 2**64 + 6 hashes
+    # as 6, so with divisor 3 it lands in bucket 0 and matches.
+    wide = KeyRecord(3, (1 << 64) + 6)
+    buckets = [HashBucket(ChainEntry(wide)), None, None]
+    assert scan([wide], HashQuery(3, buckets)) == 0
+    # The later-entry bucket re-check divides the same native key:
+    # (2**64 + 10) hashes as 10, bucket 1 with divisor 3, so the
+    # chain hit behind a bucket-1 first entry still counts.
+    chained = KeyRecord(3, (1 << 64) + 10)
+    first = KeyRecord(0, 4)  # 4 % 3 == 1, same bucket
+    buckets = [None, HashBucket(ChainEntry(first, ChainEntry(chained))),
+               None]
+    assert scan([chained], HashQuery(3, buckets)) == 0
+
+
+def test_caller_fields_are_native_qwords():
+    # field948 is `mov 0x948(%rdi),%rbp` and the +0x8e8 record value
+    # comes from the same qword callee: both are 64-bit loads.
+    assert caller_min(False, 1 << 64, [], 7) == 0
+    assert caller_min(False, (1 << 64) + 42, [], 7) == 42
+    # A record value of 2**64 reads as 0 and leaves the candidate.
+    assert caller_min(True, 9, [KeyRecord(5, 1)], 1 << 64) == 5
+    # -1 as the record value is the largest qword, never below 9.
+    assert caller_min(True, 9, [], -1) == 9
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
