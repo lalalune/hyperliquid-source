@@ -121,7 +121,7 @@ def pair_index(member90_ptr, table18_base):
 
 def thunk_guard(options_35, host_a60):
     """The 0x5f0b050 guard: member only when both bytes are zero."""
-    return options_35 == 0 and host_a60 == 0
+    return (options_35 & 0xFF) == 0 and (host_a60 & 0xFF) == 0
 
 
 def move_record(dst, src):
@@ -186,13 +186,13 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
                 res.events.append("string_replaced")
         elif transform_result is not None:
             res.events.append("max_unchanged")
-    out81 = 1 if r9_first_byte == 6 else 0
+    out81 = 1 if (r9_first_byte & 0xFF) == 6 else 0
     probe_len = probe_length(range_start, range_end, holder_adj)
     hit = None
     driver_called = False
     if probe_table is None:
         driver_called = True
-    elif raw_mode:
+    elif raw_mode & 0xFF:
         hash32 = hash_fn(range_start, probe_len, SEED)
         hit = probe_check(probe_table["words"], probe_table["count"],
                           probe_table["rounds"], hash32)
@@ -233,7 +233,7 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
 
 def install_status(res, r9_first_byte):
     """The status-6 install: skipped when the first byte is already 2."""
-    if r9_first_byte == 2:
+    if (r9_first_byte & 0xFF) == 2:
         res.events.append("status_skip_byte2")
         return
     res.status = (b"\x06\x00\x00\x00\x00\x00", None)
