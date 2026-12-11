@@ -22,6 +22,8 @@ pub use node115_block_handle_codec::{
     BAD_BLOCK_HANDLE, BlockHandle, DecodeStatus, InputSlice, decode_into, decode_varint64, encode,
     encode_varint64,
 };
+pub mod wal_batch;
+
 pub use node115_owned_db_open::{
     BLOCK_SIZE, COMPANION_BYTES, DEFAULT_CACHE_BUDGET, ERROR_NICHE, OPTIONS_FLAG,
     result_word_is_error_niche,
