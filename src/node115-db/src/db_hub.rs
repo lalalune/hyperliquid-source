@@ -6,6 +6,7 @@
 //! - `0x3d4c7c0..0x3d4d420`, `0x57c58d0..0x57c6530` (`db_hub.rs:51:18`: 29-kind 3-shard routing + `.data.rel.ro 0x6479df0`)
 //! - `0x1692ca0..0x1692fe9` (`db_hub.rs:62/66/68`)
 
+pub mod snapshot_key;
 pub mod storage_scan;
 
 use std::collections::BTreeMap;

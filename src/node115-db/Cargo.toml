@@ -19,6 +19,9 @@ node115-replica-end-height = { path = "../node115-replica-end-height" }
 node115-restore-copy = { path = "../node115-owned-db-open/restore-copy" }
 node115-storage-value-decode = { path = "../node115-storage-value-decode" }
 
+[dev-dependencies]
+node115-numeric-selector = { path = "../node115-numeric-selector" }
+
 [workspace]
 
 exclude = ["vendor/snap-1.1.1", "vendor/twox-hash-2.1.5"]
