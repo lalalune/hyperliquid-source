@@ -1,4 +1,4 @@
-//! Selected strict-mode byte scanner at 0x5c56b60. Caller has consumed the
+//! Selected strict (0x5c56b60) and raw byte (0x5c56f10) scanners. Caller has consumed the
 //! opening quote. Valid cursor/storage and successful allocation are premises.
 //! Error values stop before native error allocation/position formatting.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,36 +53,62 @@ fn hex4(input: &[u8], cursor: &mut usize) -> Result<u16, Error> {
     }
     Ok(value)
 }
-fn unicode(input: &[u8], cursor: &mut usize, scratch: &mut Vec<u8>) -> Result<(), Error> {
-    let first = hex4(input, cursor)?;
-    if (0xdc00..=0xdfff).contains(&first) {
+#[derive(Clone, Copy, PartialEq)]
+enum Mode {
+    Text,
+    Bytes,
+}
+
+fn unicode(
+    input: &[u8],
+    cursor: &mut usize,
+    scratch: &mut Vec<u8>,
+    mode: Mode,
+) -> Result<(), Error> {
+    let mut unit = hex4(input, cursor)?;
+    if mode == Mode::Text && (0xdc00..=0xdfff).contains(&unit) {
         return Err(error(20));
     }
-    let cp = if (0xd800..=0xdbff).contains(&first) {
-        let Some(&slash) = input.get(*cursor) else {
-            return Err(error(4));
-        };
-        *cursor += 1;
+    while (0xd800..=0xdbff).contains(&unit) {
+        let slash = *input.get(*cursor).ok_or(error(4))?;
         if slash != b'\\' {
-            return Err(error(23));
+            if mode == Mode::Text {
+                *cursor += 1;
+                return Err(error(23));
+            }
+            break;
         }
-        let Some(&u) = input.get(*cursor) else {
+        let Some(&escape) = input.get(*cursor + 1) else {
+            *cursor += 1;
             return Err(error(4));
         };
-        *cursor += 1;
-        if u != b'u' {
-            return Err(error(23));
+        if escape != b'u' {
+            if mode == Mode::Text {
+                *cursor += 2;
+                return Err(error(23));
+            }
+            // The ordinary escape still belongs to the outer scanner.
+            break;
         }
-        let second = hex4(input, cursor)?;
-        if !(0xdc00..=0xdfff).contains(&second) {
+        *cursor += 2;
+        let next = hex4(input, cursor)?;
+        if (0xdc00..=0xdfff).contains(&next) {
+            let point = 0x10000 + (u32::from(unit - 0xd800) << 10) + u32::from(next - 0xdc00);
+            push_codepoint(scratch, point);
+            return Ok(());
+        }
+        if mode == Mode::Text {
             return Err(error(20));
         }
-        0x10000 + ((u32::from(first) - 0xd800) << 10) + (u32::from(second) - 0xdc00)
-    } else {
-        u32::from(first)
-    };
-    // Independently authored scalar encoding, checked against Rust's Unicode
-    // encoder over every Unicode scalar in tests.
+        push_codepoint(scratch, unit.into());
+        unit = next;
+    }
+    push_codepoint(scratch, unit.into());
+    Ok(())
+}
+
+// Byte mode preserves lone surrogate code units as three WTF-8 bytes.
+fn push_codepoint(scratch: &mut Vec<u8>, cp: u32) {
     if cp < 0x80 {
         scratch.push(cp as u8);
     } else if cp < 0x800 {
@@ -101,7 +127,6 @@ fn unicode(input: &[u8], cursor: &mut usize, scratch: &mut Vec<u8>) -> Result<()
             (0x80 | (cp & 63)) as u8,
         ]);
     }
-    Ok(())
 }
 /// Byte output deliberately does not assert that unescaped input is valid UTF-8.
 /// Caller scratch is retained, including its exact prefix on malformed input.
@@ -110,11 +135,30 @@ pub fn scan<'a>(
     cursor: &mut usize,
     scratch: &'a mut Vec<u8>,
 ) -> Result<Output<'a>, Error> {
+    scan_mode(input, cursor, scratch, Mode::Text)
+}
+
+/// Decode the byte-string lane after its opening quote, including raw octets
+/// and unpaired surrogate escapes. The successful cursor is past the quote.
+pub fn scan_bytes<'a>(
+    input: &'a [u8],
+    cursor: &mut usize,
+    scratch: &'a mut Vec<u8>,
+) -> Result<Output<'a>, Error> {
+    scan_mode(input, cursor, scratch, Mode::Bytes)
+}
+
+fn scan_mode<'a>(
+    input: &'a [u8],
+    cursor: &mut usize,
+    scratch: &'a mut Vec<u8>,
+    mode: Mode,
+) -> Result<Output<'a>, Error> {
     assert!(*cursor <= input.len(), "valid native cursor premise");
     loop {
         let start = *cursor;
         while let Some(&b) = input.get(*cursor) {
-            if b == b'"' || b == b'\\' || b < 0x20 {
+            if b == b'"' || b == b'\\' || (mode == Mode::Text && b < 0x20) {
                 break;
             }
             *cursor += 1;
@@ -151,7 +195,7 @@ pub fn scan<'a>(
             b'r' => 13,
             b't' => 9,
             b'u' => {
-                unicode(input, cursor, scratch)?;
+                unicode(input, cursor, scratch, mode)?;
                 continue;
             }
             _ => return Err(error(12)),
@@ -208,7 +252,7 @@ mod tests {
             };
             let mut p = 0;
             let mut out = vec![];
-            unicode(&native, &mut p, &mut out).unwrap();
+            unicode(&native, &mut p, &mut out, Mode::Text).unwrap();
             let mut expected = [0; 4];
             assert_eq!(out, ch.encode_utf8(&mut expected).as_bytes());
             assert_eq!(p, native.len());
