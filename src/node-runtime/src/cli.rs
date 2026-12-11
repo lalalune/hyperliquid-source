@@ -59,11 +59,13 @@ impl Chain {
     }
 }
 
-/// Parsed top-level `hl-node` CLI command covering all 9 subcommands observed in
-/// `.rodata 0x92aca7..0x92adc5`.
+/// Commands supported by the runtime parser, including both native run modes.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
     RunNonValidator {
+        output: OutputSettings,
+    },
+    RunValidator {
         output: OutputSettings,
     },
     TranslateAbciState {
@@ -138,9 +140,18 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let (flags, values) = parse_flags(&rest)?;
 
     let command = match subcmd {
-        "run-non-validator" => {
+        "run-non-validator" | "run-validator" => {
+            if let Some(flag) = ["serve-evm-rpc", "serve-eth-rpc"]
+                .into_iter()
+                .find(|flag| values.contains_key(*flag))
+            {
+                return Err(NodeError::Cli(format!("--{flag} does not take a value")));
+            }
             let output = OutputSettings::read(
-                |name| flags.contains_key(name),
+                |name| {
+                    flags.contains_key(name)
+                        || (name == "serve-evm-rpc" && flags.contains_key("serve-eth-rpc"))
+                },
                 |name| {
                     values
                         .get(name)
@@ -149,7 +160,11 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
                 },
             )
             .map_err(|e| NodeError::Cli(format!("invalid output settings: {e:?}")))?;
-            Command::RunNonValidator { output }
+            if subcmd == "run-validator" {
+                Command::RunValidator { output }
+            } else {
+                Command::RunNonValidator { output }
+            }
         }
         "translate-abci-state" => Command::TranslateAbciState {
             in_fln: require_val(&values, "in-fln")?,
