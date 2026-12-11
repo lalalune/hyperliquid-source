@@ -169,6 +169,11 @@ def test_allocator_return():
 def test_destroyer_skips():
     assert destroyer_skips(NOOP_DTOR) is True
     assert destroyer_skips(0x5D8B3B0) is False
+    # Slot 0 is loaded and compared as a qword (%rax at
+    # 0x606fd5e/0x606fd61): bits above bit 63 never reach the cmp.
+    assert destroyer_skips(2**64 + NOOP_DTOR) is True
+    assert destroyer_skips(NOOP_DTOR - 2**64) is True
+    assert destroyer_skips(2**64 + 0x5D8B3B0) is False
 
 
 def test_packet_records_digest():
