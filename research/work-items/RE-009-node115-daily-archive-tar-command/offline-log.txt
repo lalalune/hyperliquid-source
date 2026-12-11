@@ -1,0 +1,79 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Darwin arm64
+Python 3.14.7
+e1a6cc9d0d4ea8036c929ef5d640857e99dff502
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 6 FDEs; 292 authenticated instruction rows
+PASS final regular-file gate, exclusion format, prefix and shell handoffs
+tar (GNU tar) 1.35
+reference: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '7/', '7/ordinary', '7/TAR_COMPLETE.backup']
+corrected: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '7/', '7/ordinary', '7/TAR_COMPLETE.backup']
+old: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '42/TAR_COMPLETE']
+literal-quotes: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '42/TAR_COMPLETE', '7/', '7/ordinary', '7/TAR_COMPLETE.backup', '7/TAR_COMPLETE']
+bsdtar 3.5.3 - libarchive 3.7.4 zlib/1.2.12 liblzma/5.4.3 bz2lib/1.0.8
+reference: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '7/', '7/ordinary', '7/TAR_COMPLETE.backup']
+corrected: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '7/', '7/ordinary', '7/TAR_COMPLETE.backup']
+old: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '42/TAR_COMPLETE']
+literal-quotes: ['42/', '42/ordinary', '42/TAR_COMPLETE.backup', '42/TAR_COMPLETE', '7/', '7/ordinary', '7/TAR_COMPLETE.backup', '7/TAR_COMPLETE']
+RED: same test assertions via an adapter supplying the first member and the old marker directory
+running 3 tests
+test daily_evm_archive_checks_final_tar_and_excludes_nested_markers ... FAILED
+test daily_evm_archive_is_not_gated_by_a_sibling_marker ... FAILED
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+
+failures:
+
+---- daily_evm_archive_checks_final_tar_and_excludes_nested_markers stdout ----
+
+thread 'daily_evm_archive_checks_final_tar_and_excludes_nested_markers' (158352150) panicked at tests/integration.rs:1037:5:
+assertion `left == right` failed
+  left: ["-C", "<test-root>/db/checkpoint", "-cf", "<test-root>/staged.tar", "42"]
+ right: ["--exclude=**/TAR_COMPLETE", "-C", "<test-root>/db/checkpoint", "-cf", "<test-root>/staged.tar", "42", "7", "42", "18446744073709551615"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- daily_evm_archive_is_not_gated_by_a_sibling_marker stdout ----
+
+thread 'daily_evm_archive_is_not_gated_by_a_sibling_marker' (158352152) panicked at tests/integration.rs:1066:5:
+assertion failed: project_legacy_archive_command(&dir, &[7], &temporary, &final_tar).is_some()
+
+
+failures:
+    daily_evm_archive_checks_final_tar_and_excludes_nested_markers
+    daily_evm_archive_is_not_gated_by_a_sibling_marker
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.03s
+
+error: test failed, to rerun pass `--test integration`
+GREEN: corrected interface, full debug suite, targeted release suite, strict Clippy and git diff --check
++zsh:1> cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.49s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test daily_evm_archive_is_not_gated_by_a_sibling_marker ... ok
+test daily_evm_archive_checks_final_tar_and_excludes_nested_markers ... ok
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++zsh:1> cargo test --offline --locked --release --manifest-path src/node115-abci/Cargo.toml --test integration daily_evm_archive_
+    Finished `release` profile [optimized] target(s) in 16.52s
+test daily_evm_archive_is_not_gated_by_a_sibling_marker ... ok
+test daily_evm_archive_checks_final_tar_and_excludes_nested_markers ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.01s
++zsh:1> cargo clippy --offline --locked --manifest-path src/node115-abci/Cargo.toml --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.41s
++zsh:1> git diff --check

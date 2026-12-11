@@ -534,24 +534,28 @@ pub fn select_checkpoints_to_prune(mut heights: Vec<u64>, keep: usize) -> Vec<u6
     heights.into_iter().take(drop_count).collect()
 }
 
-/// Build the offline daily EVM checkpoint archive `tar -C <parent> -cf <archive> <entry>`
-/// command observed in `0x38c40f0` (`engine.rs:514`), returning `None` if `TAR_COMPLETE`
-/// already exists alongside the archive.
+/// Build the daily EVM checkpoint tar command after the selected rows and
+/// both output paths are known (node #115: `0x38c40f0`).
+///
+/// A regular final tar suppresses work. A `TAR_COMPLETE` below an input
+/// member is instead excluded from the output. Heights retain their supplied
+/// order and multiplicity. This builds a command but does not run it.
 pub fn build_daily_evm_tar_command(
-    parent_dir: &Path,
-    checkpoint_entry: &str,
-    output_tar: &Path,
-    tar_complete_dir: &Path,
+    db_home: &Path,
+    selected_heights: &[u64],
+    temporary_archive: &Path,
+    final_archive: &Path,
 ) -> Option<Command> {
-    if tar_complete_dir.join(TAR_COMPLETE_MARKER).is_file() {
+    if selected_heights.is_empty() || final_archive.is_file() {
         return None;
     }
     let mut cmd = Command::new("tar");
-    cmd.arg("-C")
-        .arg(parent_dir)
+    cmd.arg("--exclude=**/TAR_COMPLETE")
+        .arg("-C")
+        .arg(db_home.join("checkpoint"))
         .arg("-cf")
-        .arg(output_tar)
-        .arg(checkpoint_entry);
+        .arg(temporary_archive)
+        .args(selected_heights.iter().map(u64::to_string));
     Some(cmd)
 }
 
@@ -583,7 +587,7 @@ pub fn plan_daily_evm_archive_completion(
     }
 }
 
-/// Return the path of the `TAR_COMPLETE` marker for a daily archive directory.
+/// Return the `TAR_COMPLETE` member path below a supplied directory.
 pub fn tar_complete_marker_path(dir: &Path) -> PathBuf {
     dir.join(TAR_COMPLETE_MARKER)
 }
