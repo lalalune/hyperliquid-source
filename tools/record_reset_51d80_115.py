@@ -83,11 +83,11 @@ def record_reset(obj, record, build, emit, events):
     """
     if obj is None or record is None:
         raise ValueError("null object or record pointer")
-    if record["byte_0x00"] == 0:
+    if record["byte_0x00"] & 0xFF == 0:
         events.append("early-return: record gate byte zero")
         return "returned"
     events.append("read object flag 0x333")
-    if obj["flag_0x333"] != 0:
+    if obj["flag_0x333"] & 0xFF != 0:
         events.append("early-return: object flag non-zero")
         return "returned"
     temp = build("temp-slot", record)

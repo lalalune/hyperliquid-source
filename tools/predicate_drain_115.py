@@ -26,9 +26,23 @@ binary has no consistency check between the size field and the list,
 and it would fault on a dangling pointer. ``drain`` raises ValueError
 when the size field disagrees with the list length so the Python model
 always stays consistent; tests pin the guard.
+
+Native widths (packet excerpts): the payload refcount at +0x70 is a
+dword decremented in eax and tested signed (``mov 0x70(%rdx),%eax`` /
+``sub $1,%eax`` / ``mov %eax,0x70(%rdx)`` / ``test %eax,%eax`` /
+``jle`` at 0x5f13e0a..0x5f13e1a), so 0x1_00000001 decrements to 0 and
+transfers while 0x80000000 decrements to the signed-positive
+0x7fffffff and does not. The collection count is a qword compared
+unsigned against 7 (``mov (%rsi),%rax`` / ``cmp $7,%rax`` / ``ja`` at
+0x5f13e28..0x5f13e35), the subtraction target is a qword
+(``sub %rdx,(%rax)`` at 0x5f13e55), and the predicate result is
+tested as one byte (``test %al,%al`` at 0x5f14078), so a predicate
+returning 0x100 stops the drain.
 """
 
 INLINE_CAPACITY = 7  # inline path while count <= 7 (indices 0..7)
+MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 
 
 def transfer(subtract_target, collection, payload, aggregate):
@@ -39,16 +53,19 @@ def transfer(subtract_target, collection, payload, aggregate):
     collection (inline while count <= 7, overflow vector above that)
     and subtracts ``aggregate(payload)`` from the subtraction target.
     """
-    payload["refcount"] -= 1
-    if payload["refcount"] > 0:
+    refcount = (payload["refcount"] - 1) & MASK32
+    payload["refcount"] = refcount
+    if 0 < refcount < (1 << 31):  # signed-positive dword: jle not taken
         return False
-    count = collection["count"]
+    count = collection["count"] & MASK64
+    collection["count"] = count
     if count > INLINE_CAPACITY:
         collection["vector"].append(payload)
     else:
         collection["inline"].append(payload)
         collection["count"] = count + 1
-    subtract_target[0] -= aggregate(payload)
+    subtract_target[0] = (subtract_target[0]
+                          - aggregate(payload)) & MASK64
     return True
 
 
@@ -65,7 +82,7 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
     if obj["size"] != len(obj["list2"]):
         raise ValueError("size field disagrees with list length")
     popped = 0
-    while predicate(obj, predicate_arg):
+    while predicate(obj, predicate_arg) & 0xFF:
         if not obj["list2"]:
             break
         payload = obj["list2"].pop()

@@ -119,6 +119,38 @@ def test_seek_gate_perf_gating_and_timer():
     assert out[3] is None
 
 
+def test_seek_gate_perf_byte_read_at_native_width():
+    # Native gates are unsigned byte compares (cmpb $0x1 / cmpb $0x2
+    # with ja/jbe in the packet window), so only the low byte of
+    # perf_byte may decide the counters and the timer.
+    levels = [(KNOWN_FN, None), (KNOWN_FN, None),
+              (KNOWN_FN, None), (OTHER, True)]
+    # 0x100 / 0x101 read as bytes 0 / 1: no counters, no timer.
+    for perf in (0x100, 0x101, -256):
+        out = seek_gate(None, 0, 100, levels, {}, 0, 0, 0,
+                        perf, 500, 900, True)
+        assert out[2] == {} and out[3] is None, hex(perf)
+    # 0x102 reads as byte 2: entry counter, still no timer.
+    out = seek_gate(None, 0, 100, levels, {}, 0, 0, 0,
+                    0x102, 500, 900, True)
+    assert out[2] == {0x140: 1} and out[3] is None
+    # 0x103 and -1 (byte 0xff) read above 2: counter and timer.
+    for perf in (0x103, -1):
+        out = seek_gate(None, 0, 100, levels, {}, 0, 0, 0,
+                        perf, 500, 900, True)
+        assert out[2] == {0x140: 1} and out[3] == 400, hex(perf)
+    # The miss counter gate reads the same byte: 0x100 adds nothing,
+    # 0x102 adds the entry and miss counters.
+    h32 = 0x12345678
+    base = probe_base(5, h32)
+    out = seek_gate(object(), 0, 100, levels, {base: 0}, 5, 1, h32,
+                    0x100, 0, 0, True)
+    assert out[0] == "miss" and out[2] == {}
+    out = seek_gate(object(), 0, 100, levels, {base: 0}, 5, 1, h32,
+                    0x102, 0, 0, True)
+    assert out[0] == "miss" and out[2] == {0x140: 1, 0x208: 1}
+
+
 def test_packet_checks():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["window"]["start"] == "0x5f08c40"
