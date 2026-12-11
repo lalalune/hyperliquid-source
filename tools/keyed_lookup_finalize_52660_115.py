@@ -40,6 +40,7 @@ SLOT_REPLACE_CALL = 0x5D4CD33
 TAIL_JUMP_SITE = 0x606C6D6
 TAIL_JUMP_CALLER_FDE = (0x606C6B0, 0x606C6DB)
 TAIL_HELPER = 0x606C190
+MASK64 = (1 << 64) - 1
 
 
 class TreeNode:
@@ -103,11 +104,15 @@ def lookup_52660(key, value1, value2, node, hooks,
         raise ValueError("null key")
     if not out1_present or not out2_present:
         return 0
+    # value1/value2 arrive in registers and the compared field is a
+    # qword, so all three are read at unsigned 64-bit width.
+    value1 &= MASK64
+    value2 &= MASK64
     hooks.aux_lookup(key, value1, value2, node)
     current = key.root
     candidate = key.header
     while current is not None:
-        if current.key < value1:
+        if current.key & MASK64 < value1:
             current = current.right
         else:
             candidate = current
@@ -115,10 +120,11 @@ def lookup_52660(key, value1, value2, node, hooks,
     if candidate is key.header:
         hooks.aux_release(key)
         return 0
-    if candidate.key >= value2:
+    candidate_key = candidate.key & MASK64
+    if candidate_key >= value2:
         hooks.aux_release(key)
         return 0
-    node.fields[OUT1_OFFSET] = candidate.key
+    node.fields[OUT1_OFFSET] = candidate_key
     hooks.payload(node, candidate)
     hooks.aux_release(key)
     return 1

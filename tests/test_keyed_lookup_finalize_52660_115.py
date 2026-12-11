@@ -204,6 +204,28 @@ def test_unsigned_max_boundaries():
     check("max field equal to max bound fails", result == 0)
 
 
+def test_comparisons_at_qword_width():
+    wrap = 2 ** 64
+    node = Node(tree_10_20_30())
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, wrap + 15, wrap + 25, node, hooks)
+    check("value registers wrap at qword width", result == 1)
+    check("wrapped values still match 20",
+          node.fields[OUT1_OFFSET] == 20)
+    node = Node(Key(TreeNode(wrap + 20)))
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, 15, 25, node, hooks)
+    check("field wraps at qword width", result == 1)
+    check("wrapped field written as its qword",
+          node.fields[OUT1_OFFSET] == 20)
+    node = Node(tree_10_20_30())
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, -1, 25, node, hooks)
+    check("value1 -1 is the unsigned maximum", result == 0)
+    check("unsigned-max value1 writes nothing",
+          OUT1_OFFSET not in node.fields)
+
+
 def main():
     test_constants()
     test_wrapper_null_node_raises()
@@ -218,6 +240,7 @@ def main():
     test_walk_goes_right_below_and_left_above()
     test_wrapper_stores_lookup_result()
     test_unsigned_max_boundaries()
+    test_comparisons_at_qword_width()
     print("%d checks pass" % len(CHECKS))
 
 
