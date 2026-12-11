@@ -117,6 +117,15 @@ def main():
               and result[3][4] == 0 and result[3][5] == 0
               and result[3][2] is owner)
 
+    # 7b. The +0x1444 counter is a dword: incrementing 0xffffffff
+    # wraps to 0, and a counter value above the dword range is read
+    # at dword width before the increment.
+    owner, _result, _e = run(chain([0x6000000]), counter=0xFFFFFFFF)
+    check("counter wraps at dword width", owner.counter == 0)
+    owner, _result, _e = run(chain([0x6000000]),
+                             counter=0x100000005)
+    check("counter read at dword width", owner.counter == 6)
+
     # 8. Input guards: a null owner raises; a chain that ends
     # before a dispatch raises; a resolved handler of 0 raises
     # instead of dispatching to address 0.
