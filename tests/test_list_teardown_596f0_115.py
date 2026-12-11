@@ -85,3 +85,14 @@ def test_buffer_size_wraps_at_qword_width():
     assert list_teardown(
         {"nodes": 0, "count": 1 << 61, "buffer_inline": False}) == [
         ("memset_buffer", 0), ("clear_list_slots",), ("free_buffer", 0)]
+
+
+def test_non_bool_buffer_inline_is_rejected():
+    # buffer_inline is documented as a bool; truthiness would treat the
+    # string "false" as inline (omitting free_buffer) and 0/None as heap.
+    for value in ("false", 0, 1, None):
+        try:
+            list_teardown({"nodes": 0, "count": 1, "buffer_inline": value})
+        except ValueError:
+            continue
+        raise AssertionError("accepted buffer_inline=%r" % (value,))

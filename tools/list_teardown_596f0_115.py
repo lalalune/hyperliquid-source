@@ -43,6 +43,9 @@ def list_teardown(holder):
         if not isinstance(value, int) or isinstance(value, bool) \
                 or not 0 <= value <= MASK64:
             raise ValueError("%s must be an unsigned 64-bit integer" % name)
+    buffer_inline = holder["buffer_inline"]
+    if not isinstance(buffer_inline, bool):
+        raise ValueError("buffer_inline must be a bool")
     # count * 8 is computed in a 64-bit register, so it wraps mod 2**64.
     size = (count * 8) & MASK64
     ops = []
@@ -50,6 +53,6 @@ def list_teardown(holder):
         ops.append(("free_node", NODE_SIZE))
     ops.append(("memset_buffer", size))
     ops.append(("clear_list_slots",))
-    if not holder["buffer_inline"]:
+    if not buffer_inline:
         ops.append(("free_buffer", size))
     return ops
