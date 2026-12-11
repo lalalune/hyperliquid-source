@@ -23,5 +23,9 @@ def comparable_export(path):
             rows.append(hashlib.sha256(normalized).hexdigest() + '  ' + name)
         return ('\n'.join(rows) + '\n').encode()
     if path.name.endswith('.objdump.txt'):
-        return re.sub(rb'(?m)^.+(?=: +file format )', b'<binary>', raw)
+        # Only the leading file-format header carries the local filename.
+        # Anchoring keeps later evidence lines byte-exact even when they
+        # contain the same ': file format ' text.
+        return re.sub(rb'\A((?:\r?\n)*)[^\r\n]+(?=: +file format )',
+                      rb'\g<1><binary>', raw)
     return raw
