@@ -1,4 +1,4 @@
-# RE-002 · socket2 keepalive and zmij formatter data on node #115
+# RE-002 · socket2, zmij and Rust FMA dependencies on node #115
 
 **Both complete 227-byte keepalive helpers reproduce at their captured addresses from licensed socket2 source.** Target SHA-256 is `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. The socket2 comparison covers two dependency functions in the transport component. The two candidate releases produce the same function body and cannot be distinguished by these bytes.
 
@@ -46,4 +46,4 @@ python3 -B "$packet/zmij/compare.py" ~/.cargo/registry/cache/index*/zmij-1.0.23.
 cmp "$packet/zmij/comparison.json" work/public-rust-dependency-recovery/zmij-replay.json
 ```
 
-The byte registry counts each complete keepalive function once. It retains the earlier 418-byte source comparisons under `prior_candidate`. The earlier verifier required its opt0 build to occupy the canonical registry row, which prevented registering the linked build. Its replay now verifies the original opt0 records and checks that their target, bounds, digest, ownership and unresolved version assignment agree with the canonical row.
+The [Rust runtime FMA reconstruction](fma/README.md) covers seven functions totaling 1,678 placed bytes in a single source build.

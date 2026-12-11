@@ -37,7 +37,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertEqual({r['id'] for r in fp_rows if not r['id'].startswith('node115-fp-')}, map_ids)
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
-        self.assertEqual(len(dep_rows), 53696)
+        self.assertEqual(len(dep_rows), 53701)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4498)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),

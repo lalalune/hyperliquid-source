@@ -46,6 +46,19 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertEqual(set(self.doc['by_dependency_bytes']), {'rust-alloc', 'rust-core'})
         self.assertEqual(self.doc['rejected_non_sysroot_location'], 0)
 
+    def test_disassembly_observations_leave_source_evidence_occupied(self):
+        from census_evidence import is_target_disassembly
+        for dirname, filename in (
+            ('RE-005-asset-metadata-encoder-115', 'native.json'),
+            ('RE-009-ctx-encoder-115', 'contexts.json'),
+        ):
+            data = json.loads((PACKET.parent / dirname / filename).read_bytes())
+            rows = data if isinstance(data, list) else data['records']
+            self.assertTrue(rows)
+            for row in rows:
+                self.assertTrue(is_target_disassembly(row))
+                self.assertFalse(is_target_disassembly(dict(row, source='compiled.o')))
+
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
