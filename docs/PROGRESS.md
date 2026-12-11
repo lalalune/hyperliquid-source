@@ -43,7 +43,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | Target | Dependency | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,769/2,874 (96.35%) | 5/13 (38.46%) | 13/13 (100.00%) |
-| node115 | native-libraries | 6,598,603/7,056,334 (93.51%) | 629/9,346 (6.73%) | 9,346/9,346 (100.00%) |
+| node115 | native-libraries | 6,598,686/7,056,334 (93.51%) | 652/9,346 (6.98%) | 9,346/9,346 (100.00%) |
 | node115 | rust-alloc | 1,716,804/1,833,480 (93.64%) | 37/3,300 (1.12%) | 3,300/3,300 (100.00%) |
 | node115 | rust-core | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
 | node115 | rust-std | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
@@ -53,7 +53,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 22,324,648/83,719,936 bytes (26.66587%). Raw-equal positions: 20,566,875/83,719,936 (24.56628%). Whole ELF reproduced: no.
+Compared .text: 22,324,648/83,719,936 bytes (26.66587%). Raw-equal positions: 20,566,958/83,719,936 (24.56638%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -6680,7 +6680,7 @@ Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a comp
 | [blst 0.3.15/0.3.16/0.3.17: POINTonE2s_mult_pippenger.constprop.0](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5d1e790..0x5d1e9fe` | published-crate rebuild | 599/622 (96.30%) |
 | [blst 0.3.15/0.3.16/0.3.17: POINTonE2s_mult_w5.constprop.0](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5d18e70..0x5d191df` | published-crate rebuild | 840/879 (95.56%) |
 | [blst 0.3.15/0.3.16/0.3.17: POINTonE2_mult_gls](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5d191e0..0x5d19428` | published-crate rebuild | 516/584 (88.36%) |
-| [blst 0.3.15/0.3.16/0.3.17: __blst_cpuid](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5d20090..0x5d200c3` | published-crate rebuild | 49/51 (96.08%) |
+| [blst 0.3.15/0.3.16/0.3.17: __blst_cpuid](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d20090..0x5d200c3` | linked native source rebuild | 51/51 (100.00%) |
 | [blst 0.3.15/0.3.16/0.3.17: blst_p1_cneg](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5d1efb0..0x5d1efdf` | published-crate rebuild | 40/47 (85.11%) |
 | [blst 0.3.15/0.3.16/0.3.17: blst_p1_to_affine](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5d1efe0..0x5d1f078` | published-crate rebuild | 138/152 (90.79%) |
 | [blst 0.3.15/0.3.16/0.3.17: blst_p1_from_affine](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5d1f080..0x5d1f0d5` | published-crate rebuild | 76/85 (89.41%) |
@@ -7951,7 +7951,7 @@ Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a comp
 | [tikv-jemalloc-sys 0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7: one of 3 identical copies of 3 build functions, e.g. _rjem_je_sec_postfork_child](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x63db780..0x63db7c9` | published-crate rebuild | 69/73 (94.52%) |
 | [tikv-jemalloc-sys 0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7: one of 2 identical copies of 2 build functions, e.g. _rjem_je_tcache_gc_dalloc_event_handler](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x63ec1e0..0x63ec349` | published-crate rebuild | 346/361 (95.84%) |
 | [tikv-jemalloc-sys 0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7: one of 2 identical copies of 2 build functions, e.g. _rjem_je_tcache_gc_dalloc_event_handler](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x63ec350..0x63ec4b9` | published-crate rebuild | 346/361 (95.84%) |
-| [BLST portable SHA-256 assembly, identical source in v0.3.15/v0.3.16/v0.3.17](../research/work-items/RE-002-node115-cfa-frame-policy/blst-portable/evidence.json) | `0x5d20100..0x5d21214` | published native assembly rebuild | 4,363/4,372 (99.79%) |
+| [BLST portable SHA-256 assembly, identical source in v0.3.15/v0.3.16/v0.3.17](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d20100..0x5d21214` | linked native source rebuild | 4,372/4,372 (100.00%) |
 | [alloy-consensus 2.5.0 (overflow-checks): _ZN15alloy_consensus5block6header6Header21header_payload_length17h0101f99dd7c2bf79E](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x14268e0..0x1426c3c` | published-crate rebuild | 772/860 (89.77%) |
 | [alloy-consensus 2.5.0 (overflow-checks): _ZN15alloy_consensus5block6header6Header26next_block_excess_blob_gas17h2257ece24d14b3edE](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x1426c40..0x1426dba` | published-crate rebuild | 326/378 (86.24%) |
 | [alloy-consensus 2.5.0 (overflow-checks): _ZN87_$LT$alloy_consensus..block..header..Header$u20$as$u20$alloy_rlp..encode..Encodable$GT$6encode17h339acb7bcd35f926E](../research/work-items/RE-002-node115-vendor-overflow-census/census.json) | `0x1427910..0x1427e74` | published-crate rebuild | 1,344/1,380 (97.39%) |
@@ -12345,8 +12345,8 @@ Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a comp
 | [h2 (0.3.26,0.3.27) _ZN70_$LT$h2..proto..streams..buffer..Deque$u20$as$u20$core..fmt..Debug$GT$3fmt17h11788313a0b98f (one of 2 identical bodies)](../research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json) | `0x4545340..0x45453f1` | published-crate rebuild | 153/177 (86.44%) |
 | [h2 (0.3.26,0.3.27) _ZN70_$LT$h2..proto..streams..buffer..Deque$u20$as$u20$core..fmt..Debug$GT$3fmt17h11788313a0b98f (one of 2 identical bodies)](../research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json) | `0x57e9100..0x57e91b1` | published-crate rebuild | 155/177 (87.57%) |
 | [std (rustc-1.95.0-sysroot) _ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17h5b132b5e0edb8ca0E (one of 2 identical bodies)](../research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json) | `0x5bee361..0x5bee3ac` | published-crate rebuild | 66/75 (88.00%) |
-| [blst (0.3.17) blst_sha256_block_data_order_shaext](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d21240..0x5d21567` | published-crate rebuild | 803/807 (99.50%) |
-| [blst (0.3.17) blst_sha256_block_ssse3](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d21580..0x5d22459` | published-crate rebuild | 3,790/3,801 (99.71%) |
+| [blst (0.3.17) blst_sha256_block_data_order_shaext](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d21240..0x5d21567` | linked native source rebuild | 807/807 (100.00%) |
+| [blst (0.3.17) blst_sha256_block_ssse3](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d21580..0x5d22459` | linked native source rebuild | 3,801/3,801 (100.00%) |
 | [blst (0.3.17) blst_sha256_emit](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d22460..0x5d224b0` | published-crate rebuild | 80/80 (100.00%) |
 | [blst (0.3.17) blst_sha256_hcopy](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d224d0..0x5d224f4` | published-crate rebuild | 36/36 (100.00%) |
 | [blst (0.3.17) ctx_inverse_mod_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d22500..0x5d231f4` | published-crate rebuild | 3,316/3,316 (100.00%) |
@@ -12357,7 +12357,7 @@ Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a comp
 | [blst (0.3.17) __ab_approximation_31](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d238a0..0x5d2396f` | published-crate rebuild | 207/207 (100.00%) |
 | [blst (0.3.17) __inner_loop_31](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d23980..0x5d23a0d` | published-crate rebuild | 141/141 (100.00%) |
 | [blst (0.3.17) __tail_loop_55](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d23a20..0x5d23a9b` | published-crate rebuild | 123/123 (100.00%) |
-| [blst (0.3.17) ct_inverse_mod_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d23aa0..0x5d24241` | published-crate rebuild | 1,950/1,953 (99.85%) |
+| [blst (0.3.17) ct_inverse_mod_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d23aa0..0x5d24241` | linked native source rebuild | 1,953/1,953 (100.00%) |
 | [blst (0.3.17) __smulq_768x63](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d24260..0x5d24508` | published-crate rebuild | 680/680 (100.00%) |
 | [blst (0.3.17) __smulq_384x63](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d24520..0x5d246f0` | published-crate rebuild | 464/464 (100.00%) |
 | [blst (0.3.17) __smulq_384_n_shift_by_62](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d24700..0x5d2491e` | published-crate rebuild | 542/542 (100.00%) |
@@ -12423,30 +12423,30 @@ Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a comp
 | [blst (0.3.17) __subx_mod_384x384 (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d28b00..0x5d28bd1` | published-crate rebuild | 209/209 (100.00%) |
 | [blst (0.3.17) __add_mod_384 (one of 3 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d28be0..0x5d28c73` | published-crate rebuild | 147/147 (100.00%) |
 | [blst (0.3.17) __sub_mod_384 (one of 3 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d28c80..0x5d28d09` | published-crate rebuild | 137/137 (100.00%) |
-| [blst (0.3.17) mul_mont_384x](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d28d20..0x5d28e42` | published-crate rebuild | 287/290 (98.97%) |
-| [blst (0.3.17) sqr_mont_384x](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d28e60..0x5d28f97` | published-crate rebuild | 308/311 (99.04%) |
-| [blst (0.3.17) mul_382x](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d28fa0..0x5d29103` | published-crate rebuild | 352/355 (99.15%) |
-| [blst (0.3.17) sqr_382x](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29120..0x5d2926f` | published-crate rebuild | 332/335 (99.10%) |
-| [blst (0.3.17) mul_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29280..0x5d292b5` | published-crate rebuild | 50/53 (94.34%) |
+| [blst (0.3.17) mul_mont_384x](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d28d20..0x5d28e42` | linked native source rebuild | 290/290 (100.00%) |
+| [blst (0.3.17) sqr_mont_384x](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d28e60..0x5d28f97` | linked native source rebuild | 311/311 (100.00%) |
+| [blst (0.3.17) mul_382x](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d28fa0..0x5d29103` | linked native source rebuild | 355/355 (100.00%) |
+| [blst (0.3.17) sqr_382x](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d29120..0x5d2926f` | linked native source rebuild | 335/335 (100.00%) |
+| [blst (0.3.17) mul_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d29280..0x5d292b5` | linked native source rebuild | 53/53 (100.00%) |
 | [blst (0.3.17) __mulq_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d292c0..0x5d29615` | published-crate rebuild | 853/853 (100.00%) |
-| [blst (0.3.17) sqr_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29620..0x5d2966c` | published-crate rebuild | 73/76 (96.05%) |
+| [blst (0.3.17) sqr_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d29620..0x5d2966c` | linked native source rebuild | 76/76 (100.00%) |
 | [blst (0.3.17) __sqrq_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29680..0x5d29890` | published-crate rebuild | 528/528 (100.00%) |
-| [blst (0.3.17) sqr_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d298a0..0x5d2991a` | published-crate rebuild | 119/122 (97.54%) |
-| [blst (0.3.17) redc_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29920..0x5d29974` | published-crate rebuild | 81/84 (96.43%) |
-| [blst (0.3.17) from_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29980..0x5d29a24` | published-crate rebuild | 161/164 (98.17%) |
+| [blst (0.3.17) sqr_mont_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d298a0..0x5d2991a` | linked native source rebuild | 122/122 (100.00%) |
+| [blst (0.3.17) redc_mont_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d29920..0x5d29974` | linked native source rebuild | 84/84 (100.00%) |
+| [blst (0.3.17) from_mont_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d29980..0x5d29a24` | linked native source rebuild | 164/164 (100.00%) |
 | [blst (0.3.17) __mulq_by_1_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29a40..0x5d29da2` | published-crate rebuild | 866/866 (100.00%) |
 | [blst (0.3.17) __redx_tail_mont_384 (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29dc0..0x5d29e3d` | published-crate rebuild | 125/125 (100.00%) |
-| [blst (0.3.17) sgn0_pty_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29e40..0x5d29eda` | published-crate rebuild | 151/154 (98.05%) |
-| [blst (0.3.17) sgn0_pty_mont_384x](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d29ee0..0x5d2a002` | published-crate rebuild | 287/290 (98.97%) |
-| [blst (0.3.17) mul_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2a020..0x5d2a08a` | published-crate rebuild | 103/106 (97.17%) |
+| [blst (0.3.17) sgn0_pty_mont_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d29e40..0x5d29eda` | linked native source rebuild | 154/154 (100.00%) |
+| [blst (0.3.17) sgn0_pty_mont_384x](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d29ee0..0x5d2a002` | linked native source rebuild | 290/290 (100.00%) |
+| [blst (0.3.17) mul_mont_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d2a020..0x5d2a08a` | linked native source rebuild | 106/106 (100.00%) |
 | [blst (0.3.17) __mulq_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2a0a0..0x5d2a781` | published-crate rebuild | 1,761/1,761 (100.00%) |
-| [blst (0.3.17) sqr_n_mul_mont_384](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2a7a0..0x5d2a84e` | published-crate rebuild | 171/174 (98.28%) |
-| [blst (0.3.17) sqr_n_mul_mont_383](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2a860..0x5d2a938` | published-crate rebuild | 213/216 (98.61%) |
-| [blst (0.3.17) mul_mont_sparse_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2a940..0x5d2a9ad` | published-crate rebuild | 106/109 (97.25%) |
-| [blst (0.3.17) sqr_mont_sparse_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2a9c0..0x5d2aa30` | published-crate rebuild | 109/112 (97.32%) |
+| [blst (0.3.17) sqr_n_mul_mont_384](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d2a7a0..0x5d2a84e` | linked native source rebuild | 174/174 (100.00%) |
+| [blst (0.3.17) sqr_n_mul_mont_383](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d2a860..0x5d2a938` | linked native source rebuild | 216/216 (100.00%) |
+| [blst (0.3.17) mul_mont_sparse_256](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d2a940..0x5d2a9ad` | linked native source rebuild | 109/109 (100.00%) |
+| [blst (0.3.17) sqr_mont_sparse_256](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d2a9c0..0x5d2aa30` | linked native source rebuild | 112/112 (100.00%) |
 | [blst (0.3.17) __mulq_mont_sparse_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2aa40..0x5d2ad52` | published-crate rebuild | 786/786 (100.00%) |
-| [blst (0.3.17) from_mont_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2ad60..0x5d2ade6` | published-crate rebuild | 131/134 (97.76%) |
-| [blst (0.3.17) redc_mont_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2ae00..0x5d2aea0` | published-crate rebuild | 157/160 (98.12%) |
+| [blst (0.3.17) from_mont_256](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d2ad60..0x5d2ade6` | linked native source rebuild | 134/134 (100.00%) |
+| [blst (0.3.17) redc_mont_256](../research/work-items/RE-002-node115-blst-portable-link/linked-comparison.json) | `0x5d2ae00..0x5d2aea0` | linked native source rebuild | 160/160 (100.00%) |
 | [blst (0.3.17) __mulq_by_1_mont_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2aea0..0x5d2b024` | published-crate rebuild | 388/388 (100.00%) |
 | [blst (0.3.17) add_mod_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2b040..0x5d2b0ba` | published-crate rebuild | 122/122 (100.00%) |
 | [blst (0.3.17) mul_by_3_mod_256](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x5d2b0c0..0x5d2b0fc` | published-crate rebuild | 60/60 (100.00%) |
