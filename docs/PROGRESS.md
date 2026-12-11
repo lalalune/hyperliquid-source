@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,769/2,874 (96.35%) | 5/13 (38.46%) | 13/13 (100.00%) |
 | node115 | native-libraries | 6,598,686/7,056,334 (93.51%) | 652/9,346 (6.98%) | 9,346/9,346 (100.00%) |
-| node115 | rust-alloc | 1,716,804/1,833,480 (93.64%) | 37/3,300 (1.12%) | 3,300/3,300 (100.00%) |
+| node115 | rust-alloc | 1,720,650/1,837,638 (93.63%) | 37/3,314 (1.12%) | 3,314/3,314 (100.00%) |
 | node115 | rust-core | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
 | node115 | rust-std | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 22,343,874/83,719,936 bytes (26.68883%). Raw-equal positions: 20,585,100/83,719,936 (24.58805%). Whole ELF reproduced: no.
+Compared .text: 22,348,032/83,719,936 bytes (26.69380%). Raw-equal positions: 20,588,946/83,719,936 (24.59264%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,167 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,181 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -58245,5 +58245,19 @@ Of 135,313 node #115 unwind-index entries, 58,167 start at the address of a comp
 | [foundation base/src/l1_map L1Map::insert (into_mut replace) monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)](../research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json) | `0x4dd0520..0x4dd0655` | first-party clean-room rebuild | 287/309 (92.88%) |
 | [foundation base/src/l1_map L1Map::insert monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)](../research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json) | `0x4dd3180..0x4dd3306` | first-party clean-room rebuild | 338/390 (86.67%) |
 | [foundation base/src/l1_map L1Map::insert (into_mut replace) monomorphization (RE-012-node115-wave20-fp-base-node-forks-census)](../research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json) | `0x4dd9ad0..0x4dd9bca` | first-party clean-room rebuild | 228/250 (91.20%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x24ba3c0..0x24ba4c9` | sysroot-crate rebuild | 243/265 (91.70%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x24c05c0..0x24c06c9` | sysroot-crate rebuild | 243/265 (91.70%) |
+| [rustc 1.95.0 alloc::collections::btree::map::entry::VacantEntry<K,V,A>::insert_entry (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x370f210..0x370f317` | sysroot-crate rebuild | 239/263 (90.87%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x4545c00..0x4545cfd` | sysroot-crate rebuild | 231/253 (91.30%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x4545d00..0x4545e05` | sysroot-crate rebuild | 239/261 (91.57%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x4548860..0x454895d` | sysroot-crate rebuild | 231/253 (91.30%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x454d260..0x454d365` | sysroot-crate rebuild | 239/261 (91.57%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x454e1d0..0x454e2e5` | sysroot-crate rebuild | 255/277 (92.06%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x454e670..0x454e779` | sysroot-crate rebuild | 243/265 (91.70%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::wrap_copy (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x45767a0..0x4576a96` | sysroot-crate rebuild | 722/758 (95.25%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x57eb470..0x57eb56e` | sysroot-crate rebuild | 235/254 (92.52%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x57ec1b0..0x57ec2ad` | sysroot-crate rebuild | 234/253 (92.49%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x57ee460..0x57ee569` | sysroot-crate rebuild | 246/265 (92.83%) |
+| [rustc 1.95.0 alloc::collections::vec_deque::VecDeque<T,A>::insert_mut (L1Map callee)](../research/work-items/RE-002-node115-l1map-alloc-targets/comparisons.json) | `0x57efce0..0x57efde9` | sysroot-crate rebuild | 246/265 (92.83%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
