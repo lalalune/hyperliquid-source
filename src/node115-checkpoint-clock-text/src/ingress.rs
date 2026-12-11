@@ -13,31 +13,40 @@ fn digits(bytes: &[u8]) -> Option<u32> {
     Some(result)
 }
 
+// Numeric format items consume one or two ASCII digits. Whitespace is
+// accepted before the item, including immediately after a literal separator.
+fn civil_number(input: &mut &str, separator: char) -> Option<u32> {
+    let field = input.trim_start().strip_prefix(separator)?.trim_start();
+    let width = field.bytes().take(2).take_while(u8::is_ascii_digit).count();
+    if width == 0 {
+        return None;
+    }
+    *input = &field[width..];
+    digits(&field.as_bytes()[..width])
+}
+
 /// Parse the selected checkpoint calendar spelling including signed Gregorian years.
 ///
 /// The date word shares the reconstructed CE-day calendar flags. The
 /// second-60 representation uses the preceding second with a one-billion
 /// nanosecond bias. Fractional seconds consume all ASCII digits and retain the first nine.
 pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
-    let bytes = text.as_bytes();
-    let signed = matches!(bytes.first(), Some(b'+' | b'-'));
-    let start = usize::from(signed);
-    let width = bytes.get(start..)?.iter().position(|byte| *byte == b'-')?;
-    if width == 0 || (!signed && width != 4) {
+    let text = text.trim();
+    let sign_len = usize::from(text.starts_with(['+', '-']));
+    let digit_count = text.as_bytes()[sign_len..]
+        .iter()
+        .take_while(|byte| byte.is_ascii_digit())
+        .count();
+    if digit_count == 0 || (sign_len == 0 && digit_count > 4) {
         return None;
     }
-    let end = start + width;
-    let year: i32 = text.get(..end)?.parse().ok()?;
-    let rest = bytes.get(end..)?;
-    let base = rest.get(..15)?;
-    if base[3] != b'-' || base[6] != b'T' || base[9] != b':' || base[12] != b':' {
-        return None;
-    }
-    let month = digits(&base[1..3])?;
-    let day = digits(&base[4..6])?;
-    let hour = digits(&base[7..9])?;
-    let minute = digits(&base[10..12])?;
-    let second = digits(&base[13..15])?;
+    let (year, mut rest) = text.split_at(sign_len + digit_count);
+    let year: i32 = year.parse().ok()?;
+    let month = civil_number(&mut rest, '-')?;
+    let day = civil_number(&mut rest, '-')?;
+    let hour = civil_number(&mut rest, 'T')?;
+    let minute = civil_number(&mut rest, ':')?;
+    let second = civil_number(&mut rest, ':')?;
     if !(1..=12).contains(&month) || hour > 23 || minute > 59 || second > 60 {
         return None;
     }
@@ -66,7 +75,7 @@ pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
         + prior.div_euclid(400) + i64::from(ordinal);
     let date = from_ce_day(i32::try_from(ce_day).ok()?)?;
 
-    let fraction = match &rest[15..] {
+    let fraction = match rest.as_bytes() {
         [] => 0,
         [b'.', tail @ ..] if !tail.is_empty() => {
             let (significant, extra) = tail.split_at(tail.len().min(9));

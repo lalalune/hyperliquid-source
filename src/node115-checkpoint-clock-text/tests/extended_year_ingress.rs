@@ -6,6 +6,8 @@ use node115_time_producer::{MAX_YEAR, MIN_YEAR, from_ce_day};
 #[test]
 fn stages_signed_years_and_year_zero_with_their_native_flags() {
     for (text, year, ordinal) in [
+        ("7-1-2T3:4:5", 7, 2),
+        (" -0400 - 2 - 29 T 3 : 4 : 5.123456789987 ", -400, 60),
         ("-262143-01-01T00:00:00", MIN_YEAR, 1),
         ("-0400-02-29T12:34:56.125", -400, 60),
         ("-0001-12-31T23:59:60.123456789", -1, 365),
