@@ -1,0 +1,21 @@
+603f1b1:	48 8b 2f             	mov    rbp,QWORD PTR [rdi]
+603f1b4:	48 8b 5f 08          	mov    rbx,QWORD PTR [rdi+0x8]
+603f1b8:	64 48 8b 14 25 28 00 00 00 	mov    rdx,QWORD PTR fs:0x28
+603f1c1:	48 89 54 24 78       	mov    QWORD PTR [rsp+0x78],rdx
+603f1c6:	31 d2                	xor    edx,edx
+603f1cd:	48 89 5c 24 28       	mov    QWORD PTR [rsp+0x28],rbx
+603f1d2:	48 83 fb 01          	cmp    rbx,0x1
+603f1d6:	0f 86 7c 01 00 00    	jbe    603f358
+603f1dc:	80 7d 00 2f          	cmp    BYTE PTR [rbp+0x0],0x2f
+603f1e0:	0f 84 4a 01 00 00    	je     603f330
+603f1e6:	48 83 fb 08          	cmp    rbx,0x8
+603f1ea:	0f 84 90 00 00 00    	je     603f280
+603f24a:	48 89 5c 24 28       	mov    QWORD PTR [rsp+0x28],rbx
+603f24f:	e8 9c 1b 19 00       	call   61d0df0
+603f254:	84 c0                	test   al,al
+603f2fb:	48 89 5c 24 28       	mov    QWORD PTR [rsp+0x28],rbx
+603f300:	e8 eb 1a 19 00       	call   61d0df0
+603f305:	84 c0                	test   al,al
+603f461:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+603f466:	e8 85 19 19 00       	call   61d0df0
+603f46b:	48 8b 7c 24 30       	mov    rdi,QWORD PTR [rsp+0x30]
