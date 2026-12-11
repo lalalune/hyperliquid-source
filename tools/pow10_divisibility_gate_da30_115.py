@@ -103,6 +103,8 @@ class GateContext:
         _check_u64(bound, "bound")
         if not isinstance(elements, (list, tuple)):
             raise TypeError("elements must be a list or tuple of u64")
+        if count > len(elements):
+            raise ValueError("count exceeds supplied elements")
         for element in elements:
             _check_u64(element, "element")
         if not isinstance(record_area, (bytes, bytearray)):
