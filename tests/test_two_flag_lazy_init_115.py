@@ -138,6 +138,38 @@ def test_callback_subtract_wraps_and_delegates():
     assert obj["field10"] == (5 - 9) & ((1 << 64) - 1)
 
 
+def test_field20_qword_wrap_skips_callback_but_sets_flag11():
+    # cmpq $0x0,0x20(%rdi) at 0x605e8c8: field20 == 2**64 is zero at
+    # native qword width, so with [inner] == 0 the callback is skipped
+    # (je 0x605e8d8) and only flag11 is set.
+    calls = []
+    inner = {"first": None, "field20": 1 << 64, "field10": 50}
+    holder = make_holder(flag10=1, inner=inner)
+    variant_init(holder, lazy_init_stub(calls),
+                 callback_recorder(calls))
+    assert not any(isinstance(c, tuple) for c in calls), calls
+    assert holder["flag11"] == 1
+    assert inner["field10"] == 50
+
+
+def test_callback_field20_qword_wrap_subtracts():
+    # cmpq $0x0,0x20(%rdi) at 0x606a895: field20 == 2**64 takes the
+    # zero arm (je 0x606a8b0), so the lock sub at +0x10 runs and
+    # on_170 is not called; (2**64) + 7 stays nonzero at qword width.
+    calls = []
+    obj = {"first": "x", "field20": 1 << 64, "field10": 100}
+    callback(obj, 30, lambda o: calls.append("on_170"),
+             lambda o: calls.append("delegate"))
+    assert calls == ["delegate"], calls
+    assert obj["field10"] == 70
+    calls = []
+    obj = {"first": "x", "field20": (1 << 64) + 7, "field10": 100}
+    callback(obj, 30, lambda o: calls.append("on_170"),
+             lambda o: calls.append("delegate"))
+    assert calls == ["on_170", "delegate"], calls
+    assert obj["field10"] == 100
+
+
 def test_wrapper_forwards_holder():
     calls = []
     holder = make_holder(flag10=0)

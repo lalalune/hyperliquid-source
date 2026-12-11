@@ -44,7 +44,7 @@ def callback(obj, amount, on_170, delegate):
     Every path ends by calling ``delegate`` with the object, mirroring
     the tail jump to 0x606a650.
     """
-    if obj["field20"] != 0:
+    if obj["field20"] & MASK64 != 0:  # cmpq $0,0x20(%rdi) @0x606a895
         on_170(obj)
     elif obj["first"] is not None:
         obj["field10"] = (obj["field10"] - amount) & MASK64
@@ -68,7 +68,7 @@ def variant_init(holder, lazy_init, callback_fn):
         return
     if holder["flag11"] != 0:
         return
-    if inner["first"] is not None or inner["field20"] != 0:
+    if inner["first"] is not None or inner["field20"] & MASK64 != 0:  # cmpq @0x605e8c8
         callback_fn(inner, holder["cb_arg"])
     holder["flag11"] = 1
 
