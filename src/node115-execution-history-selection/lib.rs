@@ -126,3 +126,42 @@ mod tests {
         assert_eq!(select32(&[row], 1, 1, Some(u64::MAX)), Ok(vec![]));
     }
 }
+
+/// Logical keys contributed by state+0xe58 to the second set in the
+/// 64-byte owner result. `excluded` is the logical set at state+0xf08.
+/// This entry models the short-sort path (up to twenty input rows).
+pub fn owner_history_difference(
+    slots: &[[u8; 112]],
+    head: usize,
+    len: usize,
+    excluded: &std::collections::BTreeSet<[u8; 20]>,
+) -> Result<std::collections::BTreeSet<[u8; 20]>, OwnerHistoryError> {
+    if len > slots.len() {
+        return Err(OwnerHistoryError::InvalidRing(InvalidRing::LengthExceedsCapacity));
+    }
+    if len > 20 {
+        return Err(OwnerHistoryError::LongSort);
+    }
+    let mut result = std::collections::BTreeSet::new();
+    if len == 0 {
+        return Ok(result);
+    }
+    let start = head.checked_sub(slots.len()).unwrap_or(head);
+    if start >= slots.len() {
+        return Err(OwnerHistoryError::InvalidRing(InvalidRing::HeadOutsideSingleWrap));
+    }
+    for row in slots[start..].iter().chain(&slots[..start]).take(len) {
+        // The iterator yields row+0x18, then the collector loads +0x3c and +0x4c.
+        let key: [u8; 20] = row[0x54..0x68].try_into().unwrap();
+        if !excluded.contains(&key) {
+            result.insert(key);
+        }
+    }
+    Ok(result)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OwnerHistoryError {
+    InvalidRing(InvalidRing),
+    LongSort,
+}
