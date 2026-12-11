@@ -1,0 +1,8 @@
+[workspace]
+members = ["lib_w20", "bin_w20", "lib_w20b", "bin_w20b", "lib_w20c", "bin_w20c", "lib_w20f", "bin_w20f", "lib_w20g", "bin_w20g", "lib_w20h", "bin_w20h", "lib_w20j", "bin_w20j"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

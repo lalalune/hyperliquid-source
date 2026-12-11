@@ -1,0 +1,17 @@
+[workspace]
+members = ["lib_w20", "lib_probe", "lib_coll2", "lib_coll1", "bin_w20"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+# Second profile: the same sources rebuilt at opt-level=2 (some node #115
+# driftsort_main shapes reproduce only under this profile in this harness).
+[profile.o2]
+inherits = "release"
+opt-level = 2
+
+[profile.release.package.hl_w20_unb_coll1]
+codegen-units = 1

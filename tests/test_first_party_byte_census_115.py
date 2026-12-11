@@ -32,13 +32,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 4501)
+        self.assertEqual(len(fp_rows), 4513)
+        self.assertTrue(all(r['id'].startswith(('node115-fp-', 'node115-w20-fp-')) for r in fp_rows))
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
-        self.assertEqual({r['id'] for r in fp_rows if not r['id'].startswith('node115-fp-')}, map_ids)
+        self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
-        self.assertEqual(len(dep_rows), 53706)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4501)
+        self.assertEqual(len(dep_rows), 62112)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4513)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),

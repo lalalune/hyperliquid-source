@@ -1,0 +1,74 @@
+"""Wave-20 consolidation (RE-001) of twelve node #115 census packets into research/byte-windows.json.
+
+Recomputes the priority-ordered merge, checks the registry and records.json agree with it,
+that every skip is a recorded identical-extent duplicate, the MANIFEST, and that injecting a
+skipped duplicate back into the registry is rejected as a double count.
+"""
+import copy
+import hashlib
+import importlib.util
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-001-node115-wave20-consolidation'
+
+
+def load():
+    spec = importlib.util.spec_from_file_location('w20_consolidate', PACKET / 'consolidate.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class Wave20Consolidation115(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.mod = load()
+        cls.registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        cls.records = json.loads((PACKET / 'records.json').read_text())
+
+    def test_verify_passes(self):
+        self.mod.main(['--verify'])
+
+    def test_totals_and_skips(self):
+        t = self.records['totals']
+        self.assertEqual((t['merged_windows'], t['merged_bytes']), (8489, 2745892))
+        self.assertEqual((t['skipped_windows'], t['skipped_bytes']), (839, 311717))
+        self.assertEqual({r['reason'] for r in self.records['skipped']}, {'identical-extent'})
+        self.assertTrue(all(r['blocking_source'] != 'pre-wave20-registry' for r in self.records['skipped']))
+        w20 = [w for w in self.registry['windows'] if w['id'].startswith('node115-w20-')]
+        self.assertEqual(len(w20), 8489)
+        self.assertEqual(sum(w['end'] - w['start'] for w in w20), 2745892)
+        registered = {w['id'] for w in w20}
+        self.assertFalse(registered & {r['id'] for r in self.records['skipped']})
+
+    def test_skipped_duplicates_match_kept_copy(self):
+        windows = {}
+        for p in self.records['per_packet']:
+            for w in json.loads((ROOT / p['packet'] / 'windows.json').read_text())['windows']:
+                windows[w['id']] = w
+        for r in self.records['skipped']:
+            a, b = windows[r['id']], windows[r['blocking_window']]
+            self.assertEqual((a['start'], a['end'], a['target_body_sha256'], a.get('dependency'), a['component']),
+                             (b['start'], b['end'], b['target_body_sha256'], b.get('dependency'), b['component']))
+
+    def test_manifest(self):
+        for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
+            digest, name = line.split('  ', 1)
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+    def test_reinjected_duplicate_is_rejected(self):
+        skipped = self.records['skipped'][0]
+        packet = next(p['packet'] for p in self.records['per_packet'] if p['bucket'] == skipped['bucket'])
+        window = next(w for w in json.loads((ROOT / packet / 'windows.json').read_text())['windows']
+                      if w['id'] == skipped['id'])
+        registry = copy.deepcopy(self.registry)
+        registry['windows'].append(window)
+        merged = sorted((w['start'], w['end']) for w in registry['windows'] if w['target'] == 'node115')
+        self.assertTrue(any(b > c for (_, b), (c, _) in zip(merged, merged[1:])))
+
+
+if __name__ == '__main__':
+    unittest.main()

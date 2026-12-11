@@ -1,0 +1,10 @@
+[package]
+name = "hl_w20_fpl1_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_w20_fpl1_l1 = { path = "../l1" }
+hl_w20_fpl1_ext = { path = "../ext" }
+tikv-jemallocator = "=0.6.0"

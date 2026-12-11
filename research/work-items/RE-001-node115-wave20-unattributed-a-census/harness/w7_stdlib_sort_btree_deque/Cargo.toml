@@ -1,0 +1,17 @@
+[package]
+name = "w7_stdlib_sort_btree_deque"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+hashbrown = "=0.15.2"
+indexmap = "=2.7.1"
+foldhash = "=0.1.5"
+ahash = "=0.8.12"
+rustc-hash = "=2.1.1"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

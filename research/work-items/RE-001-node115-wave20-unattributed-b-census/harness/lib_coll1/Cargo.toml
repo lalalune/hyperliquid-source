@@ -1,0 +1,12 @@
+[package]
+name = "hl_w20_unb_coll1"
+version = "0.0.0"
+edition = "2021"
+
+# Same generated sources as lib_coll2, compiled as a separate crate with
+# codegen-units = 1 (see workspace profile) so ThinLTO internalizes the
+# VecDeque helpers (argument-promoted wrap_copy shapes).
+[lib]
+path = "../lib_coll2/src/lib.rs"
+
+[dependencies]
