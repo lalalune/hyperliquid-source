@@ -50,7 +50,7 @@ TCP framing, LZ4, channels, rate limits and reconnects.
 Votes, rounds, quorum certificates, validator sets and timers.
 
 - Target: node115.
-- Implementation paths: `src/node115-weighted-fastfold`, `src/node115-tree-next`, `src/node115-rpc-flat-materializer`, `src/node115-stake-predicate`, `src/node115-adjacent-last`, `src/node115-indirect-triplet-insert`, `src/node115-execution-history-selection`, `src/node115-certificate-caller`, `src/node115-certificate-long-sort`, `src/node115-consensus-batch-floor`, `src/node115-consensus-timer-conversion`, `src/node115-execution-order`, `src/node115-execution-projection`, `src/node115-execution-publication`, `src/node115-nested-certificate-decision`, `src/node115-peer-address-admission`, `src/node115-validator-snapshot-publication`, `src/node115-vote-eligibility`, `src/node115-consensus`.
+- Implementation paths: `src/node115-weighted-fastfold`, `src/node115-tree-next`, `src/node115-rpc-flat-materializer`, `src/node115-stake-predicate`, `src/node115-adjacent-last`, `src/node115-indirect-triplet-insert`, `src/node115-execution-history-selection`, `src/node115-certificate-caller`, `src/node115-certificate-long-sort`, `src/node115-consensus-batch-floor`, `src/node115-consensus-timer-conversion`, `src/node115-execution-order`, `src/node115-execution-projection`, `src/node115-execution-publication`, `src/node115-nested-certificate-decision`, `src/node115-peer-address-admission`, `src/node115-validator-snapshot-publication`, `src/node115-vote-eligibility`, `src/node115-consensus`, `src/node115-stake-count-gate`.
 - Observed diagnostic paths: 17.
 - First task: Map signed wire types and quorum arithmetic; validate invalid signatures and timeout transitions.
 
