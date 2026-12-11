@@ -69,4 +69,10 @@ fn reports_distinct_failures_and_leaves_an_unclosed_comment() {
         ParsedFields::default().parse("1 Jan 24 00:00 EDT (open"),
         Ok(" (open")
     );
+    let mut fields = ParsedFields::default();
+    assert_eq!(fields.parse("1 Jan 24 00:00 +2400"), Ok(""));
+    assert_eq!(fields.offset_seconds, Some(86_400));
+    let mut fields = ParsedFields::default();
+    assert_eq!(fields.parse("1 Jan 24 00:00 -9959"), Ok(""));
+    assert_eq!(fields.offset_seconds, Some(-359_940));
 }

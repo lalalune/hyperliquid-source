@@ -1,0 +1,65 @@
+Darwin arm64
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.7
+e1a6cc9d0d4ea8036c929ef5d640857e99dff502
+PASS a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 5 containing FDEs, 527 authenticated instruction rows
+PASS suffix, existing regular-file gate, unlink/error ordering, command and success-only output
+*** lz4 v1.10.0 64-bit multithread, by Yann Collet ***
+Without preparation, lz4 exited 1: <tmp>/local checkpoint.rmp.lz4 already exists; not overwritten
+With overwrite preparation: ['remove existing regular output', 'run lz4', 'return output path'] 145000 bytes round-trip
+Directory is not removed: ['run lz4', 'compression failed']
+Already compressed suffix: ['suffix rejection']
+Failed unlink suppresses process: ['remove existing regular output', 'unlink failed']
++zsh:199> cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test checkpoint_compression
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.15s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test exact_suffix_and_regular_output_gate ... ok
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
++zsh:199> cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test checkpoint_compression -- --ignored --nocapture
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+145000 synthetic bytes round-trip after regular-output preparation
+directory preserved; unsuccessful LZ4 returned no output path
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.20s
++zsh:199> cargo clippy --offline --locked --manifest-path src/node115-abci/Cargo.toml --test checkpoint_compression -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.82s
++zsh:1> cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.58s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test exact_suffix_and_regular_output_gate ... ok
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++zsh:1> cargo test --offline --locked --release --manifest-path src/node115-abci/Cargo.toml --test checkpoint_compression
+    Finished `release` profile [optimized] target(s) in 6.58s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test exact_suffix_and_regular_output_gate ... ok
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
++zsh:1> cargo test --offline --locked --release --manifest-path src/node115-abci/Cargo.toml --test checkpoint_compression -- --ignored --nocapture
+    Finished `release` profile [optimized] target(s) in 0.02s
+145000 synthetic bytes round-trip after regular-output preparation
+directory preserved; unsuccessful LZ4 returned no output path
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.08s
++zsh:1> git diff --check

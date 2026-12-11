@@ -1,0 +1,10 @@
+Baseline: e1a6cc9d0d4ea8036c929ef5d640857e99dff502
+HEAD:research/work-items/RE-011-node115-evm-rpc-closure/records.json:      "method": "eth_getBlockByHash",
+HEAD:research/work-items/RE-011-node115-evm-rpc-closure/records.json-      "rodata_va": "0x602424"
+--
+HEAD:research/work-items/RE-011-node115-evm-rpc-closure/records.json:      "method": "eth_getBlockByNumber",
+HEAD:research/work-items/RE-011-node115-evm-rpc-closure/records.json-      "rodata_va": "0x602436"
+
+Branch command: python3 -B research/work-items/RE-011-evm-block-projection-115/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  node #115
+Verified 18 selected unwind extents, 7 relocations, 44 code windows, 4 data windows and 4 comparator corruption controls.

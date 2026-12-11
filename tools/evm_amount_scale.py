@@ -560,11 +560,8 @@ class Machine:
 
     def cmov(self, cc, ops):
         dst, src = ops
-        val = self.rd(src)
         if self.CC[cc](self):
-            self.wr(dst, val)
-        elif dst[2] == 4:
-            self.wr(dst, self.rd(dst))
+            self.wr(dst, self.rd(src))
 
     def setcc(self, cc, ops):
         self.wr(ops[0], int(bool(self.CC[cc](self))))
