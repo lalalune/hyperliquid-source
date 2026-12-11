@@ -244,6 +244,39 @@ def main():
     dispose_pointer(None, hooks)
     check("dispose null silent", hooks.events == [])
 
+    # 11. Native widths: the +0x1938 counter is a dword
+    # (mov/test/add/mov %eax), the +0x17b0 flag and the
+    # destination first byte are bytes (cmpb), and the
+    # vtable slot compared against the relocated global is
+    # a qword (cmp %rax). Values that only differ above
+    # those widths must take the native arm.
+    hooks = Hooks(vtable_map={"old": GLOBAL_VALUE})
+    source = Source(counter=1 << 32, flag=0, ptr_field="old")
+    refresh(Dest(byte0=0), source, hooks)
+    check("counter 2^32 reads as dword zero (slow path)",
+          "refresh" in kinds(hooks.events) and source.counter == 1)
+    hooks = Hooks()
+    source = Source(counter=0xFFFFFFFF, flag=0)
+    refresh(Dest(byte0=0), source, hooks)
+    check("counter dword increment wraps to zero",
+          source.counter == 0
+          and "refresh" not in kinds(hooks.events))
+    hooks = Hooks(vtable_map={"old": GLOBAL_VALUE})
+    source = Source(counter=0, flag=0x100, ptr_field="old")
+    refresh(Dest(byte0=0), source, hooks)
+    check("flag 0x100 reads as byte zero",
+          kinds(hooks.events).count("build") == 1
+          and [e[2] for e in hooks.events if e[0] == "merge"]
+          == ["d40"])
+    hooks = Hooks(produce_result="heap")
+    refresh(Dest(byte0=0x100), Source(counter=1, flag=0), hooks)
+    check("dest byte0 0x100 reads as byte zero",
+          "virtual318" not in kinds(hooks.events))
+    hooks = Hooks(vtable_map={"old": GLOBAL_VALUE + (1 << 64)})
+    dispose_pointer("old", hooks)
+    check("vtable slot compared at qword width",
+          hooks.events == [("delete", "old", DELETE_SIZE)])
+
     print("%d checks pass" % len(CHECKS))
 
 

@@ -100,6 +100,9 @@ TEMP_INIT_08 = 0x400000000
 TEMP_INIT_50 = 0x100
 TEMP_INIT_60 = 0x00FFFFFFFFFFFFFF
 TEMP_UNINITIALIZED = (0x88, 0xEF)
+MASK8 = 0xFF
+MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 
 
 class Temp:
@@ -150,7 +153,7 @@ def dispose_pointer(ptr, hooks):
     produces no event, matching the binary's null skips."""
     if ptr is None:
         return
-    value = hooks.vtable1(ptr)
+    value = hooks.vtable1(ptr) & MASK64
     if value == GLOBAL_VALUE:
         hooks.delete(ptr, DELETE_SIZE)
     else:
@@ -164,29 +167,29 @@ def refresh(dest, source, hooks):
     if dest is None or source is None:
         raise ValueError("null destination or source")
     hooks.enter(source.lock)
-    if source.counter != 0:
-        source.counter += 1
+    if source.counter & MASK32 != 0:
+        source.counter = (source.counter + 1) & MASK32
     else:
         temp1 = init_temp()
         temp2 = init_temp()
         hooks.build(source.field_d40, temp1, source.lock)
-        if source.flag != 0:
+        if source.flag & MASK8 != 0:
             hooks.build(source.field_f50, temp2, source.lock)
-        if source.counter == 0:
+        if source.counter & MASK32 == 0:
             new_ptr = hooks.refresh(source.field_1100)
             old = source.ptr_field
             source.ptr_field = new_ptr
             dispose_pointer(old, hooks)
             dispose_pointer(None, hooks)
-        source.counter += 1
-        if source.flag != 0:
+        source.counter = (source.counter + 1) & MASK32
+        if source.flag & MASK8 != 0:
             hooks.merge(source.field_f50, temp2)
         hooks.merge(source.field_d40, temp1)
         hooks.teardown(temp2)
         hooks.teardown(temp1)
     hooks.exit(source.lock)
     hooks.virtual300(dest, source, 0)
-    if dest.byte0 != 0:
+    if dest.byte0 & MASK8 != 0:
         ptr08 = hooks.virtual318(source)
         if ptr08 is not None:
             hooks.delete_array(ptr08)
