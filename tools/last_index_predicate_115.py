@@ -25,7 +25,7 @@ def last_index_predicate(link_byte, index, flag_byte, count):
     flag_byte: the low byte of the rdx argument (upper bits ignored).
     count: the signed 32-bit value at obj+0x54.
     """
-    if link_byte == 0:
+    if (link_byte & 0xFF) == 0:
         return 0
     if not (_s32(index) > 0 or (flag_byte & 0xFF) != 0):
         return 0

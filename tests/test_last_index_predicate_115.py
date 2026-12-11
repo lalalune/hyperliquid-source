@@ -27,6 +27,8 @@ def main():
     # Link byte zero: returns 0 at once, count never read.
     check("zero link byte", last_index_predicate(0, 5, 1, 6), 0)
     check("zero link byte, last index", last_index_predicate(0, 5, 0, 6), 0)
+    # Link byte upper bits ignored, like flag_byte below.
+    check("link byte upper bits ignored", last_index_predicate(0x100, 5, 0, 6), 0)
     # Gate: index <= 0 and flag zero returns 0 at once.
     check("index zero, flag zero", last_index_predicate(1, 0, 0, 1), 0)
     check("index negative, flag zero",
@@ -69,7 +71,7 @@ def main():
     check("records call sites", len(records["call_sites"]), 4)
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
-    print("OK: 19 checks passed")
+    print("OK: 20 checks passed")
 
 
 if __name__ == "__main__":
