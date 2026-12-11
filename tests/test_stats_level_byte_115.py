@@ -66,6 +66,19 @@ class TestGates(unittest.TestCase):
         self.assertTrue(m.forwarder_allowed(3))
         self.assertTrue(m.forwarder_allowed(5))
 
+    def test_gates_read_level_as_one_byte(self):
+        # The level is the single byte at +0x20, loaded with movzbl:
+        # values past 255 wrap to that byte before the gate compares.
+        self.assertFalse(m.record_tick_allowed(256, 0))   # byte 0
+        self.assertTrue(m.record_tick_allowed(257, 0))    # byte 1
+        self.assertFalse(m.record_tick_allowed(-256, 0))  # byte 0
+        self.assertFalse(m.record_hist_allowed(257))       # byte 1
+        self.assertTrue(m.record_hist_allowed(258))        # byte 2
+        self.assertFalse(m.forwarder_allowed(258))         # byte 2
+        self.assertTrue(m.forwarder_allowed(259))          # byte 3
+        self.assertFalse(m.timed_lock_allowed(True, True, 260, 52))
+        self.assertTrue(m.timed_lock_allowed(True, True, 261, 52))
+
     def test_timed_lock_gate(self):
         # 0x606ca40/0x606ccb0/0x606cf20: stats+clock non-null, level > 4,
         # code == 52 (DB_MUTEX_WAIT_MICROS).
