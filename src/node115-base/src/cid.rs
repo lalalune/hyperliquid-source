@@ -1,5 +1,8 @@
 //! Contract identifier (`Cid`) constants anchored to node #115 `base/src/cid.rs` (`0x154d390..0x154e96a`).
 
+use crate::address_text::parse_address20;
+use node115_shortstring_intern::{CidRow, KeyCache, RowError, build_rows};
+
 /// Known on-chain contract identifiers observed in node #115 `.rodata`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Cid {
@@ -68,4 +71,12 @@ impl Cid {
             _ => None,
         }
     }
+}
+
+/// Build CID rows with the address reader used at 0x155cdc2.
+pub fn build_address_rows<'a>(
+    cache: &mut KeyCache,
+    items: impl IntoIterator<Item = (&'a str, &'a str)>,
+) -> Result<Vec<CidRow>, RowError<&'static str>> {
+    build_rows(cache, items, parse_address20)
 }

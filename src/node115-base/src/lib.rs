@@ -5,6 +5,7 @@
 //! `cid`, `api_url`, `build_mode`, `time`, `guards`, `short_string`, `bucket_guard`,
 //! `l1_map`, `lock_id`, `log_settings`, and `runtime_utils` modules.
 
+pub mod address_text;
 pub mod api_url;
 pub mod bucket_guard;
 pub mod build_mode;
