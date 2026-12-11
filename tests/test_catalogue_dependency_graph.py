@@ -39,6 +39,25 @@ class DependencyGraphTests(unittest.TestCase):
         components, progress = fixture(['beta'])
         catalogue.validate_progress(components, progress, ROOT)
 
+    def test_acceptance_gates_cannot_skip_ahead(self):
+        for gates in (
+            {'mapped': False, 'built': False, 'behavior': False, 'identity': True},
+            {'mapped': True, 'built': False, 'behavior': True, 'identity': False},
+        ):
+            components, progress = fixture(['beta'])
+            progress['components']['alpha'] = {
+                **progress['components']['alpha'], 'gates': gates, 'evidence': ['README.md'],
+            }
+            with self.assertRaisesRegex(ValueError, 'Acceptance gates out of order'):
+                catalogue.validate_progress(components, progress, ROOT)
+        components, progress = fixture(['beta'])
+        progress['components']['alpha'] = {
+            **progress['components']['alpha'],
+            'gates': {'mapped': True, 'built': True, 'behavior': False, 'identity': False},
+            'evidence': ['README.md'],
+        }
+        catalogue.validate_progress(components, progress, ROOT)
+
 
 if __name__ == '__main__':
     unittest.main()
