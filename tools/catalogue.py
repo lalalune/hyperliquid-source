@@ -169,6 +169,9 @@ def validate_progress(components, progress, root):
         if (not isinstance(row['gates'], dict) or set(row['gates']) != set(progress['gates'])
                 or any(type(v) is not bool for v in row['gates'].values())):
             raise ValueError('Invalid acceptance gate record')
+        accepted = [row['gates'][gate] for gate in ('mapped', 'built', 'behavior', 'identity')]
+        if accepted != sorted(accepted, reverse=True):
+            raise ValueError('Acceptance gates out of order')
         if any(type(row[k]) is not int for k in ('raw_equal_bodies', 'normalized_only_bodies')):
             raise ValueError('Invalid match count')
         if row['raw_equal_bodies'] < 0 or row['normalized_only_bodies'] < 0:
