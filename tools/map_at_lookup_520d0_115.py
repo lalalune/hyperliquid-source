@@ -6,8 +6,12 @@ the builder, assign and delete callables, because the binary's
 builders (0x5f22020, 0x5f22f80) and assign helper (0x5d49b10) are
 pinned by call shape only.
 
-Graph nodes carry kind, next (+0x10), alt (+0x18) and field (+0x28)
-attributes. The sentinel is a dedicated node object; a walk that ends
+Graph nodes carry kind (a byte at +0x20, compared with ``cmpb``),
+next (+0x10), alt (+0x18) and field (+0x28) attributes. The holder
+flags are dwords (loaded and tested as ``%r8d``), the builder temp
+flag is one byte (``cmpb $0,(%rsp)``), and the phase-2 copy moves a
+dword and a word; the model reads each of those at native width.
+The sentinel is a dedicated node object; a walk that ends
 with the sentinel as its candidate raises, exactly as the binary's
 sentinel comparison does. A phase 1 or phase 2 walk that steps onto
 the sentinel itself stops there in the model; the binary instead reads
@@ -31,6 +35,11 @@ class Node:
 
 
 SENTINEL = Node(kind=None)
+
+
+def _kind(node):
+    """The node kind byte at +0x20."""
+    return node.kind & 0xFF
 
 
 class Temp:
@@ -84,7 +93,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     out = Out()
     head_now = head
     # Phase A: +0x10 chain to the last non-null node, kind must be 0.
-    if flag0 != 0:
+    if flag0 & 0xFFFFFFFF != 0:
         if head_now is None:
             raise OutOfRangeError("map::at")
         cur = head_now
@@ -95,18 +104,18 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
                 break
         if last is SENTINEL:
             raise OutOfRangeError("map::at")
-        if last.kind != 0:
+        if _kind(last) != 0:
             raise OutOfRangeError("map::at")
         temp = builder(0, last.field)
         events.append(("build", 0, last.field))
-        if temp.flag != 0:
+        if temp.flag & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
         _delete_temp(temp, delete, events)
         head_now = head
     # Phase 1: kind-0 nodes step via alt, kind-nonzero nodes are
     # candidates descending via next; candidate kind must be <= 1.
-    if flag1 != 0:
+    if flag1 & 0xFFFFFFFF != 0:
         if head_now is None:
             raise OutOfRangeError("map::at")
         cand = SENTINEL
@@ -114,7 +123,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         while True:
             if cur is SENTINEL:
                 break
-            if cur.kind == 0:
+            if _kind(cur) == 0:
                 nxt = cur.alt
                 if nxt is None:
                     break
@@ -127,11 +136,11 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
                 cur = nxt
         if cand is SENTINEL:
             raise OutOfRangeError("map::at")
-        if cand.kind > 1:
+        if _kind(cand) > 1:
             raise OutOfRangeError("map::at")
         temp = builder(1, cand.field)
         events.append(("build", 1, cand.field))
-        if temp.flag != 0:
+        if temp.flag & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
         _delete_temp(temp, delete, events)
@@ -145,7 +154,7 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     while True:
         if cur is SENTINEL:
             break
-        if cur.kind <= 1:
+        if _kind(cur) <= 1:
             nxt = cur.alt
             if nxt is None:
                 break
@@ -158,11 +167,11 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
             cur = nxt
     if cand is SENTINEL:
         raise OutOfRangeError("map::at")
-    if cand.kind > 2:
+    if _kind(cand) > 2:
         raise OutOfRangeError("map::at")
     temp = builder(2, cand.field)
     events.append(("build", 2, cand.field))
-    out.dword = temp.dword
-    out.word = temp.word
+    out.dword = temp.dword & 0xFFFFFFFF
+    out.word = temp.word & 0xFFFF
     out.qword = temp.qword
     return out, events
