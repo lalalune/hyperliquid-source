@@ -90,6 +90,18 @@ def test_format_result():
     assert format_result(b"9", 1, groups) == "0"
 
 
+def test_count_and_key_byte_read_at_native_width():
+    groups = [[(7, 10)], [(7, 20)], [(7, 40)]]
+    # count is the signed 32-bit value at [sub + 0x50]: 2**32 + 1
+    # reads as 1, and 0x80000000 reads as a negative count.
+    assert keyed_group_sum(b"7", 2 ** 32 + 1, groups) == (True, 10)
+    assert keyed_group_sum(b"7", 0x80000000, groups) == (True, 0)
+    # The element key is the +0xb7 byte: 263 reads as 7, so it
+    # matches key 7 and can never match the parsed key 263 (> 255).
+    assert keyed_group_sum(b"7", 1, [[(263, 99)]]) == (True, 99)
+    assert keyed_group_sum(b"263", 1, [[(263, 99)]]) == (True, 0)
+
+
 def test_missing_groups_guard():
     try:
         keyed_group_sum(b"1", 1, None)
