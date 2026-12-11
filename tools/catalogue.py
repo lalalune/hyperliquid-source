@@ -186,6 +186,21 @@ def validate_progress(components, progress, root):
             p = (root / evidence).resolve()
             if not p.is_relative_to(root.resolve()) or not p.is_file():
                 raise ValueError('Missing or external progress evidence')
+    graph = {c['id']: c['depends_on'] for c in components}
+    visiting = set()
+    visited = set()
+    def visit(node):
+        if node in visiting:
+            raise ValueError('Dependency cycle')
+        if node in visited:
+            return
+        visiting.add(node)
+        for dep in graph[node]:
+            visit(dep)
+        visiting.remove(node)
+        visited.add(node)
+    for node in graph:
+        visit(node)
 
 
 def authenticated_binary(root, relative):
