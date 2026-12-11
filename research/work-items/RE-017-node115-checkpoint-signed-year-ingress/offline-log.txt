@@ -1,0 +1,119 @@
+Tested head cf3be065c6c01a58ef82b6ea8c43bb073146d007
+ProductName:		macOS
+ProductVersion:		26.7.1
+BuildVersion:		25G241
+arm64
+Python 3.14.7
+Python 3.12.13
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Capstone 5.0.7
+blake3 1.0.8
++ python3.12 -B research/work-items/RE-017-node115-checkpoint-signed-year-ingress/verify.py
+21 selected native instructions matched in 2 indexed ranges
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-checkpoint-clock-text/Cargo.toml
+   Compiling node115-checkpoint-clock-text v0.1.0 (./src/node115-checkpoint-clock-text)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.87s
+     Running unittests src/lib.rs ($CARGO_TARGET_DIR/debug/deps/node115_checkpoint_clock_text-cd3df560fc6c1a46)
+
+running 4 tests
+test tests::renders_checkpoint_words_with_literal_t ... ok
+test parse_tests::rejects_values_outside_the_canonical_checkpoint_boundary ... ok
+test parse_tests::reads_the_selected_checkpoint_clock_words ... ok
+test tests::retains_the_display_domain ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact_clock_read.rs ($CARGO_TARGET_DIR/debug/deps/compact_clock_read-c112ab306a4d7d3e)
+
+running 1 test
+test materialized_clock_read_preserves_both_full_native_words ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/extended_year_ingress.rs ($CARGO_TARGET_DIR/debug/deps/extended_year_ingress-2ecc67b521a5d62b)
+
+running 2 tests
+test checks_range_leap_days_and_required_sign_before_staging ... ok
+test stages_signed_years_and_year_zero_with_their_native_flags ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ingress.rs ($CARGO_TARGET_DIR/debug/deps/ingress-b8b0c66519dfa4d3)
+
+running 3 tests
+test decoded_stage_checks_height_and_updates_both_clocks_together ... ok
+test text_maps_to_native_clock_words_on_selected_paths ... ok
+test unsupported_text_has_no_clock_projection ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay.rs ($CARGO_TARGET_DIR/debug/deps/replay-d8220a236f7193ec)
+
+running 2 tests
+test packed_date_word_is_compared_as_signed ... ok
+test rotates_only_on_a_strictly_later_replay_clock ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_clock_text
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-time-producer/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests src/lib.rs ($CARGO_TARGET_DIR/debug/deps/node115_time_producer-f7cfa6acf53e126a)
+
+running 4 tests
+test heartbeat::tests::threshold_configuration_and_age_order ... ok
+test heartbeat::tests::missing_ignores_invalid_denominator_and_age ... ok
+test heartbeat::tests::denominator_and_sanitize_boundaries ... ok
+test heartbeat::tests::frozen_heartbeat_vectors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/probe.rs ($CARGO_TARGET_DIR/debug/deps/time_producer_probe-d207e73c4fa06856)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_time_producer
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cd research/work-items/RE-017-node115-checkpoint-signed-year-ingress
++ shasum -a 256 -c MANIFEST.sha256
+README.md: OK
+instructions.json: OK
+verify.py: OK
+
+Baseline control using the head test with ingress.rs from e1a6cc9d0d4ea8036c929ef5d640857e99dff502
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-checkpoint-clock-text/Cargo.toml --test extended_year_ingress
+   Compiling node115-checkpoint-clock-text v0.1.0 (./src/node115-checkpoint-clock-text)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.86s
+     Running tests/extended_year_ingress.rs ($CARGO_TARGET_DIR/debug/deps/extended_year_ingress-2ecc67b521a5d62b)
+
+running 2 tests
+test stages_signed_years_and_year_zero_with_their_native_flags ... FAILED
+test checks_range_leap_days_and_required_sign_before_staging ... ok
+
+failures:
+
+---- stages_signed_years_and_year_zero_with_their_native_flags stdout ----
+
+thread 'stages_signed_years_and_year_zero_with_their_native_flags' (173793341) panicked at tests/extended_year_ingress.rs:16:50:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    stages_signed_years_and_year_zero_with_their_native_flags
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test extended_year_ingress`
