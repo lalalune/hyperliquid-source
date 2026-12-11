@@ -95,6 +95,9 @@ def test_level_gate():
     assert level_gate({"flag": 1, "count": 100}) == 0
     assert level_gate({"flag": 0, "count": 5}) == 3
     assert level_gate({"flag": 0, "count": 1}) == -1
+    # flag is a byte: 0x100 is byte value 0, 0x101 is byte value 1.
+    assert level_gate({"flag": 0x100, "count": 5}) == 3
+    assert level_gate({"flag": 0x101, "count": 5}) == 0
     # 32-bit wrap: count = -2**31, minus 2 wraps to 2**31 - 2 (positive).
     assert level_gate({"flag": 0, "count": -(1 << 31)}) == 2147483646
     # count = 2**31 - 1 is out of the signed 32-bit range in the model,
