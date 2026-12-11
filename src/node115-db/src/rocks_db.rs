@@ -22,6 +22,8 @@ pub mod wal_records;
 
 use std::path::{Path, PathBuf};
 
+pub mod blob_record;
+
 pub use node115_block_handle_codec::{
     BAD_BLOCK_HANDLE, BlockHandle, DecodeStatus, InputSlice, decode_into, decode_varint64, encode,
     encode_varint64,
