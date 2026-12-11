@@ -214,6 +214,9 @@ def crc32c_combine(crc1, crc2, n, table):
     position i multiplies the state by table entry i (advance by
     32 * 2**i zero bits). The result is crc2 xored with the advanced crc1.
     """
+    if isinstance(n, bool) or not isinstance(n, int):
+        raise ValueError('len must be a usize')
+    n &= (1 << 64) - 1
     state = crc1 & 0xFFFFFFFF
     if n & 3:
         state = advance(state, n & 3)
