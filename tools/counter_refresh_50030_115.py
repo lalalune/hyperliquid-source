@@ -26,7 +26,7 @@ KNOWN_HANDLER = 0x5D48960
 def _phase_b(counter, ops, slot_c8, waiter_byte):
     """Run phase B; return (counter, exit, ops)."""
     waiter_byte &= 0xFF  # waiter_byte is the byte at waiter + 0x20
-    if slot_c8 != KNOWN_HANDLER:
+    if slot_c8 & MASK != KNOWN_HANDLER:
         ops.append(("handler", "direct_call"))
         return counter, "handler_call", ops
     if waiter_byte <= 2:
@@ -39,6 +39,10 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
             slot98=KNOWN_PRODUCER, slot_c8=KNOWN_HANDLER, waiter_byte=0):
     """Run the 0x5d50030 behaviour; return (counter, exit, ops)."""
     ops = []
+    # +0x20/+0x22 are cmpb and +0x21 is movzbl: bytes, not unbounded ints.
+    flag20 &= 0xFF
+    flag21 &= 0xFF
+    flag22 &= 0xFF
     if counter is None:
         # Null-counter path: phase A skipped; slot 0x98 still called
         # when flag21 is set, but its adjusted result is unconsumed.
@@ -48,7 +52,7 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
                     (producer_value - sub38) & MASK, "computed_unconsumed"))
         return _phase_b(None, ops, slot_c8, waiter_byte)
     # Phase A.
-    if slot98 == KNOWN_PRODUCER:
+    if slot98 & MASK == KNOWN_PRODUCER:
         ops.append(("producer", "delegate"))
     else:
         ops.append(("producer", "direct"))

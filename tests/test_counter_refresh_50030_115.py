@@ -122,3 +122,17 @@ def test_null_counter_waiter_byte_is_read_as_byte():
     assert counter is None
     assert exit_ == "return"
     assert ops == [("producer_null_path", 5, "computed_unconsumed")]
+
+
+def test_byte_flags_and_qword_slots_read_at_native_width():
+    # cmpb/movzbl at +0x20/+0x21/+0x22 and waiter +0x20: 0x100 is byte 0,
+    # 0x102 is byte 2 (not > 2). Vtable slots are qword cmp operands.
+    counter, exit_, ops = refresh(
+        10, 0x100, 0x100, 0x100, 3, 7, 5,
+        slot98=KNOWN_PRODUCER + (1 << 64))
+    assert (counter, exit_) == (12, "return")
+    assert ops[0] == ("producer", "delegate")
+    counter, exit_, ops = refresh(
+        4, 0, 1, 0, 1, 0, 2, slot98=OTHER_PRODUCER,
+        slot_c8=KNOWN_HANDLER + (1 << 64), waiter_byte=0x102)
+    assert (counter, exit_) == (5, "return")
