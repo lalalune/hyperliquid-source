@@ -11,9 +11,13 @@ one entry, "block_size": type 22, verification 1, flags 0x400, field offset 0,
 so the configurable field is the +0x20 qword itself.
 
 Spec format: "<anything>:<N>" or "<anything>" (no colon).
-  * With a colon, N is the suffix parsed as a base-10 unsigned integer
-    (std::stoul family, strtoull base 10 via 0x61d1540); the prefix before
-    the colon is never read. Empty or non-numeric suffixes raise.
+  * With a colon, N is the suffix parsed by 0x61d1540: __isoc23_strtoull
+    base 10 (leading ASCII whitespace and an optional sign are consumed, a
+    leading '-' wraps modulo 2**64, no digits raises, magnitude overflow
+    raises OverflowError), then a single trailing-character dispatch -- a
+    K/M/G/T letter (either case) shifts the u64 left by 10/20/30/40, any
+    other trailing character and anything after it is ignored. The prefix
+    before the colon is never read.
   * Without a colon, N defaults to 32 (0x20).
 The transform (vtable slots 20/21) adds 13 (mod 256) to each of the first N
 bytes of the buffer -- byte-wise, with no alphabet check and no wraparound
@@ -47,11 +51,33 @@ def parse_block_size(spec: str) -> int:
     if idx < 0:
         return DEFAULT_BLOCK_SIZE
     suffix = spec[idx + 1:]
-    if not suffix or not suffix.isascii() or not suffix.isdigit():
+    # 0x61d1540 copies the suffix as a C string for strtoull, then reads
+    # the trailing character from the original string at the consumed
+    # index (0x61d1630..0x61d1657: jump table over 'G'..'t', shifts
+    # 0x28/0x14/0x0a/0x1e, every other character returns the value as-is).
+    cstr = suffix.split("\x00", 1)[0]
+    i = 0
+    while i < len(cstr) and cstr[i] in " \t\n\v\f\r":
+        i += 1
+    negative = False
+    if i < len(cstr) and cstr[i] in "+-":
+        negative = cstr[i] == "-"
+        i += 1
+    start = i
+    while i < len(cstr) and cstr[i] in "0123456789":
+        i += 1
+    if i == start:
         raise SpecError(f"bad block size suffix: {suffix!r}")
-    value = int(suffix, 10)
+    value = int(cstr[start:i], 10)
     if value > 0xFFFFFFFFFFFFFFFF:
         raise OverflowError(f"block size out of range: {suffix!r}")
+    if negative:
+        value = (-value) & 0xFFFFFFFFFFFFFFFF
+    if i < len(suffix):
+        shift = {"K": 10, "k": 10, "M": 20, "m": 20,
+                 "G": 30, "g": 30, "T": 40, "t": 40}.get(suffix[i])
+        if shift is not None:
+            value = (value << shift) & 0xFFFFFFFFFFFFFFFF
     return value
 
 
