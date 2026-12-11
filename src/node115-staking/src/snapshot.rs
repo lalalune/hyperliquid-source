@@ -67,8 +67,9 @@ impl EpochSnapshot {
     pub fn key_for_signer(&self, signer: &Address) -> Option<ValidatorKey> {
         self.entries
             .iter()
-            .find(|e| e.signer == *signer)
+            .filter(|e| e.signer == *signer)
             .map(|e| e.key)
+            .max()
     }
 
     /// Reconstructs `0x36ca700` (`staking-snapshot-members-115`): validator key -> signer address.
@@ -270,5 +271,36 @@ mod tests {
             store.epoch_profiles(6),
             Err(SnapshotError::DuplicateProfile(key(1)))
         );
+    }
+
+   #[test]
+    fn key_for_signer_returns_largest_key_for_duplicate_signer() {
+        let snap = EpochSnapshot {
+            epoch: 5,
+            entries: vec![
+                ValidatorEntry {
+                    key: key(1),
+                    signer: addr(1),
+                    hot_address: addr(11),
+                    stake: 10,
+                },
+                ValidatorEntry {
+                    key: key(2),
+                    signer: addr(1),
+                    hot_address: addr(12),
+                    stake: 20,
+                },
+                ValidatorEntry {
+                    key: key(3),
+                    signer: addr(2),
+                    hot_address: addr(13),
+                    stake: 30,
+                },
+            ],
+        };
+
+        assert_eq!(snap.key_for_signer(&addr(1)), Some(key(2)));
+        assert_eq!(snap.key_for_signer(&addr(2)), Some(key(3)));
+        assert_eq!(snap.key_for_signer(&addr(9)), None);
     }
 }

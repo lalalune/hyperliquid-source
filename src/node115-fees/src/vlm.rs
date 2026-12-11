@@ -5,7 +5,7 @@
 //! - `0x2a8b0a0` (576B FDE): folds `(scaled_vlm, raw_vlm)` across all perp DEX clearinghouses
 //!   (`+0x50`, `+0x58`, stride `0x510`) and the spot clearinghouse (`+0x40`, `+0x48`), saturating
 //!   at `u64::MAX` with overflow reports to `0x64e4ea8` (`0x6492e68` / `0x6483fe0`).
-/!/   Lane identity is pinned by the native trace: the DEX loop loads `+0x50` into the first sum (`0x2a8aedc`) and `+0x58` into the second (`0x2a8aee0`); the first-sum spot add (`0x2a8afec`) carries to `0x2a8b048`, which loads Location `0x6492e68` (`l1/src/scaled_vlm.rs:16:21`), and the second-sum spot add (`0x2a8aff4`) carries to `0x2a8b06d`, loading `0x6483fe0` (`l1/src/raw_vlm.rs:17:21`). See `research/work-items/RE-010-schedule-cancel-core-115/source-locations.tsv` (`base_first_overflow` / `base_second_overflow`) and `branches.tsv` (`jb 0x2a8afef` to `0x2a8b048`, `jb 0x2a8aff7` to `0x2a8b06d`).
+//!   Lane identity is pinned by the native trace: the DEX loop loads `+0x50` into the first sum (`0x2a8aedc`) and `+0x58` into the second (`0x2a8aee0`); the first-sum spot add (`0x2a8afec`) carries to `0x2a8b048`, which loads Location `0x6492e68` (`l1/src/scaled_vlm.rs:16:21`), and the second-sum spot add (`0x2a8aff4`) carries to `0x2a8b06d`, loading `0x6483fe0` (`l1/src/raw_vlm.rs:17:21`). See `research/work-items/RE-010-schedule-cancel-core-115/source-locations.tsv` (`base_first_overflow` / `base_second_overflow`) and `branches.tsv` (`jb 0x2a8afef` to `0x2a8b048`, `jb 0x2a8aff7` to `0x2a8b06d`).
 //! - `0x56195a0` (672B FDE): same cross-DEX + spot fold plus saturating add of an extra `raw_vlm`.
 //! - `0x543dc50` (1200B FDE): folds `raw_vlm` across a slice of user records (stride `0x40`,
 //!   user address at `+0x18..+0x2c`), saturating at `u64::MAX`.

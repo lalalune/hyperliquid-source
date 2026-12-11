@@ -16,7 +16,7 @@ an integrated, runnable node remains in progress.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**307 active Rust implementation areas · 271 top-level Cargo manifests · 5867 #115 research work items.**
+**308 active Rust implementation areas · 272 top-level Cargo manifests · 5868 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -38,8 +38,8 @@ These inventory counts describe available work, not completed components.
 | First-party .text bytes compared | 1,270,090/83,719,936 | 1.51707% |
 | Indexed unwind starts with a comparison window at the same address | 58,194/135,313 | 43.00695% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 302/307 | 98.37% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,750/5,867 | 98.01% |
+| Active `src/` Rust areas registered in `components.json` | 303/308 | 98.38% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,751/5,868 | 98.01% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -48,7 +48,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**302 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**303 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 <details open>

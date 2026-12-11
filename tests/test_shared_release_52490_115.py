@@ -185,8 +185,42 @@ def main():
     check("null refcount still ran the first callee first",
           kinds(events) == ["first-callee"])
 
+    # Native widths: the state compare is cmpl (dword), the
+    # refcount decrement lock decq and the callback table test
+    # %rax (qwords), so values past those widths wrap.
+    cell = Cell(state=2 + (1 << 32), refcount=7,
+                callback_table=0x1000)
+    events = []
+    check("state dword wraps to the released state",
+          release(cell, events) == "noop" and cell.refcount == 7)
+    cell = Cell(state=1, refcount=1 + (1 << 64))
+    events = []
+    release(cell, events)
+    check("refcount qword wraps to zero and destructs",
+          cell.refcount == 0
+          and ("destructor", DESTRUCTOR_NONZERO, "cell+0x8") in events)
+    cell = Cell(state=1, refcount=0)
+    events = []
+    release(cell, events)
+    check("refcount zero wraps to 2^64-1 without a destructor",
+          cell.refcount == (1 << 64) - 1
+          and "destructor" not in kinds(events))
+    cell = Cell(state=1, refcount=2, callback_table=1 << 64,
+                callback_data=0x55)
+    events = []
+    check("callback table qword wraps to absent",
+          release(cell, events) == "returned")
+    cell = Cell(state=1, refcount=2,
+                callback_table=(1 << 64) - 0x10,
+                callback_data=(1 << 64) + 0x55)
+    events = []
+    release(cell, events)
+    check("callback entry and data are qword-width",
+          events[-1] == ("callback-tail", 0x8, 0x55))
+
     print("%d checks pass" % len(CHECKS))
 
 
 if __name__ == "__main__":
     main()
+

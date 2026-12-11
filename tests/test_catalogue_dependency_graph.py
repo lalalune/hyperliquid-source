@@ -39,6 +39,12 @@ class DependencyGraphTests(unittest.TestCase):
         components, progress = fixture(['beta'])
         catalogue.validate_progress(components, progress, ROOT)
 
+    def test_mutual_dependencies_are_rejected(self):
+        components, progress = fixture(['beta'])
+        components[1]['depends_on'] = ['alpha']
+        with self.assertRaisesRegex(ValueError, 'Dependency cycle'):
+            catalogue.validate_progress(components, progress, ROOT)
+
 
 if __name__ == '__main__':
     unittest.main()
