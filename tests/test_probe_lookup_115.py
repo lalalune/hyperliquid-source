@@ -179,6 +179,44 @@ def test_move_record():
           and src == [b"\x00" * 6, None] and old == "oldptr")
 
 
+
+def test_thunk_guard_reads_bytes():
+    check("thunk guard 0x100 reads as byte 0",
+          m.thunk_guard(0x100, -0x100) is True)
+    check("thunk guard 0x101 reads as byte 1",
+          m.thunk_guard(0x101, 0) is False
+          and m.thunk_guard(0, 0x101) is False)
+
+
+def test_miss_status_r9_byte_width():
+    res = m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0, None,
+                 {"words": [0], "count": 1, "rounds": 0}, True, 0x106,
+                 False, None, lambda p, n, s: 0x12345678,
+                 lambda: (1, 0), 0)
+    check("miss with r9 byte 6 (0x106) installs status 6",
+          res.status == (b"\x06\x00\x00\x00\x00\x00", None))
+
+
+def test_status_skip_r9_byte_width():
+    res = m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0, None,
+                 None, True, 0x102,
+                 False, None, lambda p, n, s: 0x12345678,
+                 lambda: (0, 1), 0)
+    check("status skipped when r9 byte is 2 (0x102)",
+          res.status is None and "status_skip_byte2" in res.events)
+
+
+def test_raw_mode_byte_width():
+    # host +0x30 byte 0 (0x100) takes the virtual variant: a false
+    # predicate calls the driver instead of hashing directly.
+    res = m.scan(True, None, 0, 16, 0, [0], None, [], 0, 0, None,
+                 {"words": [0], "count": 1, "rounds": 0}, 0x100, 0,
+                 False, None, lambda p, n, s: 0x12345678,
+                 lambda: (5, 0), 0)
+    check("raw-mode byte 0 (0x100) takes virtual variant to driver",
+          res.return_value == 5 and "driver_called" in res.events
+          and res.out_sentinel is None)
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
