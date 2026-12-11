@@ -328,14 +328,25 @@ impl PersistentShardKvStore {
     pub fn create_checkpoint(&self, checkpoint_root: &Path) -> io::Result<PathBuf> {
         let shard_ckpt = checkpoint_root.join(self.shard.dir_name());
         fs::create_dir_all(&shard_ckpt)?;
+        let marker = checkpoint_root.join("CHECKPOINT_COMPLETE");
+        let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);
+        let prior_shard_marker = match fs::read(&shard_marker) {
+            Ok(contents) => Some(contents),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => None,
+            Err(error) => return Err(error),
+        };
+        for path in [&marker, &shard_marker] {
+            match fs::remove_file(path) {
+                Ok(()) => (),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => (),
+                Err(error) => return Err(error),
+            }
+        }
         for (cf, entries) in &self.data {
             write_kv_file_atomic(&shard_ckpt.join(format!("{cf}.kv")), entries)?;
         }
-        write_bytes_atomic(&checkpoint_root.join("CHECKPOINT_COMPLETE"), b"")?;
-        let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);
-        if !shard_marker.is_file() {
-            write_bytes_atomic(&shard_marker, b"")?;
-        }
+        write_bytes_atomic(&shard_marker, prior_shard_marker.as_deref().unwrap_or(b""))?;
+        write_bytes_atomic(&marker, b"")?;
         Ok(shard_ckpt)
     }
 
