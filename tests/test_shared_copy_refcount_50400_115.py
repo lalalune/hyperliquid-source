@@ -82,3 +82,44 @@ def test_increment_touches_only_the_plus_8_slot():
     control = {"count": 5, "head": 11, "tail": 13}
     copy_shared(make_source(BASE, ALT, None), control, True)
     assert control == {"count": 6, "head": 11, "tail": 13}
+
+
+def _assert_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_record_must_be_exactly_16_bytes():
+    # The routine copies exactly 16 bytes; a shorter/longer record (or an
+    # int, which bytes() would expand to zero bytes) must not silently
+    # produce a copy of the wrong length.
+    _assert_value_error(lambda: make_source(b"abc", ALT, None))
+    _assert_value_error(lambda: make_source(bytes(32), ALT, None))
+    _assert_value_error(lambda: make_source(16, ALT, None))
+    _assert_value_error(lambda: make_source(BASE, b"short", 1))
+    _assert_value_error(lambda: copy_shared(
+        {"base": b"abc", "alt": ALT, "selector": None}, None, True))
+
+
+def test_selector_byte_must_be_a_byte():
+    # byte_68 is the byte at selector + 0x68: 0x100 cannot occur, and its
+    # low byte is 0, so it must not select the alt record.
+    _assert_value_error(lambda: make_source(BASE, ALT, 0x100))
+    _assert_value_error(lambda: make_source(BASE, ALT, -1))
+    _assert_value_error(lambda: make_source(BASE, ALT, True))
+    _assert_value_error(lambda: copy_shared(
+        {"base": BASE, "alt": ALT, "selector": {"byte_68": 0x100}},
+        None, True))
+
+
+def test_count_must_be_a_dword():
+    # The +0x08 slot is a dword: negative, fractional, boolean or
+    # out-of-range counts must not be silently normalised by the add.
+    for bad in (-1, 1.5, True, 1 << 32):
+        control = {"count": bad}
+        _assert_value_error(lambda c=control: copy_shared(
+            make_source(BASE, ALT, None), c, True))
+        assert control["count"] == bad
