@@ -91,16 +91,51 @@ def first_difference(left, right, path=()):
     return None
 
 
-def compare(reference, reference_sha, observation, observation_sha, height):
+def checkpoint_owners(difference, reference_tree, observation_tree):
+    if difference is None:
+        return None
+    path = difference["path"]
+    if path:
+        left = right = path[0]
+    elif difference["kind"] in ("child_order", "child_index"):
+        left, right = difference["reference_index"], difference["observation_index"]
+    elif difference["kind"] == "child_count":
+        ordinal = min(len(reference_tree.rows), len(observation_tree.rows))
+        left = reference_tree.rows[ordinal][0] if ordinal < len(reference_tree.rows) else None
+        right = observation_tree.rows[ordinal][0] if ordinal < len(observation_tree.rows) else None
+    else:
+        return None  # An unindexed root digest or shape has no top-level field.
+
+    records = (Path(__file__).resolve().parent.parent /
+               "RE-009-node115-checkpoint-to-root-slots" / "records.json")
+    fields = {row["index"]: row["key"] for row in json.loads(records.read_text())
+              if row["scope"] == "exchange"}
+
+    def owner(slot):
+        if slot is None:
+            return None
+        if slot == 0:
+            return {"slot": 0, "group": "Locus"}
+        return {"slot": slot, "field": fields.get(slot)}
+
+    return {"reference": owner(left), "observation": owner(right)}
+
+
+def compare(reference, reference_sha, observation, observation_sha, height, *, checkpoint_fields=False):
     if type(height) is not int or not 0 <= height <= U64_MAX:
         raise ValueError("height must be an unsigned 64-bit integer")
     reference_root, reference_tree = read_record(reference, reference_sha, height)
     observation_root, observation_tree = read_record(observation, observation_sha, height)
-    return {
+    result = {
         "height": height,
         "raw_digest_equal": reference_root == observation_root,
         "first_tree_difference": first_difference(reference_tree, observation_tree),
     }
+    if checkpoint_fields:
+        result["checkpoint_fields"] = checkpoint_owners(
+            result["first_tree_difference"], reference_tree, observation_tree
+        )
+    return result
 
 
 def main():
@@ -110,10 +145,12 @@ def main():
     parser.add_argument("reference_sha256")
     parser.add_argument("observation", type=Path)
     parser.add_argument("observation_sha256")
+    parser.add_argument("--checkpoint-fields", action="store_true",
+                        help="annotate the first tree difference with its top-level checkpoint field")
     args = parser.parse_args()
     try:
         result = compare(args.reference, args.reference_sha256, args.observation,
-                         args.observation_sha256, args.height)
+                         args.observation_sha256, args.height, checkpoint_fields=args.checkpoint_fields)
     except (OSError, ValueError, RecursionError) as error:
         parser.error(str(error))
     print(json.dumps(result, sort_keys=True))
