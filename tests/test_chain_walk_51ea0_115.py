@@ -135,6 +135,17 @@ def main():
     except ValueError:
         check("short chain raises", True)
 
+    # 8. Gate fields and vtable slots are qwords: values that
+    # truncate to the compared qword take the binary's arm.
+    dest = bytearray(b"\xaa" * 16)
+    _r, events, calls = run(dest, source_with(chain([9]), 2 ** 64, 0))
+    check("gate qword wrap zero path", calls == []
+          and events == ["zero path: destination bytes 0-5, 8-15 zeroed"])
+    _r, _e, calls = run(bytearray(16),
+                        source_with(chain([SENTINEL + 2 ** 64, 7])))
+    check("slot qword wrap equals sentinel",
+          calls[-1] == ("virtual", "n1", "heap-ptr"))
+
     print("%d checks pass" % len(CHECKS))
 
 

@@ -50,6 +50,7 @@ NODE_NEXT_OFFSET = 0x48
 VTABLE_SLOT_OFFSET = 0x118
 SENTINEL_ADDRESS = 0x64ED1B8
 MAX_NODES = 5
+MASK64 = (1 << 64) - 1
 
 
 class TempString:
@@ -95,7 +96,8 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
         raise ValueError("null source pointer")
     if dest is None:
         raise ValueError("null destination pointer")
-    if source["field_0x418"] == 0 and source["field_0x420"] == 0:
+    if source["field_0x418"] & MASK64 == 0 \
+            and source["field_0x420"] & MASK64 == 0:
         for index in list(range(0, 6)) + list(range(8, 16)):
             dest[index] = 0
         events.append("zero path: destination bytes 0-5, 8-15 zeroed")
@@ -105,12 +107,12 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
     temp = setup2("temp-slot", value)
     events.append("setup2 called (0x603d410)")
     node = source["head"]
-    previous_slot = sentinel
+    previous_slot = sentinel & MASK64
     for index in range(MAX_NODES):
         if node is None:
             raise ValueError("null chain node at position %d" % index)
-        if index < MAX_NODES - 1 and node.slot == previous_slot:
-            previous_slot = node.slot
+        if index < MAX_NODES - 1 and node.slot & MASK64 == previous_slot:
+            previous_slot = node.slot & MASK64
             node = node.next_node
             continue
         virtual(dest, node, temp)
