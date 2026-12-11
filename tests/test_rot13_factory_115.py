@@ -76,6 +76,13 @@ class TestParseBlockSize(unittest.TestCase):
     def test_overflow_rejected(self):
         with self.assertRaises(OverflowError):
             parse_block_size("ROT13:18446744073709551616")  # 2**64
+        # A digit run past Python's int() conversion limit is still the
+        # documented OverflowError, not int()'s ValueError.
+        with self.assertRaises(OverflowError):
+            parse_block_size("ROT13:" + "9" * 5000)
+        # ...while a small value zero-padded past that limit parses, as
+        # strtoull would return it.
+        self.assertEqual(parse_block_size("ROT13:" + "0" * 5000 + "16"), 16)
 
 
 class TestRot13Block(unittest.TestCase):

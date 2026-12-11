@@ -68,7 +68,13 @@ def parse_block_size(spec: str) -> int:
         i += 1
     if i == start:
         raise SpecError(f"bad block size suffix: {suffix!r}")
-    value = int(cstr[start:i], 10)
+    # strtoull consumes any digit run; int() refuses >4300 digits, so strip
+    # leading zeros first and reject >20 significant digits as overflow
+    # (2**64 - 1 has 20 digits) before converting.
+    digits = cstr[start:i].lstrip("0") or "0"
+    if len(digits) > 20:
+        raise OverflowError(f"block size out of range: {suffix!r}")
+    value = int(digits, 10)
     if value > 0xFFFFFFFFFFFFFFFF:
         raise OverflowError(f"block size out of range: {suffix!r}")
     if negative:
