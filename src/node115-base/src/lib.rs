@@ -10,6 +10,7 @@ pub mod bucket_guard;
 pub mod build_mode;
 pub mod cgroup_v2;
 pub mod cid;
+pub mod fod_age;
 pub mod guards;
 pub mod l1_map;
 pub mod lock_id;
