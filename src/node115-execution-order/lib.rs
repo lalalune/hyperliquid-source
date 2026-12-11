@@ -1,5 +1,7 @@
 //! Logical comparisons behind selected execution-row ordering.
 //! Native iterator/storage representation remains a premise.
+pub mod nested_history;
+
 use std::cmp::Ordering;
 
 pub type Key = [u8; 20];
