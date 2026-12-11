@@ -1054,3 +1054,23 @@ fn checkpoint_metadata_rejects_non_integer_height_and_round() {
     }
     fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn failed_checkpoint_overwrite_does_not_leave_completed_mixed_bundle() {
+    use node115_abci::lt_hash::LtHashes;
+    use node115_abci::state::{AbciCheckpointBundle, CheckpointBundleError};
+
+    let dir = unique_tmp("ckpt-failed-overwrite-marker");
+    let old = AbciCheckpointBundle { height: 10, round: 1, hardfork_version: 115,
+        hardfork_height: None, lt_hashes: LtHashes::new() };
+    old.save_to_checkpoint_dir(&dir).unwrap();
+    fs::create_dir(dir.join("lt_hashes.tmp")).unwrap();
+    let newer = AbciCheckpointBundle { height: 11, round: 2, ..old.clone() };
+    assert!(newer.save_to_checkpoint_dir(&dir).is_err());
+    let result = AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115);
+    assert!(matches!(result, Err(CheckpointBundleError::MissingCompleteMarker)));
+    fs::remove_dir(dir.join("lt_hashes.tmp")).unwrap();
+    newer.save_to_checkpoint_dir(&dir).unwrap();
+    assert_eq!(AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115).unwrap(), newer);
+    fs::remove_dir_all(&dir).unwrap();
+}
