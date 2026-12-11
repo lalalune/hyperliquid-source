@@ -1,0 +1,79 @@
+Target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: e1a6cc9d0d4ea8036c929ef5d640857e99dff502
+Main contains the parser evidence but no typed recurrence selector in src/node115-base.
+
+$ python3 -B research/work-items/RE-002-node115-posix-recurrence/verify.py
+39 selected instructions verified across 7 node #115 extents, 3 negative controls rejected.
+
+$ python3 -B research/work-items/RE-002-node115-posix-recurrence/compare.py
+   Compiling autocfg v1.5.1
+   Compiling core-foundation-sys v0.8.7
+   Compiling iana-time-zone v0.1.65
+   Compiling num-traits v0.2.19
+   Compiling chrono v0.4.38
+   Compiling posix-chrono-reference v0.1.0 (/private/tmp/hl-dec3-next25.2cn3vjfo/posix-zone/research/work-items/RE-002-node115-posix-recurrence/reference)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.35s
+Matched 17850 UTC offsets and 29610 local classifications against Chrono 0.4.38.
+
+$ cargo test --offline --locked --manifest-path src/node115-base/Cargo.toml
+   Compiling node115-base v0.1.0 (/private/tmp/hl-dec3-next25.2cn3vjfo/posix-zone/src/node115-base)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.65s
+     Running unittests src/lib.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/posix/cargo-target/debug/deps/node115_base-9e2910cfcedb3799)
+
+running 1 test
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/posix/cargo-target/debug/deps/integration-5bf827b982e45aeb)
+
+running 11 tests
+test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test api_url_and_build_mode_match_node115_literals ... ok
+test cid_hex_and_bytes_match_node115_rodata ... ok
+test ema_panics_when_denom_is_zero - should panic ... ok
+test guards_enforce_node115_invariants ... ok
+test linked_foundation_micro_crates_compose_cleanly ... ok
+test base_debug_structs_and_enums_format_binary_verified_fields ... ok
+test runtime_utils_cover_remaining_foundation_subsystems ... ok
+test time_unix_day_conversion_and_boundaries ... ok
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test hybrid_map_changes_shape_only_at_the_entry_thresholds ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/liner_rotation.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/posix/cargo-target/debug/deps/liner_rotation-1adc4a4f17cf04f2)
+
+running 3 tests
+test resolves_the_registered_stream_before_the_date_and_hour ... ok
+test archives_ordered_and_late_observations_in_the_expected_files ... ok
+test covers_all_seconds_in_the_observed_hour_helper_domain ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/posix_recurrence.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/posix/cargo-target/debug/deps/posix_recurrence-f660e0ce9ae694f8)
+
+running 3 tests
+test a_signed_and_extended_julian_rule_spills_across_utc_years ... ok
+test local_gap_and_fold_retain_exact_native_endpoints ... ok
+test utc_switches_at_the_absolutized_transition ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rfc2822_fields.rs (/private/tmp/hl-dec3-next25.2cn3vjfo/sol-formats/posix/cargo-target/debug/deps/rfc2822_fields-2eb2ab308cb30076)
+
+running 4 tests
+test partial_record_keeps_successful_writes_before_a_conflict ... ok
+test year_window_military_zones_and_optional_seconds ... ok
+test builds_fields_and_retains_the_unconsumed_suffix ... ok
+test reports_distinct_failures_and_leaves_an_unclosed_comment ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_base
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Review follow-up (macOS arm64, Python 3.12.13, Capstone 5.0.7, Rust/Cargo 1.95.0): both March rule orders added. The static verifier matched 39 instructions. The differential matched 21,210 UTC offsets and 35,490 local classifications. All 23 node115-base tests passed.
