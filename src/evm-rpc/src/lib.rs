@@ -4,6 +4,7 @@
 //! Target: Linux x86-64 node #115
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
+mod block_id;
 pub mod fee_history;
 mod fee_history_result;
 pub mod forwarder;
@@ -11,6 +12,7 @@ pub mod limiter;
 pub mod method_router;
 pub mod store;
 
+pub use block_id::{parse_block_id_text, BlockIdText, BlockIdTextError};
 pub use fee_history::{
     compute_fee_history_range, select_weighted_rewards, validate_reward_percentiles,
     FeeHistoryError, FeeHistoryRange, RewardRow, BLOB_GAS_DIVISOR, MAX_FEE_HISTORY_BLOCKS,
