@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 59,740 | 279 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 60,283 | 281 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 12,932 | 59 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 6,135 | 30 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 7,963 | 44 |
@@ -45,17 +45,17 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,900/2,900 (100.00%) | 16/16 (100.00%) | 16/16 (100.00%) |
 | node115 | native-libraries | 6,611,703/7,056,631 (93.69%) | 1,107/9,354 (11.83%) | 9,354/9,354 (100.00%) |
 | node115 | rust-alloc | 1,727,554/1,838,964 (93.94%) | 337/3,318 (10.16%) | 3,318/3,318 (100.00%) |
-| node115 | rust-core | 2,583,229/2,658,123 (97.18%) | 864/3,098 (27.89%) | 3,098/3,098 (100.00%) |
-| node115 | rust-std | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
+| node115 | rust-core | 2,583,277/2,658,191 (97.18%) | 864/3,100 (27.87%) | 3,100/3,100 (100.00%) |
+| node115 | rust-std | 348,173/373,167 (93.30%) | 26/792 (3.28%) | 792/792 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 8,580,421/9,147,390 (93.80%) | 21,394/37,131 (57.62%) | 37,131/37,131 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ## Full target coverage
 
-Compared .text: 22,350,007/83,719,936 bytes (26.69616%). Raw-equal positions: 21,024,701/83,719,936 (25.11314%). Whole ELF reproduced: no.
+Compared .text: 22,350,748/83,719,936 bytes (26.69704%). Raw-equal positions: 21,025,338/83,719,936 (25.11390%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,199 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,205 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -58272,6 +58272,12 @@ Of 135,313 node #115 unwind-index entries, 58,199 start at the address of a comp
 | [base liner I/O diagnostic](../research/work-items/RE-001-node115-foundation-io-diagnostics/comparisons.json) | `0x14c3ac0..0x14c3b27` | first-party clean-room rebuild | 74/103 (71.84%) |
 | [base child I/O diagnostic](../research/work-items/RE-001-node115-foundation-io-diagnostics/comparisons.json) | `0x1565e50..0x1565eb7` | first-party clean-room rebuild | 75/103 (72.82%) |
 | [base launch I/O diagnostic](../research/work-items/RE-001-node115-foundation-io-diagnostics/comparisons.json) | `0x1565ec0..0x1565f38` | first-party clean-room rebuild | 86/120 (71.67%) |
+| [held lock enabled probe](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x154cd10..0x154ce3b` | first-party clean-room rebuild | 258/299 (86.29%) |
+| [held lock supplied key probe](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x15d3ff0..0x15d40e4` | first-party clean-room rebuild | 224/244 (91.80%) |
+| [held lock key callback](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x154d330..0x154d383` | compiled standard-library TLS expansion | 70/83 (84.34%) |
+| [held lock borrow panic](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x1680ba0..0x1680bcf` | pinned Rust sysroot object | 35/47 (74.47%) |
+| [held lock access panic](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x5c9d1c0..0x5c9d1ef` | pinned Rust sysroot object | 37/47 (78.72%) |
+| [held lock borrow display](../research/work-items/RE-001-node115-held-identity/comparison.json) | `0x168a550..0x168a565` | pinned Rust sysroot object | 13/21 (61.90%) |
 | [secp256k1-sys rustsecp256k1_v0_10_0_scalar_get_b32](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x631dce0..0x631dd0b` | linked secp256k1-sys C build | 43/43 (100.00%) |
 | [secp256k1-sys rustsecp256k1_v0_10_0_context_preallocated_clone_size](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x632b340..0x632b372` | linked secp256k1-sys C build | 50/50 (100.00%) |
 | [secp256k1-sys rustsecp256k1_v0_11_scalar_get_b32](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x632c7e0..0x632c80b` | linked secp256k1-sys C build | 43/43 (100.00%) |

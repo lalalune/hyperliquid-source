@@ -32,13 +32,25 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 4501)
+        self.assertEqual(len(fp_rows), 4503)
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
-        self.assertEqual({r['id'] for r in fp_rows if not r['id'].startswith('node115-fp-')}, map_ids)
+        held_packet = ROOT / 'research/work-items/RE-001-node115-held-identity/comparison.json'
+        held = json.loads(held_packet.read_text())['windows']
+        lookups = {'enabled_probe', 'supplied_key_probe'}
+        held_ids = {f"node115-held-identity-{w['start']:x}" for w in held if w['role'] in lookups}
+        self.assertEqual(held_ids, {'node115-held-identity-154cd10', 'node115-held-identity-15d3ff0'})
+        self.assertEqual({r['id'] for r in fp_rows if not r['id'].startswith('node115-fp-')},
+                         map_ids | held_ids)
+        helpers = {f"node115-held-identity-{w['start']:x}": 'rust-' + w['crate']
+                   for w in held if w['role'] not in lookups and w['role'] != 'key_callback'}
+        helpers['node115-held-identity-154d330'] = 'rust-std'
+        self.assertEqual(len(helpers), 4)
+        self.assertEqual({r['id']: r['dependency'] for r in dep_rows
+                          if r['id'].startswith('node115-held-identity-')}, helpers)
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
-        self.assertEqual(len(dep_rows), 53711)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4501)
+        self.assertEqual(len(dep_rows), 53715)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4503)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
