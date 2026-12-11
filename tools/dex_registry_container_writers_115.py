@@ -593,7 +593,7 @@ COPIES = (
          key=0x41cfc10, val=0x41d06f0, end=0x41d4150, elem=0x41c2c30),
     dict(copy=3, map=0x52c5a70, seq=0x52b19d0, wrap=0x4da9790, head=0x57cee80, fin=0x5306d60, ent=0x5315e20,
          nmap=0x51347f0, nseq=0x5134a00, mark=0x57d0b20, res=0x5963a10, grow=0x5963650,
-         key=0x5320130, val=0x53206b0, end=0x5325140, elem=0x5312380),
+         key=0x53206b0, val=0x5320130, end=0x5325140, elem=0x5312380),
 )
 # the second-copy and third-copy map loop of the seq family use their own wrappers' callees
 SEQ_NEXT = {1: 0x23896a0, 2: 0x37cd990, 3: 0x5134a00}
