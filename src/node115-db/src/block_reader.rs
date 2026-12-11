@@ -11,6 +11,7 @@ pub mod footer;
 use std::collections::BTreeMap;
 
 pub mod index_value;
+pub mod stored_block;
 
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
 
