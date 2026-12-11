@@ -43,6 +43,14 @@ class ExportComparisonTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             comparable_export(manifests[1])
 
+    def test_manifest_entry_cannot_escape_its_directory(self):
+        outside = self.write('outside.txt', b'outside evidence')
+        digest = hashlib.sha256(outside.read_bytes()).hexdigest()
+        manifest = self.write('packet/MANIFEST.sha256',
+                              (digest + '  ../outside.txt\n').encode())
+        with self.assertRaisesRegex(ValueError, 'escapes its directory'):
+            comparable_export(manifest)
+
     def test_non_disassembly_exports_remain_byte_exact(self):
         a = self.write('a.txt', b'/a: file format elf64-x86-64\n')
         self.assertEqual(comparable_export(a), a.read_bytes())

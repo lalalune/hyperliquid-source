@@ -16,7 +16,9 @@ def comparable_export(path):
         rows = []
         for line in raw.decode().splitlines():
             digest, name = line.split('  ', 1)
-            target = path.parent / name
+            target = (path.parent / name).resolve()
+            if not target.is_relative_to(path.parent.resolve()):
+                raise ValueError('export manifest entry escapes its directory: ' + name)
             if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
                 raise ValueError('export manifest digest mismatch: ' + name)
             normalized = comparable_export(target)
