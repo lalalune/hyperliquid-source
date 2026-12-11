@@ -184,6 +184,20 @@ def main():
     except ValueError:
         check("slot exhaustion raises", True)
 
+    # 9. The flag is one byte at +0x10: values are read at
+    # byte width, like the key qword and the threshold.
+    check("flag 0x100 reads as byte 0", Entry(5, flag=0x100).flag == 0)
+    check("flag 0x1ff reads as byte 0xff",
+          Entry(5, flag=0x1FF).flag == 0xFF)
+    check("flag -1 reads as byte 0xff", Entry(5, flag=-1).flag == 0xFF)
+    c0 = Chunk(0x1000, [Entry(8, flag=0x100)]
+               + [Entry(30) for _ in range(15)])
+    own = owner(0x1000, 0x1200, 0x1200, [0x1000, 0x1200],
+                {0x1000: c0})
+    run(own, 7)
+    check("stop leaves the flag byte untouched",
+          c0.entries[0].flag == 0)
+
     print("%d checks pass" % len(CHECKS))
 
 
