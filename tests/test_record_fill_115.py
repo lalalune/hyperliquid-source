@@ -110,6 +110,28 @@ def main():
     check("dst untouched on missing dst+0x7d", dst, before)
     count += 1
 
+    # Native widths: the gate is one byte (cmpb $0x0,0x134(%rsi)
+    # at 0x5f6eb66), so 0x100 takes the zero arm -- no oracle call,
+    # no src+0x40 needed, +0x7d/+0x60 untouched -- while 0x101
+    # takes the nonzero arm. The copied qwords (src+0xd8, [rdx])
+    # and the qword passed to the callee (src+0x40) truncate to
+    # 64 bits.
+    calls = []
+    dst = fresh_dst(0x100)
+    record_fill({0xD8: (1 << 64) + 5}, dst, (1 << 64) + 7,
+                calls.append)
+    check("gate 0x100 is zero byte, oracle not called", calls, [])
+    check("gate 0x100 dst+0x7d untouched", dst[0x7D], 0)
+    check("gate 0x100 dst+0x60 untouched", dst[0x60], 0xDEAD)
+    check("qword copy dst+0x58 truncates", dst[0x58], 5)
+    check("qword copy dst+0x70 truncates", dst[0x70], 7)
+    seen = []
+    dst = fresh_dst(0x101)
+    record_fill({0xD8: 0, 0x40: (1 << 64) + 0x4242}, dst, 0,
+                lambda a, d: seen.append(a) or 0)
+    check("gate 0x101 oracle arg truncates", seen, [0x4242])
+    count += 1
+
     # Packet checks: semantic records only, bound to the digest,
     # with the single census site.
     records = json.loads((PACKET / "records.json").read_text())
