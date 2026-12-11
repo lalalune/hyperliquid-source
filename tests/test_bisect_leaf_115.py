@@ -73,6 +73,8 @@ def test_partial_span():
           bisect_leaf([10], 11, byte_span=0), 0)
     check("negative span returns begin",
           bisect_leaf([10], 11, byte_span=(1 << 64) - 16), 0)
+    check("non-positive span ignores unread keys", bisect_leaf([1 << 64], 5, byte_span=0), 0)
+    check("negative span ignores unread keys", bisect_leaf([1 << 64], 5, byte_span=(1 << 64) - 16), 0)
 
 
 def test_guards():
