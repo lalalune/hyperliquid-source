@@ -1,0 +1,29 @@
+5db617d:	31 f6                	xor    esi,esi
+5db617f:	48 83 f9 1e          	cmp    rcx,0x1e
+5db6183:	75 3b                	jne    5db61c0
+5db618f:	89 78 04             	mov    DWORD PTR [rax+0x4],edi
+5db6192:	81 fe 37 8f 24 00    	cmp    esi,0x248f37
+5db6198:	0f 85 82 00 00 00    	jne    5db6220
+5db619e:	83 f9 01             	cmp    ecx,0x1
+5db61a1:	0f 84 99 00 00 00    	je     5db6240
+5db66ed:	31 c0                	xor    eax,eax
+5db66ef:	48 83 f9 20          	cmp    rcx,0x20
+5db66f3:	74 6b                	je     5db6760
+5db676d:	48 89 de             	mov    rsi,rbx
+5db6770:	e8 7b be 40 00       	call   61c25f0
+5db6775:	48 8b 13             	mov    rdx,QWORD PTR [rbx]
+5db6818:	31 c0                	xor    eax,eax
+5db681a:	e8 d1 bd 40 00       	call   61c25f0
+5db681f:	48 8b 53 38          	mov    rdx,QWORD PTR [rbx+0x38]
+5db6827:	89 c7                	mov    edi,eax
+5db6829:	e8 c2 bd 40 00       	call   61c25f0
+5db682e:	c1 c8 0f             	ror    eax,0xf
+5db640d:	31 c0                	xor    eax,eax
+5db640f:	48 83 f9 20          	cmp    rcx,0x20
+5db6413:	74 6b                	je     5db6480
+5db648d:	48 89 de             	mov    rsi,rbx
+5db6490:	e8 5b c1 40 00       	call   61c25f0
+5db6495:	48 8b 53 04          	mov    rdx,QWORD PTR [rbx+0x4]
+5db64b4:	41 89 54 24 18       	mov    DWORD PTR [r12+0x18],edx
+5db64b9:	81 f9 37 8f 24 00    	cmp    ecx,0x248f37
+5db64bf:	75 2f                	jne    5db64f0
