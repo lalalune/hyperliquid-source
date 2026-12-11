@@ -14,7 +14,7 @@
 //! - Cancel order lookup (`0x23ce3e0`): OID hash `oid.wrapping_mul(0xf1357aea2e62a9c5).rotate_left(20)`,
 //!   slab bounds & vacant check, 20-byte SIMD owner check.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{OverflowSink, Px, Sz, Szi};
@@ -226,7 +226,7 @@ pub struct Book {
     asks: BTreeMap<i64, Level>,
     oid_to_slot: HashMap<u64, SlabIndex>,
     cloid_tracker: HashMap<(UserAddress, [u8; 16]), u64>,
-    user_open_counts: HashMap<UserAddress, u64>,
+    user_slots: HashMap<UserAddress, BTreeSet<SlabIndex>>,
     last_trade_px: Option<Px>,
     total_book_sz: Sz,
     /// Optional open-interest cap (`Perp` books; enforced via `open_interest_cap` guard).
@@ -274,7 +274,7 @@ impl Book {
 
     #[inline]
     pub fn open_order_count(&self, user: &UserAddress) -> u64 {
-        self.user_open_counts.get(user).copied().unwrap_or(0)
+        self.user_slots.get(user).map_or(0, |slots| slots.len() as u64)
     }
 
     #[inline]
@@ -593,7 +593,7 @@ impl Book {
         if let Some(cloid) = req.cloid {
             self.cloid_tracker.insert((req.user, cloid), req.oid);
         }
-        *self.user_open_counts.entry(req.user).or_insert(0) += 1;
+        self.user_slots.entry(req.user).or_default().insert(slot);
 
         Ok(InsertOutcome {
             status: OrderStatus::Resting {
@@ -633,10 +633,10 @@ impl Book {
         if let Some(cloid) = resting.cloid {
             self.cloid_tracker.remove(&(resting.user, cloid));
         }
-        if let Some(cnt) = self.user_open_counts.get_mut(&resting.user) {
-            *cnt = cnt.saturating_sub(1);
-            if *cnt == 0 {
-                self.user_open_counts.remove(&resting.user);
+        if let Some(slots) = self.user_slots.get_mut(&resting.user) {
+            slots.remove(&slot);
+            if slots.is_empty() {
+                self.user_slots.remove(&resting.user);
             }
         }
         Ok(())
@@ -680,15 +680,14 @@ impl Book {
         user: &UserAddress,
         sink: &mut impl OverflowSink,
     ) -> Vec<OrderRecord> {
-        let mut oids: Vec<u64> = self
-            .oid_to_slot
+        // The mode-one per-book visitor snapshots this owner's slab-derived OIDs
+        // before calling the existing single-order operation for each target.
+        let Some(slots) = self.user_slots.get(user) else {
+            return Vec::new();
+        };
+        let mut oids: Vec<u64> = slots
             .iter()
-            .filter_map(|(&oid, &slot)| {
-                self.slab
-                    .get(slot)
-                    .filter(|r| &r.user == user)
-                    .map(|_| oid)
-            })
+            .filter_map(|&slot| self.slab.get(slot).map(|row| row.oid))
             .collect();
         oids.sort_unstable();
         oids.into_iter()

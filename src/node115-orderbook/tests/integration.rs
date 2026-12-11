@@ -827,3 +827,32 @@ fn five_figure_snapshot_groups_short_prices_by_mantissa() {
     assert_eq!(bucket_l2_px(Px(1), Side::Bid, 5, Some(5)), Px(0));
     assert_eq!(bucket_l2_px(Px(123), Side::Bid, 5, None), Px(123));
 }
+
+#[test]
+fn owner_target_snapshot_survives_slot_reuse_and_partial_fills() {
+    let mut book = Book::new();
+    let mut risk = UnboundedRiskOracle::default();
+    let mut sink = NoopOverflowSink;
+    for (oid, owner, price) in [(40, 1, 100), (7, 1, 101), (99, 2, 102)] {
+        book.insert_order(order_req(oid, user(owner), Side::Ask, price, 3, Tif::Gtc, false),
+                          &mut risk, &mut sink).unwrap();
+    }
+    book.cancel_order(&user(1), 40, &mut sink).unwrap();
+    book.insert_order(order_req(18, user(2), Side::Ask, 102, 5, Tif::Gtc, false),
+                      &mut risk, &mut sink).unwrap();
+    book.insert_order(order_req(12, user(1), Side::Ask, 103, 4, Tif::Gtc, false),
+                      &mut risk, &mut sink).unwrap();
+    book.insert_order(order_req(21, user(3), Side::Bid, 101, 1, Tif::Ioc, false),
+                      &mut risk, &mut sink).unwrap();
+
+    assert_eq!(book.open_order_count(&user(1)), 2);
+    let removed = book.cancel_all_for_user(&user(1), &mut sink);
+    assert_eq!(removed.iter().map(|r| (r.oid, r.sz.raw())).collect::<Vec<_>>(),
+               [(7, 2), (12, 4)]);
+    assert_eq!(book.open_order_count(&user(1)), 0);
+    assert!(book.cancel_all_for_user(&user(1), &mut sink).is_empty());
+    assert_eq!(book.open_order_count(&user(2)), 2);
+    let other = book.cancel_all_for_user(&user(2), &mut sink);
+    assert_eq!(other.iter().map(|r| r.oid).collect::<Vec<_>>(), [18, 99]);
+    assert_eq!(book.total_open_orders(), 0);
+}
