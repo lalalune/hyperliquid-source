@@ -22,6 +22,13 @@ def test_count_one_returns_one_without_table():
     assert events == [("entry_call", 0x60D5390)]
 
 
+def test_count_is_read_as_signed_32_bit_ecx():
+    for count, expected in [(0x80000000, -2147483648), (2**32, 0), (2**32 + 1, 1)]:
+        result, events = last_slot_scan(count, [], _never, _never_count)
+        assert result == expected
+        assert events == [("entry_call", 0x60D5390)]
+
+
 def test_count_zero_returns_zero_without_table():
     result, _events = last_slot_scan(0, [], _never, _never_count)
     assert result == 0

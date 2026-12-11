@@ -14,11 +14,17 @@ ENTRY_CALL = 0x60D5390
 FIRST_CALLEE = 0x5F6C740
 SECOND_CALLEE = 0x5F6C300
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 
 
 def _signed64(value):
     value &= MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
+
+
+def _signed32(value):
+    value &= MASK32
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def last_slot_scan(count, entries, first, second):
@@ -32,6 +38,7 @@ def last_slot_scan(count, entries, first, second):
     events: ("entry_call", address) then, per fallback round,
         ("first", index, result) and ("second", count, result).
     """
+    count = _signed32(count)
     events = [("entry_call", ENTRY_CALL)]
     if count <= 1:
         return count, events
