@@ -22,14 +22,14 @@ def days_from_civil(year,month,day):
     """
     require(type(year) is int and type(month) is int and type(day) is int,'Integer date required')
     require(1<=month<=12 and 1<=day<=31,'Bounded calendar fields required')
-    leap=year%4==0 and (year%100!=0 or year%400==0)
-    month_days=(31,29 if leap else 28,31,30,31,30,31,31,30,31,30,31)
-    require(day<=month_days[month-1],'Bounded calendar fields required')
-     year-=int(month<=2);era=year//400;y=year-era*400
-    doy=(153*(month+(-3 if month>2 else 9))+2)//5+day-1 
-        return era*146097+y*365+y//4-y//100+doy-719468
+    leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    month_days = (31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+    require(day <= month_days[month - 1], 'Bounded calendar fields required')
+    year-=int(month<=2);era=year//400;y=year-era*400
+    doy=(153*(month+(-3 if month>2 else 9))+2)//5+day-1
+    return era*146097+y*365+y//4-y//100+doy-719468
 
-    def analyze(data,strict=True):
+def analyze(data,strict=True):
     if strict:require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong captured target')
     im=Image(data);_,frames=eh_frame_records(data);found=[f for f in frames if f['start']==START]
     require(len(found)==1 and found[0]['end']==END,'Native constructor FDE changed')
