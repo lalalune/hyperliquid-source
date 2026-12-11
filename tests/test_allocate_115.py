@@ -174,6 +174,25 @@ def test_packet_records_digest():
     assert records["windows"]["main"]["size_bytes"] == 1314
 
 
+def test_qword_width_inputs():
+    # Every compared operand is a qword (cmp/jb, cmp/jae unsigned):
+    # values are read at 64-bit width, as grow_size already does.
+    m = 1 << 64
+    assert entry_route(400, -1) == "global"  # size qword is 2^64-1
+    assert entry_route(-400, 16) == "tls"  # shr is logical
+    assert entry_route(400, m + 16) == "tls"  # size qword is 16
+    assert shard_bump(0x1000, m + 5, 16) is None  # remaining is 5
+    assert shard_bump(0x1000, 100, -8) is None  # size qword huge
+    assert shard_bump(0x1000, 100, m + 16) == (0x1000, 0x1010, 84)
+    assert current_carve(0x2000, m + 5, 16) is None
+    assert current_carve(0x2000, 100, m + 16) == (0x1FF0, 0x1FF0, 84)
+    base = dict(snapshot_remaining=100, size=16, gate888=7, gate8a8=7,
+                gate8d8=9, gate8f8=9, current_remaining=100)
+    assert refill_route(**{**base, "snapshot_remaining": m + 5}) == "grow"
+    assert refill_route(**{**base, "gate888": m + 7}) == "direct"
+    assert refill_route(**{**base, "current_remaining": m + 5}) == "slow"
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
