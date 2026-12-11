@@ -29,6 +29,12 @@ class TestStatsLevelEnum(unittest.TestCase):
         self.assertEqual(m.level_name(5), "kAll")
         self.assertEqual(m.level_name(0), "kDisableAll")
 
+    def test_level_name_reads_level_as_one_byte(self):
+        # Same movzbl byte as the gates: 256 and -256 are byte 0.
+        self.assertEqual(m.level_name(256), "kDisableAll")
+        self.assertEqual(m.level_name(-256), "kDisableAll")
+        self.assertEqual(m.level_name(261), "kAll")
+
     def test_default_is_not_max(self):
         # The correction to #3572/#3396: the ctor writes 3, the header
         # default, not the maximum (kAll is 5).

@@ -58,7 +58,7 @@ GATE_TIMED_CODE = 0x34     # timed path only when code == 52
 
 
 def level_name(level):
-    return STATS_LEVEL_NAMES[level]
+    return STATS_LEVEL_NAMES[_level_byte(level)]
 
 
 def _level_byte(level):
