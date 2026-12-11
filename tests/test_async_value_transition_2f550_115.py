@@ -201,6 +201,41 @@ def main():
         raised = True
     check("state 4 raises", raised)
 
+    # 13. Native byte width: the state byte at +0x90, the tag
+    # byte at +0x88 and the flag byte at +0x18 are single bytes,
+    # so only their low 8 bits are read. State 0x100 takes the
+    # state-0 arm, state 0x103 the state-3 arm, a tag of 0x103
+    # still gates the counted-field release, and a flag of
+    # 0x100 reads as clear for the destructor choice. State
+    # byte 4 (0x104) remains unmodelled.
+    env = Env(value=0.0, state=0x100)
+    outcome, events = run(env, helper_true)
+    check("state 0x100 reads as state 0",
+          outcome == ("returned", 0) and env.state == 1
+          and env.copy == 0.0)
+    env = Env(value=9.0, tag=7, state=0x103)
+    outcome, events = run(env, helper_true)
+    check("state 0x103 reads as state 3",
+          outcome == ("returned", 1) and env.state == 3
+          and env.copy is None)
+    env = Env(value=2.5, arc_count=1, flag=0x100, tag=0x103,
+              state=3)
+    outcome, events = run(env, helper_false)
+    check("tag 0x103 reads as tag 3 and releases",
+          outcome == ("returned", 0) and env.arc_count == 0
+          and any("release field +0x28" in e for e in events))
+    check("flag 0x100 reads as clear for destructor",
+          any("%#x" % ARC_DTOR_FLAG_CLEAR in e for e in events)
+          and not any("%#x" % ARC_DTOR_FLAG_SET in e
+                      for e in events))
+    env = Env(state=0x104)
+    try:
+        run(env, helper_true)
+        raised = False
+    except ValueError:
+        raised = True
+    check("state 0x104 reads as unmodelled state 4", raised)
+
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))
 

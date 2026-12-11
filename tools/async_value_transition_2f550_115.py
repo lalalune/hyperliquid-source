@@ -28,7 +28,11 @@ four-entry relative jump table at 0x938f54:
 
 States above 3 are not modelled: the binary would dispatch
 through table slots past the four in-window entries, and no
-caller-visible write of such a state is pinned.
+caller-visible write of such a state is pinned. The state, tag
+and flag fields are single bytes, so each is read at byte width:
+only its low 8 bits select the arm (a stored 0x100 reads as
+state 0, a tag of 0x103 reads as tag 3, a flag of 0x100 reads
+as flag clear).
 """
 
 ROUTINE = 0x5A2F550
@@ -96,12 +100,12 @@ def _helper_arm(env, helper, arg, events):
         env.state = 3
         events.append("state := 3")
         return ("returned", 1)
-    if env.tag == 3:
+    if (env.tag & 0xFF) == 3:
         env.arc_count -= 1
         events.append("arc counter at +0x20 decremented to %d"
                       % env.arc_count)
         if env.arc_count == 0:
-            dtor = (ARC_DTOR_FLAG_SET if env.flag != 0
+            dtor = (ARC_DTOR_FLAG_SET if (env.flag & 0xFF) != 0
                     else ARC_DTOR_FLAG_CLEAR)
             events.append("arc destructor %#x called" % dtor)
         _release_field28(env, events)
@@ -119,7 +123,7 @@ def transition(env, helper, arg, events):
     helper unmodified and otherwise unread. Returns
     ("returned", 0|1) or ("unwind", guard message).
     """
-    state = env.state
+    state = env.state & 0xFF
     if state == 0:
         env.copy = env.value
         events.append("copy +0x0 -> +0x8")
