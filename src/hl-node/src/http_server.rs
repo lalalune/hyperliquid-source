@@ -425,7 +425,10 @@ fn dispatch_evm_call(
         "web3_clientVersion" => format!("\"hyperliquid evm {}\"", eng.chain_display()),
         "eth_blockNumber" => format!("\"0x{:x}\"", eng.latest_height()),
         "eth_syncing" => "false".to_string(),
-        "eth_gasPrice" | "eth_bigBlockGasPrice" => "\"0x3b9aca00\"".to_string(),
+        "eth_gasPrice" | "eth_bigBlockGasPrice" => {
+            // The local engine currently has no imported EVM parent header on either lane.
+            format!(r#""0x{:x}""#, evm_rpc::gas_price::MIN_GAS_PRICE_WEI)
+        }
         "eth_usingBigBlocks" => {
             if eng.using_big_blocks() {
                 "true".to_string()
@@ -673,4 +676,37 @@ fn http_request(
         status_code,
         body: resp_body.to_string(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn gas_price_without_an_evm_header_uses_the_rpc_floor() {
+        let dir = std::env::temp_dir().join(format!("hl-rpc-gas-floor-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let engine = NodeEngine::open_or_restore(ChainName::Local, &dir).unwrap();
+        let mut router = MethodRouter::new();
+        for method in ["eth_gasPrice", "eth_bigBlockGasPrice"] {
+            router.register(method, method).unwrap();
+        }
+        let state = ServerState {
+            engine: Arc::new(RwLock::new(engine)),
+            evm_router: router,
+            evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+            serve_info: false,
+            serve_evm_rpc: true,
+        };
+        let replies = ["eth_gasPrice", "eth_bigBlockGasPrice"].map(|method| {
+            let body = format!(r#"{{"jsonrpc":"2.0","id":7,"method":"{method}","params":[]}}"#);
+            handle_evm_rpc(body.as_bytes(), &state)
+        });
+        drop(state);
+        std::fs::remove_dir_all(dir).unwrap();
+        for reply in replies {
+            assert_eq!(reply.0, 200);
+            assert_eq!(reply.2, r#"{"jsonrpc":"2.0","id":7,"result":"0x5f5e100"}"#);
+        }
+    }
 }

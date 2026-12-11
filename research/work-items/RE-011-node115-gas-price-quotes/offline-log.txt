@@ -1,0 +1,32 @@
+RE-011 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Base e1a6cc9d0d4ea8036c929ef5d640857e99dff502 with the new request test only
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib gas_price_without_an_evm_header_uses_the_rpc_floor
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":\"0x3b9aca00\"}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":\"0x5f5e100\"}"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Changed source, selected output
+$ python3.12 -B research/work-items/RE-011-node115-gas-price-quotes/verify.py
+84 selected native instructions matched in 10 indexed ranges
+2 named RPC registrations and 4 parent-fee helper calls verified
+$ cargo +1.95.0 test --locked --offline --manifest-path src/evm-rpc/Cargo.toml
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --release --locked --offline --manifest-path src/evm-rpc/Cargo.toml
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib gas_price_without_an_evm_header_uses_the_rpc_floor
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 run --offline --quiet --manifest-path <reference-project>/Cargo.toml
+59584 Alloy EIP-1559 parent header comparisons passed
