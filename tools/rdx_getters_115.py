@@ -39,8 +39,12 @@ def _to_signed32(value):
 
 
 def leaf550(obj):
-    """Leaf 0x5e4b550: return [[obj + 0x68] + 0xe0], no null check."""
-    return obj["slot68"]["field_e0"]
+    """Leaf 0x5e4b550: return [[obj + 0x68] + 0xe0], no null check.
+
+    The load at 0x5e4b558 is a qword ``mov 0xe0(%rax),%rax``, so the
+    returned value is read at qword width.
+    """
+    return obj["slot68"]["field_e0"] & MASK64
 
 
 def leaf560(obj, refresh):
@@ -54,7 +58,8 @@ def leaf560(obj, refresh):
     first = obj["head_first"]
     if first is None:
         return MASK64
-    return first["payload"]
+    # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
+    return first["payload"] & MASK64
 
 
 def leaf610_raw(value32):
@@ -84,7 +89,8 @@ def getter_d(outer, out, obj, refresh):
 def getter_e(outer, out, obj):
     """Getter 0x5eeb700: *out = ptr if count > 0 else 0; return 1."""
     count = _to_signed32(obj["count"])
-    out[0] = obj["ptr"] if count > 0 else 0
+    # mov 0x1128(%rdx),%rax / mov %rax,(%rsi): ptr moves as a qword.
+    out[0] = (obj["ptr"] & MASK64) if count > 0 else 0
     return 1
 
 

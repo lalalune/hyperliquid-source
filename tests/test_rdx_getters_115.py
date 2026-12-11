@@ -86,6 +86,23 @@ def test_getter_f_masks_to_clean_flag():
     assert out[0] == 0
 
 
+def test_qword_fields_read_at_native_width():
+    # field_e0, payload and ptr are qword loads/stores in the packet
+    # excerpts, so bits above bit 63 cannot survive the model either.
+    wide = 1 << 64
+    assert m.leaf550({"slot68": {"field_e0": 42 + wide}}) == 42
+    assert m.leaf550({"slot68": {"field_e0": -1}}) == MASK64
+    obj = {"head_first": {"payload": 99 + wide}}
+    assert m.leaf560(obj, lambda _obj: None) == 99
+    out = [None]
+    assert m.getter_e("ignored", out, {"count": 5, "ptr": 1234 + wide}) == 1
+    assert out[0] == 1234
+    # In-range values are unchanged, and a non-positive count still
+    # stores 0 regardless of the ptr bits.
+    assert m.getter_e("ignored", out, {"count": 0, "ptr": 1234 + wide}) == 1
+    assert out[0] == 0
+
+
 def test_packet_records():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
