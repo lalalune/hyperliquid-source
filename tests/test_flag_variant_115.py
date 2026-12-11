@@ -89,6 +89,20 @@ def main():
     check("site match virtual positive continues",
           site_disposition(flag_variant({0x10: 10}, 0), 9, 1), "continue")
     count += 1
+    # The virtual result is a signed 32-bit pattern: raw eax patterns
+    # with the sign bit set are negative, not large positives.
+    check("site match virtual sign-bit pattern away",
+          site_disposition(flag_variant({0x10: 10}, 0), 9,
+                           0x80000000), "away")
+    count += 1
+    check("site match virtual all-ones pattern away",
+          site_disposition(flag_variant({0x10: 10}, 0), 9,
+                           0xFFFFFFFF), "away")
+    count += 1
+    check("site match virtual max positive pattern continues",
+          site_disposition(flag_variant({0x10: 10}, 0), 9,
+                           0x7FFFFFFF), "continue")
+    count += 1
     check("site nonzero-flag match continues",
           site_disposition(flag_variant({0x10: 10}, 5), 8, 42), "continue")
     count += 1
