@@ -9,6 +9,7 @@
 //! - `.rodata 0x793711`: `LtHashes` 3 fields (`accounts_hash`, `contracts_hash`, `storage_hash`)
 
 pub mod contract;
+pub mod storage_update;
 
 use std::io::{self, Write};
 
