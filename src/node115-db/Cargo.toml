@@ -7,6 +7,7 @@ license = "MIT"
 description = "Integrated node #115 storage and db library joining all verified storage micro-crates across db/src/{block_reader,db_home,db_hub,owned_db_home,rocks_db}.rs"
 
 [dependencies]
+snap = { path = "vendor/snap-1.1.1", version = "=1.1.1" }
 twox-hash = { path = "vendor/twox-hash-2.1.5", version = "=2.1.5", default-features = false, features = ["xxhash32", "xxhash64", "xxhash3_64"] }
 node115-block-handle-codec = { path = "../node115-block-handle-codec" }
 node115-checkpoint-discovery = { path = "../node115-checkpoint-discovery" }
@@ -20,4 +21,4 @@ node115-storage-value-decode = { path = "../node115-storage-value-decode" }
 
 [workspace]
 
-exclude = ["vendor/twox-hash-2.1.5"]
+exclude = ["vendor/snap-1.1.1", "vendor/twox-hash-2.1.5"]
