@@ -94,6 +94,8 @@ def slot9_path(map_empty, config_byte0, config_byte3, apply_status_ok, s0_nonemp
     'return_kok', 'call_slot5', 'delimiter_prestep', 'call_prestep_6098510',
     'call_apply_609c8c0', 'call_setter_6099e70'.
     """
+    config_byte0 &= 0xFF
+    config_byte3 &= 0xFF
     actions = []
     if map_empty:
         if config_byte3 == 0:
