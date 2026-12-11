@@ -184,6 +184,30 @@ def test_short_scan_array_guard():
         raise AssertionError("expected ThresholdStoreError")
 
 
+def test_native_width_flag_byte_and_inline_first_dword():
+    # cmpb $0,0xb4(%rax) at 0x5f6c070 reads one flag byte: 0x100 is
+    # zero at native width (not skipped), 0x101 is nonzero (skipped).
+    # Inline append zeroes the record then copies only the first dword
+    # (movl $0,(%rax) 0x5f6c0ef; mov (%r12),%edx / mov %edx,(%rax)
+    # 0x5f6c104/0x5f6c108), so first=0x1_00000005 lands as 5.
+    obj = make_obj(f28=10, f30=100,
+                   scan_inline=[rec(5, flag=0x100, first=0x1_00000005),
+                                rec(3, flag=0x101),
+                                rec(30, flag=0x100)],
+                   scan_extra=3)
+    set_threshold(obj, 20)
+    assert collection(obj) == [(5, make_element(0x100, 5))]
+    assert obj["f28"] == 30
+    # Heap append copies the full 16-byte record (movdqu 0x5f6c12b),
+    # so a heap record's first qword is preserved whole.
+    obj = make_obj(f28=10, f30=100,
+                   scan_inline=[rec(i) for i in range(1, 9)],
+                   scan_heap=[rec(9, first=0x1_00000009)],
+                   scan_extra=8)
+    set_threshold(obj, 20)
+    assert collection(obj)[-1] == (0x1_00000009, make_element(0, 9))
+
+
 def test_packet_files_present():
     for name in ("README.md", "records.json", "MANIFEST.sha256",
                  "verify.py", "export_excerpts.py", "census.py",

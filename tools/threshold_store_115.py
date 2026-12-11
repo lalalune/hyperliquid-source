@@ -44,12 +44,19 @@ Recompute rule, stated literally:
      the scan inline array, index > 7 reads the scan heap array at
      index - 8.
   4. Per record, skip the record when the element flag byte is
-     nonzero, and skip it when the element value is zero. When the
-     value is unsigned-less than the threshold, append the whole
-     16-byte record to the collection; otherwise set the minimum to
-     the unsigned minimum of the current minimum and the value.
+     nonzero (``cmpb $0,0xb4(%rax)`` at 0x5f6c070 reads one byte, so
+     a flag of 0x100 reads as zero), and skip it when the element
+     value is zero. When the value is unsigned-less than the
+     threshold, append the record to the collection (rule 5);
+     otherwise set the minimum to the unsigned minimum of the
+     current minimum and the value.
   5. Collection append: while the collection size is <= 7, store at
-     the inline base + size * 16; past that, store at the heap end
+     the inline base + size * 16 -- the inline arm zeroes the record
+     and copies only the first dword (``movl $0,(%rax)`` at
+     0x5f6c0ef, ``mov (%r12),%edx`` / ``mov %edx,(%rax)`` at
+     0x5f6c104/0x5f6c108) plus the element qword, while the heap arm
+     copies the full 16-byte record (``movdqu`` at 0x5f6c12b); past
+     that, store at the heap end
      when it is below the heap cap end, otherwise grow the heap (new
      capacity 1 when the heap is empty, else twice the heap size,
      capped at 0x7ffffffffffffff elements; growing past that cap
@@ -108,6 +115,9 @@ def collection(obj):
 def _append_record(obj, record):
     size = obj["coll_size"]
     if size <= 7:
+        # Inline arm: first qword is zeroed, then only its low dword
+        # is copied from the scan record.
+        record = (record[0] & 0xFFFFFFFF, record[1])
         inline = obj["coll_inline"]
         if len(inline) <= size:
             inline.append(record)
@@ -157,7 +167,7 @@ def recompute(obj):
             value = _u64(element["value"])
         except (TypeError, KeyError):
             raise ThresholdStoreError("element missing flag/value: %r" % (element,))
-        if flag != 0:
+        if flag & 0xFF != 0:
             continue
         if value == 0:
             continue
