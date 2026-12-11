@@ -164,6 +164,45 @@ def test_phase_2_candidate_kind_above_gate_throws():
         raise AssertionError("kind-3 phase-2 candidate must throw")
 
 
+def test_native_width_flags_kind_temp_flag_and_copy():
+    # Holder flags are dwords (mov/test %r8d): 2**32 reads as 0, so
+    # both gated phases are skipped and phase 2 runs directly. Node
+    # kind is a byte at +0x20 (cmpb): 0x102 reads as kind 2. The
+    # phase-2 copy is dword + word (mov %eax / movzwl + mov %ax), so
+    # out-of-width temp fields are truncated.
+    h = Node(kind=0x102, field=0x55)
+    hs = Harness({2: Temp(0, 0x1_12345678, 0x1_9ABC, 0xC2)})
+    out, _ = map_at_lookup(1 << 32, 1 << 32, h,
+                           hs.builder, hs.assign, hs.delete)
+    assert hs.calls == [(2, 0x55)], hs.calls
+    assert (out.dword, out.word, out.qword) == (0x12345678, 0x9ABC, 0xC2)
+
+    # A temp flag byte of 0x100 (cmpb $0,(%rsp)) reads as 0 and must
+    # not take the zero-record path in phase A or phase 1; kinds
+    # 0x100/0x101/0x102 read as kinds 0/1/2 through all three phases.
+    y = Node(kind=0x102, field=0x2002)
+    x = Node(kind=0x101, alt=y, field=0x1001)
+    b = Node(kind=0x100, field=0x000B)
+    h = Node(kind=0x100, nxt=b, alt=x, field=0x0000)
+    hs = Harness({0: Temp(0x100, 0, 0, 0xC0),
+                  1: Temp(0x100, 0, 0, 0xD1),
+                  2: Temp(0, 7, 8, 0xC2)})
+    out, _ = map_at_lookup(1, 1, h, hs.builder, hs.assign, hs.delete)
+    assert hs.calls == [(0, 0x000B), (1, 0x1001), (2, 0x2002)], hs.calls
+    assert hs.assigns == [], hs.assigns
+    assert (out.dword, out.word, out.qword) == (7, 8, 0xC2)
+
+    # Kind 0x103 reads as kind 3 and still throws in phase 2.
+    hs = Harness({2: Temp(0)})
+    try:
+        map_at_lookup(0, 0, Node(kind=0x103),
+                      hs.builder, hs.assign, hs.delete)
+    except OutOfRangeError:
+        pass
+    else:
+        raise AssertionError("kind byte 3 must throw")
+
+
 def test_phase_2_copy_leaves_gap_unwritten():
     h = Node(kind=2, field=0x55)
     hs = Harness({2: Temp(0, 0x11111111, 0x2222, 0x33333333)})
