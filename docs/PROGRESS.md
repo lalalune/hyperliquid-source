@@ -43,8 +43,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | Target | Dependency | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,900/2,900 (100.00%) | 16/16 (100.00%) | 16/16 (100.00%) |
-| node115 | native-libraries | 6,599,562/7,056,374 (93.53%) | 672/9,348 (7.19%) | 9,348/9,348 (100.00%) |
-| node115 | rust-alloc | 1,721,961/1,838,964 (93.64%) | 40/3,318 (1.21%) | 3,318/3,318 (100.00%) |
+| node115 | native-libraries | 6,599,719/7,056,429 (93.53%) | 678/9,349 (7.25%) | 9,349/9,349 (100.00%) |
+| node115 | rust-alloc | 1,721,976/1,838,964 (93.64%) | 41/3,318 (1.24%) | 3,318/3,318 (100.00%) |
 | node115 | rust-core | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
 | node115 | rust-std | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 22,349,424/83,719,936 bytes (26.69546%). Raw-equal positions: 20,591,264/83,719,936 (24.59541%). Whole ELF reproduced: no.
+Compared .text: 22,349,479/83,719,936 bytes (26.69553%). Raw-equal positions: 20,591,436/83,719,936 (24.59562%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,190 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,191 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -613,12 +613,12 @@ Of 135,313 node #115 unwind-index entries, 58,190 start at the address of a comp
 | [revm-precompile 36.0.3/41.0.0/43.0.3: one of 6 identical bodies, e.g. _ZN15revm_precompile20kzg_point_evaluation3run17h5286dc660269f7bcE](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5c3afb0..0x5c3b14a` | published-crate rebuild | 386/410 (94.15%) |
 | [serde 1.0.229: one of 4 identical bodies, e.g. _ZN5serde7private2de19flat_map_take_entry17hf3bbbbec026c8828E](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5c4e9b0..0x5c4eada` | published-crate rebuild | 285/298 (95.64%) |
 | [serde_json 1.0.140/1.0.149/1.0.150/1.0.154: one of 8 identical bodies, e.g. _ZN10serde_json4read9SliceRead19skip_to_escape_slow17h91b43ab9befe4609E](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x5c569e0..0x5c56a2a` | published-crate rebuild | 74/74 (100.00%) |
-| [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x63152c0..0x6315ed1` | published-crate rebuild | 3,075/3,089 (99.55%) |
-| [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6315ee0..0x6317e09` | published-crate rebuild | 7,939/7,977 (99.52%) |
-| [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6317e10..0x6317f31` | published-crate rebuild | 274/289 (94.81%) |
-| [bzip2-sys 0.1.13+1.0.8: BZ2_hbMakeCodeLengths](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6317f40..0x631865c` | published-crate rebuild | 1,793/1,820 (98.52%) |
+| [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
+| [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
+| [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317e10..0x6317f31` | linked public C source build | 289/289 (100.00%) |
+| [bzip2-sys 0.1.13+1.0.8: BZ2_hbMakeCodeLengths](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317f40..0x631865c` | linked public C source build | 1,820/1,820 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_hbAssignCodes](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6318660..0x63186ac` | published-crate rebuild | 76/76 (100.00%) |
-| [bzip2-sys 0.1.13+1.0.8: BZ2_hbCreateDecodeTables](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x63186b0..0x6318937` | published-crate rebuild | 639/647 (98.76%) |
+| [bzip2-sys 0.1.13+1.0.8: BZ2_hbCreateDecodeTables](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63186b0..0x6318937` | linked public C source build | 647/647 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: bsPutUInt32](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x630e260..0x630e44d` | published-crate rebuild | 493/493 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_compressBlock](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x630e460..0x63152bf` | published-crate rebuild | 27,817/28,255 (98.45%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_decompress](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6318940..0x631ce4d` | published-crate rebuild | 17,537/17,677 (99.21%) |
@@ -58267,6 +58267,7 @@ Of 135,313 node #115 unwind-index entries, 58,190 start at the address of a comp
 | [rustc 1.95.0 VecDeque::binary_search_by (scalar16, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x24c5280..0x24c53a1` | sysroot-crate rebuild | 289/289 (100.00%) |
 | [rustc 1.95.0 VecDeque::binary_search_by (scalar16, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x57f47c0..0x57f48e1` | sysroot-crate rebuild | 289/289 (100.00%) |
 | [rustc 1.95.0 VecDeque::binary_search_by (scalar32, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x57f5db0..0x57f5ed1` | sysroot-crate rebuild | 289/289 (100.00%) |
-| [rustc 1.95.0 VecDeque::binary_search_by (bytes20, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x57f3e50..0x57f401b` | sysroot-crate rebuild | 444/459 (96.73%) |
+| [rustc 1.95.0 VecDeque::binary_search_by (bytes20, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search-link/comparison.json) | `0x57f3e50..0x57f401b` | linked Rust alloc source build | 459/459 (100.00%) |
+| [bzip2-sys bz_internal_error](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x161dcf0..0x161dd27` | placed licensed Rust crate build | 55/55 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
