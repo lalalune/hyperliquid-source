@@ -1,0 +1,143 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate_sha256": "57d27b317e207b10f69f5e75494119e391a96f48861ae870d1da6edac98ca900",
+  "witness": "node115-native-w2-1061",
+  "parameter_table": 9986720,
+  "constants": {
+    ".LC1": 4544256,
+    ".LC2": 4540672,
+    ".LC5": 4536912,
+    ".LC6": 4549888,
+    ".LC9": 4540674,
+    ".LC10": 4529824,
+    ".LC0": 4526480,
+    ".LC13": 4544144,
+    ".LC11": 4528880,
+    ".LC12": 4549168,
+    ".LC14": 4532528,
+    ".LC3": 4534240,
+    ".LC4": 4549120,
+    ".LC7": 4549136,
+    ".LC8": 4549152,
+    ".LC15": 4562176
+  },
+  "alternate_lc1": 4730048,
+  "imports": {
+    "__stack_chk_fail": 104795504,
+    "malloc": 104794928,
+    "calloc": 104798768,
+    "free": 104794960,
+    "memset": 104794768,
+    "memcpy": 104794720
+  },
+  "records": [
+    {
+      "id": "node115-native-w2-1062",
+      "symbol": "LZ4HC_compress_generic_noDictCtx.part.0",
+      "start": 103759696,
+      "end": 103783745,
+      "offset": 0,
+      "sha256": "b06fb79f4bd0b13b201ab85478114f56a0ebb5a58f8c6091e453206af2805bc6",
+      "before_raw_equal_bytes": 23803,
+      "source_relocations": 62,
+      "other_lc1_mismatch_bytes": 21,
+      "wrong_memset_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-native-w2-1063",
+      "symbol": "LZ4HC_compress_generic_dictCtx",
+      "start": 103783760,
+      "end": 103810616,
+      "offset": 24049,
+      "sha256": "464a7c458d6c2ce540e2afe93e74fb92afb3267e7ef004b5ab6bd9cc85ae2627",
+      "before_raw_equal_bytes": 26603,
+      "source_relocations": 64,
+      "other_lc1_mismatch_bytes": 21,
+      "wrong_memset_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-native-w2-1064",
+      "symbol": "LZ4_loadDictHC",
+      "start": 103810880,
+      "end": 103811220,
+      "offset": 50905,
+      "sha256": "297b979636f2f7cd46d66b568984d957483f0969a2540217b1c731483756967b",
+      "before_raw_equal_bytes": 326,
+      "source_relocations": 4,
+      "other_lc1_mismatch_bytes": 0,
+      "wrong_memset_mismatch_bytes": 4
+    },
+    {
+      "id": "node115-native-w2-1065",
+      "symbol": "LZ4_compressHC_continue_generic",
+      "start": 103811232,
+      "end": 103812012,
+      "offset": 51245,
+      "sha256": "b1cae3c78716a2a8168b5a024a30c909e9af3d467ff4e2d6057408d38ada4435",
+      "before_raw_equal_bytes": 758,
+      "source_relocations": 6,
+      "other_lc1_mismatch_bytes": 0,
+      "wrong_memset_mismatch_bytes": 3
+    },
+    {
+      "id": "node115-native-w2-1066",
+      "symbol": "LZ4_compress_HC_continue",
+      "start": 103812016,
+      "end": 103812099,
+      "offset": 52025,
+      "sha256": "77cbd541fb24435d82bcbf6c1a72103b4f6ce36c667a076ce09521d025a69bc5",
+      "before_raw_equal_bytes": 75,
+      "source_relocations": 2,
+      "other_lc1_mismatch_bytes": 0,
+      "wrong_memset_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-vendor-6300670",
+      "symbol": "LZ4_setCompressionLevel",
+      "start": 103810672,
+      "end": 103810704,
+      "offset": 52108,
+      "sha256": "d2f5e3bca0ed61933206af407747bf5575e0733798169e029f3be8efa67336c0",
+      "before_raw_equal_bytes": 32,
+      "source_relocations": 0,
+      "other_lc1_mismatch_bytes": 0,
+      "wrong_memset_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-vendor-6300690",
+      "symbol": "LZ4_createStreamHC",
+      "start": 103810704,
+      "end": 103810750,
+      "offset": 52140,
+      "sha256": "8742af200e0b666d0125667a3f842b410fd3805bbd9ae25a69429cb960c7bc56",
+      "before_raw_equal_bytes": 39,
+      "source_relocations": 2,
+      "other_lc1_mismatch_bytes": 0,
+      "wrong_memset_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-vendor-63006c0",
+      "symbol": "LZ4_initStreamHC",
+      "start": 103810752,
+      "end": 103810819,
+      "offset": 52186,
+      "sha256": "807feccb4a1bb5c53f9760bc2bf03c30d38766bf5bcd8b7979765c0d74d9d43b",
+      "before_raw_equal_bytes": 60,
+      "source_relocations": 2,
+      "other_lc1_mismatch_bytes": 0,
+      "wrong_memset_mismatch_bytes": 1
+    },
+    {
+      "id": "node115-vendor-6300710",
+      "symbol": "LZ4_resetStreamHC",
+      "start": 103810832,
+      "end": 103810873,
+      "offset": 52253,
+      "sha256": "257712a19eee6beb90bff2f7fe3bcd4709b57c6aa625801684ac106643e9ddd4",
+      "before_raw_equal_bytes": 33,
+      "source_relocations": 2,
+      "other_lc1_mismatch_bytes": 0,
+      "wrong_memset_mismatch_bytes": 0
+    }
+  ]
+}

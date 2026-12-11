@@ -1,0 +1,189 @@
+{
+  "candidates": {
+    "36.0.0": {
+      "archive_sha256": "8f0c233cebfe38897e81f6d4513bc33ab66f03ae6591b3b23842006069991a13",
+      "body": {
+        "output_stores": [
+          {
+            "bytes": "4d 89 3e",
+            "instruction": "mov QWORD PTR [r14],r15",
+            "va_or_section_offset": "76"
+          },
+          {
+            "bytes": "41 0f 11 4e 08",
+            "instruction": "movups XMMWORD PTR [r14+0x8],xmm1",
+            "va_or_section_offset": "7e"
+          },
+          {
+            "bytes": "49 89 46 18",
+            "instruction": "mov QWORD PTR [r14+0x18],rax",
+            "va_or_section_offset": "83"
+          },
+          {
+            "bytes": "49 89 4e 20",
+            "instruction": "mov QWORD PTR [r14+0x20],rcx",
+            "va_or_section_offset": "87"
+          },
+          {
+            "bytes": "41 0f 11 46 28",
+            "instruction": "movups XMMWORD PTR [r14+0x28],xmm0",
+            "va_or_section_offset": "8b"
+          },
+          {
+            "bytes": "4d 89 66 38",
+            "instruction": "mov QWORD PTR [r14+0x38],r12",
+            "va_or_section_offset": "90"
+          },
+          {
+            "bytes": "41 0f 11 46 40",
+            "instruction": "movups XMMWORD PTR [r14+0x40],xmm0",
+            "va_or_section_offset": "97"
+          },
+          {
+            "bytes": "49 89 5e 50",
+            "instruction": "mov QWORD PTR [r14+0x50],rbx",
+            "va_or_section_offset": "9c"
+          },
+          {
+            "bytes": "49 c7 46 58 00 00 00 00",
+            "instruction": "mov QWORD PTR [r14+0x58],0x0",
+            "va_or_section_offset": "a0"
+          }
+        ],
+        "sha256": "0e1064c7cf4c6b6441140b276b727a485249a52ada9d78636322cc933bec4514",
+        "size": 183
+      },
+      "source_file_count": 34,
+      "vcs": {
+        "git": {
+          "sha1": "f7ccd08cc4944238bae0eaf6e07917b1485d0881"
+        },
+        "path_in_vcs": "crates/precompile"
+      }
+    },
+    "36.0.1": {
+      "archive_sha256": "d78062232777c3810df00dc6460a37502edb122be68c51963f6c90703bc80d10",
+      "body": {
+        "output_stores": [
+          {
+            "bytes": "4d 89 3e",
+            "instruction": "mov QWORD PTR [r14],r15",
+            "va_or_section_offset": "76"
+          },
+          {
+            "bytes": "41 0f 11 4e 08",
+            "instruction": "movups XMMWORD PTR [r14+0x8],xmm1",
+            "va_or_section_offset": "7e"
+          },
+          {
+            "bytes": "49 89 46 18",
+            "instruction": "mov QWORD PTR [r14+0x18],rax",
+            "va_or_section_offset": "83"
+          },
+          {
+            "bytes": "49 89 4e 20",
+            "instruction": "mov QWORD PTR [r14+0x20],rcx",
+            "va_or_section_offset": "87"
+          },
+          {
+            "bytes": "41 0f 11 46 28",
+            "instruction": "movups XMMWORD PTR [r14+0x28],xmm0",
+            "va_or_section_offset": "8b"
+          },
+          {
+            "bytes": "4d 89 66 38",
+            "instruction": "mov QWORD PTR [r14+0x38],r12",
+            "va_or_section_offset": "90"
+          },
+          {
+            "bytes": "41 0f 11 46 40",
+            "instruction": "movups XMMWORD PTR [r14+0x40],xmm0",
+            "va_or_section_offset": "97"
+          },
+          {
+            "bytes": "49 89 5e 50",
+            "instruction": "mov QWORD PTR [r14+0x50],rbx",
+            "va_or_section_offset": "9c"
+          }
+        ],
+        "sha256": "224e29b0c50facb57d8bc2966b630128beb714b8b26dba9bf33f603cb671e98d",
+        "size": 175
+      },
+      "source_file_count": 34,
+      "vcs": {
+        "git": {
+          "sha1": "a8af4de3c873ceeafcfef785b1b0e545fe461c36"
+        },
+        "path_in_vcs": "crates/precompile"
+      }
+    }
+  },
+  "differing_src_files": [
+    "src/interface.rs"
+  ],
+  "extent": [
+    "0x5c3b440",
+    "0x5c3b52d"
+  ],
+  "observed_coordinates_by_file": {
+    "src/bls12_381/blst.rs": 2,
+    "src/bls12_381/g1_msm.rs": 5,
+    "src/bls12_381/g2_msm.rs": 5,
+    "src/bls12_381/pairing.rs": 3,
+    "src/bls12_381_utils.rs": 2,
+    "src/bn254.rs": 3,
+    "src/bn254/arkworks.rs": 7,
+    "src/kzg_point_evaluation/blst.rs": 1,
+    "src/lib.rs": 1,
+    "src/modexp.rs": 3,
+    "src/secp256k1.rs": 1,
+    "src/secp256k1/bitcoin_secp256k1.rs": 1
+  },
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_body": {
+    "output_stores": [
+      {
+        "bytes": "4c 89 27",
+        "instruction": "mov QWORD PTR [rdi],r12",
+        "va_or_section_offset": "5c3b4eb"
+      },
+      {
+        "bytes": "48 89 47 18",
+        "instruction": "mov QWORD PTR [rdi+0x18],rax",
+        "va_or_section_offset": "5c3b4ee"
+      },
+      {
+        "bytes": "4c 89 77 20",
+        "instruction": "mov QWORD PTR [rdi+0x20],r14",
+        "va_or_section_offset": "5c3b4f2"
+      },
+      {
+        "bytes": "48 89 5f 28",
+        "instruction": "mov QWORD PTR [rdi+0x28],rbx",
+        "va_or_section_offset": "5c3b4f6"
+      },
+      {
+        "bytes": "48 89 4f 30",
+        "instruction": "mov QWORD PTR [rdi+0x30],rcx",
+        "va_or_section_offset": "5c3b4fa"
+      },
+      {
+        "bytes": "4c 89 6f 38",
+        "instruction": "mov QWORD PTR [rdi+0x38],r13",
+        "va_or_section_offset": "5c3b4fe"
+      },
+      {
+        "bytes": "0f 11 47 40",
+        "instruction": "movups XMMWORD PTR [rdi+0x40],xmm0",
+        "va_or_section_offset": "5c3b505"
+      },
+      {
+        "bytes": "4c 89 47 50",
+        "instruction": "mov QWORD PTR [rdi+0x50],r8",
+        "va_or_section_offset": "5c3b509"
+      }
+    ],
+    "sha256": "809a1bb2f336125779cea0385d224494e51f7c6962df0bb1060d9c592b142d68",
+    "size": 237
+  }
+}

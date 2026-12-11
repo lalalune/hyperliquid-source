@@ -43,7 +43,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | Target | Dependency | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,900/2,900 (100.00%) | 16/16 (100.00%) | 16/16 (100.00%) |
-| node115 | native-libraries | 6,598,848/7,056,334 (93.52%) | 657/9,346 (7.03%) | 9,346/9,346 (100.00%) |
+| node115 | native-libraries | 6,599,413/7,056,334 (93.52%) | 665/9,346 (7.12%) | 9,346/9,346 (100.00%) |
 | node115 | rust-alloc | 1,716,804/1,833,480 (93.64%) | 37/3,300 (1.12%) | 3,300/3,300 (100.00%) |
 | node115 | rust-core | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
 | node115 | rust-std | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
@@ -53,7 +53,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 22,324,674/83,719,936 bytes (26.66590%). Raw-equal positions: 20,567,251/83,719,936 (24.56673%). Whole ELF reproduced: no.
+Compared .text: 22,324,674/83,719,936 bytes (26.66590%). Raw-equal positions: 20,567,816/83,719,936 (24.56741%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 58,113 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -6255,9 +6255,9 @@ Of 135,313 node #115 unwind-index entries, 58,113 start at the address of a comp
 | [lz4-sys 1.11.1+lz4-1.10.0: LZ4_createStream](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x62e5c60..0x62e5c89` | published-crate rebuild | 34/41 (82.93%) |
 | [lz4-sys 1.11.1+lz4-1.10.0: LZ4_setStreamDecode](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x62ed7f0..0x62ed81d` | published-crate rebuild | 45/45 (100.00%) |
 | [lz4-sys 1.11.1+lz4-1.10.0: LZ4_setCompressionLevel](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6300670..0x6300690` | published-crate rebuild | 32/32 (100.00%) |
-| [lz4-sys 1.11.1+lz4-1.10.0: LZ4_createStreamHC](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6300690..0x63006be` | published-crate rebuild | 39/46 (84.78%) |
-| [lz4-sys 1.11.1+lz4-1.10.0: LZ4_initStreamHC](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x63006c0..0x6300703` | published-crate rebuild | 60/67 (89.55%) |
-| [lz4-sys 1.11.1+lz4-1.10.0: LZ4_resetStreamHC](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6300710..0x6300739` | published-crate rebuild | 33/41 (80.49%) |
+| [lz4-sys 1.11.1+lz4-1.10.0: LZ4_createStreamHC (same placed code from lz4-sys 1.9.4)](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x6300690..0x63006be` | linked public C source build | 46/46 (100.00%) |
+| [lz4-sys 1.11.1+lz4-1.10.0: LZ4_initStreamHC (same placed code from lz4-sys 1.9.4)](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x63006c0..0x6300703` | linked public C source build | 67/67 (100.00%) |
+| [lz4-sys 1.11.1+lz4-1.10.0: LZ4_resetStreamHC (same placed code from lz4-sys 1.9.4)](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x6300710..0x6300739` | linked public C source build | 41/41 (100.00%) |
 | [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: HUF_readStats_body_bmi2](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6221fb0..0x622217c` | published-crate rebuild | 458/460 (99.57%) |
 | [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: FSE_readNCount_body_default](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6222180..0x622250c` | published-crate rebuild | 899/908 (99.01%) |
 | [zstd-sys 2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7: FSE_readNCount_body_bmi2](../research/work-items/RE-002-node115-vendor-census/census.json) | `0x6222510..0x622288f` | published-crate rebuild | 882/895 (98.55%) |
@@ -13406,11 +13406,11 @@ Of 135,313 node #115 unwind-index entries, 58,113 start at the address of a comp
 | [lz4-sys (1.9.4) LZ4_decompress_safe_forceExtDict](../research/work-items/RE-002-node115-lz4-decode-linked/linked-comparison.json) | `0x62ec780..0x62ed794` | linked public C source build | 4,116/4,116 (100.00%) |
 | [lz4-sys (1.9.4) LZ4_decompress_safe_continue](../research/work-items/RE-002-node115-lz4-decode-linked/linked-comparison.json) | `0x62ed820..0x62eea11` | linked public C source build | 4,593/4,593 (100.00%) |
 | [lz4-sys (1.9.4) LZ4HC_compress_optimal](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x62eea20..0x62f3f4a` | published-crate rebuild | 21,635/21,802 (99.23%) |
-| [lz4-sys (1.9.4) LZ4HC_compress_generic_noDictCtx.part.0](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x62f3f50..0x62f9d41` | published-crate rebuild | 23,803/24,049 (98.98%) |
-| [lz4-sys (1.9.4) LZ4HC_compress_generic_dictCtx](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x62f9d50..0x6300638` | published-crate rebuild | 26,603/26,856 (99.06%) |
-| [lz4-sys (1.9.4) LZ4_loadDictHC](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6300740..0x6300894` | published-crate rebuild | 326/340 (95.88%) |
-| [lz4-sys (1.9.4) LZ4_compressHC_continue_generic](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x63008a0..0x6300bac` | published-crate rebuild | 758/780 (97.18%) |
-| [lz4-sys (1.9.4) LZ4_compress_HC_continue](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6300bb0..0x6300c03` | published-crate rebuild | 75/83 (90.36%) |
+| [lz4-sys (1.9.4) LZ4HC_compress_generic_noDictCtx.part.0](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x62f3f50..0x62f9d41` | linked public C source build | 24,049/24,049 (100.00%) |
+| [lz4-sys (1.9.4) LZ4HC_compress_generic_dictCtx](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x62f9d50..0x6300638` | linked public C source build | 26,856/26,856 (100.00%) |
+| [lz4-sys (1.9.4) LZ4_loadDictHC](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x6300740..0x6300894` | linked public C source build | 340/340 (100.00%) |
+| [lz4-sys (1.9.4) LZ4_compressHC_continue_generic](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x63008a0..0x6300bac` | linked public C source build | 780/780 (100.00%) |
+| [lz4-sys (1.9.4) LZ4_compress_HC_continue](../research/work-items/RE-002-node115-lz4hc-linked/linked-comparison.json) | `0x6300bb0..0x6300c03` | linked public C source build | 83/83 (100.00%) |
 | [secp256k1-sys (0.10.0,0.11.0) rustsecp256k1_v0_10_0_scalar_inverse_var (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x63217a0..0x63220a9` | published-crate rebuild | 2,286/2,313 (98.83%) |
 | [secp256k1-sys (0.10.0,0.11.0) rustsecp256k1_v0_10_0_ge_set_gej_var (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6322cb0..0x6322dc8` | published-crate rebuild | 253/280 (90.36%) |
 | [secp256k1-sys (0.10.0,0.11.0) rustsecp256k1_v0_10_0_ge_set_xo_var (one of 2 identical bodies)](../research/work-items/RE-002-node115-native-libs-wave2-census/census.json) | `0x6325170..0x6325529` | published-crate rebuild | 930/953 (97.59%) |
