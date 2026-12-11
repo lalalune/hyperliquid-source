@@ -33,6 +33,15 @@ class EvidenceSnapshotTests(unittest.TestCase):
     return original(path)
    with mock.patch.object(Path,'read_bytes',new=observed):result=byte_progress.load_coverage(root,'research/byte-windows.json',components)
    self.assertEqual(len(result['windows']),2);self.assertEqual(len(reads),1)
+ def test_duplicate_artifact_manifest_path_is_rejected(self):
+  with tempfile.TemporaryDirectory() as folder:
+   root=Path(folder);components,_=self.fixture(root)
+   manifest_path=root/'provenance/artifacts.json'
+   manifest=json.loads(manifest_path.read_text())
+   manifest['files'].append(dict(manifest['files'][0]))
+   manifest_path.write_text(json.dumps(manifest))
+   with self.assertRaisesRegex(ValueError,'Duplicate path in artifact manifest'):
+    byte_progress.load_coverage(root,'research/byte-windows.json',components)
  def test_changed_source_is_reauthenticated_on_next_invocation(self):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);components,source=self.fixture(root)
