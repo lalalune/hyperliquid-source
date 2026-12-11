@@ -22,6 +22,8 @@ pub mod wal_records;
 
 use std::path::{Path, PathBuf};
 
+pub mod blob_record;
+
 pub use node115_block_handle_codec::{
     BAD_BLOCK_HANDLE, BlockHandle, DecodeStatus, InputSlice, decode_into, decode_varint64, encode,
     encode_varint64,
@@ -284,6 +286,17 @@ impl PersistentShardKvStore {
             self.cf_mut(family)?;
         }
 
+        // Retain each original family until its file replacement succeeds.
+        // A later family can fail after earlier families have already persisted.
+        let mut originals = BTreeMap::new();
+        for op in ops {
+            let family = match op {
+                DbWriteBatchOp::Put { cf, .. } | DbWriteBatchOp::Delete { cf, .. } => cf,
+            };
+            if !originals.contains_key(family) {
+                originals.insert(family.clone(), self.cf_mut(family)?.clone());
+            }
+        }
         let mut touched = BTreeMap::<String, ()>::new();
         for op in ops {
             match op {
@@ -298,7 +311,13 @@ impl PersistentShardKvStore {
             }
         }
         for cf in touched.keys() {
-            self.flush_cf(cf)?;
+            if let Err(error) = self.flush_cf(cf) {
+                for (family, original) in originals {
+                    self.data.insert(family, original);
+                }
+                return Err(error);
+            }
+            originals.remove(cf);
         }
         Ok(())
     }
