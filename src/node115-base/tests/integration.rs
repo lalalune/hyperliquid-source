@@ -31,6 +31,19 @@ fn cid_hex_and_bytes_match_node115_rodata() {
 }
 
 #[test]
+fn cid_rows_decode_the_four_embedded_addresses() {
+    use node115_base::cid::build_address_rows;
+    use node115_base::shortstring_intern::{KeyCache, fold_le_u128};
+    let items = Cid::ALL.map(|cid| (cid.name(), cid.address_hex()));
+    let rows = build_address_rows(&mut KeyCache::new(), items).unwrap();
+    assert_eq!(rows.len(), Cid::ALL.len());
+    for (row, cid) in rows.iter().zip(Cid::ALL) {
+        assert_eq!(row.key, fold_le_u128(cid.name().as_bytes()).unwrap());
+        assert_eq!(row.value, cid.address_bytes());
+    }
+}
+
+#[test]
 fn api_url_and_build_mode_match_node115_literals() {
     assert_eq!(
         ApiUrlKind::Mainnet.endpoint("/info"),
@@ -329,6 +342,12 @@ fn runtime_utils_cover_remaining_foundation_subsystems() {
         "0x0123456789abcdef0123456789abcdef01234567"
     );
     assert!(WalletAddress::parse_hex("0x1234").is_err());
+    // A 40-byte body containing a multi-byte character ("a" + U+20AC +
+    // 36 ASCII zeros) must fail cleanly instead of panicking on a
+    // non-char-boundary slice.
+    let non_ascii = format!("0xa\u{20ac}{}", "0".repeat(36));
+    assert_eq!(non_ascii.len(), 42);
+    assert!(WalletAddress::parse_hex(&non_ascii).is_err());
 }
 
 #[test]

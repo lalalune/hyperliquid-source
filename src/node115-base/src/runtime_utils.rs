@@ -439,15 +439,10 @@ pub struct WalletAddress(pub [u8; 20]);
 impl WalletAddress {
     pub fn parse_hex(input: &str) -> Result<Self, &'static str> {
         let hex = input.strip_prefix("0x").ok_or("missing 0x prefix")?;
-        if hex.len() != 40 {
+        if hex.len() != 40 || !hex.is_ascii() {
             return Err("wallet address must be 40 hex chars");
         }
-        let mut out = [0u8; 20];
-        for (i, slot) in out.iter_mut().enumerate() {
-            *slot = u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16)
-                .map_err(|_| "invalid hex nibble")?;
-        }
-        Ok(Self(out))
+        crate::address_text::parse_address20(input).map(Self)
     }
 
     #[must_use]
