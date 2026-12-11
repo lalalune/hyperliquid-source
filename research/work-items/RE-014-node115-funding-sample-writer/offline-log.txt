@@ -1,0 +1,34 @@
+$ python3.12 -B research/work-items/RE-014-node115-funding-sample-writer/verify.py
+505 selected native instructions matched in 10 indexed ranges
+premium, rate and growth slots matched
+
+$ python3.12 -B research/work-items/RE-014-node115-funding-sample-writer/check_reference.py
+7374 source records across 240 cases matched the independent SQLite projection
+
+$ cargo test --locked --offline --manifest-path src/exchange/Cargo.toml --test funding_premium_sample_writer
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running tests/funding_premium_sample_writer.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/funding_premium_sample_writer-160041e11cc27831)
+
+running 2 tests
+test sample_order_raw_bits_and_auxiliary_gate ... ok
+test book_to_premium_to_stored_rate_and_reset ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+$ cargo test --locked --offline --manifest-path src/node115-funding-read-reset/Cargo.toml
+   Compiling node115-funding-read-reset v0.1.0 ([checkout]/src/node115-funding-read-reset)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s
+     Running unittests lib.rs ([temporary-directory]/hl-opportunities-100.wBTmF6/cargo-focused/debug/deps/node115_funding_read_reset-474490ba61dd7782)
+
+running 2 tests
+test tests::two_rows_empty_and_checked_keys ... ok
+test tests::read_then_clear_preserves_entries_and_allocation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_funding_read_reset
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
