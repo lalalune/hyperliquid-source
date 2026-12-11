@@ -384,9 +384,17 @@ def ref_oneshot(data, secret=KSECRET, seed=0):
 class XXH3State:
     """The 640-byte streaming state. Fields are the observed offsets;
     inline_secret is the 192-byte copy at +0x40, custom_secret the
-    pointer at +0x238 (None means 'use the inline copy')."""
+    pointer at +0x238 (None means 'use the inline copy').
+
+    The fields are uninitialised until ``reset()`` runs, exactly as in
+    the binary, where createState does not initialise the state: a fresh
+    state holds a zeroed inline secret, so hashing without a reset would
+    silently use the wrong secret. ``update()``/``digest()`` therefore
+    refuse an uninitialised state instead of returning a wrong digest.
+    """
 
     def __init__(self):
+        self.initialised = False
         self.acc = list(ACC_INIT)
         self.inline_secret = bytearray(SECRET_LEN)
         self.buffer = bytearray(BUFFER_LEN)
@@ -404,8 +412,14 @@ class XXH3State:
             return self.custom_secret
         return bytes(self.inline_secret)
 
+    def _check_live(self):
+        if not self.initialised:
+            raise ValueError('update/digest before reset (uninitialised '
+                             'state: contract-undefined)')
+
     def reset(self):
         """ROCKSDB_XXH3_64bits_reset: NULL -> 1, else init and return 0."""
+        self.initialised = True
         self.acc = list(ACC_INIT)
         self.buffered_size = 0
         self.use_seed = 0
@@ -419,6 +433,7 @@ class XXH3State:
 
     def update(self, data):
         """ROCKSDB_XXH3_64bits_update. NULL input -> 0, no change."""
+        self._check_live()
         if data is None:
             return 0
         secret = self.secret()
@@ -453,6 +468,7 @@ class XXH3State:
 
     def digest(self):
         """ROCKSDB_XXH3_64bits_digest."""
+        self._check_live()
         secret = self.secret()
         if self.total_len <= 240:
             if self.use_seed:
