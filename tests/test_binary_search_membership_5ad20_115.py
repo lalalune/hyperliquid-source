@@ -48,6 +48,18 @@ def test_length_field_truncates_buffer():
     assert present(records, _rec(b"abcX")) is False
 
 
+def test_length_outside_buffer_is_rejected():
+    # Slicing alone would truncate (b"ab", 100) to b"ab" and report a
+    # false exact match for the 2-byte key; a negative length would
+    # likewise drop bytes from the end instead of failing.
+    for record in [(b"ab", 100), (b"abc", -1), (b"ab", True)]:
+        try:
+            present([record], _rec(b"ab"))
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted out-of-buffer length: {record!r}")
+
+
 def test_empty_key_and_empty_record():
     records = [_rec(b""), _rec(b"a")]
     assert present(records, _rec(b"")) is True

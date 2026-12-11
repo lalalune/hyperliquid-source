@@ -42,7 +42,11 @@ def _byte_sign(a, b):
 
 def _effective(record):
     buffer, length = record
-    return bytes(buffer)[:length]
+    data = bytes(buffer)
+    if isinstance(length, bool) or not isinstance(length, int) \
+            or not 0 <= length <= len(data):
+        raise ValueError("record length outside buffer")
+    return data[:length]
 
 
 def record_less(elem, key):
