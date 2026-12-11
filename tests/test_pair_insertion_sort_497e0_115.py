@@ -77,6 +77,10 @@ class PairInsertionSortTest(unittest.TestCase):
     def test_qword_guard(self):
         with self.assertRaises(ValueError):
             insertion_sort([(1 << 64, 0)])
+    def test_non_integer_qword_guard(self):
+        for pair in [(1.5, 0), (1.0, 2), (True, 0), (0, False)]:
+            with self.assertRaises(ValueError):
+                insertion_sort([pair])
 
 
 if __name__ == "__main__":
