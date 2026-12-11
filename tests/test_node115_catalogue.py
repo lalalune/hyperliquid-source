@@ -79,6 +79,25 @@ class CatalogueTests(unittest.TestCase):
                 dest.write_bytes((ROOT / path).read_bytes())
         return root, registry
 
+    def test_work_item_manifests_count_both_spellings_once_per_packet(self):
+        # verify_packets accepts MANIFEST.sha256 and manifest.sha256; the
+        # catalogue inventory must not report lowercase-spelled packets as
+        # manifest-less, nor double-count a packet carrying both spellings.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'src').mkdir()
+            packets = {'upper': ('MANIFEST.sha256',), 'lower': ('manifest.sha256',),
+                       'both': ('MANIFEST.sha256', 'manifest.sha256'), 'none': ()}
+            for name, manifests in packets.items():
+                packet = root / 'research/work-items' / name
+                packet.mkdir(parents=True)
+                (packet / 'README.md').write_text('packet\n')
+                for manifest in manifests:
+                    (packet / manifest).write_text('manifest\n')
+            inventory = catalogue.implementation_inventory(root)
+            self.assertEqual(inventory['work_items'], 4)
+            self.assertEqual(inventory['work_item_manifests'], 3)
+
     def test_index_coverage_counts_coincident_starts_independently_of_the_end(self):
         # A prefix counts once; a window starting inside an indexed extent does not.
         index = [{'start': 100}, {'start': 200}, {'start': 300}, {'start': 500}]

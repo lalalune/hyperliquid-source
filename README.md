@@ -39,7 +39,7 @@ These inventory counts describe available work, not completed components.
 | Indexed unwind starts with a comparison window at the same address | 58,167/135,313 | 42.98700% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 302/307 | 98.37% |
-| Research work items with top-level `MANIFEST.sha256` | 5,733/5,854 | 97.93% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,737/5,854 | 98.00% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
