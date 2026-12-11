@@ -58,22 +58,27 @@ GATE_TIMED_CODE = 0x34     # timed path only when code == 52
 
 
 def level_name(level):
-    return STATS_LEVEL_NAMES[level]
+    return STATS_LEVEL_NAMES[_level_byte(level)]
+
+
+def _level_byte(level):
+    """The level as the binary reads it: one byte at +0x20 (movzbl)."""
+    return level & 0xFF
 
 
 def record_tick_allowed(level, ticker_id):
     """recordTick slot 0xb0 (0x606fba0): level != 0 and id <= 0xb1."""
-    return level != 0 and 0 <= ticker_id <= TICKER_ID_MAX
+    return _level_byte(level) != 0 and 0 <= ticker_id <= TICKER_ID_MAX
 
 
 def record_hist_allowed(level):
     """recordHistogram slots 0xd8/0xd0: level > 1."""
-    return level > GATE_HIST_LEVEL
+    return _level_byte(level) > GATE_HIST_LEVEL
 
 
 def forwarder_allowed(level):
     """recordInHistogram slot 0xc8 (0x5d48960): level > 2, else return."""
-    return level > GATE_FORWARD_LEVEL
+    return _level_byte(level) > GATE_FORWARD_LEVEL
 
 
 def timed_lock_allowed(stats_present, clock_present, level, code):
@@ -83,7 +88,8 @@ def timed_lock_allowed(stats_present, clock_present, level, code):
     (level > 4) and the stats code must be DB_MUTEX_WAIT_MICROS (52).
     """
     return (stats_present and clock_present
-            and level > GATE_TIMED_LEVEL and code == GATE_TIMED_CODE)
+            and _level_byte(level) > GATE_TIMED_LEVEL
+            and code == GATE_TIMED_CODE)
 
 
 class Statistics:

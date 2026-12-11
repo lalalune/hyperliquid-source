@@ -85,6 +85,21 @@ def test_second_default_after_nonzero_first():
     assert scaled_total(first, second, 70, 7, 1, 2) == (70, 7)
 
 
+def test_sentinel_slot_read_at_qword_width():
+    # The +0x68 slot is a qword function pointer compared in full
+    # (cmp %r12,%rax at 0x5f09a74, cmp %r12,%rcx at 0x5f09ac5), so a
+    # slot value one wrap above/below the sentinel is the sentinel
+    # itself and its call is skipped; a wrapped non-sentinel slot
+    # still calls.
+    wrap = 1 << 64
+    first = Subobject(SENTINEL + wrap, 20)
+    second = Subobject(SENTINEL - wrap, 15)
+    assert pair_total(first, second, 1, 2) == 0
+    assert scaled_total(first, second, 100, 30, 1, 2) == (0, 0)
+    wrapped_other = Subobject(OTHER + wrap, 20)
+    assert pair_total(wrapped_other, second, 1, 2) == 20
+
+
 def test_packet_records_present():
     import json
 

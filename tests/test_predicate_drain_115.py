@@ -131,6 +131,62 @@ def test_transfer_subtracts_aggregate_return():
     assert target == [0]
 
 
+def test_native_width_refcount_count_predicate_and_subtract():
+    # Refcount is a dword: mov 0x70(%rdx),%eax / sub $1,%eax /
+    # mov %eax,0x70(%rdx) / test %eax,%eax / jle at
+    # 0x5f13e0a..0x5f13e1a. 0x1_00000001 decrements to 0 and
+    # transfers; 0x80000001 decrements to the signed-negative
+    # 0x80000000 and transfers; 0x80000000 decrements to the
+    # signed-positive 0x7fffffff and does not. The subtraction
+    # target is a qword (sub %rdx,(%rax) at 0x5f13e55) and wraps.
+    payload = make_payload(0x1_00000001)
+    coll = make_collection()
+    target = [10]
+    assert transfer(target, coll, payload, lambda p: 25) is True
+    assert payload["refcount"] == 0
+    assert coll["inline"] == [payload] and coll["count"] == 1
+    assert target == [(10 - 25) & ((1 << 64) - 1)]
+
+    payload = make_payload(0x80000001)
+    coll = make_collection()
+    assert transfer([0], coll, payload, lambda p: 0) is True
+    assert payload["refcount"] == 0x80000000
+
+    payload = make_payload(0x80000000)
+    coll = make_collection()
+    assert transfer([0], coll, payload, lambda p: 0) is False
+    assert payload["refcount"] == 0x7FFFFFFF
+    assert coll["inline"] == [] and coll["vector"] == []
+
+    # Collection count is a qword compared unsigned against 7
+    # (mov (%rsi),%rax / cmp $7,%rax / ja at 0x5f13e28..0x5f13e35):
+    # 2**64 reads as 0 and appends inline, 2**64 + 8 reads as 8
+    # and appends to the overflow vector.
+    coll = make_collection(count=1 << 64)
+    payload = make_payload(1)
+    assert transfer([0], coll, payload, lambda p: 0) is True
+    assert coll["inline"] == [payload] and coll["count"] == 1
+
+    coll = make_collection(count=(1 << 64) + 8)
+    payload = make_payload(1)
+    assert transfer([0], coll, payload, lambda p: 0) is True
+    assert coll["vector"] == [payload] and coll["count"] == 8
+
+    # The predicate result is tested as one byte (test %al,%al at
+    # 0x5f14078): 0x100 stops the drain, 0x101 runs it.
+    obj = {"list2": [make_payload()], "size": 1}
+    coll = make_collection()
+    assert drain(obj, coll, [0], 0, lambda o, a: 0x100,
+                 lambda p: 0) == 0
+    assert len(obj["list2"]) == 1 and coll["inline"] == []
+
+    obj = {"list2": [make_payload()], "size": 1}
+    coll = make_collection()
+    assert drain(obj, coll, [0], 0, lambda o, a: 0x101,
+                 lambda p: 0) == 1
+    assert obj["list2"] == [] and len(coll["inline"]) == 1
+
+
 def test_packet_records_match_windows():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
