@@ -80,7 +80,9 @@ class SelectorDispatch:
         (data, length) slice values or None; compare: oracle(a, b)->int;
         find: oracle(built_bytes)->int."""
         self.flag = flag & MASK32
-        self.count = count
+        # count is the qword at brief+0: read it at qword width, as
+        # the native loop-bound checks do.
+        self.count = count & MASK64
         self.entries = list(entries)
         self.smallest = smallest
         self.largest = largest

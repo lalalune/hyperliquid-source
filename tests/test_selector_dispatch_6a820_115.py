@@ -160,6 +160,22 @@ def test_build_length_guard():
         raise AssertionError("expected LengthError")
 
 
+def test_count_read_at_qword_width():
+    entries = [(key(b"b"), key(b"d"))]
+    # count is the qword at brief+0, so 2**64 wraps to 0: the scan arm
+    # returns 0 without consulting any entry, and the find arm's
+    # index 0 is already past the count.
+    assert disp(0, 1 << 64, [], (b"a", 1), (b"z", 1)).run() == 0
+    assert disp(1, 1 << 64, entries, (b"a", 1), None,
+                find=lambda built: 0).run() == 0
+    # 2**64 + 1 wraps to 1: one non-overlapping file, then stop.
+    assert disp(0, (1 << 64) + 1, entries, (b"x", 1), (b"z", 1)).run() == 0
+    # -1 is the maximum qword, not a negative bound: find index 0 is
+    # inside the count, so the null-largest arm returns the flag.
+    assert disp(2, -1, entries, (b"a", 1), None,
+                find=lambda built: 0).run() == 2
+
+
 def test_packet_records_match_model_windows():
     here = os.path.dirname(os.path.abspath(__file__))
     rec = json.load(open(os.path.join(
