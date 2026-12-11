@@ -13,32 +13,35 @@ fn digits(bytes: &[u8]) -> Option<u32> {
     Some(result)
 }
 
-/// Parse the selected checkpoint calendar spelling for positive four-digit years.
+/// Parse the selected checkpoint calendar spelling including signed Gregorian years.
 ///
-/// The date word is produced by the reconstructed CE-day constructor. The
+/// The date word shares the reconstructed CE-day calendar flags. The
 /// second-60 representation uses the preceding second with a one-billion
 /// nanosecond bias. Optional fractions preserve up to nine decimal digits.
 pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
     let bytes = text.as_bytes();
-    let base = bytes.get(..19)?;
-    if base[4] != b'-'
-        || base[7] != b'-'
-        || base[10] != b'T'
-        || base[13] != b':'
-        || base[16] != b':'
-    {
+    let signed = matches!(bytes.first(), Some(b'+' | b'-'));
+    let start = usize::from(signed);
+    let width = bytes.get(start..)?.iter().position(|byte| *byte == b'-')?;
+    if width == 0 || (!signed && width != 4) {
         return None;
     }
-    let year = digits(&base[..4])?;
-    let month = digits(&base[5..7])?;
-    let day = digits(&base[8..10])?;
-    let hour = digits(&base[11..13])?;
-    let minute = digits(&base[14..16])?;
-    let second = digits(&base[17..19])?;
-    if year == 0 || !(1..=12).contains(&month) || hour > 23 || minute > 59 || second > 60 {
+    let end = start + width;
+    let year: i32 = text.get(..end)?.parse().ok()?;
+    let rest = bytes.get(end..)?;
+    let base = rest.get(..15)?;
+    if base[3] != b'-' || base[6] != b'T' || base[9] != b':' || base[12] != b':' {
         return None;
     }
-    let leap = year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400));
+    let month = digits(&base[1..3])?;
+    let day = digits(&base[4..6])?;
+    let hour = digits(&base[7..9])?;
+    let minute = digits(&base[10..12])?;
+    let second = digits(&base[13..15])?;
+    if !(1..=12).contains(&month) || hour > 23 || minute > 59 || second > 60 {
+        return None;
+    }
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
     let months = [
         31,
         28 + u32::from(leap),
@@ -58,11 +61,12 @@ pub fn parse_checkpoint_clock(text: &str) -> Option<DateTime> {
         return None;
     }
     let ordinal = months[..month_index].iter().sum::<u32>() + day;
-    let prior = year - 1;
-    let ce_day = prior * 365 + prior / 4 - prior / 100 + prior / 400 + ordinal;
-    let date = from_ce_day(ce_day as i32)?;
+    let prior = i64::from(year) - 1;
+    let ce_day = 365 * prior + prior.div_euclid(4) - prior.div_euclid(100)
+        + prior.div_euclid(400) + i64::from(ordinal);
+    let date = from_ce_day(i32::try_from(ce_day).ok()?)?;
 
-    let fraction = match &bytes[19..] {
+    let fraction = match &rest[15..] {
         [] => 0,
         [b'.', tail @ ..] if (1..=9).contains(&tail.len()) => {
             digits(tail)? * 10_u32.pow(9 - tail.len() as u32)
