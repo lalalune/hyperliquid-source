@@ -1,0 +1,723 @@
+{
+  "data_symbol_bindings": [
+    {
+      "linked_va": "0x4559c0",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o",
+      "source_section": ".rodata.cst16",
+      "symbol": ".LCPI0_0",
+      "symbol_index": 2
+    },
+    {
+      "linked_va": "0x450e60",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o",
+      "source_section": ".rodata.cst16",
+      "symbol": ".LCPI0_1",
+      "symbol_index": 3
+    },
+    {
+      "linked_va": "0x458dc8",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.024.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_0",
+      "symbol_index": 2
+    },
+    {
+      "linked_va": "0x4592b0",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.188.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_0",
+      "symbol_index": 2
+    },
+    {
+      "linked_va": "0x459360",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_0",
+      "symbol_index": 2
+    },
+    {
+      "linked_va": "0x4598e8",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_1",
+      "symbol_index": 3
+    },
+    {
+      "linked_va": "0x4595a8",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_2",
+      "symbol_index": 4
+    },
+    {
+      "linked_va": "0x459808",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_3",
+      "symbol_index": 5
+    },
+    {
+      "linked_va": "0x4559c0",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "source_section": ".rodata.cst16",
+      "symbol": ".LCPI0_4",
+      "symbol_index": 6
+    },
+    {
+      "linked_va": "0x450e70",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "source_section": ".rodata.cst16",
+      "symbol": ".LCPI0_5",
+      "symbol_index": 7
+    },
+    {
+      "linked_va": "0x64ffe00",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "source_section": ".data._RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma4FUNC.llvm.15054066965244564208",
+      "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma4FUNC.llvm.15054066965244564208",
+      "symbol_index": 33
+    },
+    {
+      "linked_va": "0x6728920",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o",
+      "source_section": ".bss._RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect16get_cpu_features5CACHE.llvm.1943644683063677674",
+      "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect16get_cpu_features5CACHE.llvm.1943644683063677674",
+      "symbol_index": 13
+    },
+    {
+      "linked_va": "0x459458",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_0",
+      "symbol_index": 2
+    },
+    {
+      "linked_va": "0x4592b0",
+      "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o",
+      "source_section": ".rodata.cst8",
+      "symbol": ".LCPI0_1",
+      "symbol_index": 3
+    }
+  ],
+  "linker": "LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)",
+  "linker_sha256": "60f305b55da767671e895b231e0c78e87f4ccbf790d7181842039c53bb60281c",
+  "positive": {
+    "bytes": 3047,
+    "command": [
+      "<linker>",
+      "-m",
+      "elf_x86_64",
+      "-static",
+      "--build-id=none",
+      "--gc-sections",
+      "--entry=__umodti3",
+      "-T",
+      "observed.ld",
+      "-o",
+      "observed.elf",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.185.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.120.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.033.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.024.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.188.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.111.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.109.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.046.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o"
+    ],
+    "compared_target_sha256": "ace2069f30dbbb1e6e1488b97c3cdf2b06bf8fa9d9a70cca241c3d4b40dd435d",
+    "entries": [
+      {
+        "output_start": "0x63efd70",
+        "size": 197,
+        "symbol": "__umodti3"
+      },
+      {
+        "output_start": "0x63efe40",
+        "size": 113,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5round5round"
+      },
+      {
+        "output_start": "0x63efec0",
+        "size": 190,
+        "symbol": "__udivti3"
+      },
+      {
+        "output_start": "0x63eff80",
+        "size": 85,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5trunc5trunc"
+      },
+      {
+        "output_start": "0x63effe0",
+        "size": 148,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5floor5floor"
+      },
+      {
+        "output_start": "0x63f0080",
+        "size": 70,
+        "symbol": "__powidf2"
+      },
+      {
+        "output_start": "0x63f00d0",
+        "size": 132,
+        "symbol": "__floatuntidf"
+      },
+      {
+        "output_start": "0x63f0160",
+        "size": 168,
+        "symbol": "__floattidf"
+      },
+      {
+        "output_start": "0x63f0210",
+        "size": 17,
+        "symbol": "_RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma"
+      },
+      {
+        "output_start": "0x63f0230",
+        "size": 1097,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback"
+      },
+      {
+        "output_start": "0x63f0680",
+        "size": 6,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma"
+      },
+      {
+        "output_start": "0x63f0690",
+        "size": 7,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4"
+      },
+      {
+        "output_start": "0x63f06a0",
+        "size": 113,
+        "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer"
+      },
+      {
+        "output_start": "0x63f0720",
+        "size": 13,
+        "symbol": "_RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674"
+      },
+      {
+        "output_start": "0x63f0730",
+        "size": 425,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features"
+      },
+      {
+        "output_start": "0x63f08e0",
+        "size": 119,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4ceil4ceil"
+      }
+    ],
+    "equal_bytes": 3047,
+    "gaps": [
+      {
+        "begin": 197,
+        "bytes_hex": "cccccccccccccccccccccc",
+        "length": 11
+      },
+      {
+        "begin": 321,
+        "bytes_hex": "cccccccccccccccccccccccccccccc",
+        "length": 15
+      },
+      {
+        "begin": 526,
+        "bytes_hex": "cccc",
+        "length": 2
+      },
+      {
+        "begin": 613,
+        "bytes_hex": "cccccccccccccccccccccc",
+        "length": 11
+      },
+      {
+        "begin": 772,
+        "bytes_hex": "cccccccccccccccccccccccc",
+        "length": 12
+      },
+      {
+        "begin": 854,
+        "bytes_hex": "cccccccccccccccccccc",
+        "length": 10
+      },
+      {
+        "begin": 996,
+        "bytes_hex": "cccccccccccccccccccccccc",
+        "length": 12
+      },
+      {
+        "begin": 1176,
+        "bytes_hex": "cccccccccccccccc",
+        "length": 8
+      },
+      {
+        "begin": 1201,
+        "bytes_hex": "cccccccccccccccccccccccccccccc",
+        "length": 15
+      },
+      {
+        "begin": 2313,
+        "bytes_hex": "cccccccccccccc",
+        "length": 7
+      },
+      {
+        "begin": 2326,
+        "bytes_hex": "cccccccccccccccccccc",
+        "length": 10
+      },
+      {
+        "begin": 2343,
+        "bytes_hex": "cccccccccccccccccc",
+        "length": 9
+      },
+      {
+        "begin": 2465,
+        "bytes_hex": "cccccccccccccccccccccccccccccc",
+        "length": 15
+      },
+      {
+        "begin": 2493,
+        "bytes_hex": "cccccc",
+        "length": 3
+      },
+      {
+        "begin": 2921,
+        "bytes_hex": "cccccccccccccc",
+        "length": 7
+      }
+    ],
+    "script": "SECTIONS\n{\n  .text 0x63efd70 : {\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.185.rcgu.o\"(\".text.__umodti3\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5round5round\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.120.rcgu.o\"(\".text.__udivti3\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.033.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5trunc5trunc\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.024.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5floor5floor\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.188.rcgu.o\"(\".text.__powidf2\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.111.rcgu.o\"(\".text.__floatuntidf\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.109.rcgu.o\"(\".text.__floattidf\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.046.rcgu.o\"(\".text._RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o\"(\".text._RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4ceil4ceil\"))\n  }\n  /DISCARD/ : { *(.text* .data* .rodata* .bss* .eh_frame* .gcc_except_table*\n                 .debug* .llvm* .note* .comment) }\n}\n",
+    "sha256": "ace2069f30dbbb1e6e1488b97c3cdf2b06bf8fa9d9a70cca241c3d4b40dd435d",
+    "whole_equal": true
+  },
+  "source_build_command": [
+    "rustc",
+    "+1.95.0",
+    "rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins/src/lib.rs",
+    "--edition=2024",
+    "--target=x86_64-unknown-linux-gnu",
+    "--crate-name=compiler_builtins",
+    "--crate-type=rlib",
+    "--cfg",
+    "feature=\"compiler-builtins\"",
+    "--cfg",
+    "arch_enabled",
+    "--cfg",
+    "intrinsics_enabled",
+    "--cfg",
+    "f16_enabled",
+    "--cfg",
+    "f128_enabled",
+    "--cfg",
+    "feature=\"mem\"",
+    "--cfg",
+    "optimizations_enabled",
+    "--cfg",
+    "feature=\"unstable-intrinsics\"",
+    "--cfg",
+    "feature=\"mem-unaligned\"",
+    "-Copt-level=3",
+    "-Cdebuginfo=2",
+    "-Ccodegen-units=256",
+    "-Zunstable-options",
+    "-Cforce-frame-pointers=non-leaf",
+    "--cap-lints",
+    "allow",
+    "--emit=link",
+    "--remap-path-prefix",
+    "<scratch>=/fallback-build",
+    "-o",
+    "libbuiltins.rlib"
+  ],
+  "source_elf_alignment": [
+    16
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "wrong_alignment": {
+    "bytes": 2900,
+    "command": [
+      "<linker>",
+      "-m",
+      "elf_x86_64",
+      "-static",
+      "--build-id=none",
+      "--gc-sections",
+      "--entry=__umodti3",
+      "-T",
+      "wrong-alignment.ld",
+      "-o",
+      "wrong-alignment.elf",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.185.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.120.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.033.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.024.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.188.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.111.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.109.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.046.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o"
+    ],
+    "compared_target_sha256": "ace2069f30dbbb1e6e1488b97c3cdf2b06bf8fa9d9a70cca241c3d4b40dd435d",
+    "entries": [
+      {
+        "output_start": "0x63efd70",
+        "size": 197,
+        "symbol": "__umodti3"
+      },
+      {
+        "output_start": "0x63efe35",
+        "size": 113,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5round5round"
+      },
+      {
+        "output_start": "0x63efea6",
+        "size": 190,
+        "symbol": "__udivti3"
+      },
+      {
+        "output_start": "0x63eff64",
+        "size": 85,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5trunc5trunc"
+      },
+      {
+        "output_start": "0x63effb9",
+        "size": 148,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5floor5floor"
+      },
+      {
+        "output_start": "0x63f004d",
+        "size": 70,
+        "symbol": "__powidf2"
+      },
+      {
+        "output_start": "0x63f0093",
+        "size": 132,
+        "symbol": "__floatuntidf"
+      },
+      {
+        "output_start": "0x63f0117",
+        "size": 168,
+        "symbol": "__floattidf"
+      },
+      {
+        "output_start": "0x63f01bf",
+        "size": 17,
+        "symbol": "_RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma"
+      },
+      {
+        "output_start": "0x63f01d0",
+        "size": 1097,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback"
+      },
+      {
+        "output_start": "0x63f0619",
+        "size": 6,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma"
+      },
+      {
+        "output_start": "0x63f061f",
+        "size": 7,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4"
+      },
+      {
+        "output_start": "0x63f0626",
+        "size": 113,
+        "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer"
+      },
+      {
+        "output_start": "0x63f0697",
+        "size": 13,
+        "symbol": "_RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674"
+      },
+      {
+        "output_start": "0x63f06a4",
+        "size": 425,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features"
+      },
+      {
+        "output_start": "0x63f084d",
+        "size": 119,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4ceil4ceil"
+      }
+    ],
+    "equal_bytes": 260,
+    "gaps": [
+      {
+        "begin": 197,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 310,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 500,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 585,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 733,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 803,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 935,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 1103,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 1120,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 2217,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 2223,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 2230,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 2343,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 2356,
+        "bytes_hex": "",
+        "length": 0
+      },
+      {
+        "begin": 2781,
+        "bytes_hex": "",
+        "length": 0
+      }
+    ],
+    "script": "SECTIONS\n{\n  .text 0x63efd70 : SUBALIGN(1) {\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.185.rcgu.o\"(\".text.__umodti3\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5round5round\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.120.rcgu.o\"(\".text.__udivti3\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.033.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5trunc5trunc\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.024.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5floor5floor\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.188.rcgu.o\"(\".text.__powidf2\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.111.rcgu.o\"(\".text.__floatuntidf\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.109.rcgu.o\"(\".text.__floattidf\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.046.rcgu.o\"(\".text._RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o\"(\".text._RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4ceil4ceil\"))\n  }\n  /DISCARD/ : { *(.text* .data* .rodata* .bss* .eh_frame* .gcc_except_table*\n                 .debug* .llvm* .note* .comment) }\n}\n",
+    "sha256": "0d6426345f491adb5e389c035b2c3a1861fe95d4b5104e15a1475cf1ffddc99b",
+    "whole_equal": false
+  },
+  "wrong_order": {
+    "bytes": 3047,
+    "command": [
+      "<linker>",
+      "-m",
+      "elf_x86_64",
+      "-static",
+      "--build-id=none",
+      "--gc-sections",
+      "--entry=__umodti3",
+      "-T",
+      "wrong-order.ld",
+      "-o",
+      "wrong-order.elf",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.185.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.120.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.033.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.024.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.188.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.111.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.109.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.046.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o",
+      "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o"
+    ],
+    "compared_target_sha256": "ace2069f30dbbb1e6e1488b97c3cdf2b06bf8fa9d9a70cca241c3d4b40dd435d",
+    "entries": [
+      {
+        "output_start": "0x63efd70",
+        "size": 113,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5round5round"
+      },
+      {
+        "output_start": "0x63efdf0",
+        "size": 197,
+        "symbol": "__umodti3"
+      },
+      {
+        "output_start": "0x63efec0",
+        "size": 190,
+        "symbol": "__udivti3"
+      },
+      {
+        "output_start": "0x63eff80",
+        "size": 85,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5trunc5trunc"
+      },
+      {
+        "output_start": "0x63effe0",
+        "size": 148,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5floor5floor"
+      },
+      {
+        "output_start": "0x63f0080",
+        "size": 70,
+        "symbol": "__powidf2"
+      },
+      {
+        "output_start": "0x63f00d0",
+        "size": 132,
+        "symbol": "__floatuntidf"
+      },
+      {
+        "output_start": "0x63f0160",
+        "size": 168,
+        "symbol": "__floattidf"
+      },
+      {
+        "output_start": "0x63f0210",
+        "size": 17,
+        "symbol": "_RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma"
+      },
+      {
+        "output_start": "0x63f0230",
+        "size": 1097,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback"
+      },
+      {
+        "output_start": "0x63f0680",
+        "size": 6,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma"
+      },
+      {
+        "output_start": "0x63f0690",
+        "size": 7,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4"
+      },
+      {
+        "output_start": "0x63f06a0",
+        "size": 113,
+        "symbol": "_RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer"
+      },
+      {
+        "output_start": "0x63f0720",
+        "size": 13,
+        "symbol": "_RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674"
+      },
+      {
+        "output_start": "0x63f0730",
+        "size": 425,
+        "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features"
+      },
+      {
+        "output_start": "0x63f08e0",
+        "size": 119,
+        "symbol": "_RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4ceil4ceil"
+      }
+    ],
+    "equal_bytes": 2735,
+    "gaps": [
+      {
+        "begin": 113,
+        "bytes_hex": "cccccccccccccccccccccccccccccc",
+        "length": 15
+      },
+      {
+        "begin": 325,
+        "bytes_hex": "cccccccccccccccccccccc",
+        "length": 11
+      },
+      {
+        "begin": 526,
+        "bytes_hex": "cccc",
+        "length": 2
+      },
+      {
+        "begin": 613,
+        "bytes_hex": "cccccccccccccccccccccc",
+        "length": 11
+      },
+      {
+        "begin": 772,
+        "bytes_hex": "cccccccccccccccccccccccc",
+        "length": 12
+      },
+      {
+        "begin": 854,
+        "bytes_hex": "cccccccccccccccccccc",
+        "length": 10
+      },
+      {
+        "begin": 996,
+        "bytes_hex": "cccccccccccccccccccccccc",
+        "length": 12
+      },
+      {
+        "begin": 1176,
+        "bytes_hex": "cccccccccccccccc",
+        "length": 8
+      },
+      {
+        "begin": 1201,
+        "bytes_hex": "cccccccccccccccccccccccccccccc",
+        "length": 15
+      },
+      {
+        "begin": 2313,
+        "bytes_hex": "cccccccccccccc",
+        "length": 7
+      },
+      {
+        "begin": 2326,
+        "bytes_hex": "cccccccccccccccccccc",
+        "length": 10
+      },
+      {
+        "begin": 2343,
+        "bytes_hex": "cccccccccccccccccc",
+        "length": 9
+      },
+      {
+        "begin": 2465,
+        "bytes_hex": "cccccccccccccccccccccccccccccc",
+        "length": 15
+      },
+      {
+        "begin": 2493,
+        "bytes_hex": "cccccc",
+        "length": 3
+      },
+      {
+        "begin": 2921,
+        "bytes_hex": "cccccccccccccc",
+        "length": 7
+      }
+    ],
+    "script": "SECTIONS\n{\n  .text 0x63efd70 : {\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.026.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5round5round\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.185.rcgu.o\"(\".text.__umodti3\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.120.rcgu.o\"(\".text.__udivti3\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.033.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5trunc5trunc\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.024.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5floor5floor\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.188.rcgu.o\"(\".text.__powidf2\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.111.rcgu.o\"(\".text.__floatuntidf\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.109.rcgu.o\"(\".text.__floattidf\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.046.rcgu.o\"(\".text._RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o\"(\".text._RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o\"(\".text._RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv.llvm.1943644683063677674\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.032.rcgu.o\"(\".text._RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features\"))\n    KEEP(\"libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.025.rcgu.o\"(\".text._RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4ceil4ceil\"))\n  }\n  /DISCARD/ : { *(.text* .data* .rodata* .bss* .eh_frame* .gcc_except_table*\n                 .debug* .llvm* .note* .comment) }\n}\n",
+    "sha256": "1f43a0a0ea7005097f6f617160ab981898fb50ec99c88c30dd37e2d050f8cbb1",
+    "whole_equal": false
+  }
+}
