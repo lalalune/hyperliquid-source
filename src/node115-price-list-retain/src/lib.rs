@@ -48,6 +48,28 @@ pub enum Message {
     },
 }
 
+impl std::fmt::Display for Message {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let selector = match self {
+            Self::Cap { selector, .. } | Self::MissingPrice { selector, .. } => *selector,
+        };
+        let kind = match selector {
+            0 => "Spot",
+            1 => "Mark",
+            _ => "ExternalPerp",
+        };
+        match self {
+            Self::Cap { mapped_asset, open_interest, .. } => {
+                write!(f, "Asset open interest exceeded cap asset={mapped_asset} kind={kind}, oi={open_interest}")
+            }
+            Self::MissingPrice { mapped_asset, oracle, .. } => {
+                let source = if *oracle == 0 { "oracle" } else { "reference" };
+                write!(f, "Missing price, keeping old {source} price asset={mapped_asset} oracle_kind={kind}")
+            }
+        }
+    }
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum Stop {
     BookIndex(u64),
