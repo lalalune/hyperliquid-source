@@ -23,10 +23,42 @@ def test_count_one_returns_one_without_table():
 
 
 def test_count_is_read_as_signed_32_bit_ecx():
-    for count, expected in [(0x80000000, -2147483648), (2**32, 0), (2**32 + 1, 1)]:
+    for count, expected in [(0x80000001, -2147483647), (0xFFFFFFFF, -1), (2**32, 0), (2**32 + 1, 1)]:
         result, events = last_slot_scan(count, [], _never, _never_count)
         assert result == expected
         assert events == [("entry_call", 0x60D5390)]
+
+
+def test_count_minimum_wraps_to_highest_index_before_the_guard():
+    # 0x5d52bc2 decrements the dword before 0x5d52be0 tests its sign.
+    top = 0x7FFFFFFF
+    entries = {top: (0, 0), top - 1: (0, 8)}
+    result, events = last_slot_scan(0x80000000, entries, lambda idx: 9, lambda count: 9)
+    assert result == top
+    assert events == [("entry_call", 0x60D5390), ("first", top, 9), ("second", -2147483648, 9)]
+
+
+def test_winning_highest_index_wraps_signed_return():
+    top = 0x7FFFFFFF
+    # 0x5d52c31 adds one into r13d. Both winning paths return that dword.
+    result, _ = last_slot_scan(0x80000000, {top: (0, 8)}, _never, _never_count)
+    assert result == -2147483648
+    result, events = last_slot_scan(0x80000000, {top: (0, 0)}, lambda idx: 1, lambda count: 2)
+    assert result == -2147483648
+    assert events == [("entry_call", 0x60D5390), ("first", top, 1), ("second", -2147483648, 2)]
+
+
+def test_shifted_span_uses_the_signed_low_dword():
+    # The 64-bit quotient can be positive while its low dword is negative
+    # or zero. With both fallbacks tied the only entry then loses.
+    for wide in (0x80000000, 0x100000000):
+        result, events = last_slot_scan(2, {1: (0, wide * 8)}, lambda idx: 3, lambda count: 3)
+        assert result == 1
+        assert events == [("entry_call", 0x60D5390), ("first", 1, 3), ("second", 2, 3)]
+
+    # A negative 64-bit quotient can also have positive low dword 1.
+    result, events = last_slot_scan(2, {1: ((2**32 - 1) * 8, 0)}, _never, _never_count)
+    assert (result, events) == (2, [("entry_call", 0x60D5390)])
 
 
 def test_count_zero_returns_zero_without_table():

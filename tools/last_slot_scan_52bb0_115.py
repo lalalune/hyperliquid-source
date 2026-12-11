@@ -1,7 +1,7 @@
 """Python model of node #115 routine 0x5d52bb0 (RE-001 last-slot scan).
 
 The routine takes a holder, a container and a count and returns an
-int. The model takes the table entries directly (a list of
+int. The model takes the table entries directly (a collection of
 (low, high) qword pairs, indexed by table index) plus the two
 fallback callables, because the binary's fallback callees
 (0x5f6c740 and 0x5f6c300) are pinned by call shape only.
@@ -30,9 +30,10 @@ def _signed32(value):
 def last_slot_scan(count, entries, first, second):
     """Run the scan. Returns (result, events).
 
-    count: signed 32-bit count from ecx.
-    entries: list of (low, high) pairs; indices 1..count-1 must exist
-        when count >= 2 (index 0 is never read).
+    count: low 32 bits of ecx, returned as a signed int on early exit.
+    entries: indexable (low, high) qword pairs. The first index is the
+        signed 32-bit result of count minus one. The scan reads only
+        positive indices, stopping at the first winning entry.
     first(index): stands for 0x5f6c740(element, index).
     second(count): stands for 0x5f6c300(element, count).
     events: ("entry_call", address) then, per fallback round,
@@ -40,20 +41,22 @@ def last_slot_scan(count, entries, first, second):
     """
     count = _signed32(count)
     events = [("entry_call", ENTRY_CALL)]
-    if count <= 1:
+    # 0x5d52bc2 computes the difference in r14d before the signed guard.
+    idx = _signed32(count - 1)
+    if idx <= 0:
         return count, events
-    idx = count - 1
     while True:
         low, high = entries[idx]
         span = _signed64(high - low) >> 3
-        if span > 0:
-            return idx + 1, events
+        # 0x5d52c43 tests eax after the signed 64-bit shift at 0x5d52c3f.
+        if _signed32(span) > 0:
+            return _signed32(idx + 1), events
         a = first(idx) & MASK64
         b = second(count) & MASK64
         events.append(("first", idx, a))
         events.append(("second", count, b))
         if a < b:
-            return idx + 1, events
+            return _signed32(idx + 1), events
         idx -= 1
         if idx == 0:
             return 1, events
