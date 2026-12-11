@@ -155,6 +155,29 @@ def test_flag_zero_vs_nonzero_first_byte_only():
         check("first byte %d returns dispatch value" % first_byte, value == 42)
 
 
+def test_first_byte_and_field28_read_at_native_width():
+    # first_byte is one byte: 0x100 has low byte 0, so the
+    # acquire/release pair runs; 0x101 has low byte 1, so it does not.
+    for first_byte, want_acquire in ((0x100, True), (0x101, False)):
+        _calls, lookup, dispose, produce, acquire, dispatch, release = harness(
+            LookupResult(first_byte, 3))
+        value, trace = run(0x1000, "second", "third", FourthStruct(None),
+                           lookup, dispose, produce, acquire, dispatch, release)
+        kinds = [entry[0] for entry in trace]
+        check("first byte %#x acquire presence" % first_byte,
+              ("acquire" in kinds) == want_acquire)
+        check("first byte %#x returns dispatch value" % first_byte, value == 42)
+    # field28 is the +0x28 qword: 2**64 wraps to the zero qword, so
+    # the routine returns 0 without dispatching.
+    _calls, lookup, dispose, produce, acquire, dispatch, release = harness(
+        LookupResult(0, 1 << 64))
+    value, trace = run(0x1000, "second", "third", FourthStruct(None),
+                       lookup, dispose, produce, acquire, dispatch, release)
+    check("field28 2**64 returns 0", value == 0)
+    check("field28 2**64 never dispatches",
+          "dispatch" not in [e[0] for e in trace])
+
+
 def test_null_inputs_raise():
     _calls, lookup, dispose, produce, acquire, dispatch, release = harness(
         LookupResult(0, 1))
@@ -182,6 +205,7 @@ def main():
     test_null_lookup_returns_zero_after_effects()
     test_zero_field28_returns_zero()
     test_flag_zero_vs_nonzero_first_byte_only()
+    test_first_byte_and_field28_read_at_native_width()
     test_null_inputs_raise()
     print("ALL MODEL TESTS PASSED")
 
