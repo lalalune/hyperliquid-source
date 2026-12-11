@@ -423,3 +423,15 @@ fn rate_limiter_tolerates_timestamp_before_window_start() {
     );
     assert_eq!(rl.global_bytes(), 500);
 }
+
+#[test]
+fn bounded_channel_recv_timeout_tolerates_unrepresentable_timeout() {
+    let channel = BoundedChannel::new("recv_timeout_max", 1);
+    channel.try_send(7).unwrap();
+    assert_eq!(channel.recv_timeout(Duration::MAX), Ok(7));
+    channel.close();
+    assert_eq!(
+        channel.recv_timeout(Duration::MAX),
+        Err(ChannelError::Closed)
+    );
+}

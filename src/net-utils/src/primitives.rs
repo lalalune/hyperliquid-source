@@ -166,7 +166,9 @@ impl<T> BoundedChannel<T> {
     pub fn recv_timeout(&self, timeout: Duration) -> Result<T, ChannelError> {
         let (lock, cvar) = &*self.state;
         let mut st = lock.lock().unwrap();
-        let deadline = Instant::now() + timeout;
+        // An unrepresentable timeout has no deadline; wait until notified and
+            // recheck the queue/closed state above.
+            let deadline = Instant::now().checked_add(timeout);
         loop {
             if let Some(item) = st.queue.pop_front() {
                 st.received += 1;
@@ -175,22 +177,29 @@ impl<T> BoundedChannel<T> {
             if st.closed {
                 return Err(ChannelError::Closed);
             }
-            let Some(rem) = deadline.checked_duration_since(Instant::now()) else {
-                return Err(ChannelError::Empty);
-            };
-            let (next, res) = cvar.wait_timeout(st, rem).unwrap();
-            st = next;
-            if res.timed_out() && st.queue.is_empty() {
-                return if st.closed {
-                    Err(ChannelError::Closed)
-                } else {
-                    Err(ChannelError::Empty)
-                };
+            match deadline {
+                    Some(deadline) => {
+                        let Some(rem) = deadline.checked_duration_since(Instant::now()) else {
+                            return Err(ChannelError::Empty);
+                        };
+                        let (next, res) = cvar.wait_timeout(st, rem).unwrap();
+                        st = next;
+                        if res.timed_out() && st.queue.is_empty() {
+                            return if st.closed {
+                                Err(ChannelError::Closed)
+                            } else {
+                                Err(ChannelError::Empty)
+                            };
+                        }
+                    }
+                    None => {
+                        st = cvar.wait(st).unwrap();
+                    }
+                }
             }
         }
-    }
 
-    pub fn close(&self) {
+        pub fn close(&self) {
         let (lock, cvar) = &*self.state;
         let mut st = lock.lock().unwrap();
         st.closed = true;
