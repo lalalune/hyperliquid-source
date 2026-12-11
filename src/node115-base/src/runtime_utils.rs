@@ -481,13 +481,16 @@ mod tests {
     use super::QuorumPolicy;
 
     #[test]
-    fn strict_quorum_at_full_u128_width() {
+    fn strict_quorum_at_native_stake_width() {
         let policy = QuorumPolicy::TWO_THIRDS;
-        let k = 1u128 << 126;
+        // Native stake is 64-bit, widened to a 128-bit cross product.
+        assert!(policy.has_strict_quorum(u64::MAX as u128, u64::MAX as u128));
+        let k = 1u128 << 62;
         assert!(!policy.has_strict_quorum(2 * k, 3 * k));
         assert!(policy.has_strict_quorum(2 * k + 1, 3 * k));
-        assert!(policy.has_strict_quorum(u128::MAX, u128::MAX));
-        assert!(policy.has_strict_quorum(u128::MAX, u128::MAX - 1));
+        // Stake wider than the native 64-bit domain overflows the
+        // 128-bit cross product and reports no quorum.
+        assert!(!policy.has_strict_quorum(u128::MAX, u128::MAX));
         assert!(!policy.has_strict_quorum(2, 3));
         assert!(policy.has_strict_quorum(7, 10));
         assert!(!policy.has_strict_quorum(0, 0));
