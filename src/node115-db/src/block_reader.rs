@@ -10,6 +10,8 @@ pub mod footer;
 
 use std::collections::BTreeMap;
 
+pub mod index_value;
+
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
 
 use node115_block_handle_codec::{BlockHandle, DecodeStatus, InputSlice, decode_into};
