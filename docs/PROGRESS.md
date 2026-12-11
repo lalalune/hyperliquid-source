@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 59,414 | 276 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 59,740 | 279 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 12,932 | 59 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 6,135 | 30 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 7,963 | 44 |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 22,349,479/83,719,936 bytes (26.69553%). Raw-equal positions: 20,591,576/83,719,936 (24.59579%). Whole ELF reproduced: no.
+Compared .text: 22,349,805/83,719,936 bytes (26.69592%). Raw-equal positions: 20,591,811/83,719,936 (24.59607%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,191 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,194 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -58269,5 +58269,8 @@ Of 135,313 node #115 unwind-index entries, 58,191 start at the address of a comp
 | [rustc 1.95.0 VecDeque::binary_search_by (scalar32, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x57f5db0..0x57f5ed1` | sysroot-crate rebuild | 289/289 (100.00%) |
 | [rustc 1.95.0 VecDeque::binary_search_by (bytes20, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search-link/comparison.json) | `0x57f3e50..0x57f401b` | linked Rust alloc source build | 459/459 (100.00%) |
 | [bzip2-sys bz_internal_error](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x161dcf0..0x161dd27` | placed licensed Rust crate build | 55/55 (100.00%) |
+| [base liner I/O diagnostic](../research/work-items/RE-001-node115-foundation-io-diagnostics/comparisons.json) | `0x14c3ac0..0x14c3b27` | first-party clean-room rebuild | 74/103 (71.84%) |
+| [base child I/O diagnostic](../research/work-items/RE-001-node115-foundation-io-diagnostics/comparisons.json) | `0x1565e50..0x1565eb7` | first-party clean-room rebuild | 75/103 (72.82%) |
+| [base launch I/O diagnostic](../research/work-items/RE-001-node115-foundation-io-diagnostics/comparisons.json) | `0x1565ec0..0x1565f38` | first-party clean-room rebuild | 86/120 (71.67%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
