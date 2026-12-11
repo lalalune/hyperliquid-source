@@ -15,13 +15,19 @@ use std::collections::BTreeMap;
 pub mod file_inventory;
 
 use std::fs::{self, File};
+pub mod current;
+
 use std::io::{self, Read, Write};
+pub mod wal_records;
+
 use std::path::{Path, PathBuf};
 
 pub use node115_block_handle_codec::{
     BAD_BLOCK_HANDLE, BlockHandle, DecodeStatus, InputSlice, decode_into, decode_varint64, encode,
     encode_varint64,
 };
+pub mod wal_batch;
+
 pub use node115_owned_db_open::{
     BLOCK_SIZE, COMPANION_BYTES, DEFAULT_CACHE_BUDGET, ERROR_NICHE, OPTIONS_FLAG,
     result_word_is_error_niche,
@@ -55,6 +61,8 @@ pub const EVM_STATE_COLUMN_FAMILIES: [&str; 4] = [
     "EvmStateContracts",
     "EvmStateStorage",
 ];
+
+pub mod persisted_layout;
 
 /// On-disk RocksDB shard identity proven in `0x5a007c0` (`Exchange`/`Rpc`) and `0x44699c0` (`EvmState`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
@@ -110,6 +118,8 @@ impl RocksDbShard {
         }
     }
 }
+
+pub mod manifest_tables;
 
 /// Binary-grounded open option profile for a node #115 RocksDB shard.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

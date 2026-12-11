@@ -11,6 +11,7 @@ pub mod footer;
 use std::collections::BTreeMap;
 
 pub mod index_value;
+pub mod stored_block;
 
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
 
@@ -27,6 +28,8 @@ pub enum BlockReadError {
         backing_len: usize,
     },
 }
+
+pub mod index_policy;
 
 /// Offline slice-backed reader using the exact node #115 `BlockHandle` wire codec.
 #[derive(Clone, Copy, Debug)]

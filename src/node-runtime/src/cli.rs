@@ -82,8 +82,13 @@ pub enum Command {
     CheckReachability {
         abci_state_fln: String,
     },
-    ComputeReferrerStates,
+    ComputeReferrerStates {
+        abci_state_fln: String,
+        out_fln: String,
+    },
     ComputeL4Snapshots {
+        abci_state_fln: String,
+        out_fln: String,
         include_users: bool,
         include_trigger_orders: bool,
     },
@@ -186,8 +191,13 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         "check-reachability" => Command::CheckReachability {
             abci_state_fln: require_val(&values, "abci-state-fln")?,
         },
-        "compute-referrer-states" => Command::ComputeReferrerStates,
+        "compute-referrer-states" => Command::ComputeReferrerStates {
+            abci_state_fln: require_val(&values, "abci-state-fln")?,
+            out_fln: require_val(&values, "out-fln")?,
+        },
         "compute-l4-snapshots" => Command::ComputeL4Snapshots {
+            abci_state_fln: require_val(&values, "abci-state-fln")?,
+            out_fln: require_val(&values, "out-fln")?,
             include_users: flags.contains_key("include-users"),
             include_trigger_orders: flags.contains_key("include-trigger-orders"),
         },
