@@ -31,8 +31,12 @@ def scan_list(nodes, root):
     cur = start
     while True:
         node = nodes[cur]
-        if node["flag"] == 0:
-            v = node["a"] if node["a"] < node["b"] else node["b"]
+        # Flag is the single byte at +0x3d; the pair at
+        # +0x658/+0x660 are qwords (unsigned minimum).
+        if node["flag"] & 0xFF == 0:
+            a = node["a"] & MASK64
+            b = node["b"] & MASK64
+            v = a if a < b else b
             if v != 0:
                 mn = v if mn is None or v < mn else mn
                 mx = v if mx is None or v > mx else mx
@@ -59,7 +63,7 @@ def quotient(min_value):
 def _check(node, nodes, sentinel):
     if node == sentinel:
         raise OutOfRange("walk backed up to the sentinel")
-    if nodes[node]["kind"] > 3:
+    if nodes[node]["kind"] & 0xFF > 3:
         raise OutOfRange("end node kind above 3")
     return ("found", node)
 
@@ -78,7 +82,7 @@ def walk_chain(nodes, head, sentinel):
     rdx = sentinel
     while True:
         # Outer loop head (0x5d524a8).
-        kind = nodes[rcx]["kind"]
+        kind = nodes[rcx]["kind"] & 0xFF
         rsi = nodes[rcx]["nxt"]
         rax = nodes[rcx]["down"]
         if kind > 2:
@@ -93,7 +97,7 @@ def walk_chain(nodes, head, sentinel):
         rcx = rax
         # Inner loop (0x5d524b6).
         while True:
-            kind = nodes[rcx]["kind"]
+            kind = nodes[rcx]["kind"] & 0xFF
             rsi = nodes[rcx]["nxt"]
             rax = nodes[rcx]["down"]
             if kind <= 2:

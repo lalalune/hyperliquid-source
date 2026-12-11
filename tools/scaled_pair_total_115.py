@@ -47,7 +47,7 @@ class Subobject:
 
     @property
     def is_default(self):
-        return self.slot_fn is None or self.slot_fn == SENTINEL
+        return self.slot_fn is None or (self.slot_fn & MASK) == SENTINEL
 
     def call(self, _arg1, _arg2):
         if self.is_default:

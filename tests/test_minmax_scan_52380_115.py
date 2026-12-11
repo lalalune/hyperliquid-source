@@ -136,3 +136,26 @@ def test_full_run_wrap_corner_skips_walk():
     assert result["quotient"] == 0
     assert result["walk"] == "skipped-wrap"
     assert result["temp_builder"] == "default"
+
+
+def test_fields_read_at_native_width():
+    # flag is the byte at +0x3d (movzbl/test %sil): 0x100 and -256
+    # read as 0 and qualify; -255 reads as 1 and is skipped. The
+    # +0x658/+0x660 pair are qwords: 2**64+10 reads as 10 and -1
+    # reads as 2**64-1, so the unsigned minima are 3 and 7.
+    nodes = {
+        "root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+        "n1": {"next": "n2", "a": 2 ** 64 + 10, "b": 3, "flag": 0x100},
+        "n2": {"next": "n3", "a": 1, "b": 1, "flag": -255},
+        "n3": {"next": "root", "a": -1, "b": 7, "flag": -256},
+    }
+    assert _scan(nodes) == (3, 7), _scan(nodes)
+    # kind is the byte at +0x20 (cmpb $0x2 / cmpb $0x3): 0x100
+    # reads as 0 and descends, 0x103 reads as 3, steps via +0x10,
+    # and is then the found end node (kind byte 3, not above 3).
+    walk = {
+        "h": {"kind": 0x100, "nxt": None, "down": "d"},
+        "d": {"kind": 0x103, "nxt": "s", "down": None},
+        "s": {"kind": 0x102, "nxt": None, "down": None},
+    }
+    assert walk_chain(walk, "h", "sentinel") == ("found", "d")
