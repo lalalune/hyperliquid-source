@@ -1,0 +1,15 @@
+616c40b:	48 89 85 f0 fe ff ff 	mov    QWORD PTR [rbp-0x110],rax
+616c412:	e8 89 f1 09 00       	call   620b5a0
+616c417:	84 c0                	test   al,al
+616c433:	48 89 8d 18 ff ff ff 	mov    QWORD PTR [rbp-0xe8],rcx
+616c43a:	e8 11 19 0a 00       	call   620dd50
+616c43f:	48 8b 8d 18 ff ff ff 	mov    rcx,QWORD PTR [rbp-0xe8]
+620b5ba:	89 ce                	mov    esi,ecx
+620b5bc:	83 e6 7f             	and    esi,0x7f
+620b5bf:	84 c9                	test   cl,cl
+620b5e5:	09 ce                	or     esi,ecx
+620b5e7:	41 83 f8 7f          	cmp    r8d,0x7f
+620b5eb:	76 5d                	jbe    620b64a
+620b607:	09 ce                	or     esi,ecx
+620b609:	41 83 f8 7f          	cmp    r8d,0x7f
+620b60d:	76 3b                	jbe    620b64a
