@@ -25,6 +25,7 @@ buffer when the begin is non-inline.
 """
 
 NODE_SIZE = 0x18
+MASK64 = (1 << 64) - 1
 
 
 def list_teardown(holder):
@@ -32,11 +33,23 @@ def list_teardown(holder):
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
+    nodes = holder["nodes"]
+    count = holder["count"]
+    # The chain length is a count of walked nodes and the buffer count is
+    # the qword at holder+0x08; neither can be negative, fractional or
+    # wider than a qword. Reject those instead of emitting negative or
+    # fractional memset/free sizes the binary cannot produce.
+    for name, value in (("nodes", nodes), ("count", count)):
+        if not isinstance(value, int) or isinstance(value, bool) \
+                or not 0 <= value <= MASK64:
+            raise ValueError("%s must be an unsigned 64-bit integer" % name)
+    # count * 8 is computed in a 64-bit register, so it wraps mod 2**64.
+    size = (count * 8) & MASK64
     ops = []
-    for _ in range(holder["nodes"]):
+    for _ in range(nodes):
         ops.append(("free_node", NODE_SIZE))
-    ops.append(("memset_buffer", holder["count"] * 8))
+    ops.append(("memset_buffer", size))
     ops.append(("clear_list_slots",))
     if not holder["buffer_inline"]:
-        ops.append(("free_buffer", holder["count"] * 8))
+        ops.append(("free_buffer", size))
     return ops

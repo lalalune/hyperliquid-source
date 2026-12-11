@@ -64,3 +64,24 @@ def test_node_frees_precede_buffer_phase():
                  if op[0] == "memset_buffer"][0]
     assert node_frees == [0, 1, 2, 3]
     assert all(i < memset_at for i in node_frees)
+
+
+def test_negative_or_fractional_counts_are_rejected():
+    for holder in ({"nodes": -1, "count": 0, "buffer_inline": True},
+                   {"nodes": 0, "count": -2, "buffer_inline": False},
+                   {"nodes": True, "count": 1, "buffer_inline": True},
+                   {"nodes": 0, "count": 1.5, "buffer_inline": False},
+                   {"nodes": 0, "count": 1 << 64, "buffer_inline": False}):
+        try:
+            list_teardown(holder)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r" % (holder,))
+
+
+def test_buffer_size_wraps_at_qword_width():
+    # count * 8 is a 64-bit register computation: 2**61 elements wrap
+    # the memset/free size to zero, they do not produce a 2**64 size.
+    assert list_teardown(
+        {"nodes": 0, "count": 1 << 61, "buffer_inline": False}) == [
+        ("memset_buffer", 0), ("clear_list_slots",), ("free_buffer", 0)]
