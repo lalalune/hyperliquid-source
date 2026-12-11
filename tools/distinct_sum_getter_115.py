@@ -53,6 +53,12 @@ where wrapping is invisible except for one explicit wrap test.
 MASK64 = (1 << 64) - 1
 
 
+def _s32(value):
+    """Read a value as the signed 32-bit field the binary loads."""
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
 def distinct_sum(head):
     """Distinct-key sum 0x5f91010: first-occurrence sum over a cycle.
 
@@ -64,11 +70,21 @@ def distinct_sum(head):
     seen = set()
     total = 0
     for node in head["chain"]:
-        count = node["count"]
+        # The count is the signed 32-bit field at node + 0x50
+        # (mov 0x50(%r14),%edx; test %edx,%edx; jle at
+        # 0x5f91092, loop bound cmp %r12d,%edx at 0x5f9110b), so
+        # it is read at that width: 0x80000000 is negative and
+        # skips the node, and 2**32 + 1 counts one group.
+        count = _s32(node["count"])
         if count <= 0:
             continue
         for group in node["groups"][:count]:
             for key, value in group:
+                # The key is the qword at element + 0x08, compared
+                # at full 64-bit width (cmp 0x8(%rax),%rcx at
+                # 0x5f910f4), so keys differing only above bit 63
+                # or by sign representation are the same key.
+                key &= MASK64
                 if key in seen:
                     continue
                 seen.add(key)

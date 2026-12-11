@@ -74,6 +74,30 @@ def test_64_bit_wrap():
     assert distinct_sum(head) == 1
 
 
+def test_count_read_as_signed_32_bit():
+    # The count is the signed 32-bit field at node + 0x50
+    # (mov 0x50(%r14),%edx; test %edx,%edx; jle at 0x5f91092):
+    # 0x80000000 is negative there, so the node is skipped, and
+    # 2**32 + 1 reads back as 1, so only the first group counts.
+    head = {"chain": [node(0x80000000, [[(1, 100)]])]}
+    assert distinct_sum(head) == 0
+    head = {"chain": [node(2 ** 32 + 1, [[(1, 7)], [(2, 100)]])]}
+    assert distinct_sum(head) == 7
+    head = {"chain": [node(-2 ** 32 + 1, [[(1, 7)]])]}
+    assert distinct_sum(head) == 7
+
+
+def test_key_read_as_unsigned_64_bit():
+    # The key is the qword at element + 0x08, compared at full
+    # 64-bit width (cmp 0x8(%rax),%rcx at 0x5f910f4): keys that
+    # differ only above bit 63, or by sign representation, are
+    # the same key, so the second occurrence contributes nothing.
+    head = {"chain": [node(1, [[(7, 10), (7 + 2 ** 64, 99)]])]}
+    assert distinct_sum(head) == 10
+    head = {"chain": [node(1, [[(-1, 10), ((1 << 64) - 1, 99)]])]}
+    assert distinct_sum(head) == 10
+
+
 def test_stub_forwards_distinct_sum():
     member = {"field28": {"chain": [node(1, [[(4, 3), (4, 9)]])]}}
     assert forwarding_stub(member) == 3
