@@ -75,6 +75,8 @@ REFCOUNT_POINTER_OFFSET = 0x08
 CALLBACK_TABLE_OFFSET = 0x30
 CALLBACK_DATA_OFFSET = 0x38
 RELEASED_STATE = 2
+MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 
 FIRST_CALLEE_SLOT = 0x64DFE40
 FIRST_CALLEE = 0x5CEAFD0
@@ -142,7 +144,7 @@ def _pair_release(cell, events, fails):
     0x5a4f0e0, and both cleanup pads."""
     if cell.refcount is None:
         raise ValueError("null +0x08 refcount pointer")
-    cell.refcount -= 1
+    cell.refcount = (cell.refcount - 1) & MASK64
     events.append(("dec", cell.refcount))
     if cell.refcount == 0:
         if cell.selector_byte != 0:
@@ -157,11 +159,11 @@ def _pair_release(cell, events, fails):
 def _callback(cell, events, fails, tail):
     """The +0x30/+0x38 step: absent table means no call at all.
     On the main path it is a tail jump; in cleanup pads a call."""
-    if cell.callback_table == 0:
+    if cell.callback_table & MASK64 == 0:
         return False
     events.append(("callback-tail" if tail else "callback-call",
-                   cell.callback_table + CALLBACK_ENTRY_OFFSET,
-                   cell.callback_data))
+                   (cell.callback_table + CALLBACK_ENTRY_OFFSET) & MASK64,
+                   cell.callback_data & MASK64))
     if "callback" in fails:
         raise RuntimeError("callback raised")
     return True
@@ -182,7 +184,7 @@ def release(cell, events, fail=None):
         fails = {fail}
     else:
         fails = set(fail or [])
-    if cell.state == RELEASED_STATE:
+    if cell.state & MASK32 == RELEASED_STATE:
         events.append(("noop",))
         return "noop"
     try:
@@ -218,3 +220,4 @@ def release(cell, events, fail=None):
     if _callback(cell, events, fails, tail=True):
         return "tail-called"
     return "returned"
+
