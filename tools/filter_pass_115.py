@@ -80,11 +80,11 @@ class Element(object):
     """Raw qwords of one 0x50-stride element (offsets from its base)."""
 
     def __init__(self, f28, f30, f38, f40, f48):
-        self.f28 = f28
-        self.f30 = f30
-        self.f38 = f38
-        self.f40 = f40
-        self.f48 = f48
+        self.f28 = _wrap64(f28)
+        self.f30 = _wrap64(f30)
+        self.f38 = _wrap64(f38)
+        self.f40 = _wrap64(f40)
+        self.f48 = _wrap64(f48)
 
 
 class PassObject(object):
@@ -158,6 +158,8 @@ def filter_pass(obj, predicate):
             if slot_index >= len(obj.heap_slots):
                 raise ValueError("group index beyond heap slots")
             limit, base = obj.heap_slots[slot_index]
+        # The slot's first qword is the limit, compared unsigned.
+        limit = _wrap64(limit)
         r12 = 0
         while r12 < limit:
             element = obj.elements.get((base, r12))

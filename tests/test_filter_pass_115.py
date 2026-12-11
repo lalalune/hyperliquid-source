@@ -186,6 +186,32 @@ def test_grow_at_maximum_raises():
         m.MAX_RECORDS = old
 
 
+def test_limit_and_element_fields_read_at_qword_width():
+    # The slot limit is the slot's first qword and the element fields
+    # are raw qwords, so values at or past 2**64 (or negative) read
+    # back at 64-bit width, not as unbounded Python ints.
+    seen = []
+    obj = _obj(1, [(1 << 64, "g0")] + [(0, "x")] * 7, [], {})
+    filter_pass(obj, lambda o, rsi, rdx, i, r8: seen.append(i) or False)
+    assert seen == []  # limit qword is 0: no element is consulted
+    assert obj.scan_records == []
+
+    got = []
+    el = Element((1 << 64) + 5, (1 << 64) + 0x100, 0, -1, 8)
+    obj = _obj(1, [((1 << 64) + 1, "g0")] + [(0, "x")] * 7, [],
+               {("g0", 0): el})
+
+    def pred(o, rsi, rdx, i, r8):
+        got.append((rsi, rdx))
+        return False
+
+    filter_pass(obj, pred)
+    # Limit qword is 1, so exactly one element runs; f30/f40 reach
+    # the predicate at qword width and f28 is appended at qword width.
+    assert got == [((0x100, (1 << 64) - 8), ((1 << 64) - 1, 0))]
+    assert obj.scan_records == [(0, 5)]
+
+
 def test_packet_records_match_census():
     records = json.load(open(PACKET))
     assert records["windows"]["pass"]["start"] == "0x5f6d700"
