@@ -1,0 +1,87 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate_sha256": "471668161349031e3d415412f996b030c477488eec267cc3cadae3d06c0a367f",
+  "generated_assembly_sha256": "2c94d06e312e154b62bddca3edce77f8cb04f78a658cc7027620a349ee12d4be",
+  "section_va": 104046592,
+  "length": 1613,
+  "raw_equal_bytes": 1613,
+  "before_raw_equal_bytes": 1609,
+  "records": [
+    {
+      "id": "node115-native-w2-1081",
+      "symbol": "__KeccakF1600",
+      "start": 104046592,
+      "end": 104047320,
+      "offset": 0,
+      "sha256": "04e7aa992709d801851d5e6e27ed58c01a8cf6f07bf119e21932c39bf24541b9"
+    },
+    {
+      "id": "node115-native-w2-1082",
+      "symbol": "KeccakF1600",
+      "start": 104047328,
+      "end": 104047459,
+      "offset": 736,
+      "sha256": "dc023afa8a5f0a4a9d0d69fcad8cac1c937dd8b97f0bc70c9e6de6419808c5a8"
+    },
+    {
+      "id": "node115-native-w2-1083",
+      "symbol": "KECCAK_ASM_SHA3_absorb",
+      "start": 104047488,
+      "end": 104047712,
+      "offset": 896,
+      "sha256": "2e60022b13dfbe79cc6effd121f76c69a5ea2c2430470c0fdb7a66c4f07515a4"
+    },
+    {
+      "id": "node115-native-w2-1084",
+      "symbol": "KECCAK_ASM_SHA3_squeeze",
+      "start": 104047712,
+      "end": 104047826,
+      "offset": 1120,
+      "sha256": "afb770d339cba6a846a7eddcf904c10529019b06088d238a1d8883bb86095133"
+    }
+  ],
+  "unwind": {
+    "cie_va": 13266648,
+    "cie_length": 24,
+    "cie_sha256": "78b6da08ece7423d48f0be866ea3d8c0b62f6b7053852a71a7672b490842354f",
+    "fdes": [
+      {
+        "va": 16961952,
+        "length": 20,
+        "sha256": "a58fe15af5ade7a9f764679b8c73feccac13a4227148e1312c961f02dd07935b"
+      },
+      {
+        "va": 16961972,
+        "length": 64,
+        "sha256": "b7982348bda9057a9be9694d18a6b3845b616f8337bb24ff2b3162e64883b4c6"
+      },
+      {
+        "va": 16962036,
+        "length": 64,
+        "sha256": "228009a85a4aad604c29d7bdc5cf495d49244b98b87913cc050be2e2cf0fc717"
+      },
+      {
+        "va": 16962100,
+        "length": 44,
+        "sha256": "0c68d91beeba4d328909259ba620b73e92bae0dac0393dda76fb6a18e8e62472"
+      }
+    ]
+  },
+  "negatives": [
+    {
+      "control": "wrong-callee",
+      "mismatch_offsets": [
+        1190,
+        1191
+      ],
+      "sha256": "340e8632b7af90ed25d4014f017f4dd5333d14238d6231a59151032bfb7eafae"
+    },
+    {
+      "control": "wrong-round-constant",
+      "mismatch_offsets": [
+        1344
+      ],
+      "sha256": "a928881efde168407cb80ff6c41c92df2afdfe6a1bf9ead22e737f4ca7eef916"
+    }
+  ]
+}

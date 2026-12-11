@@ -1,0 +1,4608 @@
+{
+  "aligned_dependency_comparisons": {
+    "compared_bytes": 23797783,
+    "raw_equal_bytes": 21944448,
+    "raw_equal_windows": 1275,
+    "windows": 62100
+  },
+  "catalogue_revision": "043140db1f03cf49f10d462436a5f385ad28abb3",
+  "comparison_groups": {
+    "compiler-builtins": {
+      "bytes": 2874,
+      "equal_non_relocation_bytes": 2762,
+      "non_relocation_bytes": 2762,
+      "raw_equal_bytes": 2769,
+      "raw_equal_windows": 5,
+      "relocation_bytes": 112,
+      "relocation_qualified_windows": 13,
+      "windows": 13
+    },
+    "native-libraries": {
+      "bytes": 7056334,
+      "equal_non_relocation_bytes": 6508501,
+      "non_relocation_bytes": 6508501,
+      "raw_equal_bytes": 6597857,
+      "raw_equal_windows": 617,
+      "relocation_bytes": 547833,
+      "relocation_qualified_windows": 9346,
+      "windows": 9346
+    },
+    "rust-alloc": {
+      "bytes": 2506959,
+      "equal_non_relocation_bytes": 2350488,
+      "non_relocation_bytes": 2350488,
+      "raw_equal_bytes": 2358476,
+      "raw_equal_windows": 41,
+      "relocation_bytes": 156471,
+      "relocation_qualified_windows": 4811,
+      "windows": 4811
+    },
+    "rust-core": {
+      "bytes": 3395905,
+      "equal_non_relocation_bytes": 3235429,
+      "non_relocation_bytes": 3235429,
+      "raw_equal_bytes": 3243396,
+      "raw_equal_windows": 238,
+      "relocation_bytes": 160476,
+      "relocation_qualified_windows": 6690,
+      "windows": 6690
+    },
+    "rust-std": {
+      "bytes": 373513,
+      "equal_non_relocation_bytes": 343448,
+      "non_relocation_bytes": 343448,
+      "raw_equal_bytes": 348499,
+      "raw_equal_windows": 26,
+      "relocation_bytes": 30065,
+      "relocation_qualified_windows": 792,
+      "windows": 792
+    },
+    "vendored-crates": {
+      "bytes": 10459780,
+      "equal_non_relocation_bytes": 9309618,
+      "non_relocation_bytes": 9309618,
+      "raw_equal_bytes": 9391033,
+      "raw_equal_windows": 346,
+      "relocation_bytes": 1150162,
+      "relocation_qualified_windows": 40446,
+      "windows": 40446
+    },
+    "zstandard": {
+      "bytes": 2418,
+      "equal_non_relocation_bytes": 2418,
+      "non_relocation_bytes": 2418,
+      "raw_equal_bytes": 2418,
+      "raw_equal_windows": 2,
+      "relocation_bytes": 0,
+      "relocation_qualified_windows": 2,
+      "windows": 2
+    }
+  },
+  "comparison_label_prefixes": {
+    "native-libraries": {
+      "BLST": {
+        "candidate_version_label_variants": [
+          "BLST portable SHA-256 assembly, identical source in v0.3.15/v0.3.16/v0.3.17"
+        ],
+        "compared_bytes": 4372,
+        "example_window_id": "node115-blst-portable-sha256-cfa",
+        "raw_equal_bytes": 4363,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "blake3": {
+        "candidate_version_label_variants": [
+          "1.8.5"
+        ],
+        "compared_bytes": 60507,
+        "example_window_id": "node115-native-w2-1085",
+        "raw_equal_bytes": 59765,
+        "raw_equal_windows": 0,
+        "windows": 11
+      },
+      "blst": {
+        "candidate_version_label_variants": [
+          "0.3.15/0.3.16/0.3.17",
+          "0.3.16/0.3.17",
+          "0.3.17"
+        ],
+        "compared_bytes": 114069,
+        "example_window_id": "node115-vendor-5d0ed60",
+        "raw_equal_bytes": 107818,
+        "raw_equal_windows": 109,
+        "windows": 247
+      },
+      "bzip2-sys": {
+        "candidate_version_label_variants": [
+          "0.1.13+1.0.8"
+        ],
+        "compared_bytes": 67607,
+        "example_window_id": "node115-vendor-63152c0",
+        "raw_equal_bytes": 66806,
+        "raw_equal_windows": 5,
+        "windows": 18
+      },
+      "librocksdb-sys": {
+        "candidate_version_label_variants": [
+          "0.11.0+8.1.1"
+        ],
+        "compared_bytes": 4985698,
+        "example_window_id": "node115-vendor-5d3fc0e",
+        "raw_equal_bytes": 4594206,
+        "raw_equal_windows": 336,
+        "windows": 7534
+      },
+      "libz-sys": {
+        "candidate_version_label_variants": [
+          "1.1.22",
+          "1.1.22/1.1.31"
+        ],
+        "compared_bytes": 47183,
+        "example_window_id": "node115-vendor-6304d10",
+        "raw_equal_bytes": 46446,
+        "raw_equal_windows": 11,
+        "windows": 32
+      },
+      "lz4-sys": {
+        "candidate_version_label_variants": [
+          "1.11.1+lz4-1.10.0",
+          "1.9.4"
+        ],
+        "compared_bytes": 113190,
+        "example_window_id": "node115-vendor-62e5bf0",
+        "raw_equal_bytes": 111930,
+        "raw_equal_windows": 3,
+        "windows": 21
+      },
+      "secp256k1-sys": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "0.10.0",
+          "0.10.0,0.11.0",
+          "0.10.0/0.10.1/0.11.0",
+          "0.10.1/0.11.0",
+          "0.11.0"
+        ],
+        "compared_bytes": 118826,
+        "example_window_id": "node115-vendor-63303e0",
+        "raw_equal_bytes": 115839,
+        "raw_equal_windows": 34,
+        "windows": 103
+      },
+      "sha3-asm": {
+        "candidate_version_label_variants": [
+          "0.1.9"
+        ],
+        "compared_bytes": 1197,
+        "example_window_id": "node115-native-w2-1081",
+        "raw_equal_bytes": 1193,
+        "raw_equal_windows": 3,
+        "windows": 4
+      },
+      "tikv-jemalloc-sys": {
+        "candidate_version_label_variants": [
+          "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+        ],
+        "compared_bytes": 669214,
+        "example_window_id": "node115-vendor-6349400",
+        "raw_equal_bytes": 624268,
+        "raw_equal_windows": 40,
+        "windows": 935
+      },
+      "zstd-sys": {
+        "candidate_version_label_variants": [
+          "2.0.13+zstd.1.5.6",
+          "2.0.15+zstd.1.5.7/2.1.2+zstd.1.5.7"
+        ],
+        "compared_bytes": 874471,
+        "example_window_id": "node115-vendor-6221fb0",
+        "raw_equal_bytes": 865223,
+        "raw_equal_windows": 76,
+        "windows": 440
+      }
+    },
+    "vendored-crates": {
+      "alloy-consensus": {
+        "candidate_version_label_variants": [
+          "0.12.6/0.9.2/1.0.23/2.0.5",
+          "1.7.3",
+          "1.7.3,2.1.1",
+          "2.0.5/2.1.1/2.5.0",
+          "2.1.1",
+          "2.5.0"
+        ],
+        "compared_bytes": 21340,
+        "example_window_id": "node115-vendor-142a8b0",
+        "raw_equal_bytes": 20462,
+        "raw_equal_windows": 1,
+        "windows": 34
+      },
+      "alloy-eip7702": {
+        "candidate_version_label_variants": [
+          "0.6.3"
+        ],
+        "compared_bytes": 832,
+        "example_window_id": "node115-ovf-vendor-143cf80",
+        "raw_equal_bytes": 808,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "alloy-eips": {
+        "candidate_version_label_variants": [
+          "0.12.6/0.9.2/1.0.23/2.0.5/2.1.1/2.5.0",
+          "1.8.3,2.0.4",
+          "2.5.0"
+        ],
+        "compared_bytes": 1537,
+        "example_window_id": "node115-vendor-143e010",
+        "raw_equal_bytes": 1379,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "alloy-evm": {
+        "candidate_version_label_variants": [
+          "0.36.0/0.37.1",
+          "0.37.1"
+        ],
+        "compared_bytes": 1155,
+        "example_window_id": "node115-vendor-143ebc0",
+        "raw_equal_bytes": 1153,
+        "raw_equal_windows": 1,
+        "windows": 2
+      },
+      "alloy-primitives": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "0.8.24/0.8.25/1.3.0/1.6.0/1.6.1",
+          "1.5.2",
+          "1.5.2,1.6.1",
+          "1.6.1",
+          "1.6.1,1.7.3",
+          "1.7.3"
+        ],
+        "compared_bytes": 14557,
+        "example_window_id": "node115-vendor-14503b0",
+        "raw_equal_bytes": 13191,
+        "raw_equal_windows": 0,
+        "windows": 40
+      },
+      "alloy-rlp": {
+        "candidate_version_label_variants": [
+          "0.3.17"
+        ],
+        "compared_bytes": 332,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-1450980",
+        "raw_equal_bytes": 293,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "alloy-rpc-types-eth": {
+        "candidate_version_label_variants": [
+          "1.0.23/2.0.5/2.1.1/2.5.0",
+          "1.7.3",
+          "2.1.1"
+        ],
+        "compared_bytes": 1565,
+        "example_window_id": "node115-vendor-1450ad0",
+        "raw_equal_bytes": 1428,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "alloy-serde": {
+        "candidate_version_label_variants": [
+          "1.8.3,2.0.4",
+          "2.6.1"
+        ],
+        "compared_bytes": 1082,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-29aeb00",
+        "raw_equal_bytes": 1028,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "alloy-sol-types": {
+        "candidate_version_label_variants": [
+          "1.6.0/1.6.1/1.7.3"
+        ],
+        "compared_bytes": 57,
+        "example_window_id": "node115-vendor-14532f0",
+        "raw_equal_bytes": 54,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "alloy-trie": {
+        "candidate_version_label_variants": [
+          "0.9.4,0.9.5",
+          "0.9.5",
+          "0.9.9"
+        ],
+        "compared_bytes": 8518,
+        "example_window_id": "node115-vendor-1455b70",
+        "raw_equal_bytes": 7730,
+        "raw_equal_windows": 0,
+        "windows": 22
+      },
+      "anyhow": {
+        "candidate_version_label_variants": [
+          "1.0.105",
+          "1.0.86",
+          "1.0.86/1.0.97",
+          "1.0.97"
+        ],
+        "compared_bytes": 3623,
+        "example_window_id": "node115-vendor-1456ae0",
+        "raw_equal_bytes": 3128,
+        "raw_equal_windows": 0,
+        "windows": 13
+      },
+      "arc-swap": {
+        "candidate_version_label_variants": [
+          "1.7.1",
+          "1.7.1,1.9.5"
+        ],
+        "compared_bytes": 2812,
+        "example_window_id": "node115-vendor-14574a0",
+        "raw_equal_bytes": 2491,
+        "raw_equal_windows": 0,
+        "windows": 7
+      },
+      "ark-bn254": {
+        "candidate_version_label_variants": [
+          "0.5.0"
+        ],
+        "compared_bytes": 3008,
+        "example_window_id": "node115-vendor-145df00",
+        "raw_equal_bytes": 2860,
+        "raw_equal_windows": 2,
+        "windows": 3
+      },
+      "ark-ec": {
+        "candidate_version_label_variants": [
+          "0.5.0"
+        ],
+        "compared_bytes": 48181,
+        "example_window_id": "node115-w2-thinlto-14575d0",
+        "raw_equal_bytes": 47306,
+        "raw_equal_windows": 0,
+        "windows": 11
+      },
+      "ark-ff": {
+        "candidate_version_label_variants": [
+          "0.3.0,0.4.2",
+          "0.3.0,0.4.2,0.5.0,0.6.0"
+        ],
+        "compared_bytes": 188296,
+        "example_window_id": "node115-thinlto-145e670",
+        "raw_equal_bytes": 187461,
+        "raw_equal_windows": 9,
+        "windows": 39
+      },
+      "ark-serialize": {
+        "candidate_version_label_variants": [
+          "0.3.0,0.4.2,0.5.0,0.6.0"
+        ],
+        "compared_bytes": 391,
+        "example_window_id": "node115-w2-thinlto-5bee620",
+        "raw_equal_bytes": 350,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "aurora-engine-modexp": {
+        "candidate_version_label_variants": [
+          "1.2.0",
+          "1.2.0/1.3.0"
+        ],
+        "compared_bytes": 14330,
+        "example_window_id": "node115-ovf-vendor-1461640",
+        "raw_equal_bytes": 13197,
+        "raw_equal_windows": 0,
+        "windows": 11
+      },
+      "axum": {
+        "candidate_version_label_variants": [
+          "0.6.20",
+          "0.6.20,0.8.4",
+          "0.6.20/0.8.4",
+          "0.8.4"
+        ],
+        "compared_bytes": 13870,
+        "example_window_id": "node115-vendor-1465260",
+        "raw_equal_bytes": 12601,
+        "raw_equal_windows": 0,
+        "windows": 22
+      },
+      "axum-core": {
+        "candidate_version_label_variants": [
+          "0.3.4",
+          "0.3.4,0.5.6"
+        ],
+        "compared_bytes": 5386,
+        "example_window_id": "node115-thinlto-146b2b0",
+        "raw_equal_bytes": 4877,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "base64": {
+        "candidate_version_label_variants": [
+          "0.20.0",
+          "0.20.0/0.21.7/0.22.1"
+        ],
+        "compared_bytes": 1841,
+        "example_window_id": "node115-vendor-1607710",
+        "raw_equal_bytes": 1713,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "bincode": {
+        "candidate_version_label_variants": [
+          "2.0.1"
+        ],
+        "compared_bytes": 835,
+        "example_window_id": "node115-w2-thinlto-2935e30",
+        "raw_equal_bytes": 799,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "bitvec": {
+        "candidate_version_label_variants": [
+          "1.1.1"
+        ],
+        "compared_bytes": 606,
+        "example_window_id": "node115-w2-thinlto-5bdf110",
+        "raw_equal_bytes": 527,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "blake3": {
+        "candidate_version_label_variants": [
+          "1.7.0"
+        ],
+        "compared_bytes": 15616,
+        "example_window_id": "node115-vendor-160d200",
+        "raw_equal_bytes": 14898,
+        "raw_equal_windows": 2,
+        "windows": 16
+      },
+      "blst": {
+        "candidate_version_label_variants": [
+          "0.3.17"
+        ],
+        "compared_bytes": 10605,
+        "example_window_id": "node115-ovf-vendor-1615c90",
+        "raw_equal_bytes": 9624,
+        "raw_equal_windows": 1,
+        "windows": 5
+      },
+      "bytes": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "1.10.1/1.11.1/1.12.1",
+          "1.11.1",
+          "1.11.1,1.12.2",
+          "1.11.1/1.12.1",
+          "1.11.1/1.12.1/1.12.2"
+        ],
+        "compared_bytes": 43944,
+        "example_window_id": "node115-vendor-161bcf0",
+        "raw_equal_bytes": 40015,
+        "raw_equal_windows": 0,
+        "windows": 261
+      },
+      "chrono": {
+        "candidate_version_label_variants": [
+          "0.4.38",
+          "0.4.38,0.4.41",
+          "0.4.38/0.4.41"
+        ],
+        "compared_bytes": 67587,
+        "example_window_id": "node115-vendor-161f900",
+        "raw_equal_bytes": 63606,
+        "raw_equal_windows": 22,
+        "windows": 106
+      },
+      "clap": {
+        "candidate_version_label_variants": [
+          "2.34.0",
+          "2.34.0,4.5.42"
+        ],
+        "compared_bytes": 134605,
+        "example_window_id": "node115-vendor-165ccd0",
+        "raw_equal_bytes": 126583,
+        "raw_equal_windows": 7,
+        "windows": 105
+      },
+      "const-hex": {
+        "candidate_version_label_variants": [
+          "1.14.0",
+          "1.14.0/1.14.1",
+          "1.14.0/1.19.3",
+          "1.14.1",
+          "1.20.0"
+        ],
+        "compared_bytes": 5236,
+        "example_window_id": "node115-vendor-167ac00",
+        "raw_equal_bytes": 4926,
+        "raw_equal_windows": 0,
+        "windows": 14
+      },
+      "const-oid": {
+        "candidate_version_label_variants": [
+          "0.9.6"
+        ],
+        "compared_bytes": 1551,
+        "example_window_id": "node115-ovf-vendor-167b740",
+        "raw_equal_bytes": 1408,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "crossbeam-deque": {
+        "candidate_version_label_variants": [
+          "0.8.5",
+          "0.8.5,0.8.6,0.8.8",
+          "0.8.5,0.8.8"
+        ],
+        "compared_bytes": 9750,
+        "example_window_id": "node115-w2-thinlto-5bbfe20",
+        "raw_equal_bytes": 8896,
+        "raw_equal_windows": 0,
+        "windows": 22
+      },
+      "crossbeam-epoch": {
+        "candidate_version_label_variants": [
+          "0.9.18",
+          "0.9.18,0.9.20,0.9.21",
+          "0.9.18/0.9.20/0.9.21",
+          "0.9.18/0.9.21",
+          "0.9.21"
+        ],
+        "compared_bytes": 7360,
+        "example_window_id": "node115-vendor-168aa30",
+        "raw_equal_bytes": 6455,
+        "raw_equal_windows": 0,
+        "windows": 24
+      },
+      "crypto-bigint": {
+        "candidate_version_label_variants": [
+          "0.5.5"
+        ],
+        "compared_bytes": 739,
+        "example_window_id": "node115-w2-thinlto-2f332f0",
+        "raw_equal_bytes": 739,
+        "raw_equal_windows": 2,
+        "windows": 2
+      },
+      "curve25519-dalek-ng": {
+        "candidate_version_label_variants": [
+          "4.1.1"
+        ],
+        "compared_bytes": 19938,
+        "example_window_id": "node115-vendor-1690a00",
+        "raw_equal_bytes": 18859,
+        "raw_equal_windows": 2,
+        "windows": 22
+      },
+      "der": {
+        "candidate_version_label_variants": [
+          "0.7.10"
+        ],
+        "compared_bytes": 4147,
+        "example_window_id": "node115-thinlto-169b7a0",
+        "raw_equal_bytes": 3543,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "digest": {
+        "candidate_version_label_variants": [
+          "0.10.7,0.11.3"
+        ],
+        "compared_bytes": 348,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-159eb70",
+        "raw_equal_bytes": 320,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "ecdsa": {
+        "candidate_version_label_variants": [
+          "0.16.9"
+        ],
+        "compared_bytes": 4773,
+        "example_window_id": "node115-w2-thinlto-5c168b0",
+        "raw_equal_bytes": 4530,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "elliptic-curve": {
+        "candidate_version_label_variants": [
+          "0.13.8"
+        ],
+        "compared_bytes": 1683,
+        "example_window_id": "node115-w2-thinlto-15b5d00",
+        "raw_equal_bytes": 1579,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "ethabi": {
+        "candidate_version_label_variants": [
+          "18.0.0"
+        ],
+        "compared_bytes": 3044,
+        "example_window_id": "node115-vendor-169de60",
+        "raw_equal_bytes": 2689,
+        "raw_equal_windows": 0,
+        "windows": 9
+      },
+      "foldhash": {
+        "candidate_version_label_variants": [
+          "0.1.5,0.2.0",
+          "0.1.5/0.2.0"
+        ],
+        "compared_bytes": 1099,
+        "example_window_id": "node115-vendor-1770a70",
+        "raw_equal_bytes": 1058,
+        "raw_equal_windows": 1,
+        "windows": 4
+      },
+      "form_urlencoded": {
+        "candidate_version_label_variants": [
+          "1.2.1"
+        ],
+        "compared_bytes": 528,
+        "example_window_id": "node115-rust-tls-rt-vendored-crates-1770ca0",
+        "raw_equal_bytes": 503,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "futures-channel": {
+        "candidate_version_label_variants": [
+          "0.3.31",
+          "0.3.34"
+        ],
+        "compared_bytes": 19125,
+        "example_window_id": "node115-w2-thinlto-1714e50",
+        "raw_equal_bytes": 16534,
+        "raw_equal_windows": 3,
+        "windows": 36
+      },
+      "futures-util": {
+        "candidate_version_label_variants": [
+          "0.3.31",
+          "0.3.31,0.3.34",
+          "0.3.34"
+        ],
+        "compared_bytes": 20003,
+        "example_window_id": "node115-w2-thinlto-15ceef0",
+        "raw_equal_bytes": 16995,
+        "raw_equal_windows": 0,
+        "windows": 58
+      },
+      "getrandom": {
+        "candidate_version_label_variants": [
+          "0.2.15/0.2.16/0.2.17/0.3.2/0.3.3/0.3.4/0.4.3",
+          "0.2.17,0.3.4,0.4.3"
+        ],
+        "compared_bytes": 2512,
+        "example_window_id": "node115-vendor-17718f0",
+        "raw_equal_bytes": 2273,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "h2": {
+        "candidate_version_label_variants": [
+          "0.3.26",
+          "0.3.26,0.3.27",
+          "0.3.26,0.3.27,0.4.11",
+          "0.3.26,0.4.11",
+          "0.3.26/0.3.27",
+          "0.3.26/0.3.27/0.4.11",
+          "0.3.26/0.4.11",
+          "0.3.27",
+          "0.3.27,0.4.11"
+        ],
+        "compared_bytes": 150559,
+        "example_window_id": "node115-vendor-177b320",
+        "raw_equal_bytes": 133492,
+        "raw_equal_windows": 0,
+        "windows": 318
+      },
+      "hashbrown": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "0.12.3,0.14.5",
+          "0.12.3,0.14.5,0.15.2,0.16.1",
+          "0.12.3,0.14.5,0.15.2,0.16.1,0.17.2",
+          "0.12.3,0.14.5,0.16.1,0.17.2",
+          "0.12.3,0.15.2,0.16.1,0.17.2",
+          "0.12.3,0.15.2,0.17.2",
+          "0.12.3,0.15.5",
+          "0.12.3,0.15.5,0.17.2",
+          "0.12.3,0.17.2",
+          "0.12.3/0.14.5/0.15.2/0.16.1/0.17.2",
+          "0.14.5,0.15.2",
+          "0.14.5,0.17.2",
+          "0.15.2",
+          "0.17.2"
+        ],
+        "compared_bytes": 169628,
+        "example_window_id": "node115-w2-thinlto-1451fa0",
+        "raw_equal_bytes": 159141,
+        "raw_equal_windows": 0,
+        "windows": 254
+      },
+      "hex": {
+        "candidate_version_label_variants": [
+          "0.4.3"
+        ],
+        "compared_bytes": 155,
+        "example_window_id": "node115-vendor-17b0980",
+        "raw_equal_bytes": 131,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "hmac": {
+        "candidate_version_label_variants": [
+          "0.12.1"
+        ],
+        "compared_bytes": 1313,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-15b40a0",
+        "raw_equal_bytes": 1213,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "http": {
+        "candidate_version_label_variants": [
+          "0.2.12",
+          "0.2.12,1.5.0",
+          "0.2.12/1.3.1/1.4.0/1.4.2/1.5.0",
+          "0.2.12/1.3.1/1.4.0/1.5.0",
+          "0.2.12/1.3.1/1.5.0",
+          "0.2.12/1.5.0"
+        ],
+        "compared_bytes": 117973,
+        "example_window_id": "node115-vendor-2e4e8f0",
+        "raw_equal_bytes": 110079,
+        "raw_equal_windows": 1,
+        "windows": 188
+      },
+      "http-body": {
+        "candidate_version_label_variants": [
+          "0.4.6"
+        ],
+        "compared_bytes": 338,
+        "example_window_id": "node115-w2-thinlto-146ada0",
+        "raw_equal_bytes": 307,
+        "raw_equal_windows": 1,
+        "windows": 2
+      },
+      "http-body-util": {
+        "candidate_version_label_variants": [
+          "0.1.5"
+        ],
+        "compared_bytes": 47,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-146ae00",
+        "raw_equal_bytes": 47,
+        "raw_equal_windows": 1,
+        "windows": 1
+      },
+      "httparse": {
+        "candidate_version_label_variants": [
+          "1.10.1/1.9.4",
+          "1.9.4"
+        ],
+        "compared_bytes": 7178,
+        "example_window_id": "node115-ovf-vendor-2e564b0",
+        "raw_equal_bytes": 6848,
+        "raw_equal_windows": 1,
+        "windows": 11
+      },
+      "httpdate": {
+        "candidate_version_label_variants": [
+          "1.0.3"
+        ],
+        "compared_bytes": 1562,
+        "example_window_id": "node115-thinlto-2e58750",
+        "raw_equal_bytes": 1470,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "hyper": {
+        "candidate_version_label_variants": [
+          "0.14.16",
+          "0.14.16,0.14.29",
+          "0.14.16,0.14.32,1.6.0",
+          "0.14.16,1.6.0",
+          "0.14.16/0.14.29/0.14.32/1.6.0",
+          "0.14.29",
+          "0.14.29/0.14.32/1.6.0",
+          "0.14.32",
+          "0.14.32,1.6.0",
+          "0.14.32/1.10.1/1.6.0/1.9.0",
+          "0.14.32/1.6.0"
+        ],
+        "compared_bytes": 85770,
+        "example_window_id": "node115-vendor-2e59060",
+        "raw_equal_bytes": 76389,
+        "raw_equal_windows": 0,
+        "windows": 200
+      },
+      "hyper-tls": {
+        "candidate_version_label_variants": [
+          "0.5.0"
+        ],
+        "compared_bytes": 466,
+        "example_window_id": "node115-zforks-thinlto-vendored-crates-15e92e0",
+        "raw_equal_bytes": 376,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "hyper-util": {
+        "candidate_version_label_variants": [
+          "0.1.14"
+        ],
+        "compared_bytes": 231,
+        "example_window_id": "node115-vendor-2e86b00",
+        "raw_equal_bytes": 197,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "iana-time-zone": {
+        "candidate_version_label_variants": [
+          "0.1.60/0.1.63",
+          "0.1.65"
+        ],
+        "compared_bytes": 3199,
+        "example_window_id": "node115-vendor-2e9abf0",
+        "raw_equal_bytes": 2955,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "icu_collections": {
+        "candidate_version_label_variants": [
+          "1.5.0",
+          "1.5.0,2.4.0"
+        ],
+        "compared_bytes": 2680,
+        "example_window_id": "node115-ovf-vendor-2e9c7f0",
+        "raw_equal_bytes": 2464,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "icu_normalizer": {
+        "candidate_version_label_variants": [
+          "1.5.0",
+          "2.0.1"
+        ],
+        "compared_bytes": 583,
+        "example_window_id": "node115-ovf-vendor-2e9cf80",
+        "raw_equal_bytes": 545,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "idna": {
+        "candidate_version_label_variants": [
+          "1.0.3",
+          "1.0.3/1.1.0"
+        ],
+        "compared_bytes": 6706,
+        "example_window_id": "node115-ovf-vendor-2e9eaf0",
+        "raw_equal_bytes": 6396,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "impl-serde": {
+        "candidate_version_label_variants": [
+          "0.4.0"
+        ],
+        "compared_bytes": 9115,
+        "example_window_id": "node115-vendor-2eabb50",
+        "raw_equal_bytes": 8293,
+        "raw_equal_windows": 0,
+        "windows": 25
+      },
+      "indexmap": {
+        "candidate_version_label_variants": [
+          "1.9.3,2.5.0",
+          "1.9.3,2.7.1",
+          "2.5.0",
+          "2.7.1"
+        ],
+        "compared_bytes": 156965,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-26f5ae0",
+        "raw_equal_bytes": 138805,
+        "raw_equal_windows": 0,
+        "windows": 452
+      },
+      "itoa": {
+        "candidate_version_label_variants": [
+          "0.4.8,1.0.19"
+        ],
+        "compared_bytes": 2508,
+        "example_window_id": "node115-rust-vendor-w5-vendored-crates-243bda0",
+        "raw_equal_bytes": 2316,
+        "raw_equal_windows": 0,
+        "windows": 7
+      },
+      "jsonrpsee-core": {
+        "candidate_version_label_variants": [
+          "0.26.0,0.26.1",
+          "0.26.1"
+        ],
+        "compared_bytes": 1939,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-2f1bb50",
+        "raw_equal_bytes": 1729,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "jsonrpsee-types": {
+        "candidate_version_label_variants": [
+          "0.24.7/0.26.0/0.26.1",
+          "0.26.0",
+          "0.26.0,0.26.1",
+          "0.26.1"
+        ],
+        "compared_bytes": 4685,
+        "example_window_id": "node115-vendor-2f1e9b0",
+        "raw_equal_bytes": 4251,
+        "raw_equal_windows": 0,
+        "windows": 13
+      },
+      "k256": {
+        "candidate_version_label_variants": [
+          "0.13.3",
+          "0.13.3,0.13.4",
+          "0.13.3/0.13.4",
+          "0.13.4"
+        ],
+        "compared_bytes": 83906,
+        "example_window_id": "node115-vendor-2f32c00",
+        "raw_equal_bytes": 81832,
+        "raw_equal_windows": 3,
+        "windows": 25
+      },
+      "log": {
+        "candidate_version_label_variants": [
+          "0.4.27/0.4.28/0.4.29/0.4.35",
+          "0.4.28"
+        ],
+        "compared_bytes": 268,
+        "example_window_id": "node115-vendor-4735b00",
+        "raw_equal_bytes": 224,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "log4rs": {
+        "candidate_version_label_variants": [
+          "1.3.0"
+        ],
+        "compared_bytes": 48377,
+        "example_window_id": "node115-vendor-473a100",
+        "raw_equal_bytes": 44404,
+        "raw_equal_windows": 0,
+        "windows": 69
+      },
+      "lz4_flex": {
+        "candidate_version_label_variants": [
+          "0.11.6",
+          "0.14.0"
+        ],
+        "compared_bytes": 4587,
+        "example_window_id": "node115-ovf-vendor-477e5c0",
+        "raw_equal_bytes": 4033,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "matchit": {
+        "candidate_version_label_variants": [
+          "0.7.3",
+          "0.7.3,0.8.4",
+          "0.7.3/0.8.4",
+          "0.8.4"
+        ],
+        "compared_bytes": 8730,
+        "example_window_id": "node115-vendor-4755000",
+        "raw_equal_bytes": 7974,
+        "raw_equal_windows": 0,
+        "windows": 15
+      },
+      "memchr": {
+        "candidate_version_label_variants": [
+          "2.7.4/2.7.5/2.8.0/2.8.3",
+          "2.8.3"
+        ],
+        "compared_bytes": 4408,
+        "example_window_id": "node115-vendor-4755c50",
+        "raw_equal_bytes": 4226,
+        "raw_equal_windows": 0,
+        "windows": 11
+      },
+      "mime": {
+        "candidate_version_label_variants": [
+          "0.3.17",
+          "0.3.17,0.3.18",
+          "0.3.18"
+        ],
+        "compared_bytes": 5580,
+        "example_window_id": "node115-vendor-47586b0",
+        "raw_equal_bytes": 5253,
+        "raw_equal_windows": 0,
+        "windows": 6
+      },
+      "mio": {
+        "candidate_version_label_variants": [
+          "1.0.2,1.2.5",
+          "1.0.2/1.0.4/1.2.0/1.2.4",
+          "1.2.0/1.2.4"
+        ],
+        "compared_bytes": 1232,
+        "example_window_id": "node115-vendor-475b050",
+        "raw_equal_bytes": 1084,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "native-tls": {
+        "candidate_version_label_variants": [
+          "0.2.14"
+        ],
+        "compared_bytes": 1994,
+        "example_window_id": "node115-thinlto-475be00",
+        "raw_equal_bytes": 1782,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "num_cpus": {
+        "candidate_version_label_variants": [
+          "1.17.0"
+        ],
+        "compared_bytes": 960,
+        "example_window_id": "node115-ovf-vendor-5ba9dc0",
+        "raw_equal_bytes": 883,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "nybbles": {
+        "candidate_version_label_variants": [
+          "0.4.1/0.4.8",
+          "0.4.1/0.4.8/0.4.9",
+          "0.4.8",
+          "0.4.8/0.4.9"
+        ],
+        "compared_bytes": 1083,
+        "example_window_id": "node115-vendor-5baacc0",
+        "raw_equal_bytes": 1009,
+        "raw_equal_windows": 0,
+        "windows": 8
+      },
+      "once_cell": {
+        "candidate_version_label_variants": [
+          "1.20.2,1.21.4",
+          "1.21.4"
+        ],
+        "compared_bytes": 1985,
+        "example_window_id": "node115-thinlto-5baaef0",
+        "raw_equal_bytes": 1796,
+        "raw_equal_windows": 0,
+        "windows": 13
+      },
+      "openssl": {
+        "candidate_version_label_variants": [
+          "0.10.73",
+          "0.10.73/0.10.82",
+          "0.10.82"
+        ],
+        "compared_bytes": 12644,
+        "example_window_id": "node115-vendor-5bad380",
+        "raw_equal_bytes": 10822,
+        "raw_equal_windows": 0,
+        "windows": 33
+      },
+      "p256": {
+        "candidate_version_label_variants": [
+          "0.13.2"
+        ],
+        "compared_bytes": 10151,
+        "example_window_id": "node115-vendor-5baeed0",
+        "raw_equal_bytes": 10109,
+        "raw_equal_windows": 3,
+        "windows": 7
+      },
+      "parking_lot": {
+        "candidate_version_label_variants": [
+          "0.12.3",
+          "0.12.3,0.12.5",
+          "0.12.3/0.12.5"
+        ],
+        "compared_bytes": 6506,
+        "example_window_id": "node115-ovf-vendor-5bb3ca0",
+        "raw_equal_bytes": 6091,
+        "raw_equal_windows": 0,
+        "windows": 7
+      },
+      "parking_lot_core": {
+        "candidate_version_label_variants": [
+          "0.9.10/0.9.11/0.9.12",
+          "0.9.10/0.9.12",
+          "0.9.12"
+        ],
+        "compared_bytes": 2185,
+        "example_window_id": "node115-vendor-5bb6790",
+        "raw_equal_bytes": 2027,
+        "raw_equal_windows": 0,
+        "windows": 6
+      },
+      "percent-encoding": {
+        "candidate_version_label_variants": [
+          "2.3.2"
+        ],
+        "compared_bytes": 1006,
+        "example_window_id": "node115-thinlto-5bb6a60",
+        "raw_equal_bytes": 947,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "pin-project-lite": {
+        "candidate_version_label_variants": [
+          "0.2.18"
+        ],
+        "compared_bytes": 583,
+        "example_window_id": "node115-zforks-thinlto-vendored-crates-16cb530",
+        "raw_equal_bytes": 500,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "primeorder": {
+        "candidate_version_label_variants": [
+          "0.13.6"
+        ],
+        "compared_bytes": 15022,
+        "example_window_id": "node115-w2-thinlto-5c074c0",
+        "raw_equal_bytes": 14765,
+        "raw_equal_windows": 0,
+        "windows": 6
+      },
+      "primitive-types": {
+        "candidate_version_label_variants": [
+          "0.12.2"
+        ],
+        "compared_bytes": 13939,
+        "example_window_id": "node115-vendor-5bb7c60",
+        "raw_equal_bytes": 13177,
+        "raw_equal_windows": 0,
+        "windows": 40
+      },
+      "rand": {
+        "candidate_version_label_variants": [
+          "0.10.4,0.8.5",
+          "0.10.4,0.8.8",
+          "0.10.4,0.8.8,0.9.5"
+        ],
+        "compared_bytes": 916,
+        "example_window_id": "node115-thinlto-5bb9790",
+        "raw_equal_bytes": 831,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "rand_chacha": {
+        "candidate_version_label_variants": [
+          "0.3.1/0.9.0"
+        ],
+        "compared_bytes": 8087,
+        "example_window_id": "node115-vendor-5bb9a60",
+        "raw_equal_bytes": 7945,
+        "raw_equal_windows": 0,
+        "windows": 6
+      },
+      "rand_core": {
+        "candidate_version_label_variants": [
+          "0.10.1,0.6.4",
+          "0.10.1,0.6.4,0.9.5"
+        ],
+        "compared_bytes": 207,
+        "example_window_id": "node115-thinlto-5bbbb10",
+        "raw_equal_bytes": 164,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "rayon": {
+        "candidate_version_label_variants": [
+          "1.10.0",
+          "1.10.0,1.12.0",
+          "1.12.0"
+        ],
+        "compared_bytes": 5593,
+        "example_window_id": "node115-w2-thinlto-5cbabb0",
+        "raw_equal_bytes": 5087,
+        "raw_equal_windows": 0,
+        "windows": 16
+      },
+      "rayon-core": {
+        "candidate_version_label_variants": [
+          "1.12.1",
+          "1.12.1,1.13.0",
+          "1.12.1/1.13.0",
+          "1.13.0"
+        ],
+        "compared_bytes": 44572,
+        "example_window_id": "node115-vendor-5bbdee0",
+        "raw_equal_bytes": 40634,
+        "raw_equal_windows": 0,
+        "windows": 90
+      },
+      "regex-automata": {
+        "candidate_version_label_variants": [
+          "0.4.19"
+        ],
+        "compared_bytes": 470,
+        "example_window_id": "node115-thinlto-14bb880",
+        "raw_equal_bytes": 416,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "reth-ethereum-primitives": {
+        "candidate_version_label_variants": [
+          "1.3.0"
+        ],
+        "compared_bytes": 115,
+        "example_window_id": "node115-vendor-3ef3cc0",
+        "raw_equal_bytes": 95,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "revm-bytecode": {
+        "candidate_version_label_variants": [
+          "11.0.1"
+        ],
+        "compared_bytes": 1556,
+        "example_window_id": "node115-zforks-w2-vendored-crates-14cb080",
+        "raw_equal_bytes": 1414,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "revm-context": {
+        "candidate_version_label_variants": [
+          "18.0.3",
+          "18.0.3/41.0.0/43.0.3",
+          "41.0.0"
+        ],
+        "compared_bytes": 6672,
+        "example_window_id": "node115-vendor-5bdf8e0",
+        "raw_equal_bytes": 6194,
+        "raw_equal_windows": 0,
+        "windows": 11
+      },
+      "revm-context-interface": {
+        "candidate_version_label_variants": [
+          "19.0.3",
+          "19.0.3,41.0.0",
+          "19.0.3/41.0.0",
+          "19.0.3/41.0.0/43.0.2"
+        ],
+        "compared_bytes": 10607,
+        "example_window_id": "node115-vendor-5be0aa0",
+        "raw_equal_bytes": 9130,
+        "raw_equal_windows": 0,
+        "windows": 16
+      },
+      "revm-handler": {
+        "candidate_version_label_variants": [
+          "20.0.3",
+          "20.0.3,41.0.0",
+          "41.0.0"
+        ],
+        "compared_bytes": 1926,
+        "example_window_id": "node115-w2-thinlto-5be6a80",
+        "raw_equal_bytes": 1798,
+        "raw_equal_windows": 0,
+        "windows": 5
+      },
+      "revm-interpreter": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "37.0.3",
+          "37.0.3,41.0.0",
+          "37.0.3/43.0.2",
+          "41.0.0",
+          "43.0.2"
+        ],
+        "compared_bytes": 37174,
+        "example_window_id": "node115-ovf-vendor-5be8e10",
+        "raw_equal_bytes": 36336,
+        "raw_equal_windows": 266,
+        "windows": 310
+      },
+      "revm-precompile": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "36.0.3",
+          "36.0.3/41.0.0",
+          "36.0.3/41.0.0/43.0.3",
+          "41.0.0",
+          "43.0.3"
+        ],
+        "compared_bytes": 57348,
+        "example_window_id": "node115-vendor-5bed650",
+        "raw_equal_bytes": 55081,
+        "raw_equal_windows": 2,
+        "windows": 74
+      },
+      "revm-state": {
+        "candidate_version_label_variants": [
+          "12.0.1/41.0.0",
+          "41.0.0",
+          "41.0.0,43.0.1"
+        ],
+        "compared_bytes": 1486,
+        "example_window_id": "node115-vendor-5c3c670",
+        "raw_equal_bytes": 1359,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "rfc6979": {
+        "candidate_version_label_variants": [
+          "0.4.0"
+        ],
+        "compared_bytes": 8063,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-150da30",
+        "raw_equal_bytes": 7663,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "ripemd": {
+        "candidate_version_label_variants": [
+          "0.1.3/0.2.0"
+        ],
+        "compared_bytes": 5771,
+        "example_window_id": "node115-vendor-5c3ce60",
+        "raw_equal_bytes": 5771,
+        "raw_equal_windows": 1,
+        "windows": 1
+      },
+      "rmp": {
+        "candidate_version_label_variants": [
+          "0.8.14",
+          "0.8.15"
+        ],
+        "compared_bytes": 29290,
+        "example_window_id": "node115-w2-thinlto-4e38010",
+        "raw_equal_bytes": 28181,
+        "raw_equal_windows": 4,
+        "windows": 68
+      },
+      "rmp-serde": {
+        "candidate_version_label_variants": [
+          "1.3.0",
+          "1.3.1"
+        ],
+        "compared_bytes": 3364739,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-4199e30",
+        "raw_equal_bytes": 3144778,
+        "raw_equal_windows": 0,
+        "windows": 3102
+      },
+      "rocksdb": {
+        "candidate_version_label_variants": [
+          "0.21.0"
+        ],
+        "compared_bytes": 1656,
+        "example_window_id": "node115-rust-vendor-w5-vendored-crates-1697060",
+        "raw_equal_bytes": 1424,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "ruint": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "1.18.0",
+          "1.18.0,1.21.1",
+          "1.21.1"
+        ],
+        "compared_bytes": 33572,
+        "example_window_id": "node115-thinlto-5c42160",
+        "raw_equal_bytes": 30574,
+        "raw_equal_windows": 3,
+        "windows": 96
+      },
+      "rust_decimal": {
+        "candidate_version_label_variants": [
+          "1.36.0"
+        ],
+        "compared_bytes": 18322,
+        "example_window_id": "node115-vendor-5c43970",
+        "raw_equal_bytes": 17405,
+        "raw_equal_windows": 1,
+        "windows": 45
+      },
+      "rustc-hex": {
+        "candidate_version_label_variants": [
+          "2.1.0"
+        ],
+        "compared_bytes": 953,
+        "example_window_id": "node115-ovf-vendor-5c4dab0",
+        "raw_equal_bytes": 931,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "sec1": {
+        "candidate_version_label_variants": [
+          "0.7.3"
+        ],
+        "compared_bytes": 816,
+        "example_window_id": "node115-w4-thinlto-vendored-crates-16a1ba0",
+        "raw_equal_bytes": 727,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "secp256k1": {
+        "candidate_version_label_variants": [
+          "0.30.0,0.31.1"
+        ],
+        "compared_bytes": 1180,
+        "example_window_id": "node115-zforks-w2-vendored-crates-14ca4b0",
+        "raw_equal_bytes": 1023,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "serde": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "1.0.217",
+          "1.0.217,1.0.228",
+          "1.0.228",
+          "1.0.228,1.0.229",
+          "1.0.229"
+        ],
+        "compared_bytes": 350527,
+        "example_window_id": "node115-vendor-5c4e9b0",
+        "raw_equal_bytes": 306399,
+        "raw_equal_windows": 0,
+        "windows": 465
+      },
+      "serde_core": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "1.0.228",
+          "1.0.228,1.0.229",
+          "1.0.229"
+        ],
+        "compared_bytes": 4123178,
+        "example_window_id": "node115-w2-thinlto-22a3570",
+        "raw_equal_bytes": 3518181,
+        "raw_equal_windows": 0,
+        "windows": 31279
+      },
+      "serde_json": {
+        "candidate_version_label_variants": [
+          "(unspecified)",
+          "1.0.120",
+          "1.0.120,1.0.140",
+          "1.0.120/1.0.140/1.0.149/1.0.150/1.0.154",
+          "1.0.120/1.0.140/1.0.154",
+          "1.0.140",
+          "1.0.140/1.0.149/1.0.150/1.0.154",
+          "1.0.140/1.0.154",
+          "1.0.154"
+        ],
+        "compared_bytes": 340424,
+        "example_window_id": "node115-vendor-5c50d80",
+        "raw_equal_bytes": 303267,
+        "raw_equal_windows": 1,
+        "windows": 1432
+      },
+      "serde_path_to_error": {
+        "candidate_version_label_variants": [
+          "0.1.17",
+          "0.1.17,0.1.20"
+        ],
+        "compared_bytes": 3127,
+        "example_window_id": "node115-thinlto-5c5ea20",
+        "raw_equal_bytes": 2837,
+        "raw_equal_windows": 0,
+        "windows": 8
+      },
+      "serde_yaml": {
+        "candidate_version_label_variants": [
+          "0.9.34+deprecated"
+        ],
+        "compared_bytes": 82,
+        "example_window_id": "node115-vendor-5c4ef80",
+        "raw_equal_bytes": 68,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "sha2": {
+        "candidate_version_label_variants": [
+          "0.10.8/0.10.9/0.11.1/0.9.9",
+          "0.10.9/0.11.1/0.9.9"
+        ],
+        "compared_bytes": 18936,
+        "example_window_id": "node115-vendor-5c66b90",
+        "raw_equal_bytes": 18776,
+        "raw_equal_windows": 1,
+        "windows": 3
+      },
+      "signal-hook-registry": {
+        "candidate_version_label_variants": [
+          "1.4.2"
+        ],
+        "compared_bytes": 1343,
+        "example_window_id": "node115-vendor-5c67560",
+        "raw_equal_bytes": 1282,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "slab": {
+        "candidate_version_label_variants": [
+          "0.4.12,0.4.9"
+        ],
+        "compared_bytes": 552,
+        "example_window_id": "node115-w2-thinlto-179b3c0",
+        "raw_equal_bytes": 440,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "smallvec": {
+        "candidate_version_label_variants": [
+          "1.16.6"
+        ],
+        "compared_bytes": 927,
+        "example_window_id": "node115-w3-thinlto-vendored-crates-2ea5ba0",
+        "raw_equal_bytes": 779,
+        "raw_equal_windows": 0,
+        "windows": 6
+      },
+      "sysinfo": {
+        "candidate_version_label_variants": [
+          "0.29.11"
+        ],
+        "compared_bytes": 57937,
+        "example_window_id": "node115-vendor-5cb3290",
+        "raw_equal_bytes": 54076,
+        "raw_equal_windows": 1,
+        "windows": 52
+      },
+      "textwrap": {
+        "candidate_version_label_variants": [
+          "0.11.0"
+        ],
+        "compared_bytes": 1351,
+        "example_window_id": "node115-thinlto-5cd2d50",
+        "raw_equal_bytes": 1309,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "threadpool": {
+        "candidate_version_label_variants": [
+          "1.8.1"
+        ],
+        "compared_bytes": 2016,
+        "example_window_id": "node115-vendor-5cd6a20",
+        "raw_equal_bytes": 1777,
+        "raw_equal_windows": 0,
+        "windows": 7
+      },
+      "tiny-keccak": {
+        "candidate_version_label_variants": [
+          "2.0.2"
+        ],
+        "compared_bytes": 3241,
+        "example_window_id": "node115-vendor-5cda380",
+        "raw_equal_bytes": 3098,
+        "raw_equal_windows": 0,
+        "windows": 3
+      },
+      "tokio": {
+        "candidate_version_label_variants": [
+          "1.44.2",
+          "1.44.2,1.45.1",
+          "1.44.2,1.45.1,1.52.3",
+          "1.44.2,1.45.1,1.52.3,1.54.1",
+          "1.44.2,1.45.1,1.54.1",
+          "1.44.2,1.54.1",
+          "1.44.2/1.45.1",
+          "1.44.2/1.45.1/1.46.1/1.52.3/1.54.1",
+          "1.44.2/1.45.1/1.54.1",
+          "1.45.1",
+          "1.45.1/1.46.1",
+          "1.45.1/1.46.1/1.52.3",
+          "1.45.1/1.46.1/1.52.3/1.54.1",
+          "1.52.3",
+          "1.52.3,1.54.1",
+          "1.52.3/1.54.1",
+          "1.53.1",
+          "1.53.1,1.53.3",
+          "1.53.1,1.53.3,1.54.1",
+          "1.53.3",
+          "1.54.1"
+        ],
+        "compared_bytes": 200292,
+        "example_window_id": "node115-vendor-5cdb250",
+        "raw_equal_bytes": 178370,
+        "raw_equal_windows": 1,
+        "windows": 543
+      },
+      "tokio-native-tls": {
+        "candidate_version_label_variants": [
+          "0.3.1"
+        ],
+        "compared_bytes": 3527,
+        "example_window_id": "node115-w2-thinlto-1703500",
+        "raw_equal_bytes": 2925,
+        "raw_equal_windows": 0,
+        "windows": 13
+      },
+      "tokio-util": {
+        "candidate_version_label_variants": [
+          "0.7.11",
+          "0.7.11,0.7.15"
+        ],
+        "compared_bytes": 6120,
+        "example_window_id": "node115-thinlto-5cff0b0",
+        "raw_equal_bytes": 5701,
+        "raw_equal_windows": 0,
+        "windows": 10
+      },
+      "tower": {
+        "candidate_version_label_variants": [
+          "0.4.13"
+        ],
+        "compared_bytes": 710,
+        "example_window_id": "node115-w2-thinlto-2e494b0",
+        "raw_equal_bytes": 622,
+        "raw_equal_windows": 0,
+        "windows": 2
+      },
+      "tracing": {
+        "candidate_version_label_variants": [
+          "0.1.44"
+        ],
+        "compared_bytes": 1216,
+        "example_window_id": "node115-rust-vendor-w6-vendored-crates-14fb730",
+        "raw_equal_bytes": 1138,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "tracing-core": {
+        "candidate_version_label_variants": [
+          "0.1.33/0.1.34/0.1.36",
+          "0.1.36"
+        ],
+        "compared_bytes": 1254,
+        "example_window_id": "node115-vendor-5d00260",
+        "raw_equal_bytes": 1114,
+        "raw_equal_windows": 0,
+        "windows": 4
+      },
+      "unicode-width": {
+        "candidate_version_label_variants": [
+          "0.1.13"
+        ],
+        "compared_bytes": 821,
+        "example_window_id": "node115-ovf-vendor-5d01bc0",
+        "raw_equal_bytes": 788,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "url": {
+        "candidate_version_label_variants": [
+          "2.5.4",
+          "2.5.4/2.5.8",
+          "2.5.4/2.5.9"
+        ],
+        "compared_bytes": 40515,
+        "example_window_id": "node115-vendor-5d023a0",
+        "raw_equal_bytes": 38690,
+        "raw_equal_windows": 2,
+        "windows": 29
+      },
+      "want": {
+        "candidate_version_label_variants": [
+          "0.3.1/0.3.2"
+        ],
+        "compared_bytes": 274,
+        "example_window_id": "node115-vendor-5d0df80",
+        "raw_equal_bytes": 254,
+        "raw_equal_windows": 0,
+        "windows": 1
+      },
+      "zmij": {
+        "candidate_version_label_variants": [
+          "1.0.23"
+        ],
+        "compared_bytes": 3226,
+        "example_window_id": "node115-ovf-vendor-5d0e880",
+        "raw_equal_bytes": 2930,
+        "raw_equal_windows": 0,
+        "windows": 4
+      }
+    }
+  },
+  "different_extent_dependencies": [
+    {
+      "dependency": "socket2",
+      "end": 96896515,
+      "id": "node115-socket2-keepalive-5c68520",
+      "source_bytes": 418,
+      "start": 96896288,
+      "target_bytes": 227
+    },
+    {
+      "dependency": "socket2",
+      "end": 96896755,
+      "id": "node115-socket2-keepalive-5c68610",
+      "source_bytes": 418,
+      "start": 96896528,
+      "target_bytes": 227
+    }
+  ],
+  "elf_loader": {
+    "dynsym": {
+      "defined_nonempty_versioned": 0,
+      "symbols": 510,
+      "version_carriers": 498,
+      "version_indices": 510
+    },
+    "interpreter": "/lib64/ld-linux-x86-64.so.2",
+    "needed": [
+      "libstdc++.so.6",
+      "libssl.so.3",
+      "libcrypto.so.3",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "versioned_import_entries": {
+      "ld-linux-x86-64.so.2": {
+        "GLIBC_2.3": 1
+      },
+      "libc.so.6": {
+        "GLIBC_2.10": 1,
+        "GLIBC_2.14": 1,
+        "GLIBC_2.15": 1,
+        "GLIBC_2.16": 1,
+        "GLIBC_2.17": 3,
+        "GLIBC_2.18": 1,
+        "GLIBC_2.2.5": 166,
+        "GLIBC_2.25": 1,
+        "GLIBC_2.27": 1,
+        "GLIBC_2.28": 1,
+        "GLIBC_2.29": 1,
+        "GLIBC_2.3": 6,
+        "GLIBC_2.3.2": 9,
+        "GLIBC_2.3.4": 9,
+        "GLIBC_2.30": 1,
+        "GLIBC_2.32": 3,
+        "GLIBC_2.33": 5,
+        "GLIBC_2.34": 26,
+        "GLIBC_2.38": 4,
+        "GLIBC_2.39": 2,
+        "GLIBC_2.4": 6,
+        "GLIBC_2.5": 1,
+        "GLIBC_2.6": 2,
+        "GLIBC_2.7": 1,
+        "GLIBC_2.9": 2
+      },
+      "libcrypto.so.3": {
+        "OPENSSL_3.0.0": 28
+      },
+      "libgcc_s.so.1": {
+        "GCC_3.0": 10,
+        "GCC_3.3": 3,
+        "GCC_4.2.0": 1
+      },
+      "libm.so.6": {
+        "GLIBC_2.2.5": 1,
+        "GLIBC_2.29": 4
+      },
+      "libssl.so.3": {
+        "OPENSSL_3.0.0": 30
+      },
+      "libstdc++.so.6": {
+        "CXXABI_1.3": 16,
+        "CXXABI_1.3.11": 3,
+        "CXXABI_1.3.5": 1,
+        "CXXABI_1.3.7": 1,
+        "CXXABI_1.3.8": 1,
+        "CXXABI_1.3.9": 2,
+        "GLIBCXX_3.4": 50,
+        "GLIBCXX_3.4.11": 11,
+        "GLIBCXX_3.4.14": 1,
+        "GLIBCXX_3.4.15": 6,
+        "GLIBCXX_3.4.17": 1,
+        "GLIBCXX_3.4.18": 4,
+        "GLIBCXX_3.4.19": 2,
+        "GLIBCXX_3.4.20": 1,
+        "GLIBCXX_3.4.21": 52,
+        "GLIBCXX_3.4.22": 3,
+        "GLIBCXX_3.4.26": 2,
+        "GLIBCXX_3.4.29": 2,
+        "GLIBCXX_3.4.30": 1,
+        "GLIBCXX_3.4.9": 5
+      }
+    }
+  },
+  "input_sha256": {
+    "research/catalogue/byte-coverage.json": "5a8b1a578e995618d58f5645f2a9529cf427f1461e41564f487b845bcc1cb8e1",
+    "research/work-items/RE-002-node115-vendor-inventory/inventory.json": "c3ca48f434b4476e7fee9ac9f5a7f076d2cd86a7e3973241ad092fb723bef66b"
+  },
+  "source_locations": {
+    "library": {
+      "alloc": {
+        "distinct_coordinates": 68,
+        "lea_pattern_sites": 13303,
+        "location_records": 418,
+        "path_spellings": 15,
+        "records_with_lea_pattern": 418,
+        "witness": {
+          "column": 37,
+          "lea_pattern_va": "0x141eced",
+          "length": 75,
+          "line": 288,
+          "location_va": "0x63f3cc0",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/borrow.rs",
+          "path_va": "0x442c25"
+        }
+      },
+      "core": {
+        "distinct_coordinates": 134,
+        "lea_pattern_sites": 2632,
+        "location_records": 385,
+        "path_spellings": 39,
+        "records_with_lea_pattern": 385,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x141a79e",
+          "length": 91,
+          "line": 120,
+          "location_va": "0x63f3c38",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/adapters/enumerate.rs",
+          "path_va": "0x4354fc"
+        }
+      },
+      "std": {
+        "distinct_coordinates": 159,
+        "lea_pattern_sites": 3100,
+        "location_records": 406,
+        "path_spellings": 56,
+        "records_with_lea_pattern": 406,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x14c1f98",
+          "length": 73,
+          "line": 648,
+          "location_va": "0x63f8ce8",
+          "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/io/mod.rs",
+          "path_va": "0x43870c"
+        }
+      }
+    },
+    "rust/deps": {
+      "addr2line-0.25.1": {
+        "distinct_coordinates": 10,
+        "lea_pattern_sites": 11,
+        "location_records": 10,
+        "path_spellings": 3,
+        "records_with_lea_pattern": 10,
+        "witness": {
+          "column": 25,
+          "lea_pattern_va": "0x141c384",
+          "length": 39,
+          "line": 156,
+          "location_va": "0x63f3c50",
+          "path": "/rust/deps/addr2line-0.25.1/src/line.rs",
+          "path_va": "0x4479f2"
+        }
+      },
+      "gimli-0.32.3": {
+        "distinct_coordinates": 8,
+        "lea_pattern_sites": 16,
+        "location_records": 8,
+        "path_spellings": 3,
+        "records_with_lea_pattern": 8,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x177273c",
+          "length": 42,
+          "line": 301,
+          "location_va": "0x6410c40",
+          "path": "/rust/deps/gimli-0.32.3/src/read/abbrev.rs",
+          "path_va": "0x43182e"
+        }
+      },
+      "hashbrown-0.16.1": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 72,
+        "location_records": 1,
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "witness": {
+          "column": 40,
+          "lea_pattern_va": "0x143534e",
+          "length": 42,
+          "line": 37,
+          "location_va": "0x641cc98",
+          "path": "/rust/deps/hashbrown-0.16.1/src/raw/mod.rs",
+          "path_va": "0x43acee"
+        }
+      },
+      "miniz_oxide-0.8.9": {
+        "distinct_coordinates": 36,
+        "lea_pattern_sites": 39,
+        "location_records": 36,
+        "path_spellings": 2,
+        "records_with_lea_pattern": 36,
+        "witness": {
+          "column": 29,
+          "lea_pattern_va": "0x475a0b5",
+          "length": 48,
+          "line": 646,
+          "location_va": "0x6495c78",
+          "path": "/rust/deps/miniz_oxide-0.8.9/src/inflate/core.rs",
+          "path_va": "0x4433aa"
+        }
+      },
+      "rustc-demangle-0.1.27": {
+        "distinct_coordinates": 39,
+        "lea_pattern_sites": 39,
+        "location_records": 39,
+        "path_spellings": 3,
+        "records_with_lea_pattern": 39,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x5c488d2",
+          "length": 42,
+          "line": 647,
+          "location_va": "0x64c16b0",
+          "path": "/rust/deps/rustc-demangle-0.1.27/src/v0.rs",
+          "path_va": "0x44b0ef"
+        }
+      }
+    },
+    "z_forks": {
+      "bincode-fork": {
+        "distinct_coordinates": 4,
+        "lea_pattern_sites": 126,
+        "location_records": 13,
+        "path_spellings": 4,
+        "records_with_lea_pattern": 13,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x2cd6dc4",
+          "length": 37,
+          "line": 78,
+          "location_va": "0x642dbd0",
+          "path": "z_forks/bincode-fork/src/enc/write.rs",
+          "path_va": "0x439c31"
+        }
+      },
+      "hyper-fork": {
+        "distinct_coordinates": 274,
+        "lea_pattern_sites": 882,
+        "location_records": 651,
+        "path_spellings": 25,
+        "records_with_lea_pattern": 651,
+        "witness": {
+          "column": 25,
+          "lea_pattern_va": "0x14e16e2",
+          "length": 43,
+          "line": 638,
+          "location_va": "0x63fa588",
+          "path": "z_forks/hyper-fork/src/proto/h1/dispatch.rs",
+          "path_va": "0x43558b"
+        }
+      },
+      "hyper-tls-fork": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 9,
+        "location_records": 6,
+        "path_spellings": 1,
+        "records_with_lea_pattern": 6,
+        "witness": {
+          "column": 19,
+          "lea_pattern_va": "0x15d134b",
+          "length": 36,
+          "line": 127,
+          "location_va": "0x6401038",
+          "path": "z_forks/hyper-tls-fork/src/client.rs",
+          "path_va": "0x43ab2d"
+        }
+      },
+      "reth-chainspec": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 2,
+        "location_records": 2,
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "witness": {
+          "column": 36,
+          "lea_pattern_va": "0x5bcd8c6",
+          "length": 34,
+          "line": 1220,
+          "location_va": "0x64be3f8",
+          "path": "z_forks/reth-chainspec/src/spec.rs",
+          "path_va": "0x44730b"
+        }
+      },
+      "reth-ethereum-forks": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "witness": {
+          "column": 20,
+          "lea_pattern_va": "0x5bd5638",
+          "length": 48,
+          "line": 150,
+          "location_va": "0x64be9b0",
+          "path": "z_forks/reth-ethereum-forks/src/hardforks/mod.rs",
+          "path_va": "0x44eb36"
+        }
+      },
+      "reth-rpc-eth-types": {
+        "distinct_coordinates": 4,
+        "lea_pattern_sites": 5,
+        "location_records": 4,
+        "path_spellings": 2,
+        "records_with_lea_pattern": 4,
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x171fa94",
+          "length": 39,
+          "line": 19,
+          "location_va": "0x640eb38",
+          "path": "z_forks/reth-rpc-eth-types/src/utils.rs",
+          "path_va": "0x443ecc"
+        }
+      },
+      "reth-rpc-server-types": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "witness": {
+          "column": 18,
+          "lea_pattern_va": "0x5bdaa39",
+          "length": 43,
+          "line": 143,
+          "location_va": "0x64bee70",
+          "path": "z_forks/reth-rpc-server-types/src/result.rs",
+          "path_va": "0x43804f"
+        }
+      },
+      "revm-precompile": {
+        "distinct_coordinates": 34,
+        "lea_pattern_sites": 44,
+        "location_records": 34,
+        "path_spellings": 12,
+        "records_with_lea_pattern": 34,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x5bee21c",
+          "length": 56,
+          "line": 80,
+          "location_va": "0x64bfea0",
+          "path": "z_forks/revm-precompile/src/kzg_point_evaluation/blst.rs",
+          "path_va": "0x43f739"
+        }
+      }
+    },
+    "z_vendor": {
+      "alloy-consensus": {
+        "distinct_coordinates": 33,
+        "lea_pattern_sites": 123,
+        "location_records": 58,
+        "package_name": "alloy-consensus",
+        "path_spellings": 10,
+        "records_with_lea_pattern": 58,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x1426bad",
+          "length": 73,
+          "line": 296,
+          "location_va": "0x63f43e8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-consensus/src/block/header.rs",
+          "path_va": "0x43fd72"
+        }
+      },
+      "alloy-eip2930": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 12,
+        "location_records": 8,
+        "package_name": "alloy-eip2930",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 8,
+        "version_in_directory": null,
+        "witness": {
+          "column": 68,
+          "lea_pattern_va": "0x1428cea",
+          "length": 62,
+          "line": 15,
+          "location_va": "0x63f4710",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-eip2930/src/lib.rs",
+          "path_va": "0x44e296"
+        }
+      },
+      "alloy-eip7702": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 4,
+        "location_records": 2,
+        "package_name": "alloy-eip7702",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": null,
+        "witness": {
+          "column": 23,
+          "lea_pattern_va": "0x143c13f",
+          "length": 68,
+          "line": 155,
+          "location_va": "0x63f52a0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-eip7702/src/auth_list.rs",
+          "path_va": "0x442cf8"
+        }
+      },
+      "alloy-eips": {
+        "distinct_coordinates": 15,
+        "lea_pattern_sites": 26,
+        "location_records": 24,
+        "package_name": "alloy-eips",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 24,
+        "version_in_directory": null,
+        "witness": {
+          "column": 5,
+          "lea_pattern_va": "0x14268ca",
+          "length": 67,
+          "line": 491,
+          "location_va": "0x63f4358",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-eips/src/eip4844/mod.rs",
+          "path_va": "0x448a4a"
+        }
+      },
+      "alloy-evm": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "alloy-evm",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 21,
+          "lea_pattern_va": "0x433e716",
+          "length": 62,
+          "line": 136,
+          "location_va": "0x648f510",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-evm/src/eth/env.rs",
+          "path_va": "0x435c90"
+        }
+      },
+      "alloy-primitives": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 5,
+        "location_records": 3,
+        "package_name": "alloy-primitives",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": null,
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x1450765",
+          "length": 69,
+          "line": 195,
+          "location_va": "0x63f6038",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-primitives/src/log/mod.rs",
+          "path_va": "0x447a1a"
+        }
+      },
+      "alloy-rlp": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 56,
+        "location_records": 29,
+        "package_name": "alloy-rlp",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 29,
+        "version_in_directory": null,
+        "witness": {
+          "column": 5,
+          "lea_pattern_va": "0x14290a6",
+          "length": 61,
+          "line": 354,
+          "location_va": "0x63f4788",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rlp/src/encode.rs",
+          "path_va": "0x43a8e0"
+        }
+      },
+      "alloy-rpc-types-eth": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 2,
+        "location_records": 2,
+        "package_name": "alloy-rpc-types-eth",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": null,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x16ef5fc",
+          "length": 80,
+          "line": 194,
+          "location_va": "0x640b6e0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-rpc-types-eth/src/transaction/mod.rs",
+          "path_va": "0x44f436"
+        }
+      },
+      "alloy-sol-types": {
+        "distinct_coordinates": 7,
+        "lea_pattern_sites": 32,
+        "location_records": 7,
+        "package_name": "alloy-sol-types",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 7,
+        "version_in_directory": null,
+        "witness": {
+          "column": 1,
+          "lea_pattern_va": "0x37be767",
+          "length": 70,
+          "line": 702,
+          "location_va": "0x646a908",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-sol-types/src/abi/token.rs",
+          "path_va": "0x442470"
+        }
+      },
+      "alloy-trie": {
+        "distinct_coordinates": 54,
+        "lea_pattern_sites": 220,
+        "location_records": 199,
+        "package_name": "alloy-trie",
+        "path_spellings": 6,
+        "records_with_lea_pattern": 199,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x141fb21",
+          "length": 72,
+          "line": 472,
+          "location_va": "0x63f3d98",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/alloy-trie/src/hash_builder/mod.rs",
+          "path_va": "0x446886"
+        }
+      },
+      "anyhow": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 3,
+        "location_records": 3,
+        "package_name": "anyhow",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": null,
+        "witness": {
+          "column": 31,
+          "lea_pattern_va": "0x145698d",
+          "length": 55,
+          "line": 54,
+          "location_va": "0x63f7228",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/anyhow/src/fmt.rs",
+          "path_va": "0x43258c"
+        }
+      },
+      "arc-swap": {
+        "distinct_coordinates": 9,
+        "lea_pattern_sites": 11,
+        "location_records": 9,
+        "package_name": "arc-swap",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 9,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x14574d8",
+          "length": 63,
+          "line": 117,
+          "location_va": "0x63f72e8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/arc-swap/src/debt/list.rs",
+          "path_va": "0x4398b5"
+        }
+      },
+      "ark-bn254": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 8,
+        "location_records": 8,
+        "package_name": "ark-bn254",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 8,
+        "version_in_directory": null,
+        "witness": {
+          "column": 10,
+          "lea_pattern_va": "0x145cbbf",
+          "length": 64,
+          "line": 3,
+          "location_va": "0x63f7330",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/ark-bn254/src/fields/fq.rs",
+          "path_va": "0x443b53"
+        }
+      },
+      "ark-ec": {
+        "distinct_coordinates": 7,
+        "lea_pattern_sites": 7,
+        "location_records": 7,
+        "package_name": "ark-ec",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 7,
+        "version_in_directory": null,
+        "witness": {
+          "column": 38,
+          "lea_pattern_va": "0x5bee13c",
+          "length": 83,
+          "line": 341,
+          "location_va": "0x64c0008",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/ark-ec/src/models/short_weierstrass/affine.rs",
+          "path_va": "0x44b015"
+        }
+      },
+      "ark-ff-0.5.0": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 7,
+        "location_records": 7,
+        "package_name": "ark-ff",
+        "path_spellings": 5,
+        "records_with_lea_pattern": 7,
+        "version_in_directory": "0.5.0",
+        "witness": {
+          "column": 18,
+          "lea_pattern_va": "0x145e582",
+          "length": 62,
+          "line": 32,
+          "location_va": "0x63f7360",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/ark-ff-0.5.0/src/bits.rs",
+          "path_va": "0x430405"
+        }
+      },
+      "arrayvec": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "arrayvec",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 33,
+          "lea_pattern_va": "0x5c435e4",
+          "length": 66,
+          "line": 234,
+          "location_va": "0x64c13c8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/arrayvec/src/array_string.rs",
+          "path_va": "0x44dd1d"
+        }
+      },
+      "aurora-engine-modexp": {
+        "distinct_coordinates": 54,
+        "lea_pattern_sites": 57,
+        "location_records": 54,
+        "package_name": "aurora-engine-modexp",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 54,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x14600d9",
+          "length": 71,
+          "line": 156,
+          "location_va": "0x63f7378",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/aurora-engine-modexp/src/arith.rs",
+          "path_va": "0x43769f"
+        }
+      },
+      "axum": {
+        "distinct_coordinates": 14,
+        "lea_pattern_sites": 21,
+        "location_records": 14,
+        "package_name": "axum",
+        "path_spellings": 8,
+        "records_with_lea_pattern": 14,
+        "version_in_directory": null,
+        "witness": {
+          "column": 62,
+          "lea_pattern_va": "0x146389c",
+          "length": 63,
+          "line": 191,
+          "location_va": "0x63f79f0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/axum/src/routing/route.rs",
+          "path_va": "0x445703"
+        }
+      },
+      "axum-core": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 14,
+        "location_records": 6,
+        "package_name": "axum-core",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 6,
+        "version_in_directory": null,
+        "witness": {
+          "column": 15,
+          "lea_pattern_va": "0x2a5ece5",
+          "length": 59,
+          "line": 32,
+          "location_va": "0x6430508",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/axum-core/src/body.rs",
+          "path_va": "0x4339cb"
+        }
+      },
+      "axum-extra": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 2,
+        "location_records": 1,
+        "package_name": "axum-extra",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 88,
+          "lea_pattern_va": "0x2cfe31c",
+          "length": 78,
+          "line": 121,
+          "location_va": "0x6450470",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/axum-extra/src/extract/with_rejection.rs",
+          "path_va": "0x43f18f"
+        }
+      },
+      "base64-0.20.0": {
+        "distinct_coordinates": 12,
+        "lea_pattern_sites": 15,
+        "location_records": 15,
+        "package_name": "base64",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 15,
+        "version_in_directory": "0.20.0",
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x1607c11",
+          "length": 83,
+          "line": 146,
+          "location_va": "0x6403070",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/base64-0.20.0/src/engine/fast_portable/mod.rs",
+          "path_va": "0x4389f6"
+        }
+      },
+      "bitvec": {
+        "distinct_coordinates": 9,
+        "lea_pattern_sites": 14,
+        "location_records": 12,
+        "package_name": "bitvec",
+        "path_spellings": 6,
+        "records_with_lea_pattern": 12,
+        "version_in_directory": null,
+        "witness": {
+          "column": 3,
+          "lea_pattern_va": "0x2972177",
+          "length": 59,
+          "line": 447,
+          "location_va": "0x6444d38",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/bitvec/src/vec/api.rs",
+          "path_va": "0x4403c6"
+        }
+      },
+      "blake3": {
+        "distinct_coordinates": 46,
+        "lea_pattern_sites": 56,
+        "location_records": 46,
+        "package_name": "blake3",
+        "path_spellings": 7,
+        "records_with_lea_pattern": 46,
+        "version_in_directory": null,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x1609e5c",
+          "length": 55,
+          "line": 540,
+          "location_va": "0x64033d0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/blake3/src/lib.rs",
+          "path_va": "0x444a84"
+        }
+      },
+      "block-buffer-0.9.0": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 6,
+        "location_records": 5,
+        "package_name": "block-buffer",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": "0.9.0",
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x5c5f655",
+          "length": 67,
+          "line": 132,
+          "location_va": "0x64c28d8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/block-buffer-0.9.0/src/lib.rs",
+          "path_va": "0x43c1a3"
+        }
+      },
+      "blst": {
+        "distinct_coordinates": 11,
+        "lea_pattern_sites": 57,
+        "location_records": 11,
+        "package_name": "blst",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 11,
+        "version_in_directory": null,
+        "witness": {
+          "column": 1,
+          "lea_pattern_va": "0x1616169",
+          "length": 59,
+          "line": 477,
+          "location_va": "0x6403cb0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/blst/src/pippenger.rs",
+          "path_va": "0x43dd16"
+        }
+      },
+      "bs58": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 5,
+        "location_records": 5,
+        "package_name": "bs58",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": null,
+        "witness": {
+          "column": 11,
+          "lea_pattern_va": "0x161b84a",
+          "length": 56,
+          "line": 448,
+          "location_va": "0x6403f90",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/bs58/src/decode.rs",
+          "path_va": "0x443028"
+        }
+      },
+      "bytes": {
+        "distinct_coordinates": 47,
+        "lea_pattern_sites": 436,
+        "location_records": 204,
+        "package_name": "bytes",
+        "path_spellings": 7,
+        "records_with_lea_pattern": 204,
+        "version_in_directory": null,
+        "witness": {
+          "column": 25,
+          "lea_pattern_va": "0x1427768",
+          "length": 62,
+          "line": 1609,
+          "location_va": "0x63f4680",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/bytes/src/buf/buf_mut.rs",
+          "path_va": "0x443af6"
+        }
+      },
+      "bzip2-sys": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "bzip2-sys",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 5,
+          "lea_pattern_va": "0x161dd15",
+          "length": 54,
+          "line": 74,
+          "location_va": "0x64043a8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/bzip2-sys/lib.rs",
+          "path_va": "0x43069a"
+        }
+      },
+      "chrono": {
+        "distinct_coordinates": 127,
+        "lea_pattern_sites": 301,
+        "location_records": 167,
+        "package_name": "chrono",
+        "path_spellings": 19,
+        "records_with_lea_pattern": 167,
+        "version_in_directory": null,
+        "witness": {
+          "column": 46,
+          "lea_pattern_va": "0x14cd225",
+          "length": 69,
+          "line": 383,
+          "location_va": "0x63fa468",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/chrono/src/format/formatting.rs",
+          "path_va": "0x43db3d"
+        }
+      },
+      "clap": {
+        "distinct_coordinates": 66,
+        "lea_pattern_sites": 77,
+        "location_records": 66,
+        "package_name": "clap",
+        "path_spellings": 11,
+        "records_with_lea_pattern": 66,
+        "version_in_directory": null,
+        "witness": {
+          "column": 22,
+          "lea_pattern_va": "0x162ce95",
+          "length": 60,
+          "line": 830,
+          "location_va": "0x6405a00",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/clap/src/app/parser.rs",
+          "path_va": "0x446ca3"
+        }
+      },
+      "const-hex": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 8,
+        "location_records": 8,
+        "package_name": "const-hex",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 8,
+        "version_in_directory": null,
+        "witness": {
+          "column": 20,
+          "lea_pattern_va": "0x145021f",
+          "length": 58,
+          "line": 561,
+          "location_va": "0x63f6020",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/const-hex/src/lib.rs",
+          "path_va": "0x4499cb"
+        }
+      },
+      "const-oid": {
+        "distinct_coordinates": 4,
+        "lea_pattern_sites": 4,
+        "location_records": 4,
+        "package_name": "const-oid",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 4,
+        "version_in_directory": null,
+        "witness": {
+          "column": 25,
+          "lea_pattern_va": "0x167b8ba",
+          "length": 59,
+          "line": 109,
+          "location_va": "0x6407680",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/const-oid/src/arcs.rs",
+          "path_va": "0x44104c"
+        }
+      },
+      "crossbeam-deque": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 323,
+        "location_records": 13,
+        "package_name": "crossbeam-deque",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 13,
+        "version_in_directory": null,
+        "witness": {
+          "column": 33,
+          "lea_pattern_va": "0x14f005c",
+          "length": 66,
+          "line": 64,
+          "location_va": "0x63fbb88",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/crossbeam-deque/src/deque.rs",
+          "path_va": "0x4355b7"
+        }
+      },
+      "crossbeam-epoch": {
+        "distinct_coordinates": 7,
+        "lea_pattern_sites": 65,
+        "location_records": 25,
+        "package_name": "crossbeam-epoch",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 25,
+        "version_in_directory": null,
+        "witness": {
+          "column": 19,
+          "lea_pattern_va": "0x168aa61",
+          "length": 75,
+          "line": 66,
+          "location_va": "0x64081a8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/crossbeam-epoch/src/sync/once_lock.rs",
+          "path_va": "0x444b7f"
+        }
+      },
+      "curve25519-dalek-ng": {
+        "distinct_coordinates": 69,
+        "lea_pattern_sites": 82,
+        "location_records": 69,
+        "package_name": "curve25519-dalek-ng",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 69,
+        "version_in_directory": null,
+        "witness": {
+          "column": 21,
+          "lea_pattern_va": "0x168c212",
+          "length": 89,
+          "line": 133,
+          "location_va": "0x6408298",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/curve25519-dalek-ng/src/backend/serial/u64/field.rs",
+          "path_va": "0x44c7a0"
+        }
+      },
+      "ethabi": {
+        "distinct_coordinates": 14,
+        "lea_pattern_sites": 15,
+        "location_records": 14,
+        "package_name": "ethabi",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 14,
+        "version_in_directory": null,
+        "witness": {
+          "column": 6,
+          "lea_pattern_va": "0x169de4e",
+          "length": 59,
+          "line": 26,
+          "location_va": "0x6408d70",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs",
+          "path_va": "0x441145"
+        }
+      },
+      "ethers-core": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "ethers-core",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 5,
+          "lea_pattern_va": "0x16a2470",
+          "length": 66,
+          "line": 406,
+          "location_va": "0x6408f68",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/ethers-core/src/utils/mod.rs",
+          "path_va": "0x44f3f3"
+        }
+      },
+      "foldhash": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "foldhash",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 55,
+          "lea_pattern_va": "0x17709ab",
+          "length": 57,
+          "line": 334,
+          "location_va": "0x6410ac0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/foldhash/src/lib.rs",
+          "path_va": "0x438b11"
+        }
+      },
+      "form_urlencoded": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 3,
+        "location_records": 3,
+        "package_name": "form_urlencoded",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": null,
+        "witness": {
+          "column": 10,
+          "lea_pattern_va": "0x1709583",
+          "length": 64,
+          "line": 361,
+          "location_va": "0x640c210",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/form_urlencoded/src/lib.rs",
+          "path_va": "0x43cd88"
+        }
+      },
+      "futures-channel": {
+        "distinct_coordinates": 14,
+        "lea_pattern_sites": 86,
+        "location_records": 56,
+        "package_name": "futures-channel",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 56,
+        "version_in_directory": null,
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x151ac0e",
+          "length": 68,
+          "line": 130,
+          "location_va": "0x63fc960",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/futures-channel/src/oneshot.rs",
+          "path_va": "0x4376fe"
+        }
+      },
+      "futures-core": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 14,
+        "location_records": 1,
+        "package_name": "futures-core",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 68,
+          "lea_pattern_va": "0x14fc4bf",
+          "length": 86,
+          "line": 311,
+          "location_va": "0x6410ad8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/futures-core/src/task/__internal/atomic_waker.rs",
+          "path_va": "0x4347d5"
+        }
+      },
+      "futures-util": {
+        "distinct_coordinates": 12,
+        "lea_pattern_sites": 164,
+        "location_records": 33,
+        "package_name": "futures-util",
+        "path_spellings": 8,
+        "records_with_lea_pattern": 33,
+        "version_in_directory": null,
+        "witness": {
+          "column": 42,
+          "lea_pattern_va": "0x1530b34",
+          "length": 71,
+          "line": 112,
+          "location_va": "0x63fd5d8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/futures-util/src/future/select.rs",
+          "path_va": "0x44f148"
+        }
+      },
+      "h2": {
+        "distinct_coordinates": 475,
+        "lea_pattern_sites": 1567,
+        "location_records": 874,
+        "package_name": "h2",
+        "path_spellings": 33,
+        "records_with_lea_pattern": 874,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x14d0914",
+          "length": 66,
+          "line": 185,
+          "location_va": "0x63fa628",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/h2/src/proto/streams/send.rs",
+          "path_va": "0x441e34"
+        }
+      },
+      "hashbrown-0.15.2": {
+        "distinct_coordinates": 26,
+        "lea_pattern_sites": 5012,
+        "location_records": 154,
+        "package_name": "hashbrown",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 154,
+        "version_in_directory": "0.15.2",
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x148a779",
+          "length": 69,
+          "line": 2489,
+          "location_va": "0x63fe008",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.15.2/src/raw/mod.rs",
+          "path_va": "0x43b901"
+        }
+      },
+      "hashbrown-0.16.1": {
+        "distinct_coordinates": 24,
+        "lea_pattern_sites": 68,
+        "location_records": 35,
+        "package_name": "hashbrown",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 35,
+        "version_in_directory": "0.16.1",
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x24a618f",
+          "length": 69,
+          "line": 90,
+          "location_va": "0x6431978",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hashbrown-0.16.1/src/raw/mod.rs",
+          "path_va": "0x449d98"
+        }
+      },
+      "http-0.2.12": {
+        "distinct_coordinates": 87,
+        "lea_pattern_sites": 482,
+        "location_records": 342,
+        "package_name": "http",
+        "path_spellings": 9,
+        "records_with_lea_pattern": 342,
+        "version_in_directory": "0.2.12",
+        "witness": {
+          "column": 35,
+          "lea_pattern_va": "0x14638c1",
+          "length": 67,
+          "line": 1228,
+          "location_va": "0x63f7a08",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/http-0.2.12/src/header/map.rs",
+          "path_va": "0x43c9be"
+        }
+      },
+      "httparse": {
+        "distinct_coordinates": 10,
+        "lea_pattern_sites": 22,
+        "location_records": 10,
+        "package_name": "httparse",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 10,
+        "version_in_directory": null,
+        "witness": {
+          "column": 40,
+          "lea_pattern_va": "0x2e56659",
+          "length": 58,
+          "line": 172,
+          "location_va": "0x6453d10",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/httparse/src/iter.rs",
+          "path_va": "0x446fcd"
+        }
+      },
+      "httpdate": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 5,
+        "location_records": 5,
+        "package_name": "httpdate",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": null,
+        "witness": {
+          "column": 51,
+          "lea_pattern_va": "0x2e58917",
+          "length": 58,
+          "line": 227,
+          "location_va": "0x6453e80",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/httpdate/src/date.rs",
+          "path_va": "0x43e118"
+        }
+      },
+      "hyper": {
+        "distinct_coordinates": 192,
+        "lea_pattern_sites": 248,
+        "location_records": 192,
+        "package_name": "hyper",
+        "path_spellings": 20,
+        "records_with_lea_pattern": 192,
+        "version_in_directory": null,
+        "witness": {
+          "column": 18,
+          "lea_pattern_va": "0x2a1a605",
+          "length": 63,
+          "line": 330,
+          "location_va": "0x6445288",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/hyper/src/proto/h2/mod.rs",
+          "path_va": "0x445cc2"
+        }
+      },
+      "iana-time-zone": {
+        "distinct_coordinates": 4,
+        "lea_pattern_sites": 4,
+        "location_records": 4,
+        "package_name": "iana-time-zone",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 4,
+        "version_in_directory": null,
+        "witness": {
+          "column": 29,
+          "lea_pattern_va": "0x2e9aecf",
+          "length": 68,
+          "line": 149,
+          "location_va": "0x645fe08",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/iana-time-zone/src/tz_linux.rs",
+          "path_va": "0x449081"
+        }
+      },
+      "icu_collections": {
+        "distinct_coordinates": 19,
+        "lea_pattern_sites": 40,
+        "location_records": 26,
+        "package_name": "icu_collections",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 26,
+        "version_in_directory": null,
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x2e9ce24",
+          "length": 76,
+          "line": 435,
+          "location_va": "0x645fe98",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_collections/src/char16trie/trie.rs",
+          "path_va": "0x437cdb"
+        }
+      },
+      "icu_normalizer": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 11,
+        "location_records": 6,
+        "package_name": "icu_normalizer",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 6,
+        "version_in_directory": null,
+        "witness": {
+          "column": 21,
+          "lea_pattern_va": "0x2ea16f1",
+          "length": 63,
+          "line": 1175,
+          "location_va": "0x64603e8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs",
+          "path_va": "0x43aee8"
+        }
+      },
+      "idna": {
+        "distinct_coordinates": 53,
+        "lea_pattern_sites": 72,
+        "location_records": 54,
+        "package_name": "idna",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 54,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x2ea33e3",
+          "length": 55,
+          "line": 443,
+          "location_va": "0x64600d0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/uts46.rs",
+          "path_va": "0x44e768"
+        }
+      },
+      "idna_adapter": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 7,
+        "location_records": 2,
+        "package_name": "idna_adapter",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": null,
+        "witness": {
+          "column": 5,
+          "lea_pattern_va": "0x2ea17e9",
+          "length": 61,
+          "line": 50,
+          "location_va": "0x6460118",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/idna_adapter/src/lib.rs",
+          "path_va": "0x4490c6"
+        }
+      },
+      "impl-serde": {
+        "distinct_coordinates": 12,
+        "lea_pattern_sites": 40,
+        "location_records": 23,
+        "package_name": "impl-serde",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 23,
+        "version_in_directory": null,
+        "witness": {
+          "column": 45,
+          "lea_pattern_va": "0x15122ab",
+          "length": 65,
+          "line": 265,
+          "location_va": "0x63fc6a8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs",
+          "path_va": "0x43ec23"
+        }
+      },
+      "indexmap": {
+        "distinct_coordinates": 14,
+        "lea_pattern_sites": 1111,
+        "location_records": 52,
+        "package_name": "indexmap",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 52,
+        "version_in_directory": null,
+        "witness": {
+          "column": 22,
+          "lea_pattern_va": "0x14ea4e3",
+          "length": 68,
+          "line": 176,
+          "location_va": "0x63fb248",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map/core/entry.rs",
+          "path_va": "0x44b746"
+        }
+      },
+      "itertools-0.13.0": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "itertools",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": "0.13.0",
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x5c29af8",
+          "length": 73,
+          "line": 49,
+          "location_va": "0x64c0178",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/itertools-0.13.0/src/zip_eq_impl.rs",
+          "path_va": "0x44610d"
+        }
+      },
+      "itoa": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 100,
+        "location_records": 38,
+        "package_name": "itoa",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 38,
+        "version_in_directory": null,
+        "witness": {
+          "column": 1,
+          "lea_pattern_va": "0x1463c5e",
+          "length": 53,
+          "line": 224,
+          "location_va": "0x63f7b28",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/itoa/src/lib.rs",
+          "path_va": "0x43eb44"
+        }
+      },
+      "jsonrpsee-core": {
+        "distinct_coordinates": 12,
+        "lea_pattern_sites": 100,
+        "location_records": 17,
+        "package_name": "jsonrpsee-core",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 17,
+        "version_in_directory": null,
+        "witness": {
+          "column": 18,
+          "lea_pattern_va": "0x16b4530",
+          "length": 77,
+          "line": 634,
+          "location_va": "0x6409170",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/jsonrpsee-core/src/server/rpc_module.rs",
+          "path_va": "0x43583d"
+        }
+      },
+      "jsonrpsee-types": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 30,
+        "location_records": 4,
+        "package_name": "jsonrpsee-types",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 4,
+        "version_in_directory": null,
+        "witness": {
+          "column": 31,
+          "lea_pattern_va": "0x173f930",
+          "length": 67,
+          "line": 183,
+          "location_va": "0x640e3d0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/jsonrpsee-types/src/params.rs",
+          "path_va": "0x44e593"
+        }
+      },
+      "k256": {
+        "distinct_coordinates": 45,
+        "lea_pattern_sites": 154,
+        "location_records": 70,
+        "package_name": "k256",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 70,
+        "version_in_directory": null,
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x2f25ef1",
+          "length": 77,
+          "line": 271,
+          "location_va": "0x6461bf0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/k256/src/arithmetic/field/field_5x52.rs",
+          "path_va": "0x435b0c"
+        }
+      },
+      "keccak-asm": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 55,
+        "location_records": 1,
+        "package_name": "keccak-asm",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 40,
+          "lea_pattern_va": "0x142522a",
+          "length": 61,
+          "line": 113,
+          "location_va": "0x63f6008",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/keccak-asm/src/state.rs",
+          "path_va": "0x43fdc1"
+        }
+      },
+      "log-mdc": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "log-mdc",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 22,
+          "lea_pattern_va": "0x474a347",
+          "length": 56,
+          "line": 140,
+          "location_va": "0x6495178",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/log-mdc/src/lib.rs",
+          "path_va": "0x437ea0"
+        }
+      },
+      "log4rs": {
+        "distinct_coordinates": 21,
+        "lea_pattern_sites": 39,
+        "location_records": 24,
+        "package_name": "log4rs",
+        "path_spellings": 7,
+        "records_with_lea_pattern": 24,
+        "version_in_directory": null,
+        "witness": {
+          "column": 34,
+          "lea_pattern_va": "0x157074e",
+          "length": 62,
+          "line": 51,
+          "location_va": "0x63fec30",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/log4rs/src/append/mod.rs",
+          "path_va": "0x447b86"
+        }
+      },
+      "lru": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "lru",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 54,
+          "lea_pattern_va": "0x24a6165",
+          "length": 52,
+          "line": 404,
+          "location_va": "0x6431418",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/lru/src/lib.rs",
+          "path_va": "0x446e98"
+        }
+      },
+      "lz4_flex": {
+        "distinct_coordinates": 47,
+        "lea_pattern_sites": 85,
+        "location_records": 51,
+        "package_name": "lz4_flex",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 51,
+        "version_in_directory": null,
+        "witness": {
+          "column": 15,
+          "lea_pattern_va": "0x2b7a91e",
+          "length": 68,
+          "line": 629,
+          "location_va": "0x644ac38",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/lz4_flex/src/block/compress.rs",
+          "path_va": "0x44acb4"
+        }
+      },
+      "matchit": {
+        "distinct_coordinates": 57,
+        "lea_pattern_sites": 60,
+        "location_records": 57,
+        "package_name": "matchit",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 57,
+        "version_in_directory": null,
+        "witness": {
+          "column": 87,
+          "lea_pattern_va": "0x146370c",
+          "length": 57,
+          "line": 509,
+          "location_va": "0x63f7960",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/matchit/src/tree.rs",
+          "path_va": "0x4334dd"
+        }
+      },
+      "memchr": {
+        "distinct_coordinates": 9,
+        "lea_pattern_sites": 19,
+        "location_records": 9,
+        "package_name": "memchr",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 9,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x47569b8",
+          "length": 71,
+          "line": 399,
+          "location_va": "0x6495a10",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/memchr/src/arch/generic/memchr.rs",
+          "path_va": "0x433c51"
+        }
+      },
+      "mime": {
+        "distinct_coordinates": 16,
+        "lea_pattern_sites": 16,
+        "location_records": 16,
+        "package_name": "mime",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 16,
+        "version_in_directory": null,
+        "witness": {
+          "column": 42,
+          "lea_pattern_va": "0x146560f",
+          "length": 53,
+          "line": 141,
+          "location_va": "0x63f7b58",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/mime/src/lib.rs",
+          "path_va": "0x447a9a"
+        }
+      },
+      "mio": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "mio",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x5ceeef6",
+          "length": 61,
+          "line": 212,
+          "location_va": "0x64c64e0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/mio/src/event/events.rs",
+          "path_va": "0x44fb1a"
+        }
+      },
+      "native-tls": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "native-tls",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 10,
+          "lea_pattern_va": "0x475c765",
+          "length": 67,
+          "line": 90,
+          "location_va": "0x64960b8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/native-tls/src/imp/openssl.rs",
+          "path_va": "0x44057f"
+        }
+      },
+      "num_cpus": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 3,
+        "location_records": 2,
+        "package_name": "num_cpus",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": null,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x5ba96d0",
+          "length": 59,
+          "line": 45,
+          "location_va": "0x64bcd08",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/num_cpus/src/linux.rs",
+          "path_va": "0x44af91"
+        }
+      },
+      "nybbles": {
+        "distinct_coordinates": 7,
+        "lea_pattern_sites": 13,
+        "location_records": 13,
+        "package_name": "nybbles",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 13,
+        "version_in_directory": null,
+        "witness": {
+          "column": 26,
+          "lea_pattern_va": "0x14255af",
+          "length": 60,
+          "line": 169,
+          "location_va": "0x63f4328",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/nybbles/src/nibbles.rs",
+          "path_va": "0x439827"
+        }
+      },
+      "once_cell": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 8,
+        "location_records": 5,
+        "package_name": "once_cell",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": null,
+        "witness": {
+          "column": 25,
+          "lea_pattern_va": "0x2f33d75",
+          "length": 58,
+          "line": 1321,
+          "location_va": "0x64622c0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/once_cell/src/lib.rs",
+          "path_va": "0x434b91"
+        }
+      },
+      "openssl": {
+        "distinct_coordinates": 9,
+        "lea_pattern_sites": 17,
+        "location_records": 13,
+        "package_name": "openssl",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 13,
+        "version_in_directory": null,
+        "witness": {
+          "column": 48,
+          "lea_pattern_va": "0x14ce364",
+          "length": 60,
+          "line": 4054,
+          "location_va": "0x63fa4e0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/openssl/src/ssl/mod.rs",
+          "path_va": "0x43fe2c"
+        }
+      },
+      "openssl-sys": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 6,
+        "location_records": 1,
+        "package_name": "openssl-sys",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 14,
+          "lea_pattern_va": "0x475c79d",
+          "length": 60,
+          "line": 145,
+          "location_va": "0x64bd1b8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/openssl-sys/src/lib.rs",
+          "path_va": "0x43b1a4"
+        }
+      },
+      "parking_lot": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 7,
+        "location_records": 5,
+        "package_name": "parking_lot",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": null,
+        "witness": {
+          "column": 45,
+          "lea_pattern_va": "0x4524dbb",
+          "length": 67,
+          "line": 1145,
+          "location_va": "0x648f4e0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/parking_lot/src/raw_rwlock.rs",
+          "path_va": "0x43bdae"
+        }
+      },
+      "parking_lot_core": {
+        "distinct_coordinates": 14,
+        "lea_pattern_sites": 47,
+        "location_records": 24,
+        "package_name": "parking_lot_core",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 24,
+        "version_in_directory": null,
+        "witness": {
+          "column": 45,
+          "lea_pattern_va": "0x5bb20bc",
+          "length": 73,
+          "line": 352,
+          "location_va": "0x64bd260",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/parking_lot_core/src/parking_lot.rs",
+          "path_va": "0x44f892"
+        }
+      },
+      "percent-encoding": {
+        "distinct_coordinates": 4,
+        "lea_pattern_sites": 9,
+        "location_records": 4,
+        "package_name": "percent-encoding",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 4,
+        "version_in_directory": null,
+        "witness": {
+          "column": 43,
+          "lea_pattern_va": "0x5bb6d21",
+          "length": 65,
+          "line": 412,
+          "location_va": "0x64bd610",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/percent-encoding/src/lib.rs",
+          "path_va": "0x4416ae"
+        }
+      },
+      "primitive-types": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 319,
+        "location_records": 5,
+        "package_name": "primitive-types",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": null,
+        "witness": {
+          "column": 2,
+          "lea_pattern_va": "0x1597d42",
+          "length": 64,
+          "line": 97,
+          "location_va": "0x63f8730",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/primitive-types/src/lib.rs",
+          "path_va": "0x44f098"
+        }
+      },
+      "rand-0.8.5": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 12,
+        "location_records": 8,
+        "package_name": "rand",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 8,
+        "version_in_directory": "0.8.5",
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x293412a",
+          "length": 59,
+          "line": 134,
+          "location_va": "0x6440b78",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rand-0.8.5/src/rng.rs",
+          "path_va": "0x4480d1"
+        }
+      },
+      "rand_chacha-0.3.1": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 2,
+        "location_records": 2,
+        "package_name": "rand_chacha",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": "0.3.1",
+        "witness": {
+          "column": 31,
+          "lea_pattern_va": "0x5bb9a44",
+          "length": 67,
+          "line": 243,
+          "location_va": "0x64bd758",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rand_chacha-0.3.1/src/guts.rs",
+          "path_va": "0x43f6e0"
+        }
+      },
+      "rand_core-0.6.4": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 3,
+        "location_records": 3,
+        "package_name": "rand_core",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": "0.6.4",
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x5bbbacf",
+          "length": 63,
+          "line": 63,
+          "location_va": "0x64bd788",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rand_core-0.6.4/src/os.rs",
+          "path_va": "0x44cd8c"
+        }
+      },
+      "rayon": {
+        "distinct_coordinates": 18,
+        "lea_pattern_sites": 374,
+        "location_records": 55,
+        "package_name": "rayon",
+        "path_spellings": 8,
+        "records_with_lea_pattern": 55,
+        "version_in_directory": null,
+        "witness": {
+          "column": 25,
+          "lea_pattern_va": "0x29fbd79",
+          "length": 65,
+          "line": 129,
+          "location_va": "0x642c260",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/iter/enumerate.rs",
+          "path_va": "0x443126"
+        }
+      },
+      "rayon-core": {
+        "distinct_coordinates": 24,
+        "lea_pattern_sites": 1248,
+        "location_records": 53,
+        "package_name": "rayon-core",
+        "path_spellings": 5,
+        "records_with_lea_pattern": 53,
+        "version_in_directory": null,
+        "witness": {
+          "column": 54,
+          "lea_pattern_va": "0x151347c",
+          "length": 64,
+          "line": 299,
+          "location_va": "0x63fc6f0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rayon-core/src/registry.rs",
+          "path_va": "0x446b4e"
+        }
+      },
+      "revm-bytecode": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 24,
+        "location_records": 13,
+        "package_name": "revm-bytecode",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 13,
+        "version_in_directory": null,
+        "witness": {
+          "column": 25,
+          "lea_pattern_va": "0x22f35be",
+          "length": 71,
+          "line": 342,
+          "location_va": "0x642cd90",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode/src/bytecode/mod.rs",
+          "path_va": "0x4358c8"
+        }
+      },
+      "revm-context": {
+        "distinct_coordinates": 13,
+        "lea_pattern_sites": 60,
+        "location_records": 35,
+        "package_name": "revm-context",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 35,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x296fc57",
+          "length": 71,
+          "line": 583,
+          "location_va": "0x6441be8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-context/src/journal/inner.rs",
+          "path_va": "0x44d907"
+        }
+      },
+      "revm-context-interface": {
+        "distinct_coordinates": 58,
+        "lea_pattern_sites": 193,
+        "location_records": 107,
+        "package_name": "revm-context-interface",
+        "path_spellings": 6,
+        "records_with_lea_pattern": 107,
+        "version_in_directory": null,
+        "witness": {
+          "column": 29,
+          "lea_pattern_va": "0x2b9319a",
+          "length": 82,
+          "line": 1032,
+          "location_va": "0x6437408",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-context-interface/src/cfg/gas_params.rs",
+          "path_va": "0x438be7"
+        }
+      },
+      "revm-handler": {
+        "distinct_coordinates": 13,
+        "lea_pattern_sites": 63,
+        "location_records": 39,
+        "package_name": "revm-handler",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 39,
+        "version_in_directory": null,
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x296380e",
+          "length": 71,
+          "line": 296,
+          "location_va": "0x6441cf0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-handler/src/pre_execution.rs",
+          "path_va": "0x44319c"
+        }
+      },
+      "revm-inspector": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 12,
+        "location_records": 10,
+        "package_name": "revm-inspector",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 10,
+        "version_in_directory": null,
+        "witness": {
+          "column": 30,
+          "lea_pattern_va": "0x22d905c",
+          "length": 67,
+          "line": 190,
+          "location_va": "0x642ce40",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-inspector/src/handler.rs",
+          "path_va": "0x444012"
+        }
+      },
+      "revm-interpreter": {
+        "distinct_coordinates": 29,
+        "lea_pattern_sites": 244,
+        "location_records": 59,
+        "package_name": "revm-interpreter",
+        "path_spellings": 9,
+        "records_with_lea_pattern": 59,
+        "version_in_directory": null,
+        "witness": {
+          "column": 62,
+          "lea_pattern_va": "0x22d93fd",
+          "length": 73,
+          "line": 198,
+          "location_va": "0x642d0e8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-interpreter/src/interpreter.rs",
+          "path_va": "0x4421a8"
+        }
+      },
+      "revm-state": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 6,
+        "location_records": 3,
+        "package_name": "revm-state",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": null,
+        "witness": {
+          "column": 21,
+          "lea_pattern_va": "0x29706f8",
+          "length": 59,
+          "line": 60,
+          "location_va": "0x6440eb0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/revm-state/src/lib.rs",
+          "path_va": "0x44abe5"
+        }
+      },
+      "ripemd": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "ripemd",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 1,
+          "lea_pattern_va": "0x5bedbba",
+          "length": 55,
+          "line": 160,
+          "location_va": "0x64c00e8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/ripemd/src/lib.rs",
+          "path_va": "0x4460d5"
+        }
+      },
+      "rmp-serde": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 24962,
+        "location_records": 31,
+        "package_name": "rmp-serde",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 31,
+        "version_in_directory": null,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x149f81c",
+          "length": 61,
+          "line": 621,
+          "location_va": "0x63f85b0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs",
+          "path_va": "0x43ca47"
+        }
+      },
+      "rocksdb": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 28,
+        "location_records": 8,
+        "package_name": "rocksdb",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 8,
+        "version_in_directory": null,
+        "witness": {
+          "column": 51,
+          "lea_pattern_va": "0x26984de",
+          "length": 64,
+          "line": 109,
+          "location_va": "0x64301c0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_iterator.rs",
+          "path_va": "0x44d8a0"
+        }
+      },
+      "ruint": {
+        "distinct_coordinates": 32,
+        "lea_pattern_sites": 318,
+        "location_records": 132,
+        "package_name": "ruint",
+        "path_spellings": 11,
+        "records_with_lea_pattern": 132,
+        "version_in_directory": null,
+        "witness": {
+          "column": 24,
+          "lea_pattern_va": "0x14268b1",
+          "length": 65,
+          "line": 73,
+          "location_va": "0x63f4668",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/mul.rs",
+          "path_va": "0x442c71"
+        }
+      },
+      "rust_decimal": {
+        "distinct_coordinates": 68,
+        "lea_pattern_sites": 87,
+        "location_records": 68,
+        "package_name": "rust_decimal",
+        "path_spellings": 9,
+        "records_with_lea_pattern": 68,
+        "version_in_directory": null,
+        "witness": {
+          "column": 18,
+          "lea_pattern_va": "0x5c42619",
+          "length": 61,
+          "line": 275,
+          "location_va": "0x64c0f60",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rust_decimal/src/str.rs",
+          "path_va": "0x436e67"
+        }
+      },
+      "rustc-hex": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 2,
+        "location_records": 2,
+        "package_name": "rustc-hex",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": null,
+        "witness": {
+          "column": 40,
+          "lea_pattern_va": "0x5c4de53",
+          "length": 58,
+          "line": 254,
+          "location_va": "0x64c1cc0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/rustc-hex/src/lib.rs",
+          "path_va": "0x43a0f6"
+        }
+      },
+      "sec1": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 3,
+        "location_records": 2,
+        "package_name": "sec1",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": null,
+        "witness": {
+          "column": 37,
+          "lea_pattern_va": "0x16a2441",
+          "length": 55,
+          "line": 193,
+          "location_va": "0x6408f50",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/sec1/src/point.rs",
+          "path_va": "0x44b9d8"
+        }
+      },
+      "secp256k1": {
+        "distinct_coordinates": 4,
+        "lea_pattern_sites": 6,
+        "location_records": 4,
+        "package_name": "secp256k1",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 4,
+        "version_in_directory": null,
+        "witness": {
+          "column": 73,
+          "lea_pattern_va": "0x5c4e1d0",
+          "length": 62,
+          "line": 168,
+          "location_va": "0x64c1d88",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/secp256k1/src/context.rs",
+          "path_va": "0x4380a9"
+        }
+      },
+      "secp256k1-0.29.0": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "secp256k1",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": "0.29.0",
+        "witness": {
+          "column": 73,
+          "lea_pattern_va": "0x5c4e042",
+          "length": 69,
+          "line": 204,
+          "location_va": "0x64c1d10",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/secp256k1-0.29.0/src/context.rs",
+          "path_va": "0x44f9da"
+        }
+      },
+      "secp256k1-0.30.0": {
+        "distinct_coordinates": 4,
+        "lea_pattern_sites": 4,
+        "location_records": 4,
+        "package_name": "secp256k1",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 4,
+        "version_in_directory": "0.30.0",
+        "witness": {
+          "column": 73,
+          "lea_pattern_va": "0x5c4e350",
+          "length": 69,
+          "line": 178,
+          "location_va": "0x64c1e48",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/secp256k1-0.30.0/src/context.rs",
+          "path_va": "0x430dbd"
+        }
+      },
+      "secp256k1-sys": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 4,
+        "location_records": 3,
+        "package_name": "secp256k1-sys",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": null,
+        "witness": {
+          "column": 5,
+          "lea_pattern_va": "0x5c4e52b",
+          "length": 62,
+          "line": 1004,
+          "location_va": "0x64c1ef0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/secp256k1-sys/src/lib.rs",
+          "path_va": "0x432f87"
+        }
+      },
+      "secp256k1-sys-0.10.0": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 4,
+        "location_records": 3,
+        "package_name": "secp256k1-sys",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": "0.10.0",
+        "witness": {
+          "column": 5,
+          "lea_pattern_va": "0x5c4e40b",
+          "length": 69,
+          "line": 990,
+          "location_va": "0x64c1ea8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/secp256k1-sys-0.10.0/src/lib.rs",
+          "path_va": "0x44b11a"
+        }
+      },
+      "serde": {
+        "distinct_coordinates": 11,
+        "lea_pattern_sites": 2270,
+        "location_records": 28,
+        "package_name": "serde",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 28,
+        "version_in_directory": null,
+        "witness": {
+          "column": 21,
+          "lea_pattern_va": "0x157220f",
+          "length": 61,
+          "line": 2576,
+          "location_va": "0x63ff1d8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde/src/private/de.rs",
+          "path_va": "0x443ca6"
+        }
+      },
+      "serde_core": {
+        "distinct_coordinates": 13,
+        "lea_pattern_sites": 3864,
+        "location_records": 38,
+        "package_name": "serde_core",
+        "path_spellings": 4,
+        "records_with_lea_pattern": 38,
+        "version_in_directory": null,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x14a10e3",
+          "length": 64,
+          "line": 1096,
+          "location_va": "0x63fecb0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_core/src/de/value.rs",
+          "path_va": "0x4366e1"
+        }
+      },
+      "serde_json": {
+        "distinct_coordinates": 59,
+        "lea_pattern_sites": 16663,
+        "location_records": 372,
+        "package_name": "serde_json",
+        "path_spellings": 5,
+        "records_with_lea_pattern": 372,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x14bce5d",
+          "length": 60,
+          "line": 570,
+          "location_va": "0x63f9460",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs",
+          "path_va": "0x4365e0"
+        }
+      },
+      "serde_path_to_error": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 2,
+        "location_records": 1,
+        "package_name": "serde_path_to_error",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x26ec8d4",
+          "length": 67,
+          "line": 1463,
+          "location_va": "0x6437850",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_path_to_error/src/de.rs",
+          "path_va": "0x44032e"
+        }
+      },
+      "sha2": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 8,
+        "location_records": 6,
+        "package_name": "sha2",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 6,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x15b42e8",
+          "length": 58,
+          "line": 36,
+          "location_va": "0x64000a8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/sha2/src/core_api.rs",
+          "path_va": "0x448c35"
+        }
+      },
+      "sha2-0.9.9": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 3,
+        "location_records": 3,
+        "package_name": "sha2",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": "0.9.9",
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x5c5f78a",
+          "length": 62,
+          "line": 30,
+          "location_va": "0x64c2950",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/sha2-0.9.9/src/sha512.rs",
+          "path_va": "0x434f6d"
+        }
+      },
+      "shlex-1.3.0": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 3,
+        "location_records": 3,
+        "package_name": "shlex",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": "1.3.0",
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x5c6751b",
+          "length": 62,
+          "line": 410,
+          "location_va": "0x64c2998",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/shlex-1.3.0/src/bytes.rs",
+          "path_va": "0x44431b"
+        }
+      },
+      "signal-hook-registry": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 6,
+        "location_records": 5,
+        "package_name": "signal-hook-registry",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": null,
+        "witness": {
+          "column": 39,
+          "lea_pattern_va": "0x5c67a28",
+          "length": 69,
+          "line": 291,
+          "location_va": "0x64c29e0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/signal-hook-registry/src/lib.rs",
+          "path_va": "0x43a131"
+        }
+      },
+      "slab": {
+        "distinct_coordinates": 3,
+        "lea_pattern_sites": 17,
+        "location_records": 12,
+        "package_name": "slab",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 12,
+        "version_in_directory": null,
+        "witness": {
+          "column": 21,
+          "lea_pattern_va": "0x15b6b29",
+          "length": 53,
+          "line": 1065,
+          "location_va": "0x6400610",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/slab/src/lib.rs",
+          "path_va": "0x44a96c"
+        }
+      },
+      "smallvec": {
+        "distinct_coordinates": 10,
+        "lea_pattern_sites": 69,
+        "location_records": 18,
+        "package_name": "smallvec",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 18,
+        "version_in_directory": null,
+        "witness": {
+          "column": 13,
+          "lea_pattern_va": "0x2e9f01f",
+          "length": 57,
+          "line": 1124,
+          "location_va": "0x64603d0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs",
+          "path_va": "0x44e7a0"
+        }
+      },
+      "socket2": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "socket2",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x5ce0118",
+          "length": 60,
+          "line": 88,
+          "location_va": "0x64c6fc0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/socket2/src/sockref.rs",
+          "path_va": "0x44c128"
+        }
+      },
+      "socket2-0.4.10": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "socket2",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": "0.4.10",
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x2e7e578",
+          "length": 66,
+          "line": 105,
+          "location_va": "0x64c2ad0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/socket2-0.4.10/src/socket.rs",
+          "path_va": "0x4435cb"
+        }
+      },
+      "socket2-0.5.7": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 1,
+        "location_records": 1,
+        "package_name": "socket2",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": "0.5.7",
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x2e6c4a9",
+          "length": 66,
+          "line": 89,
+          "location_va": "0x6458ff8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/socket2-0.5.7/src/sockref.rs",
+          "path_va": "0x437c59"
+        }
+      },
+      "subtle": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 11,
+        "location_records": 9,
+        "package_name": "subtle",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 9,
+        "version_in_directory": null,
+        "witness": {
+          "column": 1,
+          "lea_pattern_va": "0x15f82e8",
+          "length": 55,
+          "line": 541,
+          "location_va": "0x63fc690",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/subtle/src/lib.rs",
+          "path_va": "0x441f21"
+        }
+      },
+      "sysinfo": {
+        "distinct_coordinates": 28,
+        "lea_pattern_sites": 38,
+        "location_records": 31,
+        "package_name": "sysinfo",
+        "path_spellings": 7,
+        "records_with_lea_pattern": 31,
+        "version_in_directory": null,
+        "witness": {
+          "column": 29,
+          "lea_pattern_va": "0x5cb2f1d",
+          "length": 62,
+          "line": 100,
+          "location_va": "0x64c45b8",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/sysinfo/src/linux/cpu.rs",
+          "path_va": "0x44ebc1"
+        }
+      },
+      "textwrap": {
+        "distinct_coordinates": 21,
+        "lea_pattern_sites": 21,
+        "location_records": 21,
+        "package_name": "textwrap",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 21,
+        "version_in_directory": null,
+        "witness": {
+          "column": 20,
+          "lea_pattern_va": "0x165ca8c",
+          "length": 57,
+          "line": 495,
+          "location_va": "0x6406840",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/textwrap/src/lib.rs",
+          "path_va": "0x440021"
+        }
+      },
+      "threadpool": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 6,
+        "location_records": 5,
+        "package_name": "threadpool",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 5,
+        "version_in_directory": null,
+        "witness": {
+          "column": 14,
+          "lea_pattern_va": "0x1619e25",
+          "length": 59,
+          "line": 434,
+          "location_va": "0x6403e68",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/threadpool/src/lib.rs",
+          "path_va": "0x44f2b7"
+        }
+      },
+      "tiny-keccak": {
+        "distinct_coordinates": 10,
+        "lea_pattern_sites": 18,
+        "location_records": 10,
+        "package_name": "tiny-keccak",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 10,
+        "version_in_directory": null,
+        "witness": {
+          "column": 24,
+          "lea_pattern_va": "0x5cdad2d",
+          "length": 60,
+          "line": 416,
+          "location_va": "0x64c5350",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tiny-keccak/src/lib.rs",
+          "path_va": "0x431eed"
+        }
+      },
+      "tokio": {
+        "distinct_coordinates": 247,
+        "lea_pattern_sites": 3234,
+        "location_records": 399,
+        "package_name": "tokio",
+        "path_spellings": 63,
+        "records_with_lea_pattern": 399,
+        "version_in_directory": null,
+        "witness": {
+          "column": 22,
+          "lea_pattern_va": "0x1474607",
+          "length": 68,
+          "line": 427,
+          "location_va": "0x63f8278",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/core.rs",
+          "path_va": "0x446a26"
+        }
+      },
+      "tokio-native-tls": {
+        "distinct_coordinates": 6,
+        "lea_pattern_sites": 36,
+        "location_records": 18,
+        "package_name": "tokio-native-tls",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 18,
+        "version_in_directory": null,
+        "witness": {
+          "column": 35,
+          "lea_pattern_va": "0x15d12f2",
+          "length": 65,
+          "line": 274,
+          "location_va": "0x6400f50",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+          "path_va": "0x442f84"
+        }
+      },
+      "tokio-util": {
+        "distinct_coordinates": 5,
+        "lea_pattern_sites": 12,
+        "location_records": 9,
+        "package_name": "tokio-util",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 9,
+        "version_in_directory": null,
+        "witness": {
+          "column": 9,
+          "lea_pattern_va": "0x14e5a46",
+          "length": 69,
+          "line": 69,
+          "location_va": "0x63fafd0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-util/src/util/poll_buf.rs",
+          "path_va": "0x43661d"
+        }
+      },
+      "tower-0.4.13": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 2,
+        "location_records": 2,
+        "package_name": "tower",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 2,
+        "version_in_directory": "0.4.13",
+        "witness": {
+          "column": 49,
+          "lea_pattern_va": "0x2e496a9",
+          "length": 70,
+          "line": 93,
+          "location_va": "0x64531f0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tower-0.4.13/src/util/oneshot.rs",
+          "path_va": "0x44daa7"
+        }
+      },
+      "tracing-core": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 5,
+        "location_records": 3,
+        "package_name": "tracing-core",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": null,
+        "witness": {
+          "column": 38,
+          "lea_pattern_va": "0x5cffc6e",
+          "length": 68,
+          "line": 872,
+          "location_va": "0x64c71a0",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tracing-core/src/dispatcher.rs",
+          "path_va": "0x4381c6"
+        }
+      },
+      "unicode-width": {
+        "distinct_coordinates": 2,
+        "lea_pattern_sites": 3,
+        "location_records": 3,
+        "package_name": "unicode-width",
+        "path_spellings": 2,
+        "records_with_lea_pattern": 3,
+        "version_in_directory": null,
+        "witness": {
+          "column": 29,
+          "lea_pattern_va": "0x165ca95",
+          "length": 65,
+          "line": 45,
+          "location_va": "0x6406810",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/unicode-width/src/tables.rs",
+          "path_va": "0x446ce0"
+        }
+      },
+      "url": {
+        "distinct_coordinates": 83,
+        "lea_pattern_sites": 103,
+        "location_records": 85,
+        "package_name": "url",
+        "path_spellings": 3,
+        "records_with_lea_pattern": 85,
+        "version_in_directory": null,
+        "witness": {
+          "column": 11,
+          "lea_pattern_va": "0x15a06e7",
+          "length": 52,
+          "line": 2865,
+          "location_va": "0x6400090",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/url/src/lib.rs",
+          "path_va": "0x439a4f"
+        }
+      },
+      "want": {
+        "distinct_coordinates": 1,
+        "lea_pattern_sites": 52,
+        "location_records": 1,
+        "package_name": "want",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 1,
+        "version_in_directory": null,
+        "witness": {
+          "column": 18,
+          "lea_pattern_va": "0x146d1d8",
+          "length": 53,
+          "line": 164,
+          "location_va": "0x64c7f28",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/want/src/lib.rs",
+          "path_va": "0x436043"
+        }
+      },
+      "zmij": {
+        "distinct_coordinates": 24,
+        "lea_pattern_sites": 39,
+        "location_records": 24,
+        "package_name": "zmij",
+        "path_spellings": 1,
+        "records_with_lea_pattern": 24,
+        "version_in_directory": null,
+        "witness": {
+          "column": 17,
+          "lea_pattern_va": "0x5d0ea9a",
+          "length": 53,
+          "line": 483,
+          "location_va": "0x64c7f58",
+          "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/zmij/src/lib.rs",
+          "path_va": "0x444502"
+        }
+      }
+    }
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "vendor_to_rust_label_join": {
+    "comparison_only_names": [
+      "alloy-serde",
+      "ark-serialize",
+      "bincode",
+      "crypto-bigint",
+      "der",
+      "digest",
+      "ecdsa",
+      "elliptic-curve",
+      "getrandom",
+      "hex",
+      "hmac",
+      "http-body",
+      "http-body-util",
+      "hyper-tls",
+      "hyper-util",
+      "log",
+      "p256",
+      "pin-project-lite",
+      "primeorder",
+      "regex-automata",
+      "reth-ethereum-primitives",
+      "revm-precompile",
+      "rfc6979",
+      "rmp",
+      "serde_yaml",
+      "tracing"
+    ],
+    "path_only_names": [
+      "alloy-eip2930",
+      "arrayvec",
+      "axum-extra",
+      "block-buffer",
+      "bs58",
+      "bzip2-sys",
+      "ethers-core",
+      "futures-core",
+      "idna_adapter",
+      "itertools",
+      "keccak-asm",
+      "log-mdc",
+      "lru",
+      "openssl-sys",
+      "revm-inspector",
+      "secp256k1-sys",
+      "shlex",
+      "socket2",
+      "subtle"
+    ],
+    "shared_names": [
+      "alloy-consensus",
+      "alloy-eip7702",
+      "alloy-eips",
+      "alloy-evm",
+      "alloy-primitives",
+      "alloy-rlp",
+      "alloy-rpc-types-eth",
+      "alloy-sol-types",
+      "alloy-trie",
+      "anyhow",
+      "arc-swap",
+      "ark-bn254",
+      "ark-ec",
+      "ark-ff",
+      "aurora-engine-modexp",
+      "axum",
+      "axum-core",
+      "base64",
+      "bitvec",
+      "blake3",
+      "blst",
+      "bytes",
+      "chrono",
+      "clap",
+      "const-hex",
+      "const-oid",
+      "crossbeam-deque",
+      "crossbeam-epoch",
+      "curve25519-dalek-ng",
+      "ethabi",
+      "foldhash",
+      "form_urlencoded",
+      "futures-channel",
+      "futures-util",
+      "h2",
+      "hashbrown",
+      "http",
+      "httparse",
+      "httpdate",
+      "hyper",
+      "iana-time-zone",
+      "icu_collections",
+      "icu_normalizer",
+      "idna",
+      "impl-serde",
+      "indexmap",
+      "itoa",
+      "jsonrpsee-core",
+      "jsonrpsee-types",
+      "k256",
+      "log4rs",
+      "lz4_flex",
+      "matchit",
+      "memchr",
+      "mime",
+      "mio",
+      "native-tls",
+      "num_cpus",
+      "nybbles",
+      "once_cell",
+      "openssl",
+      "parking_lot",
+      "parking_lot_core",
+      "percent-encoding",
+      "primitive-types",
+      "rand",
+      "rand_chacha",
+      "rand_core",
+      "rayon",
+      "rayon-core",
+      "revm-bytecode",
+      "revm-context",
+      "revm-context-interface",
+      "revm-handler",
+      "revm-interpreter",
+      "revm-state",
+      "ripemd",
+      "rmp-serde",
+      "rocksdb",
+      "ruint",
+      "rust_decimal",
+      "rustc-hex",
+      "sec1",
+      "secp256k1",
+      "serde",
+      "serde_core",
+      "serde_json",
+      "serde_path_to_error",
+      "sha2",
+      "signal-hook-registry",
+      "slab",
+      "smallvec",
+      "sysinfo",
+      "textwrap",
+      "threadpool",
+      "tiny-keccak",
+      "tokio",
+      "tokio-native-tls",
+      "tokio-util",
+      "tower",
+      "tracing-core",
+      "unicode-width",
+      "url",
+      "want",
+      "zmij"
+    ]
+  }
+}

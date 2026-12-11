@@ -284,7 +284,17 @@ impl FileModTimeTracker {
 /// Formatted date/hour/name path helper (`base/src/fodname.rs`).
 #[must_use]
 pub fn fodname(base_dir: &Path, date_yyyymmdd: &str, hour: u8, stem: &str) -> Option<PathBuf> {
-    if hour >= 24 || date_yyyymmdd.len() != 8 || !date_yyyymmdd.bytes().all(|b| b.is_ascii_digit()) {
+    // Nested relative stems (a/b) are allowed: the census evidence does
+    // not establish a single-segment requirement. Only empty, absolute,
+    // or parent-traversing stems are rejected, since `Path::join` would
+    // let an absolute stem discard the base and `..` would escape it.
+    if hour >= 24
+        || date_yyyymmdd.len() != 8
+        || !date_yyyymmdd.bytes().all(|b| b.is_ascii_digit())
+        || stem.is_empty() || stem.contains('\0')
+        || Path::new(stem).is_absolute()
+        || stem.split('/').any(|part| part == "..")
+    {
         return None;
     }
     Some(base_dir.join(date_yyyymmdd).join(format!("{hour}")).join(stem))
@@ -405,12 +415,20 @@ impl QuorumPolicy {
         if total_stake == 0 || self.denominator == 0 {
             return false;
         }
-        stake
-            .checked_mul(self.denominator)
-            .zip(total_stake.checked_mul(self.numerator))
-            .is_some_and(|(lhs, rhs)| lhs > rhs)
+        // Native quorum takes 64-bit stake and widens the 3/2 cross
+        // product into 128 bits, so checked_mul at u128 width already
+        // covers every native input; wider stake is outside the native
+        // domain and reports no quorum on overflow.
+        let Some(lhs) = stake.checked_mul(self.denominator) else {
+            return false;
+        };
+        let Some(rhs) = total_stake.checked_mul(self.numerator) else {
+            return false;
+        };
+        lhs > rhs
     }
 }
+
 
 /// Sanitized shell command specification (`base/src/shell.rs`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -460,5 +478,31 @@ impl WalletAddress {
 impl fmt::Debug for WalletAddress {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.to_hex_lower())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::QuorumPolicy;
+
+    #[test]
+    fn strict_quorum_at_native_stake_width() {
+        let policy = QuorumPolicy::TWO_THIRDS;
+        // Native stake is 64-bit, widened to a 128-bit cross product.
+        assert!(policy.has_strict_quorum(u64::MAX as u128, u64::MAX as u128));
+        let k = 1u128 << 62;
+        assert!(!policy.has_strict_quorum(2 * k, 3 * k));
+        assert!(policy.has_strict_quorum(2 * k + 1, 3 * k));
+        // Stake wider than the native 64-bit domain overflows the
+        // 128-bit cross product and reports no quorum.
+        assert!(!policy.has_strict_quorum(u128::MAX, u128::MAX));
+        assert!(!policy.has_strict_quorum(2, 3));
+        assert!(policy.has_strict_quorum(7, 10));
+        assert!(!policy.has_strict_quorum(0, 0));
+        let zero_denominator = QuorumPolicy {
+            numerator: 2,
+            denominator: 0,
+        };
+        assert!(!zero_denominator.has_strict_quorum(1, 1));
     }
 }
