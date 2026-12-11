@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,900/2,900 (100.00%) | 16/16 (100.00%) | 16/16 (100.00%) |
 | node115 | native-libraries | 6,599,562/7,056,374 (93.53%) | 672/9,348 (7.19%) | 9,348/9,348 (100.00%) |
-| node115 | rust-alloc | 1,720,650/1,837,638 (93.63%) | 37/3,314 (1.12%) | 3,314/3,314 (100.00%) |
+| node115 | rust-alloc | 1,721,961/1,838,964 (93.64%) | 40/3,318 (1.21%) | 3,318/3,318 (100.00%) |
 | node115 | rust-core | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
 | node115 | rust-std | 348,066/373,037 (93.31%) | 26/790 (3.29%) | 790/790 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 22,348,098/83,719,936 bytes (26.69388%). Raw-equal positions: 20,589,953/83,719,936 (24.59385%). Whole ELF reproduced: no.
+Compared .text: 22,349,424/83,719,936 bytes (26.69546%). Raw-equal positions: 20,591,264/83,719,936 (24.59541%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,186 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,190 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -58264,5 +58264,9 @@ Of 135,313 node #115 unwind-index entries, 58,186 start at the address of a comp
 | [Rust 1.95.0 _RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json) | `0x63f0720..0x63f072d` | placed Rust sysroot source build | 13/13 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8 default_bzfree](../research/work-items/RE-002-node115-bzip2-stream-link/linked-comparison.json) | `0x630c6c0..0x630c6d9` | linked public C source build | 25/25 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8 default_bzalloc](../research/work-items/RE-002-node115-bzip2-stream-link/linked-comparison.json) | `0x630c6e0..0x630c6ef` | linked public C source build | 15/15 (100.00%) |
+| [rustc 1.95.0 VecDeque::binary_search_by (scalar16, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x24c5280..0x24c53a1` | sysroot-crate rebuild | 289/289 (100.00%) |
+| [rustc 1.95.0 VecDeque::binary_search_by (scalar16, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x57f47c0..0x57f48e1` | sysroot-crate rebuild | 289/289 (100.00%) |
+| [rustc 1.95.0 VecDeque::binary_search_by (scalar32, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x57f5db0..0x57f5ed1` | sysroot-crate rebuild | 289/289 (100.00%) |
+| [rustc 1.95.0 VecDeque::binary_search_by (bytes20, Foundation L1Map entry)](../research/work-items/RE-002-node115-l1map-ring-search/comparisons.json) | `0x57f3e50..0x57f401b` | sysroot-crate rebuild | 444/459 (96.73%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
