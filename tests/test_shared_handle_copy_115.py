@@ -1,8 +1,9 @@
 """Tests for tools/shared_handle_copy_115.py, the model of node #115
 routine 0x5d50400. The oracle is the routine's own selection and
 count rules: selector null or flag 0 copies slot A, flag non-zero
-copies slot B, a non-null copied control count rises by exactly 1,
-and the destination's previous pair is never released by the copy.
+copies slot B, a non-null copied control count rises by exactly 1
+modulo 2**32, and the destination's previous pair is never released
+by the copy.
 """
 
 import sys
@@ -89,6 +90,18 @@ def main():
     copy_active_handle(holder)
     check(ctrl_a.count == 2, "two copies increment twice, no release")
 
+    # The count is a 32-bit dword: the increment wraps at the top of
+    # the range instead of growing past it.
+    ctrl_a = ControlBlock(0xFFFFFFFF)
+    holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", None))
+    copy_active_handle(holder)
+    check(ctrl_a.count == 0, "count 0xFFFFFFFF wraps to 0")
+    ctrl_a = ControlBlock(0xFFFFFFFE)
+    holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", None))
+    copy_active_handle(holder)
+    check(ctrl_a.count == 0xFFFFFFFF,
+          "count 0xFFFFFFFE rises to 0xFFFFFFFF")
+
     # Model guards (not binary claims): out-of-range flag and global
     # byte values are rejected instead of silently wrapped.
     expect_raises(ValueError, lambda: Selector(256), "flag above a byte")
@@ -99,6 +112,10 @@ def main():
     expect_raises(TypeError,
                   lambda: copy_active_handle(holder, global_byte="x"),
                   "non-integer global byte")
+    expect_raises(ValueError, lambda: ControlBlock(0x100000000),
+                  "count above a dword")
+    expect_raises(ValueError, lambda: ControlBlock(-1), "negative count")
+    expect_raises(TypeError, lambda: ControlBlock(True), "boolean count")
 
     print("%d checks pass" % CHECKS[0])
 

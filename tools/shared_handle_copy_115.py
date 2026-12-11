@@ -13,24 +13,31 @@ selector flag byte non-zero -> slot B. The copy is a verbatim
 16-byte copy; the routine returns the destination pair and does NOT
 release the destination's previous pair (callers pass fresh
 temporaries). If the copied control block is non-null, its 32-bit
-count at control +0x08 increases by exactly 1; the binary uses a
-lock-prefixed add when the global byte at 0x64ed290 is 0 and a plain
-add otherwise. The model records which form applies but both forms
-have the same observable effect on the count, so the count update
-is identical either way.
+count at control +0x08 increases by exactly 1 modulo 2**32: the
+binary's dword add wraps at the top of the range, so a count of
+0xFFFFFFFF becomes 0. The binary uses a lock-prefixed add when the
+global byte at 0x64ed290 is 0 and a plain add otherwise. The model
+records which form applies but both forms have the same observable
+effect on the count, so the count update is identical either way.
 
 The model is deliberately data-only: pointers are opaque tokens and
 control blocks are objects carrying a count. It never dereferences
 a dangling pointer, and it raises on malformed model inputs (a
-selector flag outside a byte, a non-integer global byte) as a model
-safety property, not a binary claim.
+selector flag outside a byte, a non-integer global byte, a count
+outside a dword) as a model safety property, not a binary claim.
 """
+
+MASK32 = (1 << 32) - 1
 
 
 class ControlBlock:
     """A control block carrying the count at control +0x08."""
 
     def __init__(self, count=0):
+        if not isinstance(count, int) or isinstance(count, bool):
+            raise TypeError("count must be an integer dword")
+        if count < 0 or count > MASK32:
+            raise ValueError("count must fit in a 32-bit dword")
         self.count = count
 
 
@@ -77,5 +84,5 @@ def copy_active_handle(holder, global_byte=0):
         pointer, control = holder.slot_b
     if control is None:
         return pointer, control, None
-    control.count += 1
+    control.count = (control.count + 1) & MASK32
     return pointer, control, ("lock" if global_byte == 0 else "plain")
