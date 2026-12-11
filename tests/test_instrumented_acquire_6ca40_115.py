@@ -111,6 +111,35 @@ class InstrumentedAcquireTests(unittest.TestCase):
         out = mod.acquire(obj(ctx_byte=9), hooks)
         self.assertNotIn("tls_getter", out["events"])
 
+    def test_tls_byte_read_at_byte_width(self):
+        # The TLS field is one byte: 0x100 reads as 0, which is not
+        # above the limit, so the fallback locks directly.
+        hooks, calls = make_hooks(tls_byte=0x100, timer_values=())
+        out = mod.acquire(obj(ctx_byte=None, flag=False), hooks)
+        self.assertEqual(out["events"], ["prologue", "lock"])
+        self.assertFalse(out["record_flag"])
+
+    def test_context_byte_read_at_byte_width(self):
+        # The context field is one byte: 0x100 reads as 0, so the
+        # gate is not fast and, with the TLS byte clear, no begin.
+        hooks, calls = make_hooks(tls_byte=0, timer_values=(3, 8))
+        out = mod.acquire(obj(ctx_byte=0x100), hooks)
+        self.assertEqual(out["events"], ["prologue", "lock"])
+        self.assertEqual(out["counter"], 0)
+
+    def test_type_code_read_at_dword_width(self):
+        # The type code lives in r15d: 0x34 + 2**32 reads as 0x34,
+        # so the virtual-timer path runs and the record/observe
+        # carry the dword value.
+        hooks, calls = make_hooks(tls_byte=5, timer_values=(10, 25))
+        out = mod.acquire(obj(ctx_byte=5, typ=0x34 + 2 ** 32), hooks)
+        self.assertEqual(out["events"], [
+            "prologue", "begin", "now", "lock", "now", "observe",
+        ])
+        self.assertEqual(calls[1][1]["type_code"], 0x34)
+        self.assertEqual(calls[-1], ("observe", 0x34, 15))
+        self.assertEqual(out["counter"], 15)
+
     def test_null_object_raises(self):
         hooks, _ = make_hooks()
         with self.assertRaises(mod.NullObjectError):
