@@ -1,0 +1,520 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "original_commit": "9a8d49f3b8aa4d02bb1dff360273532cb0f63309",
+  "replay_commit": "b6435b50aa05a8a04d77afdf69cafccd4ac5219e",
+  "scope": "55 node #115 evidence packets reference the shared ELF unwind or FDE parsers. The 104 updated SHA-256 entries point to the two parser sources replayed against the authenticated capture. Fifteen packet verifiers require fixed manifest paths or closed entry sets. The original commit preserves each prior manifest and parser source at the same path.",
+  "parser_sources": {
+    "tools/elf_index.py": {
+      "original_git_blob": "a186fc531701a7341973ffbb99cf9da3cdd92c83",
+      "original_sha256": "f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e",
+      "replay_git_blob": "38ea38b2c36225d3fa53f2f55dbdc041c3ab07f7",
+      "replay_sha256": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03"
+    },
+    "tools/fde_extents.py": {
+      "original_git_blob": "738d66ca9d573b0b794919bf36fc3200a4c77e92",
+      "original_sha256": "69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714",
+      "replay_git_blob": "86c02ec4e591559ee205b2dba0dc29a1e6f47c29",
+      "replay_sha256": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+    }
+  },
+  "parser_replay": {
+    "environment": "Run from each of original_commit and replay_commit in separate checkouts with the #115 Git LFS capture materialized. Keep both output directories for comparison. Verified on Linux x86-64 with Python 3.14.8.",
+    "commands_per_checkout": [
+      "python3 -B tools/elf_index.py --release 115 --output-dir work/parser-replay",
+      "python3 -B tools/fde_extents.py --release 115 --output-dir work/parser-replay",
+      "sha256sum work/parser-replay/node-115-*"
+    ],
+    "compare_outputs": "diff -qr \"$original_checkout/work/parser-replay\" \"$replay_checkout/work/parser-replay\"",
+    "retrieve_original_manifest": "git show \"9a8d49f3b8aa4d02bb1dff360273532cb0f63309:$manifest_path\" | sha256sum",
+    "stdout": "The elf_index and fde_extents standard outputs match node-115-unwind.json and node-115-fde.json, respectively, in both replays.",
+    "controls": {
+      "fixture_commit": "b6435b50aa05a8a04d77afdf69cafccd4ac5219e",
+      "result": "Replay parsers reject all three malformed inputs. Original parsers accept all three. The five output identities below apply to the authenticated node #115 capture.",
+      "current_fixture_methods": [
+        "test_elf_index.UnwindIndexOrderingTests.test_non_alloc_executable_section_is_not_loaded_code",
+        "test_fde_extents.FdeExtentTests.test_rejects_fde_in_executable_nobits_section",
+        "test_fde_extents.FdeExtentTests.test_rejects_duplicate_augmentation_characters"
+      ]
+    }
+  },
+  "identical_parser_outputs": {
+    "node-115-fde-gaps.tsv": {
+      "bytes": 4231544,
+      "sha256": "808ba65fe81d9bd50dca252d521a449c620b53cdb3363f2e741c393d7d66765b",
+      "data_rows": 126775
+    },
+    "node-115-fde.json": {
+      "bytes": 1728,
+      "sha256": "2d41a3c991af26b1627a324b1ca203b079dd9d2ed337580e892bdfff84b6eadf"
+    },
+    "node-115-fde.tsv": {
+      "bytes": 7997690,
+      "sha256": "bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447",
+      "data_rows": 135313
+    },
+    "node-115-unwind.json": {
+      "bytes": 949,
+      "sha256": "10dc6df28b9c90d0d24ad335fca9c58f118246f055ab9675970a33054d3020a9"
+    },
+    "node-115-unwind.tsv": {
+      "bytes": 5630148,
+      "sha256": "677a79d8a8937865b0bccf8536fe86261d7ff0ab5882241e517c5b283970e0be",
+      "data_rows": 135313
+    }
+  },
+  "historical_test": {
+    "commit": "450836fc41d0e2faaf61be4226f3b89c548495e9",
+    "file": "tests/test_byte_progress_snapshot.py",
+    "archived_as": "research/work-items/RE-014-u64-key-hash-115/tests/test_byte_progress_snapshot.py",
+    "git_blob": "3fa7427cdd939822f3c5e381439a028dfee40e78",
+    "sha256": "00dbc5db20d107f61795e6448d88630943ca1d359db76a1f1116f92eaf19b602",
+    "layout": "The original test locates the repository root one level above tests/. Replay in that layout with the frozen bytes.",
+    "replay_from_repository_root": [
+      "d=$(mktemp -d) && mkdir \"$d/tests\"",
+      "ln -s \"$PWD/tools\" \"$PWD/research\" \"$PWD/artifacts\" \"$PWD/provenance\" \"$d/\"",
+      "cp research/work-items/RE-014-u64-key-hash-115/tests/test_byte_progress_snapshot.py \"$d/tests/\"",
+      "python3 -B \"$d/tests/test_byte_progress_snapshot.py\" -v"
+    ]
+  },
+  "earlier_identities": {
+    "file": "research/work-items/RE-003-pr-integration-20261103/source-identities.json",
+    "original_manifest_hashes_present": 11,
+    "scope": "The November 3 integration snapshot records the submitted packet identities. Recover these manifests with original_commit."
+  },
+  "manifests": {
+    "research/work-items/RE-001-node115-agent-erase-source/MANIFEST.sha256": {
+      "original_sha256": "922b3ddba48500b784f4fbeae3d1557d75cfd4ff98606bb110d6921275a5cd95",
+      "replay_sha256": "7317738eab91c5b4231f02a87f0f2fe1f9ed4df06a0193e9b22fe10847ec9722",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-decimal-cursor/MANIFEST.sha256": {
+      "original_sha256": "e9b9d66f5f97b5833d9b0f0c4548a11d2918dd9a2f1129de11848b55b7347a4d",
+      "replay_sha256": "df5318a69baff7d2b5e15da14e57a80e1d84fbcfe33aa28893ee251141b2520e",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-finite-ratio-clamp/MANIFEST.sha256": {
+      "original_sha256": "87b829507618eff41cc3ba14129e14a92f9fae18f5594f71f47dd6e6fc045172",
+      "replay_sha256": "ca4b0595f54c4b163458d72846be49cf69afbd8f239b1291ec926406b72ada0f",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-guarded-word-equality/MANIFEST.sha256": {
+      "original_sha256": "f4fabfd130629411910f05fc9e47b320d452f8fce6e2295d2e785ec88f438e1b",
+      "replay_sha256": "c9a6b77b91719a473f6c0439b6269ddd73889262c84a966a31ad8470427c0c24",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-indirect-triplet-insertion/MANIFEST.sha256": {
+      "original_sha256": "63905966ffd87c6cf387ebaec0beb77588529303500cad4ca2b65cc87c5a7037",
+      "replay_sha256": "0d5e445dfe67a8cd25eb257dec239b383fe54f633f404059ec2447c8be1686f3",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-record-insertion/MANIFEST.sha256": {
+      "original_sha256": "212ed4b7bc159b521f37fb4203a7bd569e4bee9f258da61f590a388e3c9d59a1",
+      "replay_sha256": "39ce0884f9536b7a72c006881b0d7f7abd3b577fc9c3380042e3f1bef6b84e5e",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-ring-span/MANIFEST.sha256": {
+      "original_sha256": "a4802167ea251794417374b9a85f73eeb430df80e09a6adaf06aa6a6cc6a0a12",
+      "replay_sha256": "963f72edbb264a164e1c6ad47ea963709f1ace962b73c39264f09e90e035deff",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-slice20-equal/MANIFEST.sha256": {
+      "original_sha256": "fa0bfc62188b4f71b7c0afc78414d9dff465f702979ac5b29441deaa6911b2a2",
+      "replay_sha256": "678b6ca1829c70305b499f49733dcc774c68da5aedee53b8d24e6062c74093d7",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-storage-value-decode/MANIFEST.sha256": {
+      "original_sha256": "b8df3800295c62f8e2a8b6cc5c3eb17e9de2e0a2efb305429b0d0813f0d84ea1",
+      "replay_sha256": "207a98ba10ce1082d229a003a8107cf41331ed06960096d59c0272f4d7c2d9ae",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-sub256-borrow/MANIFEST.sha256": {
+      "original_sha256": "74da36acb31cda6688a47c53294b181b065ef3d48088e247d62737b2cc04bbe8",
+      "replay_sha256": "6ce005ab66131f3b2cd52cb8206927b83a652a9342f8d60cc3327fa0b16b7f20",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-sub256-inplace-borrow/MANIFEST.sha256": {
+      "original_sha256": "d7d47d4ea585448607bf34c816299f306b64d3fdebd90d72d06f00c4015a8745",
+      "replay_sha256": "fb7de873e6530a29ef229da0e69ac1b7612d3fc558aacab26ac98c8a981dd867",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-tuple-threshold/MANIFEST.sha256": {
+      "original_sha256": "f190242103c5a7d64c1661b190e0de6a236e858ae0993249ed008525cf1e0639",
+      "replay_sha256": "a4e48ce309a9b2f3dfe4060b8b62c6fed58420e72fcb1c860eea86d757b3a37d",
+      "updated_paths": [
+        "../../../tools/elf_index.py",
+        "../../../tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-wrapped-key-probe/MANIFEST.sha256": {
+      "original_sha256": "fcf387fdacdb71cb88f25fa1a861e98eba247b869e1b7eff0dd34dccb8100ce6",
+      "replay_sha256": "778dc952192b24c3d5c2ad3dd430e61d64a4dc24fc58884320e75d7aec07dd9f",
+      "updated_paths": [
+        "../../../tools/elf_index.py",
+        "../../../tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-node115-wrapped-key56-search/MANIFEST.sha256": {
+      "original_sha256": "40a89cbe7ece366b17ce03a19881a8146bcc5be19cfaf23824fbae4ec1d9acc0",
+      "replay_sha256": "5f2286792092c404e1dedd5c7c49d2e57c4ab05b2a1576e0f3bf2f5c40d47b1f",
+      "updated_paths": [
+        "../../../tools/elf_index.py",
+        "../../../tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-001-user-admission-compare-branch-115/MANIFEST.sha256": {
+      "original_sha256": "1971b4f6f1eaf8dd687447cf875f570ef3a7b9d82ef86273198fb3c3b9053fdc",
+      "replay_sha256": "2df4a12aa709600fb3fa54996bc4ace7a3b9e88b3cb89b423be450e44f73d151",
+      "updated_paths": [
+        "../../../tools/elf_index.py",
+        "../../../tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-004-limb-add-family-115/MANIFEST.sha256": {
+      "original_sha256": "d4e1a43d0e3eb7c1b703eaddee4501e3ab60970f70b61ce6d0d98be2870819bd",
+      "replay_sha256": "afaa29473462d350828b43ffc600fabf7ff16f2272caee81fff813302d4e457a",
+      "updated_paths": [
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-004-node115-order-band-source/MANIFEST.sha256": {
+      "original_sha256": "b92193908bb9919975d226701d8bdf6ccdd77a0b9e55b446674387a905396215",
+      "replay_sha256": "6e8343f0b019cc26c29ad3e40d6c750c8c66c8115b326e14258e9c4b2f39d2e0",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-004-signed-bound-kernel-115/MANIFEST.sha256": {
+      "original_sha256": "a84665cfc1b0ba4baf77fbb4eeb21faa1bf5890a91f9ad70b0753dd22f73f806",
+      "replay_sha256": "539486241806c51d6d5a07b49b977d47733a072b445b620190025c46e81991d0",
+      "updated_paths": [
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-004-spot-decimal-115/MANIFEST.sha256": {
+      "original_sha256": "be24565507ce52fda8085c5b1f6cb490f4299630b99617a8b3e32674a37033be",
+      "replay_sha256": "3aed12967e7b5c6a163308982d964162f21bee3f2407b2067e74cbdbb01285d5",
+      "updated_paths": [
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-005-info-request-value-115/MANIFEST.sha256": {
+      "original_sha256": "4a2c96abb960fcc25641059f18c38d55577fad7571d81f93942d556cf39d6be1",
+      "replay_sha256": "fb9d89b9f56ceadf9183f82c40cc6c2ad2452ab518bb2754e298fc32c66ab8c4",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-005-node115-vote-choice-weight-source/MANIFEST.sha256": {
+      "original_sha256": "641195b950407ef4edf0a4a2cb20a30bf3628e59258c753eceb488edf5130938",
+      "replay_sha256": "1c7dc429f26dd0a7bb9a83c4b6f49133f0ce52830e527c6746935255acbc6654",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-006-node115-funding-premium-source/MANIFEST.sha256": {
+      "original_sha256": "b63700e9afb450a71b69b6e369b3d8dca6e3e137e08746e25ee550e7557e74cf",
+      "replay_sha256": "65eb7055e6eb8d8b46d7c540e301abc86059ff765ee98186e4e20aba7ddf58bb",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-006-node115-funding-rate-source/MANIFEST.sha256": {
+      "original_sha256": "a44420d797406b22395808d44eebc6939e20dea2fbf504737b1b24d4b6545f2c",
+      "replay_sha256": "7945bc206e7d49fd85604cf3acba032acb5288615d909cbaf3b790cb9fdc348d",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-006-node115-funding-user-source/MANIFEST.sha256": {
+      "original_sha256": "6ab0544342f1dec45f5a4810c8238684106d37d382323065763a79ae8e0f62ca",
+      "replay_sha256": "6ec53e62a6dcdc98dfab5b72fea68ab83bc10ce323897df7adb444f11738d341",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-006-node115-mid-market-plan/MANIFEST.sha256": {
+      "original_sha256": "b535c5b98bfee751b428b772a42d3e67528d94bff1e001ae9f135245710b5d56",
+      "replay_sha256": "50ba94662845f66cb64ce0c2ac82388380ca319b2a1dc06edad9eb6f42dd851e",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-006-node115-twap-advance-source/MANIFEST.sha256": {
+      "original_sha256": "7852eaf5f9e7529cd72c41e417f42dd851e8d4c67f1c810083470a64329d77c4",
+      "replay_sha256": "0e2a84690d8b9fc6e35323bb8af866c5177e846f2d884fb430a9405f864fee9f",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-006-node115-twap-quantity-source/MANIFEST.sha256": {
+      "original_sha256": "d3fc5d4ce95e7161e40477e904cfe635f190ded67a10654458ae10bbdbeb84ff",
+      "replay_sha256": "0f417985df5b894e18a504679b0ecef79e6dc33f4b0ac7691316228439157f8e",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-007-margin-row-115/MANIFEST.sha256": {
+      "original_sha256": "bf6acec790d9730b3878001ab7dc2d92ce0fc03a79097185b2cf506ec407f057",
+      "replay_sha256": "0762eb873d7d6c81411496e3688dd12075df0ac3a09869d87941a33e1ff01c23",
+      "updated_paths": [
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-007-node115-hip3-record-source/MANIFEST.sha256": {
+      "original_sha256": "45a54d34ba21db1b6326ccec6226f31f38bb29c1a9b7b7f782aa2fc036629aff",
+      "replay_sha256": "044e6a75d0f9476e6a345e82af1495101b723e5c99b86340913293ab4653c401",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-007-node115-leverage-aggregate-source/MANIFEST.sha256": {
+      "original_sha256": "82fea343cf22611f2328d59ea58c2b829f1ab8771def2158837115fdcb7d1a9a",
+      "replay_sha256": "bea58c9241e8f1242ef195b68609899cac2690dbe59edec220476c3fc5e7fb54",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-008-node115-certificate-long-sort/MANIFEST.sha256": {
+      "original_sha256": "9509f368dd52023017f5e3ef0c4436e112fb96e2f1837a6e2b5600d599a9b022",
+      "replay_sha256": "c0c01552373df5ff6889f7dd21061b54f60cb7334d3446baf692720f93cc13bc",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-008-node115-fee-trial-source/MANIFEST.sha256": {
+      "original_sha256": "78ca74e1f036c7db6650bc455e70cf2f4cf8d21094e31511ec21a64d265a93ed",
+      "replay_sha256": "5b0ef5f8c39a677437bd88698162a349ebf5386b5a3e455f3fc81fd1c04b8e77",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-008-node115-peer-address-admission/MANIFEST.sha256": {
+      "original_sha256": "0ff016c7f9a1ce9a6f309ad40266723e63dda015aaa48745af40fa9e7f5cc0c9",
+      "replay_sha256": "e1f6d1a55894868035f2d3b7fe9215a96b31e369b14cd9e64be8c03a75866702",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-link-staking-state-115/MANIFEST.sha256": {
+      "original_sha256": "a68568973a7482de1a61de05984893194fed98ba11d780a1c07fb6f9eca9cc8d",
+      "replay_sha256": "480720808728f7546da5994271d9c46668a4ddd2de9dc576d9f323707bf1e761",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-builder-approval-source/MANIFEST.sha256": {
+      "original_sha256": "086aada0431306f5be6f706bb1aff17f920fd1c40462e9632d3b82fcf1a01bb0",
+      "replay_sha256": "68766ff87e6b6e62cd35be9cab07f0889088d10681d2fa717090ebcb781c815e",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-claim-rewards-source/MANIFEST.sha256": {
+      "original_sha256": "21c376562e2be02cf33d24fec6d45e50ab6d0b7eb0cca790fde7d12186960c89",
+      "replay_sha256": "9da6685735b51130036b64b48830818bc7fc257b498505893fc9e8b79472c90e",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-display-name-state/MANIFEST.sha256": {
+      "original_sha256": "5ec9787a61154edd6c8eb7478d0e574a6f413d420f19a203b4d6265b51316b9e",
+      "replay_sha256": "b2f1d41268145c145d4e5390a8d98ca1dcb8e38d037d1a64aefb5d8e2636d990",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-governance-vote-source/MANIFEST.sha256": {
+      "original_sha256": "b57f31c8ff1fbb6b4a6cb406dac81c446ea0a381654c1e6de57faa9eab4beda1",
+      "replay_sha256": "8bfbf53182d888c5d6ccf6e3c23e9c318fb5312ab07f449c39820db77fda6590",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-link-staking-source/MANIFEST.sha256": {
+      "original_sha256": "d6d4525d6c655859e028cd6f5d20e433f1ec0e3ef5b0baef3df43da971b6536a",
+      "replay_sha256": "e9dd7bca74c361c7ea9d0b69af5fc1d20827c5f71801cd12092c5e56784faecd",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-referral-code-source/MANIFEST.sha256": {
+      "original_sha256": "b99df37a6f451b90187e64cfce7499261198607de796c66ad44c5854df76584e",
+      "replay_sha256": "0b4ae9b661303edb7953e8ea52cdbfef08504baa10555e7c632a8c59643d2aea",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-schedule-cancel-source/MANIFEST.sha256": {
+      "original_sha256": "10858467712152c2aa3462bee1d4431d1b7731de572ccc6947de8ed72fa639c3",
+      "replay_sha256": "e7cdab6d84f4208d023a03ce300ab2b8cc760b345763d92fa1f944ffc138ca2c",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-set-referrer-source/MANIFEST.sha256": {
+      "original_sha256": "d1415801e6e7b0c49f426c0976ed7edccafb74286a6814c9407e36fc17f09b77",
+      "replay_sha256": "4386f1b76ae529c1972417078b6af2c92ea8c8ae13679760902c97ecdce7c79a",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-twap-action-wire/MANIFEST.sha256": {
+      "original_sha256": "751cfb523222b7a64e3f46c4abf32a47d9a15e4c8eb1e155ebe04083f9c831c5",
+      "replay_sha256": "16199fbf512575b4962dcb58bb315b6b61b51d3153243994ef7d1cf86b89bac0",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-010-node115-validator-unregister-source/MANIFEST.sha256": {
+      "original_sha256": "cc4552a127fbec6ce7d5d637f31171c5c65f23c4b00bd4a4e33b7dd8dd66a0ba",
+      "replay_sha256": "89ac6937be3bc76cca0a7c1219ff96eb20015b907b56c36c3bf00f81f28ec7fc",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-011-node115-fee-history-reward-source/MANIFEST.sha256": {
+      "original_sha256": "18b51e141f9bfb2d792453b251c1e4a6ee48d1fa6d8b0ccff7e04e0190d6fff9",
+      "replay_sha256": "abf5f9377635f0d82d7294b7bc3019ad6987664970ec79eccd05c5f8a23814b0",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-011-node115-sstore-warm-source/MANIFEST.sha256": {
+      "original_sha256": "05c865cbac861c3d198653a05143efac30db2937b7c8e5ddfdc9f550ac12bbca",
+      "replay_sha256": "be2dac5fee1e6f26b3183c8dc26205945122cac43c403814ab76f2cecb465226",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-012-cli-config-115/MANIFEST.sha256": {
+      "original_sha256": "fa50f4ec37944cbeb9b725b445f65f566738e6b611b7953e550a871139773702",
+      "replay_sha256": "1a48ebecb9a888699f5c8e993e454263903af520b328d900821d38711328bb8d",
+      "updated_paths": [
+        "tools/fde_extents.py",
+        "tools/elf_index.py"
+      ]
+    },
+    "research/work-items/RE-012-h2-framing-115/MANIFEST.sha256": {
+      "original_sha256": "64917d978182a456230cd871d677dd544682261fb47be71ee57a297c11848055",
+      "replay_sha256": "6a3ecd96120e2a567e99110bbe3f5846a81191e7125753a85445dee101e8254b",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-012-node115-cli-option-registration/MANIFEST.sha256": {
+      "original_sha256": "b7a2703bc4479718fb45e5761929a8be1670282dc2f215eff53002b554a6578d",
+      "replay_sha256": "3436ac763a9d7f6deba71e5da3b88ba283f49ea8993ad43ca296120f78592554",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-012-node115-listener-limit-binding/MANIFEST.sha256": {
+      "original_sha256": "d9263f535a8cd0f4441b2c8ebbaaa44cbc54e03fb8596f03af946e3248a10c88",
+      "replay_sha256": "3a4fb07afadca21e455a198caa301890550074e6d37e5288a25072b11809abd3",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-012-position-integer-115/MANIFEST.sha256": {
+      "original_sha256": "3c39035b0abdac6fa4de0a69b8d247bb6c180343a9b6143c9f0a8fbdca7fb64f",
+      "replay_sha256": "80aeaf4ddfae6fecdf9ef48ee6b97005fe12d5b2f927adb8928dc18438f0ab3b",
+      "updated_paths": [
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-014-raw-threshold-115/MANIFEST.sha256": {
+      "original_sha256": "d93a3d69266d7f7a0c2be563366303650e5d005e1e19a4403e7677f60c85a2fe",
+      "replay_sha256": "14013e2b725354f32de1f86707e319e3d8d9f3435022f81439951ccb27a74755",
+      "updated_paths": [
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-017-node115-action-admission-binding/MANIFEST.sha256": {
+      "original_sha256": "326c9cc97f21af47b1a5496220353a09ac17d37135b62e3190922dc9cad80361",
+      "replay_sha256": "2d56177d827f479474cfc2d265b5b1b9eeee980f1b1cb8134f84da6cdd28cf76",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-017-node115-digest-reference-handoff/MANIFEST.sha256": {
+      "original_sha256": "91535323548bfa1923179acb8386fb40ca878863abeda03bc179e41da86372f7",
+      "replay_sha256": "ef8618033862bd26c86204958fbc94442dd44e828db41db0abb52b6c146b6a88",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    },
+    "research/work-items/RE-017-node115-validator-snapshot-publication/MANIFEST.sha256": {
+      "original_sha256": "e50c22b4a439f131ba45f53d65aefd424d49638cd08dca532ec9f7b2d8ecbf4b",
+      "replay_sha256": "f3a2d4ba7739dc7caa41fdb08b6dbcffb9e986285469702f719c0fd02d1639fd",
+      "updated_paths": [
+        "tools/elf_index.py",
+        "tools/fde_extents.py"
+      ]
+    }
+  }
+}
