@@ -856,3 +856,66 @@ fn owner_target_snapshot_survives_slot_reuse_and_partial_fills() {
     assert_eq!(other.iter().map(|r| r.oid).collect::<Vec<_>>(), [18, 99]);
     assert_eq!(book.total_open_orders(), 0);
 }
+
+#[test]
+fn twap_advances_when_plan_yields_no_slice() {
+    use node115_orderbook::{ActiveTwap, BookKind, TwapEngine, twap_advance};
+
+    let mut sink = NoopOverflowSink;
+    let mut risk = UnboundedRiskOracle::default();
+
+    // Spot book with only 60 of depth at 10_000.
+    let mut spot = Book::new_with_kind(BookKind::Spot);
+    spot.insert_order(order_req(300, user(2), Side::Ask, 10_000, 60, Tif::Gtc, false), &mut risk, &mut sink)
+        .unwrap();
+
+    // TWAP Bid for 100 over 60s: 3 slices, targets 0 / 33 / 66.
+    let mut twap = TwapEngine::new();
+    let now1 = twap_advance::Moment::new(739_000, 100, 0).unwrap();
+    twap.add_twap(
+        ActiveTwap {
+            twap_id: 500,
+            user: user(4),
+            side: Side::Bid,
+            reduce_only: false,
+            randomize: false,
+            tick: 10,
+        },
+        Sz(100),
+        60.0,
+        now1,
+    );
+
+    // Slice 1 fills only 60 (thin book): filled (60) now exceeds the
+    // slice-2 target (33), so the next plan yields no slice.
+    let exec1 = twap
+        .execute_slice(user(4), 500, 501, now1, 1_700_000_000_000, Some(Px(9_900)), &mut spot, &mut risk, &mut sink)
+        .unwrap();
+    assert_eq!(exec1.slice_sz, Sz(100));
+    assert_eq!(exec1.filled_sz, Sz(60));
+    assert!(!exec1.finished);
+
+    // Fresh Ask 40 @ 10_000 arrives between slices.
+    spot.insert_order(order_req(301, user(2), Side::Ask, 10_000, 40, Tif::Gtc, false), &mut risk, &mut sink)
+        .unwrap();
+
+    // Slice 2: no slice is planned, but the TWAP must still advance
+    // (counter 1 -> 2) instead of stalling with no execution ever again.
+    let now2 = twap_advance::Moment::new(739_000, 130, 0).unwrap();
+    assert!(twap
+        .execute_slice(user(4), 500, 502, now2, 1_700_000_030_000, Some(Px(9_900)), &mut spot, &mut risk, &mut sink)
+        .is_none());
+    let order = twap.tracker.users.get(&user(4)).and_then(|m| m.get(&500)).unwrap();
+    assert_eq!(order.counter, 2);
+
+    // Slice 3: target 66 >= filled 60, so the remaining 40 executes and
+    // the TWAP finishes.
+    let now3 = twap_advance::Moment::new(739_000, 160, 0).unwrap();
+    let exec3 = twap
+        .execute_slice(user(4), 500, 503, now3, 1_700_000_060_000, Some(Px(9_900)), &mut spot, &mut risk, &mut sink)
+        .unwrap();
+    assert_eq!(exec3.slice_sz, Sz(40));
+    assert_eq!(exec3.filled_sz, Sz(40));
+    assert!(exec3.finished);
+    assert!(twap.tracker.users.get(&user(4)).is_none());
+}
