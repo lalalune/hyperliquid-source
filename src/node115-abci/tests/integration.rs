@@ -998,3 +998,59 @@ fn first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard(
     assert_eq!(report.engine_report.height, 10_000);
     assert_eq!(report.engine_report.round, 501);
 }
+
+#[test]
+fn invalid_vote_rejects_block_before_state_or_vote_mutation() {
+    use node115_abci::checkpoint_replay_fixture::BlockAdmissionError;
+    let dir = unique_tmp("invalid-vote-preflight");
+    fs::create_dir_all(dir.join("9999")).unwrap();
+    fs::write(dir.join("9999/CHECKPOINT_COMPLETE"), b"").unwrap();
+    let restored = restore_checkpoint(&dir, 9999, 9999, 500, 4).unwrap();
+    let mut engine = AbciEngine::new(AbciState::new(restored, 0, None));
+    let (support, registry, ctx) = sample_support_and_registry();
+    let valid = ExternalDigestVote { action_tag: ACTION_TAG_ABCI_DIGEST_VOTE, height: 100,
+        digest: [1; 32], voter_32: Some(([0x11; 32], true)), voter_20: None };
+    let invalid = ExternalDigestVote { action_tag: 0, ..valid.clone() };
+    let block = EngineBlock { prev_round: 500, new_round: 501, expected_loader_seq: 5,
+        expected_copied_round: 500, external_votes: vec![valid, invalid],
+        timer_eligible_heights: vec![], synthetic_local_root: None };
+    let result = engine.apply_block(&block, &support, &registry, ctx, |_, _| 0);
+    assert!(matches!(result, Err(BlockAdmissionError::InvalidActionTag { tag: 0 })));
+    assert_eq!(engine.state.height(), 9999);
+    assert_eq!(engine.state.round(), 500);
+    assert!(engine.tracker.snapshot.is_empty());
+    let events = std::cell::RefCell::new(Vec::new());
+    let input = node115_abci::engine::ApplyBlockPipelineInput {
+        block: &block, state_time: (10, 20), block_parent_time: (10, 20),
+        header_actions: 1, payload_actions: 1,
+        feature_version: node115_abci::state::REQUIRED_FEATURE_VERSION, prune_watermark: None,
+    };
+    let result = engine.apply_block_pipeline(&input, &support, &registry, ctx,
+        |_| events.borrow_mut().push("begin"), |_| events.borrow_mut().push("action"),
+        |_| events.borrow_mut().push("end"), |_, _| 0);
+    assert!(matches!(result, Err(node115_abci::engine::ApplyBlockPipelineError::Admission(BlockAdmissionError::InvalidActionTag { tag: 0 }))));
+    assert!(events.borrow().is_empty(), "rejected inputs must not call execution hooks");
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn checkpoint_metadata_rejects_non_integer_height_and_round() {
+    use node115_abci::lt_hash::LtHashes;
+    use node115_abci::state::{AbciCheckpointBundle, CheckpointBundleError};
+
+    let dir = unique_tmp("ckpt-invalid-json-number");
+    let bundle = AbciCheckpointBundle { height: 7, round: 1, hardfork_version: 115,
+        hardfork_height: None, lt_hashes: LtHashes::new() };
+    bundle.save_to_checkpoint_dir(&dir).unwrap();
+    let meta = dir.join("abci_state_meta.json");
+    for (value, field) in [
+        ("{\"height\":7.5,\"round\":1,\"hardfork_version\":115,\"hardfork_height\":null}", "height"),
+        ("{\"height\":7,\"round\":1e2,\"hardfork_version\":115,\"hardfork_height\":null}", "round"),
+        ("{\"height\":7,\"round\":1,\"hardfork_version\":115,\"hardfork_height\":nulltrue}", "hardfork_height"),
+    ] {
+        fs::write(&meta, value).unwrap();
+        assert!(matches!(AbciCheckpointBundle::load_from_checkpoint_dir(&dir, 115),
+            Err(CheckpointBundleError::CorruptPayload(name)) if name == field));
+    }
+    fs::remove_dir_all(&dir).unwrap();
+}
