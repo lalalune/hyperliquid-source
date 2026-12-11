@@ -247,3 +247,28 @@ impl LtHashes {
         )
     }
 }
+
+impl LtHashes {
+    /// Remove the materialized native account read at the selected checkpoint
+    /// deletion site. A missing row bypasses both the hash and the erase.
+    /// Returns whether the caller should issue the ordinary database erase.
+    /// Database errors and native error-object cleanup are outside this API.
+    pub fn remove_checkpoint_account(
+        &mut self,
+        address: &[u8; 20],
+        previous: Option<&[u8; 72]>,
+    ) -> bool {
+        let Some(account) = previous else { return false };
+        // The carrier is balance (little-endian), code hash, nonce (little-endian).
+        // The element uses balance, nonce, code hash after the address.
+        let mut element = [0; 92];
+        element[..20].copy_from_slice(address);
+        element[20..52].copy_from_slice(&account[..32]);
+        element[20..52].reverse();
+        element[52..60].copy_from_slice(&account[64..72]);
+        element[52..60].reverse();
+        element[60..].copy_from_slice(&account[32..64]);
+        self.accounts_hash.mix_out(&element);
+        true
+    }
+}
