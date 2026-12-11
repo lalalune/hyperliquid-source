@@ -1,0 +1,199 @@
+{
+  "bytes": 1097,
+  "command": [
+    "rustc",
+    "+1.95.0",
+    "rust-src-1.95.0/rust-src/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins/src/lib.rs",
+    "--edition=2024",
+    "--target=x86_64-unknown-linux-gnu",
+    "--crate-name=compiler_builtins",
+    "--crate-type=rlib",
+    "--cfg",
+    "feature=\"compiler-builtins\"",
+    "--cfg",
+    "arch_enabled",
+    "--cfg",
+    "intrinsics_enabled",
+    "--cfg",
+    "f16_enabled",
+    "--cfg",
+    "f128_enabled",
+    "--cfg",
+    "feature=\"mem\"",
+    "--cfg",
+    "optimizations_enabled",
+    "--cfg",
+    "feature=\"unstable-intrinsics\"",
+    "--cfg",
+    "feature=\"mem-unaligned\"",
+    "-Copt-level=3",
+    "-Cdebuginfo=2",
+    "-Ccodegen-units=256",
+    "-Zunstable-options",
+    "-Cforce-frame-pointers=non-leaf",
+    "--cap-lints",
+    "allow",
+    "--emit=link",
+    "--remap-path-prefix",
+    "<scratch>=/fallback-build",
+    "-o",
+    "libbuiltins.rlib"
+  ],
+  "compiler": [
+    "rustc 1.95.0 (59807616e 2026-04-14)",
+    "binary: rustc",
+    "commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860",
+    "commit-date: 2026-04-14",
+    "host: x86_64-unknown-linux-gnu",
+    "release: 1.95.0",
+    "LLVM version: 22.1.2"
+  ],
+  "constants": {
+    ".LCPI0_0": {
+      "bytes": "000000000000e043",
+      "size": 8,
+      "source_section": ".rodata.cst8",
+      "source_section_offset": 0,
+      "target_va": "0x459360"
+    },
+    ".LCPI0_1": {
+      "bytes": "0000000000006003",
+      "size": 8,
+      "source_section": ".rodata.cst8",
+      "source_section_offset": 8,
+      "target_va": "0x4598e8"
+    },
+    ".LCPI0_2": {
+      "bytes": "000000000000e07f",
+      "size": 8,
+      "source_section": ".rodata.cst8",
+      "source_section_offset": 16,
+      "target_va": "0x4595a8"
+    },
+    ".LCPI0_3": {
+      "bytes": "000000000000e0c3",
+      "size": 8,
+      "source_section": ".rodata.cst8",
+      "source_section_offset": 24,
+      "target_va": "0x459808"
+    },
+    ".LCPI0_4": {
+      "bytes": "00000000000000800000000000000080",
+      "size": 16,
+      "source_section": ".rodata.cst16",
+      "source_section_offset": 0,
+      "target_va": "0x4559c0"
+    },
+    ".LCPI0_5": {
+      "bytes": "00000000000010000000000000001000",
+      "size": 16,
+      "source_section": ".rodata.cst16",
+      "source_section_offset": 16,
+      "target_va": "0x450e70"
+    }
+  },
+  "controls": {
+    "opcode_change_rejected": true,
+    "wrong_constant_rejected": true
+  },
+  "end": "0x63f0679",
+  "environment": {
+    "RUSTC_BOOTSTRAP": "1"
+  },
+  "member": "libbuiltins.compiler_builtins.5aa07713e0ae9bfc-cgu.006.rcgu.o",
+  "placed_equal_bytes": 1097,
+  "placed_sha256": "ae0cab7ee1c4961b1f732a5ec1e26857cd41dd1aa9057bd701db62f371ae8b01",
+  "raw_equal_bytes": 1049,
+  "relocations": [
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 32,
+      "source_symbol": ".LCPI0_0",
+      "target_va": "0x459360"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 98,
+      "source_symbol": ".LCPI0_0",
+      "target_va": "0x459360"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 179,
+      "source_symbol": ".LCPI0_0",
+      "target_va": "0x459360"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 716,
+      "source_symbol": ".LCPI0_2",
+      "target_va": "0x4595a8"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 769,
+      "source_symbol": ".LCPI0_0",
+      "target_va": "0x459360"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 851,
+      "source_symbol": ".LCPI0_1",
+      "target_va": "0x4598e8"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 874,
+      "source_symbol": ".LCPI0_1",
+      "target_va": "0x4598e8"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 928,
+      "source_symbol": ".LCPI0_1",
+      "target_va": "0x4598e8"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 944,
+      "source_symbol": ".LCPI0_1",
+      "target_va": "0x4598e8"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 1036,
+      "source_symbol": ".LCPI0_3",
+      "target_va": "0x459808"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 1060,
+      "source_symbol": ".LCPI0_4",
+      "target_va": "0x4559c0"
+    },
+    {
+      "addend": -4,
+      "kind": 2,
+      "offset": 1068,
+      "source_symbol": ".LCPI0_5",
+      "target_va": "0x450e70"
+    }
+  ],
+  "source_archive_sha256": "67b09138c8db96afc4bbfc69ea771ac9a091fd777698acb43f6dfd9fb7dea363",
+  "source_body_sha256": "4039abc55abf23dc830fd61cbccddafaeccbb4d60b73cd7f60162cd1946a260d",
+  "source_hex": "415741565366490f7ec04c89c148c1e9344c89c081e1ff070000752bf20f101d00000000f20f59d866480f7ed84889c148c1e93481e1ff0700008d51c185c9b9000800000f45ca66490f7ec94c89cf48c1ef344c89ca81e7ff070000752df20f101d00000000f20f59d966480f7eda4889d648c1ee3481e6ff070000448d56c185f6bf00080000410f45fa66490f7ed34c89db48c1eb344d89da81e3ff070000740d81f9fe0700007e3ee947030000f20f101d00000000f20f59da66490f7eda4c89d648c1ee3481e6ff070000448d76c185f6bb00080000410f45de81f9fe0700000f8f0e03000081ffff0700000f8d020300008db3ccfbffff81fbfe0700007e1981fecb0300000f84f0020000f20f59c1660f28d0e9e302000049befeffffffffff1f0049bfffffffffffff0f004801d24c21f84c21f24d8d3c464983c702498d04164883c0024d01d24d21f24d01f24983c20249f7e7448d34394181c698f7ffff89f14429f17e1583f940731a4c89d748d3e7f6d949d3eae98200000075474c89d74531d2eb7b81c38cfbffff89ce83c6c0745d83f97f7751f6d94989d689cf49d3e689f148d3e84c09f04989c689f949d3e631ff4d85f6400f95c789f148d3ea4809f8eb2b89cef7de83fe3f77284c89d748d3e731db4885ff0f95c389f149d3ea4909da4c89d7eb12b80100000031d231ff89deeb0bbf010000004531d24489f64d85db0f98c331c94d31c1410f99c34430db740f49c1e93f4801c74911d24589c8eb414839f84c19d24531d24829f8410f95c24531c04d85c9410f98c04889c748f7df4901d249f7da4885d24c0f49d2480f49f84488d9440f48c14d85d20f846f010000ba7f000000490fbdd24883f23f8d42ff89c149d3e2b10128d14989f949d3e94d09d189c148d3e731c04885ff0f95c04889c74c09cf29d683c6414584c074344889f948f7d9b001f2480f2ac181fec4fbffff7c3181feff0300000f8e96000000f20f59050000000081c601fcffffe9e700000031c04889f9f2480f2ac181fec4fbffff7dcf81fec3fbffff757b84c00f850b010000f20f100d00000000660f2ec875060f8b0f0100004889f948c1e13574354889f948d1e983e7014809cf48b900000000000000404809f94889ca48f7da84c0480f44d10f57c0f2480f2ac2f20f58c0f20f5cc1f20f590500000000be8cffffffeb6481fe01fcffff7f5cf20f590500000000eb4c31c9f7c7ff0300000f95c1c1e10a4881e700fcffff4809cf4889f948f7d984c0480f44cf0f57c0f2480f2ac1f20f59050000000081fe38f8ffff7710f20f59050000000081c692070000eb0681c6c903000081c6ff03000048c1e63466480f6ed6f20f59d0eb274885ff741a480fbdc74883f03f8d48ff4885c0744a48d3e729cee9acfefffff20f59c1f20f58d0660f28c25b415e415fc3f20f100d00000000660f2ec80f85f7feffff0f8af1feffff660f540500000000660f5605000000005b415e415fc34889f848d1e883e7014809c729cee959feffff",
+  "start": "0x63f0230",
+  "symbol": "_RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

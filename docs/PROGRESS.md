@@ -42,7 +42,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 | Target | Dependency | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | --- | ---: | ---: | ---: |
-| node115 | compiler-builtins | 2,769/2,874 (96.35%) | 5/13 (38.46%) | 13/13 (100.00%) |
+| node115 | compiler-builtins | 2,900/2,900 (100.00%) | 16/16 (100.00%) | 16/16 (100.00%) |
 | node115 | native-libraries | 6,598,686/7,056,334 (93.51%) | 652/9,346 (6.98%) | 9,346/9,346 (100.00%) |
 | node115 | rust-alloc | 1,716,804/1,833,480 (93.64%) | 37/3,300 (1.12%) | 3,300/3,300 (100.00%) |
 | node115 | rust-core | 2,565,994/2,658,123 (96.53%) | 204/3,098 (6.58%) | 3,098/3,098 (100.00%) |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 22,324,648/83,719,936 bytes (26.66587%). Raw-equal positions: 20,566,958/83,719,936 (24.56638%). Whole ELF reproduced: no.
+Compared .text: 22,324,674/83,719,936 bytes (26.66590%). Raw-equal positions: 20,567,089/83,719,936 (24.56654%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 58,113 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -81,17 +81,17 @@ Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a comp
 | [rustc 1.95.0 _RNvXs18_NtCslNYArtu3iFV_5alloc6stringNtB6_5DrainNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop](../research/work-items/RE-002-node115-std-census/census.json) | `0x141e6e0..0x141e742` | published-artifact | 94/98 (95.92%) |
 | [rustc 1.95.0 _RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt](../research/work-items/RE-002-node115-std-census/census.json) | `0x141ed40..0x141ed79` | published-artifact | 45/57 (78.95%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
-| [rustc 1.95.0 _RNvNtNtNtNtNtCs6IbZLaMqzNS_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-std-census/census.json) | `0x63f0230..0x63f0679` | published-artifact | 1,049/1,097 (95.62%) |
-| [rustc 1.95.0 _RNvNvNtNtNtNtNtCs6IbZLaMqzNS_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer](../research/work-items/RE-002-node115-std-census/census.json) | `0x63f06a0..0x63f0711` | published-artifact | 91/113 (80.53%) |
+| [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
+| [Rust 1.95.0 _RNvNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma3fma11initializer](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json) | `0x63f06a0..0x63f0711` | placed Rust sysroot source build | 113/113 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __udivti3](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63efec0..0x63eff7e` | licensed-source build | 190/190 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __umodti3](../research/work-items/RE-002-node115-umodti3-source-build/build-results.json) | `0x63efd70..0x63efe35` | licensed-source build | 197/197 (100.00%) |
-| [rustc 1.95.0 _RNvNtNtNtCs6IbZLaMqzNS_17compiler_builtins4math9libm_math4ceil4ceil](../research/work-items/RE-002-node115-std-census/census.json) | `0x63f08e0..0x63f0957` | published-artifact | 111/119 (93.28%) |
-| [rustc 1.95.0 _RNvNtNtNtCs6IbZLaMqzNS_17compiler_builtins4math9libm_math5floor5floor](../research/work-items/RE-002-node115-std-census/census.json) | `0x63effe0..0x63f0074` | published-artifact | 144/148 (97.30%) |
-| [rustc 1.95.0 _RNvNtNtNtCs6IbZLaMqzNS_17compiler_builtins4math9libm_math5round5round](../research/work-items/RE-002-node115-std-census/census.json) | `0x63efe40..0x63efeb1` | published-artifact | 105/113 (92.92%) |
-| [rustc 1.95.0 _RNvNtNtNtNtNtCs6IbZLaMqzNS_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features](../research/work-items/RE-002-node115-std-census/census.json) | `0x63f0730..0x63f08d9` | published-artifact | 421/425 (99.06%) |
+| [Rust 1.95.0 _RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4ceil4ceil](../research/work-items/RE-002-node115-compiler-builtins-arithmetic-link/comparison.json) | `0x63f08e0..0x63f0957` | placed Rust sysroot source build | 119/119 (100.00%) |
+| [Rust 1.95.0 _RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5floor5floor](../research/work-items/RE-002-node115-compiler-builtins-arithmetic-link/comparison.json) | `0x63effe0..0x63f0074` | placed Rust sysroot source build | 148/148 (100.00%) |
+| [Rust 1.95.0 _RNvNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math5round5round](../research/work-items/RE-002-node115-compiler-builtins-arithmetic-link/comparison.json) | `0x63efe40..0x63efeb1` | placed Rust sysroot source build | 113/113 (100.00%) |
+| [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x866detect17load_x86_features](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json) | `0x63f0730..0x63f08d9` | placed Rust sysroot source build | 425/425 (100.00%) |
 | [Rust 1.95.0 compiler-builtins libm::trunc](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63eff80..0x63effd5` | licensed-source build | 85/85 (100.00%) |
-| [Rust 1.95.0 compiler-builtins __powidf2](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0080..0x63f00c6` | licensed-source build | 62/70 (88.57%) |
-| [rustc 1.95.0 _RNvNtNtCs6IbZLaMqzNS_17compiler_builtins4math17full_availability3fma](../research/work-items/RE-002-node115-std-census/census.json) | `0x63f0210..0x63f0221` | published-artifact | 14/17 (82.35%) |
+| [Rust 1.95.0 __powidf2](../research/work-items/RE-002-node115-compiler-builtins-arithmetic-link/comparison.json) | `0x63f0080..0x63f00c6` | placed Rust sysroot source build | 70/70 (100.00%) |
+| [Rust 1.95.0 _RNvNtNtCs7Mp4AFc2blE_17compiler_builtins4math17full_availability3fma](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json) | `0x63f0210..0x63f0221` | placed Rust sysroot source build | 17/17 (100.00%) |
 | [rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter19pad_formatted_parts](../research/work-items/RE-002-node115-std-census/census.json) | `0x167eed0..0x167f12a` | published-artifact | 594/602 (98.67%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float29float_to_decimal_common_exactdEB6_](../research/work-items/RE-002-node115-std-census/census.json) | `0x167bc20..0x167c039` | published-artifact | 979/1,049 (93.33%) |
 | [rustc 1.95.0 _RINvNtNtCsgEmfK2I1SDS_4core3fmt5float32float_to_decimal_common_shortestdEB6_](../research/work-items/RE-002-node115-std-census/census.json) | `0x167c040..0x167c35e` | published-artifact | 748/798 (93.73%) |
@@ -58188,5 +58188,8 @@ Of 135,313 node #115 unwind-index entries, 58,110 start at the address of a comp
 | [Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x51d10a0..0x51d10ca` | first-party rebuild | 34/42 (80.95%) |
 | [NodeIp::serialize (.text._ZN24hl_node115_fp_wst_w1_lib1_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_fp_wst_w1_lib..NodeIp$GT$9serialize17ha0cb75d66b3f2707E)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x5a2fa70..0x5a2fb04` | first-party rebuild | 132/148 (89.19%) |
 | [Side::fmt (.text._ZN67_$LT$hl_node115_fp_wst_w1_lib..Side$u20$as$u20$core..fmt..Debug$GT$3fmt17h691a3672881c048aE)](../research/work-items/RE-001-node115-first-party-ws-thinlto-wave1-census/windows.json) | `0x5a8a5e0..0x5a8a60a` | first-party rebuild | 34/42 (80.95%) |
+| [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_with_fma](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json) | `0x63f0680..0x63f0686` | placed Rust sysroot source build | 6/6 (100.00%) |
+| [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma13fma_with_fma4](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json) | `0x63f0690..0x63f0697` | placed Rust sysroot source build | 7/7 (100.00%) |
+| [Rust 1.95.0 _RNvNtNtNtCsgEmfK2I1SDS_4core9core_arch3x865xsave7__xgetbv](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/comparison.json) | `0x63f0720..0x63f072d` | placed Rust sysroot source build | 13/13 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
