@@ -310,6 +310,18 @@ def _hash_long(data, secret):
 
 # --- One-shot reference: written from the published xxh3.h formulas. ---
 
+def _init_custom_secret(secret, seed):
+    """XXH3_initCustomSecret: word 2i += seed, word 2i+1 -= seed."""
+    seed &= M64
+    out = bytearray(SECRET_LEN)
+    for i in range(SECRET_LEN // 16):
+        struct.pack_into("<Q", out, 16 * i,
+                         (_u64(secret, 16 * i) + seed) & M64)
+        struct.pack_into("<Q", out, 16 * i + 8,
+                         (_u64(secret, 16 * i + 8) - seed) & M64)
+    return bytes(out)
+
+
 def ref_oneshot(data, secret=KSECRET, seed=0):
     """Independent one-shot XXH3_64bits reference (all lengths)."""
     n = len(data)
@@ -359,6 +371,11 @@ def ref_oneshot(data, secret=KSECRET, seed=0):
                                         16 * (i - 8) + 19], seed)) & M64
         acc = (acc + _mix16b(data[n - 16:n], secret[119:135], seed)) & M64
         return _xxh3_avalanche(acc)
+    if seed:
+        # Long inputs hash with the seed-derived custom secret
+        # (XXH3_initCustomSecret); the default secret alone ignores
+        # the seed.
+        secret = _init_custom_secret(secret, seed)
     return _hash_long(data, secret)
 
 
