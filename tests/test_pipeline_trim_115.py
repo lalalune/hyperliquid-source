@@ -71,6 +71,12 @@ def test_pipeline():
           False)
     check("flag set tails direct", final, "tail-direct")
     check("flag set still trims", trimmed, 2)
+    # The flag at arg2 + 0x193 is one byte: 256 reads as flag 0 and
+    # takes the 0x5f6d700 path, while 257 reads as flag 1.
+    trimmed, seq, final = pipeline_prologue(3, groups, 256, steps=[])
+    check("flag 256 is byte 0", final, "via-0x5f6d700")
+    trimmed, seq, final = pipeline_prologue(3, groups, 257, steps=[])
+    check("flag 257 is byte 1", final, "tail-direct")
     trimmed, seq, final = pipeline_prologue(2, [E, E], 0, steps=[])
     check("all-empty pipeline trims to zero", trimmed, 0)
     check("all-empty 0x5f9c7b0 arg is zero",
