@@ -15,6 +15,8 @@ use std::collections::BTreeMap;
 pub mod file_inventory;
 
 use std::fs::{self, File};
+pub mod current;
+
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
