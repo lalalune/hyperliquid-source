@@ -46,6 +46,13 @@ pub fn validate_reward_percentiles(percentiles: &[f64]) -> Result<(), FeeHistory
             return Err(FeeHistoryError::InvalidRewardPercentiles);
         }
     }
+    // The adjacent-pair check never bounds the final element (or a lone
+    // percentile), so reject a trailing value above 100.0 or NaN here.
+    if let Some(&last) = percentiles.last() {
+        if !(last <= 100.0) {
+            return Err(FeeHistoryError::InvalidRewardPercentiles);
+        }
+    }
     Ok(())
 }
 
