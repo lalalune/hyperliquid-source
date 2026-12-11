@@ -144,3 +144,12 @@ def test_flush_heap_build_outputs_dispose_sized():
                         build=lambda text: (text, 3))
     assert ("dispose_string", "outB", "sized", 4) in ops
     assert ("dispose_string", "outA", "sized", 4) in ops
+
+
+def test_tail_counter_zero_wraps_as_dword():
+    # 0x5d53144: subl $0x1,0x1444(%rbp); the packet records the tail
+    # arithmetic as a wrapping subtract of 1, and no invariant in the
+    # packet or its sole caller excludes a zero dword here.
+    ops, state = flush([], [], {}, {}, MOD, None, 0, 0)
+    assert state["tail_counter"] == 0xFFFFFFFF
+    assert ("tail_count", 0xFFFFFFFF) in ops
