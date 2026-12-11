@@ -46,6 +46,8 @@ pointer there, so the model refuses rather than inventing a result.
 
 SENTINELS = {0x70: 0x5D2EFC0, 0x78: 0x5D2EF10, 0x98: 0x5D2F070}
 
+MASK64 = (1 << 64) - 1
+
 MAX_NODES = 5
 
 
@@ -69,7 +71,11 @@ def run_getter(outer, slot_offset, out):
     for i in range(MAX_NODES):
         if node is None:
             raise ValueError("chain exhausted before the walk resolved")
-        slot_id = node["slot_id"]
+        # The slot is the qword at vtable + SLOT, so compare it
+        # at 64-bit width: a slot value differing from the
+        # sentinel only above bit 63 is the same qword and the
+        # walk continues instead of invoking this node.
+        slot_id = node["slot_id"] & MASK64
         if i == MAX_NODES - 1 or slot_id != prev:
             out[0] = node["handler"](node)
             return 1

@@ -48,6 +48,25 @@ def test_head_slot_differs_from_sentinel_invoked_immediately():
     assert run(node(0x1111, "first")) == (1, "first")
 
 
+def test_head_slot_compared_at_qword_width():
+    # The slot is the qword at vtable + SLOT: a head slot value
+    # differing from the sentinel only above bit 63 is the same
+    # qword, so the walk continues to the second node instead of
+    # invoking the head.
+    head = chain([SENT + 2 ** 64, 0x2222], ["default", "second"])
+    assert run(head) == (1, "second")
+    head = chain([SENT - 2 ** 64, 0x2222], ["default", "second"])
+    assert run(head) == (1, "second")
+
+
+def test_later_slot_compared_at_qword_width():
+    # Same qword-width compare against prev on later nodes: the
+    # second node's slot equals the sentinel as a qword, so the
+    # third node is the first differing slot.
+    head = chain([SENT, SENT + 2 ** 64, 0x3333], ["a", "b", "third"])
+    assert run(head) == (1, "third")
+
+
 def test_differ_at_second_node():
     head = chain([SENT, 0x2222], ["default", "second"])
     assert run(head) == (1, "second")
