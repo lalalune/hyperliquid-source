@@ -25,8 +25,12 @@ def test_files(start):
         raise ValueError('test start directory does not exist: ' + str(start))
     if any(start.rglob('__init__.py')):
         raise ValueError('isolated discovery requires a flat test directory, without packages')
+    # VALID_MODULE admits uppercase stems, but fnmatch.fnmatch applies
+    # os.path.normcase, so 'test*.py' silently omits Test_*.py on POSIX
+    # while including it on Windows. Match the stem case explicitly.
     matching = [p for p in start.rglob('*.py') if p.is_file()
-                and VALID_MODULE.match(p.name) and fnmatch.fnmatch(p.name, 'test*.py')]
+                and VALID_MODULE.match(p.name)
+                and fnmatch.fnmatchcase(p.name, '[Tt][Ee][Ss][Tt]*.py')]
     if any(p.parent != start for p in matching):
         raise ValueError('isolated discovery requires a flat test directory, without nested tests')
     return sorted(matching)
