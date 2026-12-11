@@ -66,7 +66,7 @@ class Entry:
 
     def __init__(self, key, flag=1):
         self.key = key & MASK64
-        self.flag = flag
+        self.flag = flag & 0xFF
 
 
 class Chunk:
