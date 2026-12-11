@@ -109,6 +109,49 @@ impl DbHome {
         prepare_first_copy(selected_checkpoint_dir, &self.root)
     }
 
+    /// Prepare the second mode-1 copy after the historical tree was restored to the live home.
+    /// A typed marker resolving to a regular file skips the source and destination checks.
+    /// An unmarked backup with an existing destination returns AlreadyExists.
+    pub fn prepare_checkpoint_backup(
+        &self,
+        selected: &CheckpointCandidate,
+    ) -> io::Result<Option<Command>> {
+        let checkpoint = self.checkpoint_dir_for_height(selected.height);
+        let marker =
+            crate::rocks_db::RocksDbShard::EvmState.checkpoint_complete_marker_path(&checkpoint);
+        if marker.is_file() {
+            return Ok(None);
+        }
+
+        let mut source = selected.path.as_os_str().to_os_string();
+        source.push("/EvmState");
+        if !Path::new(&source).is_dir() {
+            return Err(io::Error::new(
+                io::ErrorKind::NotADirectory,
+                "checkpoint EvmState directory unavailable",
+            ));
+        }
+        let destination = checkpoint.join(EVM_STATE_SUBDIR);
+        match fs::symlink_metadata(&destination) {
+            Ok(_) => {
+                return Err(io::Error::new(
+                    io::ErrorKind::AlreadyExists,
+                    format!(
+                        "checkpoint backup destination already exists: {}",
+                        destination.display()
+                    ),
+                ));
+            }
+            Err(error) if error.kind() == io::ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+
+        fs::create_dir_all(&checkpoint)?;
+        let mut command = Command::new("cp");
+        command.arg("-al").arg(source).arg(destination);
+        Ok(Some(command))
+    }
+
     /// Exact 3-stage latest-checkpoint loader proven in `db/src/db_home.rs:21:24`
     /// (`0x4468e30`, `0x25d3f20`, `0x59ffa30`):
     /// 1. Verifies `<db_home>/checkpoint` exists (`"checkpoint outer dir does not exist ..."`).
