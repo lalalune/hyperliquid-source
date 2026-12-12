@@ -21,8 +21,8 @@ url = SimpleNamespace(**runpy.run_path(str(SCRIPT)))
 db, uw, require, digest = url.db, url.uw, url.require, url.digest
 LOCK = "c3a339d772f306d0524831ee074013ea41177887c8617b071768171f6d6ee2ad"
 REGISTRY = "07decb72f19adee67f368bf07084a911ce540a25025674ee896e9ec1d64d9e02"
-IO = "3e231f0d3efdf2ec1a43102f536b1ff3a2c6f13dff81c2be9dc0bb3e88366ca2"
-DIGITS = "0fc327267814e893f09872deb250dac6bc9af185bf69ae70f73bbb357746b401"
+IO = "d4428bd461b7bc97935b774c827a9c3c514f72ee4f169cb62e4f2581e42b5ce4"
+DIGITS = "688ddfc0e1f40c990113c06f07989764b543db9f5aaf36acff0ea0c20c632f24"
 ARCHIVES = {
     "tokio-util": ("0.7.11", "9cf6b47b3771c49ac75ad09a6162f53ad4b8088b76ac60e8ec1455b31a189fe1"),
     "bytes": ("1.11.1", "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"),

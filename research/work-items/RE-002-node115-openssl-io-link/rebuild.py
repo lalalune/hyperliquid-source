@@ -19,8 +19,8 @@ drop = SimpleNamespace(**runpy.run_path(str(PRIOR / "rebuild.py")))
 ssl = drop.previous
 uw, db, url, digest, require = ssl.uw, ssl.db, ssl.url, ssl.digest, ssl.require
 DROP = "75c8cc4ed7ccfad435ff03b935a3ee4b0f08dfe7127aa88aabeaafd7fa19630e"
-TRACE = "64f9a84e7c11f523d1d0cfa54a324c0a8a0e5d658ee6685761b60d2d2a58fa12"
-DIGITS = "0fc327267814e893f09872deb250dac6bc9af185bf69ae70f73bbb357746b401"
+TRACE = "b7e5218d1179f4869529023372c5e04713f272a3267292b6e64969caf3dd70a5"
+DIGITS = "688ddfc0e1f40c990113c06f07989764b543db9f5aaf36acff0ea0c20c632f24"
 START = 0x5d00970
 
 
