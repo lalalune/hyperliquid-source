@@ -1,0 +1,71 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+3.14.8 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+155cee5df4bcddae38c3948b17ba17ead1ed02f19f5b93f3b72230eea40a92b1  work/main8266-registry.json
+Initial worker source placements and alternatives
+ --> ['0x64ecbe8', '0x64ecc40', '0x5cdea10', '0x64ecc38']
+winner 3416 -1064 from tbss start 568
+Initial output prior to cross-checking std::thread TLS
+c05df8cfde50ec49d135e6704e452504ec2bfec64eb12430cfff330a900a6191 linked-code.bin
+a9b6db6306ea5587791b74185b878caaab716134f5b8272dde1b087433cdecc5 linked-text.bin
+1049712942c607eba8761b2f4928e4aa756266aa85c97d54f6c001912720dac0 linked-comparison.json
+c05df8cfde50ec49d135e6704e452504ec2bfec64eb12430cfff330a900a6191 linked-code.bin
+a9b6db6306ea5587791b74185b878caaab716134f5b8272dde1b087433cdecc5 linked-text.bin
+1049712942c607eba8761b2f4928e4aa756266aa85c97d54f6c001912720dac0 linked-comparison.json
+Final static comparison using original discovery objects then independent runtime and context builds
+c05df8cfde50ec49d135e6704e452504ec2bfec64eb12430cfff330a900a6191 linked-code.bin
+a9b6db6306ea5587791b74185b878caaab716134f5b8272dde1b087433cdecc5 linked-text.bin
+8ddda01c8648860b5a2828b642e6072eb2a37ca1aaa91b7e4460519976f42341 linked-comparison.json
+c05df8cfde50ec49d135e6704e452504ec2bfec64eb12430cfff330a900a6191 linked-code.bin
+a9b6db6306ea5587791b74185b878caaab716134f5b8272dde1b087433cdecc5 linked-text.bin
+8ddda01c8648860b5a2828b642e6072eb2a37ca1aaa91b7e4460519976f42341 linked-comparison.json
+Cross-check against e4b1cfe127f3fee788311e299ebbef18ffa5d767
+fde4cee47fdad1a03cab1bb48c10b23db2628fed8bf278a03b52e73f69008b84  work/now-registry.json
+rows 25 11156 bytes 8 new
+node115-tokio-worker-5ce9aa0 new 727 rust-core
+node115-vendor-5ce9d80 upgrade 87 vendored-crates
+node115-w2-thinlto-5ce9de0 upgrade 230 rust-core
+node115-tokio-worker-5ce9ed0 new 62 rust-core
+node115-tokio-worker-5ce9f10 new 80 rust-core
+node115-w2-thinlto-5ce9f60 upgrade 169 rust-core
+node115-tokio-worker-5cea010 new 230 rust-core
+node115-tokio-worker-5cea100 new 398 rust-core
+node115-tokio-worker-5cea290 new 43 rust-core
+node115-tokio-worker-5cea2c0 new 118 rust-core
+node115-vendor-5cea340 upgrade 234 vendored-crates
+node115-w20-unattributed-b-5cea430 upgrade 240 rust-core
+node115-w20-unattributed-b-5cea520 upgrade 103 rust-core
+node115-tokio-worker-5cea590 new 62 rust-core
+node115-w20-unattributed-b-5cea5d0 upgrade 86 rust-core
+node115-vendor-5cea630 upgrade 61 vendored-crates
+node115-vendor-5cea670 upgrade 33 vendored-crates
+node115-vendor-5cea6a0 upgrade 192 vendored-crates
+node115-vendor-5cea760 upgrade 96 vendored-crates
+node115-rust-vendor-w6-vendored-crates-5ceb1b0 upgrade 369 vendored-crates
+node115-rust-vendor-w6-vendored-crates-5ceb330 upgrade 506 vendored-crates
+node115-thinlto-5ceb530 upgrade 403 vendored-crates
+node115-rust-vendor-w6-vendored-crates-5ceb6d0 upgrade 4570 vendored-crates
+node115-rust-vendor-w6-vendored-crates-5cec8b0 upgrade 936 vendored-crates
+node115-rust-vendor-w6-vendored-crates-5cedd20 upgrade 1121 vendored-crates
+fields 339
+controls 341
+tls_fields 2
+0x5ce9aa0 0x5cea7c0 19 3360 109 126932cc9812df99ffb03ad4cef1c4aa7faf75711bac72f143391db23a8f6cac
+0x5ceb1b0 0x5cecc60 5 6832 48 bee139c746d8ace194f8b8a844d639315efaa46ea50cc212bb60bc1eb373b812
+0x5cedd20 0x5cee190 1 1136 15 28bc1258315287165f150b411f1a4df22783da1cc9153dd77f80b931a8cc3125
+finite 8 7231 114 152
+0x5cf1af0 482 27 [['0x64e17c0', '0x64e17c8', '0x64dfdc0']]
+0x5ce3d00 708 20 [['0x64ecbe8', '0x5ce2890']]
+0x5cf9230 448 20 [['0x64e12c8', '0x5cf79d0']]
+0x5ce0ec0 138 5 [['0x64ecbc0']]
+0x5ce0f50 152 3 [['0x64ecbc8']]
+0x5cecc60 4274 30 [['0x64ecc30', '0x64e17b8']]
+0x5cfc310 195 3 [['0x64ecc20']]
+0x5cfe520 834 6 [['0x64ecc10']]
+aliases [[1169, '_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h2f3750ae4aee9b45E', 105827304], [1250, '_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17he8c3d58fb22b9a1eE', 105827392], [2738, '_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17hb1f48af1dc844ba4E', 105827384]]
+rejected {'va': 97433296, 'offset': 1250, 'wrong': 105827360, 'chosen': 105827392, 'sha256': '00a73d925fba7b0d10a3be211e4803d231ba26f9705365d4257349bb82b7d200'}
+TLS [(3416, True)] of 203
+helper [('0x5cdea10', [39, 97380880], [5, 97447936], 178), ('0x5ce0850', [43, 97388624], [5, 97388768], 50)]
