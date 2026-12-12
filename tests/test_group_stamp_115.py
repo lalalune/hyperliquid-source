@@ -159,6 +159,17 @@ def test_packet_records():
     assert "0x5f6c5cd" in records["caller_sites"]["predicate_calls"]
 
 
+def test_apply_leaves_groups_beyond_count_unread():
+    # The caller reads only groups[0:count]: an extra group is carried
+    # through untouched, not masked to a qword or required to hold ints.
+    out = apply_group_stamp(1, [[5, 9], [1 << 64]], 999, 0)
+    assert out["groups"] == [[5, 9], [1 << 64]]
+    assert out["slot"] == 10
+    out = apply_group_stamp(0, [["not-a-stamp"]], 999, 0)
+    assert out["path"] == "max"
+    assert out["groups"] == [["not-a-stamp"]]
+
+
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]
 
 if __name__ == "__main__":
