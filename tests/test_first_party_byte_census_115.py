@@ -51,12 +51,99 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 66348)
+        self.assertEqual(len(dep_rows), 66384)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4517)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
         )
+
+    def test_btree_tracking_layouts_and_caller_collisions(self):
+        from freeze_snapshot_115 import read_va
+
+        packet = ROOT / 'research/work-items/RE-002-node115-btree-tracking-layouts'
+        report = json.loads((packet / 'linked-comparison.json').read_bytes())
+        image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        self.assertEqual(byte_progress.digest(image), report['target_sha256'])
+        for name, digest in report['inputs'].items():
+            self.assertEqual(byte_progress.digest((ROOT / name).read_bytes()), digest)
+        raw, linked = [(packet / (name + '.bin')).read_bytes() for name in ('unlinked', 'linked-code')]
+        self.assertEqual(byte_progress.digest(linked), report['linked_sha256'])
+        records = {r['start']: r for r in report['records']}
+        parent = packet.parent / 'RE-002-node115-btree-ancestor-repair/comparison.json'
+        leaves = {a for a, r in records.items() if r['method'] == '14remove_leaf_kv'}
+        missed = set(report['unmatched_leaves'])
+        self.assertEqual((len(records), len(leaves), len(missed)), (50, 7, 36))
+        self.assertEqual(leaves | missed, set(json.loads(parent.read_bytes())['unmatched_leaves']))
+
+        decisions = {r['start']: r for r in report['decisions']}
+        rejected = set()
+        trials = predicted = 0
+        for a, d in decisions.items():
+            self.assertIn(a, d['siblings'])
+            self.assertEqual(len(d['fields']), 2)
+            self.assertTrue(all(a - 2**18 <= v < a for v in d['same_length']))
+            candidates = d['same_layout'] or d['same_length']
+            self.assertEqual(candidates, d['candidates'])
+            self.assertTrue(set(candidates) <= set(d['same_length']))
+            self.assertEqual({t['destination'] for t in d['trials']},
+                             set(candidates) | set(d['compiler_edges']))
+            wins = [t['destination'] for t in d['trials'] if not t['differences']]
+            self.assertEqual(len(wins), 1)
+            for f in d['fields']:
+                site = a + f['offset']
+                self.assertEqual(site + 4 + struct.unpack('<i', read_va(image, site, 4))[0], wins[0])
+            if len(d['compiler_edges']) == 1 and d['compiler_edges'] != wins:
+                self.assertGreater(len(d['siblings']), 1)
+                rejected.add(a)
+            if d['prediction'] is not None:
+                self.assertEqual(d['prediction'], wins[0])
+                if len(candidates) > 1:
+                    self.assertEqual(d['siblings'], [a])
+                    self.assertEqual(d['compiler_edges'], wins)
+                predicted += 1
+            else:
+                self.assertGreater(len(candidates), 1)
+                if a in records:
+                    self.assertEqual(records[a]['relocations'], d['fields'])
+            trials += len(d['trials'])
+        self.assertEqual(sorted(rejected), report['rejected_singletons'])
+        self.assertEqual((len(decisions), predicted, len(rejected), trials), (111, 44, 11, 275))
+
+        extent = exact = masked = fixed = tables = 0
+        for a, rec in records.items():
+            size, pending = rec['length'], rec['relocations']
+            self.assertEqual((rec['offset'], rec['end']), (extent, a + size))
+            source = bytearray(raw[extent:extent+size])
+            target = read_va(image, a, size)
+            self.assertEqual(byte_progress.digest(source), rec['source_sha256'])
+            self.assertEqual(byte_progress.digest(target), rec['target_sha256'])
+            self.assertEqual(len(rec['fields']), rec['wrong_binding_mismatches'])
+            for f in rec['fields'] + pending:
+                off = f['offset']
+                self.assertEqual((f['width'], f['addend'], source[off:off+4]), (4, -4, bytes(4)))
+                if f in pending:
+                    self.assertEqual(f['kind'], 4)
+                    continue
+                dest = f['destination']
+                if f['kind'] == 4 and f['symbol'] != '_Unwind_Resume':
+                    if a in decisions:
+                        self.assertEqual(decisions[a]['prediction'], dest)
+                    else:
+                        self.assertIn(dest, report['helpers'])
+                struct.pack_into('<i', source, off, dest - a - off - 4)
+                fixed += 1
+            self.assertEqual(source, linked[extent:extent+size])
+            self.assertEqual(byte_progress.digest(source), rec['sha256'])
+            self.assertEqual(byte_progress.compare(bytes(source), target, pending), rec['placed'])
+            self.assertTrue(rec['placed']['relocation_qualified'])
+            self.assertEqual(source == target, not pending)
+            extent += size
+            masked += len(pending)
+            tables += 'lsda_bytes' in rec['unwind']
+            exact += size if not pending else 0
+        self.assertEqual((len(raw), len(linked), extent, exact), (48947, 48947, 48947, 44231))
+        self.assertEqual((fixed, masked, tables), (436, 5, 2))
 
     def test_btree_ancestor_repair_and_cleanup_calls(self):
         from freeze_snapshot_115 import read_va
