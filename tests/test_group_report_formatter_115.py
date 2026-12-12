@@ -178,6 +178,24 @@ def test_negative_base_level_does_not_wrap_arr18():
         raise AssertionError("negative base level was not guarded")
 
 
+def test_base_level_range_applies_only_to_the_prefix():
+    groups = [(0, 8), (0, 16)]
+    args = dict(count=2, af8=2.5, arr18=[100, 200])
+    for raw in (0xffffffff, 0x80000000, 2):
+        obj = _obj(**args, flag_a90=0, af0=raw)
+        try:
+            format_group_report(obj, groups)
+        except IndexError:
+            pass
+        else:
+            raise AssertionError(f"accepted an unavailable base level {raw:#x}")
+        obj["flag_a90"] = 1
+        assert format_group_report(obj, groups) == "files[1 2] max score 0.00"
+    obj = _obj(**args, flag_a90=0, af0=(1 << 32) + 1)
+    assert format_group_report(obj, groups).startswith(
+        "base level 1 level multiplier 2.50 max bytes base 200 ")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
