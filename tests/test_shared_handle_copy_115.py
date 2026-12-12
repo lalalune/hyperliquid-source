@@ -102,19 +102,21 @@ def main():
     check(ctrl_a.count == 0xFFFFFFFF,
           "count 0xFFFFFFFE rises to 0xFFFFFFFF")
 
-    # Model guards (not binary claims): out-of-range flag and global
-    # byte values are rejected instead of silently wrapped.
-    expect_raises(ValueError, lambda: Selector(256), "flag above a byte")
-    expect_raises(ValueError, lambda: Selector(-1), "negative flag")
-    expect_raises(ValueError,
-                  lambda: copy_active_handle(holder, global_byte=256),
-                  "global byte above a byte")
+    # Native-width reads: selector/global bytes keep only their low
+    # byte and the count is a dword; non-integers still raise.
+    check(Selector(256).flag == 0, "selector 256 reads as byte 0")
+    check(Selector(-1).flag == 255, "selector -1 reads as byte 255")
+    ctrl_a = ControlBlock(2)
+    holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", None))
+    check(copy_active_handle(holder, global_byte=256)[2] == "lock",
+          "global byte 256 reads as byte 0 (lock form)")
     expect_raises(TypeError,
                   lambda: copy_active_handle(holder, global_byte="x"),
                   "non-integer global byte")
-    expect_raises(ValueError, lambda: ControlBlock(0x100000000),
-                  "count above a dword")
-    expect_raises(ValueError, lambda: ControlBlock(-1), "negative count")
+    check(ControlBlock(0x100000000).count == 0,
+          "count 2**32 reads as dword 0")
+    check(ControlBlock(-1).count == 0xFFFFFFFF,
+          "count -1 reads as all-ones dword")
     expect_raises(TypeError, lambda: ControlBlock(True), "boolean count")
 
     print("%d checks pass" % CHECKS[0])
