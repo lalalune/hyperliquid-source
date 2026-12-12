@@ -20,6 +20,7 @@ well-formed, and chunk pointers point at 0x200-byte blocks.
 """
 
 CHUNK_SIZE = 0x200
+MASK64 = (1 << 64) - 1
 
 
 def chunked_array_teardown(holder):
@@ -31,5 +32,8 @@ def chunked_array_teardown(holder):
     ops = []
     for _slot in holder["slots"]:
         ops.append(("free_chunk", CHUNK_SIZE))
-    ops.append(("free_inner", holder["inner_count"] * 8))
+    # [holder+0x08] is a qword; the sized-delete size is computed
+    # in a 64-bit register, so the product wraps modulo 2**64.
+    ops.append(("free_inner",
+                ((holder["inner_count"] & MASK64) * 8) & MASK64))
     return ops

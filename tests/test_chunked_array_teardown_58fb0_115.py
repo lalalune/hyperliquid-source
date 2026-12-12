@@ -49,3 +49,13 @@ def test_holder_itself_never_freed():
     ops = chunked_array_teardown({"inner_count": 1, "slots": ["a"]})
     assert all(op[0] in ("free_chunk", "free_inner") for op in ops)
     assert not any(op[0] == "free_holder" for op in ops)
+
+
+def test_inner_size_wraps_at_64_bits():
+    # [holder+0x08] is a qword and the sized-delete size is computed
+    # in a 64-bit register, so count * 8 wraps modulo 2**64.
+    ops = chunked_array_teardown({"inner_count": 1 << 61, "slots": []})
+    assert ops == [("free_inner", 0)]
+    ops = chunked_array_teardown(
+        {"inner_count": (1 << 64) + 3, "slots": []})
+    assert ops == [("free_inner", 24)]

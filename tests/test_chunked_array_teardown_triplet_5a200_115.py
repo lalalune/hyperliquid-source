@@ -61,3 +61,14 @@ def test_owner_sequence_order_and_sizes():
         ("free_chunk", 0x1F8), ("free_inner", 16),
         ("free_inner", 0),
     ]
+
+
+def test_inner_size_wraps_at_64_bits():
+    # [holder+0x08] is a qword and the sized-delete size is computed
+    # in a 64-bit register, so count * 8 wraps modulo 2**64.
+    ops = chunked_array_teardown({"inner_count": 1 << 61, "slots": []},
+                                 0x200)
+    assert ops == [("free_inner", 0)]
+    ops = chunked_array_teardown(
+        {"inner_count": (1 << 64) + 3, "slots": []}, 0x1F8)
+    assert ops == [("free_inner", 24)]

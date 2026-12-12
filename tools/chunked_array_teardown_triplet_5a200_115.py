@@ -25,6 +25,8 @@ Preconditions (matching the binary's assumptions): the slot range is
 well-formed, and chunk pointers point at chunk_size-byte blocks.
 """
 
+MASK64 = (1 << 64) - 1
+
 ROUTINES = {
     0x5D5A200: 0x200,
     0x5D5A270: 0x1F8,
@@ -49,7 +51,10 @@ def chunked_array_teardown(holder, chunk_size):
     ops = []
     for _slot in holder["slots"]:
         ops.append(("free_chunk", chunk_size))
-    ops.append(("free_inner", holder["inner_count"] * 8))
+    # [holder+0x08] is a qword; the sized-delete size is computed
+    # in a 64-bit register, so the product wraps modulo 2**64.
+    ops.append(("free_inner",
+                ((holder["inner_count"] & MASK64) * 8) & MASK64))
     return ops
 
 
