@@ -14,6 +14,12 @@ record's +0x10, or None when the link is absent), value (signed 32-bit at
 MASK64 = (1 << 64) - 1
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
 def _s32(value):
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
@@ -21,9 +27,9 @@ def _s32(value):
 
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
-    flag = record["flag"] & 0xFF
-    value = _s32(record["value"])
-    threshold = _s32(record["threshold"])
+    flag = _exact_int(record["flag"], "flag") & 0xFF
+    value = _s32(_exact_int(record["value"], "value"))
+    threshold = _s32(_exact_int(record["threshold"], "threshold"))
     if flag != 0 and value > 0:
         return flag
     return 1 if threshold <= value else 0
@@ -33,8 +39,9 @@ def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
     if record["link_value"] is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
-    own64 = _s32(record["value"]) % (1 << 64)
-    if own64 != (record["link_value"] & MASK64):
+    link_value = _exact_int(record["link_value"], "link_value")
+    own64 = _s32(_exact_int(record["value"], "value")) % (1 << 64)
+    if own64 != (link_value & MASK64):
         return 1
     return flag_compare(record)
 
@@ -46,14 +53,14 @@ def getter(record):
 
 def branch_gate_caller_5e8d1e6(result):
     """0x5e8d1e6 consumer: nonzero -> skip path, zero -> continue."""
-    return "skip" if (result & 0xFF) != 0 else "continue"
+    return "skip" if (_exact_int(result, "result") & 0xFF) != 0 else "continue"
 
 
 def branch_compare_caller_5ddafe7(result):
     """0x5ddafe7 consumer: zero -> jump away, nonzero -> proceed."""
-    return "proceed" if (result & 0xFF) != 0 else "away"
+    return "proceed" if (_exact_int(result, "result") & 0xFF) != 0 else "away"
 
 
 def branch_compare_caller_5de860e(result):
     """0x5de860e consumer: zero -> jump away, nonzero -> proceed."""
-    return "proceed" if (result & 0xFF) != 0 else "away"
+    return "proceed" if (_exact_int(result, "result") & 0xFF) != 0 else "away"

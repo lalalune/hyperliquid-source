@@ -120,6 +120,43 @@ def test_consumer_branches_read_result_as_one_byte():
     assert branch_compare_caller_5de860e(257) == "proceed"
 
 
+def test_non_integer_fields_rejected():
+    for kwargs in ({"flag": True, "value": 5}, {"flag": 1.0, "value": 5},
+                   {"value": True, "threshold": 1},
+                   {"value": 1.0}, {"threshold": "0"}):
+        try:
+            flag_compare(rec(**kwargs))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for {kwargs!r}")
+
+
+def test_non_integer_link_and_branch_result_rejected():
+    for link in (False, 0.0, "0"):
+        try:
+            gate(rec(value=0, threshold=0, link_value=link))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"expected ValueError for link {link!r}")
+    for fn in (branch_gate_caller_5e8d1e6, branch_compare_caller_5ddafe7,
+               branch_compare_caller_5de860e):
+        for result in (True, 256.0):
+            try:
+                fn(result)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"expected ValueError for {result!r}")
+
+
+def test_native_width_wrapping_preserved():
+    assert flag_compare(rec(flag=0x102, value=5, threshold=99)) == 2
+    assert gate(rec(value=5, threshold=5, link_value=(1 << 64) + 5)) == 1
+    assert branch_gate_caller_5e8d1e6(-1) == "skip"
+
+
 TESTS = [
     test_flag_zero_always_compares,
     test_flag_nonzero_positive_value_returns_flag_byte,
@@ -132,6 +169,9 @@ TESTS = [
     test_consumer_branches,
     test_consumer_branches_read_result_as_one_byte,
     test_packet_records,
+    test_non_integer_fields_rejected,
+    test_non_integer_link_and_branch_result_rejected,
+    test_native_width_wrapping_preserved,
 ]
 
 
