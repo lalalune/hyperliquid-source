@@ -195,5 +195,31 @@ class TargetScopeTests(unittest.TestCase):
         self.assertIn('invalid choice', result.stderr)
 
 
+class ValidateNestedFdeTests(unittest.TestCase):
+    def test_source_after_nested_extent_validates_against_outer_fde(self):
+        ordered = [{'start': 0x1000, 'end': 0x1100}, {'start': 0x1020, 'end': 0x1030}]
+        islands = [island(0x2000, 0x2010, {0x2000: 'endbr64'})]
+        refs = [{'source': source, 'target': 0x2000, 'kind': 'call',
+                 'text': 'call 2000', 'island': 0x2000}
+                for source in (0x1070, 0x1024, 0x1200)]
+        decoded = rows((0x1070, 'e800000000', 'call 2000'),
+                       (0x1024, 'e800000000', 'call 2000'),
+                       (0x1200, 'e800000000', 'call 2000'))
+        original_decode = g.decode
+        g.decode = lambda binary, start, end, objdump='objdump': decoded
+        try:
+            result = g.validate('binary', ordered, islands, refs)
+        finally:
+            g.decode = original_decode
+        by_source = {ref['source']: ref for ref in result}
+        self.assertEqual(by_source[0x1070]['container'], 'fde:0x1000')
+        self.assertTrue(by_source[0x1070]['validated'])
+        self.assertEqual(g.role(by_source[0x1070], islands[0]), 'entry')
+        self.assertEqual(by_source[0x1024]['container'], 'fde:0x1020')
+        self.assertTrue(by_source[0x1024]['validated'])
+        self.assertEqual(by_source[0x1200]['container'], 'outside_fde_and_islands')
+        self.assertFalse(by_source[0x1200]['validated'])
+
+
 if __name__ == '__main__':
     unittest.main()
