@@ -36,14 +36,17 @@ class Wave20Consolidation115(unittest.TestCase):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
         promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (2575, 796999))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (2997, 854596))
         for row in promoted:
             prior = row.copy()
             prior.update(prior.pop('prior_candidate'))
             self.assertEqual(prior, original[row['id']])
             self.assertEqual(row['source']['body_sha256'], row['target_body_sha256'])
             self.assertNotEqual(prior['source']['body_sha256'], row['target_body_sha256'])
-        encoders = [r for r in promoted if r['id'].startswith('node115-w20-rmp-serde-a-')]
+        messagepack = [r for r in promoted if r['id'].startswith('node115-w20-rmp-serde-a-')]
+        encoders = [r for r in messagepack if r['label'].startswith('rmp (0.8.14) ')]
+        serializers = [r for r in messagepack if r['label'].startswith('rmp-serde (1.3.0) ')]
+        self.assertEqual((len(serializers), sum(r['end'] - r['start'] for r in serializers)), (39, 10494))
         self.assertEqual((len(encoders), sum(r['end'] - r['start'] for r in encoders)), (33, 19163))
         encoder = original[encoders[0]['id']]
         saved = encoder['source']['body_sha256']

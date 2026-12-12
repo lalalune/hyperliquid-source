@@ -1,0 +1,1569 @@
+{
+  "inputs": {
+    "cs": {
+      "lock": "e2e4ffcf39bb36eabe135d1d488743c806be51629b37059a4fc8bef370de517e",
+      "manifest": "a17e29c23e3c316cd1ab8f7e7208d0afd579453f835ba50558410788e61fc7fa"
+    },
+    "matrix": {
+      "lock": "023983402a5c6b40fa332b6dca50cf6d1e646873b23f748ff1257882998db53d",
+      "manifest": "396eda1c55cc22c318d1dd49c44f41c465b66652d9e4761f3f69d2dbde582e5d"
+    },
+    "original": {
+      "lock": "39c04afd6205367559ac38d2aa0468e429faf0f742df69c663fc92c2d7060367",
+      "manifest": "16aa8ff7b6c675dfd1317a16ddeb596e1c07e75bccd815df2cfb6e36f8b3b168"
+    },
+    "ruint": "f5e99bff0393163bb25029a6af25d3d8d202ba5b5438a74d1bd8789f5c822970",
+    "serde_json": "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+  },
+  "locks": {
+    "RE-002-node115-rmp-serde-json-monomorph-census/harness": "33242a1efdbc5f1aeb6031f04ef29de7d65bde3d3a08d8165f99703d75639811",
+    "RE-002-node115-rmp-serde-opaque-containers-census/harness": "aee90270d2832405145bdd582b0a20b4b7ecdbbcfe63fb085031519fd0b794ac",
+    "RE-002-node115-rmp-serde-std-visitors-census/harness": "70ecaf6fe0f3c338f5ef759a23df4051cd88a0c8239c1fb956001dc39bb93e3f",
+    "RE-002-node115-rust-vendor-wave7-census/w7_serde_json_rmp_exact": "730bd454d76ed4b2447f0951ec37d7aca44f74fdb5926d12f19017b68ef57b1a",
+    "RE-002-node115-ser-encode-wave14-census/harness": "daa6d8f1e844641c5b1c5c681524b143b868fd65dead9ee9ea9bf94a48035315",
+    "RE-005-node115-wave20-rmp-serde-a-census/harness": "eb789cf8659174cbd42cf6bccca69e50611be3634cfd0d22c4117ea875bf547c",
+    "RE-005-node115-wave20-rmp-serde-b-census/harness": "5dd8df1d57ade33b40f16b591aad592ea15c7c5aca218009b4928df63e39fbba",
+    "RE-005-node115-wave20-rmp-serde-c-census/harness": "d0d499fbab29a8036b09659f0409793ea2c42409493a97d7270ff1214ae0973f"
+  },
+  "records": [
+    {
+      "after_raw_equal_bytes": 154,
+      "before_raw_equal_bytes": 138,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772776,
+          "kind": 9,
+          "name": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "offset": 31,
+          "role": "got",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 50,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 73,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 150,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-ser-w14-14a9620",
+      "length": 154,
+      "linked_sha256": "7ebaf72830ddd8e15cd9085d501d2ad5d1cab701b238b38937b23ffe60d8d8ca",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 0,
+      "sha256": "7ebaf72830ddd8e15cd9085d501d2ad5d1cab701b238b38937b23ffe60d8d8ca",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17haa0a775e38762056E",
+      "target_body_sha256": "7ebaf72830ddd8e15cd9085d501d2ad5d1cab701b238b38937b23ffe60d8d8ca",
+      "unlinked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620"
+    },
+    {
+      "after_raw_equal_bytes": 263,
+      "before_raw_equal_bytes": 255,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 4602460,
+          "kind": 2,
+          "name": "marker switch",
+          "offset": 16,
+          "role": "switch",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 104825968,
+          "kind": 2,
+          "name": "EOF",
+          "offset": 170,
+          "role": "address",
+          "support": 21739127
+        }
+      ],
+      "id": "node115-rmp-json-w13-14bb770",
+      "length": 263,
+      "linked_sha256": "965ae2795d9ddfcd9a0b77936b00ad4f61eabf63dacd855e91f092df9e9cdb59",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 154,
+      "sha256": "965ae2795d9ddfcd9a0b77936b00ad4f61eabf63dacd855e91f092df9e9cdb59",
+      "symbol": "_ZN9rmp_serde6decode7ext_len17hbb69f2bcfda43d4fE",
+      "table": {
+        "address": 4602460,
+        "length": 72,
+        "offset": 32,
+        "sha256": "3e7126ad195f5d1ad61875e2b4a994b2447f58c13b5081e470c11e54b13e6813"
+      },
+      "target_body_sha256": "965ae2795d9ddfcd9a0b77936b00ad4f61eabf63dacd855e91f092df9e9cdb59",
+      "unlinked_sha256": "e8d61d4090f66da55ed02bff67f3455ed7042660890242ad8650721ea29cfea3"
+    },
+    {
+      "after_raw_equal_bytes": 122,
+      "before_raw_equal_bytes": 106,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 23,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 40,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 63,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 118,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-rmp-json-w13-1741f70",
+      "length": 122,
+      "linked_sha256": "a10d1214c0606c75b276060b6ced51b9505be22237228a6f5eaf05a48296f0d0",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 417,
+      "sha256": "a10d1214c0606c75b276060b6ced51b9505be22237228a6f5eaf05a48296f0d0",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17he12e10b5ebf32560E",
+      "target_body_sha256": "a10d1214c0606c75b276060b6ced51b9505be22237228a6f5eaf05a48296f0d0",
+      "unlinked_sha256": "a060f4d1e093efa23a629b7cb839b7d6853c8283149a4b5a623b9ba0cffac1cf"
+    },
+    {
+      "after_raw_equal_bytes": 154,
+      "before_raw_equal_bytes": 138,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772776,
+          "kind": 9,
+          "name": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "offset": 31,
+          "role": "got",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 50,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 73,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 150,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-ser-w14-1741ff0",
+      "length": 154,
+      "linked_sha256": "5974bf22b9c75d47a9808ea7124ddda529219a1def38221208828f6b720de7bd",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 539,
+      "sha256": "5974bf22b9c75d47a9808ea7124ddda529219a1def38221208828f6b720de7bd",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17haa0a775e38762056E",
+      "target_body_sha256": "5974bf22b9c75d47a9808ea7124ddda529219a1def38221208828f6b720de7bd",
+      "unlinked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620"
+    },
+    {
+      "after_raw_equal_bytes": 263,
+      "before_raw_equal_bytes": 255,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 4718996,
+          "kind": 2,
+          "name": "marker switch",
+          "offset": 16,
+          "role": "switch",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 104915712,
+          "kind": 2,
+          "name": "EOF",
+          "offset": 170,
+          "role": "address",
+          "support": 24401018
+        }
+      ],
+      "id": "node115-rmp-json-w13-1745520",
+      "length": 263,
+      "linked_sha256": "e308244365e2b2df0b13168a0c60a760bf9d0ac9612823236f27ed6f5e7401dc",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 693,
+      "sha256": "e308244365e2b2df0b13168a0c60a760bf9d0ac9612823236f27ed6f5e7401dc",
+      "symbol": "_ZN9rmp_serde6decode7ext_len17hbb69f2bcfda43d4fE",
+      "table": {
+        "address": 4718996,
+        "length": 72,
+        "offset": 104,
+        "sha256": "52005226a0ad24a48d656772656653bd3758ee78786334b5849eb086f8682553"
+      },
+      "target_body_sha256": "e308244365e2b2df0b13168a0c60a760bf9d0ac9612823236f27ed6f5e7401dc",
+      "unlinked_sha256": "e8d61d4090f66da55ed02bff67f3455ed7042660890242ad8650721ea29cfea3"
+    },
+    {
+      "after_raw_equal_bytes": 122,
+      "before_raw_equal_bytes": 106,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 23,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 40,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 63,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 118,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-rmp-json-w13-18bdb30",
+      "length": 122,
+      "linked_sha256": "0f3c3a64b9a07d763535e64c5ddb615e72bec3c035104a95f5f4260f116d9563",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 956,
+      "sha256": "0f3c3a64b9a07d763535e64c5ddb615e72bec3c035104a95f5f4260f116d9563",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17he12e10b5ebf32560E",
+      "target_body_sha256": "0f3c3a64b9a07d763535e64c5ddb615e72bec3c035104a95f5f4260f116d9563",
+      "unlinked_sha256": "a060f4d1e093efa23a629b7cb839b7d6853c8283149a4b5a623b9ba0cffac1cf"
+    },
+    {
+      "after_raw_equal_bytes": 154,
+      "before_raw_equal_bytes": 138,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772776,
+          "kind": 9,
+          "name": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "offset": 31,
+          "role": "got",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 50,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 73,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 150,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-ser-w14-18be120",
+      "length": 154,
+      "linked_sha256": "1843d78f492ce208e9a206c7f17e56e5a81e9d88fe9a463346655d81943e8a00",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 1078,
+      "sha256": "1843d78f492ce208e9a206c7f17e56e5a81e9d88fe9a463346655d81943e8a00",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17haa0a775e38762056E",
+      "target_body_sha256": "1843d78f492ce208e9a206c7f17e56e5a81e9d88fe9a463346655d81943e8a00",
+      "unlinked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620"
+    },
+    {
+      "after_raw_equal_bytes": 263,
+      "before_raw_equal_bytes": 255,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 6063840,
+          "kind": 2,
+          "name": "marker switch",
+          "offset": 16,
+          "role": "switch",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 104975536,
+          "kind": 2,
+          "name": "EOF",
+          "offset": 170,
+          "role": "address",
+          "support": 29700762
+        }
+      ],
+      "id": "node115-rmp-json-w13-1c53790",
+      "length": 263,
+      "linked_sha256": "9db87560b613217f4f8644de36491c146cc29894b7be610541613e5227b829d5",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 1232,
+      "sha256": "9db87560b613217f4f8644de36491c146cc29894b7be610541613e5227b829d5",
+      "symbol": "_ZN9rmp_serde6decode7ext_len17hbb69f2bcfda43d4fE",
+      "table": {
+        "address": 6063840,
+        "length": 72,
+        "offset": 1168,
+        "sha256": "cfaab575a51d06a3bcaa455b9e148eb84e75b61460d609bab1a181a02b03d51f"
+      },
+      "target_body_sha256": "9db87560b613217f4f8644de36491c146cc29894b7be610541613e5227b829d5",
+      "unlinked_sha256": "e8d61d4090f66da55ed02bff67f3455ed7042660890242ad8650721ea29cfea3"
+    },
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 199,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfe5027a1c44bd215E",
+          "offset": 119,
+          "role": "branch",
+          "support": 36084895
+        },
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfe5027a1c44bd215E",
+          "offset": 177,
+          "role": "branch",
+          "support": 36084895
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-226a170",
+      "length": 205,
+      "linked_sha256": "e6131a5d36f47cae4064f1c74e72346c29922ddb00f887923ee6e8e0614c5380",
+      "member": "hl_w20_rsa_ps2bin-06dc3eac4b2d7325.hl_w20_rsa_ps2bin.aee28d8475f5ecbc-cgu.01.rcgu.o",
+      "offset": 1495,
+      "sha256": "e6131a5d36f47cae4064f1c74e72346c29922ddb00f887923ee6e8e0614c5380",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417h2beea912c9b6a584E",
+      "target_body_sha256": "e6131a5d36f47cae4064f1c74e72346c29922ddb00f887923ee6e8e0614c5380",
+      "unlinked_sha256": "9fc875a7bed40ac181927ee6b25ecb3b954e7c66f483839509d6df40c751653e"
+    },
+    {
+      "after_raw_equal_bytes": 242,
+      "before_raw_equal_bytes": 233,
+      "control_mismatches": 3,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 39758672,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 49,
+          "role": "branch",
+          "support": 36087851
+        },
+        {
+          "addend": -4,
+          "destination": 36822160,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 145,
+          "role": "branch",
+          "support": 36088074
+        },
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 227,
+          "role": "branch",
+          "support": 36084895
+        }
+      ],
+      "id": "node115-w20-rmp-serde-a-226a240",
+      "length": 242,
+      "linked_sha256": "b80a18af081fb4f6042d769ef1acb2ae3553b41d45a58e776521e908ddea8a01",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 1700,
+      "sha256": "b80a18af081fb4f6042d769ef1acb2ae3553b41d45a58e776521e908ddea8a01",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h50cfc3ca5a4be533E",
+      "target_body_sha256": "b80a18af081fb4f6042d769ef1acb2ae3553b41d45a58e776521e908ddea8a01",
+      "unlinked_sha256": "2d82c85b87851d6c395a2ea91cd7f1f412b9f0de550a4e286fe47f5d075382eb"
+    },
+    {
+      "after_raw_equal_bytes": 112,
+      "before_raw_equal_bytes": 106,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 39758672,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 29,
+          "role": "branch",
+          "support": 36087851
+        },
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 100,
+          "role": "branch",
+          "support": 36088149
+        }
+      ],
+      "id": "node115-rmp-json-w13-226a340",
+      "length": 112,
+      "linked_sha256": "93ba0b79a96181cda285adaff35345462b6dfce300bf50efebbc816cd88c14a9",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 1942,
+      "sha256": "93ba0b79a96181cda285adaff35345462b6dfce300bf50efebbc816cd88c14a9",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h1c450f1b04210d49E",
+      "target_body_sha256": "93ba0b79a96181cda285adaff35345462b6dfce300bf50efebbc816cd88c14a9",
+      "unlinked_sha256": "e114b2f4d1ddae6159ee62c035295876295b4b522ececb3594d2c8b2e1f941b6"
+    },
+    {
+      "after_raw_equal_bytes": 98,
+      "before_raw_equal_bytes": 95,
+      "control_mismatches": 1,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 82,
+          "role": "branch",
+          "support": 36088149
+        }
+      ],
+      "id": "node115-rmp-json-w13-226a3b0",
+      "length": 98,
+      "linked_sha256": "ba4ca92e11200fa1a97892f95e1255c0a85c54b3dcbc0cdcd55ea28bcc778f5d",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 2054,
+      "sha256": "ba4ca92e11200fa1a97892f95e1255c0a85c54b3dcbc0cdcd55ea28bcc778f5d",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17hc8f94c0168290883E",
+      "target_body_sha256": "ba4ca92e11200fa1a97892f95e1255c0a85c54b3dcbc0cdcd55ea28bcc778f5d",
+      "unlinked_sha256": "a2ecdd0da1ec5526769bff0f28b45cfec9f0b28457357f8486c1a79c9c89d22d"
+    },
+    {
+      "after_raw_equal_bytes": 232,
+      "before_raw_equal_bytes": 226,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 36822160,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 123,
+          "role": "branch",
+          "support": 36088074
+        },
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 216,
+          "role": "branch",
+          "support": 36088149
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-226a420",
+      "length": 232,
+      "linked_sha256": "d4f1a3402eeed1646ffcaef18ec1403df6325636da6eda30d04fb45240e6dc64",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 2152,
+      "sha256": "d4f1a3402eeed1646ffcaef18ec1403df6325636da6eda30d04fb45240e6dc64",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17h3224975bf221153eE",
+      "target_body_sha256": "d4f1a3402eeed1646ffcaef18ec1403df6325636da6eda30d04fb45240e6dc64",
+      "unlinked_sha256": "474d9dea13673b373257644427338cf4257f4fe51c7a6bcf4c1a5c2f57456fe6"
+    },
+    {
+      "after_raw_equal_bytes": 113,
+      "before_raw_equal_bytes": 107,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 39758672,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 34,
+          "role": "branch",
+          "support": 36087851
+        },
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h12332cfe39649fa3E",
+          "offset": 103,
+          "role": "branch",
+          "support": 36088149
+        }
+      ],
+      "id": "node115-rmp-json-w13-226a990",
+      "length": 113,
+      "linked_sha256": "93a97f92bafe594164d87fc50e8415d02ef1ccbb30410d0fe34bdd3432c5bf88",
+      "member": "hl_node115_rmp_json_bin-31ee4d75723d9164.hl_node115_rmp_json_lib-47e9276c0c0b2635.hl_node115_rmp_json_lib.129ed1cc38eb4a62-cgu.03.rcgu.o.rcgu.o",
+      "offset": 2384,
+      "sha256": "93a97f92bafe594164d87fc50e8415d02ef1ccbb30410d0fe34bdd3432c5bf88",
+      "symbol": "_ZN9rmp_serde6encode11write_named17h0999d1a3aac84748E",
+      "target_body_sha256": "93a97f92bafe594164d87fc50e8415d02ef1ccbb30410d0fe34bdd3432c5bf88",
+      "unlinked_sha256": "d9fc2861b408b83d1232f9e53b59998fb016d5575cd4d686037f9e28880ae881"
+    },
+    {
+      "after_raw_equal_bytes": 243,
+      "before_raw_equal_bytes": 234,
+      "control_mismatches": 3,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 39758672,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 54,
+          "role": "branch",
+          "support": 36087851
+        },
+        {
+          "addend": -4,
+          "destination": 36822160,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 148,
+          "role": "branch",
+          "support": 36088074
+        },
+        {
+          "addend": -4,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 228,
+          "role": "branch",
+          "support": 36088149
+        }
+      ],
+      "id": "node115-w20-rmp-serde-a-226aa10",
+      "length": 243,
+      "linked_sha256": "0da5b866c30fc66c09cfb2301e379983604433075669dcde41b69e3fc712eaf9",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 2497,
+      "sha256": "0da5b866c30fc66c09cfb2301e379983604433075669dcde41b69e3fc712eaf9",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some17h01c12e3585fa6405E",
+      "target_body_sha256": "0da5b866c30fc66c09cfb2301e379983604433075669dcde41b69e3fc712eaf9",
+      "unlinked_sha256": "9d6b70fad994d23893819b0c62d1aeec4f8444b1d2fd2dbcfb555274d04eaae8"
+    },
+    {
+      "after_raw_equal_bytes": 122,
+      "before_raw_equal_bytes": 106,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 23,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 40,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 63,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 118,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-rmp-json-w13-30466c0",
+      "length": 122,
+      "linked_sha256": "e8557692bc1ba10e4f7d6eb86f7cf98bc073a2ba2f89bee3b8fd1b2706dae9bb",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 2740,
+      "sha256": "e8557692bc1ba10e4f7d6eb86f7cf98bc073a2ba2f89bee3b8fd1b2706dae9bb",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17he12e10b5ebf32560E",
+      "target_body_sha256": "e8557692bc1ba10e4f7d6eb86f7cf98bc073a2ba2f89bee3b8fd1b2706dae9bb",
+      "unlinked_sha256": "a060f4d1e093efa23a629b7cb839b7d6853c8283149a4b5a623b9ba0cffac1cf"
+    },
+    {
+      "after_raw_equal_bytes": 154,
+      "before_raw_equal_bytes": 138,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772776,
+          "kind": 9,
+          "name": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "offset": 31,
+          "role": "got",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 50,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 73,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 150,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-ser-w14-3046740",
+      "length": 154,
+      "linked_sha256": "40ef1ad92e3adc408f3b333089544c5107035e6ec4ae1bf44cf00611c80f3954",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 2862,
+      "sha256": "40ef1ad92e3adc408f3b333089544c5107035e6ec4ae1bf44cf00611c80f3954",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17haa0a775e38762056E",
+      "target_body_sha256": "40ef1ad92e3adc408f3b333089544c5107035e6ec4ae1bf44cf00611c80f3954",
+      "unlinked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620"
+    },
+    {
+      "after_raw_equal_bytes": 263,
+      "before_raw_equal_bytes": 255,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 7942268,
+          "kind": 2,
+          "name": "marker switch",
+          "offset": 16,
+          "role": "switch",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105259760,
+          "kind": 2,
+          "name": "EOF",
+          "offset": 170,
+          "role": "address",
+          "support": 55194439
+        }
+      ],
+      "id": "node115-rmp-json-w13-34a3440",
+      "length": 263,
+      "linked_sha256": "8132b596465af63500ec4b66ba3402ab5416ed2bd3550b67f1a7a70821d9de49",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 3016,
+      "sha256": "8132b596465af63500ec4b66ba3402ab5416ed2bd3550b67f1a7a70821d9de49",
+      "symbol": "_ZN9rmp_serde6decode7ext_len17hbb69f2bcfda43d4fE",
+      "table": {
+        "address": 7942268,
+        "length": 72,
+        "offset": 2208,
+        "sha256": "22268fdf6ae5f3fd7cada9e2502080a9fac28933a98d7fa7a1bde6318fdd1acd"
+      },
+      "target_body_sha256": "8132b596465af63500ec4b66ba3402ab5416ed2bd3550b67f1a7a70821d9de49",
+      "unlinked_sha256": "e8d61d4090f66da55ed02bff67f3455ed7042660890242ad8650721ea29cfea3"
+    },
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 199,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfe5027a1c44bd215E",
+          "offset": 119,
+          "role": "branch",
+          "support": 68785000
+        },
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfe5027a1c44bd215E",
+          "offset": 177,
+          "role": "branch",
+          "support": 68785000
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-4199380",
+      "length": 205,
+      "linked_sha256": "40c7f9e77ce7bdc9ef4083fa445ca26f30c39ddeb5c46d651f7100de7f5aff57",
+      "member": "hl_w20_rsa_ps2bin-06dc3eac4b2d7325.hl_w20_rsa_ps2bin.aee28d8475f5ecbc-cgu.01.rcgu.o",
+      "offset": 3279,
+      "sha256": "40c7f9e77ce7bdc9ef4083fa445ca26f30c39ddeb5c46d651f7100de7f5aff57",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417h2beea912c9b6a584E",
+      "target_body_sha256": "40c7f9e77ce7bdc9ef4083fa445ca26f30c39ddeb5c46d651f7100de7f5aff57",
+      "unlinked_sha256": "9fc875a7bed40ac181927ee6b25ecb3b954e7c66f483839509d6df40c751653e"
+    },
+    {
+      "after_raw_equal_bytes": 242,
+      "before_raw_equal_bytes": 232,
+      "control_mismatches": 3,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 64299792,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 49,
+          "role": "branch",
+          "support": 68786795
+        },
+        {
+          "addend": -4,
+          "destination": 71030096,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 145,
+          "role": "branch",
+          "support": 68785584
+        },
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 227,
+          "role": "branch",
+          "support": 68785707
+        }
+      ],
+      "id": "node115-zforks-w4-vendored-crates-4199640",
+      "length": 242,
+      "linked_sha256": "c9656c0940428f5c850659a7514e0a4c1743beb810d2a5934acf34a33940a4dc",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 3484,
+      "sha256": "c9656c0940428f5c850659a7514e0a4c1743beb810d2a5934acf34a33940a4dc",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h50cfc3ca5a4be533E",
+      "target_body_sha256": "c9656c0940428f5c850659a7514e0a4c1743beb810d2a5934acf34a33940a4dc",
+      "unlinked_sha256": "2d82c85b87851d6c395a2ea91cd7f1f412b9f0de550a4e286fe47f5d075382eb"
+    },
+    {
+      "after_raw_equal_bytes": 112,
+      "before_raw_equal_bytes": 105,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 64299792,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 29,
+          "role": "branch",
+          "support": 68786795
+        },
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 100,
+          "role": "branch",
+          "support": 68785707
+        }
+      ],
+      "id": "node115-w20-rmp-serde-a-4199740",
+      "length": 112,
+      "linked_sha256": "b2dcb2a2216a7fb51e061b35d4b4bdaef4c436fe08e0651b3c7bfe601cad0890",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 3726,
+      "sha256": "b2dcb2a2216a7fb51e061b35d4b4bdaef4c436fe08e0651b3c7bfe601cad0890",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h1c450f1b04210d49E",
+      "target_body_sha256": "b2dcb2a2216a7fb51e061b35d4b4bdaef4c436fe08e0651b3c7bfe601cad0890",
+      "unlinked_sha256": "e114b2f4d1ddae6159ee62c035295876295b4b522ececb3594d2c8b2e1f941b6"
+    },
+    {
+      "after_raw_equal_bytes": 98,
+      "before_raw_equal_bytes": 95,
+      "control_mismatches": 1,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 82,
+          "role": "branch",
+          "support": 68785707
+        }
+      ],
+      "id": "node115-rmp-json-w13-41997b0",
+      "length": 98,
+      "linked_sha256": "b1ef5f4f32dd288fe72c1e507bcc36883ba33d73c80c329c17098db37eeb8643",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 3838,
+      "sha256": "b1ef5f4f32dd288fe72c1e507bcc36883ba33d73c80c329c17098db37eeb8643",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17hc8f94c0168290883E",
+      "target_body_sha256": "b1ef5f4f32dd288fe72c1e507bcc36883ba33d73c80c329c17098db37eeb8643",
+      "unlinked_sha256": "a2ecdd0da1ec5526769bff0f28b45cfec9f0b28457357f8486c1a79c9c89d22d"
+    },
+    {
+      "after_raw_equal_bytes": 232,
+      "before_raw_equal_bytes": 226,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 71030096,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 123,
+          "role": "branch",
+          "support": 68785584
+        },
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 216,
+          "role": "branch",
+          "support": 68785707
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-4199820",
+      "length": 232,
+      "linked_sha256": "b3839b5a7070fac703fb5c2962adfbdb9ae3895142145e43128543052de70cc0",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 3936,
+      "sha256": "b3839b5a7070fac703fb5c2962adfbdb9ae3895142145e43128543052de70cc0",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17h3224975bf221153eE",
+      "target_body_sha256": "b3839b5a7070fac703fb5c2962adfbdb9ae3895142145e43128543052de70cc0",
+      "unlinked_sha256": "474d9dea13673b373257644427338cf4257f4fe51c7a6bcf4c1a5c2f57456fe6"
+    },
+    {
+      "after_raw_equal_bytes": 113,
+      "before_raw_equal_bytes": 106,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 64299792,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 34,
+          "role": "branch",
+          "support": 68786795
+        },
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h12332cfe39649fa3E",
+          "offset": 103,
+          "role": "branch",
+          "support": 68787093
+        }
+      ],
+      "id": "node115-rmp-json-w13-4199bd0",
+      "length": 113,
+      "linked_sha256": "c3422f5d09d2709f01ac8eac81976356ff5ef756f020d5d56986c42670cc98e5",
+      "member": "hl_node115_rmp_json_bin-31ee4d75723d9164.hl_node115_rmp_json_lib-47e9276c0c0b2635.hl_node115_rmp_json_lib.129ed1cc38eb4a62-cgu.03.rcgu.o.rcgu.o",
+      "offset": 4168,
+      "sha256": "c3422f5d09d2709f01ac8eac81976356ff5ef756f020d5d56986c42670cc98e5",
+      "symbol": "_ZN9rmp_serde6encode11write_named17h0999d1a3aac84748E",
+      "target_body_sha256": "c3422f5d09d2709f01ac8eac81976356ff5ef756f020d5d56986c42670cc98e5",
+      "unlinked_sha256": "d9fc2861b408b83d1232f9e53b59998fb016d5575cd4d686037f9e28880ae881"
+    },
+    {
+      "after_raw_equal_bytes": 243,
+      "before_raw_equal_bytes": 233,
+      "control_mismatches": 3,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 64299792,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 54,
+          "role": "branch",
+          "support": 68786795
+        },
+        {
+          "addend": -4,
+          "destination": 71030096,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 148,
+          "role": "branch",
+          "support": 68787018
+        },
+        {
+          "addend": -4,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 228,
+          "role": "branch",
+          "support": 68787093
+        }
+      ],
+      "id": "node115-w20-rmp-serde-a-4199c50",
+      "length": 243,
+      "linked_sha256": "27cb8e181449ecc95e63951b27c96421f15e3f86f0ef6e5ba1121a2495fad7ec",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 4281,
+      "sha256": "27cb8e181449ecc95e63951b27c96421f15e3f86f0ef6e5ba1121a2495fad7ec",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some17h01c12e3585fa6405E",
+      "target_body_sha256": "27cb8e181449ecc95e63951b27c96421f15e3f86f0ef6e5ba1121a2495fad7ec",
+      "unlinked_sha256": "9d6b70fad994d23893819b0c62d1aeec4f8444b1d2fd2dbcfb555274d04eaae8"
+    },
+    {
+      "after_raw_equal_bytes": 154,
+      "before_raw_equal_bytes": 138,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772776,
+          "kind": 9,
+          "name": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "offset": 31,
+          "role": "got",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 50,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 73,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 150,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-ser-w14-4761680",
+      "length": 154,
+      "linked_sha256": "5cdf6647bc689daa1668bfbb5581e376abae849b498d470e63e4510563d33ad3",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 4524,
+      "sha256": "5cdf6647bc689daa1668bfbb5581e376abae849b498d470e63e4510563d33ad3",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17haa0a775e38762056E",
+      "target_body_sha256": "5cdf6647bc689daa1668bfbb5581e376abae849b498d470e63e4510563d33ad3",
+      "unlinked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620"
+    },
+    {
+      "after_raw_equal_bytes": 263,
+      "before_raw_equal_bytes": 255,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 8262472,
+          "kind": 2,
+          "name": "marker switch",
+          "offset": 16,
+          "role": "switch",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105472776,
+          "kind": 2,
+          "name": "EOF",
+          "offset": 170,
+          "role": "address",
+          "support": 74855169
+        }
+      ],
+      "id": "node115-rmp-json-w13-47633c0",
+      "length": 263,
+      "linked_sha256": "072a84b8e48cf20e5f0d63b294ec34d97ddfda1bc20a028db2c0cd91bf00d36f",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 4678,
+      "sha256": "072a84b8e48cf20e5f0d63b294ec34d97ddfda1bc20a028db2c0cd91bf00d36f",
+      "symbol": "_ZN9rmp_serde6decode7ext_len17hbb69f2bcfda43d4fE",
+      "table": {
+        "address": 8262472,
+        "length": 72,
+        "offset": 2280,
+        "sha256": "37b6f0210dc2eccc561d21b7692d99ac8d999cfbc84ed11c397ca6ffef2a8f88"
+      },
+      "target_body_sha256": "072a84b8e48cf20e5f0d63b294ec34d97ddfda1bc20a028db2c0cd91bf00d36f",
+      "unlinked_sha256": "e8d61d4090f66da55ed02bff67f3455ed7042660890242ad8650721ea29cfea3"
+    },
+    {
+      "after_raw_equal_bytes": 122,
+      "before_raw_equal_bytes": 106,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 23,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 40,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 63,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 118,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-rmp-json-w13-4891b10",
+      "length": 122,
+      "linked_sha256": "bee2e9b8e16cb041189c0eb204cea55d244284d0c610cf4d257b762ca63d968a",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 4941,
+      "sha256": "bee2e9b8e16cb041189c0eb204cea55d244284d0c610cf4d257b762ca63d968a",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17he12e10b5ebf32560E",
+      "target_body_sha256": "bee2e9b8e16cb041189c0eb204cea55d244284d0c610cf4d257b762ca63d968a",
+      "unlinked_sha256": "a060f4d1e093efa23a629b7cb839b7d6853c8283149a4b5a623b9ba0cffac1cf"
+    },
+    {
+      "after_raw_equal_bytes": 154,
+      "before_raw_equal_bytes": 138,
+      "control_mismatches": 4,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 105772776,
+          "kind": 9,
+          "name": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "offset": 31,
+          "role": "got",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772160,
+          "kind": 9,
+          "name": "_rjem_malloc",
+          "offset": 50,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 73,
+          "role": "import",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105772184,
+          "kind": 9,
+          "name": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "offset": 150,
+          "role": "import",
+          "support": null
+        }
+      ],
+      "id": "node115-ser-w14-4892290",
+      "length": 154,
+      "linked_sha256": "bb7baea73cd6d71e297979fe1ded9f4b637c5a9d9c4331b35528f7f3fa8a766a",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 5063,
+      "sha256": "bb7baea73cd6d71e297979fe1ded9f4b637c5a9d9c4331b35528f7f3fa8a766a",
+      "symbol": "_ZN66_$LT$rmp_serde..decode..Error$u20$as$u20$serde_core..de..Error$GT$6custom17haa0a775e38762056E",
+      "target_body_sha256": "bb7baea73cd6d71e297979fe1ded9f4b637c5a9d9c4331b35528f7f3fa8a766a",
+      "unlinked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620"
+    },
+    {
+      "after_raw_equal_bytes": 263,
+      "before_raw_equal_bytes": 255,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 9495348,
+          "kind": 2,
+          "name": "marker switch",
+          "offset": 16,
+          "role": "switch",
+          "support": null
+        },
+        {
+          "addend": -4,
+          "destination": 105477912,
+          "kind": 2,
+          "name": "EOF",
+          "offset": 170,
+          "role": "address",
+          "support": 79861191
+        }
+      ],
+      "id": "node115-rmp-json-w13-4c296c0",
+      "length": 263,
+      "linked_sha256": "dea146db6a7ce0a7180b64cc3eb54f4b20a2d2db7c2545eb22d2e2420ecefa9d",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.00.rcgu.o.rcgu.o",
+      "offset": 5217,
+      "sha256": "dea146db6a7ce0a7180b64cc3eb54f4b20a2d2db7c2545eb22d2e2420ecefa9d",
+      "symbol": "_ZN9rmp_serde6decode7ext_len17hbb69f2bcfda43d4fE",
+      "table": {
+        "address": 9495348,
+        "length": 72,
+        "offset": 3344,
+        "sha256": "005be21c94580c6d280ed3493769e2b45d5d20ed66422665bb1258fef51ffdd6"
+      },
+      "target_body_sha256": "dea146db6a7ce0a7180b64cc3eb54f4b20a2d2db7c2545eb22d2e2420ecefa9d",
+      "unlinked_sha256": "e8d61d4090f66da55ed02bff67f3455ed7042660890242ad8650721ea29cfea3"
+    },
+    {
+      "after_raw_equal_bytes": 205,
+      "before_raw_equal_bytes": 199,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfe5027a1c44bd215E",
+          "offset": 119,
+          "role": "branch",
+          "support": 86967513
+        },
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hfe5027a1c44bd215E",
+          "offset": 177,
+          "role": "branch",
+          "support": 86967513
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-52efe40",
+      "length": 205,
+      "linked_sha256": "61fad73d530fcb39f1802fb24c0f5a9756de3ad292b50384ef8635f9958c2e39",
+      "member": "hl_w20_rsa_ps2bin-06dc3eac4b2d7325.hl_w20_rsa_ps2bin.aee28d8475f5ecbc-cgu.01.rcgu.o",
+      "offset": 5480,
+      "sha256": "61fad73d530fcb39f1802fb24c0f5a9756de3ad292b50384ef8635f9958c2e39",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_f6417h2beea912c9b6a584E",
+      "target_body_sha256": "61fad73d530fcb39f1802fb24c0f5a9756de3ad292b50384ef8635f9958c2e39",
+      "unlinked_sha256": "9fc875a7bed40ac181927ee6b25ecb3b954e7c66f483839509d6df40c751653e"
+    },
+    {
+      "after_raw_equal_bytes": 242,
+      "before_raw_equal_bytes": 233,
+      "control_mismatches": 3,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 92080928,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 49,
+          "role": "branch",
+          "support": 86967103
+        },
+        {
+          "addend": -4,
+          "destination": 93730384,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 145,
+          "role": "branch",
+          "support": 86967324
+        },
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 227,
+          "role": "branch",
+          "support": 86967513
+        }
+      ],
+      "id": "node115-zforks-w4-vendored-crates-52eff10",
+      "length": 242,
+      "linked_sha256": "028516855f354a7acf117d8b101dc8c3cb192085488c1f4553bcb54890d57bb6",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 5685,
+      "sha256": "028516855f354a7acf117d8b101dc8c3cb192085488c1f4553bcb54890d57bb6",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h50cfc3ca5a4be533E",
+      "target_body_sha256": "028516855f354a7acf117d8b101dc8c3cb192085488c1f4553bcb54890d57bb6",
+      "unlinked_sha256": "2d82c85b87851d6c395a2ea91cd7f1f412b9f0de550a4e286fe47f5d075382eb"
+    },
+    {
+      "after_raw_equal_bytes": 112,
+      "before_raw_equal_bytes": 106,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 92080928,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 29,
+          "role": "branch",
+          "support": 86967103
+        },
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 100,
+          "role": "branch",
+          "support": 86967513
+        }
+      ],
+      "id": "node115-rmp-json-w13-52f0010",
+      "length": 112,
+      "linked_sha256": "61f98b8d300d75ed62dc2b7307611e4f1fd16305de3e61f6adc5b2b768a2b2ec",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 5927,
+      "sha256": "61f98b8d300d75ed62dc2b7307611e4f1fd16305de3e61f6adc5b2b768a2b2ec",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_bool17h1c450f1b04210d49E",
+      "target_body_sha256": "61f98b8d300d75ed62dc2b7307611e4f1fd16305de3e61f6adc5b2b768a2b2ec",
+      "unlinked_sha256": "e114b2f4d1ddae6159ee62c035295876295b4b522ececb3594d2c8b2e1f941b6"
+    },
+    {
+      "after_raw_equal_bytes": 232,
+      "before_raw_equal_bytes": 226,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 93730384,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 123,
+          "role": "branch",
+          "support": 86967324
+        },
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 216,
+          "role": "branch",
+          "support": 86967513
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-52f0080",
+      "length": 232,
+      "linked_sha256": "a7f66ac777fb0a86d06150302405addbbb513737e6a6b3b436353f5a5eb039c1",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 6039,
+      "sha256": "a7f66ac777fb0a86d06150302405addbbb513737e6a6b3b436353f5a5eb039c1",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17h3224975bf221153eE",
+      "target_body_sha256": "a7f66ac777fb0a86d06150302405addbbb513737e6a6b3b436353f5a5eb039c1",
+      "unlinked_sha256": "474d9dea13673b373257644427338cf4257f4fe51c7a6bcf4c1a5c2f57456fe6"
+    },
+    {
+      "after_raw_equal_bytes": 98,
+      "before_raw_equal_bytes": 95,
+      "control_mismatches": 1,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 82,
+          "role": "branch",
+          "support": 86967513
+        }
+      ],
+      "id": "node115-rmp-json-w13-52f0170",
+      "length": 98,
+      "linked_sha256": "4575fd9b6af0cf7591e4814ffeb4e12775cabb17d303882fb55b7fbe6dda08e0",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 6271,
+      "sha256": "4575fd9b6af0cf7591e4814ffeb4e12775cabb17d303882fb55b7fbe6dda08e0",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_none17hc8f94c0168290883E",
+      "target_body_sha256": "4575fd9b6af0cf7591e4814ffeb4e12775cabb17d303882fb55b7fbe6dda08e0",
+      "unlinked_sha256": "a2ecdd0da1ec5526769bff0f28b45cfec9f0b28457357f8486c1a79c9c89d22d"
+    },
+    {
+      "after_raw_equal_bytes": 243,
+      "before_raw_equal_bytes": 234,
+      "control_mismatches": 3,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 92080928,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 54,
+          "role": "branch",
+          "support": 86967103
+        },
+        {
+          "addend": -4,
+          "destination": 93730384,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h9fd52f2f5dbf1e75E",
+          "offset": 148,
+          "role": "branch",
+          "support": 86967408
+        },
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h45be7aafb59192c2E",
+          "offset": 228,
+          "role": "branch",
+          "support": 86967585
+        }
+      ],
+      "id": "node115-w20-rmp-serde-a-52f0560",
+      "length": 243,
+      "linked_sha256": "01108780a51de71918955bbf50167cad14ff22485e69d3e823dbb4c3ed659564",
+      "member": "hl_w20_rsa_bin-595b40db18c22abf.hl_w20_rsa_lib-266a3a9c0508d481.hl_w20_rsa_lib.81549be4c90efed7-cgu.02.rcgu.o.rcgu.o",
+      "offset": 6369,
+      "sha256": "01108780a51de71918955bbf50167cad14ff22485e69d3e823dbb4c3ed659564",
+      "symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$14serialize_some17h01c12e3585fa6405E",
+      "target_body_sha256": "01108780a51de71918955bbf50167cad14ff22485e69d3e823dbb4c3ed659564",
+      "unlinked_sha256": "9d6b70fad994d23893819b0c62d1aeec4f8444b1d2fd2dbcfb555274d04eaae8"
+    },
+    {
+      "after_raw_equal_bytes": 113,
+      "before_raw_equal_bytes": 107,
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "fields": [
+        {
+          "addend": -4,
+          "destination": 92080928,
+          "kind": 4,
+          "name": "_ZN3rmp6marker6Marker5to_u817h4d05348e34b78bbbE",
+          "offset": 34,
+          "role": "branch",
+          "support": 86967103
+        },
+        {
+          "addend": -4,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h12332cfe39649fa3E",
+          "offset": 103,
+          "role": "branch",
+          "support": 86967585
+        }
+      ],
+      "id": "node115-rmp-json-w13-52f0660",
+      "length": 113,
+      "linked_sha256": "e46ffea95dda0e86787559c202c49c05b7cbfe18fceab400de622c2cf023016a",
+      "member": "hl_node115_rmp_json_bin-31ee4d75723d9164.hl_node115_rmp_json_lib-47e9276c0c0b2635.hl_node115_rmp_json_lib.129ed1cc38eb4a62-cgu.03.rcgu.o.rcgu.o",
+      "offset": 6612,
+      "sha256": "e46ffea95dda0e86787559c202c49c05b7cbfe18fceab400de622c2cf023016a",
+      "symbol": "_ZN9rmp_serde6encode11write_named17h0999d1a3aac84748E",
+      "target_body_sha256": "e46ffea95dda0e86787559c202c49c05b7cbfe18fceab400de622c2cf023016a",
+      "unlinked_sha256": "d9fc2861b408b83d1232f9e53b59998fb016d5575cd4d686037f9e28880ae881"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
