@@ -166,7 +166,9 @@ def apply_placements(merged, evidence):
                               ('indexmap-parent', 8, 1823), ('clap-core-dispatch', 7, 24388),
                               ('indexmap-secondary', 3, 615), ('clap-drop-runs', 12, 14290),
                               ('hashbrown-reserve', 26, 50890), ('hashbrown-raw', 21, 5171),
-                              ('clap-vendor-dispatch', 1, 15815)):
+                              ('clap-vendor-dispatch', 1, 15815),
+                              ('indexmap-version', 8, 2241), ('indexmap-key', 15, 3110),
+                              ('clap-error-methods', 1, 6706)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -278,9 +280,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-clap-vendor-dispatch-link/'
         kind = 'Rust clap vendor dispatch'
         basis = 'Separate caller references, compiler sections and the linked switch table identify the fields.'
+    if name == 'clap-error-methods':
+        packet = 'research/work-items/RE-002-node115-clap-error-methods-link/'
+        kind = 'Rust clap error methods'
+        basis = 'Source sections and independent dispatch slots place error and cleanup calls.'
     hashbrown = name in ('hashbrown-reserve', 'hashbrown-raw')
     indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
-                        'indexmap-stride', 'indexmap-parent', 'indexmap-secondary')
+                        'indexmap-stride', 'indexmap-parent', 'indexmap-secondary',
+                        'indexmap-version', 'indexmap-key')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -300,6 +307,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-secondary':
             kind = 'Rust IndexMap cleanup calls'
             basis = 'Separate caller and cleanup witnesses identify the targets. Payload bodies remain open.'
+        if name == 'indexmap-version':
+            kind = 'Rust IndexMap 2.10.0 probe'
+            basis = 'Four source locations and disjoint callers constrain the linkage. Prior labels identify the census.'
+        if name == 'indexmap-key':
+            kind = 'Rust IndexMap 2.10.0 typed key probe'
+            basis = 'External hash, lookup and result users select the bindings. Prior labels identify the census.'
     if hashbrown:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         if name == 'hashbrown-reserve':
@@ -326,6 +339,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == '5d2a7d7f353f57ce3b51ce200286f15fcbdd31b865f61e6ca95f95e631b04e08'
     elif name == 'clap-vendor-dispatch':
         assert sha(code) == '0328f6dbb51a9e8c4e46f2d1e65c768f0b5ef65750ffa2e1a46a879445c273a0'
+    elif name == 'indexmap-version':
+        assert sha(code) == '6cdf71f19f32f0aa4a048f5270f6725cb65e8966ca2fe2be4f60dc27c87ce063'
+    elif name == 'indexmap-key':
+        assert sha(code) == '13e3881eef78ff9a284f9b40fa3803e1d0f3f9dd69da8d8257650a596d0218e1'
+    elif name == 'clap-error-methods':
+        assert sha(code) == '45573c3e3d445b57942ab1f7b6ec8e5c0a6b357800d2fe56a361032d04f3ee4a'
     elif name == 'indexmap-secondary':
         assert sha(code) == '2d3447ed0d6c08fc8290270a757fd8a841c850a973723254c973b22ebae9686c'
     elif name == 'clap-drop-runs':
@@ -387,7 +406,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
                     'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs',
-                    'clap-vendor-dispatch') and not uid.startswith(W20_PREFIX):
+                    'clap-vendor-dispatch', 'clap-error-methods') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -400,7 +419,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
                        'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon'):
             assert uid.startswith('node115-w20-unattributed-b-')
-        elif name in ('clap-core-dispatch', 'clap-drop-runs', 'clap-vendor-dispatch'):
+        elif name in ('clap-core-dispatch', 'clap-drop-runs', 'clap-vendor-dispatch', 'clap-error-methods'):
             assert uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'
         elif not (indexmap or hashbrown):
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
@@ -453,6 +472,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
+    if name == 'clap-error-methods':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 324
     if name == 'clap-vendor-dispatch':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 154
     if indexmap or hashbrown:
