@@ -3,7 +3,7 @@
 //! Grounded in `research/work-items/RE-011-evm-fee-history-115` (`0x2a1fd20`):
 //! - Five-block cap (`MAX_FEE_HISTORY_BLOCKS = 5`).
 //! - Up to 100 reward percentiles (`MAX_REWARD_PERCENTILES = 100`).
-//! - Adjacent-pair check (`prev <= 100.0 && prev <= next`).
+//! - Adjacent-pair check (`prev >= 0.0 && prev <= 100.0 && prev <= next`).
 //! - Weighted reward selection with `percentile * total / 100.0` threshold and
 //!   overflow-checked cumulative weight.
 //! - Blob gas divisor `786432.0`.
@@ -42,14 +42,14 @@ pub fn validate_reward_percentiles(percentiles: &[f64]) -> Result<(), FeeHistory
     for win in percentiles.windows(2) {
         let prev = win[0];
         let next = win[1];
-        if !(prev <= 100.0 && prev <= next) {
+        if !(prev >= 0.0 && prev <= 100.0 && prev <= next) {
             return Err(FeeHistoryError::InvalidRewardPercentiles);
         }
     }
     // The adjacent-pair check never bounds the final element (or a lone
     // percentile), so reject a trailing value above 100.0 or NaN here.
     if let Some(&last) = percentiles.last() {
-        if !(last <= 100.0) {
+        if !(last >= 0.0 && last <= 100.0) {
             return Err(FeeHistoryError::InvalidRewardPercentiles);
         }
     }
