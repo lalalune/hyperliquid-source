@@ -259,6 +259,21 @@ def test_zero_out_record_shape():
     assert caller_out_copy(zero_out_record()) == (0, 0)
 
 
+def test_negative_pair_length_rejected():
+    # A present pair's length is a qword and cannot be negative.
+    # Before the guard, length=-1 counted as present (nonzero),
+    # passed the exceeds-data check and reached uleb128(-1),
+    # whose shift loop never terminates on a negative value.
+    for pairs in (((b"AB", -1),), ((b"A", 1), (b"BC", -1)),
+                  ((b"A", 1), None, (b"BC", -2))):
+        try:
+            build_message(0, *pairs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("negative pair length accepted")
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
@@ -266,3 +281,4 @@ if __name__ == "__main__":
             globals()[name]()
             passed += 1
     print("model tests passed: %d" % passed)
+

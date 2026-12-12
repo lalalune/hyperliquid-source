@@ -268,6 +268,21 @@ def test_zero_out_record_shape():
     assert zero_out_record() == {"u32": 0, "u16": 0, "qword": 0}
 
 
+def test_negative_pair_length_rejected():
+    # The pair length is the qword beside the data pointer; it
+    # cannot be negative. Before the guard, length=-1 slipped
+    # past the exceeds-data check, encoded as ULEB128(0xffffffff)
+    # and appended data[:-1] -- silently dropping the last byte.
+    for build in (lambda: build_message_tag3((b"AB", -1)),
+                  lambda: build_message_tag4(0, (b"AB", -1))):
+        try:
+            build()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("negative pair length accepted")
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
@@ -275,3 +290,4 @@ if __name__ == "__main__":
             globals()[name]()
             passed += 1
     print("model tests passed: %d" % passed)
+
