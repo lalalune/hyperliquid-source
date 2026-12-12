@@ -52,11 +52,36 @@ def test_trim():
           trim_trailing_empty_groups(3, [(0, 8), E, (16, 24)]), 3)
     expect_error("short list guarded",
                  lambda: trim_trailing_empty_groups(3, [(0, 8)]))
-    expect_error("count out of s32 range guarded",
-                 lambda: trim_trailing_empty_groups(1 << 31, []))
+    # The count is the signed dword at +0x10: read at native width,
+    # a raw 0xffffffff is -1 and bits above the dword do not count.
+    check("raw 0xffffffff count is -1",
+          trim_trailing_empty_groups(0xFFFFFFFF, []), -1)
+    # SUB EDX,1 then JS at 0x5f6bc30 observes the wrapped sign bit.
+    for count in (-(1 << 31), 0x80000000, 0x180000000, -0x180000000):
+        expect_error("pre-base group read for %#x" % count,
+                     lambda: trim_trailing_empty_groups(count, [E]))
+    check("INT32_MIN + 1 returns without accessing groups",
+          trim_trailing_empty_groups(0x80000001, []), -0x7fffffff)
+    expect_error("INT32_MAX requires groups",
+                 lambda: trim_trailing_empty_groups(0x7fffffff, []))
+    check("negative begin aliases the largest qword",
+          trim_trailing_empty_groups(1, [(-1, (1 << 64) - 1)]), 0)
+    check("distinct high dwords remain distinct",
+          trim_trailing_empty_groups(1, [(0, 1 << 32)]), 1)
+    check("count above dword width wraps to low dword",
+          trim_trailing_empty_groups((1 << 32) + 2, [(0, 8), E]), 1)
+    check("begin/end compared at qword width",
+          trim_trailing_empty_groups(2, [(0, 8), ((1 << 64) + 8, 8)]), 1)
 
 
 def test_pipeline():
+    steps = []
+    expect_error("pre-base read stops the pipeline model",
+                 lambda: pipeline_prologue(0x80000000, [], 1, steps))
+    check("no later calls after the unsupported read", steps, [("0x5f6b660",)])
+    _, seq, _ = pipeline_prologue(0x80000001, [], 1)
+    check("0x5f9c7b0 receives sign-extended negative dword",
+          seq[4], ("0x5f9c7b0", -0x7fffffff))
     groups = [(0, 8), (8, 16), E]
     trimmed, seq, final = pipeline_prologue(3, groups, 0, steps=[])
     check("pipeline trimmed count", trimmed, 2)
