@@ -53,6 +53,12 @@ where wrapping is invisible except for one explicit wrap test.
 MASK64 = (1 << 64) - 1
 
 
+def _exact_int(value, what):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer" % what)
+    return value
+
+
 def _s32(value):
     """Read a value as the signed 32-bit field the binary loads."""
     value &= 0xFFFFFFFF
@@ -75,7 +81,7 @@ def distinct_sum(head):
         # 0x5f91092, loop bound cmp %r12d,%edx at 0x5f9110b), so
         # it is read at that width: 0x80000000 is negative and
         # skips the node, and 2**32 + 1 counts one group.
-        count = _s32(node["count"])
+        count = _s32(_exact_int(node["count"], "group count"))
         if count <= 0:
             continue
         if count > len(node["groups"]):
@@ -90,11 +96,11 @@ def distinct_sum(head):
                 # at full 64-bit width (cmp 0x8(%rax),%rcx at
                 # 0x5f910f4), so keys differing only above bit 63
                 # or by sign representation are the same key.
-                key &= MASK64
+                key = _exact_int(key, "element key") & MASK64
                 if key in seen:
                     continue
                 seen.add(key)
-                total = (total + value) & MASK64
+                total = (total + _exact_int(value, "element value")) & MASK64
     return total
 
 

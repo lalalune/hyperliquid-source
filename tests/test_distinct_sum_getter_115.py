@@ -120,6 +120,27 @@ def test_count_beyond_modelled_groups_guard():
         {"chain": [node(2, [[(1, 10)], [(1, 99), (2, 5)]])]}) == 15
 
 
+def test_non_integer_count_key_value_rejected():
+    for bad in (True, 1.0, "1"):
+        for head in ({"chain": [node(bad, [[(1, 7)]])]},
+                     {"chain": [node(1, [[(bad, 7)]])]},
+                     {"chain": [node(1, [[(1, bad)]])]}):
+            try:
+                distinct_sum(head)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-integer field accepted: %r" % (bad,))
+
+
+def test_duplicate_value_unread_and_wrapping_preserved():
+    # A duplicate key contributes nothing; its value is never added,
+    # so a malformed duplicate value stays unread.
+    assert distinct_sum({"chain": [node(1, [[(1, 7), (1, "x")]])]}) == 7
+    assert distinct_sum({"chain": [node(1, [[(2 ** 64 + 1, 2 ** 64 + 5),
+                                              (1, 99), (2, -1)]])]}) == 4
+
+
 def test_stub_forwards_distinct_sum():
     member = {"field28": {"chain": [node(1, [[(4, 3), (4, 9)]])]}}
     assert forwarding_stub(member) == 3
