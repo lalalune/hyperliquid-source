@@ -87,9 +87,10 @@ def parse_manifest(path):
         if not match:
             raise ValueError(f'Malformed manifest entry in {path}: {line}')
         want, relative = match.groups()
-        if relative in seen:
+        key = Path(relative).as_posix()
+        if key in seen:
             raise ValueError(f'Duplicate manifest entry: {relative}')
-        seen.add(relative)
+        seen.add(key)
         rows.append((want, relative))
     if not rows:
         raise ValueError(f'Empty packet manifest: {path}')
@@ -112,6 +113,8 @@ def verify(root):
             if digest(target) != want:
                 raise ValueError(f'Packet file digest mismatch: {relative}')
             total += 1
+    if not checked:
+        raise ValueError(f'No evidence-packet manifests found under {PACKETS}')
     print(f'Verified {checked} evidence-packet manifests and {total} entries '
           f'({dangling} grandfathered rows reference no committed file).')
 
