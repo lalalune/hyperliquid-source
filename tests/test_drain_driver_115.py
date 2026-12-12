@@ -147,6 +147,39 @@ def test_flag_read_at_byte_width():
     raise AssertionError("expected ValueError for a non-integer flag")
 
 
+def test_publish_before_init_and_release_after():
+    outer = make_outer(refcount=0x80000000)
+    old = outer["inner"]
+    new = {"refcount": 1, "list": []}
+
+    def init(current):
+        assert outer["inner"] is current is new
+        assert old["refcount"] == 0x80000000
+
+    assert prepare(outer, lambda o, i: new, init) is new
+    assert old["refcount"] == 0x7fffffff
+    fast = make_outer(refcount=(1 << 32) + 1)
+    assert prepare(fast, None, None) is fast["inner"]
+
+
+def test_reload_after_aggregate_and_refresh():
+    for flag, expected in ((257, 0), (258, 2), (-1, 255)):
+        outer = make_outer(flag=258, items=["old"])
+        initial = outer["inner"]
+
+        def aggregate(inner):
+            assert inner is initial and outer["flag"] == 2
+            outer["inner"] = {"refcount": 1, "list": []}
+            outer["flag"] = flag
+            return (1 << 64) + 5
+
+        result = drive(outer, None, None, lambda o: None,
+                       lambda *args: (1 << 32) + 10, lambda o: refresh(o, aggregate))
+        assert result == 10
+        assert outer["agg"] == 5 and outer["nonempty"] == 0
+        assert outer["flag"] == expected
+
+
 def test_packet_records_are_semantic_only():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"

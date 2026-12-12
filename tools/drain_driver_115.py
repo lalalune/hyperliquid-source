@@ -28,6 +28,11 @@ non-integer flag raises ValueError.
 """
 
 
+def _signed_count(value):
+    bits = value & 0xffffffff
+    return bits - (1 << 32) if bits >= (1 << 31) else bits
+
+
 def prepare(outer, move, init):
     """Copy-on-write prepare 0x5f13f90.
 
@@ -39,12 +44,12 @@ def prepare(outer, move, init):
     as ``released`` when it reaches zero).
     """
     inner = outer["inner"]
-    if inner["refcount"] == 1:
+    if _signed_count(inner["refcount"]) == 1:
         return inner
     new = move(outer, inner)
+    outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
-    outer["inner"] = new
-    inner["refcount"] -= 1
+    inner["refcount"] = _signed_count(inner["refcount"] - 1)
     if inner["refcount"] == 0:
         inner["released"] = True
     return new
@@ -52,9 +57,10 @@ def prepare(outer, move, init):
 
 def refresh(outer, aggregate):
     """Aggregate cache + nonempty byte 0x5f13450."""
-    inner = outer["inner"]
-    outer["agg"] = aggregate(inner)
-    outer["nonempty"] = 1 if inner["list"] else 0
+    value = aggregate(outer["inner"])
+    outer["agg"] = value & 0xffffffffffffffff if isinstance(value, int) else value
+    # 0x5f13465 reloads the pointer after calling aggregate.
+    outer["nonempty"] = 1 if outer["inner"]["list"] else 0
 
 
 def _flag_byte(value):
@@ -76,6 +82,9 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     prepare_fn(outer)
     inner = outer["inner"]
     popped = drain_fn(inner, collection, pred_arg)
+    # EBP saves the dword from EAX across the refresh call.
+    if isinstance(popped, int):
+        popped &= 0xffffffff
     refresh_fn(outer)
     # 0x5f141cf compares the current byte after refresh (0x5f141be).
     flag = _flag_byte(outer["flag"])

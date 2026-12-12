@@ -85,6 +85,21 @@ def test_native_width():
     check("target -1 is the max qword", bisect_leaf([10], -1), 1)
 
 
+def test_probe_order():
+    reads = []
+
+    class Records(list):
+        def __getitem__(self, index):
+            reads.append(index)
+            return super().__getitem__(index)
+
+    records = Records([None, None, None, 4, 5, 6, None])
+    check("ignore unprobed records", bisect_leaf(records, 5), 4)
+    check("select only native midpoints", reads, [3, 5, 4])
+    check("skip incomplete trailing record", bisect_leaf([1, None], 2, byte_span=31), 1)
+    expect_error("missing probed key", lambda: bisect_leaf(records, 1))
+
+
 def test_guards():
     expect_error("target not an integer",
                  lambda: bisect_leaf([10], True))
@@ -125,6 +140,7 @@ def main():
     test_unsigned_order()
     test_partial_span()
     test_native_width()
+    test_probe_order()
     test_guards()
     test_packet_records()
     print("ALL MODEL TESTS PASSED")
