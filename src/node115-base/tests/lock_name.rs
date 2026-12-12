@@ -67,3 +67,38 @@ fn vtable_field_layout() {
     assert_eq!(offset_of!(LockLocation<LockIdRef>, call_location), 32);
     assert_eq!(size_of::<LockLocation<LockIdRef>>(), 56);
 }
+
+#[test]
+fn registry_key_takes_the_previous_token_and_call_site() {
+    use std::sync::atomic::AtomicU64;
+
+    let counter = AtomicU64::new(u64::MAX);
+    let line = line!() + 1;
+    let last = LockIdRef::next(&counter);
+    let first = LockIdRef::next(&counter);
+    assert_eq!((last.token, first.token), (u64::MAX, 0));
+    assert_eq!(last.location, CodeLocation { fln: file!(), line });
+    assert_eq!(first.location.line, line + 1);
+}
+
+#[test]
+fn remove_incident_edges_uses_both_complete_endpoints() {
+    let target = key("a.rs", 7, 16);
+    let alias = key(Box::leak("a.rs".to_owned().into_boxed_str()), 7, 16);
+    let other_file = key("b.rs", 7, 16);
+    let other_line = key("a.rs", 8, 16);
+    let other_token = key("a.rs", 7, 17);
+    let retained = HashMap::from([
+        ((other_line, other_file), 1),
+        ((other_file, other_token), 2),
+        ((other_token, other_line), 3),
+    ]);
+    let mut edges = retained.clone();
+    edges.insert((target, alias), 4);
+    edges.insert((other_file, alias), 5);
+    edges.insert((alias, other_line), 6);
+    target.remove_incident_edges(&mut edges);
+    assert!(edges == retained);
+    target.remove_incident_edges(&mut edges);
+    assert!(edges == retained);
+}

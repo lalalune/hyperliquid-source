@@ -1,33 +1,22 @@
 //! Name lookup and formatting for the 32-byte key passed to the lock Debug vtable.
 
 use super::CodeLocation;
-use std::{
-    collections::HashMap,
-    fmt,
-    hash::{BuildHasher, Hash, Hasher},
-};
+use std::{collections::HashMap, fmt, hash::BuildHasher};
 
-#[derive(Clone, Copy, Eq)]
-#[repr(C)]
+// Declaration order controls comparison and hashing. The pinned Rust compiler
+// puts the file and line first in memory, as required by the native vtables.
+#[derive(Clone, Copy, Eq, PartialEq, Hash)]
 pub struct LockIdRef {
-    pub location: CodeLocation,
     pub token: u64,
+    pub location: CodeLocation,
 }
 
-impl PartialEq for LockIdRef {
-    fn eq(&self, other: &Self) -> bool {
-        self.token == other.token
-            && self.location.line == other.location.line
-            && self.location.fln == other.location.fln
-    }
-}
-
-impl Hash for LockIdRef {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.token.hash(state);
-        self.location.hash(state);
-    }
-}
+#[cfg(all(target_arch = "x86_64", target_os = "linux"))]
+const _: () = {
+    assert!(std::mem::offset_of!(LockIdRef, location) == 0);
+    assert!(std::mem::offset_of!(LockIdRef, token) == 24);
+    assert!(std::mem::size_of::<LockIdRef>() == 32);
+};
 
 impl LockIdRef {
     /// The caller holds the registry's read guard across both the hit and miss paths.
