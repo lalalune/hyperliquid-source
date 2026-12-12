@@ -114,10 +114,18 @@ fn fee_history_and_store_key_codecs() {
     );
     assert_eq!(
         validate_reward_percentiles(&vec![1.0; 101]),
-        Err(FeeHistoryError::InvalidRewardPercentiles)
-    );
-
-    let latest = parse_number_text("latest").unwrap();
+                Err(FeeHistoryError::InvalidRewardPercentiles)
+            );
+            assert_eq!(
+                validate_reward_percentiles(&[-10.0]),
+                Err(FeeHistoryError::InvalidRewardPercentiles)
+            );
+            assert_eq!(
+                validate_reward_percentiles(&[-50.0, 0.0, 50.0]),
+                Err(FeeHistoryError::InvalidRewardPercentiles)
+            );
+            assert!(validate_reward_percentiles(&[0.0, 50.0, 100.0]).is_ok());
+            let latest = parse_number_text("latest").unwrap();
     assert_eq!(
         compute_fee_history_range(20, latest, 100),
         Ok(Some(FeeHistoryRange {
