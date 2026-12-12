@@ -195,6 +195,24 @@ def test_null_inputs_raise():
         pass
     else:
         raise AssertionError("null fourth struct must raise")
+    # A null first object must raise ModelError before any side
+    # effect: the chain is torn down and the struct reset before the
+    # acquire address (first_object + 0x700) is formed, so a late
+    # TypeError would leave the model half-destroyed.
+    node = ChainNode(None, "f", ChainString("a", 0, inline=True),
+                     ChainString("b", 0, inline=True))
+    fourth = FourthStruct(node)
+    calls, lookup, dispose, produce, acquire, dispatch, release = harness(
+        LookupResult(0, 1))
+    try:
+        run(None, "second", "third", fourth,
+            lookup, dispose, produce, acquire, dispatch, release)
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("null first object must raise ModelError")
+    check("null first object leaves chain and struct untouched",
+          fourth.head is node and fourth.field10 is None and not calls)
     print("ok: null inputs raise")
 
 

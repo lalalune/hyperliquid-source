@@ -88,8 +88,16 @@ def run(first_object, second_object, third_value, fourth_struct,
     value, fourth struct). The trace records every modelled call
     in order. Null inputs raise ModelError.
     """
-    if fourth_struct is None or second_object is None:
-        raise ModelError("null struct or second object")
+    # first_object is the integer base the acquire/release address is
+    # formed from. Reject a null (or non-integer) base up front, like
+    # the other null inputs: checking only when the address is formed
+    # would crash with TypeError after the chain has already been
+    # torn down and the fourth struct reset, so the call could not
+    # be retried.
+    if (fourth_struct is None or second_object is None
+            or not isinstance(first_object, int)
+            or isinstance(first_object, bool)):
+        raise ModelError("null struct, second object or first object")
     trace = []
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
