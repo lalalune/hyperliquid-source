@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 2,694,183/2,761,277 (97.57%) | 2,768/5,034 (54.99%) | 5,034/5,034 (100.00%) |
+| node115 | rust-alloc | 2,765,693/2,832,789 (97.63%) | 2,804/5,085 (55.14%) | 5,085/5,085 (100.00%) |
 | node115 | rust-core | 3,423,434/3,483,055 (98.29%) | 4,499/7,268 (61.90%) | 7,268/7,268 (100.00%) |
 | node115 | rust-std | 362,874/381,081 (95.22%) | 416/855 (48.65%) | 855/855 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 25,553,911/83,719,936 bytes (30.52309%). Raw-equal positions: 24,965,433/83,719,936 (29.82018%). Whole ELF reproduced: no.
+Compared .text: 25,625,423/83,719,936 bytes (30.60851%). Raw-equal positions: 25,036,943/83,719,936 (29.90559%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 70,779 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 70,830 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -50067,7 +50067,7 @@ Of 135,313 node #115 unwind-index entries, 70,779 start at the address of a comp
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E](../research/work-items/RE-002-node115-sort-reverse-link/linked-comparison.json) | `0x179c8c0..0x179c94e` | placed Rust sort and alloc | 142/142 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17hecad5b46fb04be20E](../research/work-items/RE-002-node115-collections-monomorph-census/census.json) | `0x17b0710..0x17b07b4` | sysroot-crate rebuild | 152/164 (92.68%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4grow17h60a68d5492e9f9a9E](../research/work-items/RE-002-node115-collections-monomorph-census/census.json) | `0x17b07c0..0x17b085b` | sysroot-crate rebuild | 143/155 (92.26%) |
-| [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3fix176_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$31fix_node_and_affected_ancestors17h6a24c01eb3177732E](../research/work-items/RE-002-node115-collections-monomorph-census/census.json) | `0x1c62220..0x1c627f8` | sysroot-crate rebuild | 1,430/1,496 (95.59%) |
+| [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree3fix176_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$31fix_node_and_affected_ancestors17h6a24c01eb3177732E](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1c62220..0x1c627f8` | Rust 1.95.0 BTree ancestor repair | 1,496/1,496 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17he8323e4a6c90672eE](../research/work-items/RE-002-node115-collections-monomorph-census/census.json) | `0x1c64f90..0x1c6592a` | sysroot-crate rebuild | 2,298/2,458 (93.49%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17he0d2e517c972fbaeE](../research/work-items/RE-002-node115-btree-data-link/linked-comparison.json) | `0x1c68360..0x1c68f56` | Rust BTree data placements | 3,062/3,062 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN5alloc11collections5btree4node210Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..Edge$GT$16insert_recursing17he8323e4a6c90672eE](../research/work-items/RE-002-node115-btree-data-link/linked-comparison.json) | `0x1c68f60..0x1c698fa` | Rust BTree data placements | 2,458/2,458 (100.00%) |
@@ -62368,6 +62368,57 @@ Of 135,313 node #115 unwind-index entries, 70,779 start at the address of a comp
 | [rustc 1.95.0 _ZN4core3ptr94drop_in_place$LT$core..result..Result$LT$alloc..string..String$C$std..io..error..Error$GT$$GT$](../research/work-items/RE-002-node115-sysinfo-process-link/linked-comparison.json) | `0x5cb4290..0x5cb42b4` | Rust sysinfo 0.29.11 process helpers | 36/36 (100.00%) |
 | [rustc 1.95.0 _ZN4core3str4iter22SplitInternal$LT$P$GT$9next_back](../research/work-items/RE-002-node115-sysinfo-process-link/linked-comparison.json) | `0x5cb4580..0x5cb4771` | Rust sysinfo 0.29.11 process helpers | 497/497 (100.00%) |
 | [rustc 1.95.0 _ZN4core3str7pattern14TwoWaySearcher4next](../research/work-items/RE-002-node115-sysinfo-process-link/linked-comparison.json) | `0x5cb4780..0x5cb495b` | Rust sysinfo 0.29.11 process helpers | 475/475 (100.00%) |
+| [Rust BTreeMap fix_node_and_affected_ancestors](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1c60680..0x1c60c05` | Rust 1.95.0 BTree ancestor repair | 1,413/1,413 (100.00%) |
+| [Rust BTreeMap fix_node_and_affected_ancestors](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1c61c30..0x1c6221b` | Rust 1.95.0 BTree ancestor repair | 1,515/1,515 (100.00%) |
+| [Rust BTreeMap bulk_steal_left](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1cc07c0..0x1cc0a6b` | Rust 1.95.0 BTree ancestor repair | 683/683 (100.00%) |
+| [Rust BTreeMap bulk_steal_right](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1cc2690..0x1cc29a2` | Rust 1.95.0 BTree ancestor repair | 786/786 (100.00%) |
+| [Rust BTreeMap bulk_steal_right](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1cc35a0..0x1cc38d8` | Rust 1.95.0 BTree ancestor repair | 824/824 (100.00%) |
+| [Rust BTreeMap merge_tracking_child_edge](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1ccdb60..0x1ccdf39` | Rust 1.95.0 BTree ancestor repair | 985/985 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d46d70..0x1d474dc` | Rust 1.95.0 BTree ancestor repair | 1,900/1,900 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d484c0..0x1d49233` | Rust 1.95.0 BTree ancestor repair | 3,443/3,443 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d4a750..0x1d4a9f6` | Rust 1.95.0 BTree ancestor repair | 674/678 (99.41%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d4b1e0..0x1d4be3e` | Rust 1.95.0 BTree ancestor repair | 3,158/3,166 (99.75%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d4be40..0x1d4c22d` | Rust 1.95.0 BTree ancestor repair | 1,001/1,005 (99.60%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d4c840..0x1d4cab0` | Rust 1.95.0 BTree ancestor repair | 624/624 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d4ce60..0x1d4d11f` | Rust 1.95.0 BTree ancestor repair | 703/703 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d4e150..0x1d4e4d2` | Rust 1.95.0 BTree ancestor repair | 898/898 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d4e4e0..0x1d4e6e9` | Rust 1.95.0 BTree ancestor repair | 521/521 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d50950..0x1d5176b` | Rust 1.95.0 BTree ancestor repair | 3,607/3,611 (99.89%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d52d20..0x1d53118` | Rust 1.95.0 BTree ancestor repair | 1,016/1,016 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d53d10..0x1d54030` | Rust 1.95.0 BTree ancestor repair | 796/800 (99.50%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d55760..0x1d55adb` | Rust 1.95.0 BTree ancestor repair | 887/891 (99.55%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d591e0..0x1d595cd` | Rust 1.95.0 BTree ancestor repair | 1,001/1,005 (99.60%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d5b770..0x1d5c1f6` | Rust 1.95.0 BTree ancestor repair | 2,694/2,694 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x1d5c200..0x1d5c57b` | Rust 1.95.0 BTree ancestor repair | 887/891 (99.55%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x359dd70..0x359e03d` | Rust 1.95.0 BTree ancestor repair | 717/717 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x359e880..0x359eb07` | Rust 1.95.0 BTree ancestor repair | 647/647 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x35a50f0..0x35a53a3` | Rust 1.95.0 BTree ancestor repair | 691/691 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x35a53b0..0x35a600e` | Rust 1.95.0 BTree ancestor repair | 3,166/3,166 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x35a6c20..0x35a7826` | Rust 1.95.0 BTree ancestor repair | 3,074/3,078 (99.87%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x35b0900..0x35b13e9` | Rust 1.95.0 BTree ancestor repair | 2,789/2,793 (99.86%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x35b1c60..0x35b1ea6` | Rust 1.95.0 BTree ancestor repair | 582/582 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x35b4890..0x35b4b90` | Rust 1.95.0 BTree ancestor repair | 768/768 (100.00%) |
+| [Rust BTreeMap bulk_steal_left](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4c8e3a0..0x4c8e64b` | Rust 1.95.0 BTree ancestor repair | 683/683 (100.00%) |
+| [Rust BTreeMap bulk_steal_right](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4c97960..0x4c97c72` | Rust 1.95.0 BTree ancestor repair | 786/786 (100.00%) |
+| [Rust BTreeMap bulk_steal_right](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4c9c330..0x4c9c668` | Rust 1.95.0 BTree ancestor repair | 824/824 (100.00%) |
+| [Rust BTreeMap merge_tracking_child_edge](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4ca1a30..0x4ca1e09` | Rust 1.95.0 BTree ancestor repair | 985/985 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d174b0..0x4d17720` | Rust 1.95.0 BTree ancestor repair | 624/624 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d18a00..0x4d195f9` | Rust 1.95.0 BTree ancestor repair | 3,065/3,065 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d1aca0..0x4d1ba13` | Rust 1.95.0 BTree ancestor repair | 3,443/3,443 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d1c030..0x4d1c2fd` | Rust 1.95.0 BTree ancestor repair | 717/717 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d1e080..0x4d1e3fb` | Rust 1.95.0 BTree ancestor repair | 887/891 (99.55%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d21390..0x4d21e16` | Rust 1.95.0 BTree ancestor repair | 2,694/2,694 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d22a10..0x4d22d27` | Rust 1.95.0 BTree ancestor repair | 791/791 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d235f0..0x4d2440b` | Rust 1.95.0 BTree ancestor repair | 3,607/3,611 (99.89%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d24410..0x4d2478b` | Rust 1.95.0 BTree ancestor repair | 887/891 (99.55%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d26bd0..0x4d26fbd` | Rust 1.95.0 BTree ancestor repair | 1,001/1,005 (99.60%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d27b00..0x4d28626` | Rust 1.95.0 BTree ancestor repair | 2,850/2,854 (99.86%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d29e00..0x4d2a10e` | Rust 1.95.0 BTree ancestor repair | 782/782 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d2ad00..0x4d2b46c` | Rust 1.95.0 BTree ancestor repair | 1,900/1,900 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d2c060..0x4d2c31f` | Rust 1.95.0 BTree ancestor repair | 703/703 (100.00%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d2d6a0..0x4d2da8d` | Rust 1.95.0 BTree ancestor repair | 1,001/1,005 (99.60%) |
+| [Rust BTreeMap remove_leaf_kv](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d2e270..0x4d2e479` | Rust 1.95.0 BTree ancestor repair | 521/521 (100.00%) |
+| [Rust BTreeMap search_tree](../research/work-items/RE-002-node115-btree-ancestor-repair/comparison.json) | `0x4d38140..0x4d38233` | Rust 1.95.0 BTree ancestor repair | 243/243 (100.00%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |
