@@ -217,6 +217,36 @@ class ArtifactTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 a.check(p, bad)
 
+    def test_manifest_malformed_size_or_digest_rejected(self):
+        (self.root / 'provenance').mkdir()
+        for bad in ({'path': 'bin/node', 'sha256': '0' * 64},
+                    {'path': 'bin/node', 'size': '4', 'sha256': '0' * 64},
+                    {'path': 'bin/node', 'size': True, 'sha256': '0' * 64},
+                    {'path': 'bin/node', 'size': -1, 'sha256': '0' * 64},
+                    {'path': 'bin/node', 'size': 4},
+                    {'path': 'bin/node', 'size': 4, 'sha256': 123},
+                    {'path': 'bin/node', 'size': 4, 'sha256': 'A' * 64},
+                    {'path': 'bin/node', 'size': 4, 'sha256': '0' * 63}):
+            with self.subTest(bad=bad):
+                (self.root / 'provenance/artifacts.json').write_text(
+                    json.dumps({'files': [bad]}))
+                with self.assertRaisesRegex(ValueError, 'Invalid artifact record'):
+                    a.load_manifest(self.root)
+
+    def test_fetch_malformed_record_is_reported_not_raised(self):
+        # fetch_all promises to try every item and report failures; a
+        # malformed size used to escape as TypeError/KeyError mid-download.
+        source = self.root / 'source.bin'
+        source.write_bytes(b'good')
+        for bad in ({'path': 'bin/node', 'size': '4', 'sha256': '0' * 64,
+                     'recovery_url': source.as_uri()},
+                    {'path': 'bin/node', 'sha256': '0' * 64,
+                     'recovery_url': source.as_uri()}):
+            with self.subTest(bad=bad):
+                with self.assertRaisesRegex(ValueError, 'Invalid artifact record'):
+                    a.fetch_all(self.root, {'files': [bad]})
+                self.assertFalse((self.root / 'bin/node').exists())
+
     def test_manifest_entry_missing_path_rejected(self):
         manifest = {'files': [{'size': 4, 'sha256': '0' * 64}], 'signing_fingerprint': 'X'}
         (self.root / 'provenance').mkdir()
