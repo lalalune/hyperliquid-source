@@ -56,16 +56,23 @@ def probe_passes(hash32, count, words, rounds):
 def batch_flag(options35, host_a60):
     """Stack -0x561: options +0x35 when nonzero, else 1 when
     host +0xa60 is nonzero, else 0."""
+    # movzbl 0x35(%rax) at 0x5f0d845 stores %al at -0x561 and
+    # test %al,%al decides; the fallback is movzbl 0xa60(%rax),
+    # test %al,%al, setne -0x561 at 0x5f0e228..0x5f0e231. Only
+    # the low byte of either field participates.
+    options35 &= 0xFF
     if options35:
         return options35
-    return 1 if host_a60 else 0
+    return 1 if host_a60 & 0xFF else 0
 
 
 def collect_direct(c58_present, host30):
     """Stack -0x578: 1 when host +0xc58 is null, else the host +0x30
     byte. True means copy the view directly; False means run the
     predicate/transform path."""
-    return not (c58_present and host30 == 0)
+    # movzbl 0x30(%rax) at 0x5f0d906 stores %al at -0x578,
+    # later read with cmpb $0x0,-0x578(%rbp) at 0x5f0d9d0.
+    return not (c58_present and host30 & 0xFF == 0)
 
 
 def skip_word(base_skip, range18, range20):
@@ -91,9 +98,11 @@ def max_update(old, new):
 def driver_outcome(result_byte, flag_byte):
     """'sweep' when the driver result byte is nonzero, 'status6'
     when only the flag byte is set, else 'next'."""
-    if result_byte:
+    # cmpb $0x0,-0x522(%rbp) / -0x521(%rbp) at
+    # 0x5f0dd91/0x5f0dd9e: both outcomes test single bytes.
+    if result_byte & 0xFF:
         return "sweep"
-    if flag_byte:
+    if flag_byte & 0xFF:
         return "status6"
     return "next"
 
@@ -125,7 +134,9 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
     clear = [i for i in range(n) if i not in skip]
     done = set()
     counters = {"hit": 0, "miss": 0}
-    if flag and probe_present and clear:
+    # The driver flag is the -0x561 byte, read with
+    # cmpb $0x0,-0x561(%rbp) (e.g. 0x5f0d8da).
+    if flag & 0xFF and probe_present and clear:
         for i in clear:
             if probe_pass.get(i):
                 counters["hit"] += 1
