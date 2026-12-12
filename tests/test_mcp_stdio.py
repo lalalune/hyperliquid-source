@@ -91,3 +91,14 @@ class PipeTests(unittest.TestCase):
         _, reader = self.start("print('{\"id\":1,\"error\":{\"code\":-1}}')")
         with self.assertRaisesRegex(RuntimeError, 'code'):
             reader.receive(1, 5)
+
+    def test_non_json_frame_is_a_runtime_error(self):
+        _, reader = self.start("print('REA banner, not JSON')")
+        with self.assertRaisesRegex(RuntimeError, 'non-JSON frame'):
+            reader.receive(1, 5)
+
+    def test_non_utf8_frame_is_a_runtime_error(self):
+        _, reader = self.start(
+            "import sys;sys.stdout.buffer.write(b'\\xff\\n');sys.stdout.buffer.flush()")
+        with self.assertRaisesRegex(RuntimeError, 'non-JSON frame'):
+            reader.receive(1, 5)
