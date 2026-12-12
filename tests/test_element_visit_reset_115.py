@@ -65,6 +65,14 @@ def main():
         except ValueError:
             pass
     check("unaligned/inverted raises", True)
+    # A rejected range must not leave field 0 already zeroed.
+    obj = {0x00: 7, 0x08: 0x1000, 0x10: 0x1080}
+    try:
+        element_visit_reset(obj, lambda p: None)
+        raise AssertionError("bad range not raised")
+    except ValueError:
+        pass
+    check("bad range leaves field 0 untouched", obj[0x00] == 7)
 
     # Site helpers.
     check("site1 zero pointer", site1_call_arg(0) is None)
