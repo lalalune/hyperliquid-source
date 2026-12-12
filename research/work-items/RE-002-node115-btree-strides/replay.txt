@@ -1,0 +1,26 @@
+CARGO_BUILD_JOBS=2 python3 -B research/work-items/RE-002-node115-btree-strides/rebuild.py work/leaf-extra/final-rebuild
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 52.33s
+246 FDEs, 163 separate witnesses, 64 bindings
+new raw 67 FDEs 69410 bytes 69410 equal
+new masked 1 FDEs 2232 bytes 2224 equal
+upgrade raw 11 FDEs 11916 bytes 11916 equal
+upgrade masked 2 FDEs 3371 bytes 3331 equal
+unchanged raw 0 FDEs 0 bytes 0 equal
+unchanged masked 3 FDEs 5944 bytes 5896 equal
+92873 source bytes, 11547 finite only, 1109 operand controls
+Compiler archives and comparison reproduced
+python3 -B -m pytest -q tests/test_first_party_byte_census_115.py -k btree_strides
+.                                                                        [100%]
+1 passed, 10 deselected in 0.55s
+python3 -B research/work-items/RE-001-node115-wave20-consolidation/consolidate.py --verify
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+a2cb854268b8ff9d2272bcdd80494913195144b39833582a00bfd54826a20239  linked-comparison.json
+0b7094826574ef171636e109b7963f60ac7ee4cb6da42e93874e6d7a2e1a6c56  unlinked.bin
+9a7adc6b368df9db00ac36dc1a960921934479723f57ab5ff834d0c4a27d0b10  linked-code.bin
+dec1deae390d247d11add71c992441fe9734d15c5b80d8f0181cf58794588aab  finite-code.bin
