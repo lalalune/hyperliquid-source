@@ -321,7 +321,105 @@ def main():
               ([("exit", EXIT_CALLEE, source.lock)] if cleanups else []))
         check(failure + " no finish", "virtual300" not in kinds(hooks.events))
 
+    class ThrowingHooks(Hooks):
+        def __init__(self, fail):
+            super().__init__(vtable_map={"old": GLOBAL_VALUE})
+            self.fail = fail
+
+        def build(self, field, temp, lock):
+            super().build(field, temp, lock)
+            if self.fail == "build":
+                raise RuntimeError("build failed")
+
+        def merge(self, field, temp):
+            super().merge(field, temp)
+            if self.fail == "merge":
+                raise RuntimeError("merge failed")
+
+    for fail, want, counter, ptr in (
+            ("build", ["enter", "build", "teardown", "exit"], 0, "old"),
+            ("merge", ["enter", "build", "refresh", "delete",
+                       "merge", "teardown", "teardown",
+                       "exit"], 1, "new")):
+        hooks = ThrowingHooks(fail)
+        source = Source(counter=0, flag=0, ptr_field="old")
+        try:
+            refresh(Dest(byte0=0), source, hooks)
+            check("throwing %s propagates" % fail, False)
+        except RuntimeError:
+            check("throwing %s propagates" % fail, True)
+        check("throwing %s cleanup order" % fail,
+              kinds(hooks.events) == want)
+        check("throwing %s state" % fail,
+              source.counter == counter
+              and source.ptr_field == ptr)
+
+    # The protected +0x318 call can throw after +0x300 has written
+    # destination +8. Normal completion reads a different stack slot.
+    for stage in ("finish", "produce", "success"):
+        for pointer in (None, 0, "array"):
+            error = RuntimeError(stage)
+
+            class Finish(Hooks):
+                def virtual300(self, dest, source, zero):
+                    super().virtual300(dest, source, zero)
+                    dest.ptr08 = pointer
+                    if stage == "finish":
+                        raise error
+
+                def virtual318(self, source):
+                    if stage == "produce":
+                        raise error
+                    return "stack"
+
+            hooks = Finish()
+            dest = Dest(1)
+            try:
+                refresh(dest, Source(counter=1), hooks)
+            except RuntimeError as exc:
+                check("finish exception", exc is error and stage != "success")
+            else:
+                check("normal finish", stage == "success")
+            expected = ["stack"] if stage == "success" else (
+                [pointer] if stage == "produce" and pointer == "array" else [])
+            check("finish array source", [e[1] for e in hooks.events
+                                          if e[0] == "delete_array"] == expected)
+            check("exit already ran", kinds(hooks.events).count("exit") == 1)
+
+    def replace_lock():
+        source.lock = "new"
+
+    hooks = Hooks(counter_hook=replace_lock)
+    source = Source(flag=1, lock="original")
+    refresh(Dest(), source, hooks)
+    check("preserve R12 across both builds",
+          ("exit", EXIT_CALLEE, "original") in hooks.events)
+    check_refresh_tables()
     print("%d checks pass" % len(CHECKS))
+
+
+def check_refresh_tables():
+    import hashlib
+    import struct
+    from freeze_snapshot_115 import TARGET, SHA256, read_va
+
+    data = TARGET.read_bytes()
+    check("node #115", hashlib.sha256(data).hexdigest() == SHA256)
+    for fde, start, size, table in (
+            (0x13d990c, 0x5d50a70, 0x355, 0x408318),
+            (0x13d995c, 0x5d50a06, 0x66, 0x408336)):
+        pc, length, aug, lsda = struct.unpack("<iIBi", read_va(data, fde + 8, 13))
+        check("frame and table", (fde+8+pc, length, aug, fde+17+lsda) ==
+              (start, size, 4, table))
+    for va, expected in (
+            (0x408318, "ffff011a 38050000 63060000 7806b10600 e80205bd0600 ce04c401c90600"),
+            (0x408336, "ffff0108 24050000 57050000"),
+            (0x5d50a7c, "4c8da600070000 55 4889fd"),
+            (0x5d50ae2, "4889e7 4889de ff9018030000 488b7c2408"),
+            (0x5d50da1, "f30f1efa 4889c3 e959fcffff"),
+            (0x5d50a06, "488b7d08 4885ff 7405 e8ac036a00")):
+        raw = bytes.fromhex(expected)
+        check(hex(va), read_va(data, va, len(raw)) == raw)
 
 
 if __name__ == "__main__":

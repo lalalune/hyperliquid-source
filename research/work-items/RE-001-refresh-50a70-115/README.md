@@ -119,15 +119,21 @@ Only the first temporary is live at its landing pad. The second
 build, refresh and both merges use the two-temporary entry. Indirect
 disposal at `5d50d90` and `5d50d98` lies outside those intervals.
 The model covers throwing build, refresh and merge hooks and assumes
-nonthrowing teardown and sized delete. The virtual finish cleanup
-still has no modeled partially written output.
+nonthrowing teardown and delete operations.
 
-The fragment checks the same canary slot the routine uses
-(`rsp +0x218`), which corroborates that it belongs to this
-routine's frame. Which source-level object the fragment's
-inherited-`rbp +0x08` denotes is NOT claimed: the normal
-path's `+0x318` temp lives at `rsp +0x08`, not at
-`rbp +0x08`.
+### Which array is released after the virtual call?
+
+At `0x5d50a84` the function saves the destination argument from RDI
+in RBP. The only later uses of RBP before return pass the destination
+to slot +0x300 and read its flag. The slot +0x318 call at `0x5d50ae8`
+receives RSP as its output address. On success `0x5d50aee` reads
+[RSP + 8]. On unwind the pad at `0x5d50da1` transfers to
+`0x5d50a06`, which reads [RBP + 8], the destination's pointer.
+Each path calls array delete only for a non-null pointer. Slot +0x300
+has no such pad. The release at `0x5d50ac3` has already run and uses
+the original lock address retained in R12. Tests vary the destination
+pointer independently of the normal stack result, inject both
+exceptions and check that the same error escapes.
 
 ## Consumers (site-only)
 
@@ -144,8 +150,7 @@ not separate stored pointers.
 
 What the source, the destination, or any field denotes;
 what the opaque callees compute; the third argument of the
-`+0x318` call; which source-level object the cleanup
-fragment's inherited-`rbp +0x08` denotes; caller
+`+0x318` call; caller
 semantics (there are no direct call sites); behaviour on
 dangling pointers or a null destination or source (the
 model raises); or the exception path beyond the cleanup

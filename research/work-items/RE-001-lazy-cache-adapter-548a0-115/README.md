@@ -92,11 +92,30 @@ Its own FDE (`0x61bcda6..0x61bcdda`) covers the fragment the cache
 routine's landing pads jump into. Entry at `0x61bcda6` (after
 allocation): sized-delete the record at the cache frame's stack slot
 `+0x08` with size `0x30`, then fall into `0x61bcdb5`. Entry at
-`0x61bcdb5` (before allocation, or after the free): call
+`0x61bcdb5` (allocation failure, notification failure or after the free): call
 `0x60d52f0` on the lock slot, check the canary, and resume unwinding
 with the exception object in `rbx`. The cleanup reads the same stack
 slots the cache routine used (record pointer at `+0x08`, canary at
 `+0x18`); that frame sharing is the recorded reading of the fragment.
+
+### Allocation failure and the published pointer
+
+The overlapping 16-byte stores at `0x61bce7b` and `0x61bce85`
+complete the 25-byte key before `0x61bce89` calls operator new.
+Failure there reaches `0x61bcecc` and skips the sized delete.
+The model accepts an optional allocation hook to exercise this
+edge and a retry. On failure the key remains copied, the slot remains
+unpublished, and Y still holds its original qword. A short-key
+Python input error stops the model before that call. It gives no
+evidence of a native unwind.
+
+After the build, `0x61bceaf` exchanges the new pointer into slot
++0x60 and `0x61bceb2` writes the present byte. The load at
+`0x61bceb9` fetches the notifier argument from +0x60 again.
+A diagnostic changes the mapped pointer at the present-byte store
+to distinguish this load from forwarding the builder result.
+This establishes read order only. Concurrency and the allocator's
+implementation remain open.
 
 ## Consumers
 
