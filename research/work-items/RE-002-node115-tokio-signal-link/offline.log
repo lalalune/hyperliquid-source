@@ -1,0 +1,49 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU assembler (GNU Binutils) 2.47
+Lock helper comparison
+parking_lot-0 3 349 [(166, '0x5bb2440', 4525, ['0x64e0ff0']), (7, '0x42fedf0', 6266, ['0x64e9b30']), (7, '0x3c3f780', 3191, ['0x64e4f40']), (7, '0x369be70', 3476, ['0x64e6bc0']), (6, '0x5d041f0', 4284, ['0x64eccd0']), (6, '0x4e98260', 6129, ['0x64eb680'])]
+parking_lot-0 6 141 [(51, '0x5bb35f0', 1700, ['0x64e1000']), (16, '0x5bb5650', 885, ['0x64e0f38']), (11, '0x5bb42e0', 899, ['0x64ec188']), (9, '0x5bb2110', 806, ['0x64e0fe8']), (8, '0x5bb3e50', 1161, ['0x64ec180']), (4, '0x5bc0b40', 590, ['0x64e6cc0'])]
+Initial source matches
+table 0x94d074
+timer8-3 3 0x5ce6df0 None
+diff [] []
+timer8-3 19 0x5ce6eb0 ['node115-w20-unattributed-b-5ce6eb0', True]
+diff [] []
+timer8-3 26 0x5ce6f80 None
+diff [] []
+tokio-02 42 0x5ce6fb0 ['node115-coll-w12-5ce6fb0', True]
+diff [] []
+tokio-02 44 0x5ce7020 ['node115-coll-w12-5ce7020', True]
+diff [] []
+tokio-02 46 0x5ce7090 ['node115-w2-thinlto-5ce7090', True]
+diff [] []
+tokio-02 48 0x5ce7100 ['node115-coll-w12-5ce7100', True]
+diff [] []
+timer8-3 97 0x5ce71f0 ['node115-w3-thinlto-vendored-crates-5ce71f0', False]
+diff [] []
+timer8-3 102 0x5ce7380 ['node115-w3-thinlto-vendored-crates-5ce7380', False]
+diff [] []
+First replay lacked jemalloc binding
+KeyError: '_rjem_rallocx'
+Complete replays after loading independent jemalloc evidence
+7bc61e5f41407f70a4743a1661d9a508842db37c25e98edb63c3999809d010b9 linked-code.bin
+587f028bda664db3a3bcd2f3597b8a0e61cf7f5eca30449fe616a4fd5d9c43a0 linked-text.bin
+98232d00fee951b60b961d3d715f5b54bf5945abc9d092e02b4b69f5befc4b47 jump-table.bin
+e1ff7a5a7c876b648a36ec9f3fe906f1041c428eb5e2a24c632220fc8f70e584 linked-comparison.json
+7bc61e5f41407f70a4743a1661d9a508842db37c25e98edb63c3999809d010b9 linked-code.bin
+587f028bda664db3a3bcd2f3597b8a0e61cf7f5eca30449fe616a4fd5d9c43a0 linked-text.bin
+98232d00fee951b60b961d3d715f5b54bf5945abc9d092e02b4b69f5befc4b47 jump-table.bin
+e1ff7a5a7c876b648a36ec9f3fe906f1041c428eb5e2a24c632220fc8f70e584 linked-comparison.json
+{'first': 97414640, 'stop': 97416624, 'bytes': 1984, 'methods': 9, 'padding': 73, 'sha256': '587f028bda664db3a3bcd2f3597b8a0e61cf7f5eca30449fe616a4fd5d9c43a0'} 1172
+records node115-tokio-signal-5ce6df0 192 2
+records node115-tokio-signal-5ce6f80 42 2
+records node115-w3-thinlto-vendored-crates-5ce71f0 388 18
+records node115-w3-thinlto-vendored-crates-5ce7380 550 23
+previously_covered node115-w20-unattributed-b-5ce6eb0 206 5
+previously_covered node115-coll-w12-5ce6fb0 100 2
+previously_covered node115-coll-w12-5ce7020 100 2
+previously_covered node115-w2-thinlto-5ce7090 100 2
+previously_covered node115-coll-w12-5ce7100 233 4
+jump controls 126
+swapped slots 988dec62724d95e3506a9f64561672d8c8b75d309ce1692c77aca25c644e587d
