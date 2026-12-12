@@ -52,6 +52,8 @@ here; the model propagates allocation failures as exceptions.
 
 HEAD = object()
 
+MASK64 = (1 << 64) - 1
+
 
 class BadAlloc(Exception):
     """__throw_bad_allocv: count in [2**60, 2**61)."""
@@ -92,6 +94,7 @@ class Table:
 
 def rehash(table, new_count):
     """Rehash `table` to `new_count` buckets, following 0x5f0e520."""
+    new_count &= MASK64
     if new_count == 1:
         new_buckets = [None]
         embedded_new = True
@@ -115,7 +118,7 @@ def rehash(table, new_count):
     for node in nodes:
         if new_count == 0:
             raise ZeroDivisionError("hash %% 0: div faults in-window")
-        bkt = node.hash_code % new_count
+        bkt = (node.hash_code & MASK64) % new_count
         before = new_buckets[bkt]
         if before is not None:
             if before is HEAD:
