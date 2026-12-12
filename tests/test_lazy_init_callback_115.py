@@ -85,15 +85,27 @@ def test_second_call_is_noop():
     assert holder["flag10"] == 1
 
 
-def test_flag_range_guard():
-    for bad in (-1, 256):
-        holder = make_holder(flag10=bad)
-        try:
-            lazy_init(holder)
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("flag %r not rejected" % bad)
+def test_flag_native_byte_width():
+    # flag10 is a byte: 256 reads as 0 (callback runs, flag set),
+    # -1 reads as 0xff (returns untouched). field20 is a qword.
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    holder = make_holder(flag10=256, inner=inner, cb_arg=30)
+    lazy_init(holder)
+    assert inner["field18"] == 70 and holder["flag10"] == 1
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    holder = make_holder(flag10=-1, inner=inner)
+    lazy_init(holder)
+    assert inner["field18"] == 100 and holder["flag10"] == -1
+    inner = {"first": None, "field20": 2**64, "field18": 50}
+    holder = make_holder(flag10=0, inner=inner)
+    lazy_init(holder)
+    assert inner["field18"] == 50 and holder["flag10"] == 1
+    try:
+        lazy_init(make_holder(flag10=True))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool flag not rejected")
 
 
 def test_packet_checks():
