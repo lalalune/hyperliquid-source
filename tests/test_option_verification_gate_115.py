@@ -13,6 +13,18 @@ from tools import option_verification_gate_115 as gate
 
 
 class TestApplyGate(unittest.TestCase):
+    def test_fields_read_at_dword_width(self):
+        out = gate.apply_outcome(4 + 2 ** 32, False, 0, "ttl")
+        self.assertEqual(out["status_code"], 0)
+        self.assertFalse(out["parsed"])
+        self.assertFalse(out["written"])
+        self.assertEqual(gate.serialize_outcome(4 + 2 ** 32), "skip")
+        out = gate.apply_outcome(0, False, 21 + 2 ** 32, "some_vector_option")
+        self.assertIsNone(out["status_code"])
+        self.assertEqual(out["fallback_arm"], "0x60bf1e0")
+        out = gate.apply_outcome(1 + 2 ** 32, False, 0, "comparator")
+        self.assertEqual(out["status_code"], 3)
+
     def test_verification_4_skips_before_parse(self):
         # 0x60bedeb: verification 4 returns OK before the type
         # dispatch; the value is never parsed, nothing is written.
