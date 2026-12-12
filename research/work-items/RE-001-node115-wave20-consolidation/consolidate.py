@@ -158,6 +158,7 @@ def apply_placements(merged, evidence):
                               ('clone-growth', 5, 606), ('tokio-timer', 1, 8291),
                               ('sysroot-shared-bindings', 4, 24129),
                               ('demangle-layout', 2, 6826), ('nested-drops', 45, 106252),
+                              ('drop-layouts', 53, 53000),
                               ('rayon', 5, 31422), ('l1map-recursion-users', 1, 5973),
                               ('l1map-queue-users', 19, 4917), ('l1map-queue-aliases', 8, 2031),
                               ('indexmap-drop', 149, 26874), ('indexmap-cleanup', 48, 37806)):
@@ -269,11 +270,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             kind = 'Rust IndexMap cleanup'
             basis = 'Separate cleanup calls and ordered helper pairs predict the references. Payload types remain open.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
-    if name == 'nested-drops':
-        packet = 'research/work-items/RE-002-node115-l1map-nested-drops/'
+    if name in ('nested-drops', 'drop-layouts'):
+        packet = f'research/work-items/RE-002-node115-l1map-{name}/'
         report, archive = packet + 'comparison.json', packet + 'placed.bin'
         kind = 'Rust 1.95.0 nested map drop glue'
         basis = 'Tree iterator calls use separate whole-function matches. Layout attribution only.'
+        if name == 'drop-layouts':
+            kind = 'Rust 1.95.0 L1Map drop layouts'
+            basis = 'Unique complete match among the tested iterator layouts.'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
@@ -281,6 +285,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == '3d8f1bea473aa39fb11263f71582c8496483632788380e82df83a2f93bb0ba5f'
     elif name == 'indexmap-cleanup':
         assert sha(code) == 'b3cd2215f915fd88cec2f73a70c8628a3dcbf46175989ca3a7039019c7a2def8'
+    elif name == 'drop-layouts':
+        assert sha(code) == '16a50f7c26de9cbdd2a97700ca8b58d3fb13de8d17152a574072b7187a0cc415'
     elif name == 'nested-drops':
         assert sha(code) == 'a3a862ddae8111ecdd6a0a3239e77adef518e704ac8c317357ff7e679e02b867'
     elif name == 'rmp-encode':
@@ -303,7 +309,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     by_id = {w['id']: w for w in merged}
     seen = set()
     for rec in doc['records']:
-        if name == 'nested-drops':
+        if name in ('nested-drops', 'drop-layouts'):
             # The same layouts also occur outside Wave 20 and in prior placements.
             uid = f"node115-w20-unattributed-b-{rec['start']:x}"
             if uid not in by_id or by_id[uid]['relocations'] is None:
@@ -368,7 +374,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
             original = rec['prior_sha256']
-        elif name == 'nested-drops':
+        elif name in ('nested-drops', 'drop-layouts'):
             assert w['dependency'] == 'rust-core' and w['start'] == rec['start']
             original = rec['compiler_sha256']
         elif name == 'demangle-layout':
