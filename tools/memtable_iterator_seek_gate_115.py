@@ -15,6 +15,7 @@ KNOWN_FN = 0x5F06550
 HASH_SEED = 0xBC9F1D34
 MASK_CONST = 0x9E3779B97F4A7C13
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 
 PERF_LEVEL_GOT = 0x64ED2B0
 KNOWN_FN_GOT = 0x64ED7B8
@@ -36,8 +37,13 @@ def chain_slice_lens(plen):
 
 
 def probe_base(count, hash32):
-    """Base word index: (count * hash32) >> 32."""
-    return (count * hash32) >> 32
+    """Base word index: (count * hash32) >> 32.
+
+    count is the table +0x0 dword (mov (%r12),%r8d at 0x5f08dda) and
+    hash32 is zero-extended (mov %eax,%eax at 0x5f08dde) before the
+    imul/shr at 0x5f08df6/0x5f08dfe, so both read at dword width.
+    """
+    return ((count & MASK32) * (hash32 & MASK32)) >> 32
 
 
 def mask_bits(h64):
@@ -58,8 +64,10 @@ def probe(words, base, rounds, hash32):
     rotates right 12 after each non-final round. Round 0 is always
     tested, even when rounds is 0, so max(rounds, 1) rounds run.
     """
-    h = (hash32 * MASK_CONST) & MASK64
-    for k in range(max(rounds, 1)):
+    # rounds is the table +0x4 dword, compared unsigned against the
+    # dword round counter (cmp 0x4(%r12),%r10d at 0x5f08e4a).
+    h = ((hash32 & MASK32) * MASK_CONST) & MASK64
+    for k in range(max(rounds & MASK32, 1)):
         b0, b1 = mask_bits(h)
         word = words[base ^ k]
         if not (word & (1 << b0)) or not (word & (1 << b1)):
