@@ -6,7 +6,7 @@ research/work-items/RE-001-seq-time-entry-insert-55670-115/:
 the routine walks the +0x20 chain from the holder's +0x540 field,
 comparing each node's +0xc0 slot to the running expected value (first
 the relocated global 0x5d4b100, then the previous node's slot), and
-calls the first slot that differs -- or node 3's slot when nodes 0..2
+calls the first slot that differs -- or node 4's slot when nodes 0..3
 all match. The chosen producer receives the out pair, the node, and
 the address of the shared length slot (initialized to 0); afterwards
 the heap pointer at out+0x08 is freed with delete[] when non-null.
@@ -46,27 +46,43 @@ class Holder:
         self.component = component
 
 
-def resolve_producer(nodes):
-    """Return (index, slot) of the producer the chain walk selects.
+def _qword(value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("expected a qword integer")
+    return value & ((1 << 64) - 1)
 
-    nodes is the 4-node chain starting at [H+0x540]. The expected
-    value starts at the relocated global 0x5d4b100 and becomes the
-    previous node's slot after each match.
-    """
+
+def _chain(node):
+    while node is not None:
+        yield node
+        node = node.next_node
+
+
+def _select(nodes):
     expected = EXPECTED_SLOT
-    for index, node in enumerate(nodes[:3]):
-        if node.slot != expected:
-            return index, node.slot
-        expected = node.slot
-    return 3, nodes[3].slot
+    for index, node in enumerate(nodes):
+        slot = _qword(node.slot)
+        # 0x5d556f4 compares slot 3. Only its equality edge loads
+        # the last link at 0x5d556fd and calls slot 4 directly.
+        if index == 4 or slot != expected:
+            return index, slot, node
+        expected = slot
+    raise ValueError("chain ended before the required producer")
+
+
+def resolve_producer(nodes):
+    """Return (index, slot) without advancing beyond the selected node."""
+    index, slot, _ = _select(nodes)
+    return index, slot
 
 
 def resolve_value(holder, resolver, events):
     """Return r13 per the resolver phase of the routine."""
-    if holder.inner_slot != RESOLVER_SLOT:
-        events.append(("resolver_call", holder.inner_slot))
-        return resolver(holder)
-    return holder.fallback_value
+    slot = _qword(holder.inner_slot)
+    if slot != RESOLVER_SLOT:
+        events.append(("resolver_call", slot))
+        return _qword(resolver(holder))
+    return _qword(holder.fallback_value)
 
 
 def insert(holder, producer, resolver, consumer, events):
@@ -76,32 +92,20 @@ def insert(holder, producer, resolver, consumer, events):
     token is freed (delete[]) and the length is the shared slot value
     passed to the consumer and the log. consumer(target, r13, length)
     returns the consumer's eax; only its low byte is tested
-    (test %bpl,%bpl at 0x5d55775) and returned. The target argument
+    (test %bpl,%bpl at 0x5d55775). The model returns the byte for
+    observation. The native routine discards it. The target argument
     is the abstract H+0x18c8 value, passed through as "H+0x18c8".
     """
-    # Walk the chain lazily, exactly as the routine compares slots:
-    # the first slot that differs from the running expected value is
-    # called at once, so later links are read only while every slot
-    # so far matches; node 3 is taken unconditionally only when
-    # nodes 0..2 all match. Collecting four nodes up front would
-    # refuse a chain that ends after an early differing slot, which
-    # the routine never reads past.
-    node = holder.chain_head
-    expected = EXPECTED_SLOT
-    index = 0
-    while True:
-        if node is None:
-            raise ValueError("chain ended before node 3")
-        if index == 3 or node.slot != expected:
-            break
-        expected = node.slot
-        node = node.next_node
-        index += 1
+    index, _, node = _select(_chain(holder.chain_head))
     events.append(("producer", index))
     heap, length = producer(node)
+    # Opaque non-integer tokens also represent non-null test allocations.
+    if isinstance(heap, int):
+        heap = _qword(heap) or None
     if heap is not None:
         events.append(("free", heap))
     r13 = resolve_value(holder, resolver, events)
+    length = _qword(length)
     events.append(("acquire",))
     try:
         result = consumer("H+0x18c8", r13, length)
