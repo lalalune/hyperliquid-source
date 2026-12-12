@@ -279,7 +279,9 @@ pub fn decimal_from_binary_exp(
         let mut left = -(exp10 + i32::from(MAX_SCALE));
         let mut underflowed = false;
         while left > 0 {
-            if mantissa < 10 {
+            // Only shortcut when the remaining round-half-up steps certainly
+            // yield zero: with one step left, 5..=9 still rounds up to one.
+            if mantissa < 10 && (left > 1 || mantissa <= 4) {
                 mantissa = 0;
                 exp10 = 0;
                 underflowed = true;
