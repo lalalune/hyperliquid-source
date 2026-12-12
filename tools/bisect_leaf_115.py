@@ -55,8 +55,12 @@ Notes on fidelity:
     key is >= the target and 1 when it is below it.
   * The native code reads memory without checks. The model raises
     BisectLeafError instead when the loop would read past the
-    supplied records, when a key or the target is outside the
-    unsigned 64-bit range, or when a record entry is missing.
+    supplied records or when a record entry is missing. A key or
+    the target is read at unsigned 64-bit width, like the byte
+    span: bits above bit 63 are not in the qword the unsigned
+    compare reads, so a target of 2**64 is the target 0 and a
+    key of -1 is the key 2**64 - 1. A non-integer key or target
+    still raises.
 """
 
 
@@ -70,10 +74,9 @@ class BisectLeafError(Exception):
 def _u64(value):
     if not isinstance(value, int) or isinstance(value, bool):
         raise BisectLeafError("value is not an integer: %r" % (value,))
-    if value < 0 or value > MASK64:
-        raise BisectLeafError("value outside unsigned 64-bit range: %r"
-                              % (value,))
-    return value
+    # Key ([[record]]) and target are qwords compared unsigned:
+    # read them at 64-bit width, as the byte span already is.
+    return value & MASK64
 
 
 def _s64(value):
