@@ -48,6 +48,18 @@ def element_prepare(holder, collection, prepare):
         raise ValueError("negative element total never terminates")
     first = collection["first"]
     second = collection["second"]
+    # Preflight the array coverage (and the holder fields the loop
+    # writes) before any element is zeroed or prepared: discovering
+    # a short array mid-loop would leave earlier elements prepared
+    # and the counter advanced, so a retry would prepare them twice.
+    if len(first) < min(total, 8):
+        raise IndexError("first array index out of range")
+    if len(second) < max(0, total - 8):
+        raise IndexError("second array index out of range")
+    if not isinstance(holder.get("counter"), int) \
+            or isinstance(holder.get("counter"), bool) \
+            or "ready" not in holder:
+        raise ValueError("holder must carry an integer counter and ready")
     for index in range(total):
         if index < 8:
             if index >= len(first):

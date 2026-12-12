@@ -99,6 +99,45 @@ def test_negative_total_raises():
         raise AssertionError("negative total did not raise")
 
 
+def test_short_second_array_raises_before_any_prepare():
+    # field 10 plus one second-array element is total 11, which
+    # needs three second-array elements; only one is supplied, so
+    # nothing may be zeroed, prepared or counted.
+    first = [make_element("f%d" % i) for i in range(8)]
+    second = [make_element("s0")]
+    holder = make_holder()
+    seen = []
+    try:
+        element_prepare(holder,
+                        {"field_0x00": 10, "first": first,
+                         "second": second},
+                        lambda e: seen.append(e["name"]))
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("short second array did not raise")
+    assert seen == []
+    assert holder == {"counter": 0, "ready": 0}
+    assert not any("zeroed_0xa88" in e for e in first + second)
+
+
+def test_short_first_array_raises_before_any_prepare():
+    elements = [make_element("only")]
+    holder = make_holder()
+    seen = []
+    try:
+        element_prepare(holder,
+                        {"field_0x00": 2, "first": elements,
+                         "second": []},
+                        lambda e: seen.append(e["name"]))
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("short first array did not raise")
+    assert seen == [] and holder == {"counter": 0, "ready": 0}
+    assert "zeroed_0xa88" not in elements[0]
+
+
 def test_count_formula():
     assert count_total({"field_0x00": 8, "first": [], "second": [1, 2]}) == 10
     assert count_total({"field_0x00": 0, "first": [], "second": []}) == 0
