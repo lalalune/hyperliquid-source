@@ -67,9 +67,14 @@ class BindTests(unittest.TestCase):
         for count, expected in ((1024, 0x42d), (1025, 0x42d), (2**64 - 1, 0xffffffffffffff2d)):
             self.assertEqual(bind.model(count, bytes(32)),
                              {'count': count, 'cursor_delta': 0, 'slot': None, 'rax': expected})
+        # Native qword read of the count at state +0x30.
+        self.assertEqual(bind.model(2**64 + 1023, bytes(32))['count'], 1024)
+        self.assertEqual(bind.model(-1, bytes(32)),
+                         {'count': 2**64 - 1, 'cursor_delta': 0, 'slot': None,
+                          'rax': 0xffffffffffffff2d})
 
     def test_invalid_model_inputs(self):
-        for count, data in ((-1, bytes(32)), (2**64, bytes(32)), (0, bytes(31))):
+        for count, data in ((True, bytes(32)), (1.0, bytes(32)), (0, bytes(31))):
             with self.assertRaises(ValueError):
                 bind.model(count, data)
 
