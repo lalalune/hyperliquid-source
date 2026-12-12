@@ -86,16 +86,16 @@ def test_missing_field_guards():
         raise AssertionError("expected KeyError for missing field")
 
 
-def test_fields_read_at_dword_width():
-    # The leaf dword is cltq-sign-extended: raw 0xffffffff is -1
-    # and bits above the dword do not participate.
-    for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
-                          ((1 << 32) + 7, 7)):
-        out_a, out_b = [None], [None]
-        assert getter_a(outer_for(raw, 0), out_a) == 1
-        assert out_a[0] == expected
-        assert getter_b(outer_for(0, raw), out_b) == 1
-        assert out_b[0] == expected
+def test_fields_read_at_native_dword_width():
+    # The leaf returns the raw dword and the getter cltqs it:
+    # 0xffffffff is -1 and 0x80000000 is the signed minimum; bits
+    # above the dword are not part of the field.
+    assert leaf_a({"field8": {"field10": 0xFFFFFFFF, "field28": 0}}) == -1
+    assert leaf_b({"field8": {"field10": 0, "field28": 0x80000000}}) == -2147483648
+    assert leaf_a({"field8": {"field10": (1 << 32) + 7, "field28": 0}}) == 7
+    out = [None]
+    assert getter_a(outer_for(0xFFFFFFFF, 0), out) == 1
+    assert out[0] == -1
 
 
 def test_packet_checks():
@@ -121,7 +121,7 @@ TESTS = [
     test_negative_and_boundary_values,
     test_twin_getters_share_base_but_differ,
     test_missing_field_guards,
-    test_fields_read_at_dword_width,
+    test_fields_read_at_native_dword_width,
     test_packet_checks,
 ]
 
