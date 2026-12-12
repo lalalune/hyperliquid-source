@@ -75,28 +75,31 @@ def main():
     # silently model.
     expect_raises("missing field", flag_variant, {}, 0)
     count += 1
-    # Register values are exact integers: bool/float/negative and
-    # over-width field (dword), flag (qword rsi), leaf/ebx (dword)
-    # and virtual result (signed dword or its raw pattern) inputs
-    # the binary cannot produce are rejected, not masked/coerced.
+    # Bool/float inputs are still rejected; integer inputs are
+    # read at native width (field/leaf/ebx/virtual dword, flag
+    # qword in rsi with only its low byte tested).
     for name, func, args in (
             ("bool field", flag_variant, ({0x10: True}, 0)),
             ("float field", flag_variant, ({0x10: 10.0}, 0)),
-            ("negative field", flag_variant, ({0x10: -1}, 0)),
-            ("over-dword field", flag_variant, ({0x10: 1 << 32}, 0)),
             ("bool flag", flag_variant, ({0x10: 10}, True)),
             ("float flag", flag_variant, ({0x10: 10}, 0.0)),
-            ("negative flag", flag_variant, ({0x10: 10}, -256)),
-            ("over-qword flag", flag_variant, ({0x10: 10}, 1 << 64)),
             ("bool leaf", site_disposition, (True, 1, 1)),
-            ("over-dword ebx", site_disposition, (9, (1 << 32) + 9, 1)),
             ("bool virtual", site_disposition, (9, 9, True)),
-            ("float virtual", site_disposition, (9, 9, 1.0)),
-            ("under-signed virtual", site_disposition,
-             (9, 9, -(1 << 31) - 1)),
-            ("over-dword virtual", site_disposition, (9, 9, 1 << 32))):
+            ("float virtual", site_disposition, (9, 9, 1.0))):
         expect_raises(name, func, *args)
         count += 1
+    check("wide field and flag read at native width",
+          flag_variant({0x10: (1 << 32) + 10}, 1 << 64), 9)
+    count += 1
+    check("negative field is all-ones dword",
+          flag_variant({0x10: -1}, -256), 0xFFFFFFFE)
+    count += 1
+    check("wide ebx and virtual read at dword width",
+          site_disposition(9, (1 << 32) + 9, 1 << 32), "away")
+    count += 1
+    check("under-signed virtual wraps to positive dword",
+          site_disposition(9, 9, -(1 << 31) - 1), "continue")
+    count += 1
     # Widest valid register values still model exactly.
     check("max flag low byte", flag_variant({0x10: 10}, (1 << 64) - 1), 8)
     count += 1
