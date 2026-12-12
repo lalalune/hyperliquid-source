@@ -43,7 +43,20 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 11)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 16)
+        link = PACKET.parent / 'RE-002-node115-p256-keccak-sha2-link' / 'linked-comparison.json'
+        bound = {w['id']: w['sha256'] for w in json.loads(link.read_bytes())['records']}
+        k256 = PACKET.parent / 'RE-002-node115-k256-link' / 'linked-comparison.json'
+        extra = {w['id']: w['sha256'] for w in json.loads(k256.read_bytes())['records']}
+        self.assertTrue(bound.keys().isdisjoint(extra))
+        bound.update(extra)
+        placed = [r for r in rows if r['id'] in bound]
+        self.assertEqual(len(placed), 5)
+        for row in placed:
+            self.assertTrue(row['raw_equal'])
+            self.assertEqual(row['source']['body_sha256'], bound[row['id']])
+            self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], bound[row['id']])
+        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 11)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual(
             {r.get('dependency') for r in rows},
