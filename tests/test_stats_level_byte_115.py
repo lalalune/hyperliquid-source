@@ -202,6 +202,30 @@ class TestTimedHelpers(unittest.TestCase):
                          ("timed", 40))
         self.assertEqual(s.ticks[52], 40)
 
+
+    def test_ids_and_code_read_at_dword_width(self):
+        # recordTick: cmp $0xb1,%esi/ja (606fba8); recordHistogram
+        # delegate gate: cmp $0x33,%ebx/ja (606ff5a); timed helpers:
+        # cmpl $0x34,stats_code_ (606cafd / 606cd6d). All dword reads,
+        # so values past 2**32 wrap before the compares and storage.
+        self.assertTrue(m.record_tick_allowed(1, 2**32 + 5))
+        self.assertTrue(m.record_tick_allowed(1, -(2**32) + 5))
+        self.assertFalse(m.record_tick_allowed(1, 2**32 + 0xB2))
+        self.assertTrue(m.timed_lock_allowed(True, True, 5, 2**32 + 52))
+        self.assertFalse(m.timed_lock_allowed(True, True, 5, 2**32 + 51))
+        inner = m.build_statistics()
+        outer = m.build_statistics(delegate=inner)
+        self.assertTrue(outer.record_tick(2**32 + 5, 3))
+        self.assertEqual(outer.ticks, {5: 3})
+        self.assertEqual(inner.ticks, {5: 3})
+        self.assertTrue(outer.record_hist(2**32 + 2, 1.5))
+        self.assertEqual(outer.hists, {2: [1.5]})
+        self.assertEqual(inner.hists, {2: [1.5]})
+        s, clock = self._setup()
+        mu = m.InstrumentedMutex(stats=s, clock=clock, code=2**32 + 52)
+        self.assertEqual(mu.lock(wait_micros=10), ("timed", 10))
+        self.assertEqual(s.ticks, {52: 10})
+
     def test_split_microseconds(self):
         self.assertEqual(m.split_microseconds(0), (0, 0))
         self.assertEqual(m.split_microseconds(999999), (0, 999999))
