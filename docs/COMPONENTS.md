@@ -20,7 +20,7 @@ Time, logging, wallets, collections and shared runtime utilities.
 Private bincode wire codecs and integer encodings.
 
 - Target: node115.
-- Implementation paths: `src/node115-gossip-response-v2-envelope`, `src/node115-client-blocks-error`, `src/node115-gossip-address-vector`, `src/node115-bulk-record-decoder`, `src/node115-varint-buffer-writer`, `src/node115-octet-record-encoder`, `src/node115-fixed20-record-encoder`, `src/node115-four-word-prefix`, `src/node115-attachment-reader`, `src/node115-checked-read32-projection`, `src/node115-client-block-success`, `src/node115-replay-completed-payload`, `src/node115-replay-wire-encoder`, `src/node115-replay-forward-frame`, `src/node115-fee-rate-map-codec`, `src/node115-field1-5-varint-reader`, `src/node115-gossip-response-composed`, `src/node115-gossip-response-record`, `src/node115-gossip-rpc-request`, `src/node115-greeting-encoder`, `src/node115-rmp-ring-slices`, `src/node115-signed-scalar`, `src/node115-u32-varint`, `src/node115-u64-reader-state`, `src/node115-varint-size-state`, `src/bincode-fork`.
+- Implementation paths: `src/node115-gossip-response-v2-envelope`, `src/node115-client-blocks-error`, `src/node115-gossip-address-vector`, `src/node115-bulk-record-decoder`, `src/node115-varint-buffer-writer`, `src/node115-octet-record-encoder`, `src/node115-fixed20-record-encoder`, `src/node115-four-word-prefix`, `src/node115-attachment-reader`, `src/node115-checked-read32-projection`, `src/node115-client-block-success`, `src/node115-replay-completed-payload`, `src/node115-replay-wire-encoder`, `src/node115-replay-forward-frame`, `src/node115-fee-rate-map-codec`, `src/node115-field1-5-varint-reader`, `src/node115-gossip-response-composed`, `src/node115-gossip-response-record`, `src/node115-gossip-rpc-request`, `src/node115-greeting-encoder`, `src/node115-rmp-ring-slices`, `src/node115-signed-scalar`, `src/node115-u32-varint`, `src/node115-u64-reader-state`, `src/node115-varint-size-state`, `src/bincode-fork`, `src/node115-asset-metadata-encoder`, `src/node115-rlp-flag-pair`.
 - Observed diagnostic paths: 0.
 - First task: Recover varint boundaries and encoding mode; compare malformed, truncated and boundary inputs.
 
@@ -70,7 +70,7 @@ CLI, startup, gossip, stream services and process orchestration.
 Block application, state roots and checkpoint handoff.
 
 - Target: node115.
-- Implementation paths: `src/node115-abci`, `src/node115-abci-blake3`, `src/node115-abci-checkpoint-replay-fixture`, `src/node115-digest-reference-handoff`, `src/node115-digest-support-gate`, `src/node115-digest-vote-admission`, `src/node115-raw-history-retention`.
+- Implementation paths: `src/node115-abci`, `src/node115-abci-blake3`, `src/node115-abci-checkpoint-replay-fixture`, `src/node115-digest-reference-handoff`, `src/node115-digest-support-gate`, `src/node115-digest-vote-admission`, `src/node115-raw-history-retention`, `src/node115-context-encoder`.
 - Observed diagnostic paths: 4.
 - First task: Bind begin/action/end-block call paths and state-root inputs for #115.
 
@@ -130,7 +130,7 @@ Positions, margin, oracles, liquidations and spot balances.
 Price, size, notional and wei arithmetic plus asset metadata.
 
 - Target: node115.
-- Implementation paths: `src/node115-quantity-preparation`, `src/node115-price-core`, `src/node115-signed-bound-kernel`, `src/node115-spot-decimal`, `src/node115-perp-tier-selector`, `src/node115-mixed-tuple-threshold`, `src/node115-decimal96-conversion`, `src/node115-decimal96-normalize`, `src/node115-f64-decimal`, `src/node115-five-significant-digits`, `src/node115-order-band-gates`, `src/node115-quantity-change`, `src/node115-ring-span`, `src/node115-spot-price-band`, `src/node115-spot-scalar-conversions`, `src/node115-sub256-borrow`, `src/node115-u256-decimal-scale`, `src/node115-assets`.
+- Implementation paths: `src/node115-quantity-preparation`, `src/node115-price-core`, `src/node115-signed-bound-kernel`, `src/node115-spot-decimal`, `src/node115-perp-tier-selector`, `src/node115-mixed-tuple-threshold`, `src/node115-decimal96-conversion`, `src/node115-decimal96-normalize`, `src/node115-f64-decimal`, `src/node115-five-significant-digits`, `src/node115-order-band-gates`, `src/node115-quantity-change`, `src/node115-ring-span`, `src/node115-spot-price-band`, `src/node115-spot-scalar-conversions`, `src/node115-sub256-borrow`, `src/node115-u256-decimal-scale`, `src/node115-assets`, `src/node115-quantity-preparation-adapter`.
 - Observed diagnostic paths: 8.
 - First task: Start with bounded arithmetic helpers: recover width, rounding, scale and overflow branches.
 
@@ -180,7 +180,7 @@ EVM state, database adapters, transaction execution and hashing.
 Stake, validator membership and jailing.
 
 - Target: node115.
-- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`.
+- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`, `src/node115-link-staking-logical-state`.
 - Observed diagnostic paths: 2.
 - First task: Recover stake accounting and epoch transitions separately for #115.
 
@@ -210,7 +210,7 @@ Agent, system-user, nonce, timing and other cross-cutting state.
 Read-only info requests and position responses.
 
 - Target: node115.
-- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`.
+- Implementation paths: `src/info-api`, `src/node115-position-integer`, `src/node115-risk-candidate-scan`, `src/node115-info-request-value`.
 - Observed diagnostic paths: 7.
 - First task: Recover request variants, response layouts and snapshot consistency.
 

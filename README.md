@@ -16,7 +16,7 @@ an integrated, runnable node remains in progress.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**308 active Rust implementation areas · 272 top-level Cargo manifests · 5901 #115 research work items.**
+**308 active Rust implementation areas · 272 top-level Cargo manifests · 5902 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -38,8 +38,8 @@ These inventory counts describe available work, not completed components.
 | First-party .text bytes compared | 1,272,928/83,719,936 | 1.52046% |
 | Indexed unwind starts with a comparison window at the same address | 69,335/135,313 | 51.24046% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 303/308 | 98.38% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,784/5,901 | 98.02% |
+| Active `src/` Rust areas registered in `components.json` | 309/308 | 100.32% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,785/5,902 | 98.02% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -48,7 +48,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**303 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**309 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 <details open>
@@ -113,17 +113,30 @@ and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
 </details>
 <!-- END GENERATED PROGRESS -->
 
-As of the 2026-12-11 integration of `develop` and 230 merged contributor pull
-requests, the generated table above reports **29.94784% of target `.text` bytes
-compared, 27.61415% raw-equal (21.83137% of the whole ELF), 1.52010% of `.text`
-compared in first-party windows, and 69/92 full-scope gates accepted**. No
-component has full code/data identity and the whole ELF is not reproduced; these
-are measurement and gate counts, not an integrated runnable node.
+As of 2026-12-11, after 230 contributor pull requests and `develop` were
+integrated, the generated table above reports **29.95026% of target `.text`
+bytes compared, 28.14197% raw-equal (22.24865% of the whole ELF), 1.52046% of
+`.text` compared in first-party windows, and 69/92 full-scope gates accepted**.
+No component has full code/data identity, and the whole ELF is not reproduced.
+These are measurement and gate counts, not an integrated runnable node.
+
+The [2026-12-11 module and gate review](research/work-items/RE-001-node115-progress-review-2026-12-11/README.md)
+built and tested all 303 registered implementation paths: 288 build, and
+1,676 Rust tests pass with none failing. 37 paths have no Cargo manifest, and
+47 built paths have no tests. Judged against the gate definitions, only **10
+of the 69 accepted gates are fully supported**. Built is supported for nine
+components and mapped for one. The other 59 are partially supported or
+unsupported, for three reasons: inventories are panic-Location scans rather
+than complete function maps, several paths are not lock-pinned, and the
+behavior tests are self-derived rather than differential against #115. Two
+independent skeptics checked each disputed rating; 117 of their 118 votes
+upheld it. The accepted gates in `research/progress.json` are unchanged pending
+a maintainer decision.
 
 The [2026-11-09 post-merge evidence review](research/work-items/RE-001-node115-progress-review-2026-11-09/README.md#post-merge-refresh)
-recorded the earlier snapshot (6.35234% compared, 5.93451% raw-equal, 0.00% of
-full-scope gates accepted). Earlier review snapshots and unmatched results remain
-preserved.
+recorded an earlier snapshot: 6.35234% compared, 5.93451% raw-equal and 0.00%
+of full-scope gates accepted. Earlier review snapshots and unmatched results
+remain preserved.
 
 ## Target: node #115
 
