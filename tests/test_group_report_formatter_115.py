@@ -134,6 +134,34 @@ def test_packet_records_match_window_and_artifact():
     assert (PACKET / "formatter_0x5f6c320.objdump").exists()
 
 
+def test_flag_byte_and_count_read_at_native_width():
+    # The flag is the byte at obj+0xa90 (cmpb $0,0xa90 at 0x5f6c338)
+    # and the count is the signed 32-bit field at obj+0x10 (cmpl $1
+    # at 0x5f6c341; mov/test/jle at 0x5f6c380), so bits above those
+    # widths cannot change the outcome: 256 is flag byte 0, and a
+    # count dword with the sign bit set is negative.
+    special = dict(flag_a90=256, count=2, af8=2.5, af0=0, arr18=[7])
+    assert format_group_report(_obj(**special), [(0, 8), (8, 16)]) == \
+        ("base level 0 level multiplier 2.50 max bytes base 7 "
+         "files[1 1] max score 0.00")
+    assert format_group_report(
+        _obj(**{**special, "flag_a90": 257}), [(0, 8), (8, 16)]) == \
+        "files[1 1] max score 0.00"
+    for raw_count in (0xFFFFFFFF, 0x80000000):
+        assert format_group_report(_obj(count=raw_count), [(0, 8)]) == \
+            "files] max score 0.00"
+    # Bits above bit 31 are not part of the count: 2**32 + 1 is
+    # count 1 (no special prefix, one group), 2**32 + 2 is count 2.
+    base = dict(flag_a90=0, af8=2.5, af0=0, arr18=[7])
+    assert format_group_report(
+        _obj(**base, count=(1 << 32) + 1), [(0, 8), (8, 24)]) == \
+        "files[1] max score 0.00"
+    assert format_group_report(
+        _obj(**base, count=(1 << 32) + 2), [(0, 8), (8, 24)]) == \
+        ("base level 0 level multiplier 2.50 max bytes base 7 "
+         "files[1 2] max score 0.00")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

@@ -70,8 +70,23 @@ it append the compaction suffix?
 
 - tools/group_report_formatter_115.py — the formatter model, returning
   the buffer text in the non-truncating regime.
-- tests/test_group_report_formatter_115.py — 12 tests: empty and
+- tests/test_group_report_formatter_115.py covers 13 cases including empty and
   multi-group normal paths, the special prefix and every gate
   condition (flag, count, +0.0, -0.0, NaN), the compaction suffix
   with its arithmetic and unsigned wrap, %d truncation, first-count
   slicing, negative counts, max-score formatting, and packet checks.
+
+
+## Native-width replay for #3906 and #8206
+
+A flag of 256 has a zero low byte. With two groups and a nonzero multiplier
+the prefix must appear. The submitted test failed on the previous model.
+A raw count of 0xffffffff skips the loop, while 0x100000002 visits two rows.
+The signed branches at 0x5f6c345, 0x5f6c386 and 0x5f6c3e4 bound those cases.
+
+The submitted source and tests invalidated two manifest entries. After
+rebinding them the verifier still failed on the absolute checkout path in
+the first objdump header. The original excerpt retains its digest. Replay
+substitutes only the local input path and compares the format and remaining
+bytes exactly. With the verified ELF at `work/hl-node-115.bin`, run
+`python3 -B research/work-items/RE-001-group-report-formatter-115/verify.py`.
