@@ -176,6 +176,19 @@ def test_count_read_at_qword_width():
                 find=lambda built: 0).run() == 2
 
 
+def test_slice_lengths_read_at_qword_width():
+    entries = [(key(b"b"), key(b"d"))]
+    # Range slice lengths are qwords: 2**64 + 1 reads as 1 in both
+    # the scan compare and the find-arm key builder.
+    assert disp(0, 1, entries, (b"dx", (1 << 64) + 1),
+                (b"bx", (1 << 64) + 1)).run() == 1
+    seen = []
+    d = disp(1, 1, entries, (b"key", (1 << 64) + 3), (b"z", 1),
+             find=lambda built: seen.append(built) or 0)
+    assert d.run() == 1
+    assert seen == [b"key" + bytes([FOOTER_TAG]) + b"\xf8" + b"\xff" * 6]
+
+
 def test_packet_records_match_model_windows():
     here = os.path.dirname(os.path.abspath(__file__))
     rec = json.load(open(os.path.join(

@@ -59,8 +59,18 @@ def user_slice(key):
     return (data, (size - 8) & MASK64)
 
 
+def _slice(value):
+    if value is None:
+        return None
+    data, length = value
+    if isinstance(length, bool) or not isinstance(length, int):
+        raise ValueError("slice length must be an integer")
+    # Slice lengths are qwords.
+    return (data, length & MASK64)
+
+
 def _build(smallest):
-    data, length = smallest
+    data, length = _slice(smallest)
     if length > STRING_MAX:
         raise LengthError("slice length above builder capacity")
     if length > len(data):
@@ -84,8 +94,8 @@ class SelectorDispatch:
         # the native loop-bound checks do.
         self.count = count & MASK64
         self.entries = list(entries)
-        self.smallest = smallest
-        self.largest = largest
+        self.smallest = _slice(smallest)
+        self.largest = _slice(largest)
         self.compare = compare
         self.find = find
 
