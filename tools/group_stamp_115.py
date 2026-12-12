@@ -105,7 +105,12 @@ def apply_group_stamp(count, groups, slot, flag_byte):
         raise ValueError("negative group count")
     if len(groups) < count:
         raise ValueError("fewer groups than count")
-    stamps = [[_u64(s) for s in group] for group in groups]
+    # Only groups[0:count] are read by the predicate, the maximum and
+    # the caller; groups beyond the count are carried through untouched
+    # instead of being masked (or crashing on a non-integer stamp the
+    # routine never reads).
+    stamps = ([[_u64(s) for s in group] for group in groups[:count]]
+              + list(groups[count:]))
     slot = 1  # entry xchg writes 1 to the slot
     if flag_byte & 0xFF:
         slot = _u64(slot + 1)  # lock xadd before the first log call
