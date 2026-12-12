@@ -1,0 +1,12 @@
+[package]
+name = "openssl_ids"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[dependencies]
+openssl = "=0.10.73"
+openssl-sys = "=0.9.109"
+[profile.release]
+overflow-checks = true
+opt-level = 3
+lto = "thin"
