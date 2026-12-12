@@ -61,8 +61,14 @@ def arena_allocate(arena, size, slow):
     end field is returned.
     """
     size &= MASK64
-    if arena.remaining >= size:
-        arena.remaining = (arena.remaining - size) & MASK64
-        arena.end = (arena.end - size) & MASK64
+    # Both fields are qword storage (mov 0x8d0(%rdi),%rax at
+    # 0x605d934, cmp %rsi,%rax / jb at 0x605d93b; mov
+    # 0x8c0(%rdi),%rdx at 0x605d940), so mask on read: a value
+    # stored after construction reads back mod 2**64, and the
+    # slow path writes neither field.
+    remaining = arena.remaining & MASK64
+    if remaining >= size:
+        arena.remaining = (remaining - size) & MASK64
+        arena.end = ((arena.end & MASK64) - size) & MASK64
         return arena.end
     return slow(size, 0)

@@ -116,6 +116,28 @@ def test_return_is_stored_end_on_fast_path():
         assert a.remaining == remaining - size
 
 
+def test_fields_read_at_qword_width_after_construction():
+    # mov 0x8d0(%rdi),%rax / cmp %rsi,%rax / jb (0x605d934):
+    # remaining stored as 2**64 + 0x10 reads back as 0x10, which
+    # is short of 0x100, so the slow window runs and neither
+    # field is written.
+    a = Arena(end=0x5000, remaining=0x800)
+    a.remaining = (1 << 64) + 0x10
+    slow = Slow()
+    assert arena_allocate(a, 0x100, slow) == slow.result
+    assert slow.calls == [(0x100, 0)]
+    assert a.end == 0x5000
+    # remaining -1 reads back as MASK64: fast path, and the end
+    # field (mov 0x8c0(%rdi),%rdx at 0x605d940) likewise wraps.
+    a = Arena(end=0x5000, remaining=0)
+    a.remaining = -1
+    a.end = (1 << 64) + 0x5000
+    slow = Slow()
+    assert arena_allocate(a, 0x100, slow) == 0x4F00
+    assert (a.end, a.remaining) == (0x4F00, MASK64 - 0x100)
+    assert slow.calls == []
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
