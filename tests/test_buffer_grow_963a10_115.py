@@ -113,6 +113,18 @@ class TestGrow(unittest.TestCase):
         self.assertEqual(buf.data_ptr, 0x1234)
         self.assertEqual(buf.capacity, 8)
 
+    def test_tag_read_at_native_dword_width(self):
+        # Tag dword at result +0x00: 0x1_00000001 has dword 1, so it
+        # takes the allocator-error transfer and leaves buf unchanged;
+        # 0x1_00000002 has dword 2, a success tag.
+        buf = Buffer(capacity=8, data_ptr=0x1000)
+        with self.assertRaises(AllocFailure):
+            grow(buf, 8, 1, 0, 1, lambda *a: (0x1_00000001, 0x2000, 0))
+        self.assertEqual(buf.capacity, 8)
+        self.assertEqual(buf.data_ptr, 0x1000)
+        grow(buf, 8, 1, 0, 1, lambda *a: (0x1_00000002, 0x2000, 0))
+        self.assertEqual(buf.data_ptr, 0x2000)
+
     def test_failures_happen_before_the_allocator(self):
         calls = []
 
