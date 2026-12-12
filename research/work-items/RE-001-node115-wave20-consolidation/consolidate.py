@@ -150,7 +150,8 @@ def apply_placements(merged, evidence):
                               ('deque', 33, 3812), ('enum', 80, 12736),
                               ('location-order', 12, 53569), ('rmp-encode', 33, 35228),
                               ('rmp-serializer', 34, 19778), ('tokio-runtime', 3, 6659),
-                              ('vec-cleanup', 209, 18478), ('drop-loop', 144, 25756)):
+                              ('vec-cleanup', 209, 18478), ('drop-loop', 144, 25756),
+                              ('deque-cleanup', 27, 2508), ('rmp-shared', 5, 6725)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -192,6 +193,13 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'drop-loop':
         kind = 'Rust Vec drop loops'
         basis = 'Disjoint callers agree on element strides and helper destinations.'
+    if name == 'deque-cleanup':
+        kind = 'Rust deque cleanup and comparison'
+        basis = 'Separate callers, allocator paths and the named bcmp import select the destinations.'
+    if name == 'rmp-shared':
+        packet = 'research/work-items/RE-002-node115-rmp-shared-link/'
+        kind = 'Rust rmp-serde shared calls'
+        basis = 'Independent outside references and compiled switch tables identify the linked fields.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
@@ -201,6 +209,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == 'a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3'
     elif name == 'rmp-serializer':
         assert sha(code) == 'b17e333464b701115a3d930019a73649b50ef850b520b09390dd7c9c6aedebc8'
+    elif name == 'rmp-shared':
+        assert sha(code) == '3dc15225daabd970e23c82b62c50d29e2364111df75e80115976d542e5b5b4e4'
     elif name == 'tokio-runtime':
         assert sha(code) == doc['code_sha256']
     else:
@@ -212,19 +222,19 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     for rec in doc['records']:
         uid = rec['id']
         assert uid not in seen
-        if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'tokio-runtime') and not uid.startswith(W20_PREFIX):
+        if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime') and not uid.startswith(W20_PREFIX):
             continue
-        if name in ('rmp-encode', 'rmp-serializer'):
+        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
         elif name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
-        elif name in ('enum', 'vec-cleanup', 'drop-loop', 'tokio-runtime'):
+        elif name in ('enum', 'vec-cleanup', 'drop-loop', 'deque-cleanup', 'tokio-runtime'):
             assert uid.startswith('node115-w20-unattributed-b-')
         else:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
-        if name in ('rmp-encode', 'rmp-serializer'):
+        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared'):
             label = 'rmp (0.8.14) ' if name == 'rmp-encode' else 'rmp-serde (1.3.0) '
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
@@ -251,6 +261,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 19163
     if name == 'rmp-serializer':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 9411
+    if name == 'rmp-shared':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 1083
     if name == 'tokio-runtime':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 361
     if name == 'location-order':

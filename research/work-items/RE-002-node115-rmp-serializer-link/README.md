@@ -53,9 +53,11 @@ e41f51d2e6826508556376ecabbdf4a9b854f27f9f5c5b05f78818c032a9db61  linked-compari
 For RE-002 the earlier consolidation replay stopped at
 `AssertionError: registered Wave-20 windows differ from the merge plan`.
 It covered rmp 0.8.14 encoders. It omitted the rmp-serde 1.3.0 serializers,
-two further sets of Rust Vec drop functions and three Tokio cleanup methods.
+three further sets of Rust collection functions and three Tokio cleanup methods.
 The replay now checks the archive and each input hash, length, control and
 output hash for those groups. It reproduces 34 serializer FDEs (9,411 bytes),
+five further [shared-call FDEs](../RE-002-node115-rmp-shared-link/) (1,083 bytes),
+27 [deque cleanups](../RE-002-node115-wave20-deque-cleanup-link/),
 209 [Vec cleanup](../RE-002-node115-wave20-vec-cleanup-link/), 144
 [drop loops](../RE-002-node115-wave20-drop-loop-link/) and three
 [Tokio](../RE-002-node115-tokio-runtime-link/) FDEs. The baseline census,
