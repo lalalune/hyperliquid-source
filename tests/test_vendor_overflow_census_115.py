@@ -43,7 +43,16 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 8)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 12)
+        link = PACKET.parent / 'RE-002-node115-p256-keccak-sha2-link' / 'linked-comparison.json'
+        bound = {w['id']: w['sha256'] for w in json.loads(link.read_bytes())['records']}
+        placed = [r for r in rows if r['id'] in bound]
+        self.assertEqual(len(placed), 4)
+        for row in placed:
+            self.assertTrue(row['raw_equal'])
+            self.assertEqual(row['source']['body_sha256'], bound[row['id']])
+            self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], bound[row['id']])
+        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 8)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertTrue(all(r.get('dependency') == 'vendored-crates' for r in rows))
         self.assertTrue(all(r['component'] == 'foundation' for r in rows))
