@@ -208,7 +208,7 @@ class ValidateNestedFdeTests(unittest.TestCase):
         original_decode = g.decode
         g.decode = lambda binary, start, end, objdump='objdump': decoded
         try:
-            result = g.validate('binary', ordered, islands, refs)
+            result = g.validate('binary', refs, ordered, islands, [])
         finally:
             g.decode = original_decode
         by_source = {ref['source']: ref for ref in result}
