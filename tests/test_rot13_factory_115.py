@@ -105,6 +105,14 @@ class TestRot13Block(unittest.TestCase):
         self.assertEqual(rot13_block(b" ", 1), b"-")  # 0x20 + 13 = 0x2d
         self.assertEqual(rot13_block(bytes([0xF5]), 1), bytes([0x02]))
 
+    def test_block_size_read_at_qword_width(self):
+        # The +0x20 size_t wraps: 2**64 + 2 transforms two bytes,
+        # and the stored field reads back masked.
+        self.assertEqual(rot13_block(b"abcd", (1 << 64) + 2), b"nocd")
+        self.assertEqual(Rot13BlockCipher((1 << 64) + 2).block_size, 2)
+        with self.assertRaises(ValueError):
+            rot13_block(b"abcd", True)
+
     def test_short_buffer_rejected(self):
         with self.assertRaises(ValueError):
             rot13_block(b"ab", 3)
