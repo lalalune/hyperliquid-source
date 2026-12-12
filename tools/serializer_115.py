@@ -69,6 +69,12 @@ chars (hexchar adds 0x37 past 9, so 10..15 -> 'A'..'F'); with
 flag 0 the helper copies the input raw instead. The flag-0 path is
 modelled (and tested) even though the serializer never takes it.
 
+Native-width reads: each kind reads exactly the width in the
+table above (u8/i32/i64/u32/u64 at *value, kind in esi), so bits
+above that width never participate -- a kind-1 raw 0xffffffff is
+-1, a kind-0 raw 256 is byte 0 ("false"), a kind-14 key is the
+low dword. In-range values are unchanged.
+
 Double rules: snprintf_string 0x60ba450 calls the function pointer
 in GOT 0x64ed730 -- vsnprintf@GLIBC_2.2.5 -- with a 328-byte stack
 buffer and the format "%f" (literal 0x432165), then installs the
@@ -161,8 +167,8 @@ def _decimal_u64(value):
     the leading one or two digits -- the same order the binary
     writes them from the end of the string backwards.
     """
-    if not 0 <= value <= UINT64_MAX:
-        raise ValueError("u64 out of range: %r" % (value,))
+    if isinstance(value, int):
+        value &= UINT64_MAX
     if value == 0:
         return "0"
     pairs = []
@@ -178,8 +184,8 @@ def _decimal_u64(value):
 
 
 def _decimal_u32(value):
-    if not 0 <= value <= UINT32_MAX:
-        raise ValueError("u32 out of range: %r" % (value,))
+    if isinstance(value, int):
+        value &= UINT32_MAX
     return _decimal_u64(value)
 
 
@@ -189,8 +195,10 @@ def _decimal_i64(value):
     The binary takes the absolute value in 64-bit arithmetic, so
     INT64_MIN formats as "-9223372036854775808" (magnitude 2**63).
     """
-    if not INT64_MIN <= value <= INT64_MAX:
-        raise ValueError("i64 out of range: %r" % (value,))
+    if isinstance(value, int):
+        value &= UINT64_MAX
+        if value > INT64_MAX:
+            value -= 1 << 64
     if value < 0:
         return "-" + _decimal_u64((-value) & UINT64_MAX)
     return _decimal_u64(value)
@@ -199,10 +207,14 @@ def _decimal_i64(value):
 def int_to_string(value):
     """0x5f06bb0: signed 32-bit decimal (``std::to_string(int)``).
 
-    INT32_MIN formats as "-2147483648" (magnitude 2**31).
+    INT32_MIN formats as "-2147483648" (magnitude 2**31). The
+    argument is the int in edi: read at native width, a raw
+    0xffffffff is -1 and bits above the dword never participate.
     """
-    if not INT32_MIN <= value <= INT32_MAX:
-        raise ValueError("i32 out of range: %r" % (value,))
+    if isinstance(value, int):
+        value &= UINT32_MAX
+        if value > INT32_MAX:
+            value -= 1 << 32
     if value < 0:
         return "-" + _decimal_u32((-value) & UINT32_MAX)
     return _decimal_u32(value)
@@ -331,11 +343,13 @@ def serialize(kind, value, enum_maps=None):
     """
     if enum_maps is None:
         enum_maps = {}
+    if isinstance(kind, int):
+        kind &= UINT32_MAX
     if not 0 <= kind <= KIND_MAX or kind in UNSUPPORTED_KINDS:
         return (False, None)
     if kind == 0:
-        if not 0 <= value <= 0xFF:
-            raise ValueError("bool kind needs a byte: %r" % (value,))
+        if isinstance(value, int):
+            value &= 0xFF
         return (True, "true" if value != 0 else "false")
     if kind in (1, 2):
         return (True, int_to_string(value))
@@ -344,8 +358,8 @@ def serialize(kind, value, enum_maps=None):
     if kind in (4, 6):
         return (True, _decimal_u32(value))
     if kind == 5:
-        if not 0 <= value <= 0xFF:
-            raise ValueError("u8 kind needs a byte: %r" % (value,))
+        if isinstance(value, int):
+            value &= 0xFF
         return (True, int_to_string(value))
     if kind in (7, 8):
         return (True, _decimal_u64(value))
@@ -357,6 +371,8 @@ def serialize(kind, value, enum_maps=None):
         enum_map = enum_maps.get(ENUM_MAPS[kind])
         if enum_map is None:
             return (False, None)
+        if isinstance(value, int):
+            value &= UINT32_MAX if kind == 14 else 0xFF
         name = enum_map.lookup(value)
         if name is None:
             return (False, None)

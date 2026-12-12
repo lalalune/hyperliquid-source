@@ -137,6 +137,25 @@ def main():
         check("kind %#x unhandled" % kind,
               m.serialize(kind, 0), (False, None))
 
+    # --- native-width reads ---------------------------------------------------
+    # Each kind reads exactly its table width at *value; bits above
+    # that width never participate.
+    check("kind 1 raw 0xffffffff", m.serialize(1, 0xFFFFFFFF), (True, "-1"))
+    check("kind 1 raw 0x80000000", m.serialize(1, 0x80000000),
+          (True, "-2147483648"))
+    check("kind 3 raw 0xffffffffffffffff",
+          m.serialize(3, 0xFFFFFFFFFFFFFFFF), (True, "-1"))
+    check("kind 4 above dword", m.serialize(4, (1 << 32) + 7), (True, "7"))
+    check("kind 7 above qword", m.serialize(7, (1 << 64) + 7), (True, "7"))
+    check("kind 0 raw 256 is byte 0", m.serialize(0, 256), (True, "false"))
+    check("kind 0 raw 257 is byte 1", m.serialize(0, 257), (True, "true"))
+    check("kind 5 raw 256 is byte 0", m.serialize(5, 256), (True, "0"))
+    check("kind above dword", m.serialize((1 << 32) + 1, 42), (True, "42"))
+    check("enum u8 key above byte", m.serialize(11, 256 + 1, maps),
+          (True, "one"))
+    check("enum u32 key above dword",
+          m.serialize(14, (1 << 32) + 0xDEADBEEF, maps), (True, "big"))
+
     # --- jump-table shape -------------------------------------------------------
     check("kind count", m.KIND_COUNT, 25)
     check("kind targets", len(m.KIND_TARGETS), 25)
