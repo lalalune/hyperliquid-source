@@ -365,7 +365,7 @@ def check_model_constants():
 def check_model_tests():
     out = run([sys.executable,
                "tests/test_serializer_115.py"], cwd=ROOT)
-    ok = "all 168 tests passed" in out
+    ok = out.strip() == "all 179 tests passed"
     check("model-tests", ok, out.strip().splitlines()[-1]
           if out.strip() else "")
 
