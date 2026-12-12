@@ -9,7 +9,9 @@ RE-001-spot-scale-select-1310-115 packet, PR #3320); everything
 the wrapper itself computes is modelled here:
 
 * Front: if the flag in edx is nonzero, v is negated (an xorpd
-  against the -0.0 mask). n is converted to an f64 by the
+  against the -0.0 mask). The test is 32-bit (`test %edx,%edx`
+  at 0x5a00fd0), so bits above bit 31 do not participate.
+  n is converted to an f64 by the
   magic-number sequence transcribed in u64_to_f64_sim (two
   biased partial values, one subtracted bias each, one addsd:
   the correctly rounded conversion). The product
@@ -29,8 +31,12 @@ the wrapper itself computes is modelled here:
 * Rounding: the reference is divided by the selector's scale
   (a 32-bit div when both operands fit in 32 bits, else a
   64-bit div; the quotient is the same). The flag selects the
-  quotient (flag == 0) or the quotient plus one (flag != 0,
-  the increment saturating at u64::MAX). The chosen count is
+  quotient or the quotient plus one (the increment saturating
+  at u64::MAX). This second test is byte-width only: the flag
+  was saved with `mov %edx,%ebx` at 0x5a00fc8 and is retested
+  as `test %bl,%bl` at 0x5a010d9, so flag 0x100 negates v at
+  the front but still takes the plain quotient here. The
+  chosen count is
   multiplied back by the scale; a multiplication overflow
   saturates to u64::MAX, and a product of 0 is raised to 1.
 
@@ -189,7 +195,8 @@ def reference(flag, value, n):
     if not isinstance(value, float):
         raise TypeError("value must be a float")
     _check_u64("n", n)
-    v = _dbl(_bits(value) ^ _SIGN) if flag else value
+    # test %edx,%edx at 0x5a00fd0: only the low 32 bits count.
+    v = _dbl(_bits(value) ^ _SIGN) if flag & 0xFFFFFFFF else value
     product = (v + 1.0) * u64_to_f64_sim(n)
     return reference_sim(round_leaf_sim(product))
 
@@ -200,7 +207,7 @@ def reference_closed(flag, value, n):
     if not isinstance(value, float):
         raise TypeError("value must be a float")
     _check_u64("n", n)
-    v = -value if flag else value
+    v = -value if flag & 0xFFFFFFFF else value
     product = (v + 1.0) * float(n)
     return reference_spec(round_half_away(product))
 
@@ -220,7 +227,9 @@ def round_to_scale(ref, scale, flag):
     nxt = q + 1
     if nxt > _MASK64:
         nxt = _MASK64  # inc wrapped to 0; the cmove restores -1
-    chosen = nxt if flag else q
+    # test %bl,%bl at 0x5a010d9: only the low byte counts here,
+    # unlike the 32-bit front test.
+    chosen = nxt if flag & 0xFF else q
     product = chosen * scale
     if product > _MASK64:
         product = _MASK64  # mul overflow: the result stays -1
@@ -237,7 +246,7 @@ def round_to_scale_spec(ref, scale, flag):
         raise ValueError("scale 0 would fault the binary's division; "
                          "the pinned selector never returns it")
     q, _rem = divmod(ref, scale)
-    chosen = min(q + 1, _MASK64) if flag else q
+    chosen = min(q + 1, _MASK64) if flag & 0xFF else q
     result = min(chosen * scale, _MASK64)
     return result if result != 0 else 1
 
