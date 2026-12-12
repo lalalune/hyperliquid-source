@@ -208,6 +208,30 @@ def test_native_width_flag_byte_and_inline_first_dword():
     assert collection(obj)[-1] == (0x1_00000009, make_element(0, 9))
 
 
+def test_native_width_qword_counts_and_minimum():
+    # +0xdd8 (collection size), +0xd30 (scan extra count) and +0xf28
+    # (minimum) are qwords (layout above: unsigned 64-bit unless
+    # noted), so values past 2**64 read back wrapped, like f28/f30
+    # and element values already do in make_obj/make_element.
+    obj = make_obj(f28=10, f30=100, coll_size=(1 << 64) + 2,
+                   coll_inline=[rec(1), rec(2)],
+                   scan_inline=[rec(5), rec(25)],
+                   scan_extra=(1 << 64) + 2)
+    assert obj["coll_size"] == 2
+    assert obj["scan_extra"] == 2
+    set_threshold(obj, 20)
+    assert collection(obj) == [rec(5)]
+    assert obj["f28"] == 25
+    # A minimum written past qword width still compares wrapped:
+    # 2**64 + 10 is 10, which is below 20, so the recompute runs.
+    obj = make_obj(f28=10, f30=0,
+                   scan_inline=[rec(5), rec(25), rec(30)], scan_extra=3)
+    obj["f28"] = (1 << 64) + 10
+    set_threshold(obj, 20)
+    assert collection(obj) == [rec(5)]
+    assert obj["f28"] == 25
+
+
 def test_packet_files_present():
     for name in ("README.md", "records.json", "MANIFEST.sha256",
                  "verify.py", "export_excerpts.py", "census.py",

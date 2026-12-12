@@ -90,13 +90,13 @@ def make_obj(f28=0, f30=0, coll_size=0, coll_inline=None,
     return {
         "f28": _u64(f28),
         "f30": _u64(f30),
-        "coll_size": coll_size,
+        "coll_size": _u64(coll_size),
         "coll_inline": list(coll_inline) if coll_inline is not None else [],
         "coll_heap": list(coll_heap) if coll_heap is not None else [],
-        "coll_heap_capacity": coll_heap_capacity,
+        "coll_heap_capacity": _u64(coll_heap_capacity),
         "scan_inline": list(scan_inline) if scan_inline is not None else [],
         "scan_heap": list(scan_heap) if scan_heap is not None else [],
-        "scan_extra": scan_extra,
+        "scan_extra": _u64(scan_extra),
     }
 
 
@@ -106,7 +106,7 @@ def make_element(flag, value):
 
 def collection(obj):
     """The rebuilt collection in scan order."""
-    size = obj["coll_size"]
+    size = _u64(obj["coll_size"])
     head = obj["coll_inline"][:min(size, 8)]
     tail = obj["coll_heap"][:max(size - 8, 0)] if size > 8 else []
     return head + tail
@@ -132,7 +132,9 @@ def _append_record(obj, record):
                 obj["coll_heap_capacity"] = 1
             else:
                 obj["coll_heap_capacity"] = min(2 * len(heap), MAX_ELEMENTS)
-        heap.append(record)
+        # Heap arm copies the full 16-byte record (movdqu): the first
+        # qword is preserved whole, at qword width.
+        heap.append((record[0] & MASK64, record[1]))
     obj["coll_size"] = size + 1
 
 
@@ -143,7 +145,9 @@ def recompute(obj):
     # Heap end := heap begin; capacity retained.
     obj["coll_heap"] = []
     obj["f28"] = SENTINEL
-    total = len(obj["scan_heap"]) + obj["scan_extra"]
+    obj["f30"] = _u64(obj["f30"])
+    # +0xd30 is a qword count: the total wraps at 64 bits.
+    total = _u64(len(obj["scan_heap"]) + _u64(obj["scan_extra"]))
     for i in range(total):
         if i <= 7:
             if i >= len(obj["scan_inline"]):
@@ -182,6 +186,8 @@ def set_threshold(obj, value):
     """The 0x5f6c270 threshold store with its recompute tail jump."""
     value = _u64(value)
     obj["f30"] = value
+    # +0xf28 is a qword: the old minimum compares at native width.
+    obj["f28"] = _u64(obj["f28"])
     if obj["f28"] < value:
         recompute(obj)
     return None
