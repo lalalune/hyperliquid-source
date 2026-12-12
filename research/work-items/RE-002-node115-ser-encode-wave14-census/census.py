@@ -227,6 +227,11 @@ def load_occupied_intervals():
             e = w.get('end', w.get('end_va'))
             if s is None or e is None:
                 continue
+            # Rows carrying an instruction listing are disassembly analysis
+            # contexts (e.g. RE-009-ctx-encoder-115/contexts.json), not byte
+            # window claims; none of those packets sources a registry window.
+            if isinstance(w.get('instructions'), list):
+                continue
             if isinstance(s, str):
                 s = int(s, 16) if s.startswith('0x') else int(s)
             if isinstance(e, str):
