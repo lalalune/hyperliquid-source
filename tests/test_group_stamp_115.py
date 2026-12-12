@@ -108,6 +108,29 @@ def test_guards():
         raise AssertionError("expected ValueError for negative count")
 
 
+def test_predicate_and_maximum_refuse_short_groups():
+    # count names more groups than supplied: the predicate and the
+    # maximum must refuse, like apply_group_stamp, instead of
+    # silently answering for the supplied prefix.
+    for call in (lambda: has_zero_stamp([[1]], 3),
+                 lambda: has_zero_stamp([], 1),
+                 lambda: max_stamp([[7]], 3)):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for short groups")
+    # A zero stamp in the supplied prefix still short-circuits the
+    # predicate before the missing groups, as the native loop does.
+    assert has_zero_stamp([[0]], 3) is True
+    # Controls: exact supply and non-positive counts are unchanged.
+    assert has_zero_stamp([[1], [2]], 2) is False
+    assert max_stamp([[5, 9], [2]], 2) == 9
+    assert has_zero_stamp([[0]], 0) is False
+    assert max_stamp([[7]], -1) == 0
+
+
 def test_native_widths():
     # count is the signed 32-bit field at obj+0x10: 2**31 reads as
     # a negative count, and 2**32 + 1 reads as 1.
