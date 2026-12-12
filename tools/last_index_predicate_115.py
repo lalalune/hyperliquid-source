@@ -37,14 +37,22 @@ def last_index_predicate(link_byte, index, flag_byte, count):
 def predicate_from_obj(obj, index, flag_byte):
     """Read the predicate inputs from an obj mapping.
 
-    obj must carry "link_byte" (the byte at [obj+0x10]+0x654) and
-    "count" (the signed 32-bit value at obj+0x54). Raises KeyError
-    when either field is absent, so a caller cannot silently model
-    a partially known object.
+    obj must carry "link_byte" (the byte at [obj+0x10]+0x654),
+    which the routine reads first, and "count" (the signed 32-bit
+    value at obj+0x54), which it reads only for the final
+    last-index comparison. A missing link byte raises KeyError at
+    once; a missing count raises KeyError only when the link byte
+    is nonzero and the index/flag gate passes, because the early
+    returns never read the count.
     """
     if "link_byte" not in obj:
         raise KeyError("obj is missing link_byte")
+    link_byte = obj["link_byte"]
+    if (link_byte & 0xFF) == 0:
+        return 0
+    if not (_s32(index) > 0 or (flag_byte & 0xFF) != 0):
+        return 0
     if "count" not in obj:
         raise KeyError("obj is missing count")
-    return last_index_predicate(obj["link_byte"], index, flag_byte,
+    return last_index_predicate(link_byte, index, flag_byte,
                                  obj["count"])
