@@ -13,6 +13,35 @@ from tools import option_verification_gate_115 as gate
 
 
 class TestApplyGate(unittest.TestCase):
+    def test_fields_read_at_dword_width(self):
+        out = gate.apply_outcome(4 + 2 ** 32, False, 0, "ttl")
+        self.assertEqual(out["status_code"], 0)
+        self.assertFalse(out["parsed"])
+        self.assertFalse(out["written"])
+        self.assertEqual(gate.serialize_outcome(4 + 2 ** 32), "skip")
+        out = gate.apply_outcome(0, False, 21 + 2 ** 32, "some_vector_option")
+        self.assertIsNone(out["status_code"])
+        self.assertEqual(out["fallback_arm"], "0x60bf1e0")
+        out = gate.apply_outcome(1 + 2 ** 32, False, 0, "comparator")
+        self.assertEqual(out["status_code"], 3)
+
+    def test_wrapped_gate_precedes_type_read(self):
+        out = gate.apply_outcome(4 - (1 << 32), False, None, "ttl")
+        self.assertEqual(out, gate.apply_outcome(4, False, 21, "ttl"))
+        self.assertEqual(gate.serialize_outcome(4 - (1 << 32)), "skip")
+        self.assertEqual(gate.serialize_outcome(0x104), "emit")
+
+    def test_failed_parse_uses_unsigned_dword_ranges(self):
+        for v in (0, 1, 2, 3, 5, 0x101, 0xffffffff):
+            for t in (20, 21, 22, 23, 0x115, 0xffffffff):
+                with self.subTest(verification=v, type_id=t):
+                    out = gate.apply_outcome(v - (1 << 32), False,
+                                             t + (3 << 32), "option")
+                    if t in (21, 22):
+                        self.assertEqual(out.get("fallback_arm"), "0x60bf1e0")
+                    else:
+                        self.assertEqual(out["status_code"], 3 if 1 <= v <= 3 else 4)
+
     def test_verification_4_skips_before_parse(self):
         # 0x60bedeb: verification 4 returns OK before the type
         # dispatch; the value is never parsed, nothing is written.
