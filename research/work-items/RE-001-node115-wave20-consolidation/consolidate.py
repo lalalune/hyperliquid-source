@@ -8,8 +8,9 @@ skipped when its id is already registered or its [start, end) interval overlaps
 any baseline (pre-Wave-20) registry window or any window already accepted from
 an earlier packet in this order. Skips are recorded in records.json with the
 blocking window id and whether the extents are identical or partially overlap.
-Packet windows.json / bodies.bin files are never rewritten; merged windows keep
-their packet ids, sources and relocation pointers verbatim.
+Packet windows.json and bodies.bin files stay unchanged. The initial merge
+retains the original rows. Later allocation and drop placements preserve the
+source and relocation pointers in prior_candidate.
 
 The baseline is every registry window whose id does not carry a Wave-20 packet
 prefix, so the computation is reproducible both before and after registration.
@@ -142,11 +143,48 @@ def serialize(registry):
     return json.dumps(registry, separators=(',', ':')) + '\n'
 
 
+def apply_alloc_drop(merged, evidence):
+    """Reproduce source placements after the original priority merge."""
+    for name, count, size in (('drop', 1356, 271954), ('panic', 415, 70236)):
+        place_packet(merged, evidence, name, count, size)
+
+
+def place_packet(merged, evidence, name, count, expected_bytes):
+    packet = f'research/work-items/RE-002-node115-wave20-alloc-{name}-link/'
+    report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
+    raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
+    doc = json.loads(raw)
+    assert doc['target_sha256'] == TARGET_SHA256
+    assert sha(code) == doc['linked_sha256'] and len(code) == expected_bytes
+    evidence.update({report: sha(raw), archive: sha(code)})
+    by_id = {w['id']: w for w in merged}
+    seen = set()
+    for rec in doc['records']:
+        uid = rec['id']
+        assert uid not in seen and uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
+        seen.add(uid)
+        w = by_id[uid]
+        assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
+        assert w['source']['body_sha256'] == rec['source_sha256'] != w['target_body_sha256']
+        offset, size = rec['offset'], rec['length']
+        assert size == w['end'] - w['start'] and 0 <= offset <= len(code) - size
+        assert sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']
+        assert rec['wrong_binding_mismatches'] > 0
+        w['prior_candidate'] = {k: w[k] for k in ('source', 'relocations', 'evidence', 'source_kind', 'boundary_basis')}
+        w.update(source=dict(path=archive, encoding='binary', offset=offset, length=size,
+                             body_sha256=rec['sha256']), evidence=report, relocations=None,
+                 source_kind='Rust ThinLTO allocation and drop glue',
+                 boundary_basis='Complete source function and authenticated ELF FDE. '
+                                'Independent allocator wrappers, source symbols and named relocation targets.')
+    assert len(seen) == count
+
+
 def main(argv):
     registry = json.loads(REGISTRY.read_text())
     baseline, merged, skipped, per_packet, evidence = plan(registry)
     doc = records_doc(merged, skipped, per_packet, evidence)
     text = json.dumps(doc, indent=1) + '\n'
+    apply_alloc_drop(merged, evidence)
     if '--verify' in argv:
         assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
         registered = [w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)]

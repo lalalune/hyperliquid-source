@@ -43,20 +43,22 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 85)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 98)
         bound = {}
         for name in (
             'p256-keccak-sha2-link',
             'k256-link',
             'rawvec-layout-link',
             'sysroot-thin-link',
+            'aurora-modexp-link',
+            'revm-pairing-link',
         ):
             link = PACKET.parent / ('RE-002-node115-' + name) / 'linked-comparison.json'
             for match in json.loads(link.read_bytes())['records']:
                 self.assertNotIn(match['id'], bound)
                 bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 74)
+        self.assertEqual(len(placed), 87)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

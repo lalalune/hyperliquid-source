@@ -32,6 +32,26 @@ class Wave20Consolidation115(unittest.TestCase):
     def test_verify_passes(self):
         self.mod.main(['--verify'])
 
+    def test_alloc_drop_keeps_unlinked_evidence_and_rejects_bad_digests(self):
+        merged = self.mod.plan(self.registry)[1]
+        original = {w['id']: w for w in merged}
+        promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (1771, 342190))
+        for row in promoted:
+            prior = row.copy()
+            prior.update(prior.pop('prior_candidate'))
+            self.assertEqual(prior, original[row['id']])
+            self.assertEqual(row['source']['body_sha256'], row['target_body_sha256'])
+            self.assertNotEqual(prior['source']['body_sha256'], row['target_body_sha256'])
+        first = original[promoted[0]['id']]
+        for field in (first, first['source']):
+            key = 'target_body_sha256' if field is first else 'body_sha256'
+            saved = field[key]
+            field[key] = '0' * 64
+            with self.assertRaises(AssertionError):
+                self.mod.apply_alloc_drop(copy.deepcopy(merged), {})
+            field[key] = saved
+
     def test_totals_and_skips(self):
         t = self.records['totals']
         self.assertEqual((t['merged_windows'], t['merged_bytes']), (8489, 2745892))
