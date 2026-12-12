@@ -109,6 +109,8 @@ def apply_outcome(verification, parse_ok, type_id, name):
     fallback arm owns the outcome), message (or None), parsed (was
     the value parsed), written (was the options struct written).
     """
+verification &= 0xFFFFFFFF
+    type_id &= 0xFFFFFFFF
     if verification == 4:
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": False, "written": False}
@@ -130,7 +132,7 @@ def apply_outcome(verification, parse_ok, type_id, name):
 
 def serialize_outcome(verification):
     """Outcome of serializing one option entry: 'skip' or 'emit'."""
-    return "skip" if verification == 4 else "emit"
+    return "skip" if verification & 0xFFFFFFFF == 4 else "emit"
 
 
 def verification_counts(part):
