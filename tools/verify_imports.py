@@ -44,7 +44,9 @@ def verify(root):
            or not isinstance(item['path'], str) or not item['path']
            for item in manifest['files']):
         raise ValueError('Invalid import manifest record')
-    paths = [item['path'] for item in manifest['files']]
+    paths = [Path(item['path']) for item in manifest['files']]
+    if any(path.is_absolute() or '..' in path.parts for path in paths):
+        raise ValueError('Import path escapes repository root')
     if len(set(paths)) != len(paths):
         raise ValueError('Duplicate path in imports manifest')
     for item in manifest['files']:
@@ -55,8 +57,12 @@ def verify(root):
     for repo in sources['repositories']:
         if (not isinstance(repo, dict) or 'path' not in repo or 'commit' not in repo
                 or not isinstance(repo['path'], str) or not repo['path']
-                or os.path.normpath(repo['path']) == '.'):
+                or os.path.normpath(repo['path']) == '.' or Path(repo['path']).is_absolute() or '..' in Path(repo['path']).parts):
             raise ValueError('Invalid source repository record')
+    repo_paths = [Path(repo['path']) for repo in sources['repositories']]
+    if len(set(repo_paths)) != len(repo_paths):
+        raise ValueError('Duplicate path in sources manifest')
+        for repo in sources['repositories']:
         if not (root / repo['path'] / '.git').exists():
             raise ValueError(f'Missing pinned source: {repo["path"]}; {SETUP}')
         if git(root, repo['path'], 'rev-parse', 'HEAD') != repo['commit']:
