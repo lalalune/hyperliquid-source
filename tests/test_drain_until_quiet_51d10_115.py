@@ -139,10 +139,14 @@ def main():
                   "null object raises")
     expect_raises(lambda: drain_until_quiet(DrainObject(0, 0), None),
                   "non-callable worker raises")
-    expect_raises(lambda: DrainObject(-1, 0), "negative qword raises")
-    expect_raises(lambda: DrainObject(0, -1), "negative dword raises")
-    expect_raises(lambda: DrainObject(2 ** 64, 0), "qword overflow raises")
-    expect_raises(lambda: DrainObject(0, 2 ** 32), "dword overflow raises")
+    # Native width: -1 is all-ones, 2**64 is qword 0, 2**32 dword 0.
+    check(DrainObject(-1, -1).pending_qword == 2 ** 64 - 1,
+          "raw -1 qword reads as u64 max")
+    check(DrainObject(-1, -1).pending_dword == 2 ** 32 - 1,
+          "raw -1 dword reads as u32 max")
+    obj = DrainObject(2 ** 64, 2 ** 32)
+    trace = drain_until_quiet(obj, lambda a: None)
+    check(trace.calls == 0, "wrapped-to-zero pending fields are quiet")
     expect_raises(lambda: DrainObject(True, 0), "bool qword raises")
     expect_raises(lambda: DrainObject(0, True), "bool dword raises")
 
