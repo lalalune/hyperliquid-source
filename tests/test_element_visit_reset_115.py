@@ -79,6 +79,31 @@ def main():
     check("site1 shifts by 0x18", site1_call_arg(0x5000) == 0x5018)
     check("site2 passes object", site2_call_arg(0x6000) == 0x6000)
 
+    # Site 1 tests the qword before doing either pointer addition.
+    stores = []
+    def store_byte(address, value):
+        stores.append((address, value))
+
+    limit = 1 << 64
+    for pointer in (limit, -limit):
+        check("wrapped null skips site1", site1_call_arg(pointer, store_byte=store_byte) is None)
+    check("null leaves byte untouched", not stores)
+    check("wrapped argument is still a call",
+          site1_call_arg(-0x18, store_byte=store_byte) == 0)
+    check("site1 writes at the unshifted address", stores == [(0x309, 0)])
+    check("high bits discarded before site1",
+          site1_call_arg(limit + 8, store_byte=store_byte) == 0x20)
+    check("site1 byte address", stores[-1] == (0x329, 0))
+
+    # The loop-exit edge skips the flag. A skipped empty-arm call
+    # cannot reach the stack-object load, even for an unreadable slot.
+    check("site2 qword", site2_call_arg(-1) == limit - 1)
+    check("site2 passes zero", site2_call_arg(limit) == 0)
+    check("site2 empty arm reads one byte",
+          site2_call_arg(limit + 3, empty_arm_byte=0x100) == 3)
+    check("site2 empty arm skips qword",
+          site2_call_arg(object(), empty_arm_byte=0x101) is None)
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
