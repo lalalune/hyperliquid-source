@@ -1,0 +1,38 @@
+Offline RE-002 / #3906, node #115.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+
+python3 -B research/work-items/RE-002-node115-lock-rehash/rebuild.py work/lock-registry/fresh
+    Finished `release` profile [optimized] target(s) in 0.05s
+0x154d280: 18/22 raw, 1 RELA, CIE and CFI verified
+0x154eee0: 182/182 raw, 0 RELA, CIE and CFI verified
+0x155b8b0: 431/431 raw, 0 RELA, CIE and CFI verified
+0x1559e80: excluded 1405 source vs 1446 target bytes
+0x1542df0: excluded 679 source vs 654 target bytes
+Rejected rotation 26 and shifted landing pad. Three distinct FDEs.
+All three compiler archives and the comparison report reproduced
+4491961afeedd24a4bf6c00a59c27e9b70aa8a2df6b161374d502b5e109a6807  work/lock-registry/fresh/bodies.bin
+5cd6f784e5cedb5c75501219ebd8954780d20ea6a79c3012b7d50d3bc22e5f18  work/lock-registry/fresh/comparison.json
+19a7aa16d8326a9e5b630444ba5a59d279ff67eb022993550f0968b6e4ac4206  work/lock-registry/fresh/inner.bin
+ae2f6ffe2ed4b4a6a37fea0a75be4af618421b92790fd2a4164d5d11a1ee146d  work/lock-registry/fresh/reserve.bin
+
+python3 -B research/work-items/RE-002-node115-lock-rehash/rebuild.py work/lock-registry/build
+    Finished `release` profile [optimized] target(s) in 0.13s
+0x154d280: 18/22 raw, 1 RELA, CIE and CFI verified
+0x154eee0: 182/182 raw, 0 RELA, CIE and CFI verified
+0x155b8b0: 431/431 raw, 0 RELA, CIE and CFI verified
+0x1559e80: excluded 1405 source vs 1446 target bytes
+0x1542df0: excluded 679 source vs 654 target bytes
+Rejected rotation 26 and shifted landing pad. Three distinct FDEs.
+All three compiler archives and the comparison report reproduced
+4491961afeedd24a4bf6c00a59c27e9b70aa8a2df6b161374d502b5e109a6807  work/lock-registry/build/bodies.bin
+5cd6f784e5cedb5c75501219ebd8954780d20ea6a79c3012b7d50d3bc22e5f18  work/lock-registry/build/comparison.json
+19a7aa16d8326a9e5b630444ba5a59d279ff67eb022993550f0968b6e4ac4206  work/lock-registry/build/inner.bin
+ae2f6ffe2ed4b4a6a37fea0a75be4af618421b92790fd2a4164d5d11a1ee146d  work/lock-registry/build/reserve.bin

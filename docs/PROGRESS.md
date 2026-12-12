@@ -46,16 +46,16 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 2,420,624/2,508,285 (96.51%) | 1,996/4,815 (41.45%) | 4,815/4,815 (100.00%) |
 | node115 | rust-core | 3,289,508/3,395,998 (96.86%) | 2,823/6,693 (42.18%) | 6,693/6,693 (100.00%) |
-| node115 | rust-std | 352,027/374,683 (93.95%) | 209/800 (26.12%) | 800/800 (100.00%) |
+| node115 | rust-std | 352,658/375,318 (93.96%) | 211/803 (26.28%) | 803/803 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 9,825,636/10,461,887 (93.92%) | 22,902/40,454 (56.61%) | 40,454/40,454 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ## Full target coverage
 
-Compared .text: 25,155,364/83,719,936 bytes (30.04704%). Raw-equal positions: 24,199,503/83,719,936 (28.90531%). Whole ELF reproduced: no.
+Compared .text: 25,155,999/83,719,936 bytes (30.04780%). Raw-equal positions: 24,200,134/83,719,936 (28.90606%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 69,632 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 69,635 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -60925,6 +60925,9 @@ Of 135,313 node #115 unwind-index entries, 69,632 start at the address of a comp
 | [_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow](../research/work-items/RE-002-node115-p256-keccak-sha2-link/linked-comparison.json) | `0x1681e40..0x1681e59` | placed Rust cryptography and core | 25/25 (100.00%) |
 | [Rust 1.95.0 compiler_builtins sqrt](../research/work-items/RE-002-node115-compiler-builtins-sqrt-link/linked-comparison.json) | `0x63efd60..0x63efd65` | Rust 1.95.0 source and sysroot builds | 5/5 (100.00%) |
 | [Remove lock name and all incident ordering edges](../research/work-items/RE-001-node115-lock-registry/comparison.json) | `0x15516f0..0x1551dee` | first-party clean-room rebuild | 1,619/1,790 (90.45%) |
+| [Drop a lock name bucket (LockIdRef, String)](../research/work-items/RE-002-node115-lock-rehash/comparison.json) | `0x154d280..0x154d296` | rustc 1.95.0 sysroot HashMap and drop glue specializations | 18/22 (81.82%) |
+| [Rehash unwind guard for the lock name table](../research/work-items/RE-002-node115-lock-rehash/comparison.json) | `0x154eee0..0x154ef96` | rustc 1.95.0 sysroot HashMap and drop glue specializations | 182/182 (100.00%) |
+| [Rehash a 56-byte lock name bucket](../research/work-items/RE-002-node115-lock-rehash/comparison.json) | `0x155b8b0..0x155ba5f` | rustc 1.95.0 sysroot HashMap and drop glue specializations | 431/431 (100.00%) |
 | [Lock reference name lookup and Debug formatting](../research/work-items/RE-001-node115-lock-name/comparison.json) | `0x1551df0..0x1552344` | first-party clean-room rebuild | 1,213/1,364 (88.93%) |
 | [revm-precompile _ZN5bytes5bytes12static_clone17hd783125200f7d249E](../research/work-items/RE-002-node115-revm-static-bytes-link/linked-comparison.json) | `0x5c0be50..0x5c0be6e` | Rust revm static Bytes link | 30/30 (100.00%) |
 | [revm-precompile _ZN5bytes5bytes12static_clone17hd783125200f7d249E](../research/work-items/RE-002-node115-revm-static-bytes-link/linked-comparison.json) | `0x5c155b0..0x5c155ce` | Rust revm static Bytes link | 30/30 (100.00%) |
