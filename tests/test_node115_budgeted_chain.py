@@ -74,8 +74,13 @@ class BudgetedChainTests(unittest.TestCase):
         self.assertEqual(m.model(nodes, 10, 3), (0, 30, 1, 0))
         self.assertEqual(m.model(nodes, 30, 0), (0, 30, 0, 0))
         self.assertEqual(m.model(nodes, 40, 7), (1, 40, 0, 0))
+        # Budget is a qword in rdx and the flag a word at
+        # [rsi+0x2ca]: both read at native width.
+        self.assertEqual(m.model(nodes, 10, (1 << 64) + 2), (0, 30, 0, 0))
+        self.assertEqual(m.model({10: (65536, 20), 20: (1, 20)}, 10, 5),
+                         (0, 20, 4, 0))
         with self.assertRaises(ValueError):
-            m.model(nodes, 10, -1)
+            m.model(nodes, 10, True)
 
     def test_readme_counts_match_json(self):
         r = self.record
