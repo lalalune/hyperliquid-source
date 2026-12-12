@@ -23,24 +23,23 @@ State shapes (all plain dicts, no binary layout):
 Model-side notes (not binary behavior, stated explicitly): the
 binary has no null checks and would fault on a dangling pointer;
 a missing field raises KeyError, mirroring a fault. Field values
-are read at their native width: getter A's movslq sign-extends
-the low dword (a raw 0xffffffff is -1), and getters B-F load one
-qword (wrapping modulo 2**64).
+are read at native width: a 64-bit field wraps modulo 2**64 and
+getter A's field is sign-extended from its low dword, as the
+binary's qword loads and movslq do.
 """
 
 MASK64 = (1 << 64) - 1
+INT32_MIN = -(1 << 31)
+INT32_MAX = (1 << 31) - 1
 
 
 def _u64(value):
-    # The getters load one qword: read it at 64-bit width.
     return value & MASK64
 
 
 def _signed32(value):
-    # movslq reads the low dword and sign-extends it: a raw
-    # 0xffffffff is -1, and bits above the dword never participate.
     value &= 0xFFFFFFFF
-    return value - (1 << 32) if value >= (1 << 31) else value
+    return value - (1 << 32) if value >> 31 else value
 
 
 def getter_a(outer, out):
