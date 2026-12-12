@@ -283,4 +283,16 @@ try:
 except LengthError:
     check(False, "unexpected LengthError")
 
+# -- native-width ctor/estimate fields -------------------------------
+
+# restart_interval_ is int32 and the index type an int32 enum:
+# 2**32 + 1 reads as 1 for both, so the annex is live.
+b = BlockBuilder((1 << 32) + 1, 0, 0, (1 << 32) + 1, 1.0)
+eq(b.restart_interval, 1, "restart interval int32 width")
+check(b.annex.live(), "index type int32 width enables annex")
+# Slice sizes in EstimateSizeAfterKV are qwords.
+b = BlockBuilder(16, 0, 0, 0, 0.75)
+eq(b.estimate_after_kv((1 << 64) + 3, (1 << 64) + 5),
+   b.estimate_after_kv(3, 5), "estimate sizes qword width")
+
 print("%d checks pass" % CHECKS)

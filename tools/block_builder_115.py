@@ -94,6 +94,12 @@ that piece.  The model raises LengthError in the same places.
 import math
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
+
+def _s32(value):
+    value &= MASK32
+    return value - (1 << 32) if value >= (1 << 31) else value
 STRING_MAX = 0x3FFFFFFFFFFFFFFF
 HASH_MULT = 0xC6A4A793
 HASH_SEED = 0x18D
@@ -254,7 +260,8 @@ class BlockBuilder:
 
     def __init__(self, restart_interval, use_delta, use_value_delta,
                  index_type, ratio):
-        self.restart_interval = restart_interval
+        # restart_interval_ is the int32 at +0x00.
+        self.restart_interval = _s32(restart_interval)
         self.use_delta = use_delta & 0xFF
         self.use_value_delta = use_value_delta & 0xFF
         self.buffer = _GuardedBuffer()
@@ -263,7 +270,7 @@ class BlockBuilder:
         self.counter = 0
         self.finished = 0
         self.last_key = bytearray()
-        if index_type == 1:
+        if _s32(index_type) == 1:
             if ratio > 0:
                 increment = 1.0 / ratio
             elif ratio <= 0:
@@ -310,7 +317,7 @@ class BlockBuilder:
         if self.annex.live():
             user_key = key[:len(key) - 8]
             self.annex.add(user_key, len(self.restarts) - 1)
-        self.counter += 1
+        self.counter = _s32(self.counter + 1)
         self.estimate += len(self.buffer) - size_at_entry
         if self.use_delta:
             self.last_key = bytearray(key)
@@ -349,6 +356,9 @@ class BlockBuilder:
     # -- EstimateSizeAfterKV (0x6129b10) ---------------------------
 
     def estimate_after_kv(self, key_size, value_size):
+        # Slice sizes are qwords.
+        key_size &= MASK64
+        value_size &= MASK64
         total = self.estimate + key_size
         if self.annex.live():
             total += num_buckets(self.annex.accumulator) + 2
