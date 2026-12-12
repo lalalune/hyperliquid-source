@@ -1,0 +1,30 @@
+--- Cargo.lock
++++ Cargo.lock
+@@ -1777,7 +1777,6 @@
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
+ dependencies = [
+- "chacha20",
+  "getrandom 0.4.3",
+  "rand_core 0.10.1",
+ ]
+@@ -1951,9 +1950,9 @@
+ 
+ [[package]]
+ name = "ruint"
+-version = "1.21.1"
++version = "1.20.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a0de3fa9b4dac39cc2bd65679bacf9f531899d933605e2963b40c2129cdb55f2"
++checksum = "f5e99bff0393163bb25029a6af25d3d8d202ba5b5438a74d1bd8789f5c822970"
+ dependencies = [
+  "alloy-rlp",
+  "ark-ff 0.3.0",
+@@ -1969,7 +1968,6 @@
+  "parity-scale-codec",
+  "primitive-types",
+  "proptest",
+- "rand 0.10.4",
+  "rand 0.8.8",
+  "rand 0.9.5",
+  "rlp",

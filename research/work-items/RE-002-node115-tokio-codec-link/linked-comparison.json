@@ -1,0 +1,1111 @@
+{
+  "relro": {
+    "first": 105672736,
+    "stop": 105673000,
+    "sha256": "623faea9a502cae3df04009ac8f9e7e14b33290fb83fea68415cd27152ade4ee",
+    "pointers": [
+      [
+        105672760,
+        97513616,
+        "tokio_util-07",
+        5
+      ],
+      [
+        105672792,
+        97515024,
+        "tokio_util-07",
+        11
+      ],
+      [
+        105672800,
+        97513616,
+        "tokio_util-07",
+        5
+      ],
+      [
+        105672808,
+        105672736,
+        "tokio_util-06",
+        13
+      ],
+      [
+        105672816,
+        97513136,
+        "tokio_util-06",
+        5
+      ],
+      [
+        105672824,
+        97513168,
+        "tokio_util-06",
+        7
+      ],
+      [
+        105672832,
+        97513120,
+        "tokio_util-06",
+        3
+      ],
+      [
+        105672840,
+        97515008,
+        "tokio_util-07",
+        10
+      ],
+      [
+        105672848,
+        97513152,
+        "tokio_util-06",
+        6
+      ]
+    ],
+    "locations": [
+      [
+        105672856,
+        4441025,
+        "tokio-util/src/codec/length_delimited.rs",
+        512,
+        31
+      ],
+      [
+        105672880,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        593,
+        19
+      ],
+      [
+        105672904,
+        4441025,
+        "tokio-util/src/codec/length_delimited.rs",
+        1021,
+        19
+      ],
+      [
+        105672928,
+        4441025,
+        "tokio-util/src/codec/length_delimited.rs",
+        1047,
+        49
+      ],
+      [
+        105672952,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        1156,
+        9
+      ],
+      [
+        105672976,
+        4503435,
+        "bytes/src/buf/buf_impl.rs",
+        2956,
+        27
+      ],
+      [
+        104874728,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        993,
+        9
+      ],
+      [
+        104874704,
+        4396085,
+        "bytes/src/bytes_mut.rs",
+        975,
+        23
+      ]
+    ]
+  },
+  "literals": {
+    "first": 9755852,
+    "length": 130,
+    "sha256": "bfd0b8baffb5add5b9276cd218a918180a429fc26f98381cb5a820cf063dd5dc"
+  },
+  "unresolved": {
+    "va": 97513168,
+    "reason": "absent 16-byte TypeId",
+    "source": "8faaf3e91f6529ec80076507df8dbdcf"
+  },
+  "overflow_witness": {
+    "va": 23600704,
+    "fields": [
+      [
+        10,
+        4647808,
+        -4
+      ],
+      [
+        21,
+        105772728,
+        -4
+      ]
+    ],
+    "sha256": "8a6730057246ec48aa51aeb1316e0a664563932d075052e6cb78492da793fa0b"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "lock_sha256": "c3a339d772f306d0524831ee074013ea41177887c8617b071768171f6d6ee2ad",
+  "registry_sha256": "07decb72f19adee67f368bf07084a911ce540a25025674ee896e9ec1d64d9e02",
+  "archives": {
+    "tokio-util": [
+      "0.7.11",
+      "9cf6b47b3771c49ac75ad09a6162f53ad4b8088b76ac60e8ec1455b31a189fe1"
+    ],
+    "bytes": [
+      "1.11.1",
+      "1e748733b7cbc798e1434b6ac524f0c1ff2ab456fe201501e6497c8417a4fc33"
+    ]
+  },
+  "io_sha256": "3e231f0d3efdf2ec1a43102f536b1ff3a2c6f13dff81c2be9dc0bb3e88366ca2",
+  "digits_sha256": "0fc327267814e893f09872deb250dac6bc9af185bf69ae70f73bbb357746b401",
+  "records": [
+    {
+      "start": 97513120,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "fde": 16675484,
+      "unlinked_sha256": "9afedb5a4e0d56e3362f479a14f5577cd678e43f8b9fd5e82928498af6f7ad83",
+      "sha256": "d6b3a972ef4febda11b649fe5a9e90d83123daa89d7e55893f8456f422fd6025",
+      "builds": [
+        {
+          "unit": "tokio_util-06",
+          "symbol": "_ZN4core5error5Error11description",
+          "section_index": 3,
+          "fields": [
+            [
+              3,
+              2,
+              ".rodata..Lanon.5",
+              9755852,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              3,
+              "fc2794a1f49d9cd0ed99cd4282feb8a20dc45e0eab7607702f1e0ac29bf434ff"
+            ]
+          ],
+          "control_offset": 3,
+          "control_sha256": "fc2794a1f49d9cd0ed99cd4282feb8a20dc45e0eab7607702f1e0ac29bf434ff"
+        }
+      ],
+      "before_raw_equal_bytes": 9,
+      "id": "node115-tokio-codec-5cfeea0",
+      "end": 97513133,
+      "status": "new",
+      "offset": 0
+    },
+    {
+      "start": 97513136,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "fde": 16675504,
+      "unlinked_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+      "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+      "builds": [
+        {
+          "unit": "tokio_util-06",
+          "symbol": "_ZN4core5error5Error6source",
+          "section_index": 5,
+          "fields": [],
+          "controls": [
+            [
+              0,
+              "45286d9d81e524dc0100ab85403c4d90b47c301477d66a6e35e620316da6e968"
+            ]
+          ],
+          "control_offset": 0,
+          "control_sha256": "45286d9d81e524dc0100ab85403c4d90b47c301477d66a6e35e620316da6e968"
+        }
+      ],
+      "before_raw_equal_bytes": 3,
+      "id": "node115-tokio-codec-5cfeeb0",
+      "end": 97513139,
+      "status": "new",
+      "offset": 13
+    },
+    {
+      "start": 97513152,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "fde": 16675524,
+      "unlinked_sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "builds": [
+        {
+          "unit": "tokio_util-06",
+          "symbol": "_ZN4core5error5Error7provide",
+          "section_index": 6,
+          "fields": [],
+          "controls": [
+            [
+              0,
+              "c557e71380112b980eaf1145fa80621130dfbdfa1e375d87ae0018b7c60ac16b"
+            ]
+          ],
+          "control_offset": 0,
+          "control_sha256": "c557e71380112b980eaf1145fa80621130dfbdfa1e375d87ae0018b7c60ac16b"
+        }
+      ],
+      "before_raw_equal_bytes": 1,
+      "id": "node115-tokio-codec-5cfeec0",
+      "end": 97513153,
+      "status": "new",
+      "offset": 16
+    },
+    {
+      "start": 97513616,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "fde": 16675608,
+      "unlinked_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "sha256": "0b7c31bb53358eea5092fe6827d97be75b563950c9aa61f481de37f076d50214",
+      "builds": [
+        {
+          "unit": "tokio_util-07",
+          "symbol": "_ZN101_$LT$tokio_util..codec..length_delimited..LengthDelimitedCodecError$u20$as$u20$core..fmt..Display$GT$3fmt",
+          "section_index": 5,
+          "fields": [
+            [
+              14,
+              2,
+              ".rodata..Lanon.0",
+              9755892,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              14,
+              "a89a9d6f126522266c81bf3669e022f2428adc44d7e292183fbb979e8ba83763"
+            ]
+          ],
+          "control_offset": 14,
+          "control_sha256": "a89a9d6f126522266c81bf3669e022f2428adc44d7e292183fbb979e8ba83763"
+        }
+      ],
+      "before_raw_equal_bytes": 21,
+      "id": "node115-tokio-codec-5cff090",
+      "end": 97513641,
+      "status": "new",
+      "offset": 17
+    },
+    {
+      "start": 97513648,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "fde": 20800200,
+      "unlinked_sha256": "b43049711892dd46c56f632aa7f4f259186a42f77a07ded467f0f535a320419c",
+      "sha256": "e0620e48f40019a6ebd88fc2aed5c67155f12a6a90d7008cd7afcafe8be2f91f",
+      "builds": [
+        {
+          "unit": "tokio_util-07",
+          "symbol": "_ZN113_$LT$tokio_util..codec..length_delimited..LengthDelimitedCodec$u20$as$u20$tokio_util..codec..decoder..Decoder$GT$6decode",
+          "section_index": 7,
+          "fields": [
+            [
+              60,
+              9,
+              "_ZN5bytes9bytes_mut8BytesMut8split_to",
+              105777384,
+              -4
+            ],
+            [
+              159,
+              9,
+              "_ZN5bytes9bytes_mut8BytesMut13reserve_inner",
+              105774224,
+              -4
+            ],
+            [
+              430,
+              9,
+              "memcpy",
+              105772296,
+              -4
+            ],
+            [
+              624,
+              9,
+              "memcpy",
+              105772296,
+              -4
+            ],
+            [
+              701,
+              9,
+              "_ZN3std2io5error5Error3new",
+              105827464,
+              -4
+            ],
+            [
+              776,
+              2,
+              ".rodata..Lanon.5",
+              9755910,
+              -4
+            ],
+            [
+              792,
+              9,
+              "_RINvMs5_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB6_5Error3newReEBa_",
+              105776976,
+              -4
+            ],
+            [
+              897,
+              4,
+              "_ZN5bytes9bytes_mut8BytesMut17promote_to_shared",
+              23188976,
+              -4
+            ],
+            [
+              990,
+              9,
+              "_ZN5bytes9bytes_mut8BytesMut13reserve_inner",
+              105774224,
+              -4
+            ],
+            [
+              1064,
+              9,
+              "_ZN5bytes13panic_advance",
+              105773208,
+              -4
+            ],
+            [
+              1085,
+              9,
+              "_ZN5bytes13panic_advance",
+              105773208,
+              -4
+            ],
+            [
+              1099,
+              9,
+              "_ZN5bytes18panic_does_not_fit",
+              105773200,
+              -4
+            ],
+            [
+              1120,
+              9,
+              "_ZN5bytes13panic_advance",
+              105773208,
+              -4
+            ],
+            [
+              1142,
+              2,
+              ".text._RNvXsZ_NtNtCsgEmfK2I1SDS_4core3fmt3numjNtB7_5Debug3fmt",
+              97513184,
+              -4
+            ],
+            [
+              1169,
+              2,
+              ".Lanon.19",
+              4460013,
+              -4
+            ],
+            [
+              1176,
+              2,
+              ".data.rel.ro..Lanon.20",
+              105672952,
+              -4
+            ],
+            [
+              1187,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              105772728,
+              -4
+            ],
+            [
+              1194,
+              2,
+              ".data.rel.ro..Lanon.23",
+              105672976,
+              -4
+            ],
+            [
+              1200,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              1207,
+              2,
+              ".data.rel.ro..Lanon.6",
+              105672904,
+              -4
+            ],
+            [
+              1213,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              1234,
+              9,
+              "_ZN5bytes13panic_advance",
+              105773208,
+              -4
+            ],
+            [
+              1241,
+              2,
+              ".data.rel.ro..Lanon.6",
+              105672904,
+              -4
+            ],
+            [
+              1247,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              1256,
+              2,
+              ".data.rel.ro..Lanon.4",
+              105672880,
+              -4
+            ],
+            [
+              1262,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              1271,
+              2,
+              ".data.rel.ro..Lanon.4",
+              105672880,
+              -4
+            ],
+            [
+              1277,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              1284,
+              2,
+              "anon.18",
+              104874728,
+              -4
+            ],
+            [
+              1290,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+              105773128,
+              -4
+            ],
+            [
+              1297,
+              2,
+              ".data.rel.ro..Lanon.2",
+              105672856,
+              -4
+            ],
+            [
+              1303,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+              105775296,
+              -4
+            ],
+            [
+              1310,
+              2,
+              "anon.17",
+              104874704,
+              -4
+            ],
+            [
+              1316,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+              105772320,
+              -4
+            ],
+            [
+              1330,
+              9,
+              "_ZN68_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$core..ops..drop..Drop$GT$4drop",
+              105774232,
+              -4
+            ],
+            [
+              1338,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              1344,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              60,
+              "b84bde0dd819d2d11b3a1be7e264c5474aed03fb4bce8d286f2d80a838974ba5"
+            ],
+            [
+              159,
+              "e9e9b0b922cb172e6f1a3e57fcaa9eea64ebdb59df08d71db73ce08e2e4c90f3"
+            ],
+            [
+              430,
+              "f5fa695ca8683ea16f561b05921f26e6fda0791c0a623a1e9ddd8eee2e6ea47d"
+            ],
+            [
+              624,
+              "fe171fa5b410db970341f9178f9a72864551b99c5cf9dfadfa9706fb941f0a12"
+            ],
+            [
+              701,
+              "dc7471482561865003b0235806948fe3f8c0c8458ac62101b4258347be536471"
+            ],
+            [
+              776,
+              "c375f12c9242036dcbc329409626cc91a9c954b0f59042c870a02e656e47059c"
+            ],
+            [
+              792,
+              "27453c6f6f3f0fcdd098d6f5f99301c88ea4d156824feb8eb733838056fa228a"
+            ],
+            [
+              897,
+              "a05c52ef9da3e1720908ea0f5f515fe277b697151f1e8b831f1fe0f9242e3a7c"
+            ],
+            [
+              990,
+              "d849a7e7faed0301beebbf935559fc513d24a57afdc1f59969d72fdfb15628eb"
+            ],
+            [
+              1064,
+              "6ec6e4632a7636f3bdb822e838f6d20769623c041829a5c6a32d6bd29c7150a5"
+            ],
+            [
+              1085,
+              "bcd1a6cca4e23d876905fd04347299f8b68b60a40c90ab5aff3a3572a7792174"
+            ],
+            [
+              1099,
+              "29403a78af428fe1facbc82489defb7c49fc7b0236defe9ddc641ac8a6da7d66"
+            ],
+            [
+              1120,
+              "4c9b00e23ceec645da8c0bd999ed50ff832af581835575a95b06153894285dc7"
+            ],
+            [
+              1142,
+              "4b1a309ae85126f9d26ed322fe89a23ec33744ee85d5f9747f94edd6dd3a02c9"
+            ],
+            [
+              1169,
+              "1ac45733af9c216102c93159f5c1632e94d70005d5b7f0bcb83aaac7824a754f"
+            ],
+            [
+              1176,
+              "693bc50f7596918dd3e6cebdfc42500804ded0db9d09c83242f21117d2f473d7"
+            ],
+            [
+              1187,
+              "e1a8d4cb258a359d3eaaee56e102dc3722042a607e9891ca74996bd8fe6eab70"
+            ],
+            [
+              1194,
+              "19e933280b4653329b24e695954029cb366943e1fd533d13cd2bb5a3209570c5"
+            ],
+            [
+              1200,
+              "577fa92980d938868fa720f8ab59ea874fc933d1987ba580a63a260aad6e2475"
+            ],
+            [
+              1207,
+              "3279096540f5bb7a5e50a44e1fa9b0cfacc10bc49b02d0eadab1c9248f2d0be0"
+            ],
+            [
+              1213,
+              "fe1f0f086db4fcaa70879ca31c43fa656a2a8869ec42bc8703e951a3e16f1c01"
+            ],
+            [
+              1234,
+              "cf00e2264ce25867134be39a1f6c2394a5d04266ede2ac0cd126fd903c0f5d38"
+            ],
+            [
+              1241,
+              "af4a612df557cb494b3d3c913a2e70f7c1e5a1721d9ba036db464853ad813d42"
+            ],
+            [
+              1247,
+              "7284a1fdd6e99533b6f010cddc03e738ff0e84472b92e5c129fdc61ba1296240"
+            ],
+            [
+              1256,
+              "45de80ea5a8e95dd123b1cfbe50a522ec7450657002398f58ad94eafb254afef"
+            ],
+            [
+              1262,
+              "a41c848baa1afca3cf30390cb5a5afa2707670907a4369f77ad8ad4a48951288"
+            ],
+            [
+              1271,
+              "4d0f3e114a2cab2f0d7982eeaba4891afde9bc9061efe71f2f4589be892c941e"
+            ],
+            [
+              1277,
+              "e692eb56eb8a9a87cd6146dacc3591651e8509a2fbde135a08de35a10ee7f862"
+            ],
+            [
+              1284,
+              "7c63532ff9ff23d566eee7e07f326babfc2e562b3ab55a6fd657f8353c2cef00"
+            ],
+            [
+              1290,
+              "aa3c68b793cc5878bcfcf40db9136aa8b466a262154b5194227a11cae916a748"
+            ],
+            [
+              1297,
+              "ed4fc47f17bf7eb08e3aa961c1c01748a3473798ed3090a9fdb7a3d0b929ceb5"
+            ],
+            [
+              1303,
+              "ab8e2c7eeb60eb0bc5fc3083b603d4d02b8f3ce2e09158b849bb229304514c1b"
+            ],
+            [
+              1310,
+              "066a5b870da3316cf052d908573a7cdae1fa57fb219912fc65d75c6ae25b3290"
+            ],
+            [
+              1316,
+              "f925209c2dbe193a2a0524ea0aa9df758ccec247fbab743a92e7b7aa0a94a96f"
+            ],
+            [
+              1330,
+              "59eee26b368b075ef075dbcaad6fe8ec5d88ac6e1d9017c14865b40aaa472d68"
+            ],
+            [
+              1338,
+              "7f678c2d91458bbb2f99aec558e1b285691c9dc5a2160bbc4d96ba7a394820e1"
+            ],
+            [
+              1344,
+              "f004c1a271db94220d853eb8867df1344f3ceffbae664de066319e35c31bc58f"
+            ]
+          ],
+          "control_offset": 60,
+          "control_sha256": "b84bde0dd819d2d11b3a1be7e264c5474aed03fb4bce8d286f2d80a838974ba5"
+        }
+      ],
+      "before_raw_equal_bytes": 1233,
+      "id": "node115-thinlto-5cff0b0",
+      "length": 1348,
+      "status": "upgrade",
+      "offset": 42
+    },
+    {
+      "start": 97515008,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "fde": 16675628,
+      "unlinked_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+      "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+      "builds": [
+        {
+          "unit": "tokio_util-07",
+          "symbol": "_ZN4core5error5Error5cause",
+          "section_index": 10,
+          "fields": [],
+          "controls": [
+            [
+              0,
+              "45286d9d81e524dc0100ab85403c4d90b47c301477d66a6e35e620316da6e968"
+            ]
+          ],
+          "control_offset": 0,
+          "control_sha256": "45286d9d81e524dc0100ab85403c4d90b47c301477d66a6e35e620316da6e968"
+        }
+      ],
+      "before_raw_equal_bytes": 3,
+      "id": "node115-tokio-codec-5cff600",
+      "end": 97515011,
+      "status": "new",
+      "offset": 1390
+    },
+    {
+      "start": 97515024,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "fde": 16675648,
+      "unlinked_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "sha256": "712e0723e202682799b687bd6b2e0366a4208180d3d0a6fd41fcd7a5926359dd",
+      "builds": [
+        {
+          "unit": "tokio_util-07",
+          "symbol": "_ZN99_$LT$tokio_util..codec..length_delimited..LengthDelimitedCodecError$u20$as$u20$core..fmt..Debug$GT$3fmt",
+          "section_index": 11,
+          "fields": [
+            [
+              14,
+              2,
+              ".rodata..Lanon.24",
+              9755957,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              14,
+              "11e8904b927d0bc49f70312d59865285aec760345c407aa6d8e59b08d62846e5"
+            ]
+          ],
+          "control_offset": 14,
+          "control_sha256": "11e8904b927d0bc49f70312d59865285aec760345c407aa6d8e59b08d62846e5"
+        }
+      ],
+      "before_raw_equal_bytes": 21,
+      "id": "node115-tokio-codec-5cff610",
+      "end": 97515049,
+      "status": "new",
+      "offset": 1393
+    },
+    {
+      "start": 97515056,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "fde": 20800284,
+      "unlinked_sha256": "d9327921c8db282e6556dbc5714ed4cc1fa7a58f8e045f8bb3055c4af738ef9e",
+      "sha256": "f080a5ad9b285afeff8b0aaaf65099fa418dad369ed7d4ff4cb0700928a14320",
+      "builds": [
+        {
+          "unit": "tokio_util-10",
+          "symbol": "_ZN3std2io5error5Error3new",
+          "section_index": 3,
+          "fields": [
+            [
+              10,
+              9,
+              "_rjem_malloc",
+              105772160,
+              -4
+            ],
+            [
+              29,
+              2,
+              "anon.8",
+              105672768,
+              -4
+            ],
+            [
+              57,
+              9,
+              "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+              105772176,
+              -4
+            ],
+            [
+              69,
+              2,
+              "anon.8",
+              105672768,
+              -4
+            ],
+            [
+              79,
+              4,
+              "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error6CustomEBM_",
+              96947296,
+              -4
+            ],
+            [
+              87,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              93,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              10,
+              "308749ab3dc9cd64b75c51ef1bdd19fd87f057eba43bd25b09deb3afa4583cf9"
+            ],
+            [
+              29,
+              "70e80d29ed1aaa47865cdba3532c2811f5e8f5e40a3e73aeb340ec4a24c21888"
+            ],
+            [
+              57,
+              "dea17fb70e8f422f4389ade34f2fc696840779c1462efffb900ff7701ae6ba06"
+            ],
+            [
+              69,
+              "711e14319626f3bc9f51026f53b7de8bcf7d9f4296ca695a2b4781d85b46aa97"
+            ],
+            [
+              79,
+              "6fa820a90da26c2d32e7ada11a5c19c777e8dbaad09e28ab2574d65790745e6c"
+            ],
+            [
+              87,
+              "74df04ad09bd4d70f491a2530d9492b092ac5531769c7825ea0b53123a6466c5"
+            ],
+            [
+              93,
+              "5657cbec9bf81a327cc550e22ab0990118b8a3cd7a1fb395c14b60705be4e9c7"
+            ]
+          ],
+          "control_offset": 10,
+          "control_sha256": "308749ab3dc9cd64b75c51ef1bdd19fd87f057eba43bd25b09deb3afa4583cf9"
+        }
+      ],
+      "before_raw_equal_bytes": 75,
+      "id": "node115-tokio-codec-5cff630",
+      "end": 97515153,
+      "status": "new",
+      "offset": 1418
+    }
+  ],
+  "previously_covered": [
+    {
+      "start": 97513184,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "fde": 16675564,
+      "unlinked_sha256": "680dc511e82c196610a33d7836e24ed4b5406f36157e2ff928b4925278b64e35",
+      "sha256": "d8392de794ae3024a5c17221de73986060eab34eef8a18f656cf80e59c98efbc",
+      "builds": [
+        {
+          "unit": "tokio_util-07",
+          "symbol": "_RNvXsZ_NtNtCsgEmfK2I1SDS_4core3fmt3numjNtB7_5Debug3fmt",
+          "section_index": 3,
+          "fields": [
+            [
+              41,
+              2,
+              "anon.147",
+              4647442,
+              -4
+            ],
+            [
+              271,
+              9,
+              "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral",
+              105773568,
+              -4
+            ],
+            [
+              290,
+              2,
+              "anon.1",
+              4545856,
+              -4
+            ],
+            [
+              341,
+              2,
+              "anon.346",
+              4524896,
+              -4
+            ],
+            [
+              392,
+              2,
+              "anon.334",
+              4690125,
+              -4
+            ],
+            [
+              411,
+              9,
+              "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral",
+              105773568,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              41,
+              "cb004667f3f1f6119f608dade21071bc1a4ab1ba2f5a0a56ed2662654b719683"
+            ],
+            [
+              271,
+              "7ad8ee42b2f5c5eae8c7328a3a586ad916565a9b4063ae2f032efcfbaa413260"
+            ],
+            [
+              290,
+              "2b109f7b495dbeee7a745ed6fcb0d70857ff144a1a727a83b26db7c2b4c8a380"
+            ],
+            [
+              341,
+              "8dbe251a70eefb705cf4a224162fcfe1eac01fef32d3d4147b00276aa152a7e0"
+            ],
+            [
+              392,
+              "2793469e9a0ead213b0ccae0bcf5f03ceaf2bb777eac625d4230a5ae95ec7076"
+            ],
+            [
+              411,
+              "d52d130b75be3ff64f9295f2cdb5784e08dbb740b25468624caa48c6412d7d65"
+            ]
+          ],
+          "control_offset": 41,
+          "control_sha256": "cb004667f3f1f6119f608dade21071bc1a4ab1ba2f5a0a56ed2662654b719683"
+        }
+      ],
+      "before_raw_equal_bytes": 399,
+      "id": "node115-w20-unattributed-b-5cfeee0",
+      "length": 421
+    }
+  ],
+  "code_sha256": "d1caa360adacebe3442939216b9420545b8c066e8b89933b18623643ad45ee9a",
+  "code_bytes": 1515,
+  "helpers": {
+    "_ZN5bytes9bytes_mut8BytesMut8split_to": {
+      "choices": [
+        23189168
+      ],
+      "chosen": 23189168,
+      "dest": 105777384
+    },
+    "_ZN5bytes9bytes_mut8BytesMut13reserve_inner": {
+      "choices": [
+        23187952
+      ],
+      "chosen": 23187952,
+      "dest": 105774224
+    },
+    "_RINvMs5_NtNtCsjrHSEGnQ3l9_3std2io5errorNtB6_5Error3newReEBa_": {
+      "choices": [
+        96927904
+      ],
+      "chosen": 96927904,
+      "dest": 105776976
+    },
+    "_ZN5bytes9bytes_mut8BytesMut17promote_to_shared": {
+      "choices": [
+        23188976
+      ],
+      "chosen": 23188976,
+      "dest": 23188976
+    },
+    "_ZN5bytes13panic_advance": {
+      "choices": [
+        23190608
+      ],
+      "chosen": 23190608,
+      "dest": 105773208
+    },
+    "_ZN5bytes18panic_does_not_fit": {
+      "choices": [
+        23190672
+      ],
+      "chosen": 23190672,
+      "dest": 105773200
+    },
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt": {
+      "choices": [
+        23596672
+      ],
+      "chosen": 23596672,
+      "dest": 105772728
+    },
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow": {
+      "choices": [
+        23600544
+      ],
+      "chosen": 23600544,
+      "dest": 105772320
+    },
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow": {
+      "choices": [
+        23600704,
+        23600576
+      ],
+      "chosen": 23600704,
+      "dest": 105773128
+    },
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow": {
+      "choices": [
+        23600608
+      ],
+      "chosen": 23600608,
+      "dest": 105775296
+    },
+    "_ZN68_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$core..ops..drop..Drop$GT$4drop": {
+      "choices": [
+        23189920
+      ],
+      "chosen": 23189920,
+      "dest": 105774232
+    },
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup": {
+      "choices": [
+        23596203
+      ],
+      "chosen": 23596203,
+      "dest": 105772224
+    },
+    "_rjem_malloc": {
+      "choices": [
+        104159280
+      ],
+      "chosen": 104159280,
+      "dest": 105772160
+    },
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error": {
+      "choices": [
+        21094993,
+        97003424
+      ],
+      "chosen": 21094993,
+      "dest": 105772176
+    },
+    "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtNtNtCsjrHSEGnQ3l9_3std2io5error6CustomEBM_": {
+      "choices": [
+        96147632,
+        96943008,
+        96947296
+      ],
+      "chosen": 96947296,
+      "dest": 96947296
+    }
+  },
+  "text_layout": {
+    "first": 97513184,
+    "stop": 97515168,
+    "bytes": 1984,
+    "padding": 65,
+    "methods": 6,
+    "sha256": "2879cb46c23253d54b51dc087257651fbb4c6413e1c22accada8046567342a08"
+  }
+}

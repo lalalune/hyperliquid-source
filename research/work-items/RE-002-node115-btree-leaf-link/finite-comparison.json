@@ -1,0 +1,1082 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "mode": "finite",
+  "linked_sha256": "6fad9d221733da31e7f08f1dba571ed2f4d2b40a566110dcde50c7d1e74d5cf9",
+  "bytes": 9347,
+  "raw_equal_before": 8976,
+  "baseline_misses": [
+    {
+      "id": "node115-w3-thinlto-rust-alloc-1d474e0",
+      "bindings": [
+        30139792,
+        30175488,
+        30195008
+      ],
+      "sha256": "2c773935333720915c91335021b101550541750f7e3c7bf5f111dba298614e68",
+      "mismatches": [
+        522,
+        523,
+        2035,
+        2036
+      ]
+    },
+    {
+      "id": "node115-coll-w12-35b4b90",
+      "bindings": [
+        55733840,
+        55753744,
+        55788352
+      ],
+      "sha256": "14ead2a1343c9f41ea3eef4897e04e376ecc1fd5a69a8f142e25e8fe715c53ed",
+      "mismatches": [
+        401,
+        402,
+        424,
+        425,
+        1747,
+        1748
+      ]
+    },
+    {
+      "id": "node115-w4-thinlto-rust-alloc-35b52c0",
+      "bindings": [
+        55717168,
+        55757168,
+        55786256
+      ],
+      "sha256": "7eaf4118c5a7c6bc463d467b54555389801f0c9e3846a93360cc3794349466f7",
+      "mismatches": [
+        449,
+        474,
+        475,
+        526,
+        527,
+        1843,
+        1844,
+        1869,
+        1870
+      ]
+    },
+    {
+      "id": "node115-coll-w12-4d1ba20",
+      "bindings": [
+        80298656,
+        80332400,
+        80354832
+      ],
+      "sha256": "08a95679442058f9e61bd0725d373dc747597c7468ab5081145f4ea494fe3142",
+      "mismatches": [
+        337,
+        338,
+        354,
+        355,
+        384,
+        385,
+        386,
+        1454,
+        1455,
+        1480,
+        1481,
+        1482
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-w3-thinlto-rust-alloc-1d474e0",
+      "source_symbol": "_ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h9f8df96150b283a9E",
+      "dependency": "rust-alloc",
+      "method": "14remove_leaf_kv",
+      "source_sha256": "87163ffc92f41956d9bc9d538b26f58e24ded70e0105ca6f8ce68040fd062852",
+      "fields": [
+        [
+          108,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          496,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6d296299ee6da67dE"
+        ],
+        [
+          522,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h393c15180e83f19eE"
+        ],
+        [
+          573,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17hc5b41c58453b35fcE"
+        ],
+        [
+          775,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1206,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1281,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1345,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1413,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1463,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1766,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          2035,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h393c15180e83f19eE"
+        ],
+        [
+          2061,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17hc5b41c58453b35fcE"
+        ],
+        [
+          2073,
+          2,
+          -4,
+          "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f"
+        ],
+        [
+          2080,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1876:5"
+        ],
+        [
+          2091,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          2098,
+          2,
+          -4,
+          "9c6e874a77d0aca22cdc1b342b247074d04ff1c39a0a59b6bc2e5106e87e1916"
+        ],
+        [
+          2105,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1360:31"
+        ],
+        [
+          2116,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        ]
+      ],
+      "cluster": 29773712,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h393c15180e83f19eE": "29773712/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h393c15180e83f19eE",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17hc5b41c58453b35fcE": "29773712/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17hc5b41c58453b35fcE",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6d296299ee6da67dE": "29773712/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6d296299ee6da67dE"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h393c15180e83f19eE": 30135280,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17hc5b41c58453b35fcE": 30175488,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6d296299ee6da67dE": 30195008
+      },
+      "trials": [
+        [
+          [
+            30135280,
+            30175488,
+            30195008
+          ],
+          "bfad9037ae7d9753c185e486dc6d5db0be61333406787396c9c5444e58a016de"
+        ],
+        [
+          [
+            30139792,
+            30175488,
+            30195008
+          ],
+          "2c773935333720915c91335021b101550541750f7e3c7bf5f111dba298614e68"
+        ]
+      ],
+      "offset": 0,
+      "length": 2120,
+      "sha256": "bfad9037ae7d9753c185e486dc6d5db0be61333406787396c9c5444e58a016de",
+      "before_raw_equal_bytes": 2044,
+      "wrong_binding": 30139792,
+      "wrong_binding_mismatches": 4,
+      "wrong_data": [
+        "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f",
+        4571233
+      ],
+      "wrong_data_mismatches": 3
+    },
+    {
+      "id": "node115-w4-thinlto-rust-alloc-35aca90",
+      "source_symbol": "_ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h14913b36346dd84fE",
+      "dependency": "rust-alloc",
+      "method": "14remove_leaf_kv",
+      "source_sha256": "c2437a8c3b1ed69b1d314bc2125118f39b3693aa23f7bf58f0e1332141df6c91",
+      "fields": [
+        [
+          84,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          124,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          448,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E"
+        ],
+        [
+          474,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E"
+        ],
+        [
+          526,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE"
+        ],
+        [
+          695,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1097,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1187,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1225,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1277,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1312,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1580,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1843,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E"
+        ],
+        [
+          1869,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE"
+        ],
+        [
+          1881,
+          2,
+          -4,
+          "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f"
+        ],
+        [
+          1888,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1876:5"
+        ],
+        [
+          1899,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1906,
+          2,
+          -4,
+          "9c6e874a77d0aca22cdc1b342b247074d04ff1c39a0a59b6bc2e5106e87e1916"
+        ],
+        [
+          1913,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1360:31"
+        ],
+        [
+          1924,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        ]
+      ],
+      "cluster": 55250640,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E": 55717168,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE": 55757168,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E": 55786256
+      },
+      "trials": [
+        [
+          [
+            55714704,
+            55750864,
+            55784208
+          ],
+          "6cdf37a13c506ce417b6d8af22a272832e37712fbbce4f0884855f4a10161aa0"
+        ],
+        [
+          [
+            55714704,
+            55750864,
+            55786256
+          ],
+          "5161e75288224190e7ed4ee8bfb16d473facac4c4b30568adafb7394bf0c2e9a"
+        ],
+        [
+          [
+            55714704,
+            55757168,
+            55784208
+          ],
+          "205005e14ead605399800f2422058915c7a4b34b61f51362caeb553e277cfc80"
+        ],
+        [
+          [
+            55714704,
+            55757168,
+            55786256
+          ],
+          "fb8d4cb9cb53affc97e62d358c30107daf0447007451b6ae21a06069cb3bff54"
+        ],
+        [
+          [
+            55717168,
+            55750864,
+            55784208
+          ],
+          "bb2c4ebf7d474e3b7c3a0f902cf85498a5803e726a023ef974f1380c6591df9a"
+        ],
+        [
+          [
+            55717168,
+            55750864,
+            55786256
+          ],
+          "768e319532ef1ad1f21c46956d70c704e2f560a47be6320192a8a6d0410983ab"
+        ],
+        [
+          [
+            55717168,
+            55757168,
+            55784208
+          ],
+          "f52879744902f1ed312e6a01b3366b14e0b8a0cb075154351296bf2b3df05f86"
+        ],
+        [
+          [
+            55717168,
+            55757168,
+            55786256
+          ],
+          "8c65337aeb1af8843268338e5896512cd52b3136acc706f3cb813b38eeb6fee6"
+        ]
+      ],
+      "offset": 2120,
+      "length": 1928,
+      "sha256": "8c65337aeb1af8843268338e5896512cd52b3136acc706f3cb813b38eeb6fee6",
+      "before_raw_equal_bytes": 1848,
+      "wrong_binding": 55714704,
+      "wrong_binding_mismatches": 4,
+      "wrong_data": [
+        "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f",
+        4571233
+      ],
+      "wrong_data_mismatches": 4
+    },
+    {
+      "id": "node115-coll-w12-35b4b90",
+      "source_symbol": "_ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h30b5a8906ebdb49fE",
+      "dependency": "rust-alloc",
+      "method": "14remove_leaf_kv",
+      "source_sha256": "c3a1501b63d2454d70cad9142a2bd3b589966bd9d1aa81bbf79b86c7da7d7108",
+      "fields": [
+        [
+          105,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          401,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h08c85e1d4aeddca5E"
+        ],
+        [
+          424,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h130bdae646b1d05cE"
+        ],
+        [
+          466,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h60bf356322568d70E"
+        ],
+        [
+          648,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1083,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1147,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1187,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1476,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1747,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h130bdae646b1d05cE"
+        ],
+        [
+          1773,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h60bf356322568d70E"
+        ],
+        [
+          1785,
+          2,
+          -4,
+          "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f"
+        ],
+        [
+          1792,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1876:5"
+        ],
+        [
+          1803,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1810,
+          2,
+          -4,
+          "9c6e874a77d0aca22cdc1b342b247074d04ff1c39a0a59b6bc2e5106e87e1916"
+        ],
+        [
+          1817,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1360:31"
+        ],
+        [
+          1828,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        ]
+      ],
+      "cluster": 55250640,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h130bdae646b1d05cE": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h130bdae646b1d05cE",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h60bf356322568d70E": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h60bf356322568d70E",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h08c85e1d4aeddca5E": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h08c85e1d4aeddca5E"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h130bdae646b1d05cE": 55733184,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h60bf356322568d70E": 55753744,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h08c85e1d4aeddca5E": 55783248
+      },
+      "trials": [
+        [
+          [
+            55733184,
+            55748240,
+            55783248
+          ],
+          "fff40f03454b25e68a7094160b1aea9411b6db117f584ea40ab1d6b08eb489ce"
+        ],
+        [
+          [
+            55733184,
+            55748240,
+            55788352
+          ],
+          "77f1cc95da7bd0ab133159dc861e7d4418df896a0c23c59efcabfaba9bc5857a"
+        ],
+        [
+          [
+            55733184,
+            55753744,
+            55783248
+          ],
+          "df4887ef5c75ef8509dd21cfd0d905e4651281b1f05e3e8ffa40c747a3f13af7"
+        ],
+        [
+          [
+            55733184,
+            55753744,
+            55788352
+          ],
+          "c41ae004255498f242cd7468cb6f728ab7945ba3ba72a742a6562ec8b093033c"
+        ],
+        [
+          [
+            55733840,
+            55748240,
+            55783248
+          ],
+          "ff270631d78d2b2f920a86a0f1d612d85713d6a6b5fbd9cf18a796fc30c5374f"
+        ],
+        [
+          [
+            55733840,
+            55748240,
+            55788352
+          ],
+          "aeb9e98d1068553d47416662d6114451bf7b635a9009459d60423afa885c36eb"
+        ],
+        [
+          [
+            55733840,
+            55753744,
+            55783248
+          ],
+          "0b320885f433d6208a2eb917063023867a4f0f814032a6b4f0fc024893e04136"
+        ],
+        [
+          [
+            55733840,
+            55753744,
+            55788352
+          ],
+          "14ead2a1343c9f41ea3eef4897e04e376ecc1fd5a69a8f142e25e8fe715c53ed"
+        ]
+      ],
+      "offset": 4048,
+      "length": 1832,
+      "sha256": "df4887ef5c75ef8509dd21cfd0d905e4651281b1f05e3e8ffa40c747a3f13af7",
+      "before_raw_equal_bytes": 1765,
+      "wrong_binding": 55733840,
+      "wrong_binding_mismatches": 4,
+      "wrong_data": [
+        "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f",
+        4571233
+      ],
+      "wrong_data_mismatches": 4
+    },
+    {
+      "id": "node115-w4-thinlto-rust-alloc-35b52c0",
+      "source_symbol": "_ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h14913b36346dd84fE",
+      "dependency": "rust-alloc",
+      "method": "14remove_leaf_kv",
+      "source_sha256": "c2437a8c3b1ed69b1d314bc2125118f39b3693aa23f7bf58f0e1332141df6c91",
+      "fields": [
+        [
+          84,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          124,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          448,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E"
+        ],
+        [
+          474,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E"
+        ],
+        [
+          526,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE"
+        ],
+        [
+          695,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          1097,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1187,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1225,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1277,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1312,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1580,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1843,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E"
+        ],
+        [
+          1869,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE"
+        ],
+        [
+          1881,
+          2,
+          -4,
+          "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f"
+        ],
+        [
+          1888,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1876:5"
+        ],
+        [
+          1899,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1906,
+          2,
+          -4,
+          "9c6e874a77d0aca22cdc1b342b247074d04ff1c39a0a59b6bc2e5106e87e1916"
+        ],
+        [
+          1913,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1360:31"
+        ],
+        [
+          1924,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        ]
+      ],
+      "cluster": 55250640,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E": "55250640/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h777edd3d0de83325E": 55714704,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17h4529f00241c4992cE": 55750864,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17h6e2ec2e6359a0388E": 55784208
+      },
+      "trials": [
+        [
+          [
+            55714704,
+            55750864,
+            55784208
+          ],
+          "7f5c0985611fd802f04d1537a29b7b15eab9c72526ff6e2f8ce7331f2a29e837"
+        ],
+        [
+          [
+            55714704,
+            55750864,
+            55786256
+          ],
+          "6474a026891c817b146feaad30e4cad1d26854f656a7ff0dffa6612e04ffebd3"
+        ],
+        [
+          [
+            55714704,
+            55757168,
+            55784208
+          ],
+          "65057f1f20aa8a90a27d7e745ece210c7a42a51d2a75f29ad6ec89c77e823c58"
+        ],
+        [
+          [
+            55714704,
+            55757168,
+            55786256
+          ],
+          "c1f599e035f2ba625ab6d9cdc2248aac517b08e226d173ef8ae8e5ec04bfe122"
+        ],
+        [
+          [
+            55717168,
+            55750864,
+            55784208
+          ],
+          "60e0c8f3eb9ee33e070431308769fe2dae74340ff9475f08e0d012343cf9b784"
+        ],
+        [
+          [
+            55717168,
+            55750864,
+            55786256
+          ],
+          "120fb10818ed0b0236ea97dc8089c9bdd04e2ff6f6e7379cb74fe28b0ad1abcb"
+        ],
+        [
+          [
+            55717168,
+            55757168,
+            55784208
+          ],
+          "069d894e60d21f636ef4eef8e85814d8a0edd6b3e4a459088b9c8eff19f7b19c"
+        ],
+        [
+          [
+            55717168,
+            55757168,
+            55786256
+          ],
+          "7eaf4118c5a7c6bc463d467b54555389801f0c9e3846a93360cc3794349466f7"
+        ]
+      ],
+      "offset": 5880,
+      "length": 1928,
+      "sha256": "7f5c0985611fd802f04d1537a29b7b15eab9c72526ff6e2f8ce7331f2a29e837",
+      "before_raw_equal_bytes": 1848,
+      "wrong_binding": 55717168,
+      "wrong_binding_mismatches": 4,
+      "wrong_data": [
+        "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f",
+        4571233
+      ],
+      "wrong_data_mismatches": 4
+    },
+    {
+      "id": "node115-coll-w12-4d1ba20",
+      "source_symbol": "_ZN5alloc11collections5btree6remove259_$LT$impl$u20$alloc..collections..btree..node..Handle$LT$alloc..collections..btree..node..NodeRef$LT$alloc..collections..btree..node..marker..Mut$C$K$C$V$C$alloc..collections..btree..node..marker..Leaf$GT$$C$alloc..collections..btree..node..marker..KV$GT$$GT$14remove_leaf_kv17h96d546a81da48b9eE",
+      "dependency": "rust-alloc",
+      "method": "14remove_leaf_kv",
+      "source_sha256": "c68f5a3c35764932d10e21c3d63da5006192fa4ffa8fde971b7963b891a6454e",
+      "fields": [
+        [
+          80,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          337,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17hd2ddebaf49122dc9E"
+        ],
+        [
+          354,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0a0bd4f32afd53fdE"
+        ],
+        [
+          384,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17haec6e0038fd6ba2bE"
+        ],
+        [
+          519,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          887,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          939,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          969,
+          9,
+          -4,
+          "memmove"
+        ],
+        [
+          1212,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1454,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0a0bd4f32afd53fdE"
+        ],
+        [
+          1480,
+          4,
+          -4,
+          "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17haec6e0038fd6ba2bE"
+        ],
+        [
+          1492,
+          2,
+          -4,
+          "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f"
+        ],
+        [
+          1499,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1876:5"
+        ],
+        [
+          1510,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          1517,
+          2,
+          -4,
+          "9c6e874a77d0aca22cdc1b342b247074d04ff1c39a0a59b6bc2e5106e87e1916"
+        ],
+        [
+          1524,
+          2,
+          -4,
+          "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs:1360:31"
+        ],
+        [
+          1535,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        ]
+      ],
+      "cluster": 79921024,
+      "helpers": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0a0bd4f32afd53fdE": "79921024/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0a0bd4f32afd53fdE",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17haec6e0038fd6ba2bE": "79921024/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17haec6e0038fd6ba2bE",
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17hd2ddebaf49122dc9E": "79921024/_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17hd2ddebaf49122dc9E"
+      },
+      "bindings": {
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$15bulk_steal_left17h0a0bd4f32afd53fdE": 80292864,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$16bulk_steal_right17haec6e0038fd6ba2bE": 80318160,
+        "_ZN5alloc11collections5btree4node29BalancingContext$LT$K$C$V$GT$25merge_tracking_child_edge17hd2ddebaf49122dc9E": 80349952
+      },
+      "trials": [
+        [
+          [
+            80292864,
+            80318160,
+            80349952
+          ],
+          "780bd1998f347f56792feca37946940f83e1d731f12a6b22a7078e1229267265"
+        ],
+        [
+          [
+            80292864,
+            80318160,
+            80354832
+          ],
+          "ef8401ade18d2d5f0ea85a4d37a48c512ee6defbebed9e35fb4b93699a9a06c2"
+        ],
+        [
+          [
+            80292864,
+            80332400,
+            80349952
+          ],
+          "2dfeb705b7656ae30ecf8f585b535b88b6479d4b77967253829b5a01462f1a07"
+        ],
+        [
+          [
+            80292864,
+            80332400,
+            80354832
+          ],
+          "7e8dc94ce1d171317d06e8717b38b43a04c9929f095246234704aa4c774244fa"
+        ],
+        [
+          [
+            80298656,
+            80318160,
+            80349952
+          ],
+          "f399f579b70399b19d972504109ebf008728ce32868bd56167b93b652280446e"
+        ],
+        [
+          [
+            80298656,
+            80318160,
+            80354832
+          ],
+          "2219328ab034343a3dc0ed61c074136f357da26846a4a12ef4dcdfc9d1785ba6"
+        ],
+        [
+          [
+            80298656,
+            80332400,
+            80349952
+          ],
+          "a89d1831fe184e847bed74fe711c987e1575271fbc0c03d521cb8a16a5b2d03e"
+        ],
+        [
+          [
+            80298656,
+            80332400,
+            80354832
+          ],
+          "08a95679442058f9e61bd0725d373dc747597c7468ab5081145f4ea494fe3142"
+        ]
+      ],
+      "offset": 7808,
+      "length": 1539,
+      "sha256": "780bd1998f347f56792feca37946940f83e1d731f12a6b22a7078e1229267265",
+      "before_raw_equal_bytes": 1471,
+      "wrong_binding": 80298656,
+      "wrong_binding_mismatches": 4,
+      "wrong_data": [
+        "b6f2eaf4643bf15ebd9b009e697edcb88dfb52efe506a69586e276462f795d3f",
+        4571233
+      ],
+      "wrong_data_mismatches": 3
+    }
+  ],
+  "witness_report_sha256": "ad554e67b404cb523ddafcd6b9d8a8b2748711311d502350f90b69cea615d24d"
+}
