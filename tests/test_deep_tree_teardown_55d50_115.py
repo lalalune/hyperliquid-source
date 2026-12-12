@@ -89,3 +89,72 @@ def test_dispose_node_event_order():
     dispose_node(node, events)
     assert events == [("release", "P"), ("destroy", "P"),
                       ("delete_string", 1), ("delete_node", "R", 0x50)]
+
+
+def _assert_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_invalid_heap_capacity_rejected():
+    for capacity in (-2, True, 1.5, 2 ** 64, "15", None):
+        node = Node("R", heap_string=True, capacity=capacity)
+        _assert_value_error(lambda n=node: teardown(n, []))
+        assert node.disposed is False
+
+
+def test_non_bool_heap_string_rejected():
+    for heap_string in ("yes", 1):
+        node = Node("R", heap_string=heap_string, capacity=3)
+        _assert_value_error(lambda n=node: teardown(n, []))
+
+
+def test_capacity_wraps_at_qword_width():
+    events = []
+    teardown(Node("R", heap_string=True, capacity=2 ** 64 - 1), events)
+    assert ("delete_string", 0) in events
+
+
+def test_second_teardown_rejected_without_double_free():
+    ref = Ref("P", owners=1)
+    node = Node("R", ref=ref, heap_string=True, capacity=15)
+    events = []
+    teardown(node, events)
+    _assert_value_error(lambda: teardown(node, events))
+    assert events.count(("delete_node", "R", 0x50)) == 1
+    assert ref.owners == 0
+
+
+def test_ref_without_live_owner_rejected():
+    for owners in (0, -1, True, 1.5):
+        node = Node("R", ref=Ref("P", owners=owners))
+        _assert_value_error(lambda n=node: teardown(n, []))
+
+
+def test_shared_or_cyclic_node_rejected_before_disposal():
+    shared = Node("S")
+    events = []
+    _assert_value_error(
+        lambda: teardown(Node("R", down=shared, next=shared), events))
+    assert events == [] and shared.disposed is False
+    cyclic = Node("A")
+    cyclic.down = cyclic
+    _assert_value_error(lambda: teardown(cyclic, []))
+
+
+def test_ref_released_more_than_owners_rejected_before_disposal():
+    ref = Ref("P", owners=1)
+    root = Node("R", ref=ref, down=Node("C", ref=ref))
+    events = []
+    _assert_value_error(lambda: teardown(root, events))
+    assert events == [] and ref.owners == 1
+
+
+def test_invalid_deep_node_rejected_without_partial_disposal():
+    root = Node("R", down=Node("C", heap_string=True, capacity=-1))
+    events = []
+    _assert_value_error(lambda: teardown(root, events))
+    assert events == []
