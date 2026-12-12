@@ -168,7 +168,8 @@ def apply_placements(merged, evidence):
                               ('hashbrown-reserve', 26, 50890), ('hashbrown-raw', 21, 5171),
                               ('clap-vendor-dispatch', 1, 15815),
                               ('indexmap-version', 8, 2241), ('indexmap-key', 15, 3110),
-                              ('clap-error-methods', 1, 6706), ('indexmap-nested', 3, 567)):
+                              ('clap-error-methods', 1, 6706), ('indexmap-nested', 3, 567),
+                              ('indexmap-wave4', 1, 1909)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -287,7 +288,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     hashbrown = name in ('hashbrown-reserve', 'hashbrown-raw')
     indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
                         'indexmap-stride', 'indexmap-parent', 'indexmap-secondary',
-                        'indexmap-version', 'indexmap-key', 'indexmap-nested')
+                        'indexmap-version', 'indexmap-key', 'indexmap-nested', 'indexmap-wave4')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -316,6 +317,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-nested':
             kind = 'Rust IndexMap 2.10.0 nested lookup'
             basis = 'Outside consumers constrain nested and wide bucket layouts. Prior labels identify the census.'
+        if name == 'indexmap-wave4':
+            kind = 'Rust IndexMap 2.10.0 and hashbrown 0.15.2'
+            basis = 'Three adjacent maps and separate users constrain hash and lookup calls. Prior labels identify the census.'
     if hashbrown:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         if name == 'hashbrown-reserve':
@@ -344,6 +348,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == '0328f6dbb51a9e8c4e46f2d1e65c768f0b5ef65750ffa2e1a46a879445c273a0'
     elif name == 'indexmap-version':
         assert sha(code) == '6cdf71f19f32f0aa4a048f5270f6725cb65e8966ca2fe2be4f60dc27c87ce063'
+    elif name == 'indexmap-wave4':
+        assert sha(code) == '1bc2da58e3d4b221275a24ab5fcec90b2d540356e815f7f98c76fb629d7055be'
     elif name == 'indexmap-nested':
         assert sha(code) == 'f389f26bf097f02dc7ae1796b2d35c3679232173dc764ad39067e743d002d742'
     elif name == 'indexmap-key':
@@ -398,6 +404,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        sha256=rec['target_sha256'])
         else:
             uid = rec['id']
+        if name == 'indexmap-wave4' and uid.startswith('node115-w4-thinlto-vendored-crates-'):
+            continue
         if indexmap or hashbrown:
             # Retain trials in their archives without registering them as placements.
             assert uid.startswith('node115-w20-vendored-deps-')
@@ -482,7 +490,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'clap-vendor-dispatch':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 154
     if indexmap or hashbrown:
-        placed = {'indexmap-drop': 26522, 'indexmap-cleanup': 12782}.get(name, expected_bytes)
+        placed = {'indexmap-drop': 26522, 'indexmap-cleanup': 12782, 'indexmap-wave4': 89}.get(name, expected_bytes)
         assert sum(by_id[uid]['source']['length'] for uid in seen) == placed
     if name == 'clap-drop-runs':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 8455
