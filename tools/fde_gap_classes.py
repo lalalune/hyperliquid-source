@@ -241,6 +241,12 @@ def role(ref, island):
 def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
     """Confirm each code source is the same instruction in a decode from its FDE or gap start."""
     starts = [f['start'] for f in ordered]
+    # FDE extents may nest: prefix_max_end[i] is the furthest end among
+    # ordered[:i + 1], so a source past a nested extent can walk back
+    # to an outer FDE that still covers it.
+    prefix_max_end = []
+    for fde in ordered:
+        prefix_max_end.append(max(fde['end'], prefix_max_end[-1] if prefix_max_end else 0))
     by_start = {i['start']: i for i in islands}
     decoded = {}
     for ref in refs:
@@ -255,6 +261,9 @@ def validate(binary, refs, ordered, islands, secs, objdump='objdump'):
         else:
             owner = island_index(islands, ref['source'])
             index = bisect.bisect_right(starts, ref['source']) - 1
+            while (index >= 0 and prefix_max_end[index] > ref['source']
+                   and ref['source'] >= ordered[index]['end']):
+                index -= 1
             if owner is not None:
                 ref['container'] = f'island:{islands[owner]["start"]:#x}'
                 ref['validated'] = islands[owner]['starts'].get(ref['source']) == ref['text']
