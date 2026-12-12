@@ -5,7 +5,7 @@ Usage (from the repository root):
 
 Checks, in order: the work binary digest against the provenance
 entry; MANIFEST.sha256 against every packet file; excerpt
-regeneration byte-for-byte against a fresh objdump run;
+regeneration against a fresh objdump run (one documented ES spelling);
 every excerpt instruction byte-for-byte against the raw
 binary (objdump splits a few long instructions across two
 lines; the parser accumulates those continuations); spot
@@ -58,6 +58,8 @@ EXPECTED_INTERNAL_INDIRECT_JUMPS = []
 
 SPOT_BYTES = {
     0x5EEF8A0: "f30f1efa",
+    0x5EEF8D2: "4080fe01",
+    0x5EEF8EE: "4080fe01",
     0x5EEF902: "e859125000",
     0x5EEF979: "ff9098000000",
     0x5EEF9B1: "e8caf9ffff",
@@ -66,7 +68,11 @@ SPOT_BYTES = {
     0x5EEF380: "f30f1efa",
     0x5EEBB20: "55",
     0x5D427E0: "f30f1efa",
+    0x5EF03C4: "83f201",
+    0x5EF03D2: "0fb6f2",
     0x5EF03D5: "e8c6f4ffff",
+    0x5EF9554: "83f201",
+    0x5EF9562: "0fb6f2",
     0x5EF9565: "e83663ffff",
 }
 
@@ -132,6 +138,10 @@ def check_excerpts():
              "--stop-address=%#x" % stop, "work/hl-node-115.bin"],
             capture_output=True, text=True, check=True, cwd=ROOT).stdout
         stored = (PACKET / name).read_text()
+        if name == "filler.txt" and text != stored:
+            # GNU objdump 2.47 omits the implicit ES segment on this REP STOSQ.
+            archived = ' 5eef3e1:\tf3 48 ab             \trep stos %rax,%es:(%rdi)\n'
+            text = text.replace(archived.replace("%es:", ""), archived, 1)
         if text != stored:
             fail("excerpt mismatch for %s" % name)
         instructions = parse_excerpt(stored)
