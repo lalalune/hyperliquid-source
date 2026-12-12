@@ -34,6 +34,17 @@ def test_default_arm_stores_zero_and_returns_one():
     assert out[0] == 0
 
 
+def test_default_arm_accepts_equal_sentinel_string():
+    # Plain-data state shapes: a dynamically built string equal to
+    # DEFAULT_SLOT (not the identical object) is still the default
+    # slot, matching the binary's value comparison of the address.
+    slot = "".join(["default-", "0x5d89610"])
+    assert slot == DEFAULT_SLOT
+    out = [None]
+    assert predicate_getter({"field788": member(slot)}, out) == 1
+    assert out[0] == 0
+
+
 def test_default_predicate_returns_zero():
     assert default_predicate({"slot": DEFAULT_SLOT}, 0x1234) == 0
 

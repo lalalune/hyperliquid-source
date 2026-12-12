@@ -50,14 +50,19 @@ def default_predicate(obj, arg):
 def predicate_getter(outer, out):
     """Getter 0x5eeb7a0: *out = default-gated predicate, return 1.
 
-    Default arm: slot is DEFAULT_SLOT, so *out = 0 with no call.
+    Default arm: slot equals DEFAULT_SLOT, so *out = 0 with no call.
     Override arm: *out = movzbl(override(obj, [member + 0x30] + 0x40)).
     Always returns 1.
     """
     member = outer["field788"]
     obj = member["field950"]
     slot = obj["slot"]
-    if slot is DEFAULT_SLOT:
+    # The binary compares the slot's value against the default
+    # implementation's address, not object identity, and the state
+    # shapes here are plain data: an equal sentinel string built
+    # dynamically (e.g. round-tripped through a dict/JSON) is the
+    # same default slot, so compare by equality, not identity.
+    if slot == DEFAULT_SLOT:
         out[0] = 0
         return 1
     arg = (member["field30"] + 0x40) & MASK64
