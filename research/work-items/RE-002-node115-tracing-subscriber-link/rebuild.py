@@ -20,7 +20,7 @@ if sha256(SCRIPT.read_bytes()).hexdigest() != "5c722b0d2c2eed3806aa322b6b97c3be6
 prior = SimpleNamespace(**runpy.run_path(str(SCRIPT)))
 db, uw, require, digest = prior.db, prior.uw, prior.require, prior.digest
 LOCK = "1b9fbcc1863aa56e8587e16ba5a1baf8f01196cc6a06947b1c58a6ece68621d3"
-FORMATTERS = "0fc327267814e893f09872deb250dac6bc9af185bf69ae70f73bbb357746b401"
+FORMATTERS = "688ddfc0e1f40c990113c06f07989764b543db9f5aaf36acff0ea0c20c632f24"
 END = 0x5d00970
 ARCHIVE = "b9d12581f227e93f094d3af2ae690a574abb8a2b9b7a96e7cfe9647b2b617678"
 
