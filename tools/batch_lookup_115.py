@@ -21,7 +21,7 @@ def ror12(x):
 
 def probe_base(count, hash32):
     """(count * hash32) >> 32, the probe table base index."""
-    return (count * hash32) >> 32
+    return (count * (hash32 & 0xFFFFFFFF)) >> 32
 
 
 def probe_mask(prod):
@@ -36,8 +36,9 @@ def probe_passes(hash32, count, words, rounds):
     Round k tests words[base XOR k] against the mask of the product
     ror'd k times; round 0 is always tested even when rounds is 0.
     """
-    if type(hash32) is not int or not 0 <= hash32 < (1 << 32):
+    if type(hash32) is not int:
         raise ValueError("hash32 must be an unsigned 32-bit integer")
+    hash32 &= 0xFFFFFFFF  # the hash is a dword read
     if type(count) is not int or count < 0:
         raise ValueError("count must be a non-negative integer")
     if type(rounds) is not int or rounds < 0:
@@ -77,7 +78,7 @@ def collect_direct(c58_present, host30):
 
 def skip_word(base_skip, range18, range20):
     """Skip bitset word: base +0xf08 OR range +0x18 OR range +0x20."""
-    return base_skip | range18 | range20
+    return (base_skip | range18 | range20) & MASK64
 
 
 def pair_index(ptr, table):

@@ -74,11 +74,15 @@ def test_collect_direct():
 def test_skip_word():
     check("skip word ORs all three sources",
           skip_word(0b0010, 0b0100, 0b1000) == 0b1110)
+    check("skip word is a qword read",
+          skip_word(1 << 64, -1, 0) == (1 << 64) - 1)
 
 
 def test_probe_math():
     check("probe base (3 * 2**31) >> 32 == 1",
           probe_base(3, 0x80000000) == 1)
+    check("hash32 is a dword read",
+          probe_base(3, (1 << 32) + 0x80000000) == 1)
     check("ror12(0x1000) == 1", ror12(0x1000) == 1)
     check("mask of product 0 is bit 0", probe_mask(0) == 1)
     check("mask of product 0x40 is bits 0 and 1",
@@ -101,7 +105,6 @@ def test_probe_filter():
             ("negative count rejected instead of wrapping to words[-1]",
              (1 << 30, -4, [0] * 8, 1)),
             ("bool count rejected", (h, True, words_for(h, count, 1), 1)),
-            ("hash32 above u32 rejected", (1 << 32, count, [0] * 8, 1)),
             ("negative rounds rejected", (h, count, words_for(h, count, 1), -1))):
         try:
             probe_passes(*args)
