@@ -7,6 +7,7 @@ import json
 import os
 import shutil
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -32,10 +33,20 @@ def is_lfs_pointer(path, item):
             and f"oid sha256:{item['sha256']}" in lines and f"size {item['size']}" in lines)
 
 
+def _validate_record(item, path):
+    # fetch_one does arithmetic on size and compares sha256 as text, so a
+    # malformed record must fail here as ValueError; otherwise a string or
+    # missing size escapes fetch_all/main as TypeError/KeyError instead of
+    # the reported-failure contract every other manifest defect follows.
+    if (type(item) is not dict or type(item.get('size')) is not int
+            or item['size'] < 0 or not isinstance(item.get('sha256'), str)
+            or not re.fullmatch(r'[0-9a-f]{64}', item['sha256'])):
+        raise ValueError(f'Invalid artifact record: {path}')
+
+
 def check(path, item):
     path = Path(path)
-    if type(item) is not dict or 'size' not in item or 'sha256' not in item:
-        raise ValueError(f'Invalid artifact record: {path}')
+    _validate_record(item, path)
     if not path.is_file():
         raise ValueError(f'Missing artifact: {path}')
     if path.stat().st_size != item['size'] or digest(path) != item['sha256']:
@@ -69,6 +80,8 @@ def load_manifest(root=ROOT):
         raise ValueError('Invalid artifact manifest')
     if any(not isinstance(item, dict) or 'path' not in item for item in manifest['files']):
         raise ValueError('Invalid artifact record')
+    for item in manifest['files']:
+        _validate_record(item, item['path'])
     paths = [_relative_artifact_path(item['path']) for item in manifest['files']]
     if len(set(paths)) != len(paths):
         raise ValueError('Duplicate path in artifact manifest')
@@ -83,7 +96,8 @@ def manifest_item(root, relative):
 
 
 def fetch_one(root, item):
-    path = root / _relative_artifact_path(item['path'])
+    path = root / _relative_artifact_path(item.get('path') if type(item) is dict else None)
+    _validate_record(item, path)
     if path.exists():
         check(path, item)
         return
