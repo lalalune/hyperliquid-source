@@ -44,7 +44,7 @@ The 73 static comparison PRs use an authenticated frozen manifest of 1,211
 public record inputs. Earlier private-worktree counts remain historical,
 not reproduced evidence or coverage metrics. Nine helper tests cover input
 integrity, missing inputs, paths, candidate overlays, committed identities
-and authenticated archives. Two original inputs remain in
+and authenticated archives. Seven original inputs remain in
 `frozen-prior-inputs/` after reviewed corrections to their live packets;
 the frozen manifest and its hashes are unchanged. Additional candidate
 records can add conflicts but cannot establish positive reference evidence.
