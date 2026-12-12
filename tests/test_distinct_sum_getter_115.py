@@ -98,6 +98,28 @@ def test_key_read_as_unsigned_64_bit():
     assert distinct_sum(head) == 10
 
 
+def test_count_beyond_modelled_groups_guard():
+    # The native loop reads the first count groups; supplying fewer
+    # must not silently return the prefix sum.
+    for chain in (
+        [node(2, [[(1, 10)]])],
+        [node(1, [[(1, 10)]]), node(3, [[(2, 5)]])],
+    ):
+        try:
+            distinct_sum({"chain": chain})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError")
+    # Controls: a non-positive count still skips its node, and the
+    # guard reads count at signed 32-bit width (2**32 + 1 is one
+    # group, so one supplied group is enough).
+    assert distinct_sum({"chain": [node(0, [])]}) == 0
+    assert distinct_sum({"chain": [node(2 ** 32 + 1, [[(1, 7)]])]}) == 7
+    assert distinct_sum(
+        {"chain": [node(2, [[(1, 10)], [(1, 99), (2, 5)]])]}) == 15
+
+
 def test_stub_forwards_distinct_sum():
     member = {"field28": {"chain": [node(1, [[(4, 3), (4, 9)]])]}}
     assert forwarding_stub(member) == 3
