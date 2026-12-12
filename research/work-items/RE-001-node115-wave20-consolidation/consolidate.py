@@ -168,7 +168,7 @@ def apply_placements(merged, evidence):
                               ('hashbrown-reserve', 26, 50890), ('hashbrown-raw', 21, 5171),
                               ('clap-vendor-dispatch', 1, 15815),
                               ('indexmap-version', 8, 2241), ('indexmap-key', 15, 3110),
-                              ('clap-error-methods', 1, 6706)):
+                              ('clap-error-methods', 1, 6706), ('indexmap-nested', 3, 567)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -287,7 +287,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     hashbrown = name in ('hashbrown-reserve', 'hashbrown-raw')
     indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
                         'indexmap-stride', 'indexmap-parent', 'indexmap-secondary',
-                        'indexmap-version', 'indexmap-key')
+                        'indexmap-version', 'indexmap-key', 'indexmap-nested')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -313,6 +313,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-key':
             kind = 'Rust IndexMap 2.10.0 typed key probe'
             basis = 'External hash, lookup and result users select the bindings. Prior labels identify the census.'
+        if name == 'indexmap-nested':
+            kind = 'Rust IndexMap 2.10.0 nested lookup'
+            basis = 'Outside consumers constrain nested and wide bucket layouts. Prior labels identify the census.'
     if hashbrown:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         if name == 'hashbrown-reserve':
@@ -341,6 +344,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == '0328f6dbb51a9e8c4e46f2d1e65c768f0b5ef65750ffa2e1a46a879445c273a0'
     elif name == 'indexmap-version':
         assert sha(code) == '6cdf71f19f32f0aa4a048f5270f6725cb65e8966ca2fe2be4f60dc27c87ce063'
+    elif name == 'indexmap-nested':
+        assert sha(code) == 'f389f26bf097f02dc7ae1796b2d35c3679232173dc764ad39067e743d002d742'
     elif name == 'indexmap-key':
         assert sha(code) == '13e3881eef78ff9a284f9b40fa3803e1d0f3f9dd69da8d8257650a596d0218e1'
     elif name == 'clap-error-methods':
