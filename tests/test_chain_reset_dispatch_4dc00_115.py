@@ -195,7 +195,68 @@ def test_null_inputs_raise():
         pass
     else:
         raise AssertionError("null fourth struct must raise")
+    # A null first object must raise ModelError before any side
+    # effect: the chain is torn down and the struct reset before the
+    # acquire address (first_object + 0x700) is formed, so a late
+    # TypeError would leave the model half-destroyed.
+    node = ChainNode(None, "f", ChainString("a", 0, inline=True),
+                     ChainString("b", 0, inline=True))
+    fourth = FourthStruct(node)
+    calls, lookup, dispose, produce, acquire, dispatch, release = harness(
+        LookupResult(0, 1))
+    try:
+        run(None, "second", "third", fourth,
+            lookup, dispose, produce, acquire, dispatch, release)
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("null first object must raise ModelError")
+    check("null first object leaves chain and struct untouched",
+          fourth.head is node and fourth.field10 is None and not calls)
     print("ok: null inputs raise")
+
+
+def test_teardown_reloads_link_and_clears_head_before_produce():
+    heap = ChainString("heap", (1 << 64) - 1, inline=False)
+    inline = ChainString("inline", 0, inline=True)
+    next_node = ChainNode(None, "second", inline, inline)
+    head = ChainNode(None, "first", heap, inline)
+    fourth = FourthStruct(head)
+    seen = []
+
+    def dispose(argument):
+        seen.append(argument)
+        if argument == "first":
+            head.field18 = "changed"
+            head.next_node = next_node
+
+    def produce(_second):
+        check("produce sees cleared head", fourth.head is None and fourth.field10 == 0)
+        return ProduceResult(1)
+
+    _, lookup, _, _, acquire, dispatch, release = harness(None)
+    args = (0x1000, "obj", 7, fourth, lookup, dispose, produce, acquire, dispatch, release)
+    _, trace = run(*args)
+    check("link read after dispose", seen == ["first", "second"])
+    check("original argument recorded", trace[1] == ("dispose", "first"))
+    check("LEA wraps string capacity", ("delete", "heap", 0) in trace)
+    _, again = run(*args)
+    check("second reset does not dispose again",
+          seen == ["first", "second"] and [r[0] for r in again] == ["lookup", "reset", "produce"])
+
+
+def test_saved_address_and_return_register_widths():
+    for flag in (0, 1):
+        calls, lookup, dispose, produce, acquire, _, release = harness(LookupResult(flag, 1))
+        result = (1 << 32) + 9
+        value, _ = run((1 << 64) - 0x6ff, "obj", 8, FourthStruct(None),
+                       lookup, dispose, produce, acquire, lambda *args: result, release)
+        if flag == 0:
+            check("acquire and release share wrapped address",
+                  calls == [("acquire-callee", 1), ("release-callee", 1)])
+            check("saved EAX across release", value == 9)
+        else:
+            check("tail dispatch forwards result", value == result and not calls)
 
 
 def main():
@@ -207,6 +268,8 @@ def main():
     test_flag_zero_vs_nonzero_first_byte_only()
     test_first_byte_and_field28_read_at_native_width()
     test_null_inputs_raise()
+    test_teardown_reloads_link_and_clears_head_before_produce()
+    test_saved_address_and_return_register_widths()
     print("ALL MODEL TESTS PASSED")
 
 
