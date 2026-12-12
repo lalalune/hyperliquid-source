@@ -45,6 +45,11 @@ def _decode_uleb128(data):
 
 
 def test_uleb128_width_boundaries():
+    # The leaf receives a dword in ESI even though the slice length
+    # stored beside the pointer is a qword.
+    assert uleb128(1 << 32) == b"\x00"
+    assert uleb128(-1) == b"\xff\xff\xff\xff\x0f"
+    assert uleb128((1 << 32) + 128) == b"\x80\x01"
     assert uleb128(0x7F) == b"\x7f"
     assert uleb128(0x80) == b"\x80\x01"
     assert uleb128(0x3FFF) == b"\xff\x7f"
@@ -290,4 +295,3 @@ if __name__ == "__main__":
             globals()[name]()
             passed += 1
     print("model tests passed: %d" % passed)
-
