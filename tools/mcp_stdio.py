@@ -44,7 +44,7 @@ class JsonLineReader:
                 raise RuntimeError('REA stdio pipe read failed') from line
             try:
                 value = json.loads(line)
-            except ValueError as error:
+            except (ValueError, RecursionError) as error:
                 raise RuntimeError(
                     'REA stdio server sent a non-JSON frame; '
                     'inspect work/rea-smoke/mcp-stderr.log') from error
