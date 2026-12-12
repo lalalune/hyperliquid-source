@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 60,039 | 280 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 61,403 | 281 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 12,932 | 59 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 6,135 | 30 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 7,963 | 44 |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 25,074,337/83,719,936 bytes (29.95026%). Raw-equal positions: 23,560,441/83,719,936 (28.14197%). Whole ELF reproduced: no.
+Compared .text: 25,075,701/83,719,936 bytes (29.95189%). Raw-equal positions: 23,561,654/83,719,936 (28.14342%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 66,646 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 66,647 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -66724,5 +66724,6 @@ Of 135,313 node #115 unwind-index entries, 66,646 start at the address of a comp
 | [secp256k1-sys rustsecp256k1_v0_11_context_preallocated_clone_size](../research/work-items/RE-002-node115-secp-c-link/linked-comparison.json) | `0x6339a10..0x6339a42` | linked secp256k1-sys C build | 50/50 (100.00%) |
 | [libbzip2 1.0.8 BZ2_bsInitWrite](../research/work-items/RE-002-node115-bzip2-c-link/linked-comparison.json) | `0x630e450..0x630e460` | linked libbzip2 C build | 16/16 (100.00%) |
 | [_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register](../research/work-items/RE-002-node115-held-lifecycle-link/linked-comparison.json) | `0x5ca0d20..0x5ca0e1f` | placed Rust ThinLTO std and LocalKey specializations | 255/255 (100.00%) |
+| [Lock reference name lookup and Debug formatting](../research/work-items/RE-001-node115-lock-name/comparison.json) | `0x1551df0..0x1552344` | first-party clean-room rebuild | 1,213/1,364 (88.93%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
