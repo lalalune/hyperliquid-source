@@ -84,3 +84,17 @@ def test_negative_or_noninteger_length_is_rejected():
                 pass
             else:
                 raise AssertionError(f"length {bad!r} was accepted")
+
+
+def test_non_bytes_buffer_is_rejected():
+    # bytes(3) zero-fills, so an int buffer used to match a record
+    # of three NUL bytes; a str buffer raised a raw TypeError.
+    for record in [(3, 3), (True, 1), ("abc", 3), ([97, 98], 2)]:
+        try:
+            present([record], _rec(b"\x00\x00\x00"))
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted non-bytes buffer: {record!r}")
+    # bytes-like buffers still work.
+    assert present([(bytearray(b"ab"), 2)], _rec(b"ab")) is True
+    assert present([(memoryview(b"ab"), 2)], _rec(b"ab")) is True

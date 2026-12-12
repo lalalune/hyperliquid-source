@@ -42,6 +42,8 @@ def _byte_sign(a, b):
 
 def _effective(record):
     buffer, length = record
+    if not isinstance(buffer, (bytes, bytearray, memoryview)):
+        raise ValueError("record buffer must be bytes")
     data = bytes(buffer)
     if isinstance(length, bool) or not isinstance(length, int) \
             or not 0 <= length <= len(data):
