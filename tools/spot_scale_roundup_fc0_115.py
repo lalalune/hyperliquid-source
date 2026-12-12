@@ -10,7 +10,8 @@ the wrapper itself computes is modelled here:
 
 * Front: if the flag in edx is nonzero, v is negated (an xorpd
   against the -0.0 mask). The test is 32-bit (`test %edx,%edx`
-  at 0x5a00fd0), so bits above bit 31 do not participate. n is converted to an f64 by the
+  at 0x5a00fd0), so bits above bit 31 do not participate.
+  n is converted to an f64 by the
   magic-number sequence transcribed in u64_to_f64_sim (two
   biased partial values, one subtracted bias each, one addsd:
   the correctly rounded conversion). The product
@@ -34,7 +35,8 @@ the wrapper itself computes is modelled here:
   at u64::MAX). This second test is byte-width only: the flag
   was saved with `mov %edx,%ebx` at 0x5a00fc8 and is retested
   as `test %bl,%bl` at 0x5a010d9, so flag 0x100 negates v at
-  the front but still takes the plain quotient here. The chosen count is
+  the front but still takes the plain quotient here. The
+  chosen count is
   multiplied back by the scale; a multiplication overflow
   saturates to u64::MAX, and a product of 0 is raised to 1.
 
