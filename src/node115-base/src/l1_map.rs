@@ -159,6 +159,11 @@ impl<'a, K: Ord, V> OccupiedEntry<'a, K, V> {
         }
     }
 
+    /// Replace the occupied value and return the old one without changing the key.
+    pub fn insert(&mut self, value: V) -> V {
+        std::mem::replace(self.get_mut(), value)
+    }
+
     pub fn into_mut(self) -> &'a mut V {
         match self {
             Self::Small { map, idx } => &mut map.get_mut(idx).expect("Out of bounds access").1,

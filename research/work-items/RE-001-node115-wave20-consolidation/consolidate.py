@@ -152,8 +152,10 @@ def apply_placements(merged, evidence):
                               ('rmp-serializer', 34, 19778), ('tokio-runtime', 3, 6659),
                               ('vec-cleanup', 209, 18478), ('drop-loop', 144, 25756),
                               ('deque-cleanup', 27, 2508), ('rmp-shared', 5, 6725),
-                              ('enum-pair', 35, 3796), ('iterator-owner', 150, 26577),
-                              ('tokio-worker', 3, 11156), ('rmp-visitor-peer', 52, 71391)):
+                              ('enum-pair', 35, 3796), ('l1map-entries', 6, 2836),
+                              ('iterator-owner', 150, 26577), ('tokio-worker', 3, 11156),
+                              ('rmp-visitor-peer', 52, 71391), ('rmp-visitor-runs', 19, 11192),
+                              ('clone-growth', 5, 606)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -195,6 +197,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'drop-loop':
         kind = 'Rust Vec drop loops'
         basis = 'Disjoint callers agree on element strides and helper destinations.'
+    if name == 'clone-growth':
+        kind = 'Rust clone and growth helpers'
+        basis = 'Separate allocator callers and helper symbols identify growth and cleanup bindings.'
     if name == 'iterator-owner':
         kind = 'Rust enum iterator owners'
         basis = 'Separate callers outside the wrapper set establish iterator and allocation size.'
@@ -208,6 +213,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'deque-cleanup':
         kind = 'Rust deque cleanup and comparison'
         basis = 'Separate callers, allocator paths and the named bcmp import select the destinations.'
+    if name == 'rmp-visitor-runs':
+        packet = 'research/work-items/RE-002-node115-rmp-visitor-runs-link/'
+        kind = 'Rust Serde visitor table runs'
+        basis = 'Separate references and vtable order predict the five fields.'
     if name == 'rmp-visitor-peer':
         packet = 'research/work-items/RE-002-node115-rmp-visitor-peer-link/'
         kind = 'Rust Serde visitor dispatch'
@@ -216,6 +225,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-rmp-shared-link/'
         kind = 'Rust rmp-serde shared calls'
         basis = 'Independent outside references and compiled switch tables identify the linked fields.'
+    if name == 'l1map-entries':
+        packet = 'research/work-items/RE-001-node115-l1map-entries/'
+        kind = 'Rust L1Map occupied entry'
+        basis = 'Ordered panic records, disjoint calls and nearest matching drop helpers bind the references.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
@@ -225,6 +238,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == 'a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3'
     elif name == 'rmp-serializer':
         assert sha(code) == 'b17e333464b701115a3d930019a73649b50ef850b520b09390dd7c9c6aedebc8'
+    elif name == 'rmp-visitor-runs':
+        assert sha(code) == '187f6e0eacba3a304cf247600958c17a183f0133497a093c59f99a5483f55f60'
     elif name == 'rmp-visitor-peer':
         assert sha(code) == 'cb8d1ce5716fec6318023fb00e41096161f5d26bfdccdfc10e40355deac760bf'
     elif name == 'rmp-shared':
@@ -240,28 +255,38 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     for rec in doc['records']:
         uid = rec['id']
         assert uid not in seen
-        if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared',
-                    'rmp-visitor-peer', 'tokio-runtime', 'tokio-worker') and not uid.startswith(W20_PREFIX):
+        if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
+                    'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs') and not uid.startswith(W20_PREFIX):
             continue
-        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer'):
+        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
+        elif name == 'l1map-entries':
+            assert uid.startswith('node115-w20-fp-base-node-forks-foundation-')
         elif name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup',
-                       'iterator-owner', 'tokio-runtime', 'tokio-worker'):
+                       'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker'):
             assert uid.startswith('node115-w20-unattributed-b-')
         else:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
-        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer'):
+        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             label = 'rmp (0.8.14) ' if name == 'rmp-encode' else 'rmp-serde (1.3.0) '
+            if name == 'rmp-visitor-runs':
+                label = 'serde_core (1.0.229) '
+                assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['proof']
             if name == 'rmp-visitor-peer':
                 label = 'serde_core (1.0.229) '
                 assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
             original = rec['unlinked_sha256']
+        elif name == 'l1map-entries':
+            assert 'dependency' not in w and w['component'] == 'foundation'
+            assert rec['prior'] and w['start'] == int(rec['start'], 16)
+            assert rec['wrong_bindings'] and all(c['differences'] for c in rec['wrong_bindings'])
+            original = rec['source_sha256']
         elif name in ('tokio-runtime', 'tokio-worker'):
             assert w['dependency'] == rec['dependency'] == 'rust-core'
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
@@ -284,6 +309,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 19163
     if name == 'rmp-serializer':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 9411
+    if name == 'rmp-visitor-runs':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 2349
     if name == 'rmp-visitor-peer':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 5807
     if name == 'rmp-shared':

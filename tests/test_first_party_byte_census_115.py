@@ -33,7 +33,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 4516)
+        self.assertEqual(len(fp_rows), 4517)
         self.assertTrue(all(r['id'].startswith(('node115-fp-', 'node115-w20-fp-')) for r in fp_rows))
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
@@ -51,12 +51,59 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 65302)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4516)
+        self.assertEqual(len(dep_rows), 65309)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4517)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
         )
+
+    def test_occupied_replacement_cleanup_and_bindings(self):
+        from freeze_snapshot_115 import read_va
+        packet = ROOT / 'research/work-items/RE-001-node115-l1map-entries'
+        report = json.loads((packet / 'linked-comparison.json').read_bytes())
+        image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        self.assertEqual(byte_progress.digest(image), report['target_sha256'])
+        linked = (packet / 'linked-code.bin').read_bytes()
+        before = (packet / 'unlinked.bin').read_bytes()
+        records = {int(r['start'], 16): r for r in report['records']}
+        self.assertEqual((len(records), len(before), len(linked)), (23, 2836, 2836))
+        # The old V moves out. A failed queue check drops the incoming V at +16
+        # for the shared owner and at +0 for the nested map.
+        for va, pad, adjust, target in [(0x24252e0, 0xd5, b'\x48\x83\xc3\x10', 0x2438380),
+                                        (0x24253e0, 0x8e, b'', 0x242ae90)]:
+            rec = records[va]
+            table = rec['unwind']
+            lsda = bytes.fromhex(table['lsda_bytes'])
+            self.assertEqual(read_va(image, int(table['lsda'], 16), len(lsda)), lsda)
+            first = table['calls']['call_sites'][0]
+            self.assertEqual((int(first['landing_pad'], 16), first['action']), (pad, 0))
+            prefix = b'\x49\x89\xc6' + adjust + b'\x48\x89\xdf\xe8'
+            self.assertEqual(read_va(image, va+pad, len(prefix)), prefix)
+            field = va + pad + len(prefix)
+            self.assertEqual(field + 4 + struct.unpack('<i', read_va(image, field, 4))[0], target)
+        for start, rec in records.items():
+            off, n = rec['offset'], rec['length']
+            raw = bytearray(before[off:off+n])
+            native = read_va(image, start, n)
+            for f in rec['fields']:
+                pos = f['offset']
+                self.assertEqual(raw[pos:pos+4], bytes(4))
+                struct.pack_into('<i', raw, pos, f['destination'] - start - pos - 4)
+            self.assertEqual(bytes(raw), linked[off:off+n])
+            self.assertEqual(bytes(raw), native)
+            self.assertNotEqual(bytes(raw), read_va(image, start+1, n))
+            if rec['near']:
+                # Substituting another equally good standalone destructor breaks the caller.
+                alt = next(p for p in rec['candidates'] if p != start)
+                caller = records[rec['near']]
+                o, length = caller['offset'], caller['length']
+                wrong = bytearray(linked[o:o+length])
+                pos, = [f['offset'] for f in caller['fields'] if f['destination'] == start]
+                struct.pack_into('<i', wrong, pos, alt - rec['near'] - pos - 4)
+                cmp = byte_progress.compare(bytes(wrong), linked[o:o+length], caller['fields'])
+                self.assertTrue(cmp['relocation_qualified'])
+                self.assertFalse(cmp['raw_equal'])
 
     def test_visitor_literal_addresses_and_negative_controls(self):
         from freeze_snapshot_115 import read_va, relative_relocations
