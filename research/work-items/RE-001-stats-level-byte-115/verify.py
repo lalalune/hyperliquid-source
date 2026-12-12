@@ -19,7 +19,7 @@ Checks, in order:
   9. the "BasicStatistics" string at its pinned file offset, and the
      excerpt content pins (ctor store, forwarder compare, code-52
      compare, compaction-run reads)
- 10. the model test suite passes (21 checks)
+ 10. the model test suite passes (24 checks)
 """
 
 import hashlib
@@ -66,11 +66,17 @@ FIXED_SAMPLES = [
     (0x6071A00, bytes.fromhex("f30f1efa")),          # ctor endbr64
     (0x6071A32, bytes.fromhex("c6472003")),          # ctor movb $0x3,0x20(%rdi)
     (0x606FBA4, bytes.fromhex("0fb64720")),          # recordTick gate read
+    (0x606FBA8, bytes.fromhex("81feb1000000")),      # cmp $0xb1,%esi
+    (0x606FBAE, bytes.fromhex("7704")),              # ja 0x606fbb4
     (0x606FEF4, bytes.fromhex("0fb64720")),          # recordHist gate read
+    (0x606FF0A, bytes.fromhex("89f3")),              # save histogram ID in EBX
+    (0x606FF5A, bytes.fromhex("83fb33")),            # cmp $0x33,%ebx
+    (0x606FF5D, bytes.fromhex("7721")),              # ja 0x606ff80
     (0x5D48964, bytes.fromhex("0fb64720")),          # forwarder gate read
     (0x5D48968, bytes.fromhex("3c02")),              # forwarder cmp $0x2
     (0x606CA85, bytes.fromhex("410fb6442420")),      # mutex-lock gate read
     (0x606CAFD, bytes.fromhex("837b3834")),          # code == 52 compare
+    (0x606CD6D, bytes.fromhex("837b4834")),          # condvar code == 52
     (0x6077B74, bytes.fromhex("e8879effff")),        # factory ctor call
     (0x5E084AC, bytes.fromhex("0fb64f20")),          # compaction-run read 1
     (0x60D524A, bytes.fromhex("e811b93100")),        # lock wrapper PLT call
@@ -321,8 +327,8 @@ def main():
     # unittest writes its progress and the OK verdict to stderr.
     if out.returncode != 0 or ("OK" not in out.stdout and "OK" not in out.stderr):
         fail("model tests failed: " + out.stdout + out.stderr)
-    if "Ran 21 tests" not in out.stderr:
-        fail("model test count != 21: " + out.stderr)
+    if "Ran 24 tests" not in out.stderr:
+        fail("model test count != 24: " + out.stderr)
 
     if FAILS:
         print("%d CHECK(S) FAILED" % len(FAILS))

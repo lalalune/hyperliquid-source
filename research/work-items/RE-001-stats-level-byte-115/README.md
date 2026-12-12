@@ -170,14 +170,14 @@ exactly the gate the three helpers implement.
 
 `verify.py` passes ALL CHECKS PASSED: the provenance digest, the
 manifest (19 excerpt files + 6 census/script files + records.json),
-excerpt regeneration byte-for-byte, 13 fixed instruction samples +
+excerpt regeneration byte-for-byte, 19 fixed instruction samples +
 3 seeded random gate spots byte-for-byte against a fresh objdump run
 and the raw binary, all 19 FDE ranges, census reproduction (135,313
 FDEs, 62 marked, 16,889 movb stores, 11,335 movzbl loads, the single
 writer, the 9 reader sites, 779 timer/forwarder calls with the
 pinned per-kind split), model constants, 916 relocation rows against
 a fresh readelf -rW run, the "BasicStatistics" string at 0x432248,
-the excerpt content pins, and the 21 model tests in
+the excerpt content pins, and the 24 model tests in
 tests/test_stats_level_byte_115.py (run directly; pytest is not
 installed on this VM).
 
@@ -219,3 +219,29 @@ Ghidra/Java, so `make verify`, `make test` and `make catalogue-check`
 could not be run here; the packet's own `verify.py` (digest,
 manifest, excerpt regeneration, gate spots, frames, census, model
 tests, relocations) passes instead.
+
+## RE-001 statistics identifier review for #3906 and #8241
+
+At `0x606fba8`, recordTick compares ESI with 177. The unsigned
+branch at `0x606fbae` rejects larger IDs. The histogram routine
+copies ESI to EBX at `0x606ff0a` and compares EBX with 51 at
+`0x606ff5a`. The branch at `0x606ff5d` skips forwarding to the
+delegate above that bound. The comparison is after the local
+histogram call. No valid local array extent is inferred from the
+delegation limit. Both timed paths compare a dword with 52,
+at +0x38 for the mutex and +0x48 for the condition variable.
+
+The replay pinned 21 tests even after three level and ID regressions
+were added. It rejected a passing suite. It now requires all 24 and
+checks six more instructions against the ELF and fresh disassembly.
+
+Offline output from the original replay and the boundary checks
+follows. For each ID from 0 through 255 the checks added each of
+-2, -1, 0, 1, 2 and 2^31 times 2^32. They compared the ticker
+update, histogram delegation and timed branch to the original ID.
+
+```text
+FAIL: model test count != 21
+Ran 24 tests in 0.001s
+1536 ticker, histogram forwarding and timed code combinations passed
+```
