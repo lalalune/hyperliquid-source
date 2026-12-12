@@ -1,0 +1,14 @@
+[package]
+name="url-link"
+version="0.0.0"
+publish=false
+edition="2021"
+
+[dependencies]
+url="=2.5.4"
+tikv-jemallocator="=0.6.0"
+
+[profile.release]
+opt-level=3
+overflow-checks=true
+lto="thin"
