@@ -163,15 +163,27 @@ def test_lazy_init_arms():
     assert seen == [] and arg["flag"] == 1
 
 
-def test_flag_range_guard():
+def test_flag_native_byte_width():
+    # Outer flag is a byte: 257 reads as 1 and is cleared, 256 as 0.
     outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
-        make_world(flag=256)
+        make_world(flag=257)
+    assert drive(outer, coll, 0, prepare, wrap, dispatch, refresh,
+                 cb) == 1
+    assert outer["flag"] == 0, outer
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(flag=256, lazy_flag=256,
+                   lazy_inner={"first": "f", "field20": 0})
+    assert drive(outer, coll, 0, prepare, wrap, dispatch, refresh,
+                 cb) == 1
+    assert outer["flag"] == 256 and coll["lazy"]["flag"] == 1
+    outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(flag=True)
     try:
         drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb)
     except ValueError:
         pass
     else:
-        raise AssertionError("expected ValueError for flag 256")
+        raise AssertionError("bool flag not rejected")
 
 
 def test_packet_records():

@@ -33,11 +33,11 @@ State shapes (all plain dicts, no binary layout):
   ``{"first": value_or_None, "field20": int}`` mirroring [inner] and
   [inner + 0x20].
 
-Model-side guards (not binary behavior, stated explicitly): the
-binary has no consistency check on the flag byte range and would
-fault on a dangling pointer. ``drive`` raises ValueError when a flag
-is outside 0..255 so the Python model always stays consistent;
-tests pin the guard.
+The flag fields are bytes (outer +0x00/+0x01, lazy arg +0x10) and
+the lazy inner's field20 is a qword, so they are read at native
+width: a raw flag 256 is byte 0 and 257 is byte 1. The binary
+would fault on a dangling pointer; a missing field raises
+KeyError, mirroring that fault.
 """
 
 MASK64 = (1 << 64) - 1
@@ -45,9 +45,10 @@ MASK32 = (1 << 32) - 1
 DEFAULT_SLOT = "default-0x5f04d50"
 
 
-def _check_flag(value, name):
-    if not 0 <= value <= 255:
-        raise ValueError("%s out of byte range: %r" % (name, value))
+def _flag_byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an integer: %r" % (name, value))
+    return value & 0xFF
 
 
 def pre_call(inner, collection, aggregate, hook):
@@ -85,13 +86,13 @@ def lazy_init(arg, callback):
     or its +0x20 qword is nonzero, then sets the flag to 1 whether
     or not the callback ran.
     """
-    _check_flag(arg["flag"], "lazy flag")
+    flag = _flag_byte(arg["flag"], "lazy flag")
     inner = arg["inner"]
     if inner is None:
         return
-    if arg["flag"] != 0:
+    if flag != 0:
         return
-    if inner["first"] is not None or inner["field20"] != 0:
+    if inner["first"] is not None or inner["field20"] & MASK64 != 0:
         callback(inner, arg["cb_arg"])
     arg["flag"] = 1
 
@@ -109,8 +110,8 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     incremented counter equals 1; refresh; conditional clear of the
     byte at outer + 0x01 iff it is exactly 1.
     """
-    _check_flag(outer["flag"], "outer flag")
-    _check_flag(outer["first_flag"], "first-run byte")
+    _flag_byte(outer["flag"], "outer flag")
+    _flag_byte(outer["first_flag"], "first-run byte")
     prepare(outer, collection, predicate_arg)
     inner = outer["inner"]
     wrapper_fn(inner, collection, predicate_arg)
@@ -122,6 +123,6 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     if outer["counter"] == 1:
         outer["first_flag"] = 1
     refresh(outer)
-    if outer["flag"] == 1:
+    if _flag_byte(outer["flag"], "outer flag") == 1:
         outer["flag"] = 0
     return 1
