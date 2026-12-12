@@ -168,6 +168,59 @@ def test_prev_index_not_updated_on_occupied_path():
     assert table.buckets[2] is HEAD
 
 
+def test_bad_hash_raises_before_detach_or_splice():
+    table, nodes = table_of([10, 19])
+    nodes[1].hash_code = 1.5
+    try:
+        rehash(table, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for float hash")
+    # Head still attached and no next field rewired: fixing the hash
+    # and retrying rehashes the whole chain.
+    assert table.head is nodes[0]
+    assert nodes[0].next is nodes[1]
+    assert table.bucket_count == 4
+    nodes[1].hash_code = 19
+    rehash(table, 8)
+    assert chain(table.head) == [19, 10]
+
+
+def test_bool_count_and_hash_rejected_before_mutation():
+    table, nodes = table_of([3])
+    for bad_count in (True, 1.0, "8"):
+        try:
+            rehash(table, bad_count)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (bad_count,))
+    assert table.head is nodes[0] and table.bucket_count == 4
+    nodes[0].hash_code = True
+    try:
+        rehash(table, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for bool hash")
+    assert table.head is nodes[0]
+
+
+def test_cyclic_list_raises_before_detach():
+    table, nodes = table_of([1, 2])
+    nodes[1].next = nodes[0]
+    try:
+        rehash(table, 8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for cyclic list")
+    assert table.head is nodes[0]
+    assert nodes[0].next is nodes[1] and nodes[1].next is nodes[0]
+    assert table.bucket_count == 4
+
+
 def test_packet_checks():
     here = os.path.dirname(__file__)
     packet = os.path.join(here, "..", "research", "work-items",

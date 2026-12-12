@@ -94,6 +94,9 @@ class Table:
 
 def rehash(table, new_count):
     """Rehash `table` to `new_count` buckets, following 0x5f0e520."""
+    if not isinstance(new_count, int) or isinstance(new_count, bool):
+        raise ValueError(
+            "bucket count %r is not an integer qword" % (new_count,))
     new_count &= MASK64
     if new_count == 1:
         new_buckets = [None]
@@ -106,12 +109,29 @@ def rehash(table, new_count):
         new_buckets = [None] * new_count
         embedded_new = False
 
-    # Detach the old list (this+0x10 = 0) and walk it in order.
+    # Collect and validate the old list before detaching it: a
+    # non-integer hash code is otherwise discovered mid-loop, after
+    # earlier nodes have been spliced and their next fields rewired
+    # (losing the rest of the chain), and a cyclic list never
+    # terminates the collection walk. Both are model-side guards,
+    # like the distinct-key walk's cycle check; the binary faults or
+    # loops on such state. Valid lists detach and reinsert exactly
+    # as before, including the count-0 div fault after the detach.
     nodes = []
+    seen = set()
     cur = table.head
     while cur is not None:
+        if id(cur) in seen:
+            raise ValueError("node list does not terminate")
+        seen.add(id(cur))
+        if not isinstance(cur.hash_code, int) or \
+                isinstance(cur.hash_code, bool):
+            raise ValueError(
+                "hash code %r is not an integer qword" % (cur.hash_code,))
         nodes.append(cur)
         cur = cur.next
+
+    # Detach the old list (this+0x10 = 0) and walk it in order.
     table.head = None
 
     prev_started = 0
