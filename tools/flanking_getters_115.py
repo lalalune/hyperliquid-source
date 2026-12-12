@@ -31,29 +31,28 @@ the getters store to.
 
 Model-side notes (not binary behavior, stated explicitly): the binary
 has no null checks and would fault on a dangling pointer; a missing
-field raises KeyError, mirroring a fault. A 64-bit value outside the
-unsigned 64-bit range raises ValueError, and a refresh-field value
-outside the signed 32-bit range raises ValueError, mirroring that the
-binary fields are exactly that wide. The delegating getter's target
+field raises KeyError, mirroring a fault. Field values are read at
+their native width: the delegating getter's stored result is a qword
+(wrapping modulo 2**64) and the refresh field is a signed 32-bit
+dword sign-extended by movslq, so a raw dword such as 0xffffffff
+reads back as -1. The delegating getter's target
 and the refresh getter's refresh are caller-supplied stand-ins for
 by-contract callees, not claims about those callees' internals.
 """
 
 MASK64 = (1 << 64) - 1
-INT32_MIN = -(1 << 31)
-INT32_MAX = (1 << 31) - 1
 
 
 def _u64(value):
-    if not 0 <= value <= MASK64:
-        raise ValueError("field value %r is outside unsigned 64-bit range" % (value,))
-    return value
+    # The stored result is one qword: read it at 64-bit width.
+    return value & MASK64
 
 
 def _signed32(value):
-    if not INT32_MIN <= value <= INT32_MAX:
-        raise ValueError("field value %r is outside signed 32-bit range" % (value,))
-    return value
+    # movslq reads the low dword and sign-extends it: a raw
+    # 0xffffffff is -1, and bits above the dword never participate.
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def virtual_getter(out, obj):
