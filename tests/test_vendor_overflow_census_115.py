@@ -43,7 +43,7 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 80)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 84)
         bound = {}
         for name in (
             'p256-keccak-sha2-link',
@@ -69,8 +69,18 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
                     continue
                 self.assertNotIn(match['id'], bound)
                 bound[match['id']] = match['sha256']
+        reader = PACKET.parent / 'RE-002-node115-serde-json-reader-link' / 'linked-comparison.json'
+        reports = json.loads(reader.read_bytes())['records']
+        direct = [m for m in reports if all(f['basis'] == 'direct' for f in m['fields'])]
+        self.assertEqual((len(direct), sum(m['length'] for m in direct)), (4, 1315))
+        for match in direct:
+            self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
+            self.assertEqual(match['control_mismatches'], len(match['fields']))
+            self.assertNotIn(match['id'], bound)
+            bound[match['id']] = match['sha256']
+        self.assertTrue({m['id'] for m in reports if m not in direct}.isdisjoint(bound))
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 72)
+        self.assertEqual(len(placed), 76)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
