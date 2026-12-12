@@ -2,6 +2,9 @@
 //! (`CodeLocation` 8x 221 B, `LockId` 4x 224 B, `LockLocation` 8x 221 B,
 //! `LockOrderWitness` 4x 221 B, `LockOrderingViolation` 4x 165 B).
 
+pub mod held;
+pub mod snapshot;
+
 /// Source location recorded on lock acquisition (`0x1500880`, `0x1552430`, etc.).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct CodeLocation {
