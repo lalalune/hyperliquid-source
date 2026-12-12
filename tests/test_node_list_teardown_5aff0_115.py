@@ -52,3 +52,15 @@ def test_node_payload_never_read_only_count_matters():
     assert destroy(holder) == [("free", 16), ("free", 16),
                                ("free", 16), ("zero", 0),
                                ("free_span", 0)]
+
+
+def test_count_wraps_at_qword_width():
+    # count is the qword at holder+0x08 (lea (,%rax,8),%rdx /
+    # shl $3,%rsi), so count * 8 wraps modulo 2**64 and a count
+    # of 2**64 reads as 0, which a null begin may pair with.
+    assert destroy(_holder([], 1000, 1 << 61)) == [
+        ("zero", 0), ("free_span", 0)]
+    assert destroy(_holder([], None, 1 << 64)) == [
+        ("zero", 0), ("free_span", 0)]
+    assert destroy(_holder([], 1000, (1 << 64) + 3)) == [
+        ("zero", 24), ("free_span", 24)]

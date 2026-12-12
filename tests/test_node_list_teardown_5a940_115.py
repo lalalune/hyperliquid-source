@@ -54,3 +54,17 @@ def test_null_begin_nonzero_count_is_not_modelled():
     except ValueError:
         return
     raise AssertionError("null begin with nonzero count was modelled")
+
+
+def test_count_wraps_at_qword_width():
+    # count is the qword at holder+0x08 (lea (,%rax,8),%rdx /
+    # shl $3,%rsi), so count * 8 wraps modulo 2**64 and a count
+    # of 2**64 reads as 0, which a null begin may pair with.
+    assert destroy_holder([], "heap", 1 << 61) == [
+        ("memset_buffer", 0), ("zero_fields", ["+0x10", "+0x18"]),
+        ("free_buffer", 0)]
+    assert destroy_holder([], None, 1 << 64) == [
+        ("memset_buffer", 0), ("zero_fields", ["+0x10", "+0x18"]),
+        ("free_buffer", 0)]
+    assert destroy_holder([], "heap", (1 << 64) + 3)[0] == (
+        "memset_buffer", 24)

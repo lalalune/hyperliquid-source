@@ -80,3 +80,19 @@ def test_count_scales_buffer_size():
     ops = list_string_teardown(_holder([], "heap", 6))
     assert ("memset_buffer", 48) in ops, ops
     assert ("free_buffer", 48) in ops, ops
+
+
+def test_count_and_capacity_wrap_at_qword_width():
+    # count is the qword at holder+0x08 (lea (,%rax,8),%rdx /
+    # shl $3,%rsi); capacity is the qword at node+0x18
+    # (lea 0x1(%rax),%rsi), so both sizes wrap modulo 2**64.
+    ops = list_string_teardown(_holder([_heap((1 << 64) - 1)], "heap",
+                                       1 << 61))
+    assert ops[0] == (0, "free_string", 0), ops
+    assert ("memset_buffer", 0) in ops, ops
+    assert ("free_buffer", 0) in ops, ops
+    ops = list_string_teardown(_holder([_heap(1 << 64)], "heap",
+                                       (1 << 64) + 3))
+    assert ops[0] == (0, "free_string", 1), ops
+    assert ("memset_buffer", 24) in ops, ops
+    assert ("free_buffer", 24) in ops, ops

@@ -30,6 +30,7 @@ null pointer to memset with a nonzero size.
 DELETE_PLT = 0x63F0D80
 MEMSET_PLT = 0x63F0A90
 NODE_SIZE = 0x38
+MASK64 = (1 << 64) - 1
 
 
 def destroy_node():
@@ -45,15 +46,16 @@ def destroy_holder(nodes, begin, count):
     "inline" (begin == holder+0x30, no buffer free) or "heap"
     (buffer freed). count: the element count at holder+0x08.
     """
+    count &= MASK64
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     ops = []
     for _node in nodes:
         ops.extend(destroy_node())
-    ops.append(("memset_buffer", count * 8))
+    ops.append(("memset_buffer", (count * 8) & MASK64))
     ops.append(("zero_fields", ["+0x10", "+0x18"]))
     if begin in ("heap", None):
         # A null begin still reaches the tail-jump delete with
         # size count * 8 (0 in the only modelled case).
-        ops.append(("free_buffer", count * 8))
+        ops.append(("free_buffer", (count * 8) & MASK64))
     return ops

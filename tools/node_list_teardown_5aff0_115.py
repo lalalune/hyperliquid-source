@@ -32,17 +32,19 @@ mirroring that the routine would zero through a null base.
 """
 
 NODE_SIZE = 0x10
+MASK64 = (1 << 64) - 1
 
 
 def destroy(holder, events=None):
     """Return the ordered teardown events for ``holder``."""
     if events is None:
         events = []
-    if holder["begin"] is None and holder["count"] != 0:
+    count = holder["count"] & MASK64
+    if holder["begin"] is None and count != 0:
         raise ValueError("null buffer begin with nonzero count")
     for _node in holder["nodes"]:
         events.append(("free", NODE_SIZE))
-    events.append(("zero", holder["count"] * 8))
+    events.append(("zero", (count * 8) & MASK64))
     if not holder["inline"]:
-        events.append(("free_span", holder["count"] * 8))
+        events.append(("free_span", (count * 8) & MASK64))
     return events

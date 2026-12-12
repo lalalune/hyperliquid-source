@@ -26,13 +26,14 @@ count * 8 bytes when the begin is not holder+0x30.
 """
 
 NODE_SIZE = 0x38
+MASK64 = (1 << 64) - 1
 
 
 def dispose_string(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
     if field[0] == "short":
         return "skip_string"
-    return ("free_string", field[1] + 1)
+    return ("free_string", ((field[1] & MASK64) + 1) & MASK64)
 
 
 def list_string_teardown(holder):
@@ -47,7 +48,7 @@ def list_string_teardown(holder):
         else:
             ops.append((index, op))
         ops.append((index, "free_node", NODE_SIZE))
-    size = holder["count"] * 8
+    size = ((holder["count"] & MASK64) * 8) & MASK64
     ops.append(("memset_buffer", size))
     ops.append(("zero_slots", (0x10, 0x18)))
     if holder["buffer"] == "inline":
