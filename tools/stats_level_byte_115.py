@@ -156,10 +156,12 @@ class FakeClock:
         self.now = 0
 
     def now_micros(self):
-        return self.now
+        # The clock reading arrives in %rax (vtable slot 0xa0 call at
+        # 606cbd7 / 606ce47): a qword, so it wraps at 64 bits.
+        return _qword(self.now)
 
     def advance(self, micros):
-        self.now += micros
+        self.now = _qword(self.now + micros)
 
 
 class InstrumentedMutex:
@@ -185,7 +187,8 @@ class InstrumentedMutex:
             start = self.clock.now_micros()
             self.clock.advance(wait_micros)
             end = self.clock.now_micros()
-            elapsed = end - start
+            # sub %rbx,%rax at 606cc0a: qword subtraction.
+            elapsed = _qword(end - start)
             self.wait_micros += elapsed
             self.stats.record_tick(self.code, elapsed)
             self.locked = True
@@ -216,7 +219,8 @@ class InstrumentedCondVar:
                               self.code):
             start = self.clock.now_micros()
             self.clock.advance(wait_micros)
-            elapsed = self.clock.now_micros() - start
+            # sub %rbx,%rax at 606ce7a: qword subtraction.
+            elapsed = _qword(self.clock.now_micros() - start)
             self.stats.record_tick(self.code, elapsed)
             return ("timed", elapsed)
         return ("plain", 0)
