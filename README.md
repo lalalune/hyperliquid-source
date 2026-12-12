@@ -114,8 +114,8 @@ and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
 <!-- END GENERATED PROGRESS -->
 
 As of 2026-12-11, after 230 contributor pull requests and `develop` were
-integrated, the generated table above reports **29.95026% of target `.text`
-bytes compared, 28.14197% raw-equal (22.24865% of the whole ELF), 1.52046% of
+integrated, the generated table above reports **30.04434% of target `.text`
+bytes compared, 28.78079% raw-equal (22.75369% of the whole ELF), 1.52209% of
 `.text` compared in first-party windows, and 69/92 full-scope gates accepted**.
 No component has full code/data identity, and the whole ELF is not reproduced.
 These are measurement and gate counts, not an integrated runnable node.
