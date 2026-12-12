@@ -71,6 +71,11 @@ def _dword(value):
     return value & 0xFFFFFFFF
 
 
+def _qword(value):
+    """A microsecond count as the binary reads it: one qword (%rsi)."""
+    return value & 0xFFFFFFFFFFFFFFFF
+
+
 def record_tick_allowed(level, ticker_id):
     """recordTick slot 0xb0 (0x606fba0): level != 0 and id <= 0xb1."""
     return _level_byte(level) != 0 and _dword(ticker_id) <= TICKER_ID_MAX
@@ -228,13 +233,17 @@ def split_microseconds(value_us):
 
     The binary does it with the magic 0x431bde82d7b634db; the model
     uses plain division, which the tests cross-check against the
-    magic-number computation on seeded inputs.
+    magic-number computation on seeded inputs. The argument arrives
+    in %rsi and is multiplied as a qword (mul %rsi at 0x60d5614), so
+    it wraps at 64 bits before the split.
     """
+    value_us = _qword(value_us)
     return (value_us // 1000000, value_us % 1000000)
 
 
 def split_microseconds_magic(value_us):
     """The binary's own method: multiply by the magic, shift, subtract."""
+    value_us = _qword(value_us)
     magic = 0x431BDE82D7B634DB
     q = ((value_us * magic) & ((1 << 128) - 1)) >> 64
     q >>= 0x12
