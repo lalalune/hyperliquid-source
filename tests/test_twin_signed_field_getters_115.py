@@ -86,13 +86,16 @@ def test_missing_field_guards():
         raise AssertionError("expected KeyError for missing field")
 
 
-def test_out_of_range_field_rejected():
-    try:
-        leaf_a({"field8": {"field10": 2147483648, "field28": 0}})
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("expected ValueError for 32-bit overflow")
+def test_fields_read_at_dword_width():
+    # The leaf dword is cltq-sign-extended: raw 0xffffffff is -1
+    # and bits above the dword do not participate.
+    for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
+                          ((1 << 32) + 7, 7)):
+        out_a, out_b = [None], [None]
+        assert getter_a(outer_for(raw, 0), out_a) == 1
+        assert out_a[0] == expected
+        assert getter_b(outer_for(0, raw), out_b) == 1
+        assert out_b[0] == expected
 
 
 def test_packet_checks():
@@ -118,7 +121,7 @@ TESTS = [
     test_negative_and_boundary_values,
     test_twin_getters_share_base_but_differ,
     test_missing_field_guards,
-    test_out_of_range_field_rejected,
+    test_fields_read_at_dword_width,
     test_packet_checks,
 ]
 
