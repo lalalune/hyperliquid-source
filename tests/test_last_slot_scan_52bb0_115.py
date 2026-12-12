@@ -158,3 +158,45 @@ def test_zero_span_does_not_win():
     entries = [(0, 0), (42, 42)]
     result, _events = last_slot_scan(2, entries, first, second)
     assert result == 1
+
+
+def test_non_integer_count_entry_and_fallback_rejected():
+    import pytest
+
+    for bad in (True, 1.5, "2"):
+        with pytest.raises(ValueError):
+            last_slot_scan(bad, [], _never, _never_count)
+    for entry in ((True, 8), (0, 8.0), (0, "8")):
+        with pytest.raises(ValueError):
+            last_slot_scan(2, {1: entry}, _never, _never_count)
+    calls = []
+
+    def first(_idx):
+        calls.append("first")
+        return True
+
+    def second(_count):
+        calls.append("second")
+        return 2
+
+    with pytest.raises(ValueError):
+        last_slot_scan(2, {1: (0, 0)}, first, second)
+    # Both fallback calls happen before either result is read.
+    assert calls == ["first", "second"]
+    with pytest.raises(ValueError):
+        last_slot_scan(2, {1: (0, 0)}, lambda idx: 1, lambda count: "2")
+
+
+def test_unread_entry_stays_unread_and_native_width_preserved():
+    # Index 0 is never read, so a malformed sentinel there is ignored.
+    entries = [(0, "bad"), (5, 21), (9, 9)]
+    result, _events = last_slot_scan(3, entries, lambda idx: 7, lambda count: 7)
+    assert result == 2
+    # Genuine integers still wrap at native width: entry high 2**64+8
+    # reads as qword 8 (winning span), fallback 2**64+1 reads as 1.
+    result, _events = last_slot_scan(2, {1: (0, 2**64 + 8)}, _never, _never_count)
+    assert result == 2
+    result, events = last_slot_scan(2, {1: (0, 0)}, lambda idx: 2**64 + 1,
+                                     lambda count: 2)
+    assert result == 2
+    assert events[-2:] == [("first", 1, 1), ("second", 2, 2)]
