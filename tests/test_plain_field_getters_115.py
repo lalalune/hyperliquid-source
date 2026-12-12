@@ -85,23 +85,25 @@ def test_missing_field_guards():
         raise AssertionError("expected KeyError for missing field")
 
 
-def test_out_of_range_field_rejected():
-    try:
+def test_fields_read_at_native_width():
+    # Getter A movslq sign-extends the low dword: the raw dword
+    # 0xffffffff is -1 and bits above the dword do not participate.
+    for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
+                          ((1 << 32) + 7, 7)):
         outer = _outer()
-        outer["field788"]["field30"]["fieldb30"] = 2147483648
-        getter_a(outer, [None])
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("expected ValueError for 32-bit overflow")
-    try:
-        outer = _outer()
-        outer["field788"]["field928"] = 1 << 64
-        getter_f(outer, [None])
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("expected ValueError for 64-bit overflow")
+        outer["field788"]["field30"]["fieldb30"] = raw
+        out = [None]
+        assert getter_a(outer, out) == 1
+        assert out[0] == expected
+    # Getters B-F load one qword, wrapping modulo 2**64.
+    outer = _outer()
+    outer["field788"]["field30"]["field1008"] = (1 << 64) + 5
+    outer["field788"]["field928"] = -1
+    out_b, out_f = [None], [None]
+    assert getter_b(outer, out_b) == 1
+    assert out_b[0] == 5
+    assert getter_f(outer, out_f) == 1
+    assert out_f[0] == (1 << 64) - 1
 
 
 def test_packet_checks():
@@ -132,7 +134,7 @@ TESTS = [
     test_getter_f_direct_member_field,
     test_getters_read_only_their_own_field,
     test_missing_field_guards,
-    test_out_of_range_field_rejected,
+    test_fields_read_at_native_width,
     test_packet_checks,
 ]
 
