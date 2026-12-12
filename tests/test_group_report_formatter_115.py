@@ -162,6 +162,40 @@ def test_flag_byte_and_count_read_at_native_width():
          "files[1 2] max score 0.00")
 
 
+def test_negative_base_level_does_not_wrap_arr18():
+    # af0 is a signed 32-bit level indexing the qword array at
+    # obj+0x18: level -1 reads before the array natively, so the
+    # model must guard it instead of Python-wrapping to arr18[-1]
+    # (which printed "max bytes base 200" for arr18=[100, 200]).
+    try:
+        format_group_report(
+            _obj(flag_a90=0, count=2, af8=2.5, af0=-1,
+                 arr18=[100, 200]),
+            [(0, 8), (0, 16)])
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("negative base level was not guarded")
+
+
+def test_base_level_range_applies_only_to_the_prefix():
+    groups = [(0, 8), (0, 16)]
+    args = dict(count=2, af8=2.5, arr18=[100, 200])
+    for raw in (0xffffffff, 0x80000000, 2):
+        obj = _obj(**args, flag_a90=0, af0=raw)
+        try:
+            format_group_report(obj, groups)
+        except IndexError:
+            pass
+        else:
+            raise AssertionError(f"accepted an unavailable base level {raw:#x}")
+        obj["flag_a90"] = 1
+        assert format_group_report(obj, groups) == "files[1 2] max score 0.00"
+    obj = _obj(**args, flag_a90=0, af0=(1 << 32) + 1)
+    assert format_group_report(obj, groups).startswith(
+        "base level 1 level multiplier 2.50 max bytes base 200 ")
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:

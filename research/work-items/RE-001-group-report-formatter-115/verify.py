@@ -31,6 +31,9 @@ GATE = {
     0x5F6C3E0: bytes.fromhex("41395e10"),  # cmp %ebx,0x10(%r14)
     0x5F6C3E4: bytes.fromhex("7faa"),  # signed count > index continues
     0x5F6C3B5: bytes.fromhex("4c8b4cd008"),  # mov 0x8(%rax,%rdx,8),%r9, group end load
+    0x5F6C488: bytes.fromhex("498b4618"),  # array base in rax
+    0x5F6C498: bytes.fromhex("496396f00a0000"),  # signed dword level -> rdx
+    0x5F6C4AD: bytes.fromhex("ff34d0"),  # push qword at rax + rdx * 8
 }
 
 
