@@ -36,7 +36,7 @@ class Wave20Consolidation115(unittest.TestCase):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
         promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3267, 894911))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3272, 895501))
         for row in promoted:
             prior = row.copy()
             prior.update(prior.pop('prior_candidate'))

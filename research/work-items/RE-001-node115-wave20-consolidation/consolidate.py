@@ -155,7 +155,8 @@ def apply_placements(merged, evidence):
                               ('enum-pair', 35, 3796), ('l1map-entries', 6, 2836),
                               ('iterator-owner', 150, 26577), ('tokio-worker', 3, 11156),
                               ('rmp-visitor-peer', 52, 71391), ('rmp-visitor-runs', 19, 11192),
-                              ('clone-growth', 5, 606)):
+                              ('clone-growth', 5, 606), ('tokio-timer', 1, 8291),
+                              ('sysroot-shared-bindings', 4, 24129)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -197,6 +198,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'drop-loop':
         kind = 'Rust Vec drop loops'
         basis = 'Disjoint callers agree on element strides and helper destinations.'
+    if name == 'tokio-timer':
+        packet = 'research/work-items/RE-002-node115-tokio-timer-link/'
+        kind = 'Rust Tokio timer and driver helpers'
+        basis = 'Separate scheduler references, table layout and field checks bind the destinations.'
+    if name == 'sysroot-shared-bindings':
+        packet = 'research/work-items/RE-002-node115-sysroot-shared-bindings-link/'
+        kind = 'Rust standard library shared references'
+        basis = 'Disjoint callers share relocation symbols and fix the helper destinations.'
     if name == 'clone-growth':
         kind = 'Rust clone and growth helpers'
         basis = 'Separate allocator callers and helper symbols identify growth and cleanup bindings.'
@@ -244,7 +253,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == 'cb8d1ce5716fec6318023fb00e41096161f5d26bfdccdfc10e40355deac760bf'
     elif name == 'rmp-shared':
         assert sha(code) == '3dc15225daabd970e23c82b62c50d29e2364111df75e80115976d542e5b5b4e4'
-    elif name in ('tokio-runtime', 'tokio-worker'):
+    elif name in ('tokio-runtime', 'tokio-worker', 'tokio-timer'):
         assert sha(code) == doc['code_sha256']
     else:
         assert sha(code) == doc['linked_sha256']
@@ -256,7 +265,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         uid = rec['id']
         assert uid not in seen
         if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
-                    'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs') and not uid.startswith(W20_PREFIX):
+                    'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
+                    'tokio-timer', 'sysroot-shared-bindings') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -265,7 +275,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         elif name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup',
-                       'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker'):
+                       'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
+                       'tokio-timer', 'sysroot-shared-bindings'):
             assert uid.startswith('node115-w20-unattributed-b-')
         else:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
@@ -287,7 +298,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['prior'] and w['start'] == int(rec['start'], 16)
             assert rec['wrong_bindings'] and all(c['differences'] for c in rec['wrong_bindings'])
             original = rec['source_sha256']
-        elif name in ('tokio-runtime', 'tokio-worker'):
+        elif name in ('tokio-runtime', 'tokio-worker', 'tokio-timer'):
             assert w['dependency'] == rec['dependency'] == 'rust-core'
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
@@ -315,6 +326,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 5807
     if name == 'rmp-shared':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 1083
+    if name == 'tokio-timer':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 240
+    if name == 'sysroot-shared-bindings':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 350
     if name == 'tokio-worker':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 429
     if name == 'tokio-runtime':

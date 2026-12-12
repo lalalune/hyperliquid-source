@@ -1,0 +1,241 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU assembler (GNU Binutils) 2.47
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+3.14.8 0.33
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+155cee5df4bcddae38c3948b17ba17ead1ed02f19f5b93f3b72230eea40a92b1  work/main8266-registry.json
+Compiler survey with package-level codegen unit counts
+   Compiling timeguard16 v0.0.0 (work/timer16)
+    Finished `release` profile [optimized] target(s) in 16.34s
+   Compiling timeguard1 v0.0.0 (work/timer1)
+    Finished `release` profile [optimized] target(s) in 12.27s
+   Compiling tokio v1.53.1
+   Compiling timeguard4 v0.0.0 (work/timer4)
+    Finished `release` profile [optimized] target(s) in 24.63s
+   Compiling tokio v1.53.1
+   Compiling timeguard8 v0.0.0 (work/timer8)
+    Finished `release` profile [optimized] target(s) in 24.57s
+   Compiling tokio v1.53.1
+   Compiling timeguard2 v0.0.0 (work/timer2)
+    Finished `release` profile [optimized] target(s) in 19.79s
+   Compiling tokio v1.53.1
+   Compiling timeguard3 v0.0.0 (work/timer3)
+    Finished `release` profile [optimized] target(s) in 23.89s
+   Compiling tokio v1.53.1
+   Compiling timeguard5 v0.0.0 (work/timer5)
+    Finished `release` profile [optimized] target(s) in 21.34s
+   Compiling tokio v1.53.1
+   Compiling timeguard6 v0.0.0 (work/timer6)
+    Finished `release` profile [optimized] target(s) in 20.54s
+   Compiling tokio v1.53.1
+   Compiling timeguard7 v0.0.0 (work/timer7)
+    Finished `release` profile [optimized] target(s) in 21.59s
+   Compiling tokio v1.53.1
+   Compiling timeguard9 v0.0.0 (work/timer9)
+    Finished `release` profile [optimized] target(s) in 25.75s
+   Compiling tokio v1.53.1
+   Compiling timeguard12 v0.0.0 (work/timer12)
+    Finished `release` profile [optimized] target(s) in 25.35s
+16 16
+03 42 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+03 48 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+04 74 42 [] .text._ZN5tokio7runtime2io6driver6Driver4park
+05 54 73 [] .text._ZN5tokio7runtime7process6Driver4park
+05 68 328 ['0x5ce3430'] N5tokio7runtime9scheduler12multi_thread4park6Parker3new
+06 108 287 [] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+06 123 10 [] .text._ZN5tokio7runtime4time6Driver4park
+07 95 147 [] .text._ZN5tokio7runtime6driver6Driver4park
+08 92 54 [] .text._ZN5tokio7runtime6signal6Driver4park
+08 108 248 [] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+08 117 227 [] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+15 60 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+15 62 309 ['0x5cead40'] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+15 64 328 ['0x5ceae80'] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+15 75 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+1 1
+0 578 727 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+0 584 314 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+0 601 140 [] .text._ZN5tokio7runtime6driver6Driver4park
+4 4
+0 142 147 [] .text._ZN5tokio7runtime6driver6Driver4park
+1 239 287 [] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+1 245 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+1 251 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+1 262 54 [] .text._ZN5tokio7runtime6signal6Driver4park
+3 291 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+3 293 308 [] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+3 295 328 [] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+3 302 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+3 322 10 [] .text._ZN5tokio7runtime4time6Driver4park
+3 347 685 ['0x5ce3670'] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+8 8
+3 112 66 [] .text._ZN5tokio7runtime7process6Driver4park
+4 153 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+4 155 309 ['0x5cead40'] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+4 157 328 ['0x5ceae80'] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+4 167 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+4 182 248 [] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+4 191 387 ['0x5ce3920'] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+6 115 42 [] .text._ZN5tokio7runtime2io6driver6Driver4park
+6 130 287 [] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+6 136 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+6 142 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+2 0
+2 2
+0 446 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+0 448 309 ['0x5cead40'] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+0 450 328 ['0x5ceae80'] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+0 455 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+0 492 54 [] .text._ZN5tokio7runtime6signal6Driver4park
+0 542 685 ['0x5ce3670'] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+1 294 388 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+1 311 10 [] .text._ZN5tokio7runtime4time6Driver4park
+1 339 66 [] .text._ZN5tokio7runtime7process6Driver4park
+3 3
+0 287 388 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+0 293 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+0 304 10 [] .text._ZN5tokio7runtime4time6Driver4park
+0 316 54 [] .text._ZN5tokio7runtime6signal6Driver4park
+2 275 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+2 304 147 [] .text._ZN5tokio7runtime6driver6Driver4park
+2 348 248 [] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+2 357 387 ['0x5ce3920'] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+5 5
+0 147 287 [] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+0 158 54 [] .text._ZN5tokio7runtime6signal6Driver4park
+2 215 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+2 221 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+2 233 140 [] .text._ZN5tokio7runtime6driver6Driver4park
+3 212 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+3 214 308 [] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+3 216 328 [] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+3 226 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+3 251 248 [] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+3 260 387 ['0x5ce3920'] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+6 6
+1 234 10 [] .text._ZN5tokio7runtime4time6Driver4park
+2 76 42 [] .text._ZN5tokio7runtime2io6driver6Driver4park
+2 99 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+2 105 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+3 212 287 [] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+3 248 140 ['0x5ce0850'] .text._ZN5tokio7runtime6driver6Driver4park
+5 216 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+5 248 248 [] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+5 257 387 ['0x5ce3920'] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+7 7
+1 178 147 [] .text._ZN5tokio7runtime6driver6Driver4park
+2 197 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+2 199 309 ['0x5cead40'] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+2 201 328 ['0x5ceae80'] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+2 208 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+2 230 248 [] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+2 239 387 ['0x5ce3920'] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+4 105 287 [] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+4 119 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+4 125 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+4 158 73 [] .text._ZN5tokio7runtime7process6Driver4park
+9 9
+1 148 10 [] .text._ZN5tokio7runtime4time6Driver4park
+3 183 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+3 185 309 ['0x5cead40'] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+3 187 328 ['0x5ceae80'] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+3 197 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+3 221 387 ['0x5ce3920'] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+4 176 147 [] .text._ZN5tokio7runtime6driver6Driver4park
+5 46 287 [] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+5 60 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+5 66 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+8 105 54 [] .text._ZN5tokio7runtime6signal6Driver4park
+12 12
+02 131 10 [] .text._ZN5tokio7runtime4time6Driver4park
+03 196 140 ['0x5ce0850'] .text._ZN5tokio7runtime6driver6Driver4park
+05 93 248 [] uler12multi_thread5queue14Local$LT$T$GT$13push_overflow
+05 102 387 ['0x5ce3920'] scheduler12multi_thread5queue14Local$LT$T$GT$9push_back
+07 103 223 ['0x5cdea10'] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+07 105 223 ['0x5cdea10'] xt._ZN5tokio7runtime4task4list19OwnedTasks$LT$S$GT$3new
+08 90 564 [] 20$tokio..runtime..time..handle..Handle$GT$10reregister
+08 96 791 ['0x5ceaa20'] kio..runtime..time..handle..Handle$GT$15process_at_time
+08 107 54 [] .text._ZN5tokio7runtime6signal6Driver4park
+09 83 166 [] ._ZN5tokio7runtime4time5entry10TimerEntry12poll_elapsed
+09 85 309 ['0x5cead40'] .text._ZN5tokio7runtime4time5entry10TimerEntry4init
+09 87 328 ['0x5ceae80'] .text._ZN5tokio7runtime4time5entry10TimerEntry5reset
+09 97 79 [] or$u20$tokio..runtime..time..entry..TimerEntry$GT$4drop
+Rejected prior WakeList placements
+!DIFF [609, 610, 624, 625] [(609, '0x64c6eb0'), (624, '0x64c6e98')]
+Rejected same-CGU drop placements
+timer8-2 5 0x5cee210 [71, 72, 124, 125]
+timer8-2 5 0x5cee210 [28, 71, 72, 86, 87, 94, 124, 125]
+Cold runtime target, new probes
+Cargo.lock: OK
+Cargo.toml: OK
+   Compiling timeguard4 v0.0.0 (probe/timeguard4)
+    Finished `release` profile [optimized] target(s) in 17.81s
+Cargo.lock: OK
+Cargo.toml: OK
+   Compiling tokio v1.53.1
+   Compiling timeguard8 v0.0.0 (probe/timeguard8)
+    Finished `release` profile [optimized] target(s) in 31.76s
+Cargo.lock: OK
+Cargo.toml: OK
+   Compiling timeguard12 v0.0.0 (probe/timeguard12)
+    Finished `release` profile [optimized] target(s) in 19.12s
+Full static comparison, independently built objects
+d59248cf83cfe6e2f56536019c1c81901afcf5a4ce11b1cb61351920ae1a8263 linked-code.bin
+0294b35fb4e07b7194d7c7e49f9a519f5c869efd92261987bcfbf27bd4821d0f linked-text.bin
+fbccd20257ae79f60182d38f521671737ace055c51d07ec1897f6044995f9588 linked-comparison.json
+d59248cf83cfe6e2f56536019c1c81901afcf5a4ce11b1cb61351920ae1a8263 linked-code.bin
+0294b35fb4e07b7194d7c7e49f9a519f5c869efd92261987bcfbf27bd4821d0f linked-text.bin
+fbccd20257ae79f60182d38f521671737ace055c51d07ec1897f6044995f9588 linked-comparison.json
+Ledger comparison against 7960b3a46ecd617ad0d5691a70e9a3e42105cfd9
+10e3f90ff4265f22aa66272d6b772579c38d582ea4f0b547808e241b8315aabd  work/nowtimer.json
+rows 28 8291 bytes 12 new
+node115-tokio-timer-5cdea10 new 223 vendored-crates
+node115-tokio-timer-5ce0850 new 140 vendored-crates
+node115-w3-thinlto-vendored-crates-5ce08e0 upgrade 184 vendored-crates
+node115-thinlto-5ce09a0 upgrade 258 vendored-crates
+node115-conc-w17-5ce0ab0 upgrade 64 vendored-crates
+node115-ovf-vendor-5ce2a80 upgrade 566 vendored-crates
+node115-tokio-timer-5ce3670 new 685 vendored-crates
+node115-ovf-vendor-5ce3920 upgrade 387 vendored-crates
+node115-vendor-5ce3ab0 upgrade 421 vendored-crates
+node115-w3-thinlto-vendored-crates-5ce3c60 upgrade 151 vendored-crates
+node115-w3-thinlto-vendored-crates-5ceaa20 upgrade 791 vendored-crates
+node115-rust-vendor-w6-vendored-crates-5cead40 upgrade 309 vendored-crates
+node115-rust-vendor-w6-vendored-crates-5ceae80 upgrade 328 vendored-crates
+node115-vendor-5cee190 upgrade 115 vendored-crates
+node115-cu-w18-5cee210 upgrade 142 vendored-crates
+node115-w20-unattributed-b-5cee2a0 upgrade 240 rust-core
+node115-w3-thinlto-rust-core-5cee390 upgrade 197 rust-core
+node115-tokio-timer-5cee540 new 42 rust-core
+node115-tokio-timer-5cee570 new 27 vendored-crates
+node115-tokio-timer-5cee590 new 10 vendored-crates
+node115-tokio-timer-5cee5a0 new 20 vendored-crates
+node115-tokio-timer-5cee650 new 679 vendored-crates
+node115-tokio-timer-5cee900 new 465 vendored-crates
+node115-thinlto-5ceeae0 upgrade 576 vendored-crates
+node115-tokio-timer-5cf1940 new 19 rust-core
+node115-tokio-timer-5cf1e40 new 14 rust-core
+node115-vendor-5cf6390 upgrade 237 vendored-crates
+node115-tokio-timer-5cfdd00 new 1001 vendored-crates
+fields 293 302
+controls 293 302
+alternatives 20 20
+0x5cdea10 0x5cdeaf0 1 224 1 e32dd56c04f7b0fefe0468daf2f6c394eb93c086a54621cff2f329b116d5878d
+0x5ce0850 0x5ce0af0 4 672 26 8871d2629d588a3b9e1985685ad4c4669518d6416578c6be32ac77813b2a4a51
+0x5ce12a0 0x5ce1320 1 128 2 1937cec46c518c19d1fe58455c7ef88663d00685eaf79d7f998fb3949ef78c6f
+0x5ce2a80 0x5ce2cc0 1 576 10 0eab6e57030714caf25d646d1313036bb794c9cb6877b62ce63f522f9706259d
+0x5ce3670 0x5ce3d00 4 1680 36 b9e5c7f2c90ad5aae68cd04ab2bccfbc575390a62250f54794e77f2a794808f8
+0x5ceaa20 0x5ceafd0 3 1456 28 24342992f4df6b5c82525962801c365b39175005b38bcda10c87d46e53ab0b4b
+0x5cee190 0x5ceed20 13 2960 102 21533b57b64f0f1915aecd0c4f42dd9fb3f999441bc919e1840a8e04ed993879
+0x5cf1940 0x5cf1960 1 32 13 d497c3fae5dde6130c83fbdbb97f5d475b9e9ecc280a24323e6c2c07808a42b4
+0x5cf1a20 0x5cf1af0 1 208 2 674ddc7f07db677b38286508dc250cb8496f5583536fd0674bbe95e1386db4dd
+0x5cf1e40 0x5cf1e50 1 16 2 3f342b53ebcf5bc07be459641fb2cf6bc9a9ba7b7c4220d6c3d820599361f3a9
+0x5cf6390 0x5cf6480 1 240 3 08f87ad47ab734787cfb58fa48f8b225991b217919e28a774ec5ff2cbafa6315
+0x5cfdd00 0x5cfe0f0 1 1008 7 5186b4b19dec068789cca08046723881ac9dfb1e03f7379526119a2b03a7ae48
+replayed [('0x5ce12a0', 126), ('0x5cee460', 209), ('0x5cf1a20', 206)]
+joined {'first': 97502960, 'stop': 97510688, 'bytes': 7728, 'sha256': '890e505b3220483b557edcd8ac748ec844fc975809ab3ddf4dda98c64c8ceeb1', 'methods': 27, 'padding': 202} 0x5cfc6f0 0x5cfe520
+statics {'first': 105901528, 'stop': 105901640, 'sha256': '1cdba13518959e937e339ea27c38ffcaa0241b3fbc7e715288c3ce38cd633b33', 'symbols': [['timer12-07', 208, 105901528], ['timer12-08', 164, 105901536], ['timer12-07', 163, 105901592], ['timer12-08', 163, 105901600], ['timer12-05', 194, 105901632]]}
+reregister [[265, 97429440], [48, 97431504]]
+remaining [['.text._ZN5tokio7runtime2io6driver6Driver4turn', 'node115-thinlto-5ceed20', 97447200, 732, 729], ['.text._ZN5tokio7runtime6signal6Driver7process', 'node115-w3-thinlto-vendored-crates-5ce7380', 97416064, 566, 550], ['.text._ZN5tokio7runtime2io6driver6Driver8shutdown', 'node115-vendor-5cef000', 97447936, 391, 390], ['.text._ZN93_$LT$tokio..runtime..scheduler..current_thread..Handle$u20$as$u20$tokio..util..wake..Wake$GT$4wake', 'node115-rust-vendor-w6-vendored-crates-5cfc550', 97502544, 188, 193]]
+coverage 3325
