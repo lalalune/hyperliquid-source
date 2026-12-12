@@ -59,9 +59,19 @@ def copy_record(dest, src, tracker):
         raise NullRecordError("record copy on a null record pointer")
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
-    # bits above the field width never reach the destination.
-    dest["field32"] = src["field32"] & 0xFFFFFFFF
-    dest["field16"] = src["field16"] & 0xFFFF
+    # bits above the field width never reach the destination. Both
+    # fields are read as exact integers before any write: a bool or
+    # non-integer must not alias the native operand (True as 1) or
+    # crash with TypeError, and a rejected field16 must not leave
+    # field32 already copied into the destination.
+    field32 = src["field32"]
+    field16 = src["field16"]
+    if type(field32) is not int:
+        raise ValueError("field32 must be an exact integer")
+    if type(field16) is not int:
+        raise ValueError("field16 must be an exact integer")
+    dest["field32"] = field32 & 0xFFFFFFFF
+    dest["field16"] = field16 & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
     # with no delete, before the clone runs.
     dropped_old = dest.get("text")
