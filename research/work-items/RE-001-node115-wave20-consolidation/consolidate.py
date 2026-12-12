@@ -156,7 +156,8 @@ def apply_placements(merged, evidence):
                               ('iterator-owner', 150, 26577), ('tokio-worker', 3, 11156),
                               ('rmp-visitor-peer', 52, 71391), ('rmp-visitor-runs', 19, 11192),
                               ('clone-growth', 5, 606), ('tokio-timer', 1, 8291),
-                              ('sysroot-shared-bindings', 4, 24129)):
+                              ('sysroot-shared-bindings', 4, 24129),
+                              ('demangle-layout', 2, 6826)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -206,6 +207,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-sysroot-shared-bindings-link/'
         kind = 'Rust standard library shared references'
         basis = 'Disjoint callers share relocation symbols and fix the helper destinations.'
+    if name == 'demangle-layout':
+        packet = 'research/work-items/RE-002-node115-demangle-layout-link/'
+        kind = 'Rust demangler helpers'
+        basis = 'Compiler literal layout, ordered closures and independent references select the destinations.'
     if name == 'clone-growth':
         kind = 'Rust clone and growth helpers'
         basis = 'Separate allocator callers and helper symbols identify growth and cleanup bindings.'
@@ -266,7 +271,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert uid not in seen
         if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
-                    'tokio-timer', 'sysroot-shared-bindings') and not uid.startswith(W20_PREFIX):
+                    'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -276,7 +281,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup',
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
-                       'tokio-timer', 'sysroot-shared-bindings'):
+                       'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout'):
             assert uid.startswith('node115-w20-unattributed-b-')
         else:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
@@ -303,6 +308,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
             original = rec['prior_sha256']
+        elif name == 'demangle-layout':
+            assert w['dependency'] == rec['dependency'] == 'rust-std'
+            assert 'rustc_demangle' in rec['source_symbol'] and rec['candidate_count'] == 1
+            assert rec['wrong_binding_mismatches'] > 0 and all(rec['wrong_per_reference'])
+            original = rec['source_sha256']
         else:
             assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
             assert rec['wrong_binding_mismatches'] > 0
@@ -326,6 +336,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 5807
     if name == 'rmp-shared':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 1083
+    if name == 'demangle-layout':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 476
     if name == 'tokio-timer':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 240
     if name == 'sysroot-shared-bindings':

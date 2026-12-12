@@ -1,0 +1,26 @@
+Locked probe build
+   Compiling parking_lot v0.12.3
+   Compiling tokio v1.53.1
+   Compiling percent-encoding v2.3.1
+   Compiling pcguard v0.0.0 (research/work-items/RE-002-node115-percent-parking-link/probe)
+    Finished `release` profile [optimized] target(s) in 53.38s
+Full FDE replay
+58a7d0350002cceaf8cf900ca6b6731d598223b31e6a0dd59d50ee207388a221 linked-code.bin
+20304fa59bfb970b1de6a95380251e4885517fe9e16bcbf3328924e3c164a424 linked-text.bin
+b7c7492117835e04e07a56fccbba63704c8374a099f5d866a69f995dc3c2795d linked-comparison.json
+Second locked probe build
+   Compiling parking_lot v0.12.3
+   Compiling tokio v1.53.1
+   Compiling percent-encoding v2.3.1
+   Compiling pcguard v0.0.0 (research/work-items/RE-002-node115-percent-parking-link/probe)
+    Finished `release` profile [optimized] target(s) in 2m 49s
+Full FDE replay with second build
+58a7d0350002cceaf8cf900ca6b6731d598223b31e6a0dd59d50ee207388a221 linked-code.bin
+20304fa59bfb970b1de6a95380251e4885517fe9e16bcbf3328924e3c164a424 linked-text.bin
+b7c7492117835e04e07a56fccbba63704c8374a099f5d866a69f995dc3c2795d linked-comparison.json
+Check verifier and probe hashes
+fb84de4e287805cc95f50f7fa8c5d1d5f90b4d74a3ce7dcf9cc0c5cd3abbe8d7  rebuild.py
+f78eaf64574fcb78c15205a9735f11de69217705dc91456611ff040d5e09a1be  compile.sh
+712e721bddeca92803b0b0c7512f44331e0e7e84c4698c283fb63573871e8dc5  probe/Cargo.lock
+53f69de341a3b9b944b9408b2f3d3f29850511d0ded14abc43045cb13f66e101  probe/Cargo.toml
+ab775a971f3639f437af7b255029f236ff6fc01251405ff11d2ab53d9bcb9699  probe/src/main.rs
