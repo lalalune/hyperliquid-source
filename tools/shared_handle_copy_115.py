@@ -22,9 +22,10 @@ effect on the count, so the count update is identical either way.
 
 The model is deliberately data-only: pointers are opaque tokens and
 control blocks are objects carrying a count. It never dereferences
-a dangling pointer, and it raises on malformed model inputs (a
-selector flag outside a byte, a non-integer global byte, a count
-outside a dword) as a model safety property, not a binary claim.
+a dangling pointer, and it raises on malformed model inputs
+(non-integer flag/count/global byte) as a model safety property, not a
+binary claim. The selector flag and global byte are single bytes and the
+count is a dword, so integer inputs are read at that native width.
 """
 
 MASK32 = (1 << 32) - 1
@@ -36,9 +37,8 @@ class ControlBlock:
     def __init__(self, count=0):
         if not isinstance(count, int) or isinstance(count, bool):
             raise TypeError("count must be an integer dword")
-        if count < 0 or count > MASK32:
-            raise ValueError("count must fit in a 32-bit dword")
-        self.count = count
+        # Count at control +0x08 is a dword: read at native width.
+        self.count = count & MASK32
 
 
 class Selector:
@@ -47,9 +47,8 @@ class Selector:
     def __init__(self, flag):
         if not isinstance(flag, int) or isinstance(flag, bool):
             raise TypeError("flag must be an integer byte")
-        if flag < 0 or flag > 255:
-            raise ValueError("flag must fit in one byte")
-        self.flag = flag
+        # Selector byte at +0x68: only the low byte participates.
+        self.flag = flag & 0xFF
 
 
 class Holder:
@@ -76,8 +75,8 @@ def copy_active_handle(holder, global_byte=0):
     """
     if not isinstance(global_byte, int) or isinstance(global_byte, bool):
         raise TypeError("global_byte must be an integer byte")
-    if global_byte < 0 or global_byte > 255:
-        raise ValueError("global_byte must fit in one byte")
+    # Global byte at 0x64ed290: only the low byte participates.
+    global_byte &= 0xFF
     if holder.selector is None or holder.selector.flag == 0:
         pointer, control = holder.slot_a
     else:
