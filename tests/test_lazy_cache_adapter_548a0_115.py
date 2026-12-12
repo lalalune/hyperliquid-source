@@ -165,3 +165,93 @@ def test_cache_landing_pads_follow_record_ownership():
             again = []
             cache_ensure(Out("o"), slot, 11, _x(), moved, notify, again)
             assert again == [("acquire",), ("release",)]
+
+
+def test_failed_allocation_preserves_key_and_retries_before_consuming_y():
+    holder = _fresh_holder()
+    slot = holder.cache
+    events, moved = [], [5]
+    failure = MemoryError("allocation failed")
+    out = Out("o")
+
+    def reject(size):
+        assert size == 0x30 and slot.key == _x()[:25]
+        assert slot.record is None and slot.present == 0
+        raise failure
+
+    try:
+        adapter(out, holder, _x(), moved, None, events, allocate=reject)
+    except MemoryError as exc:
+        assert exc is failure
+    else:
+        raise AssertionError("allocation exception must propagate")
+    assert events == [("acquire",), ("alloc", 0x30), ("release",), ("resume",)]
+    assert slot.record is None and slot.present == 0 and moved == [5]
+    assert slot.key == _x()[:25] and out.writes == {}
+    retry, sizes = [], []
+    adapter(out, holder, _x(), moved, None, retry, allocate=sizes.append)
+    assert sizes == [0x30] and slot.record.moved == 5 and moved == [0]
+    cached = []
+    adapter(out, holder, b"", [], None, cached, allocate=reject)
+    assert cached == [("acquire",), ("release",)]
+
+
+def test_notifier_receives_reloaded_slot_and_keeps_publication():
+    class ChangedAfterPublish(CacheSlot):
+        def __setattr__(self, name, value):
+            super().__setattr__(name, value)
+            if name == "present" and value == 1:
+                self.record = replacement
+
+    replacement = object()
+    slot = ChangedAfterPublish()
+    events = []
+    error = RuntimeError("notifier failed")
+
+    def notify(out, record):
+        assert record is replacement
+        raise error
+
+    try:
+        cache_ensure(Out("o"), slot, 7, _x(), [5], notify, events)
+    except RuntimeError as exc:
+        assert exc is error
+    else:
+        raise AssertionError("notifier exception must propagate")
+    assert slot.record is replacement and slot.present == 1
+    assert events[-3:] == [("notifier", replacement), ("release",), ("resume",)]
+    assert all(e[0] != "free_record" for e in events)
+
+
+def test_short_key_stops_before_allocation():
+    events = []
+    try:
+        cache_ensure(Out("o"), CacheSlot(), 7, b"x" * 10, [5], None, events)
+    except ValueError:
+        assert events == [("acquire",)]
+        return
+    raise AssertionError("short key must raise")
+
+
+def test_cache_call_sites_and_exception_tables():
+    import hashlib
+    import struct
+    from freeze_snapshot_115 import TARGET, SHA256, read_va
+
+    data = TARGET.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == SHA256
+    for fde, start, length, table in (
+            (0x1412614, 0x61bcde0, 0x104, 0x429b36),
+            (0x1412664, 0x61bcda6, 0x34, 0x429b50)):
+        pc, size, aug, lsda = struct.unpack("<iIBi", read_va(data, fde + 8, 13))
+        assert (fde+8+pc, size, aug, fde+17+lsda) == (start, length, 4, table)
+    for va, expected in (
+            (0x429b36, "ffff0116 39050000 a90105ec0100 c30105f80100 dd0105ec0100"),
+            (0x429b50, "ffff0104 2a050000"),
+            (0x61bce85, "0f114b09 e8423f2300"),
+            (0x61bceaf, "498707 c6436801 4889ef 488b7360 e86efbffff"),
+            (0x61bcecc, "f30f1efa 4889c3 e9ddfeffff"),
+            (0x61bced8, "f30f1efa 4889c3 e9c2feffff"),
+            (0x61bcda6, "488b7c2408 be30000000 e8cb3f2300 4c89f7 e83385f1ff")):
+        raw = bytes.fromhex(expected)
+        assert read_va(data, va, len(raw)) == raw, hex(va)

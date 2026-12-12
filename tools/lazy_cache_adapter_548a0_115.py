@@ -85,10 +85,12 @@ def build_record(g, x, y, events):
     return record
 
 
-def cache_ensure(out, slot, g, x, y, notifier, events):
+def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     """The cache routine 0x61bcde0. notifier is a callable
     (out, record) standing in for 0x61bca30; the model records its
-    call but claims nothing about what it writes into out."""
+    call but claims nothing about what it writes into out. The optional
+    allocate(size) hook models success or a throw at 0x61bce89. The
+    builder supplies the record object on success."""
     if slot is None or out is None:
         raise ValueError("null slot or out")
     events.append(("acquire",))
@@ -103,6 +105,13 @@ def cache_ensure(out, slot, g, x, y, notifier, events):
     slot.key[0:16] = x[0:16]
     slot.key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
+    if allocate is not None:
+        try:
+            allocate(RECORD_SIZE)
+        except Exception:
+            # No pointer has been saved to the stack at this call.
+            cleanup(None, events)
+            raise
     try:
         record = build_record(g, x, y, events)
     except Exception:
@@ -111,10 +120,12 @@ def cache_ensure(out, slot, g, x, y, notifier, events):
         raise
     slot.record = record
     slot.present = 1
-    events.append(("notifier", record))
+    # 0x61bceb9 reloads the published pointer after writing +0x68.
+    published = slot.record
+    events.append(("notifier", published))
     if notifier is not None:
         try:
-            notifier(out, record)
+            notifier(out, published)
         except Exception:
             # 0x61bcebd -> 0x61bcecc -> 0x61bcdb5 skips delete.
             cleanup(None, events)
@@ -137,12 +148,12 @@ def _unwind(owns_allocation, events):
     events.append(("resume",))
 
 
-def adapter(out, holder, x, y, notifier, events):
+def adapter(out, holder, x, y, notifier, events, *, allocate=None):
     """The adapter 0x5d548a0: forward holder fields to the cache
     routine and return out unchanged."""
     if holder is None:
         raise ValueError("null holder")
     slot = holder.cache
     g = getter(holder)
-    cache_ensure(out, slot, g, x, y, notifier, events)
+    cache_ensure(out, slot, g, x, y, notifier, events, allocate=allocate)
     return out
