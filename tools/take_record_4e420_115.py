@@ -37,6 +37,13 @@ REPORT_MESSAGE_LENGTH = 22
 REPORT_PATH = "/home/ubuntu/hl/code_Mainnet/z_vendor/futures-channel/src/oneshot.rs"
 REPORT_LEVEL = 5
 SLOT_DELETE_SIZE = 0x38
+# Native field widths: value is the dword at +0x00, flags the word
+# at +0x04. Every copy of the record reads exactly those widths
+# (manual move: mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax at
+# 0x5d4e481/0x5d4e493; helper: six movzbl byte copies), so bits
+# above them never reach the destination record.
+VALUE_MASK = 0xFFFFFFFF
+FLAGS_MASK = 0xFFFF
 
 
 class ModelError(ValueError):
@@ -47,8 +54,8 @@ class Record:
     """One (value, flags, pointer) record: +0x00 u32, +0x04 u16, +0x08 ptr."""
 
     def __init__(self, value=0, flags=0, pointer=None):
-        self.value = value
-        self.flags = flags
+        self.value = value & VALUE_MASK
+        self.flags = flags & FLAGS_MASK
         self.pointer = pointer
 
     def zero(self):
@@ -76,8 +83,9 @@ def move_assign(dest, src, delete_array):
     if dest is src:
         return
     old_pointer = dest.pointer
-    dest.value = src.value
-    dest.flags = src.flags
+    # Six movzbl byte copies: only the dword + word survive.
+    dest.value = src.value & VALUE_MASK
+    dest.flags = src.flags & FLAGS_MASK
     dest.pointer = src.pointer
     src.value = 0
     src.flags = 0
@@ -100,8 +108,10 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     if slot is not None:
         temp = Record()
         fill(temp, slot)
-        out.value = temp.value
-        out.flags = temp.flags
+        # mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax, then
+        # mov %eax,(%rbx) / mov %ax,0x4(%rbx): dword + word only.
+        out.value = temp.value & VALUE_MASK
+        out.flags = temp.flags & FLAGS_MASK
         out.pointer = temp.pointer
         temp.value = 0
         temp.flags = 0
