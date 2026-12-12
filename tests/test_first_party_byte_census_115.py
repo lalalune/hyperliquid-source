@@ -51,12 +51,102 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 66275)
+        self.assertEqual(len(dep_rows), 66326)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4517)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
         )
+
+    def test_btree_ancestor_repair_and_cleanup_calls(self):
+        from freeze_snapshot_115 import read_va
+
+        packet = ROOT / 'research/work-items/RE-002-node115-btree-ancestor-repair'
+        report = json.loads((packet / 'comparison.json').read_bytes())
+        image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        self.assertEqual(byte_progress.digest(image), report['target_sha256'])
+        for name, digest in report['inputs'].items():
+            self.assertEqual(byte_progress.digest((ROOT / name).read_bytes()), digest)
+        raw, linked = [(packet / (name + '.bin')).read_bytes() for name in ('unlinked', 'placed')]
+        self.assertEqual(byte_progress.digest(linked), report['placed_sha256'])
+        records = {r['start']: r for r in report['records']}
+        prior = {r['start'] for r in report['witnesses']}
+        self.assertFalse(records.keys() & prior)
+        self.assertEqual((len(records), len(prior), len(report['bindings'])), (52, 129, 75))
+        parent = packet.parent / 'RE-002-node115-btree-strides/linked-comparison.json'
+        leaves = {a for a, r in records.items() if r['method'] == '14remove_leaf_kv'}
+        missed = set(report['unmatched_leaves'])
+        self.assertEqual((len(leaves), len(missed)), (40, 43))
+        self.assertEqual(leaves | missed, set(json.loads(parent.read_bytes())['unmatched_leaves']))
+        choices = {}
+        for r in report['cleanup_callers']:
+            start = r['start']
+            self.assertNotIn(start, records.keys() | prior)
+            caller = read_va(image, start, r['end'] - start)
+            self.assertEqual(byte_progress.digest(caller), r['target_sha256'])
+            self.assertEqual(len(set(r['loads'])), 8)
+            for site in r['sites']:
+                self.assertEqual(caller[site-start], 0xe8)
+                self.assertEqual(site + 5 + struct.unpack_from('<i', caller, site-start+1)[0],
+                                 r['destination'])
+            self.assertEqual(r['selected'], len(set(r['sites'])) == 7)
+            if r['selected']:
+                choices.setdefault((r['group'], r['displacement']), set()).add(r['destination'])
+
+        extent = fixed = masks = tables = exact = trials = drops = 0
+        for start, rec in records.items():
+            size, pending = rec['end'] - start, rec['relocations']
+            self.assertEqual(rec['source_offset'], extent)
+            source = bytearray(raw[extent:extent+size])
+            target = read_va(image, start, size)
+            self.assertEqual(byte_progress.digest(source), rec['compiler_sha256'])
+            self.assertEqual(byte_progress.digest(target), rec['target_sha256'])
+            self.assertEqual(len(rec['fields']), rec['wrong_binding_mismatches'])
+            options = {o['offset']: o for o in rec['options']}
+            for f in rec['fields'] + pending:
+                off = f['offset']
+                self.assertEqual((f['width'], f['addend'], source[off:off+4]), (4, -4, bytes(4)))
+                if '4drop17h' in f['symbol']:
+                    key = (rec['cluster'], rec['length_field'])
+                    self.assertEqual(options[off]['candidates'], sorted(choices.get(key, set())))
+                    drops += f not in pending
+                if f in pending:
+                    self.assertEqual(f['kind'], 4)
+                    self.assertNotEqual(len(options[off]['candidates']), 1)
+                    continue
+                dest = f['destination']
+                if f['kind'] == 4 and f['symbol'] != '_Unwind_Resume':
+                    self.assertEqual(options[off]['candidates'], [dest])
+                    if '4drop17h' not in f['symbol']:
+                        self.assertIn(dest, records.keys() | prior)
+                struct.pack_into('<i', source, off, dest - start - off - 4)
+                fixed += 1
+            self.assertEqual(source, linked[extent:extent+size])
+            self.assertEqual(byte_progress.digest(source), rec['source_body_sha256'])
+            self.assertEqual(byte_progress.compare(bytes(source), target, pending), rec['placed'])
+            self.assertTrue(rec['placed']['relocation_qualified'])
+            self.assertEqual(source == target, not pending)
+            for f in pending:
+                off = f['offset']
+                opt = options[off]
+                if not opt['candidates']:
+                    continue
+                winners = 0
+                for trial in opt['trials']:
+                    sample = source.copy()
+                    struct.pack_into('<i', sample, off, trial['destination'] - start - off - 4)
+                    rest = [other for other in pending if other != f]
+                    self.assertEqual(byte_progress.digest(sample), trial['sha256'])
+                    self.assertEqual(byte_progress.compare(bytes(sample), target, rest), trial['comparison'])
+                    winners += trial['comparison']['relocation_qualified']
+                    trials += 1
+                self.assertEqual(winners, 1)
+            extent += size
+            masks += len(pending)
+            tables += 'lsda_bytes' in rec['unwind']
+            exact += size if not pending else 0
+        self.assertEqual((len(raw), len(linked), extent, exact), (73008, 73008, 73008, 44833))
+        self.assertEqual((fixed, masks, tables, trials, drops), (947, 17, 24, 24, 9))
 
     def test_btree_strides_and_separate_drop_witness(self):
         from freeze_snapshot_115 import read_va
