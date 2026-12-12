@@ -189,6 +189,60 @@ def main():
     check("corrupt count-0 average", corrupt.average(), 0.0)
     check("corrupt count-0 stddev", corrupt.stddev(), 0.0)
 
+    # --- qword field reads after construction ---
+    # Every field is u64 storage (inner+0x00..+0x28 buckets), so a
+    # value stored post-construction reads back mod 2**64: count
+    # 2**64 is the empty histogram the binary's test %rax,%rax
+    # sees (0x606b114/0x606b544), not a divisor converting to 0.0.
+    wide = spread()
+    wide.count = 1 << 64
+    check("wide count is_empty", wide.is_empty(), True)
+    check("wide count average", wide.average(), 0.0)
+    check("wide count stddev", wide.stddev(), 0.0)
+    check("wide count struct count", wide.percentile_struct()["count"], 0)
+    check("wide count render count line",
+          wide.render().splitlines()[0],
+          "Count: 0 Average: 0.0000  StdDev: 0.00")
+    wide.count = (1 << 64) + 3
+    wide.sum = (1 << 64) + 9
+    check("wide count+3 average", wide.average(), 3.0)
+    check("wide struct count/sum",
+          (wide.percentile_struct()["count"],
+           wide.percentile_struct()["sum"]), (3, 9))
+    wide.min = (1 << 64) + 1
+    wide.max = (1 << 64) + 6
+    check("wide min/max accessors",
+          (wide.min_value(), wide.max_value()), (1, 6))
+    check("wide struct min/p100",
+          (wide.percentile_struct()["min"],
+           wide.percentile_struct()["p100"]), (1.0, 6.0))
+    # Record compares against the qword min/max (0x606b15b /
+    # 0x606b164): adding 5 must not move a native min of 1 or a
+    # native max of 6.
+    wide.add(5)
+    check("wide add keeps native min/max",
+          (wide.min_value(), wide.max_value()), (1, 6))
+    # A bucket stored as 2**64 is empty: percentile(0) takes the
+    # empty-bucket arm (lower boundary, clamped to min) instead
+    # of dividing by a bucket count that converts to 0.0, and the
+    # renderer skips the row.
+    bucketed = spread()
+    bucketed.buckets[0] = 1 << 64
+    check("wide bucket percentile(0)", bucketed.percentile(0.0), 1.0)
+    check("wide bucket render skips row",
+          "18446744073709551616" in bucketed.render(), False)
+    # Merge compares both sides at qword width (0x606b1d4 /
+    # 0x606b1ec): native other min 2 / max 20 win over dest 10/10.
+    dest = Histogram()
+    dest.add(10)
+    other_wide = Histogram()
+    other_wide.add(20)
+    other_wide.min = (1 << 64) + 2
+    other_wide.max = (1 << 64) + 20
+    check("wide merge returns True", dest.merge(other_wide), True)
+    check("wide merge min/max", (dest.min_value(), dest.max_value()),
+          (2, 20))
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
