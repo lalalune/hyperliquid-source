@@ -1,0 +1,1317 @@
+{
+  "relro": {
+    "first": 105673000,
+    "stop": 105673144,
+    "sha256": "a055ecbc6dd3328e72b96f75b37999ad7c8912db2e9db336c53e6d28a5584e54",
+    "fields": [
+      [
+        105673000,
+        97515776,
+        "tracing-0",
+        13
+      ],
+      [
+        105673024,
+        97515792,
+        "tracing-0",
+        20
+      ],
+      [
+        105673032,
+        97515344,
+        "tracing-0",
+        6
+      ],
+      [
+        105673040,
+        97515536,
+        "tracing-0",
+        8
+      ],
+      [
+        105673048,
+        4425484,
+        "tracing-0",
+        26
+      ],
+      [
+        105673072,
+        9756068,
+        "tracing-0",
+        29
+      ],
+      [
+        105673096,
+        4425484,
+        "tracing-0",
+        26
+      ],
+      [
+        105673120,
+        4424134,
+        "tracing-1",
+        21
+      ]
+    ]
+  },
+  "literals": {
+    "first": 9755982,
+    "length": 175,
+    "sha256": "9d91211c73fed8c44eade6e876655ea80a821f602a25c1d80e2b8df7e9536859"
+  },
+  "subscriber": [
+    [
+      "_ZN95_$LT$tracing_core..subscriber..NoSubscriber$u20$as$u20$tracing_core..subscriber..Subscriber$GT$7enabled",
+      40,
+      97519392
+    ],
+    [
+      "_ZN95_$LT$tracing_core..subscriber..NoSubscriber$u20$as$u20$tracing_core..subscriber..Subscriber$GT$8new_span",
+      56,
+      97519968
+    ]
+  ],
+  "tls": {
+    "index": 160,
+    "filesz": 2848,
+    "memsz": 4480,
+    "alignment": 16,
+    "value_sha256": "1ce7e07225a7986e772563bef5e4141758903769c844eb49a73a7fb401dda143",
+    "input": "66488d3d00000000666648e800000000",
+    "relaxed": "64488b042500000000488d8020efffff",
+    "alternate": "64488b042500000000488d8028efffff"
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "registry_sha256": "155cee5df4bcddae38c3948b17ba17ead1ed02f19f5b93f3b72230eea40a92b1",
+  "lock_sha256": "a86ae55db6c97b9430aad09c78725a76ded49d69bc1ac61ff65f311d12e1ba9b",
+  "codec_sha256": "ca6ab45313741515ee0aaa886991833516bd8f4f5746bff161070f7dd6866097",
+  "dispatch_sha256": "0b5b2d76a515907555965888a83d899667dfde99a19167679af5d3cefc702af9",
+  "records": [
+    {
+      "start": 97515168,
+      "fde": 16675668,
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "builds": [
+        {
+          "unit": "arc_witness-0",
+          "section_index": 5,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+          "fields": [
+            [
+              25,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              25,
+              "d6fed5d2ee7f935c26fed6d2575b89c570ae313af9148e511be095306f5bc4b6"
+            ]
+          ],
+          "control_offset": 25,
+          "control_sha256": "d6fed5d2ee7f935c26fed6d2575b89c570ae313af9148e511be095306f5bc4b6"
+        }
+      ],
+      "sha256": "7fe6862d391a9ed06487ebc3e44b8480e7f89d39917f7b1cb8a55f08e5677e0f",
+      "unlinked_sha256": "82f101ef0966eb3b7e42315ef6142f98c092140080cd9b2dfffcdea399d9a857",
+      "before_raw_equal_bytes": 27,
+      "id": "node115-tracing-log-5cff6a0",
+      "end": 97515198,
+      "status": "new",
+      "offset": 0
+    },
+    {
+      "start": 97515200,
+      "fde": 20800316,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "builds": [
+        {
+          "unit": "tracing-0",
+          "section_index": 3,
+          "symbol": "_ZN3std2io5Write9write_fmt",
+          "fields": [
+            [
+              27,
+              2,
+              "anon.16",
+              105673000,
+              -4
+            ],
+            [
+              36,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+              105772784,
+              -4
+            ],
+            [
+              71,
+              4,
+              "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              97515568,
+              -4
+            ],
+            [
+              86,
+              2,
+              "anon.17",
+              9755982,
+              -4
+            ],
+            [
+              93,
+              2,
+              "anon.19",
+              105673048,
+              -4
+            ],
+            [
+              104,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+              105772728,
+              -4
+            ],
+            [
+              124,
+              4,
+              "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              97515568,
+              -4
+            ],
+            [
+              132,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              138,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              27,
+              "fd32876ada128daa3c593799e2777ef6a06daa1466444743256849425b7c3bc5"
+            ],
+            [
+              36,
+              "3d5109ab01c01a30f39dfaafc48e9cc0e7052b3862f4e54adbcdd6094022271a"
+            ],
+            [
+              71,
+              "39b71b827677a056b6a3a8db236bc2769fd741c59f379be066c40e309053f72e"
+            ],
+            [
+              86,
+              "63862f45117f3cc550911b60f284b715f1bb0db98ce7a3647437bb9cad129e90"
+            ],
+            [
+              93,
+              "0103851ec897496290f106fde7495c104e5d4d0f545fa1f6aab38d8a6807a948"
+            ],
+            [
+              104,
+              "931db801a07ccf6ff440d201cc681995a4f06616ffd3b4ffe3bd0f510f859707"
+            ],
+            [
+              124,
+              "90a7b9136e3bb1e02fa3d3a8363ead44ca6f0aaa28ba6156d21b1b5aa6b3ebe8"
+            ],
+            [
+              132,
+              "d4b66056d62a1c2132d3ab9914ed0c4f4e430fbce6e1f315e25447a4000d4e0c"
+            ],
+            [
+              138,
+              "26b51891d7c70d18b92644a849485922d579845e5f7c39830ad0d98531c20009"
+            ]
+          ],
+          "control_offset": 27,
+          "control_sha256": "fd32876ada128daa3c593799e2777ef6a06daa1466444743256849425b7c3bc5"
+        }
+      ],
+      "sha256": "f385d438a96d5ed59cf0912cc0d8d014957bedfe2ad1262173d42768d3d6f29b",
+      "unlinked_sha256": "de79b101087178ba8a63d0dc76d06a6fbc2289f20fe937b163628c78706d1aed",
+      "before_raw_equal_bytes": 118,
+      "id": "node115-cu-w18-5cff6c0",
+      "length": 142,
+      "status": "upgrade",
+      "offset": 30
+    },
+    {
+      "start": 97515344,
+      "fde": 16675692,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "tracing-0",
+          "section_index": 6,
+          "symbol": "_ZN4core3fmt5Write10write_char",
+          "fields": [
+            [
+              33,
+              4,
+              "_ZN81_$LT$std..io..default_write_fmt..Adapter$LT$T$GT$$u20$as$u20$core..fmt..Write$GT$9write_str",
+              97515792,
+              -4
+            ],
+            [
+              80,
+              4,
+              "_ZN81_$LT$std..io..default_write_fmt..Adapter$LT$T$GT$$u20$as$u20$core..fmt..Write$GT$9write_str",
+              97515792,
+              -4
+            ],
+            [
+              131,
+              4,
+              "_ZN81_$LT$std..io..default_write_fmt..Adapter$LT$T$GT$$u20$as$u20$core..fmt..Write$GT$9write_str",
+              97515792,
+              -4
+            ],
+            [
+              178,
+              4,
+              "_ZN81_$LT$std..io..default_write_fmt..Adapter$LT$T$GT$$u20$as$u20$core..fmt..Write$GT$9write_str",
+              97515792,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              33,
+              "4223d7c5f7ccd0a8b7cd8552248c944f9310062d0f25e1a7843eaa53c80a7164"
+            ],
+            [
+              80,
+              "82b3de26324c8b0483de124426d43d63119e88792e64aa45c4b81424354e9b89"
+            ],
+            [
+              131,
+              "b2963f6ae35cb781093f7a8e123008c36975666d3bb336386109bfe14b6bf008"
+            ],
+            [
+              178,
+              "91f463e54810d9ef5adc7e2217ac2bbdcb00c2bf2502e1245f1dcd42d73a28fe"
+            ]
+          ],
+          "control_offset": 33,
+          "control_sha256": "4223d7c5f7ccd0a8b7cd8552248c944f9310062d0f25e1a7843eaa53c80a7164"
+        }
+      ],
+      "sha256": "17d576a2d6ec5b7d8a9658ab6e5793f9dfe2e5e0bd468b25a04395be89073e51",
+      "unlinked_sha256": "7e3e2bb478f8226b976e5580f001085ee63a544c5eac14c8b20abefd269076fb",
+      "before_raw_equal_bytes": 176,
+      "id": "node115-w4-thinlto-rust-core-5cff750",
+      "length": 184,
+      "status": "upgrade",
+      "offset": 172
+    },
+    {
+      "start": 97515536,
+      "fde": 16675736,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "tracing-0",
+          "section_index": 8,
+          "symbol": "_ZN4core3fmt5Write9write_fmt",
+          "fields": [
+            [
+              9,
+              2,
+              "anon.16",
+              105673000,
+              -4
+            ],
+            [
+              15,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+              105772784,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              9,
+              "649a4cf321a77a28370ffc781e620195f9b521b22fdb5320c6928c47c0b6feb0"
+            ],
+            [
+              15,
+              "07af3e0b0eb3001e859df3224fc7cac30bb49173733c9bda6670ce6225d13623"
+            ]
+          ],
+          "control_offset": 9,
+          "control_sha256": "649a4cf321a77a28370ffc781e620195f9b521b22fdb5320c6928c47c0b6feb0"
+        }
+      ],
+      "sha256": "9c7a99505b862b8bae7b8d40eb0d92ade6f040738b44713892806dab450acc54",
+      "unlinked_sha256": "a517a2847d9b2d37c11f6af80ad29ca9608b3346c110e5c70a4c68c257f13a98",
+      "before_raw_equal_bytes": 13,
+      "id": "node115-tracing-log-5cff810",
+      "end": 97515555,
+      "status": "new",
+      "offset": 356
+    },
+    {
+      "start": 97515776,
+      "fde": 16675756,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "tracing-0",
+          "section_index": 13,
+          "symbol": "_ZN4core3ptr93drop_in_place$LT$std..io..default_write_fmt..Adapter$LT$std..sys..stdio..unix..Stderr$GT$$GT$",
+          "fields": [
+            [
+              9,
+              4,
+              "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              97515568,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              9,
+              "f4bd7cd5ce453357b89927e2c2ed43ff305ec37ed8c1efa7d89bb9bf143042aa"
+            ]
+          ],
+          "control_offset": 9,
+          "control_sha256": "f4bd7cd5ce453357b89927e2c2ed43ff305ec37ed8c1efa7d89bb9bf143042aa"
+        }
+      ],
+      "sha256": "c6f538be687c2145033b2f753bceccf86861928ca0064dbbbabc06cb306ab656",
+      "unlinked_sha256": "33205981d207c3ee472bf7bae3e75d7a147ed1cf6a4682c5fd6755f6c398c2f5",
+      "before_raw_equal_bytes": 10,
+      "id": "node115-tracing-log-5cff900",
+      "end": 97515790,
+      "status": "new",
+      "offset": 375
+    },
+    {
+      "start": 97515792,
+      "fde": 20800448,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "tracing-0",
+          "section_index": 20,
+          "symbol": "_ZN81_$LT$std..io..default_write_fmt..Adapter$LT$T$GT$$u20$as$u20$core..fmt..Write$GT$9write_str",
+          "fields": [
+            [
+              28,
+              9,
+              "write",
+              105775040,
+              -4
+            ],
+            [
+              35,
+              2,
+              "anon.21",
+              105673072,
+              -4
+            ],
+            [
+              42,
+              9,
+              "__errno_location",
+              105775048,
+              -4
+            ],
+            [
+              116,
+              4,
+              "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              97515568,
+              -4
+            ],
+            [
+              142,
+              4,
+              "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+              97515568,
+              -4
+            ],
+            [
+              170,
+              2,
+              "anon.22",
+              105673096,
+              -4
+            ],
+            [
+              185,
+              9,
+              "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+              105772400,
+              -4
+            ],
+            [
+              197,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              28,
+              "aeb5ec738cd0b6bb63a898ca71bd2e880993ca40924b82046322eae6e3d6f705"
+            ],
+            [
+              35,
+              "4b8404915979fb4b03828bbf82995c4929bbf9d8d1f5c1d682ef953011bd5d1d"
+            ],
+            [
+              42,
+              "6b096f1d0d289cee8f593b25047b3cc9b0c28f3991bf7ab8b3b7ecb2119e5f1a"
+            ],
+            [
+              116,
+              "cdc0acb8112e691a2ae867b9160a38f7044236702430cec6369364ab93a1857a"
+            ],
+            [
+              142,
+              "56d7960c468ccbd6ab0efee270937036ed814d27b2c8cdc1479e586ad1ee36ea"
+            ],
+            [
+              170,
+              "fd588469f606b75195a2991a0f3a2d474aa38f1fefdecf10ec25db9a6a0f8071"
+            ],
+            [
+              185,
+              "059eb3200f0a5d66be6f0094658992770543c011c43ddd6bc32e1c00cc5b1a82"
+            ],
+            [
+              197,
+              "382f3972bc160ba98667fc052b61dbf64ee9cffe6c14756822c0ff8035518e62"
+            ]
+          ],
+          "control_offset": 28,
+          "control_sha256": "aeb5ec738cd0b6bb63a898ca71bd2e880993ca40924b82046322eae6e3d6f705"
+        }
+      ],
+      "sha256": "a7851de253af4f4e3d6481f16fea762dd5b0f1209e6c687afa1f1fa47042b2c2",
+      "unlinked_sha256": "44c19b38ea2ae2585fe85bbcb3aaa4607ffb554412a020291db79aae71f5655f",
+      "before_raw_equal_bytes": 175,
+      "id": "node115-rust-tls-rt-rust-std-5cff910",
+      "length": 201,
+      "status": "upgrade",
+      "offset": 389
+    },
+    {
+      "start": 97516000,
+      "fde": 16675776,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "tracing-1",
+          "section_index": 3,
+          "symbol": "_RNvXNvNtNtCsjrHSEGnQ3l9_3std3sys12thread_local20abort_on_dtor_unwindNtB2_15DtorUnwindGuardNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop",
+          "fields": [
+            [
+              4,
+              2,
+              ".rodata..Lanon.0",
+              9756096,
+              -4
+            ],
+            [
+              19,
+              4,
+              "_ZN3std2io5Write9write_fmt",
+              97515200,
+              -4
+            ],
+            [
+              27,
+              4,
+              ".text._ZN4core3ptr81drop_in_place$LT$core..result..Result$LT$$LP$$RP$$C$std..io..error..Error$GT$$GT$",
+              97516768,
+              -4
+            ],
+            [
+              33,
+              9,
+              "_RNvNtCsjrHSEGnQ3l9_3std7process5abort",
+              105775848,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              4,
+              "54f13142bb7d508b5a40b5c0e619e908f4d62cb0fb506413b74dd48c096dd5fe"
+            ],
+            [
+              19,
+              "d4753f64f8e8822d516cb5d6784ad7ecc03e019f94f35f06eacaf640366bbe9c"
+            ],
+            [
+              27,
+              "0d06c0ebc4da43610a11aebaccc66aad40bcae90594370a6f917395bbe6c9772"
+            ],
+            [
+              33,
+              "72505d6a75a27b4c24e0f85ed7f6cf86dc7116793443ab3f17f58596b69eb0e7"
+            ]
+          ],
+          "control_offset": 4,
+          "control_sha256": "54f13142bb7d508b5a40b5c0e619e908f4d62cb0fb506413b74dd48c096dd5fe"
+        }
+      ],
+      "sha256": "4ae9267773fa7ea9c438a3f51d89c03346be21d7b06d9631fe95f9f675686fa0",
+      "unlinked_sha256": "8ae07aaae5c13b603e2ea8e09818c0f41f423f037619cd104337e98f333d7280",
+      "before_raw_equal_bytes": 24,
+      "id": "node115-tracing-log-5cff9e0",
+      "end": 97516037,
+      "status": "new",
+      "offset": 590
+    },
+    {
+      "start": 97516048,
+      "fde": 20800532,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "builds": [
+        {
+          "unit": "tracing-1",
+          "section_index": 5,
+          "symbol": "_ZN12tracing_core10dispatcher11get_default",
+          "fields": [
+            [
+              25,
+              9,
+              "_ZN12tracing_core10dispatcher12SCOPED_COUNT",
+              105827472,
+              -4
+            ],
+            [
+              106,
+              9,
+              "_ZN12tracing_core10dispatcher13NO_SUBSCRIBER",
+              105827480,
+              -4
+            ],
+            [
+              118,
+              9,
+              "_ZN95_$LT$tracing_core..subscriber..NoSubscriber$u20$as$u20$tracing_core..subscriber..Subscriber$GT$8new_span",
+              105827488,
+              -4
+            ],
+            [
+              136,
+              2,
+              "anon.2",
+              105673288,
+              -4
+            ],
+            [
+              152,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              191,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              202,
+              9,
+              "_ZN12tracing_core10dispatcher13NO_SUBSCRIBER",
+              105827480,
+              -4
+            ],
+            [
+              217,
+              2,
+              "anon.2",
+              105673288,
+              -4
+            ],
+            [
+              306,
+              2,
+              ".text._ZN3std3sys12thread_local6native5eager7destroy",
+              97516704,
+              -4
+            ],
+            [
+              315,
+              9,
+              "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+              105776400,
+              -4
+            ],
+            [
+              377,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              393,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              427,
+              9,
+              "_ZN12tracing_core10dispatcher13NO_SUBSCRIBER",
+              105827480,
+              -4
+            ],
+            [
+              439,
+              9,
+              "_ZN95_$LT$tracing_core..subscriber..NoSubscriber$u20$as$u20$tracing_core..subscriber..Subscriber$GT$8new_span",
+              105827488,
+              -4
+            ],
+            [
+              446,
+              2,
+              "anon.2",
+              105673288,
+              -4
+            ],
+            [
+              466,
+              9,
+              "_ZN12tracing_core10dispatcher4NONE",
+              105827512,
+              -4
+            ],
+            [
+              609,
+              2,
+              ".data.rel.ro..Lanon.2",
+              105673120,
+              -4
+            ],
+            [
+              615,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed",
+              105779344,
+              -4
+            ],
+            [
+              633,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              646,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              25,
+              "13d28ad0ebda282708e62fe63afc45c5f6c565cba7c6d3bf08af71cebd136755"
+            ],
+            [
+              106,
+              "833b02c444912096bfec1626311a2ad733b22e7bc4c458e57ae160809e525ec5"
+            ],
+            [
+              118,
+              "eeb49abb976aedab6267f91b47dceeaf57caf2e47d7c82490ef3a0273a7c577e"
+            ],
+            [
+              136,
+              "219cfffe29f369192c44ed1e7986adcdf6d1e286c6b95e4a5fbb9e5908f41e03"
+            ],
+            [
+              152,
+              "6a76053de8cbb1fcb8a65166b105d6d502c89b2bdaaa60541db74a81ebf8c746"
+            ],
+            [
+              191,
+              "827455f888fa7859c4d2a0f218b697c31eb7695e5cae002ed10ca5232410dbfd"
+            ],
+            [
+              202,
+              "4600c02484f114f74609a97b43078af678d88531454f7154fdc896f595de38a8"
+            ],
+            [
+              217,
+              "569956b46ba317e04a8183986ca5709c43af627e6dcefd8a38199e41b868fc9a"
+            ],
+            [
+              306,
+              "da53ad73a958394fe86224066c281e5db4eb385dc116e655646b9387b379107b"
+            ],
+            [
+              315,
+              "586bbc1be295f6aa03ff44da7e747bf1ef0a1e8bec19e635308d8137e1a1fce6"
+            ],
+            [
+              377,
+              "4bdb1bd1207414afca0452844ea69f78d5aa762fa35a09689e5e85553bb74ab0"
+            ],
+            [
+              393,
+              "1c44cc0668c8d5a1a3248452743a9a5287dc974c3203f6bc2a736bf109629c56"
+            ],
+            [
+              427,
+              "f0b4b092296d5b245b196eb0a4e98c899c83081cc4ddc9908ae811d661869320"
+            ],
+            [
+              439,
+              "373fc6d3eef9e51ff250be16e2bac4676b2c25da1d4c9ecf7d5d6c26e9e71c10"
+            ],
+            [
+              446,
+              "807ce97eb7bec29d6b9603103d9cbe2793b7ee7515f91be49233a5cb2312343c"
+            ],
+            [
+              466,
+              "107826fb712e5f2ecbbab6a17ffe394c88abdccc8399985a62a23910b4a4f1d7"
+            ],
+            [
+              609,
+              "52e4b4c8fe6127a5f5cce9a02e69c0e563c5965c5db6ece3c39d53ebf82403fe"
+            ],
+            [
+              615,
+              "2e7ca548ddf18aedb52a4836e329bf546be32704329abf7fb7099b99c7b387cc"
+            ],
+            [
+              633,
+              "4270ae7571926a1e92f0b0e9773edf9acb1b69b8a85a5ec6c96ec62e1a49ae26"
+            ],
+            [
+              646,
+              "081a890693edf09ef8e8ea827502459e49f274e89e50f980674a7f216be1e90f"
+            ],
+            [
+              37,
+              "066ffb125ba7211ce1b6ba18253d7c919280a79d967005f18de0e0ebce4653a9"
+            ]
+          ],
+          "control_offset": 25,
+          "control_sha256": "13d28ad0ebda282708e62fe63afc45c5f6c565cba7c6d3bf08af71cebd136755",
+          "paired_fields": [
+            [
+              41,
+              19,
+              "_ZN12tracing_core10dispatcher13CURRENT_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL",
+              -4
+            ],
+            [
+              49,
+              4,
+              "__tls_get_addr",
+              -4
+            ]
+          ],
+          "tls_relaxation": true
+        }
+      ],
+      "sha256": "70166f31583077a02a6f5917fa932e605c7625cafba7de5fe9a84aa899157680",
+      "unlinked_sha256": "5798318ffcff6409451dcd17ffb590eca899d75b147ef0338d100317b7fc9d14",
+      "before_raw_equal_bytes": 579,
+      "id": "node115-tracing-log-5cffa10",
+      "end": 97516698,
+      "status": "new",
+      "offset": 627
+    },
+    {
+      "start": 97516704,
+      "fde": 20800604,
+      "component": "foundation",
+      "dependency": "rust-std",
+      "builds": [
+        {
+          "unit": "tracing-1",
+          "section_index": 11,
+          "symbol": "_ZN3std3sys12thread_local6native5eager7destroy",
+          "fields": [
+            [
+              36,
+              9,
+              "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+              105773136,
+              -4
+            ],
+            [
+              43,
+              4,
+              ".text.unlikely._RNvXNvNtNtCsjrHSEGnQ3l9_3std3sys12thread_local20abort_on_dtor_unwindNtB2_15DtorUnwindGuardNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop",
+              97516000,
+              -4
+            ],
+            [
+              51,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+              105772224,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              36,
+              "912d10e499a5a8a133bba086704581611f1463cb60d6e2cd3a85f414550fbd6b"
+            ],
+            [
+              43,
+              "536d85d3b793b5862632b8b0ab0f91101fa9c57f95ee2f03993186c2d924e222"
+            ],
+            [
+              51,
+              "ac7d5301fe79cf10b6a8b3432bf23bf5ab784bd3e68437ae1829b6ab44c17765"
+            ]
+          ],
+          "control_offset": 36,
+          "control_sha256": "912d10e499a5a8a133bba086704581611f1463cb60d6e2cd3a85f414550fbd6b"
+        }
+      ],
+      "sha256": "f4443699b6b9da204a28833333e7f593b1a03dcad3534a24473ba2024c252a6a",
+      "unlinked_sha256": "d43406c5be3e6de51c4e5d9a54cf95810ba59078f936512630176a7fc1cc127d",
+      "before_raw_equal_bytes": 45,
+      "id": "node115-tracing-log-5cffca0",
+      "end": 97516759,
+      "status": "new",
+      "offset": 1277
+    },
+    {
+      "start": 97516768,
+      "fde": 20800636,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "tracing-1",
+          "section_index": 14,
+          "symbol": "_ZN4core3ptr81drop_in_place$LT$core..result..Result$LT$$LP$$RP$$C$std..io..error..Error$GT$$GT$",
+          "fields": [
+            [
+              109,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              136,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              183,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              199,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              207,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              109,
+              "8f9f52971a4203945f9598145d005febe39cf8d86655d3b04ee0aee2f4f7f839"
+            ],
+            [
+              136,
+              "c89523abd8e8ec8f994673844aeac5092465da97f18a303a5b2aa358082e8b92"
+            ],
+            [
+              183,
+              "97effe18ca0c3a0dd10bfe9c85a67f2361c75e7dab1abd3a2e0ff41e008258fa"
+            ],
+            [
+              199,
+              "f5d786c78415ad6bea3099185a4c75f536d7ccd4619108d197da75ddfa8b1b0f"
+            ],
+            [
+              207,
+              "26f58aa687363e63cc046e9e12188d03a96e82fc56111db2d401468222b6b22e"
+            ]
+          ],
+          "control_offset": 109,
+          "control_sha256": "8f9f52971a4203945f9598145d005febe39cf8d86655d3b04ee0aee2f4f7f839"
+        }
+      ],
+      "sha256": "c54abfda20a79f8ad1755769c5be9554e2bfebaf39179d652266b2ef96b40a5a",
+      "unlinked_sha256": "40bd89e712056005e9abdeb5c8439d1c02b696833dce1186070a40a5f391771e",
+      "before_raw_equal_bytes": 196,
+      "id": "node115-tracing-log-5cffce0",
+      "end": 97516979,
+      "status": "new",
+      "offset": 1332
+    },
+    {
+      "start": 97516992,
+      "fde": 20800720,
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "builds": [
+        {
+          "unit": "tracing-1",
+          "section_index": 17,
+          "symbol": "_ZN7tracing15__macro_support12__is_enabled",
+          "fields": [
+            [
+              26,
+              9,
+              "_ZN12tracing_core10dispatcher12SCOPED_COUNT",
+              105827472,
+              -4
+            ],
+            [
+              78,
+              2,
+              ".text._ZN3std3sys12thread_local6native5eager7destroy",
+              97516704,
+              -4
+            ],
+            [
+              87,
+              9,
+              "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+              105776400,
+              -4
+            ],
+            [
+              153,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              173,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              185,
+              9,
+              "_ZN12tracing_core10dispatcher13NO_SUBSCRIBER",
+              105827480,
+              -4
+            ],
+            [
+              200,
+              4,
+              "_ZN95_$LT$tracing_core..subscriber..NoSubscriber$u20$as$u20$tracing_core..subscriber..Subscriber$GT$7enabled",
+              97519392,
+              -4
+            ],
+            [
+              207,
+              9,
+              "_ZN12tracing_core10dispatcher11GLOBAL_INIT",
+              105827496,
+              -4
+            ],
+            [
+              221,
+              9,
+              "_ZN12tracing_core10dispatcher15GLOBAL_DISPATCH",
+              105827504,
+              -4
+            ],
+            [
+              232,
+              9,
+              "_ZN12tracing_core10dispatcher13NO_SUBSCRIBER",
+              105827480,
+              -4
+            ],
+            [
+              247,
+              2,
+              "anon.2",
+              105673288,
+              -4
+            ],
+            [
+              309,
+              9,
+              "_ZN12tracing_core10dispatcher4NONE",
+              105827512,
+              -4
+            ],
+            [
+              372,
+              2,
+              ".data.rel.ro..Lanon.2",
+              105673120,
+              -4
+            ],
+            [
+              378,
+              9,
+              "_RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed",
+              105779344,
+              -4
+            ],
+            [
+              396,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ],
+            [
+              409,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              26,
+              "d7ee5b1544ca657ed1915d5c792c3c33b7fa305bd5ad2e6585c188d7c4c47e72"
+            ],
+            [
+              78,
+              "d26fc6779e32bcf3729191814bd108477f183d3e4c6961ad12ce02399707bbed"
+            ],
+            [
+              87,
+              "2024cec5408686d0593707691b14fe20af6166af4a9263b1c5c7b0348944bfb8"
+            ],
+            [
+              153,
+              "6fa8f2a785592a6be9eca7b0c73597c0ccd30634761a869182e4a96a1b580ed3"
+            ],
+            [
+              173,
+              "503d6fffee42f0442a08d70e31941dcb681e5fde830a7c83cd058bb4505897fe"
+            ],
+            [
+              185,
+              "da3f0d4ebd72a417f4daa90d689cc09e32e77e81cbfb2bba02a3c10225938d1f"
+            ],
+            [
+              200,
+              "2b80315661da77c37066b443e0fe1d1e17e981f7bf32a5b52c75b0c7a11d1ca1"
+            ],
+            [
+              207,
+              "c4f2c080f2d0d7f5550bbd9977e2b13602ea3408a461e2efb376d35f9c83c855"
+            ],
+            [
+              221,
+              "54392a81ac85faaa5469040d8283173a3942ef56927abe11dde831696fa9c55a"
+            ],
+            [
+              232,
+              "0a4b152291569a33c0e3f95c55caa04fcd41044a3b7716fd3354ff8d20d04838"
+            ],
+            [
+              247,
+              "d509c3cbaeeaedc79e12b8834aa0e91dbadb2b6147b76a36edf65cfdda2dfee9"
+            ],
+            [
+              309,
+              "40dd5073e7ddd658d4a7afb406e3c9e2534428693221fc568a62293f426c8993"
+            ],
+            [
+              372,
+              "e5c776498b68705f5a596066c52d2ce8c4c2e7626f49c0d48cb2b6db2e7aa1b9"
+            ],
+            [
+              378,
+              "484b3a13c2b5267c186c6bdaccfbc909d101b25ed53a6d0b3bd90bc49ca119a3"
+            ],
+            [
+              396,
+              "ed3a05eb0a445374201c3bad65b60ef33d438e375a99ad3ef21691377f6127ed"
+            ],
+            [
+              409,
+              "c7392b100899b7a9dd54be3e7cbda6515a3e98ac2b58f1a86c93cb9d8340aa28"
+            ],
+            [
+              42,
+              "e7468268b09a6ccd7145f44d3db61b5bbb3f6c2c17c0f76a4f5e52695fde218d"
+            ]
+          ],
+          "control_offset": 26,
+          "control_sha256": "d7ee5b1544ca657ed1915d5c792c3c33b7fa305bd5ad2e6585c188d7c4c47e72",
+          "paired_fields": [
+            [
+              46,
+              19,
+              "_ZN12tracing_core10dispatcher13CURRENT_STATE29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL",
+              -4
+            ],
+            [
+              54,
+              4,
+              "__tls_get_addr",
+              -4
+            ]
+          ],
+          "tls_relaxation": true
+        }
+      ],
+      "sha256": "8a2d4f5a197e9ac381dcc614db5ec965dcb7045aa1d4d48e55b0212b94991bf7",
+      "unlinked_sha256": "121d9a86965a8bc84237f2b0dd18c20abe574d3b2fc09d050ec1ca506ba11b28",
+      "before_raw_equal_bytes": 354,
+      "id": "node115-tracing-log-5cffdc0",
+      "end": 97517405,
+      "status": "new",
+      "offset": 1543
+    }
+  ],
+  "previously_covered": [
+    {
+      "start": 97515568,
+      "fde": 20800364,
+      "component": "foundation",
+      "dependency": "rust-core",
+      "builds": [
+        {
+          "unit": "tracing-0",
+          "section_index": 10,
+          "symbol": "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$",
+          "fields": [
+            [
+              104,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              131,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              178,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              194,
+              9,
+              "_rjem_sdallocx",
+              105772192,
+              -4
+            ],
+            [
+              202,
+              4,
+              "_Unwind_Resume",
+              104794704,
+              -4
+            ]
+          ],
+          "controls": [
+            [
+              104,
+              "ccda1cc76fac239320e79da83e31c38e25a7c59b2fba4dc747a567091b746942"
+            ],
+            [
+              131,
+              "ff29dcfb019832dcf7af6596296010036a25f08108d3af258625e24d8f72c467"
+            ],
+            [
+              178,
+              "bb2ee9f846e60cd97a45b8a0daa21bcbe84802010bc61e01e0b27ad8b6cc0211"
+            ],
+            [
+              194,
+              "41811abae3b556321a123e8bc3ee17454be3672b249243eee9bd22a69198a3a3"
+            ],
+            [
+              202,
+              "17bf1468309afe2992d0452b17fe954ad011f5824a4eededdda28258829d143f"
+            ]
+          ],
+          "control_offset": 104,
+          "control_sha256": "ccda1cc76fac239320e79da83e31c38e25a7c59b2fba4dc747a567091b746942"
+        }
+      ],
+      "sha256": "f89ba1f163abb56dab6cb6cf11d5086e19e2320e8d78e9d4ac0de4f08337a3ce",
+      "unlinked_sha256": "6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f",
+      "before_raw_equal_bytes": 191,
+      "id": "node115-w20-unattributed-b-5cff830",
+      "length": 206
+    }
+  ],
+  "code_sha256": "dfc011eae6571dbac5ad3906f07a0b641fdfa04a4c1c45f94f8692df41a7dc06",
+  "code_bytes": 1956,
+  "text_layout": {
+    "first": 97515168,
+    "stop": 97517408,
+    "bytes": 2240,
+    "padding": 78,
+    "methods": 12,
+    "sha256": "cf45786cd1d429161ab8a713a6dd8749abd415fa92bce876057268dc535d34a1"
+  },
+  "combined": {
+    "first": 97513184,
+    "stop": 97519264,
+    "bytes": 6080,
+    "sha256": "6e8359f410fe444bc6639d0687176f83c683d2087253d652b1f4b482617540d3",
+    "methods": 31,
+    "padding": 217
+  }
+}

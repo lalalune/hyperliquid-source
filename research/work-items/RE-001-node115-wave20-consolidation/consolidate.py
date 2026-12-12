@@ -148,7 +148,7 @@ def apply_placements(merged, evidence):
     for name, count, size in (('alloc-drop', 1356, 271954), ('alloc-panic', 415, 70236),
                               ('num-fmt', 137, 50066), ('mono', 509, 360139),
                               ('deque', 33, 3812), ('enum', 80, 12736),
-                              ('location-order', 12, 53569)):
+                              ('location-order', 12, 53569), ('rmp-encode', 33, 35228)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -172,20 +172,31 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-location-order-link/'
         kind = 'Rust unwrap location placement'
         basis = 'Ordered source location references in disjoint callers predict the data addresses.'
+    if name == 'rmp-encode':
+        packet = 'research/work-items/RE-002-node115-rmp-encode-link/'
+        kind = 'Rust rmp 0.8.14 encoding'
+        basis = 'Compiler field roles and separate helper references place the encoder calls.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
-    assert sha(code) == doc['linked_sha256'] and len(code) == expected_bytes
+    if name == 'rmp-encode':
+        # The mixed encoder archive also contains pre-Wave-20 and new FDEs.
+        assert sha(code) == 'a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3'
+    else:
+        assert sha(code) == doc['linked_sha256']
+    assert len(code) == expected_bytes
     evidence.update({report: sha(raw), archive: sha(code)})
     by_id = {w['id']: w for w in merged}
     seen = set()
     for rec in doc['records']:
         uid = rec['id']
         assert uid not in seen
-        if name == 'location-order' and not uid.startswith(W20_PREFIX):
+        if name in ('location-order', 'rmp-encode') and not uid.startswith(W20_PREFIX):
             continue
-        if name in ('mono', 'deque', 'location-order'):
+        if name == 'rmp-encode':
+            assert uid.startswith('node115-w20-rmp-serde-a-')
+        elif name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name == 'enum':
             assert uid.startswith('node115-w20-unattributed-b-')
@@ -193,17 +204,25 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
-        assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
-        assert w['source']['body_sha256'] == rec['source_sha256'] != w['target_body_sha256']
+        if name == 'rmp-encode':
+            assert w['dependency'] == 'vendored-crates' and w['label'].startswith('rmp (0.8.14) ')
+            assert rec['control_mismatches'] > 0
+            original = rec['unlinked_sha256']
+        else:
+            assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
+            assert rec['wrong_binding_mismatches'] > 0
+            original = rec['source_sha256']
+        assert w['source']['body_sha256'] == original != w['target_body_sha256']
         offset, size = rec['offset'], rec['length']
         assert size == w['end'] - w['start'] and 0 <= offset <= len(code) - size
         assert sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']
-        assert rec['wrong_binding_mismatches'] > 0
         w['prior_candidate'] = {k: w[k] for k in ('source', 'relocations', 'evidence', 'source_kind', 'boundary_basis')}
         w.update(source=dict(path=archive, encoding='binary', offset=offset, length=size,
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
+    if name == 'rmp-encode':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 19163
     if name == 'location-order':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 8893
 
