@@ -93,3 +93,11 @@ comparison. Each affected row retains the original source, evidence and
 relocation pointers. The original and linked hashes, dependency, size, target
 digest, archive bounds and wrong-binding result must agree. No ID, extent,
 skip decision or first-party attribution changes.
+
+The same equality check requires replaying the
+[deque and vector](../RE-002-node115-wave20-deque-link/) and
+[enum drop](../RE-002-node115-wave20-enum-link/) placements.
+Their 113 additional callers bring the total to 2,530 functions and
+768,943 bytes. The 36 failed enum predictions, all search-only cases
+and the helper specialization differences remain in the two packets.
+Only the independently placed callers contribute to the count.

@@ -146,7 +146,8 @@ def serialize(registry):
 def apply_placements(merged, evidence):
     """Reproduce source placements after the original priority merge."""
     for name, count, size in (('alloc-drop', 1356, 271954), ('alloc-panic', 415, 70236),
-                              ('num-fmt', 137, 50066), ('mono', 509, 360139)):
+                              ('num-fmt', 137, 50066), ('mono', 509, 360139),
+                              ('deque', 33, 3812), ('enum', 80, 12736)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -160,6 +161,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'mono':
         kind = 'Rust sysroot monomorphizations'
         basis = 'Named symbols or matching independent witnesses resolve the source locations.'
+    if name == 'deque':
+        kind = 'Rust RawVec and VecDeque'
+        basis = 'Separate allocator bindings identify the helper for each caller.'
+    if name == 'enum':
+        kind = 'Rust enum destructor'
+        basis = 'Disjoint callers identify the iterator helper family. Concrete generic identity is unresolved.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
@@ -171,8 +178,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     for rec in doc['records']:
         uid = rec['id']
         assert uid not in seen
-        if name == 'mono':
+        if name in ('mono', 'deque'):
             assert uid.startswith('node115-w20-sysroot-mono-')
+        elif name == 'enum':
+            assert uid.startswith('node115-w20-unattributed-b-')
         else:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)

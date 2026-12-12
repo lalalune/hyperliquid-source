@@ -1,0 +1,73 @@
+   Compiling find-msvc-tools v0.1.16
+   Compiling shlex v2.0.1
+   Compiling proc-macro2 v1.0.107
+   Compiling vcpkg v0.2.15
+   Compiling libc v0.2.191
+   Compiling pkg-config v0.3.34
+   Compiling cc v1.12.0
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling foreign-types-shared v0.1.1
+   Compiling openssl v0.10.73
+   Compiling foreign-types v0.3.2
+   Compiling native-tls v0.2.14
+   Compiling bitflags v2.13.2
+   Compiling cfg-if v1.0.5
+   Compiling syn v2.0.119
+   Compiling once_cell v1.21.4
+   Compiling openssl-probe v0.1.6
+   Compiling log v0.4.28
+   Compiling openssl-sys v0.9.118
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling openssl-macros v0.1.1
+error[E0308]: mismatched types
+    --> <CARGO_HOME>/registry/src/index.crates.io-1949cf8c6b5b557f/openssl-0.10.73/src/x509/mod.rs:1331:37
+     |
+1331 |             Asn1StringRef::from_ptr(data)
+     |             ----------------------- ^^^^ types differ in mutability
+     |             |
+     |             arguments to this function are incorrect
+     |
+     = note: expected raw pointer `*mut ASN1_STRING`
+                found raw pointer `*const ASN1_STRING`
+note: associated function defined here
+    --> <CARGO_HOME>/registry/src/index.crates.io-1949cf8c6b5b557f/foreign-types-shared-0.1.1/src/lib.rs:36:15
+     |
+  36 |     unsafe fn from_ptr<'a>(ptr: *mut Self::CType) -> &'a Self {
+     |               ^^^^^^^^
+
+error[E0308]: mismatched types
+    --> <CARGO_HOME>/registry/src/index.crates.io-1949cf8c6b5b557f/openssl-0.10.73/src/x509/mod.rs:1341:37
+     |
+1341 |             Asn1ObjectRef::from_ptr(object)
+     |             ----------------------- ^^^^^^ types differ in mutability
+     |             |
+     |             arguments to this function are incorrect
+     |
+     = note: expected raw pointer `*mut ASN1_OBJECT`
+                found raw pointer `*const ASN1_OBJECT`
+note: associated function defined here
+    --> <CARGO_HOME>/registry/src/index.crates.io-1949cf8c6b5b557f/foreign-types-shared-0.1.1/src/lib.rs:36:15
+     |
+  36 |     unsafe fn from_ptr<'a>(ptr: *mut Self::CType) -> &'a Self {
+     |               ^^^^^^^^
+
+error[E0308]: mismatched types
+    --> <CARGO_HOME>/registry/src/index.crates.io-1949cf8c6b5b557f/openssl-0.10.73/src/x509/mod.rs:1881:35
+     |
+1881 |             X509NameRef::from_ptr(name)
+     |             --------------------- ^^^^ types differ in mutability
+     |             |
+     |             arguments to this function are incorrect
+     |
+     = note: expected raw pointer `*mut X509_NAME`
+                found raw pointer `*const X509_NAME`
+note: associated function defined here
+    --> <CARGO_HOME>/registry/src/index.crates.io-1949cf8c6b5b557f/foreign-types-shared-0.1.1/src/lib.rs:36:15
+     |
+  36 |     unsafe fn from_ptr<'a>(ptr: *mut Self::CType) -> &'a Self {
+     |               ^^^^^^^^
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `openssl` (lib) due to 3 previous errors
+warning: build failed, waiting for other jobs to finish...
