@@ -94,7 +94,9 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     flag = _need(elt, FLAG_FIELD)
     if flag & 0xFF != 0:
         return 0
-    p78 = _need(elt, P78_FIELD)
+    # cmpq $0x0,0x78(%rsi) at 0x5f771c0: p78 is a qword, so only
+    # its low 64 bits decide whether the attempt arm runs.
+    p78 = _need(elt, P78_FIELD) & MASK64
     if p78 != 0:
         return 0
     status, result = oracle(obj, elt)
@@ -112,5 +114,7 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     if result is None:
         return 0
     for src, dst in COPY_FIELDS:
-        elt[dst] = _need(result, src)
+        # Each copy is a qword mov (0x5f7722b..0x5f77260), so the
+        # stored value is the source's low 64 bits.
+        elt[dst] = _need(result, src) & MASK64
     return 1
