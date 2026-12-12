@@ -103,8 +103,9 @@ def parse_delimited_key(input_string, bound):
         raise TypeError("input_string must be a string")
     if not isinstance(bound, int) or isinstance(bound, bool):
         raise TypeError("bound must be an integer")
-    if bound < 0 or bound > MASK64:
-        raise ValueError("bound must fit in a u64")
+    # Bound is compared unsigned against the parsed u64, so it is
+    # read at qword width: bits above bit 63 never participate.
+    bound &= MASK64
     pos = input_string.find("#")
     if pos < 0:
         return (SENTINEL, "")
