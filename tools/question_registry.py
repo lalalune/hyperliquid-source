@@ -138,6 +138,29 @@ def load_questions(root=ROOT):
     return questions
 
 
+DECISION_STATES = {"APPROVED", "CHANGES_REQUESTED", "DISMISSED"}
+
+
+def current_review_states(reviews, head_sha):
+    """Latest decision state per reviewer on the current head.
+
+    Only APPROVED / CHANGES_REQUESTED / DISMISSED decide a reviewer's
+    standing: a later COMMENTED or PENDING review must not erase an
+    approval or a changes-requested decision, matching how GitHub
+    itself keeps the decision. Reviews arrive in chronological order,
+    so on equal submitted_at timestamps the later entry wins.
+    """
+    latest_by_reviewer = {}
+    for review in reviews:
+        if review.get("commit_id") != head_sha or review.get("state") not in DECISION_STATES:
+            continue
+        login = review.get("user", {}).get("login")
+        if login and (login not in latest_by_reviewer or
+                      review.get("submitted_at", "") >= latest_by_reviewer[login].get("submitted_at", "")):
+            latest_by_reviewer[login] = review
+    return {review.get("state") for review in latest_by_reviewer.values()}
+
+
 def refresh_ownership(root=ROOT):
     questions = load_questions(root)
     # The questions are the authority for which issues carry ownership context.
@@ -180,14 +203,7 @@ def refresh_ownership(root=ROOT):
             if len(batch) < 100:
                 break
             page += 1
-        latest_by_reviewer = {}
-        for review in reviews:
-            if review.get("commit_id") == pull["head"]["sha"]:
-                login = review.get("user", {}).get("login")
-                if login and (login not in latest_by_reviewer or
-                              review.get("submitted_at", "") > latest_by_reviewer[login].get("submitted_at", "")):
-                    latest_by_reviewer[login] = review
-        current_states = {review.get("state") for review in latest_by_reviewer.values()}
+        current_states = current_review_states(reviews, pull["head"]["sha"])
         requested_raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}/requested_reviewers"], text=True)
         requested = json.loads(requested_raw).get("users", [])
         if pull.get("merged_at"):
