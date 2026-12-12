@@ -81,12 +81,15 @@ def group_sum(obj, callee):
         count &= MASK64
         for j in range(count):
             field10 = obj["field10"]
+            # The address arguments are lea results in qword
+            # registers, so they wrap modulo 2**64 like the total,
+            # the descriptor count and the running sum already do.
             result = (result + callee(
                 field10["field8c0"],
-                obj["addr"] + 0x1040,
-                field10["addr"] + 0x40,
+                (obj["addr"] + 0x1040) & MASK64,
+                (field10["addr"] + 0x40) & MASK64,
                 items[j]["field28"],
-                obj["addr"] + 0x1118,
+                (obj["addr"] + 0x1118) & MASK64,
             )) & MASK64
     return result
 
