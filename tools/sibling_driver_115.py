@@ -86,11 +86,10 @@ def lazy_init(arg, callback):
     or its +0x20 qword is nonzero, then sets the flag to 1 whether
     or not the callback ran.
     """
-    flag = _flag_byte(arg["flag"], "lazy flag")
     inner = arg["inner"]
     if inner is None:
         return
-    if flag != 0:
+    if _flag_byte(arg["flag"], "lazy flag") != 0:
         return
     if inner["first"] is not None or inner["field20"] & MASK64 != 0:
         callback(inner, arg["cb_arg"])
@@ -110,8 +109,6 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     incremented counter equals 1; refresh; conditional clear of the
     byte at outer + 0x01 iff it is exactly 1.
     """
-    _flag_byte(outer["flag"], "outer flag")
-    _flag_byte(outer["first_flag"], "first-run byte")
     prepare(outer, collection, predicate_arg)
     inner = outer["inner"]
     wrapper_fn(inner, collection, predicate_arg)
@@ -120,6 +117,7 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
         dispatch(dispatch_object)
     lazy_init(collection["lazy"], callback)
     outer["counter"] = (outer["counter"] + 1) & MASK32
+    # 0x5f14168 only stores +0. The +1 byte is tested after refresh.
     if outer["counter"] == 1:
         outer["first_flag"] = 1
     refresh(outer)

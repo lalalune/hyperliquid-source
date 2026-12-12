@@ -23,6 +23,12 @@ def make_holder(flag10=0, inner=None, cb_arg=30):
     return {"inner": inner, "cb_arg": cb_arg, "flag10": flag10}
 
 
+def test_null_inner_skips_flag_and_argument_reads():
+    holder = {"inner": None}
+    lazy_init(holder)
+    assert holder == {"inner": None}
+
+
 def test_inner_none_returns_flag_untouched():
     holder = make_holder(flag10=0)
     holder["inner"] = None

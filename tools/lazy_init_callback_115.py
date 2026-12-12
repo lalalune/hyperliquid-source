@@ -56,11 +56,10 @@ def lazy_init(holder):
     [inner] == 0 and [inner + 0x20] != 0 arm: the callback re-reads
     [inner] and returns without storing.
     """
-    flag10 = _flag_byte(holder["flag10"], "flag10")
     inner = holder["inner"]
     if inner is None:
         return
-    if flag10 != 0:
+    if _flag_byte(holder["flag10"], "flag10") != 0:
         return
     if inner["first"] is not None or inner["field20"] & MASK64 != 0:
         callback(inner, holder["cb_arg"])
