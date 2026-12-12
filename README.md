@@ -16,7 +16,7 @@ an integrated, runnable node remains in progress.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**308 active Rust implementation areas · 272 top-level Cargo manifests · 6062 #115 research work items.**
+**308 active Rust implementation areas · 272 top-level Cargo manifests · 6069 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -30,16 +30,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 25,365,588/83,719,936 | 30.29815% |
-| Target .text bytes raw-equal | 24,718,579/83,719,936 | 29.52532% |
-| Target .text bytes relocation-qualified | 25,365,588/83,719,936 | 30.29815% |
-| Whole-ELF bytes compared | 25,365,588/105,896,032 | 23.95329% |
-| Whole-ELF bytes raw-equal | 24,718,579/105,896,032 | 23.34231% |
+| Target .text bytes compared | 25,366,063/83,719,936 | 30.29871% |
+| Target .text bytes raw-equal | 24,727,592/83,719,936 | 29.53609% |
+| Target .text bytes relocation-qualified | 25,366,063/83,719,936 | 30.29871% |
+| Whole-ELF bytes compared | 25,366,063/105,896,032 | 23.95374% |
+| Whole-ELF bytes raw-equal | 24,727,592/105,896,032 | 23.35082% |
 | First-party .text bytes compared | 1,276,324/83,719,936 | 1.52452% |
-| Indexed unwind starts with a comparison window at the same address | 70,326/135,313 | 51.97283% |
+| Indexed unwind starts with a comparison window at the same address | 70,340/135,313 | 51.98318% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 309/308 | 100.32% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,945/6,062 | 98.07% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,952/6,069 | 98.07% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -95,17 +95,17 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 30.29815% | 24,718,579/25,365,588 (97.45%) | 48,529/70,339 (68.99%) | 70,339/70,339 (100.00%) |
+| **Node #115 total** | 30.29871% | 24,727,592/25,366,063 (97.48%) | 48,714/70,353 (69.24%) | 70,353/70,353 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| rust-alloc | 3.09876% | 2,522,541/2,594,279 (97.23%) | 2,589/4,912 (52.71%) | 4,912/4,912 (100.00%) |
-| rust-core | 4.13883% | 3,373,638/3,465,022 (97.36%) | 4,159/7,130 (58.33%) | 7,130/7,130 (100.00%) |
-| rust-std | 0.45500% | 362,640/380,922 (95.20%) | 409/852 (48.00%) | 852/852 (100.00%) |
+| rust-alloc | 3.09876% | 2,524,485/2,594,279 (97.31%) | 2,617/4,912 (53.28%) | 4,912/4,912 (100.00%) |
+| rust-core | 4.13920% | 3,374,373/3,465,338 (97.38%) | 4,188/7,141 (58.65%) | 7,141/7,141 (100.00%) |
+| rust-std | 0.45519% | 362,799/381,081 (95.20%) | 412/855 (48.19%) | 855/855 (100.00%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 12.55449% | 10,146,612/10,510,612 (96.54%) | 28,871/40,561 (71.18%) | 40,561/40,561 (100.00%) |
+| vendored-crates | 12.55449% | 10,152,787/10,510,612 (96.60%) | 28,996/40,561 (71.49%) | 40,561/40,561 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **25,365,588/83,719,936 .text bytes (30.29815%)**.
+Compared code: **25,366,063/83,719,936 .text bytes (30.29871%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
