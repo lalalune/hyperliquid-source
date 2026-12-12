@@ -123,6 +123,25 @@ def test_non_qword_key_or_field_rejected():
         raise AssertionError("expected ValueError for key=%r field10=%r" % (key, field10))
 
 
+def test_key_and_field_read_at_qword_width():
+    # Key 2**64 is the stored qword 0, so the second entry with
+    # key 0 is a duplicate and contributes nothing.
+    nodes, objects = _nodes({
+        "h": ("a", []),
+        "a": ("h", [(1 << 64, 100, 0), (0, 500, 0)]),
+    })
+    assert distinct_key_sum("h", nodes, objects) == 162
+    # Key -1 is the stored qword 2**64 - 1, likewise a duplicate.
+    nodes, objects = _nodes({
+        "h": ("a", []),
+        "a": ("h", [(-1, 100, 0), ((1 << 64) - 1, 500, 0)]),
+    })
+    assert distinct_key_sum("h", nodes, objects) == 162
+    # field10 wraps at qword width before the leaf's +62.
+    assert value_of({"key": 0, "field10": -1}) == 61
+    assert value_of({"key": 0, "field10": (1 << 64) + 38}) == 100
+
+
 def test_packet_records_match_model():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
@@ -153,6 +172,7 @@ TESTS = [
     test_missing_object_raises,
     test_non_returning_chain_raises,
     test_non_qword_key_or_field_rejected,
+    test_key_and_field_read_at_qword_width,
     test_packet_records_match_model,
     test_packet_excerpts_present,
 ]
