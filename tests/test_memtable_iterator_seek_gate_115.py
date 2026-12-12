@@ -35,6 +35,10 @@ def test_probe_len_and_chain_slices():
 
 def test_probe_base_and_mask():
     assert probe_base(7, 0x12345678) == (7 * 0x12345678) >> 32
+    # count/hash32 are dwords: values past 2**32 wrap before the imul.
+    assert probe_base(7 + (1 << 32), 0x12345678) == probe_base(7, 0x12345678)
+    assert probe_base(7, 0x12345678 + (1 << 32)) == probe_base(7, 0x12345678)
+    assert probe_base(-1, 0x12345678) == 305419895
     assert mask_bits(0xC0FFEE) == (0xC0FFEE & 63, (0xC0FFEE >> 6) & 63)
     assert ror12(0x1000) == 1
     h = 0xABCDEF1234567890
@@ -50,6 +54,12 @@ def test_probe_round_zero_always():
     assert probe(words, 0, 0, h32) is False
     words[0] = (1 << b0) | (1 << b1)
     assert probe(words, 0, 0, h32) is True
+    # rounds is a dword: 2**32+1 runs one round, so the failing
+    # round-1 word is never tested; hash32 wraps the same way.
+    words[1] = 0
+    assert probe(words, 0, (1 << 32) + 1, h32) is True
+    assert probe(words, 0, 2, h32) is False
+    assert probe(words, 0, 1, h32 + (1 << 32)) is True
 
 
 def test_probe_rotation_across_rounds():
