@@ -102,6 +102,12 @@ def format_group_report(obj, groups):
     out = ""
     if special:
         level = _s32(obj["af0"])
+        # The native index is the sign-extended i32 into the qword
+        # array at obj+0x18: a negative level reads before the array,
+        # it does not wrap to the last element as Python indexing
+        # would. Guard it like the past-the-end case (IndexError).
+        if level < 0 or level >= len(obj["arr18"]):
+            raise IndexError("base level %d outside arr18" % level)
         base = obj["arr18"][level]
         out += ("base level %d level multiplier %s max bytes base %d "
                 % (level, _fmt_double_2(af8), _u64(base)))
