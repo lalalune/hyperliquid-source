@@ -111,6 +111,21 @@ def test_missing_groups_guard():
         raise AssertionError("expected ValueError")
 
 
+def test_count_beyond_modelled_groups_guard():
+    # The native loop reads the first count groups; a model that
+    # supplies fewer groups is missing required values, so it must
+    # not silently return the prefix sum.
+    try:
+        keyed_group_sum(b"7", 2, [[(7, 10)]])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError")
+    # Parse failure still wins: the binary returns False before it
+    # ever reads the groups.
+    assert keyed_group_sum(b"7x", 2, [[(7, 10)]]) == (False, None)
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / \
         "work-items" / "RE-001-decimal-keyed-group-sum-115"
