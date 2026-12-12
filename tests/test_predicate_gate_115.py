@@ -63,8 +63,8 @@ def test_gate_sign_extension_equality():
                     link_value=(1 << 64) - 1)) == 1
     assert gate(rec(flag=0, value=-1, threshold=0,
                     link_value=(1 << 64) - 1)) == 0
-    # A large positive qword can never equal a sign-extended int32
-    # except through the 2**64-1 pattern above.
+    # The negative i32 range maps to the final 2**31 qwords.
+    assert gate(rec(value=-(1 << 31), threshold=0, link_value=(1 << 64) - (1 << 31))) == 0
     assert gate(rec(flag=0, value=5, threshold=5,
                     link_value=(1 << 63))) == 1
 
@@ -157,7 +157,40 @@ def test_native_width_wrapping_preserved():
     assert branch_gate_caller_5e8d1e6(-1) == "skip"
 
 
+def test_threshold_read_only_after_flag_and_signed_branch():
+    obj = {"flag": 0x1FE, "value": (1 << 32) + 1, "link_value": 1}
+    assert flag_compare(obj) == 0xFE
+    assert gate(obj) == 0xFE
+    assert getter(obj) == (0xFE, 1)
+    obj["threshold"] = None
+    assert flag_compare(obj) == 0xFE
+    for flag, value in ((0x100, 5), (1, 0), (1, 0x80000000)):
+        try:
+            flag_compare(rec(flag=flag, value=value, threshold=None))
+        except ValueError:
+            continue
+        raise AssertionError("missing threshold accepted on compare path")
+
+
+def test_gate_single_link_load_and_tail_reload():
+    class Record(dict):
+        def __getitem__(self, field):
+            reads.append(field)
+            if field == "value":
+                return next(values)
+            return super().__getitem__(field)
+
+    for link, result, tail in ((4, 1, []), (5, 0, ["flag", "value", "threshold"])):
+        reads = []
+        values = iter((5, -1))
+        obj = Record(link_value=link, flag=2, threshold=0)
+        assert gate(obj) == result
+        assert reads == ["link_value", "value"] + tail
+
+
 TESTS = [
+    test_threshold_read_only_after_flag_and_signed_branch,
+    test_gate_single_link_load_and_tail_reload,
     test_flag_zero_always_compares,
     test_flag_nonzero_positive_value_returns_flag_byte,
     test_flag_nonzero_nonpositive_value_compares,

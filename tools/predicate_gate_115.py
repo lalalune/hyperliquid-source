@@ -29,19 +29,20 @@ def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
     flag = _exact_int(record["flag"], "flag") & 0xFF
     value = _s32(_exact_int(record["value"], "value"))
-    threshold = _s32(_exact_int(record["threshold"], "threshold"))
     if flag != 0 and value > 0:
         return flag
+    # The signed jg at 0x5f132b1 skips the +0x04 load.
+    threshold = _s32(_exact_int(record["threshold"], "threshold"))
     return 1 if threshold <= value else 0
 
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
-    if record["link_value"] is None:
+    link_value = record["link_value"]
+    if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
-    link_value = _exact_int(record["link_value"], "link_value")
     own64 = _s32(_exact_int(record["value"], "value")) % (1 << 64)
-    if own64 != (link_value & MASK64):
+    if own64 != (_exact_int(link_value, "link_value") & MASK64):
         return 1
     return flag_compare(record)
 
