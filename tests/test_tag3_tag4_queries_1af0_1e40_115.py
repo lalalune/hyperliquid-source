@@ -45,6 +45,11 @@ def _decode_uleb128(data):
 
 
 def test_uleb128_width_boundaries():
+    # The leaf receives a dword in ESI even though the slice length
+    # stored beside the pointer is a qword.
+    assert uleb128(1 << 32) == b"\x00"
+    assert uleb128(-1) == b"\xff\xff\xff\xff\x0f"
+    assert uleb128((1 << 32) + 128) == b"\x80\x01"
     assert uleb128(0x7F) == b"\x7f"
     assert uleb128(0x80) == b"\x80\x01"
     assert uleb128(0x3FFF) == b"\xff\x7f"
@@ -266,6 +271,21 @@ def test_end_to_end_first_mismatch_handler():
 
 def test_zero_out_record_shape():
     assert zero_out_record() == {"u32": 0, "u16": 0, "qword": 0}
+
+
+def test_negative_pair_length_rejected():
+    # The pair length is the qword beside the data pointer; it
+    # cannot be negative. Before the guard, length=-1 slipped
+    # past the exceeds-data check, encoded as ULEB128(0xffffffff)
+    # and appended data[:-1] -- silently dropping the last byte.
+    for build in (lambda: build_message_tag3((b"AB", -1)),
+                  lambda: build_message_tag4(0, (b"AB", -1))):
+        try:
+            build()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("negative pair length accepted")
 
 
 if __name__ == "__main__":

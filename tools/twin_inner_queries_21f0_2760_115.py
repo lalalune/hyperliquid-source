@@ -36,6 +36,8 @@ class LengthError(Exception):
 def uleb128(value):
     """The 0x61bd410 encoder: 1 byte to 0x7f, 2 to 0x3fff,
     3 to 0x1fffff, 4 to 0xfffffff, 5 above."""
+    # 0x61bd417 compares ESI with 0x7f and 0x61bd439 shifts ECX.
+    value &= 0xFFFFFFFF
     out = bytearray()
     while True:
         byte = value & 0x7F
@@ -139,6 +141,8 @@ def build_message(u32, pair_a, pair_b=None, pair_c=None):
         if pair is None or pair[1] == 0:
             continue
         data, length = pair
+        if length < 0:
+            raise ValueError("pair length must not be negative")
         if length > len(data):
             raise ValueError("pair length exceeds supplied data")
         encoded = uleb128(length)
