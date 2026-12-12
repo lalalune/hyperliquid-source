@@ -44,18 +44,18 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 2,432,349/2,509,071 (96.94%) | 2,376/4,820 (49.29%) | 4,820/4,820 (100.00%) |
+| node115 | rust-alloc | 2,432,388/2,509,090 (96.94%) | 2,379/4,821 (49.35%) | 4,821/4,821 (100.00%) |
 | node115 | rust-core | 3,299,920/3,401,586 (97.01%) | 3,044/6,744 (45.14%) | 6,744/6,744 (100.00%) |
-| node115 | rust-std | 356,081/378,624 (94.05%) | 230/815 (28.22%) | 815/815 (100.00%) |
+| node115 | rust-std | 356,140/378,671 (94.05%) | 236/819 (28.82%) | 819/819 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 9,973,009/10,500,726 (94.97%) | 26,803/40,516 (66.15%) | 40,516/40,516 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ## Full target coverage
 
-Compared .text: 25,204,518/83,719,936 bytes (30.10575%). Raw-equal positions: 24,373,928/83,719,936 (29.11365%). Whole ELF reproduced: no.
+Compared .text: 25,204,584/83,719,936 bytes (30.10583%). Raw-equal positions: 24,374,026/83,719,936 (29.11377%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 69,765 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 69,770 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -74,9 +74,14 @@ Of 135,313 node #115 unwind-index entries, 69,765 start at the address of a comp
 | [rustc 1.95.0 _RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalEBa_](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x141c980..0x141c9f2` | Rust sysroot source link | 114/114 (100.00%) |
 | [rustc 1.95.0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x141e7e0..0x141e8e7` | Rust sysroot source link | 263/263 (100.00%) |
 | [rustc 1.95.0 _RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x141e8f0..0x141e951` | Rust sysroot source link | 97/97 (100.00%) |
-| [rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error](../research/work-items/RE-002-node115-std-census/census.json) | `0x141e264..0x141e279` | published-artifact | 13/21 (61.90%) |
+| [alloc::alloc::handle_alloc_error](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x141e251..0x141e264` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
+| [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
+| [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
+| [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
+| [std::sys::pal::unix::abort_internal](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9fd70..0x5c9fd7a` | Placed Rust allocation failure dispatch | 10/10 (100.00%) |
+| [rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x141e264..0x141e279` | Placed Rust allocation failure dispatch | 21/21 (100.00%) |
 | [rustc 1.95.0 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_](../research/work-items/RE-002-node115-rawvec-layout-link/linked-comparison.json) | `0x141e080..0x141e0db` | Rust alloc and std source link | 91/91 (100.00%) |
-| [rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec17capacity_overflow](../research/work-items/RE-002-node115-std-census/census.json) | `0x141e280..0x141e29d` | published-artifact | 17/29 (58.62%) |
+| [rustc 1.95.0 _RNvNtCslNYArtu3iFV_5alloc7raw_vec17capacity_overflow](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x141e280..0x141e29d` | Placed Rust allocation failure dispatch | 29/29 (100.00%) |
 | [rustc 1.95.0 _RNvNvMs_NtCslNYArtu3iFV_5alloc3vecINtB6_3VecppE11swap_remove13assert_failed](../research/work-items/RE-002-node115-std-census/census.json) | `0x141e2da..0x141e31e` | published-artifact | 52/68 (76.47%) |
 | [rustc 1.95.0 _RNvXs18_NtCslNYArtu3iFV_5alloc6stringNtB6_5DrainNtNtNtCsgEmfK2I1SDS_4core3ops4drop4Drop4drop](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x141e6e0..0x141e742` | Rust sysroot source link | 98/98 (100.00%) |
 | [rustc 1.95.0 _RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt](../research/work-items/RE-002-node115-std-census/census.json) | `0x141ed40..0x141ed79` | published-artifact | 45/57 (78.95%) |
@@ -243,7 +248,7 @@ Of 135,313 node #115 unwind-index entries, 69,765 start at the address of a comp
 | [rustc 1.95.0 _RNvYINtNtNtCsduwmD7cSIQq_5gimli4read12endian_slice11EndianSliceNtNtB9_9endianity12LittleEndianENtNtB7_6reader6Reader17read_sized_offsetCsjrHSEGnQ3l9_3std](../research/work-items/RE-002-node115-std-census/census.json) | `0x5cacbf0..0x5caccfc` | published-artifact | 264/268 (98.51%) |
 | [rustc 1.95.0 _RNvYINtNtNtCsduwmD7cSIQq_5gimli4read12endian_slice11EndianSliceNtNtB9_9endianity12LittleEndianENtNtB7_6reader6Reader11read_offsetCsjrHSEGnQ3l9_3std](../research/work-items/RE-002-node115-std-census/census.json) | `0x5cacac0..0x5cacb3e` | published-artifact | 126/126 (100.00%) |
 | [rustc 1.95.0 _RNCINvNtCsjrHSEGnQ3l9_3std9panicking11begin_panicReE0B6_](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c80340..0x5c8036c` | published-artifact | 38/44 (86.36%) |
-| [rustc 1.95.0 _RNCNvNtCsjrHSEGnQ3l9_3std5alloc8rust_oom0B5_](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c81140..0x5c8116c` | published-artifact | 35/44 (79.55%) |
+| [rustc 1.95.0 _RNCNvNtCsjrHSEGnQ3l9_3std5alloc8rust_oom0B5_](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c81140..0x5c8116c` | Placed Rust allocation failure dispatch | 44/44 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared5pivot11median3_recNtNtCs4X4t9plMPHF_9addr2line4line12LineSequenceNCINvMNtCslNYArtu3iFV_5alloc5sliceSB14_11sort_by_keyyNCINvMs_B16_NtB16_5Lines5parseINtNtNtCsduwmD7cSIQq_5gimli4read12endian_slice11EndianSliceNtNtB3h_9endianity12LittleEndianEEs_0E0ECsjrHSEGnQ3l9_3std](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c78f70..0x5c79022` | published-artifact | 178/178 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared5pivot11median3_recNtNtCs4X4t9plMPHF_9addr2line4unit9UnitRangeNCINvMNtCslNYArtu3iFV_5alloc5sliceSB14_11sort_by_keyyNCNvMs_B16_INtB16_8ResUnitsINtNtNtCsduwmD7cSIQq_5gimli4read12endian_slice11EndianSliceNtNtB3a_9endianity12LittleEndianEE5parses2_0E0ECsjrHSEGnQ3l9_3std](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c79030..0x5c790e2` | published-artifact | 178/178 (100.00%) |
 | [rustc 1.95.0 _RINvNtNtNtNtCsgEmfK2I1SDS_4core5slice4sort6shared5pivot11median3_recNtNtCs4X4t9plMPHF_9addr2line8function22InlinedFunctionAddressNCINvMNtCslNYArtu3iFV_5alloc5sliceSB14_7sort_byNCNvMs1_B16_INtB16_8FunctionINtNtNtCsduwmD7cSIQq_5gimli4read12endian_slice11EndianSliceNtNtB3n_9endianity12LittleEndianEE5parse0E0ECsjrHSEGnQ3l9_3std](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c791b0..0x5c792b3` | published-artifact | 259/259 (100.00%) |
@@ -341,7 +346,7 @@ Of 135,313 node #115 unwind-index entries, 69,765 start at the address of a comp
 | [rustc 1.95.0 _RNvMNtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync6rwlock5futexNtB2_6RwLock14read_contended](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x5c844a0..0x5c84635` | Rust sysroot source link | 405/405 (100.00%) |
 | [rustc 1.95.0 _RNvCsfLfy6EI15iL_7___rustc10rust_panic](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c825b0..0x5c825fb` | published-artifact | 55/75 (73.33%) |
 | [rustc 1.95.0 _RNvCsfLfy6EI15iL_7___rustc17rust_begin_unwind](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c826c0..0x5c826dd` | published-artifact | 26/29 (89.66%) |
-| [rustc 1.95.0 _RNvNtCsjrHSEGnQ3l9_3std5alloc8rust_oom](../research/work-items/RE-002-node115-std-census/census.json) | `0x5c9af00..0x5c9af1a` | published-artifact | 23/26 (88.46%) |
+| [rustc 1.95.0 _RNvNtCsjrHSEGnQ3l9_3std5alloc8rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9af00..0x5c9af1a` | Placed Rust allocation failure dispatch | 26/26 (100.00%) |
 | [rustc 1.95.0 _RNvMNtNtCsjrHSEGnQ3l9_3std6thread6scopedNtB2_9ScopeData29decrement_num_running_threads](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x5c82d00..0x5c82d3b` | Rust sysroot source link | 59/59 (100.00%) |
 | [rustc 1.95.0 _RNvMNtNtNtCsjrHSEGnQ3l9_3std3sys2fd4unixNtB2_8FileDesc4read](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x5caa7f0..0x5caa82a` | Rust sysroot source link | 58/58 (100.00%) |
 | [rustc 1.95.0 _RNvMs0_NtNtCsjrHSEGnQ3l9_3std4sync7barrierNtB5_7Barrier4wait](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x5c879a0..0x5c87b49` | Rust sysroot source link | 425/425 (100.00%) |
