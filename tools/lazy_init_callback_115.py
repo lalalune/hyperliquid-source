@@ -17,19 +17,20 @@ State shapes (all plain dicts, no binary layout):
   qword 0), ``field20`` the qword at inner + 0x20, ``field18`` the
   qword at inner + 0x18 that the callback subtracts from.
 
-Model-side guards (not binary behavior, stated explicitly): the
-binary has no consistency check on the flag byte range and would
-fault on a dangling pointer. ``lazy_init`` raises ValueError when
-the flag is outside 0..255 so the Python model always stays
-consistent; tests pin the guard.
+The flag is the byte at holder +0x10 and field20 the qword at
+inner +0x20, so both are read at native width: a raw flag 256 is
+byte 0 and a raw field20 of 2**64 is qword 0. The binary would
+fault on a dangling pointer; a missing field raises KeyError,
+mirroring that fault.
 """
 
 MASK64 = (1 << 64) - 1
 
 
-def _check_flag(value, name):
-    if not 0 <= value <= 255:
-        raise ValueError("%s out of byte range: %r" % (name, value))
+def _flag_byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an integer: %r" % (name, value))
+    return value & 0xFF
 
 
 def callback(inner, amount):
@@ -55,12 +56,12 @@ def lazy_init(holder):
     [inner] == 0 and [inner + 0x20] != 0 arm: the callback re-reads
     [inner] and returns without storing.
     """
-    _check_flag(holder["flag10"], "flag10")
+    flag10 = _flag_byte(holder["flag10"], "flag10")
     inner = holder["inner"]
     if inner is None:
         return
-    if holder["flag10"] != 0:
+    if flag10 != 0:
         return
-    if inner["first"] is not None or inner["field20"] != 0:
+    if inner["first"] is not None or inner["field20"] & MASK64 != 0:
         callback(inner, holder["cb_arg"])
     holder["flag10"] = 1
