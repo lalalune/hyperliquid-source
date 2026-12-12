@@ -69,6 +69,26 @@ def test_only_first_count_groups_counted():
     assert distinct_sum(head) == 7
 
 
+def test_count_beyond_modelled_groups_raises():
+    # The native loop reads count groups at node + 0xad8 unchecked;
+    # a count past the modelled groups must not silently sum only
+    # the available prefix.
+    head = {"chain": [node(2, [[(1, 7)]])]}
+    try:
+        distinct_sum(head)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for count > groups")
+    head = {"chain": [node(1, [[(1, 7)]]), node(3, [[(2, 1)]])]}
+    try:
+        distinct_sum(head)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError on a later node")
+
+
 def test_64_bit_wrap():
     head = {"chain": [node(1, [[(1, (1 << 64) - 1), (2, 2)]])]}
     assert distinct_sum(head) == 1
