@@ -13,7 +13,7 @@ from tools.buffer_grow_963a10_115 import (
 
 
 def ok_allocator(new_ptr=0x5000):
-    def alloc(old_cap, old_ptr, cap, forwarded):
+    def alloc(old_cap, old_ptr, cap, forwarded, elem_size):
         return (0, new_ptr, 0)
 
     return alloc
@@ -89,8 +89,8 @@ class TestGrow(unittest.TestCase):
         buf = Buffer(capacity=3, data_ptr=0x1000, length=3)
         seen = []
 
-        def alloc(old_cap, old_ptr, cap, forwarded):
-            seen.append((old_cap, old_ptr, cap, forwarded))
+        def alloc(old_cap, old_ptr, cap, forwarded, elem_size):
+            seen.append((old_cap, old_ptr, cap, forwarded, elem_size))
             return (0, 0x9000, 0xDEAD)
 
         out = grow(buf, 3, 1, 0x77, 1, alloc)
@@ -98,8 +98,9 @@ class TestGrow(unittest.TestCase):
         self.assertEqual(buf.capacity, 8)
         self.assertEqual(buf.data_ptr, 0x9000)
         # The allocator receives the old capacity, old pointer,
-        # the computed capacity and the forwarded rcx verbatim.
-        self.assertEqual(seen, [(3, 0x1000, 8, 0x77)])
+        # the computed capacity, the forwarded rcx (its r8
+        # alignment) and the element size (its r9 width).
+        self.assertEqual(seen, [(3, 0x1000, 8, 0x77, 1)])
 
     def test_length_field_never_touched(self):
         buf = Buffer(capacity=0, data_ptr=0, length=42)
@@ -109,7 +110,7 @@ class TestGrow(unittest.TestCase):
     def test_allocator_error_leaves_descriptor_unchanged(self):
         buf = Buffer(capacity=3, data_ptr=0x1000, length=3)
 
-        def alloc(old_cap, old_ptr, cap, forwarded):
+        def alloc(old_cap, old_ptr, cap, forwarded, elem_size):
             return (1, 0xAAAA, 0xBBBB)
 
         with self.assertRaises(AllocFailure) as ctx:
@@ -121,7 +122,7 @@ class TestGrow(unittest.TestCase):
 
     def test_non_one_tag_is_success(self):
         buf = Buffer(capacity=0, data_ptr=0)
-        grow(buf, 0, 1, 1, 1, lambda c, p, n, f: (2, 0x1234, 0))
+        grow(buf, 0, 1, 1, 1, lambda c, p, n, f, e: (2, 0x1234, 0))
         self.assertEqual(buf.data_ptr, 0x1234)
         self.assertEqual(buf.capacity, 8)
 
@@ -136,6 +137,22 @@ class TestGrow(unittest.TestCase):
         self.assertEqual(buf.data_ptr, 0x1000)
         grow(buf, 8, 1, 0, 1, lambda *a: (0x1_00000002, 0x2000, 0))
         self.assertEqual(buf.data_ptr, 0x2000)
+
+    def test_allocator_call_carries_r9_element_width(self):
+        # The callee 0x5963650 takes the element width in r9 and
+        # the forwarded alignment in r8, both qwords: a grow with
+        # element size 24 must hand the allocator width 24 (its
+        # byte-size product is count * width), and bits above
+        # bit 63 in either argument never reach the call.
+        buf = Buffer(capacity=2, data_ptr=0x1000, length=2)
+        seen = []
+
+        def alloc(old_cap, old_ptr, cap, forwarded, elem_size):
+            seen.append((old_cap, old_ptr, cap, forwarded, elem_size))
+            return (0, 0x9000, 0)
+
+        grow(buf, 2, 1, (1 << 64) + 8, 24, alloc)
+        self.assertEqual(seen, [(2, 0x1000, 4, 8, 24)])
 
     def test_failures_happen_before_the_allocator(self):
         calls = []
