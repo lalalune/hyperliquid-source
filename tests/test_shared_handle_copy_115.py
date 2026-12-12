@@ -35,7 +35,7 @@ def expect_raises(kind, fn, label):
 
 
 def main():
-    # Selector null -> slot A, lock form at the captured global byte 0.
+    # Selector null -> slot A, lock form for the supplied zero global byte.
     ctrl_a, ctrl_b = ControlBlock(3), ControlBlock(7)
     holder = Holder(("ptr-a", ctrl_a), None, ("ptr-b", ctrl_b))
     ptr, ctrl, form = copy_active_handle(holder, global_byte=0)
@@ -118,6 +118,32 @@ def main():
     check(ControlBlock(-1).count == 0xFFFFFFFF,
           "count -1 reads as all-ones dword")
     expect_raises(TypeError, lambda: ControlBlock(True), "boolean count")
+
+    # Both arms reload the copied control and skip the GOT load for null.
+    sel = Selector(1)
+    holder = Holder(("a", None), sel, ("b", None))
+    sel.flag = 256
+    check(copy_active_handle(holder)[0] == "a", "reload selector byte")
+    for flag in (0, 1):
+        sel.flag = flag
+        check(copy_active_handle(holder, object())[2] is None,
+              "no global byte read for a null control")
+    sel.flag = False
+    expect_raises(TypeError, lambda: copy_active_handle(holder), "mutated non-integer selector")
+
+    # A changed count is read as a dword. A malformed count must not
+    # trigger an update, and a failed global read precedes the increment.
+    ctrl = ControlBlock(0)
+    holder = Holder(("a", None), Selector(1), ("b", ctrl))
+    ctrl.count = (1 << 64) - 1
+    copy_active_handle(holder, 1)
+    check(ctrl.count == 0, "current count wraps at dword width")
+    ctrl.count = True
+    expect_raises(TypeError, lambda: copy_active_handle(holder), "mutated non-integer count")
+    check(ctrl.count is True, "invalid count left intact")
+    ctrl.count = 17
+    expect_raises(TypeError, lambda: copy_active_handle(holder, None), "invalid global byte")
+    check(ctrl.count == 17, "invalid global leaves count intact")
 
     print("%d checks pass" % CHECKS[0])
 
