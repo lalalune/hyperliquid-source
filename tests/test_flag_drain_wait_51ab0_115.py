@@ -183,3 +183,25 @@ def test_normal_returns_are_void():
     holder = Holder(flag_wait=True, watched=object())
     assert DrainWait(on_wait=lambda: setattr(holder, "watched", None)) \
         .run(holder) is None
+
+
+def test_throwing_wait_unlocks_mutex_and_propagates():
+    unlocks = []
+
+    def bad_wait():
+        raise RuntimeError("wait failed")
+
+    routine = DrainWait(
+        on_wait=bad_wait,
+        on_mutex_unlock=lambda: unlocks.append(1))
+    try:
+        routine.run(Holder(flag_wait=True, watched=object()))
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("wait exception must propagate")
+    assert unlocks == [1]
+    assert routine.trace == [("entry_noop", LOCK_SLOT),
+                             ("mutex_lock", MUTEX_OFFSET, 0),
+                             ("condvar_wait", CONDVAR_OFFSET),
+                             ("mutex_unlock", MUTEX_OFFSET)]

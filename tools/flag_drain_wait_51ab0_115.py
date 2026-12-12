@@ -16,9 +16,11 @@ field, exactly as another thread would between the routine's own steps.
 
 What is NOT modeled: the internals of the teardown callee 0x5fcbe20
 (called with H+0xd40, return ignored), of the lock-shaped callees, or
-of the condition-variable wait; the unwind landing pads (exception
-edges, recorded in the packet but not normal flow); the stack canary
-check, which passes on every normal return.
+of the condition-variable wait; the unwind landing pads other
+than the wait landing at 0x5d51bc1, which unlocks the
+H+0x14e0 mutex when the wait frame owns it and resumes
+unwinding, so a throwing wait unlocks and propagates; the
+stack canary check, which passes on every normal return.
 """
 
 ADDRESS = 0x5D51AB0
@@ -102,9 +104,14 @@ class DrainWait:
             # normal return, no wait, no unlock.
             self.trace.append(("throw_system_error", errno))
             raise SystemError(errno)
-        while holder.watched is not None:
-            self.trace.append(("condvar_wait", CONDVAR_OFFSET))
-            self.on_wait()
+        try:
+            while holder.watched is not None:
+                self.trace.append(("condvar_wait", CONDVAR_OFFSET))
+                self.on_wait()
+        except Exception:
+            self.trace.append(("mutex_unlock", MUTEX_OFFSET))
+            self.on_mutex_unlock()
+            raise
         self.trace.append(("mutex_unlock", MUTEX_OFFSET))
         self.on_mutex_unlock()
         return None
