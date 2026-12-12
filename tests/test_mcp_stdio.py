@@ -102,3 +102,8 @@ class PipeTests(unittest.TestCase):
             "import sys;sys.stdout.buffer.write(b'\\xff\\n');sys.stdout.buffer.flush()")
         with self.assertRaisesRegex(RuntimeError, 'non-JSON frame'):
             reader.receive(1, 5)
+
+    def test_deeply_nested_frame_is_a_runtime_error(self):
+        _, reader = self.start("print('[' * 100000)")
+        with self.assertRaisesRegex(RuntimeError, 'non-JSON frame'):
+            reader.receive(1, 5)
