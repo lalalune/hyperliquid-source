@@ -1,0 +1,127 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate_sha256": "c20659f9bbee16cbbd2f7393e40ab6309f5a98f76a2eb57a995ec508b72387fe",
+  "assembly_sha256": "740a40f951b8cd68bdab7b256f31338b4fa5e076de79fcf5df25bcfdb1e761e4",
+  "assembly_base": 97648896,
+  "table_base": 9792896,
+  "cpu_initializer": 97648784,
+  "constructor_slot": 104806104,
+  "preceding_bss": [
+    105906368,
+    105906376
+  ],
+  "rocksdb_bss": 105906400,
+  "cpu_word": 105906384,
+  "placements": [
+    {
+      "address": 105906380,
+      "assembly_errors": 22,
+      "initializer_errors": 1,
+      "linked_sha256": "69fa03ebc40b39b2bb57995d76a5d7c0370fd96358d81011db43d46bcb9ff804"
+    },
+    {
+      "address": 105906384,
+      "assembly_errors": 0,
+      "initializer_errors": 0,
+      "linked_sha256": "fd408500464f4bdec81a02b61f3c6600f603f90ff45b13a5d61702ff57274580"
+    },
+    {
+      "address": 105906388,
+      "assembly_errors": 21,
+      "initializer_errors": 1,
+      "linked_sha256": "82afd59b285e493cbe2fdcff0e7aa70f420b92b5976477b54202ad80de92917d"
+    },
+    {
+      "address": 105906392,
+      "assembly_errors": 21,
+      "initializer_errors": 1,
+      "linked_sha256": "95c95076687583fa24ae71b4a61778e987e1dffd5f5f033ffdb13fb13a176504"
+    },
+    {
+      "address": 105906396,
+      "assembly_errors": 21,
+      "initializer_errors": 1,
+      "linked_sha256": "4e2536fca3603a4e4ec138c92b5f7e8527bc25404b40ebbb4de455294c7187b4"
+    }
+  ],
+  "code_bytes": 171,
+  "code_sha256": "f4eb5cc5cc317a597ad47744dda2e8f8ae861dce171121a66cc56ea986d5447d",
+  "records": [
+    {
+      "id": "node115-blst-assembly-5d224b0",
+      "start": 97658032,
+      "end": 97658057,
+      "offset": 0,
+      "fde": 16688488,
+      "sha256": "f1077885c4be642a692a899e24593a3d2ff93908e4d6265a3fdf0b892ff7a1c5",
+      "unlinked_sha256": "f1077885c4be642a692a899e24593a3d2ff93908e4d6265a3fdf0b892ff7a1c5",
+      "before_raw_equal_bytes": 25,
+      "builds": [
+        {
+          "unit": "assembly.o",
+          "symbol": "blst_sha256_bcopy",
+          "section_offset": 9136,
+          "fields": [],
+          "control_sha256": "613f45930363e8843167812c69f3b6f51078c7325e1d133c59e5e971f3a73cb5"
+        }
+      ]
+    },
+    {
+      "id": "node115-blst-assembly-5d24a80",
+      "start": 97667712,
+      "end": 97667772,
+      "offset": 25,
+      "fde": 16688904,
+      "sha256": "fbdea53fd2b4b771148566584705a74ea9eb55ae8fcaa83e99814a9b733dd532",
+      "unlinked_sha256": "fbdea53fd2b4b771148566584705a74ea9eb55ae8fcaa83e99814a9b733dd532",
+      "before_raw_equal_bytes": 60,
+      "builds": [
+        {
+          "unit": "assembly.o",
+          "symbol": "add_mod_384",
+          "section_offset": 18816,
+          "fields": [],
+          "control_sha256": "da04fd1a0b1bcf825b06057de7ab11efc0db77488f8f13fd737ae713bdbf982a"
+        }
+      ]
+    },
+    {
+      "id": "node115-blst-assembly-5d251e0",
+      "start": 97669600,
+      "end": 97669660,
+      "offset": 85,
+      "fde": 16689644,
+      "sha256": "fbdea53fd2b4b771148566584705a74ea9eb55ae8fcaa83e99814a9b733dd532",
+      "unlinked_sha256": "fbdea53fd2b4b771148566584705a74ea9eb55ae8fcaa83e99814a9b733dd532",
+      "before_raw_equal_bytes": 60,
+      "builds": [
+        {
+          "unit": "assembly.o",
+          "symbol": "sub_mod_384",
+          "section_offset": 20704,
+          "fields": [],
+          "control_sha256": "da04fd1a0b1bcf825b06057de7ab11efc0db77488f8f13fd737ae713bdbf982a"
+        }
+      ]
+    },
+    {
+      "id": "node115-blst-assembly-5d2c4a0",
+      "start": 97698976,
+      "end": 97699002,
+      "offset": 145,
+      "fde": 16693684,
+      "sha256": "b808cf3324666a08516e98e4b04a1c2318bb5ba743d203cee77911fa4e05149f",
+      "unlinked_sha256": "b808cf3324666a08516e98e4b04a1c2318bb5ba743d203cee77911fa4e05149f",
+      "before_raw_equal_bytes": 26,
+      "builds": [
+        {
+          "unit": "assembly.o",
+          "symbol": "quot_rem_64",
+          "section_offset": 50080,
+          "fields": [],
+          "control_sha256": "765621d57821f33fc893039b065fbff2650f57a99acbde13209df8e4507ab237"
+        }
+      ]
+    }
+  ]
+}
