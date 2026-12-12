@@ -139,6 +139,8 @@ def build_message(u32, pair_a, pair_b=None, pair_c=None):
         if pair is None or pair[1] == 0:
             continue
         data, length = pair
+        if length < 0:
+            raise ValueError("pair length must not be negative")
         if length > len(data):
             raise ValueError("pair length exceeds supplied data")
         encoded = uleb128(length)

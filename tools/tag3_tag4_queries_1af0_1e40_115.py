@@ -130,6 +130,8 @@ def build_message_tag3(pair):
     even for a zero length (which appends a single 0x00 varint
     byte and no data)."""
     data, length = pair
+    if length < 0:
+        raise ValueError("pair length must not be negative")
     if length > len(data):
         raise ValueError("pair length exceeds supplied data")
     mask, _ = set_bit(0, 1)
@@ -153,6 +155,8 @@ def build_message_tag4(slot18_value, pair):
     has bits 2 and 3 (0x0c); the length and the bytes are
     appended unconditionally, even for a zero length."""
     data, length = pair
+    if length < 0:
+        raise ValueError("pair length must not be negative")
     if length > len(data):
         raise ValueError("pair length exceeds supplied data")
     mask = 0
