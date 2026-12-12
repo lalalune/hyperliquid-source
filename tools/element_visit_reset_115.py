@@ -26,6 +26,12 @@ MASK64 = (1 << 64) - 1
 STEP = 0x180
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def element_visit_reset(obj, visit):
     """Apply the 0x5f6eac0 rule.
 
@@ -40,8 +46,8 @@ def element_visit_reset(obj, visit):
     for offset in (0x00, 0x08, 0x10):
         if offset not in obj:
             raise ValueError("obj is missing field %#x" % offset)
-    begin = obj[0x08] & MASK64
-    end = obj[0x10] & MASK64
+    begin = _exact_int(obj[0x08], "begin") & MASK64
+    end = _exact_int(obj[0x10], "end") & MASK64
     # Validate before any write: an unaligned/inverted range raises
     # instead of being modelled, and must not leave field 0 already
     # zeroed behind the exception. On a valid range field 0 is still
@@ -67,7 +73,7 @@ def site1_call_arg(loaded_pointer, *, store_byte=None):
     A supplied store_byte(address, value) observes the write at
     0x5f7637d before the caller adds 0x18. Addresses are qwords.
     """
-    pointer = loaded_pointer & MASK64
+    pointer = _exact_int(loaded_pointer, "loaded_pointer") & MASK64
     if pointer == 0:
         return None
     if store_byte is not None:
@@ -82,6 +88,6 @@ def site2_call_arg(stack_object, *, empty_arm_byte=None):
     The loop exit at 0x5fa15dc goes straight to the qword load at
     0x5fa1791. Omit the byte for this path.
     """
-    if empty_arm_byte is not None and empty_arm_byte & 0xff:
+    if empty_arm_byte is not None and _exact_int(empty_arm_byte, "empty_arm_byte") & 0xff:
         return None
-    return stack_object & MASK64
+    return _exact_int(stack_object, "stack_object") & MASK64
