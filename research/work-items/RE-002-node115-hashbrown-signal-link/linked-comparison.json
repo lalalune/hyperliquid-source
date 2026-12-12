@@ -1,0 +1,254 @@
+{
+  "aliases": {
+    "_ZN4core3ptr53drop_in_place$LT$signal_hook_registry..SignalData$GT$17h3972d207a4399fd1E": {
+      "candidates": [
+        [
+          96896048,
+          96894944
+        ],
+        [
+          97382608,
+          97378784
+        ]
+      ],
+      "iterator": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17heb65705217a88c47E",
+      "selected": 96896048,
+      "tree": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0502680fd943f80E",
+      "unit": "signal_hook_registry"
+    },
+    "_ZN4core3ptr93drop_in_place$LT$hashbrown..raw..RawTable$LT$$LP$i32$C$signal_hook_registry..Slot$RP$$GT$$GT$17hd6b9ed0e77352ca5E": {
+      "candidates": [
+        [
+          96896048,
+          96894944
+        ],
+        [
+          97382608,
+          97378784
+        ]
+      ],
+      "iterator": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6fef1c6f3bf80578E",
+      "selected": 97382608,
+      "tree": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3a4218133cd2ffc7E",
+      "unit": "tokio"
+    },
+    "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17had7cc09b8e868719E": {
+      "candidates": [
+        [
+          96896048,
+          96894944
+        ],
+        [
+          97382608,
+          97378784
+        ]
+      ],
+      "iterator": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h6fef1c6f3bf80578E",
+      "selected": 97382608,
+      "tree": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3a4218133cd2ffc7E",
+      "unit": "tokio"
+    }
+  },
+  "baseline_sha256": "2b9b2645b6859052bb484f4dfb96f2c3a6c7ab85cdf04fe23b6c6e376cb17465",
+  "controls": [
+    {
+      "encoded": "6f730700",
+      "id": "node115-w4-thinlto-vendored-crates-5c67d00",
+      "offset": 93,
+      "other": 97382608
+    },
+    {
+      "encoded": "ab768700",
+      "id": "node115-w4-thinlto-vendored-crates-5c67d00",
+      "offset": 209,
+      "other": 105772160
+    },
+    {
+      "encoded": "ef89f7ff",
+      "id": "node115-w4-thinlto-vendored-crates-5cef9e0",
+      "offset": 93,
+      "other": 96896048
+    },
+    {
+      "encoded": "cbf97e00",
+      "id": "node115-w4-thinlto-vendored-crates-5cef9e0",
+      "offset": 209,
+      "other": 105772160
+    },
+    {
+      "encoded": "2f82f7ff",
+      "id": "node115-w4-thinlto-vendored-crates-5cf01a0",
+      "offset": 93,
+      "other": 96896048
+    },
+    {
+      "encoded": "0bf27e00",
+      "id": "node115-w4-thinlto-vendored-crates-5cf01a0",
+      "offset": 209,
+      "other": 105772160
+    }
+  ],
+  "location": "a52b3593d0e86ac5ebc26ee52173bd10d36dc13a48eb32ea4853b89b75f9242b",
+  "lock": "1bb8bb0c0f674ca880451052cbc2d9a81b643ad0f38324dca4d93e1b38b5c0a8",
+  "manifest": "89a1de2bcc776095cbff6b51b2b0b97b6f2c477f904f9d624a3861c9438a5b58",
+  "records": [
+    {
+      "after_raw_equal_bytes": 228,
+      "before_raw_equal_bytes": 223,
+      "census_id": "node115-w4-thinlto-vendored-crates-5c67d00",
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 228,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 96896048,
+          "kind": 4,
+          "name": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3a4218133cd2ffc7E",
+          "offset": 93,
+          "role": "tree drop",
+          "support": [
+            96896048,
+            97382608
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 209,
+          "role": "deallocator",
+          "support": "_rjem_sdallocx"
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-5c67d00",
+      "length": 228,
+      "linked_sha256": "a42eccac7daf631cf4cc6bf3c87e9525a5891bf54df9728a8b8bd438eb481fc5",
+      "member": "thinlto_w2a-a34d56e81ad92e1b.tokio-f1b62ad0d34871cc.tokio.c0321667513e9dd6-cgu.12.rcgu.o.rcgu.o",
+      "offset": 0,
+      "sha256": "a42eccac7daf631cf4cc6bf3c87e9525a5891bf54df9728a8b8bd438eb481fc5",
+      "symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17had7cc09b8e868719E",
+      "target_body_sha256": "a42eccac7daf631cf4cc6bf3c87e9525a5891bf54df9728a8b8bd438eb481fc5",
+      "unlinked_sha256": "bfea3b409730b7783cd0fd7ddd31e55c728a9225417e2bfbc72ebbb1e2df3f4a"
+    },
+    {
+      "after_raw_equal_bytes": 228,
+      "before_raw_equal_bytes": 221,
+      "census_id": "node115-w4-thinlto-vendored-crates-5cef9e0",
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 228,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 97382608,
+          "kind": 4,
+          "name": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3a4218133cd2ffc7E",
+          "offset": 93,
+          "role": "tree drop",
+          "support": [
+            96896048,
+            97382608
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 209,
+          "role": "deallocator",
+          "support": "_rjem_sdallocx"
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-5cef9e0",
+      "length": 228,
+      "linked_sha256": "be0e6ac214f10d0d20733e177efb3706dc95ebcf70fc0420270f8c43650fffc7",
+      "member": "thinlto_w2a-a34d56e81ad92e1b.tokio-f1b62ad0d34871cc.tokio.c0321667513e9dd6-cgu.12.rcgu.o.rcgu.o",
+      "offset": 228,
+      "sha256": "be0e6ac214f10d0d20733e177efb3706dc95ebcf70fc0420270f8c43650fffc7",
+      "symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17had7cc09b8e868719E",
+      "target_body_sha256": "be0e6ac214f10d0d20733e177efb3706dc95ebcf70fc0420270f8c43650fffc7",
+      "unlinked_sha256": "bfea3b409730b7783cd0fd7ddd31e55c728a9225417e2bfbc72ebbb1e2df3f4a"
+    },
+    {
+      "after_raw_equal_bytes": 228,
+      "before_raw_equal_bytes": 221,
+      "census_id": "node115-w4-thinlto-vendored-crates-5cf01a0",
+      "control_mismatches": 2,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 228,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 97382608,
+          "kind": 4,
+          "name": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3a4218133cd2ffc7E",
+          "offset": 93,
+          "role": "tree drop",
+          "support": [
+            96896048,
+            97382608
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772192,
+          "kind": 9,
+          "name": "_rjem_sdallocx",
+          "offset": 209,
+          "role": "deallocator",
+          "support": "_rjem_sdallocx"
+        }
+      ],
+      "id": "node115-w4-thinlto-vendored-crates-5cf01a0",
+      "length": 228,
+      "linked_sha256": "26dc97687d0a487ae22f73537a9726f03010648e5f8bccb75d0dfb848a44a966",
+      "member": "thinlto_w2a-a34d56e81ad92e1b.tokio-f1b62ad0d34871cc.tokio.c0321667513e9dd6-cgu.12.rcgu.o.rcgu.o",
+      "offset": 456,
+      "sha256": "26dc97687d0a487ae22f73537a9726f03010648e5f8bccb75d0dfb848a44a966",
+      "symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17had7cc09b8e868719E",
+      "target_body_sha256": "26dc97687d0a487ae22f73537a9726f03010648e5f8bccb75d0dfb848a44a966",
+      "unlinked_sha256": "bfea3b409730b7783cd0fd7ddd31e55c728a9225417e2bfbc72ebbb1e2df3f4a"
+    }
+  ],
+  "representatives": {
+    "node115-w4-thinlto-vendored-crates-5c67d00": {
+      "symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17had7cc09b8e868719E",
+      "versions": [
+        "0.12.3",
+        "0.14.5",
+        "0.16.1",
+        "0.17.2"
+      ]
+    },
+    "node115-w4-thinlto-vendored-crates-5cef9e0": {
+      "symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17had7cc09b8e868719E",
+      "versions": [
+        "0.12.3",
+        "0.14.5",
+        "0.16.1",
+        "0.17.2"
+      ]
+    },
+    "node115-w4-thinlto-vendored-crates-5cf01a0": {
+      "symbol": "_ZN79_$LT$hashbrown..raw..RawTable$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17had7cc09b8e868719E",
+      "versions": [
+        "0.12.3",
+        "0.14.5",
+        "0.16.1",
+        "0.17.2"
+      ]
+    }
+  },
+  "source_archive": "2c1b3154a658b8c0714ff25b8cdcb61c2d884e5d325396919cedf9dbd2924b16",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "wave4": "e10d28380eb8adb98bd7f5b9acea5d0927ba357445c71b61eba431e7995c7ba4"
+}

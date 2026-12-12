@@ -1,0 +1,483 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "node115",
+  "source_sha256": "3b3ab7fa1b72ac77d21d761ade099ad0856147663e5b5862b0478081aebdb946",
+  "linked_sha256": "3b3ab7fa1b72ac77d21d761ade099ad0856147663e5b5862b0478081aebdb946",
+  "bytes": 6,
+  "lock_sha256": "d078de2fbbd0f822e04e02048316ad026a2a2a7ffcb9c7145636f7cb4ff7ef48",
+  "raw_equal_before": 6,
+  "records": [
+    {
+      "id": "node115-clap-io-162c680",
+      "start": 23250560,
+      "length": 3,
+      "end": 23250563,
+      "source_symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$17is_write_vectored17haa090f8a880669b1E.llvm.4231521630344954123",
+      "dependency": "rust-std",
+      "source_sha256": "e18aacce29affcdddaa5f641ac1ec12552e0fe9d066e6408941b1792818b8619",
+      "sha256": "e18aacce29affcdddaa5f641ac1ec12552e0fe9d066e6408941b1792818b8619",
+      "offset": 0,
+      "source_offset": 0,
+      "fields": [],
+      "bindings": [],
+      "references": [],
+      "before_raw_equal_bytes": 3,
+      "wrong_per_reference": [],
+      "wrong_binding_mismatches": 0,
+      "wrong_method_mismatches": 2,
+      "start_evidence": {
+        "method": "FDE and compiler order",
+        "anchor": 23251088,
+        "section": 13,
+        "table": 104881528,
+        "slot": 104881568,
+        "offset": 40
+      },
+      "compatible_symbols": [
+        "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$17is_write_vectored17haa090f8a880669b1E.llvm.4231521630344954123",
+        "_ZN62_$LT$clap..app..App$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17hd3cb1ed668922aebE",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17habfb8100d78b56b9E",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17habfb8100d78b56b9E.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17habfb8100d78b56b9E.llvm.8325079452886755872",
+        "_ZN91_$LT$clap..args..arg_builder..option..OptBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17h779395f3c7dc16b2E.llvm.4231521630344954123",
+        "_ZN91_$LT$clap..args..arg_builder..option..OptBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17h779395f3c7dc16b2E.llvm.8325079452886755872",
+        "_ZN91_$LT$clap..args..arg_builder..option..OptBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17hb2387350fd77bdc9E.llvm.4231521630344954123",
+        "_ZN91_$LT$clap..args..arg_builder..option..OptBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17hb2387350fd77bdc9E.llvm.8325079452886755872",
+        "_ZN91_$LT$clap..args..arg_builder..option..OptBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$14longest_filter17h61c3bdf2a52424ddE.llvm.4231521630344954123",
+        "_ZN91_$LT$clap..args..arg_builder..option..OptBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$14longest_filter17h61c3bdf2a52424ddE.llvm.8325079452886755872",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17h4b4875bb02e74e0dE.llvm.4231521630344954123",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17h4b4875bb02e74e0dE.llvm.8325079452886755872",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$14longest_filter17hc8a43060bae21e22E.llvm.4231521630344954123",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$14longest_filter17hc8a43060bae21e22E.llvm.8325079452886755872"
+      ],
+      "section": 13,
+      "source_candidates": 15,
+      "unwind": {
+        "fde_va": "0xcbf46c",
+        "cie_va": "0xca6ed8",
+        "target_fde": "10000000988501000cd296000300000000000000",
+        "source_fde": "1000000008010000000000000300000000000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      }
+    },
+    {
+      "id": "node115-clap-io-162c7a0",
+      "start": 23250848,
+      "length": 3,
+      "end": 23250851,
+      "source_symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$5flush17hdcfa25e90308de2dE.llvm.4231521630344954123",
+      "dependency": "rust-std",
+      "source_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+      "sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+      "offset": 3,
+      "source_offset": 3,
+      "fields": [],
+      "bindings": [],
+      "references": [],
+      "before_raw_equal_bytes": 3,
+      "wrong_per_reference": [],
+      "wrong_binding_mismatches": 0,
+      "wrong_method_mismatches": 2,
+      "start_evidence": {
+        "method": "FDE and compiler order",
+        "anchor": 23251088,
+        "section": 16,
+        "table": 104881528,
+        "slot": 104881576,
+        "offset": 48
+      },
+      "compatible_symbols": [
+        "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$5flush17hdcfa25e90308de2dE.llvm.4231521630344954123",
+        "_ZN62_$LT$clap..app..App$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17hfff6423ab87a4683E",
+        "_ZN62_$LT$clap..app..App$u20$as$u20$clap..args..any_arg..AnyArg$GT$11default_val17h5f819dfc9ca1a3e7E",
+        "_ZN62_$LT$clap..app..App$u20$as$u20$clap..args..any_arg..AnyArg$GT$12validator_os17hf71b9a5cfe73f636E",
+        "_ZN62_$LT$clap..app..App$u20$as$u20$clap..args..any_arg..AnyArg$GT$6is_set17hf0c3d80435ae10f1E",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11default_val17ha332ae0f7f2d4125E",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11default_val17ha332ae0f7f2d4125E.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11default_val17ha332ae0f7f2d4125E.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17h9c6a4ff62ea9bc2aE",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17h9c6a4ff62ea9bc2aE.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$11takes_value17h9c6a4ff62ea9bc2aE.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$12validator_os17h2f2196adc67d6e04E",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$12validator_os17h2f2196adc67d6e04E.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$12validator_os17h2f2196adc67d6e04E.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$13possible_vals17h71dff919169e70d2E.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$13possible_vals17h71dff919169e70d2E.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$14val_terminator17ha0405d6a3d041a57E.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$14val_terminator17ha0405d6a3d041a57E.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$8max_vals17h7540ee7bd3d8a196E.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$8max_vals17h7540ee7bd3d8a196E.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$8min_vals17had3dc4683936385eE.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$8min_vals17had3dc4683936385eE.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$8num_vals17he6aa291f89333e9fE.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$8num_vals17he6aa291f89333e9fE.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$9val_names17hbb68c64e0d62305cE.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$9val_names17hbb68c64e0d62305cE.llvm.8325079452886755872",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$9validator17h6ce8ca51a77db0c7E.llvm.4231521630344954123",
+        "_ZN90_$LT$clap..args..arg_builder..flag..FlagBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$9validator17h6ce8ca51a77db0c7E.llvm.8325079452886755872",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17h2ee2de1ae25daec9E.llvm.4231521630344954123",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$10has_switch17h2ee2de1ae25daec9E.llvm.8325079452886755872",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$4long17h543a27ccf10b86a3E.llvm.4231521630344954123",
+        "_ZN95_$LT$clap..args..arg_builder..positional..PosBuilder$u20$as$u20$clap..args..any_arg..AnyArg$GT$4long17h543a27ccf10b86a3E.llvm.8325079452886755872"
+      ],
+      "section": 16,
+      "source_candidates": 32,
+      "unwind": {
+        "fde_va": "0xcbf4cc",
+        "cie_va": "0xca6ed8",
+        "target_fde": "10000000f8850100ccd296000300000000000000",
+        "source_fde": "1000000068010000000000000300000000000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      }
+    }
+  ],
+  "reference_groups": [],
+  "witnesses": {},
+  "aliases": {},
+  "placement_evidence": {
+    "chain": [
+      {
+        "section": 21,
+        "start": 23251088,
+        "length": 1606,
+        "source_sha256": "704c52ea0bdf5315f9cffcea3b3968e7ee58084e91967eadfb5ded57b4bc9f6d",
+        "symbol": "_ZN4clap3app6parser6Parser10is_new_arg17h516875ebdc0f97f0E",
+        "target_sha256": "3eb271192d0fe500cb0943cde1f7be38e2bc3cb44c1ebb234225e55f58274446"
+      },
+      {
+        "section": 19,
+        "start": 23250976,
+        "length": 108,
+        "source_sha256": "f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d",
+        "symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$9write_all17hf9c4f585308be9cbE.llvm.4231521630344954123",
+        "target_sha256": "ff716faa86b7266581554c3d795864baa1846fda6bac5c09d115644f17bdd6c2"
+      },
+      {
+        "section": 17,
+        "start": 23250864,
+        "length": 102,
+        "source_sha256": "30c5892c789024b7a2c370b96cff9ef51fb1e1b2d21f702af146eda3cf4e721a",
+        "symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$5write17hfce50319d967a43eE.llvm.4231521630344954123",
+        "target_sha256": "20c6d237ecbb2fa7cc6dac7ab50dd43eff56b37ae2cde926254c213a84ce7a09"
+      },
+      {
+        "section": 16,
+        "start": 23250848,
+        "length": 3,
+        "source_sha256": "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf",
+        "symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$5flush17hdcfa25e90308de2dE.llvm.4231521630344954123"
+      },
+      {
+        "section": 14,
+        "start": 23250576,
+        "length": 258,
+        "source_sha256": "126d015e2a997e63373607a49ce2b684fa2fc380a8926e422fa74ba7d18f8aec",
+        "symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$18write_all_vectored17hcae5449ff5e451a5E.llvm.4231521630344954123",
+        "target_sha256": "7ea029e40ccee1d3f2b195dd26f3bb04fb659fdbf89803b2550f393bef1d9661"
+      },
+      {
+        "section": 13,
+        "start": 23250560,
+        "length": 3,
+        "source_sha256": "e18aacce29affcdddaa5f641ac1ec12552e0fe9d066e6408941b1792818b8619",
+        "symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$17is_write_vectored17haa090f8a880669b1E.llvm.4231521630344954123"
+      },
+      {
+        "section": 11,
+        "start": 23250288,
+        "length": 262,
+        "source_sha256": "02cb705ae5d7691f204982be2dc221878f727ab649a8f7fb0bec4c687bd6354a",
+        "symbol": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$14write_vectored17h4dc5079f2fcaa928E.llvm.4231521630344954123",
+        "target_sha256": "345d15004fb00976e1c8516d63de2fac9e3a40c7bda2e2128cffcb62e2e6d647"
+      },
+      {
+        "section": 9,
+        "start": 23250256,
+        "length": 20,
+        "source_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b",
+        "symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+        "target_sha256": "d5b6df93f3e85289632bb9d01debde25553a5e970072d6bdf274842c1b4426c1"
+      },
+      {
+        "section": 7,
+        "start": 23250144,
+        "length": 108,
+        "source_sha256": "f28aa69d2b593e0ac12b45f3336f8f29df0387ef8e2b44016f194fbd61ddeb2d",
+        "symbol": "_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write9write_str",
+        "target_sha256": "7d28f4879e5fa269fffce47414e85326bf68088a23ec552a61442c9a6a1d77b9"
+      },
+      {
+        "section": 5,
+        "start": 23249872,
+        "length": 270,
+        "source_sha256": "227379037229a77d56ae762b5e81bc8d2a354291b25449be4db6a34d28146b69",
+        "symbol": "_RNvXsZ_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt5Write10write_char",
+        "target_sha256": "6d2056e7d03c5379f6d41b24c4cd4cdb209f5884b3bc8d6ef2d187798cbf2eb5"
+      },
+      {
+        "section": 3,
+        "start": 23249840,
+        "length": 25,
+        "source_sha256": "1ca8853ac9d2feb9473dab76ae648711b0a01a7a3e1090e1582166c545f6e326",
+        "symbol": "_RNvXsK_NtCsgEmfK2I1SDS_4core3fmtNtB5_5ErrorNtB5_5Debug3fmt",
+        "target_sha256": "48e19d95f31cd77311dc59893058babb69c9710bdc01dfb9e8a24db0df2dc1b4"
+      }
+    ],
+    "drop_neighbors": [
+      23308064,
+      23308208,
+      23308240
+    ],
+    "vtable": 104881528,
+    "table_source_sha256": "52ecacb1882ab1f8ab4f84eab88ad688b8fa0b9d99e4cbcb4f60d0648d2ddc12",
+    "table_linked_sha256": "817386948c3e837208b3da23997fec76f0878546ee3dee5d8cb61eb1d1f54a16",
+    "members": {
+      "0": {
+        "name": "_ZN4core3ptr46drop_in_place$LT$alloc..vec..Vec$LT$u8$GT$$GT$17hf9ff315474c89614E.llvm.4231521630344954123",
+        "offset": 0,
+        "target": 23308208,
+        "source_section": 120,
+        "candidates": [
+          23308208,
+          23376448,
+          23415824,
+          23485392,
+          23498096,
+          23548640
+        ]
+      },
+      "24": {
+        "name": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$5write17hfce50319d967a43eE.llvm.4231521630344954123",
+        "offset": 24,
+        "target": 23250864,
+        "source_section": 17,
+        "candidates": [
+          23250864
+        ]
+      },
+      "32": {
+        "name": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$14write_vectored17h4dc5079f2fcaa928E.llvm.4231521630344954123",
+        "offset": 32,
+        "target": 23250288,
+        "source_section": 11,
+        "candidates": [
+          23250288
+        ]
+      },
+      "40": {
+        "name": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$17is_write_vectored17haa090f8a880669b1E.llvm.4231521630344954123",
+        "offset": 40,
+        "target": 23250560,
+        "source_section": 13,
+        "candidates": [
+          23250560,
+          23311984,
+          23380528,
+          23417152,
+          23503728
+        ]
+      },
+      "48": {
+        "name": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$5flush17hdcfa25e90308de2dE.llvm.4231521630344954123",
+        "offset": 48,
+        "target": 23250848,
+        "source_section": 16,
+        "candidates": [
+          23250848,
+          23312000,
+          23312016,
+          23312032,
+          23380496,
+          23380512,
+          23380544,
+          23380640,
+          23417168,
+          23417184,
+          23417200,
+          23503744,
+          23503760,
+          23503776
+        ]
+      },
+      "56": {
+        "name": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$9write_all17hf9c4f585308be9cbE.llvm.4231521630344954123",
+        "offset": 56,
+        "target": 23250976,
+        "source_section": 19,
+        "candidates": [
+          23250144,
+          23250976,
+          23336160,
+          23380976,
+          23464224,
+          23489520,
+          23533360
+        ]
+      },
+      "64": {
+        "name": "_ZN3std2io5impls74_$LT$impl$u20$std..io..Write$u20$for$u20$alloc..vec..Vec$LT$u8$C$A$GT$$GT$18write_all_vectored17hcae5449ff5e451a5E.llvm.4231521630344954123",
+        "offset": 64,
+        "target": 23250576,
+        "source_section": 14,
+        "candidates": [
+          23250576
+        ]
+      },
+      "72": {
+        "name": "_ZN3std2io5Write9write_fmt17hef59729a3b31acd7E",
+        "offset": 72,
+        "target": 23428688,
+        "source_section": 0,
+        "candidates": [
+          23428688
+        ]
+      }
+    },
+    "exchanges": [
+      {
+        "left": 0,
+        "right": 24,
+        "mismatches": 4
+      },
+      {
+        "left": 0,
+        "right": 32,
+        "mismatches": 6
+      },
+      {
+        "left": 0,
+        "right": 40,
+        "mismatches": 6
+      },
+      {
+        "left": 0,
+        "right": 48,
+        "mismatches": 6
+      },
+      {
+        "left": 0,
+        "right": 56,
+        "mismatches": 6
+      },
+      {
+        "left": 0,
+        "right": 64,
+        "mismatches": 6
+      },
+      {
+        "left": 0,
+        "right": 72,
+        "mismatches": 6
+      },
+      {
+        "left": 24,
+        "right": 32,
+        "mismatches": 4
+      },
+      {
+        "left": 24,
+        "right": 40,
+        "mismatches": 4
+      },
+      {
+        "left": 24,
+        "right": 48,
+        "mismatches": 2
+      },
+      {
+        "left": 24,
+        "right": 56,
+        "mismatches": 4
+      },
+      {
+        "left": 24,
+        "right": 64,
+        "mismatches": 4
+      },
+      {
+        "left": 24,
+        "right": 72,
+        "mismatches": 6
+      },
+      {
+        "left": 32,
+        "right": 40,
+        "mismatches": 4
+      },
+      {
+        "left": 32,
+        "right": 48,
+        "mismatches": 4
+      },
+      {
+        "left": 32,
+        "right": 56,
+        "mismatches": 4
+      },
+      {
+        "left": 32,
+        "right": 64,
+        "mismatches": 4
+      },
+      {
+        "left": 32,
+        "right": 72,
+        "mismatches": 6
+      },
+      {
+        "left": 40,
+        "right": 48,
+        "mismatches": 4
+      },
+      {
+        "left": 40,
+        "right": 56,
+        "mismatches": 4
+      },
+      {
+        "left": 40,
+        "right": 64,
+        "mismatches": 2
+      },
+      {
+        "left": 40,
+        "right": 72,
+        "mismatches": 6
+      },
+      {
+        "left": 48,
+        "right": 56,
+        "mismatches": 4
+      },
+      {
+        "left": 48,
+        "right": 64,
+        "mismatches": 4
+      },
+      {
+        "left": 48,
+        "right": 72,
+        "mismatches": 6
+      },
+      {
+        "left": 56,
+        "right": 64,
+        "mismatches": 4
+      },
+      {
+        "left": 56,
+        "right": 72,
+        "mismatches": 6
+      },
+      {
+        "left": 64,
+        "right": 72,
+        "mismatches": 6
+      }
+    ]
+  }
+}
