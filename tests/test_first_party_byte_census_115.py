@@ -51,12 +51,76 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 65847)
+        self.assertEqual(len(dep_rows), 65905)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4517)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
         )
+
+    def test_btree_removal_layouts_and_disjoint_references(self):
+        from freeze_snapshot_115 import read_va
+
+        packet = ROOT / 'research/work-items/RE-002-node115-btree-removal-layouts'
+        report = json.loads((packet / 'comparison.json').read_bytes())
+        image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        self.assertEqual(byte_progress.digest(image), report['target_sha256'])
+        for name, digest in report['inputs'].items():
+            self.assertEqual(byte_progress.digest((ROOT / name).read_bytes()), digest)
+        raw, placed, finite = [(packet / (name + '.bin')).read_bytes()
+                               for name in ('unlinked', 'placed', 'finite-code')]
+        subjects = {r['start'] for r in report['records']}
+        witnesses = {w['start'] for w in report['witnesses']}
+        self.assertEqual((len(subjects), len(witnesses), len(report['unmatched_leaves'])), (74, 90, 106))
+        self.assertFalse(subjects & (witnesses | set(report['unmatched_leaves'])))
+        for w in report['witnesses']:
+            for offset, dest in w['shared']:
+                pos = w['start'] + offset
+                self.assertEqual(read_va(image, pos, 4), struct.pack('<i', dest - pos - 4))
+
+        extent = fixed = masks = exact = trials = tables = 0
+        for rec in report['records']:
+            start, size = rec['start'], rec['end'] - rec['start']
+            self.assertEqual(rec['source_offset'], extent)
+            code = bytearray(raw[extent:extent+size])
+            target = read_va(image, start, size)
+            self.assertEqual(byte_progress.digest(target), rec['target_sha256'])
+            self.assertEqual(byte_progress.digest(code), rec['compiler_sha256'])
+            for f in rec['fields']:
+                off = f['offset']
+                self.assertEqual(code[off:off+4], bytes(4))
+                self.assertEqual((f['width'], f['addend']), (4, -4))
+                if f['kind'] == 4 and 'BalancingContext' in f['symbol']:
+                    self.assertIn(f['destination'], subjects | witnesses)
+                struct.pack_into('<i', code, off, f['destination'] - start - off - 4)
+                fixed += 1
+            self.assertEqual(code, placed[extent:extent+size])
+            extent += size
+            remaining = rec['relocations']
+            self.assertTrue(byte_progress.compare(bytes(code), target, remaining)['relocation_qualified'])
+            self.assertEqual(code == target, not remaining)
+            for f in remaining:
+                self.assertEqual(f['kind'], 4)
+                self.assertEqual(code[f['offset']:f['offset']+4], bytes(4))
+            masks += len(remaining)
+            exact += size if not remaining else 0
+            tables += 'lsda_bytes' in rec['unwind']
+            for trial in rec.get('trials', []):
+                options = {q['symbol']: addr for q, addr in zip(rec['options'], trial['destinations'], strict=True)}
+                candidate = code.copy()
+                for f in remaining:
+                    off = f['offset']
+                    struct.pack_into('<i', candidate, off, options[f['symbol']] - start - off - 4)
+                self.assertEqual(byte_progress.digest(candidate), trial['sha256'])
+                self.assertEqual([i for i in range(size) if candidate[i] != target[i]], trial['differences'])
+                trials += 1
+            if 'trials' in rec:
+                self.assertTrue(remaining)
+                self.assertEqual(sum(not t['differences'] for t in rec['trials']), 1)
+                pos = rec['finite_offset']
+                self.assertEqual(finite[pos:pos+size], target)
+        self.assertEqual((len(raw), len(placed), extent, exact), (116679, 116679, 116679, 63227))
+        self.assertEqual((fixed, masks, tables, trials, len(finite)), (1363, 29, 15, 20, 8064))
 
     def test_rejected_map_drops_with_alternate_iterator_layouts(self):
         from freeze_snapshot_115 import read_va
