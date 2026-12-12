@@ -53,6 +53,7 @@ BASE_PER_SLICE = 0x38
 SSO_ENTRY = 0x37
 HEAP_FIXED = 0x28
 SSO_CAPACITY = 15
+MASK64 = (1 << 64) - 1
 
 
 class Entry:
@@ -72,7 +73,10 @@ class Entry:
     def contribution(self):
         if self.sso:
             return SSO_ENTRY
-        return self.capacity + HEAP_FIXED
+        # mov 0x30(%rdi),%rax / lea 0x28(%rbx,%rax,1),%rbx at
+        # 0x5d52612/0x5d52616: the capacity is a qword and the
+        # accumulator addition wraps mod 2**64.
+        return ((self.capacity & MASK64) + HEAP_FIXED) & MASK64
 
 
 class Slice:
@@ -99,7 +103,9 @@ def oldest_slice_sum(history):
         return BASE_PER_SLICE
     total = BASE_PER_SLICE
     for entry in history.slices[0].entries:
-        total += entry.contribution()
+        # add $0x37,%rbx (0x5d5263d) and the heap lea above both
+        # accumulate in the qword %rbx, wrapping mod 2**64.
+        total = (total + entry.contribution()) & MASK64
     return total
 
 
@@ -108,7 +114,9 @@ def stats_history_size(history):
     count = history.slice_count
     if count == 0:
         return EMPTY_RESULT
-    return count * oldest_slice_sum(history)
+    # mov %rbp,%rax / imul %rbx,%rax at 0x5d52628/0x5d5262b:
+    # the slice-count product is a qword and wraps mod 2**64.
+    return ((count & MASK64) * oldest_slice_sum(history)) & MASK64
 
 
 def pre_gc_log_line(history):
