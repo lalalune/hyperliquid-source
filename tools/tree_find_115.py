@@ -53,13 +53,28 @@ def string_compare(left, left_len, right, right_len):
     tie returns the signed length difference, saturated to int32:
     a difference >= 2**31 is positive, a difference <= -2**31 - 1
     is negative. The byte arguments are the stored strings; the
-    length arguments are the stored lengths.
+    length arguments are the stored lengths. Raises ValueError
+    for a negative stored length, or when the supplied bytes tie
+    but the comparison would need bytes past a supplied buffer.
     """
+    if left_len < 0 or right_len < 0:
+        raise ValueError("negative stored length")
     n = min(left_len, right_len)
     head = left[:n]
     other = right[:n]
-    if head != other:
-        return -1 if head < other else 1
+    # The stored lengths may exceed the supplied buffers (the
+    # saturation cases pin that), but only while the outcome is
+    # already decided: a difference inside the supplied overlap,
+    # or a min length the buffers cover. When the supplied bytes
+    # tie and the memcmp would read past a buffer, the deciding
+    # byte was not supplied; refuse instead of letting Python's
+    # slice truncation invent it as a shorter string.
+    overlap = min(len(head), len(other))
+    if head[:overlap] != other[:overlap]:
+        return -1 if head[:overlap] < other[:overlap] else 1
+    if len(head) < n or len(other) < n:
+        raise ValueError(
+            "comparison needs bytes beyond the supplied buffer")
     diff = left_len - right_len
     if diff >= 0x80000000:
         return 1
