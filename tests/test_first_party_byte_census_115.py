@@ -51,12 +51,98 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 66149)
+        self.assertEqual(len(dep_rows), 66217)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4517)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
         )
+
+    def test_btree_strides_and_separate_drop_witness(self):
+        from freeze_snapshot_115 import read_va
+
+        packet = ROOT / 'research/work-items/RE-002-node115-btree-strides'
+        report = json.loads((packet / 'linked-comparison.json').read_bytes())
+        image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        self.assertEqual(byte_progress.digest(image), report['target_sha256'])
+        for name, digest in report['inputs'].items():
+            self.assertEqual(byte_progress.digest((ROOT / name).read_bytes()), digest)
+        raw, linked, finite = [(packet / (name + '.bin')).read_bytes()
+                               for name in ('unlinked', 'linked-code', 'finite-code')]
+        self.assertEqual(byte_progress.digest(linked), report['linked_sha256'])
+        records = {r['start']: r for r in report['records']}
+        prior = {w['start'] for w in report['witnesses']}
+        self.assertFalse(records.keys() & prior)
+        self.assertEqual((len(records), len(prior)), (84, 163))
+        parent = packet.parent / 'RE-002-node115-btree-removal-layouts' / 'comparison.json'
+        old = set(json.loads(parent.read_bytes())['unmatched_leaves'])
+        self.assertEqual(sorted(old & (records.keys() | prior)), report['recovered_leaves'])
+        self.assertEqual(sorted(old - records.keys() - prior), report['unmatched_leaves'])
+        self.assertEqual(len(report['unmatched_leaves']), 83)
+        for w in report['witnesses']:
+            for offset, dest in w['shared']:
+                site = w['start'] + offset
+                self.assertEqual(read_va(image, site, 4), struct.pack('<i', dest - site - 4))
+
+        witness = report['pair_drop']
+        start = witness['start']
+        self.assertNotIn(start, records.keys() | prior)
+        self.assertEqual(byte_progress.digest(read_va(image, start, witness['end'] - start)),
+                         witness['target_sha256'])
+        self.assertEqual((len(witness['calls']), len(witness['candidates'])), (7, 3))
+        self.assertEqual({dest for _, dest in witness['calls']}, {0x34ae4d0})
+        for site, dest in witness['calls']:
+            self.assertEqual(read_va(image, site, 5), b'\xe8' + struct.pack('<i', dest - site - 5))
+        self.assertEqual({t['destination'] for t in witness['rejected']},
+                         set(witness['candidates']) - {0x34ae4d0})
+        self.assertTrue(all(t['differences'] for t in witness['rejected']))
+
+        extent = fixed = masks = exact = trials = tables = 0
+        for start, rec in records.items():
+            size, pending = rec['length'], rec['relocations']
+            self.assertEqual(rec['offset'], extent)
+            source = bytearray(raw[extent:extent+size])
+            target = read_va(image, start, size)
+            self.assertEqual(byte_progress.digest(source), rec['source_sha256'])
+            self.assertEqual(byte_progress.digest(target), rec['target_sha256'])
+            self.assertEqual(len(rec['fields']), rec['wrong_binding_mismatches'])
+            for f in rec['fields']:
+                off, dest = f['offset'], f['destination']
+                self.assertEqual(source[off:off+4], bytes(4))
+                self.assertEqual((f['width'], f['addend']), (4, -4))
+                if f['kind'] == 4 and f['symbol'] != '_Unwind_Resume':
+                    self.assertIn(dest, records.keys() | prior)
+                    if 'drop_in_place' in f['symbol']:
+                        self.assertEqual((start, dest), (0x35a7830, 0x34ae4d0))
+                struct.pack_into('<i', source, off, dest - start - off - 4)
+                fixed += 1
+            self.assertEqual(source, linked[extent:extent+size])
+            self.assertEqual(byte_progress.digest(source), rec['sha256'])
+            self.assertTrue(byte_progress.compare(bytes(source), target, pending)['relocation_qualified'])
+            self.assertEqual(source == target, not pending)
+            extent += size
+            masks += len(pending)
+            tables += 'lsda_bytes' in rec['unwind']
+            if not pending:
+                exact += size
+                continue
+            wins = 0
+            for trial in rec['trials']:
+                trial_code = source.copy()
+                options = dict(zip((v['symbol'] for v in rec['options']), trial['destinations'], strict=True))
+                for f in pending:
+                    off = f['offset']
+                    self.assertEqual((f['kind'], source[off:off+4]), (4, bytes(4)))
+                    struct.pack_into('<i', trial_code, off, options[f['symbol']] - start - off - 4)
+                self.assertEqual(byte_progress.digest(trial_code), trial['sha256'])
+                self.assertEqual([i for i in range(size) if trial_code[i] != target[i]], trial['differences'])
+                wins += trial_code == target
+                trials += 1
+            self.assertEqual(wins, 1)
+            pos = rec['finite_offset']
+            self.assertEqual(finite[pos:pos+size], target)
+        self.assertEqual((len(raw), len(linked), extent, exact), (92873, 92873, 92873, 81326))
+        self.assertEqual((fixed, masks, tables, trials, len(finite)), (1109, 24, 3, 36, 11547))
 
     def test_btree_removal_layouts_and_disjoint_references(self):
         from freeze_snapshot_115 import read_va
