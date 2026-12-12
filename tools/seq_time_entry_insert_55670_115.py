@@ -79,16 +79,26 @@ def insert(holder, producer, resolver, consumer, events):
     (test %bpl,%bpl at 0x5d55775) and returned. The target argument
     is the abstract H+0x18c8 value, passed through as "H+0x18c8".
     """
-    nodes = []
+    # Walk the chain lazily, exactly as the routine compares slots:
+    # the first slot that differs from the running expected value is
+    # called at once, so later links are read only while every slot
+    # so far matches; node 3 is taken unconditionally only when
+    # nodes 0..2 all match. Collecting four nodes up front would
+    # refuse a chain that ends after an early differing slot, which
+    # the routine never reads past.
     node = holder.chain_head
-    for _ in range(4):
+    expected = EXPECTED_SLOT
+    index = 0
+    while True:
         if node is None:
             raise ValueError("chain ended before node 3")
-        nodes.append(node)
+        if index == 3 or node.slot != expected:
+            break
+        expected = node.slot
         node = node.next_node
-    index, _slot = resolve_producer(nodes)
+        index += 1
     events.append(("producer", index))
-    heap, length = producer(nodes[index])
+    heap, length = producer(node)
     if heap is not None:
         events.append(("free", heap))
     r13 = resolve_value(holder, resolver, events)
