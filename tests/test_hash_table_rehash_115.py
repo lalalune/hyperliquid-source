@@ -39,6 +39,21 @@ def table_of(hashes, count=4, embedded=False):
                  embedded=embedded), nodes
 
 
+def test_count_and_hash_read_at_qword_width():
+    table, _ = table_of([1])
+    try:
+        rehash(table, -1)
+    except BadArrayNewLength:
+        pass
+    else:
+        raise AssertionError("expected BadArrayNewLength for -1")
+    table, nodes = table_of([-1])
+    rehash(table, 7)
+    assert table.buckets[1] is HEAD
+    assert all(s is None for i, s in enumerate(table.buckets) if i != 1)
+    assert chain(table.head) == [-1]
+
+
 def test_single_bucket_path_reverses_list():
     table, nodes = table_of([5, 9, 2])
     result = rehash(table, 1)
