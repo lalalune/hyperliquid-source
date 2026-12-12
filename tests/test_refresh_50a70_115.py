@@ -277,6 +277,50 @@ def main():
     check("vtable slot compared at qword width",
           hooks.events == [("delete", "old", DELETE_SIZE)])
 
+    # LSDA 0x408318. Distinguish the first temporary from the pair,
+    # and keep indirect calls beyond the protected range separate.
+    for failure, cleanups, count in (
+            ("d40", [1], 0), ("f50", [2, 1], 0),
+            ("refresh", [2, 1], 0), ("merge-f50", [2, 1], 1),
+            ("merge-d40", [2, 1], 1), ("indirect", [], 0)):
+        temps, destroyed = [], []
+        error = RuntimeError(failure)
+
+        class Interrupted(Hooks):
+            def build(self, field, temp, lock):
+                temps.append(temp)
+                if field == failure:
+                    raise error
+
+            def refresh(self, field):
+                if failure == "refresh":
+                    raise error
+                return "next"
+
+            def merge(self, field, temp):
+                if failure == "merge-" + field:
+                    raise error
+
+            def teardown(self, temp):
+                destroyed.append(next((i for i, t in enumerate(temps, 1) if t is temp), None))
+
+            def call_vtable1(self, ptr, value):
+                raise error
+
+        hooks = Interrupted({"old": GLOBAL_VALUE + 1} if failure == "indirect" else {})
+        source = Source(counter=0, flag=1, ptr_field="old")
+        try:
+            refresh(Dest(), source, hooks)
+        except RuntimeError as exc:
+            check(failure + " original error", exc is error)
+        else:
+            raise AssertionError("missing exception for " + failure)
+        check(failure + " teardown order", destroyed == cleanups)
+        check(failure + " counter", source.counter == count)
+        check(failure + " exit", [e for e in hooks.events if e[0] == "exit"] ==
+              ([("exit", EXIT_CALLEE, source.lock)] if cleanups else []))
+        check(failure + " no finish", "virtual300" not in kinds(hooks.events))
+
     print("%d checks pass" % len(CHECKS))
 
 
