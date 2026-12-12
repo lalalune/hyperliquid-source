@@ -1,0 +1,19 @@
+[package]
+name = "foundation-visitor-diagnostics"
+edition = "2021"
+version = "0.0.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "visitors"
+path = "visitors.rs"
+
+[dependencies]
+serde_core = "=1.0.229"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

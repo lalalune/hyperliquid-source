@@ -1,0 +1,32 @@
+Offline RE-001 and RE-002, Foundation #3906
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+Capstone 5.0.7
+cargo +1.95.0 test --locked --offline --manifest-path research/work-items/RE-001-node115-visitor-diagnostics/Cargo.toml --target-dir work/visitor-id/replay
+   Compiling serde_core v1.0.229
+   Compiling foundation-visitor-diagnostics v0.0.0 (research/work-items/RE-001-node115-visitor-diagnostics)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.67s
+     Running unittests visitors.rs (work/visitor-id/replay/debug/deps/visitors-0888a904d8689cec)
+
+running 1 test
+test tests::one_write_with_no_padding_even_on_error ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B research/work-items/RE-001-node115-visitor-diagnostics/rebuild.py work/visitor-id/replay
+   Compiling serde_core v1.0.229
+   Compiling foundation-visitor-diagnostics v0.0.0 (research/work-items/RE-001-node115-visitor-diagnostics)
+    Finished `release` profile [optimized] target(s) in 14.55s
+29 descriptions, 80 FDEs, 251 vtables
+1682/2000 equal before PC32, 2000/2000 after, 80 controls
+Reproduced both archives and the comparison report
+afab28dfe42018d9c719db155aa1e7b651de077ad901459e8a668851ea049984  work/visitor-id/replay/unlinked.bin
+82046a4f65cd58ee25fca75b7253466a798f0b6c22fb1c1d376b696d68f99ab8  work/visitor-id/replay/linked.bin

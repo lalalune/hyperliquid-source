@@ -1,0 +1,27 @@
+Initial 18-label library experiment without ThinLTO, rustc 1.95.0, serde_core 1.0.229
+cargo +1.95.0 rustc --manifest-path research/work-items/RE-001-node115-visitor-diagnostics/Cargo.toml --offline --release --target-dir work/visitor-id/compile --lib -- --emit=obj
+Trial manifest used [lib] with codegen-units = 1. Superseded by the 29-label binary. Only the offline object was inspected.
+313833c620a9fd1fa8ba0f0936e0bd6381d644c2a07d0569fdc78a1e6cef63d9  work/visitor-id/compile/release/deps/foundation_visitor_diagnostics-a441a5033b8031f0.o
+    38: 0000000000000000    21 FUNC    GLOBAL DEFAULT    3 _ZN80_$LT$foundation_visitor_diagnostics..Date$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h84eef7229e3b0bc5E
+    40: 0000000000000000    21 FUNC    GLOBAL DEFAULT    5 _ZN80_$LT$foundation_visitor_diagnostics..Time$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hf23c7db4fa53ff27E
+    41: 0000000000000000    21 FUNC    GLOBAL DEFAULT    7 _ZN80_$LT$foundation_visitor_diagnostics..User$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h38b4d07c0bcb3a56E
+    42: 0000000000000000    21 FUNC    GLOBAL DEFAULT    9 _ZN83_$LT$foundation_visitor_diagnostics..Address$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hf3aa3a0882b969c7E
+    43: 0000000000000000    21 FUNC    GLOBAL DEFAULT   11 _ZN83_$LT$foundation_visitor_diagnostics..RawHash$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h6dcf246fdf0177b9E
+    44: 0000000000000000    21 FUNC    GLOBAL DEFAULT   13 _ZN86_$LT$foundation_visitor_diagnostics..ValueState$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h614105980ed2164dE
+    45: 0000000000000000    21 FUNC    GLOBAL DEFAULT   15 _ZN87_$LT$foundation_visitor_diagnostics..LatestValue$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hb08b658850ddf259E
+    46: 0000000000000000    21 FUNC    GLOBAL DEFAULT   17 _ZN87_$LT$foundation_visitor_diagnostics..Unvalidated$u20$as$u20$serde_core..de..Visitor$GT$9expecting17ha5f9e0fcb06b7f54E
+    47: 0000000000000000    21 FUNC    GLOBAL DEFAULT   19 _ZN88_$LT$foundation_visitor_diagnostics..BucketLimits$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h03a2f92d375e1a8fE
+    48: 0000000000000000    21 FUNC    GLOBAL DEFAULT   21 _ZN89_$LT$foundation_visitor_diagnostics..BucketCounter$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hff54bb239e465c72E
+    49: 0000000000000000    21 FUNC    GLOBAL DEFAULT   23 _ZN90_$LT$foundation_visitor_diagnostics..UniqueKeyState$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hedfa4420e4bbba78E
+    50: 0000000000000000    21 FUNC    GLOBAL DEFAULT   25 _ZN90_$LT$foundation_visitor_diagnostics..UnvalidatedMap$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h1f6652b688933263E
+    51: 0000000000000000    21 FUNC    GLOBAL DEFAULT   27 _ZN90_$LT$foundation_visitor_diagnostics..UnvalidatedSet$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hb7e83f7c1b738857E
+    52: 0000000000000000    21 FUNC    GLOBAL DEFAULT   29 _ZN90_$LT$foundation_visitor_diagnostics..UnvalidatedVec$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hf1d5465917eb464aE
+    53: 0000000000000000    21 FUNC    GLOBAL DEFAULT   31 _ZN92_$LT$foundation_visitor_diagnostics..DeterministicEma$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h2adbbe69321bacc6E
+    54: 0000000000000000    21 FUNC    GLOBAL DEFAULT   33 _ZN93_$LT$foundation_visitor_diagnostics..UnvalidatedString$u20$as$u20$serde_core..de..Visitor$GT$9expecting17hd4e5b3043166ba57E
+    55: 0000000000000000    21 FUNC    GLOBAL DEFAULT   35 _ZN95_$LT$foundation_visitor_diagnostics..MedianStreamTracker$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h11734a5c99652d2cE
+    56: 0000000000000000    21 FUNC    GLOBAL DEFAULT   37 _ZN97_$LT$foundation_visitor_diagnostics..UnvalidatedCollection$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h29c2155197d6cc80E
+
+Relocation section '.rela.text._ZN80_$LT$foundation_visitor_diagnostics..Date$u20$as$u20$serde_core..de..Visitor$GT$9expecting17h84eef7229e3b0bc5E' at offset 0xb10 contains 2 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000006  0000001400000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.134c723f77ff2289c456aec9f6bec715.0 - 4
+0000000000000011  0000002700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter9write_str - 4

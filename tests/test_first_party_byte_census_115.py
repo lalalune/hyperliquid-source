@@ -1,6 +1,7 @@
 """Independent verification and negative controls for first-party node #115 byte census."""
 import importlib.util
 import json
+import struct
 from pathlib import Path
 import sys
 import unittest
@@ -38,6 +39,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
         self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
+        visitor_packet = 'research/work-items/RE-001-node115-visitor-diagnostics'
+        visitors = [r for r in fp_rows if r['evidence'] == visitor_packet + '/comparison.json']
+        self.assertEqual(len(visitors), 80)
+        self.assertTrue(all(r['raw_equal'] and not r['relocation_bytes'] for r in visitors))
+        for row in visitors:
+            self.assertEqual(row['id'], row['prior_candidate']['id'])
+            self.assertEqual(row['target_body_sha256'], row['prior_candidate']['target_body_sha256'])
+            self.assertIsNotNone(row['prior_candidate']['relocations'])
         # The key-taking 244-byte lookup also occurs as std::thread::LocalKey::with.
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
@@ -48,6 +57,39 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
         )
+
+    def test_visitor_literal_addresses_and_negative_controls(self):
+        from freeze_snapshot_115 import read_va, relative_relocations
+        packet = ROOT / 'research/work-items/RE-001-node115-visitor-diagnostics'
+        report = json.loads((packet / 'comparison.json').read_bytes())
+        image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        self.assertEqual(byte_progress.digest(image), report['target_sha256'])
+        links = relative_relocations(image)
+        linked = (packet / 'linked.bin').read_bytes()
+        before = (packet / 'unlinked.bin').read_bytes()
+        self.assertEqual((len(before), len(linked)), (2000, 2000))
+        tables = set()
+        for rec in report['records']:
+            start, off = int(rec['start'], 16), rec['offset']
+            native = read_va(image, start, 25)
+            self.assertEqual(linked[off:off+25], native)
+            addr = start + 18 + struct.unpack_from('<i', native, 14)[0]
+            size = struct.unpack_from('<I', native, 19)[0]
+            self.assertEqual(addr, int(rec['destination'], 16))
+            self.assertEqual(read_va(image, addr, size), rec['text'].encode())
+            for base in rec['vtables']:
+                self.assertNotIn(base, tables)
+                tables.add(base)
+                self.assertEqual(links[int(base, 16)+24], start)
+            wrong = bytearray(before[off:off+25])
+            struct.pack_into('<i', wrong, 14, int(rec['wrong_destination'], 16) - start - 18)
+            check = byte_progress.compare(bytes(wrong), native, [report['relocation']])
+            self.assertTrue(check['relocation_qualified'])
+            self.assertFalse(check['raw_equal'])
+            self.assertEqual(check['raw_difference_offsets'], rec['wrong_mismatches'])
+            wrong[19] ^= 1
+            self.assertFalse(byte_progress.compare(bytes(wrong), native, [report['relocation']])['relocation_qualified'])
+        self.assertEqual(len(tables), 251)
 
     def test_negative_controls_reject_non_relocation_byte_mutation(self):
         census_data = json.loads(
