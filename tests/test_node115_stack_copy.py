@@ -65,7 +65,16 @@ class StackCopyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.model(2, [b'a'*32, b'b'])
         with self.assertRaises(ValueError):
-            subject.model(1 << 64, [])
+            subject.model(True, [])
+        # Native qword width: 2**64+1024 reads as 1024 (rejected),
+        # -1 reads as u64 max (rejected), 2**64+2 reads as 2.
+        self.assertEqual(subject.model((1 << 64) + 1024, [b'x'*32]),
+                         (45, 1024, [b'x'*32]))
+        self.assertEqual(subject.model(-1, [b'x'*32]),
+                         (45, (1 << 64) - 1, [b'x'*32]))
+        status, length, result = subject.model((1 << 64) + 2,
+                                               [b'a'*32, b'b'*32])
+        self.assertEqual((status, length), (0, 3))
 
     def test_wrong_digest_before_output(self):
         with tempfile.TemporaryDirectory() as temp:

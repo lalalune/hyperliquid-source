@@ -165,8 +165,9 @@ def analyze(data, authenticate=True):
 
 def model(length, cells):
     """Return (AL, length, copied cells); one cell consists of 32 bytes."""
-    if not 0 <= length < 1 << 64:
+    if type(length) is not int:
         raise ValueError('length is not u64')
+    length &= (1 << 64) - 1  # n is the qword at [rdi+0x30]
     if ((length - 2) & ((1 << 64) - 1)) > 0x3fd:
         return 0x2d, length, list(cells)
     if len(cells) < length or any(len(c) != 32 for c in cells):
