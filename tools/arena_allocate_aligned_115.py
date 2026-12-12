@@ -53,6 +53,8 @@ MASK64 = (1 << 64) - 1
 
 def _u64(value):
     return value & MASK64
+
+
 REPORT_FORMAT = "[%s:119] AllocateAligned fail to allocate huge TLB pages: %s"
 REPORT_FILE = "memory/arena.cc"
 REPORT_LEVEL = 2
@@ -157,12 +159,15 @@ class Arena115:
         block_hint = _u64(self.block_hint)
         gate = _u64(self.gate)
         if size > (block_hint >> 2):
-            self.big_counter = _u64(_u64(self.big_counter) + 1)
+            self.big_counter = _u64(self.big_counter + 1)
             return _u64(self.hooks.new_block(self, size))
         if gate != 0:
             block = _u64(self.hooks.grow(self, gate))
             if block != 0:
                 return self._install(block, gate, size, consume)
+            # 0x605d745 reloads +0x810 after a failed grow. The saved
+            # R12 value survives the new_block call at 0x605d701.
+            block_hint = _u64(self.block_hint)
         block = _u64(self.hooks.new_block(self, block_hint))
         return self._install(block, block_hint, size, consume)
 

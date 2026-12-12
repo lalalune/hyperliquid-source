@@ -230,6 +230,26 @@ def test_slow_hint_equals_size_leaves_zero_remaining():
     assert arena.cursor == 0x20100
 
 
+def test_failed_grow_reloads_hint_before_call_and_saves_it_for_install():
+    arena, calls = make_arena(gate=0x8000, block_hint=0x4000)
+
+    def grow(obj, size):
+        calls.append(("grow", size))
+        obj.block_hint = (1 << 64) + 0x3000
+        return 1 << 64  # RAX is zero
+
+    def new_block(obj, hint):
+        calls.append(("new_block", hint))
+        obj.block_hint = 0x2000
+        return 0x10000
+
+    arena.hooks.grow = grow
+    arena.hooks.new_block = new_block
+    assert arena.slow_allocate(0x100, 1) == 0x10000
+    assert calls == [("grow", 0x8000), ("new_block", 0x3000)]
+    assert (arena.cursor, arena.remaining, arena.end) == (0x10100, 0x2F00, 0x13000)
+
+
 def test_slow_consume_flag_read_at_byte_width():
     # test %r13b,%r13b at 0x605d713: consume 0x100 has low byte 0,
     # so the install takes the consume-clear arm (cursor = block
