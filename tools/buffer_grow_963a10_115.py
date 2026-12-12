@@ -82,6 +82,8 @@ def min_capacity(elem_size):
     """The pinned minimum-capacity table, by element size in
     bytes. Only defined for nonzero sizes: size 0 never reaches
     the table (it takes the failure transfer first)."""
+    # r8 is a qword argument: only its low 64 bits reach the table.
+    elem_size &= MASK64
     if elem_size == 1:
         return 8
     if elem_size < 0x401:
@@ -99,6 +101,14 @@ def new_capacity(capacity, length, additional, elem_size):
     the other two terms, while 2**64 - 1 doubles to 2**64 - 2
     and wins it.
     """
+    # capacity, length, additional and elem_size arrive as qwords
+    # (descriptor +0x00, rsi, rdx, r8): read each at 64-bit width
+    # before any test, so e.g. an element size of 2**64 is the
+    # zero size that takes the failure transfer.
+    capacity &= MASK64
+    length &= MASK64
+    additional &= MASK64
+    elem_size &= MASK64
     if elem_size == 0:
         raise GrowthFailure("element size 0")
     needed = length + additional
@@ -133,12 +143,14 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     is never touched.
     """
     cap = new_capacity(buf.capacity, length, additional, elem_size)
-    tag, word1, word2 = allocator(buf.capacity, buf.data_ptr, cap,
+    tag, word1, word2 = allocator(buf.capacity & MASK64,
+                                  buf.data_ptr & MASK64, cap,
                                   forwarded)
     # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
     # 32 bits of the allocator result tag participate.
     if tag & 0xFFFFFFFF == 1:
         raise AllocFailure(word1, word2)
-    buf.data_ptr = word1
+    # The result word is stored to descriptor +0x08 as one qword.
+    buf.data_ptr = word1 & MASK64
     buf.capacity = cap
     return cap

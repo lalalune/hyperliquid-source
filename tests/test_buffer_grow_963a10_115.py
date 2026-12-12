@@ -61,6 +61,18 @@ class TestNewCapacity(unittest.TestCase):
         self.assertEqual(new_capacity(0, 0, 1, 2), 4)
         self.assertEqual(new_capacity(0, 0, 1, 0x401), 1)
 
+    def test_arguments_read_at_qword_width(self):
+        # capacity/length/additional/elem_size are qwords: bits
+        # above bit 63 never reach the zero test, the overflow
+        # test, or the minimum-capacity table.
+        with self.assertRaises(GrowthFailure):
+            new_capacity(0, 0, 1, 1 << 64)
+        self.assertEqual(min_capacity((1 << 64) + 1), 8)
+        self.assertEqual(new_capacity(0, 1 << 64, 1, 1), 8)
+        self.assertEqual(new_capacity(0, 0, (1 << 64) + 100, 1), 100)
+        with self.assertRaises(GrowthFailure):
+            new_capacity(0, -1, 1, 1)
+
     def test_doubling_wraps_unchecked(self):
         # 2 * 2**63 wraps to 0 (bare lea); the max falls to the
         # other terms: length 5 + additional 1 = 6, floor 8.
