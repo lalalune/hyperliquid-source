@@ -159,7 +159,8 @@ def apply_placements(merged, evidence):
                               ('sysroot-shared-bindings', 4, 24129),
                               ('demangle-layout', 2, 6826), ('nested-drops', 45, 106252),
                               ('rayon', 5, 31422), ('l1map-recursion-users', 1, 5973),
-                              ('l1map-queue-users', 19, 4917), ('l1map-queue-aliases', 8, 2031)):
+                              ('l1map-queue-users', 19, 4917), ('l1map-queue-aliases', 8, 2031),
+                              ('indexmap-drop', 149, 26874), ('indexmap-cleanup', 48, 37806)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -259,6 +260,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'l1map-queue-aliases':
         kind = 'Rust alloc VecDeque users'
         basis = 'Separate dispatch roles and neighboring callers identify the wrap and growth references.'
+    indexmap = name in ('indexmap-drop', 'indexmap-cleanup')
+    if indexmap:
+        packet = f'research/work-items/RE-002-node115-{name}-link/'
+        kind = 'Rust IndexMap drop glue'
+        basis = 'Separate hashbrown references and allocator calls place the fields.'
+        if name == 'indexmap-cleanup':
+            kind = 'Rust IndexMap cleanup'
+            basis = 'Separate cleanup calls and ordered helper pairs predict the references. Payload types remain open.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     if name == 'nested-drops':
         packet = 'research/work-items/RE-002-node115-l1map-nested-drops/'
@@ -268,7 +277,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
-    if name == 'nested-drops':
+    if name == 'indexmap-drop':
+        assert sha(code) == '3d8f1bea473aa39fb11263f71582c8496483632788380e82df83a2f93bb0ba5f'
+    elif name == 'indexmap-cleanup':
+        assert sha(code) == 'b3cd2215f915fd88cec2f73a70c8628a3dcbf46175989ca3a7039019c7a2def8'
+    elif name == 'nested-drops':
         assert sha(code) == 'a3a862ddae8111ecdd6a0a3239e77adef518e704ac8c317357ff7e679e02b867'
     elif name == 'rmp-encode':
         # The mixed encoder archive also contains pre-Wave-20 and new FDEs.
@@ -300,6 +313,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        sha256=rec['target_sha256'])
         else:
             uid = rec['id']
+        if indexmap:
+            # Retain trials in their archives without registering them as placements.
+            assert uid.startswith('node115-w20-vendored-deps-')
+            assert rec['fields'] and all(f['basis'] in ('direct', 'trial') for f in rec['fields'])
+            direct = all(f['basis'] == 'direct' for f in rec['fields'])
+            assert direct == (rec['direct_raw_equal_bytes'] == rec['length'])
+            if not direct:
+                continue
         assert uid not in seen
         if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
@@ -317,7 +338,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
                        'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon'):
             assert uid.startswith('node115-w20-unattributed-b-')
-        else:
+        elif not indexmap:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
@@ -331,6 +352,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                 assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
+            original = rec['unlinked_sha256']
+        elif indexmap:
+            assert rec['dependency'] == w['dependency'] == 'vendored-crates'
+            assert w['label'].startswith('indexmap ') and rec['control_mismatches'] > 0
+            assert rec['census_id'] == uid and rec['target_body_sha256'] == w['target_body_sha256']
             original = rec['unlinked_sha256']
         elif name == 'l1map-entries':
             assert 'dependency' not in w and w['component'] == 'foundation'
@@ -363,6 +389,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
+    if indexmap:
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == (26522 if name == 'indexmap-drop' else 12782)
     if name == 'rayon':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 1232
     if name == 'l1map-recursion-users':
