@@ -57,8 +57,10 @@ Notes on fidelity:
     not empty to the native code, it ends the scan.
   * The native code reads memory without checks. The model raises
     PipelineTrimError instead when the group list is shorter than
-    the count, when a count is outside the signed 32-bit range, or
-    when a group entry is missing.
+    the count or when a group entry is missing. Fields are read at
+    native width: the count is the signed dword at +0x10 (a raw
+    0xffffffff is -1, bits above the dword never participate) and
+    begin/end are qwords compared modulo 2**64.
 """
 
 
@@ -72,19 +74,14 @@ class PipelineTrimError(Exception):
 def _s32(value):
     if not isinstance(value, int) or isinstance(value, bool):
         raise PipelineTrimError("value is not an integer: %r" % (value,))
-    if value < -(1 << 31) or value > (1 << 31) - 1:
-        raise PipelineTrimError(
-            "value outside signed 32-bit range: %r" % (value,))
-    return value
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _u64(value):
     if not isinstance(value, int) or isinstance(value, bool):
         raise PipelineTrimError("value is not an integer: %r" % (value,))
-    if value < 0 or value > MASK64:
-        raise PipelineTrimError(
-            "value outside unsigned 64-bit range: %r" % (value,))
-    return value
+    return value & MASK64
 
 
 def trim_trailing_empty_groups(count, groups):
@@ -104,8 +101,8 @@ def trim_trailing_empty_groups(count, groups):
     index = count - 1
     while True:
         begin, end = groups[index]
-        _u64(begin)
-        _u64(end)
+        begin = _u64(begin)
+        end = _u64(end)
         if begin == end:
             trimmed = index
             index -= 1

@@ -52,8 +52,16 @@ def test_trim():
           trim_trailing_empty_groups(3, [(0, 8), E, (16, 24)]), 3)
     expect_error("short list guarded",
                  lambda: trim_trailing_empty_groups(3, [(0, 8)]))
-    expect_error("count out of s32 range guarded",
-                 lambda: trim_trailing_empty_groups(1 << 31, []))
+    # The count is the signed dword at +0x10: read at native width,
+    # a raw 0xffffffff is -1 and bits above the dword do not count.
+    check("raw 0xffffffff count is -1",
+          trim_trailing_empty_groups(0xFFFFFFFF, []), -1)
+    check("raw 0x80000000 count is INT32_MIN",
+          trim_trailing_empty_groups(0x80000000, []), -(1 << 31))
+    check("count above dword width wraps to low dword",
+          trim_trailing_empty_groups((1 << 32) + 2, [(0, 8), E]), 1)
+    check("begin/end compared at qword width",
+          trim_trailing_empty_groups(2, [(0, 8), ((1 << 64) + 8, 8)]), 1)
 
 
 def test_pipeline():
