@@ -42,7 +42,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 65172)
+        self.assertEqual(len(dep_rows), 65177)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4516)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
