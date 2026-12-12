@@ -44,12 +44,12 @@ def verify(root):
            or not isinstance(item['path'], str) or not item['path']
            for item in manifest['files']):
         raise ValueError('Invalid import manifest record')
-    paths = [item['path'] for item in manifest['files']]
+    paths = [_relative_path(item['path'], 'import') for item in manifest['files']]
     if len(set(paths)) != len(paths):
         raise ValueError('Duplicate path in imports manifest')
     for item in manifest['files']:
-        check(root / item['path'], item)
-    sources = _load(root, 'sources.json')
+        check(root / _relative_path(item['path'], 'import'), item)
+    sources = _load(root, 'sources.json'); seen_repos = set()
     if not isinstance(sources, dict) or not isinstance(sources.get('repositories'), list):
         raise ValueError('Invalid sources manifest')
     for repo in sources['repositories']:
@@ -57,8 +57,8 @@ def verify(root):
                 or not isinstance(repo['path'], str) or not repo['path']
                 or os.path.normpath(repo['path']) == '.'):
             raise ValueError('Invalid source repository record')
-        if not (root / repo['path'] / '.git').exists():
-            raise ValueError(f'Missing pinned source: {repo["path"]}; {SETUP}')
+        repo_path = _unique_path(_relative_path(repo['path'], 'source repository'), seen_repos, 'sources')
+            if not (root / repo_path / '.git').exists(): raise ValueError(f'Missing pinned source: {repo["path"]}; {SETUP}')
         if git(root, repo['path'], 'rev-parse', 'HEAD') != repo['commit']:
             raise ValueError(f"Source commit mismatch: {repo['path']}")
         # A user's status display preference must not hide extra source inputs.
@@ -73,12 +73,31 @@ def verify(root):
             git(root, repo['path'], *options, 'read-tree', '--no-sparse-checkout', 'HEAD', env=env)
             if git(root, repo['path'], *options, 'status', '--porcelain', '--untracked-files=all', env=env):
                 raise ValueError(f"Modified source reference: {repo['path']}")
-    print(f"Verified {len(manifest['files'])} imported files and all pinned source repositories.")
+
+
+ 
+    
+
+def _relative_path(relative, label):
+    if not isinstance(relative, str) or not relative:
+        raise ValueError(f'Invalid {label} path: {relative!r}')
+    path = Path(relative)
+    if path.is_absolute() or '..' in path.parts or path == Path('.'):
+        raise ValueError(f'Invalid {label} path: {relative}')
+    return path
+
+
+
+def _unique_path(path, seen, label):
+    if path in seen:
+        raise ValueError(f'Duplicate path in {label} manifest')
+    seen.add(path)
+    return path
 
 
 if __name__ == '__main__':
     try:
-        verify(Path(__file__).resolve().parents[1])
+        root = Path(__file__).resolve().parents[1]; verify(root); print(f"Verified {len(_load(root, 'imports.json')['files'])} imported files and all pinned source repositories.")
     except (ValueError, OSError) as error:
         print(f'verify_imports: {error}', file=sys.stderr)
         sys.exit(1)
