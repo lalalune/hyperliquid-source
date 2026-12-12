@@ -153,7 +153,7 @@ def apply_placements(merged, evidence):
                               ('vec-cleanup', 209, 18478), ('drop-loop', 144, 25756),
                               ('deque-cleanup', 27, 2508), ('rmp-shared', 5, 6725),
                               ('enum-pair', 35, 3796), ('iterator-owner', 150, 26577),
-                              ('tokio-worker', 3, 11156)):
+                              ('tokio-worker', 3, 11156), ('rmp-visitor-peer', 52, 71391)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -208,6 +208,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'deque-cleanup':
         kind = 'Rust deque cleanup and comparison'
         basis = 'Separate callers, allocator paths and the named bcmp import select the destinations.'
+    if name == 'rmp-visitor-peer':
+        packet = 'research/work-items/RE-002-node115-rmp-visitor-peer-link/'
+        kind = 'Rust Serde visitor dispatch'
+        basis = 'A separate caller and an excluded sibling identify the five placements.'
     if name == 'rmp-shared':
         packet = 'research/work-items/RE-002-node115-rmp-shared-link/'
         kind = 'Rust rmp-serde shared calls'
@@ -221,6 +225,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == 'a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3'
     elif name == 'rmp-serializer':
         assert sha(code) == 'b17e333464b701115a3d930019a73649b50ef850b520b09390dd7c9c6aedebc8'
+    elif name == 'rmp-visitor-peer':
+        assert sha(code) == 'cb8d1ce5716fec6318023fb00e41096161f5d26bfdccdfc10e40355deac760bf'
     elif name == 'rmp-shared':
         assert sha(code) == '3dc15225daabd970e23c82b62c50d29e2364111df75e80115976d542e5b5b4e4'
     elif name in ('tokio-runtime', 'tokio-worker'):
@@ -234,9 +240,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     for rec in doc['records']:
         uid = rec['id']
         assert uid not in seen
-        if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime', 'tokio-worker') and not uid.startswith(W20_PREFIX):
+        if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared',
+                    'rmp-visitor-peer', 'tokio-runtime', 'tokio-worker') and not uid.startswith(W20_PREFIX):
             continue
-        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared'):
+        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
         elif name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
@@ -247,8 +254,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
-        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared'):
+        if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer'):
             label = 'rmp (0.8.14) ' if name == 'rmp-encode' else 'rmp-serde (1.3.0) '
+            if name == 'rmp-visitor-peer':
+                label = 'serde_core (1.0.229) '
+                assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
             original = rec['unlinked_sha256']
@@ -274,6 +284,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 19163
     if name == 'rmp-serializer':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 9411
+    if name == 'rmp-visitor-peer':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 5807
     if name == 'rmp-shared':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 1083
     if name == 'tokio-worker':
