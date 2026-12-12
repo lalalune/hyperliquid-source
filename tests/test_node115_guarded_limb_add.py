@@ -69,8 +69,12 @@ class GuardedLimbAddTests(unittest.TestCase):
                                   (mask, mask, mask - 1)):
             self.assertEqual(bind.model(2, lo, hi), (1, expected, 0))
         self.assertEqual(bind.model(3, 5, 7), (2, 12, 0))
+        # count is a qword and the operands four limbs: wide inputs
+        # read at native width (-1 is the all-ones 256-bit value).
+        self.assertEqual(bind.model((1 << 64) + 1, mask, 1), (1, mask, 44))
+        self.assertEqual(bind.model(2, -1, 0), (1, mask, 0))
         with self.assertRaises(ValueError):
-            bind.model(2, -1, 0)
+            bind.model(2, True, 0)
 
     def test_wrong_digest_and_window_corruption(self):
         off = self.record['window']['file_offset']

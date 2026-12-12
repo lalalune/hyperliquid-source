@@ -148,8 +148,13 @@ def collect(data, authenticate=True):
 
 def model(count, lower, upper):
     """Value-level rule, no machine state or captured code execution."""
-    if not 0 <= count < 1 << 64 or not 0 <= lower < 1 << 256 or not 0 <= upper < 1 << 256:
+    if any(isinstance(v, bool) or not isinstance(v, int)
+           for v in (count, lower, upper)):
         raise ValueError('input outside unsigned domain')
+    # count is the qword at +0x30; lower/upper are four-limb values.
+    count &= (1 << 64) - 1
+    lower &= (1 << 256) - 1
+    upper &= (1 << 256) - 1
     if count < 2:
         return count, lower, 0x2c
     return count - 1, (lower + upper) % (1 << 256), 0
