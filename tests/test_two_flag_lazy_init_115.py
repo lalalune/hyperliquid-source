@@ -50,6 +50,33 @@ def callback_recorder(calls):
     return fn
 
 
+def test_first_init_can_supply_the_second_flag_and_replace_inner():
+    original = {"first": None, "field20": 0}
+    replacement = {"first": "live"}
+    holder = {"inner": original, "flag10": 256, "cb_arg": 8}
+    calls = []
+
+    def initialize(obj):
+        calls.append("first")
+        obj.update(inner=replacement, flag11=256)
+
+    def record(inner, amount):
+        assert inner is replacement
+        calls.append((amount, holder["flag11"]))
+
+    variant_init(holder, initialize, record)
+    assert calls == ["first", (8, 256)]
+    assert holder["flag11"] == 1
+
+
+def test_null_after_first_init_skips_second_flag():
+    holder = {"inner": {}, "flag10": 0}
+    calls = []
+    variant_init(holder, lambda state: state.update(inner=None),
+                 lambda *args: calls.append(args))
+    assert not calls and "flag11" not in holder
+
+
 def test_flag10_zero_calls_lazy_init_then_flag11():
     calls = []
     holder = make_holder(flag10=0)

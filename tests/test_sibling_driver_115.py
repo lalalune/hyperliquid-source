@@ -59,6 +59,30 @@ def make_world(counter=0, first_flag=0, flag=0, slot=DEFAULT_SLOT,
         callback, wrapper_fn
 
 
+def test_null_lazy_inner_skips_flag():
+    arg = {"inner": None}
+    calls = []
+    lazy_init(arg, lambda *args: calls.append(args))
+    assert not calls and arg == {"inner": None}
+
+
+def test_first_flag_is_store_only_and_clear_uses_refreshed_byte():
+    for before, after, refreshed, expected in (
+            (0, 1, 257, 0), (1, 2, 258, 258), (0xffffffff, 0, 256, 256)):
+        outer, coll, calls, prepare, _, dispatch, cb, wrap = make_world(counter=before)
+        del outer["flag"], outer["first_flag"]
+        seen = []
+
+        def refresh(obj):
+            seen.append((obj["counter"], obj.get("first_flag"), "flag" in obj))
+            obj["flag"] = refreshed
+
+        assert drive(outer, coll, 0, prepare, wrap, dispatch, refresh, cb) == 1
+        assert seen == [(after, 1 if after == 1 else None, False)]
+        assert ("first_flag" in outer) == (after == 1)
+        assert outer["flag"] == expected
+
+
 def test_full_sequence_first_run():
     outer, coll, calls, prepare, refresh, dispatch, cb, wrap = \
         make_world(lazy_inner={"first": "f", "field20": 0})

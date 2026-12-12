@@ -60,9 +60,9 @@ def variant_init(holder, lazy_init, callback_fn):
     re-read after the lazy-init call, exactly as in the binary.
     """
     flag10 = _flag_byte(holder["flag10"], "flag10")
-    _flag_byte(holder["flag11"], "flag11")
     if flag10 == 0:
         lazy_init(holder)
+    # Both loads follow the first initializer (0x605e8e5 -> 0x605e8ae).
     inner = holder["inner"]
     if inner is None:
         return
