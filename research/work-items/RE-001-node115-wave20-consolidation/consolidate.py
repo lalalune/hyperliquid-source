@@ -169,7 +169,8 @@ def apply_placements(merged, evidence):
                               ('clap-vendor-dispatch', 1, 15815),
                               ('indexmap-version', 8, 2241), ('indexmap-key', 15, 3110),
                               ('clap-error-methods', 1, 6706), ('indexmap-nested', 3, 567),
-                              ('indexmap-wave4', 1, 1909),
+                              ('indexmap-wave4', 1, 1909), ('indexmap-swap', 8, 5611),
+                              ('serde-json-callers', 36, 16327),
                               ('btree-strides', 3, 92873),
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
@@ -290,7 +291,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     hashbrown = name in ('hashbrown-reserve', 'hashbrown-raw')
     indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
                         'indexmap-stride', 'indexmap-parent', 'indexmap-secondary',
-                        'indexmap-version', 'indexmap-key', 'indexmap-nested', 'indexmap-wave4')
+                        'indexmap-version', 'indexmap-key', 'indexmap-nested', 'indexmap-wave4', 'indexmap-swap')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -316,6 +317,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-key':
             kind = 'Rust IndexMap 2.10.0 typed key probe'
             basis = 'External hash, lookup and result users select the bindings. Prior labels identify the census.'
+        if name == 'indexmap-swap':
+            kind = 'Rust IndexMap 2.10.0 swap removal'
+            basis = 'Two disjoint insert_full callers per layout constrain stack cleanup. Payload code remains open.'
         if name == 'indexmap-nested':
             kind = 'Rust IndexMap 2.10.0 nested lookup'
             basis = 'Outside consumers constrain nested and wide bucket layouts. Prior labels identify the census.'
@@ -338,6 +342,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-btree-tracking-layouts/'
         kind = 'Rust 1.95.0 BTree removal tracking'
         basis = 'Separate panic sites and compiler layouts constrain BTree removal calls.'
+    if name == 'serde-json-callers':
+        packet = 'research/work-items/RE-002-node115-serde-json-callers-link/'
+        kind = 'Rust serde_json and serde_core callers'
+        basis = 'Separate earlier and later callers agree on repeated targets. Prior labels identify the census.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     if name in ('nested-drops', 'drop-layouts'):
         packet = f'research/work-items/RE-002-node115-l1map-{name}/'
@@ -360,6 +368,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == '6cdf71f19f32f0aa4a048f5270f6725cb65e8966ca2fe2be4f60dc27c87ce063'
     elif name == 'indexmap-wave4':
         assert sha(code) == '1bc2da58e3d4b221275a24ab5fcec90b2d540356e815f7f98c76fb629d7055be'
+    elif name == 'indexmap-swap':
+        assert sha(raw) == 'fa723d5e25e29f38ad14e62a33fdb50e1ae420860a68a21d1715647159f42bd4'
+        assert sha(code) == '5f1790dd9402f5ad8591c6bc33c13abfc3bbf1a2808b16f471c1ca20cdb2bd80'
     elif name == 'indexmap-nested':
         assert sha(code) == 'f389f26bf097f02dc7ae1796b2d35c3679232173dc764ad39067e743d002d742'
     elif name == 'indexmap-key':
@@ -393,6 +404,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sha(code) == '187f6e0eacba3a304cf247600958c17a183f0133497a093c59f99a5483f55f60'
     elif name == 'rmp-visitor-peer':
         assert sha(code) == 'cb8d1ce5716fec6318023fb00e41096161f5d26bfdccdfc10e40355deac760bf'
+    elif name == 'serde-json-callers':
+        assert sha(raw) == '4ed18ae6ec63bb23f58deaad10bfae1828a76e30cdc78ab7806977e51cb38b52'
+        assert sha(code) == '441b95bc6feb4e18360a2bdbc134dddce8cc2b40bb89771798f100fef99af04f'
     elif name == 'rmp-shared':
         assert sha(code) == '3dc15225daabd970e23c82b62c50d29e2364111df75e80115976d542e5b5b4e4'
     elif name in ('tokio-runtime', 'tokio-worker', 'tokio-timer', 'rayon'):
@@ -446,6 +460,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith('node115-w20-unattributed-b-')
         elif name in ('clap-core-dispatch', 'clap-drop-runs', 'clap-vendor-dispatch', 'clap-error-methods'):
             assert uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'
+        elif name == 'serde-json-callers':
+            assert uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))
+            assert rec['census_id'] == 'node115-w20-serde-json-b-' + uid.rsplit('-', 1)[1]
         elif not (indexmap or hashbrown):
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
@@ -460,6 +477,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                 assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
+            original = rec['unlinked_sha256']
+        elif name == 'serde-json-callers':
+            assert w['dependency'] == rec['dependency'] == 'vendored-crates'
+            assert rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']
             original = rec['unlinked_sha256']
         elif indexmap or hashbrown:
             assert rec['dependency'] == w['dependency'] == 'vendored-crates'
