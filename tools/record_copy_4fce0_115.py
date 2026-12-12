@@ -57,8 +57,11 @@ def copy_record(dest, src, tracker):
     """
     if dest is None or src is None:
         raise NullRecordError("record copy on a null record pointer")
-    dest["field32"] = src["field32"]
-    dest["field16"] = src["field16"]
+    # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
+    # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
+    # bits above the field width never reach the destination.
+    dest["field32"] = src["field32"] & 0xFFFFFFFF
+    dest["field16"] = src["field16"] & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
     # with no delete, before the clone runs.
     dropped_old = dest.get("text")
