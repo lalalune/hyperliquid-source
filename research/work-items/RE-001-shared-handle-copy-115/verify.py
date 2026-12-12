@@ -11,7 +11,7 @@ binary (objdump splits a few long instructions across two
 lines; the parser accumulates those continuations); spot
 instructions byte-for-byte against a fresh objdump run and
 the raw binary; the FDE ranges against a fresh frame dump;
-the empty relocation set against a fresh relocation dump;
+the empty routine relocation set and the imported flag slot;
 census consistency (callers.tsv against a fresh scan: 27
 direct calls, 0 tail jumps, no stored qwords, no RELATIVE
 addends) and each callers.tsv caller function against the
@@ -53,6 +53,11 @@ EXPECTED_JUMPS = {0x5D50400: []}
 SPOT_BYTES = {
     0x5D50400: "f30f1efa",
     0x5D50410: "807a6800",
+    0x5D5041D: "488b5008",
+    0x5D50426: "488b0d63ce7900",
+    0x5D5042D: "803900",
+    0x5D50432: "83420801",
+    0x5D50458: "488b5708",
     0x5D50440: "f083420801",
 }
 
@@ -163,8 +168,17 @@ def check_frames():
 
 def check_relocations():
     text = subprocess.run(
-        ["readelf", "-r", str(BINARY)],
+        ["readelf", "-rW", str(BINARY)],
         capture_output=True, text=True, check=True).stdout
+    displacement, = struct.unpack("<i", bytes.fromhex(SPOT_BYTES[0x5D50426])[3:])
+    slot = 0x5D5042D + displacement
+    entries = [line.split() for line in text.splitlines()
+               if line.lstrip().startswith(f"{slot:016x} ")]
+    if len(entries) != 1 or entries[0][2:] != [
+            "R_X86_64_GLOB_DAT", "0000000000000000",
+            "__libc_single_threaded@GLIBC_2.32", "+", "0"]:
+        fail("shared handle flag relocation")
+    print("flag GOT slot %#x: %s" % (slot, entries[0][4]))
     for target in (0x5D50400,):
         for line in text.splitlines():
             if ("%x" % target) in line and "RELATIVE" in line:
@@ -259,8 +273,11 @@ def check_records():
         fail("records flag offset mismatch")
     if records["reference_count"]["increment"] != 1:
         fail("records increment mismatch")
-    if records["reference_count"]["global_flag_captured_byte"] != 0:
-        fail("records global flag byte mismatch")
+    refs = records["reference_count"]
+    if (refs["global_flag_got_slot"] != "0x64ed290"
+            or refs["global_flag_symbol"] != "__libc_single_threaded@GLIBC_2.32"
+            or refs["global_flag_runtime_byte"] is not None):
+        fail("records global flag binding mismatch")
     if records["census"]["direct_call_count"] != 27:
         fail("records call count mismatch")
     if records["census"]["tail_jump_count"] != 0:

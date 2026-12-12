@@ -84,7 +84,7 @@ with a pure integer algorithm (transcribed band by band in
 `tools/async_duration_step_2f760_115.py`):
 
 - A `ucomisd` against 0.0 sends every negative value (including
-  -inf and negative subnormals) and every NaN to the panic exit
+  -inf and negative subnormals) to the panic exit
   with error kind 0. -0.0 does not take that branch.
 - Exponent below 0x3e0 (value below 2**-31, including zero and
   positive subnormals): (0, 0).
@@ -100,10 +100,10 @@ with a pure integer algorithm (transcribed band by band in
   1 into secs.
 - 0x433 <= exponent < 0x43f: the value is already an integer;
   secs = mantissa << (exponent - 0x433), nanos 0.
-- Exponent >= 0x43f (value >= 2**64, including +inf): the
+- Exponent >= 0x43f after that check (NaN or value >= 2**64, including +inf): the
   panic exit with error kind 1.
 
-The model tests prove the transcription equal to the exact
+The model tests compare the transcription with the exact
 rational spec — the split of round-to-nearest-even(value * 1e9)
 — over every band boundary, directed exact-tie mantissas and
 tens of thousands of random bit patterns per band.
@@ -119,9 +119,14 @@ followed by `ud2`. The formatter (excerpted in full in
 seconds to Duration: value is either too big or NaN" (72 bytes
 at 0x479122) and otherwise "cannot convert float seconds to
 Duration: value is negative" (59 bytes at 0x4790e7), through
-the write shim at 0x167fa70. So a NaN input reports through
-the kind-0 arm even though its message names the negative
-case; that is the binary's own routing, recorded as found.
+the write shim at 0x167fa70.
+
+The previous NaN conclusion was wrong. At `0x5a2f791` an unordered
+comparison sets both CF and ZF. The `ja` at `0x5a2f795` requires both
+clear, so NaNs of either sign skip the negative branch. Exponent
+`0x7ff` then passes the unsigned test at `0x5a2f8d2`. The branch to
+`0x5a2f9f5` writes 1 to DL before the shared store at `0x5a2f9f7`.
+This assumes the usual masked floating-point exceptions.
 
 On success the arm calls the constructor at 0x5cf2150 (slot
 0x64e13a0) with (out = rsp+0x20, secs, nanos, and the static
@@ -158,14 +163,27 @@ record; it panics with "`async fn` resumed after panicking"
 return — the completion-guard call that follows it in the
 byte stream is reached only if the first guard returned.
 
-Six landing pads close the FDE (transcribed literally in
-`main.txt` order in records.json): they save the exception,
-variously call the release 0x5a52490 on obj+0x18, call the pad
-callee 0x1680cab (slot 0x64df4c0), or call the drop 0x5a423a0
-on obj+0x08, write tag 2 at obj+0x78, and resume the unwind.
-Which pad belongs to which call site is a property of the
-LSDA, which this packet does not decode; the assignment is
-therefore not claimed.
+## Exception table
+
+The FDE at `0x13a1db4` points to the 64-byte LSDA at `0x3e3eac`.
+[The records](records.json) preserve all ten ULEB128 ranges, including
+the no-pad ranges, and the fourteen calls they cover. The verifier
+recomputes the table from the ELF and all calls from the checked excerpt.
+
+| Call sites | Landing pad | Effects on unwind |
+| --- | --- | --- |
+| Constructor `0x5a2f8f0` | `0x5a2fa42` | No completed value to drop. Jump to the tag-2 store path. |
+| Predicate `0x5a2f980` | `0x5a2fa53` | Drop the value at +0x08 via `0x5a423a0`, then store 2. |
+| Destructors `0x5a2f9a2`, `0x5a2f9b5` | `0x5a2fa2c` | Release +0x18 via `0x5a52490`, then store 2. |
+| Ordinary release `0x5a2f9c2` | `0x5a2fa40` | Store 2 without repeating release. |
+| Conversion panic `0x5a2fa24` | `0x5a2fa44` | Store 2 before resuming. |
+| Resume guards `0x5a2f9e2`, `0x5a2f9ef` | None | Leave the tag alone. |
+| Cleanup release `0x5a2fa33`, drop `0x5a2fa59` | `0x5a2fa3a`, `0x5a2fa6a` | Action 1 reaches `0x1680cab` before a tag store. |
+
+The remaining four calls are the two unwind resumes and the two calls
+to `0x1680cab`. All have zero landing offsets. The test hook models
+failure at call boundaries and records the secondary panic helper as a
+terminal exception. Its body and process-level effects remain open.
 
 ## Distinctness
 
@@ -201,8 +219,7 @@ is pinned from inside the routine that performs it.
   what the callers' second arguments denote.
 - Whether the record at 0x64b81c0 serves the guards purely as
   a source Location or also as a state cell.
-- Landing-pad to call-site assignment (the LSDA is not
-  decoded), and any behaviour for tag bytes outside 0..3,
+- Any behaviour for tag bytes outside 0..3,
   which no writer in this routine produces.
 
 ## Model and tests
@@ -219,3 +236,17 @@ true and false, both destructor selections, the counter
 surviving (no destructor call, release still runs), the
 conversion panic preceding any effect, both guard messages,
 and the unwind tag poison.
+
+
+The independent [Rust comparison](reference.rs) covers both signs,
+all 2,048 exponents and six mantissas. Against the earlier model it
+found ten mismatches in 24,576 cases, all NaN error messages. The
+revised result has zero mismatches. This only executes new test code.
+
+```sh
+p=research/work-items/RE-001-async-duration-step-2f760-115
+mkdir -p work/duration
+rustc +1.95.0 -O "$p/reference.rs" -o work/duration/reference
+work/duration/reference | python3 -B tests/test_async_duration_step_2f760_115.py --reference
+python3 -B "$p/verify.py"
+```
