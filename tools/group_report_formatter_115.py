@@ -85,8 +85,14 @@ def format_group_report(obj, groups):
     groups is a list of (begin, end) pairs; only groups[:count] are
     read, and only when count > 0.
     """
-    flag = obj["flag_a90"]
-    count = obj["count"]
+    # Read both fields at native width: the flag is the byte at
+    # obj+0xa90 (cmpb $0,0xa90 at 0x5f6c338), so 256 is flag 0, and
+    # the count is the signed 32-bit field at obj+0x10 (cmpl $1 at
+    # 0x5f6c341; mov/test/jle at 0x5f6c380), so a raw dword with
+    # the sign bit set is negative and bits above bit 31 are not
+    # part of the count.
+    flag = obj["flag_a90"] & 0xFF
+    count = _s32(obj["count"])
     af8 = float(obj["af8"])
     # Special branch: flag == 0, count > 1, and af8 != 0.0. The native
     # test is ucomisd against +0.0 with jp/jne to the special branch,
