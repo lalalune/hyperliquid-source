@@ -139,9 +139,12 @@ def logger_gate(level, log_level):
     """True iff a level-`level` message passes the logger's gate.
 
     Slot 5 (0x5fcd400): `cmp 0x11(%rdi),%sil; jb ret` -- return
-    without logging iff level < log_level_.
+    without logging iff level < log_level_. Both sides are bytes:
+    the level arrives in sil and log_level_ is the byte at +0x11
+    (SetInfoLogLevel stores sil there; GetInfoLogLevel returns it
+    movzbl), so bits above the low byte never reach the compare.
     """
-    return level >= log_level
+    return (level & 0xFF) >= (log_level & 0xFF)
 
 
 def helper_levelled(level, log_level):
@@ -150,8 +153,14 @@ def helper_levelled(level, log_level):
     Returns (path, emitted): path is "skip", "log_header" (slot 3)
     or "logv_levelled" (slot 5).  The helper pre-gates on slot 8
     (skip iff log_level_ > level); level 5 then goes through
-    LogHeader, which re-gates through Logv(INFO_LEVEL=1).
+    LogHeader, which re-gates through Logv(INFO_LEVEL=1). The
+    helper reads the level at byte width throughout: the pre-gate
+    is `cmp %bpl,%al; ja` (0x5fcee45, al is slot 8's byte return),
+    the header test is `cmp $0x5,%bpl` (0x5fcee4d), and the level
+    is forwarded with `movzbl %bpl,%esi` (0x5fcee56).
     """
+    level &= 0xFF
+    log_level &= 0xFF
     if log_level > level:
         return ("skip", False)
     if level == HEADER_LEVEL:
@@ -183,8 +192,10 @@ def logger_close(closed):
 
     Returns (action, new_closed): "close_impl" (calls slot 10) on
     the first call, "ok_noop" (returns Status OK) once closed_.
+    closed_ is the byte at +0x10 (`cmpb $0x0,0x10(%rsi)` at
+    0x5fcc42c), so only its low byte decides.
     """
-    if closed:
+    if closed & 0xFF:
         return ("ok_noop", True)
     return ("close_impl", True)
 
