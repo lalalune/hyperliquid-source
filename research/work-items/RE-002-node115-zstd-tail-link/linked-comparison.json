@@ -1,0 +1,3754 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "crate_sha256": "38ff0f21cfee8f97d94cef41359e0c89aa6113028ab0291aa8ca0038995a95aa",
+  "lock_sha256": "c0bdb76e605f0446c23d6bd131aa97ccfa070306548a0bed5c3f121d96ce19c0",
+  "prior_sha256": "e4914876a7f3f917cfc95a298152b49f6d18ab8d0fac8705fe90f535921eb435",
+  "code_bytes": 19811,
+  "code_sha256": "8b2ad82f751aaba15b1d2774e02b3232d237540ece4a03e17ccf2de469c81c26",
+  "source_placement_fields": [
+    "offset",
+    "ELF relocation type",
+    "symbol or section",
+    "destination VA",
+    "addend"
+  ],
+  "preceding_layout": {
+    "lock_sha256": "00bd7568073f0d0a3845f06f47dfb9aa7339b3123284688253f0427ddbc5391a",
+    "crate_sha256": "d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e",
+    "roots": [
+      "rocksdb_open",
+      "rocksdb_get",
+      "rocksdb_put",
+      "rocksdb_close"
+    ],
+    "anchors": [
+      {
+        "got": 105832344,
+        "addend": 105938912,
+        "slot_delta": 0,
+        "addend_delta": 0
+      },
+      {
+        "got": 105832464,
+        "addend": 105939232,
+        "slot_delta": 120,
+        "addend_delta": 320
+      },
+      {
+        "got": 105832472,
+        "addend": 105939360,
+        "slot_delta": 128,
+        "addend_delta": 448
+      },
+      {
+        "got": 105832480,
+        "addend": 105939648,
+        "slot_delta": 136,
+        "addend_delta": 736
+      }
+    ],
+    "sections": [
+      {
+        "member": "a17c2a1fdbd85d46-format.o",
+        "section": ".bss._ZN7rocksdb11BlockHandle16kNullBlockHandleE",
+        "alignment": 16,
+        "bytes": 16,
+        "offset": 0
+      },
+      {
+        "member": "a17c2a1fdbd85d46-format.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 16
+      },
+      {
+        "member": "a17c2a1fdbd85d46-get_context.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 48
+      },
+      {
+        "member": "a17c2a1fdbd85d46-merging_iterator.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 80
+      },
+      {
+        "member": "a17c2a1fdbd85d46-compaction_merging_iterator.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 112
+      },
+      {
+        "member": "a17c2a1fdbd85d46-meta_blocks.o",
+        "section": ".bss._ZN7rocksdb18kRangeDelBlockNameB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 160
+      },
+      {
+        "member": "a17c2a1fdbd85d46-meta_blocks.o",
+        "section": ".bss._ZN7rocksdb25kCompressionDictBlockNameB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 192
+      },
+      {
+        "member": "a17c2a1fdbd85d46-meta_blocks.o",
+        "section": ".bss._ZN7rocksdb23kPropertiesBlockOldNameB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 224
+      },
+      {
+        "member": "a17c2a1fdbd85d46-meta_blocks.o",
+        "section": ".bss._ZN7rocksdb20kPropertiesBlockNameB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 256
+      },
+      {
+        "member": "a17c2a1fdbd85d46-meta_blocks.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 288
+      },
+      {
+        "member": "a17c2a1fdbd85d46-persistent_cache_helper.o",
+        "section": ".bss._ZN7rocksdb22PersistentCacheOptions6kEmptyE",
+        "alignment": 32,
+        "bytes": 40,
+        "offset": 320
+      },
+      {
+        "member": "a17c2a1fdbd85d46-persistent_cache_helper.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 368
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_builder.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 400
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_bloom.o",
+        "section": ".bss._ZN7rocksdb17BloomBlockBuilder11kBloomBlockB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 448
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_bloom.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 480
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_factory.o",
+        "section": ".bss._ZN7rocksdb23PlainTablePropertyNames15kNumBloomBlocksB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 512
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_factory.o",
+        "section": ".bss._ZN7rocksdb23PlainTablePropertyNames13kBloomVersionB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 544
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_factory.o",
+        "section": ".bss._ZN7rocksdb23PlainTablePropertyNames13kEncodingTypeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 576
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_factory.o",
+        "section": ".bss._ZZN7rocksdb18MemTableRepFactory16CreateFromStringERKNS_13ConfigOptionsERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPSt10unique_ptrIS0_St14default_deleteIS0_EEE4once",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 608
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_factory.o",
+        "section": ".bss._ZN7rocksdbL21plain_table_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 640
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_factory.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 704
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_index.o",
+        "section": ".bss._ZN7rocksdb22PlainTableIndexBuilder21kPlainTableIndexBlockB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 736
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_key_coding.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 768
+      },
+      {
+        "member": "85d8dc4d32f101fc-plain_table_reader.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 800
+      },
+      {
+        "member": "a17c2a1fdbd85d46-sst_file_writer.o",
+        "section": ".bss._ZN7rocksdb28ExternalSstFilePropertyNames12kGlobalSeqnoB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 832
+      },
+      {
+        "member": "a17c2a1fdbd85d46-sst_file_writer.o",
+        "section": ".bss._ZN7rocksdb28ExternalSstFilePropertyNames8kVersionB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 864
+      },
+      {
+        "member": "a17c2a1fdbd85d46-sst_file_writer.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 896
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_factory.o",
+        "section": ".bss._ZZN7rocksdbL22RegisterTableFactoriesERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEE6loaded",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 920
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames26kSequenceNumberTimeMappingB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 928
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames33kFastCompressionEstimatedDataSizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 960
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames33kSlowCompressionEstimatedDataSizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 992
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames17kFileCreationTimeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1024
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames14kOldestKeyTimeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1056
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames13kCreationTimeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1088
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames19kCompressionOptionsB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1120
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames12kCompressionB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1152
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames19kPropertyCollectorsB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1184
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames20kPrefixExtractorNameB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1216
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames14kMergeOperatorB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1248
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames11kComparatorB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1280
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames17kColumnFamilyNameB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1312
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames15kColumnFamilyIdB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1344
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames12kFixedKeyLenB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1376
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames14kFormatVersionB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1408
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames13kFilterPolicyB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1440
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames18kNumRangeDeletionsB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1472
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames14kMergeOperandsB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1504
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames12kDeletedKeysB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1536
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames17kNumFilterEntriesB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1568
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames11kNumEntriesB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1600
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames14kNumDataBlocksB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1632
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames13kRawValueSizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1664
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames11kRawKeySizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1696
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames11kFilterSizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1728
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames25kIndexValueIsDeltaEncodedB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1760
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames18kIndexKeyIsUserKeyB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1792
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames18kTopLevelIndexSizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1824
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames16kIndexPartitionsB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1856
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames10kIndexSizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1888
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames9kDataSizeB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1920
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames19kOriginalFileNumberB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1952
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames9kDbHostIdB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 1984
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames12kDbSessionIdB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 2016
+      },
+      {
+        "member": "a17c2a1fdbd85d46-table_properties.o",
+        "section": ".bss._ZN7rocksdb20TablePropertiesNames5kDbIdB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 2048
+      },
+      {
+        "member": "6d62f6f6df36cae1-trace_replay.o",
+        "section": ".bss._ZN7rocksdb11kTraceMagicB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 2080
+      },
+      {
+        "member": "6d62f6f6df36cae1-trace_replay.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 2112
+      },
+      {
+        "member": "6d62f6f6df36cae1-block_cache_tracer.o",
+        "section": ".bss._ZN7rocksdb21BlockCacheTraceHelper24kUnknownColumnFamilyNameB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 2144
+      },
+      {
+        "member": "6d62f6f6df36cae1-block_cache_tracer.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 2176
+      },
+      {
+        "member": "6d62f6f6df36cae1-io_tracer.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 2208
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZGVZN7rocksdb12_GLOBAL__N_123ComparatorWithU64TsImplINS0_22BytewiseComparatorImplEE10kClassNameEvE10class_name",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2232
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZZN7rocksdb12_GLOBAL__N_123ComparatorWithU64TsImplINS0_22BytewiseComparatorImplEE10kClassNameEvE10class_name",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 2240
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZZN7rocksdb10Comparator16CreateFromStringERKNS_13ConfigOptionsERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPPKS0_E4once",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 2272
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZGVZN7rocksdb27BytewiseComparatorWithU64TsEvE16comp_with_u64_ts",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2280
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZZN7rocksdb27BytewiseComparatorWithU64TsEvE16comp_with_u64_ts",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2288
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZGVZN7rocksdb25ReverseBytewiseComparatorEvE9rbytewise",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2296
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZZN7rocksdb25ReverseBytewiseComparatorEvE9rbytewise",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2304
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZGVZN7rocksdb18BytewiseComparatorEvE8bytewise",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2312
+      },
+      {
+        "member": "6cca28ae25285154-comparator.o",
+        "section": ".bss._ZZN7rocksdb18BytewiseComparatorEvE8bytewise",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2320
+      },
+      {
+        "member": "6cca28ae25285154-compression_context_cache.o",
+        "section": ".bss._ZGVZN7rocksdb23CompressionContextCache8InstanceEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2328
+      },
+      {
+        "member": "6cca28ae25285154-compression_context_cache.o",
+        "section": ".bss._ZZN7rocksdb23CompressionContextCache8InstanceEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2336
+      },
+      {
+        "member": "6cca28ae25285154-crc32c.o",
+        "section": ".bss._ZN7rocksdb6crc32cL12ChosenExtendE",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2344
+      },
+      {
+        "member": "6cca28ae25285154-dynamic_bloom.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 2352
+      },
+      {
+        "member": "6cca28ae25285154-slice.o",
+        "section": ".bss._ZZN7rocksdb14SliceTransform16CreateFromStringERKNS_13ConfigOptionsERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPSt10shared_ptrIKS0_EE4once",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 2376
+      },
+      {
+        "member": "6cca28ae25285154-file_checksum_helper.o",
+        "section": ".bss._ZZN7rocksdb22FileChecksumGenFactory16CreateFromStringERKNS_13ConfigOptionsERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPSt10shared_ptrIS0_EE4once",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 2380
+      },
+      {
+        "member": "6cca28ae25285154-file_checksum_helper.o",
+        "section": ".bss._ZGVZN7rocksdb31GetFileChecksumGenCrc32cFactoryEvE26default_crc32c_gen_factory",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2384
+      },
+      {
+        "member": "6cca28ae25285154-file_checksum_helper.o",
+        "section": ".bss._ZZN7rocksdb31GetFileChecksumGenCrc32cFactoryEvE26default_crc32c_gen_factory",
+        "alignment": 16,
+        "bytes": 16,
+        "offset": 2400
+      },
+      {
+        "member": "6cca28ae25285154-file_checksum_helper.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 2416
+      },
+      {
+        "member": "6cca28ae25285154-string_util.o",
+        "section": ".bss._ZN7rocksdb14kNullptrStringB5cxx11E",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 2464
+      },
+      {
+        "member": "6cca28ae25285154-thread_local.o",
+        "section": ".bss._ZGVZN7rocksdb14ThreadLocalPtr10StaticMetaC4EvE1a",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2496
+      },
+      {
+        "member": "6cca28ae25285154-thread_local.o",
+        "section": ".bss._ZZN7rocksdb14ThreadLocalPtr10StaticMetaC4EvE1a",
+        "alignment": 1,
+        "bytes": 1,
+        "offset": 2504
+      },
+      {
+        "member": "6cca28ae25285154-thread_local.o",
+        "section": ".bss._ZGVZN7rocksdb14ThreadLocalPtr8InstanceEvE4inst",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2512
+      },
+      {
+        "member": "6cca28ae25285154-thread_local.o",
+        "section": ".bss._ZZN7rocksdb14ThreadLocalPtr8InstanceEvE4inst",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 2520
+      },
+      {
+        "member": "6cca28ae25285154-threadpool_imp.o",
+        "section": ".bss._ZN7rocksdbL26flush_operation_propertiesE",
+        "alignment": 32,
+        "bytes": 120,
+        "offset": 2528
+      },
+      {
+        "member": "6cca28ae25285154-threadpool_imp.o",
+        "section": ".bss._ZN7rocksdbL31compaction_operation_propertiesE",
+        "alignment": 32,
+        "bytes": 240,
+        "offset": 2656
+      },
+      {
+        "member": "6cca28ae25285154-threadpool_imp.o",
+        "section": ".bss._ZN7rocksdbL18global_state_tableE",
+        "alignment": 32,
+        "bytes": 80,
+        "offset": 2912
+      },
+      {
+        "member": "6cca28ae25285154-threadpool_imp.o",
+        "section": ".bss._ZN7rocksdbL21global_op_stage_tableE",
+        "alignment": 32,
+        "bytes": 440,
+        "offset": 3008
+      },
+      {
+        "member": "6cca28ae25285154-threadpool_imp.o",
+        "section": ".bss._ZN7rocksdbL22global_operation_tableE",
+        "alignment": 32,
+        "bytes": 120,
+        "offset": 3456
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L21minor_version_stringsE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 3584
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L24kNonIgnorableFieldPrefixE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3616
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L18kExcludedFieldNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3648
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L21kTemperatureFieldNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3680
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L18kFileSizeFieldNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3712
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L20kFileCrc32cFieldNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3744
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L21kAppMetaDataFieldNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3776
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L13kFooterMarkerE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3808
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L20kSchemaVersionPrefixE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3840
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L23kSharedChecksumDirSlashE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3872
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L15kSharedDirSlashE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3904
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L13kMetaDirSlashE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3936
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L16kPrivateDirSlashE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 3968
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L22kSharedChecksumDirNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 4000
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L14kSharedDirNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 4032
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L12kMetaDirNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 4064
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L15kPrivateDirNameE",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 4096
+      },
+      {
+        "member": "eab85ac1567bfd0a-backup_engine.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4128
+      },
+      {
+        "member": "a17c2a1fdbd85d46-sst_file_dumper.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4160
+      },
+      {
+        "member": "aee38e02edabad54-checkpoint_impl.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4192
+      },
+      {
+        "member": "2eb575e9ee0680b8-compaction_filters.o",
+        "section": ".bss._ZZN7rocksdb16CompactionFilter16CreateFromStringERKNS_13ConfigOptionsERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPPKS0_E4once",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 4216
+      },
+      {
+        "member": "b874cf3394f933f4-memory_util.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4224
+      },
+      {
+        "member": "2eb575e9ee0680b8-merge_operators.o",
+        "section": ".bss._ZZN7rocksdb13MergeOperator16CreateFromStringERKNS_13ConfigOptionsERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPSt10shared_ptrIS0_EE4once",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 4248
+      },
+      {
+        "member": "dad5aef5dc4e98d9-stringappend.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L28stringappend_merge_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 4256
+      },
+      {
+        "member": "dad5aef5dc4e98d9-stringappend2.o",
+        "section": ".bss._ZN7rocksdb12_GLOBAL__N_1L29stringappend2_merge_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 4320
+      },
+      {
+        "member": "2eb575e9ee0680b8-object_registry.o",
+        "section": ".bss._ZGVZN7rocksdb14ObjectRegistry7DefaultEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 4376
+      },
+      {
+        "member": "2eb575e9ee0680b8-object_registry.o",
+        "section": ".bss._ZZN7rocksdb14ObjectRegistry7DefaultEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 4384
+      },
+      {
+        "member": "2eb575e9ee0680b8-object_registry.o",
+        "section": ".bss._ZGVZN7rocksdb13ObjectLibrary7DefaultEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 4392
+      },
+      {
+        "member": "2eb575e9ee0680b8-object_registry.o",
+        "section": ".bss._ZZN7rocksdb13ObjectLibrary7DefaultEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 4400
+      },
+      {
+        "member": "de503a14db4d790b-options_util.o",
+        "section": ".bss._ZN7rocksdbL18opt_section_titlesE",
+        "alignment": 32,
+        "bytes": 160,
+        "offset": 4416
+      },
+      {
+        "member": "c1342486d110475b-compact_on_deletion_collector.o",
+        "section": ".bss._ZZN7rocksdb31TablePropertiesCollectorFactory16CreateFromStringERKNS_13ConfigOptionsERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPSt10shared_ptrIS0_EE4once",
+        "alignment": 4,
+        "bytes": 4,
+        "offset": 4576
+      },
+      {
+        "member": "c1342486d110475b-compact_on_deletion_collector.o",
+        "section": ".bss._ZN7rocksdbL31on_deletion_collector_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 4608
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-optimistic_transaction_db_impl.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4672
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-optimistic_transaction.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4704
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-pessimistic_transaction_db.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4736
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-pessimistic_transaction.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4768
+      },
+      {
+        "member": "1e0685f10f4d7ffc-point_lock_manager.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4800
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-snapshot_checker.o",
+        "section": ".bss._ZGVZN7rocksdb24DisableGCSnapshotChecker8InstanceEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 4824
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-snapshot_checker.o",
+        "section": ".bss._ZZN7rocksdb24DisableGCSnapshotChecker8InstanceEvE8instance",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 4832
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-snapshot_checker.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4848
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-transaction_base.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4880
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-transaction_util.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4912
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-write_prepared_txn_db.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4944
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-write_prepared_txn.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 4976
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-write_unprepared_txn_db.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 5008
+      },
+      {
+        "member": "f0d629e0e5ef2fb5-write_unprepared_txn.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 5040
+      },
+      {
+        "member": "c3f254b24f0e7858-db_ttl_impl.o",
+        "section": ".bss._ZN7rocksdbL17user_cf_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 5088
+      },
+      {
+        "member": "c3f254b24f0e7858-db_ttl_impl.o",
+        "section": ".bss._ZN7rocksdbL17ttl_cff_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 5152
+      },
+      {
+        "member": "c3f254b24f0e7858-db_ttl_impl.o",
+        "section": ".bss._ZN7rocksdbL13ttl_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 5216
+      },
+      {
+        "member": "c3f254b24f0e7858-db_ttl_impl.o",
+        "section": ".bss._ZN7rocksdbL22ttl_merge_op_type_infoE",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 5280
+      },
+      {
+        "member": "c3f254b24f0e7858-db_ttl_impl.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 5344
+      },
+      {
+        "member": "4c14d6906f22007c-write_batch_with_index.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 5376
+      },
+      {
+        "member": "4c14d6906f22007c-write_batch_with_index_internal.o",
+        "section": ".bss._ZN7rocksdbL18empty_operand_listE",
+        "alignment": 16,
+        "bytes": 24,
+        "offset": 5408
+      },
+      {
+        "member": "4ca622454a8239f3-build_version.o",
+        "section": ".bss._ZGVZN7rocksdb23GetRocksBuildPropertiesB5cxx11EvE5props",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 5432
+      },
+      {
+        "member": "4ca622454a8239f3-build_version.o",
+        "section": ".bss._ZZN7rocksdb23GetRocksBuildPropertiesB5cxx11EvE5props",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 5440
+      },
+      {
+        "member": "4ca622454a8239f3-build_version.o",
+        "section": ".bss._ZN7rocksdb14ObjectRegistry9builtins_B5cxx11E",
+        "alignment": 32,
+        "bytes": 56,
+        "offset": 5472
+      },
+      {
+        "member": "4ca622454a8239f3-build_version.o",
+        "section": ".bss._ZL18rocksdb_build_date",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 5536
+      },
+      {
+        "member": "4ca622454a8239f3-build_version.o",
+        "section": ".bss._ZL21rocksdb_build_git_tag",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 5568
+      },
+      {
+        "member": "4ca622454a8239f3-build_version.o",
+        "section": ".bss._ZL21rocksdb_build_git_sha",
+        "alignment": 32,
+        "bytes": 32,
+        "offset": 5600
+      },
+      {
+        "member": "1cf6d01e3878acf3-snappy.o",
+        "section": ".bss._ZGVZN6snappy12_GLOBAL__N_1L31Copy64BytesWithPatternExtensionEPcmE13pattern_sizes",
+        "alignment": 8,
+        "bytes": 8,
+        "offset": 5632
+      },
+      {
+        "member": "1cf6d01e3878acf3-snappy.o",
+        "section": ".bss._ZZN6snappy12_GLOBAL__N_1L31Copy64BytesWithPatternExtensionEPcmE13pattern_sizes",
+        "alignment": 16,
+        "bytes": 16,
+        "offset": 5648
+      }
+    ],
+    "end": 105944576
+  },
+  "bss": [
+    {
+      "unit": "zstd_decompress.o",
+      "section": ".bss.x.0",
+      "va": 105944576,
+      "bytes": 1,
+      "alignment": 1
+    },
+    {
+      "unit": "fastcover.o",
+      "section": ".bss.g_time",
+      "va": 105944584,
+      "bytes": 8,
+      "alignment": 8
+    },
+    {
+      "unit": "fastcover.o",
+      "section": ".bss.g_displayLevel",
+      "va": 105944592,
+      "bytes": 4,
+      "alignment": 4
+    },
+    {
+      "unit": "pool.o",
+      "section": ".bss.g_poolCtx",
+      "va": 105944596,
+      "bytes": 4,
+      "alignment": 4
+    }
+  ],
+  "pool_helpers": [
+    {
+      "start": 103472944,
+      "end": 103472956,
+      "fde": 16941656,
+      "sha256": "318521def678e8a699bcf8f76fcd9189e413bccfcf89cda5b207b7c12b267732",
+      "unit": "pool.o",
+      "symbol": "POOL_create",
+      "fields": [
+        [
+          7,
+          2,
+          ".bss.g_poolCtx",
+          105944596,
+          -4
+        ]
+      ],
+      "controls": [
+        {
+          "binding": ".bss.g_poolCtx",
+          "destination": 105944604,
+          "sha256": "f74bc35f09e1865a2d3a70937d62075a65d2fa89328c648e8e227e67e4d85011",
+          "differences": [
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "start": 103472960,
+      "end": 103472965,
+      "fde": 16941676,
+      "sha256": "7d404f20c563df12c54c5be5bd63f49759a02ed5507df5d1b4f512735dc1e703",
+      "unit": "pool.o",
+      "symbol": "POOL_free",
+      "fields": [],
+      "controls": []
+    },
+    {
+      "start": 103472976,
+      "end": 103472985,
+      "fde": 16941696,
+      "sha256": "83a9e67892a1c7d9642778ff682b9a01783ceda3b08ecaf2b27e4ff45a016049",
+      "unit": "pool.o",
+      "symbol": "POOL_add",
+      "fields": [],
+      "controls": []
+    }
+  ],
+  "strings": {
+    "first": 4395552,
+    "end": 4521985,
+    "fragments": [
+      {
+        "hex": "00",
+        "va": 4421373,
+        "whole_hits": 164710
+      },
+      {
+        "hex": "0d253730730d00",
+        "va": 4521978,
+        "whole_hits": 1
+      },
+      {
+        "hex": "0d253739730d00",
+        "va": 4487440,
+        "whole_hits": 1
+      },
+      {
+        "hex": "0d257525252020202020202000",
+        "va": 4510305,
+        "whole_hits": 1
+      },
+      {
+        "hex": "2000",
+        "va": 4403288,
+        "whole_hits": 186
+      },
+      {
+        "hex": "204855465f6275696c64435461626c65206572726f72200a00",
+        "va": 4429432,
+        "whole_hits": 1
+      },
+      {
+        "hex": "253275203a253775200a00",
+        "va": 4455531,
+        "whole_hits": 1
+      },
+      {
+        "hex": "436f6d707574696e67206672657175656e636965730a00",
+        "va": 4474975,
+        "whole_hits": 1
+      },
+      {
+        "hex": "4661696c656420746f20696e697469616c697a6520636f6e746578740a00",
+        "va": 4491621,
+        "whole_hits": 1
+      },
+      {
+        "hex": "4661696c656420746f2073656c6563742064696374696f6e6172790a00",
+        "va": 4506694,
+        "whole_hits": 1
+      },
+      {
+        "hex": "4855465f7772697465435461626c65206572726f72200a00",
+        "va": 4395572,
+        "whole_hits": 1
+      },
+      {
+        "hex": "496e636f727265637420616363656c0a00",
+        "va": 4395613,
+        "whole_hits": 1
+      },
+      {
+        "hex": "496e636f7272656374206b0a00",
+        "va": 4395630,
+        "whole_hits": 1
+      },
+      {
+        "hex": "496e636f72726563742073706c6974506f696e740a00",
+        "va": 4429457,
+        "whole_hits": 1
+      },
+      {
+        "hex": "4e6f7420656e6f756768206d656d6f7279200a00",
+        "va": 4395552,
+        "whole_hits": 1
+      },
+      {
+        "hex": "4f666673657420436f6465204672657175656e63696573203a200a00",
+        "va": 4446567,
+        "whole_hits": 1
+      },
+      {
+        "hex": "643d25750a00",
+        "va": 4510318,
+        "whole_hits": 1
+      },
+      {
+        "hex": "6b3d25750a00",
+        "va": 4437808,
+        "whole_hits": 1
+      },
+      {
+        "hex": "73746174697374696373202e2e2e200a00",
+        "va": 4395596,
+        "whole_hits": 1
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "node115-native-w2-0953",
+      "start": 102826848,
+      "end": 102831999,
+      "offset": 0,
+      "fde": 16917468,
+      "sha256": "e1dc61fbd755ea79e606597ab21b2f454110f948b8f15e27081e9853e75a1296",
+      "unlinked_sha256": "145db65a8c40f756d171363dbf4fa9abe049a58c887077a55e7dc0a40716b762",
+      "before_raw_equal_bytes": 5075,
+      "builds": [
+        {
+          "unit": "zstd_compress.o",
+          "symbol": "ZSTD_resetCCtx_internal",
+          "fields": [
+            [
+              387,
+              4,
+              "ZSTD_ldm_getMaxNbSeq",
+              103259616,
+              -4
+            ],
+            [
+              525,
+              2,
+              ".text.ZSTD_estimateCCtxSize_usingCCtxParams_internal",
+              102820512,
+              -4
+            ],
+            [
+              812,
+              2,
+              ".LC2",
+              4539728,
+              -4
+            ],
+            [
+              861,
+              2,
+              ".LC3",
+              4538080,
+              -4
+            ],
+            [
+              870,
+              2,
+              ".LC4",
+              4559672,
+              -4
+            ],
+            [
+              901,
+              2,
+              ".LC5",
+              4526704,
+              -4
+            ],
+            [
+              1030,
+              2,
+              ".LC6",
+              4403288,
+              -4
+            ],
+            [
+              2134,
+              2,
+              ".text.ZSTD_cwksp_reserve_internal",
+              102817168,
+              -4
+            ],
+            [
+              2183,
+              4,
+              "memset",
+              104794768,
+              -4
+            ],
+            [
+              2670,
+              2,
+              ".text.ZSTD_cwksp_reserve_internal",
+              102817168,
+              -4
+            ],
+            [
+              3260,
+              4,
+              "ZSTD_ldm_adjustParameters",
+              103259456,
+              -4
+            ],
+            [
+              3307,
+              4,
+              "memset",
+              104794768,
+              -4
+            ],
+            [
+              3476,
+              4,
+              "malloc",
+              104794928,
+              -4
+            ],
+            [
+              4607,
+              2,
+              ".text.ZSTD_cwksp_reserve_internal",
+              102817168,
+              -4
+            ],
+            [
+              4627,
+              4,
+              "memset",
+              104794768,
+              -4
+            ],
+            [
+              4678,
+              2,
+              ".text.ZSTD_cwksp_reserve_internal",
+              102817168,
+              -4
+            ],
+            [
+              4698,
+              4,
+              "memset",
+              104794768,
+              -4
+            ],
+            [
+              4732,
+              2,
+              ".text.ZSTD_cwksp_reserve_internal",
+              102817168,
+              -4
+            ],
+            [
+              4759,
+              2,
+              ".LC6",
+              4403288,
+              -4
+            ],
+            [
+              4773,
+              2,
+              ".LC7",
+              4558480,
+              -4
+            ],
+            [
+              5025,
+              4,
+              "free",
+              104794960,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".rodata.ZSTD_resetCCtx_internal.str1.1",
+              "destination": 4523713,
+              "sha256": "e7e7aaecd28a10edae1b70f64f8cb4233464591047430f11998cd1024a156a62",
+              "differences": [
+                1030,
+                1031,
+                1032,
+                4759,
+                4760,
+                4761
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-native-w2-0968",
+      "start": 102854864,
+      "end": 102856132,
+      "offset": 5151,
+      "fde": 16919580,
+      "sha256": "8490b91cfe5c8eded218bc692c3dca8a7e51febdc4574c4d0105c1ef5625b9e9",
+      "unlinked_sha256": "21c92be59006a66ed98d552bbf7b52d040b541692b4b91fa3cbf8db06dca2116",
+      "before_raw_equal_bytes": 1235,
+      "builds": [
+        {
+          "unit": "zstd_compress.o",
+          "symbol": "ZSTD_initCDict_internal",
+          "fields": [
+            [
+              5,
+              2,
+              ".LC6",
+              4403288,
+              -4
+            ],
+            [
+              169,
+              2,
+              ".LC4",
+              4559672,
+              -4
+            ],
+            [
+              181,
+              2,
+              ".LC5",
+              4526704,
+              -4
+            ],
+            [
+              239,
+              2,
+              ".LC7",
+              4558480,
+              -4
+            ],
+            [
+              278,
+              2,
+              ".LC11",
+              4560480,
+              -4
+            ],
+            [
+              569,
+              2,
+              ".text.ZSTD_compress_insertDictionary",
+              102851360,
+              -4
+            ],
+            [
+              829,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              873,
+              4,
+              "memset",
+              104794768,
+              -4
+            ],
+            [
+              1120,
+              4,
+              "memset",
+              104794768,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".rodata.ZSTD_resetCCtx_internal.str1.1",
+              "destination": 4523713,
+              "sha256": "f5944e95fcb387f01e27651fb2b1a53189c1abaf32c3644940c9b1bb00eced34",
+              "differences": [
+                5,
+                6,
+                7
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-628dfd0",
+      "start": 103342032,
+      "end": 103347618,
+      "offset": 6419,
+      "fde": 16936644,
+      "sha256": "89a011579868c68d378cafd440b2ae9be777b834e170af7562082ef7f76e66a2",
+      "unlinked_sha256": "b89944e780a4e648ad8d9bf04742f87442e5fb52edcd6731d1c2e82421761e70",
+      "before_raw_equal_bytes": 5400,
+      "builds": [
+        {
+          "unit": "zstd_decompress.o",
+          "symbol": "ZSTD_decompressStream",
+          "fields": [
+            [
+              172,
+              2,
+              ".rodata.ZSTD_decompressStream",
+              9973356,
+              -4
+            ],
+            [
+              423,
+              2,
+              ".text.ZSTD_decompressContinueStream",
+              103333712,
+              -4
+            ],
+            [
+              501,
+              4,
+              "ZSTD_getFrameHeader_advanced",
+              103334864,
+              -4
+            ],
+            [
+              542,
+              2,
+              ".text.ZSTD_DCtx_selectFrameDDict.part.0",
+              103329536,
+              -4
+            ],
+            [
+              613,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              963,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              1029,
+              2,
+              ".text.ZSTD_decompressContinueStream",
+              103333712,
+              -4
+            ],
+            [
+              1172,
+              4,
+              "ZSTD_freeDDict",
+              103347824,
+              -4
+            ],
+            [
+              1203,
+              4,
+              "ZSTD_decompressBegin_usingDDict",
+              103337392,
+              -4
+            ],
+            [
+              1261,
+              2,
+              ".text.ZSTD_decodeFrameHeader",
+              103329760,
+              -4
+            ],
+            [
+              1795,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              2020,
+              4,
+              "malloc",
+              104794928,
+              -4
+            ],
+            [
+              2143,
+              2,
+              ".rodata.ZSTD_decompressStream",
+              9973356,
+              16
+            ],
+            [
+              2197,
+              4,
+              "ZSTDv05_findFrameSizeInfoLegacy",
+              103618080,
+              -4
+            ],
+            [
+              2326,
+              4,
+              "ZSTD_freeDDict",
+              103347824,
+              -4
+            ],
+            [
+              2399,
+              2,
+              ".text.ZSTD_decompressMultiFrame",
+              103337664,
+              -4
+            ],
+            [
+              2631,
+              4,
+              "ZSTDv04_findFrameSizeInfoLegacy",
+              103583728,
+              -4
+            ],
+            [
+              2656,
+              4,
+              "ZSTDv03_findFrameSizeInfoLegacy",
+              103555584,
+              -4
+            ],
+            [
+              2681,
+              4,
+              "ZSTDv06_findFrameSizeInfoLegacy",
+              103653712,
+              -4
+            ],
+            [
+              2706,
+              4,
+              "ZSTDv07_findFrameSizeInfoLegacy",
+              103691056,
+              -4
+            ],
+            [
+              2784,
+              4,
+              "ZSTD_getFrameHeader_advanced",
+              103334864,
+              -4
+            ],
+            [
+              2947,
+              4,
+              "ZSTD_getcBlockSize",
+              103454560,
+              -4
+            ],
+            [
+              3043,
+              2,
+              ".rodata.CSWTCH.232",
+              9973424,
+              -4
+            ],
+            [
+              3270,
+              4,
+              "ZBUFFv05_decompressContinue",
+              103619600,
+              -4
+            ],
+            [
+              3410,
+              2,
+              ".rodata.ZSTD_decompressStream",
+              9973356,
+              36
+            ],
+            [
+              3462,
+              4,
+              "ZSTD_freeDDict",
+              103347824,
+              -4
+            ],
+            [
+              3567,
+              4,
+              "ZBUFFv05_freeDCtx",
+              103619264,
+              -4
+            ],
+            [
+              3598,
+              4,
+              "ZBUFFv07_createDCtx",
+              103694160,
+              -4
+            ],
+            [
+              3629,
+              4,
+              "ZBUFFv07_decompressInitDictionary",
+              103694400,
+              -4
+            ],
+            [
+              3803,
+              4,
+              "ZBUFFv05_decompressContinue",
+              103619600,
+              -4
+            ],
+            [
+              4008,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              4094,
+              4,
+              "ZSTD_getFrameHeader_advanced",
+              103334864,
+              -4
+            ],
+            [
+              4264,
+              4,
+              "ZSTD_DDict_dictContent",
+              103347632,
+              -4
+            ],
+            [
+              4275,
+              4,
+              "ZSTD_DDict_dictSize",
+              103347648,
+              -4
+            ],
+            [
+              4414,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              4514,
+              4,
+              "ZBUFFv07_decompressContinue",
+              103694736,
+              -4
+            ],
+            [
+              4526,
+              2,
+              ".bss.x.0",
+              105944576,
+              -4
+            ],
+            [
+              4542,
+              2,
+              ".bss.x.0",
+              105944576,
+              -4
+            ],
+            [
+              4626,
+              4,
+              "ZBUFFv05_decompressInitDictionary",
+              103619328,
+              -4
+            ],
+            [
+              4734,
+              4,
+              "ZBUFFv04_decompressContinue",
+              103584832,
+              -4
+            ],
+            [
+              4810,
+              4,
+              "ZBUFFv06_decompressContinue",
+              103655264,
+              -4
+            ],
+            [
+              4893,
+              4,
+              "ZSTDv01_findFrameSizeInfoLegacy",
+              103487104,
+              -4
+            ],
+            [
+              4957,
+              4,
+              "ZSTDv02_findFrameSizeInfoLegacy",
+              103528240,
+              -4
+            ],
+            [
+              5009,
+              4,
+              "ZBUFFv07_freeDCtx",
+              103694048,
+              -4
+            ],
+            [
+              5088,
+              4,
+              "ZBUFFv05_createDCtx",
+              103619152,
+              -4
+            ],
+            [
+              5101,
+              4,
+              "ZBUFFv04_freeDCtx",
+              103584640,
+              -4
+            ],
+            [
+              5152,
+              4,
+              "ZBUFFv04_decompressInit",
+              103584704,
+              -4
+            ],
+            [
+              5168,
+              4,
+              "ZBUFFv04_decompressWithDictionary",
+              103584800,
+              -4
+            ],
+            [
+              5190,
+              4,
+              "ZBUFFv06_freeDCtx",
+              103654928,
+              -4
+            ],
+            [
+              5243,
+              4,
+              "ZBUFFv06_decompressInitDictionary",
+              103654992,
+              -4
+            ],
+            [
+              5265,
+              4,
+              "ZBUFFv06_createDCtx",
+              103654816,
+              -4
+            ],
+            [
+              5285,
+              4,
+              "ZBUFFv04_createDCtx",
+              103584544,
+              -4
+            ],
+            [
+              5300,
+              2,
+              ".bss.x.0",
+              105944576,
+              -4
+            ],
+            [
+              5316,
+              2,
+              ".bss.x.0",
+              105944576,
+              -4
+            ],
+            [
+              5330,
+              4,
+              "__stack_chk_fail",
+              104795504,
+              -4
+            ],
+            [
+              5405,
+              4,
+              "ZBUFFv04_decompressContinue",
+              103584832,
+              -4
+            ],
+            [
+              5497,
+              4,
+              "ZBUFFv07_decompressContinue",
+              103694736,
+              -4
+            ],
+            [
+              5577,
+              4,
+              "ZBUFFv06_decompressContinue",
+              103655264,
+              -4
+            ],
+            [
+              201,
+              2,
+              ".text.unlikely.ZSTD_decompressStream",
+              103342009,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".bss.x.0",
+              "destination": 105944584,
+              "sha256": "15da7f1b3a9a23fff61a8f4d49432c8d7417b5efafa2e5c28520e265236e48c7",
+              "differences": [
+                4526,
+                4542,
+                5300,
+                5316
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-62ab6d0",
+      "start": 103462608,
+      "end": 103464133,
+      "offset": 12005,
+      "fde": 16940660,
+      "sha256": "fa408343a8a116f7212c67a3d4da76b57419ca19fd72838476503e59fcf34f70",
+      "unlinked_sha256": "1ecc0b531f50de7d13ca851fd4d39269694a90dbecad9f98124d4494ebba3b8f",
+      "before_raw_equal_bytes": 1485,
+      "builds": [
+        {
+          "unit": "zdict.o",
+          "symbol": "ZDICT_finalizeDictionary",
+          "fields": [
+            [
+              895,
+              2,
+              ".text.ZDICT_analyzeEntropy",
+              103458544,
+              -4
+            ],
+            [
+              996,
+              4,
+              "memmove",
+              104794736,
+              -4
+            ],
+            [
+              1013,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              1318,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1325,
+              2,
+              ".LC22",
+              4421373,
+              -4
+            ],
+            [
+              1332,
+              2,
+              ".LC23",
+              4521978,
+              -4
+            ],
+            [
+              1348,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              1357,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1378,
+              2,
+              ".LC24",
+              4395596,
+              -4
+            ],
+            [
+              1383,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              1392,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1521,
+              4,
+              "__stack_chk_fail",
+              104795504,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".rodata.ZDICT_finalizeDictionary.str1.1",
+              "destination": 4522287,
+              "sha256": "fef0bb178b3e06da1887f201c14d992857361b1665d4530a83564c2453f731f9",
+              "differences": [
+                1325,
+                1326,
+                1327
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-62abd40",
+      "start": 103464256,
+      "end": 103465515,
+      "offset": 13530,
+      "fde": 16940788,
+      "sha256": "15415489e773ceb01fbceb6a306a5188835d8736fc46e1e10f34990b9f5b7558",
+      "unlinked_sha256": "f1feb3a9c4580aeeba3fae9d0a4558faa9055ecef020fa38ec098b544486c4e0",
+      "before_raw_equal_bytes": 1190,
+      "builds": [
+        {
+          "unit": "fastcover.o",
+          "symbol": "FASTCOVER_buildDictionary.isra.0",
+          "fields": [
+            [
+              56,
+              4,
+              "COVER_computeEpochs",
+              103470848,
+              -4
+            ],
+            [
+              79,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              572,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              655,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              662,
+              2,
+              ".LC2",
+              4421373,
+              -4
+            ],
+            [
+              669,
+              2,
+              ".LC3",
+              4487440,
+              -4
+            ],
+            [
+              684,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              692,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              753,
+              4,
+              "clock",
+              104798848,
+              -4
+            ],
+            [
+              760,
+              2,
+              ".bss.g_time",
+              105944584,
+              -4
+            ],
+            [
+              783,
+              4,
+              "clock",
+              104798848,
+              -4
+            ],
+            [
+              802,
+              2,
+              ".bss.g_time",
+              105944584,
+              -4
+            ],
+            [
+              823,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              849,
+              2,
+              ".LC1",
+              4510305,
+              -4
+            ],
+            [
+              858,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              867,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              873,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              1179,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1186,
+              2,
+              ".LC0",
+              9851112,
+              -4
+            ],
+            [
+              1202,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              1211,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1217,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".bss.g_displayLevel",
+              "destination": 105944600,
+              "sha256": "e407f9254a69732d7e8d3b843eeacb616102d238b131b9abe2d4c99bceafa172",
+              "differences": [
+                79,
+                873,
+                1217
+              ]
+            },
+            {
+              "binding": ".bss.g_time",
+              "destination": 105944592,
+              "sha256": "2608b0205f16e880079ff080c3bb2fccc2a539a2dd426891b0ae212ae953f01c",
+              "differences": [
+                760,
+                802
+              ]
+            },
+            {
+              "binding": ".rodata.FASTCOVER_buildDictionary.isra.0.str1.1",
+              "destination": 4522287,
+              "sha256": "5c067ff2c28f6219ebedb2b35b359792df344880e3368a3051a04033b423b23d",
+              "differences": [
+                662,
+                663,
+                664
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-62ac230",
+      "start": 103465520,
+      "end": 103466262,
+      "offset": 14789,
+      "fde": 16940868,
+      "sha256": "e0dc8f75725c95e6ad70fee78c1d0016e18d574966ab151368ab5d9d65f4b722",
+      "unlinked_sha256": "767762243567472358923a1204ee3117b91a408361448109816b060d29963ad7",
+      "before_raw_equal_bytes": 669,
+      "builds": [
+        {
+          "unit": "fastcover.o",
+          "symbol": "FASTCOVER_tryParameters",
+          "fields": [
+            [
+              109,
+              4,
+              "calloc",
+              104798768,
+              -4
+            ],
+            [
+              120,
+              4,
+              "malloc",
+              104794928,
+              -4
+            ],
+            [
+              145,
+              4,
+              "COVER_dictSelectionError",
+              103471824,
+              -4
+            ],
+            [
+              170,
+              4,
+              "malloc",
+              104794928,
+              -4
+            ],
+            [
+              222,
+              4,
+              "__memcpy_chk",
+              104795648,
+              -4
+            ],
+            [
+              255,
+              2,
+              ".text.FASTCOVER_buildDictionary.isra.0",
+              103464256,
+              -4
+            ],
+            [
+              381,
+              4,
+              "COVER_selectDict",
+              103471904,
+              -4
+            ],
+            [
+              413,
+              4,
+              "COVER_dictSelectionIsError",
+              103471856,
+              -4
+            ],
+            [
+              433,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              511,
+              4,
+              "COVER_best_finish",
+              103471648,
+              -4
+            ],
+            [
+              523,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              531,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              560,
+              4,
+              "COVER_dictSelectionFree",
+              103471888,
+              -4
+            ],
+            [
+              618,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              633,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              650,
+              2,
+              ".LC5",
+              4506694,
+              -4
+            ],
+            [
+              659,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              668,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              679,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -5
+            ],
+            [
+              693,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              710,
+              2,
+              ".LC4",
+              9873264,
+              -4
+            ],
+            [
+              719,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              728,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              738,
+              4,
+              "__stack_chk_fail",
+              104795504,
+              -4
+            ],
+            [
+              609,
+              4,
+              "free",
+              104794960,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".bss.g_displayLevel",
+              "destination": 105944600,
+              "sha256": "fc5ca5465781124367120f000929f768f1cb661f60d48b18536f5bef19a0eb1a",
+              "differences": [
+                618,
+                679
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-62ac520",
+      "start": 103466272,
+      "end": 103467465,
+      "offset": 15531,
+      "fde": 16941000,
+      "sha256": "9e77f070eeb8d629359cf2ecac06e3b0d9ed2f9d18b5b532b400f32d001baa79",
+      "unlinked_sha256": "6fd51cab0aebdc80408b9518c3845c45fc8a7feb9d28619edac449ef3387efbe",
+      "before_raw_equal_bytes": 1058,
+      "builds": [
+        {
+          "unit": "fastcover.o",
+          "symbol": "FASTCOVER_ctx_init",
+          "fields": [
+            [
+              48,
+              4,
+              "COVER_sum",
+              103470560,
+              -4
+            ],
+            [
+              56,
+              2,
+              ".LC6",
+              4559536,
+              -4
+            ],
+            [
+              105,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              275,
+              4,
+              "calloc",
+              104798768,
+              -4
+            ],
+            [
+              388,
+              4,
+              "calloc",
+              104798768,
+              -4
+            ],
+            [
+              647,
+              4,
+              "COVER_sum",
+              103470560,
+              -4
+            ],
+            [
+              666,
+              4,
+              "COVER_sum",
+              103470560,
+              -4
+            ],
+            [
+              695,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              714,
+              2,
+              ".LC7",
+              9859416,
+              -4
+            ],
+            [
+              727,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              735,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              758,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              768,
+              2,
+              ".LC8",
+              9800792,
+              -4
+            ],
+            [
+              783,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              791,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              800,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              817,
+              2,
+              ".LC14",
+              4474975,
+              -4
+            ],
+            [
+              825,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              833,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              901,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              908,
+              2,
+              ".LC10",
+              9830496,
+              -4
+            ],
+            [
+              918,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              925,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              933,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              939,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              960,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              971,
+              2,
+              ".LC11",
+              9862176,
+              -4
+            ],
+            [
+              994,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              1001,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1009,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1015,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              1040,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1049,
+              2,
+              ".LC9",
+              9822104,
+              -4
+            ],
+            [
+              1068,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1085,
+              2,
+              ".LC13",
+              9851160,
+              -4
+            ],
+            [
+              1093,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              1101,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1110,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              1125,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              1154,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1171,
+              2,
+              ".LC12",
+              9814152,
+              -4
+            ],
+            [
+              1179,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              1187,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".bss.g_displayLevel",
+              "destination": 105944600,
+              "sha256": "e39227ff7e9440dcbbc2480c6964fcfdaef945d18dabe12f175d8f953b37228b",
+              "differences": [
+                105,
+                939,
+                1015
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-62ac9d0",
+      "start": 103467472,
+      "end": 103470559,
+      "offset": 16724,
+      "fde": 16941076,
+      "sha256": "fe903e0988e5e1b86e714efcb303fd6d863735d9982d50eb3ffc154a6e5b1153",
+      "unlinked_sha256": "d857b32614a4fff32000323c94b92320e776afcdc78ccfaa9bcddb4c059f878e",
+      "before_raw_equal_bytes": 2748,
+      "builds": [
+        {
+          "unit": "fastcover.o",
+          "symbol": "ZDICT_optimizeTrainFromBuffer_fastCover",
+          "fields": [
+            [
+              96,
+              2,
+              ".LC22",
+              4559928,
+              -4
+            ],
+            [
+              258,
+              2,
+              ".LC6",
+              4559536,
+              -4
+            ],
+            [
+              382,
+              4,
+              "POOL_create",
+              103472944,
+              -4
+            ],
+            [
+              455,
+              4,
+              "COVER_best_init",
+              103471472,
+              -4
+            ],
+            [
+              535,
+              2,
+              ".rodata.FASTCOVER_defaultAccelParameters",
+              9977504,
+              -4
+            ],
+            [
+              616,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -8
+            ],
+            [
+              760,
+              2,
+              ".text.FASTCOVER_ctx_init",
+              103466272,
+              -4
+            ],
+            [
+              839,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              856,
+              2,
+              ".LC16",
+              9819616,
+              -4
+            ],
+            [
+              869,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              882,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              893,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              913,
+              4,
+              "malloc",
+              104794928,
+              -4
+            ],
+            [
+              1018,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              1071,
+              4,
+              "COVER_best_start",
+              103471632,
+              -4
+            ],
+            [
+              1095,
+              2,
+              ".text.FASTCOVER_tryParameters",
+              103465520,
+              -4
+            ],
+            [
+              1100,
+              4,
+              "POOL_add",
+              103472976,
+              -4
+            ],
+            [
+              1147,
+              4,
+              "COVER_best_wait",
+              103471536,
+              -4
+            ],
+            [
+              1160,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              1173,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              1379,
+              4,
+              "memcpy",
+              104794720,
+              -4
+            ],
+            [
+              1389,
+              4,
+              "COVER_best_destroy",
+              103471568,
+              -4
+            ],
+            [
+              1399,
+              4,
+              "POOL_free",
+              103472960,
+              -4
+            ],
+            [
+              1539,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1556,
+              2,
+              ".LC16",
+              9819616,
+              -4
+            ],
+            [
+              1564,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              1572,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1580,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              1606,
+              4,
+              "malloc",
+              104794928,
+              -4
+            ],
+            [
+              1704,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              1728,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1745,
+              2,
+              ".LC24",
+              4429457,
+              -4
+            ],
+            [
+              1753,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              1761,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1799,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1816,
+              2,
+              ".LC26",
+              4395630,
+              -4
+            ],
+            [
+              1824,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              1832,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1849,
+              4,
+              "clock",
+              104798848,
+              -4
+            ],
+            [
+              1856,
+              2,
+              ".bss.g_time",
+              105944584,
+              -4
+            ],
+            [
+              1873,
+              4,
+              "clock",
+              104798848,
+              -4
+            ],
+            [
+              1887,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1894,
+              2,
+              ".bss.g_time",
+              105944584,
+              -4
+            ],
+            [
+              1918,
+              2,
+              ".LC1",
+              4510305,
+              -4
+            ],
+            [
+              1927,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              1940,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              1956,
+              2,
+              ".text.FASTCOVER_tryParameters",
+              103465520,
+              -4
+            ],
+            [
+              1971,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              1987,
+              2,
+              ".LC28",
+              4510318,
+              -4
+            ],
+            [
+              1995,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              2003,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2023,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              2089,
+              4,
+              "COVER_best_start",
+              103471632,
+              -4
+            ],
+            [
+              2116,
+              2,
+              ".text.FASTCOVER_tryParameters",
+              103465520,
+              -4
+            ],
+            [
+              2121,
+              4,
+              "POOL_add",
+              103472976,
+              -4
+            ],
+            [
+              2126,
+              4,
+              "clock",
+              104798848,
+              -4
+            ],
+            [
+              2133,
+              2,
+              ".bss.g_time",
+              105944584,
+              -4
+            ],
+            [
+              2153,
+              4,
+              "clock",
+              104798848,
+              -4
+            ],
+            [
+              2170,
+              2,
+              ".bss.g_time",
+              105944584,
+              -4
+            ],
+            [
+              2186,
+              2,
+              ".LC1",
+              4510305,
+              -4
+            ],
+            [
+              2195,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              2203,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2234,
+              4,
+              "malloc",
+              104794928,
+              -4
+            ],
+            [
+              2254,
+              2,
+              ".LC29",
+              4437808,
+              -4
+            ],
+            [
+              2261,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              2269,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2290,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              2415,
+              2,
+              ".LC16",
+              9819616,
+              -4
+            ],
+            [
+              2420,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              2428,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2436,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              2452,
+              2,
+              ".text.FASTCOVER_tryParameters",
+              103465520,
+              -4
+            ],
+            [
+              2480,
+              4,
+              "COVER_warnOnSmallCorpus",
+              103470672,
+              -4
+            ],
+            [
+              2504,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              2521,
+              2,
+              ".LC25",
+              4395613,
+              -4
+            ],
+            [
+              2529,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              2537,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2555,
+              2,
+              ".bss.g_displayLevel",
+              105944592,
+              -4
+            ],
+            [
+              2587,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              2594,
+              2,
+              ".LC27",
+              9795688,
+              -4
+            ],
+            [
+              2612,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              2620,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2666,
+              2,
+              ".LC2",
+              4421373,
+              -4
+            ],
+            [
+              2673,
+              2,
+              ".LC3",
+              4487440,
+              -4
+            ],
+            [
+              2678,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              2686,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2718,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              2735,
+              2,
+              ".LC19",
+              4491621,
+              -4
+            ],
+            [
+              2743,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              2751,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2771,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              2788,
+              2,
+              ".LC17",
+              9876224,
+              -4
+            ],
+            [
+              2796,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              2804,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2845,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              2857,
+              2,
+              ".LC18",
+              9830544,
+              -4
+            ],
+            [
+              2872,
+              4,
+              "__fprintf_chk",
+              104797184,
+              -4
+            ],
+            [
+              2880,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              2889,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ],
+            [
+              2907,
+              4,
+              "COVER_best_destroy",
+              103471568,
+              -4
+            ],
+            [
+              2917,
+              4,
+              "POOL_free",
+              103472960,
+              -4
+            ],
+            [
+              2951,
+              4,
+              "COVER_best_destroy",
+              103471568,
+              -4
+            ],
+            [
+              2964,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              2989,
+              4,
+              "free",
+              104794960,
+              -4
+            ],
+            [
+              3011,
+              4,
+              "POOL_free",
+              103472960,
+              -4
+            ],
+            [
+              3051,
+              2,
+              ".LC30",
+              9876272,
+              -4
+            ],
+            [
+              3056,
+              4,
+              "fwrite",
+              104797200,
+              -4
+            ],
+            [
+              3064,
+              4,
+              "fflush",
+              104798320,
+              -4
+            ],
+            [
+              3074,
+              4,
+              "__stack_chk_fail",
+              104795504,
+              -4
+            ],
+            [
+              3081,
+              42,
+              "stderr",
+              105831608,
+              -4
+            ]
+          ],
+          "controls": [
+            {
+              "binding": ".bss.g_displayLevel",
+              "destination": 105944600,
+              "sha256": "ff2fd32d0f98990c60cfb40db9eadaaed574aea3c1f9d49f5fcf068ec41ac87f",
+              "differences": [
+                616,
+                1018,
+                1704,
+                2290,
+                2555
+              ]
+            },
+            {
+              "binding": ".bss.g_time",
+              "destination": 105944592,
+              "sha256": "a5222493339608dd022a673a47e41ec18caf0b6ef7a90bd77172e1bdbb49c5c7",
+              "differences": [
+                1856,
+                1894,
+                2133,
+                2170
+              ]
+            },
+            {
+              "binding": ".rodata.FASTCOVER_buildDictionary.isra.0.str1.1",
+              "destination": 4522287,
+              "sha256": "2017bbfe0449f872be80a50b6f4af06eb2a862b512055427abd5a7609478dd51",
+              "differences": [
+                2666,
+                2667,
+                2668
+              ]
+            },
+            {
+              "binding": "POOL_create",
+              "destination": 103472960,
+              "sha256": "baee101e1fa2c1137a7926ee9ee3006d9435882427469171839962866da19e9e",
+              "differences": [
+                382
+              ]
+            },
+            {
+              "binding": "POOL_free",
+              "destination": 103472944,
+              "sha256": "047f30c005e4dee1f53db6659b3a815029b1e616c237b63d656df831b2a601d9",
+              "differences": [
+                1399,
+                2917,
+                2918,
+                3011
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "unresolved": []
+}
