@@ -538,7 +538,8 @@ def read_constants(image):
 
 def packed_day_number(values, packed):
     """Interpret the selected date arithmetic, before its later zero clamp."""
-    require(type(packed) is int and 0 <= packed < 1 << 32, 'packed date outside u32')
+    require(type(packed) is int, 'packed date outside u32')
+    packed &= 0xFFFFFFFF  # packed date dword; high bits never participate
     signed = packed if packed < 1 << 31 else packed - (1 << 32)
     year = signed >> values['packed_year_shift']
     ordinal = (packed >> values['packed_ordinal_shift']) & values['packed_ordinal_mask']
@@ -556,15 +557,18 @@ def packed_day_number(values, packed):
 
 def packed_millis(values, packed, seconds, nanos):
     """Synthetic arithmetic model; calendar validity is a caller precondition."""
-    for number in (seconds, nanos):
-        require(type(number) is int and 0 <= number < 1 << 32, 'time field outside u32')
+    require(all(type(number) is int for number in (seconds, nanos)),
+            'time field outside u32')
+    seconds, nanos = seconds & 0xFFFFFFFF, nanos & 0xFFFFFFFF  # u32 time fields
     whole = packed_day_number(values, packed) * values['seconds_per_day'] + seconds
     fraction = (nanos * values['nanos_to_millis_magic']) >> values['nanos_to_millis_shift']
     return max(0, whole * values['millis_per_second'] + fraction)
 
 
 def bucket_from_time(values, packed, seconds, nanos, width):
-    require(type(width) is int and 0 < width < 1 << 64, 'bucket width outside nonzero u64')
+    require(type(width) is int, 'bucket width outside nonzero u64')
+    width &= 0xFFFFFFFFFFFFFFFF  # bucket width qword
+    require(width != 0, 'bucket width outside nonzero u64')
     millis = packed_millis(values, packed, seconds, nanos)
     use_u32 = (millis | width) >> values['division_fast_path_bits'] == 0
     return millis // width, 'u32' if use_u32 else 'u64'
@@ -576,8 +580,12 @@ def normal_transition(values, *, code_found=True, same_key=False, already=False,
     """Synthetic model of selected core predicates, not target execution."""
     for predicate in (code_found, same_key, already, profile_found):
         require(type(predicate) is bool, 'model predicate must be boolean')
-    for number in (width, bucket, stored_bucket, remaining, configured):
-        require(type(number) is int and 0 <= number < 1 << 64, 'model input outside u64')
+    require(all(type(number) is int for number in
+                (width, bucket, stored_bucket, remaining, configured)),
+            'model input outside u64')
+    width, bucket, stored_bucket, remaining, configured = (
+        number & 0xFFFFFFFFFFFFFFFF for number in
+        (width, bucket, stored_bucket, remaining, configured))
     if not code_found:
         return values['code_missing_status'], False, False, stored_bucket, remaining
     if same_key:
