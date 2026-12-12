@@ -36,13 +36,16 @@ class Wave20Consolidation115(unittest.TestCase):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
         promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3032, 858392))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3038, 859143))
         for row in promoted:
             prior = row.copy()
             prior.update(prior.pop('prior_candidate'))
             self.assertEqual(prior, original[row['id']])
             self.assertEqual(row['source']['body_sha256'], row['target_body_sha256'])
             self.assertNotEqual(prior['source']['body_sha256'], row['target_body_sha256'])
+        entries = [r for r in promoted if r['id'].startswith('node115-w20-fp-base-node-forks-')]
+        self.assertEqual((len(entries), sum(r['end'] - r['start'] for r in entries)), (6, 751))
+        self.assertTrue(all('dependency' not in r for r in entries))
         messagepack = [r for r in promoted if r['id'].startswith('node115-w20-rmp-serde-a-')]
         encoders = [r for r in messagepack if r['label'].startswith('rmp (0.8.14) ')]
         serializers = [r for r in messagepack if r['label'].startswith('rmp-serde (1.3.0) ')]

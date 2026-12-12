@@ -1,0 +1,33 @@
+0x2439d30 194 bytes, 6 operands, 8/546 placements, LSDA 0x21b20c
+0x242ae90 155 bytes, 2 operands, 32/640 placements, LSDA -
+0x2438380 210 bytes, 9 operands, 1/1 placements, LSDA 0x21b080
+0x2425280 92 bytes, 3 operands, 1/1 placements, LSDA -
+0x24252e0 242 bytes, 6 operands, 1/1 placements, LSDA 0x219ef8
+0x24253e0 167 bytes, 6 operands, 1/1 placements, LSDA 0x219fc8
+0x2425490 102 bytes, 3 operands, 1/1 placements, LSDA -
+0x2425500 95 bytes, 3 operands, 1/1 placements, LSDA -
+0x2425560 98 bytes, 3 operands, 1/1 placements, LSDA -
+0x24255d0 102 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a400 102 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a470 131 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a500 145 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a5a0 108 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a610 102 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a680 98 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a6f0 96 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a750 99 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a7c0 100 bytes, 3 operands, 1/1 placements, LSDA -
+0x3f1a830 102 bytes, 3 operands, 1/1 placements, LSDA -
+0x4da8d40 92 bytes, 3 operands, 1/1 placements, LSDA -
+0x4da8da0 102 bytes, 3 operands, 1/1 placements, LSDA -
+0x4da8e10 102 bytes, 3 operands, 1/1 placements, LSDA -
+Existing dependency 10dying_next at 0x2445350, 938 bytes verified separately
+Existing dependency 9drop_slow at 0x5a8e7c0, 57 bytes verified separately
+23 complete bodies, 2517 raw equal before, 2836/2836 after
+83 wrong bindings and 23 opcode changes rejected
+Excluded 0x2424a20 or_insert, 337 vs 527 bytes
+Both compiler archives and the comparison report reproduced
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+test wrapped_ring_moves_out_the_old_value_and_keeps_the_entry ... ok
+test tree_replacement_returns_every_byte_and_preserves_neighbors ... ok
+test failed_bounds_check_drops_only_the_incoming_value_once ... ok
