@@ -120,6 +120,9 @@ def write_str(buf, payload, grow):
     The payload length drives the header through its low 32
     bits and the payload step at full width, as pinned.
     """
+    if not isinstance(payload, (bytes, bytearray, memoryview)):
+        raise TypeError("payload must be bytes")
+    payload = bytes(payload)
     full_length = len(payload)
     header = header_bytes(full_length)
 

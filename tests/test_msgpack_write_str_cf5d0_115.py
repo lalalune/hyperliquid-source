@@ -148,6 +148,17 @@ class TestWriteStr(unittest.TestCase):
         self.assertEqual(buf.bytes(), b"ab\xa1c")
         self.assertEqual(buf.length, 4)
 
+    def test_non_bytes_payload_is_rejected_before_any_store(self):
+        # A str payload used to raise only at the payload memcpy,
+        # after the header byte was already stored, leaving a
+        # truncated MessagePack str in the buffer.
+        for payload in ("abc", [104, 105], 3):
+            buf = Buffer(capacity=16, contents=b"Q")
+            with self.assertRaises(TypeError):
+                write_str(buf, payload, pinned_growth(buf))
+            self.assertEqual(buf.bytes(), b"Q")
+            self.assertEqual(buf.grow_requests, [])
+
 
 if __name__ == "__main__":
     unittest.main()
