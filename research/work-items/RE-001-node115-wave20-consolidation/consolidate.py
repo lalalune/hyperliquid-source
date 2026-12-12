@@ -148,7 +148,9 @@ def apply_placements(merged, evidence):
     for name, count, size in (('alloc-drop', 1356, 271954), ('alloc-panic', 415, 70236),
                               ('num-fmt', 137, 50066), ('mono', 509, 360139),
                               ('deque', 33, 3812), ('enum', 80, 12736),
-                              ('location-order', 12, 53569), ('rmp-encode', 33, 35228)):
+                              ('location-order', 12, 53569), ('rmp-encode', 33, 35228),
+                              ('rmp-serializer', 34, 19778), ('tokio-runtime', 3, 6659),
+                              ('vec-cleanup', 209, 18478), ('drop-loop', 144, 25756)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -176,6 +178,20 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-rmp-encode-link/'
         kind = 'Rust rmp 0.8.14 encoding'
         basis = 'Compiler field roles and separate helper references place the encoder calls.'
+    if name == 'rmp-serializer':
+        packet = 'research/work-items/RE-002-node115-rmp-serializer-link/'
+        kind = 'Rust rmp-serde serializer methods'
+        basis = 'Separate MessagePack writer bodies and outside calls place the references.'
+    if name == 'vec-cleanup':
+        kind = 'Rust Vec drop and cleanup'
+        basis = 'Matching argument expressions and deallocator paths in outside callers identify the helper.'
+    if name == 'tokio-runtime':
+        packet = 'research/work-items/RE-002-node115-tokio-runtime-link/'
+        kind = 'Rust Tokio runtime and task support'
+        basis = 'Separate source locations, task data, waker entries and TLS witnesses place the references.'
+    if name == 'drop-loop':
+        kind = 'Rust Vec drop loops'
+        basis = 'Disjoint callers agree on element strides and helper destinations.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
@@ -183,6 +199,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'rmp-encode':
         # The mixed encoder archive also contains pre-Wave-20 and new FDEs.
         assert sha(code) == 'a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3'
+    elif name == 'rmp-serializer':
+        assert sha(code) == 'b17e333464b701115a3d930019a73649b50ef850b520b09390dd7c9c6aedebc8'
+    elif name == 'tokio-runtime':
+        assert sha(code) == doc['code_sha256']
     else:
         assert sha(code) == doc['linked_sha256']
     assert len(code) == expected_bytes
@@ -192,22 +212,28 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     for rec in doc['records']:
         uid = rec['id']
         assert uid not in seen
-        if name in ('location-order', 'rmp-encode') and not uid.startswith(W20_PREFIX):
+        if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'tokio-runtime') and not uid.startswith(W20_PREFIX):
             continue
-        if name == 'rmp-encode':
+        if name in ('rmp-encode', 'rmp-serializer'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
         elif name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
-        elif name == 'enum':
+        elif name in ('enum', 'vec-cleanup', 'drop-loop', 'tokio-runtime'):
             assert uid.startswith('node115-w20-unattributed-b-')
         else:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
-        if name == 'rmp-encode':
-            assert w['dependency'] == 'vendored-crates' and w['label'].startswith('rmp (0.8.14) ')
+        if name in ('rmp-encode', 'rmp-serializer'):
+            label = 'rmp (0.8.14) ' if name == 'rmp-encode' else 'rmp-serde (1.3.0) '
+            assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
             original = rec['unlinked_sha256']
+        elif name == 'tokio-runtime':
+            assert w['dependency'] == rec['dependency'] == 'rust-core'
+            assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
+            assert rec['builds'] and all(b['controls'] for b in rec['builds'])
+            original = rec['prior_sha256']
         else:
             assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
             assert rec['wrong_binding_mismatches'] > 0
@@ -223,6 +249,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     assert len(seen) == count
     if name == 'rmp-encode':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 19163
+    if name == 'rmp-serializer':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 9411
+    if name == 'tokio-runtime':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 361
     if name == 'location-order':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 8893
 
