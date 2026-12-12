@@ -259,6 +259,15 @@ def test_configure_option_mismatch():
     # Mismatch + flags == 2: rewrite to "id", return 1.
     assert m.configure_option(2, object(), "a", "b") == \
         ("return", 1, "id")
+    # The +0x2c flags are a byte (cmpb $1 / cmpb $2): bits above
+    # the low byte are invisible, so 0x100 takes the <= 1 return
+    # and 0x102 the == 2 return instead of forwarding.
+    assert m.configure_option(0x100, object(), "a", "b") == \
+        ("return", 1, None)
+    assert m.configure_option(0x102, object(), "a", "b") == \
+        ("return", 1, "id")
+    assert m.configure_option(0x103, object(), "a", "b") == \
+        ("forward", None, "id")
 
 
 def test_set_option():
@@ -272,6 +281,15 @@ def test_set_option():
     action, msg = m.set_option(1, False, "log_level")
     assert action == "error"
     assert msg == "Option not changeable: log_level"
+    # The kind is the +0x04 byte (movzbl/test %al): 0x100 is kind 0
+    # and forwards even with the changeable flag clear.
+    assert m.set_option(0x100, False, "x") == ("forward",)
+    # The changeable flag is bit 0 of the +0xb1 byte
+    # (testb $1): a byte of 2 has it clear, 3 has it set.
+    action, msg = m.set_option(1, 2, "log_level")
+    assert action == "error"
+    assert msg == "Option not changeable: log_level"
+    assert m.set_option(1, 3, "x") == ("forward",)
 
 
 def test_validate_always_one():
@@ -291,6 +309,12 @@ def test_serialize_id():
     # Kind != 1 with a non-empty delegate name forwards.
     assert m.serialize_id("opts", "PosixEnv", "val", 2) is None
     assert m.serialize_id("opts", "PosixEnv", "val", 0) is None
+    # The +0x28 kind is compared as a dword (cmpl $1): bits above
+    # bit 31 are invisible, so 2**32 + 1 composes and 2**32 + 2
+    # still forwards.
+    assert m.serialize_id("opts", "PosixEnv", "val", 2**32 + 1) == \
+        "optsid=PosixEnvval"
+    assert m.serialize_id("opts", "PosixEnv", "val", 2**32 + 2) is None
 
 
 def test_parse_gate_28():
@@ -348,6 +372,10 @@ def test_emulated_clock_now():
     assert m.emulated_clock_now(True, 1000000, 500) == 500
     assert m.emulated_clock_now(True, 0, 0) == 0
     assert m.emulated_clock_now(False, 0, 0) == 0
+    # The +0x48 flag is a byte (movzbl/test %dl): 0x100 reads as
+    # clear and the wrapped clock is used; 0x101 reads as set.
+    assert m.emulated_clock_now(0x100, 1000000, 500) == 1000500
+    assert m.emulated_clock_now(0x101, 1000000, 500) == 500
 
 
 def test_unwrap_chain():

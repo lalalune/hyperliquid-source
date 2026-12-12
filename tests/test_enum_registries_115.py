@@ -44,7 +44,25 @@ def test_serialize_every_value():
 def test_serialize_rejects_unknown_values():
     for option_type in TYPES:
         assert serialize(option_type, 0xFE) is None
-        assert serialize(option_type, 0x100) is None
+    # Type 14 compares a full dword, so 0x100 is an unknown value
+    # there -- unlike the one-byte types, where it reads back as 0.
+    assert serialize(14, 0x100) is None
+
+
+def test_serialize_reads_value_at_field_width():
+    # One-byte types: movzbl (%rdi),%eax / cmp 0x28(%rsi),%al --
+    # only the low byte reaches the compare.
+    assert serialize(13, 0x107) == "kZSTD"            # byte 7
+    assert serialize(13, 0x100) == "kNoCompression"    # byte 0
+    assert serialize(13, 0x1FF) == "kDisableCompressionOption"
+    assert serialize(11, 0x102) == "kCompactionStyleFIFO"
+    assert serialize(24, 0x104) == "kHot"
+    # Type 14: mov (%rdi),%eax / cmp 0x28(%rsi),%eax -- the low
+    # dword decides, bits above it never reach the compare.
+    assert serialize(14, 0x100000001) == \
+        "kCompactionStopStyleTotalSize"
+    assert serialize(14, 0x100000000) == \
+        "kCompactionStopStyleSimilarSize"
 
 
 def test_round_trip():

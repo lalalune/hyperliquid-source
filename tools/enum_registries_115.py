@@ -121,7 +121,14 @@ def serialize(option_type, value):
 
     Mirrors the fn-60ba600 case: a linear reverse scan of the
     element list (insertion order), first match from the end wins.
+    The value is read at the field's native width before the scan:
+    the one-byte types load it with ``movzbl (%rdi),%eax`` and
+    compare ``cmp 0x28(%rsi),%al`` (e.g. the CompressionType case
+    at 0x60bb1c0/0x60bb1ec), while type 14 loads ``mov (%rdi),%eax``
+    and compares ``cmp 0x28(%rsi),%eax`` (0x60bb187/0x60bb1ac), so
+    bits above the field width never reach the compare.
     """
+    value &= (1 << (8 * FIELD_BYTES[option_type])) - 1
     registry = _registry_for_type(option_type)
     for name in reversed(list(registry)):
         if registry[name] == value:

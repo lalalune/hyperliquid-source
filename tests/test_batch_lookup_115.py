@@ -123,6 +123,27 @@ def test_driver_outcomes():
     check("both zero advances", driver_outcome(0, 0) == "next")
 
 
+def test_byte_widths():
+    # movzbl/test %al/setne: only the low byte participates.
+    check("flag options35 0x100 falls through to zero host",
+          batch_flag(0x100, 0) == 0)
+    check("flag host a60 0x100 is zero", batch_flag(0, 0x100) == 0)
+    check("flag options35 0x101 reads as 1", batch_flag(0x101, 0) == 1)
+    check("collect host30 0x100 is the predicate path",
+          collect_direct(True, 0x100) is False)
+    check("driver result 0x100 does not sweep",
+          driver_outcome(0x100, 0) == "next")
+    check("driver flag 0x100 does not install status6",
+          driver_outcome(0, 0x100) == "next")
+    records, counters, f10, ended = run_batch(
+        n=2, skip=set(), flag=0x100, probe_present=True,
+        probe_pass={0: True, 1: True},
+        driver={0: "next", 1: "next"},
+        second_word={}, f10=0, options78=100)
+    check("run_batch flag 0x100 skips the probe",
+          counters == {"hit": 0, "miss": 0} and ended == "normal")
+
+
 def test_sweep():
     check("sweep limit resumes without filling",
           sweep_aftermath(100, 100, [5, 6]) == ("resume", []))
@@ -200,6 +221,7 @@ def main():
     test_probe_math()
     test_probe_filter()
     test_driver_outcomes()
+    test_byte_widths()
     test_sweep()
     test_member_feed()
     test_end_to_end()

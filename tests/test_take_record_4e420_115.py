@@ -119,6 +119,42 @@ def test_move_assign_helper():
     print("ok: helper copies six bytes, moves pointer, deletes old, self no-op")
 
 
+def test_record_fields_read_at_native_width():
+    # value is the dword at +0x00, flags the word at +0x04: bits
+    # above those widths never reach a destination record.
+    rec = Record(value=0x100000005, flags=0x10001, pointer="p")
+    assert (rec.value, rec.flags, rec.pointer) == (5, 1, "p")
+    # Helper path (six movzbl byte copies), with the source fields
+    # set past the constructor the way fill/report set the temp.
+    dest = Record()
+    src = Record(pointer="new")
+    src.value = 0x100000005
+    src.flags = 0x10001
+    move_assign(dest, src, lambda p: None)
+    assert (dest.value, dest.flags, dest.pointer) == (5, 1, "new")
+    assert (src.value, src.flags, src.pointer) == (0, 0, None)
+    print("ok: record value/flags read at dword/word width")
+
+
+def test_take_path_reads_temp_at_native_width():
+    # Manual move: mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax.
+    source = Source(slot=object(), guard="G")
+
+    def fill(temp, slot_object):
+        temp.value = 0x1ABCDEF01
+        temp.flags = 0x12345
+        temp.pointer = "data"
+
+    out = Record()
+    run(out, source, lambda g: None, lambda g: None, fill,
+        lambda s: None, lambda s, size: None,
+        lambda *a: None, lambda p: None)
+    assert (out.value, out.flags, out.pointer) == \
+        (0xABCDEF01, 0x2345, "data")
+    assert source.slot is None
+    print("ok: take path copies temp dword/word only")
+
+
 def test_null_inputs_raise():
     source, _calls, hooks = harness(object())
     try:
@@ -142,6 +178,8 @@ def main():
     test_empty_slot_report_path()
     test_empty_slot_leaves_no_delete()
     test_move_assign_helper()
+    test_record_fields_read_at_native_width()
+    test_take_path_reads_temp_at_native_width()
     test_null_inputs_raise()
     print("ALL MODEL TESTS PASSED")
 
