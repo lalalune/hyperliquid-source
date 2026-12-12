@@ -105,6 +105,9 @@ def chain_dispatch(owner, events):
         handler = node.handler()
         if step < 4:
             if handler != previous:
+                if handler == 0:
+                    raise ValueError(
+                        "resolved handler is 0; the binary would jump to 0")
                 events.append(
                     "step %d: handler %#x differs from previous %#x, "
                     "dispatching" % (step, handler, previous))
