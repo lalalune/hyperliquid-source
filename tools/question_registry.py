@@ -183,9 +183,11 @@ def refresh_ownership(root=ROOT):
         latest_by_reviewer = {}
         for review in reviews:
             if review.get("commit_id") == pull["head"]["sha"]:
-                login = review.get("user", {}).get("login")
+                # A deleted account's review has user=None, and a pending
+                # review has submitted_at=None; neither may crash the refresh.
+                login = (review.get("user") or {}).get("login")
                 if login and (login not in latest_by_reviewer or
-                              review.get("submitted_at", "") > latest_by_reviewer[login].get("submitted_at", "")):
+                              (review.get("submitted_at") or "") > (latest_by_reviewer[login].get("submitted_at") or "")):
                     latest_by_reviewer[login] = review
         current_states = {review.get("state") for review in latest_by_reviewer.values()}
         requested_raw = subprocess.check_output(["gh", "api", f"repos/{REPO}/pulls/{number}/requested_reviewers"], text=True)
