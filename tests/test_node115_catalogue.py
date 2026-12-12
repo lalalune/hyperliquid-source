@@ -115,7 +115,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(coverage['targets']), {'node115'})
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
-        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (65177, 23914287))
+        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (65200, 23914946))
         self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (4516, 1276082))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
         self.assertEqual(coverage['totals']['node115']['bytes'],
@@ -169,9 +169,13 @@ class CatalogueTests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-vendor-')]
         rust = [r for r in rows if r['dependency'] == 'vendored-crates']
         native = [r for r in rows if r['dependency'] == 'native-libraries']
-        self.assertEqual((len(rust), sum(r['bytes'] for r in rust)), (309, 153433))
+        self.assertEqual((len(rust), sum(r['bytes'] for r in rust)), (308, 153308))
         self.assertEqual((len(native), sum(r['bytes'] for r in native)), (7265, 5053810))
-        self.assertEqual(len(rust) + len(native), len(rows))
+        drop, = [r for r in rows if r['dependency'] == 'rust-core']
+        self.assertEqual((drop['id'], drop['bytes']), ('node115-vendor-5d00260', 125))
+        self.assertTrue(drop['raw_equal'])
+        self.assertEqual(drop['prior_candidate']['dependency'], 'vendored-crates')
+        self.assertEqual(len(rust) + len(native) + 1, len(rows))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertTrue(all('dependency' in r for r in rows))
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
