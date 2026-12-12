@@ -25,19 +25,19 @@ State shapes (all plain dicts, no binary layout):
 Model-side notes (not binary behavior, stated explicitly): the
 binary has no null checks and would fault on a dangling pointer;
 a missing field raises KeyError, mirroring a fault. The leaf
-field is read at its native width: the low dword is
-sign-extended (the getter's cltq), so a raw 0xffffffff is -1
-and bits above the dword never participate.
+field is read at native dword width and sign-extended, which is
+exactly what the getter's cltq observes: the raw dword 0xffffffff
+reads as -1.
 """
 
 MASK64 = (1 << 64) - 1
+INT32_MIN = -(1 << 31)
+INT32_MAX = (1 << 31) - 1
 
 
 def _signed32(value):
-    # The leaf loads one dword and the getter cltq-sign-extends
-    # it: a raw 0xffffffff is -1, bits above the dword are absent.
     value &= 0xFFFFFFFF
-    return value - (1 << 32) if value >= (1 << 31) else value
+    return value - (1 << 32) if value >> 31 else value
 
 
 def leaf_a(arg):
