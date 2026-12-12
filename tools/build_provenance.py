@@ -340,8 +340,9 @@ def diff(old, new):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='compare with committed records')
-    parser.add_argument('--diff', nargs=2, metavar=('OLD', 'NEW'), help='print facts that differ between two releases')
-    parser.add_argument('releases', nargs='*', default=list(TARGETS))
+    parser.add_argument('--diff', nargs=2, metavar=('OLD', 'NEW'), choices=list(TARGETS),
+                        help='print facts that differ between two releases')
+    parser.add_argument('releases', nargs='*', default=list(TARGETS), choices=list(TARGETS))
     args = parser.parse_args()
     if args.diff:
         removed, added = diff(*(record(r) for r in args.diff))
