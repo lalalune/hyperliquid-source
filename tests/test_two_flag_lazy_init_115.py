@@ -178,16 +178,23 @@ def test_wrapper_forwards_holder():
     assert holder["flag11"] == 1
 
 
-def test_flag_range_guard():
-    for bad in (-1, 256):
-        holder = make_holder(flag10=bad)
-        try:
-            variant_init(holder, lazy_init_stub([]),
-                         callback_recorder([]))
-        except ValueError:
-            pass
-        else:
-            raise AssertionError("flag %r not rejected" % bad)
+def test_flag_native_byte_width():
+    # flag10/flag11 are bytes: 256 reads as 0, 257 as 1, -1 as 0xff.
+    calls = []
+    holder = make_holder(flag10=256, flag11=256)
+    variant_init(holder, lazy_init_stub(calls), callback_recorder(calls))
+    assert calls[0] == "lazy_init" and holder["flag11"] == 1, calls
+    calls = []
+    holder = make_holder(flag10=-1, flag11=257)
+    variant_init(holder, lazy_init_stub(calls), callback_recorder(calls))
+    assert calls == [] and holder["flag11"] == 257, calls
+    try:
+        variant_init(make_holder(flag10=True), lazy_init_stub([]),
+                     callback_recorder([]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool flag not rejected")
 
 
 def test_packet_checks():
