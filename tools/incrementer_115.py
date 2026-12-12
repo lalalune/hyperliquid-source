@@ -38,12 +38,22 @@ stored value afterwards -- a whole-function scan shows the
 """
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
+
+def _native(value, mask, label):
+    # Register/memory operands are exact-width integers: mask genuine
+    # ints to the native width, but refuse bool/non-integer inputs
+    # instead of letting True/False/0.0 alias a dword/qword value.
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not an integer value: %r" % (label, value))
+    return value & mask
 
 
 def _field70(obj):
     if 0x70 not in obj:
         raise ValueError("missing +0x70 field")
-    return obj[0x70] & MASK32
+    return _native(obj[0x70], MASK32, "field +0x70")
 
 
 def increment_field70(obj):
@@ -62,6 +72,6 @@ def site_disposition(obj, lookup_result):
     binary stores it at [rbp-0x540] and never reads it again in
     the caller function.
     """
-    if lookup_result == 0:
+    if _native(lookup_result, MASK64, "lookup result") == 0:
         return increment_field70(obj)
     return None

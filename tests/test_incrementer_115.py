@@ -106,6 +106,36 @@ def test_site_null_arm_missing_raises():
     raise AssertionError("missing +0x70 on null arm did not raise")
 
 
+def test_increment_rejects_bool_and_non_integer():
+    for bad in (True, 1.5, "7", None):
+        obj = {0x70: bad}
+        try:
+            increment_field70(obj)
+        except ValueError:
+            expect_equal(obj[0x70], bad)
+        else:
+            raise AssertionError("accepted %r" % (bad,))
+
+
+def test_site_rejects_bool_and_non_integer_lookup():
+    for bad in (False, True, 0.0, "0", None):
+        obj = {0x70: 10}
+        try:
+            site_disposition(obj, bad)
+        except ValueError:
+            expect_equal(obj[0x70], 10)
+        else:
+            raise AssertionError("accepted lookup %r" % (bad,))
+
+
+def test_site_lookup_wraps_at_qword_width():
+    obj = {0x70: 10}
+    expect_equal(site_disposition(obj, 1 << 64), 11)
+    obj = {0x70: 10}
+    expect_equal(site_disposition(obj, -1), None)
+    expect_equal(obj[0x70], 10)
+
+
 def main():
     tests = [
         ("increment_zero", test_increment_zero),
@@ -121,6 +151,12 @@ def main():
         ("site_taken_arm_no_increment", test_site_taken_arm_no_increment),
         ("site_taken_arm_nonzero_pointer", test_site_taken_arm_nonzero_pointer),
         ("site_null_arm_missing_raises", test_site_null_arm_missing_raises),
+        ("increment_rejects_bool_and_non_integer",
+         test_increment_rejects_bool_and_non_integer),
+        ("site_rejects_bool_and_non_integer_lookup",
+         test_site_rejects_bool_and_non_integer_lookup),
+        ("site_lookup_wraps_at_qword_width",
+         test_site_lookup_wraps_at_qword_width),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
