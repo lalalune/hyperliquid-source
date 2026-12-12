@@ -20,10 +20,11 @@ State shapes (all plain dicts, no binary layout):
   (first-to-last order; empty means the header points at itself).
 
 Model-side guards (not binary behavior, stated explicitly): the
-binary has no consistency check on the flag byte range and would
-fault on a dangling pointer. ``drive`` raises ValueError when the
-flag is outside 0..255 so the Python model always stays consistent;
-tests pin the guard.
+binary would fault on a dangling pointer. The flag is the byte at
+outer + 0x01, so ``drive`` reads it at byte width: bits above bit 7
+are not in the object, a flag of 0x101 is the byte 1 (cleared after
+refresh) and a flag of 0x100 is the byte 0 (left as 0). A
+non-integer flag raises ValueError.
 """
 
 
@@ -65,8 +66,12 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     any other value is left unchanged (the binary's cmpxchg stack
     byte is dead and is not modelled).
     """
-    if not 0 <= outer["flag"] <= 255:
-        raise ValueError("flag byte out of range")
+    if not isinstance(outer["flag"], int):
+        raise ValueError("flag byte must be an integer")
+    # The flag is one byte at outer + 0x01: normalize to that width
+    # before any callback can observe it, so 0x101 behaves as the
+    # byte 1 the binary reads and 0x100 as the byte 0.
+    outer["flag"] &= 0xFF
     prepare_fn(outer)
     inner = outer["inner"]
     popped = drain_fn(inner, collection, pred_arg)
