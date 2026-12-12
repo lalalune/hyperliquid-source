@@ -164,7 +164,9 @@ def apply_placements(merged, evidence):
                               ('indexmap-drop', 149, 26874), ('indexmap-cleanup', 48, 37806),
                               ('indexmap-drop-family', 56, 15343), ('indexmap-stride', 43, 9071),
                               ('indexmap-parent', 8, 1823), ('clap-core-dispatch', 7, 24388),
-                              ('indexmap-secondary', 3, 615), ('clap-drop-runs', 12, 14290)):
+                              ('indexmap-secondary', 3, 615), ('clap-drop-runs', 12, 14290),
+                              ('hashbrown-reserve', 26, 50890), ('hashbrown-raw', 21, 5171),
+                              ('clap-vendor-dispatch', 1, 15815)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -272,6 +274,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-clap-drop-runs-link/'
         kind = 'Rust clap drop glue'
         basis = 'Ordered compiler sections and other callers constrain the targets.'
+    if name == 'clap-vendor-dispatch':
+        packet = 'research/work-items/RE-002-node115-clap-vendor-dispatch-link/'
+        kind = 'Rust clap vendor dispatch'
+        basis = 'Separate caller references, compiler sections and the linked switch table identify the fields.'
+    hashbrown = name in ('hashbrown-reserve', 'hashbrown-raw')
     indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
                         'indexmap-stride', 'indexmap-parent', 'indexmap-secondary')
     if indexmap:
@@ -293,6 +300,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-secondary':
             kind = 'Rust IndexMap cleanup calls'
             basis = 'Separate caller and cleanup witnesses identify the targets. Payload bodies remain open.'
+    if hashbrown:
+        packet = f'research/work-items/RE-002-node115-{name}-link/'
+        if name == 'hashbrown-reserve':
+            kind = 'Rust hashbrown reserve'
+            basis = 'Separate panic sites and ordered descriptors constrain cleanup and reserve calls.'
+        else:
+            kind = 'Rust hashbrown lookup and cleanup'
+            basis = 'Disjoint caller and descriptor references constrain lookup and cleanup.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     if name in ('nested-drops', 'drop-layouts'):
         packet = f'research/work-items/RE-002-node115-l1map-{name}/'
@@ -305,7 +320,13 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
-    if name == 'indexmap-secondary':
+    if name == 'hashbrown-reserve':
+        assert sha(code) == '0fe148c76519cd722aae1bc6860321edbc6dca6666716c87e4dfe403469ec2b2'
+    elif name == 'hashbrown-raw':
+        assert sha(code) == '5d2a7d7f353f57ce3b51ce200286f15fcbdd31b865f61e6ca95f95e631b04e08'
+    elif name == 'clap-vendor-dispatch':
+        assert sha(code) == '0328f6dbb51a9e8c4e46f2d1e65c768f0b5ef65750ffa2e1a46a879445c273a0'
+    elif name == 'indexmap-secondary':
         assert sha(code) == '2d3447ed0d6c08fc8290270a757fd8a841c850a973723254c973b22ebae9686c'
     elif name == 'clap-drop-runs':
         assert sha(code) == '3c486a767b3e78cac086f3984c2368171d15bc440c7ad9598988f0d072c14e2b'
@@ -353,7 +374,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        sha256=rec['target_sha256'])
         else:
             uid = rec['id']
-        if indexmap:
+        if indexmap or hashbrown:
             # Retain trials in their archives without registering them as placements.
             assert uid.startswith('node115-w20-vendored-deps-')
             assert rec['fields'] and all(f['basis'] in ('direct', 'trial') for f in rec['fields'])
@@ -365,7 +386,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
-                    'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs') and not uid.startswith(W20_PREFIX):
+                    'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs',
+                    'clap-vendor-dispatch') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -378,9 +400,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
                        'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon'):
             assert uid.startswith('node115-w20-unattributed-b-')
-        elif name in ('clap-core-dispatch', 'clap-drop-runs'):
+        elif name in ('clap-core-dispatch', 'clap-drop-runs', 'clap-vendor-dispatch'):
             assert uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'
-        elif not indexmap:
+        elif not (indexmap or hashbrown):
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
@@ -395,9 +417,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
             original = rec['unlinked_sha256']
-        elif indexmap:
+        elif indexmap or hashbrown:
             assert rec['dependency'] == w['dependency'] == 'vendored-crates'
-            assert w['label'].startswith('indexmap ') and rec['control_mismatches'] > 0
+            assert w['label'].startswith('hashbrown ' if hashbrown else 'indexmap ') and rec['control_mismatches'] > 0
             assert rec['census_id'] == uid and rec['target_body_sha256'] == w['target_body_sha256']
             original = rec['unlinked_sha256']
         elif name == 'l1map-entries':
@@ -431,7 +453,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
-    if indexmap:
+    if name == 'clap-vendor-dispatch':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 154
+    if indexmap or hashbrown:
         placed = {'indexmap-drop': 26522, 'indexmap-cleanup': 12782}.get(name, expected_bytes)
         assert sum(by_id[uid]['source']['length'] for uid in seen) == placed
     if name == 'clap-drop-runs':
