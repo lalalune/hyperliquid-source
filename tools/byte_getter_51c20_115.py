@@ -34,16 +34,21 @@ INT32_MIN = -(2 ** 31)
 INT32_MAX = 2 ** 31 - 1
 
 
-def _check_byte(value, label):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= 255:
-        raise ValueError("%s must be an integer byte 0..255" % label)
+def _byte(value, label):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s must be an integer byte" % label)
+    # The routine reads one byte (cmpb $0x1 for the flag, a byte load
+    # for the default): bits above bit 7 are not in the object.
+    return value & 0xFF
 
 
-def _check_selector(value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not INT32_MIN <= value <= INT32_MAX:
-        raise ValueError("selector must be a signed 32-bit integer")
+def _selector(value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("selector must be an integer")
+    # The selector is the signed dword at +0x100, tested with test/jns:
+    # read the low 32 bits and sign-extend them.
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 class ByteSource:
@@ -56,11 +61,11 @@ class ByteSource:
     """
 
     def __init__(self, flag, selector, vector=b"", default=0):
-        _check_byte(flag, "flag")
-        _check_selector(selector)
+        flag = _byte(flag, "flag")
+        selector = _selector(selector)
         if not isinstance(vector, (bytes, bytearray)):
             raise TypeError("vector must be bytes")
-        _check_byte(default, "default")
+        default = _byte(default, "default")
         self.flag = flag
         self.selector = selector
         self.vector = bytes(vector)

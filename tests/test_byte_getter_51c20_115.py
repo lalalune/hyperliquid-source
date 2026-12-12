@@ -71,22 +71,24 @@ def main():
     check(byte_getter(ByteSource(1, -1, b"\x00\xff", 0x99)) == 0x00,
           "first vector byte may itself be 0")
 
+    # Native widths: flag/default are bytes, selector is a signed dword.
+    check(byte_getter(ByteSource(257, 0, b"\x41", 0x99)) == 0,
+          "flag 257 is the byte 1, so the selector path returns 0")
+    check(byte_getter(ByteSource(256, 0, b"\x41", 0x99)) == 0x41,
+          "flag 256 is the byte 0, so the vector rule applies")
+    check(byte_getter(ByteSource(1, 2147483648, b"\x41", 0x99)) == 0x41,
+          "selector 2**31 is the signed dword -2**31, so vector rule")
+    check(byte_getter(ByteSource(1, 4294967296, b"\x41", 0x99)) == 0,
+          "selector 2**32 is the signed dword 0, so literal 0")
+    check(byte_getter(ByteSource(0, 0, b"", 0x1AB)) == 0xAB,
+          "default is read as one byte")
+
     # Input guards (model safety, not binary claims).
     expect_raises(lambda: byte_getter(None), "null source raises")
-    expect_raises(lambda: ByteSource(256, 0, b"", 0),
-                  "flag above byte range raises")
-    expect_raises(lambda: ByteSource(-1, 0, b"", 0),
-                  "negative flag raises")
     expect_raises(lambda: ByteSource(True, 0, b"", 0),
                   "bool flag raises")
-    expect_raises(lambda: ByteSource(1, 2147483648, b"", 0),
-                  "selector above int32 raises")
-    expect_raises(lambda: ByteSource(1, -2147483649, b"", 0),
-                  "selector below int32 raises")
     expect_raises(lambda: ByteSource(1, 0, "AB", 0),
                   "non-bytes vector raises")
-    expect_raises(lambda: ByteSource(1, 0, b"", 256),
-                  "default above byte range raises")
 
     print("%d checks pass" % CHECKS[0])
 
