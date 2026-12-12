@@ -54,6 +54,58 @@ def fail(msg):
     sys.exit(1)
 
 
+def check_producer_paths(data, records):
+    """Follow all four JNE edges and the fifth-node fallthrough."""
+    steps = records["chain"]["steps"]
+    if len(steps) != 5:
+        fail("producer count")
+    for i, branch in enumerate((0x5D556B2, 0x5D556C9, 0x5D556E0, 0x5D556F7)):
+        pos = branch - 0x1000
+        if data[pos:pos+2].hex() != "0f85" or data[pos+6:pos+10].hex() != "488b7620":
+            fail("expected JNE followed by +0x20 link")
+        dest = branch + 6 + struct.unpack_from("<i", data, pos+2)[0]
+        call = dest + 10
+        if (hex(dest), hex(call)) != (steps[i]["site"], steps[i]["call_site"]):
+            fail("producer branch destination")
+        if data[call-0x1000:call-0x1000+2].hex() != ("ffd0", "ffd1")[i % 2]:
+            fail("indirect producer register")
+    if (steps[4]["call_site"] != "0x5d5570e"
+            or data[0x5D5470E:0x5D54714].hex() != "ff90c0000000"):
+        fail("fifth producer call")
+    print("producer selection: four conditional exits, one unconditional call")
+
+
+def check_cleanup(data, records):
+    sys.path.insert(0, str(ROOT / "tools"))
+    from fde_extents import fde_extents
+    from foundation_lsda_call_site import decode_lsda, parse_sections
+
+    starts = (0x5D55670, 0x5D55644)
+    frames = {f["start"]: f for f in fde_extents(data)[1] if f["start"] in starts}
+    section, = (s for s in parse_sections(data) if s["name"] == ".gcc_except_table")
+    results = []
+    for start in starts:
+        frame = frames[start]
+        lsda = frame["lsda"]
+        pos = lsda - section["va"]
+        if not 0 <= pos < section["size"]:
+            fail("LSDA outside exception table")
+        offset = section["offset"] + pos
+        table = decode_lsda(data, offset, 0)
+        raw = table["header"]["header_bytes_hex"] + table["call_site_table_bytes_hex"]
+        rows = []
+        for site in table["call_sites"]:
+            lo = start + site["start_offset"]
+            pad = int(site["landing_pad"], 16)
+            rows.append([hex(lo), hex(lo + site["byte_length"]),
+                         hex(start + pad) if pad else None, site["action"]])
+        results.append(dict(start=hex(start), fde=hex(frame["fde"]), lsda=hex(lsda),
+                            raw=raw, ranges=rows))
+    if results != records["landing_pad"]["tables"]:
+        fail("sequence insert cleanup ranges")
+    print("two LSDAs: only the consumer at 0x5d55766 has a landing pad")
+
+
 def main():
     data = BIN.read_bytes()
     # 1. digest + provenance binding
@@ -170,6 +222,8 @@ def main():
     for banned in ("mnemonic", "instruction"):
         if banned in blob:
             fail(f"records.json mentions {banned}; semantic records only")
+    check_producer_paths(data, records)
+    check_cleanup(data, records)
     # 8. model spot checks + full test module
     spec = importlib.util.spec_from_file_location(
         "seq_time_entry_insert_55670_115",
