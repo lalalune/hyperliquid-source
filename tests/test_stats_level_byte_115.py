@@ -226,6 +226,31 @@ class TestTimedHelpers(unittest.TestCase):
         self.assertEqual(mu.lock(wait_micros=10), ("timed", 10))
         self.assertEqual(s.ticks, {52: 10})
 
+    def test_timed_elapsed_reads_qword_width(self):
+        # Mutex 0x606ca40 / condvar 0x606ccb0: the clock reading is a
+        # qword in %rax (call *0xa0(%rax) at 606cbd7 / 606ce47, stored
+        # at 606cbe0 / 606ce50) and elapsed is a qword subtraction
+        # (sub %rbx,%rax at 606cc0a / 606ce7a). A wait past 2**64, or
+        # a negative wait, wraps instead of reporting the plain
+        # Python difference, and the fake clock itself wraps.
+        s, clock = self._setup()
+        mu = m.InstrumentedMutex(stats=s, clock=clock, code=52)
+        self.assertEqual(mu.lock(wait_micros=2**64 + 250), ("timed", 250))
+        self.assertEqual(clock.now_micros(), 250)
+        self.assertEqual(s.ticks[52], 250)
+        cv = m.InstrumentedCondVar(stats=s, clock=clock, code=52)
+        self.assertEqual(cv.wait(wait_micros=-1), ("timed", 2**64 - 1))
+        self.assertEqual(clock.now_micros(), 249)
+        # Crossing the wrap boundary: elapsed stays the small wait,
+        # the clock reading wraps to 15.
+        clock.advance(2**64 - 259)
+        self.assertEqual(clock.now_micros(), 2**64 - 10)
+        self.assertEqual(mu.lock(wait_micros=25), ("timed", 25))
+        self.assertEqual(clock.now_micros(), 15)
+        # In-range waits are unchanged.
+        self.assertEqual(cv.wait(wait_micros=80), ("timed", 80))
+        self.assertEqual(clock.now_micros(), 95)
+
     def test_split_microseconds(self):
         self.assertEqual(m.split_microseconds(0), (0, 0))
         self.assertEqual(m.split_microseconds(999999), (0, 999999))
