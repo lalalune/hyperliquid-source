@@ -3,8 +3,8 @@
 
     python3 research/work-items/RE-001-group-report-formatter-115/verify.py
 
-Checks: artifact digest, packet manifest, verbatim excerpt regeneration from
-a fresh objdump run, three gate instructions byte-for-byte against both a
+Checks: artifact digest, packet manifest, objdump excerpt reproduction except for the
+checkout path, gate instructions byte-for-byte against both a
 fresh objdump run and the raw binary, frame extents, census reproduction,
 and the model tests. Prints ALL CHECKS PASSED or fails loudly.
 """
@@ -25,6 +25,11 @@ WINDOWS = {
 GATE = {
     0x5F6C338: bytes.fromhex("80bf900a000000"),  # cmpb $0x0,0xa90(%rdi), special gate flag
     0x5F6C341: bytes.fromhex("837f1001"),  # cmpl $0x1,0x10(%rdi), count gate
+    0x5F6C345: bytes.fromhex("7e1c"),  # signed count <= 1 skips the prefix
+    0x5F6C380: bytes.fromhex("418b4610"),  # mov 0x10(%r14),%eax
+    0x5F6C386: bytes.fromhex("7e62"),  # signed count <= 0 skips the loop
+    0x5F6C3E0: bytes.fromhex("41395e10"),  # cmp %ebx,0x10(%r14)
+    0x5F6C3E4: bytes.fromhex("7faa"),  # signed count > index continues
     0x5F6C3B5: bytes.fromhex("4c8b4cd008"),  # mov 0x8(%rax,%rdx,8),%r9, group end load
 }
 
@@ -49,8 +54,14 @@ def main():
     for name, (start, stop) in WINDOWS.items():
         fresh = subprocess.check_output(
             ["objdump", "-d", f"--start-address={hex(start)}",
-             f"--stop-address={hex(stop)}", str(BIN)], text=True)
-        check(f"excerpt verbatim {name}", fresh == (PACKET / name).read_text())
+             f"--stop-address={hex(stop)}", str(BIN)])
+        # The manifest authenticates the archived path. Substitute only the
+        # input filename in the initial header and compare all remaining bytes.
+        archived = (PACKET / name).read_bytes()
+        header, separator, rest = archived.partition(b":     file format elf64-x86-64\n")
+        check(f"excerpt header {name}", separator and header.startswith(b"\n")
+              and header.count(b"\n") == 1 and header.endswith(b"/work/hl-node-115.bin"))
+        check(f"excerpt {name}", fresh == b"\n" + bytes(BIN) + separator + rest)
     for addr, raw in GATE.items():
         # Raw binary: .text file offset = vaddr - 0x1000.
         check(f"gate raw bytes {hex(addr)}", data[addr - 0x1000:addr - 0x1000 + len(raw)] == raw)

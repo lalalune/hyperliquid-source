@@ -1,0 +1,43 @@
+RE-001 / #3906 / #8206. Offline verification of the 439-byte formatter.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU objdump (GNU Binutils) 2.47
+python -B -m pytest -q tests/test_group_report_formatter_115.py
+519adfd03 model with the submitted regression test
+
+tests/test_group_report_formatter_115.py:144: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_group_report_formatter_115.py::test_flag_byte_and_count_read_at_native_width
+1 failed, 12 passed in 0.03s
+595bb159f model and regression test
+.............                                                            [100%]
+13 passed in 0.02s
+make verify on 595bb159f
+verify_packets: Packet file digest mismatch: tools/group_report_formatter_115.py
+make: *** [Makefile:14: verify] Error 1
+After rebinding the source and test digests
+FAIL excerpt verbatim formatter_0x5f6c320.objdump
+After comparing the complete disassembly with the local input filename
+python3 -B research/work-items/RE-001-group-report-formatter-115/verify.py
+PASS artifact digest
+PASS excerpt header formatter_0x5f6c320.objdump
+PASS excerpt formatter_0x5f6c320.objdump
+PASS gate raw bytes 0x5f6c338
+PASS gate objdump 0x5f6c338
+PASS gate raw bytes 0x5f6c341
+PASS gate objdump 0x5f6c341
+PASS gate raw bytes 0x5f6c345
+PASS gate objdump 0x5f6c345
+PASS gate raw bytes 0x5f6c380
+PASS gate objdump 0x5f6c380
+PASS gate raw bytes 0x5f6c386
+PASS gate objdump 0x5f6c386
+PASS gate raw bytes 0x5f6c3e0
+PASS gate objdump 0x5f6c3e0
+PASS gate raw bytes 0x5f6c3e4
+PASS gate objdump 0x5f6c3e4
+PASS gate raw bytes 0x5f6c3b5
+PASS gate objdump 0x5f6c3b5
+PASS records windows
+PASS census formatter
+PASS model tests
+ALL CHECKS PASSED
