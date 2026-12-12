@@ -47,6 +47,21 @@ def test_chain_picks_first_differing_node():
     assert events[0] == ("producer", 0)
 
 
+def test_short_chain_first_differing_node_needs_no_later_links():
+    # The walk calls the first differing slot at once and never
+    # reads later links, so a chain ending right after that node
+    # still resolves: node 0 differs from the expected global, and
+    # a two-node chain whose node 1 differs resolves at node 1.
+    events = []
+    insert(_holder([0x111]), _producer(), lambda h: 9,
+           _consumer(1), events)
+    assert events[0] == ("producer", 0)
+    events = []
+    insert(_holder([EXPECTED_SLOT, 0x222]), _producer(),
+           lambda h: 9, _consumer(1), events)
+    assert events[0] == ("producer", 1)
+
+
 def test_chain_picks_second_node():
     events = []
     insert(_holder([EXPECTED_SLOT, 0x222, 0x333, 0x444]),
