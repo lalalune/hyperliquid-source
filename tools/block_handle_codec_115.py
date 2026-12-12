@@ -59,9 +59,13 @@ def get_varint64(data, pos=0, limit=None):
     byte, the shift cap is checked after each continuation group,
     and the final group is stored without a separate overflow
     check, so at shift 63 only bit 0 of the last byte survives.
+    A modelled slice outside ``data`` is also a failure, rather
+    than a Python negative-index read or an IndexError.
     """
     if limit is None:
         limit = len(data)
+    if pos < 0 or limit < pos or limit > len(data):
+        return None
     if pos >= limit:
         return None
     result = 0
