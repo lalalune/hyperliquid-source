@@ -77,7 +77,7 @@ def _check_node(node):
         _check_ref(node.ref)
 
 
-def _validate_tree(node, seen, ref_releases):
+def _validate_tree(node):
     """Reject malformed trees before any disposal mutates state.
 
     The binary walks raw links with no visited set, so the model only
@@ -86,19 +86,24 @@ def _validate_tree(node, seen, ref_releases):
     and every ref carrying at least as many live owners as the number
     of nodes that will release it.
     """
-    if node is None:
-        return
-    if id(node) in seen:
-        raise ValueError(f"node {node.name!r} is reached more than once")
-    seen.add(id(node))
-    _check_node(node)
-    if node.ref is not None:
-        ref_releases[id(node.ref)] = ref_releases.get(id(node.ref), 0) + 1
-        if ref_releases[id(node.ref)] > node.ref.owners:
-            raise ValueError(
-                f"ref {node.ref.name!r} released more times than it has owners")
-    _validate_tree(node.down, seen, ref_releases)
-    _validate_tree(node.next, seen, ref_releases)
+    seen = set()
+    ref_releases = {}
+    pending = [node]
+    while pending:
+        node = pending.pop()
+        if id(node) in seen:
+            raise ValueError(f"node {node.name!r} is reached more than once")
+        seen.add(id(node))
+        _check_node(node)
+        if node.ref is not None:
+            ref_releases[id(node.ref)] = ref_releases.get(id(node.ref), 0) + 1
+            if ref_releases[id(node.ref)] > node.ref.owners:
+                raise ValueError(
+                    f"ref {node.ref.name!r} released more times than it has owners")
+        if node.next is not None:
+            pending.append(node.next)
+        if node.down is not None:
+            pending.append(node.down)
 
 
 def dispose_node(node, events):
@@ -119,13 +124,15 @@ def teardown(node, events):
     """
     if node is None:
         return
-    _validate_tree(node, set(), {})
+    _validate_tree(node)
 
-    def _dispose_tree(current):
-        if current is None:
-            return
-        _dispose_tree(current.down)
+    parents = []
+    while node is not None or parents:
+        while node is not None:
+            parents.append(node)
+            node = node.down
+        current = parents.pop()
+        # The root saves +0x10 in RBX at 0x5d560c7, before releasing
+        # +0x48. Even the deepest unrolled level saves it at 0x5d55df5.
+        node = current.next
         dispose_node(current, events)
-        _dispose_tree(current.next)
-
-    _dispose_tree(node)
