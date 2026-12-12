@@ -80,9 +80,10 @@ make catalogue-check
 ## Replaying linked allocation, drop and formatting functions
 
 The [RE-002 source link](../RE-002-node115-wave20-alloc-drop-link/README.md),
-the [panic-path replay](../RE-002-node115-wave20-alloc-panic-link/README.md)
-and the [digit table comparison](../RE-002-node115-wave20-num-fmt-link/README.md)
-reproduced 1,908 previously unplaced functions, covering 392,256 bytes. The
+the [panic-path replay](../RE-002-node115-wave20-alloc-panic-link/README.md),
+the [digit table comparison](../RE-002-node115-wave20-num-fmt-link/README.md)
+and the [sysroot placements](../RE-002-node115-wave20-mono-link/README.md)
+reproduced 2,417 previously unplaced functions, covering 752,395 bytes. The
 original verifier failed at `registered == merged` after those placements
 because it required the unlinked object fields as the final source.
 Reapplying the original merge would also have discarded the linked results.
