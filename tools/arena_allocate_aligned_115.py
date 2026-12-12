@@ -42,6 +42,19 @@ string at rsp and resumes unwinding via _Unwind_Resume).
 """
 
 ALIGNMENT = 16
+
+# Native widths: size/quantum and every arena field are qwords
+# (cmpq $0,0x8d8(%rdi) at 0x605d7d4, test %rdx/%rsi, mov 0x810/
+# 0x8c8/0x8d0 qword loads, addq $1,0x8b8), so arithmetic wraps
+# mod 2**64; the slow window's consume flag is read as one byte
+# (mov %edx,%r13d then test %r13b,%r13b at 0x605d713).
+MASK64 = (1 << 64) - 1
+
+
+def _u64(value):
+    return value & MASK64
+
+
 REPORT_FORMAT = "[%s:119] AllocateAligned fail to allocate huge TLB pages: %s"
 REPORT_FILE = "memory/arena.cc"
 REPORT_LEVEL = 2
@@ -91,20 +104,23 @@ class Arena115:
 
     def __init__(self, cursor=0, remaining=0, end=0, gate=0,
                  block_hint=0, big_counter=0, hooks=None):
-        self.cursor = cursor
-        self.remaining = remaining
-        self.end = end
-        self.gate = gate
-        self.block_hint = block_hint
-        self.big_counter = big_counter
+        self.cursor = _u64(cursor)
+        self.remaining = _u64(remaining)
+        self.end = _u64(end)
+        self.gate = _u64(gate)
+        self.block_hint = _u64(block_hint)
+        self.big_counter = _u64(big_counter)
         self.hooks = hooks if hooks is not None else Hooks()
 
     def allocate_aligned(self, size, quantum, logger):
         """Window 0x605d7b0: aligned allocation with huge-block first try."""
-        if self.gate == 0 or quantum == 0 or size == 0:
+        size = _u64(size)
+        quantum = _u64(quantum)
+        if _u64(self.gate) == 0 or quantum == 0 or size == 0:
             return self._bump(size)
-        rounded = ((size - 1) // quantum + 1) * quantum
-        block = self.hooks.grow(self, rounded)
+        # div %rdi / imul %rdi,%rsi: the rounding wraps mod 2**64.
+        rounded = _u64(((size - 1) // quantum + 1) * quantum)
+        block = _u64(self.hooks.grow(self, rounded))
         if block != 0:
             return block
         tmp = None
@@ -117,38 +133,53 @@ class Arena115:
                 self.hooks.dispose(tmp)
             raise
         if not tmp.is_sso:
-            self.hooks.sized_delete(tmp.data_ptr, tmp.aux + 1)
+            self.hooks.sized_delete(tmp.data_ptr, _u64(tmp.aux + 1))
         return self._bump(size)
 
     def _bump(self, size):
         """The 16-byte-aligned bump path shared by both entry routes."""
-        ptr = self.cursor
+        size = _u64(size)
+        ptr = _u64(self.cursor)
         pad = (-ptr) % ALIGNMENT
-        needed = size + pad
-        if self.remaining < needed:
+        # lea 0x0(%rbp,%rcx,1),%rsi: size+pad wraps mod 2**64
+        # before the unsigned remaining compare.
+        needed = _u64(size + pad)
+        remaining = _u64(self.remaining)
+        if remaining < needed:
             return self.slow_allocate(size, consume=1)
-        self.cursor = ptr + needed
-        self.remaining -= needed
-        return ptr + pad
+        self.cursor = _u64(ptr + needed)
+        self.remaining = _u64(remaining - needed)
+        return _u64(ptr + pad)
 
     def slow_allocate(self, size, consume):
         """Window 0x605d6c0: block install, or the big-path tail jump."""
-        if size > (self.block_hint >> 2):
-            self.big_counter += 1
-            return self.hooks.new_block(self, size)
-        if self.gate != 0:
-            block = self.hooks.grow(self, self.gate)
+        size = _u64(size)
+        # test %r13b,%r13b at 0x605d713: only the low byte decides.
+        consume = consume & 0xFF
+        block_hint = _u64(self.block_hint)
+        gate = _u64(self.gate)
+        if size > (block_hint >> 2):
+            self.big_counter = _u64(self.big_counter + 1)
+            return _u64(self.hooks.new_block(self, size))
+        if gate != 0:
+            block = _u64(self.hooks.grow(self, gate))
             if block != 0:
-                return self._install(block, self.gate, size, consume)
-        block = self.hooks.new_block(self, self.block_hint)
-        return self._install(block, self.block_hint, size, consume)
+                return self._install(block, gate, size, consume)
+            # 0x605d745 reloads +0x810 after a failed grow. The saved
+            # R12 value survives the new_block call at 0x605d701.
+            block_hint = _u64(self.block_hint)
+        block = _u64(self.hooks.new_block(self, block_hint))
+        return self._install(block, block_hint, size, consume)
 
     def _install(self, block, hint, size, consume):
-        self.remaining = hint - size
-        if consume:
-            self.cursor = block + size
-            self.end = block + hint
+        block = _u64(block)
+        hint = _u64(hint)
+        size = _u64(size)
+        self.remaining = _u64(hint - size)
+        if consume & 0xFF:
+            self.cursor = _u64(block + size)
+            self.end = _u64(block + hint)
         else:
             self.cursor = block
-            self.end = block + self.remaining
+            self.end = _u64(block + self.remaining)
         return block

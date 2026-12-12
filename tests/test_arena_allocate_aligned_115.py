@@ -230,6 +230,67 @@ def test_slow_hint_equals_size_leaves_zero_remaining():
     assert arena.cursor == 0x20100
 
 
+def test_failed_grow_reloads_hint_before_call_and_saves_it_for_install():
+    arena, calls = make_arena(gate=0x8000, block_hint=0x4000)
+
+    def grow(obj, size):
+        calls.append(("grow", size))
+        obj.block_hint = (1 << 64) + 0x3000
+        return 1 << 64  # RAX is zero
+
+    def new_block(obj, hint):
+        calls.append(("new_block", hint))
+        obj.block_hint = 0x2000
+        return 0x10000
+
+    arena.hooks.grow = grow
+    arena.hooks.new_block = new_block
+    assert arena.slow_allocate(0x100, 1) == 0x10000
+    assert calls == [("grow", 0x8000), ("new_block", 0x3000)]
+    assert (arena.cursor, arena.remaining, arena.end) == (0x10100, 0x2F00, 0x13000)
+
+
+def test_slow_consume_flag_read_at_byte_width():
+    # test %r13b,%r13b at 0x605d713: consume 0x100 has low byte 0,
+    # so the install takes the consume-clear arm (cursor = block
+    # start, end = block + remaining); 0x101 takes the set arm.
+    arena, _ = make_arena(gate=0, block_hint=0x4000,
+                          new_block_result=0x20000)
+    assert arena.slow_allocate(0x100, 0x100) == 0x20000
+    assert arena.cursor == 0x20000
+    assert arena.remaining == 0x4000 - 0x100
+    assert arena.end == 0x20000 + arena.remaining
+    arena, _ = make_arena(gate=0, block_hint=0x4000,
+                          new_block_result=0x20000)
+    assert arena.slow_allocate(0x100, 0x101) == 0x20000
+    assert arena.cursor == 0x20100
+    assert arena.end == 0x24000
+
+
+def test_qword_fields_and_args_wrap_at_native_width():
+    # Gate/quantum are qwords: 2**64 reads back as 0, so the grow
+    # path is skipped either way and the bump path runs.
+    arena, calls = make_arena(cursor=0x1000, remaining=0x100,
+                              gate=1 << 64)
+    assert arena.allocate_aligned(0x30, 0x1000, "logger") == 0x1000
+    assert not [c for c in calls if c[0] == "grow"]
+    arena, calls = make_arena(cursor=0x1000, remaining=0x100,
+                              gate=0x2000)
+    assert arena.allocate_aligned(0x30, 1 << 64, "logger") == 0x1000
+    assert not [c for c in calls if c[0] == "grow"]
+    # Rounding wraps mod 2**64: size 2**64-1 at quantum 2**63
+    # rounds to 2 * 2**63 == 0 in the div/imul sequence.
+    arena, calls = make_arena(gate=0x2000, grow_result=0x30000)
+    assert arena.allocate_aligned((1 << 64) - 1, 1 << 63,
+                                  "logger") == 0x30000
+    assert ("grow", 0) in calls
+    # Bump arithmetic wraps: cursor 2**64-8 pads 8 to return 0.
+    arena, _ = make_arena(cursor=(1 << 64) - 8, remaining=0x100)
+    assert arena.allocate_aligned(0x10, 0, None) == 0
+    assert arena.cursor == 0x10
+    assert arena.remaining == 0x100 - 0x18
+
+
 def test_packet_records():
     here = os.path.dirname(os.path.abspath(__file__))
     packet = os.path.join(here, "..", "research", "work-items",
