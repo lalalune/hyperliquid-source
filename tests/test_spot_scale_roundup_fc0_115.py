@@ -242,12 +242,41 @@ def check_final(rng):
     eq(M.wrapper(0.1, 0, 0, 10), 1, "wrapper zero count")
 
 
+
+def check_flag_width():
+    # The flag is read at two different widths: the front negation
+    # tests edx (test %edx,%edx at 0x5a00fd0, 32-bit), the final
+    # round-up choice tests bl (test %bl,%bl at 0x5a010d9, byte).
+    # Flag 0x100 therefore negates but does not round up, and a
+    # flag with only bits above bit 31 set does neither.
+    eq(M.reference(0x100, 0.1, 100), 90, "flag 0x100 negates")
+    eq(M.reference_closed(0x100, 0.1, 100), 90, "flag 0x100 negates closed")
+    eq(M.reference(2**32, 0.1, 100), 110, "flag 2**32 does not negate")
+    eq(M.reference_closed(2**32, 0.1, 100), 110,
+       "flag 2**32 does not negate closed")
+    eq(M.round_to_scale(123456789, 1000, 0x100), 123456000,
+       "flag 0x100 takes the plain quotient")
+    eq(M.round_to_scale_spec(123456789, 1000, 0x100), 123456000,
+       "flag 0x100 plain quotient spec")
+    eq(M.round_to_scale(123456789, 1000, 0x101), 123457000,
+       "flag 0x101 rounds up")
+    eq(M.wrapper(0.1, 100, 0x100, 25), 75,
+       "wrapper flag 0x100: 0.9*100 snapped down to 25")
+    eq(M.wrapper_closed(0.1, 100, 0x100, 25), 75,
+       "wrapper flag 0x100 closed")
+    eq(M.wrapper(0.1, 100, 2**32, 25), 100,
+       "wrapper flag 2**32: 1.1*100 snapped down to 25")
+    eq(M.wrapper(0.1, 19, 0x100, 10), 10,
+       "wrapper flag 0x100: 0.9*19 snapped down to 10")
+
+
 def main():
     rng = random.Random(0xFC0)
     check_conversion(rng)
     check_leaf(rng)
     check_reference(rng)
     check_final(rng)
+    check_flag_width()
     print("spot-scale-roundup checks pass (%d checks)" % CHECKS)
 
 
