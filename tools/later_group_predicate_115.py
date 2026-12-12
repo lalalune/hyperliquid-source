@@ -37,7 +37,10 @@ class LaterGroupPredicate:
         self.count = _s32(count)
         self.entries = list(entries)
         self.group = group & MASK32
-        self.elem_index = elem_index & MASK32
+        # r8d is read only on the group == 0 arm, so carry elem_index
+        # untouched here and mask it there; masking eagerly crashed on
+        # a non-integer index the predicate never reads.
+        self.elem_index = elem_index
         self.selector = selector
 
     def _entry(self, index):
@@ -54,7 +57,7 @@ class LaterGroupPredicate:
             begin, end = self._entry(0)
             diff = _s64(end - begin)
             last = ((_s64(diff >> 3) & MASK32) - 1) & MASK32
-            if self.elem_index != last:
+            if self.elem_index & MASK32 != last:
                 return 1
             if self.count <= 1:
                 return 0
