@@ -59,3 +59,34 @@ class VerifyImportsPathTypeTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+
+class VerifyImportsContainmentTests(VerifyImportsPathTypeTests):
+    def entry(self, path):
+        return {'path': path, 'size': 4, 'sha256': hashlib.sha256(b'good').hexdigest()}
+
+    def test_import_path_escaping_root_rejected(self):
+        for path in ('../outside.txt', '/tmp/outside.txt', 'a/../../outside.txt'):
+            with self.subTest(path=path):
+                self.write_manifests([self.entry(path)])
+                with self.assertRaisesRegex(ValueError, 'escapes repository root'):
+                    verify_imports.verify(self.root)
+
+    def test_dot_slash_duplicate_import_rejected(self):
+        self.write_manifests([self.entry('good.txt'), self.entry('./good.txt')])
+        with self.assertRaisesRegex(ValueError, 'Duplicate path in imports manifest'):
+            verify_imports.verify(self.root)
+
+    def test_source_path_escaping_root_rejected(self):
+        for path in ('../repo', '/tmp/repo', 'refs/../../repo'):
+            with self.subTest(path=path):
+                self.write_manifests([], [{'path': path, 'commit': '0' * 40}])
+                with self.assertRaisesRegex(ValueError, 'Invalid source repository record'):
+                    verify_imports.verify(self.root)
+
+    def test_dot_slash_duplicate_source_rejected(self):
+        repos = [{'path': 'refs/repo', 'commit': '0' * 40}, {'path': './refs/repo', 'commit': '0' * 40}]
+        self.write_manifests([], repos)
+        with self.assertRaisesRegex(ValueError, 'Duplicate path in sources manifest'):
+            verify_imports.verify(self.root)
