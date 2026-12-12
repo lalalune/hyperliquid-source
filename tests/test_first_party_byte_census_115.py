@@ -51,12 +51,88 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 65323)
+        self.assertEqual(len(dep_rows), 65371)
         self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 4517)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
         )
+
+    def test_map_entry_pairs_and_collection_helpers(self):
+        from itertools import product
+        from freeze_snapshot_115 import read_va
+
+        packet = ROOT / 'research/work-items/RE-001-node115-l1map-pairs'
+        report = json.loads((packet / 'linked-comparison.json').read_bytes())
+        image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
+        self.assertEqual(byte_progress.digest(image), report['target_sha256'])
+        original = (packet / 'unlinked.bin').read_bytes()
+        predicted = (packet / 'linked-code.bin').read_bytes()
+        searched = (packet / 'finite-code.bin').read_bytes()
+        helpers = (packet / 'helpers.bin').read_bytes()
+        self.assertEqual((len(original), len(predicted), len(searched), len(helpers)),
+                         (19203, 1744, 17459, 40139))
+        rows = {q['start']: q for q in json.loads((ROOT / 'research/byte-windows.json').read_bytes())['windows']}
+        destinations = set()
+        unique = set()
+        self.assertEqual(len(report['rejected']), 39)
+        self.assertEqual(sorted(q['trials'] for q in report['rejected'] if q['trials']), [1, 16, 16])
+        for rec in report['entries']:
+            start, size, offset = rec['start'], rec['length'], rec['source_offset']
+            raw = bytearray(original[offset:offset+size])
+            self.assertEqual(byte_progress.digest(raw), rec['source_sha256'])
+            choices = {pair for attempt in rec['attempts'] for pair in product(*attempt['choices'])}
+            self.assertEqual(len(choices), rec['trials'])
+            pair = tuple(f['destination'] for f in rec['fields'] if f['kind'] == 4)
+            self.assertIn(pair, choices)
+            destinations.update(pair)
+            native = read_va(image, start, size)
+            for field in rec['fields']:
+                pos = field['offset']
+                self.assertEqual(raw[pos:pos+4], bytes(4))
+                struct.pack_into('<i', raw, pos, field['destination'] - start - pos - 4)
+            self.assertEqual(raw, native)
+            single = len(choices) == 1
+            archive = predicted if single else searched
+            self.assertEqual(archive[rec['offset']:rec['offset']+size], native)
+            if single:
+                unique.add(start)
+                self.assertIsNone(rows[start]['relocations'])
+                self.assertEqual(rows[start]['prior_candidate']['source']['body_sha256'], rec['source_sha256'])
+            else:
+                self.assertNotEqual(rows[start]['source']['path'], str((packet / 'linked-code.bin').relative_to(ROOT)))
+                self.assertNotEqual(rows[start]['source']['path'], str((packet / 'finite-code.bin').relative_to(ROOT)))
+            # Moving each operand separately defeats raw equality but passes the old masks.
+            for field in rec['fields']:
+                wrong = raw.copy()
+                wrong[field['offset']] ^= 8
+                self.assertNotEqual(wrong, native)
+                self.assertTrue(byte_progress.compare(wrong, native, rec['fields'])['relocation_qualified'])
+        self.assertEqual(unique, {0x2421970, 0x2422b70, 0x2423900, 0x4da5440, 0x4da66e0, 0x4da7750})
+        self.assertEqual(destinations, {q['start'] for q in report['records']})
+        self.assertEqual(len(destinations), 134)
+        new = []
+        for i, rec in enumerate(report['records']):
+            start, offset = rec['start'], rec['source_offset']
+            size = rec['end'] - start
+            raw = helpers[offset:offset+size]
+            native = read_va(image, start, size)
+            self.assertEqual(byte_progress.digest(raw), rec['source_body_sha256'])
+            self.assertEqual(byte_progress.digest(native), rec['target_sha256'])
+            self.assertEqual(byte_progress.compare(raw, native, rec['relocations']), rec['comparison'])
+            self.assertTrue(rec['comparison']['relocation_qualified'])
+            damaged = bytes([raw[0] ^ 1]) + raw[1:]
+            self.assertFalse(byte_progress.compare(damaged, native, rec['relocations'])['relocation_qualified'])
+            unwind = rec['unwind']
+            if 'lsda_bytes' in unwind:
+                table = bytes.fromhex(unwind['lsda_bytes'])
+                self.assertEqual(read_va(image, int(unwind['lsda'], 16), len(table)), table)
+            row = rows[start]
+            if row['id'].startswith('node115-l1map-alloc-'):
+                self.assertEqual(row['dependency'], 'rust-alloc')
+                self.assertEqual(row['relocations']['pointer'], ['records', i, 'relocations'])
+                new.append(size)
+        self.assertEqual((len(new), sum(new)), (48, 15300))
 
     def test_occupied_replacement_cleanup_and_bindings(self):
         from freeze_snapshot_115 import read_va
