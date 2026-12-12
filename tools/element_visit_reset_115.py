@@ -41,12 +41,15 @@ def element_visit_reset(obj, visit):
             raise ValueError("obj is missing field %#x" % offset)
     begin = obj[0x08] & MASK64
     end = obj[0x10] & MASK64
+    # Validate before any write: an unaligned/inverted range raises
+    # instead of being modelled, and must not leave field 0 already
+    # zeroed behind the exception. On a valid range field 0 is still
+    # stored before the first visit, as the routine does.
+    if begin != end and (end < begin or (end - begin) % STEP != 0):
+        raise ValueError("range is not a non-negative multiple of 0x180")
     obj[0x00] = 0
     if begin == end:
         return []
-    span = (end - begin) & MASK64
-    if end < begin or span % STEP != 0:
-        raise ValueError("range is not a non-negative multiple of 0x180")
     visited = []
     cursor = begin
     while cursor != end:
