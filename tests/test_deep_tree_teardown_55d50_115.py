@@ -158,3 +158,54 @@ def test_invalid_deep_node_rejected_without_partial_disposal():
     events = []
     _assert_value_error(lambda: teardown(root, events))
     assert events == []
+
+
+def test_sibling_loaded_after_child_and_before_release():
+    # The event sink changes links at observable calls to distinguish the
+    # load from a read on entry or a read after the node was destroyed.
+    for depth in (0, 1, 7, 8, 9, 17, 18):
+        original = Node("original")
+        saved = Node("saved")
+        late = Node("late")
+        parent = Node("parent", down=Node("child"), next=original,
+                      ref=Ref("P", owners=1), heap_string=True, capacity=7)
+        root = parent
+        for i in range(depth):
+            root = Node(i, down=root)
+
+        class Trace(list):
+            def append(self, event):
+                super().append(event)
+                if event == ("delete_node", "child", 0x50):
+                    parent.next = saved
+                if event == ("release", "P"):
+                    parent.next = late
+                    parent.capacity = 31
+
+        events = Trace()
+        teardown(root, events)
+        assert _names(events) == ["child", "parent", "saved", *range(depth)]
+        assert ("delete_string", 32) in events
+        assert not original.disposed and not late.disposed
+
+
+def test_long_sibling_chain_including_invalid_tail():
+    tail = root = Node(4095)
+    for i in reversed(range(4095)):
+        root = Node(i, next=root)
+    tail.next = root
+    events = []
+    _assert_value_error(lambda: teardown(root, events))
+    assert events == [] and not root.disposed
+    tail.next = None
+    teardown(root, events)
+    assert _names(events) == list(range(4096))
+
+
+def test_deep_chain_returns_to_pending_siblings():
+    root = None
+    for i in range(2048):
+        root = Node(i, down=root, next=Node(i + 2048))
+    events = []
+    teardown(root, events)
+    assert _names(events) == [k for i in range(2048) for k in (i, i + 2048)]
