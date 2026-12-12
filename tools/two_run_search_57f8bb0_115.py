@@ -38,8 +38,9 @@ and flag 1 otherwise; the index is the match position or the
 insertion position that keeps the logical sequence sorted.
 The pair (flag, index) is returned in (rax, rdx).
 
-The model raises ValueError for inputs outside the u64 word
-range; on inputs whose field arithmetic would make the binary
+Raw descriptor words, record keys and the search key are read
+at native qword width (modulo 2**64); on inputs whose field
+arithmetic would make the binary
 read outside the supplied record list it raises IndexError
 from the list access, mirroring that such inputs are outside
 the modelled domain. What f0/f2/f3 denote in the caller's
@@ -49,10 +50,10 @@ terms is not modelled; only the arithmetic above is.
 MASK = (1 << 64) - 1
 
 
-def _check_word(name, value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or value < 0 or value > MASK:
+def _word(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
         raise ValueError("%s is not a u64 word: %r" % (name, value))
+    return value & MASK
 
 
 def _search_from_zero(keys, length, key):
@@ -104,10 +105,11 @@ def two_run_search(f0, f2, f3, keys, key):
     """Return (flag, index) for the descriptor words f0/f2/f3,
     the physical record keys (first qword of each 40-byte
     record, by physical index) and the search key."""
-    _check_word("f0", f0)
-    _check_word("f2", f2)
-    _check_word("f3", f3)
-    _check_word("key", key)
+    f0 = _word("f0", f0)
+    f2 = _word("f2", f2)
+    f3 = _word("f3", f3)
+    key = _word("key", key)
+    keys = [_word("record key", record_key) for record_key in keys]
     if f3 == 0:
         return (1, 0)
     start = (f2 - f0) & MASK if f2 >= f0 else f2
