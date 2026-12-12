@@ -112,6 +112,21 @@ def test_drain_result_passes_through_and_refresh_empty_list():
     assert outer["nonempty"] == 0 and outer["agg"] == 99
 
 
+def test_cmpxchg_reads_the_byte_after_refresh():
+    for flag, expected in ((257, 0), (-255, 0), (258, 2), (256, 0), (-1, 255)):
+        outer = make_outer(flag=1)
+        seen = []
+
+        def update(o):
+            seen.append(o["flag"])
+            o["flag"] = flag
+
+        result = drive(outer, "coll", "pred", lambda o: None,
+                       lambda inner, coll, arg: 7, update)
+        assert seen == [1] and result == 7
+        assert outer["flag"] == expected
+
+
 def test_flag_read_at_byte_width():
     # The flag is the byte at outer + 0x01: 256 is byte 0 (left
     # as 0), 257 is byte 1 (cleared), 258 is byte 2 (unchanged),

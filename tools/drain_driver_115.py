@@ -33,12 +33,6 @@ def _signed_count(value):
     return bits - (1 << 32) if bits >= (1 << 31) else bits
 
 
-def _flag_byte(flag):
-    if not isinstance(flag, int):
-        raise ValueError("flag byte must be an integer")
-    return flag & 0xff
-
-
 def prepare(outer, move, init):
     """Copy-on-write prepare 0x5f13f90.
 
@@ -69,6 +63,12 @@ def refresh(outer, aggregate):
     outer["nonempty"] = 1 if outer["inner"]["list"] else 0
 
 
+def _flag_byte(value):
+    if not isinstance(value, int):
+        raise ValueError("flag byte must be an integer")
+    return value & 0xFF
+
+
 def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     """Driver 0x5f14180 end to end.
 
@@ -80,11 +80,13 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     """
     outer["flag"] = _flag_byte(outer["flag"])
     prepare_fn(outer)
-    popped = drain_fn(outer["inner"], collection, pred_arg)
+    inner = outer["inner"]
+    popped = drain_fn(inner, collection, pred_arg)
     # EBP saves the dword from EAX across the refresh call.
     if isinstance(popped, int):
         popped &= 0xffffffff
     refresh_fn(outer)
+    # 0x5f141cf compares the current byte after refresh (0x5f141be).
     flag = _flag_byte(outer["flag"])
     outer["flag"] = 0 if flag == 1 else flag
     return popped
