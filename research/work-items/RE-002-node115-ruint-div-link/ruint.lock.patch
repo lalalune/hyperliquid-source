@@ -1,0 +1,66 @@
+--- Cargo.lock
++++ Cargo.lock
+@@ -1286,7 +1286,7 @@
+ checksum = "dec64a10a1f3012c9950a1759c99e09444a61087441a9b1ced0039c21365f859"
+ dependencies = [
+  "cfg-if",
+- "cpufeatures 0.3.1",
++ "cpufeatures 0.2.17",
+  "proptest",
+  "serde_core",
+ ]
+@@ -1703,7 +1703,7 @@
+ checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
+ dependencies = [
+  "libc",
+- "windows-sys 0.61.2",
++ "windows-sys 0.52.0",
+ ]
+ 
+ [[package]]
+@@ -3058,7 +3058,6 @@
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+ checksum = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11"
+ dependencies = [
+- "chacha20",
+  "getrandom 0.4.3",
+  "rand_core 0.10.1",
+ ]
+@@ -3408,9 +3407,9 @@
+ 
+ [[package]]
+ name = "ruint"
+-version = "1.21.1"
++version = "1.20.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "a0de3fa9b4dac39cc2bd65679bacf9f531899d933605e2963b40c2129cdb55f2"
++checksum = "f5e99bff0393163bb25029a6af25d3d8d202ba5b5438a74d1bd8789f5c822970"
+ dependencies = [
+  "alloy-rlp",
+  "ark-ff 0.3.0",
+@@ -3426,7 +3425,6 @@
+  "parity-scale-codec",
+  "primitive-types",
+  "proptest",
+- "rand 0.10.4",
+  "rand 0.8.8",
+  "rand 0.9.5",
+  "rlp",
+@@ -3488,7 +3486,7 @@
+  "errno",
+  "libc",
+  "linux-raw-sys",
+- "windows-sys 0.61.2",
++ "windows-sys 0.52.0",
+ ]
+ 
+ [[package]]
+@@ -4001,7 +3999,7 @@
+  "getrandom 0.4.3",
+  "once_cell",
+  "rustix",
+- "windows-sys 0.61.2",
++ "windows-sys 0.52.0",
+ ]
+ 
+ [[package]]

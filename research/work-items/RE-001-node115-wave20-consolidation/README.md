@@ -101,3 +101,8 @@ Their 113 additional callers bring the total to 2,530 functions and
 768,943 bytes. The 36 failed enum predictions, all search-only cases
 and the helper specialization differences remain in the two packets.
 Only the independently placed callers contribute to the count.
+
+[Location order](../RE-002-node115-location-order-link/) predicts
+the unwrap references in 12 additional Wave 20 functions (8,893 bytes).
+The other 54 records in that archive belong to earlier censuses.
+There are now 2,542 placed Wave 20 callers covering 777,836 bytes.

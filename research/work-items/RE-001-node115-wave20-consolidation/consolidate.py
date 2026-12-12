@@ -147,7 +147,8 @@ def apply_placements(merged, evidence):
     """Reproduce source placements after the original priority merge."""
     for name, count, size in (('alloc-drop', 1356, 271954), ('alloc-panic', 415, 70236),
                               ('num-fmt', 137, 50066), ('mono', 509, 360139),
-                              ('deque', 33, 3812), ('enum', 80, 12736)):
+                              ('deque', 33, 3812), ('enum', 80, 12736),
+                              ('location-order', 12, 53569)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -167,6 +168,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'enum':
         kind = 'Rust enum destructor'
         basis = 'Disjoint callers identify the iterator helper family. Concrete generic identity is unresolved.'
+    if name == 'location-order':
+        packet = 'research/work-items/RE-002-node115-location-order-link/'
+        kind = 'Rust unwrap location placement'
+        basis = 'Ordered source location references in disjoint callers predict the data addresses.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
@@ -178,7 +183,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     for rec in doc['records']:
         uid = rec['id']
         assert uid not in seen
-        if name in ('mono', 'deque'):
+        if name == 'location-order' and not uid.startswith(W20_PREFIX):
+            continue
+        if name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name == 'enum':
             assert uid.startswith('node115-w20-unattributed-b-')
@@ -197,6 +204,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
+    if name == 'location-order':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 8893
 
 
 def main(argv):
