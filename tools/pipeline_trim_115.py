@@ -14,10 +14,10 @@ Object layout (all offsets are from the pipeline object's base):
 
 Trim rule, stated literally from the native loop:
 
-  trimmed = count is stored to +0x14 at once. If count <= 0 (signed
-  32-bit), the trim returns with +0x14 holding count. Otherwise it
-  scans entries from the last one downward: while the entry at the
-  current index is empty (begin == end), it stores that index to
+  trimmed = count is stored to +0x14 at once. If the low dword of
+  count - 1 has its sign bit set, the trim returns with +0x14 holding
+  count. For positive counts it scans from the last entry downward.
+  While the current entry is empty (begin == end), it stores its index to
   +0x14 and moves to the previous entry; the first non-empty entry
   ends the scan and +0x14 keeps the value last stored. So +0x14 ends
   as count when the last group is non-empty, as (index + 1) of the
@@ -50,15 +50,18 @@ callees are unmodelled steps.
 
 Notes on fidelity:
 
-  * The trim's count test is signed 32-bit: count - 1 < 0 returns,
-    so count 0 and negative counts leave +0x14 holding count.
+  * At INT32_MIN the dword subtraction wraps to INT32_MAX and JS
+    falls through. The group address still uses the original signed
+    count. The model cannot read before the group list.
   * The trim's empty test compares the entry's end qword against
     its begin qword; a group whose begin pointer is past its end is
     not empty to the native code, it ends the scan.
   * The native code reads memory without checks. The model raises
     PipelineTrimError instead when the group list is shorter than
-    the count, when a count is outside the signed 32-bit range, or
-    when a group entry is missing.
+    the count or when a group entry is missing. Fields are read at
+    native width: the count is the signed dword at +0x10 (a raw
+    0xffffffff is -1, bits above the dword never participate) and
+    begin/end are qwords compared modulo 2**64.
 """
 
 
@@ -72,19 +75,14 @@ class PipelineTrimError(Exception):
 def _s32(value):
     if not isinstance(value, int) or isinstance(value, bool):
         raise PipelineTrimError("value is not an integer: %r" % (value,))
-    if value < -(1 << 31) or value > (1 << 31) - 1:
-        raise PipelineTrimError(
-            "value outside signed 32-bit range: %r" % (value,))
-    return value
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _u64(value):
     if not isinstance(value, int) or isinstance(value, bool):
         raise PipelineTrimError("value is not an integer: %r" % (value,))
-    if value < 0 or value > MASK64:
-        raise PipelineTrimError(
-            "value outside unsigned 64-bit range: %r" % (value,))
-    return value
+    return value & MASK64
 
 
 def trim_trailing_empty_groups(count, groups):
@@ -95,17 +93,20 @@ def trim_trailing_empty_groups(count, groups):
     reads only those two qwords.
     """
     count = _s32(count)
-    if len(groups) < count and count > 0:
+    trimmed = count
+    index = _s32(count - 1)
+    if index < 0:
+        return trimmed
+    if count < 0:
+        # 0x5f6bc3d uses 24 * (sign_extend(count) - 1) even on overflow.
+        raise PipelineTrimError("INT32_MIN would read before the group list")
+    if len(groups) < count:
         raise PipelineTrimError(
             "group list shorter than count: %d < %d" % (len(groups), count))
-    trimmed = count
-    if count <= 0:
-        return trimmed
-    index = count - 1
     while True:
         begin, end = groups[index]
-        _u64(begin)
-        _u64(end)
+        begin = _u64(begin)
+        end = _u64(end)
         if begin == end:
             trimmed = index
             index -= 1

@@ -35,15 +35,25 @@ Object fields (offsets from the pipeline object's base):
 Trim (0x5f6bc20), exactly as the native loop runs:
 
 1. Store the signed 32-bit count to +0x14 at once.
-2. If count - 1 < 0 (signed 32-bit), i.e. count <= 0, return with
-   +0x14 holding count.
-3. Otherwise start at the last entry (index count - 1). While the
+2. Subtract one from the dword copy in EDX at `0x5f6bc2d`. The
+   `js` at `0x5f6bc30` returns when bit 31 of that result is set.
+   This covers counts from -2147483647 through zero.
+3. For positive counts start at the last entry (index count - 1). While the
    entry's begin qword equals its end qword (empty), store that
    index to +0x14 and step to the previous entry; reaching index -1
    returns with +0x14 holding 0. The first non-empty entry ends the
    scan and +0x14 keeps the value last stored.
 
-So +0x14 ends as count when the last group is non-empty, as
+The earlier interpretation of step 2 as `count <= 0` missed one
+case. With count `0x80000000` the subtraction yields `0x7fffffff`
+and the branch falls through. The address calculation at `0x5f6bc32`
+and `0x5f6bc3d` uses the original sign-extended count from RAX.
+The first qword read at `0x5f6bc57` is therefore at group base minus
+51,539,607,576 bytes. The list model raises `PipelineTrimError`
+because those bytes are outside its input. This makes no prediction
+about the contents or mapping of that address in a running node.
+
+For a valid list of positive length, +0x14 ends as count when the last group is non-empty, as
 (index + 1) of the last non-empty group when trailing groups are
 empty, and as 0 when every group is empty. A group whose begin
 pointer is past its end pointer is not empty to the native code:
