@@ -48,6 +48,19 @@ def test_group0_last_32bit_wrap():
     assert pred(2, entries, 0, 0).run() == 1
 
 
+def test_later_entry_begin_end_are_read_at_qword_width():
+    # Begin/end are stored qwords: (0, 2**64) and (2**64, 0) are the
+    # empty pattern begin == end, so neither arm may treat the later
+    # group as nonempty or consult the selector for it.
+    entries = [(0x1000, 0x1018), (0, 1 << 64)]
+    assert pred(2, entries, 0, 2).run() == 0
+    calls = []
+    entries = [(0, 0), (0, 0), (1 << 64, 0)]
+    p = pred(3, entries, 1, 0, lambda g: calls.append(g) or 1)
+    assert p.run() == 0
+    assert calls == []
+
+
 def test_nonzero_group_no_later_groups_returns_zero():
     calls = []
     p = pred(3, [(0, 0)] * 3, 2, 0,

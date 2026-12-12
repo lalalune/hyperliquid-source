@@ -43,7 +43,11 @@ class LaterGroupPredicate:
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        return self.entries[index]
+        begin, end = self.entries[index]
+        # Begin/end are qwords in the entry array: the native equality
+        # test compares the stored 64-bit patterns, so bits above bit 63
+        # in a Python representation cannot make an empty group nonempty.
+        return begin & MASK64, end & MASK64
 
     def run(self):
         if self.group == 0:
