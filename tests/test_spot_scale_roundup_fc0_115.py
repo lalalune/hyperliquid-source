@@ -220,9 +220,20 @@ def check_final(rng):
         eq(M.round_to_scale(ref, scale, flag),
            M.round_to_scale_spec(ref, scale, flag), "final random")
     raises(lambda: M.round_to_scale(5, 0, 0), (ValueError,), "scale 0")
-    raises(lambda: M.round_to_scale(-1, 10, 0), (ValueError,), "ref range")
-    raises(lambda: M.round_to_scale(5, 10, 0) if False else
-           M.reference(0, 0.1, 2**64), (ValueError,), "n range")
+    # Native-width reads: ref/scale/n are u64 values, read
+    # modulo 2**64; bits above bit 63 never participate.
+    eq(M.round_to_scale(-1, 10, 0), M.round_to_scale(MASK64, 10, 0),
+       "raw -1 ref is u64 max")
+    eq(M.round_to_scale(95, 2**64 + 10, 0), 90,
+       "scale above u64 read modulo 2**64")
+    eq(M.round_to_scale_spec(95, 2**64 + 10, 1), 100,
+       "spec scale above u64 read modulo 2**64")
+    raises(lambda: M.round_to_scale(5, 2**64, 0), (ValueError,),
+           "raw scale 2**64 is scale 0")
+    eq(M.reference(0, 0.1, 2**64 + 100), M.reference(0, 0.1, 100),
+       "n above u64 read modulo 2**64")
+    eq(M.wrapper(0.1, 2**64 + 100, 0, 25), M.wrapper(0.1, 100, 0, 25),
+       "wrapper n above u64 read modulo 2**64")
     raises(lambda: M.reference(0, 1, 10), (TypeError,), "value type")
     # Whole wrapper: transcription vs closed form, caller inputs.
     for _ in range(4000):
