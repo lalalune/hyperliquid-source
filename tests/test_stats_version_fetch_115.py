@@ -116,6 +116,19 @@ def test_mode_table():
               "mode %d message" % bad)
 
 
+def test_native_width_fields():
+    # Mode is int32: 2**32 + 1 selects the format-version key.
+    key, err = select_key((1 << 32) + 1)
+    check(key == FORMAT_VERSION_KEY and err is None, "mode int32 width")
+    # Status code/subcode are bytes: 256 reads as code 0 (OK).
+    check(Status(256, 257).code == OK, "status code byte width")
+    check(Status(256, 257).subcode == 1, "status subcode byte width")
+    check(Status(256).is_ok(), "status byte code is OK")
+    # Vtable slot pointers are qwords.
+    check(produce_path(CANONICAL_PRODUCE_E8 + (1 << 64)) == "default",
+          "slot pointer qword width")
+
+
 def test_produce_path():
     check(produce_path(CANONICAL_PRODUCE_E8) == "default",
           "canonical e8 is default path")
@@ -366,6 +379,7 @@ def test_caller():
 def main():
     test_addresses_and_constants()
     test_mode_table()
+    test_native_width_fields()
     test_produce_path()
     test_builder_composition()
     test_parse_u64()

@@ -71,8 +71,9 @@ class Status:
     """The 16-byte Status: code, subcode, message (or None)."""
 
     def __init__(self, code=OK, subcode=0, message=None):
-        self.code = code
-        self.subcode = subcode
+        # Code/subcode are the bytes at +0x00/+0x01.
+        self.code = code & 0xFF
+        self.subcode = subcode & 0xFF
         self.message = message
 
     def is_ok(self):
@@ -102,6 +103,8 @@ def select_key(mode):
     """The mode table: 0 leaves the key empty, 1 selects the
     format-version key, 2 the compatible-version key. Returns
     (key, None) or (None, InvalidArgument Status) for mode > 2."""
+    # The mode is an int32 enum argument.
+    mode &= (1 << 32) - 1
     if mode == 0:
         return b"", None
     if mode == 1:
@@ -114,7 +117,8 @@ def select_key(mode):
 def produce_path(slot_e8):
     """The dispatch rule: the source's slot 0xe8 compared against
     the GOT canonical 0x5d33a90."""
-    if slot_e8 == CANONICAL_PRODUCE_E8:
+    if isinstance(slot_e8, int) and \
+            slot_e8 & MAX_U64 == CANONICAL_PRODUCE_E8:
         return "default"
     return "custom"
 
@@ -242,7 +246,8 @@ def call_slot_f0(source):
     """Call a source's slot 0xf0. When the slot is the canonical
     forwarder 0x5d2d0e0 it calls *(source+0x8)'s slot 0xf0 with
     the same arguments (one hop forward)."""
-    if source.slot_f0 == CANONICAL_PRODUCE_F0:
+    if isinstance(source.slot_f0, int) and \
+            source.slot_f0 & MAX_U64 == CANONICAL_PRODUCE_F0:
         return call_slot_f0(source.next_source)
     return source.slot_f0()
 
@@ -257,7 +262,8 @@ def default_produce(source):
     view (applied by the caller through apply_produce_result)."""
     hop = source
     for _ in range(3):
-        if hop.slot_f0 != CANONICAL_PRODUCE_F0:
+        if not (isinstance(hop.slot_f0, int)
+                and hop.slot_f0 & MAX_U64 == CANONICAL_PRODUCE_F0):
             return call_slot_f0(hop)
         hop = hop.next_source
     return call_slot_f0(hop)
