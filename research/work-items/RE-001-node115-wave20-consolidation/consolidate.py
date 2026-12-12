@@ -143,14 +143,20 @@ def serialize(registry):
     return json.dumps(registry, separators=(',', ':')) + '\n'
 
 
-def apply_alloc_drop(merged, evidence):
+def apply_placements(merged, evidence):
     """Reproduce source placements after the original priority merge."""
-    for name, count, size in (('drop', 1356, 271954), ('panic', 415, 70236)):
+    for name, count, size in (('alloc-drop', 1356, 271954), ('alloc-panic', 415, 70236),
+                              ('num-fmt', 137, 50066)):
         place_packet(merged, evidence, name, count, size)
 
 
 def place_packet(merged, evidence, name, count, expected_bytes):
-    packet = f'research/work-items/RE-002-node115-wave20-alloc-{name}-link/'
+    packet = f'research/work-items/RE-002-node115-wave20-{name}-link/'
+    kind = 'Rust ThinLTO allocation and drop glue'
+    basis = 'Independent allocator wrappers, source symbols and named relocation targets.'
+    if name == 'num-fmt':
+        kind = 'Rust ThinLTO numeric formatting'
+        basis = 'Two independent sysroot formatters bind the four digit table addresses.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
@@ -173,9 +179,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         w['prior_candidate'] = {k: w[k] for k in ('source', 'relocations', 'evidence', 'source_kind', 'boundary_basis')}
         w.update(source=dict(path=archive, encoding='binary', offset=offset, length=size,
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
-                 source_kind='Rust ThinLTO allocation and drop glue',
-                 boundary_basis='Complete source function and authenticated ELF FDE. '
-                                'Independent allocator wrappers, source symbols and named relocation targets.')
+                 source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
 
 
@@ -184,7 +188,7 @@ def main(argv):
     baseline, merged, skipped, per_packet, evidence = plan(registry)
     doc = records_doc(merged, skipped, per_packet, evidence)
     text = json.dumps(doc, indent=1) + '\n'
-    apply_alloc_drop(merged, evidence)
+    apply_placements(merged, evidence)
     if '--verify' in argv:
         assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
         registered = [w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)]

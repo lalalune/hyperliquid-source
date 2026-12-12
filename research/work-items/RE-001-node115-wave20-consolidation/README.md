@@ -77,11 +77,12 @@ make catalogue-check
 - Dependency windows over harness-local stand-in types establish compiled-byte identity for the generic instantiation only. They do not establish the original node type names.
 - No component gains a full code/data identity gate. Whole-ELF identity remains unmet.
 
-## Replaying linked allocation and drop functions
+## Replaying linked allocation, drop and formatting functions
 
-The [RE-002 source link](../RE-002-node115-wave20-alloc-drop-link/README.md)
-and the [panic-path replay](../RE-002-node115-wave20-alloc-panic-link/README.md)
-reproduced 1,771 previously unplaced functions, covering 342,190 bytes. The
+The [RE-002 source link](../RE-002-node115-wave20-alloc-drop-link/README.md),
+the [panic-path replay](../RE-002-node115-wave20-alloc-panic-link/README.md)
+and the [digit table comparison](../RE-002-node115-wave20-num-fmt-link/README.md)
+reproduced 1,908 previously unplaced functions, covering 392,256 bytes. The
 original verifier failed at `registered == merged` after those placements
 because it required the unlinked object fields as the final source.
 Reapplying the original merge would also have discarded the linked results.

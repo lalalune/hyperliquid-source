@@ -32,11 +32,11 @@ class Wave20Consolidation115(unittest.TestCase):
     def test_verify_passes(self):
         self.mod.main(['--verify'])
 
-    def test_alloc_drop_keeps_unlinked_evidence_and_rejects_bad_digests(self):
+    def test_placement_keeps_unlinked_evidence_and_rejects_bad_digests(self):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
         promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (1771, 342190))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (1908, 392256))
         for row in promoted:
             prior = row.copy()
             prior.update(prior.pop('prior_candidate'))
@@ -49,7 +49,7 @@ class Wave20Consolidation115(unittest.TestCase):
             saved = field[key]
             field[key] = '0' * 64
             with self.assertRaises(AssertionError):
-                self.mod.apply_alloc_drop(copy.deepcopy(merged), {})
+                self.mod.apply_placements(copy.deepcopy(merged), {})
             field[key] = saved
 
     def test_totals_and_skips(self):
