@@ -151,7 +151,8 @@ def apply_placements(merged, evidence):
                               ('location-order', 12, 53569), ('rmp-encode', 33, 35228),
                               ('rmp-serializer', 34, 19778), ('tokio-runtime', 3, 6659),
                               ('vec-cleanup', 209, 18478), ('drop-loop', 144, 25756),
-                              ('deque-cleanup', 27, 2508), ('rmp-shared', 5, 6725)):
+                              ('deque-cleanup', 27, 2508), ('rmp-shared', 5, 6725),
+                              ('enum-pair', 35, 3796)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -193,6 +194,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'drop-loop':
         kind = 'Rust Vec drop loops'
         basis = 'Disjoint callers agree on element strides and helper destinations.'
+    if name == 'enum-pair':
+        kind = 'Rust enum destructor pairs'
+        basis = 'Disjoint callers identify the destructor and deallocation size.'
     if name == 'deque-cleanup':
         kind = 'Rust deque cleanup and comparison'
         basis = 'Separate callers, allocator paths and the named bcmp import select the destinations.'
@@ -228,7 +232,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith('node115-w20-rmp-serde-a-')
         elif name in ('mono', 'deque', 'location-order'):
             assert uid.startswith('node115-w20-sysroot-mono-')
-        elif name in ('enum', 'vec-cleanup', 'drop-loop', 'deque-cleanup', 'tokio-runtime'):
+        elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup', 'tokio-runtime'):
             assert uid.startswith('node115-w20-unattributed-b-')
         else:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
