@@ -75,8 +75,9 @@ def insert(holder, producer, resolver, consumer, events):
     producer(node) returns (heap_token_or_None, length): the heap
     token is freed (delete[]) and the length is the shared slot value
     passed to the consumer and the log. consumer(target, r13, length)
-    returns the low return byte; the target argument is the abstract
-    H+0x18c8 value, passed through as the string "H+0x18c8".
+    returns the consumer's eax; only its low byte is tested
+    (test %bpl,%bpl at 0x5d55775) and returned. The target argument
+    is the abstract H+0x18c8 value, passed through as "H+0x18c8".
     """
     nodes = []
     node = holder.chain_head
@@ -99,6 +100,9 @@ def insert(holder, producer, resolver, consumer, events):
         events.append(("resume",))
         raise
     events.append(("release",))
+    # mov %eax,%ebp (0x5d5576b); test %bpl,%bpl (0x5d55775): only
+    # the low byte decides the log, bits above it never reach it.
+    result &= 0xFF
     if result == 0:
         events.append(("log", LOG_FILE, LOG_FORMAT,
                        holder.component, r13, length))
