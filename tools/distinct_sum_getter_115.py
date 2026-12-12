@@ -78,6 +78,13 @@ def distinct_sum(head):
         count = _s32(node["count"])
         if count <= 0:
             continue
+        if len(node["groups"]) < count:
+            # The native loop reads count 24-byte groups at
+            # node + 0xad8 with no bound check; a count past the
+            # modelled groups would read past the array, so the
+            # model refuses instead of silently summing the
+            # available prefix (same guard as the aggregate sum).
+            raise ValueError("fewer groups than count")
         for group in node["groups"][:count]:
             for key, value in group:
                 # The key is the qword at element + 0x08, compared
