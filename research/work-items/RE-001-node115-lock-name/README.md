@@ -34,7 +34,6 @@ Use Linux x86-64 with rustc 1.95.0 (59807616e), Cargo, Capstone and the locked p
 ```sh
 p=research/work-items/RE-001-node115-lock-name
 python3 -B "$p/rebuild.py" work/lock-name-rebuild --also-check-hash-release
-cmp "$p/comparison.json" work/lock-name-rebuild/comparison.json
 cmp "$p/formatter.bin" work/lock-name-rebuild/formatter.bin
 cmp "$p/rustc-hash-2.1.1.bin" work/lock-name-rebuild/rustc-hash-2.1.1.bin
 cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-base/Cargo.toml -- --nocapture
@@ -42,3 +41,6 @@ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-base
 ```
 
 The release control changes one source-body byte at offset `0x1ed`. Version 2.1.1 rotates the hash by 26 bits. The target and version 2.1.0 rotate by 20. The integration tests vary filename storage and content, line and token independently. They include a stored empty name, a maximum-number miss and a filename requiring Debug escaping. The next open boundary is the owner that writes the names behind this global registry.
+
+
+The [raw second-checkout report](second-checkout.json.gz) reproduced the formatter bytes, the six field bindings and each of the ten body hashes. Cargo gave local legacy symbols and anonymous data labels different hash suffixes. Five compiler FDEs placed their CIE back-pointer at a different distance. The verifier checks the resolved CIE, requires a one-to-one mapping of full symbol names across all uses, and compares the remaining record fields exactly. Both the committed record and the replay output retain the original object-local values.

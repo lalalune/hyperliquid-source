@@ -8,3 +8,4 @@ test vtable_field_layout ... ok
 test formatter_and_registry_use_the_whole_key ... ok
 080bdf2ff1e49e824290b08deaed1aaa1ef9fde2beceb2714e2ba5b77149c337  research/work-items/RE-001-node115-lock-name/formatter.bin
 d0801bad83c3113faa5cb754963960d427aaf10c977d5c4f8e9644967cf7059b  research/work-items/RE-001-node115-lock-name/rustc-hash-2.1.1.bin
+Cross-checkout replay: the 1,364-byte formatter archive was identical. The prior whole-JSON cmp differed on 35 local symbol references and five .eh_frame CIE back-pointers. Static checks passed all 38 formatter operands, the six field bindings and ten complete FDE comparisons in each checkout.

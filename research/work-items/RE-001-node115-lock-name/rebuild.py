@@ -1,6 +1,7 @@
 """Rebuild the formatter and bind its compiler relocations to node #115 data and code."""
 import argparse
 import json
+import re
 from pathlib import Path
 import runpy
 import struct
@@ -222,6 +223,43 @@ def run(out):
     print(f"{len(raw)} formatter bytes, {len(edges)} bound operands, {len(fields)} field references, {len(others)} companion FDEs")
 
 
+def verify_replay(original, replay):
+    """Compare two validated object builds while retaining their raw names and frame records."""
+    aliases = {}
+    reverse = {}
+
+    def symbol(expected, actual):
+        def stem(label):
+            label = re.sub(r"17h[0-9a-f]{16}E$", "17h<E>", label)
+            return re.sub(r"(?<=\.Lanon\.)[0-9a-f]{32}(?=\.)", "<unit>", label)
+
+        require(stem(expected) == stem(actual), "compiler symbol name")
+        require(aliases.setdefault(expected, actual) == actual
+                and reverse.setdefault(actual, expected) == expected, "compiler symbol binding")
+
+    def compare_record(expected, actual):
+        require(type(actual) is type(expected), "record value type")
+        if isinstance(expected, dict):
+            require(expected.keys() == actual.keys(), "record keys")
+            for key, value in expected.items():
+                if key in ("symbol", "source_symbol"):
+                    symbol(value, actual[key])
+                elif key == "source_fde":
+                    # DWARF's 4-byte CIE back-pointer depends on the order of records in
+                    # this compiler object's .eh_frame. program_frames resolves both CIEs.
+                    left, right = bytes.fromhex(value), bytes.fromhex(actual[key])
+                    require(left[:4] == right[:4] and left[8:] == right[8:], "source FDE")
+                else:
+                    compare_record(value, actual[key])
+        elif isinstance(expected, list):
+            for left, right in zip(expected, actual, strict=True):
+                compare_record(left, right)
+        else:
+            require(expected == actual, "replayed value differs")
+
+    compare_record(original, replay)
+
+
 def check_other_release(out):
     # Use the same source and profile. Only the direct hash dependency changes.
     manifest_dir = out / "version-control"
@@ -252,5 +290,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     directory = args.build_dir.resolve()
     run(directory)
+    verify_replay(json.loads((HERE / "comparison.json").read_bytes()),
+                  json.loads((directory / "comparison.json").read_bytes()))
+    print("Committed formatter and companion records verified across checkout-local symbol and CIE placement")
     if args.also_check_hash_release:
         check_other_release(directory)
