@@ -170,7 +170,8 @@ def apply_placements(merged, evidence):
                               ('indexmap-version', 8, 2241), ('indexmap-key', 15, 3110),
                               ('clap-error-methods', 1, 6706), ('indexmap-nested', 3, 567),
                               ('indexmap-wave4', 1, 1909),
-                              ('btree-strides', 3, 92873)):
+                              ('btree-strides', 3, 92873),
+                              ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -333,6 +334,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-btree-strides/'
         kind = 'Rust 1.95.0 BTree removal and drop layouts'
         basis = 'Disjoint witnesses supply shared operands for BTree removal and cleanup.'
+    if name == 'btree-tracking-layouts':
+        packet = 'research/work-items/RE-002-node115-btree-tracking-layouts/'
+        kind = 'Rust 1.95.0 BTree removal tracking'
+        basis = 'Separate panic sites and compiler layouts constrain BTree removal calls.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     if name in ('nested-drops', 'drop-layouts'):
         packet = f'research/work-items/RE-002-node115-l1map-{name}/'
@@ -424,14 +429,16 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
                     'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs',
-                    'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides') and not uid.startswith(W20_PREFIX):
+                    'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides',
+                    'btree-tracking-layouts') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
         elif name == 'l1map-entries':
             assert uid.startswith('node115-w20-fp-base-node-forks-foundation-')
         elif name in ('mono', 'deque', 'location-order', 'l1map-recursion-users',
-                       'l1map-queue-users', 'l1map-queue-aliases', 'btree-strides'):
+                       'l1map-queue-users', 'l1map-queue-aliases', 'btree-strides',
+                       'btree-tracking-layouts'):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup',
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
@@ -490,6 +497,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
+    if name == 'btree-tracking-layouts':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 2190
     if name == 'btree-strides':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 2469
     if name == 'clap-error-methods':
