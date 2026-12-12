@@ -112,14 +112,24 @@ def test_drain_result_passes_through_and_refresh_empty_list():
     assert outer["nonempty"] == 0 and outer["agg"] == 99
 
 
-def test_flag_guard_raises():
-    outer = make_outer(flag=256, refcount=1, items=[])
+def test_flag_read_at_byte_width():
+    # The flag is the byte at outer + 0x01: 256 is byte 0 (left
+    # as 0), 257 is byte 1 (cleared), 258 is byte 2 (unchanged),
+    # -1 is byte 255 (unchanged).
+    for flag, expected in ((256, 0), (257, 0), (258, 2), (-1, 255)):
+        outer = make_outer(flag=flag, refcount=1, items=[])
+        drive(outer, "coll", "pred",
+              lambda o: prepare(o, lambda o, i: {}, lambda n: None),
+              lambda inner, coll, arg: 1,
+              lambda o: refresh(o, lambda inner: 0))
+        assert outer["flag"] == expected, flag
+    outer = make_outer(flag=1.0, refcount=1, items=[])
     try:
         drive(outer, "coll", "pred", lambda o: None,
               lambda inner, coll, arg: 0, lambda o: None)
     except ValueError:
         return
-    raise AssertionError("expected ValueError for flag 256")
+    raise AssertionError("expected ValueError for a non-integer flag")
 
 
 def test_packet_records_are_semantic_only():
