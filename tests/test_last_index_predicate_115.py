@@ -62,6 +62,12 @@ def main():
             pass
         else:
             raise AssertionError("missing field not rejected: %r" % missing)
+    # The count is read only for the final comparison: a zero link
+    # byte, or a failed index/flag gate, returns 0 without it.
+    check("zero link byte, count absent",
+          predicate_from_obj({"link_byte": 0}, 5, 1), 0)
+    check("gate fails, count absent",
+          predicate_from_obj({"link_byte": 1}, 0, 0), 0)
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
@@ -71,7 +77,7 @@ def main():
     check("records call sites", len(records["call_sites"]), 4)
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
-    print("OK: 20 checks passed")
+    print("OK: 22 checks passed")
 
 
 if __name__ == "__main__":
