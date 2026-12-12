@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 2,431,280/2,509,041 (96.90%) | 2,345/4,819 (48.66%) | 4,819/4,819 (100.00%) |
-| node115 | rust-core | 3,293,724/3,399,513 (96.89%) | 2,951/6,735 (43.82%) | 6,735/6,735 (100.00%) |
+| node115 | rust-core | 3,295,536/3,401,317 (96.89%) | 2,958/6,740 (43.89%) | 6,740/6,740 (100.00%) |
 | node115 | rust-std | 355,963/378,532 (94.04%) | 227/813 (27.92%) | 813/813 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 9,944,152/10,493,257 (94.77%) | 25,697/40,497 (63.45%) | 40,497/40,497 (100.00%) |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 25,194,854/83,719,936 bytes (30.09421%). Raw-equal positions: 24,336,827/83,719,936 (29.06933%). Whole ELF reproduced: no.
+Compared .text: 25,196,658/83,719,936 bytes (30.09637%). Raw-equal positions: 24,339,182/83,719,936 (29.07215%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 69,739 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -180,7 +180,7 @@ Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a comp
 | [rustc 1.95.0 _RNvXNtNtCsgEmfK2I1SDS_4core3num5errorNtB2_15TryFromIntErrorNtNtB6_3fmt7Display3fmt](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x1686ab0..0x1686ac5` | Rust sysroot source link | 21/21 (100.00%) |
 | [rustc 1.95.0 _RNvXNtNtNtCsgEmfK2I1SDS_4core3fmt3num3imphNtB6_7Display3fmt](../research/work-items/RE-002-node115-std-census/census.json) | `0x1686ad0..0x1686b65` | published-artifact | 137/149 (91.95%) |
 | [rustc 1.95.0 _RNvXso_NtNtCsgEmfK2I1SDS_4core3fmt3numtNtB7_8UpperHex3fmt](../research/work-items/RE-002-node115-std-census/census.json) | `0x168a430..0x168a492` | published-artifact | 86/98 (87.76%) |
-| [rustc 1.95.0 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char](../research/work-items/RE-002-node115-std-census/census.json) | `0x1686b70..0x1686bcf` | published-artifact | 91/95 (95.79%) |
+| [rustc 1.95.0 _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x1686b70..0x1686bcf` | Linked Rust core formatting specialization | 95/95 (100.00%) |
 | [rustc 1.95.0 _RNvXs2_NtNtCsgEmfK2I1SDS_4core3str5lossyNtB5_10Utf8ChunksNtNtNtNtB9_4iter6traits8iterator8Iterator4next](../research/work-items/RE-002-node115-std-census/census.json) | `0x1687c30..0x1687dbd` | published-artifact | 389/397 (97.98%) |
 | [rustc 1.95.0 _RNvXs9_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3implNtB9_7Display3fmt](../research/work-items/RE-002-node115-std-census/census.json) | `0x1688c00..0x1688d14` | published-artifact | 268/276 (97.10%) |
 | [rustc 1.95.0 _RNvXs19_NtNtCsgEmfK2I1SDS_4core4sync6atomicNtB6_9AtomicU32NtNtBa_3fmt5Debug3fmt](../research/work-items/RE-002-node115-sysroot-call-link/linked-comparison.json) | `0x1689400..0x168941c` | Rust sysroot source link | 28/28 (100.00%) |
@@ -9324,7 +9324,7 @@ Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a comp
 | [core (rustc-1.95.0-sysroot) _RNvNtNtNtNtCsgEmfK2I1SDS_4core3num7flt2dec8strategy6dragon15format_shortest](../research/work-items/RE-002-node115-thinlto-import-link/linked-comparison.json) | `0x16848f0..0x1685bc6` | Rust ThinLTO sysroot imports | 4,822/4,822 (100.00%) |
 | [core (rustc-1.95.0-sysroot) _RNvNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB4_6Parser14read_ipv6_addr11read_groups](../research/work-items/RE-002-node115-thinlto-import-link/linked-comparison.json) | `0x1686080..0x168625d` | Rust ThinLTO sysroot imports | 477/477 (100.00%) |
 | [core (rustc-1.95.0-sysroot) _RNvNvXsa_NtCsgEmfK2I1SDS_4core4timeNtB7_8DurationNtNtB9_3fmt5Debug3fmt11fmt_decimal.llvm.5844774155465566772](../research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json) | `0x16864b0..0x1686aaf` | published-artifact | 1,515/1,535 (98.70%) |
-| [core (rustc-1.95.0-sysroot) _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str](../research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json) | `0x1686bd0..0x1686e46` | published-artifact | 626/630 (99.37%) |
+| [core (rustc-1.95.0-sysroot) _RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x1686bd0..0x1686e46` | Linked Rust core formatting specialization | 630/630 (100.00%) |
 | [core (rustc-1.95.0-sysroot) _RNvXs0_NtNtCsgEmfK2I1SDS_4core3str5lossyNtB5_5DebugNtNtB9_3fmt5Debug3fmt](../research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json) | `0x1686e50..0x1687254` | published-artifact | 988/1,028 (96.11%) |
 | [core (rustc-1.95.0-sysroot) _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRINtNtB8_6option6OptionjENtB6_5Debug3fmtB8_](../research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json) | `0x1687270..0x16873bf` | published-artifact | 303/335 (90.45%) |
 | [core (rustc-1.95.0-sysroot) _RNvXs1g_NtCsgEmfK2I1SDS_4core3fmtRyNtB6_5Debug3fmtB8_](../research/work-items/RE-002-node115-thinlto-std-vendor-census/census.json) | `0x16873d0..0x1687566` | published-artifact | 386/406 (95.07%) |
@@ -10097,14 +10097,14 @@ Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a comp
 | [base <&Crate as Debug>::fmt (13 workspace crates, 0x1534270)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1534270..0x153429f` | first-party clean-room rebuild | 39/47 (82.98%) |
 | [l1-shared NodeRole 4-variant JSON visit_str (0x1543ce0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1543ce0..0x1543dca` | first-party clean-room rebuild | 215/234 (91.88%) |
 | [base <&&LockId as Debug>::fmt (0x1544000)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1544000..0x15440e0` | first-party clean-room rebuild | 192/224 (85.71%) |
-| [base <&LockLocation as Debug>::fmt (0x15440e0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x15440e0..0x15441bd` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <&LockOrderingViolation as Debug>::fmt (0x15441c0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x15441c0..0x1544265` | first-party clean-room rebuild | 125/165 (75.76%) |
+| [base <&LockLocation as Debug>::fmt (0x15440e0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15440e0..0x15441bd` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
+| [base <&LockOrderingViolation as Debug>::fmt (0x15441c0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15441c0..0x1544265` | Linked Rust lock diagnostic formatter | 165/165 (100.00%) |
 | [base <&LogSettings as Debug>::fmt (7 fields, 0x1544270)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1544270..0x154446c` | first-party clean-room rebuild | 441/508 (86.81%) |
 | [base <&PhraseCheckError as Debug>::fmt (0x1544470)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1544470..0x15444a3` | first-party clean-room rebuild | 43/51 (84.31%) |
 | [base/src/short_string.rs:52 short_string_pack_rec (0x15472b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x15472b0..0x1547309` | first-party clean-room rebuild | 69/89 (77.53%) |
-| [base <LockLocation as Debug>::fmt (0x1552350)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1552350..0x155242d` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockLocation as Debug>::fmt (0x1552350)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x1552350..0x155242d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <CodeLocation as Debug>::fmt (0x1552430)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1552430..0x155250d` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <LockOrderWitness as Debug>::fmt (0x15527d0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x15527d0..0x15528ad` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockOrderWitness as Debug>::fmt (0x15527d0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15527d0..0x15528ad` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <LogSettings as Debug>::fmt (7 fields, 0x15528b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x15528b0..0x1552aa9` | first-party clean-room rebuild | 438/505 (86.73%) |
 | [l1-shared NodeRole::fmt Display (0x1553730)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1553730..0x155379a` | first-party clean-room rebuild | 70/106 (66.04%) |
 | [base Time expecting (0x1560990)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1560990..0x15609a9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -10281,15 +10281,15 @@ Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a comp
 | [HyperEvm::FieldVisitor::visit_str (tag0 #1)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x299d070..0x299d2e5` | first-party clean-room rebuild | 577/629 (91.73%) |
 | [HyperEvm::FieldVisitor::visit_str (RMP #1)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x299d2f0..0x299d565` | first-party clean-room rebuild | 577/629 (91.73%) |
 | [EthCallOverrides::FieldVisitor::visit_str (tag0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x29aee50..0x29aef58` | first-party clean-room rebuild | 260/264 (98.48%) |
-| [base <&LockLocation as Debug>::fmt (0x29af520)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x29af520..0x29af5fd` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <&LockOrderingViolation as Debug>::fmt (0x29af630)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x29af630..0x29af6d5` | first-party clean-room rebuild | 125/165 (75.76%) |
+| [base <&LockLocation as Debug>::fmt (0x29af520)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x29af520..0x29af5fd` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
+| [base <&LockOrderingViolation as Debug>::fmt (0x29af630)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x29af630..0x29af6d5` | Linked Rust lock diagnostic formatter | 165/165 (100.00%) |
 | [base <&&LockId as Debug>::fmt (0x29af7e0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x29af7e0..0x29af8c0` | first-party clean-room rebuild | 192/224 (85.71%) |
 | [node::firewall_ips::FirewallEntry Visitor::expecting (copy 1)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x29b0290..0x29b02a9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [consensus BuildBlockContext expecting (0x29b0530)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x29b0530..0x29b0549` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [staking CDepositAction2 expecting (0x29b06d0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x29b06d0..0x29b06e9` | first-party clean-room rebuild | 21/25 (84.00%) |
-| [base <LockLocation as Debug>::fmt (0x2a010a0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2a010a0..0x2a0117d` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockLocation as Debug>::fmt (0x2a010a0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x2a010a0..0x2a0117d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <CodeLocation as Debug>::fmt (0x2a01560)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2a01560..0x2a0163d` | first-party clean-room rebuild | 190/221 (85.97%) |
-| [base <LockOrderWitness as Debug>::fmt (0x2a01640)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2a01640..0x2a0171d` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockOrderWitness as Debug>::fmt (0x2a01640)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x2a01640..0x2a0171d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [NodeIp::fmt@0x2afce10](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2afce10..0x2afcf35` | first-party clean-room rebuild | 261/293 (89.08%) |
 | [&node::gossip_rpc::GossipStatus Debug::fmt (copy 1)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2c7c740..0x2c7c7dc` | first-party clean-room rebuild | 120/156 (76.92%) |
 | [staking ValidatorState expecting (0x2c7cfb0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x2c7cfb0..0x2c7cfc9` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -10424,12 +10424,12 @@ Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a comp
 | [staking StakingLink::StakingUser expecting (0x46de3d0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x46de3d0..0x46de3e9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [staking VoteGlobalAction::ModifyCStakingPeriods expecting (0x46de410)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x46de410..0x46de429` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [base <&&LockId as Debug>::fmt (0x4772eb0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4772eb0..0x4772f90` | first-party clean-room rebuild | 192/224 (85.71%) |
-| [base <&LockLocation as Debug>::fmt (0x4773140)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4773140..0x477321d` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <&LockOrderingViolation as Debug>::fmt (0x4773220)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4773220..0x47732c5` | first-party clean-room rebuild | 126/165 (76.36%) |
+| [base <&LockLocation as Debug>::fmt (0x4773140)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x4773140..0x477321d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
+| [base <&LockOrderingViolation as Debug>::fmt (0x4773220)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x4773220..0x47732c5` | Linked Rust lock diagnostic formatter | 165/165 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x47732d0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x47732d0..0x47733ad` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <LockLocation as Debug>::fmt (0x47755f0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x47755f0..0x47756cd` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockLocation as Debug>::fmt (0x47755f0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x47755f0..0x47756cd` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <CodeLocation as Debug>::fmt (0x47756d0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x47756d0..0x47757ad` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <LockOrderWitness as Debug>::fmt (0x47757b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x47757b0..0x477588d` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockOrderWitness as Debug>::fmt (0x47757b0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x47757b0..0x477588d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [net_utils::rate_limiter::AlertConfig field Visitor::expecting](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4783180..0x4783199` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [net_utils::rate_limiter::AlertConfig Visitor::expecting](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x47831a0..0x47831b9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [<&ConsensusTxHash as Debug>::fmt@0x4d99280](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4d99280..0x4d993a8` | first-party clean-room rebuild | 266/296 (89.86%) |
@@ -10450,14 +10450,14 @@ Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a comp
 | [staking ClaimRewardsAction expecting (0x4e39720)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4e39720..0x4e39739` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [base Time expecting (0x4e397b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4e397b0..0x4e397c9` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [base <&&LockId as Debug>::fmt (0x4f0da40)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4f0da40..0x4f0db20` | first-party clean-room rebuild | 192/224 (85.71%) |
-| [base <&LockOrderingViolation as Debug>::fmt (0x4f0dc00)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4f0dc00..0x4f0dca5` | first-party clean-room rebuild | 125/165 (75.76%) |
+| [base <&LockOrderingViolation as Debug>::fmt (0x4f0dc00)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x4f0dc00..0x4f0dca5` | Linked Rust lock diagnostic formatter | 165/165 (100.00%) |
 | [<&CommitProof as Debug>::fmt@0x4f0dcb0](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4f0dcb0..0x4f0dd90` | first-party clean-room rebuild | 192/224 (85.71%) |
 | [<&ClientBlock as Debug>::fmt@0x4f0dd90](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4f0dd90..0x4f0de6d` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <&LockLocation as Debug>::fmt (0x4f0de70)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4f0de70..0x4f0df4d` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <&LockLocation as Debug>::fmt (0x4f0de70)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x4f0de70..0x4f0df4d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <Signature as Debug>::fmt (0x4fb3660)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4fb3660..0x4fb3764` | first-party clean-room rebuild | 225/260 (86.54%) |
-| [base <LockLocation as Debug>::fmt (0x4fb3800)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4fb3800..0x4fb38dd` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockLocation as Debug>::fmt (0x4fb3800)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x4fb3800..0x4fb38dd` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <CodeLocation as Debug>::fmt (0x4fb38e0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4fb38e0..0x4fb39bd` | first-party clean-room rebuild | 189/221 (85.52%) |
-| [base <LockOrderWitness as Debug>::fmt (0x4fb4750)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4fb4750..0x4fb482d` | first-party clean-room rebuild | 189/221 (85.52%) |
+| [base <LockOrderWitness as Debug>::fmt (0x4fb4750)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x4fb4750..0x4fb482d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [Signed::fmt@0x4fb5970](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x4fb5970..0x4fb5a4d` | first-party clean-room rebuild | 189/221 (85.52%) |
 | [SpotMeta::sz_to_f64_zero_fast](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x50bebc0..0x50bec45` | first-party clean-room rebuild | 105/133 (78.95%) |
 | [staking ValidatorL1VoteAction expecting (0x50d8f70)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x50d8f70..0x50d8f89` | first-party clean-room rebuild | 21/25 (84.00%) |
@@ -60934,6 +60934,11 @@ Of 135,313 node #115 unwind-index entries, 69,734 start at the address of a comp
 | [Collect reverse lock order conflicts into Vec](../research/work-items/RE-002-node115-lock-order-link/linked-comparison.json) | `0x2343b10..0x2343d1d` | Rust lock-order collection and cleanup | 525/525 (100.00%) |
 | [Collect reverse lock order conflicts into Vec](../research/work-items/RE-002-node115-lock-order-link/linked-comparison.json) | `0x477d230..0x477d43d` | Rust lock-order collection and cleanup | 525/525 (100.00%) |
 | [Collect reverse lock order conflicts into Vec](../research/work-items/RE-002-node115-lock-order-link/linked-comparison.json) | `0x5b6f7f0..0x5b6f9fd` | Rust lock-order collection and cleanup | 525/525 (100.00%) |
+| [Debug formatter for a pair of lock keys](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15509f0..0x1550bbe` | Linked Rust core formatting specialization | 462/462 (100.00%) |
+| [Debug formatter for a pair of lock keys](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x29f7c10..0x29f7dc9` | Linked Rust core formatting specialization | 441/441 (100.00%) |
+| [PadAdapter::write_fmt for indented lock diagnostics](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x168aa10..0x168aa23` | Linked Rust core formatting specialization | 19/19 (100.00%) |
+| [Debug formatter for a pair of lock keys](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x47753a0..0x4775559` | Linked Rust core formatting specialization | 441/441 (100.00%) |
+| [Debug formatter for a pair of lock keys](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x4fb03d0..0x4fb0589` | Linked Rust core formatting specialization | 441/441 (100.00%) |
 | [Lock reference name lookup and Debug formatting](../research/work-items/RE-001-node115-lock-name/comparison.json) | `0x1551df0..0x1552344` | first-party clean-room rebuild | 1,213/1,364 (88.93%) |
 | [revm-precompile _ZN5bytes5bytes12static_clone17hd783125200f7d249E](../research/work-items/RE-002-node115-revm-static-bytes-link/linked-comparison.json) | `0x5c0be50..0x5c0be6e` | Rust revm static Bytes link | 30/30 (100.00%) |
 | [revm-precompile _ZN5bytes5bytes12static_clone17hd783125200f7d249E](../research/work-items/RE-002-node115-revm-static-bytes-link/linked-comparison.json) | `0x5c155b0..0x5c155ce` | Rust revm static Bytes link | 30/30 (100.00%) |
