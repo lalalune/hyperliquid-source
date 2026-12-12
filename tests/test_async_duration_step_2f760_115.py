@@ -154,10 +154,15 @@ def test_conversion_rejects_non_bits():
                   "float input rejected")
     expect_raises(TypeError, lambda: convert_f64_seconds(True),
                   "bool input rejected")
-    expect_raises(ValueError, lambda: convert_f64_seconds(-1),
-                  "negative bits rejected")
-    expect_raises(ValueError, lambda: convert_f64_seconds(1 << 64),
-                  "oversize bits rejected")
+    # Bits are the f64 qword at +0x00: read at native width, so
+    # 2**64+bits(1.5) converts as 1.5 and -1 is the all-ones
+    # (NaN) pattern taking the negative/NaN panic arm.
+    check(convert_f64_seconds(bits_of(1.5) + (1 << 64)) == (1, 500000000),
+          "wide bits read at qword width")
+    panic = expect_raises(ConversionPanic,
+                          lambda: convert_f64_seconds(-1),
+                          "all-ones bits are NaN pattern")
+    check(panic.kind == 0, "all-ones bits panic kind 0")
 
 
 def test_step_tag0_true():
@@ -262,12 +267,18 @@ def test_step_value_flag_any_nonzero_byte():
     check(("destroy", 0x5CE8DA0) in effects,
           "constructed flag 0xff selects the nonzero destructor: %r"
           % (effects,))
-    expect_raises(ValueError, lambda: StepObject(3, value_flag=256),
-                  "value_flag above a byte is rejected")
-    expect_raises(ValueError,
-                  lambda: step(StepObject(3), True,
-                               constructed_flag=-1),
-                  "constructed_flag below a byte is rejected")
+    # Tag/value/constructed flags are single bytes: read at
+    # native byte width (256 -> 0, -1 -> 0xff nonzero arm).
+    check(StepObject(256).tag == 0, "tag 256 reads as byte 0")
+    check(StepObject(3, value_flag=256).value_flag == 0,
+          "value_flag 256 reads as byte 0")
+    obj = StepObject(0, f64_bits=bits_of(1.5))
+    _, effects = step(obj, predicate_result=False,
+                      counter_reaches_zero=True, constructed_flag=-1)
+    check(("destroy", 0x5CE8DA0) in effects,
+          "constructed_flag -1 reads as byte 0xff nonzero arm")
+    expect_raises(ValueError, lambda: StepObject(4),
+                  "tag byte 4 outside modelled range")
 
 
 def test_unwind_poisons_tag():

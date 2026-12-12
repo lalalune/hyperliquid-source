@@ -43,7 +43,7 @@ Callee bodies (0x5cf2150, 0x5cf2d30, 0x5ce86d0, 0x5ce8da0,
 0x5a52490, 0x5a423a0, 0x1680cab) are not modelled; the step model
 records their invocations, in order, as effect tuples so tests can
 pin the sequence. The model raises on inputs the binary cannot
-express (non-integer or out-of-range bit patterns, tags outside
+express (non-integer bit patterns, tag bytes outside
 0..3 for the step entry); those guards are model safety
 properties, not binary claims. Landing-pad to call-site assignment
 is not modelled: the LSDA is not decoded, so only the pads'
@@ -97,8 +97,9 @@ class GuardPanic(Exception):
 def _check_bits(bits):
     if isinstance(bits, bool) or not isinstance(bits, int):
         raise TypeError("bits must be an int")
-    if bits < 0 or bits > _MASK64:
-        raise ValueError("bits is not a 64-bit pattern")
+    # The f64 at +0x00 is one qword: read its bit pattern at
+    # native 64-bit width.
+    return bits & _MASK64
 
 
 def convert_f64_seconds(bits):
@@ -106,7 +107,7 @@ def convert_f64_seconds(bits):
     (secs, nanos) pair, transcribing the binary's integer
     algorithm band by band. Raises ConversionPanic for the two
     panic arms."""
-    _check_bits(bits)
+    bits = _check_bits(bits)
     value = struct.unpack("<d", struct.pack("<Q", bits))[0]
     # ucomisd with 0.0: the ja is taken when 0.0 > value or the
     # comparison is unordered (NaN). -0.0 does not take it.
@@ -178,16 +179,20 @@ class StepObject:
     value exists)."""
 
     def __init__(self, tag, f64_bits=0, value_flag=0):
+        if isinstance(tag, bool) or not isinstance(tag, int):
+            raise ValueError("tag outside the modelled 0..3 range")
+        # Tag at +0x78 is a single byte: read its low byte, then
+        # apply the modelled 0..3 range to that byte.
+        tag &= 0xFF
         if tag not in (0, 1, 2, 3):
             raise ValueError("tag outside the modelled 0..3 range")
-        _check_bits(f64_bits)
         if isinstance(value_flag, bool) \
-                or not isinstance(value_flag, int) \
-                or not 0 <= value_flag <= 0xFF:
+                or not isinstance(value_flag, int):
             raise ValueError("value_flag must be a byte 0..255")
         self.tag = tag
-        self.f64_bits = f64_bits
-        self.value_flag = value_flag
+        self.f64_bits = _check_bits(f64_bits)
+        # Value flag byte at +0x08: only the low byte participates.
+        self.value_flag = value_flag & 0xFF
 
 
 def step(obj, predicate_result, counter_reaches_zero=True,
@@ -204,9 +209,10 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     non-returning arms; on a raise the object's tag is unchanged.
     """
     if isinstance(constructed_flag, bool) \
-            or not isinstance(constructed_flag, int) \
-            or not 0 <= constructed_flag <= 0xFF:
+            or not isinstance(constructed_flag, int):
         raise ValueError("constructed_flag must be a byte 0..255")
+    # Constructed value's flag is a single byte.
+    constructed_flag &= 0xFF
     if obj.tag == 1:
         raise GuardPanic(1)
     if obj.tag == 2:
