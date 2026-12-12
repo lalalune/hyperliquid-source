@@ -101,3 +101,5 @@ completion gate is asserted. Next: recover the actual provider and normal/error
 output contracts before wiring this predicate into a reconstructed nonce container.
 
 Final diff hygiene removed one extra blank line at the checker EOF after the resumed inventory. No Rust or Python statements changed. Compiler provenance was regenerated from actual builds; all six focused tests then passed in5.812s. The full inventory above predates this whitespace-only edit.
+
+2026-12-11 provenance refresh: merged changes to shared tools evm_amount_scale.py (4309f5dbd) invalidated the pinned tool digests, so `migration-validation.json` was regenerated with the packet's own checker and direct Linux rustc 1.94.1 (Capstone 5.0.7). Only tool digests, compiler host/executable digest and timing changed; counts, mismatches (0), native records, own code/object digests and controls are unchanged. Only 64-bit CMOVs execute in this run, so the 4309f5dbd CMOV change does not affect it.

@@ -107,3 +107,5 @@ instructions differs from target630B/173; no byte-window credit or whole-module
 denominator is claimed. All component gates stay unchanged.
 Next question: bind actual caller/writer capabilities and uphold the protected
 memory/normal-return premises before integrating this logical protocol.
+
+2026-12-11 provenance refresh: merged changes to shared tools evm_amount_scale.py (4309f5dbd) invalidated the pinned tool digests, so `rust-validation.json` was regenerated with the packet's own checker and direct Linux rustc 1.94.1 (Capstone 5.0.7). Only tool digests, compiler host/executable digest and timing changed; counts, mismatches (0), native records, own code/object digests and controls are unchanged. Only 64-bit CMOVs execute in this run, so the 4309f5dbd CMOV change does not affect it.
