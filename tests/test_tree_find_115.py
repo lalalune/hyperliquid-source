@@ -146,6 +146,23 @@ def main():
     assert string_compare(b"a", 3, b"b", 3) == -1
     count += 4
 
+    # Missing deciding bytes: stored lengths past the supplied
+    # buffers tie on the supplied prefix, so the memcmp outcome
+    # depends on bytes nobody supplied. Refuse, either side, and
+    # refuse negative stored lengths. A difference inside the
+    # supplied prefix (above) and stored lengths shorter than the
+    # buffer still decide normally.
+    for args in [(b"a", 5, b"a\x00\x00\x00\x00", 5),
+                 (b"a\x00\x00\x00\x00", 5, b"a", 5),
+                 (b"a", -1, b"b", 1)]:
+        try:
+            string_compare(*args)
+            raise AssertionError("missing bytes did not raise %r" % (args,))
+        except ValueError:
+            count += 1
+    assert string_compare(b"abc", 2, b"abd", 2) == 0
+    count += 1
+
     print("%d checks pass" % count)
 
 
