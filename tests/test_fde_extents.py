@@ -222,6 +222,24 @@ class FdeExtentTests(unittest.TestCase):
         struct.pack_into('<i', data, OFFSET[HDR] + 4, FRAME + 4 - (HDR + 4))
         with self.assertRaises(ValueError): fde_extents(data)
 
+    def test_rejects_duplicate_executable_section_names(self):
+        # The summary is keyed by section name, so two executable sections
+        # sharing one name would merge coverage and report negative edges.
+        data, _ = build()
+        names = b'\0.shstrtab\0.text\0.eh_frame_hdr\0.eh_frame\0.gcc_except_table\0'
+        struct.pack_into('<I', data, SHOFF + 5 * 64, names.index(b'.text'))
+        struct.pack_into('<Q', data, SHOFF + 5 * 64 + 8, 6)
+        with self.assertRaisesRegex(ValueError, 'Duplicate executable section: .text'):
+            fde_extents(bytes(data))
+
+    def test_non_alloc_executable_section_is_not_a_coverage_denominator(self):
+        # unwind_index only accepts SHF_ALLOC|SHF_EXECINSTR starts; a
+        # non-alloc executable section is not loaded code to cover.
+        data, _ = build()
+        struct.pack_into('<Q', data, SHOFF + 5 * 64 + 8, 4)
+        summary, _, _ = fde_extents(bytes(data))
+        self.assertEqual(set(summary['executable_sections']), {'.text'})
+
 
 if __name__ == '__main__':
     unittest.main()
