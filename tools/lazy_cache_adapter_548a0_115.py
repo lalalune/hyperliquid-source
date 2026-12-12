@@ -12,9 +12,9 @@ from X into the slot, builds a 0x30-byte record with 0x61bc290
 (G, X[0..31], [Y], zeroing [Y]), installs it at slot +0x60, sets the
 present byte at slot +0x68, and calls the notifier 0x61bca30
 (call-shape only: the model records the call but does not claim what
-the notifier writes into out). The cleanup routine 0x61bcda6 frees
-the fresh record (when allocated) and releases the lock before
-resuming unwinding.
+the notifier writes into out). Builder failure frees the unpublished
+allocation at 0x61bcda6. Notifier failure jumps straight to 0x61bcdb5
+and keeps the published record. Both paths release and resume.
 """
 
 RECORD_SIZE = 0x30
@@ -103,22 +103,35 @@ def cache_ensure(out, slot, g, x, y, notifier, events):
     slot.key[0:16] = x[0:16]
     slot.key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
-    record = build_record(g, x, y, events)
+    try:
+        record = build_record(g, x, y, events)
+    except Exception:
+        # The allocation belongs to this frame until publication.
+        _unwind(True, events)
+        raise
     slot.record = record
     slot.present = 1
     events.append(("notifier", record))
     if notifier is not None:
-        notifier(out, record)
+        try:
+            notifier(out, record)
+        except Exception:
+            # 0x61bcebd -> 0x61bcecc -> 0x61bcdb5 skips delete.
+            cleanup(None, events)
+            raise
     events.append(("release",))
     return out
 
 
 def cleanup(record, events):
-    """The cleanup routine 0x61bcda6. With a record (exception after
-    allocation) it frees the record first, then releases the lock;
-    without one it only releases the lock. Either way unwinding
+    """The cleanup routine 0x61bcda6. An owned, unpublished
+    allocation is freed first. Pass None for release only. Either way unwinding
     resumes afterwards."""
-    if record is not None:
+    _unwind(record is not None, events)
+
+
+def _unwind(owns_allocation, events):
+    if owns_allocation:
         events.append(("free_record", RECORD_SIZE))
     events.append(("release",))
     events.append(("resume",))

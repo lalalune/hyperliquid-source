@@ -131,3 +131,37 @@ def test_null_inputs_raise():
         pass
     else:
         raise AssertionError("null out must raise")
+
+
+def test_cache_landing_pads_follow_record_ownership():
+    from unittest.mock import patch
+
+    for stage in ("build", "notify"):
+        slot, events, moved = CacheSlot(), [], [27]
+        failure = RuntimeError(stage)
+
+        def notify(out, record):
+            assert record is slot.record
+            raise failure
+
+        # Fail the call site independently of Python input checks.
+        try:
+            if stage == "build":
+                with patch("lazy_cache_adapter_548a0_115.build_record", side_effect=failure):
+                    cache_ensure(Out("o"), slot, 11, _x(), moved, notify, events)
+            else:
+                cache_ensure(Out("o"), slot, 11, _x(), moved, notify, events)
+        except RuntimeError as exc:
+            assert exc is failure
+        else:
+            raise AssertionError("missing " + stage + " exception")
+        assert events[-2:] == [("release",), ("resume",)]
+        if stage == "build":
+            assert events[-3] == ("free_record", 0x30)
+            assert slot.record is None and slot.present == 0 and moved == [27]
+        else:
+            assert all(e[0] != "free_record" for e in events)
+            assert slot.record.moved == 27 and slot.present == 1 and moved == [0]
+            again = []
+            cache_ensure(Out("o"), slot, 11, _x(), moved, notify, again)
+            assert again == [("acquire",), ("release",)]

@@ -53,13 +53,23 @@ Allocate a 0x30-byte record with operator new, build it with
    `0x61bca30..0x61bcd5a`, and is left as a future work item).
 5. Call `0x60d52f0(S+0x20)` (release) and return `out`.
 
-The routine has a stack canary and two landing-pad fragments at the
-end of its FDE range (`0x61bcec c` and `0x61bced8`, each moving the
-exception object into `rbx` and jumping into the cleanup routine
-below). The first jumps to `0x61bcdb5` (unlock, then resume: the
-exception happened before any record was allocated); the second jumps
-to `0x61bcda6` (free the record, then unlock, then resume: the
-exception happened after allocation).
+The LSDA at `0x429b36` gives four half-open call
+intervals. The FDE at file offset `0x1412614` points to this table via
+a signed displacement at `0x1412625`. The entries are ULEB128 offsets
+relative to `0x61bcde0`, all with action index zero.
+
+| Call range | Operation | Landing pad | Cleanup entry |
+| --- | --- | --- | --- |
+| `61bce19..61bce1e` | acquire | none | none |
+| `61bce89..61bce8e` | allocate | `61bcecc` | `61bcdb5` |
+| `61bcea3..61bcea8` | build | `61bced8` | `61bcda6` |
+| `61bcebd..61bcec2` | notify | `61bcecc` | `61bcdb5` |
+
+Only the builder failure enters sized delete. The record and presence
+flag have already been published before the notifier call. That failure
+releases the lock and resumes without deleting the installed record.
+A later call can observe the cached state. A short Python key is an
+invalid model input. The target has no length-check exception here.
 
 ### The record builder 0x61bc290
 
@@ -155,3 +165,19 @@ reproduced by `census.py` and re-run inside `verify.py`.
 - Environment limits: no cargo/rustc, no git-lfs, no Ghidra/Java on
   this VM; the packet was verified against the materialized node
   #115 binary only, by static inspection plus the Python model.
+
+## Offline exception table decode
+
+The columns give the first PC, exclusive end, landing pad and action.
+Each table begins with the function and LSDA addresses. The raw
+bytes follow the target hash.
+
+```text
+0x61bcde0 0x429b36
+0x61bce19 0x61bce1e - 0
+0x61bce89 0x61bce8e 0x61bcecc 0
+0x61bcea3 0x61bcea8 0x61bced8 0
+0x61bcebd 0x61bcec2 0x61bcecc 0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 artifacts/node/115/hl-node
+0x429b36 ffff011639050000a90105ec0100c30105f80100dd0105ec0100
+```
