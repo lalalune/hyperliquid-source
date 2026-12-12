@@ -50,3 +50,14 @@ Two offline builds reproduced the three hashes. Separate checks
 verified identities and hashes against a1b5a7fa6, all fields,
 reference groups and disjointness. The six Wave 5 tests passed.
 No captured executable was run.
+
+## Census verification
+
+Replay of the original Wave 13 census stopped at 0x1671e70 with
+`overlaps occupied windows`. Its scanner ignored its own registry
+entries but read the newly linked record for that same 83-byte
+function as a competing claim. The scanner now applies the existing
+pinned-placement check to Wave 13. Only the exact evidence path,
+ID, extent and digest of that registered placement can be recognized.
+Unrelated records and altered files still count as occupied. The
+original census data and source archive are unchanged.
