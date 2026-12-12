@@ -74,6 +74,16 @@ def test_64_bit_wrap():
     assert aggregate_sum(obj) == 1
 
 
+def test_count_read_at_signed_32_bit_width():
+    # The count is the signed 32-bit value at +0x50: a raw dword with
+    # the sign bit set is non-positive, and bits above bit 31 are not
+    # part of the field.
+    assert aggregate_sum({"count": 0xFFFFFFFF, "groups": [[5]]}) == 0
+    assert aggregate_sum({"count": 0x80000000, "groups": [[5]]}) == 0
+    assert aggregate_sum({"count": (1 << 32) + 1,
+                          "groups": [[7], [100]]}) == 7
+
+
 def test_stub_forwards_aggregate():
     member = {"field30": {"count": 2, "groups": [[3], [4, 5]]}}
     assert forwarding_stub(member) == 12

@@ -37,6 +37,12 @@ is invisible except for one explicit wrap test.
 MASK64 = (1 << 64) - 1
 
 
+def _s32(value):
+    """Wrap an integer to signed 32-bit, as the binary's count load does."""
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
 def aggregate_sum(obj):
     """Aggregate sum 0x5f6acb0: sum of + 0x10 fields over groups.
 
@@ -44,7 +50,9 @@ def aggregate_sum(obj):
     Otherwise sums every element's value across the first count
     groups, wrapping at 64 bits.
     """
-    count = obj["count"]
+    # Read count at its native signed 32-bit width, as the binary does:
+    # a raw dword with the sign bit set is a non-positive count.
+    count = _s32(obj["count"])
     if count <= 0:
         return 0
     groups = obj["groups"]
