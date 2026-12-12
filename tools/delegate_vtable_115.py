@@ -371,6 +371,9 @@ def configure_option(value_flags, delegate, this_name, delegate_name):
           value_flags <= 2: the name is rewritten to "id" and it
           returns 1.
     """
+    # cmpb $0x1,0x2c(%rsi) / jbe and cmpb $0x2,0x2c(%r12) / ja:
+    # only the low byte of the +0x2c flags is ever compared.
+    value_flags &= 0xFF
     if value_flags <= 1:
         return ("return", 1, None)
     if delegate is None:
@@ -384,13 +387,18 @@ def configure_option(value_flags, delegate, this_name, delegate_name):
 
 def set_option(kind_byte, changeable, option_name):
     """SetOption (slot 0x50) dispatch on the value kind byte (+0x04)
-    and the changeable flag. Returns:
+    and the changeable flag (bit 0 of the byte at +0xb1; a bool
+    still works). Returns:
       ("forward",) -- kind 0, or kind != 0 with the flag set (the
           binary forwards to worker 0x60bedc0);
       ("error", msg) -- kind != 0 with the flag clear: the binary
           reports "Option not changeable: " + name (code 4).
     """
-    if kind_byte == 0 or changeable:
+    # movzbl 0x4(%rdx),%eax / test %al,%al for the kind byte, and
+    # testb $0x1,0xb1(%r12) for the changeable flag: bits above the
+    # low byte of the kind, and bits other than bit 0 of the
+    # changeable byte, are invisible to the binary.
+    if kind_byte & 0xFF == 0 or changeable & 1:
         return ("forward",)
     return ("error", "Option not changeable: " + option_name)
 
@@ -410,7 +418,8 @@ def serialize_id(options_name, delegate_name, value_name, kind):
     <options name> + "id" + "=" + <delegate name> + <value name>;
     otherwise return None, meaning the binary forwards to
     Configurable 0x60985e0."""
-    if kind == 1 or delegate_name == "":
+    # cmpl $0x1,0x28(%r12): the +0x28 kind is compared as a dword.
+    if kind & 0xFFFFFFFF == 1 or delegate_name == "":
         return options_name + "id" + "=" + delegate_name + value_name
     return None
 
@@ -463,7 +472,9 @@ def emulated_clock_now(flag_set, wrapped_now, offset):
     at +0x48 is clear, call the wrapped clock's (at +0x20) slot
     0x98; return that result plus the offset at +0x40 (0 when the
     flag is set)."""
-    base = 0 if flag_set else wrapped_now
+    # movzbl 0x48(%rdi),%edx / test %dl,%dl: only the low byte of
+    # the +0x48 flag decides (a bool still works).
+    base = 0 if flag_set & 0xFF else wrapped_now
     return (base + offset) & MASK64
 
 
