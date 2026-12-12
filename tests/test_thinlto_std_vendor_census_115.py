@@ -43,10 +43,13 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 204)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 263)
         bound = {}
         for name in (
             'tokio-worker-link',
+            'parking-lot-link',
+            'percent-parking-link',
+            'demangle-layout-link',
             'p256-keccak-sha2-link',
             'k256-link',
             'rawvec-layout-link',
@@ -76,8 +79,27 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         self.assertEqual(pad['start'], '0x1686bd0')
         self.assertNotIn('node115-thinlto-1686bd0', bound)
         bound['node115-thinlto-1686bd0'] = pad['linked_sha256']
+        # The sysroot replay also covers four functions already placed above.
+        neighbors = PACKET.parent / 'RE-002-node115-thin-sysroot-neighbor-link' / 'linked-comparison.json'
+        repeated = set()
+        for match in json.loads(neighbors.read_bytes())['records']:
+            uid = match['id']
+            if uid in bound:
+                self.assertEqual(bound[uid], match['sha256'])
+                repeated.add(uid)
+            bound[uid] = match['sha256']
+        self.assertEqual(repeated, {'node115-thinlto-' + suffix for suffix in (
+            '1686bd0', '1772ce9', '1772d0f', '5ca6f00')})
+        helpers = PACKET.parent / 'RE-002-node115-serde-json-helper-link' / 'linked-comparison.json'
+        direct = [m for m in json.loads(helpers.read_bytes())['records']
+                  if all(f['basis'] == 'direct' for f in m['fields'])]
+        self.assertEqual((len(direct), sum(m['length'] for m in direct)), (16, 2167))
+        for match in direct:
+            self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
+            self.assertNotIn(match['id'], bound)
+            bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 193)
+        self.assertEqual(len(placed), 252)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
