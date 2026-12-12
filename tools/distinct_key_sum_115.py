@@ -26,8 +26,11 @@ State shapes (all plain dicts, no binary layout):
 Model-side notes (not binary behavior, stated explicitly): the binary
 has no null checks and would fault on a dangling pointer; a missing
 node, entry object, or field raises KeyError, mirroring a fault. A
-key or field value outside the unsigned 64-bit range raises
-ValueError, mirroring that the binary fields are exactly that wide.
+key or field value is read at unsigned 64-bit width, mirroring
+that the binary fields are exactly that wide: bits above bit 63 are
+not in the object, so a key of 2**64 is the stored key 0 and a
+field10 of -1 is the stored qword 2**64 - 1. A non-integer (float,
+bool, str) key or field still raises ValueError.
 A chain that never returns to head loops forever in the binary; the
 model raises ValueError instead, as a model-only guard. The local
 set's insert helper 0x5f90bb0 is modelled only as insert-if-absent:
@@ -40,10 +43,12 @@ LEAF_ADDEND = 62
 
 
 def _u64(value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= MASK64:
-        raise ValueError("field value %r is outside unsigned 64-bit range" % (value,))
-    return value
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("field value %r is not an integer qword" % (value,))
+    # The key at F + 0x0 and the field at F + 0x10 are qwords: read
+    # them at 64-bit width instead of rejecting a representation
+    # whose bits above bit 63 the binary never sees.
+    return value & MASK64
 
 
 def value_of(obj):

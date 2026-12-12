@@ -99,6 +99,118 @@ def test_negative_total_raises():
         raise AssertionError("negative total did not raise")
 
 
+def test_short_second_array_raises_before_any_prepare():
+    # field 10 plus one second-array element is total 11, which
+    # needs three second-array elements; only one is supplied, so
+    # nothing may be zeroed, prepared or counted.
+    first = [make_element("f%d" % i) for i in range(8)]
+    second = [make_element("s0")]
+    holder = make_holder()
+    seen = []
+    try:
+        element_prepare(holder,
+                        {"field_0x00": 10, "first": first,
+                         "second": second},
+                        lambda e: seen.append(e["name"]))
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("short second array did not raise")
+    assert seen == []
+    assert holder == {"counter": 0, "ready": 0}
+    assert not any("zeroed_0xa88" in e for e in first + second)
+
+
+def test_short_first_array_raises_before_any_prepare():
+    elements = [make_element("only")]
+    holder = make_holder()
+    seen = []
+    try:
+        element_prepare(holder,
+                        {"field_0x00": 2, "first": elements,
+                         "second": []},
+                        lambda e: seen.append(e["name"]))
+    except IndexError:
+        pass
+    else:
+        raise AssertionError("short first array did not raise")
+    assert seen == [] and holder == {"counter": 0, "ready": 0}
+    assert "zeroed_0xa88" not in elements[0]
+
+
+def test_callback_replaces_arrays_but_count_stays_fixed():
+    original = [make_element(str(i)) for i in range(8)]
+    replacement = [make_element("new%d" % i) for i in range(8)]
+    other = [make_element("tail"), make_element("extra")]
+    collection = {"field_0x00": 8, "first": original, "second": [make_element("old")]}
+    seen = []
+
+    def prepare(element):
+        seen.append(element["name"])
+        if len(seen) == 1:
+            collection.update(field_0x00=0, first=replacement)
+        if len(seen) == 8:
+            collection["second"] = other
+
+    holder = make_holder()
+    element_prepare(holder, collection, prepare)
+    assert seen == ["0"] + ["new%d" % i for i in range(1, 8)] + ["tail"]
+    assert "zeroed_0xa88" not in original[1] and "zeroed_0xa88" not in other[1]
+    assert holder == {"counter": 9, "ready": 1}
+
+
+def test_unwind_after_zero_store_skips_increment_and_ready():
+    elements = [make_element(i) for i in range(3)]
+    guard = []
+    error = RuntimeError("prepare failed")
+    holder = {"counter": 0xffffffff, "ready": 7}
+
+    def prepare(element):
+        assert element["zeroed_0xa88"] and guard == [("acquire", 9)]
+        if element["name"] == 1:
+            raise error
+
+    try:
+        element_prepare(holder, {"field_0x00": 3, "first": elements, "second": []},
+                        prepare, guard_log=guard)
+    except RuntimeError as raised:
+        assert raised is error
+    else:
+        raise AssertionError("the original exception must propagate")
+    assert guard == [("acquire", 9), ("release",)]
+    assert holder == {"counter": 0, "ready": 7}
+    assert "zeroed_0xa88" not in elements[2]
+
+
+def test_zero_total_does_not_read_counter_or_first_array():
+    holder = {}
+    guard = []
+    result = element_prepare(holder, {"field_0x00": 1 << 64, "second": []},
+                             None, guard_log=guard)
+    assert result is guard and guard == [("acquire", 9), ("release",)]
+    assert holder == {"ready": 1}
+
+
+def test_element_cleanup_table():
+    from freeze_snapshot_115 import TARGET, SHA256, read_va
+    from hashlib import sha256
+    from struct import unpack_from
+
+    data = TARGET.read_bytes()
+    assert sha256(data).hexdigest() == SHA256
+    # PC-relative initial location and LSDA references in the two FDEs.
+    for fde, start, size, table in ((0x13ecdac, 0x5f13310, 202, 0x414caa),
+                                    (0x13ecdf4, 0x5f132e6, 37, 0x414cb7)):
+        frame = read_va(data, fde, 21)
+        pc, extent, augmentation, target = unpack_from("<iIBi", frame, 8)
+        assert (fde + 8 + pc, extent, augmentation) == (start, size, 4)
+        assert fde + 17 + target == table
+    # Exception table with ULEB128 offsets relative to 0x5f13310.
+    # Acquire has no landing pad. The prepare call at +0x6c uses +0xbe.
+    assert read_va(data, 0x414caa, 13) == bytes.fromhex("ffff0109 33050000 6c05be0100")
+    assert read_va(data, 0x414cb7, 8) == bytes.fromhex("ffff0104 1b050000")
+
+
 def test_count_formula():
     assert count_total({"field_0x00": 8, "first": [], "second": [1, 2]}) == 10
     assert count_total({"field_0x00": 0, "first": [], "second": []}) == 0
