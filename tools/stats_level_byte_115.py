@@ -66,9 +66,14 @@ def _level_byte(level):
     return level & 0xFF
 
 
+def _dword(value):
+    """An id/code as the binary reads it: one dword (%esi/%ebx/cmpl)."""
+    return value & 0xFFFFFFFF
+
+
 def record_tick_allowed(level, ticker_id):
     """recordTick slot 0xb0 (0x606fba0): level != 0 and id <= 0xb1."""
-    return _level_byte(level) != 0 and 0 <= ticker_id <= TICKER_ID_MAX
+    return _level_byte(level) != 0 and _dword(ticker_id) <= TICKER_ID_MAX
 
 
 def record_hist_allowed(level):
@@ -89,7 +94,7 @@ def timed_lock_allowed(stats_present, clock_present, level, code):
     """
     return (stats_present and clock_present
             and _level_byte(level) > GATE_TIMED_LEVEL
-            and code == GATE_TIMED_CODE)
+            and _dword(code) == GATE_TIMED_CODE)
 
 
 class Statistics:
@@ -115,6 +120,7 @@ class Statistics:
         return self.level
 
     def record_tick(self, ticker_id, count=1):
+        ticker_id = _dword(ticker_id)
         if not record_tick_allowed(self.level, ticker_id):
             return False
         self.ticks[ticker_id] = self.ticks.get(ticker_id, 0) + count
@@ -123,6 +129,7 @@ class Statistics:
         return True
 
     def record_hist(self, hist_id, value):
+        hist_id = _dword(hist_id)
         if not record_hist_allowed(self.level):
             return False
         self.hists.setdefault(hist_id, []).append(value)
