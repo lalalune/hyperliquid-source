@@ -158,6 +158,17 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'digest mismatch'):
             self.run_all()
 
+    def test_no_manifests_rejected(self):
+        with self.assertRaisesRegex(ValueError, 'No evidence-packet manifests'):
+            self.run_all()
+
+    def test_dot_slash_duplicate_entry_rejected(self):
+        room = self.packet()
+        row = self.entry(room, 'a.txt')
+        self.manifest(room, row + row.replace('  a.txt', '  ./a.txt'))
+        with self.assertRaisesRegex(ValueError, 'Duplicate manifest entry'):
+            self.run_all()
+
     def test_missing_packet_tree_rejected(self):
         (self.root / 'research/work-items').rmdir()
         with self.assertRaisesRegex(ValueError, 'Missing packet tree'):
