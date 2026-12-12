@@ -77,11 +77,19 @@ def test_partial_span():
     check("negative span ignores unread keys", bisect_leaf([1 << 64], 5, byte_span=(1 << 64) - 16), 0)
 
 
+def test_native_width():
+    # Target/key are qwords: bits above bit 63 are not read.
+    check("target 2**64 is target 0", bisect_leaf([10], 1 << 64), 0)
+    check("key 2**64 is key 0", bisect_leaf([1 << 64], 5), 1)
+    check("key -1 is the max qword", bisect_leaf([-1], 5), 0)
+    check("target -1 is the max qword", bisect_leaf([10], -1), 1)
+
+
 def test_guards():
-    expect_error("target out of range",
-                 lambda: bisect_leaf([10], 1 << 64))
-    expect_error("key out of range",
-                 lambda: bisect_leaf([1 << 64], 5))
+    expect_error("target not an integer",
+                 lambda: bisect_leaf([10], True))
+    expect_error("key not an integer",
+                 lambda: bisect_leaf([1.0], 5))
     # Span claims 3 records but only 1 is supplied; the loop's second
     # probe would read past the supplied records.
     expect_error("mid past supplied records",
@@ -116,6 +124,7 @@ def main():
     test_middle_and_edges()
     test_unsigned_order()
     test_partial_span()
+    test_native_width()
     test_guards()
     test_packet_records()
     print("ALL MODEL TESTS PASSED")
