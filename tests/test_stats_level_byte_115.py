@@ -234,6 +234,29 @@ class TestTimedHelpers(unittest.TestCase):
         self.assertEqual(m.split_microseconds(123456789),
                          (123, 456789))
 
+    def test_split_microseconds_reads_qword_width(self):
+        # 0x60d55f0: movabs $0x431bde82d7b634db,%rax (60d560a),
+        # mul %rsi (60d5614), shr $0x12,%rdx (60d5617),
+        # imul $0xf4240,%rdx,%rdx (60d561f), sub %rdx,%rsi (60d5626).
+        # %rsi is a qword, so the microsecond count wraps at 64 bits
+        # before the split in both the plain and magic models.
+        self.assertEqual(m.split_microseconds(2**64 + 1500000),
+                         (1, 500000))
+        self.assertEqual(m.split_microseconds_magic(2**64 + 1500000),
+                         (1, 500000))
+        self.assertEqual(m.split_microseconds(2 * 2**64 + 999999),
+                         (0, 999999))
+        self.assertEqual(m.split_microseconds(-1),
+                         (18446744073709, 551615))
+        self.assertEqual(m.split_microseconds_magic(-1),
+                         (18446744073709, 551615))
+        self.assertEqual(m.split_microseconds(2**64 - 1),
+                         (18446744073709, 551615))
+        # In-range values are unchanged.
+        self.assertEqual(m.split_microseconds(1500000), (1, 500000))
+        self.assertEqual(m.split_microseconds_magic(1500000),
+                         (1, 500000))
+
     def test_split_magic_matches_plain(self):
         rng = random.Random(20261107)
         for _ in range(200):
