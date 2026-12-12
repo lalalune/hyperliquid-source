@@ -86,24 +86,31 @@ def test_missing_field_guards():
 
 
 def test_fields_read_at_native_width():
-    # Getter A movslq sign-extends the low dword: the raw dword
-    # 0xffffffff is -1 and bits above the dword do not participate.
+    # Getter A's movslq reads the raw dword: 0xffffffff is -1, and
+    # 0x80000000 is the signed minimum; bits above the dword are not
+    # part of the field.
     for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
-                          ((1 << 32) + 7, 7)):
+                          ((1 << 32) + 7, 7), (-0x80000001, 0x7fffffff)):
         outer = _outer()
         outer["field788"]["field30"]["fieldb30"] = raw
         out = [None]
         assert getter_a(outer, out) == 1
         assert out[0] == expected
-    # Getters B-F load one qword, wrapping modulo 2**64.
-    outer = _outer()
-    outer["field788"]["field30"]["field1008"] = (1 << 64) + 5
-    outer["field788"]["field928"] = -1
-    out_b, out_f = [None], [None]
-    assert getter_b(outer, out_b) == 1
-    assert out_b[0] == 5
-    assert getter_f(outer, out_f) == 1
-    assert out_f[0] == (1 << 64) - 1
+    # Each qword load must retain bit 32 and discard bit 64.
+    for raw, expected in (((1 << 64) + 5, 5), (-1, (1 << 64) - 1),
+                          (1 << 32, 1 << 32)):
+        for getter, path, key in ((getter_b, "field30", "field1008"),
+                                  (getter_c, "field8e8", "fieldcd0"),
+                                  (getter_d, "field8e8", "fielda70"),
+                                  (getter_e, "field8e8", "fielda78"),
+                                  (getter_f, None, "field928")):
+            outer = _outer()
+            member = outer["field788"]
+            fields = member if path is None else member[path]
+            fields[key] = raw
+            out = [None]
+            assert getter(outer, out) == 1
+            assert out[0] == expected
 
 
 def test_packet_checks():

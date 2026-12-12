@@ -87,10 +87,12 @@ def test_missing_field_guards():
 
 
 def test_fields_read_at_dword_width():
-    # The leaf dword is cltq-sign-extended: raw 0xffffffff is -1
-    # and bits above the dword do not participate.
+    # The two leaves read different dwords. Check their signed model
+    # results and the values each getter stores after cltq.
     for raw, expected in ((0xFFFFFFFF, -1), (0x80000000, -2147483648),
-                          ((1 << 32) + 7, 7)):
+                          ((1 << 32) + 7, 7), (-0x80000001, 0x7fffffff)):
+        assert leaf_a({"field8": {"field10": raw, "field28": 0}}) == expected
+        assert leaf_b({"field8": {"field10": 0, "field28": raw}}) == expected
         out_a, out_b = [None], [None]
         assert getter_a(outer_for(raw, 0), out_a) == 1
         assert out_a[0] == expected
