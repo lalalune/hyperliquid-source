@@ -1,0 +1,20 @@
+CARGO_BUILD_JOBS=2 python3 -B research/work-items/RE-002-node115-btree-removal-layouts/rebuild.py work/map-edges/clean2
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 55.48s
+163 candidate FDEs, 90 disjoint witnesses, 64 shared bindings
+raw 55 FDEs 63227 bytes 63227 equal
+masked 19 FDEs 53452 bytes 53339 equal
+finite only 8064 bytes, 1363 operand controls
+Compiler archives and comparison reproduced
+python3 -B -m pytest -q --tb=short tests/test_first_party_byte_census_115.py -k btree_removal
+.                                                                        [100%]
+1 passed, 9 deselected in 0.44s
+8091a485cb3346986f4f7f1d86ed38ebbd04560d9231f074891e414546b1d10a  comparison.json
+9d70d2d7ea46222074840a36f06d59c5bca2745854741b7e6ded1be1450f2099  unlinked.bin
+b1f07eac28c53c4563121018bface4e2ef5a64a3d94a2d265b46ea41174da88a  placed.bin
+bddefb04fbea504f16c78bf05f46c0c858a575c6c8e0d95d05366a54e7ee0f96  finite-code.bin

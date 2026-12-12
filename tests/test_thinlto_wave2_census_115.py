@@ -37,7 +37,7 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-w2-thinlto-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (869, 583475))
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 246)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 247)
         bound = {}
         for name in (
             'tokio-worker-link',
@@ -82,7 +82,7 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
             self.assertNotEqual(row['prior_candidate']['source']['body_sha256'], bound[row['id']])
-        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 30)
+        self.assertEqual(sum(r['raw_equal'] for r in rows if r['id'] not in bound), 31)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual(
             {r.get('dependency') for r in rows},
