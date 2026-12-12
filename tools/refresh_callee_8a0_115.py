@@ -78,7 +78,9 @@ def budget(flag, gap):
     and an entry gap (counter_hi - counter_lo), or None for the
     gap when counter_lo >= counter_hi (allowed is then the cap).
     """
-    if flag == 0:
+    # cmp $0x1,%sil at 0x5eef8d2/0x5eef8ee: only the low byte
+    # participates, so 0x100 is the slow (sil == 0) regime.
+    if flag & 0xFF == 0:
         per_unit, cap = SLOW_PER_UNIT_NS, SLOW_CAP_NS
     else:
         per_unit, cap = FAST_PER_UNIT_NS, FAST_CAP_NS
@@ -195,5 +197,7 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
 
 def caller_flag(caller_flag_value):
     """Both new callers pass the inverted low bit of their own
-    flag argument to the refresh routine."""
-    return caller_flag_value ^ 1
+    flag argument to the refresh routine: xor $0x1,%edx then
+    movzbl %dl,%esi (0x5ef03c4/0x5ef03d2, 0x5ef9554/0x5ef9562),
+    so only the low byte of the inverted value is passed."""
+    return (caller_flag_value ^ 1) & 0xFF

@@ -61,6 +61,16 @@ def test_budget_fast():
     check("nonzero flag is fast", per_unit2 == 10)
 
 
+def test_flag_read_at_native_byte_width():
+    # cmp $0x1,%sil: 0x100 has a zero low byte -> slow regime;
+    # 0x101 has low byte 1 -> fast regime.
+    check("flag 0x100 is slow", budget(0x100, 100) == (500, 180000000, 50000))
+    check("flag 0x101 is fast", budget(0x101, 100) == (10, 10000000, 1000))
+    # xor $0x1,%edx + movzbl %dl,%esi at the callers.
+    check("caller flag 0x101 passes 0", caller_flag(0x101) == 0)
+    check("caller flag 0x100 passes 1", caller_flag(0x100) == 1)
+
+
 def test_progress_boundary():
     check("delta below allowed progresses", is_progress(199, 200))
     check("delta zero progresses", is_progress(0, 200))
