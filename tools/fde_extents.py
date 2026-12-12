@@ -192,7 +192,15 @@ def fde_extents(data):
         raise ValueError('.eh_frame_hdr eh_frame_ptr does not name .eh_frame')
     # SHT_NOBITS sections have no file contents, so an executable one cannot
     # back FDE extents or gap byte classification (cf. elf_index.unwind_index).
-    executable = [s for s in secs if s['type'] != 8 and s['flags'] & 4 and s['size']]
+    # Loaded code only, as in elf_index.unwind_index: a non-alloc
+    # executable section is not a coverage denominator. The summary and
+    # the per-section sweep are keyed by name, so a duplicate executable
+    # section name would merge two sections' coverage and edges; refuse
+    # the ambiguity instead of reporting merged numbers.
+    executable = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['flags'] & 4 and s['size']]
+    for name in {s['name'] for s in executable}:
+        if sum(s['name'] == name for s in executable) > 1:
+            raise ValueError(f'Duplicate executable section: {name}')
     except_tables = [s for s in secs if s['name'] == '.gcc_except_table']
     if len(except_tables) > 1:
         raise ValueError('Duplicate section: .gcc_except_table')
