@@ -1,0 +1,296 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "locks": {
+    "RE-002-node115-thinlto-std-vendor-census/sv2/Cargo.lock": "cc32fa6f79c41c83cb177e2794d2faea7c64c2170b718123bc924089fc34eadc",
+    "RE-002-node115-vendor-census/gcc-revm4003/Cargo.lock": "c1ec0486936c81f89d5c18bd8136f4f06eaac644534e804ab8e5e2894048f368"
+  },
+  "crypto": {
+    "size": 24,
+    "address": 105898968,
+    "got": 105825112,
+    "methods": [],
+    "source_sha256": "4d5206539fdafc08bb30542affbb525baa62c1dd36641c4fb22ff9d09d189718"
+  },
+  "bytes_table": {
+    "address": 105647344,
+    "methods": [
+      96714304,
+      23182880,
+      23182720,
+      96714336,
+      96714288
+    ]
+  },
+  "core_strings": {
+    "address": 4646850,
+    "size": 140,
+    "sha256": "82479ff786773600a59af7405157f586b94be2a0acaff7fd7044ed0659758de7",
+    "segments": 11
+  },
+  "variant_names": {
+    "address": 9708628,
+    "size": 47,
+    "sha256": "7aa482568341ecdb58767c66faea9839bf7e6839ec3c33ac040c774ef0344315",
+    "segments": 4
+  },
+  "branches": [
+    96396851,
+    96396977,
+    96396876,
+    96396901
+  ],
+  "pad_methods": [
+    {
+      "name": "_RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write9write_str",
+      "candidates": 1,
+      "pointer": 23620560
+    },
+    {
+      "name": "_RNvXs0_NtNtCsgEmfK2I1SDS_4core3fmt8buildersNtB5_10PadAdapterNtB7_5Write10write_char",
+      "candidates": 1,
+      "pointer": 23620464
+    },
+    {
+      "name": "_RNvYNtNtNtCsgEmfK2I1SDS_4core3fmt8builders10PadAdapterNtB6_5Write9write_fmtB8_",
+      "candidates": 83,
+      "pointer": 23636496
+    }
+  ],
+  "adapter": {
+    "name": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hfb49dc52519e98b5E",
+    "pattern_candidates": 101,
+    "callee": "_RNvXs6_NtNtCsjrHSEGnQ3l9_3std2io5errorNtNtB5_14repr_bitpacked4ReprNtNtCsgEmfK2I1SDS_4core3fmt5Debug3fmt",
+    "target_address": 97156768,
+    "got": 105781368,
+    "linked_candidates": [
+      22983760,
+      23238272,
+      38434864,
+      48698448,
+      48841216,
+      74305424,
+      90268064,
+      96699776
+    ]
+  },
+  "records": [
+    {
+      "id": "node115-w2-thinlto-5bee620",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.02.rcgu.o.rcgu.o",
+      "symbol": "_ZN77_$LT$ark_serialize..error..SerializationError$u20$as$u20$core..fmt..Debug$GT$3fmt17hab194dc196094520E",
+      "offset": 0,
+      "length": 391,
+      "sha256": "acbb0fd19aa246aa6775508c20569eb449f6d12e34ae9cb1f69bfb1cd2ef5092",
+      "unlinked_sha256": "9fae5184b785085473cfda31083e4b87096c79617f2b8647c90d5e1b0f6d0d13",
+      "before_raw_equal_bytes": 350,
+      "control_mismatches": 28,
+      "initial_mismatches": 23,
+      "fields": [
+        {
+          "offset": 6,
+          "kind": 2,
+          "name": "variant jump table",
+          "addend": -4,
+          "destination": 9708448,
+          "candidates": 1,
+          "initial_destination": 9708448,
+          "control_destination": 9708456
+        },
+        {
+          "offset": 33,
+          "kind": 2,
+          "name": "b'NotEnoughSpace'",
+          "addend": -4,
+          "destination": 9708628,
+          "candidates": 1,
+          "initial_destination": 9708628,
+          "control_destination": 9708636
+        },
+        {
+          "offset": 58,
+          "kind": 2,
+          "name": "b'UnexpectedFlags'",
+          "addend": -4,
+          "destination": 9708653,
+          "candidates": 1,
+          "initial_destination": 9708653,
+          "control_destination": 9708661
+        },
+        {
+          "offset": 108,
+          "kind": 2,
+          "name": "b'IoError'",
+          "addend": -4,
+          "destination": 9708668,
+          "candidates": 5,
+          "initial_destination": 4606737,
+          "control_destination": 4606737
+        },
+        {
+          "offset": 159,
+          "kind": 2,
+          "name": "b'InvalidData'",
+          "addend": -4,
+          "destination": 9708642,
+          "candidates": 10,
+          "initial_destination": 4522512,
+          "control_destination": 4522512
+        },
+        {
+          "offset": 180,
+          "kind": 2,
+          "name": "b'('",
+          "addend": -4,
+          "destination": 4646852,
+          "candidates": 27827,
+          "initial_destination": 4392118,
+          "control_destination": 4392118
+        },
+        {
+          "offset": 208,
+          "kind": 4,
+          "name": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hfb49dc52519e98b5E",
+          "addend": -4,
+          "destination": 96699776,
+          "candidates": 8,
+          "initial_destination": 96318864,
+          "control_destination": 96318864
+        },
+        {
+          "offset": 235,
+          "kind": 2,
+          "name": "b'(\\n'",
+          "addend": -4,
+          "destination": 4646853,
+          "candidates": 27,
+          "initial_destination": 4646853,
+          "control_destination": 4646861
+        },
+        {
+          "offset": 301,
+          "kind": 2,
+          "name": "PadAdapter vtable",
+          "addend": -4,
+          "destination": 104888568,
+          "candidates": 1,
+          "initial_destination": 104888568,
+          "control_destination": 104888576
+        },
+        {
+          "offset": 321,
+          "kind": 4,
+          "name": "_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hfb49dc52519e98b5E",
+          "addend": -4,
+          "destination": 96699776,
+          "candidates": 8,
+          "initial_destination": 96318864,
+          "control_destination": 96318864
+        },
+        {
+          "offset": 346,
+          "kind": 2,
+          "name": "b',\\n'",
+          "addend": -4,
+          "destination": 4646850,
+          "candidates": 63,
+          "initial_destination": 4571636,
+          "control_destination": 4571636
+        },
+        {
+          "offset": 369,
+          "kind": 2,
+          "name": "b')'",
+          "addend": -4,
+          "destination": 4646989,
+          "candidates": 26567,
+          "initial_destination": 4393008,
+          "control_destination": 4393008
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-5c3afb0",
+      "member": "revm_precompile-bb3586c2b5307086.revm_precompile.35ffdb51bb20117f-cgu.15.rcgu.o",
+      "symbol": "_ZN15revm_precompile20kzg_point_evaluation3run17h688ad71d3c6dec8aE",
+      "offset": 391,
+      "length": 410,
+      "sha256": "5226024f9fd6d4d07b218801f445fd205768179f3fa13e473c54bf1e861220fb",
+      "unlinked_sha256": "04265c8fe0c87b98bb77e58cd4846d0473168b1d449365c22b6d5fc29d169369",
+      "before_raw_equal_bytes": 386,
+      "control_mismatches": 8,
+      "initial_mismatches": 2,
+      "fields": [
+        {
+          "offset": 62,
+          "kind": 9,
+          "name": "_ZN15revm_precompile9interface6CRYPTO17hea8f4aac76d45223E",
+          "addend": -4,
+          "destination": 105825112,
+          "candidates": 1,
+          "initial_destination": 105825112,
+          "control_destination": 105825120
+        },
+        {
+          "offset": 268,
+          "kind": 2,
+          "name": "static bytes vtable",
+          "addend": -4,
+          "destination": 105647344,
+          "candidates": 5,
+          "initial_destination": 105644432,
+          "control_destination": 105644432
+        },
+        {
+          "offset": 282,
+          "kind": 2,
+          "name": "41981f51e7e4a8de5119bc6afc7d952fb922c3b360d3ff31f1dc1eb566f23586",
+          "addend": -4,
+          "destination": 9715179,
+          "candidates": 1,
+          "initial_destination": 9715179,
+          "control_destination": 9715187
+        },
+        {
+          "offset": 365,
+          "kind": 9,
+          "name": "_ZN15revm_precompile9interface6CRYPTO17hea8f4aac76d45223E",
+          "addend": -4,
+          "destination": 105825112,
+          "candidates": 1,
+          "initial_destination": 105825112,
+          "control_destination": 105825120
+        },
+        {
+          "offset": 370,
+          "kind": 4,
+          "name": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17hd20b711273fa5050E",
+          "addend": -4,
+          "destination": 96395987,
+          "candidates": 1,
+          "initial_destination": 96395987,
+          "control_destination": 96395995
+        },
+        {
+          "offset": 382,
+          "kind": 9,
+          "name": "_ZN15revm_precompile9interface6CRYPTO17hea8f4aac76d45223E",
+          "addend": -4,
+          "destination": 105825112,
+          "candidates": 1,
+          "initial_destination": 105825112,
+          "control_destination": 105825120
+        },
+        {
+          "offset": 394,
+          "kind": 4,
+          "name": "_ZN3std4sync9once_lock17OnceLock$LT$T$GT$10initialize17hd20b711273fa5050E",
+          "addend": -4,
+          "destination": 96395987,
+          "candidates": 1,
+          "initial_destination": 96395987,
+          "control_destination": 96395995
+        }
+      ]
+    }
+  ]
+}
