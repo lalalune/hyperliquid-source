@@ -95,6 +95,25 @@ fn f64_to_decimal_matches_0x5c43c60_and_0x43099f0() {
 }
 
 #[test]
+fn f64_to_decimal_clamp_rounds_half_up_at_scale_28() {
+    // 5e-29 is half of the smallest scale-28 unit; the clamp's round-half-up
+    // rule (remainder > 4) must yield one unit, not underflow to zero.
+    let half_unit = decimal_from_f64(5e-29).unwrap();
+    assert!(!half_unit.negative);
+    assert_eq!(half_unit.scale, 28);
+    assert_eq!(half_unit.mantissa, 1);
+
+    let above = decimal_from_f64(9e-29).unwrap();
+    assert_eq!(above.scale, 28);
+    assert_eq!(above.mantissa, 1);
+
+    // Below half a unit the value still underflows to zero.
+    let below = decimal_from_f64(4e-29).unwrap();
+    assert_eq!(below.mantissa, 0);
+    assert_eq!(decimal_from_f64(1e-30).unwrap().mantissa, 0);
+}
+
+#[test]
 fn nonce_ring_enforces_precedence_bounds_pending_eviction_and_19_expanded_addresses() {
     // Unix epoch 1970-01-01 00:00:00 -> 0 ms.
     assert_eq!(clock_to_unix_millis(1970, 1, 0, 0), 0);
