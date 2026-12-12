@@ -94,8 +94,14 @@ class FoldedProductUpdateTests(unittest.TestCase):
         block = (1 << 63).to_bytes(8, 'little') + bytes(12)
         self.assertEqual(bind.model((0, 0, 1), 1, 63, block)[2], (1 << 62) + 1)
         self.assertEqual(bind.model((0, 0, 1), 1, 64, block)[2], (1 << 63) | 1)
+        # Native width: count is a byte (256 reads as 0), words/key
+        # are qwords (2**64 reads as 0, -1 as all-ones).
+        self.assertEqual(bind.model((0, 0, 0), 0, 256, block),
+                         bind.model((0, 0, 0), 0, 0, block))
+        self.assertEqual(bind.model((2**64, 0, 1), 2**64, 63, block),
+                         bind.model((0, 0, 1), 0, 63, block))
         with self.assertRaises(ValueError):
-            bind.model((0, 0, 0), 0, 256, block)
+            bind.model((0, 0, 0), 0, True, block)
         with self.assertRaises(ValueError):
             bind.model((0, 0, 0), 0, 1, block[:-1])
 

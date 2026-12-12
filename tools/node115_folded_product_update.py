@@ -113,9 +113,15 @@ def fold(a, b):
 def model(words, key, count, block):
     """Model the observed update; words are state +0,+8,+24 and key is *+16."""
     mask = (1 << 64) - 1
-    if (len(words) != 3 or len(block) != 20 or not 0 <= count <= 255 or
-            any(not 0 <= x <= mask for x in (*words, key))):
+    if len(words) != 3 or len(block) != 20:
         raise ValueError('invalid model input')
+    if any(type(x) is not int for x in (*words, key, count)):
+        raise ValueError('invalid model input')
+    # State words and key are qword reads; count is the byte shift
+    # count, so bits above the native width never participate.
+    words = tuple(x & mask for x in words)
+    key &= mask
+    count &= 0xFF
     lo, hi, acc = words
     x = int.from_bytes(block[:8], 'little')
     y = int.from_bytes(block[8:16], 'little')
