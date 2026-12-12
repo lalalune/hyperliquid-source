@@ -39,6 +39,19 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (511, 116064))
         self.assertTrue(all('dependency' not in r for r in rows))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
+        # The new diagnostics reuse the exact wave 4 object bytes before linking.
+        packet = PACKET.parent / 'RE-001-node115-violation-link'
+        report = json.loads((packet / 'comparison.json').read_bytes())
+        bound = {int(r['start'], 16): r for r in report['records']}
+        linked = [r for r in rows if r['start'] in bound]
+        self.assertEqual((len(linked), sum(r['bytes'] for r in linked)), (16, 3312))
+        for row in linked:
+            match = bound[row['start']]
+            self.assertTrue(row['raw_equal'])
+            self.assertIsNone(row['relocations'])
+            self.assertEqual(row['source']['body_sha256'], match['linked_sha256'])
+            self.assertEqual(row['prior_candidate']['source']['body_sha256'], match['source_sha256'])
+            self.assertTrue(match['wrong_mismatches'])
         other = [(r['start'], r['end']) for r in cov['windows'] if not r['id'].startswith('node115-fp-w4-')]
         for r in rows:
             for a, b in other:

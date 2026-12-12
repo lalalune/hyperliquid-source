@@ -1,0 +1,909 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "census_sha256": "5b2ec6bb0c153c0be89767b206958a0a217da71a18e18792f6ef63873936ac4b",
+    "bodies_sha256": "f3cce112fef1718f28f0ca6de350dc725bb73dab5dd015a83adae54af6c4d159"
+  },
+  "previous_sha256": "ed3290aa88beeabd42cc01e4b840d7cfd9c06886e3f477e3de92cabeb2b06ba3",
+  "candidates": {
+    "_ZN4core5slice4sort6shared5pivot11median3_rec17h": {
+      "48880672": "_ZN4core5slice4sort6shared5pivot11median3_rec17h4cd8b21418af7fc4E",
+      "48926432": "_ZN4core5slice4sort6shared5pivot11median3_rec17h04a3e471ad2c162cE",
+      "49085712": "_ZN4core5slice4sort6shared5pivot11median3_rec17h15cee182e6a7927cE",
+      "49086048": "_ZN4core5slice4sort6shared5pivot11median3_rec17hb46951692ac95004E",
+      "49086240": "_ZN4core5slice4sort6shared5pivot11median3_rec17h0bf4539b6617d94cE",
+      "49086448": "_ZN4core5slice4sort6shared5pivot11median3_rec17h46e6f13e9114912eE",
+      "49086656": "_ZN4core5slice4sort6shared5pivot11median3_rec17h15cee182e6a7927cE",
+      "49086992": "_ZN4core5slice4sort6shared5pivot11median3_rec17h3d28717ff7d092aaE"
+    },
+    "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h": {
+      "48928704": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hc243c624fb99a015E",
+      "49129056": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h84eb8c172750629fE",
+      "49130288": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h92fd6a67ec95e773E",
+      "49132048": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h5711454beaabd07bE",
+      "49135296": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h09138eaec7bb6cd6E",
+      "49136528": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h45f753012e5eda0bE",
+      "49137888": "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17h09138eaec7bb6cd6E"
+    }
+  },
+  "prior_reports": {
+    "RE-002-node115-core-sort-link/linked-comparison.json": "7eb872ae8d3f9ba271cfd33fcd747ddd02e1b99ac4dfc39320c91d5ce8da6afe",
+    "RE-002-node115-sort-reverse-link/linked-comparison.json": "699c0ed6ea106af21ce44a4e4443af048fc151647d97914fe4c481d0ee2f73a1",
+    "RE-002-node115-sort-reverse-link/finite-comparison.json": "1323ee68e051b259c36c5a2c52309ebcabf39ba4b997744a84063ab09fa7755a",
+    "RE-002-node115-sort-census-link/linked-comparison.json": "f613f5ad026549803de47dd4d764cc9a35e4daa8efa6626f6251faa05a915188",
+    "RE-002-node115-sort-census-link/finite-comparison.json": "0ba45791b972f36aeec29e3b18b92368abbf0ba30269df40c0efe9f9370bd426"
+  },
+  "reverse_drift": {
+    "49213712": {
+      "va": 49094784,
+      "length": 1889,
+      "sha256": "8b4c899fdb1f9b45f46f3f2989c4f477d999f9142ceab1c3b6bacb99054500ed",
+      "slot": 105810688,
+      "calls": [
+        49095181,
+        49096044,
+        49096146,
+        49096649
+      ]
+    }
+  },
+  "witnesses": {
+    "49215440": {
+      "length": 1466,
+      "sha256": "53452ffee90ca85b944947c955580d594743726798dd87a9d60e01743609eb8e",
+      "loads": [
+        [
+          49216859,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49216866,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49216884,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49216878,
+      "slice_index_fail": 49216900
+    },
+    "49216912": {
+      "length": 1289,
+      "sha256": "a67feffda774755cbc14d33712758a7d4158d7ce8bd5afacc00516d6bf2ea8e5",
+      "loads": [
+        [
+          49218154,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49218161,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49218179,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49218173,
+      "slice_index_fail": 49218195
+    },
+    "49218208": {
+      "length": 1710,
+      "sha256": "8ed9fbe469e754a7e25d72c50df1adab5b2f2ad3d1432b9d6ec0f76643fb23e7",
+      "loads": [
+        [
+          49219874,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49219881,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49219899,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49219893,
+      "slice_index_fail": 49219912
+    },
+    "49219920": {
+      "length": 1466,
+      "sha256": "42a3937d7758625aa8c2806edf97a699e39ba1ebc3bdea4fc3263bbd4c7cb4e3",
+      "loads": [
+        [
+          49221339,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49221346,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49221364,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49221358,
+      "slice_index_fail": 49221380
+    },
+    "49221392": {
+      "length": 1710,
+      "sha256": "a1c86c8b29ea7bd148594e5ee527159c64aa091a0200cc548cd7ade05e73f706",
+      "loads": [
+        [
+          49223058,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49223065,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49223083,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49223077,
+      "slice_index_fail": 49223096
+    },
+    "49223104": {
+      "length": 1466,
+      "sha256": "f6b4887bd6189ce35933beea8ea22f041aefeb24fa97f166a3d8fb52532e9918",
+      "loads": [
+        [
+          49224523,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49224530,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49224548,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49224542,
+      "slice_index_fail": 49224564
+    },
+    "49224576": {
+      "length": 1897,
+      "sha256": "3ad9d4205d151c22844576806c4130dcf306e5c1a0b01623a875fea89db4bedc",
+      "loads": [
+        [
+          49226429,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49226436,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49226454,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49226448,
+      "slice_index_fail": 49226467
+    },
+    "49226480": {
+      "length": 1710,
+      "sha256": "d8d669bdfef31a7ed40ae096caac3c8851646061880fe489803084a3a1fc6a6b",
+      "loads": [
+        [
+          49228146,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49228153,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49228171,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49228165,
+      "slice_index_fail": 49228184
+    },
+    "49228192": {
+      "length": 1710,
+      "sha256": "a5c17e64f607de3a2f4e4ea2182949cf8f9924cbb372e72a396027d59d87f196",
+      "loads": [
+        [
+          49229858,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49229865,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49229883,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49229877,
+      "slice_index_fail": 49229896
+    },
+    "49229904": {
+      "length": 1466,
+      "sha256": "a249b7a4fd06ff38e3ae3e5fb83e2f60f5483af095a04dd0daea8ca9d2e96ea2",
+      "loads": [
+        [
+          49231323,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0",
+          6563215
+        ],
+        [
+          49231330,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2",
+          105256064
+        ],
+        [
+          49231348,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3",
+          105256088
+        ]
+      ],
+      "panic_fmt": 49231342,
+      "slice_index_fail": 49231364
+    }
+  },
+  "payloads": {
+    ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0": {
+      "source": "61d12e221c2be7a446a73f069851730d105a8dd763ca04b22ca2c895c2a289c7",
+      "size": 9,
+      "candidates": [
+        4557673,
+        4607689,
+        4616191,
+        4625062,
+        4629471,
+        4631392,
+        4640979,
+        4642044,
+        4699300,
+        4699728,
+        4701452,
+        4704245,
+        4719360,
+        6222116,
+        6243092,
+        6299834,
+        6313273,
+        6351857,
+        6385337,
+        6441180,
+        6555794,
+        6563215,
+        8001039,
+        8164849,
+        8172392,
+        8204809,
+        8207519,
+        8255818,
+        8257524,
+        8262693,
+        9537628,
+        9611049,
+        9659066,
+        9694126,
+        9699491,
+        9708408,
+        9709025,
+        9716742,
+        9718108,
+        9728512,
+        9736843,
+        9747969,
+        9748025,
+        9748361
+      ]
+    },
+    ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2": {
+      "source": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/sort/stable/quicksort.rs:77:31",
+      "size": 24,
+      "candidates": [
+        104835216,
+        104887696,
+        104893568,
+        105250960,
+        105253448,
+        105256064,
+        105398480,
+        105468304,
+        105473280,
+        105503560,
+        105647776,
+        105656296,
+        105663784
+      ]
+    },
+    ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3": {
+      "source": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/sort/stable/quicksort.rs:71:23",
+      "size": 24,
+      "candidates": [
+        104835240,
+        104887720,
+        104893592,
+        105250984,
+        105253472,
+        105256088,
+        105398504,
+        105468328,
+        105473304,
+        105503584,
+        105647800,
+        105656320,
+        105663808
+      ]
+    }
+  },
+  "trials": [
+    [
+      [
+        48880672,
+        48928704
+      ],
+      "daaeb555143abf418bc23fc076b8833c0519eed7557c95b368f858399e7f524a"
+    ],
+    [
+      [
+        48880672,
+        49129056
+      ],
+      "9e29c16574ac8729250d24a49b20e8cc2398ae5065f1425053aaa9b9a398ca0f"
+    ],
+    [
+      [
+        48880672,
+        49130288
+      ],
+      "d8c0bfc4264edeb6b8e1a3602753646e41c61e288de1e57473c9a27076dff27a"
+    ],
+    [
+      [
+        48880672,
+        49132048
+      ],
+      "dd4eec6efd11063d5d1b63f60d394fbdd2ec8872fa2a2a84c59fcebf1332d04a"
+    ],
+    [
+      [
+        48880672,
+        49135296
+      ],
+      "aaf1e700dbe6857a839bac408ec3a592f86a57a3ee06242546cde3e9eaea5518"
+    ],
+    [
+      [
+        48880672,
+        49136528
+      ],
+      "037f05e02af3bd33c6a47883d0b42f3123fb15e5a0f6809659d847eec4987dcd"
+    ],
+    [
+      [
+        48880672,
+        49137888
+      ],
+      "9e646c70ac43607c8e3cba430c91d91b160dcbcd1570a458146fd87e5186024b"
+    ],
+    [
+      [
+        48926432,
+        48928704
+      ],
+      "15ca4cc85c32d05a70bcd9146632b66c6a97abe2b2d724ca0a9f7d2f0993807a"
+    ],
+    [
+      [
+        48926432,
+        49129056
+      ],
+      "922784cdfc4b4f46a4b7113b840cb467308e7cc9ec2c43197d0c2791f522e34c"
+    ],
+    [
+      [
+        48926432,
+        49130288
+      ],
+      "234153248fdb137845d5ac76b8c4cd9a4e1ea348f51255d1af2d2b6442cc089e"
+    ],
+    [
+      [
+        48926432,
+        49132048
+      ],
+      "779daebb47b7f260bbc0a72854b99a616ae4c3feb05c8d1f061754e42102bd2f"
+    ],
+    [
+      [
+        48926432,
+        49135296
+      ],
+      "b12ec0f8b5b3dcd0b9cd11cee92fe1826627db783efc7f1aaefa1a276d463b0d"
+    ],
+    [
+      [
+        48926432,
+        49136528
+      ],
+      "ab619db109756f4b14d9c6b58badc61f32b09cc2eae9c8e672a019063206fa28"
+    ],
+    [
+      [
+        48926432,
+        49137888
+      ],
+      "c9a8605f9535696a2dbfff021173f7ffbeac5144a82f3bcc1402edf9196b4aee"
+    ],
+    [
+      [
+        49085712,
+        48928704
+      ],
+      "002f802fea98cca32e8629ffed097ca7b41e425bf329ad3479cf1faf9e02a67d"
+    ],
+    [
+      [
+        49085712,
+        49129056
+      ],
+      "2064b21881af70a6c55d59dc484770fec4f0bfff2fc6b6701a6008864f775f35"
+    ],
+    [
+      [
+        49085712,
+        49130288
+      ],
+      "2ca090dfce1030dd2e4da44277a9f65604ca287ea3d3d604d072098fc750738f"
+    ],
+    [
+      [
+        49085712,
+        49132048
+      ],
+      "c069ead5a798c212e251347e7d913db0d9b5903d980f820d26384afcbcea5e9a"
+    ],
+    [
+      [
+        49085712,
+        49135296
+      ],
+      "ccf846f5bf4e0efcb6da520c9c91a76e0d7907efd22d97a508d23baf83ee4996"
+    ],
+    [
+      [
+        49085712,
+        49136528
+      ],
+      "d9d3d3d5e2424c4c7d7925faedd68290fb5137ffd65026f941d4b95b9b71f4bb"
+    ],
+    [
+      [
+        49085712,
+        49137888
+      ],
+      "9f4d8b2ada4e977917de419c50538261d6cddfa2d93d3ad372f5dd2ae099db69"
+    ],
+    [
+      [
+        49086048,
+        48928704
+      ],
+      "4d1b03bb2db32d741e9e5ebcd2e1281f32f3c39dd1327fb3829874fb064939dc"
+    ],
+    [
+      [
+        49086048,
+        49129056
+      ],
+      "2dc5608dbfedfe9713f000d488635220378e0d8231a7e7e6be863cb0a14f9ea0"
+    ],
+    [
+      [
+        49086048,
+        49130288
+      ],
+      "463a18fff10c66f7682d362ffb1a9bf57ceb89e7515f58aa2e987ecae166dcfd"
+    ],
+    [
+      [
+        49086048,
+        49132048
+      ],
+      "fce2dbec639b7a2ccd7d5bcff03ad4288f19a6680dfc4a1ba56d1214fabbf3b0"
+    ],
+    [
+      [
+        49086048,
+        49135296
+      ],
+      "533d293e9703f7f904b0fb6cb5927bbff99fea6a52bf78cec10ad4c91591724a"
+    ],
+    [
+      [
+        49086048,
+        49136528
+      ],
+      "f06da43f16508f0c5f442a6f491d34c7743b54a58e40bae4d5a275cc79fa4c58"
+    ],
+    [
+      [
+        49086048,
+        49137888
+      ],
+      "184907a890a5ec89816eff1e8ae736177281b3dc669fe1fb7755b6981808ed6e"
+    ],
+    [
+      [
+        49086240,
+        48928704
+      ],
+      "62354991b3e312d63a9168a63ed0538dfcc0bc9e17109ed0da79ba8b8989dd95"
+    ],
+    [
+      [
+        49086240,
+        49129056
+      ],
+      "121a465a96a5c2b63f81e05220849bac984419a291f22e054d5fb3fe2d930785"
+    ],
+    [
+      [
+        49086240,
+        49130288
+      ],
+      "dc3a96f26703d8d95b9c30eda89f68c9c8307d75a6d7df75fc08838c92a8ee50"
+    ],
+    [
+      [
+        49086240,
+        49132048
+      ],
+      "ac20050d789cabfa40284f9e0348a8e7d8171934ae0a47be81374080bd638a5a"
+    ],
+    [
+      [
+        49086240,
+        49135296
+      ],
+      "705db53e915af75a403443abada9443cf9b99756d7a78daeb247837973121f38"
+    ],
+    [
+      [
+        49086240,
+        49136528
+      ],
+      "cb5bd417d8529f89a3dbcbbce268db61fe4b8180b88eaf6194de55a6c4bf9bcb"
+    ],
+    [
+      [
+        49086240,
+        49137888
+      ],
+      "1758919363ebb4612346912febd82470b52415cc3ae3a91465c1dd891ad90113"
+    ],
+    [
+      [
+        49086448,
+        48928704
+      ],
+      "6f80452c9d05f78621bf0092d4182b2acb3cadfc7a37b4f523dd91849e400f06"
+    ],
+    [
+      [
+        49086448,
+        49129056
+      ],
+      "c3e4c22e0add5cbfcd1c7f5f1c7774db3f3c1b5c9a700e3a725dfd2ab9d77e77"
+    ],
+    [
+      [
+        49086448,
+        49130288
+      ],
+      "be65167d07ddcd976e2b8c3a5e8cc8ba6aa998f150577f30494a3f1b2dfa80ee"
+    ],
+    [
+      [
+        49086448,
+        49132048
+      ],
+      "97dce88787354057335da49d9668d0a39e95f74b3f893edfa3bca5dfe632aafe"
+    ],
+    [
+      [
+        49086448,
+        49135296
+      ],
+      "6acc11d7cbc54d79e2060d8742fbc88bdf4e431a4ec63b5fec81b1304cc8b2ea"
+    ],
+    [
+      [
+        49086448,
+        49136528
+      ],
+      "a92a76c3d16b371122bc7428a0bebfd0c912e775bb7cb6bc2c4e639661de1a7a"
+    ],
+    [
+      [
+        49086448,
+        49137888
+      ],
+      "ada1704a85c47ed252efb1fd0c6b67d5d781cca5509e5fa2b325b4cf44513c44"
+    ],
+    [
+      [
+        49086656,
+        48928704
+      ],
+      "1f2ca766d5a5507f4c29a9f7211b9055d288e3f9d5a6b35e23069d1b2209ee61"
+    ],
+    [
+      [
+        49086656,
+        49129056
+      ],
+      "9f2214c19e97ceec79697dba40a3764ef7ab98c69c367c08a9b317309ebbebcb"
+    ],
+    [
+      [
+        49086656,
+        49130288
+      ],
+      "9cdeffcdf08d8704ddbd4c8e71a7c0418b92c94d22c2e4ed8fade2249d35f939"
+    ],
+    [
+      [
+        49086656,
+        49132048
+      ],
+      "e4661f7d6e4f8cb991c454c4d2bde6fe931b131c5e5d4621019397a57263f2ba"
+    ],
+    [
+      [
+        49086656,
+        49135296
+      ],
+      "c4976151fdd0ad18da6e560ca8f1417aa99bc943c56ec1dea07054585241ab1b"
+    ],
+    [
+      [
+        49086656,
+        49136528
+      ],
+      "38b5e3d91e1c84baeada438eef5c7b9c1e66905f6ddde32e71b49a4cefed5451"
+    ],
+    [
+      [
+        49086656,
+        49137888
+      ],
+      "58f4a311dacfe9729f29dc3660ad7de702c28fa939d802db9b96792c8456dbb6"
+    ],
+    [
+      [
+        49086992,
+        48928704
+      ],
+      "1ed44ec5bffb76511998b4be951dce1538a6ac235105610db5bc4ec076f3d606"
+    ],
+    [
+      [
+        49086992,
+        49129056
+      ],
+      "ae3aa132ae9813d25d627cf4a9e726d808d8b4f15511427e35b2ff77407fb5e1"
+    ],
+    [
+      [
+        49086992,
+        49130288
+      ],
+      "7380fdac228a51c4e0837d17f8567733de458268892390b4f78d1041e1dc89a7"
+    ],
+    [
+      [
+        49086992,
+        49132048
+      ],
+      "ec97539e21b6585605a563804e22e3163a9756f4807043abcc6c6ff5596fddfe"
+    ],
+    [
+      [
+        49086992,
+        49135296
+      ],
+      "ca2c98f0f280184f6eaa9f9b510be0648da97da33d958f900c16cd2a118f3e6d"
+    ],
+    [
+      [
+        49086992,
+        49136528
+      ],
+      "f488b47ccd59a0ea3ad07f21608772d9622570f79dee2a569fdbcd1141104085"
+    ],
+    [
+      [
+        49086992,
+        49137888
+      ],
+      "222a70558b4133479fe01165f58eceab3aa711e4ec8745e37db4cacbb31ad23b"
+    ]
+  ],
+  "linked_sha256": "ae3aa132ae9813d25d627cf4a9e726d808d8b4f15511427e35b2ff77407fb5e1",
+  "bytes": 1719,
+  "records": [
+    {
+      "id": "node115-coll-w12-2eef110",
+      "source_symbol": "_ZN4core5slice4sort6stable9quicksort9quicksort17h4aeda41d857e0d1bE",
+      "dependency": "rust-core",
+      "fields": [
+        [
+          69,
+          4,
+          -4,
+          "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hb516646b2982e298E"
+        ],
+        [
+          93,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          311,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          370,
+          4,
+          -4,
+          "_ZN4core5slice4sort6shared5pivot11median3_rec17h99f0f2ac25b729ecE"
+        ],
+        [
+          476,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          625,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          774,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1047,
+          9,
+          -4,
+          "_ZN4core5slice4sort6stable9quicksort9quicksort17h4aeda41d857e0d1bE"
+        ],
+        [
+          1061,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          1201,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          1366,
+          9,
+          -4,
+          "memcpy"
+        ],
+        [
+          1591,
+          9,
+          -4,
+          "memcmp"
+        ],
+        [
+          1634,
+          4,
+          -4,
+          "_ZN4core5slice4sort6stable5drift4sort17h05a86bd56f7bf214E"
+        ],
+        [
+          1678,
+          2,
+          -4,
+          ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0"
+        ],
+        [
+          1685,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2"
+        ],
+        [
+          1696,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        ],
+        [
+          1703,
+          2,
+          -4,
+          ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3"
+        ],
+        [
+          1715,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail"
+        ]
+      ],
+      "bindings": {
+        "_ZN4core5slice4sort6stable9quicksort9quicksort17h4aeda41d857e0d1bE": 105810688,
+        ".rodata..Lanon.640c95f8f4ec9d252c5190543ff3587b.0": 6563215,
+        ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.2": 105256064,
+        ".data.rel.ro..Lanon.640c95f8f4ec9d252c5190543ff3587b.3": 105256088,
+        "_ZN4core5slice4sort6stable5drift4sort17h05a86bd56f7bf214E": 49094784,
+        "_ZN4core5slice4sort6shared5pivot11median3_rec17h99f0f2ac25b729ecE": 49086992,
+        "_ZN4core5slice4sort6shared9smallsort31small_sort_general_with_scratch17hb516646b2982e298E": 49129056
+      },
+      "source_sha256": "eec79582cc561265eca752358e3c94ba83be171fdc422ec8b336a73c8aab4e97",
+      "sha256": "ae3aa132ae9813d25d627cf4a9e726d808d8b4f15511427e35b2ff77407fb5e1",
+      "length": 1719,
+      "selected_pair": [
+        49086992,
+        49129056
+      ],
+      "wrong_pair": [
+        48880672,
+        48928704
+      ],
+      "before_raw_equal_bytes": 1648,
+      "wrong_binding_mismatches": 6,
+      "offset": 0
+    }
+  ],
+  "raw_equal_before": 1648
+}
