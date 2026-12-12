@@ -107,6 +107,14 @@ class ProcessIsolationTests(unittest.TestCase):
         self.assertIn('function assertion ran', result.stdout)
         self.assertIn('1 files attempted; 1 failed', result.stderr)
 
+    def test_plain_class_tests_are_collected_and_failures_propagate(self):
+        self.write('test_plain.py',
+                   "class Checks:\n    def test_x(self): assert False, 'plain class ran'\n")
+        result = self.invoke()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('plain class ran', result.stdout)
+        self.assertIn('1 files attempted; 1 failed', result.stderr)
+
     def test_uppercase_stem_test_files_are_not_silently_omitted(self):
         self.write('Test_upper.py', '''
             import unittest

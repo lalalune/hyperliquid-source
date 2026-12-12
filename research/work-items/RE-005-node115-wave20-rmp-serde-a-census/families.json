@@ -1,0 +1,2429 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source": "work/wave20/rmp-serde-a.json (1168 uncovered complete .text FDEs, heuristic attribution vendor:rmp-serde)",
+ "classification": "byte-pattern heuristic: deque_or_btree_collect_seq = `cmp qword [rdx],2` in first 40 bytes AND `mov edi,0x80` (Vec::with_capacity(128)); unknown_len_compound = `mov edi,0x80` only; other = rest",
+ "families": {
+  "other": {
+   "fdes": 769,
+   "bytes": 3573963,
+   "matched_fdes": 28,
+   "matched_bytes": 9612
+  },
+  "dqtree_map": {
+   "fdes": 249,
+   "bytes": 337562,
+   "matched_fdes": 117,
+   "matched_bytes": 106829
+  },
+  "unk_len_compound": {
+   "fdes": 150,
+   "bytes": 156386,
+   "matched_fdes": 18,
+   "matched_bytes": 14960
+  }
+ },
+ "deque_or_btree_collect_seq": [
+  {
+   "start": "0x2240620",
+   "size": 3962,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 16,
+   "matched": false
+  },
+  {
+   "start": "0x21fc220",
+   "size": 3888,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 16,
+   "matched": false
+  },
+  {
+   "start": "0x22330d0",
+   "size": 3526,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x225beb0",
+   "size": 3366,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2269110",
+   "size": 3348,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2236e50",
+   "size": 2904,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x223b660",
+   "size": 2839,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x220da70",
+   "size": 2599,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2214ec0",
+   "size": 2599,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x22086e0",
+   "size": 2575,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x223e5e0",
+   "size": 2575,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2203b00",
+   "size": 2413,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x222e780",
+   "size": 2316,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x220f5b0",
+   "size": 2271,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x21f7460",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2200e40",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x22019d0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x220b7f0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2216070",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 208,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2216e70",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x221c440",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 20,
+   "matched": false
+  },
+  {
+   "start": "0x221e1c0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 136,
+   "value_offset": 64,
+   "matched": false
+  },
+  {
+   "start": "0x221ed40",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22242b0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2227510",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 184,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x222ac10",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x222d060",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x222f910",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 104,
+   "value_offset": 64,
+   "matched": false
+  },
+  {
+   "start": "0x2231770",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2234950",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 168,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x223ae10",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x223c800",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x223d050",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 104,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x223fa90",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2243450",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 20,
+   "matched": false
+  },
+  {
+   "start": "0x224a8e0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x22503c0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2252540",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 104,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x22551f0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2258ef0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2261a70",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2266970",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 112,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22688c0",
+   "size": 2120,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22120d0",
+   "size": 2104,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 41,
+   "value_offset": 20,
+   "matched": false
+  },
+  {
+   "start": "0x222c4e0",
+   "size": 2104,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 64,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x224c890",
+   "size": 2104,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 272,
+   "value_offset": 0,
+   "matched": false
+  },
+  {
+   "start": "0x2253d10",
+   "size": 2104,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2264450",
+   "size": 2104,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 64,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2200060",
+   "size": 2093,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2210bf0",
+   "size": 2042,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2244970",
+   "size": 1937,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2221cf0",
+   "size": 1887,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "value_offset": 16,
+   "matched": false
+  },
+  {
+   "start": "0x21fb580",
+   "size": 1752,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2228e60",
+   "size": 1740,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x223dbe0",
+   "size": 1733,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x224b690",
+   "size": 1731,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 22,
+   "value_offset": 20,
+   "matched": false
+  },
+  {
+   "start": "0x22194c0",
+   "size": 1658,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2235eb0",
+   "size": 1658,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x224f760",
+   "size": 1646,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2207b60",
+   "size": 1581,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2254550",
+   "size": 1581,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x21fbc60",
+   "size": 1468,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 160,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x2229530",
+   "size": 1467,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22622c0",
+   "size": 1467,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x21f87b0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x21faaa0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 208,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x21fd890",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 72,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2200890",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2204cd0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x22090f0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 224,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x220f000",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x221ab70",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 224,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x221b800",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2229d90",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 72,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x222bf30",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2239600",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 72,
+   "value_offset": 16,
+   "matched": false
+  },
+  {
+   "start": "0x2241e30",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 104,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x2243fd0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2249950",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x224e8d0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 120,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x224ee80",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22569b0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22577a0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 112,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2259bd0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 112,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x225cf20",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x225e030",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22604e0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2262bd0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 16,
+   "matched": false
+  },
+  {
+   "start": "0x2265670",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 16,
+   "matched": false
+  },
+  {
+   "start": "0x2267cb0",
+   "size": 1451,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 208,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22168c0",
+   "size": 1445,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x221a5c0",
+   "size": 1445,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2226f60",
+   "size": 1445,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2241880",
+   "size": 1441,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 104,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x224bd60",
+   "size": 1440,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 152,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22075c0",
+   "size": 1435,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x220afb0",
+   "size": 1435,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 0,
+   "matched": false
+  },
+  {
+   "start": "0x223f4f0",
+   "size": 1435,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 20,
+   "matched": true
+  },
+  {
+   "start": "0x222f370",
+   "size": 1429,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x221dc30",
+   "size": 1424,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22513d0",
+   "size": 1424,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2207030",
+   "size": 1419,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": false
+  },
+  {
+   "start": "0x224c300",
+   "size": 1419,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": false
+  },
+  {
+   "start": "0x222e1f0",
+   "size": 1412,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x2263480",
+   "size": 1384,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 304,
+   "value_offset": 176,
+   "matched": false
+  },
+  {
+   "start": "0x221cc90",
+   "size": 1371,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2220500",
+   "size": 1371,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2222450",
+   "size": 1371,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x224e370",
+   "size": 1371,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 4,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2251c90",
+   "size": 1363,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x22639f0",
+   "size": 1363,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x2208190",
+   "size": 1359,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2211b90",
+   "size": 1335,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 72,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x21fb050",
+   "size": 1321,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x224d0d0",
+   "size": 1320,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x225afb0",
+   "size": 1319,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2232500",
+   "size": 1301,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "value_offset": 16,
+   "matched": false
+  },
+  {
+   "start": "0x21f9c30",
+   "size": 1300,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x21ffb50",
+   "size": 1293,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2255a40",
+   "size": 1284,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2257290",
+   "size": 1284,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x22055b0",
+   "size": 1264,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 20,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x22132c0",
+   "size": 1260,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x220ce50",
+   "size": 1256,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2245110",
+   "size": 1256,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2224b00",
+   "size": 1248,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 40,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x220c9c0",
+   "size": 1163,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x221b120",
+   "size": 1163,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 104,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x2259740",
+   "size": 1163,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2252d90",
+   "size": 1147,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 33,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x225e910",
+   "size": 1147,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 21,
+   "value_offset": 20,
+   "matched": false
+  },
+  {
+   "start": "0x21ff3b0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2204860",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2205cc0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x2211720",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x22158f0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": true
+  },
+  {
+   "start": "0x2226580",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 20,
+   "matched": false
+  },
+  {
+   "start": "0x222a7a0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2233ea0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x22367f0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x22423e0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22583b0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": true
+  },
+  {
+   "start": "0x225b820",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 20,
+   "matched": false
+  },
+  {
+   "start": "0x225fdf0",
+   "size": 1131,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2220090",
+   "size": 1124,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x225ab50",
+   "size": 1119,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x225ed90",
+   "size": 1113,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 304,
+   "value_offset": 240,
+   "matched": false
+  },
+  {
+   "start": "0x222a340",
+   "size": 1111,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2220fe0",
+   "size": 1097,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": false
+  },
+  {
+   "start": "0x2231320",
+   "size": 1095,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 72,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x222bae0",
+   "size": 1093,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 20,
+   "value_offset": null,
+   "matched": true
+  },
+  {
+   "start": "0x22107b0",
+   "size": 1077,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x2214860",
+   "size": 1073,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2223290",
+   "size": 1073,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2222ea0",
+   "size": 997,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": false
+  },
+  {
+   "start": "0x22176c0",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 136,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2217f10",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 40,
+   "value_offset": 0,
+   "matched": true
+  },
+  {
+   "start": "0x2223920",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 304,
+   "value_offset": 240,
+   "matched": true
+  },
+  {
+   "start": "0x222b460",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 136,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2245940",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 208,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22487c0",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 208,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22539c0",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 224,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2265320",
+   "size": 847,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 224,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x21f7120",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x21f7cb0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x21f8d60",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": true
+  },
+  {
+   "start": "0x21f93f0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 24,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x21fe540",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": true
+  },
+  {
+   "start": "0x21fee70",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 72,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2201690",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2202550",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": true
+  },
+  {
+   "start": "0x22096a0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 16,
+   "matched": true
+  },
+  {
+   "start": "0x220a9e0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x220c040",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x220c680",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 120,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x220d730",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 112,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x220e980",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 72,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x220ecc0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 104,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x2213ca0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x22141d0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2218560",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x221c100",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 40,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2226240",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x22280b0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 20,
+   "value_offset": null,
+   "matched": true
+  },
+  {
+   "start": "0x222cd20",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 24,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22321c0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 112,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2234310",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 112,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22354f0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2235830",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 40,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2235b70",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 24,
+   "value_offset": 16,
+   "matched": true
+  },
+  {
+   "start": "0x2238170",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 72,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x223d8a0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 40,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22402e0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2245600",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 16,
+   "matched": true
+  },
+  {
+   "start": "0x2245c90",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 40,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2246650",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 72,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2246be0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2247270",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x22475b0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x224a5a0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2254b80",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 40,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2255f50",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 64,
+   "value_offset": 0,
+   "matched": true
+  },
+  {
+   "start": "0x2256670",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2258bb0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 20,
+   "value_offset": null,
+   "matched": true
+  },
+  {
+   "start": "0x225a4d0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x225a810",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x225b4e0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x225cbe0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x225dcf0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x225f1f0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 56,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2260a90",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 112,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22613f0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 72,
+   "value_offset": 16,
+   "matched": true
+  },
+  {
+   "start": "0x2261730",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x2264fe0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 96,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x22671c0",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 22,
+   "value_offset": 20,
+   "matched": true
+  },
+  {
+   "start": "0x2269e30",
+   "size": 831,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 104,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x21feb40",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x21ff820",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2202220",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2205280",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2206480",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2206b00",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x22099e0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x22113f0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x221ea10",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": null,
+   "matched": false
+  },
+  {
+   "start": "0x221f790",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 20,
+   "matched": true
+  },
+  {
+   "start": "0x221fd60",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2220cb0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2223c70",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x222b7b0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x222dec0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x22384b0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x223aae0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x223c180",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x223e2b0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2242850",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2243120",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2243ca0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2246320",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 33,
+   "value_offset": 32,
+   "matched": true
+  },
+  {
+   "start": "0x224d910",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 21,
+   "value_offset": 20,
+   "matched": true
+  },
+  {
+   "start": "0x224f430",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 20,
+   "matched": true
+  },
+  {
+   "start": "0x224fdd0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2251960",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2254ec0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  },
+  {
+   "start": "0x2256f60",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x225d9c0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x225e5e0",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 20,
+   "matched": true
+  },
+  {
+   "start": "0x2268260",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "value_offset": 8,
+   "matched": true
+  },
+  {
+   "start": "0x2268590",
+   "size": 815,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "value_offset": 24,
+   "matched": true
+  }
+ ],
+ "vec_collect_seq_844_935": [
+  {
+   "start": "0x226bd40",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 288,
+   "matched": false
+  },
+  {
+   "start": "0x226c670",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "matched": false
+  },
+  {
+   "start": "0x226cbc0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 1296,
+   "matched": false
+  },
+  {
+   "start": "0x226d820",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 152,
+   "matched": false
+  },
+  {
+   "start": "0x226dea0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 512,
+   "matched": false
+  },
+  {
+   "start": "0x226e9f0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 72,
+   "matched": false
+  },
+  {
+   "start": "0x226f270",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "matched": false
+  },
+  {
+   "start": "0x226f620",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "matched": false
+  },
+  {
+   "start": "0x226fb50",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 22,
+   "matched": false
+  },
+  {
+   "start": "0x2270560",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 48,
+   "matched": false
+  },
+  {
+   "start": "0x22710d0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 152,
+   "matched": false
+  },
+  {
+   "start": "0x2271a40",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "matched": false
+  },
+  {
+   "start": "0x2271f10",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 80,
+   "matched": false
+  },
+  {
+   "start": "0x2272c10",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 22,
+   "matched": false
+  },
+  {
+   "start": "0x2272fc0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 72,
+   "matched": false
+  },
+  {
+   "start": "0x2273370",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 288,
+   "matched": false
+  },
+  {
+   "start": "0x2273890",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 16,
+   "matched": false
+  },
+  {
+   "start": "0x2273f30",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "matched": false
+  },
+  {
+   "start": "0x2275200",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 48,
+   "matched": false
+  },
+  {
+   "start": "0x2276da0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 20,
+   "matched": false
+  },
+  {
+   "start": "0x2277310",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 80,
+   "matched": false
+  },
+  {
+   "start": "0x22776c0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 288,
+   "matched": false
+  },
+  {
+   "start": "0x2277e10",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 344,
+   "matched": false
+  },
+  {
+   "start": "0x22784d0",
+   "size": 935,
+   "newtype_ext_check": true,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 20,
+   "matched": false
+  },
+  {
+   "start": "0x21f6dd0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 168,
+   "matched": true
+  },
+  {
+   "start": "0x21f90a0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 88,
+   "matched": false
+  },
+  {
+   "start": "0x21fa150",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 272,
+   "matched": true
+  },
+  {
+   "start": "0x22037b0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "matched": true
+  },
+  {
+   "start": "0x2206130",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 208,
+   "matched": false
+  },
+  {
+   "start": "0x22067b0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 88,
+   "matched": true
+  },
+  {
+   "start": "0x220a0a0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 272,
+   "matched": true
+  },
+  {
+   "start": "0x220a3f0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "matched": true
+  },
+  {
+   "start": "0x2214510",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 24,
+   "matched": false
+  },
+  {
+   "start": "0x2218b20",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "matched": true
+  },
+  {
+   "start": "0x221bdb0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 200,
+   "matched": true
+  },
+  {
+   "start": "0x22269f0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 208,
+   "matched": true
+  },
+  {
+   "start": "0x2227d60",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 272,
+   "matched": false
+  },
+  {
+   "start": "0x22351a0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "matched": true
+  },
+  {
+   "start": "0x223c4b0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 32,
+   "matched": true
+  },
+  {
+   "start": "0x2242dd0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 272,
+   "matched": false
+  },
+  {
+   "start": "0x2245fd0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 16,
+   "matched": true
+  },
+  {
+   "start": "0x2246f20",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 24,
+   "matched": true
+  },
+  {
+   "start": "0x22478f0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "matched": true
+  },
+  {
+   "start": "0x2249f00",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 200,
+   "matched": false
+  },
+  {
+   "start": "0x224a250",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 24,
+   "matched": false
+  },
+  {
+   "start": "0x22521f0",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 168,
+   "matched": false
+  },
+  {
+   "start": "0x2258060",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 168,
+   "matched": false
+  },
+  {
+   "start": "0x225a180",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 32,
+   "matched": true
+  },
+  {
+   "start": "0x2262880",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 168,
+   "matched": false
+  },
+  {
+   "start": "0x2264c90",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<&mut W> (top-level, config@+0xc)",
+   "element_stride": 56,
+   "matched": true
+  },
+  {
+   "start": "0x2265c20",
+   "size": 844,
+   "newtype_ext_check": false,
+   "serializer": "Serializer<Vec<u8>> (inside unknown-length compound, config@+0x1c)",
+   "element_stride": 40,
+   "matched": false
+  }
+ ]
+}

@@ -116,6 +116,18 @@ def render_dependency_progress(coverage):
     return lines + ['']
 
 
+
+# Registry fields copied verbatim from research/byte-windows.json. The published
+# coverage record keeps each window's id and computed comparison and omits these
+# copies so the generated file stays below GitHub's 100 MB per-file limit; join
+# on id with the registry to recover them.
+REGISTRY_COPY_FIELDS = ('prior_candidate', 'source', 'boundary_basis', 'relocations', 'evidence')
+
+
+def published_coverage(coverage):
+    return {**coverage, 'windows': [{k: v for k, v in row.items() if k not in REGISTRY_COPY_FIELDS}
+                                    for row in coverage['windows']]}
+
 def update_readme_progress(readme, block):
     if readme.count(PROGRESS_START) != 1 or readme.count(PROGRESS_END) != 1:
         raise ValueError('README must contain exactly one generated progress marker pair')
@@ -359,7 +371,7 @@ def generate(root=ROOT):
     questions = json.loads(questions_json).get('questions', [])
     accepted, total = progress_totals(components, progress)
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
-              'research/catalogue/byte-coverage.json': json.dumps(coverage, separators=(',', ':'))+'\n',
+              'research/catalogue/byte-coverage.json': json.dumps(published_coverage(coverage), separators=(',', ':'))+'\n',
               'research/catalogue/seed-candidates.json': json.dumps({'binary_sha256': hashlib.sha256(data).hexdigest(), 'status': 'No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.', 'items': []}, indent=2)+'\n',
               'README.md': update_readme_progress((root/'README.md').read_text(), render_readme_progress(components, progress, coverage, inventory, questions=questions)),
               'docs/assets/research-progress.svg': render_progress_banner(inventory, coverage),

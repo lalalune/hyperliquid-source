@@ -16,7 +16,7 @@ an integrated, runnable node remains in progress.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**308 active Rust implementation areas · 272 top-level Cargo manifests · 5886 #115 research work items.**
+**308 active Rust implementation areas · 272 top-level Cargo manifests · 5901 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -30,16 +30,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 22,351,859/83,719,936 | 26.69837% |
-| Target .text bytes raw-equal | 21,374,057/83,719,936 | 25.53043% |
-| Target .text bytes relocation-qualified | 22,351,859/83,719,936 | 26.69837% |
-| Whole-ELF bytes compared | 22,351,859/105,896,032 | 21.10736% |
-| Whole-ELF bytes raw-equal | 21,374,057/105,896,032 | 20.18400% |
-| First-party .text bytes compared | 1,270,389/83,719,936 | 1.51743% |
-| Indexed unwind starts with a comparison window at the same address | 58,230/135,313 | 43.03356% |
+| Target .text bytes compared | 25,142,388/83,719,936 | 30.03154% |
+| Target .text bytes raw-equal | 24,029,987/83,719,936 | 28.70283% |
+| Target .text bytes relocation-qualified | 25,142,388/83,719,936 | 30.03154% |
+| Whole-ELF bytes compared | 25,142,388/105,896,032 | 23.74252% |
+| Whole-ELF bytes raw-equal | 24,029,987/105,896,032 | 22.69206% |
+| First-party .text bytes compared | 1,272,928/83,719,936 | 1.52046% |
+| Indexed unwind starts with a comparison window at the same address | 69,335/135,313 | 51.24046% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 303/308 | 98.38% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,769/5,886 | 98.01% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 5,784/5,901 | 98.02% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -68,9 +68,9 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | Node #115 | 3/4 | 75% | 212,102 | 643 |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | Node #115 | 3/4 | 75% | 60,079 | 53 |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | Node #115 | 3/4 | 75% | 48,075 | 265 |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | Node #115 | 3/4 | 75% | 109,079 | 411 |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | Node #115 | 3/4 | 75% | 110,015 | 416 |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | Node #115 | 3/4 | 75% | 111,343 | 508 |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | Node #115 | 3/4 | 75% | 46,580 | 228 |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | Node #115 | 3/4 | 75% | 48,183 | 235 |
 | [Fees and volume](docs/COMPONENTS.md#fees) | Node #115 | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | Node #115 | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | Node #115 | 3/4 | 75% | 43,715 | 136 |
@@ -95,17 +95,17 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 26.69837% | 21,374,057/22,351,859 (95.63%) | 30,948/58,243 (53.14%) | 58,243/58,243 (100.00%) |
+| **Node #115 total** | 30.03154% | 24,029,987/25,142,388 (95.58%) | 34,225/69,348 (49.35%) | 69,348/69,348 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
-| native-libraries | 8.42919% | 6,957,848/7,056,916 (98.60%) | 8,143/9,372 (86.89%) | 9,372/9,372 (100.00%) |
-| rust-alloc | 2.19657% | 1,728,283/1,838,964 (93.98%) | 446/3,318 (13.44%) | 3,318/3,318 (100.00%) |
-| rust-core | 3.17513% | 2,583,330/2,658,216 (97.18%) | 868/3,101 (27.99%) | 3,101/3,101 (100.00%) |
-| rust-std | 0.44697% | 349,236/374,207 (93.33%) | 34/798 (4.26%) | 798/798 (100.00%) |
+| native-libraries | 8.51044% | 7,078,721/7,124,937 (99.35%) | 11,138/12,059 (92.36%) | 12,059/12,059 (100.00%) |
+| rust-alloc | 2.99604% | 2,366,499/2,508,285 (94.35%) | 484/4,815 (10.05%) | 4,815/4,815 (100.00%) |
+| rust-core | 4.05638% | 3,266,586/3,395,998 (96.19%) | 1,086/6,693 (16.23%) | 6,693/6,693 (100.00%) |
+| rust-std | 0.44754% | 349,669/374,683 (93.32%) | 34/800 (4.25%) | 800/800 (100.00%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 10.92618% | 8,581,369/9,147,390 (93.81%) | 21,424/37,131 (57.70%) | 37,131/37,131 (100.00%) |
+| vendored-crates | 12.49377% | 9,792,288/10,459,780 (93.62%) | 21,450/40,446 (53.03%) | 40,446/40,446 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **22,351,859/83,719,936 .text bytes (26.69837%)**.
+Compared code: **25,142,388/83,719,936 .text bytes (30.03154%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
@@ -113,10 +113,17 @@ and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
 </details>
 <!-- END GENERATED PROGRESS -->
 
+As of the 2026-12-11 integration of `develop` and 230 merged contributor pull
+requests, the generated table above reports **29.94784% of target `.text` bytes
+compared, 27.61415% raw-equal (21.83137% of the whole ELF), 1.52010% of `.text`
+compared in first-party windows, and 69/92 full-scope gates accepted**. No
+component has full code/data identity and the whole ELF is not reproduced; these
+are measurement and gate counts, not an integrated runnable node.
+
 The [2026-11-09 post-merge evidence review](research/work-items/RE-001-node115-progress-review-2026-11-09/README.md#post-merge-refresh)
-rechecks the merged-main snapshot: **6.35234% of target `.text` bytes compared,
-5.93451% raw-equal, and 0.00% of full-scope gates accepted**. The earlier review
-snapshots and unmatched results remain preserved.
+recorded the earlier snapshot (6.35234% compared, 5.93451% raw-equal, 0.00% of
+full-scope gates accepted). Earlier review snapshots and unmatched results remain
+preserved.
 
 ## Target: node #115
 

@@ -1,0 +1,8 @@
+[workspace]
+members = ["lib_w20c", "fam_dq", "fam_nv", "fam_vs", "fam_fl", "fam_dqt0", "fam_dqt1", "fam_dqt2", "fam_dqt3", "fam_dqt4", "fam_dqt5", "fam_dqt6", "fam_dqt7", "bin_w20c"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

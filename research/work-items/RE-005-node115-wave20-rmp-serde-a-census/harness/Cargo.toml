@@ -1,0 +1,8 @@
+[workspace]
+members = ["lib_a", "bin_a", "bin_ps", "bin_vec", "bin_ps2"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

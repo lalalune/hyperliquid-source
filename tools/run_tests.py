@@ -55,8 +55,22 @@ def test_command(python, start, path):
                                              and base.id == 'TestCase'
                                              for base in node.bases)
                                  for node in tree.body)
-            if functions or pytest_classes:
-                return [*python, '-m', 'pytest', '-q', str(path.resolve())]
+            plain_classes = any(
+            isinstance(node, ast.ClassDef)
+            and not node.name.startswith('Test')
+            and not any(isinstance(base, ast.Attribute)
+                        and base.attr == 'TestCase'
+                        or isinstance(base, ast.Name)
+                        and base.id == 'TestCase'
+                        for base in node.bases)
+            and any(isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and child.name.startswith('test_')
+                    for child in node.body)
+            for node in tree.body)
+            if functions or pytest_classes or plain_classes:
+                return [*python, '-m', 'pytest', '-q',
+                    *(['-o', 'python_classes=*'] if plain_classes else []),
+                    str(path.resolve())]
             methods = any(isinstance(node, ast.ClassDef)
                           and any(isinstance(child, ast.FunctionDef)
                                   and child.name.startswith('test_')

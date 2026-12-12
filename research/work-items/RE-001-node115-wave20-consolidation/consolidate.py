@@ -1,0 +1,171 @@
+"""Consolidate the twelve verified Wave-20 node #115 census packets into research/byte-windows.json.
+
+Target: artifacts/node/115/hl-node
+SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Packets are merged in a fixed priority order (earlier wins). A packet window is
+skipped when its id is already registered or its [start, end) interval overlaps
+any baseline (pre-Wave-20) registry window or any window already accepted from
+an earlier packet in this order. Skips are recorded in records.json with the
+blocking window id and whether the extents are identical or partially overlap.
+Packet windows.json / bodies.bin files are never rewritten; merged windows keep
+their packet ids, sources and relocation pointers verbatim.
+
+The baseline is every registry window whose id does not carry a Wave-20 packet
+prefix, so the computation is reproducible both before and after registration.
+
+Usage (repository root):
+  Plan + write records.json:     python3 .../consolidate.py
+  Also rewrite the registry:     python3 .../consolidate.py --apply
+  Verify registry + records:     python3 .../consolidate.py --verify
+"""
+import bisect
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+HERE = Path(__file__).resolve().parent
+REGISTRY = ROOT / 'research/byte-windows.json'
+TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+W20_PREFIX = 'node115-w20-'
+
+# Priority order (earlier wins on overlap).
+PACKETS = [
+    ('rmp-serde-a', 'research/work-items/RE-005-node115-wave20-rmp-serde-a-census'),
+    ('rmp-serde-c', 'research/work-items/RE-005-node115-wave20-rmp-serde-c-census'),
+    ('serde-json-a', 'research/work-items/RE-005-node115-wave20-serde-json-a-census'),
+    ('vendored-deps', 'research/work-items/RE-002-node115-wave20-vendored-deps-census'),
+    ('fp-l1', 'research/work-items/RE-004-node115-wave20-fp-l1-census'),
+    ('fp-base-node-forks', 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census'),
+    ('unattributed-a', 'research/work-items/RE-001-node115-wave20-unattributed-a-census'),
+    ('unattributed-b', 'research/work-items/RE-001-node115-wave20-unattributed-b-census'),
+    ('serde-core', 'research/work-items/RE-005-node115-wave20-serde-core-census'),
+    ('rmp-serde-b', 'research/work-items/RE-005-node115-wave20-rmp-serde-b-census'),
+    ('serde-json-b', 'research/work-items/RE-005-node115-wave20-serde-json-b-census'),
+    ('sysroot-mono', 'research/work-items/RE-002-node115-wave20-sysroot-mono-census'),
+]
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+class Occupancy:
+    """Sorted disjoint interval set with owner ids."""
+
+    def __init__(self):
+        self.starts, self.items = [], []
+
+    def find(self, s, e):
+        i = bisect.bisect_right(self.starts, s)
+        hits = []
+        if i > 0 and self.items[i - 1][1] > s:
+            hits.append(self.items[i - 1])
+        while i < len(self.items) and self.items[i][0] < e:
+            hits.append(self.items[i])
+            i += 1
+        return hits
+
+    def add(self, s, e, wid):
+        i = bisect.bisect_left(self.starts, s)
+        self.starts.insert(i, s)
+        self.items.insert(i, (s, e, wid))
+
+
+def plan(registry):
+    baseline = [w for w in registry['windows'] if not w['id'].startswith(W20_PREFIX)]
+    occ = Occupancy()
+    for w in sorted(baseline, key=lambda w: w['start']):
+        if w['target'] == 'node115':
+            occ.add(w['start'], w['end'], w['id'])
+    baseline_ids = {w['id'] for w in baseline}
+    w20_owner = {}
+    merged, skipped, per_packet, evidence = [], [], [], {}
+    for bucket, rel in PACKETS:
+        doc = json.loads((ROOT / rel / 'windows.json').read_text())
+        stats = {'bucket': bucket, 'packet': rel, 'windows': 0, 'bytes': 0,
+                 'merged_windows': 0, 'merged_bytes': 0, 'skipped_windows': 0, 'skipped_bytes': 0}
+        for w in doc['windows']:
+            s, e, size = w['start'], w['end'], w['end'] - w['start']
+            stats['windows'] += 1
+            stats['bytes'] += size
+            reason = None
+            if w['target'] != 'node115':
+                reason = {'reason': 'foreign-target'}
+            elif w['id'] in baseline_ids or w['id'] in w20_owner:
+                reason = {'reason': 'duplicate-id'}
+            else:
+                hits = occ.find(s, e)
+                if hits:
+                    hs, he, hid = hits[0]
+                    kind = 'identical-extent' if (hs, he) == (s, e) else 'partial-overlap'
+                    where = w20_owner.get(hid, 'pre-wave20-registry')
+                    reason = {'reason': f'{kind}', 'blocking_window': hid, 'blocking_source': where,
+                              'blocking_extent': [hs, he], 'blocking_count': len(hits)}
+            if reason:
+                stats['skipped_windows'] += 1
+                stats['skipped_bytes'] += size
+                skipped.append({'id': w['id'], 'bucket': bucket, 'start': s, 'end': e, **reason})
+                continue
+            occ.add(s, e, w['id'])
+            w20_owner[w['id']] = bucket
+            merged.append(w)
+            stats['merged_windows'] += 1
+            stats['merged_bytes'] += size
+            for path in {w['evidence'], w['source']['path']} | (
+                    {w['relocations']['path']} if w.get('relocations') else set()):
+                evidence[path] = sha((ROOT / path).read_bytes())
+        per_packet.append(stats)
+    return baseline, merged, skipped, per_packet, evidence
+
+
+def records_doc(merged, skipped, per_packet, evidence):
+    return {
+        'schema_version': 1,
+        'work_item': 'RE-001-node115-wave20-consolidation',
+        'target': {'path': 'artifacts/node/115/hl-node', 'sha256': TARGET_SHA256},
+        'priority_order': [b for b, _ in PACKETS],
+        'rule': 'Earlier packet wins; skip any window whose id is registered or whose interval '
+                'overlaps a pre-Wave-20 registry window or an already-merged Wave-20 window.',
+        'per_packet': per_packet,
+        'totals': {'merged_windows': len(merged), 'merged_bytes': sum(w['end'] - w['start'] for w in merged),
+                   'skipped_windows': len(skipped), 'skipped_bytes': sum(r['end'] - r['start'] for r in skipped)},
+        'merged_ids_sha256': sha('\n'.join(w['id'] for w in merged).encode()),
+        'evidence_sha256': dict(sorted(evidence.items())),
+        'skipped': skipped,
+    }
+
+
+def serialize(registry):
+    return json.dumps(registry, separators=(',', ':')) + '\n'
+
+
+def main(argv):
+    registry = json.loads(REGISTRY.read_text())
+    baseline, merged, skipped, per_packet, evidence = plan(registry)
+    doc = records_doc(merged, skipped, per_packet, evidence)
+    text = json.dumps(doc, indent=1) + '\n'
+    if '--verify' in argv:
+        assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
+        registered = [w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)]
+        assert registered == merged, 'registered Wave-20 windows differ from the merge plan'
+        assert registry['windows'][:len(baseline)] == baseline, 'baseline windows not preserved in order'
+        for path, digest in evidence.items():
+            assert registry['evidence_sha256'].get(path) == digest, 'unpinned evidence ' + path
+        print(f"VERIFY OK: {len(merged)} merged / {doc['totals']['merged_bytes']} B, "
+              f"{len(skipped)} skipped / {doc['totals']['skipped_bytes']} B")
+        return
+    (HERE / 'records.json').write_text(text)
+    if '--apply' in argv:
+        registry['windows'] = baseline + merged
+        registry['evidence_sha256'].update(evidence)
+        REGISTRY.write_text(serialize(registry))
+    for p in per_packet:
+        print(json.dumps(p))
+    print(json.dumps(doc['totals']))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1:])
