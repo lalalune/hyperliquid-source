@@ -67,6 +67,30 @@ class QuestionRegistryTests(unittest.TestCase):
         self.assertIn('Unknown for attempts missing from the snapshot', rendered)
         self.assertNotIn('No linked attempts awaited review', rendered)
 
+
+    def test_current_review_states_ignores_comments_after_a_decision(self):
+        def review(login, state, submitted_at, sha='head'):
+            return {'user': {'login': login}, 'state': state,
+                    'submitted_at': submitted_at, 'commit_id': sha}
+        states = REGISTRY.current_review_states
+        # A comment after approving/requesting changes keeps the decision.
+        self.assertEqual(states([review('a', 'APPROVED', '2026-01-01T00:00:00Z'),
+                                 review('a', 'COMMENTED', '2026-01-01T01:00:00Z')], 'head'),
+                         {'APPROVED'})
+        self.assertEqual(states([review('a', 'CHANGES_REQUESTED', '2026-01-01T00:00:00Z'),
+                                 review('a', 'COMMENTED', '2026-01-01T01:00:00Z')], 'head'),
+                         {'CHANGES_REQUESTED'})
+        # A dismissed approval no longer counts; comments alone decide nothing.
+        self.assertEqual(states([review('a', 'APPROVED', '2026-01-01T00:00:00Z'),
+                                 review('a', 'DISMISSED', '2026-01-01T01:00:00Z')], 'head'),
+                         {'DISMISSED'})
+        self.assertEqual(states([review('a', 'COMMENTED', '2026-01-01T00:00:00Z')], 'head'), set())
+        # Same-second decisions: the later API entry wins; stale heads ignored.
+        self.assertEqual(states([review('a', 'APPROVED', '2026-01-01T00:00:00Z'),
+                                 review('a', 'CHANGES_REQUESTED', '2026-01-01T00:00:00Z')], 'head'),
+                         {'CHANGES_REQUESTED'})
+        self.assertEqual(states([review('a', 'APPROVED', '2026-01-01T00:00:00Z', sha='old')], 'head'), set())
+
     def test_wrong_target_digest_is_rejected(self):
         self.change('qcp-expected-root-provenance', lambda row: row['target'].update(sha256='0' * 64))
         with self.assertRaisesRegex(ValueError, 'target digest differs'):
