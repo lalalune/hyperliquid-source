@@ -91,6 +91,24 @@ class RecordCopyTest(unittest.TestCase):
         self.assertEqual(tracker["strings"][dest["text"]], "hello")
         self.assertEqual(len(tracker["strings"]), 2)
 
+    def test_copy_reads_fields_at_native_width(self):
+        # The u32 at +0x00 moves through %eax and the u16 at +0x04
+        # through %ax, so bits above the field width are dropped.
+        tracker = new_tracker()
+        src = {"field32": 0x100000005, "field16": 0x10001,
+               "pad": "AB", "text": None}
+        dest = {"field32": 0, "field16": 0, "pad": "ZZ", "text": None}
+        copy_record(dest, src, tracker)
+        self.assertEqual(dest["field32"], 5)
+        self.assertEqual(dest["field16"], 1)
+        self.assertEqual(dest["pad"], "ZZ")  # +0x06..+0x07 untouched
+
+        src = {"field32": -1, "field16": -1, "pad": "AB", "text": None}
+        dest = {"field32": 0, "field16": 0, "pad": "ZZ", "text": None}
+        copy_record(dest, src, tracker)
+        self.assertEqual(dest["field32"], 0xFFFFFFFF)
+        self.assertEqual(dest["field16"], 0xFFFF)
+
     def test_null_guards(self):
         tracker = new_tracker()
         src = {"field32": 0, "field16": 0, "pad": "P", "text": None}
