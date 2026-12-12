@@ -115,7 +115,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(coverage['targets']), {'node115'})
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
-        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (65376, 23953643))
+        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (65388, 23954862))
         self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (4517, 1276324))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
         self.assertEqual(coverage['totals']['node115']['bytes'],
@@ -145,6 +145,20 @@ class CatalogueTests(unittest.TestCase):
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual({r['dependency'] for r in rows},
                          {'rust-core', 'rust-std', 'rust-alloc', 'compiler-builtins'})
+        # Identical unlinked panic implementations use different messages.
+        panic = ROOT / 'research/work-items/RE-002-node115-std-panic-alias-link'
+        aliases = json.loads((panic / 'linked-comparison.json').read_bytes())['records']
+        self.assertEqual([len(m['aliases']) for m in aliases], [2, 1, 1])
+        by_id = {r['id']: r for r in rows}
+        for m in aliases:
+            row = by_id[m['id']]
+            self.assertTrue(row['raw_equal'])
+            self.assertEqual(row['prior_candidate']['source']['body_sha256'], m['source_sha256'])
+            self.assertEqual(row['source']['body_sha256'], m['sha256'])
+            self.assertEqual(row['dependency'], 'rust-std' if row['start'] == 0x5c9d1a0 else 'rust-core')
+            self.assertEqual(row['prior_candidate']['dependency'], 'rust-core')
+            for symbol in m['aliases']:
+                self.assertIn(symbol, row['label'])
         remainder, = [r for r in rows if r['start'] == 0x63efd70]
         self.assertTrue(remainder['raw_equal'])
         self.assertEqual(remainder['bytes'], 197)
