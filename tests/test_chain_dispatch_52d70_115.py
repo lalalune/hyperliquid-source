@@ -144,6 +144,16 @@ def main():
         check("zero handler raises", False)
     except ValueError:
         check("zero handler raises", True)
+    # The zero-handler guard covers every dispatch step, not just
+    # the unconditional fifth: a 0 handler that differs from the
+    # previous value at steps 0..3 would tail-jump to address 0
+    # exactly as the fifth-step one would.
+    for step in range(4):
+        try:
+            run(chain([GLOBAL_VALUE] * step + [0]))
+            check("zero handler raises at step %d" % step, False)
+        except ValueError:
+            check("zero handler raises at step %d" % step, True)
     try:
         run(None)
         check("null head node raises", False)
