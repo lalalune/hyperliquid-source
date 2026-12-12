@@ -1,0 +1,1304 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "locks": {
+    "RE-002-node115-thinlto-std-vendor-census/sv2/Cargo.lock": "cc32fa6f79c41c83cb177e2794d2faea7c64c2170b718123bc924089fc34eadc",
+    "RE-002-node115-thinlto-wave3-census/w3_revm41/Cargo.lock": "ff6f323a6e2bf2663985c0fdba04a9c8a82c5dc5c2515078928d9ac0c51034a1",
+    "RE-002-node115-thinlto-wave3-census/w3_alloy25/Cargo.lock": "e1816dc1d858037ab3d1ec08ceac4c05aa40065b36db2c2932586414fc230e22"
+  },
+  "records": [
+    {
+      "id": "node115-w3-thinlto-vendored-crates-1550bc0",
+      "member": "thinlto_w3_revm41-1abcbdd540fbc3b2.thinlto_w3_revm41.1a7da14f164e260e-cgu.15.rcgu.o",
+      "symbol": "_ZN5ecdsa6hazmat14sign_prehashed17h56cb944bd8c1b841E",
+      "offset": 0,
+      "length": 1522,
+      "sha256": "8b7d88ef84c538489a397a96aa4f0f170108d6abc4e408b98be69f6687950204",
+      "unlinked_sha256": "da36733b120ba49047b26afafc73776fda56a0da3f4ba787fe764dac7dc701f0",
+      "before_raw_equal_bytes": 1421,
+      "control_mismatches": 40,
+      "first_copy_mismatches": 18,
+      "fields": [
+        {
+          "offset": 64,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 231,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 244,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 349,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic6scalar6Scalar6invert17h72b230b3306c19e3E",
+          "destination": 105779400,
+          "placements": [
+            105779400
+          ],
+          "control_destination": 105779408
+        },
+        {
+          "offset": 422,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic3mul111_$LT$impl$u20$elliptic_curve..ops..MulByGenerator$u20$for$u20$k256..arithmetic..projective..ProjectivePoint$GT$16mul_by_generator17h93370bce292457fbE",
+          "destination": 105779408,
+          "placements": [
+            105779408
+          ],
+          "control_destination": 105779416
+        },
+        {
+          "offset": 441,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic5field12FieldElement6invert17h8f0101933020586dE",
+          "destination": 105779416,
+          "placements": [
+            105779416
+          ],
+          "control_destination": 105779424
+        },
+        {
+          "offset": 532,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic10projective15ProjectivePoint18to_affine_internal17h8165d002616574d4E",
+          "destination": 105779424,
+          "placements": [
+            105779424
+          ],
+          "control_destination": 105779432
+        },
+        {
+          "offset": 547,
+          "kind": 2,
+          "addend": 76,
+          "name": "88-byte constant 347309b5c3d30aae5db5aa23c3fd12ac8e94e7334f93f54599946a7a119cce4c",
+          "destination": 6573528,
+          "placements": [
+            6398144,
+            6453336,
+            6573528
+          ],
+          "control_destination": 6398144
+        },
+        {
+          "offset": 562,
+          "kind": 2,
+          "addend": 60,
+          "name": "88-byte constant 347309b5c3d30aae5db5aa23c3fd12ac8e94e7334f93f54599946a7a119cce4c",
+          "destination": 6573528,
+          "placements": [
+            6398144,
+            6453336,
+            6573528
+          ],
+          "control_destination": 6398144
+        },
+        {
+          "offset": 577,
+          "kind": 2,
+          "addend": 44,
+          "name": "88-byte constant 347309b5c3d30aae5db5aa23c3fd12ac8e94e7334f93f54599946a7a119cce4c",
+          "destination": 6573528,
+          "placements": [
+            6398144,
+            6453336,
+            6573528
+          ],
+          "control_destination": 6398144
+        },
+        {
+          "offset": 592,
+          "kind": 2,
+          "addend": 28,
+          "name": "88-byte constant 347309b5c3d30aae5db5aa23c3fd12ac8e94e7334f93f54599946a7a119cce4c",
+          "destination": 6573528,
+          "placements": [
+            6398144,
+            6453336,
+            6573528
+          ],
+          "control_destination": 6398144
+        },
+        {
+          "offset": 607,
+          "kind": 2,
+          "addend": 12,
+          "name": "88-byte constant 347309b5c3d30aae5db5aa23c3fd12ac8e94e7334f93f54599946a7a119cce4c",
+          "destination": 6573528,
+          "placements": [
+            6398144,
+            6453336,
+            6573528
+          ],
+          "control_destination": 6398144
+        },
+        {
+          "offset": 619,
+          "kind": 2,
+          "addend": -4,
+          "name": "88-byte constant 347309b5c3d30aae5db5aa23c3fd12ac8e94e7334f93f54599946a7a119cce4c",
+          "destination": 6573528,
+          "placements": [
+            6398144,
+            6453336,
+            6573528
+          ],
+          "control_destination": 6398144
+        },
+        {
+          "offset": 649,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN89_$LT$k256..arithmetic..affine..AffinePoint$u20$as$u20$subtle..ConditionallySelectable$GT$18conditional_select17h88f75b251becd59cE",
+          "destination": 105779432,
+          "placements": [
+            105779432
+          ],
+          "control_destination": 105779440
+        },
+        {
+          "offset": 721,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic5field10field_5x5216FieldElement5x529normalize17h25722d3626b3a906E",
+          "destination": 49455040,
+          "placements": [
+            49455040
+          ],
+          "control_destination": 49455048
+        },
+        {
+          "offset": 734,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic5field10field_5x5216FieldElement5x528to_bytes17h0d7009edb5205935E",
+          "destination": 49454672,
+          "placements": [
+            49454672
+          ],
+          "control_destination": 49454680
+        },
+        {
+          "offset": 886,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 1071,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic5field10field_5x5216FieldElement5x529normalize17h25722d3626b3a906E",
+          "destination": 49455040,
+          "placements": [
+            49455040
+          ],
+          "control_destination": 49455048
+        },
+        {
+          "offset": 1084,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic5field10field_5x5216FieldElement5x528to_bytes17h0d7009edb5205935E",
+          "destination": 49454672,
+          "placements": [
+            49454672
+          ],
+          "control_destination": 49454680
+        },
+        {
+          "offset": 1191,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic6scalar6Scalar3mul17h273943ac74a56cfcE",
+          "destination": 105779440,
+          "placements": [
+            105779440
+          ],
+          "control_destination": 105779448
+        },
+        {
+          "offset": 1198,
+          "kind": 2,
+          "addend": -4,
+          "name": "32-byte constant 86a1186e7a40bbfd306d66d18d72a6c9cc255def938a84d0735039ff0e126bfe",
+          "destination": 4554848,
+          "placements": [
+            4554848
+          ],
+          "control_destination": 4554856
+        },
+        {
+          "offset": 1225,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN13crypto_bigint4uint7add_mod52_$LT$impl$u20$crypto_bigint..uint..Uint$LT$_$GT$$GT$7add_mod17h4f27a4b6b05b2ce7E",
+          "destination": 49492720,
+          "placements": [
+            49492720
+          ],
+          "control_destination": 49492728
+        },
+        {
+          "offset": 1253,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic6scalar6Scalar3mul17h273943ac74a56cfcE",
+          "destination": 105779440,
+          "placements": [
+            105779440
+          ],
+          "control_destination": 105779448
+        },
+        {
+          "offset": 1309,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN5ecdsa18Signature$LT$C$GT$12from_scalars17hb40832d4597c5375E",
+          "destination": 23034848,
+          "placements": [
+            23034848
+          ],
+          "control_destination": 23034856
+        },
+        {
+          "offset": 1467,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4k25610arithmetic5field10field_5x5216FieldElement5x529normalize17h25722d3626b3a906E",
+          "destination": 49455040,
+          "placements": [
+            49455040
+          ],
+          "control_destination": 49455048
+        },
+        {
+          "offset": 1486,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        }
+      ]
+    },
+    {
+      "id": "node115-w3-thinlto-vendored-crates-15f7be0",
+      "member": "thinlto_w3_revm41-1abcbdd540fbc3b2.thinlto_w3_revm41.1a7da14f164e260e-cgu.14.rcgu.o",
+      "symbol": "_ZN5ecdsa18Signature$LT$C$GT$12from_scalars17hb40832d4597c5375E",
+      "offset": 1522,
+      "length": 420,
+      "sha256": "e9517a7152f10eb41d00d5a2ab3bc0e6159662c288acf2a4984ea5938b20d8c5",
+      "unlinked_sha256": "009d8d933d0b7c581e67d4091d36add9d0d100a4ef695913f21cc5056f33359b",
+      "before_raw_equal_bytes": 404,
+      "control_mismatches": 4,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 134,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 257,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 295,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 328,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17hf5ce4c2e73bef03bE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-5beb150",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.02.rcgu.o.rcgu.o",
+      "symbol": "_ZN15revm_precompile5bn2548arkworks15encode_g1_point17h1d196d63aafb70c3E",
+      "offset": 1942,
+      "length": 630,
+      "sha256": "51de25f49ffef86627b14736bdedaab6479627c2a255c73730fd98624391c0d9",
+      "unlinked_sha256": "5a01d38088137cbd3830423bbf51c88b8f63b3d864dfaa662af196b3e43b94d1",
+      "before_raw_equal_bytes": 583,
+      "control_mismatches": 16,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 143,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN106_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$ark_serialize..CanonicalSerializeWithFlags$GT$20serialize_with_flags17h6c68e0ab5d415796E",
+          "destination": 96375344,
+          "placements": [
+            96375344
+          ],
+          "control_destination": 96375352
+        },
+        {
+          "offset": 186,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN106_$LT$ark_ff..fields..models..fp..Fp$LT$P$C$_$GT$$u20$as$u20$ark_serialize..CanonicalSerializeWithFlags$GT$20serialize_with_flags17h6c68e0ab5d415796E",
+          "destination": 96375344,
+          "placements": [
+            96375344
+          ],
+          "control_destination": 96375352
+        },
+        {
+          "offset": 501,
+          "kind": 2,
+          "addend": -4,
+          "name": "32-byte constant 9a1a16def1f13086340f97a04ddec4ec0b9b39315f19c62145a06e24be77da8d",
+          "destination": 4553184,
+          "placements": [
+            4553184
+          ],
+          "control_destination": 4553192
+        },
+        {
+          "offset": 508,
+          "kind": 2,
+          "addend": -4,
+          "name": "debug vtable",
+          "destination": 105644232,
+          "placements": [
+            105644232
+          ],
+          "control_destination": 105644240
+        },
+        {
+          "offset": 515,
+          "kind": 2,
+          "addend": -4,
+          "name": "z_forks/revm-precompile/src/bn254/arkworks.rs:132:10",
+          "destination": 105643824,
+          "placements": [
+            105643824
+          ],
+          "control_destination": 105643832
+        },
+        {
+          "offset": 529,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": 105772704,
+          "placements": [
+            105772704
+          ],
+          "control_destination": 105772712
+        },
+        {
+          "offset": 548,
+          "kind": 2,
+          "addend": -4,
+          "name": "32-byte constant 9a1a16def1f13086340f97a04ddec4ec0b9b39315f19c62145a06e24be77da8d",
+          "destination": 4553184,
+          "placements": [
+            4553184
+          ],
+          "control_destination": 4553192
+        },
+        {
+          "offset": 555,
+          "kind": 2,
+          "addend": -4,
+          "name": "debug vtable",
+          "destination": 105644232,
+          "placements": [
+            105644232
+          ],
+          "control_destination": 105644240
+        },
+        {
+          "offset": 562,
+          "kind": 2,
+          "addend": -4,
+          "name": "z_forks/revm-precompile/src/bn254/arkworks.rs:136:10",
+          "destination": 105643848,
+          "placements": [
+            105643848
+          ],
+          "control_destination": 105643856
+        },
+        {
+          "offset": 578,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": 105772704,
+          "placements": [
+            105772704
+          ],
+          "control_destination": 105772712
+        },
+        {
+          "offset": 593,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4core3ptr61drop_in_place$LT$ark_serialize..error..SerializationError$GT$17h3ab26eec9efdc935E",
+          "destination": 96396608,
+          "placements": [
+            96396608
+          ],
+          "control_destination": 96396616
+        },
+        {
+          "offset": 601,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "placements": [
+            105772224
+          ],
+          "control_destination": 105772232
+        },
+        {
+          "offset": 612,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN4core3ptr61drop_in_place$LT$ark_serialize..error..SerializationError$GT$17h3ab26eec9efdc935E",
+          "destination": 96396608,
+          "placements": [
+            96396608
+          ],
+          "control_destination": 96396616
+        },
+        {
+          "offset": 620,
+          "kind": 4,
+          "addend": -4,
+          "name": "_Unwind_Resume",
+          "destination": 104794704,
+          "placements": [],
+          "control_destination": 104794712
+        },
+        {
+          "offset": 626,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "placements": [
+            105772224
+          ],
+          "control_destination": 105772232
+        }
+      ]
+    },
+    {
+      "id": "node115-vendor-5beb600",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.02.rcgu.o.rcgu.o",
+      "symbol": "_ZN15revm_precompile9interface6Crypto12bn254_g1_mul17hd9a5ecc0c07002f9E",
+      "offset": 2572,
+      "length": 1201,
+      "sha256": "41ae8e80035ab959f602cc4a0664fa29fecc68e7fd65b4abcdb68673cc981b8f",
+      "unlinked_sha256": "228ad4d435b48c6f298601a335dca6242a0230241ba59036985744fdd9c7626f",
+      "before_raw_equal_bytes": 1150,
+      "control_mismatches": 24,
+      "first_copy_mismatches": 5,
+      "fields": [
+        {
+          "offset": 36,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN15revm_precompile5bn2548arkworks13read_g1_point17h9fc5d487fe5b78cfE",
+          "destination": 96382736,
+          "placements": [
+            96382736
+          ],
+          "control_destination": 96382744
+        },
+        {
+          "offset": 244,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN6ark_ff6fields5prime10PrimeField23from_be_bytes_mod_order17h0d985ac1dc495b03E",
+          "destination": 96377360,
+          "placements": [
+            96377360
+          ],
+          "control_destination": 96377368
+        },
+        {
+          "offset": 830,
+          "kind": 2,
+          "addend": -4,
+          "name": "32-byte constant acab67fe2856c13cf0c1172427c38ae065f0d62b7e3e82810805b4534063cef2",
+          "destination": 4555200,
+          "placements": [
+            4555200,
+            9711776
+          ],
+          "control_destination": 9711776
+        },
+        {
+          "offset": 841,
+          "kind": 2,
+          "addend": 12,
+          "name": "32-byte constant acab67fe2856c13cf0c1172427c38ae065f0d62b7e3e82810805b4534063cef2",
+          "destination": 4555200,
+          "placements": [
+            4555200,
+            9711776
+          ],
+          "control_destination": 9711776
+        },
+        {
+          "offset": 919,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN111_$LT$ark_ec..models..short_weierstrass..group..Projective$LT$P$GT$$u20$as$u20$ark_ff..fields..AdditiveGroup$GT$15double_in_place17hb1ba5f47cc3b96c7E",
+          "destination": 96486400,
+          "placements": [
+            96486400
+          ],
+          "control_destination": 96486408
+        },
+        {
+          "offset": 935,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN118_$LT$ark_ec..models..short_weierstrass..group..Projective$LT$P$GT$$u20$as$u20$core..ops..arith..AddAssign$LT$T$GT$$GT$10add_assign17h81a17b3e799774a2E",
+          "destination": 96488912,
+          "placements": [
+            96488912
+          ],
+          "control_destination": 96488920
+        },
+        {
+          "offset": 964,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/ark-ff-0.5.0/src/bits.rs:32:18",
+          "destination": 105646928,
+          "placements": [
+            104821600,
+            105646928
+          ],
+          "control_destination": 104821600
+        },
+        {
+          "offset": 978,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+          "destination": 105772576,
+          "placements": [],
+          "control_destination": 105772584
+        },
+        {
+          "offset": 1074,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN167_$LT$ark_ec..models..short_weierstrass..affine..Affine$LT$P$GT$$u20$as$u20$core..convert..From$LT$ark_ec..models..short_weierstrass..group..Projective$LT$P$GT$$GT$$GT$4from17h8b0216af5d11efe4E",
+          "destination": 96394192,
+          "placements": [
+            96394192
+          ],
+          "control_destination": 96394200
+        },
+        {
+          "offset": 1092,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN15revm_precompile5bn2548arkworks15encode_g1_point17h1d196d63aafb70c3E",
+          "destination": 96383312,
+          "placements": [
+            96383312
+          ],
+          "control_destination": 96383320
+        },
+        {
+          "offset": 1145,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt",
+          "destination": 105772744,
+          "placements": [
+            105772744,
+            105777816
+          ],
+          "control_destination": 105777816
+        },
+        {
+          "offset": 1157,
+          "kind": 2,
+          "addend": -4,
+          "name": "8-byte constant 9d4ac218fb54041e3a70a8e14db1ea1af9f570f4842b4702ef9323f1ad8f0ec4",
+          "destination": 4559680,
+          "placements": [
+            4536912,
+            4536920,
+            4546344,
+            4552744,
+            4552984,
+            4559680,
+            4607208,
+            4706088,
+            4729912,
+            4749416,
+            4752704,
+            4830304,
+            6303208,
+            6355232,
+            6397008,
+            6406008,
+            6412088,
+            6424616,
+            6437312,
+            6491344,
+            8205864,
+            9614248,
+            9764776,
+            9798648,
+            9804472,
+            9811320,
+            9816536,
+            9821736,
+            9823080,
+            9827616,
+            9830624,
+            9834280,
+            9841240,
+            9877992,
+            9978352,
+            9979472
+          ],
+          "control_destination": 4536912
+        },
+        {
+          "offset": 1174,
+          "kind": 2,
+          "addend": -4,
+          "name": "46-byte constant 5cd833d2b98b3e5f31c853dee2d6ee6aa2f95af64b16c8f01a382f485520a8fe",
+          "destination": 4497523,
+          "placements": [
+            4497523
+          ],
+          "control_destination": 4497531
+        },
+        {
+          "offset": 1181,
+          "kind": 2,
+          "addend": -4,
+          "name": "z_forks/revm-precompile/src/bn254/arkworks.rs:173:5",
+          "destination": 105643704,
+          "placements": [
+            105643704
+          ],
+          "control_destination": 105643712
+        },
+        {
+          "offset": 1197,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedjjEB4_",
+          "destination": 105773592,
+          "placements": [
+            105773592,
+            105779696,
+            105781176,
+            105782880,
+            105782888,
+            105825728
+          ],
+          "control_destination": 105779696
+        }
+      ]
+    },
+    {
+      "id": "node115-thinlto-5c1eae0",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.15.rcgu.o.rcgu.o",
+      "symbol": "_ZN15revm_precompile9secp256r116verify_signature17h7f2d37d914c01214E",
+      "offset": 3773,
+      "length": 762,
+      "sha256": "ac8cf090ecdbcca3e326976bb37be61fe96990191e198e79f688cb4599899f66",
+      "unlinked_sha256": "dba195ebdef8cb87535820349cba26dbf423a01a6656af1ef603966c32712fbe",
+      "before_raw_equal_bytes": 733,
+      "control_mismatches": 11,
+      "first_copy_mismatches": 0,
+      "fields": [
+        {
+          "offset": 31,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN5ecdsa18Signature$LT$C$GT$10from_slice17h8cdff7a6dc502130E",
+          "destination": 96561328,
+          "placements": [
+            96561328
+          ],
+          "control_destination": 96561336
+        },
+        {
+          "offset": 213,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN5ecdsa9verifying21VerifyingKey$LT$C$GT$18from_encoded_point17h4078047269ada445E",
+          "destination": 96700144,
+          "placements": [],
+          "control_destination": 96700152
+        },
+        {
+          "offset": 289,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "control_destination": 105772200
+        },
+        {
+          "offset": 409,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 476,
+          "kind": 2,
+          "addend": -4,
+          "name": "16-byte constant 8fd6384f03e8eac17f8175fc1d993c099cd9328df3d6a8467d36fe73cf6e35f7",
+          "destination": 4537808,
+          "placements": [
+            4537808,
+            9709712,
+            9715328
+          ],
+          "control_destination": 9709712
+        },
+        {
+          "offset": 591,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN5ecdsa6hazmat16verify_prehashed17h4fb572e16672ad82E",
+          "destination": 96714352,
+          "placements": [
+            96714352
+          ],
+          "control_destination": 96714360
+        },
+        {
+          "offset": 679,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "control_destination": 105772200
+        },
+        {
+          "offset": 750,
+          "kind": 9,
+          "addend": -4,
+          "name": "_rjem_sdallocx",
+          "destination": 105772192,
+          "placements": [],
+          "control_destination": 105772200
+        },
+        {
+          "offset": 758,
+          "kind": 4,
+          "addend": -4,
+          "name": "_Unwind_Resume",
+          "destination": 104794704,
+          "placements": [],
+          "control_destination": 104794712
+        }
+      ]
+    },
+    {
+      "id": "node115-w3-thinlto-vendored-crates-5c386f0",
+      "member": "thinlto_w3_alloy25-f58a1275c709def6.revm_precompile-4ad92896997b641e.revm_precompile.6c2048b6790b4ad-cgu.03.rcgu.o.rcgu.o",
+      "symbol": "_ZN5ecdsa9verifying21VerifyingKey$LT$C$GT$18from_encoded_point17h9076f5257adaae74E",
+      "offset": 4535,
+      "length": 373,
+      "sha256": "1bcbb4dc621b3b71298c29c1d9c96975b3a5b89c600089c588769898ff4ba45c",
+      "unlinked_sha256": "b8c3d9e45e63619aae3eb53bb038c529ce79dee956f40b0ecec35f2fd988a162",
+      "before_raw_equal_bytes": 347,
+      "control_mismatches": 14,
+      "first_copy_mismatches": 9,
+      "fields": [
+        {
+          "offset": 29,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN108_$LT$primeorder..affine..AffinePoint$LT$C$GT$$u20$as$u20$elliptic_curve..sec1..FromEncodedPoint$LT$C$GT$$GT$18from_encoded_point17hd5c3e71d5060294fE",
+          "destination": 96563904,
+          "placements": [
+            96563904
+          ],
+          "control_destination": 96563912
+        },
+        {
+          "offset": 151,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h050356fc115c187eE",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 323,
+          "kind": 2,
+          "addend": -4,
+          "name": "11-byte constant c463f4a15dc2576852d1ac7fbb630a9a41fdaabccd5d13db523de6b3a568ec32",
+          "destination": 9709034,
+          "placements": [
+            4491118,
+            4701532,
+            9709034
+          ],
+          "control_destination": 4491118
+        },
+        {
+          "offset": 330,
+          "kind": 2,
+          "addend": -4,
+          "name": "debug vtable",
+          "destination": 105644544,
+          "placements": [
+            105644544
+          ],
+          "control_destination": 105644552
+        },
+        {
+          "offset": 337,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/sec1/src/point.rs:193:37",
+          "destination": 105644576,
+          "placements": [
+            104894288,
+            105644576
+          ],
+          "control_destination": 104894288
+        },
+        {
+          "offset": 356,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+          "destination": 105772704,
+          "placements": [
+            105772704
+          ],
+          "control_destination": 105772712
+        },
+        {
+          "offset": 363,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/subtle/src/lib.rs:541:1",
+          "destination": 105646952,
+          "placements": [
+            104842896,
+            105259648,
+            105259736,
+            105646544,
+            105646952
+          ],
+          "control_destination": 104842896
+        },
+        {
+          "offset": 369,
+          "kind": 9,
+          "addend": -4,
+          "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_neg_overflow",
+          "destination": 105775296,
+          "placements": [],
+          "control_destination": 105775304
+        }
+      ]
+    },
+    {
+      "id": "node115-w2-thinlto-5c3be70",
+      "member": "thinlto_sv2-1f48a23967b8faa4.revm_precompile-80af5df28135875d.revm_precompile.ab4a5643b7fca23b-cgu.09.rcgu.o.rcgu.o",
+      "symbol": "_ZN5ecdsa6hazmat16verify_prehashed17h4fb572e16672ad82E",
+      "offset": 4908,
+      "length": 1278,
+      "sha256": "9efda363a1eca8b2051444790be9a967c7ce76ee0c50f102294b2fd4ccb3fe46",
+      "unlinked_sha256": "6dd8642fc80044258da1d4e48696d97efbeb0c2e11864f5f2a49dac678f29cb0",
+      "before_raw_equal_bytes": 1190,
+      "control_mismatches": 34,
+      "first_copy_mismatches": 12,
+      "fields": [
+        {
+          "offset": 174,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 187,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 218,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 393,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 467,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN80_$LT$p256..arithmetic..scalar..Scalar$u20$as$u20$elliptic_curve..ops..Invert$GT$14invert_vartime17h8fe05f5999019abeE",
+          "destination": 105824544,
+          "placements": [
+            105824544
+          ],
+          "control_destination": 105824552
+        },
+        {
+          "offset": 530,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4p25610arithmetic6scalar6Scalar8multiply17hcb3ff1b006745a3cE",
+          "destination": 105824528,
+          "placements": [
+            105824528
+          ],
+          "control_destination": 105824536
+        },
+        {
+          "offset": 631,
+          "kind": 2,
+          "addend": 76,
+          "name": "96-byte constant 98405968c4068fac38b40863f2a20bb5ae3d615d1e5cf095aac7ca3fbc2067b2",
+          "destination": 9715264,
+          "placements": [
+            9715264
+          ],
+          "control_destination": 9715272
+        },
+        {
+          "offset": 646,
+          "kind": 2,
+          "addend": 60,
+          "name": "96-byte constant 98405968c4068fac38b40863f2a20bb5ae3d615d1e5cf095aac7ca3fbc2067b2",
+          "destination": 9715264,
+          "placements": [
+            9715264
+          ],
+          "control_destination": 9715272
+        },
+        {
+          "offset": 658,
+          "kind": 2,
+          "addend": 44,
+          "name": "96-byte constant 98405968c4068fac38b40863f2a20bb5ae3d615d1e5cf095aac7ca3fbc2067b2",
+          "destination": 9715264,
+          "placements": [
+            9715264
+          ],
+          "control_destination": 9715272
+        },
+        {
+          "offset": 670,
+          "kind": 2,
+          "addend": 28,
+          "name": "96-byte constant 98405968c4068fac38b40863f2a20bb5ae3d615d1e5cf095aac7ca3fbc2067b2",
+          "destination": 9715264,
+          "placements": [
+            9715264
+          ],
+          "control_destination": 9715272
+        },
+        {
+          "offset": 682,
+          "kind": 2,
+          "addend": 12,
+          "name": "96-byte constant 98405968c4068fac38b40863f2a20bb5ae3d615d1e5cf095aac7ca3fbc2067b2",
+          "destination": 9715264,
+          "placements": [
+            9715264
+          ],
+          "control_destination": 9715272
+        },
+        {
+          "offset": 694,
+          "kind": 2,
+          "addend": -4,
+          "name": "96-byte constant 98405968c4068fac38b40863f2a20bb5ae3d615d1e5cf095aac7ca3fbc2067b2",
+          "destination": 9715264,
+          "placements": [
+            9715264
+          ],
+          "control_destination": 9715272
+        },
+        {
+          "offset": 723,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN99_$LT$primeorder..projective..ProjectivePoint$LT$C$GT$$u20$as$u20$core..ops..arith..Mul$LT$S$GT$$GT$3mul17h8a616753f1a7c538E",
+          "destination": 96577152,
+          "placements": [
+            96577152
+          ],
+          "control_destination": 96577160
+        },
+        {
+          "offset": 808,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN99_$LT$primeorder..projective..ProjectivePoint$LT$C$GT$$u20$as$u20$core..ops..arith..Mul$LT$S$GT$$GT$3mul17h8a616753f1a7c538E",
+          "destination": 96577152,
+          "placements": [
+            96577152
+          ],
+          "control_destination": 96577160
+        },
+        {
+          "offset": 827,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN134_$LT$primeorder..point_arithmetic..EquationAIsMinusThree$u20$as$u20$primeorder..point_arithmetic..sealed..PointArithmetic$LT$C$GT$$GT$3add17hdb5a948a44a9a420E",
+          "destination": 96498880,
+          "placements": [
+            96498880
+          ],
+          "control_destination": 96498888
+        },
+        {
+          "offset": 846,
+          "kind": 4,
+          "addend": -4,
+          "name": "_ZN81_$LT$primeorder..projective..ProjectivePoint$LT$C$GT$$u20$as$u20$group..Curve$GT$9to_affine17h3874cb7a55192e80E",
+          "destination": 96576768,
+          "placements": [
+            96576768
+          ],
+          "control_destination": 96576776
+        },
+        {
+          "offset": 863,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4p25610arithmetic5field12FieldElement8to_bytes17h4ca6c559b011ba06E",
+          "destination": 105824520,
+          "placements": [
+            105824520
+          ],
+          "control_destination": 105824528
+        },
+        {
+          "offset": 1044,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 1057,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 1064,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN6subtle9black_box17h3f79e717d0242ab6E",
+          "destination": 105778096,
+          "placements": [],
+          "control_destination": 105778104
+        },
+        {
+          "offset": 1220,
+          "kind": 2,
+          "addend": -4,
+          "name": "1-byte constant 4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+          "destination": 9709297,
+          "placements": [
+            9709297,
+            9715243
+          ],
+          "control_destination": 9715243
+        },
+        {
+          "offset": 1227,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/subtle/src/lib.rs:701:9",
+          "destination": 105645200,
+          "placements": [
+            104860272,
+            104869416,
+            105645200,
+            105647408
+          ],
+          "control_destination": 104860272
+        },
+        {
+          "offset": 1242,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4core9panicking13assert_failed17hae422e0d47752659E",
+          "destination": 105824552,
+          "placements": [
+            105774752,
+            105776664,
+            105779008,
+            105779024,
+            105780120,
+            105781256,
+            105781272,
+            105784392,
+            105784624,
+            105803024,
+            105805000,
+            105808088,
+            105808096,
+            105823376,
+            105824120,
+            105824552,
+            105827288,
+            105827328,
+            105827336,
+            105827344,
+            105827352,
+            105827568
+          ],
+          "control_destination": 105774752
+        },
+        {
+          "offset": 1249,
+          "kind": 2,
+          "addend": -4,
+          "name": "1-byte constant 4bf5122f344554c53bde2ebb8cd2b7e3d1600ad631c385a5d7cce23c7785459a",
+          "destination": 9715243,
+          "placements": [
+            9709297,
+            9715243
+          ],
+          "control_destination": 9709297
+        },
+        {
+          "offset": 1256,
+          "kind": 2,
+          "addend": -4,
+          "name": "/z_vendor/subtle/src/lib.rs:701:9",
+          "destination": 105647408,
+          "placements": [
+            104860272,
+            104869416,
+            105645200,
+            105647408
+          ],
+          "control_destination": 104860272
+        },
+        {
+          "offset": 1274,
+          "kind": 9,
+          "addend": -4,
+          "name": "_ZN4core9panicking13assert_failed17hae422e0d47752659E",
+          "destination": 105824552,
+          "placements": [
+            105774752,
+            105776664,
+            105779008,
+            105779024,
+            105780120,
+            105781256,
+            105781272,
+            105784392,
+            105784624,
+            105803024,
+            105805000,
+            105808088,
+            105808096,
+            105823376,
+            105824120,
+            105824552,
+            105827288,
+            105827328,
+            105827336,
+            105827344,
+            105827352,
+            105827568
+          ],
+          "control_destination": 105774752
+        }
+      ]
+    }
+  ]
+}

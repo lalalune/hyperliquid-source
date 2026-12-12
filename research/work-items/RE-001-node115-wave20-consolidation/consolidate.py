@@ -146,7 +146,7 @@ def serialize(registry):
 def apply_placements(merged, evidence):
     """Reproduce source placements after the original priority merge."""
     for name, count, size in (('alloc-drop', 1356, 271954), ('alloc-panic', 415, 70236),
-                              ('num-fmt', 137, 50066)):
+                              ('num-fmt', 137, 50066), ('mono', 509, 360139)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -157,6 +157,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'num-fmt':
         kind = 'Rust ThinLTO numeric formatting'
         basis = 'Two independent sysroot formatters bind the four digit table addresses.'
+    if name == 'mono':
+        kind = 'Rust sysroot monomorphizations'
+        basis = 'Named symbols or matching independent witnesses resolve the source locations.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
@@ -167,7 +170,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     seen = set()
     for rec in doc['records']:
         uid = rec['id']
-        assert uid not in seen and uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
+        assert uid not in seen
+        if name == 'mono':
+            assert uid.startswith('node115-w20-sysroot-mono-')
+        else:
+            assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
         w = by_id[uid]
         assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
