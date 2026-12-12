@@ -43,6 +43,13 @@ def has_zero_stamp(groups, count):
         for stamp in group:
             if _u64(stamp) == 0:
                 return True
+    if len(groups) < count:
+        # The native predicate reads the first count groups; a model
+        # that supplies fewer is missing required values, so it must
+        # not silently answer for the prefix alone. A zero stamp in
+        # the supplied prefix still returns True above, matching the
+        # native short-circuit before the missing groups.
+        raise ValueError("fewer groups than count")
     return False
 
 
@@ -54,6 +61,12 @@ def max_stamp(groups, count):
     count = _s32(count)
     if count <= 0:
         return 0
+    if len(groups) < count:
+        # The native maximum reads the first count groups; refusing a
+        # short supply matches apply_group_stamp and the sibling
+        # aggregate/distinct-sum models instead of silently taking
+        # the maximum of the supplied prefix.
+        raise ValueError("fewer groups than count")
     for group in groups[:count]:
         for stamp in group:
             stamp = _u64(stamp)
