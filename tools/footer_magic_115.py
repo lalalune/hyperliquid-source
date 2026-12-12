@@ -40,6 +40,9 @@ CUCKOO_CANDIDATE = 0x926789D0C5F17873
 SUBSTITUTIONS = {BLOCK_CURRENT: BLOCK_LEGACY,
                  PAIR2_CURRENT: PAIR2_WRITTEN}
 
+MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
+
 
 def encode_block_handle(offset, size):
     """Unsigned LEB128 varint64 pair, as written by the helper at
@@ -66,6 +69,12 @@ def build_footer(format_version, checksum_type, table_magic,
     metaindex_handle / index_handle are (offset, size) pairs; their
     encodings are laid down sequentially by the two EncodeTo calls.
     """
+    # The packet pins the argument widths: candidate magic in rsi
+    # (qword), format version in edx (dword), checksum type in r8b
+    # (byte). Bits above those widths never reach the routine.
+    format_version &= MASK32
+    checksum_type &= 0xFF
+    table_magic &= MASK64
     handles = (encode_block_handle(*metaindex_handle)
                + encode_block_handle(*index_handle))
     if format_version == 0:
@@ -84,6 +93,10 @@ def build_footer(format_version, checksum_type, table_magic,
 
 def decode_gate(trailing, expected):
     """Entry gate of Footer::DecodeFrom (see module docstring)."""
+    # The gate reads the buffer's trailing 8 bytes and compares them
+    # against the expected qword in r9; wider bits are not read.
+    trailing &= MASK64
+    expected &= MASK64
     if trailing == BLOCK_LEGACY:
         if expected not in (0, BLOCK_CURRENT):
             return (False, None, None, "error")
