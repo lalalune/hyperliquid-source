@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 60,039 | 280 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 61,403 | 281 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 12,932 | 59 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 6,135 | 30 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 7,963 | 44 |
@@ -53,9 +53,9 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 
 ## Full target coverage
 
-Compared .text: 25,142,388/83,719,936 bytes (30.03154%). Raw-equal positions: 24,029,987/83,719,936 (28.70283%). Whole ELF reproduced: no.
+Compared .text: 25,143,752/83,719,936 bytes (30.03317%). Raw-equal positions: 24,031,200/83,719,936 (28.70427%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 69,335 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 69,336 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -60924,6 +60924,7 @@ Of 135,313 node #115 unwind-index entries, 69,335 start at the address of a comp
 | [librocksdb-sys 0.11.0+8.1.1 _ZN6snappy22UncheckedByteArraySinkD0Ev](../research/work-items/RE-002-node115-rocksdb-snappy-text-tail/linked-comparison.json) | `0x620dd30..0x620dd46` | GCC 13 RocksDB/Snappy source link | 22/22 (100.00%) |
 | [_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow](../research/work-items/RE-002-node115-p256-keccak-sha2-link/linked-comparison.json) | `0x1681e40..0x1681e59` | placed Rust cryptography and core | 25/25 (100.00%) |
 | [Rust 1.95.0 compiler_builtins sqrt](../research/work-items/RE-002-node115-compiler-builtins-sqrt-link/linked-comparison.json) | `0x63efd60..0x63efd65` | Rust 1.95.0 source and sysroot builds | 5/5 (100.00%) |
+| [Lock reference name lookup and Debug formatting](../research/work-items/RE-001-node115-lock-name/comparison.json) | `0x1551df0..0x1552344` | first-party clean-room rebuild | 1,213/1,364 (88.93%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x159f520..0x159f9c0` | published-crate rebuild | 1,138/1,184 (96.11%) |

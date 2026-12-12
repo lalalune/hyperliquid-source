@@ -1,0 +1,24 @@
+[package]
+name = "lock-name-comparison"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[[bin]]
+name = "lock_name_comparison"
+path = "harness.rs"
+
+[dependencies]
+node115-base = { path = "../../../src/node115-base" }
+parking_lot = "=0.12.3"
+rustc-hash = "=2.1.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+overflow-checks = false

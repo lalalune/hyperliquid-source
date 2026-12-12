@@ -124,7 +124,11 @@ def indexed_group_ratio(key_text, bound, groups):
     ok, index, rest = parse_decimal_u64(key_text)
     if not ok or rest:
         return False, None
-    if index >= (bound & U64_MAX):
+    # The bound is the signed 32-bit field at [outer + 0x778],
+    # sign-extended for the unsigned compare (cmp %rax,%rsi; jae):
+    # bits above bit 31 are not part of it, so read it at native
+    # width before extending.
+    if index >= (to_i32(bound) & U64_MAX):
         return False, None
     index32 = to_i32(index)
     if index32 < 0 or index32 >= len(groups):
