@@ -241,6 +241,35 @@ def test_step_guards():
     check(GUARD_MESSAGES[2].endswith("panicking"), "guard 2 text")
 
 
+def test_step_value_flag_any_nonzero_byte():
+    # The destructor selector is the value's first byte: byte 0
+    # selects 0x5ce86d0, any nonzero byte selects 0x5ce8da0. A
+    # stored flag of 0x80 is a byte the binary can hold, so the
+    # model must accept it and take the nonzero arm.
+    obj = StepObject(3, value_flag=0x80)
+    returned, effects = step(obj, predicate_result=False,
+                             counter_reaches_zero=True)
+    check(returned is False and obj.tag == 1,
+          "tag3 flag 0x80 false -> tag 1")
+    check(effects == [("predicate", 0x5CF2D30), ("decq",),
+                      ("destroy", 0x5CE8DA0), ("release", 0x5A52490)],
+          "tag3 flag 0x80 selects the nonzero destructor: %r"
+          % (effects,))
+    obj = StepObject(0, f64_bits=bits_of(1.5))
+    returned, effects = step(obj, predicate_result=False,
+                             counter_reaches_zero=True,
+                             constructed_flag=0xFF)
+    check(("destroy", 0x5CE8DA0) in effects,
+          "constructed flag 0xff selects the nonzero destructor: %r"
+          % (effects,))
+    expect_raises(ValueError, lambda: StepObject(3, value_flag=256),
+                  "value_flag above a byte is rejected")
+    expect_raises(ValueError,
+                  lambda: step(StepObject(3), True,
+                               constructed_flag=-1),
+                  "constructed_flag below a byte is rejected")
+
+
 def test_unwind_poisons_tag():
     obj = StepObject(3)
     check(unwind_poisons_tag(obj) == 2 and obj.tag == 2,
@@ -256,6 +285,7 @@ def main():
     test_step_tag0_conversion_panic_precedes_effects()
     test_step_tag3()
     test_step_guards()
+    test_step_value_flag_any_nonzero_byte()
     test_unwind_poisons_tag()
     print("%d checks pass" % CHECKS[0])
 

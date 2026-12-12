@@ -181,8 +181,10 @@ class StepObject:
         if tag not in (0, 1, 2, 3):
             raise ValueError("tag outside the modelled 0..3 range")
         _check_bits(f64_bits)
-        if value_flag not in (0, 1):
-            raise ValueError("value_flag must be 0 or 1")
+        if isinstance(value_flag, bool) \
+                or not isinstance(value_flag, int) \
+                or not 0 <= value_flag <= 0xFF:
+            raise ValueError("value_flag must be a byte 0..255")
         self.tag = tag
         self.f64_bits = f64_bits
         self.value_flag = value_flag
@@ -201,8 +203,10 @@ def step(obj, predicate_result, counter_reaches_zero=True,
     effect tuples. Raises ConversionPanic or GuardPanic for the
     non-returning arms; on a raise the object's tag is unchanged.
     """
-    if constructed_flag not in (0, 1):
-        raise ValueError("constructed_flag must be 0 or 1")
+    if isinstance(constructed_flag, bool) \
+            or not isinstance(constructed_flag, int) \
+            or not 0 <= constructed_flag <= 0xFF:
+        raise ValueError("constructed_flag must be a byte 0..255")
     if obj.tag == 1:
         raise GuardPanic(1)
     if obj.tag == 2:
