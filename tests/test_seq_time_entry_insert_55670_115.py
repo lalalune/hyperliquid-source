@@ -152,3 +152,16 @@ def test_exception_in_consumer_unlocks_and_resumes():
         raise AssertionError("exception did not propagate")
     assert events[-2:] == [("release_landing",), ("resume",)]
     assert ("release",) not in events
+
+
+def test_consumer_return_read_at_low_byte_width():
+    # mov %eax,%ebp at 0x5d5576b, test %bpl,%bpl at 0x5d55775:
+    # a return of 0x100 has a zero low byte, so the failure log
+    # runs and the modelled byte is 0; 0x101 is a success byte 1.
+    for raw, byte, logs in ((0x100, 0, True), (0x101, 1, False),
+                            (-256, 0, True), (255, 255, False)):
+        events = []
+        result = insert(_holder([0x111, 0, 0, 0]),
+                        _producer(), lambda h: 9, _consumer(raw), events)
+        assert result == byte, (raw, result)
+        assert any(e[0] == "log" for e in events) == logs, (raw, events)
