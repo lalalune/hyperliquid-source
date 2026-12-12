@@ -242,7 +242,6 @@ def check_final(rng):
     eq(M.wrapper(0.1, 0, 0, 10), 1, "wrapper zero count")
 
 
-
 def check_flag_width():
     # The flag is read at two different widths: the front negation
     # tests edx (test %edx,%edx at 0x5a00fd0, 32-bit), the final
