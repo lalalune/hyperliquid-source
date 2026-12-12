@@ -12,7 +12,7 @@ qword is summed. The index array at [obj+0x18] holds one qword per level.
 State is plain data so the model runs without the binary:
 
     obj = {
-        "flag": 0 or 1,            # byte at obj+0xa90
+        "flag": int,               # byte at obj+0xa90 (only low byte read)
         "groups": [[f10, ...], ...],  # per-group element +0x10 values
         "count": int,              # signed 32-bit at obj+0x10
         "level0": int,             # signed 32-bit at obj+0xaf0
@@ -86,7 +86,8 @@ def helper(obj):
     """The 0x5f6b720 helper: 0 when flag is set, else count - 2."""
     flag = _require(obj, "flag")
     count = _s32(_require(obj, "count"))
-    if flag:
+    # cmpb $0,0xa90(%rdi): only the flag low byte is read.
+    if flag & 0xFF:
         return 0
     return _s32(count - 2)
 
@@ -164,7 +165,8 @@ def run(obj, arg2):
     count70 = _s32(_require(arg2, "count70"))
     threshold = _u64(_require(arg2, "threshold"))
 
-    if flag:
+    # cmpb $0,0xa90(%rdi): only the flag low byte is read.
+    if flag & 0xFF:
         obj["cache"] = 0
         return None
 

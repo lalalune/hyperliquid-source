@@ -41,6 +41,20 @@ def test_flag_set_resets_cache():
     assert obj["cache"] == 0
 
 
+def test_flag_read_at_native_byte_width():
+    # cmpb $0,0xa90(%rdi) at 0x5f6c765 (main) and 0x5f6b726 (helper):
+    # a flag of 0x100 has a zero low byte, so neither the early cache
+    # reset nor the helper gate fires; 0x101 still reads as set.
+    assert helper(_obj([], [], 5, 0, flag=0x100)) == 3
+    assert helper(_obj([], [], 5, 0, flag=0x101)) == 0
+    obj = _obj([[10, 20]], [0], 2, 1, cache=123, flag=0x100)
+    run(obj, _arg2())
+    assert obj["cache"] == 30
+    obj = _obj([[10, 20]], [0], 2, 1, cache=123, flag=0x101)
+    run(obj, _arg2())
+    assert obj["cache"] == 0
+
+
 def test_helper_gate_returns_with_baseline_cache():
     # helper = count - 2 = 0; level0 = 1 > 0, so the loop returns at once.
     obj = _obj([[10, 20]], [0], 2, 1)
