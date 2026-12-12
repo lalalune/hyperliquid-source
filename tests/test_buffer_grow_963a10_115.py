@@ -7,6 +7,7 @@ from tools.buffer_grow_963a10_115 import (
     Buffer,
     GrowthFailure,
     grow,
+    grow_with_allocator,
     min_capacity,
     new_capacity,
 )
@@ -166,6 +167,101 @@ class TestGrow(unittest.TestCase):
         with self.assertRaises(GrowthFailure):
             grow(Buffer(), (1 << 64) - 1, 1, 1, 1, alloc)
         self.assertEqual(calls, [])
+
+
+class TestReserveDispatch(unittest.TestCase):
+    def test_preserved_callback_and_single_invocation_on_error(self):
+        self.assertEqual(grow(Buffer(), 0, 1, 1, 1, lambda c, p, n, f: (0, 7, 0)), 8)
+        calls = []
+
+        def reject(*args):
+            calls.append(args)
+            raise TypeError("from the allocator")
+
+        with self.assertRaisesRegex(TypeError, "from the allocator"):
+            grow(Buffer(), 0, 1, 8, 24, reject)
+        self.assertEqual(calls, [(0, 0, 4, 8, 24)])
+
+    def test_guard_ignores_the_unwritten_last_word(self):
+        # Either count * width carries or it exceeds 2**63 - align.
+        for count, width in [(1 << 62, 4), (1 << 62, 2)]:
+            for seed in [bytes(24), b"\xa5" * 24]:
+                buf = Buffer(1, 0x4000, 73)
+                with self.assertRaises(GrowthFailure) as ctx:
+                    grow_with_allocator(buf, 0, count, 8, width,
+                                        lambda *args: self.fail("allocator reached"), initial=seed)
+                self.assertIs(type(ctx.exception), GrowthFailure)
+                self.assertEqual((buf.capacity, buf.data_ptr, buf.length), (1, 0x4000, 73))
+
+    def test_null_after_size_guard_reports_the_layout(self):
+        buf = Buffer(2, 0x4000, 91)
+        calls = []
+
+        def reject(kind, args):
+            calls.append((kind, args))
+            return 0
+
+        with self.assertRaises(AllocFailure) as ctx:
+            grow_with_allocator(buf, 2, 3, 32, 96, reject, initial=b"\xff" * 24)
+        self.assertEqual(calls, [("realloc_aligned", (0x4000, 480, 5))])
+        self.assertEqual((ctx.exception.word1, ctx.exception.word2), (32, 480))
+        self.assertEqual((buf.capacity, buf.data_ptr, buf.length), (2, 0x4000, 91))
+
+    def test_width_alignment_and_all_four_leaf_calls(self):
+        # Width and alignment arrive in distinct qwords. The allocator
+        # sees byte counts, but the successful descriptor stores elements.
+        for old, align, kind, args in [
+            (0, 8, "alloc", (96,)),
+            (0, 32, "alloc_aligned", (384, 5)),
+            (3, 8, "realloc", (0x4000, 144)),
+            (3, 32, "realloc_aligned", (0x4000, 576, 5)),
+        ]:
+            calls = []
+
+            def allocate(which, values):
+                calls.append((which, values))
+                return (1 << 64) + 0x8000
+
+            buf = Buffer(old + (1 << 64), 0x4000 + (1 << 64), 0xBD)
+            out = grow_with_allocator(buf, old, 1, align + (1 << 64), 3 * align + (1 << 64), allocate)
+            self.assertEqual(calls, [(kind, args)])
+            self.assertEqual(out, 6 if old else 4)
+            self.assertEqual((buf.capacity, buf.data_ptr, buf.length), (out, 0x8000, 0xBD))
+
+    def test_last_accepted_product_and_first_rejected_product(self):
+        limit = (1 << 63) - 16
+        for diff in (0, 1):
+            buf = Buffer()
+            seen = []
+
+            def allocate(kind, args):
+                seen.append((kind, args))
+                return 0x1000
+
+            if diff:
+                with self.assertRaises(GrowthFailure) as ctx:
+                    grow_with_allocator(buf, limit, diff, 16, 1, allocate)
+                self.assertIs(type(ctx.exception), GrowthFailure)
+                self.assertEqual(seen, [])
+            else:
+                grow_with_allocator(buf, limit, diff, 16, 1, allocate)
+                self.assertEqual(seen, [("alloc", (limit,))])
+                self.assertEqual(buf.capacity, limit)
+
+    def test_error_transfer_reads_only_the_low_words(self):
+        seen = []
+
+        def fail(old, ptr, cap, align, width):
+            seen.append((old, ptr, cap, align, width))
+            return (0x100000001, (1 << 64) + 4, -1)
+
+        with self.assertRaises(AllocFailure) as ctx:
+            grow(Buffer(), 0, 1, (1 << 64) + 8, 1, fail)
+        self.assertEqual(seen, [(0, 0, 8, 8, 1)])
+        self.assertEqual((ctx.exception.word1, ctx.exception.word2), (4, (1 << 64) - 1))
+        with self.assertRaises(GrowthFailure) as zero:
+            grow(Buffer(), 0, 1, 8, 1, lambda *args: (1, 1 << 64, 99))
+        self.assertIs(type(zero.exception), GrowthFailure)
 
 
 if __name__ == "__main__":
