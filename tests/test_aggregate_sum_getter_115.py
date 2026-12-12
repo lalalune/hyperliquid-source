@@ -84,6 +84,32 @@ def test_count_read_at_signed_32_bit_width():
                           "groups": [[7], [100]]}) == 7
 
 
+def test_non_integer_count_rejected():
+    for bad in (True, False, 1.0, "1", None):
+        try:
+            aggregate_sum({"count": bad, "groups": [[5]]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for count %r" % (bad,))
+
+
+def test_non_integer_element_rejected():
+    for bad in (True, False, 1.0, "1", None):
+        try:
+            aggregate_sum({"count": 1, "groups": [[bad]]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for element %r" % (bad,))
+
+
+def test_native_width_wrapping_preserved():
+    assert aggregate_sum({"count": (1 << 32) + 1,
+                          "groups": [[(1 << 64) + 5], [100]]}) == 5
+    assert aggregate_sum({"count": 1, "groups": [[-1]]}) == (1 << 64) - 1
+
+
 def test_stub_forwards_aggregate():
     member = {"field30": {"count": 2, "groups": [[3], [4, 5]]}}
     assert forwarding_stub(member) == 12
