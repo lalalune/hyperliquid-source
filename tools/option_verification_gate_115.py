@@ -109,13 +109,16 @@ def apply_outcome(verification, parse_ok, type_id, name):
     fallback arm owns the outcome), message (or None), parsed (was
     the value parsed), written (was the options struct written).
     """
+    # 0x60bedeb compares the dword before consulting the type.
+    verification &= 0xFFFFFFFF
     if verification == 4:
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": False, "written": False}
     if parse_ok:
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": True, "written": True}
-    if type_id in (21, 22):
+    # The failed-parse path reloads the dword into eax at 0x60bf078.
+    if (type_id & 0xFFFFFFFF) in (21, 22):
         return {"status_code": None, "message": None,
                 "parsed": False, "written": False,
                 "fallback_arm": "0x60bf1e0"}
@@ -130,7 +133,7 @@ def apply_outcome(verification, parse_ok, type_id, name):
 
 def serialize_outcome(verification):
     """Outcome of serializing one option entry: 'skip' or 'emit'."""
-    return "skip" if verification == 4 else "emit"
+    return "skip" if (verification & 0xFFFFFFFF) == 4 else "emit"
 
 
 def verification_counts(part):
