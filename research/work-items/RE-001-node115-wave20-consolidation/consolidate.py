@@ -161,7 +161,9 @@ def apply_placements(merged, evidence):
                               ('drop-layouts', 53, 53000),
                               ('rayon', 5, 31422), ('l1map-recursion-users', 1, 5973),
                               ('l1map-queue-users', 19, 4917), ('l1map-queue-aliases', 8, 2031),
-                              ('indexmap-drop', 149, 26874), ('indexmap-cleanup', 48, 37806)):
+                              ('indexmap-drop', 149, 26874), ('indexmap-cleanup', 48, 37806),
+                              ('indexmap-drop-family', 56, 15343), ('indexmap-stride', 43, 9071),
+                              ('indexmap-parent', 8, 1823), ('clap-core-dispatch', 7, 24388)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -261,7 +263,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if name == 'l1map-queue-aliases':
         kind = 'Rust alloc VecDeque users'
         basis = 'Separate dispatch roles and neighboring callers identify the wrap and growth references.'
-    indexmap = name in ('indexmap-drop', 'indexmap-cleanup')
+    if name == 'clap-core-dispatch':
+        packet = 'research/work-items/RE-002-node115-clap-core-dispatch-link/'
+        kind = 'Rust clap and core dispatch'
+        basis = 'Disjoint callers, source locations and adjacent sections constrain the fields.'
+    indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
+                        'indexmap-stride', 'indexmap-parent')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -269,6 +276,15 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-cleanup':
             kind = 'Rust IndexMap cleanup'
             basis = 'Separate cleanup calls and ordered helper pairs predict the references. Payload types remain open.'
+        if name == 'indexmap-drop-family':
+            kind = 'Rust IndexMap drop families'
+            basis = 'Independent cleanup references constrain the targets. Payload bodies remain open.'
+        if name == 'indexmap-stride':
+            kind = 'Rust IndexMap layout'
+            basis = 'Outside transfers and stride arithmetic constrain cleanup. Payload bodies remain open.'
+        if name == 'indexmap-parent':
+            kind = 'Rust IndexMap parent references'
+            basis = 'Disjoint parents and location pairs constrain cleanup. Payload bodies remain open.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     if name in ('nested-drops', 'drop-layouts'):
         packet = f'research/work-items/RE-002-node115-l1map-{name}/'
@@ -281,7 +297,13 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
-    if name == 'indexmap-drop':
+    if name == 'indexmap-drop-family':
+        assert sha(code) == '9255f7c0a6ca27675e2d1911c9551fb733008644986eafca775f94c91453a140'
+    elif name == 'indexmap-stride':
+        assert sha(code) == 'c6f29027ab88e7bec0bbd8f6007e459549c8fe046eb60f9617e1b4e689eb41fa'
+    elif name == 'indexmap-parent':
+        assert sha(code) == '31635133c5c365da9797d50b5805af10f3d825a937cfacbf3500abdb9a513bed'
+    elif name == 'indexmap-drop':
         assert sha(code) == '3d8f1bea473aa39fb11263f71582c8496483632788380e82df83a2f93bb0ba5f'
     elif name == 'indexmap-cleanup':
         assert sha(code) == 'b3cd2215f915fd88cec2f73a70c8628a3dcbf46175989ca3a7039019c7a2def8'
@@ -331,7 +353,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
-                    'rayon', 'l1map-recursion-users') and not uid.startswith(W20_PREFIX):
+                    'rayon', 'l1map-recursion-users', 'clap-core-dispatch') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -344,6 +366,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
                        'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon'):
             assert uid.startswith('node115-w20-unattributed-b-')
+        elif name == 'clap-core-dispatch':
+            assert uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'
         elif not indexmap:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
@@ -396,7 +420,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
     assert len(seen) == count
     if indexmap:
-        assert sum(by_id[uid]['source']['length'] for uid in seen) == (26522 if name == 'indexmap-drop' else 12782)
+        placed = {'indexmap-drop': 26522, 'indexmap-cleanup': 12782}.get(name, expected_bytes)
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == placed
+    if name == 'clap-core-dispatch':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 1477
     if name == 'rayon':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 1232
     if name == 'l1map-recursion-users':
