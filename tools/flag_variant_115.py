@@ -20,12 +20,13 @@ MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
-def _require_int(name, value, low, high):
+def _require_int(name, value, mask):
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError("%s must be an integer" % name)
-    if value < low or value > high:
-        raise ValueError("%s out of range" % name)
-    return value
+    # Native-width read: the field/leaf/ebx/virtual values are
+    # dwords and the flag arrives in rsi (only its low byte is
+    # tested), so bits above the native width never participate.
+    return value & mask
 
 
 def flag_variant(obj, flag):
@@ -39,8 +40,8 @@ def flag_variant(obj, flag):
     """
     if 0x10 not in obj:
         raise ValueError("obj is missing field 0x10")
-    field = _require_int("field 0x10", obj[0x10], 0, MASK32)
-    flag = _require_int("flag", flag, 0, MASK64)
+    field = _require_int("field 0x10", obj[0x10], MASK32)
+    flag = _require_int("flag", flag, MASK64)
     bonus = 1 if (flag & 0xFF) == 0 else 0
     return (field - 2 + bonus) & MASK32
 
@@ -54,12 +55,12 @@ def site_disposition(leaf_result, ebx, virtual_result):
     the virtual result is positive. ``virtual_result`` is the
     signed 32-bit value the virtual call returned.
     """
-    leaf_result = _require_int("leaf_result", leaf_result, 0, MASK32)
-    ebx = _require_int("ebx", ebx, 0, MASK32)
+    leaf_result = _require_int("leaf_result", leaf_result, MASK32)
+    ebx = _require_int("ebx", ebx, MASK32)
     if leaf_result != ebx:
         return "away"
     virtual_result = _require_int(
-        "virtual_result", virtual_result, -(1 << 31), MASK32)
+        "virtual_result", virtual_result, MASK32)
     virtual = virtual_result & MASK32
     if virtual >= 0x80000000:
         virtual -= 1 << 32
