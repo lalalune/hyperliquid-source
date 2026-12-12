@@ -135,9 +135,9 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     cap = new_capacity(buf.capacity, length, additional, elem_size)
     tag, word1, word2 = allocator(buf.capacity, buf.data_ptr, cap,
                                   forwarded)
-    # The tag is a dword at result +0x00: only its low 32 bits are
-      # read, so 0x1_00000001 is the error tag 1, not a success.
-      if tag & 0xFFFFFFFF == 1:
+    # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
+    # 32 bits of the allocator result tag participate.
+    if tag & 0xFFFFFFFF == 1:
         raise AllocFailure(word1, word2)
     buf.data_ptr = word1
     buf.capacity = cap
