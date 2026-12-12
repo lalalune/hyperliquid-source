@@ -120,7 +120,7 @@ Supporting identifications, all pinned by the same evidence:
 prints ALL CHECKS PASSED: digest, MANIFEST, records/census/excerpt
 regeneration, fixed samples + 3 seeded random gate spots byte-for-byte
 vs fresh objdump and the raw binary, FDE ranges, excerpt content
-pins, model constants, and the 35 model tests
+pins, model constants, and the 39 model tests
 (`python3 -m unittest tests.test_dump_slot_method_names_115`).
 
 Model: `tools/dump_slot_method_names_115.py` -- EnvLogger helper routing by
@@ -152,3 +152,37 @@ This VM has no cargo/rustc, no git-lfs, no Ghidra/Java, so `make
 verify`, `make test` and `make catalogue-check` cannot run here. The
 packet's own `verify.py` and the model tests run instead (see
 Verification above).
+
+## Node #115 logger branch replay for #3906 and #8216
+
+The helper compares AL with BPL at `0x5fcee45` and uses unsigned
+`ja` to skip a message below the configured threshold. Otherwise
+the byte comparison with 5 selects the header path. The ordinary
+path zero extends BPL into ESI. Close compares the byte at +0x10
+with zero and skips the close implementation on a nonzero byte.
+
+The old replay required exactly 35 tests, so adding the four byte
+regressions stopped the packet even after all model tests passed.
+The checker now requires all 39 and independently verifies these
+seven instructions against objdump and the raw target. No
+disassembly or source window has been changed.
+
+Offline output from `python3 -B research/work-items/RE-001-dump-slot-method-names-115/verify.py`
+before and after the correction follows. Additional boundary checks
+paired all 256 levels with every threshold, adding 0, 256, -256 or
+2^32 to the level and subtracting the same offset from the threshold.
+
+```text
+FAIL model tests -- Ran 39 tests
+PASS fixed sample 0x5fcee45 -- 0x5fcee45 'cmp    %bpl,%al' (3 bytes)
+PASS fixed sample 0x5fcee48 -- 0x5fcee48 'ja     5fcee63 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x286a33>' (2 bytes)
+PASS fixed sample 0x5fcee4d -- 0x5fcee4d 'cmp    $0x5,%bpl' (4 bytes)
+PASS fixed sample 0x5fcee51 -- 0x5fcee51 'je     5fcee80 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x286a50>' (2 bytes)
+PASS fixed sample 0x5fcee56 -- 0x5fcee56 'movzbl %bpl,%esi' (4 bytes)
+PASS fixed sample 0x5fcc42c -- 0x5fcc42c 'cmpb   $0x0,0x10(%rsi)' (4 bytes)
+PASS fixed sample 0x5fcc430 -- 0x5fcc430 'jne    5fcc458 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x284028>' (2 bytes)
+PASS model tests -- Ran 39 tests
+ALL CHECKS PASSED
+262144 logger comparisons and routes passed
+1024 close and no-level cases passed
+```
