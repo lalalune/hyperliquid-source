@@ -106,6 +106,7 @@ behaviour.
 """
 
 MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
 HASH_SEED = 0xBC9F1D34
 MASK_CONST = 0x9E3779B97F4A7C13
 
@@ -136,8 +137,13 @@ def ror12(value):
 
 
 def probe_base(count, hash32):
-    """Base word index: (count * hash32) >> 32."""
-    return (count * hash32) >> 32
+    """Base word index: (count * hash32) >> 32.
+
+    count is the table +0x0 dword (mov 0x0(%rbp),%r8d at 0x5f09185)
+    and hash32 is zero-extended (mov %eax,%eax at 0x5f09189) before
+    the imul/shr at 0x5f091a0/0x5f091a8, so both read at dword width.
+    """
+    return ((count & MASK32) * (hash32 & MASK32)) >> 32
 
 
 def mask_bits(h64):
@@ -155,8 +161,10 @@ def probe_passes(words, count, rounds, hash32):
     even when rounds is 0.
     """
     base = probe_base(count, hash32)
-    h = (hash32 * MASK_CONST) & MASK64
-    for k in range(max(rounds, 1)):
+    # rounds is the table +0x4 dword, compared unsigned against the
+    # dword round counter (cmp 0x4(%rbp),%r10d / jb at 0x5f091f2).
+    h = ((hash32 & MASK32) * MASK_CONST) & MASK64
+    for k in range(max(rounds & MASK32, 1)):
         b0, b1 = mask_bits(h)
         word = words[base ^ k]
         if not (word & (1 << b0)) or not (word & (1 << b1)):
