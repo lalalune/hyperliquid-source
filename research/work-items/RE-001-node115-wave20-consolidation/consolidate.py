@@ -163,7 +163,8 @@ def apply_placements(merged, evidence):
                               ('l1map-queue-users', 19, 4917), ('l1map-queue-aliases', 8, 2031),
                               ('indexmap-drop', 149, 26874), ('indexmap-cleanup', 48, 37806),
                               ('indexmap-drop-family', 56, 15343), ('indexmap-stride', 43, 9071),
-                              ('indexmap-parent', 8, 1823), ('clap-core-dispatch', 7, 24388)):
+                              ('indexmap-parent', 8, 1823), ('clap-core-dispatch', 7, 24388),
+                              ('indexmap-secondary', 3, 615), ('clap-drop-runs', 12, 14290)):
         place_packet(merged, evidence, name, count, size)
 
 
@@ -267,8 +268,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-clap-core-dispatch-link/'
         kind = 'Rust clap and core dispatch'
         basis = 'Disjoint callers, source locations and adjacent sections constrain the fields.'
+    if name == 'clap-drop-runs':
+        packet = 'research/work-items/RE-002-node115-clap-drop-runs-link/'
+        kind = 'Rust clap drop glue'
+        basis = 'Ordered compiler sections and other callers constrain the targets.'
     indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
-                        'indexmap-stride', 'indexmap-parent')
+                        'indexmap-stride', 'indexmap-parent', 'indexmap-secondary')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -285,6 +290,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-parent':
             kind = 'Rust IndexMap parent references'
             basis = 'Disjoint parents and location pairs constrain cleanup. Payload bodies remain open.'
+        if name == 'indexmap-secondary':
+            kind = 'Rust IndexMap cleanup calls'
+            basis = 'Separate caller and cleanup witnesses identify the targets. Payload bodies remain open.'
     report, archive = packet + 'linked-comparison.json', packet + 'linked-code.bin'
     if name in ('nested-drops', 'drop-layouts'):
         packet = f'research/work-items/RE-002-node115-l1map-{name}/'
@@ -297,7 +305,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
-    if name == 'indexmap-drop-family':
+    if name == 'indexmap-secondary':
+        assert sha(code) == '2d3447ed0d6c08fc8290270a757fd8a841c850a973723254c973b22ebae9686c'
+    elif name == 'clap-drop-runs':
+        assert sha(code) == '3c486a767b3e78cac086f3984c2368171d15bc440c7ad9598988f0d072c14e2b'
+    elif name == 'indexmap-drop-family':
         assert sha(code) == '9255f7c0a6ca27675e2d1911c9551fb733008644986eafca775f94c91453a140'
     elif name == 'indexmap-stride':
         assert sha(code) == 'c6f29027ab88e7bec0bbd8f6007e459549c8fe046eb60f9617e1b4e689eb41fa'
@@ -353,7 +365,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name in ('location-order', 'rmp-encode', 'rmp-serializer', 'rmp-shared', 'tokio-runtime',
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
-                    'rayon', 'l1map-recursion-users', 'clap-core-dispatch') and not uid.startswith(W20_PREFIX):
+                    'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -366,7 +378,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
                        'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon'):
             assert uid.startswith('node115-w20-unattributed-b-')
-        elif name == 'clap-core-dispatch':
+        elif name in ('clap-core-dispatch', 'clap-drop-runs'):
             assert uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'
         elif not indexmap:
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
@@ -422,6 +434,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     if indexmap:
         placed = {'indexmap-drop': 26522, 'indexmap-cleanup': 12782}.get(name, expected_bytes)
         assert sum(by_id[uid]['source']['length'] for uid in seen) == placed
+    if name == 'clap-drop-runs':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 8455
     if name == 'clap-core-dispatch':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 1477
     if name == 'rayon':
