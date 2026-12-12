@@ -35,7 +35,11 @@ Pinned behavior, reproduced exactly:
   1 for sizes 0x401 and up.
 - The allocator callee 0x5963650 (FDE 0x5963650..0x5963739) is
   called as alloc(&out, old_capacity, old_data_pointer,
-  new_capacity, forwarded_rcx) and writes a 24-byte result:
+  new_capacity, forwarded_rcx, element_size): the forwarded rcx
+  lands in the callee's r8 (alignment) slot and this routine's
+  r8 element size in its r9 (element width) slot, matching the
+  callee's pinned six-argument contract (see
+  tools/alloc_boundary_63650_115.py). It writes a 24-byte result:
   a tag dword at +0x00, a word at +0x08, a word at +0x10. Tag 1
   is the error case: the routine transfers through the same slot
   0x64df498 to 0x141e264 with (rdi, rsi) = (result word +0x08,
@@ -134,8 +138,11 @@ class Buffer:
 def grow(buf, length, additional, forwarded, elem_size, allocator):
     """Grow buf's allocation; return the new capacity.
 
-    allocator(old_capacity, old_data_ptr, new_capacity, forwarded)
-    returns the callee's result triple (tag, word1, word2). On
+    allocator(old_capacity, old_data_ptr, new_capacity, forwarded,
+    elem_size) returns the callee's result triple (tag, word1,
+    word2): forwarded is the callee's r8 alignment argument and
+    elem_size its r9 element-width argument, each read at qword
+    width. On
     tag == 1 the model raises AllocFailure(word1, word2) and buf
     is unchanged, mirroring the routine: the descriptor stores
     happen only on the success path. On success buf.data_ptr
@@ -143,9 +150,13 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     is never touched.
     """
     cap = new_capacity(buf.capacity, length, additional, elem_size)
+    # The callee takes six arguments: forwarded rcx becomes its
+    # r8 alignment and this routine's r8 element size its r9
+    # element width; both are qwords at the call.
     tag, word1, word2 = allocator(buf.capacity & MASK64,
                                   buf.data_ptr & MASK64, cap,
-                                  forwarded)
+                                  forwarded & MASK64,
+                                  elem_size & MASK64)
     # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
     # 32 bits of the allocator result tag participate.
     if tag & 0xFFFFFFFF == 1:
