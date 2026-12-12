@@ -42,7 +42,12 @@ class JsonLineReader:
                 raise RuntimeError('REA stdio server closed; inspect work/rea-smoke/mcp-stderr.log')
             if isinstance(line, OSError):
                 raise RuntimeError('REA stdio pipe read failed') from line
-            value = json.loads(line)
+            try:
+                value = json.loads(line)
+            except ValueError as error:
+                raise RuntimeError(
+                    'REA stdio server sent a non-JSON frame; '
+                    'inspect work/rea-smoke/mcp-stderr.log') from error
             if not isinstance(value, dict):
                 raise RuntimeError('REA stdio server sent a non-object JSON frame')
             # JSON true and 1.0 both compare equal to request id 1 in
