@@ -43,15 +43,24 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 27)
-        link = PACKET.parent / 'RE-002-node115-p256-keccak-sha2-link' / 'linked-comparison.json'
-        bound = {w['id']: w['sha256'] for w in json.loads(link.read_bytes())['records']}
-        k256 = PACKET.parent / 'RE-002-node115-k256-link' / 'linked-comparison.json'
-        extra = {w['id']: w['sha256'] for w in json.loads(k256.read_bytes())['records']}
-        self.assertTrue(bound.keys().isdisjoint(extra))
-        bound.update(extra)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 46)
+        bound = {}
+        for name in (
+            'p256-keccak-sha2-link',
+            'k256-link',
+            'curve25519-link',
+            'revm-crypto-link',
+        ):
+            link = PACKET.parent / ('RE-002-node115-' + name) / 'linked-comparison.json'
+            for match in json.loads(link.read_bytes())['records']:
+                if match['id'] == 'node115-ovf-vendor-168d230':
+                    # The original census matched this body before placement.
+                    self.assertEqual(match['unlinked_sha256'], match['sha256'])
+                    continue
+                self.assertNotIn(match['id'], bound)
+                bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 19)
+        self.assertEqual(len(placed), 38)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

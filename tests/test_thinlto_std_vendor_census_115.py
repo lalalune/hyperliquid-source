@@ -43,15 +43,20 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 16)
-        link = PACKET.parent / 'RE-002-node115-p256-keccak-sha2-link' / 'linked-comparison.json'
-        bound = {w['id']: w['sha256'] for w in json.loads(link.read_bytes())['records']}
-        k256 = PACKET.parent / 'RE-002-node115-k256-link' / 'linked-comparison.json'
-        extra = {w['id']: w['sha256'] for w in json.loads(k256.read_bytes())['records']}
-        self.assertTrue(bound.keys().isdisjoint(extra))
-        bound.update(extra)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 85)
+        bound = {}
+        for name in (
+            'p256-keccak-sha2-link',
+            'k256-link',
+            'rawvec-layout-link',
+            'sysroot-thin-link',
+        ):
+            link = PACKET.parent / ('RE-002-node115-' + name) / 'linked-comparison.json'
+            for match in json.loads(link.read_bytes())['records']:
+                self.assertNotIn(match['id'], bound)
+                bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 5)
+        self.assertEqual(len(placed), 74)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
