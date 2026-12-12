@@ -4,6 +4,7 @@
 
 pub mod held;
 pub mod name;
+pub mod order;
 mod registry;
 pub mod snapshot;
 
@@ -49,9 +50,9 @@ pub struct LockOrderWitness {
 
 /// Lock-ordering cycle diagnostic (`0x15441c0`, `0x29af630`, `0x4773220`, `0x4f0dc00`).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct LockOrderingViolation {
-    pub reverse_edge: (LockId, LockId),
+pub struct LockOrderingViolation<Id = LockId> {
+    pub reverse_edge: (Id, Id),
     pub reverse_witness: LockOrderWitness,
-    pub lock_a: LockLocation,
-    pub lock_b: LockLocation,
+    pub lock_a: diagnostic::LockLocation<Id>,
+    pub lock_b: diagnostic::LockLocation<Id>,
 }
