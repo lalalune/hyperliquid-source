@@ -1,0 +1,63 @@
+RE-001 / #3906. Linux x86-64 node #115, static replay.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+
+python -B research/work-items/RE-001-node115-lock-registry/rebuild.py work/lock-registry/build
+running 1 test
+test teardown_clears_incident_edges_even_when_disabled_or_name_is_absent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+register remains open: source 1518, target 1547 bytes
+growth remains open: source 2625, target 1446 bytes
+0x15516f0: 1619/1790 raw, 1618/1618 outside 43 bound relocations, CIE and CFI verified
+0x1543e40: 75/87 raw, 75/75 outside 3 bound relocations, CIE and CFI verified
+0x154d100: 75/87 raw, 75/75 outside 3 bound relocations, CIE and CFI verified
+0x154d220: 25/33 raw, 25/25 outside 2 bound relocations, CIE and CFI verified
+Rejected 56-byte edge stride and swapped registry operand
+Reproduced committed registry comparison and three compiler outputs
+a8c36a743ca8ef2f39e874af231e918b59f9ebe5aa6a34e5b645bbc1a14163fc  work/lock-registry/build/comparison.json
+63f87e18b367bd7d30996612eab6a191734c8a19c3d72237dfe22fa6838c68b8  work/lock-registry/build/drop.bin
+40d1c245e213560f4c4d482b2aec7092a8bdd4871e949490a34e8417085d9352  work/lock-registry/build/register.bin
+4b8c7efe39faf9fd528d2b48c935d1396b46470e01ab8a18d63dce6c2e8c9da0  work/lock-registry/build/growth.bin
+
+python -B research/work-items/RE-001-node115-lock-registry/rebuild.py work/lock-registry/fresh
+running 1 test
+test teardown_clears_incident_edges_even_when_disabled_or_name_is_absent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+register remains open: source 1518, target 1547 bytes
+growth remains open: source 2625, target 1446 bytes
+0x15516f0: 1619/1790 raw, 1618/1618 outside 43 bound relocations, CIE and CFI verified
+0x1543e40: 75/87 raw, 75/75 outside 3 bound relocations, CIE and CFI verified
+0x154d100: 75/87 raw, 75/75 outside 3 bound relocations, CIE and CFI verified
+0x154d220: 25/33 raw, 25/25 outside 2 bound relocations, CIE and CFI verified
+Rejected 56-byte edge stride and swapped registry operand
+Reproduced committed registry comparison and three compiler outputs
+a8c36a743ca8ef2f39e874af231e918b59f9ebe5aa6a34e5b645bbc1a14163fc  work/lock-registry/fresh/comparison.json
+63f87e18b367bd7d30996612eab6a191734c8a19c3d72237dfe22fa6838c68b8  work/lock-registry/fresh/drop.bin
+40d1c245e213560f4c4d482b2aec7092a8bdd4871e949490a34e8417085d9352  work/lock-registry/fresh/register.bin
+4b8c7efe39faf9fd528d2b48c935d1396b46470e01ab8a18d63dce6c2e8c9da0  work/lock-registry/fresh/growth.bin
+
+python -B research/work-items/RE-001-node115-lock-name/rebuild.py work/lock-registry/fresh
+1364 formatter bytes, 38 bound operands, 6 field references, 9 companion FDEs
+Committed formatter and companion records verified across checkout-local symbol and CIE placement
+
+RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)" cargo +1.95.0 test --offline --release --locked --manifest-path src/node115-base/Cargo.toml --target-dir work/lock-registry/base
+     Running tests/lock_name.rs (work/lock-registry/base/release/deps/lock_name-601b831197f64863)
+
+running 4 tests
+test formatter_and_registry_use_the_whole_key ... ok
+test registry_key_takes_the_previous_token_and_call_site ... ok
+test vtable_field_layout ... ok
+test remove_incident_edges_uses_both_complete_endpoints ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

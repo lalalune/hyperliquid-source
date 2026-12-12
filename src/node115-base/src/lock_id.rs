@@ -4,6 +4,7 @@
 
 pub mod held;
 pub mod name;
+mod registry;
 pub mod snapshot;
 
 /// Source location recorded on lock acquisition (`0x1500880`, `0x1552430`, etc.).
