@@ -77,6 +77,12 @@ def main():
         except ValueError:
             check(name, True)
 
+    # 6. The index is the rsi qword: 2**64 + 1 selects entry 1.
+    result = table_entry(
+        {"table_begin_0x988": shared, "table_end_0x990": ["other"]},
+        (1 << 64) + 1)
+    check("index read at qword width", result == "e1")
+
     print("%d checks pass" % len(CHECKS))
 
 

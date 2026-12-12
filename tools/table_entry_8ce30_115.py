@@ -56,8 +56,11 @@ def table_entry(owner, index):
         return None
     if begin is None:
         raise ValueError("null table base with a non-equal end")
-    if index < 0:
-        raise ValueError("negative index")
+    if isinstance(index, bool) or not isinstance(index, int):
+        raise ValueError("index must be an integer")
+    # The index arrives in rsi: read at qword width (-1 is the
+    # maximum qword, still out of range for any real table).
+    index &= (1 << 64) - 1
     try:
         return begin[index]
     except IndexError:
