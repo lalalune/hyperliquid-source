@@ -193,6 +193,14 @@ def test_caller_fields_are_native_qwords():
     # -1 as the record value is the largest qword, never below 9.
     assert caller_min(True, 9, [], -1) == 9
 
+
+def test_caller_flag_zero_never_reads_record_value():
+    # The zero-flag arm returns field948 at once: it never scans and
+    # never reads the +0x8e8 record value, so placeholders for both
+    # unread inputs must not be masked/touched on that arm.
+    assert caller_min(False, 42, None, None) == 42
+    assert caller_min(False, (1 << 64) + 42, None, None) == 42
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
