@@ -203,6 +203,30 @@ def main():
     n += check("second object -0x1180 has 287 sites",
                census_summary()["tls_objects"][-0x1180] == (287, "slice-drop"))
 
+    # Native-width exactness.
+    for make in (lambda: grow_capacity(True),
+                 lambda: GuardObject(1.0),
+                 lambda: TlsObject(True),
+                 lambda: TlsObject(-0x20, discriminant=True),
+                 lambda: TlsObject(-0x20).slice_drop(1.0)):
+        try:
+            make()
+        except ValueError:
+            n += check("non-exact spelling refused", True)
+        else:
+            n += check("non-exact spelling refused", False)
+    reg = DtorRegistry()
+    reg.capacity = True
+    try:
+        reg.register_dtor(object(), lambda t: None)
+    except ValueError:
+        n += check("bool capacity refused, guard untouched",
+                   reg.guard == 0 and reg.count == 0)
+    else:
+        n += check("bool capacity refused", False)
+    n += check("wide capacity wraps",
+               grow_capacity(1 << 63) == 4)
+
     print(f"{n} checks passed")
     return 0
 
