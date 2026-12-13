@@ -128,6 +128,43 @@ def test_native_width_reads():
     assert state["object"]["field30"] == 5
 
 
+def test_unread_value_and_exact_ints():
+    # Gate closed / no object / flag closed: the value dword is
+    # never read, so a malformed value cannot crash the call and
+    # nothing is written.
+    for state in (make_state(gate=0), make_state(with_object=False),
+                  make_state(flag=0)):
+        assert guard_exchange(state, None) == 0
+        slot = make_slot()
+        acquire(state, slot, 1.5)
+        assert slot["value"] == 0
+    # exchange itself is gated only by the object/flag, not the gate.
+    assert exchange(make_state(with_object=False), "x") == 0
+    assert exchange(make_state(flag=0), "x") == 0
+    # Slot value likewise unread on release when the gate is closed.
+    assert release(make_state(gate=0), {"value": None}) == 0
+    # Read fields are exact integers: bool/float/str refused with
+    # ValueError, and a refused exchange writes nothing.
+    for bad in (True, 1.0, "9", None):
+        state = make_state()
+        try:
+            guard_exchange(state, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("value %r not refused" % (bad,))
+        assert state["object"]["field30"] == 0xAAAA
+    for make in (lambda: gated_object(make_state(flag=True)),
+                 lambda: guard_exchange(make_state(gate=True), 9),
+                 lambda: guard_exchange(make_state(field30=1.0), 9)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed field not refused")
+
+
 def test_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
@@ -158,6 +195,7 @@ TESTS = [
     test_sequential_exchanges,
     test_getter_open_returns_object,
     test_native_width_reads,
+    test_unread_value_and_exact_ints,
     test_records,
 ]
 

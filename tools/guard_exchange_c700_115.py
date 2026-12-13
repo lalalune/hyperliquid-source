@@ -31,12 +31,18 @@ MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
-def _u32(value):
-    return value & MASK32
+def _exact(value, name):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("%s must be an integer" % name)
+    return value
+
+
+def _u32(value, name="value"):
+    return _exact(value, name) & MASK32
 
 
 def _flag(value):
-    return value & 0xFF
+    return _exact(value, "flag") & 0xFF
 
 
 def gated_object(state):
@@ -65,11 +71,12 @@ def exchange(state, value):
     (the gate qword) is accepted here only through ``state`` and is
     never dereferenced, exactly as in the binary.
     """
-    value = _u32(value)
     obj = gated_object(state)
     if obj is None:
+        # No object: the value dword is never read.
         return 0
-    old = _u32(obj["field30"])
+    value = _u32(value)
+    old = _u32(obj["field30"], "field30")
     obj["field30"] = value
     return old
 
@@ -82,8 +89,8 @@ def guard_exchange(state, value):
     same value; the gate qword is forwarded as the exchange's first
     argument, which the exchange never dereferences.
     """
-    value = _u32(value)
-    if not (state["gate"] & MASK64):
+    if not (_exact(state["gate"], "gate") & MASK64):
+        # Gate closed: the value dword is never read.
         return 0
     return exchange(state, value)
 

@@ -117,6 +117,15 @@ def main():
     except IndexError:
         check("negative index raises", True)
 
+    # 8. The index is the rdx qword: 2**64 + 1 reaches the callee
+    # and the array as index 1.
+    calls.clear()
+    result = fallback_lookup(
+        {"array_0xd10": ["a0", "a1", "a2"], "default_0xd08": "default"},
+        "query", (1 << 64) + 1, callee_miss)
+    check("index read at qword width", result == "a1")
+    check("callee sees masked index", calls == [("callee", "query", 1)])
+
     print("%d checks pass" % len(CHECKS))
 
 

@@ -102,6 +102,19 @@ def main():
         pass
     else:
         raise AssertionError("missing obj field not rejected")
+    # Gated off: the flag byte gates the whole update, so the
+    # counter/element qwords are never read and need not be present.
+    base = {"fb0": 100, "fb8": 50, "fc0": 3}
+    check("flag zero needs no element qwords",
+          deaccumulate(base, {"b5": 0}), False)
+    check("flag zero qword-less base untouched", base,
+          {"fb0": 100, "fb8": 50, "fc0": 3})
+    check("flag zero needs no base fields",
+          deaccumulate({}, {"b5": 0}), False)
+    check("flag 256 is byte 0 and gates off",
+          deaccumulate({}, {"b5": 256}), False)
+    check("obj wrapper flag zero needs no obj fields",
+          deaccumulate_from_obj({}, {"b5": 0}), False)
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
@@ -114,7 +127,7 @@ def main():
     check("records call sites", len(records["call_sites"]), 5)
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
-    print("OK: 26 checks passed")
+    print("OK: 31 checks passed")
 
 
 if __name__ == "__main__":

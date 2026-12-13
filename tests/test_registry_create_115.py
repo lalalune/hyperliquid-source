@@ -329,6 +329,43 @@ check("create unguarded", st,
 check("create unguarded not deleted", leaked[0].destroyed, False)
 check("create unguarded slot empty", slot6.obj, None)
 
+installed_raise = []
+def install_then_raise(functor, name, slot, err):
+    obj = StatisticsImpl()
+    installed_raise.append(obj)
+    slot.set(obj)
+    raise RuntimeError("creator raised")
+
+slot7 = SharedPtrSlot()
+try:
+    create_by_name(registry_with_creator(install_then_raise),
+                   "BasicStatistics", slot7)
+    check("create raise propagates", False, True)
+except RuntimeError:
+    check("create raise propagates", True, True)
+check("create raise installed destroyed",
+      installed_raise[0].destroyed, True)
+check("create raise installed size",
+      installed_raise[0].deleted_size, STATISTICS_IMPL_SIZE)
+check("create raise slot empty", slot7.obj, None)
+check("create raise control empty", slot7.control, None)
+
+uninstalled_raise = []
+def raise_without_install(functor, name, slot, err):
+    uninstalled_raise.append(StatisticsImpl())
+    raise RuntimeError("creator raised")
+
+slot8 = SharedPtrSlot()
+try:
+    create_by_name(registry_with_creator(raise_without_install),
+                   "BasicStatistics", slot8)
+    check("create raise bare propagates", False, True)
+except RuntimeError:
+    check("create raise bare propagates", True, True)
+check("create raise uninstalled not deleted",
+      uninstalled_raise[0].destroyed, False)
+check("create raise bare slot empty", slot8.obj, None)
+
 # --- delete_object fast path ------------------------------------------
 victim = StatisticsImpl()
 delete_object(victim)

@@ -60,6 +60,13 @@ def test_length_outside_buffer_is_rejected():
         raise AssertionError(f"accepted out-of-buffer length: {record!r}")
 
 
+def test_length_read_at_qword_width():
+    # The +0x08 length is a qword: 2**64 + 2 reads as 2.
+    records = [(b"abXYZ", (1 << 64) + 2)]
+    assert present(records, _rec(b"ab")) is True
+    assert present(records, (b"abXYZ", (1 << 64) + 3)) is False
+
+
 def test_empty_key_and_empty_record():
     records = [_rec(b""), _rec(b"a")]
     assert present(records, _rec(b"")) is True
@@ -75,9 +82,15 @@ def test_halving_path_over_larger_range():
     assert lower_bound(records, _rec(b"aa")) == 1
 
 
+def test_empty_range_leaves_the_key_unread():
+    # 0x5d5ad4f skips the first key load and 0x5d5ade2 skips the tail.
+    assert lower_bound([], None) == 0
+    assert present([], (b"x", True)) is False
+
+
 def test_negative_or_noninteger_length_is_rejected():
     for bad in (-1, True, 1.0):
-        for records, key in ([(b"abc", bad)], _rec(b"ab")), ([], (b"abc", bad)):
+        for records, key in ([(b"abc", bad)], _rec(b"ab")), ([_rec(b"ab")], (b"abc", bad)):
             try:
                 present(records, key)
             except ValueError:

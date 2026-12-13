@@ -107,7 +107,7 @@ def unique_section(secs, name):
 
 
 def file_offset(data, secs, va, size):
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
+    if type(va) is not int or type(size) is not int or va < 0 or size <= 0:
         raise ValueError('invalid address or size')
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
                and s['address'] <= va and va + size <= s['address'] + s['size']]
@@ -302,7 +302,8 @@ def checked_location(data, secs, reloc_rows, va, expected_line, expected_column)
 
 
 def capacity_after_growth(capacity, minimum=4):
-    if not 0 <= capacity <= MASK64 or minimum != 4:
+    if type(capacity) is not int or type(minimum) is not int \
+            or not 0 <= capacity <= MASK64 or minimum != 4:
         raise ValueError('invalid growth inputs')
     doubled = (capacity * 2) & MASK64
     return doubled if doubled >= minimum + 1 else minimum
@@ -310,6 +311,10 @@ def capacity_after_growth(capacity, minimum=4):
 
 def branch_plan(capacity, head, length, new_capacity):
     # This model specifies the valid-storage domain; it is not a binary check.
+    # Descriptor fields are native u64 words: a bool, float or string is not
+    # an exact integer and must not be read as one.
+    if any(type(v) is not int for v in (capacity, head, length, new_capacity)):
+        raise ValueError('ring descriptor fields must be exact integers')
     if capacity == 0:
         if head != 0 or length != 0:
             raise ValueError('invalid empty descriptor')
@@ -334,11 +339,12 @@ def model_growth(capacity, head, length, minimum=4):
         raise ValueError('wrapped capacity is outside the valid model domain')
     if new_capacity > 8192:
         raise ValueError('synthetic model allocation exceeds its bound')
+    # Validate the storage domain before iterating over the supplied length.
+    kind, new_head, src, dst, count, tail, prefix = branch_plan(capacity, head, length, new_capacity)
     rows = [None] * new_capacity
     logical_before = [(i, (i * 0x9e3779b1) & 0xffffffff) for i in range(length)]
     for i, item in enumerate(logical_before):
         rows[(head + i) % capacity] = item
-    kind, new_head, src, dst, count, tail, prefix = branch_plan(capacity, head, length, new_capacity)
     snapshot = rows[src:src + count]
     rows[dst:dst + count] = snapshot
     logical_after = [rows[(new_head + i) % new_capacity] for i in range(length)]

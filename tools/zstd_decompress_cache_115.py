@@ -45,6 +45,21 @@ SEED_MULTIPLIER = 0x41A7
 SEED_MODULUS = 0x7FFFFFFF
 
 
+def _dword(value):
+    # CPUID registers, the seed word and the shift field are
+    # dwords; non-integers pass through unchanged.
+    if isinstance(value, bool) or not isinstance(value, int):
+        return value
+    return value & 0xFFFFFFFF
+
+
+def _s32(value):
+    value = _dword(value)
+    if isinstance(value, int) and value >= 1 << 31:
+        return value - (1 << 32)
+    return value
+
+
 def mersenne_step(seed):
     """One 0x41a7 multiply mod (2**31 - 1), exactly as the binary does it.
 
@@ -54,7 +69,7 @@ def mersenne_step(seed):
     does not touch flags). The result is the true modulus except that
     a true 0 is represented as 0x7fffffff. Same step as open PR #3613.
     """
-    v = seed * 0x41A7
+    v = _dword(seed) * 0x41A7
     folded = (v & 0x7FFFFFFF) + (v >> 31)
     folded &= 0xFFFFFFFF
     if folded & 0x80000000:
@@ -64,9 +79,9 @@ def mersenne_step(seed):
 
 def cpuid_picker(max_leaf, leaf1_ebx):
     """0x60d5cd0: cpuid leaf 0; -1 when no leaf 1 exists, else EBX>>24."""
-    if max_leaf == 0:
+    if _dword(max_leaf) == 0:
         return -1
-    return (leaf1_ebx >> 24) & 0xFF
+    return (_dword(leaf1_ebx) >> 24) & 0xFF
 
 
 # ---------------------------------------------------------------------------
@@ -77,9 +92,14 @@ def table_params(ncpu):
     """(shift, count, alloc_bytes) for the shard table.
 
     ncpu <= 8: shift 3, count 8, alloc 0x208. Otherwise the smallest
-    e >= 4 with (1 << e) >= ncpu; alloc = count * 64 + 8. When
-    count >> 57 is nonzero the new[] size is -1 and allocation throws.
+    e >= 4 with (1 << e) >= ncpu. ValueError marks a nonterminating
+    native shift loop, before the allocation is reached.
     """
+    # hardware_concurrency returns eax. Both comparisons use signed
+    # dwords (0x61c1f54 and 0x61c1f6b). The shift masks cl to five bits.
+    ncpu = _s32(ncpu)
+    if ncpu > 1 << 30:
+        raise ValueError("no terminating signed dword shard shift")
     if ncpu <= 8:
         shift, count = 3, 8
     else:
@@ -87,8 +107,6 @@ def table_params(ncpu):
         while (1 << shift) < ncpu:
             shift += 1
         count = 1 << shift
-    if count >> 57:
-        raise OverflowError("shard count overflows the new[] size")
     return shift, count, count * ENTRY_SIZE + TABLE_ALLOC_OVERHEAD
 
 
@@ -139,7 +157,10 @@ class SeedState:
 
 def pick_index(cpu, seed_state, shift):
     """Shard index: CPUID value masked, or the advanced seed masked."""
-    mask = (1 << shift) - 1
+    # Shift is the dword at T+0x8; the cpu result is a signed
+    # 32-bit value (-1 selects the seed fallback).
+    mask = (1 << (_dword(shift) & 31)) - 1
+    cpu = _s32(cpu)
     if cpu >= 0:
         return cpu & mask
     return seed_state.advance() & mask
@@ -178,9 +199,10 @@ def claim(table, cpu, seed_state, create):
 def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x75e4: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0."""
-    if max_leaf <= 6:
+    # 0x628c171 uses ja after comparing eax with six.
+    if _dword(max_leaf) <= 6:
         return 0
-    return 1 if (leaf7_ebx & 0x108) == 0x108 else 0
+    return 1 if (_dword(leaf7_ebx) & 0x108) == 0x108 else 0
 
 
 def create_dctx(max_leaf, leaf7_ebx):
@@ -225,14 +247,19 @@ def make_holder(kind, arg_a, arg_b, create):
     """0x61c1ce0: the kind-7 holder factory. Any kind other than 7
     returns None; kind 7 builds the 0x38-byte object with a fresh
     DCtx at +0x18."""
-    if kind != KIND_ZSTD:
+    # Kind is one byte; field_c is the dword at +0xc and
+    # field_10 the qword at +0x10.
+    if isinstance(kind, bool) or not isinstance(kind, int) \
+            or kind & 0xFF != KIND_ZSTD:
         return None
     return {
         "size": 0x38,
         "vtable": FACTORY_VTABLE,
         "kind_byte": KIND_ZSTD,
-        "field_c": arg_a,
-        "field_10": arg_b,
+        "field_c": _dword(arg_a),
+        "field_10": arg_b & ((1 << 64) - 1)
+        if isinstance(arg_b, int) and not isinstance(arg_b, bool)
+        else arg_b,
         "dctx": create(),
         "field_20": 0,
         "field_28": 0,

@@ -89,6 +89,23 @@ def test_probe_math():
           probe_mask(0x40) == 0b11)
 
 
+def test_probe_count_width():
+    # 0x5f0da78..0x5f0da96 zero-extend both factors before imul.
+    assert probe_base((1 << 32) + 3, 1 << 31) == 1
+    assert probe_base((1 << 64) - 1, (1 << 64) - 1) == 0xfffffffe
+    assert probe_passes(1 << 31, (1 << 32) + 3, {1: 1}, 1)
+
+
+def test_probe_round_width():
+    # 0x5f0db52 reads the first word even for a zero low dword.
+    for rounds in (1 << 32, (1 << 64) + 1):
+        assert probe_passes(0, 1, {0: 1}, rounds)
+        assert not probe_passes(0, 1, {0: 0}, rounds)
+    # A missing mask bit in an intermediate word exits before word 2.
+    assert not probe_passes(0, 1, {0: 1, 1: 0}, 0xffffffff)
+    assert probe_passes(0, 1, {0: 1, 1: 1}, (1 << 32) + 2)
+
+
 def test_probe_filter():
     h, count = 0x12345678, 4
     check("probe passes when all rounds contain the mask",
@@ -222,6 +239,8 @@ def main():
     test_collect_direct()
     test_skip_word()
     test_probe_math()
+    test_probe_count_width()
+    test_probe_round_width()
     test_probe_filter()
     test_driver_outcomes()
     test_byte_widths()

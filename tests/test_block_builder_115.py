@@ -283,4 +283,55 @@ try:
 except LengthError:
     check(False, "unexpected LengthError")
 
+# -- native-width ctor/estimate fields -------------------------------
+
+# 0x6129a14 stores the interval dword. 0x6129aaa tests only bpl.
+b = BlockBuilder((1 << 32) + 1, 0, 0, (1 << 32) + 1, 1.0)
+eq(b.restart_interval, 1, "restart interval int32 width")
+check(b.annex.live(), "index type low byte enables annex")
+check(BlockBuilder(1, 0, 0, 257, 1.0).annex.live(), "index type 257 enables annex")
+check(not BlockBuilder(1, 0, 0, 256, 1.0).annex.live(), "index type 256 disables annex")
+# Slice sizes in EstimateSizeAfterKV are qwords.
+b = BlockBuilder(16, 0, 0, 0, 0.75)
+eq(b.estimate_after_kv((1 << 64) + 3, (1 << 64) + 5),
+   b.estimate_after_kv(3, 5), "estimate sizes qword width")
+
+# counter_ is int32: at the top of its range the next add takes the
+# restart branch (counter >= restart_interval) instead of wrapping
+# past INT32_MAX, so a wrapped negative counter is unreachable.
+b = BlockBuilder((1 << 31) - 1, 0, 0, 0, 0.75)
+b.counter = (1 << 31) - 2
+b.add(b"aaaa" + b"\x00" * 8, b"1")
+eq(b.counter, (1 << 31) - 1, "counter reaches int32 max")
+restarts_before = len(b.restarts)
+b.add(b"bbbb" + b"\x00" * 8, b"2")
+eq(len(b.restarts), restarts_before + 1, "counter max forces restart")
+eq(b.counter, 1, "counter resets at restart, never wraps negative")
+# The estimate counts seven-bit groups across all 64 bits. Its
+# return value wraps even when the input sizes are both near 2**64.
+b = BlockBuilder(16, 0, 0, 0, 0.75)
+eq(b.estimate_after_kv(-1, -2),
+   b.estimate_after_kv((1 << 64) - 1, (1 << 64) - 2),
+   "negative estimate sizes read at qword width")
+eq(b.estimate_after_kv(-1, -2), 29, "8 - 1 - 2 + 4 + 10 + 10")
+eq(b.estimate_after_kv(1 << 35, 0), (1 << 35) + 19, "six key groups")
+eq(b.estimate_after_kv(0, 1 << 63), (1 << 63) + 23, "ten value groups")
+b = BlockBuilder(16, 0, 2, 0, 0.75)
+eq(b.estimate_after_kv(127, 128), 204, "single key group returns immediately")
+eq(b.estimate_after_kv(128, 128), 208, "long key tests delta byte against one")
+
+# Bool/float operands are refused, not aliased by the masks.
+for make in (lambda: BlockBuilder(True, 0, 0, 0, 1.0),
+             lambda: BlockBuilder(16, 0, 0, True, 1.0),
+             lambda: BlockBuilder(16, 0, 0, 0, 0.75)
+             .estimate_after_kv(True, 5),
+             lambda: BlockBuilder(16, 0, 0, 0, 0.75)
+             .estimate_after_kv(3, 1.5)):
+    try:
+        make()
+    except ValueError:
+        check(True, "non-integer operand refused")
+    else:
+        check(False, "non-integer operand refused")
+
 print("%d checks pass" % CHECKS)

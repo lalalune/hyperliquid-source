@@ -26,6 +26,13 @@ at 'z', so it is not letter-ROT13 and not self-inverse: a second pass adds
 """
 
 DEFAULT_BLOCK_SIZE = 32
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("block_size must be an integer")
+    return value & MASK64
 
 GROUP_NAME = "ROT13BlockCipherOptions"
 GROUP_MAP = 0x65052C0
@@ -95,8 +102,8 @@ def rot13_block(data: bytes, block_size: int) -> bytes:
     in the binary. The model requires the buffer to hold ``block_size``
     bytes; the binary itself does not check.
     """
-    if block_size < 0:
-        raise ValueError("block_size must be non-negative")
+    # block_size is the size_t qword at object +0x20.
+    block_size = _qword(block_size)
     if len(data) < block_size:
         raise ValueError(
             f"buffer holds {len(data)} bytes, fewer than block_size {block_size}"
@@ -113,7 +120,7 @@ class Rot13BlockCipher:
     def __init__(self, block_size: int):
         self.vtable = VTABLE
         self.size = OBJECT_SIZE
-        self.block_size = block_size
+        self.block_size = _qword(block_size)
         self.groups = [
             {
                 "name": GROUP_NAME,

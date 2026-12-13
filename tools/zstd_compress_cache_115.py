@@ -13,7 +13,7 @@ rocksdb::StreamingCompress::Create):
   +0x00: table pointer 0x64d7408 + 0x10
   +0x08: kind byte 7
   +0x10..+0x40: the 0x30-byte CompressionOptions template, copied verbatim
-  +0x40: arg3 (2 in the one caller), +0x48: arg4 (0x7ff5 / 0x7ff9)
+  +0x40: dword arg3 (2 in the one caller), +0x48: qword arg4 (0x7ff5 / 0x7ff9)
   +0x50: fresh CCtx (0x6218920), +0x58: 0, +0x60..+0x70: 0
 
 CCtx (0x1480 bytes, 0x6218920, zstd ZSTD_createCCtx by shape):
@@ -54,11 +54,27 @@ ERR_RANGE_CHECK = -42
 ERR_PARAM_UNSUPPORTED = -60
 
 
+def _s32(value):
+    # Parameter ids and values are int32 (the zstd enum/int
+    # arguments); non-integers pass through unchanged.
+    if isinstance(value, bool) or not isinstance(value, int):
+        return value
+    value &= 0xFFFFFFFF
+    return value - (1 << 32) if value >= 1 << 31 else value
+
+
+def _byte(value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        return value
+    return value & 0xFF
+
+
 def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x08: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0. Same probe as the DCtx
     create in open PR #3635 (+0x75e4 there)."""
-    if max_leaf <= 6:
+    # CPUID returns an unsigned dword (cmp eax,6 / ja at 0x6218947).
+    if (max_leaf & 0xFFFFFFFF) <= 6:
         return 0
     return 1 if (leaf7_ebx & 0x108) == 0x108 else 0
 
@@ -194,7 +210,7 @@ BOUNDS = {
 def bounds_for(param):
     """0x62117e0: (status, lo, hi). status 0 with the packed bounds,
     or -40 when the parameter has no bounds row."""
-    row = BOUNDS.get(param)
+    row = BOUNDS.get(_s32(param))
     if row is None:
         return ERR_PARAM_OUT_OF_BOUND, 0, 0
     return 0, row[0], row[1]
@@ -206,7 +222,7 @@ def range_ok(param, value):
     status, lo, hi = bounds_for(param)
     if status != 0:
         return 0
-    return 1 if lo <= value <= hi else 0
+    return 1 if lo <= _s32(value) <= hi else 0
 
 
 # ---------------------------------------------------------------------------
@@ -261,6 +277,7 @@ def apply_param(params, param, value):
     `params` maps field offsets to stored values. Unlisted params
     return -40; params 400..402 and 500 return 0 iff value == 0.
     """
+    param, value = _s32(param), _s32(value)
     if param == 10:
         if not range_ok(10, value):
             return ERR_RANGE_CHECK
@@ -347,6 +364,7 @@ def set_parameter(ctx, param, value):
     selecting the gate table, +0x388 the param-400 guard, and
     "params" holds the params-struct dict. Returns the apply result
     or the gate error (-40 / -60)."""
+    param, value = _s32(param), _s32(value)
     if ctx.get(0xE18, 0) != 0:
         if param not in _FLAGGED_ACCEPT:
             return ERR_PARAM_UNSUPPORTED
@@ -372,7 +390,7 @@ def make_holder(kind, template, arg3, arg4, create, set_parameter_fn):
     and zeroes +0x58/+0x60..+0x70. `create` is create_cctx (as a
     zero-arg factory over the caller's CPUID values);
     `set_parameter_fn` is set_parameter."""
-    if kind != KIND_ZSTD:
+    if _byte(kind) != KIND_ZSTD:
         return None
     cctx = create()
     ctx = dict(cctx["fields"])
@@ -384,9 +402,15 @@ def make_holder(kind, template, arg3, arg4, create, set_parameter_fn):
         "size": HOLDER_SIZE,
         "table": FACTORY_TABLE,
         "kind_byte": KIND_ZSTD,
-        "template": tuple(template),
-        "field_40": arg3,
-        "field_48": arg4,
+        "template": tuple(
+            q & ((1 << 64) - 1) if isinstance(q, int)
+            and not isinstance(q, bool) else q for q in template),
+        "field_40": arg3 & 0xFFFFFFFF
+        if isinstance(arg3, int) and not isinstance(arg3, bool)
+        else arg3,
+        "field_48": arg4 & ((1 << 64) - 1)
+        if isinstance(arg4, int) and not isinstance(arg4, bool)
+        else arg4,
         "cctx": ctx,
         "field_58": 0,
         "field_60": 0,
@@ -397,7 +421,7 @@ def refresh_template(owner_flag18):
     """The template the refresh caller builds: the global qword,
     zeroes, 0x100000000 at +0x10, flag byte 1 at +0x28; plus the
     array size, 0x7ff5, or 0x7ff9 when owner+0x18 is 0."""
-    size = 0x7FF5 + (4 if owner_flag18 == 0 else 0)
+    size = 0x7FF5 + (4 if _byte(owner_flag18) == 0 else 0)
     return TEMPLATE_QWORDS, size
 
 
@@ -412,16 +436,17 @@ def add_compression_type_record(owner, emit, create, set_param):
     failure clears the owner's kind byte and returns the status.
     Otherwise the factory product is installed at +0x48 and a fresh
     array at +0x50 (the old array is released)."""
-    if owner.get("kind", 0) == 0:
+    # Kind and flag18 are bytes (+0x45/+0x18).
+    if _byte(owner.get("kind", 0)) == 0:
         return 0
-    kind_dword = owner["kind"] & 0xFFFFFFFF
+    kind_dword = _byte(owner["kind"])
     status = emit(RECORD_TYPE_COMPRESSION,
                   kind_dword.to_bytes(4, "little"))
     if status != 0:
         owner["kind"] = 0
         return status
     template, size = refresh_template(owner.get("flag18", 0))
-    holder = make_holder(owner["kind"], template, 2, size, create,
+    holder = make_holder(_byte(owner["kind"]), template, 2, size, create,
                          set_param)
     owner["holder"] = holder
     owner["array"] = {"size": size}

@@ -322,6 +322,36 @@ class RingModelTests(unittest.TestCase):
         self.assertEqual(cases, 100100)
         self.assertGreater(insufficient, 0)
 
+    def test_descriptor_fields_must_be_exact_integers(self):
+        # bool is an int subclass and a float compares like a number, but
+        # neither is a native u64 descriptor word; both used to slip through
+        # (branch_plan(8, 1.5, 4, 16) returned a plan headed by 1.5).
+        for case in ((8, True, 4, 16), (8, 1.5, 4, 16), (8, 0, 4.0, 16),
+                     (True, 0, 0, 4), (8, 0, 4, '16')):
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                growth.branch_plan(*case)
+        for cap in (True, 1.5, '8'):
+            with self.subTest(cap=cap), self.assertRaises(ValueError):
+                growth.capacity_after_growth(cap)
+        with self.assertRaises(ValueError):
+            growth.model_growth(8, 0.5, 4)
+        section = {'type': 1, 'flags': 2, 'address': 0, 'size': 8}
+        for va, size in ((True, 1), (0, True), (0.0, 1)):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                growth.file_offset(b'abcdefgh', [section], va, size)
+
+    def test_validate_descriptor_before_materializing_rows(self):
+        # Invalid descriptors are outside the storage model. No source
+        # row or destination is defined, even if capacity_after_growth
+        # returns a small representable number.
+        for args in ((0, 0, 1), (8, 8, 1), (8, 0, 9), (8, 0, -1),
+                     (8, 0, growth.MASK64)):
+            with self.subTest(args=args), mock.patch.object(
+                    growth, 'range', create=True,
+                    side_effect=AssertionError("constructed invalid rows")):
+                with self.assertRaises(ValueError):
+                    growth.model_growth(*args)
+
     def test_invalid_storage_is_not_treated_as_supported(self):
         for case in ((0, 1, 0, 4), (0, 0, 1, 4), (8, -1, 2, 16),
                      (8, 8, 2, 16), (8, 2, 9, 16), (8, 2, 4, 7)):

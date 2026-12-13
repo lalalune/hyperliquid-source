@@ -56,6 +56,11 @@ def fallback_lookup(obj, query, index, callee):
     Returns the resolved pointer (or None on the default path
     when the default slot is null).
     """
+    if isinstance(index, bool) or not isinstance(index, int):
+        raise ValueError("index must be an integer")
+    # The index arrives in rdx: the callee and the array both see
+    # its low qword.
+    index &= (1 << 64) - 1
     result = callee(query, index)
     if result is not None:
         return result
@@ -64,10 +69,8 @@ def fallback_lookup(obj, query, index, callee):
     array = obj["array_0xd10"]
     if array is None:
         raise ValueError("null array pointer at +0xd10")
-    if index < 0:
-        # A negative index is out of range for the binary's pointer
-        # array; Python would silently wrap it to the last entry.
-        raise IndexError("array index out of range: %r" % (index,))
+    # A masked -1 is the maximum qword: out of range, raising
+    # IndexError from the list rather than wrapping to the end.
     entry = array[index]
     if entry is not None:
         return entry

@@ -43,8 +43,11 @@ def _byte_sign(a, b):
 def _effective(record):
     buffer, length = record
     data = bytes(buffer)
-    if isinstance(length, bool) or not isinstance(length, int) \
-            or not 0 <= length <= len(data):
+    if isinstance(length, bool) or not isinstance(length, int):
+        raise ValueError("record length outside buffer")
+    # The length at +0x08 is a qword.
+    length &= (1 << 64) - 1
+    if length > len(data):
         raise ValueError("record length outside buffer")
     return data[:length]
 
@@ -77,7 +80,7 @@ def key_less_candidate(key, cand):
 
 def lower_bound(records, key):
     """Index of the first record not less than key (len if none)."""
-    _effective(key)
+    # 0x5d5ad4f skips the key loads for an empty interval.
     first, count = 0, len(records)
     while count > 0:
         step = count // 2

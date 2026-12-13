@@ -65,21 +65,33 @@ INITIALIZER = 0x5FE0760
 
 
 def decode_pack(pack: int) -> tuple[int, int]:
-    """Split a record pack into (OptionType, OptionVerification)."""
+    """Split a record pack into (OptionType, OptionVerification).
+
+    The pack is the qword at record+0xa0: type in the low dword,
+    verification in the high dword; bits above 63 never read.
+    """
+    pack &= (1 << 64) - 1
     return pack & 0xFFFFFFFF, pack >> 32
 
 
+def _map_addr(map_addr):
+    # Map addresses are pointers (qwords).
+    if isinstance(map_addr, bool) or not isinstance(map_addr, int):
+        return map_addr
+    return map_addr & ((1 << 64) - 1)
+
+
 def option_type(map_addr: int) -> int:
-    return decode_pack(MAPS[map_addr]["pack"])[0]
+    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[0]
 
 
 def verification(map_addr: int) -> int:
-    return decode_pack(MAPS[map_addr]["pack"])[1]
+    return decode_pack(MAPS[_map_addr(map_addr)]["pack"])[1]
 
 
 def lookup(map_addr: int, key: str):
     """Return the entry dict for key in map, or None (one entry per map)."""
-    entry = MAPS.get(map_addr)
+    entry = MAPS.get(_map_addr(map_addr))
     if entry is None or entry["key"] != key:
         return None
     return entry

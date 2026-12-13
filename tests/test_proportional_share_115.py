@@ -91,6 +91,13 @@ def test_only_first_count_entries_consumed():
     assert share(100, 100, 30, 1, [(0, 1600), (0, 8000)]) == 140
 
 
+def test_positive_count_stops_at_the_last_entry():
+    def entries():
+        yield (0, 16)
+        raise AssertionError("unexpected read beyond count")
+    assert share(1, 10, 2, 1, entries()) == 16
+
+
 def test_short_entry_list_raises():
     try:
         share(100, 100, 30, 2, [(0, 1600)])
@@ -98,6 +105,20 @@ def test_short_entry_list_raises():
         pass
     else:
         raise AssertionError("expected ValueError for a short entry list")
+
+
+def test_early_returns_leave_later_fields_unread():
+    # total == 0 returns at once: hi/lo/count/entries are never
+    # read, so non-integer placeholders there cannot crash it.
+    # The total itself is still a qword: 2**64 reads as 0.
+    assert share(0, None, None, None, None) == 0
+    assert share(1 << 64, None, None, None, None) == 0
+    # lo >= hi returns 0 before count/entries are read.
+    assert share(10, 50, 50, None, None) == 0
+    # count <= 0 returns the span before entries are read; the
+    # count is a signed dword, so 2**32 reads as 0.
+    assert share(10, 100, 30, 0, None) == 70
+    assert share(10, 100, 30, 1 << 32, None) == 70
 
 
 def test_packet_records():

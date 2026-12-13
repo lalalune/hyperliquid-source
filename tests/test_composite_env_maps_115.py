@@ -119,3 +119,12 @@ def test_keys_are_distinct_and_maps_distinct():
     assert len({m["key"] for m in MAPS.values()}) == 3
     assert len({m["key_literal"] for m in MAPS.values()}) == 3
     assert len({m["insert_site"] for m in MAPS.values()}) == 3
+
+
+def test_native_width_pack_and_addresses():
+    # Pack is a qword: bits above 63 never participate.
+    assert decode_pack((1 << 64) + 0x10000001A) == (0x1A, 1)
+    # Map addresses are qword pointers.
+    assert option_type((1 << 64) + 0x6504C60) == 0x1A
+    assert verification((1 << 64) + 0x6504C60) == 1
+    assert lookup((1 << 64) + 0x6504C60, "target") is not None

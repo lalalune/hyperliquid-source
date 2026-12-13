@@ -163,6 +163,37 @@ def main():
     assert string_compare(b"abc", 2, b"abd", 2) == 0
     count += 1
 
+    # The signed bounds checks follow a qword subtraction. A zero
+    # common length avoids any need for a synthetic backing buffer.
+    word = 1 << 64
+    for left, right, expected in (
+            (word - 1, 0, -1), (0, word - 1, 1),
+            (word - 2, 0, -2), (0, word - 2, 2),
+            (word - (1 << 31), 0, -0x80000000),
+            (word - (1 << 31) - 1, 0, -1),
+            (0, word - 0x7fffffff, 0x7fffffff),
+            (0, word - (1 << 31), 1),
+            ((1 << 63) - 1, 0, 1), (1 << 63, 0, -1),
+            (0, 1 << 63, -1), (0, (1 << 63) + 1, 1),
+            (word * 2 - 1, word, -1)):
+        assert string_compare(b"", left, b"", right) == expected
+        count += 1
+    # A real byte tie also reaches the wrapped subtraction. A
+    # differing byte resolves the comparison before subtraction.
+    assert string_compare(b"a", 1, b"a", word - 2) == 3
+    assert string_compare(b"a", 1, b"b", word - 2) == -1
+    count += 2
+
+    # Stored lengths and addresses are qwords.
+    assert string_compare(b"abc", (1 << 64) + 3, b"abc",
+                          (1 << 64) + 3) == 0
+    count += 1
+    tree = build([b"apple", b"banana"], header=(1 << 64) + 0x1000)
+    assert tree.sentinel == 0x1008
+    assert tree_find(tree, b"banana") != tree.sentinel
+    assert tree_find(tree, b"cherry") == tree.sentinel
+    count += 3
+
     print("%d checks pass" % count)
 
 

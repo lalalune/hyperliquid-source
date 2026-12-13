@@ -20,8 +20,8 @@ literally from the disassembly (see the work-item README for the
 site-by-site trace):
 
   * Compare the current node key against the search key as strings:
-    memcmp over the shorter length, then the signed length
-    difference, saturated to the int32 range (a difference at or
+    memcmp over the shorter length, then compare the wrapped
+    qword difference as signed (a difference at or
     above 2**31 counts as positive; at or below -2**31 - 1 counts
     as negative).
   * Node key < search key: step to the right child (+0x18).
@@ -49,16 +49,18 @@ INT32_MIN = -0x80000000
 def string_compare(left, left_len, right, right_len):
     """Saturated string comparison, as the routine computes it.
 
-    Compares the first min(left_len, right_len) bytes; on a prefix
-    tie returns the signed length difference, saturated to int32:
-    a difference >= 2**31 is positive, a difference <= -2**31 - 1
-    is negative. The byte arguments are the stored strings; the
-    length arguments are the stored lengths. Raises ValueError
+    Compare the first min(left_len, right_len) bytes. On a tie,
+    interpret the low qword of the length difference as signed.
+    Keep an int32 result when representable and return its sign
+    otherwise. The length arguments are stored qwords. Raise ValueError
     for a negative stored length, or when the supplied bytes tie
     but the comparison would need bytes past a supplied buffer.
     """
     if left_len < 0 or right_len < 0:
         raise ValueError("negative stored length")
+    # Stored lengths are qwords at +0x28 / in the key record.
+    left_len &= (1 << 64) - 1
+    right_len &= (1 << 64) - 1
     n = min(left_len, right_len)
     head = left[:n]
     other = right[:n]
@@ -75,7 +77,11 @@ def string_compare(left, left_len, right, right_len):
     if len(head) < n or len(other) < n:
         raise ValueError(
             "comparison needs bytes beyond the supplied buffer")
-    diff = left_len - right_len
+    # Both subtractions (0x5d4eca4 and 0x5d4ecfa) feed fresh
+    # signed comparisons of the wrapped register value.
+    diff = (left_len - right_len) & ((1 << 64) - 1)
+    if diff >= 1 << 63:
+        diff -= 1 << 64
     if diff >= 0x80000000:
         return 1
     if diff <= -0x80000001:
@@ -100,13 +106,16 @@ class Tree:
     """
 
     def __init__(self, header, root=None):
-        self.header = header
-        self.sentinel = header + 0x08
-        self.root = root
+        # Header/node ids are qword addresses; the sentinel is
+        # header + 0x08 with wrapping addition.
+        self.header = header & ((1 << 64) - 1)
+        self.sentinel = (self.header + 0x08) & ((1 << 64) - 1)
+        self.root = root & ((1 << 64) - 1) if isinstance(root, int) \
+            else root
         self.nodes = {}
 
     def add(self, node_id, node):
-        self.nodes[node_id] = node
+        self.nodes[node_id & ((1 << 64) - 1)] = node
 
 
 def tree_find(tree, key):
@@ -122,6 +131,7 @@ def tree_find(tree, key):
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)
+        node_id &= (1 << 64) - 1
         node = tree.nodes.get(node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)

@@ -71,29 +71,41 @@ class ShareObject:
     """
 
     def __init__(self, total, hi, lo, count, entries):
-        self.total = total & MASK64
-        self.hi = hi & MASK64
-        self.lo = lo & MASK64
-        self.count = _s32(count)
-        self.entries = list(entries)
+        # Carry the fields untouched: the early-return arms read
+        # only some of them (total == 0 reads nothing else, lo >= hi
+        # never reaches count/entries, count <= 0 never reaches
+        # entries), so masking/copying eagerly crashed on fields
+        # the routine never reads. Widths apply at the read sites
+        # in proportional_share instead.
+        self.total = total
+        self.hi = hi
+        self.lo = lo
+        self.count = count
+        self.entries = entries
 
 
 def proportional_share(obj):
     """Return the proportional share for ``obj`` (see module docstring)."""
-    total = obj.total
+    total = obj.total & MASK64
     if total == 0:
         return 0
-    hi = obj.hi
-    lo = obj.lo
+    hi = obj.hi & MASK64
+    lo = obj.lo & MASK64
     if lo >= hi:
         return 0
     span = (hi - lo) & MASK64
-    if obj.count <= 0:
+    count = _s32(obj.count)
+    if count <= 0:
         return span
-    if len(obj.entries) < obj.count:
-        raise ValueError("fewer entries than count")
+    # The end pointer is entries + 24 * count. Stop without fetching
+    # the next pair, including when the input is a lazy iterable.
+    entries = iter(obj.entries)
     total_sum = 0
-    for first, second in obj.entries[: obj.count]:
+    for _ in range(count):
+        try:
+            first, second = next(entries)
+        except StopIteration:
+            raise ValueError("fewer entries than count") from None
         diff = _s64(second - first)
         total_sum = (total_sum + (diff >> 3)) & MASK64
     if total >= total_sum:
