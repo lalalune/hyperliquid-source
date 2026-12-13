@@ -201,6 +201,30 @@ def main():
     hash_long_seed(mem, DATA, 500, 7, Env())
     check(bytes(mem) == before, "input bytes unchanged")
 
+    # Native-width exactness.
+    for make in (lambda: custom_secret(True),
+                 lambda: secret_bytes([True] * 24),
+                 lambda: merge_accs([0] * 8, b"\x00" * 64, 1.0),
+                 lambda: merge_accs([0] * 8, [0] * 64, 0),
+                 lambda: hash_long_seed(bytearray(16), DATA, 241,
+                                        True, Env()),
+                 lambda: hash_long_seed(bytearray(16), DATA, 1.0,
+                                        0, Env())):
+        try:
+            make()
+        except ValueError:
+            check(True, "non-exact spelling refused")
+        else:
+            check(False, "non-exact spelling refused")
+    acc = [0] * 8
+    acc[3] = True
+    try:
+        scramble_acc(acc, custom_secret(1))
+    except ValueError:
+        check(acc[3] is True, "refused scramble leaves acc untouched")
+    else:
+        check(False, "bool accumulator refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
