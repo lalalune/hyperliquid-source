@@ -131,13 +131,15 @@ class SharedPtr:
         0); False models the plain-addl path. The (1,1) fast path calls
         the vtable dispose slot then the destroy slot.
         """
+        # A null control block returns without reading the
+        # selector byte at all (unread on that arm).
+        if self.cb is None:
+            trace.append("release: null control block, return")
+            return
         # Selector is one byte (bool is its 0/1 spelling); counts
         # are dwords, validated before any decrement.
         if type(selector_zero) is not bool:
             selector_zero = _byte(selector_zero, "selector") == 0
-        if self.cb is None:
-            trace.append("release: null control block, return")
-            return
         use_count = _dword(self.cb.use_count, "use count")
         weak_count = _dword(self.cb.weak_count, "weak count")
         if (use_count, weak_count) == (1, 1):
@@ -261,7 +263,8 @@ class ConfigOptions:
         elif offset == "+0x30":
             self.scalar30 = _exact(value, "scalar +0x30")
         else:
-            raise ValueError("unknown ConfigOptions offset " + offset)
+            raise ValueError("unknown ConfigOptions offset %r"
+                             % (offset,))
 
     def destroy(self, trace=None):
         """ConfigOptions::~ConfigOptions() 0x5e33fb0: release the registry
@@ -288,6 +291,14 @@ class ConfigOptions:
         scalar28 = _dword(self.scalar28, "scalar +0x28")
         scalar2c = _byte(self.scalar2c, "scalar +0x2c")
         scalar30 = _exact(self.scalar30, "scalar +0x30")
+        # The env pointer and registry ptr are copied as object
+        # tokens; a non-object spelling (bool/float/text) in
+        # either slot refuses before the bump, like every other
+        # copied field.
+        if not isinstance(self.env, Env):
+            raise ValueError("env must be an Env pointer token")
+        if not isinstance(self.registry.ptr, ObjectRegistry):
+            raise ValueError("registry ptr must be a registry token")
         use_count = _dword(self.registry.cb.use_count, "use count")
         other = ConfigOptions.__new__(ConfigOptions)
         other.flag0, other.flag1, other.flag2, other.flag3, other.flag4 = \
