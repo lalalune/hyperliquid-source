@@ -207,6 +207,14 @@ def test_native_width_exactness():
                      flags=True, config_plus4=1, name="a",
                      remaining_key="a", value="v", target_id="t"),
                  lambda: slot12_emit("", "id", ",", "x", True),
+                 lambda: slot12_emit("", 123, ",", "x", 0),
+                 lambda: slot12_emit(b"", "id", ",", "x", 0),
+                 lambda: delegate_decision(
+                     flags=0x100, config_plus4=1, name="id",
+                     remaining_key=b"id", value="v", target_id="t"),
+                 lambda: delegate_decision(
+                     flags=0, config_plus4=1, name=b"a",
+                     remaining_key="a", value="v", target_id="t"),
                  lambda: string_compare([105, 100], b"id"),
                  lambda: ends_with("a.id", [46, 105, 100])):
         with _pytest.raises(ValueError):

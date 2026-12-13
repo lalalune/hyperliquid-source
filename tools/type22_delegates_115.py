@@ -63,6 +63,16 @@ def _bytes_like(value, name):
     raise ValueError("%s must be text or a bytes-like buffer" % name)
 
 
+def _text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
 def resolve_field(store, base, offset, flags):
     """Resolve the delegate's target: base + record offset, deref once when
     any of record flags 0x200/0x400/0x800 is set (0x609a740, 0x609a7a6-0x609a7b7).
@@ -115,15 +125,20 @@ def slot12_emit(rcx_arg, obj_id, delimiter, nested_options, config_plus28):
     """
     # config+0x28 is read at qword width (unlike the +0x04 dword):
     # a wide spelling such as (1 << 32) | 1 is not 1.
+    # obj_id is read on both arms; the long-arm texts only there.
+    obj_id = _text(obj_id, "object id")
     if _exact(config_plus28, "config +0x28") != 1 and obj_id \
             and nested_options:
-        return rcx_arg + "id" + "=" + obj_id + delimiter + nested_options
+        return (_text(rcx_arg, "rcx arg") + "id" + "=" + obj_id
+                + _text(delimiter, "delimiter")
+                + _text(nested_options, "nested options"))
     return obj_id
 
 
 def brace_wrap(options):
     """0x60971c0: empty output or no '=' -> verbatim; otherwise
     '{' + output + '}'."""
+    options = _text(options, "options")
     if not options or "=" not in options:
         return options
     return "{" + options + "}"
@@ -137,7 +152,7 @@ def status_ok():
 def status_not_changeable(name):
     """0x609a740 @ 0x609ae22 / 0x609b217: Status ctor 0x61cf670, code 4
     (kInvalidArgument), message prefix + the option name."""
-    return (4, NOT_CHANGEABLE_PREFIX + name)
+    return (4, NOT_CHANGEABLE_PREFIX + _text(name, "name"))
 
 
 def delegate_decision(*, flags, config_plus4, name, remaining_key, value,
@@ -149,6 +164,12 @@ def delegate_decision(*, flags, config_plus4, name, remaining_key, value,
     """
     flags = _exact(flags, "record flags", 0xFFFFFFFF)
     config_plus4 = _exact(config_plus4, "config +0x04", 0xFFFFFFFF)
+    name = _text(name, "name")
+    remaining_key = _text(remaining_key, "remaining key")
+    value = _text(value, "value")
+    target_id = _text(target_id, "target id")
+    if type(target_is_null) is not bool:
+        raise ValueError("target_is_null must be an exact bool")
     if flags & FLAG_0X100 or config_plus4 == 0:
         if remaining_key == name or remaining_key == "id" or ends_with(name, ".id"):
             return ("configure_slot10", (name, remaining_key, value))
