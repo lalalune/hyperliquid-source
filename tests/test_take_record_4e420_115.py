@@ -172,6 +172,30 @@ def test_null_inputs_raise():
     print("ok: null inputs raise")
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: Record(True, 0), lambda: Record(0, True),
+               lambda: Record(1.0, 0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/float record field not refused")
+    dest = Record(7, 8, "old")
+    src = Record(1, 2, "new")
+    src.flags = True
+    deleted = []
+    try:
+        move_assign(dest, src, deleted.append)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool flags not refused")
+    assert (dest.value, dest.flags, dest.pointer) == (7, 8, "old")
+    assert deleted == []
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -181,6 +205,7 @@ def main():
     test_record_fields_read_at_native_width()
     test_take_path_reads_temp_at_native_width()
     test_null_inputs_raise()
+    test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
 
 
