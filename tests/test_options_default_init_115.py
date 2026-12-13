@@ -198,6 +198,22 @@ def main():
         model.main_init(opts)
     except ValueError:
         check("refused main_init mutates nothing", opts == {8.0: 1})
+    for bad in ({-8: 1}, {1 << 64: 1}):
+        for fn in (model.main_init, model.apply_preset):
+            opts = dict(bad)
+            try:
+                fn(opts)
+            except ValueError:
+                check("negative/wide option key refused, unmutated",
+                      opts == bad)
+            else:
+                check("negative/wide option key refused", False)
+    try:
+        model.main_init([8])
+    except ValueError:
+        check("non-mapping opts refused as ValueError", True)
+    else:
+        check("non-mapping opts refused as ValueError", False)
 
     print("all %d checks passed" % CHECKS[0])
 

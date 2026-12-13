@@ -214,7 +214,7 @@ TABLE_VTABLE = 0x64D39B8
 def _exact_offset(value, name):
     # Offsets/sizes are native field addresses: bool/float
     # spellings never alias the exact offset.
-    if type(value) is not int or value < 0:
+    if type(value) is not int or value < 0 or value >= (1 << 64):
         raise ValueError("%s must be an exact non-negative integer" % name)
     return value
 
@@ -223,9 +223,10 @@ def _check_option_keys(opts):
     # Option keys are field offsets: a float key such as 8.0
     # hashes and compares equal to +0x08, so refuse any non-exact
     # key before the init stores through it.
+    if not isinstance(opts, dict):
+        raise ValueError("options must be a dict of offset fields")
     for key in opts:
-        if type(key) is not int:
-            raise ValueError("option offset key must be an exact integer")
+        _exact_offset(key, "option offset key")
 
 
 def base_init():
