@@ -259,6 +259,50 @@ def test_saved_address_and_return_register_widths():
             check("tail dispatch forwards result", value == result and not calls)
 
 
+
+def test_native_width_exactness():
+    # A bool/float capacity spelling is refused before lookup or
+    # dispose runs; an inline string's capacity slot stays unread.
+    for bad in (True, 1.0):
+        calls, lookup, dispose, produce, acquire, dispatch, release = \
+            harness(LookupResult(0, 7))
+        node = ChainNode(None, "f", ChainString("p", bad, inline=False),
+                         ChainString("i", bad, inline=True))
+        try:
+            run(0x1000, "obj", 7, FourthStruct(node), lookup, dispose,
+                produce, acquire, dispatch, release)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("capacity spelling accepted: %r" % (bad,))
+        check("refused capacity runs no callee", calls == [])
+    # field28/first_byte bool spellings refuse instead of aliasing 1,
+    # and dispatch never runs on the refused field28.
+    for result in (LookupResult(0, True), LookupResult(True, 7),
+                   LookupResult(0.0, 7)):
+        calls, lookup, dispose, produce, acquire, dispatch, release = \
+            harness(result)
+        try:
+            run(0x1000, "obj", 7, FourthStruct(None), lookup, dispose,
+                produce, acquire, dispatch, release)
+        except ModelError:
+            pass
+        else:
+            raise AssertionError("lookup spelling accepted: %r" % (result,))
+        check("refused lookup field never dispatches",
+              not any(c[0] == "dispatch-callee" for c in calls))
+    # The acquired path's saved EAX is an exact dword.
+    calls, lookup, dispose, produce, acquire, dispatch, release = \
+        harness(LookupResult(0, 7))
+    try:
+        run(0x1000, "obj", 7, FourthStruct(None), lookup, dispose,
+            produce, acquire, lambda *args: True, release)
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("bool dispatch return accepted")
+
+
 def main():
     test_empty_chain_flag_zero()
     test_chain_teardown_order_and_sso()
@@ -270,6 +314,7 @@ def main():
     test_null_inputs_raise()
     test_teardown_reloads_link_and_clears_head_before_produce()
     test_saved_address_and_return_register_widths()
+    test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
 
 
