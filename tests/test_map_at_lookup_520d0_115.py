@@ -238,7 +238,8 @@ def test_native_width_exactness():
         pass
     else:
         raise AssertionError("bool temp flag not refused")
-    for temp in (Temp(0, True, 8), Temp(0, 7, True)):
+    for temp in (Temp(0, True, 8), Temp(0, 7, True),
+                 Temp(0, 7, 8, True), Temp(0, 7, 8, 1.0)):
         hs = Harness({2: temp})
         try:
             map_at_lookup(0, 0, Node(kind=2),
@@ -247,3 +248,14 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool temp field not refused")
+
+    # A wide exact qword spelling wraps to its low 64 bits, and a
+    # null qword stays null.
+    hs = Harness({2: Temp(0, 7, 8, (1 << 64) + 0xC2)})
+    out, _ = map_at_lookup(0, 0, Node(kind=2),
+                           hs.builder, hs.assign, hs.delete)
+    assert out.qword == 0xC2
+    hs = Harness({2: Temp(0, 7, 8, None)})
+    out, _ = map_at_lookup(0, 0, Node(kind=2),
+                           hs.builder, hs.assign, hs.delete)
+    assert out.qword is None

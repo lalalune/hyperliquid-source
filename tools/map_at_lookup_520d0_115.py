@@ -179,7 +179,11 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
     events.append(("build", 2, cand.field))
     dword = _exact(temp.dword, "temp dword") & 0xFFFFFFFF
     word = _exact(temp.word, "temp word") & 65535
+    # The copied qword is a native 64-bit field too: a bool/float
+    # spelling must not alias 1 (None stays the null pointer).
+    qword = None if temp.qword is None else \
+        _exact(temp.qword, "temp qword") & 0xFFFFFFFFFFFFFFFF
     out.dword = dword
     out.word = word
-    out.qword = temp.qword
+    out.qword = qword
     return out, events
