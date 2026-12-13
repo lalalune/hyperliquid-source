@@ -27,14 +27,15 @@ def chunked_array_teardown(holder):
     """holder: None (inner null), or {"inner_count": int, "slots": [...]}.
     slots lists the chunk pointers in the order the loop visits them.
     Returns the ordered op list."""
-    if holder is None:
+    if holder is None or (type(holder) is int
+                          and holder & MASK64 == 0):
         return []
     ops = []
     for _slot in holder["slots"]:
         ops.append(("free_chunk", CHUNK_SIZE))
     # The tail reads +0x08 only after traversing the slot range.
     count = holder["inner_count"]
-    if not isinstance(count, int) or isinstance(count, bool) or not 0 <= count <= MASK64:
-        raise ValueError("inner_count must be an unsigned 64-bit integer")
-    ops.append(("free_inner", (count * 8) & MASK64))
+    if not isinstance(count, int) or isinstance(count, bool):
+        raise ValueError("inner_count must be a qword integer")
+    ops.append(("free_inner", ((count & MASK64) * 8) & MASK64))
     return ops
