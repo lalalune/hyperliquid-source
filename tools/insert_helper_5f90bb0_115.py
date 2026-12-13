@@ -145,8 +145,24 @@ def _u64(value):
     return value & MASK64
 
 
+def _exact_count(value, name):
+    # Bucket/element counts are qwords: bool/float spellings
+    # never alias, wide values wrap.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _exact_factor(value):
+    # max_load_factor is a native double: bool never aliases 1.0.
+    if type(value) not in (int, float):
+        raise ValueError("max_load_factor must be a number")
+    return float(value)
+
+
 def next_prime_above(n):
     """First policy-list prime strictly greater than ``n``."""
+    n = _exact_count(n, "growth target")
     for p in PRIMES:
         if p > n:
             return p
@@ -160,11 +176,16 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
     and returns ``(grow, new_bucket_count)``; the count is 0 when
     ``grow`` is False.
     """
-    mlf = state["max_load_factor"]
+    # Validate every count/factor before next_resize can move.
+    mlf = _exact_factor(state["max_load_factor"])
+    n_bkt = _exact_count(n_bkt, "bucket count")
+    n_elt = _exact_count(n_elt, "element count")
+    n_ins = _exact_count(n_ins, "insert count")
+    next_resize = _exact_count(state["next_resize"], "next_resize")
     total = n_elt + n_ins
-    if total <= state["next_resize"]:
+    if total <= next_resize:
         return (False, 0)
-    if state["next_resize"] == 0 and total <= 10:
+    if next_resize == 0 and total <= 10:
         min_bkts = 11.0 / mlf
     else:
         min_bkts = total / mlf
@@ -178,6 +199,7 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
 
 def new_table(max_load_factor=1.0):
     """A default-constructed table: one inline bucket, empty list."""
+    max_load_factor = _exact_factor(max_load_factor)
     return {
         "nodes": {},
         "buckets": [None],
@@ -192,7 +214,8 @@ def new_table(max_load_factor=1.0):
 
 
 def _alloc(state, size):
-    addr = state["alloc_next"]
+    size = _exact_count(size, "allocation size")
+    addr = _exact_count(state["alloc_next"], "alloc_next")
     state["alloc_next"] = addr + ((size + 15) & ~15)
     return addr
 
@@ -255,6 +278,10 @@ def insert(state, key):
     Returns ``(node_address, inserted)`` mirroring the rax/dl pair.
     """
     key = _u64(key)
+    state["element_count"] = _exact_count(
+        state["element_count"], "element count")
+    state["bucket_count"] = _exact_count(
+        state["bucket_count"], "bucket count")
     nodes = state["nodes"]
     if state["element_count"] != 0:
         bkt = key % state["bucket_count"]
