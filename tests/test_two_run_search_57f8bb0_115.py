@@ -133,6 +133,11 @@ def run_tests():
     check("negative descriptor wraps to width",
           two_run_search(-((1 << 64) - 8), 6, 5, keys, 40), (0, 3))
 
+    # Unread record keys are not validated: the empty arm reads no
+    # record, so a bool/non-integer key there must not raise.
+    check("empty arm ignores unread record keys",
+          two_run_search(8, 6, 1 << 64, [True, 1.5, "x"], 40), (1, 0))
+
     print("%d checks pass" % len(CHECKS))
 
 

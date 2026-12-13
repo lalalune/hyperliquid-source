@@ -56,6 +56,21 @@ def _word(name, value):
     return value & MASK
 
 
+class _LazyKeys:
+    """Record keys masked only when the search actually reads them.
+
+    The f3 == 0 arm returns without reading any record, and a
+    segment search reads only the records it probes, so a
+    bool/non-integer key in an unread record must not raise.
+    """
+
+    def __init__(self, keys):
+        self._keys = keys
+
+    def __getitem__(self, index):
+        return _word("record key", self._keys[index])
+
+
 def _search_from_zero(keys, length, key):
     """Search physical indices [0, length); the phase-1 loop."""
     lo = 0
@@ -109,7 +124,7 @@ def two_run_search(f0, f2, f3, keys, key):
     f2 = _word("f2", f2)
     f3 = _word("f3", f3)
     key = _word("key", key)
-    keys = [_word("record key", record_key) for record_key in keys]
+    keys = _LazyKeys(keys)
     if f3 == 0:
         return (1, 0)
     start = (f2 - f0) & MASK if f2 >= f0 else f2
