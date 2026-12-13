@@ -87,10 +87,16 @@ def main():
     # Model guards (not binary claims).
     expect_raises(ValueError, lambda: Record({}),
                   "record missing fields rejected")
-    expect_raises(ValueError, lambda: StringField("p", -1, False),
-                  "negative capacity rejected")
-    expect_raises(TypeError, lambda: StringField("p", "x", False),
-                  "non-integer capacity rejected")
+    # Capacity is a qword read on the heap arm only: wide and
+    # negative spellings wrap, inline capacity is unread, and a
+    # bool heap capacity is refused at dispose time.
+    freed = dispose_record_strings(make_record(
+        [False, False, True, True], [(1 << 64) + 7, -1, True, "x"]))
+    check(freed == [("ptr-0x80", 8), ("ptr-0x60", 0)],
+          "capacity read at qword width, inline unread")
+    expect_raises(ValueError, lambda: dispose_record_strings(
+        make_record([False, True, True, True], [True, 0, 0, 0])),
+        "bool heap capacity refused")
 
     print("%d checks pass" % CHECKS[0])
 

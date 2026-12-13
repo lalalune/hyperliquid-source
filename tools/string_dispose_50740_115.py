@@ -33,6 +33,15 @@ model safety property, not a binary claim.
 # Disposal order, exactly as the routine walks the fields.
 FIELD_OFFSETS = (0x80, 0x60, 0x20, 0x00)
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
 
 class StringField:
     """One 32-byte string field: pointer token, capacity, inline flag.
@@ -44,10 +53,8 @@ class StringField:
     """
 
     def __init__(self, pointer, capacity, inline):
-        if not isinstance(capacity, int) or isinstance(capacity, bool):
-            raise TypeError("capacity must be an integer")
-        if capacity < 0:
-            raise ValueError("capacity must not be negative")
+        # Capacity is read at dispose time on the heap arm only,
+        # so construction does not validate it.
         self.pointer = pointer
         self.capacity = capacity
         self.inline = inline
@@ -80,5 +87,6 @@ def dispose_record_strings(record):
         field = record.fields[offset]
         if field.inline:
             continue
-        freed.append((field.pointer, field.capacity + 1))
+        freed.append((field.pointer,
+                      (_qword("capacity", field.capacity) + 1) & MASK64))
     return freed
