@@ -97,3 +97,15 @@ def test_fields_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool count accepted")
+
+def test_none_outer_skips_record_walk_and_bool_outer_refused_first():
+    # Null begin returns plainly: records are never walked, so even a
+    # malformed record is left unread.
+    assert destroy_vector([{"malformed": True}], None) == []
+    # A malformed (bool) outer size is refused before the record walk.
+    try:
+        destroy_vector([{"malformed": True}], True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool outer_buffer_size not refused")

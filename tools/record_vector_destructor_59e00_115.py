@@ -156,10 +156,15 @@ def destroy_vector(records, outer_buffer_size):
     begin, plain return) or the span [holder+0x10] - [holder+0x00].
     """
     if outer_buffer_size is None:
+        # Null begin: plain return, records are never walked and the
+        # outer buffer is not freed (the None contract the sibling
+        # helpers keep).
         return []
+    # Validate the outer size before walking any record, so a
+    # malformed size refuses without destroying records first.
+    outer_size = _qword("outer_buffer_size", outer_buffer_size)
     ops = []
     for rec in records:
         ops.extend(destroy_record(rec))
-    ops.append(("free_outer_buffer",
-                _qword("outer_buffer_size", outer_buffer_size)))
+    ops.append(("free_outer_buffer", outer_size))
     return ops
