@@ -270,7 +270,9 @@ def locked_lookup(tree, lower, upper):
     Returns (key, map) on a hit, (None, None) on a miss."""
     lower, upper = _qword(lower), _qword(upper)
     for key, entries in tree:
-        if lower <= _qword(key) < upper:
+        # 0x5d5271d..0x5d52738 reuse the compared qword for the store.
+        key = _qword(key)
+        if lower <= key < upper:
             return key, dict(entries)
     return None, None
 

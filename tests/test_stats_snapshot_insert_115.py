@@ -340,6 +340,15 @@ def test_native_width_fields():
     check(locked_lookup([(7, {"a": 1})], (1 << 64) + 7,
                         (1 << 64) + 9)[0] == 7,
           "locked lookup bounds qword width")
+    # 0x5d5271d loads the key and 0x5d52738 stores that very qword.
+    tree = [((1 << 64) + 7, {"a": 1})]
+    check(locked_lookup(tree, 7, 8) == (7, {"a": 1}),
+          "lookup yields the same low qword that passed the comparison")
+    snap = SnapshotNode("A", {"flag_4c9": 0}, 7, 8)
+    check(node_init(snap, 7, 8, tree) == 1 and snap.fields["bound"] == 7,
+          "snapshot stores the loaded key")
+    check(locked_lookup(tree, 6, 7) == (None, None),
+          "exact upper bound remains excluded")
     # Header copy masks dword/word fields.
     node.fields["header_u32"] = (1 << 32) + 5
     node.fields["header_u16"] = (1 << 16) + 6

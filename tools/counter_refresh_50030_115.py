@@ -54,40 +54,40 @@ def refresh(counter, flag20, flag21, flag22, sub38, sub28, producer_value,
             slot98=KNOWN_PRODUCER, slot_c8=KNOWN_HANDLER, waiter_byte=0):
     """Run the 0x5d50030 behaviour; return (counter, exit, ops)."""
     ops = []
-    # +0x21 is movzbl and gates phase B on every path, so it is the
-    # one flag always read. +0x20/+0x22 are cmpb bytes read only in
-    # phase A (non-null counter); on the null path they, sub28 and
-    # slot98 are never read.
-    flag21 = _byte(flag21, "flag21")
     if counter is None:
+        flag21 = _byte(flag21, "flag21")
         # Null-counter path: phase A skipped; slot 0x98 still called
         # when flag21 is set, but its adjusted result is unconsumed.
         if flag21 == 0:
             return None, "return", ops
+        # 0x5d50121 saves the handler before the direct call through
+        # +0x98 at 0x5d5012b. This arm never tests the producer identity.
+        slot_c8 = _qword(slot_c8, "slot_c8")
+        _qword(slot98, "slot98")
         adjusted = (_exact(producer_value, "producer_value")
                     - _exact(sub38, "sub38")) & MASK
         ops.append(("producer_null_path", adjusted, "computed_unconsumed"))
         return _phase_b(None, ops, slot_c8, waiter_byte)
     # Phase A.
     flag20 = _byte(flag20, "flag20")
-    flag22 = _byte(flag22, "flag22")
-    producer_value = _exact(producer_value, "producer_value")
-    sub38 = _exact(sub38, "sub38")
-    if flag22 != 0:
-        sub28 = _exact(sub28, "sub28")
     if _qword(slot98, "slot98") == KNOWN_PRODUCER:
         ops.append(("producer", "delegate"))
     else:
         ops.append(("producer", "direct"))
+    result = _exact(producer_value, "producer_value")
     if flag20 == 0:
-        counter = (_exact(counter, "counter")
-                   + producer_value - sub38) & MASK
-    else:
-        # Replace arm: the stored counter qword is never read.
-        counter = (producer_value - sub38) & MASK
-    if flag22 != 0:
-        counter = (counter - sub28) & MASK
+        flag21 = _byte(flag21, "flag21")
+        result += _exact(counter, "counter")
+    counter = (result - _exact(sub38, "sub38")) & MASK
+    flag22 = _byte(flag22, "flag22")
+    if flag20 != 0:
+        flag21 = _byte(flag21, "flag21")
+    # The stores at 0x5d50089 and 0x5d50101 both precede the optional
+    # second store at 0x5d50092, including when sub28 is zero.
     ops.append(("store", counter))
+    if flag22:
+        counter = (counter - _exact(sub28, "sub28")) & MASK
+        ops.append(("store", counter))
     if flag21 == 0:
         return counter, "return", ops
     return _phase_b(counter, ops, slot_c8, waiter_byte)

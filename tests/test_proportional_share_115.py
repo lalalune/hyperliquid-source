@@ -91,6 +91,13 @@ def test_only_first_count_entries_consumed():
     assert share(100, 100, 30, 1, [(0, 1600), (0, 8000)]) == 140
 
 
+def test_positive_count_stops_at_the_last_entry():
+    def entries():
+        yield (0, 16)
+        raise AssertionError("unexpected read beyond count")
+    assert share(1, 10, 2, 1, entries()) == 16
+
+
 def test_short_entry_list_raises():
     try:
         share(100, 100, 30, 2, [(0, 1600)])

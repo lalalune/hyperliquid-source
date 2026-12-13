@@ -121,9 +121,31 @@ def test_find_arm_null_largest_returns_the_flag():
     entries = [(key(b"b"), key(b"d"))]
     assert disp(1, 1, entries, (b"a", 1), None,
                 find=lambda built: 0).run() == 1
-    # Any nonzero flag takes this arm and is itself returned here.
+    # A nonzero low byte selects this arm, which returns the saved dword.
     assert disp(2, 1, entries, (b"a", 1), None,
                 find=lambda built: 0).run() == 2
+
+
+def test_selector_tests_sil_and_preserves_esi_on_the_null_end_path():
+    # 0x5f6a84f branches on sil. Only the find arm can return esi.
+    calls = []
+    entries = [(key(b"b"), key(b"d"))]
+    assert disp(0x100, 1, entries, (b"x", 1), None,
+                find=lambda built: calls.append(built) or 0).run() == 0
+    assert not calls
+    assert disp((1 << 32) + 0x101, 1, entries, None, None).run() == 0x101
+
+
+def test_sign_of_comparator_dword_on_all_arms():
+    entries = [(key(b"b"), key(b"d"))]
+    start, end = (b"a", 1), (b"z", 1)
+    negative = lambda a, b: 0xffffffff
+    assert disp(0, 1, entries, start, None, compare=negative).run() == 1
+    assert disp(0, 1, entries, None, end, compare=negative).run() == 0
+    assert disp(1, 1, entries, start, end, compare=negative).run() == 0
+    results = iter((1 << 32, 0x80000000))
+    assert disp(0, 1, entries, start, end,
+                compare=lambda a, b: next(results)).run() == 0
 
 
 def test_find_arm_single_file_compare_decides():
