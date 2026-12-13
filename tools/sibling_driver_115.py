@@ -44,6 +44,12 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 DEFAULT_SLOT = "default-0x5f04d50"
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 
 def _flag_byte(value, name):
     if type(value) is not int:
@@ -60,10 +66,13 @@ def pre_call(inner, collection, aggregate, hook):
     into the sum pointed to by [inner + 0x48]. Returns the node.
     The exception-path cold block is not modelled.
     """
+    counter = _exact(inner["counter"], "inner counter") & MASK64
+    total = _exact(inner["sum"], "inner sum") & MASK64
     node = {"collection": collection}
     hook(node, inner["position"])
-    inner["counter"] = (inner["counter"] + 1) & MASK64
-    inner["sum"] = (inner["sum"] + aggregate(collection)) & MASK64
+    inner["counter"] = (counter + 1) & MASK64
+    inner["sum"] = (total + (_exact(aggregate(collection),
+                                     "aggregate result") & MASK64)) & MASK64
     return node
 
 
@@ -91,7 +100,8 @@ def lazy_init(arg, callback):
         return
     if _flag_byte(arg["flag"], "lazy flag") != 0:
         return
-    if inner["first"] is not None or inner["field20"] & MASK64 != 0:
+    if inner["first"] is not None or \
+            _exact(inner["field20"], "field20") & MASK64 != 0:
         callback(inner, arg["cb_arg"])
     arg["flag"] = 1
 
@@ -116,7 +126,8 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     if dispatch_object["slot"] != DEFAULT_SLOT:
         dispatch(dispatch_object)
     lazy_init(collection["lazy"], callback)
-    outer["counter"] = (outer["counter"] + 1) & MASK32
+    outer["counter"] = ((_exact(outer["counter"], "outer counter")
+                         & MASK32) + 1) & MASK32
     # 0x5f14168 only stores +0. The +1 byte is tested after refresh.
     if outer["counter"] == 1:
         outer["first_flag"] = 1
