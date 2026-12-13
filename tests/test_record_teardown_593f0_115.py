@@ -91,13 +91,21 @@ def _expect_value_error(fn):
     raise AssertionError("expected ValueError")
 
 
-def test_negative_buffer_size_is_rejected():
-    _expect_value_error(lambda: record_teardown(_holder([], -0x130)))
-
-
-def test_negative_heap_capacity_is_rejected():
+def test_capacities_and_buffer_read_at_native_qword_width():
+    ops = record_teardown(_holder(
+        [[("heap", (1 << 64) + 7), ("heap", -1), SHORT, SHORT]],
+        (1 << 64) + 0x130))
+    assert (0, 0, "free_field", 8) in ops, ops
+    assert (0, 1, "free_field", 0) in ops, ops
+    assert ops[-1] == ("free_buffer", 0x130), ops
+    _expect_value_error(lambda: record_teardown(_holder([], True)))
     _expect_value_error(lambda: record_teardown(
-        _holder([[SHORT, SHORT, SHORT, _heap(-2)]], 0x130)))
+        _holder([[("heap", True), SHORT, SHORT, SHORT]], 0)))
+
+
+def test_bool_heap_capacity_is_rejected():
+    _expect_value_error(lambda: record_teardown(
+        _holder([[SHORT, SHORT, SHORT, _heap(True)]], 0x130)))
 
 
 def test_unknown_field_kind_is_rejected():

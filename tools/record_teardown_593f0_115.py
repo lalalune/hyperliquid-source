@@ -27,10 +27,12 @@ STRIDE = 0x130
 MASK64 = (1 << 64) - 1
 
 
-def _check_size(name, value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= MASK64:
-        raise ValueError("%s must be an unsigned 64-bit integer" % name)
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def dispose_field(field):
@@ -39,8 +41,7 @@ def dispose_field(field):
         return "skip_short_field"
     if field[0] != "heap":
         raise ValueError("unknown field kind %r" % (field[0],))
-    capacity = field[1]
-    _check_size("capacity", capacity)
+    capacity = _qword("capacity", field[1])
     return ("free_field", (capacity + 1) & MASK64)
 
 
@@ -71,6 +72,5 @@ def record_teardown(holder):
     if buffer is None:
         ops.append("return_null_buffer")
     else:
-        _check_size("buffer", buffer)
-        ops.append(("free_buffer", buffer))
+        ops.append(("free_buffer", _qword("buffer", buffer)))
     return ops
