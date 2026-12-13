@@ -32,17 +32,27 @@ mirroring that the routine would zero through a null base.
 """
 
 NODE_SIZE = 0x10
+MASK64 = (1 << 64) - 1
 
 
 def destroy(holder, events=None):
     """Return the ordered teardown events for ``holder``."""
     if events is None:
         events = []
-    if holder["begin"] is None and holder["count"] != 0:
+    count = holder["count"]
+    if not isinstance(count, int) or isinstance(count, bool):
+        raise ValueError("count is not a qword: %r" % (count,))
+    count &= MASK64
+    begin = holder["begin"]
+    begin_null = begin is None or (type(begin) is int
+                                   and begin & MASK64 == 0)
+    if begin_null and count != 0:
         raise ValueError("null buffer begin with nonzero count")
     for _node in holder["nodes"]:
         events.append(("free", NODE_SIZE))
-    events.append(("zero", holder["count"] * 8))
+    # memset/delete size is count * 8 in qword arithmetic.
+    span = (count * 8) & MASK64
+    events.append(("zero", span))
     if not holder["inline"]:
-        events.append(("free_span", holder["count"] * 8))
+        events.append(("free_span", span))
     return events
