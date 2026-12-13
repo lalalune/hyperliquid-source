@@ -32,17 +32,38 @@ mirroring that the routine would zero through a null base.
 """
 
 NODE_SIZE = 0x10
+MASK64 = (1 << 64) - 1
 
 
 def destroy(holder, events=None):
     """Return the ordered teardown events for ``holder``."""
     if events is None:
         events = []
-    if holder["begin"] is None and holder["count"] != 0:
+    count = holder["count"]
+    # The count is the qword slot count at holder+0x08: it cannot be
+    # negative, fractional or wider than a qword. Reject those instead
+    # of emitting negative or fractional memset/free sizes the binary
+    # cannot produce (the sibling 0x5d596f0 model already does this).
+    if not isinstance(count, int) or isinstance(count, bool) \
+            or not 0 <= count <= MASK64:
+        raise ValueError("count must be an unsigned 64-bit integer")
+    begin = holder["begin"]
+    if begin is not None and (not isinstance(begin, int)
+                              or isinstance(begin, bool)
+                              or not 0 <= begin <= MASK64):
+        raise ValueError("begin must be None or an unsigned 64-bit address")
+    if not isinstance(holder["inline"], bool):
+        raise ValueError("inline must be a bool")
+    # A zero begin is the null pointer, exactly like None: zeroing a
+    # nonzero span through it is the inconsistent holder the None
+    # spelling already rejects.
+    if (begin is None or begin == 0) and count != 0:
         raise ValueError("null buffer begin with nonzero count")
+    # count * 8 is computed in a 64-bit register, so it wraps mod 2**64.
+    size = (count * 8) & MASK64
     for _node in holder["nodes"]:
         events.append(("free", NODE_SIZE))
-    events.append(("zero", holder["count"] * 8))
+    events.append(("zero", size))
     if not holder["inline"]:
-        events.append(("free_span", holder["count"] * 8))
+        events.append(("free_span", size))
     return events
