@@ -334,18 +334,17 @@ def branch_plan(capacity, head, length, new_capacity):
 
 
 def model_growth(capacity, head, length, minimum=4):
-    if any(type(v) is not int for v in (capacity, head, length)):
-        raise ValueError('ring descriptor fields must be exact integers')
     new_capacity = capacity_after_growth(capacity, minimum)
     if new_capacity < capacity:
         raise ValueError('wrapped capacity is outside the valid model domain')
     if new_capacity > 8192:
         raise ValueError('synthetic model allocation exceeds its bound')
+    # Validate the storage domain before iterating over the supplied length.
+    kind, new_head, src, dst, count, tail, prefix = branch_plan(capacity, head, length, new_capacity)
     rows = [None] * new_capacity
     logical_before = [(i, (i * 0x9e3779b1) & 0xffffffff) for i in range(length)]
     for i, item in enumerate(logical_before):
         rows[(head + i) % capacity] = item
-    kind, new_head, src, dst, count, tail, prefix = branch_plan(capacity, head, length, new_capacity)
     snapshot = rows[src:src + count]
     rows[dst:dst + count] = snapshot
     logical_after = [rows[(new_head + i) % new_capacity] for i in range(length)]

@@ -340,6 +340,18 @@ class RingModelTests(unittest.TestCase):
             with self.subTest(va=va, size=size), self.assertRaises(ValueError):
                 growth.file_offset(b'abcdefgh', [section], va, size)
 
+    def test_validate_descriptor_before_materializing_rows(self):
+        # Invalid descriptors are outside the storage model. No source
+        # row or destination is defined, even if capacity_after_growth
+        # returns a small representable number.
+        for args in ((0, 0, 1), (8, 8, 1), (8, 0, 9), (8, 0, -1),
+                     (8, 0, growth.MASK64)):
+            with self.subTest(args=args), mock.patch.object(
+                    growth, 'range', create=True,
+                    side_effect=AssertionError("constructed invalid rows")):
+                with self.assertRaises(ValueError):
+                    growth.model_growth(*args)
+
     def test_invalid_storage_is_not_treated_as_supported(self):
         for case in ((0, 1, 0, 4), (0, 0, 1, 4), (8, -1, 2, 16),
                      (8, 8, 2, 16), (8, 2, 9, 16), (8, 2, 4, 7)):
