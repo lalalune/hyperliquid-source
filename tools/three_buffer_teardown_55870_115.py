@@ -15,11 +15,11 @@ including size 0 for an empty but non-null buffer.
 MASK64 = (1 << 64) - 1
 
 
-def _check_pointer(name, value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= MASK64:
-        raise ValueError(
-            "%s must be an unsigned 64-bit integer" % name)
+def _pointer(name, value):
+    """Read a pointer field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s must be a qword pointer" % name)
+    return value & MASK64
 
 
 def teardown(buf_a, buf_b, buf_c, ref48):
@@ -30,23 +30,23 @@ def teardown(buf_a, buf_b, buf_c, ref48):
     A free is ("sized_delete", buffer_name, begin, size) or
     ("release", ref48).
     """
-    # Integer and range checks are model preconditions. The actual
-    # routine performs an unchecked qword subtraction on each live pair.
+    # Each live pair gets the routine's unchecked qword
+    # subtraction; a begin that reads as null skips its end load.
     buffers = []
     for name, buf in (("A", buf_a), ("B", buf_b), ("C", buf_c)):
         begin, end = buf
         if begin is None:
             continue
-        _check_pointer("buffer %s begin" % name, begin)
+        begin = _pointer("buffer %s begin" % name, begin)
         if begin == 0:
             continue
-        _check_pointer("buffer %s end" % name, end)
-        if end < begin:
-            raise ValueError(
-                "buffer %s end is below its begin" % name)
+        end = _pointer("buffer %s end" % name, end)
         buffers.append((name, begin, end))
-    frees = [("sized_delete", name, begin, end - begin)
+    frees = [("sized_delete", name, begin, (end - begin) & MASK64)
              for name, begin, end in buffers]
-    if ref48 is not None and not (type(ref48) is int and ref48 == 0):
+    if ref48 is not None:
+        ref48 = _pointer("ref48", ref48)
+    if ref48:
+
         frees.append(("release", ref48))
     return frees
