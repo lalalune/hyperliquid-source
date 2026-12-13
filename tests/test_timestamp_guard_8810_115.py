@@ -182,6 +182,17 @@ def main():
         check("bool field_0x28 refused", False)
     except ValueError:
         check("bool field_0x28 refused", True)
+    # Wide spelling of the default-getter address is the
+    # same qword slot: resolves through field_0x740.
+    events = []
+    result = timestamp_guard(
+        {"slot_0x3e8": DEFAULT_GETTER + (1 << 64),
+         "field_0x740": {"id": "resolved"}},
+        0, lambda o: {"field_0x28": 0}, lambda o: "unused",
+        events)
+    check("wide default getter address resolves",
+          result == Status(CODE_OK, 0, None)
+          and events[0].startswith("resolve: default"))
     check("status bytes masked",
           Status(0x104, 0x100, None) == Status(4, 0, None))
 

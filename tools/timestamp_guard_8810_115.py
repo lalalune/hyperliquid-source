@@ -131,7 +131,9 @@ def timestamp_guard(factory, obj, describe, name, events):
         slot = factory["slot_0x3e8"]
         if isinstance(slot, bool):
             raise ValueError("slot_0x3e8 must not be a bool")
-        if slot == "default" or slot == DEFAULT_GETTER:
+        if slot == "default" or (type(slot) is int and
+                                 slot & ((1 << 64) - 1)
+                                 == DEFAULT_GETTER):
             obj = factory["field_0x740"]
             events.append("resolve: default getter *(factory+0x740)")
         else:
