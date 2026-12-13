@@ -88,6 +88,18 @@ def main():
                  lambda: destroy_list(0x1000, {
                      0x1000: {"next": 0x2000, "child": 0},
                      0x2000: {"next": 0x1000, "child": 0}}))
+    # Pointers are qwords read as exact integers: bool must not alias 1.
+    check("wide head masks to qword",
+          destroy_list((1 << 64) + 0x1000,
+                       {0x1000: {"next": (1 << 64), "child": 0}}),
+          [(0x1000, 0x30)])
+    expect_raise("bool head refused", lambda: destroy_list(True, {}))
+    expect_raise("bool next refused",
+                 lambda: destroy_list(0x1000,
+                                      {0x1000: {"next": True, "child": 0}}))
+    expect_raise("fractional child refused",
+                 lambda: destroy_list(0x1000,
+                                      {0x1000: {"next": 0, "child": 1.5}}))
     print("%d checks passed" % len(CHECKS))
 
 
