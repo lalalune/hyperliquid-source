@@ -21,9 +21,12 @@ name = "action-wire"
 version = "0.1.0"
 dependencies = [
  "l1-shared",
+ "node115-action-admission-binding",
  "node115-action-any-reader",
  "node115-action-enum-variant-matchers",
  "node115-action-msgpack-identifier",
+ "node115-date-time-display",
+ "node115-nested-certificate-decision",
  "node115-signed-action-four-field",
  "node115-usd-class-transfer",
  "node115-vault-address",
@@ -64,6 +67,14 @@ dependencies = [
 [[package]]
 name = "byteorder"
 version = "1.5.0"
+
+[[package]]
+name = "cc"
+version = "1.12.0"
+dependencies = [
+ "find-msvc-tools",
+ "shlex",
+]
 
 [[package]]
 name = "clearinghouse"
@@ -145,6 +156,10 @@ dependencies = [
  "node115-orderbook",
  "vaults",
 ]
+
+[[package]]
+name = "find-msvc-tools"
+version = "0.1.16"
 
 [[package]]
 name = "global-constants"
@@ -538,6 +553,7 @@ dependencies = [
  "node115-stake-predicate",
  "node115-varint-buffer-writer",
  "node115-vote-eligibility",
+ "secp256k1",
 ]
 
 [[package]]
@@ -1448,6 +1464,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "secp256k1"
+version = "0.29.0"
+dependencies = [
+ "secp256k1-sys",
+]
+
+[[package]]
+name = "secp256k1-sys"
+version = "0.10.0"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.229"
 dependencies = [
@@ -1481,6 +1511,10 @@ dependencies = [
  "serde_core",
  "zmij",
 ]
+
+[[package]]
+name = "shlex"
+version = "2.0.1"
 
 [[package]]
 name = "snap"

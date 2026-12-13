@@ -1,0 +1,96 @@
++ python3 --version
+Python 3.14.10
++ python3 -B research/work-items/RE-005-node115-action-error-arguments/probes.py
+RE-005-node115-action-error-arguments a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+all 418 top-level tags
+EVENT 6
+CANCEL 2
+BORROW 13
+OUTCOME 10
+ORDER 24
+ETH 21
+direct or indirect calls 0x150d0c0 0x1628bc0 0x167d950 0x167e150 0x167e9d0 0x167eed0 0x1680500 0x1680eb0 0x16832f0 0x1686260 0x1688740 0x1688a20 0x1689420 0x38db4d0 0x3c4cda0 0x3d526f0 0x3d81950 0x41c68e0 0x41c6910 0x41c6920 0x41c6930 0x41d5360 0x4228d20 0x4228d60 0x4228da0 0x4228de0 0x4304280 0x44dbe80 0x44dbec0 0x44dbf20 0x44dbf30 0x44dbf70 0x44e5c20 0x46dca60 0x46dcde0 0x46dd5e0 0x46dd620 0x46dd780 0x46dd7b0 0x46dd7f0 0x46dd820 0x5bb77d0 0x5bb78a0 0x5bb92e0
+PASS 550 records
+
++ cargo test --offline --locked --manifest-path src/action-wire/Cargo.toml
+   Compiling action-wire v0.1.0 (<root>/src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 19s
+     Running unittests src/lib.rs (work/action-wire-115/isolated/debug/deps/action_wire-8d8d195d01b27c00)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/delay.rs (work/action-wire-115/isolated/debug/deps/delay-fcfc23a66da20cfa)
+
+running 6 tests
+test all_delay_tables_match_their_linked_destinations ... ok
+test caller_floors_success_only_then_scales_both_paths ... ok
+test timing_rejects_wrong_payloads_and_preserves_inner_errors ... ok
+test order_stride_and_iterator_advance ... ok
+test only_the_batch_modify_arm_has_the_ten_thousand_limit ... ok
+test delay_seconds_from_native_dispatch_and_priority_helpers ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/digest_vectors.rs (work/action-wire-115/isolated/debug/deps/digest_vectors-8c303876f30f62d9)
+
+running 1 test
+test replay_all_retained_wrapper_digests ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+
+     Running tests/errors.rs (work/action-wire-115/isolated/debug/deps/errors-d36c1de23e8f4c26)
+
+running 4 tests
+test indirect_fields_and_invalid_nested_discriminants_are_bounded ... ok
+test scalar_and_unresolved_records ... ok
+test all_arms_and_template_bytes ... ok
+test default_display_through_both_writer_callbacks ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.66s
+
+     Running tests/integration.rs (work/action-wire-115/isolated/debug/deps/integration-7b3f086ec1488fba)
+
+running 6 tests
+test all_92_action_variants_and_vote_global_niche_rule_match_crosswalk ... ok
+test error_display_template_decoder_handles_short_long_and_arg_opcodes ... ok
+test vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115 ... ok
+test micro_crate_codecs_compose_cleanly ... ok
+test rmp_signable_connection_id_matches_node115_layout_rules ... ok
+test eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (work/action-wire-115/isolated/debug/deps/replay-534510af1e3bbc10)
+
+running 2 tests
+test expiry_follows_nonce_admission_in_both_callers ... ok
+test all_weight_arms_and_overflow_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signing.rs (work/action-wire-115/isolated/debug/deps/signing-c1b965454679751f)
+
+running 8 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test send_multi_sig_and_agent_domains ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test evm_data_length_boundaries ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests action_wire
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+    Checking node115-date-time-display v0.1.0 (<root>/src/node115-date-time-display)
+    Checking action-wire v0.1.0 (<root>/src/action-wire)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.25s

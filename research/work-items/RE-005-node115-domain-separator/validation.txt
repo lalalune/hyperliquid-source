@@ -1,0 +1,44 @@
++ python3 -B research/work-items/RE-005-node115-domain-separator/domains.py
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+118 domains with two hash paths, 32 masks, four controls
+domains.tsv 73c683699aca53aaa0cdd9a4a55d567db2764344c0a8b13435c809181ff8e938
++ bash research/work-items/RE-005-node115-domain-separator/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.28s
+ethers-core 2.0.14 matched 118 separators
++ python3 -B research/work-items/RE-005-node115-domain-separator/compare.py
+Node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json 1d14274889b22f781f969ef8d17f1b547f324463a0fe49d7b43b529041f26052
+rebuilt.hex a6ed9409fc985292da78ca4e828be3dac6102caa5520cfbb09b5947ac4eb191d
+0x169e950 3333 / 3523 raw, 3295 / 3295 unmasked, 57 fields
+0x169e350 507 / 587 raw, 503 / 503 unmasked, 21 fields
+0x169bf30 562 / 602 raw, 562 / 562 unmasked, 10 fields
+0x16a0370 361 / 401 raw, 349 / 349 unmasked, 13 fields
+0x16a1440 349 / 401 raw, 349 / 349 unmasked, 13 fields
+0x16a0590 172 / 192 raw, 168 / 168 unmasked, 6 fields
+Two matching links, 17 prior callees, 18 jump destinations, four locations and two literals
+Rejected six opcode mutations, 120 shifted destinations and 18 changed jump entries
++ rustfmt --edition 2021 --check research/work-items/RE-005-node115-domain-separator/driver.rs research/work-items/RE-005-node115-domain-separator/upstream.rs src/action-wire/tests/domain.rs src/action-wire/src/eip712.rs
++ cargo test --offline --locked --manifest-path src/action-wire/Cargo.toml --test domain --test digest_vectors
+   Compiling node115-date-time-display v0.1.0 (<root>/src/node115-date-time-display)
+   Compiling action-wire v0.1.0 (<root>/src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.37s
+     Running tests/digest_vectors.rs (<target>/debug/deps/digest_vectors-6960b3a3e6b060ae)
+
+running 1 test
+test replay_all_retained_wrapper_digests ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+
+     Running tests/domain.rs (<target>/debug/deps/domain-0634c8010fa0d2da)
+
+running 1 test
+test domain_presence_and_separator_match_node115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
++ cargo clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+    Checking node115-date-time-display v0.1.0 (<root>/src/node115-date-time-display)
+    Checking action-wire v0.1.0 (<root>/src/action-wire)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.85s

@@ -21,9 +21,12 @@ name = "action-wire"
 version = "0.1.0"
 dependencies = [
  "l1-shared",
+ "node115-action-admission-binding",
  "node115-action-any-reader",
  "node115-action-enum-variant-matchers",
  "node115-action-msgpack-identifier",
+ "node115-date-time-display",
+ "node115-nested-certificate-decision",
  "node115-signed-action-four-field",
  "node115-usd-class-transfer",
  "node115-vault-address",
@@ -65,7 +68,15 @@ name = "node115-builder-approval"
 version = "0.1.0"
 
 [[package]]
+name = "node115-certificate-long-sort"
+version = "0.1.0"
+
+[[package]]
 name = "node115-claim-rewards"
+version = "0.1.0"
+
+[[package]]
+name = "node115-date-time-display"
 version = "0.1.0"
 
 [[package]]
@@ -79,6 +90,15 @@ version = "0.1.0"
 [[package]]
 name = "node115-display-name-state"
 version = "0.1.0"
+
+[[package]]
+name = "node115-nested-certificate-decision"
+version = "0.2.0"
+dependencies = [
+ "node115-certificate-long-sort",
+ "node115-stake-predicate",
+ "node115-varint-buffer-writer",
+]
 
 [[package]]
 name = "node115-referral-code"
@@ -96,7 +116,15 @@ name = "node115-signed-action-four-field"
 version = "0.1.0"
 
 [[package]]
+name = "node115-stake-predicate"
+version = "0.1.0"
+
+[[package]]
 name = "node115-usd-class-transfer"
+version = "0.1.0"
+
+[[package]]
+name = "node115-varint-buffer-writer"
 version = "0.1.0"
 
 [[package]]

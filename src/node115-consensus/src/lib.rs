@@ -35,6 +35,7 @@ pub mod commit;
 pub mod heartbeat;
 pub mod proposer;
 pub mod round_progression;
+pub mod signing;
 pub mod tc_verify;
 pub mod timeout_flow;
 pub mod voting;
@@ -77,6 +78,7 @@ pub use proposer::{
     build_schedule, event_order, event_point_bits, history_query, history_warning_limit,
     prepare_weights, select_proposer,
 };
+pub use signing::{RecoveryContext, verification_primitives};
 pub use tc_verify::{
     TcSignatureEntry, TcVerifyError, VerifiableTimeoutCertificate, verify_timeout_certificate,
 };
