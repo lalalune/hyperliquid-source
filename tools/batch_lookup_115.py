@@ -1,13 +1,12 @@
 """Model for the node #115 batch lookup 0x5f0d740 (RE-014 validation).
 
-Every rule below is pinned to the verbatim disassembly in
-research/work-items/RE-014-batch-lookup-115/. The hash routine
-itself (0x61c34a0) is taken by contract — it is byte-identical to
-#94's hash per the RE-014 probe-gated-lookup-115 packet — while the
-probe filter math, the flag rules, the driver outcomes and the
-sweep are modeled and tested here.
+See RE-014-batch-lookup-115 and RE-002-node115-rocksdb-batch-probe-width
+for the corrected FDE size and descriptor widths. The hash routine
+at 0x61c34a0 is taken by contract. This module models the probe
+math, flag rules, driver outcomes and sweep.
 """
 
+MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 MASK_CONST = 0x9E3779B97F4A7C13
 SEED = 0xBC9F1D34
@@ -20,8 +19,10 @@ def ror12(x):
 
 
 def probe_base(count, hash32):
-    """(count * hash32) >> 32, the probe table base index."""
-    return (count * (hash32 & 0xFFFFFFFF)) >> 32
+    """High dword of the product of two zero-extended dwords."""
+    # 0x5f0da78..0x5f0da9a copies eax to edx, loads eax from
+    # [rbx], multiplies in 64 bits and shifts right by 32.
+    return ((count & MASK32) * (hash32 & MASK32)) >> 32
 
 
 def probe_mask(prod):
@@ -34,18 +35,21 @@ def probe_passes(hash32, count, words, rounds):
     """True when every tested round's word contains both mask bits.
 
     Round k tests words[base XOR k] against the mask of the product
-    ror'd k times; round 0 is always tested even when rounds is 0.
+    ror'd k times. The descriptor counts take non-negative integer
+    inputs. Only their low dwords participate. Round 0 always runs.
     """
     if type(hash32) is not int:
-        raise ValueError("hash32 must be an unsigned 32-bit integer")
-    hash32 &= 0xFFFFFFFF  # the hash is a dword read
+        raise ValueError("hash32 must be an integer")
+    hash32 &= MASK32  # the hash is a dword read
     if type(count) is not int or count < 0:
         raise ValueError("count must be a non-negative integer")
     if type(rounds) is not int or rounds < 0:
         raise ValueError("rounds must be a non-negative integer")
     base = probe_base(count, hash32)
     prod = (hash32 * MASK_CONST) & MASK64
-    n = rounds if rounds >= 1 else 1
+    # The first word is loaded before the unsigned comparison of
+    # r10d with [rbx+4] at 0x5f0db56 and jb at 0x5f0db5a.
+    n = max(1, rounds & MASK32)
     for k in range(n):
         mask = probe_mask(prod)
         if words[base ^ k] & mask != mask:
