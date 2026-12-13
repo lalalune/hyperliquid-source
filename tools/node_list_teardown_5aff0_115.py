@@ -44,8 +44,10 @@ def destroy(holder, events=None):
         raise ValueError("count is not a qword: %r" % (count,))
     count &= MASK64
     begin = holder["begin"]
-    begin_null = begin is None or (type(begin) is int
-                                   and begin & MASK64 == 0)
+    if begin is not None and (not isinstance(begin, int)
+                              or isinstance(begin, bool)):
+        raise ValueError("begin is not a qword pointer: %r" % (begin,))
+    begin_null = begin is None or begin & MASK64 == 0
     if begin_null and count != 0:
         raise ValueError("null buffer begin with nonzero count")
     for _node in holder["nodes"]:
