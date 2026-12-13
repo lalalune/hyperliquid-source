@@ -135,6 +135,28 @@ def test_guards():
         check("count mismatch raises", True)
 
 
+def test_fields_read_at_qword_width():
+    obj = CompositeObject(
+        first=[StringField("a", (1 << 64) + 7)],
+        second=[StringField("b", -1), StringField("c", True, inline=True)],
+        second_buffer_size=(1 << 64) + 0x90,
+        head_count=1 << 64,
+        ptr_begin="p", ptr_end="p", ptr_cap_size=(1 << 64) + 0x40)
+    events = teardown_composite(obj)
+    check("wide capacity wraps", ("delete", "a", 8) in events)
+    check("capacity -1 frees 0", ("delete", "b", 0) in events)
+    check("second buffer size qword",
+          ("delete", "second_buffer", 0x90) in events)
+    check("head count reading zero is not zeroed",
+          ("zero", "head_count") not in events)
+    check("ptr cap size qword", ("tail_delete", "p", 0x40) in events)
+    try:
+        teardown_composite(CompositeObject(head_count=True))
+    except ValueError:
+        check("bool head count refused", True)
+    else:
+        check("bool head count refused", False)
+
 def main():
     test_constants()
     test_empty_object()
@@ -146,6 +168,7 @@ def main():
     test_pointer_null_begin_resets_end()
     test_full_order()
     test_guards()
+    test_fields_read_at_qword_width()
     print("%d checks pass" % len(CHECKS))
 
 

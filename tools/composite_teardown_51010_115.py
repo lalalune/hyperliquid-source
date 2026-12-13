@@ -56,6 +56,16 @@ ELEMENT_STRIDE = 0x30
 DELETE_CALLEE = 0x63F0D80
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 class StringField:
     """One 32-byte string field: pointer, capacity, inline flag.
 
@@ -118,20 +128,23 @@ def teardown_composite(obj):
         raise ValueError("first count does not match first array")
     for field in reversed(obj.first):
         if not field.inline:
-            events.append(("delete", field.pointer, field.capacity + 1))
+            events.append(("delete", field.pointer,
+                               (_qword("capacity", field.capacity) + 1) & MASK64))
     obj.first_count = 0
     # Phase 3: second array, forwards, then reset end to begin.
     for field in obj.second:
         if not field.inline:
-            events.append(("delete", field.pointer, field.capacity + 1))
+            events.append(("delete", field.pointer,
+                               (_qword("capacity", field.capacity) + 1) & MASK64))
     obj.second_end_reset = True
     # Phase 4: post-reset re-walk, vacuous by construction.
     events.append(("rewalk_vacuous",))
     # Phase 5: second-array buffer.
     if obj.second_buffer_size is not None:
-        events.append(("delete", "second_buffer", obj.second_buffer_size))
+        events.append(("delete", "second_buffer",
+                       _qword("second_buffer_size", obj.second_buffer_size)))
     # Phase 6: head count.
-    if obj.head_count != 0:
+    if _qword("head_count", obj.head_count) != 0:
         obj.head_count = 0
         events.append(("zero", "head_count"))
     # Phase 7: pointer vector; end reset precedes the null check.
@@ -139,5 +152,6 @@ def teardown_composite(obj):
         obj.ptr_end = obj.ptr_begin
         events.append(("reset", "ptr_end"))
     if obj.ptr_begin is not None:
-        events.append(("tail_delete", obj.ptr_begin, obj.ptr_cap_size))
+        events.append(("tail_delete", obj.ptr_begin,
+                       _qword("ptr_cap_size", obj.ptr_cap_size)))
     return events
