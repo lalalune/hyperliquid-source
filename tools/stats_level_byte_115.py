@@ -80,8 +80,8 @@ def _dword(value):
 
 
 def _qword(value):
-    """A microsecond count as the binary reads it: one qword (%rsi)."""
-    return _exact(value, "microsecond count", 0xFFFFFFFFFFFFFFFF)
+    """An unsigned register or counter at the native qword width."""
+    return _exact(value, "counter", 0xFFFFFFFFFFFFFFFF)
 
 
 def _double(value, name):
@@ -145,8 +145,7 @@ class Statistics:
         ticker_id = _dword(ticker_id)
         if not record_tick_allowed(self.level, ticker_id):
             return False
-        # The count is a u64: validate before accumulating or
-        # forwarding, and wrap the accumulated sum at qword width.
+        # 0x606fbf1 adds %r12 to the ticker with a locked qword add.
         count = _qword(count)
         self.ticks[ticker_id] = _qword(
             self.ticks.get(ticker_id, 0) + count)
@@ -178,7 +177,9 @@ class FakeClock:
         self.now = 0
 
     def now_micros(self):
-        return self.now
+        # The clock reading arrives in %rax (vtable slot 0xa0 call at
+        # 606cbd7 / 606ce47): a qword, so it wraps at 64 bits.
+        return _qword(self.now)
 
     def advance(self, micros):
         self.now = _qword(_qword(self.now) + _qword(micros))
@@ -206,13 +207,18 @@ class InstrumentedMutex:
                               self.code):
             # The wait is read only on the timed arm.
             wait_micros = _qword(wait_micros)
-            start = self.clock.now_micros()
+            start = _qword(self.clock.now_micros())
             self.clock.advance(wait_micros)
-            end = self.clock.now_micros()
-            elapsed = end - start
-            self.wait_micros += elapsed
-            self.stats.record_tick(self.code, elapsed)
+            # 0x606cbf4 tests the saved start after the lock is acquired.
             self.locked = True
+            if start == 0:
+                return ("plain", 0)
+            end = self.clock.now_micros()
+            # sub %rbx,%rax at 606cc0a: qword subtraction.
+            elapsed = _qword(end - start)
+            # 0x606cc50 adds to the enabled perf counter at qword width.
+            self.wait_micros = _qword(self.wait_micros + elapsed)
+            self.stats.record_tick(self.code, elapsed)
             return ("timed", elapsed)
         self.locked = True
         return ("plain", 0)
@@ -239,9 +245,14 @@ class InstrumentedCondVar:
                               self.stats.level if self.stats else 0,
                               self.code):
             wait_micros = _qword(wait_micros)
-            start = self.clock.now_micros()
+            start = _qword(self.clock.now_micros())
             self.clock.advance(wait_micros)
-            elapsed = self.clock.now_micros() - start
+            # Wait at 0x606ce64 and TimedWait at 0x606d04c skip the
+            # ending clock read and both counters when the start is zero.
+            if start == 0:
+                return ("plain", 0)
+            # sub %rbx,%rax at 606ce7a: qword subtraction.
+            elapsed = _qword(self.clock.now_micros() - start)
             self.stats.record_tick(self.code, elapsed)
             return ("timed", elapsed)
         return ("plain", 0)
