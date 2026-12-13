@@ -42,6 +42,24 @@ ENDS_WITH = 0x61D1390
 STRING_COMPARE = 0x61D13E0
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    if isinstance(value, str):
+        return value.encode("utf-8")
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        return value.tobytes()
+    raise ValueError("%s must be text or a bytes-like buffer" % name)
+
+
 def resolve_field(store, base, offset, flags):
     """Resolve the delegate's target: base + record offset, deref once when
     any of record flags 0x200/0x400/0x800 is set (0x609a740, 0x609a7a6-0x609a7b7).
@@ -50,9 +68,16 @@ def resolve_field(store, base, offset, flags):
     (null options-base) yields a null target. When no deref bit is set the
     field address itself is the target.
     """
-    if base is None or base == 0:
+    # Offset/flags are dwords, read even on the null-base arm so
+    # a malformed spelling refuses the same way either way.
+    offset = _exact(offset, "record offset", 0xFFFFFFFF)
+    flags = _exact(flags, "record flags", 0xFFFFFFFF)
+    if base is None:
         return None
-    signed_offset = ((offset & 0xffffffff) ^ 0x80000000) - 0x80000000
+    base = _exact(base, "options base")
+    if base == 0:
+        return None
+    signed_offset = (offset ^ 0x80000000) - 0x80000000
     addr = (base + signed_offset) & ((1 << 64) - 1)
     if flags & DEREF_FLAG_MASK:
         return store[addr]
@@ -61,6 +86,8 @@ def resolve_field(store, base, offset, flags):
 
 def ends_with(haystack, suffix):
     """0x61d1390: haystack.size() >= suffix.size() and the tail bytes match."""
+    haystack = _bytes_like(haystack, "haystack")
+    suffix = _bytes_like(suffix, "suffix")
     if len(haystack) < len(suffix):
         return False
     return haystack.endswith(suffix)
@@ -72,9 +99,7 @@ def string_compare(a, b):
     It compares the shorter byte span, then accepts only when b fits in a.
     Text inputs denote their UTF-8 bytes; bytes inputs preserve arbitrary data.
     """
-    a_bytes = a.encode("utf-8") if isinstance(a, str) else bytes(a)
-    b_bytes = b.encode("utf-8") if isinstance(b, str) else bytes(b)
-    return a_bytes.startswith(b_bytes)
+    return _bytes_like(a, "a").startswith(_bytes_like(b, "b"))
 
 
 def slot12_emit(rcx_arg, obj_id, delimiter, nested_options, config_plus28):
@@ -85,7 +110,8 @@ def slot12_emit(rcx_arg, obj_id, delimiter, nested_options, config_plus28):
     config+0x28 != 1, the id is non-empty, and the nested options are
     non-empty; otherwise the bare id is returned.
     """
-    if config_plus28 != 1 and obj_id and nested_options:
+    if _exact(config_plus28, "config +0x28") != 1 and obj_id \
+            and nested_options:
         return rcx_arg + "id" + "=" + obj_id + delimiter + nested_options
     return obj_id
 
@@ -116,6 +142,8 @@ def delegate_decision(*, flags, config_plus4, name, remaining_key, value,
     The resolved field target controls the null test. Virtual dispatch assumes
     valid receiver objects and normal returns. Callee outcomes remain delegated.
     """
+    flags = _exact(flags, "record flags", 0xFFFFFFFF)
+    config_plus4 = _exact(config_plus4, "config +0x04", 0xFFFFFFFF)
     if flags & FLAG_0X100 or config_plus4 == 0:
         if remaining_key == name or remaining_key == "id" or ends_with(name, ".id"):
             return ("configure_slot10", (name, remaining_key, value))
