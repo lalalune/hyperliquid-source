@@ -58,6 +58,11 @@ DISPATCH_COUNT = 2
 MASK64 = 0xFFFFFFFFFFFFFFFF
 MASK32 = 0xFFFFFFFF
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 
 class Node:
     """One chain node: its handler value H (the value the binary
@@ -67,7 +72,7 @@ class Node:
     comparisons are exactly the binary's."""
 
     def __init__(self, head, link=None):
-        self.head = head & MASK64
+        self.head = _exact(head, "handler") & MASK64
         self.link = link
 
     def handler(self):
@@ -80,8 +85,8 @@ class Owner:
 
     def __init__(self, head_node, counter=0, previous=GLOBAL_VALUE):
         self.head_node = head_node
-        self.counter = counter & MASK32
-        self.previous = previous & MASK64
+        self.counter = _exact(counter, "counter") & MASK32
+        self.previous = _exact(previous, "previous handler") & MASK64
 
 
 def chain_dispatch(owner, events):
@@ -93,16 +98,17 @@ def chain_dispatch(owner, events):
     """
     if owner is None:
         raise ValueError("null owner pointer")
+    counter = _exact(owner.counter, "counter") & MASK32
+    previous = _exact(owner.previous, "previous handler") & MASK64
     events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
-    owner.counter = (owner.counter + 1) & MASK32
+    owner.counter = (counter + 1) & MASK32
     events.append("counter at owner +0x1444 incremented to %d"
                   % owner.counter)
     node = owner.head_node
     if node is None:
         raise ValueError("null head node at owner +0x318")
-    previous = owner.previous
     for step in range(5):
-        handler = node.handler()
+        handler = _exact(node.handler(), "handler") & MASK64
         if step < 4:
             if handler != previous:
                 if handler == 0:
