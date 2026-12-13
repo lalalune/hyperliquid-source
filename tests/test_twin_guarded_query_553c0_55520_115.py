@@ -140,6 +140,34 @@ def test_output_pointer_identity_is_move_not_copy():
     assert out.ptr is token
 
 
+
+def test_record_fields_move_at_native_width():
+    holder = Holder(flag="f")
+    out = Triple()
+    inner = _inner(code=(1 << 32) - 1, tag=(1 << 16) + 5, ptr="p")
+    guarded_query(holder, out, inner, "ks", "ca", "k16", "p16")
+    assert (out.code, out.tag, out.ptr) == (-1, 5, "p")
+    # A zero qword flag slot is null, however spelled.
+    holder = Holder(flag=1 << 64)
+    out = Triple(code=7, tag=3, ptr="stale")
+    inner = _inner()
+    guarded_query(holder, out, inner, "ks", "ca", "k16", "p16")
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    assert inner.calls == [] and holder.ops == []
+    # Malformed code/tag: refused before either store, temp intact.
+    holder = Holder(flag="f")
+    out = Triple()
+    temp = Triple(code=True, tag=5, ptr="p")
+    try:
+        guarded_query(holder, out, lambda *a: temp, "ks", "ca", "k16", "p16")
+        raise AssertionError("bool code did not raise")
+    except ValueError:
+        pass
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    assert (temp.code, temp.tag, temp.ptr) == (True, 5, "p")
+    assert holder.ops == ["acquire", "inner", "release"]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
