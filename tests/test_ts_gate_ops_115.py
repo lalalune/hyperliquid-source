@@ -260,6 +260,46 @@ def test_pipeline_errors():
           "pipeline: gate mismatch surfaces the mismatch message")
 
 
+def test_exactness_hardening():
+    factory = Factory(Resolved(8), name="cf")
+    for make in (lambda: Status(code=True),
+                 lambda: Slice(8),
+                 lambda: Slice("key"),
+                 lambda: nibble(True),
+                 lambda: hex_or_copy(b"\x01", "yes"),
+                 lambda: Resolved(True),
+                 lambda: CfObj(8, cf_id=1.0),
+                 lambda: put_varint32(True),
+                 lambda: put_varint32(-1),
+                 lambda: CfObj(8, cf_id=-1),
+                 lambda: WriteBatch().append_record(
+                     "put", -1, [Slice(b"k")], [Slice(b"v")]),
+                 lambda: gate(factory, Slice(b"12345678"), "flag"),
+                 lambda: WriteBatch().append_record(
+                     "bogus", 0, [Slice(b"k")]),
+                 lambda: WriteBatch().append_record(
+                     "put", True, [Slice(b"k")], [Slice(b"v")]),
+                 lambda: WriteBatch().append_record(
+                     "put", 0, [Slice(b"k")], None)):
+        try:
+            make()
+        except ValueError:
+            check(True, "non-exact spelling refused")
+        else:
+            check(False, "non-exact spelling refused")
+    check(put_varint32((1 << 32) + 5) == put_varint32(5),
+          "varint32 wraps at dword width")
+    batch = WriteBatch()
+    before = bytes(batch.rep)
+    try:
+        batch.append_record("put", 0, [Slice(b"k")], ["not-a-slice"])
+    except ValueError:
+        check(bytes(batch.rep) == before and batch.count() == 0,
+              "refused append leaves batch untouched")
+    else:
+        check(False, "refused append leaves batch untouched")
+
+
 def main():
     test_status_layout()
     test_nibble_and_hex()
@@ -270,6 +310,7 @@ def main():
     test_tables_match_packet()
     test_pipeline_success()
     test_pipeline_errors()
+    test_exactness_hardening()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
