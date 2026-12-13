@@ -59,6 +59,9 @@ def string_compare(left, left_len, right, right_len):
     """
     if left_len < 0 or right_len < 0:
         raise ValueError("negative stored length")
+    # Stored lengths are qwords at +0x28 / in the key record.
+    left_len &= (1 << 64) - 1
+    right_len &= (1 << 64) - 1
     n = min(left_len, right_len)
     head = left[:n]
     other = right[:n]
@@ -100,13 +103,16 @@ class Tree:
     """
 
     def __init__(self, header, root=None):
-        self.header = header
-        self.sentinel = header + 0x08
-        self.root = root
+        # Header/node ids are qword addresses; the sentinel is
+        # header + 0x08 with wrapping addition.
+        self.header = header & ((1 << 64) - 1)
+        self.sentinel = (self.header + 0x08) & ((1 << 64) - 1)
+        self.root = root & ((1 << 64) - 1) if isinstance(root, int) \
+            else root
         self.nodes = {}
 
     def add(self, node_id, node):
-        self.nodes[node_id] = node
+        self.nodes[node_id & ((1 << 64) - 1)] = node
 
 
 def tree_find(tree, key):
@@ -122,6 +128,7 @@ def tree_find(tree, key):
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)
+        node_id &= (1 << 64) - 1
         node = tree.nodes.get(node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)

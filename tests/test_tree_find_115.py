@@ -163,6 +163,16 @@ def main():
     assert string_compare(b"abc", 2, b"abd", 2) == 0
     count += 1
 
+    # Stored lengths and addresses are qwords.
+    assert string_compare(b"abc", (1 << 64) + 3, b"abc",
+                          (1 << 64) + 3) == 0
+    count += 1
+    tree = build([b"apple", b"banana"], header=(1 << 64) + 0x1000)
+    assert tree.sentinel == 0x1008
+    assert tree_find(tree, b"banana") != tree.sentinel
+    assert tree_find(tree, b"cherry") == tree.sentinel
+    count += 3
+
     print("%d checks pass" % count)
 
 
