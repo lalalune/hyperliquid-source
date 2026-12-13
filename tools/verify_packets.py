@@ -12,12 +12,16 @@ name an existing file whose digest matches, duplicated entries and empty
 manifests are rejected, and no path may leave the repository. Rows that
 resolve nowhere — historical snapshots whose payload was never committed —
 are grandfathered: they are counted and reported, since inventing an anchor
-would falsify what the packet attests.
+would falsify what the packet attests. A row whose payload was committed
+and later deleted is not grandfathered: git history distinguishes a
+vanished payload from one that was never committed, and the vanish fails.
 """
+
 import hashlib
 import os
 import re
 from pathlib import Path
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,91 +38,113 @@ def digest(path):
     return hasher.hexdigest()
 
 
-def manifests_under(root):
-    packets = root / PACKETS
-    if not packets.is_dir():
-        raise ValueError(f'Missing packet tree: {PACKETS}')
-    seen = set()
-    for name in MANIFEST_NAMES:
-        for path in sorted(packets.rglob(name)):
-            # Both spellings denote one file on a case-insensitive host;
-            # dedupe that alias only, never distinct case-differing paths.
-            info = path.stat()
-            key = (str(path.parent), info.st_dev, info.st_ino)
-            if key in seen:
-                continue
-            seen.add(key)
-            yield path
-
-
 def resolved(root, packet, relative):
-    """First existing (ancestor, relative) join inside the repository.
+    """Resolve a manifest path the way the packets spell it.
 
-    Spellings in the wild anchor at the manifest's own directory (generator
-    packets), at the packet root one or more levels above (bridge/evidence),
-    at review-session ancestors whose snapshots reference their live twins,
-    or at the repository root (tool/test rows); the digest binds whichever
-    bytes the first existing join yields. Returns None when no join exists.
+    Candidates join the relative path onto the manifest directory, then
+    each ancestor up to the repository root, so both packet-local names
+    and repository-root spellings resolve. A lexically existing candidate
+    (including a dangling symlink) stops the fallback: a broken packet
+    symlink must fail, not fall through to an ancestor file of the same
+    name. Any candidate leaving the repository is rejected outright.
     """
     for ancestor in (packet, *packet.parents):
         if not ancestor.is_relative_to(root):
             break
-        candidate = ancestor / relative
-        # lexists, not exists: a broken symlink is a committed packet
-        # entry whose payload vanished, not a grandfathered row that
-        # resolves nowhere. It must stop the ancestor fallback and
-        # fail the is_file check in verify().
+        candidate = Path(os.path.normpath(ancestor / relative))
+        if not candidate.is_relative_to(root):
+            raise ValueError(f'Packet path escapes repository: {relative}')
         if os.path.lexists(candidate):
-            absolute = candidate.resolve()
-            if not absolute.is_relative_to(root):
-                raise ValueError(f'Manifest path outside the repository: {relative}')
-            return absolute
+            return candidate
     return None
 
 
-def parse_manifest(path):
-    """Return [(digest, relative)] for readable, duplicate-free entries."""
-    rows, seen = [], set()
-    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
-        text = line.strip()
-        if not text or text.startswith('#'):
+def ever_tracked(root, packet, relative):
+    """True when git history shows a candidate join was once committed.
+
+    A dangling row is grandfathered only when its payload was never
+    committed. Without this check, deleting a committed packet file
+    turns its row dangling and the vanish passes as a historical
+    snapshot. Outside a git checkout (unit fixtures) history is
+    unavailable and rows keep the grandfathered reading.
+    """
+    for ancestor in (packet, *packet.parents):
+        if not ancestor.is_relative_to(root):
+            break
+        candidate = Path(os.path.normpath(ancestor / relative))
+        if not candidate.is_relative_to(root):
             continue
-        match = ENTRY.match(text)
-        if not match:
-            raise ValueError(f'Malformed manifest entry in {path}: {line}')
-        want, relative = match.groups()
-        if relative in seen:
-            raise ValueError(f'Duplicate manifest entry: {relative}')
-        seen.add(relative)
-        rows.append((want, relative))
-    if not rows:
-        raise ValueError(f'Empty packet manifest: {path}')
-    return rows
+        pathspec = f':(literal){candidate.relative_to(root).as_posix()}'
+        try:
+            result = subprocess.run(
+                ['git', '-C', str(root), 'log', '--all', '-1',
+                 '--format=%H', '--', pathspec],
+                capture_output=True, text=True, timeout=60)
+        except (OSError, subprocess.SubprocessError):
+            return False
+        if result.returncode == 0 and result.stdout.strip():
+            return True
+    return False
 
 
 def verify(root):
-    """Hash every resolvable manifest entry against the bytes it references."""
-    root = root.resolve()
-    checked = total = dangling = 0
-    for path in manifests_under(root):
-        checked += 1
-        for want, relative in parse_manifest(path):
-            target = resolved(root, path.parent, relative)
+    root = Path(root).resolve()
+    manifests = []
+    for name in MANIFEST_NAMES:
+        manifests.extend((root / PACKETS).rglob(name))
+    if not manifests:
+        raise ValueError(f'No evidence-packet manifests under {PACKETS}')
+    entries = 0
+    dangling = 0
+    for manifest in sorted(manifests):
+        seen = set()
+        rows = 0
+        for number, line in enumerate(manifest.read_text().splitlines(), 1):
+            if not line.strip():
+                continue
+            match = ENTRY.match(line)
+            if match is None:
+                raise ValueError(
+                    f'{manifest.relative_to(root)}:{number}: '
+                    f'not sha256sum format: {line!r}')
+            expected, relative = match.groups()
+            if relative in seen:
+                raise ValueError(
+                    f'{manifest.relative_to(root)}:{number}: '
+                    f'duplicate entry: {relative}')
+            seen.add(relative)
+            rows += 1
+            if Path(relative).is_absolute():
+                raise ValueError(f'Packet path escapes repository: {relative}')
+            target = resolved(root, manifest.parent, relative)
             if target is None:
+                if ever_tracked(root, path.parent, relative):
+                    raise ValueError(f'Packet file vanished: {relative}')
                 dangling += 1  # Historical snapshot row; payload never committed.
                 continue
             if not target.is_file():
-                raise ValueError(f'Manifest lists a missing file: {relative}')
-            if digest(target) != want:
-                raise ValueError(f'Packet file digest mismatch: {relative}')
-            total += 1
-    print(f'Verified {checked} evidence-packet manifests and {total} entries '
-          f'({dangling} grandfathered rows reference no committed file).')
+                raise ValueError(f'Packet entry is not a file: {relative}')
+            if digest(target) != expected:
+                raise ValueError(
+                    f'Packet digest mismatch: '
+                    f'{manifest.relative_to(root)}:{number}: {relative}')
+            entries += 1
+        if rows == 0:
+            raise ValueError(f'Empty evidence-packet manifest: {manifest}')
+    return len(manifests), entries, dangling
+
+
+def main():
+    try:
+        manifests, entries, dangling = verify(ROOT)
+    except (OSError, ValueError) as error:
+        print(f'Packet verification failed: {error}', file=sys.stderr)
+        return 1
+    print(f'Verified {manifests} evidence-packet manifests and {entries} '
+          f'entries ({dangling} grandfathered rows reference no committed '
+          f'file)')
+    return 0
 
 
 if __name__ == '__main__':
-    try:
-        verify(ROOT)
-    except (ValueError, OSError) as error:
-        print(f'verify_packets: {error}', file=sys.stderr)
-        sys.exit(1)
+    sys.exit(main())
