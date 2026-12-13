@@ -255,6 +255,39 @@ def test_column_metadata():
     assert len(row) == 192, len(row)
 
 
+def test_native_width_exactness():
+    for make in (lambda: m.cvttsd2si(True),
+                 lambda: m.cvttsd2si32("1"),
+                 lambda: m.int_format(True),
+                 lambda: m.human_size(1.0),
+                 lambda: m.format_double(1.5, True, 2),
+                 lambda: m.format_row("x", {True: 1.0})):
+        try:
+            make()
+        except (ValueError, KeyError):
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    assert m.int_format((1 << 64) + 5) == "5"
+    assert m.human_size((1 << 64) + 1024) == m.human_size(1024)
+    # Signed printf width/precision; truncating division signs.
+    assert m.format_double(1.5, -1, 2) == "1.50"
+    assert m.format_double(1.5, 0xFFFFFFFF, 2) == "1.50"
+    assert m.format_double(1.5, 10, -1) == "  1.500000"
+    assert m.format_double(1.5, 10, 0xFFFFFFFF) == "  1.500000"
+    assert m.trunc_div(7, -2) == -3
+    assert m.trunc_div(-7, -2) == 3
+    for make in (lambda: m.trunc_div(7, 0),
+                 lambda: m.format_double(1.5, 10 ** 6, 2),
+                 lambda: m.cvttsd2si(10 ** 400)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("absurd spelling accepted")
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items())
              if n.startswith("test_") and callable(f)]
