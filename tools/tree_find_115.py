@@ -45,6 +45,18 @@ goes there.
 INT32_MAX = 0x7FFFFFFF
 INT32_MIN = -0x80000000
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+    return bytes(value)
+
+
 
 def string_compare(left, left_len, right, right_len):
     """Saturated string comparison, as the routine computes it.
@@ -56,6 +68,10 @@ def string_compare(left, left_len, right, right_len):
     for a negative stored length, or when the supplied bytes tie
     but the comparison would need bytes past a supplied buffer.
     """
+    left = _bytes_like(left, "left key")
+    right = _bytes_like(right, "right key")
+    left_len = _exact(left_len, "left length")
+    right_len = _exact(right_len, "right length")
     if left_len < 0 or right_len < 0:
         raise ValueError("negative stored length")
     # Stored lengths are qwords at +0x28 / in the key record.
@@ -93,7 +109,7 @@ class Node:
     """One tree node: key bytes plus left/right child ids."""
 
     def __init__(self, key, left=None, right=None):
-        self.key = bytes(key)
+        self.key = _bytes_like(key, "node key")
         self.left = left
         self.right = right
 
@@ -108,19 +124,19 @@ class Tree:
     def __init__(self, header, root=None):
         # Header/node ids are qword addresses; the sentinel is
         # header + 0x08 with wrapping addition.
-        self.header = header & ((1 << 64) - 1)
+        self.header = _exact(header, "header") & ((1 << 64) - 1)
         self.sentinel = (self.header + 0x08) & ((1 << 64) - 1)
-        self.root = root & ((1 << 64) - 1) if isinstance(root, int) \
-            else root
+        self.root = None if root is None else \
+            _exact(root, "root") & ((1 << 64) - 1)
         self.nodes = {}
 
     def add(self, node_id, node):
-        self.nodes[node_id & ((1 << 64) - 1)] = node
+        self.nodes[_exact(node_id, "node id") & ((1 << 64) - 1)] = node
 
 
 def tree_find(tree, key):
     """Return the node id whose key equals key, else the sentinel."""
-    key = bytes(key)
+    key = _bytes_like(key, "search key")
     sentinel = tree.sentinel
     candidate = sentinel
     node_id = tree.root
@@ -131,7 +147,7 @@ def tree_find(tree, key):
         if node_id in seen:
             raise ValueError("cyclic walk at %#x" % node_id)
         seen.add(node_id)
-        node_id &= (1 << 64) - 1
+        node_id = _exact(node_id, "node id") & ((1 << 64) - 1)
         node = tree.nodes.get(node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)
