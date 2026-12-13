@@ -44,9 +44,30 @@ INSERT_HELPER = 0x5D405B0
 PACK_GOT_SLOT_TYPE22_VER1 = 0x458F68
 PACK_GOT_SLOT_TYPE22_VER3 = 0x4594E8
 
+def _exact(value, bits, name):
+    """Read a native field at exact width: bool/float spellings refuse,
+    wide values wrap to the field width."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
+
+def _signed(value, bits, name):
+    value = _exact(value, bits, name)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
+def _key_name(value):
+    if type(value) is not str:
+        raise ValueError("name must be a string")
+    return value
+
 
 def entry_for(map_addr: int) -> dict | None:
     """The single entry of the map, or None if the map is empty."""
+    # The map address is a qword: wide spellings wrap, bool/float
+    # spellings (which hash-equal the real address) refuse.
+    map_addr = _exact(map_addr, 64, "map_addr")
     if map_addr not in MAP_ENTRIES:
         return None
     key, literal, pack, flags, insert, atexit = MAP_ENTRIES[map_addr]
@@ -64,6 +85,7 @@ def entry_for(map_addr: int) -> dict | None:
 
 def pack_source(map_addr: int) -> str:
     """Where the entry's pack comes from: the 'ttl' pack is immediate."""
+    map_addr = _exact(map_addr, 64, "map_addr")
     if map_addr == 0x6509440:
         return "immediate"
     if map_addr == 0x6509400:
@@ -76,7 +98,8 @@ def pack_source(map_addr: int) -> str:
 def lookup(map_addr: int, key: str) -> bool:
     """Whether `key` is the entry the initializer inserted into the map."""
     entry = entry_for(map_addr)
-    return entry is not None and entry["key"] == key
+    # An empty map reads no key; a present entry compares exact text.
+    return entry is not None and entry["key"] == _key_name(key)
 
 
 def ttl_has_own_pack_and_flags() -> bool:
