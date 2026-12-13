@@ -200,3 +200,53 @@ def test_unread_entry_stays_unread_and_native_width_preserved():
                                      lambda count: 2)
     assert result == 2
     assert events[-2:] == [("first", 1, 1), ("second", 2, 2)]
+
+
+def test_entry_must_be_exact_pair_tuple():
+    import pytest
+
+    # A bytes/bytearray entry would unpack as byte values (0, 16 ->
+    # winning span), a dict as its keys, a list as the pair itself.
+    for entry in (b"\x00\x10", bytearray(b"\x00\x10"), {0: 1, 16: 2},
+                  [0, 16], (0, 16, 32), (16,)):
+        with pytest.raises(ValueError):
+            last_slot_scan(2, {1: entry}, _never, _never_count)
+
+    class Pair(tuple):
+        pass
+
+    with pytest.raises(ValueError):
+        last_slot_scan(2, {1: Pair((0, 16))}, _never, _never_count)
+
+
+def test_entries_and_fallbacks_are_exact_shapes():
+    import pytest
+
+    class Table(list):
+        pass
+
+    class Sparse(dict):
+        pass
+
+    for entries in (Table([(0, 0), (0, 16)]), Sparse({1: (0, 16)}),
+                    "ab", b"ab", None):
+        with pytest.raises(ValueError):
+            last_slot_scan(2, entries, _never, _never_count)
+    # Exact list/tuple/dict tables still scan as before.
+    for entries in ([(0, 0), (0, 16)], ((0, 0), (0, 16)), {1: (0, 16)}):
+        result, _events = last_slot_scan(2, entries, _never, _never_count)
+        assert result == 2
+
+    # A non-callable second fallback is refused before the first
+    # fallback is called, so its side effects are not stranded.
+    calls = []
+
+    def first(idx):
+        calls.append(idx)
+        return 1
+
+    with pytest.raises(ValueError):
+        last_slot_scan(2, {1: (0, 0)}, first, None)
+    assert calls == []
+    with pytest.raises(ValueError):
+        last_slot_scan(2, {1: (0, 0)}, None, _never_count)
