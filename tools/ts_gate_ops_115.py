@@ -167,7 +167,7 @@ def _ts_size(value):
     # Timestamp size is a size_t count at +0x28.
     if type(value) is not int or value < 0:
         raise ValueError("timestamp size must be an exact count")
-    return value
+    return value & ((1 << 64) - 1)
 
 
 def _exact_op(op):
@@ -323,19 +323,19 @@ def gate(factory, ts_slice, flag):
         return invalid_argument(NO_CF_HANDLE_MSG)
     if not isinstance(factory, Factory):
         raise ValueError("gate needs a Factory and a timestamp Slice")
-    ts_data = _slice_data(ts_slice, "timestamp slice")
-    if type(flag) is bool:
-        flag = int(flag)
-    flag = _exact(flag, "gate flag", 0xFF)
     resolved = factory.describe()
     ts = _ts_size(resolved.ts_size)
     if ts == 0:
         return invalid_argument(
             NO_TIMESTAMP_PREFIX + factory.cf_name() +
             NO_TIMESTAMP_SUFFIX)
+    ts_data = _slice_data(ts_slice, "timestamp slice")
     if ts != len(ts_data):
         return invalid_argument(
             "%s%d, %d given" % (TS_MISMATCH_PREFIX, ts, len(ts_data)))
+    if type(flag) is bool:
+        flag = int(flag)
+    flag = _exact(flag, "gate flag", 0xFF)
     if not flag:
         return Status()
     low = factory.low_string()
@@ -349,7 +349,8 @@ def gate(factory, ts_slice, flag):
     result = slot(resolved, ts_slice, low)
     if type(result) is not int:
         raise ValueError("validator must return an exact integer")
-    if result >= 0:
+    # 0x5e88d43 tests EAX, then jns checks bit 31.
+    if (result & 0x80000000) == 0:
         return Status()
     return invalid_argument(
         READ_TS_PREFIX + hex_or_copy(ts_data, 1).decode("ascii") +
@@ -362,11 +363,11 @@ def resolve(cf_obj, ts_slice):
         return invalid_argument(NO_CF_HANDLE_MSG)
     if not isinstance(cf_obj, CfObj):
         raise ValueError("resolver needs a CfObj and a timestamp Slice")
-    ts_data = _slice_data(ts_slice, "timestamp slice")
     resolved = cf_obj.describe()
     ts = _ts_size(resolved.ts_size)
     if ts == 0:
         return invalid_argument(TS_DISABLED_MSG)
+    ts_data = _slice_data(ts_slice, "timestamp slice")
     if ts != len(ts_data):
         return invalid_argument(TS_SIZE_MISMATCH_MSG)
     return Status()
@@ -481,21 +482,24 @@ def middle(op, batch, cf_obj, key1, ts_slice, extra=None):
     op = _exact_op(op)
     if not isinstance(batch, WriteBatch):
         raise ValueError("middle needs a WriteBatch and key Slice")
-    _slice_data(key1, "key slice")
-    if op in ("put", "merge", "deleterange"):
-        _slice_data(extra, "extra slice")
     status = resolve(cf_obj, ts_slice)
     if not status.ok():
         return status, None
-    # Validate everything append_record will check before
-    # setting batch+0x22, so a refused middle (bad cf id,
-    # malformed rep/records) leaves the batch untouched
-    # instead of half-flagged.
-    cf_id = cf_obj.cf_id_of()
+    _slice_data(key1, "key slice")
+    if op in ("put", "merge", "deleterange"):
+        _slice_data(extra, "extra slice")
     batch._rep()
     if type(batch.records) is not list:
         raise ValueError("records must be the exact record list")
+    # All five middles store +0x22 before the +0x18 id callback.
+    # Restore it only on refusal of a malformed model id.
+    previous = batch.flag_22
     batch.flag_22 = 1
+    try:
+        cf_id = _cf_id(cf_obj.cf_id_of())
+    except ValueError:
+        batch.flag_22 = previous
+        raise
     key_parts = [key1, ts_slice]
     if op in ("put", "merge"):
         record = batch.append_record(op, cf_id, key_parts, [extra])

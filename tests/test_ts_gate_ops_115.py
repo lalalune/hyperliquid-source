@@ -338,8 +338,7 @@ def test_exact_op_slice_and_parts():
     batch = WriteBatch()
     batch.append_record("put", 0, (Slice(b"k"),), (Slice(b"v"),))
     check(batch.count() == 1, "tuple parts array still appends")
-    # A refused middle leaves batch+0x22 untouched: mutated
-    # cf_id is validated before the flag is set.
+    # The model restores batch+0x22 for a malformed synthetic id.
     batch = WriteBatch()
     cf = CfObj(8)
     cf.cf_id = True
@@ -351,6 +350,62 @@ def test_exact_op_slice_and_parts():
               "refused middle leaves batch unflagged")
     else:
         check(False, "refused middle leaves batch unflagged")
+
+
+def test_flag_visible_before_slot_18():
+    # 0x5fbf820, 0x5fc0537, 0x5fc1227, 0x5fc20d3 and 0x5fc4270.
+    for op in OPS:
+        batch = WriteBatch()
+        seen = []
+
+        class WatchingCF(CfObj):
+            def describe(self):
+                seen.append(("resolve", batch.flag_22, batch.count()))
+                return super().describe()
+
+            def cf_id_of(self):
+                seen.append(("id", batch.flag_22, batch.count()))
+                return super().cf_id_of()
+
+        status, rec = middle(op, batch, WatchingCF(1, 3),
+                             Slice(b"k"), Slice(b"t"), Slice(b"v"))
+        check(seen == [("resolve", 0, 0), ("id", 1, 0)],
+              op + " sets +0x22 between resolver and id slot")
+        check(status.ok() and batch.records == [rec] and batch.count() == 1,
+              op + " appends after the id slot")
+
+
+def test_disabled_timestamp_skips_slice_and_key_reads():
+    # Both size tests precede the first load from the timestamp.
+    unread = object()
+    check("does not enable timestamp" in
+          gate(Factory(Resolved(0)), unread, unread).message,
+          "disabled gate skips slice and flag")
+    check(resolve(CfObj(0), unread).message == TS_DISABLED_MSG,
+          "disabled resolver skips slice")
+    for op in OPS:
+        batch = WriteBatch()
+        status, rec = middle(op, batch, CfObj(2), unread, Slice(b"t"), unread)
+        check(status.message == TS_SIZE_MISMATCH_MSG and rec is None
+              and not batch.flag_22 and not batch.count(),
+              op + " resolver failure skips key and extra slices")
+
+
+def test_validator_uses_sign_bit_of_eax():
+    # 0x5e88d43 tests EAX before jns, including on oversized results.
+    for verdict, ok in ((0x7fffffff, True), (0x80000000, False),
+                        (0xffffffff, False), (1 << 32, True),
+                        (-(1 << 32), True), (-1, False)):
+        f = Factory(Resolved(1, lambda *_: verdict), low=b"x")
+        check(gate(f, Slice(b"t"), 1).ok() == ok,
+              "signed low dword of validator result")
+
+
+def test_timestamp_size_uses_qword():
+    check(gate(Factory(Resolved((1 << 64) + 1)), Slice(b"a"), 0).ok(),
+          "gate size comparison uses a qword")
+    check(resolve(CfObj(1 << 64), Slice(b"a")).message == TS_DISABLED_MSG,
+          "resolver tests low qword for zero")
 
 
 def main():
@@ -365,6 +420,10 @@ def main():
     test_pipeline_errors()
     test_exactness_hardening()
     test_exact_op_slice_and_parts()
+    test_flag_visible_before_slot_18()
+    test_disabled_timestamp_skips_slice_and_key_reads()
+    test_validator_uses_sign_bit_of_eax()
+    test_timestamp_size_uses_qword()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
