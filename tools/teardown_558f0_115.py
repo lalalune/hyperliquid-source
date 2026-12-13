@@ -25,9 +25,26 @@ Phase order (see the packet README for the evidence):
 MASK64 = (1 << 64) - 1
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _signed32(value):
-    value &= (1 << 32) - 1
+    value = _exact(value, "cond_code") & ((1 << 32) - 1)
     return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _ptr(value, name):
+    # Pointer fields are qwords: a wide-zero integer spelling is
+    # the null that skips the phase; opaque tokens pass through.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    return value
 
 
 def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
@@ -41,10 +58,11 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
     ("cond_destroy_abort", code) or ("delete_array", field_name).
     """
     events = []
+    ref_c0 = _ptr(ref_c0, "ref_c0")
     if ref_c0 is not None:
         events.append(("release", ref_c0))
     if cell_first is not None:
-        if cell_first & MASK64 != 0:
+        if _exact(cell_first, "cell_first") & MASK64 != 0:
             events.append(("terminate",))
             return events
         events.append(("sized_delete", "cell98", 8))
@@ -55,6 +73,6 @@ def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
         events.append(("cond_destroy_abort", cond_code))
         return events
     for name, arr in (("38", arr38), ("28", arr28), ("18", arr18)):
-        if arr is not None:
+        if _ptr(arr, "array " + name) is not None:
             events.append(("delete_array", name))
     return events
