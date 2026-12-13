@@ -121,5 +121,26 @@ def main():
     print("%d checks pass" % count)
 
 
+
+def test_fields_read_at_qword_width_before_scan():
+    calls = []
+    result = dispatch({0x10: (1 << 64) + 0x1000}, "ARG", 1 << 8,
+                      lambda obj: calls.append("scan"),
+                      lambda obj, delta, arg2, arg: (delta, arg2, arg))
+    assert result == (0x40, 0x1368, "ARG")  # flag low byte is zero
+    assert calls == []
+    for bad_flag, bad_field in ((True, 0x1000), (1, True), ("x", 0x1000)):
+        calls = []
+        try:
+            dispatch({0x10: bad_field}, "ARG", bad_flag,
+                     lambda obj: calls.append("scan"),
+                     lambda *a: None)
+            raise AssertionError("malformed dispatch did not raise")
+        except ValueError:
+            pass
+        assert calls == []  # refusal precedes the scan
+
+
 if __name__ == "__main__":
     main()
+    test_fields_read_at_qword_width_before_scan()
