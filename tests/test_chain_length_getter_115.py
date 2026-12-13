@@ -98,6 +98,18 @@ def test_packet_records():
         assert (PACKET_DIR / name).exists()
 
 
+
+def test_node_pointers_read_at_qword_width():
+    chain = {0x1000: (1 << 64) + 0x2000, 0x2000: (1 << 64) + 0x1000}
+    assert chain_length((1 << 64) + 0x1000, chain) == 1
+    assert chain_length(0x1000, {0x1000: 1 << 64, 0: 0x1000}) == 1
+    try:
+        chain_length(0x1000, {0x1000: 0x1000,
+                              (1 << 64) + 0x1000: 0x1000})
+        raise AssertionError("masked node collision did not raise")
+    except ValueError:
+        pass
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
