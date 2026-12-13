@@ -33,6 +33,18 @@ nonzero size.
 DELETE_PLT = 0x63F0D80
 MEMSET_PLT = 0x63F0A90
 NODE_SIZE = 0x68
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, label):
+    # Count and capacity are qwords in the holder/node: they cannot be
+    # negative, fractional, bool or wider than 64 bits. Reject those
+    # instead of emitting negative or fractional memset/free sizes the
+    # binary cannot produce (the sibling 0x5d5aff0 model already does).
+    if not isinstance(value, int) or isinstance(value, bool) \
+            or not 0 <= value <= MASK64:
+        raise ValueError("%s must be an unsigned 64-bit integer" % label)
+    return value
 
 
 def dispose_string(string):
@@ -41,9 +53,13 @@ def dispose_string(string):
     string: {"inline": bool, "capacity": int}. Short form (the
     pointer equals its own capacity slot) frees nothing.
     """
+    if not isinstance(string["inline"], bool):
+        raise ValueError("inline must be a bool")
+    capacity = _qword(string["capacity"], "capacity")
     if string["inline"]:
         return None
-    return string["capacity"] + 1
+    # capacity + 1 is computed in a 64-bit register, so it wraps.
+    return (capacity + 1) & MASK64
 
 
 def destroy_node(node):
@@ -71,17 +87,22 @@ def destroy_holder(nodes, begin, count):
     (begin == holder+0x30, no buffer free) or "heap" (buffer
     freed). count: the element count at holder+0x08.
     """
+    count = _qword(count, "count")
+    if begin not in (None, "inline", "heap"):
+        raise ValueError('begin must be None, "inline" or "heap"')
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
+    # count * 8 is computed in a 64-bit register, so it wraps mod 2**64.
+    size = (count * 8) & MASK64
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))
-    ops.append(("memset_buffer", count * 8))
+    ops.append(("memset_buffer", size))
     ops.append(("zero_fields", ["+0x10", "+0x18"]))
     if begin in ("heap", None):
         # A null begin still reaches the tail-jump delete with
         # size count * 8 (0 in the only modelled case).
-        ops.append(("free_buffer", count * 8))
+        ops.append(("free_buffer", size))
     return ops
 
 
