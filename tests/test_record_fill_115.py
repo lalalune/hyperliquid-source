@@ -199,10 +199,37 @@ def main():
                       lambda a, d: 0)
         check(name + " leaves dst untouched", dst, before)
     dst = fresh_dst(1)
+    before = dict(dst)
     expect_raises("bool callee return", record_fill,
                   {0xD8: 1, 0x40: 2}, dst, 3, lambda a, d: True)
     check("bool callee return +0x7d untouched", dst[0x7D], 0)
     check("bool callee return +0x60 untouched", dst[0x60], 0xDEAD)
+    # The callee observes the unconditional stores, but a refused
+    # return rolls every written field back: the edit is not left
+    # half-filled for a caller that catches ValueError. The same
+    # holds when the callee itself raises.
+    check("bool callee return leaves dst untouched", dst, before)
+    for name, oracle in (
+            ("float callee return", lambda a, d: 1.0),
+            ("string callee return", lambda a, d: "7")):
+        dst = fresh_dst(1)
+        before = dict(dst)
+        expect_raises(name, record_fill,
+                      {0xD8: 1, 0x40: 2}, dst, 3, oracle)
+        check(name + " leaves dst untouched", dst, before)
+    dst = fresh_dst(1)
+    before = dict(dst)
+
+    def raising_oracle(a, d):
+        raise RuntimeError("callee failed")
+
+    try:
+        record_fill({0xD8: 1, 0x40: 2}, dst, 3, raising_oracle)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising callee: expected RuntimeError")
+    check("raising callee leaves dst untouched", dst, before)
     dst = fresh_dst(0x100)
     record_fill({0xD8: 1, 0x40: True}, dst, 0, lambda a, d: 0)
     check("zero arm leaves malformed src+0x40 unread", dst[0x58], 1)
