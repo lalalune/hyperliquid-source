@@ -179,6 +179,39 @@ def test_packet_checks():
         assert "endbr64" in open(path).read() or "timer" in name
 
 
+
+def test_native_width_exactness():
+    # Lengths/count/hash/rounds/words/perf/timer are native
+    # fields: bool/float spellings must not alias 1.
+    for fn in (lambda: probe_len(True, 0),
+               lambda: probe_len(100, True),
+               lambda: chain_slice_lens(True),
+               lambda: probe_base(True, 1),
+               lambda: probe_base(1, True),
+               lambda: mask_bits(True),
+               lambda: ror12(1.0),
+               lambda: probe({0: True}, 0, 1, 1),
+               lambda: probe({0: 0}, True, 1, 1),
+               lambda: probe({0: 0}, 0, True, 1),
+               lambda: seek_gate(None, 0, 100, [], {}, 0, 0, 0,
+                                 True, 0, 0, True),
+               lambda: seek_gate(None, 0, 100, [], {}, 0, 0, 0,
+                                 3, True, 900, True),
+               lambda: seek_gate(None, 0, 100, [], {}, 0, 0, 0,
+                                 3, 500, True, True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact seek field not refused")
+    # Timer values stay unread at/below the perf-byte gate, and
+    # probe fields stay unread on the null-table arm.
+    out = seek_gate(None, 0, 100, [], {}, True, True, True,
+                    1, True, True, True)
+    assert out[0] == "inner" and out[3] is None
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
