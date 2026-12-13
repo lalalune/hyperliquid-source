@@ -225,6 +225,36 @@ def main():
     else:
         check(False, "bool accumulator refused")
 
+    # Stripe bounds refuse before acc is touched.
+    acc = list(range(8))
+    try:
+        accumulate_512(acc, bytes(64), 0, custom_secret(1), 180)
+    except ValueError:
+        check(acc == list(range(8)),
+              "secret offset 180 refused, acc untouched")
+    else:
+        check(False, "secret offset 180 refused")
+    try:
+        accumulate_512(acc, bytes(64), 8, custom_secret(1), 0)
+    except ValueError:
+        check(acc == list(range(8)),
+              "data stripe past mem refused, acc untouched")
+    else:
+        check(False, "data stripe past mem refused")
+    try:
+        accumulate_512(tuple(range(8)), bytes(64), 0,
+                       custom_secret(1), 0)
+    except ValueError:
+        check(True, "tuple accumulator refused")
+    else:
+        check(False, "tuple accumulator refused")
+    try:
+        merge_accs([0] * 8, bytes(65), 0)
+    except ValueError:
+        check(True, "65-byte secret window refused")
+    else:
+        check(False, "65-byte secret window refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

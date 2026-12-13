@@ -247,12 +247,21 @@ def accumulate_512(acc, mem, data_addr, secret, secret_byte_offset):
     """One 64-byte stripe: the accumulate step quoted in
     the module docstring, applied in place to the 8-qword
     accumulator list `acc`."""
-    # Validate acc/secret/address before mutating acc in place.
+    # Validate acc/secret/address and every stripe bound before
+    # mutating acc in place: the secret window (offset + 64 of
+    # the 192-byte secret) and the 64-byte data stripe in mem.
+    if type(acc) is not list:
+        raise ValueError("accumulator must be a mutable list")
     words = _acc_words(acc)
     _secret_words(secret)
     data_addr = _exact(data_addr, "data address")
-    if type(secret_byte_offset) is not int or secret_byte_offset < 0:
-        raise ValueError("secret offset must be an exact offset")
+    if type(secret_byte_offset) is not int or secret_byte_offset < 0 \
+            or secret_byte_offset + 64 > 192:
+        raise ValueError("secret offset must be an exact offset "
+                         "with its 64-byte window in the secret")
+    mem = _bytes_like(mem, "memory")
+    if data_addr + 64 > len(mem):
+        raise ValueError("data stripe out of range")
     for i in range(8):
         acc[i] = words[i]
     for j in range(4):
@@ -270,6 +279,8 @@ def scramble_acc(acc, secret):
     the custom secret's last 64 bytes and with its own
     value shifted right by 47, then multiply by
     PRIME32_1 (mod 2^64)."""
+    if type(acc) is not list:
+        raise ValueError("accumulator must be a mutable list")
     words = _acc_words(acc)
     _secret_words(secret)
     for i in range(8):
@@ -294,8 +305,8 @@ def merge_accs(acc, secret_window, start):
     callee's own body is not claimed by the packet."""
     acc = _acc_words(acc)
     secret_window = _bytes_like(secret_window, "secret window")
-    if len(secret_window) < 64:
-        raise ValueError("secret window must hold 64 bytes")
+    if len(secret_window) != 64:
+        raise ValueError("secret window must hold exactly 64 bytes")
     result = _exact(start, "start")
     for i in range(4):
         lo = int.from_bytes(secret_window[16 * i:16 * i + 8], "little")
@@ -327,9 +338,18 @@ def hash_long_seed(mem, data, length, seed, env):
     """
     seed = _exact(seed, "seed")
     data = _exact(data, "data address")
+    # length is a size_t: a negative spelling wraps to the qword
+    # length, and the delegate arm sees that wrapped length
+    # unchanged (the contract boundary is the qword value).
     length = _exact(length, "length")
     if seed == 0:
         return env.delegate(data, length)
+    # The accumulate arm reads [data, data+length); refuse a
+    # stripe range outside mem before any block runs (a wrapped
+    # negative length refuses here instead of looping).
+    mem = _bytes_like(mem, "memory")
+    if length and data + length > len(mem):
+        raise ValueError("input range out of range")
     secret = custom_secret(seed)
     acc = list(ACC_INIT)
     nb_blocks = length >> 10
