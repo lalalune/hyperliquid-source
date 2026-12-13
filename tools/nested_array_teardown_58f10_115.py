@@ -32,10 +32,12 @@ INNER_SIZE = 0x18
 MASK64 = (1 << 64) - 1
 
 
-def _check_size(name, value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= MASK64:
-        raise ValueError("%s must be an unsigned 64-bit integer" % name)
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def _begin_nonnull(holder):
@@ -64,16 +66,14 @@ def nested_array_teardown(holder):
         if element is None:
             continue
         if element["string_alloc"]:
-            capacity = element["capacity"]
-            _check_size("capacity", capacity)
+            capacity = _qword("capacity", element["capacity"])
             ops.append(("free_string", (capacity + 1) & MASK64))
         ops.append(("free_element", ELEMENT_SIZE))
     # The empty branch at 0x5d58f31 bypasses the reload at 0x5d58f70.
     if walked:
         begin = _begin_nonnull(holder)
     if begin:
-        size = holder["buffer_bytes"]
-        _check_size("buffer_bytes", size)
+        size = _qword("buffer_bytes", holder["buffer_bytes"])
         ops.append(("free_buffer", size))
     ops.append(("free_inner", INNER_SIZE))
     return ops
