@@ -41,6 +41,30 @@ rehash internals cannot change the total.
 MASK64 = (1 << 64) - 1
 LEAF_ADDEND = 62
 
+MASK64 = (1 << 64) - 1
+
+
+def _ptr(value, name="pointer"):
+    # Pointer slots are qwords: an integer spelling reads masked
+    # (a wide zero is null); opaque tokens pass through unchanged.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    return value
+
+
+def _masked_map(mapping, name):
+    out = {}
+    for key, value in mapping.items():
+        masked = _ptr(key, name)
+        if masked in out:
+            raise ValueError("%s keys collide at %r" % (name, masked))
+        out[masked] = value
+    return out
+
+
 
 def _u64(value):
     if not isinstance(value, int) or isinstance(value, bool):
@@ -62,20 +86,23 @@ def distinct_key_sum(head, nodes, objects):
     ``head`` is a node id in ``nodes``. Returns the total, or 0 for a
     self-loop head.
     """
+    nodes = _masked_map(nodes, "node address")
+    objects = _masked_map(objects, "object address")
+    head = _ptr(head, "head")
     seen = set()
     total = 0
-    node = nodes[head]["next"]
+    node = _ptr(nodes[head]["next"], "next")
     visited = set()
     while node != head:
         if node in visited:
             raise ValueError("chain does not return to head")
         visited.add(node)
         for entry in nodes[node]["entries"]:
-            obj = objects[entry["obj"]]
+            obj = objects[_ptr(entry["obj"], "entry object")]
             key = _u64(obj["key"])
             if key in seen:
                 continue
             seen.add(key)
             total = (total + value_of(obj)) & MASK64
-        node = nodes[node]["next"]
+        node = _ptr(nodes[node]["next"], "next")
     return total
