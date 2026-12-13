@@ -156,6 +156,26 @@ def test_native_width_fields():
     assert (code, out) == (3, "a=1; ")
 
 
+def test_native_width_exactness():
+    # Dword fields, the +0x04 byte and the status byte: bool must
+    # not alias 1; fields on skipped arms stay unread.
+    for fn in (lambda: dispatch_full(True, 0, 1, 0, 0, False, False),
+               lambda: dispatch_full(0, True, 1, 0, 0, False, False),
+               lambda: dispatch_full(0, 0, 1, True, 0, False, False),
+               lambda: dispatch_full(0, 0, True, 1, 0, False, False),
+               lambda: dispatch_full(0, 0, 21, 1, True, False, False),
+               lambda: serialize_map([entry(serialize_error=True)])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    assert dispatch_full(4, True, True, True, True,
+                         False, False)[0] == SKIP
+    assert dispatch_full(0, 0, True, 0, True, False, False)[0] == BLOCK_A
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

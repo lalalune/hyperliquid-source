@@ -19,33 +19,35 @@ BLOCK_C = "block_c"
 OK = 0
 
 
-def _dword(value):
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _dword(value, name="dword field"):
     # The node holds type/verification/flags at +0xd0/+0xd4/+0xd8.
     # ConfigOptions+0x28 is also a dword (0x6097ef8).
-    if isinstance(value, bool) or not isinstance(value, int):
-        return value
-    return value & 0xFFFFFFFF
+    return _exact(value, name) & 0xFFFFFFFF
 
 
 def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
                   rec_d9_bit0, rec_d9_bit7):
     """Full dispatch including the record+0xd9 bit tests."""
-    verification, flags, type_ = (_dword(verification), _dword(flags),
-                                  _dword(type_))
-    opts_plus28 = _dword(opts_plus28)
-    if verification in (4, 5):
+    # Validate each field only on the arm that reads it, so a
+    # skipped entry's unread fields stay unread.
+    if _dword(verification, "verification") in (4, 5):
         return SKIP, "verification in {4, 5}"
-    if isinstance(flags, int) and flags & FLAGS_SKIP_BIT:
+    if _dword(flags, "flags") & FLAGS_SKIP_BIT:
         return SKIP, "flags & 0x2000"
     # 0x6097747 compares only the byte at ConfigOptions+0x04.
-    if isinstance(opts_plus04, int):
-        opts_plus04 &= 0xFF
-    if opts_plus04 == 0:
+    if _exact(opts_plus04, "ConfigOptions+0x04") & 0xFF == 0:
         return BLOCK_A, "ConfigOptions+0x04 == 0"
     if rec_d9_bit0:
         return BLOCK_B, "record+0xd9 bit 0 set (ConfigOptions copy)"
-    if type_ in (TYPE_21, TYPE_22):
-        if opts_plus28 == 2 or not rec_d9_bit7:
+    if _dword(type_, "type") in (TYPE_21, TYPE_22):
+        if _dword(opts_plus28, "ConfigOptions+0x28") == 2 \
+                or not rec_d9_bit7:
             return BLOCK_C, "type in {21, 22}"
         return SKIP, "type in {21, 22} but +0x28 != 2 and +0xd9 bit 7 set"
     return SKIP, "type not in {21, 22}"
@@ -84,9 +86,8 @@ def serialize_map(entries, prefix="", delimiter="; ",
         if outcome == SKIP:
             continue
         # The serializer Status code is one byte: 256 reads as OK.
-        error = entry.get("serialize_error", 0)
-        if isinstance(error, int) and not isinstance(error, bool):
-            error &= 0xFF
+        error = _exact(entry.get("serialize_error", 0),
+                       "serialize status") & 0xFF
         if error != 0:
             return error, out
         out += emit_entry(prefix, entry["name"], entry["value"], delimiter)
