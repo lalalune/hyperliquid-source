@@ -103,6 +103,12 @@ class SelectorDispatch:
         self.compare = compare
         self.find = find
 
+    def _compare(self, left, right):
+        # test eax and the sign-bit extraction at 0x5f6aa1d use
+        # the signed low dword of the comparator result.
+        result = self.compare(left, right) & MASK32
+        return result - (1 << 32) if result & (1 << 31) else result
+
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
@@ -116,11 +122,11 @@ class SelectorDispatch:
         index = 0
         while True:
             key_a, key_b = self._entry(index)
-            if self.compare(smallest, user_slice(key_b)) <= 0:
+            if self._compare(smallest, user_slice(key_b)) <= 0:
                 if self.largest is None:
                     return 1
-                if self.compare(_slice(self.largest),
-                                user_slice(key_a)) >= 0:
+                if self._compare(_slice(self.largest),
+                                 user_slice(key_a)) >= 0:
                     return 1
             index += 1
             if index >= self.count:
@@ -134,7 +140,7 @@ class SelectorDispatch:
         index = 0
         while True:
             key_a, _key_b = self._entry(index)
-            if self.compare(largest, user_slice(key_a)) >= 0:
+            if self._compare(largest, user_slice(key_a)) >= 0:
                 return 1
             index += 1
             if index >= self.count:
@@ -151,7 +157,7 @@ class SelectorDispatch:
         if self.largest is None:
             return self.flag
         key_a, _key_b = self._entry(index)
-        result = self.compare(_slice(self.largest), user_slice(key_a))
+        result = self._compare(_slice(self.largest), user_slice(key_a))
         return 1 if result >= 0 else 0
 
     def run(self):

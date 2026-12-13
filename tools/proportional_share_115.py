@@ -97,11 +97,15 @@ def proportional_share(obj):
     count = _s32(obj.count)
     if count <= 0:
         return span
-    entries = list(obj.entries)
-    if len(entries) < count:
-        raise ValueError("fewer entries than count")
+    # The end pointer is entries + 24 * count. Stop without fetching
+    # the next pair, including when the input is a lazy iterable.
+    entries = iter(obj.entries)
     total_sum = 0
-    for first, second in entries[:count]:
+    for _ in range(count):
+        try:
+            first, second = next(entries)
+        except StopIteration:
+            raise ValueError("fewer entries than count") from None
         diff = _s64(second - first)
         total_sum = (total_sum + (diff >> 3)) & MASK64
     if total >= total_sum:

@@ -327,6 +327,41 @@ def test_caller_build():
           "type B path runs the insert")
 
 
+def test_native_width_fields():
+    # Status code/subcode are bytes.
+    check(Status(256, 257).code == OK, "status code byte width")
+    check(Status(256, 257).subcode == 1, "status subcode byte width")
+    # Bound/upper/lower are qwords.
+    check(parse_delimited_key(b"5#k", (1 << 64) + 3) == (5, b"k"),
+          "delimited bound qword width")
+    node = SnapshotNode("B", object(), (1 << 64) + 2, (1 << 64) + 9)
+    check(node.fields["lower"] == 2 and node.fields["upper"] == 9,
+          "node lower/upper qword width")
+    check(locked_lookup([(7, {"a": 1})], (1 << 64) + 7,
+                        (1 << 64) + 9)[0] == 7,
+          "locked lookup bounds qword width")
+    # 0x5d5271d loads the key and 0x5d52738 stores that very qword.
+    tree = [((1 << 64) + 7, {"a": 1})]
+    check(locked_lookup(tree, 7, 8) == (7, {"a": 1}),
+          "lookup yields the same low qword that passed the comparison")
+    snap = SnapshotNode("A", {"flag_4c9": 0}, 7, 8)
+    check(node_init(snap, 7, 8, tree) == 1 and snap.fields["bound"] == 7,
+          "snapshot stores the loaded key")
+    check(locked_lookup(tree, 6, 7) == (None, None),
+          "exact upper bound remains excluded")
+    # Header copy masks dword/word fields.
+    node.fields["header_u32"] = (1 << 32) + 5
+    node.fields["header_u16"] = (1 << 16) + 6
+    owner = node.slot7_copy_header({})
+    check(owner["header_u32"] == 5 and owner["header_u16"] == 6,
+          "header fields dword/word width")
+    # 1 + bound wraps: bound at qword max refreshes from 0.
+    node2 = SnapshotNode("B", object(), 0, 10)
+    node2.fields["bound"] = (1 << 64) - 1
+    wrapper_refresh(node2, 0, [(b"0#k", b"1")])
+    check(node2.fields["bound"] == 0, "wrapper bound increment wraps")
+
+
 def main():
     test_constants()
     test_state_init_bytes()
@@ -344,6 +379,7 @@ def main():
     test_wrapper_and_slot3()
     test_node_init_paths()
     test_caller_build()
+    test_native_width_fields()
     print("%d checks passed" % CHECKS[0])
 
 

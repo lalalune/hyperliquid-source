@@ -134,6 +134,18 @@ def test_selector_dispatch_uses_sil():
     assert disp(0x101, 1, entries, None, None).run() == 0x101
 
 
+def test_sign_of_comparator_dword_on_all_arms():
+    entries = [(key(b"b"), key(b"d"))]
+    start, end = (b"a", 1), (b"z", 1)
+    negative = lambda a, b: 0xffffffff
+    assert disp(0, 1, entries, start, None, compare=negative).run() == 1
+    assert disp(0, 1, entries, None, end, compare=negative).run() == 0
+    assert disp(1, 1, entries, start, end, compare=negative).run() == 0
+    results = iter((1 << 32, 0x80000000))
+    assert disp(0, 1, entries, start, end,
+                compare=lambda a, b: next(results)).run() == 0
+
+
 def test_find_arm_single_file_compare_decides():
     entries = [(key(b"m"), key(b"p")), (key(b"b"), key(b"d"))]
     # find lands on file 1: its smallest "b" <= range end "c" -> 1.
