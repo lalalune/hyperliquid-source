@@ -97,3 +97,31 @@ def test_negative_or_noninteger_length_is_rejected():
                 pass
             else:
                 raise AssertionError(f"length {bad!r} was accepted")
+
+
+def test_malformed_buffer_is_rejected_not_aliased():
+    # bytes(2) is b"\x00\x00": an int buffer must not alias a
+    # two-NUL record and report a false exact match, and a
+    # str/None/list buffer must refuse with ValueError, not
+    # TypeError. A malformed record shape refuses the same way.
+    for record in [(2, 2), ("ab", 2), (None, 0), ([97, 98], 2),
+                   b"ab", None, (b"ab",)]:
+        try:
+            present([record], _rec(b"\x00\x00"))
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted malformed record: {record!r}")
+
+
+def test_bytes_like_buffers_and_exact_length():
+    class WideInt(int):
+        pass
+
+    for buffer in (bytearray(b"ab"), memoryview(b"ab")):
+        assert present([(buffer, 2)], _rec(b"ab")) is True
+    try:
+        present([(b"ab", WideInt(2))], _rec(b"ab"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass length was accepted")
