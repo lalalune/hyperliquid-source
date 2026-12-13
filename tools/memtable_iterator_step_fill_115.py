@@ -20,6 +20,12 @@ def _exact(value, name, mask=(1 << 64) - 1):
     return value & mask
 
 
+def _flag(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias; no
     # copy of the caller's buffer.
@@ -107,7 +113,7 @@ class StepFill:
         self.status = (_exact(_code, "status code", 0xFFFFFFFF),
                        _exact(_sub, "status subcode", 0xFFFFFFFF),
                        _detail)
-        self.valid = bool(kw.get("initial_valid", False))
+        self.valid = _flag(kw.get("initial_valid", False), "initial_valid")
         self.cfg = kw
 
     def _call(self, name):
@@ -119,7 +125,7 @@ class StepFill:
         cfg = self.cfg
         # Dispatch: unequal +0x38 slot is called and the perf block
         # and inline inner advance are skipped.
-        if not cfg.get("known_step", True):
+        if not _flag(cfg.get("known_step", True), "known_step"):
             # perf_byte is unread on the dispatch arm (the called
             # slot performs the step); only the known-step arm
             # reads the TLS perf byte.
@@ -130,46 +136,50 @@ class StepFill:
                 self._call("perf_helper")
                 self.counters["perf_148"] += 1
             self._call("inner_advance")
-            self.valid = bool(self._call("inner_valid"))
+            self.valid = _flag(self._call("inner_valid"), "inner_valid")
         width = _exact(cfg.get("width", 0), "width")
         if width:
-            if cfg.get("predicate_known", True):
+            if _flag(cfg.get("predicate_known", True), "predicate_known"):
                 if not self.valid:
                     return False, None
                 self._reader()
             else:
-                pred = self._call("predicate")
+                pred = _flag(self._call("predicate"), "predicate")
                 if not pred:
                     # Rejoin the shared check: the predicate is
                     # called a second time and must be True.
-                    if not self._call("predicate"):
+                    if not _flag(self._call("predicate"), "predicate"):
                         return False, None
                     return self._provider()
                 if not self.valid:
                     return False, None
                 self._reader()
             # After the reader: shared check, then the fill gate.
-            if cfg.get("predicate_known", True):
+            if _flag(cfg.get("predicate_known", True), "predicate_known"):
                 if not (self.valid and self.status[0] == 0):
                     return False, None
             else:
-                if not self._call("predicate"):
+                if not _flag(self._call("predicate"), "predicate"):
                     return False, None
                 if not (self.valid and self.status[0] == 0):
                     return False, None
             return self._provider()
         # Width zero: no reader. Known predicate -> fill gate;
         # unknown predicate True -> provider, False -> False.
-        if cfg.get("predicate_known", True):
+        if _flag(cfg.get("predicate_known", True), "predicate_known"):
             if not (self.valid and self.status[0] == 0):
                 return False, None
         else:
-            if not self._call("predicate"):
+            if not _flag(self._call("predicate"), "predicate"):
                 return False, None
         return self._provider()
 
     def _reader(self):
-        code, sub, detail = self._call("reader")
+        result = self._call("reader")
+        if not isinstance(result, (tuple, list)) or len(result) != 3:
+            raise ValueError(
+                "reader must return a (code, subcode, detail) triple")
+        code, sub, detail = result
         # Status code/subcode are dwords, validated before the
         # status slot is overwritten or a report fires.
         code = _exact(code, "status code", 0xFFFFFFFF)
@@ -183,12 +193,16 @@ class StepFill:
             self.reported.append(detail)
 
     def _provider(self):
-        if self.cfg.get("provider_default", True):
+        if _flag(self.cfg.get("provider_default", True), "provider_default"):
             buf = self.cfg["default_buffer"]()
             offset, length = parse_length_prefix(buf)
             out = (offset, length, 0x100)
         else:
-            pointer, length = self._call("provider")
+            result = self._call("provider")
+            if not isinstance(result, (tuple, list)) or len(result) != 2:
+                raise ValueError(
+                    "provider must return a (pointer, length) pair")
+            pointer, length = result
             # Pointer is opaque in the model; length is a qword.
             out = (pointer, _exact(length, "provider length"), 0x100)
         return True, out

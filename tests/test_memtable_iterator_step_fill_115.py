@@ -189,7 +189,14 @@ def test_native_width_exactness():
                  lambda: parse_length_prefix("hello"),
                  lambda: StepFill(perf_byte=1.0).run(),
                  lambda: StepFill(width=True).run(),
-                 lambda: StepFill(initial_status=(True, 0, None))):
+                 lambda: StepFill(initial_status=(True, 0, None)),
+                 lambda: StepFill(known_step=1.0).run(),
+                 lambda: StepFill(predicate_known=1).run(),
+                 lambda: StepFill(initial_valid=1),
+                 lambda: StepFill(provider_default="yes").run(),
+                 lambda: base(width=8, reader=lambda: (0, 0)).run(),
+                 lambda: base(provider_default=False,
+                              provider=lambda: (1,)).run()):
         try:
             make()
         except ValueError:
