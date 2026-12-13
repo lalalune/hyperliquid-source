@@ -52,10 +52,12 @@ FIELDS = [
 MASK64 = (1 << 64) - 1
 
 
-def _check_size(name, value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= MASK64:
-        raise ValueError("%s must be an unsigned 64-bit integer" % name)
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def dispose_string(field):
@@ -64,17 +66,14 @@ def dispose_string(field):
         return "skip_string"
     if field[0] != "heap":
         raise ValueError("unknown field kind %r" % (field[0],))
-    _check_size("capacity", field[1])
-    return ("free_string", (field[1] + 1) & MASK64)
+    return ("free_string", (_qword("capacity", field[1]) + 1) & MASK64)
 
 
 def record_loop_teardown(holder):
     """holder: {"records": [[field per record, in FIELDS order], ...],
     "buffer_size": int | None (None = null begin, plain return)}.
     Returns the ordered op list."""
-    if holder["buffer_size"] is not None:
-        _check_size("buffer_size", holder["buffer_size"])
-    elif holder["records"]:
+    if holder["buffer_size"] is None and holder["records"]:
         raise ValueError("null buffer with a non-empty range")
     ops = []
     for index, record in enumerate(holder["records"]):
@@ -87,5 +86,5 @@ def record_loop_teardown(holder):
             else:
                 ops.append((index, field_index, op))
     if holder["buffer_size"] is not None:
-        ops.append(("free_buffer", holder["buffer_size"]))
+        ops.append(("free_buffer", _qword("buffer_size", holder["buffer_size"])))
     return ops
