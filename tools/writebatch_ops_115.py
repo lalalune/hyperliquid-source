@@ -120,6 +120,18 @@ ENTITY_TOO_LARGE_MSG = "wide column entity is too large"
 GUARD_MSG_PREFIX = "cannot call this method on column family "
 
 
+def _exact(value, mask, label):
+    if type(value) is not int:
+        raise ValueError(label + " must be an integer")
+    return value & mask
+
+
+def _ts_size(value):
+    if type(value) is not int or value < 0:
+        raise ValueError("timestamp size must be a non-negative integer")
+    return value & ((1 << 64) - 1)
+
+
 class Status:
     """A 16-byte rocksdb Status: code +0x00, subcode +0x02,
     message pointer +0x08."""
@@ -131,7 +143,7 @@ class Status:
 
     @property
     def ok(self):
-        return self.code == OK
+        return _exact(self.code, 0xFFFF, "status code") == OK
 
     def to_bytes(self, msg_ptr=0):
         """The 16-byte layout: code u16 at +0x00, subcode u32 at
@@ -139,8 +151,12 @@ class Status:
         at +0x08. msg_ptr is caller-supplied: the model does not
         invent heap addresses."""
         import struct
-        return struct.pack("<H", self.code) + struct.pack("<I", self.subcode) \
-            + b"\x00\x00" + struct.pack("<Q", msg_ptr)
+        return struct.pack("<H", _exact(self.code, 0xFFFF, "status code")) \
+            + struct.pack("<I", _exact(self.subcode, 0xFFFFFFFF,
+                                       "status subcode")) \
+            + b"\x00\x00" \
+            + struct.pack("<Q", _exact(msg_ptr, (1 << 64) - 1,
+                                       "message pointer"))
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, message=%r)" % (
@@ -149,6 +165,7 @@ class Status:
 
 def put_varint32(value):
     """RocksDB PutVarint32: little-endian base-128."""
+    value = _exact(value, 0xFFFFFFFF, "varint32 value")
     out = bytearray()
     while value >= 0x80:
         out.append((value & 0x7F) | 0x80)
@@ -177,7 +194,8 @@ class WriteBatch:
 
     def _bump_count(self):
         import struct
-        struct.pack_into("<I", self.rep, 8, self.count + 1)
+        struct.pack_into("<I", self.rep, 8,
+                         (self.count + 1) & 0xFFFFFFFF)
 
     def append_record(self, op, cf_id, key, value=None, ts_size=0):
         """Append one record for op. value is required for put,
@@ -190,6 +208,8 @@ class WriteBatch:
         Returns (record bytes, path) where path is "inner" or
         "tail"."""
         _slot, type_default, type_cf, flag, _inner = OPS[op]
+        cf_id = _exact(cf_id, 0xFFFFFFFF, "column-family id")
+        ts_size = _ts_size(ts_size)
         if op == "putentity" or ts_size > 0:
             path = "inner"
         else:
@@ -218,9 +238,9 @@ def check_putentity_sizes(key_len, entity_len):
     (not resolved here); the caller supplies it, modelled as
     key length + value length. Returns a Status, or None when
     both sizes are within bounds."""
-    if key_len > 0xFFFFFFFF:
+    if _exact(key_len, (1 << 64) - 1, "key length") > 0xFFFFFFFF:
         return Status(INVALID_ARGUMENT, message=KEY_TOO_LARGE_MSG)
-    if entity_len > 0xFFFFFFFF:
+    if _exact(entity_len, (1 << 64) - 1, "entity size") > 0xFFFFFFFF:
         return Status(INVALID_ARGUMENT, message=ENTITY_TOO_LARGE_MSG)
     return None
 
@@ -239,7 +259,7 @@ class CfResolve:
 
     @property
     def ok(self):
-        return self.code == OK
+        return _exact(self.code, 0xFF, "resolve code") == OK
 
 
 def run_operation(op, guard_status, resolve, key, value=None,
@@ -259,8 +279,9 @@ def run_operation(op, guard_status, resolve, key, value=None,
     out = Status()
     if not guard_status.ok:
         # Wrapper: copy the guard Status (message deep-copied).
-        out.code = guard_status.code
-        out.subcode = guard_status.subcode
+        out.code = _exact(guard_status.code, 0xFFFF, "status code")
+        out.subcode = _exact(guard_status.subcode, 0xFFFFFFFF,
+                             "status subcode")
         out.message = guard_status.message
         return out, None, None, None
     if op == "merge" and not merge_operator_present:
@@ -273,10 +294,11 @@ def run_operation(op, guard_status, resolve, key, value=None,
         out.message = NO_CF_HANDLE_MSG
         return out, None, None, None
     if not resolve.ok:
-        out.code = resolve.code
+        out.code = _exact(resolve.code, 0xFF, "resolve code")
         out.message = resolve.message
         return out, None, None, None
-    if op == "putentity" and resolve.ts_size != 0:
+    if op == "putentity" and _exact(resolve.ts_size, (1 << 64) - 1,
+                                    "timestamp size") != 0:
         out.code = INVALID_ARGUMENT
         out.message = CF_TIMESTAMP_MSG
         return out, None, None, None
