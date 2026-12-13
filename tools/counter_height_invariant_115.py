@@ -62,9 +62,28 @@ FIXED = {
 CALLS = {0x5a6c0aa: BOX_CLONE, 0x5a077e1: STEP_B, 0x5a05fc9: STEP_A}
 ASSERT_CALL_B = 0x5a06e73  # call [rip+...] -> 0x64e1e68
 
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    # A native byte buffer: str/list spellings never alias, and a
+    # multi-byte-format memoryview is measured in underlying bytes.
+    try:
+        return memoryview(value).tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+
 
 def height_stores(data, lo, hi):
     """8-byte `mov [base+0x28], reg` (REX.W 89 /r, mod=01, disp8 0x28) with a non-stack base."""
+    data = _bytes_like(data, "binary image")
+    lo = _exact(lo, "range start")
+    hi = _exact(hi, "range end")
     base, code = text(data)
     out = []
     for m in re.finditer(rb'[\x48\x49\x4c\x4d]\x89([\x40-\x7f])\x28', code):

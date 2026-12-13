@@ -21,6 +21,13 @@ class CounterHeightInvariantTests(unittest.TestCase):
         _, cls.fdes, _ = fde_extents(cls.data)
         cls.result = packet.bind(cls.data, cls.fdes)
 
+    def test_height_stores_range_exact(self):
+        for make in (lambda: packet.height_stores(self.data, True, 1),
+                     lambda: packet.height_stores(self.data, 0, 1.0),
+                     lambda: packet.height_stores("image", 0, 1)):
+            with self.assertRaises(ValueError):
+                make()
+
     def test_result(self):
         self.assertEqual(self.result['sha256'], packet.SHA256)
         self.assertTrue(self.result['wrapper_order']['height_read_precedes_step'])
