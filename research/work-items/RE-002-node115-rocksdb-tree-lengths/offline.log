@@ -1,0 +1,66 @@
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-vendor-5d4ec40 243 3c9f7c3af8afbe2d55fbe25940655c6bbef3f1ccbb6e0c3c1b8e88e8a87d409e _ZNSt8_Rb_treeINSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEESt4pairIKS5_mESt10_Select1stIS8_ESt4lessIS5_ESaIS8_EE4findERS7_.isra.0
+ 5d4ec6a: 41 bd 00 00 00 80     mov    r13d,0x80000000
+ 5d4ec70: eb 0f                 jmp    5d4ec81
+ 5d4ec72: 66 0f 1f 44 00 00     nop    WORD PTR [rax+rax*1+0x0]
+ 5d4ec78: 4d 8b 76 18           mov    r14,QWORD PTR [r14+0x18]
+ 5d4ec7c: 4d 85 f6              test   r14,r14
+ 5d4ec7f: 74 4c                 je     5d4eccd
+ 5d4ec81: 49 8b 5e 28           mov    rbx,QWORD PTR [r14+0x28]
+ 5d4ec85: 49 39 df              cmp    r15,rbx
+ 5d4ec88: 48 89 da              mov    rdx,rbx
+ 5d4ec8b: 49 0f 46 d7           cmovbe rdx,r15
+ 5d4ec8f: 48 85 d2              test   rdx,rdx
+ 5d4ec92: 74 10                 je     5d4eca4
+ 5d4ec94: 49 8b 7e 20           mov    rdi,QWORD PTR [r14+0x20]
+ 5d4ec98: 4c 89 e6              mov    rsi,r12
+ 5d4ec9b: e8 00 1e 6a 00        call   63f0aa0
+ 5d4eca0: 85 c0                 test   eax,eax
+ 5d4eca2: 75 19                 jne    5d4ecbd
+ 5d4eca4: 4c 29 fb              sub    rbx,r15
+ 5d4eca7: 4c 39 eb              cmp    rbx,r13
+ 5d4ecaa: 7d 15                 jge    5d4ecc1
+ 5d4ecac: 48 b8 ff ff ff 7f ff ff ff ff  movabs rax,0xffffffff7fffffff
+ 5d4ecb6: 48 39 c3              cmp    rbx,rax
+ 5d4ecb9: 7e bd                 jle    5d4ec78
+ 5d4ecbb: 89 d8                 mov    eax,ebx
+ 5d4ecbd: 85 c0                 test   eax,eax
+ 5d4ecbf: 78 b7                 js     5d4ec78
+ 5d4ecc1: 4c 89 f5              mov    rbp,r14
+ 5d4ecc4: 4d 8b 76 10           mov    r14,QWORD PTR [r14+0x10]
+ 5d4ecc8: 4d 85 f6              test   r14,r14
+ 5d4eccb: 75 b4                 jne    5d4ec81
+ 5d4eccd: 48 39 6c 24 08        cmp    QWORD PTR [rsp+0x8],rbp
+ 5d4ecd2: 74 46                 je     5d4ed1a
+ 5d4ecd4: 48 8b 5d 28           mov    rbx,QWORD PTR [rbp+0x28]
+ 5d4ecd8: 49 39 df              cmp    r15,rbx
+ 5d4ecdb: 48 89 da              mov    rdx,rbx
+ 5d4ecde: 49 0f 46 d7           cmovbe rdx,r15
+ 5d4ece2: 48 85 d2              test   rdx,rdx
+ 5d4ece5: 74 10                 je     5d4ecf7
+ 5d4ece7: 48 8b 75 20           mov    rsi,QWORD PTR [rbp+0x20]
+ 5d4eceb: 4c 89 e7              mov    rdi,r12
+ 5d4ecee: e8 ad 1d 6a 00        call   63f0aa0
+ 5d4ecf3: 85 c0                 test   eax,eax
+ 5d4ecf5: 75 1b                 jne    5d4ed12
+ 5d4ecf7: 4d 89 f8              mov    r8,r15
+ 5d4ecfa: 49 29 d8              sub    r8,rbx
+ 5d4ecfd: 49 81 f8 ff ff ff 7f  cmp    r8,0x7fffffff
+ 5d4ed04: 7f 14                 jg     5d4ed1a
+ 5d4ed06: 49 81 f8 00 00 00 80  cmp    r8,0xffffffff80000000
+ 5d4ed0d: 7c 1d                 jl     5d4ed2c
+ 5d4ed0f: 44 89 c0              mov    eax,r8d
+ 5d4ed12: 85 c0                 test   eax,eax
+ 5d4ed14: 48 0f 48 6c 24 08     cmovs  rbp,QWORD PTR [rsp+0x8]
+tied-prefix pairs 104 branches 208
+wrong unsigned, original signed flags, low dword alone 44 12 43
+base 20b46436c6ef8b5f886f7d3d4c4d961f7324bbcf
+58 checks pass
+new test on base
+    assert string_compare(b"", left, b"", right) == expected
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+corrected model
+73 checks pass

@@ -13,7 +13,7 @@ rocksdb::StreamingCompress::Create):
   +0x00: table pointer 0x64d7408 + 0x10
   +0x08: kind byte 7
   +0x10..+0x40: the 0x30-byte CompressionOptions template, copied verbatim
-  +0x40: arg3 (2 in the one caller), +0x48: arg4 (0x7ff5 / 0x7ff9)
+  +0x40: dword arg3 (2 in the one caller), +0x48: qword arg4 (0x7ff5 / 0x7ff9)
   +0x50: fresh CCtx (0x6218920), +0x58: 0, +0x60..+0x70: 0
 
 CCtx (0x1480 bytes, 0x6218920, zstd ZSTD_createCCtx by shape):
@@ -405,7 +405,7 @@ def make_holder(kind, template, arg3, arg4, create, set_parameter_fn):
         "template": tuple(
             q & ((1 << 64) - 1) if isinstance(q, int)
             and not isinstance(q, bool) else q for q in template),
-        "field_40": arg3 & ((1 << 64) - 1)
+        "field_40": arg3 & 0xFFFFFFFF
         if isinstance(arg3, int) and not isinstance(arg3, bool)
         else arg3,
         "field_48": arg4 & ((1 << 64) - 1)

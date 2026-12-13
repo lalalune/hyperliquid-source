@@ -92,14 +92,14 @@ def table_params(ncpu):
     """(shift, count, alloc_bytes) for the shard table.
 
     ncpu <= 8: shift 3, count 8, alloc 0x208. Otherwise the smallest
-    e >= 4 with (1 << e) >= ncpu; alloc = count * 64 + 8. When
-    count >> 57 is nonzero the new[] size is -1 and allocation throws.
+    e >= 4 with (1 << e) >= ncpu. ValueError marks a nonterminating
+    native shift loop, before the allocation is reached.
     """
-    # ncpu is a signed 64-bit count (sysconf long).
-    if isinstance(ncpu, int) and not isinstance(ncpu, bool):
-        ncpu &= (1 << 64) - 1
-        if ncpu >= 1 << 63:
-            ncpu -= 1 << 64
+    # hardware_concurrency returns eax. Both comparisons use signed
+    # dwords (0x61c1f54 and 0x61c1f6b). The shift masks cl to five bits.
+    ncpu = _s32(ncpu)
+    if ncpu > 1 << 30:
+        raise ValueError("no terminating signed dword shard shift")
     if ncpu <= 8:
         shift, count = 3, 8
     else:
@@ -107,8 +107,6 @@ def table_params(ncpu):
         while (1 << shift) < ncpu:
             shift += 1
         count = 1 << shift
-    if count >> 57:
-        raise OverflowError("shard count overflows the new[] size")
     return shift, count, count * ENTRY_SIZE + TABLE_ALLOC_OVERHEAD
 
 

@@ -20,8 +20,8 @@ literally from the disassembly (see the work-item README for the
 site-by-site trace):
 
   * Compare the current node key against the search key as strings:
-    memcmp over the shorter length, then the signed length
-    difference, saturated to the int32 range (a difference at or
+    memcmp over the shorter length, then compare the wrapped
+    qword difference as signed (a difference at or
     above 2**31 counts as positive; at or below -2**31 - 1 counts
     as negative).
   * Node key < search key: step to the right child (+0x18).
@@ -49,11 +49,10 @@ INT32_MIN = -0x80000000
 def string_compare(left, left_len, right, right_len):
     """Saturated string comparison, as the routine computes it.
 
-    Compares the first min(left_len, right_len) bytes; on a prefix
-    tie returns the signed length difference, saturated to int32:
-    a difference >= 2**31 is positive, a difference <= -2**31 - 1
-    is negative. The byte arguments are the stored strings; the
-    length arguments are the stored lengths. Raises ValueError
+    Compare the first min(left_len, right_len) bytes. On a tie,
+    interpret the low qword of the length difference as signed.
+    Keep an int32 result when representable and return its sign
+    otherwise. The length arguments are stored qwords. Raise ValueError
     for a negative stored length, or when the supplied bytes tie
     but the comparison would need bytes past a supplied buffer.
     """
@@ -78,7 +77,11 @@ def string_compare(left, left_len, right, right_len):
     if len(head) < n or len(other) < n:
         raise ValueError(
             "comparison needs bytes beyond the supplied buffer")
-    diff = left_len - right_len
+    # Both subtractions (0x5d4eca4 and 0x5d4ecfa) feed fresh
+    # signed comparisons of the wrapped register value.
+    diff = (left_len - right_len) & ((1 << 64) - 1)
+    if diff >= 1 << 63:
+        diff -= 1 << 64
     if diff >= 0x80000000:
         return 1
     if diff <= -0x80000001:

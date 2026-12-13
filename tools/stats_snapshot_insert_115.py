@@ -94,9 +94,12 @@ def state_init_bytes():
 
 
 def format_seek_bound(node_count, bound):
-    """The %010d seek key: max(node+0x8, bound) as 10 digits."""
-    return (SEEK_FORMAT % max(_qword(node_count),
-                              _qword(bound))).encode("ascii")
+    """Return the ten characters preceding the seek buffer's NUL."""
+    # 0x606eff0 selects the larger unsigned qword. The %010d conversion
+    # uses its signed low dword. The 11-byte buffer includes the NUL.
+    chosen = max(_qword(node_count), _qword(bound))
+    signed = ((chosen + (1 << 31)) & 0xFFFFFFFF) - (1 << 31)
+    return (SEEK_FORMAT % signed).encode("ascii")[:10]
 
 
 def compare_keys(a, b):
