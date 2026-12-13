@@ -72,19 +72,35 @@ def _expect_value_error(fn):
     raise AssertionError("expected ValueError")
 
 
+def test_capacities_and_buffer_read_at_native_qword_width():
+    ops = nested_array_teardown(
+        {"elements": [{"string_alloc": True, "capacity": (1 << 64) + 7},
+                      {"string_alloc": True, "capacity": -1},
+                      {"string_alloc": False, "capacity": "junk"}],
+         "begin_nonnull": True, "buffer_bytes": (1 << 64) + 0x40})
+    assert ("free_string", 8) in ops, ops
+    assert ("free_string", 0) in ops, ops
+    assert ("free_buffer", 0x40) in ops, ops
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [{"string_alloc": True, "capacity": True}],
+         "begin_nonnull": True, "buffer_bytes": 0}))
+    _expect_value_error(lambda: nested_array_teardown(
+        {"elements": [], "begin_nonnull": True, "buffer_bytes": True}))
+
+
 def test_null_begin_with_elements_is_rejected():
     _expect_value_error(lambda: nested_array_teardown(
         {"elements": [None], "begin_nonnull": False, "buffer_bytes": 0}))
 
 
-def test_negative_buffer_bytes_is_rejected():
+def test_bool_buffer_bytes_is_rejected():
     _expect_value_error(lambda: nested_array_teardown(
-        {"elements": [], "begin_nonnull": True, "buffer_bytes": -8}))
+        {"elements": [], "begin_nonnull": True, "buffer_bytes": True}))
 
 
-def test_negative_string_capacity_is_rejected():
+def test_bool_string_capacity_is_rejected():
     _expect_value_error(lambda: nested_array_teardown(
-        {"elements": [{"string_alloc": True, "capacity": -2}],
+        {"elements": [{"string_alloc": True, "capacity": True}],
          "begin_nonnull": True, "buffer_bytes": 8}))
 
 
