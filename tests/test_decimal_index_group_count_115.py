@@ -121,6 +121,26 @@ def test_packet_excerpts_present():
     assert "61d0df0:" in parser and "61d0e0c" in parser
 
 
+
+def test_native_width_exactness():
+    # Bound/begin/end are native fields: bool must not alias 1 and a
+    # wide spelling of end reads as its low qword.
+    assert decimal_index_group_count(3, [(1000, (1 << 64) + 1024)],
+                                     b"0") == (True, "3")
+    for fn in (lambda: decimal_index_group_count(True, GROUPS, b"0"),
+               lambda: decimal_index_group_count(3, [(True, 1024)], b"0"),
+               lambda: decimal_index_group_count(3, [(1000, True)], b"0"),
+               lambda: parse_decimal_u64([52, 50])):
+        try:
+            fn()
+        except (ValueError, TypeError):
+            pass
+        else:
+            raise AssertionError("non-exact native field not refused")
+    # Parse failure returns before the bound is read.
+    assert decimal_index_group_count(True, GROUPS, b"x") == (False, None)
+
+
 TESTS = [
     test_parse_plain_index,
     test_parse_leading_zeros,
@@ -138,6 +158,7 @@ TESTS = [
     test_caller_missing_group_guarded,
     test_packet_records_match_model,
     test_packet_excerpts_present,
+    test_native_width_exactness,
 ]
 
 
