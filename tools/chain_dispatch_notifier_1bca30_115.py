@@ -63,10 +63,17 @@ MAX_STRING = 0x3FFFFFFFFFFFFFFF
 EXPECTED_SLOT = 0x5D4D490
 TAG_GLOBAL = 0x6508800
 EXPECTED_GLOBAL = 0x64ECF80
+MASK64 = (1 << 64) - 1
 
 
 class LengthError_(ValueError):
     """__throw_length_error (PLT 0x63f0de0)."""
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def append_checked(size, add):
@@ -115,10 +122,10 @@ def build_frame(value, flag, message):
     """0x61b1260: raw 8 bytes of value || one flag byte ||
     LE32(len(message)) || message, with a length guard before
     each append."""
-    if not 0 <= value <= 0xFFFFFFFFFFFFFFFF:
-        raise ValueError("frame value is one qword")
-    if not 0 <= flag <= 0xFF:
-        raise ValueError("frame flag is one byte")
+    value = _qword(value, "frame value")
+    if type(flag) is not int:
+        raise ValueError("flag must be an exact integer")
+    flag &= 0xFF
     size = 0
     parts = []
     raw = value.to_bytes(8, "little")
@@ -139,6 +146,8 @@ def walk_chain(slots, expected=EXPECTED_SLOT):
     required (the routine never checks for a null link)."""
     if len(slots) < 5:
         raise ValueError("chain needs at least five links")
+    slots = [_qword(slot, "slot") for slot in slots[:5]]
+    expected = _qword(expected, "expected slot")
     if slots[0] != expected:
         return 0
     for k in (1, 2, 3):
@@ -152,6 +161,8 @@ def walk_expected(slots, expected=EXPECTED_SLOT):
     head; eight pairwise comparisons, ninth link unconditional."""
     if len(slots) < 9:
         raise ValueError("walker needs at least nine links")
+    slots = [_qword(slot, "slot") for slot in slots[:9]]
+    expected = _qword(expected, "expected slot")
     if slots[0] != expected:
         return 0
     for k in range(1, 8):
@@ -168,7 +179,8 @@ def dispatch(chain_slots, tag, value, owner, target, flag=1,
     so its return value is supplied as `value`."""
     trace = []
     selected = walk_chain(chain_slots, expected)
-    trace.append(("select", selected, chain_slots[selected]))
+    trace.append(("select", selected,
+                  _qword(chain_slots[selected], "slot")))
     message = build_message(tag)
     trace.append(("message", message))
     frame = build_frame(value, flag, message)
