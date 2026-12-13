@@ -43,8 +43,8 @@ def _parse_prefix_number(prefix):
     (out_of_range). The input is treated as a C string for the
     strtoull step: parsing stops at the first NUL byte.
     """
-    if prefix is None:
-        raise TypeError("prefix must be a string, got None")
+    if not isinstance(prefix, str):
+        raise TypeError("prefix must be a string")
     # strtoull reads a NUL-terminated copy; bytes after a NUL do not
     # affect the digit scan, but the suffix check below reads the
     # original string at the consumed index.
@@ -84,6 +84,12 @@ def _parse_prefix_number(prefix):
 
 def _extract_suffix(text, pos):
     """Return text[pos:], mirroring the substr bounds check."""
+    # pos is a size_t: bool/float spellings never alias an index,
+    # and a negative spelling is out of range, not from-the-end.
+    if type(pos) is not int or pos < 0:
+        raise ValueError(
+            "basic_string::substr: __pos %r is not an exact size"
+            % (pos,))
     if pos > len(text):
         raise ValueError(
             "basic_string::substr: __pos (%d) > this->size() (%d)"

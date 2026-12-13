@@ -116,6 +116,14 @@ class DelimitedKeyParseTests(unittest.TestCase):
         self.assertEqual(parse_delimited_key("12#k", -1),
                          (0xFFFFFFFFFFFFFFFF, ""))
 
+    def test_extract_suffix_pos_exact(self):
+        self.assertEqual(_extract_suffix("abcd", 2), "cd")
+        for bad in (True, 1.0, -1, "2"):
+            with self.assertRaises(ValueError):
+                _extract_suffix("abcd", bad)
+        with self.assertRaises(TypeError):
+            _parse_prefix_number(b"12")
+
 
 if __name__ == "__main__":
     unittest.main()
