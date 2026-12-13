@@ -27,6 +27,18 @@ Per-node teardown, in order:
 """
 
 NODE_SIZE = 0x38
+MASK64 = (1 << 64) - 1
+
+
+def _payload(value):
+    # The +0x30 payload is a qword pointer: an integer spelling
+    # reads masked and a wide zero is the null that skips release.
+    if isinstance(value, bool):
+        raise ValueError("payload is not a pointer value: %r" % (value,))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    return value
 RELEASE_HELPER = 0x5D350C0
 
 
@@ -50,7 +62,8 @@ def destroy(root, emit):
     while node is not None:
         if node.down is not None:
             destroy(node.down, emit)
-        if node.payload is not None:
-            emit(("release", node.payload))
+        payload = _payload(node.payload)
+        if payload is not None:
+            emit(("release", payload))
         emit(("free", node, NODE_SIZE))
         node = node.next

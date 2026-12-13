@@ -88,3 +88,15 @@ def test_deep_down_chain():
     assert [e[1] for e in events if e[0] == "release"] == \
         [str(i) for i in reversed(range(10))]
     assert len(events) == 20
+
+
+def test_payload_pointer_read_at_qword_width():
+    node = Node(payload=1 << 64)
+    assert _run(node) == [("free", node, NODE_SIZE)]
+    node = Node(payload=(1 << 64) + 0x5000)
+    assert _run(node) == [("release", 0x5000), ("free", node, NODE_SIZE)]
+    try:
+        _run(Node(payload=True))
+        raise AssertionError("bool payload did not raise")
+    except ValueError:
+        pass
