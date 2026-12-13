@@ -60,6 +60,13 @@ def test_length_outside_buffer_is_rejected():
         raise AssertionError(f"accepted out-of-buffer length: {record!r}")
 
 
+def test_length_read_at_qword_width():
+    # The +0x08 length is a qword: 2**64 + 2 reads as 2.
+    records = [(b"abXYZ", (1 << 64) + 2)]
+    assert present(records, _rec(b"ab")) is True
+    assert present(records, (b"abXYZ", (1 << 64) + 3)) is False
+
+
 def test_empty_key_and_empty_record():
     records = [_rec(b""), _rec(b"a")]
     assert present(records, _rec(b"")) is True
