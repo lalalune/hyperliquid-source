@@ -97,3 +97,22 @@ def test_capacity_read_at_qword_width():
             "sso": False}
     _result, path, _la, _ra = concat(lhs2, rhs)
     assert path == "insert"
+
+def test_native_width_exactness():
+    # String data is a byte buffer and capacity a qword: a list
+    # of ints must not decode as data and bool capacity must not
+    # alias 1; bytearray data concatenates identically.
+    assert make_string(bytearray(b"ab"))["bytes"] == b"ab"
+    for fn in (lambda: make_string([97, 98]),
+               lambda: make_string(b"ab", capacity=True, sso=False),
+               lambda: concat({"bytes": [97], "capacity": 0,
+                               "sso": True}, empty_sso()),
+               lambda: concat(empty_sso(),
+                              {"bytes": [98], "capacity": 0,
+                               "sso": True})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/list native field not refused")
