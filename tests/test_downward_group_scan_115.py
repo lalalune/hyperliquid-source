@@ -124,6 +124,39 @@ def test_packet_checks():
         assert (packet / name).exists()
 
 
+def test_native_width_exactness():
+    # The ecx count is a signed dword: bool/float spellings refuse,
+    # wide values wrap (2**32 + 2 scans as count 2).
+    for bad in (True, 2.0):
+        try:
+            downward_scan(bad, [], [])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("count spelling accepted: %r" % (bad,))
+    groups = [{"pointers": []}, {"pointers": []},
+              {"pointers": [{"size_field": 5}]}]
+    assert downward_scan((1 << 32) + 2, groups, [0, 0]) == 2
+    # size_field is the +0x10 qword; fields after the null stop are
+    # never read, so a malformed spelling there stays unread.
+    assert leaf_sum({"pointers": [{"size_field": (1 << 64) + 7},
+                                  None, {"size_field": True}]}) == 7
+    try:
+        leaf_sum({"pointers": [{"size_field": 1.0}]})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float size_field accepted")
+    # The index-array value is a qword read only on the empty-group
+    # arm; a bool spelling there refuses instead of aliasing 1.
+    try:
+        downward_scan(2, groups, [0, True])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool index value accepted")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
