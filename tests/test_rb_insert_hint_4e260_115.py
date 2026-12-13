@@ -207,6 +207,18 @@ class TestHinted(unittest.TestCase):
         self.assertIsNone(first)
         self.assertIs(hint, second)
 
+    def test_search_key_read_as_byte(self):
+        tree = build(SPEC)
+        # Key 256 + 20 reads as byte 20: already present.
+        first, second = get_insert_unique_pos(tree, 256 + 20)
+        self.assertIsNotNone(first)
+        self.assertEqual(first.key, 20)
+        self.assertIsNone(second)
+        first, second = get_insert_hint_unique_pos(
+            tree, tree.header, 256 + 20)
+        self.assertIsNotNone(first)
+        self.assertEqual(first.key, 20)
+
     def test_null_guards(self):
         with self.assertRaises(ValueError):
             Node(256)
