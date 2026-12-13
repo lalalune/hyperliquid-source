@@ -152,6 +152,29 @@ def test_create_host_contract():
     check("other name is parse path", branch3 == "parse_path")
 
 
+def test_native_width_exactness():
+    for make in (lambda: m.build_record(True, 3, 1),
+                 lambda: m.build_record(0, 3.0, 1),
+                 lambda: m.manager(True),
+                 lambda: m.manager(0.0),
+                 lambda: m.Status(code=True),
+                 lambda: m.Status(subcode=1.0),
+                 lambda: m.CountedBase(use=True).packed(),
+                 lambda: m.invoker(m.Status(), None, "id", b"",
+                                   [None], lambda *a: None),
+                 lambda: m.create_host_contract(
+                     m.Status(), None, "BasicStatistics",
+                     m.SharedPtr())):
+        try:
+            make()
+        except ValueError:
+            check("exactness refusal", True)
+        else:
+            check("exactness refusal", False)
+    check("wide record fields wrap",
+          m.build_record(1 << 32, (1 << 32) + 3, 1)["+0xac"] == 3)
+
+
 def main():
     test_builder_layout()
     test_builder_manager_call_noop()
@@ -160,6 +183,7 @@ def main():
     test_invoker_id_fast_path()
     test_invoker_forward_to_host()
     test_create_host_contract()
+    test_native_width_exactness()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0
