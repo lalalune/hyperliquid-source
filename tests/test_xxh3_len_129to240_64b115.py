@@ -115,6 +115,22 @@ class Len129To240Tests(unittest.TestCase):
                 m._ref_len_129to240_64b(data, secret, 12345))
 
 
+class NativeWidthExactnessTests(unittest.TestCase):
+    def test_exact_reads(self):
+        data = bytes(range(200))
+        for make in (lambda: m.xxh3_len_129to240(data, seed=True),
+                     lambda: m.xxh3_len_129to240(data, seed=1.0),
+                     lambda: m.xxh3_len_129to240("x" * 200),
+                     lambda: m.len_129to240_64b(data, b"short"),
+                     lambda: m.ref_len_129to240(data, seed="1")):
+            with self.assertRaises(ValueError):
+                make()
+        # Wide seed wraps at qword width; bytearray snapshots.
+        self.assertEqual(m.xxh3_len_129to240(bytearray(data),
+                                             seed=(1 << 64) + 5),
+                         m.xxh3_len_129to240(data, seed=5))
+
+
 class BinaryGroundingTests(unittest.TestCase):
     def test_body_hash_and_secret(self):
         blob = m._read_binary()
