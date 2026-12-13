@@ -39,6 +39,15 @@ def test_pointer_slots_read_at_qword_width():
     assert fallback_lookup(obj, "q", 1, miss) == 0x8000
     assert fallback_lookup(
         obj, "q", 0, lambda q, i: (1 << 64) + 0x6000) == 0x6000
+    # Wide-zero array pointer is the null array pointer: the
+    # modelled ValueError, not a subscript TypeError.
+    try:
+        fallback_lookup({"array_0xd10": 1 << 64,
+                         "default_0xd08": "d"},
+                        "q", 0, lambda q, i: None)
+        raise AssertionError("wide-zero array did not raise")
+    except ValueError:
+        pass
 
 def main():
     calls = []

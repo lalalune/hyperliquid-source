@@ -82,7 +82,7 @@ def fallback_lookup(obj, query, index, callee):
         return result
     if obj is None:
         raise ValueError("null object pointer")
-    array = obj["array_0xd10"]
+    array = _ptr(obj["array_0xd10"], "array")
     if array is None:
         raise ValueError("null array pointer at +0xd10")
     # A masked -1 is the maximum qword: out of range, raising
