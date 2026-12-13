@@ -358,8 +358,9 @@ def fixed_immediate(data, secs, va, prefix, fmt):
 
 def classify_word(word):
     """Model the observed wrapping arithmetic; this is not an input validator."""
-    if type(word) is not int or not 0 <= word <= MASK64:
+    if type(word) is not int:
         raise ValueError('word outside u64')
+    word &= MASK64  # one qword; bits above bit 63 never participate
     return ((word + (1 << 63) + 1) & MASK64) if word >> 63 else 0
 
 
@@ -373,6 +374,7 @@ def compact_removal_model(capacity, start, length, index):
     """Selected unsigned ring-index choices, assuming valid container invariants."""
     if any(type(v) is not int for v in (capacity, start, length, index)):
         raise ValueError('non-integer model input')
+    capacity, start, length, index = (v & MASK64 for v in (capacity, start, length, index))
     if not (0 < capacity <= MASK64 and 0 <= start < capacity and
             0 <= length <= capacity and 0 <= index <= MASK64):
         raise ValueError('invalid compact-container model')
@@ -397,15 +399,17 @@ def removal_outcome(first_found, first_nonzero, profile_found):
 
 def small_tree_conversion(representation, count):
     """Model the selected sentinel-and-size predicate, not container validity."""
-    if any(type(v) is not int or not 0 <= v <= MASK64 for v in (representation, count)):
+    if any(type(v) is not int for v in (representation, count)):
         raise ValueError('representation inputs must be u64 values')
+    representation, count = representation & MASK64, count & MASK64
     return representation == (1 << 63) and count < 0x20
 
 
 def followup_representation_route(representation, count, lookup_missing):
     """Model the selected follow-up routing after a normal compact lookup."""
-    if any(type(v) is not int or not 0 <= v <= MASK64 for v in (representation, count)):
+    if any(type(v) is not int for v in (representation, count)):
         raise ValueError('representation inputs must be u64 values')
+    representation, count = representation & MASK64, count & MASK64
     if type(lookup_missing) is not bool:
         raise ValueError('lookup_missing must be boolean')
     if representation == (1 << 63):
