@@ -95,7 +95,7 @@ class Record:
 
     def _resolve(self, value):
         if isinstance(value, tuple):
-            return self.base + value[1]
+            return (self.base + value[1]) & MASK64
         return value
 
     def init(self):
@@ -127,4 +127,4 @@ class Record:
         routine itself only writes the three fields.
         """
         return (self.read(at, 8), self.read(at + 8, 8),
-                self.mem.get(self.read(at, 8) - self.base, None))
+                self.mem.get((self.read(at, 8) - self.base) & MASK64, None))
