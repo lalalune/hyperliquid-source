@@ -306,6 +306,21 @@ def main():
     sp.release()
     check(True, "second release is a no-op")
 
+    try:
+        RoleMap({9: 1, (1 << 32) + 9: 2})
+    except ValueError:
+        check(True, "map keys colliding at native width refused")
+    else:
+        check(False, "map keys colliding at native width refused")
+    mutated = RoleMap({9: 1})
+    mutated.entries[(1 << 32) + 9] = 2
+    try:
+        mutated.clone()
+    except ValueError:
+        check(True, "mutated map collision refused on snapshot")
+    else:
+        check(False, "mutated map collision refused on snapshot")
+
     print("all %d checks passed" % CHECKS[0])
 
 

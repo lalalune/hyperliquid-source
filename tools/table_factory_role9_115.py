@@ -288,10 +288,14 @@ class RoleMap:
     def __init__(self, entries=None):
         # Keys/values are signed dwords (map<int, int>); snapshot
         # and validate every entry before storing any.
-        self.entries = {}
+        snapshot = {}
         for key, value in dict(entries or {}).items():
-            self.entries[_signed(key, "map key")] = \
-                _signed(value, "map value")
+            signed_key = _signed(key, "map key")
+            if signed_key in snapshot:
+                raise ValueError(
+                    "map keys collide at native width")
+            snapshot[signed_key] = _signed(value, "map value")
+        self.entries = snapshot
 
     def clone(self):
         """Deep copy (_M_copy): same entries, independent nodes."""
