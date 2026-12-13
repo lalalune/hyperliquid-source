@@ -24,6 +24,14 @@ MEMBER_CALL = 0x5D35C30
 NODE_SIZE = 0x58
 FRAME_LEVELS = 9
 MANUAL_LEVELS = 5
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read the string capacity field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
 def _idiom(depth):
@@ -36,7 +44,8 @@ def _dispose_string(node_id, string, depth):
     if _idiom(depth) == "manual":
         if heap_cap is None:
             return ("dispose_string", node_id, "manual", "short")
-        return ("dispose_string", node_id, "manual", "sized", heap_cap + 1)
+        return ("dispose_string", node_id, "manual", "sized",
+                (_qword("capacity", heap_cap) + 1) & MASK64)
     return ("dispose_string", node_id, "m_dispose")
 
 
