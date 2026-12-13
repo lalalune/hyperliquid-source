@@ -113,13 +113,24 @@ class LogicError(Exception):
     pass
 
 
+def _exact(value, name):
+    # A native qword field: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFFFFFFFFFF
+
+
 def ticker_sum(shards, shard_bits, ticker):
     """0x6070430: sum over 2**shard_bits shards of the u64 at
     shard_base + shard*0xce40 + ticker*8. `shards` is a list of
     dicts {ticker: count}; missing entries count as 0."""
+    if type(shard_bits) is not int or shard_bits < 0:
+        raise ValueError("shard_bits must be an exact non-negative integer")
+    ticker = _exact(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
-        total += shards[shard].get(ticker, 0)
+        if ticker in shards[shard]:
+            total += _exact(shards[shard][ticker], "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
 
@@ -140,13 +151,18 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
         trace = []
     if out is None:
         return False
+    # Sum (and thereby validate) every ticker before clearing the
+    # caller's map, so a malformed count spelling leaves it intact;
+    # the null-name logic_error keeps its native clear/lock order.
+    sums = [ticker_sum(shards, shard_bits, ticker_id)
+            for ticker_id, _name in tickers]
     out.clear()
     trace.append("lock:+0x38")
     try:
-        for ticker_id, name in tickers:
+        for (_ticker_id, name), total in zip(tickers, sums):
             if name is None:
                 raise LogicError(LOGIC_ERROR_MESSAGE)
-            out[name] = ticker_sum(shards, shard_bits, ticker_id)
+            out[name] = total
     except LogicError:
         trace.append("unlock:+0x38 (exception path)")
         raise

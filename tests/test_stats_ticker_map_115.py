@@ -105,6 +105,23 @@ def main():
           "long name fills")
     check(out == {long_name: 13}, "long name contents")
 
+    # Native-width exactness: bool/float shard_bits, ticker and
+    # count spellings refuse; a refused fill leaves the map intact.
+    for make in (lambda: model.ticker_sum(shards, True, 1),
+                 lambda: model.ticker_sum(shards, 2, True),
+                 lambda: model.ticker_sum([{1: 1.0}], 0, 1)):
+        try:
+            make()
+            check(False, "malformed ticker spelling accepted")
+        except ValueError:
+            check(True, "malformed ticker spelling refused")
+    out = {"keep": 1}
+    try:
+        model.fill_ticker_map(out, [(True, "x")], shards, 2)
+        check(False, "bool ticker id accepted")
+    except ValueError:
+        check(out == {"keep": 1}, "refused fill leaves map intact")
+
     # --- DB-family vtables (slot 0x2d0 -> rebuild) ---
     tables = {}
     for line in (PACKET / "vtables.tsv").read_text().splitlines()[1:]:
