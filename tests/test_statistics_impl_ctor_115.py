@@ -204,6 +204,37 @@ def test_packet_records_digest():
     assert records["record_vtable"]["slots"][2]["target"] == "0x606b0c0"
 
 
+
+def test_native_width_exactness():
+    # ncpu/count/base/bucket fields are qwords and the pthread /
+    # posix return codes are dwords: bool/float spellings refuse
+    # instead of aliasing 1, wide values wrap at native width.
+    for fn in (lambda: bucket_exponent(True),
+               lambda: bucket_count(9.0),
+               lambda: alloc_size(True),
+               lambda: alloc_size_overflows(1.0),
+               lambda: shard_record_addresses(True, 1),
+               lambda: destroy_order(0x1000, True),
+               lambda: shared_init_writes(True, 0),
+               lambda: shared_init_writes(0x1000, 1.0),
+               lambda: bucket_array_end(True),
+               lambda: bucket_count_value(True, 0x1000),
+               lambda: mutex_ok(True),
+               lambda: allocator_return(0.0, 0x1000),
+               lambda: destroyer_skips(True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed spelling accepted")
+    assert bucket_exponent((1 << 64) + 9) == 4
+    assert mutex_ok((1 << 32) + 16) is True
+    assert allocator_return(1 << 32, 0x1000) == 0x1000
+    assert destroyer_skips((1 << 64) + 0x5D89570) is True
+    assert bucket_count_value(0x1000 + (1 << 64), 0x1000 + 8 * 20) == 20
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
