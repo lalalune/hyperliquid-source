@@ -41,9 +41,21 @@ def _byte_sign(a, b):
 
 
 def _effective(record):
-    buffer, length = record
+    try:
+        buffer, length = record
+    except (TypeError, ValueError):
+        raise ValueError(
+            "record must be a (buffer, length) pair") from None
+    # The buffer is the record's data pointer target: only a
+    # bytes-like buffer models it. bytes() alone would alias an
+    # int buffer to that many NUL bytes (bytes(2) == b"\x00\x00",
+    # a false exact match for a NUL key) and raise TypeError for
+    # a str/None buffer instead of this refusal.
+    if not isinstance(buffer, (bytes, bytearray, memoryview)) or (
+            isinstance(buffer, memoryview) and buffer.itemsize != 1):
+        raise ValueError("record buffer must be bytes-like")
     data = bytes(buffer)
-    if isinstance(length, bool) or not isinstance(length, int):
+    if type(length) is not int:
         raise ValueError("record length outside buffer")
     # The length at +0x08 is a qword.
     length &= (1 << 64) - 1
