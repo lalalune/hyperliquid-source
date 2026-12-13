@@ -226,6 +226,32 @@ def test_packet_records_window():
         "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
 
+def test_native_width_exactness():
+    # Lock/shift bytes and every host/entry/query qword: bool must
+    # not alias 1. The cleanup triple is unread on the overflow arm.
+    for fn in (lambda: FakeLock(True),
+               lambda: aggregate_total(base_host(f0_shift=True), [0],
+                                       lambda: 0, lambda: 0),
+               lambda: aggregate_total(base_host(), [True],
+                                       lambda: 0, lambda: 0),
+               lambda: aggregate_total(base_host(f960=True), [0],
+                                       lambda: 0, lambda: 0),
+               lambda: aggregate_total(base_host(c88=True), [0],
+                                       lambda: 0, lambda: 0),
+               lambda: aggregate_total(base_host(), [0],
+                                       lambda: True, lambda: 0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    lock = FakeLock(0x100)
+    assert lock.byte == 0
+    assert spin_acquire(lock) == (0, 0)
+    assert lock.byte == 1
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
