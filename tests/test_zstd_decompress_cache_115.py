@@ -37,11 +37,17 @@ def main():
     n += check("ncpu 64", table_params(64) == (6, 64, 0x1008))
     n += check("ncpu 65", table_params(65) == (7, 128, 0x2008))
     n += check("ncpu 1024", table_params(1024) == (10, 1024, 0x10008))
-    try:
-        table_params(2 ** 57 + 1)
-        raise AssertionError("overflow not raised")
-    except OverflowError:
-        n += check("ncpu 2**57+1 overflows", True)
+    n += check("hardware_concurrency uses eax", table_params(2**57 + 1) == (3, 8, 0x208))
+    n += check("signed high bit", table_params(0x80000000) == (3, 8, 0x208))
+    n += check("largest signed power", table_params(1 << 30)
+               == (30, 1 << 30, (1 << 36) + 8))
+    for count in ((1 << 30) + 1, 0x7FFFFFFF):
+        try:
+            table_params(count)
+        except ValueError:
+            n += check("signed shift loop has no exit", True)
+        else:
+            raise AssertionError("nonterminating shift loop accepted")
 
     # --- fresh table: every entry null, marker -1, claim is itself.
     t = build_table(4)
@@ -140,7 +146,7 @@ def main():
                cpuid_picker(1 << 32, 0xFF000000) == -1)
     n += check("cpuid ebx dword width",
                cpuid_picker(1, (1 << 32) + 0xAB000000) == 0xAB)
-    n += check("ncpu int64 width", table_params((1 << 64) + 8)
+    n += check("ncpu int32 width", table_params((1 << 32) + 8)
                == table_params(8))
     n += check("pick cpu/shift dword width",
                pick_index((1 << 32) + 5, SeedState(1), (1 << 32) + 3)

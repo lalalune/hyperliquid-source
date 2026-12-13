@@ -256,11 +256,12 @@ def main():
     ctx = {"params": {}, 0xE18: 0, 0x388: 0}
     n += check("setter param int32 width",
                set_parameter(ctx, (1 << 32) + 201, (1 << 32) + 1) == 1)
-    h2 = make_holder(7 + 256, ((1 << 64) + 5,), (1 << 64) + 2,
-                     (1 << 64) + 3, mk_create(), set_parameter)
-    n += check("holder kind byte / qword fields",
-               h2 is not None and h2["template"] == (5,)
-               and h2["field_40"] == 2 and h2["field_48"] == 3)
+    template = ((1 << 64) + 5, 0, 0, 0, 0, 0)
+    h2 = make_holder(7 + 256, template, (1 << 32) + 2,
+                     (1 << 64) + (1 << 32) + 3, mk_create(), set_parameter)
+    n += check("holder kind byte / +0x40 dword / +0x48 qword",
+               h2 is not None and h2["template"] == (5, 0, 0, 0, 0, 0)
+               and h2["field_40"] == 2 and h2["field_48"] == (1 << 32) + 3)
     n += check("flag18 byte width", refresh_template(256)[1] == 0x7FF9)
     owner5 = {"kind": 256, "flag44": 1, "flag18": 1,
               "holder": None, "array": None}

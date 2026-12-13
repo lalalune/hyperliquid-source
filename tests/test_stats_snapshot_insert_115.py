@@ -83,8 +83,14 @@ def test_state_init_bytes():
 def test_format_seek_bound():
     check(format_seek_bound(7, 100) == b"0000000100", "seek takes max()")
     check(format_seek_bound(100, 7) == b"0000000100", "seek takes max()")
-    check(format_seek_bound(1234567890, 9999999999) == b"9999999999",
-          "seek takes the larger bound at the 10-digit edge")
+    check(format_seek_bound(1234567890, 9999999999) == b"1410065407",
+          "seek formats the signed dword of the larger qword")
+    check(format_seek_bound(7, 1 << 31) == b"-214748364",
+          "the 11-byte buffer holds ten characters plus NUL")
+    check(format_seek_bound(9, (1 << 32) + 3) == b"0000000003",
+          "unsigned qword selection precedes dword conversion")
+    check(format_seek_bound(-1, 7) == b"-000000001",
+          "the sign precedes zero padding")
     check(format_seek_bound(0, 0) == b"0000000000", "seek zero")
 
 
