@@ -190,6 +190,31 @@ class TestMapHelpers(unittest.TestCase):
         self.assertEqual(FIND_HASH_SEED, 0xC70F6907)
 
 
+class TestNativeWidthExactIntegers(unittest.TestCase):
+    def test_wide_element_count_reads_as_qword(self):
+        self.assertTrue(find_uses_linear_scan(2 ** 64 + 5))
+        self.assertTrue(find_uses_linear_scan(2 ** 64 + 20))
+        self.assertFalse(find_uses_linear_scan(2 ** 64 + 21))
+
+    def test_bool_element_count_raises(self):
+        with self.assertRaises(ValueError):
+            find_uses_linear_scan(True)
+
+    def test_bool_config_bytes_raise_on_read_arms(self):
+        with self.assertRaises(ValueError):
+            slot9_path(True, 1, True, True, False)
+        with self.assertRaises(ValueError):
+            slot9_path(False, True, 0, True, False)
+        with self.assertRaises(ValueError):
+            slot9_path(False, 1, True, True, False)
+
+    def test_config_byte0_unread_on_empty_map_arm(self):
+        self.assertEqual(slot9_path(True, "bogus", 0, True, False),
+                         ["return_kok"])
+        self.assertEqual(slot9_path(True, True, 0x101, True, False),
+                         ["call_slot5", "return_kok"])
+
+
 class TestLayoutConstants(unittest.TestCase):
     def test_node_layout(self):
         self.assertEqual(MAP_NODE_SIZE, 0x50)
