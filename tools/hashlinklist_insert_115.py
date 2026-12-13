@@ -368,8 +368,9 @@ class HashLinkListRep(object):
         bucket_count = _exact(self.bucket_count, "bucket count")
         if bucket_count == 0:
             raise ValueError("bucket count must be nonzero")
-        h = hash64(transformed[:tlen])
-        return ((bucket_count * h) >> 64) & MASK, transformed[:tlen]
+        prefix = transformed[:tlen] if tlen > 0 else b""
+        h = hash64(prefix)
+        return ((bucket_count * h) >> 64) & MASK, prefix
 
     def insert(self, record):
         """Transcription of the host 0x605f700 for one record.

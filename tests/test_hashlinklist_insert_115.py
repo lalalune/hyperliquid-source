@@ -382,3 +382,9 @@ def test_native_width_exactness():
     else:
         raise AssertionError("bool stored bucket_count accepted")
     assert HashLinkListRep(4, log_threshold=1 << 100).log_threshold == 0
+    # Negative tlen (short key past canonical hops) hashes the
+    # empty prefix, not all-but-the-last byte.
+    rep = HashLinkListRep(4, terminal=lambda pair: (b"1234567", -1))
+    bucket, prefix = rep._bucket_index(b"1234567")
+    assert prefix == b""
+    assert bucket == ((4 * hash64(b"")) >> 64) & MASK
