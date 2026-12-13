@@ -44,11 +44,26 @@ MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
+def _exact(value, name):
+    """Require an exact int field value; reject bool/float aliasing.
+
+    bool is an int subclass, so True/False would otherwise read as
+    1/0, and a float fails later with a TypeError from the bit ops.
+    Both are rejected up front with ValueError. Out-of-range ints
+    still wrap at native width (see the callers).
+    """
+    if type(value) is not int:
+        raise ValueError("%s must be an exact int, got %s"
+                         % (name, type(value).__name__))
+    return value
+
+
 def encode_block_handle(offset, size):
     """Unsigned LEB128 varint64 pair, as written by the helper at
     0x6167dd0 (rocksdb::BlockHandle::EncodeTo)."""
     out = bytearray()
-    for value in (offset, size):
+    for name, value in (("offset", offset), ("size", size)):
+        value = _exact(value, name)
         if not 0 <= value <= (1 << 64) - 1:
             raise ValueError("block handle field out of varint64 range")
         while True:
@@ -72,9 +87,9 @@ def build_footer(format_version, checksum_type, table_magic,
     # The packet pins the argument widths: candidate magic in rsi
     # (qword), format version in edx (dword), checksum type in r8b
     # (byte). Bits above those widths never reach the routine.
-    format_version &= MASK32
-    checksum_type &= 0xFF
-    table_magic &= MASK64
+    format_version = _exact(format_version, "format_version") & MASK32
+    checksum_type = _exact(checksum_type, "checksum_type") & 0xFF
+    table_magic = _exact(table_magic, "table_magic") & MASK64
     handles = (encode_block_handle(*metaindex_handle)
                + encode_block_handle(*index_handle))
     if format_version == 0:
@@ -95,8 +110,8 @@ def decode_gate(trailing, expected):
     """Entry gate of Footer::DecodeFrom (see module docstring)."""
     # The gate reads the buffer's trailing 8 bytes and compares them
     # against the expected qword in r9; wider bits are not read.
-    trailing &= MASK64
-    expected &= MASK64
+    trailing = _exact(trailing, "trailing") & MASK64
+    expected = _exact(expected, "expected") & MASK64
     if trailing == BLOCK_LEGACY:
         if expected not in (0, BLOCK_CURRENT):
             return (False, None, None, "error")
