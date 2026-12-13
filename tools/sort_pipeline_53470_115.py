@@ -48,7 +48,8 @@ def _index(value, length):
 def depth_limit(count):
     """2 * floor(log2(count)), exactly as the sort entry computes
     it: bsr(count), then doubled. count 0 never reaches this."""
-    count = _exact(count, "count", (1 << 64) - 1)
+    if type(count) is not int or count < 0 or count >= (1 << 64):
+        raise ValueError("depth_limit count must be an exact count")
     if count == 0:
         raise ValueError("depth_limit count must be nonzero")
     return 2 * (count.bit_length() - 1)

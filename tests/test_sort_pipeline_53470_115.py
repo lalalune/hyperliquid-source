@@ -240,6 +240,8 @@ def test_native_width_exactness():
     c = SsoList([(1, 0), (2, 1)])
     for make in (lambda: depth_limit(True),
                  lambda: depth_limit(0),
+                 lambda: depth_limit(-1),
+                 lambda: depth_limit((1 << 64) + 8),
                  lambda: c.slot(True),
                  lambda: c.slot(-1),
                  lambda: c.store(1.0, (9, 9)),
