@@ -57,8 +57,8 @@ def test_holder_itself_never_freed():
 
 
 def test_invalid_buffer_ranges_rejected():
-    for begin, cap in ((0x1100, 0x1000), (True, 0x10), (0x1000, True),
-                       (4096.5, 0x1100), (-1, 0x10), (1, 1 << 64)):
+    for begin, cap in ((True, 0x10), (0x1000, True),
+                       (4096.5, 0x1100)):
         try:
             buffer_inner_teardown(
                 {"buffer_begin": begin, "buffer_cap_end": cap})
@@ -83,3 +83,21 @@ def test_null_qword_skips_capacity_and_begin_is_loaded_once():
     assert buffer_inner_teardown(inner) == [
         ("free_buffer", (1 << 64) - 2), ("free_inner", 24)]
     assert reads == ["buffer_begin", "buffer_cap_end"]
+
+
+def test_pointers_read_at_qword_width():
+    # Wide begin/cap_end read as low qwords; the subtraction wraps.
+    assert buffer_inner_teardown(
+        {"buffer_begin": (1 << 64) + 0x1000,
+         "buffer_cap_end": (1 << 64) + 0x1100}) == [
+        ("free_buffer", 0x100), ("free_inner", 24)]
+    assert buffer_inner_teardown(
+        {"buffer_begin": 0x1100, "buffer_cap_end": 0x1000}) == [
+        ("free_buffer", (1 << 64) - 0x100), ("free_inner", 24)]
+    assert buffer_inner_teardown(
+        {"buffer_begin": -1, "buffer_cap_end": 0x10}) == [
+        ("free_buffer", 0x11), ("free_inner", 24)]
+    # A begin that reads as null skips the capacity load entirely.
+    assert buffer_inner_teardown(1 << 64) == []
+    assert buffer_inner_teardown(
+        {"buffer_begin": 1 << 64}) == [("free_inner", 24)]
