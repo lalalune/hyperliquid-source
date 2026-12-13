@@ -210,6 +210,59 @@ def test_bool_flag_and_refcount_rejected_before_any_call():
         assert old["refcount"] is refcount or old["refcount"] == refcount
 
 
+def test_int_subclass_flag_and_refcount_rejected():
+    class Alias(int):
+        def __new__(cls, spelled, reported):
+            obj = super().__new__(cls, spelled)
+            obj.reported = reported
+            return obj
+
+        def __and__(self, mask):
+            return self.reported & mask
+
+    # A flag spelled 0 reporting byte 1 must not be cleared as 1,
+    # and a refcount spelled 2 reporting 1 must not take the
+    # copy-on-write fast path; both are refused before any call.
+    outer = make_outer(flag=Alias(0, 1), refcount=1, items=[])
+    calls = []
+    try:
+        drive(outer, "coll", "pred",
+              lambda o: calls.append("prepare"),
+              lambda inner, coll, arg: calls.append("drain"),
+              lambda o: calls.append("refresh"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for a subclass flag")
+    assert calls == []
+    for refcount in (Alias(2, 1), Alias(1, 2)):
+        outer = make_outer(flag=0, refcount=refcount, items=[])
+        calls = []
+        try:
+            prepare(outer,
+                    lambda o, i: calls.append("move") or {},
+                    lambda n: calls.append("init"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for subclass refcount")
+        assert calls == [] and outer["inner"]["refcount"] is refcount
+    # A subclass swapped in during init is refused at the decrement
+    # read instead of aliasing the released count.
+    outer = make_outer(flag=0, refcount=2, items=[])
+    old = outer["inner"]
+
+    def init(new):
+        old["refcount"] = Alias(2, 1)
+
+    try:
+        prepare(outer, lambda o, i: {"refcount": 1, "list": []}, init)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError at decrement read")
+
+
 def test_packet_records_are_semantic_only():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
