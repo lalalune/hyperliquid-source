@@ -100,6 +100,14 @@ MASK64 = (1 << 64) - 1
 def _s32(value):
     value &= MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _exact_int(value, label):
+    if type(value) is not int:
+        raise ValueError(label + " must be an integer")
+    return value
+
+
 STRING_MAX = 0x3FFFFFFFFFFFFFFF
 HASH_MULT = 0xC6A4A793
 HASH_SEED = 0x18D
@@ -261,7 +269,8 @@ class BlockBuilder:
     def __init__(self, restart_interval, use_delta, use_value_delta,
                  index_type, ratio):
         # restart_interval_ is the int32 at +0x00.
-        self.restart_interval = _s32(restart_interval)
+        self.restart_interval = _s32(
+            _exact_int(restart_interval, "restart_interval"))
         self.use_delta = use_delta & 0xFF
         self.use_value_delta = use_value_delta & 0xFF
         self.buffer = _GuardedBuffer()
@@ -270,7 +279,7 @@ class BlockBuilder:
         self.counter = 0
         self.finished = 0
         self.last_key = bytearray()
-        if _s32(index_type) == 1:
+        if _s32(_exact_int(index_type, "index_type")) == 1:
             if ratio > 0:
                 increment = 1.0 / ratio
             elif ratio <= 0:
@@ -357,8 +366,8 @@ class BlockBuilder:
 
     def estimate_after_kv(self, key_size, value_size):
         # Slice sizes are qwords.
-        key_size &= MASK64
-        value_size &= MASK64
+        key_size = _exact_int(key_size, "key_size") & MASK64
+        value_size = _exact_int(value_size, "value_size") & MASK64
         total = self.estimate + key_size
         if self.annex.live():
             total += num_buckets(self.annex.accumulator) + 2

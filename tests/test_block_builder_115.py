@@ -315,4 +315,18 @@ eq(b.estimate_after_kv(-1, -2),
 check(b.estimate_after_kv(-1, -2) > (1 << 64),
       "negative estimate sizes give a huge total, no bound check")
 
+# Bool/float operands are refused, not aliased by the masks.
+for make in (lambda: BlockBuilder(True, 0, 0, 0, 1.0),
+             lambda: BlockBuilder(16, 0, 0, True, 1.0),
+             lambda: BlockBuilder(16, 0, 0, 0, 0.75)
+             .estimate_after_kv(True, 5),
+             lambda: BlockBuilder(16, 0, 0, 0, 0.75)
+             .estimate_after_kv(3, 1.5)):
+    try:
+        make()
+    except ValueError:
+        check(True, "non-integer operand refused")
+    else:
+        check(False, "non-integer operand refused")
+
 print("%d checks pass" % CHECKS)
