@@ -222,6 +222,53 @@ def test_packet_records():
         ["0x5e83a33", "0x5e8aba9", "0x5ed1c20"]
 
 
+def test_native_width_exactness():
+    # Counters/sum/field20 are native qwords (outer counter a
+    # dword): bool must not alias 1; field20 stays unread when the
+    # first qword is non-null.
+    for inner in ({"position": "p", "counter": True, "sum": 0},
+                  {"position": "p", "counter": 0, "sum": True}):
+        try:
+            pre_call(inner, {}, lambda c: 3, lambda n, pos: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool inner field not refused")
+    untouched = {"position": "p", "counter": 7, "sum": 9}
+    hook_calls = []
+    try:
+        pre_call(untouched, {}, lambda c: True,
+                 lambda n, pos: hook_calls.append(pos))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool aggregate result not refused")
+    assert untouched == {"position": "p", "counter": 7, "sum": 9}
+    assert hook_calls == []
+    arg = {"inner": {"first": None, "field20": True},
+           "cb_arg": None, "flag": 0}
+    try:
+        lazy_init(arg, lambda i, a: None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool field20 not refused")
+    seen = []
+    arg = {"inner": {"first": "x", "field20": True},
+           "cb_arg": None, "flag": 0}
+    lazy_init(arg, lambda i, a: seen.append(i))
+    assert len(seen) == 1 and arg["flag"] == 1
+    outer, collection, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(counter=True)
+    try:
+        drive(outer, collection, None, prepare, wrap, dispatch,
+              refresh, cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool outer counter not refused")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
