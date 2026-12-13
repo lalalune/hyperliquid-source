@@ -163,7 +163,10 @@ def mask(crc):
 
 
 def _last_byte(value):
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Exact int only: bool and int subclasses are refused, so the cl
+    # byte cannot be spelled by a subclass whose __and__ reports a
+    # different byte than the value it carries.
+    if type(value) is not int:
         raise ValueError('last_byte must be a byte')
     return value & 0xFF
 
