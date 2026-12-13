@@ -33,7 +33,10 @@ MASK32 = (1 << 32) - 1
 
 
 def _word(value, mask, name):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Flag/global byte are single bytes and the count a dword:
+    # read each exactly, so an int subclass (like bool) cannot
+    # alias a native-width value.
+    if type(value) is not int:
         raise TypeError(f"{name} must be an integer")
     return value & mask
 
