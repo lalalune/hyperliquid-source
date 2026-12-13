@@ -110,6 +110,33 @@ class VerifyPacketsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Duplicate manifest entry'):
             self.run_all()
 
+    def test_duplicate_spelling_of_same_file_rejected(self):
+        # The duplicate guard must bind the resolved file, not only the
+        # row spelling: './a.txt' attests the same bytes as 'a.txt'.
+        room = self.packet()
+        row = self.entry(room, 'a.txt')
+        self.manifest(room, row + row.replace('  a.txt', '  ./a.txt'))
+        with self.assertRaisesRegex(ValueError, 'same file'):
+            self.run_all()
+
+    def test_ancestor_spelling_of_same_file_rejected(self):
+        room = self.packet()
+        row = self.entry(room, 'a.txt')
+        self.manifest(room, row + row.replace('  a.txt', '  pkt-94/a.txt'))
+        with self.assertRaisesRegex(ValueError, 'same file'):
+            self.run_all()
+
+    def test_non_utf8_manifest_rejected(self):
+        # A corrupted row must fail closed, not decode with replacement
+        # characters into a path that resolves nowhere and is silently
+        # grandfathered while the packet payload goes unattested.
+        room = self.packet()
+        (room / 'a.txt').write_bytes(b'bytes')
+        (room / 'MANIFEST.sha256').write_bytes(
+            f'{sha(b"bytes")}  '.encode() + b'a\xff.txt\n')
+        with self.assertRaisesRegex(ValueError, 'not valid UTF-8'):
+            self.run_all()
+
     def test_empty_manifest_rejected(self):
         room = self.packet()
         self.manifest(room, '# only a comment\n')
