@@ -37,13 +37,23 @@ SSO_CAPACITY = 15
 
 
 def capacity(string):
-    return SSO_CAPACITY if string["sso"] else string["capacity"]
+    # Capacity is the qword at +0x10 (heap form).
+    if string["sso"]:
+        return SSO_CAPACITY
+    cap = string["capacity"]
+    if isinstance(cap, bool) or not isinstance(cap, int):
+        raise ValueError("capacity must be an integer")
+    return cap & ((1 << 64) - 1)
 
 
 def make_string(data, capacity=None, sso=None):
     if sso is None:
         sso = len(data) <= SSO_CAPACITY
-    return {"bytes": bytes(data), "capacity": capacity or 0, "sso": sso}
+    if capacity is not None and (isinstance(capacity, bool)
+                                  or not isinstance(capacity, int)):
+        raise ValueError("capacity must be an integer")
+    return {"bytes": bytes(data),
+            "capacity": (capacity or 0) & ((1 << 64) - 1), "sso": sso}
 
 
 def empty_sso():
