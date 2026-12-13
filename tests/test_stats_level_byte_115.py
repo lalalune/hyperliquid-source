@@ -288,5 +288,37 @@ class TestCensusConstants(unittest.TestCase):
         self.assertEqual(m.HIST_ID_MAX, 0x33)
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_float_spellings_refuse(self):
+        s = m.build_statistics()
+        for make in (lambda: m.level_name(True),
+                     lambda: m.record_tick_allowed(True, 0),
+                     lambda: m.record_tick_allowed(1, 1.0),
+                     lambda: m.timed_lock_allowed(True, True, 5, True),
+                     lambda: s.set_stats_level(True),
+                     lambda: s.record_tick(10, True),
+                     lambda: s.record_hist(2, True),
+                     lambda: m.split_microseconds(True),
+                     lambda: m.FakeClock().advance(1.0)):
+            with self.assertRaises(ValueError):
+                make()
+        self.assertEqual(s.level, m.LEVEL_DEFAULT)
+        self.assertEqual(s.ticks, {})
+        self.assertEqual(s.hists, {})
+
+    def test_wait_unread_on_plain_arm_and_level_byte_store(self):
+        # No stats/clock: the wait is never recorded, so a bool
+        # spelling is not read and the plain path is taken.
+        self.assertEqual(m.InstrumentedMutex().lock(True), ("plain", 0))
+        self.assertEqual(m.InstrumentedCondVar().wait(True), ("plain", 0))
+        s = m.build_statistics()
+        s.set_stats_level(0x100 | m.LEVEL_DEFAULT)
+        self.assertEqual(s.level, m.LEVEL_DEFAULT)
+        # An exact int histogram value stores as the double.
+        s.set_stats_level(m.K_ALL)
+        self.assertTrue(s.record_hist(2, 3))
+        self.assertEqual(s.hists[2], [3.0])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
