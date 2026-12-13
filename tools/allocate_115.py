@@ -97,10 +97,18 @@ packet.
 MASK64 = (1 << 64) - 1
 
 
+def _exact(value, name, mask=MASK64):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def shard_index(cpuid, shift_byte):
     """Shard index from a cpuid value and the shift byte at +0x50."""
-    k = shift_byte & 63
-    return cpuid & ((1 << k) - 1)
+    k = _exact(shift_byte, "shift byte", 0xFF) & 63
+    return _exact(cpuid, "cpuid") & ((1 << k) - 1)
 
 
 def entry_route(field40, size):
@@ -110,13 +118,13 @@ def entry_route(field40, size):
     and cmp/jb's it unsigned against the size register, so values
     are read at 64-bit width like grow_size already does.
     """
-    return "tls" if ((field40 & MASK64) >> 2) >= (size & MASK64) else "global"
+    return "tls" if ((_exact(field40, "field +0x40")) >> 2) >= _exact(size, "size") else "global"
 
 
 def grow_size(field40, snapshot_remaining):
     """Grow size g from field +0x40 (F) and snapshot remaining (S)."""
-    f = field40 & MASK64
-    s = snapshot_remaining & MASK64
+    f = _exact(field40, "field +0x40")
+    s = _exact(snapshot_remaining, "snapshot remaining")
     if s < (f >> 1):
         return f
     if s < ((2 * f) & MASK64):
@@ -130,9 +138,9 @@ def shard_bump(cursor, remaining, size):
     Aligned sizes carve from the front (cursor advances); unaligned
     sizes carve from the back (cursor untouched, result is the tail).
     """
-    cursor &= MASK64
-    remaining &= MASK64
-    size &= MASK64
+    cursor = _exact(cursor, "cursor")
+    remaining = _exact(remaining, "remaining")
+    size = _exact(size, "size")
     if remaining < size:
         return None
     new_remaining = (remaining - size) & MASK64
@@ -143,9 +151,9 @@ def shard_bump(cursor, remaining, size):
 
 def current_carve(end, remaining, size):
     """Current-block top carve: None when short, else (result, end, remaining)."""
-    end &= MASK64
-    remaining &= MASK64
-    size &= MASK64
+    end = _exact(end, "end")
+    remaining = _exact(remaining, "remaining")
+    size = _exact(size, "size")
     if remaining < size:
         return None
     new_end = (end - size) & MASK64
@@ -155,13 +163,13 @@ def current_carve(end, remaining, size):
 def refill_route(snapshot_remaining, size, gate888, gate8a8,
                  gate8d8, gate8f8, current_remaining):
     """Refill route: 'direct', 'slow' (slow + post-direct) or 'grow'."""
-    snapshot_remaining &= MASK64
-    size &= MASK64
-    gate888 &= MASK64
-    gate8a8 &= MASK64
-    gate8d8 &= MASK64
-    gate8f8 &= MASK64
-    current_remaining &= MASK64
+    snapshot_remaining = _exact(snapshot_remaining, "snapshot remaining")
+    size = _exact(size, "size")
+    gate888 = _exact(gate888, "gate +0x888")
+    gate8a8 = _exact(gate8a8, "gate +0x8a8")
+    gate8d8 = _exact(gate8d8, "gate +0x8d8")
+    gate8f8 = _exact(gate8f8, "gate +0x8f8")
+    current_remaining = _exact(current_remaining, "current remaining")
     if snapshot_remaining < size:
         return "grow"
     if gate888 != gate8a8:
@@ -236,6 +244,8 @@ class Allocator:
         callee stubs stand in for the mapped arena pair and the
         by-contract refresh/post-direct callees.
         """
+        size = _exact(size, "size")
+        cpuid = _exact(cpuid, "cpuid")
         if entry_route(self.field40, size) == "global":
             self.global_locked = True
             carved = current_carve(self.cur_end, self.cur_remaining, size)

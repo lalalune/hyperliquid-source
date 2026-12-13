@@ -192,6 +192,23 @@ def test_qword_width_inputs():
     assert refill_route(**{**base, "gate888": m + 7}) == "direct"
     assert refill_route(**{**base, "current_remaining": m + 5}) == "slow"
 
+def test_native_width_exactness():
+    for make in (lambda: shard_index(True, 3),
+                 lambda: shard_index(7, 3.0),
+                 lambda: entry_route(True, 8),
+                 lambda: grow_size(64, 1.0),
+                 lambda: shard_bump(0x1000, True, 8),
+                 lambda: current_carve(0x1000, 64, True),
+                 lambda: refill_route(100, True, 7, 7, 9, 9, 100),
+                 lambda: Allocator(field40=400).allocate(True)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    assert shard_index(0b101101, 0x100 | 3) == 0b101
+
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
