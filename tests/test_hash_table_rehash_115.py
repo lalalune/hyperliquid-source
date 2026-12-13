@@ -187,6 +187,36 @@ def test_bad_hash_raises_before_detach_or_splice():
     assert chain(table.head) == [19, 10]
 
 
+def test_hash_code_read_once_and_snapshotted():
+    # The hash validated before the detach must be the hash bucketed
+    # after it. A node whose hash_code changes between reads was
+    # previously bucketed by the unvalidated second value (20 ->
+    # bucket 4 below instead of 19 -> bucket 3), and a non-integer
+    # second value crashed mid-loop with the chain already rewired.
+    class ChangingHashNode(Node):
+        @property
+        def hash_code(self):
+            self.reads += 1
+            return 19 if self.reads == 1 else 20
+
+        @hash_code.setter
+        def hash_code(self, value):
+            self.reads = 0
+
+    table, nodes = table_of([10, 0])
+    changing = ChangingHashNode(0)
+    changing.next = None
+    nodes[0].next = changing
+    nodes[1] = changing
+    rehash(table, 8)
+    assert changing.reads == 1
+    assert table.head is changing
+    assert changing.next is nodes[0]
+    assert table.buckets[3] is HEAD
+    assert table.buckets[2] is changing
+    assert table.buckets[4] is None
+
+
 def test_bool_count_and_hash_rejected_before_mutation():
     table, nodes = table_of([3])
     for bad_count in (True, 1.0, "8"):
