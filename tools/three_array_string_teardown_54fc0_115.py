@@ -27,6 +27,17 @@ is recorded as ``("elem", vector, index, size)`` or
 VECTORS = ("A", "B", "C")
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width, at its read site."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+
 def teardown(holder):
     """Simulate the routine and return the ordered list of frees."""
     frees = []
@@ -38,6 +49,10 @@ def teardown(holder):
             continue
         for index, (is_heap, capacity) in enumerate(elements):
             if is_heap:
-                frees.append(("elem", name, index, capacity + 1))
-        frees.append(("buffer", name, capacity_bytes))
+                # Short-string capacity is never read; the heap
+                # sized delete takes (capacity + 1) modulo 2**64.
+                size = (_qword("capacity", capacity) + 1) & MASK64
+                frees.append(("elem", name, index, size))
+        frees.append(("buffer", name,
+                      _qword("capacity_bytes", capacity_bytes)))
     return frees
