@@ -8,6 +8,7 @@ probe filter math, the flag rules, the driver outcomes and the
 sweep are modeled and tested here.
 """
 
+MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 MASK_CONST = 0x9E3779B97F4A7C13
 SEED = 0xBC9F1D34
@@ -21,7 +22,8 @@ def ror12(x):
 
 def probe_base(count, hash32):
     """(count * hash32) >> 32, the probe table base index."""
-    return (count * (hash32 & 0xFFFFFFFF)) >> 32
+    # 0x5f0da78/0x5f0da7a write edx and eax before the qword multiply.
+    return ((count & MASK32) * (hash32 & MASK32)) >> 32
 
 
 def probe_mask(prod):
@@ -38,14 +40,15 @@ def probe_passes(hash32, count, words, rounds):
     """
     if type(hash32) is not int:
         raise ValueError("hash32 must be an unsigned 32-bit integer")
-    hash32 &= 0xFFFFFFFF  # the hash is a dword read
+    hash32 &= MASK32  # the hash is a dword read
     if type(count) is not int or count < 0:
         raise ValueError("count must be a non-negative integer")
     if type(rounds) is not int or rounds < 0:
         raise ValueError("rounds must be a non-negative integer")
     base = probe_base(count, hash32)
     prod = (hash32 * MASK_CONST) & MASK64
-    n = rounds if rounds >= 1 else 1
+    # The load at 0x5f0db52 precedes the unsigned dword test at 0x5f0db56.
+    n = max(1, rounds & MASK32)
     for k in range(n):
         mask = probe_mask(prod)
         if words[base ^ k] & mask != mask:
