@@ -162,3 +162,25 @@ def test_fields_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool count accepted")
+
+
+def test_bool_phase2_count_refusal_is_side_effect_free():
+    items = [_item(0x9000, 3, 0x4000, [])]
+    items += [_item(0x4010 + i * 0x30, True,
+                    0x4000 + i * 0x30, []) for i in range(1, 8)]
+    record = _record(items, [], [None] * 8, [])
+    holder = empty_holder()
+    holder["records"] = [record]
+    holder["phase2_count"] = True
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool phase2_count accepted")
+    assert record["inline_count"] == 8
+    assert "heap_items_cleared" not in record
+    assert "ptrs_heap_cleared" not in record
+    holder["phase2_count"] = 0
+    events = teardown_holder(holder)
+    assert events.count(("delete", 0x9000, 4)) == 1

@@ -116,8 +116,52 @@ def _teardown_pointer_list(inline, heap, count, dtor, size, events):
     return 0  # count field cleared (when it was non-zero, as in the binary)
 
 
+def _validate_item(item):
+    ptr = _qword("ptr", item["ptr"])
+    addr = _qword("addr", item["addr"])
+    if ptr != (addr + 0x10) & MASK64:
+        _qword("field10", item["field10"])
+
+
+def _validate_pointer_list(inline, heap, count):
+    for ptr in _list_elements(inline, heap, count):
+        if ptr is not None:
+            _qword("ptr", ptr)
+
+
+def _validate_holder(holder):
+    """Validate every qword read the teardown will make, in
+    traversal order, before the first mutation. Unread arms
+    (inline field10, null pointers/scalar) stay unread."""
+    for record in holder["records"]:
+        items = _list_elements(record["inline_items"],
+                               record["heap_items"],
+                               record["inline_count"])
+        for item in items:
+            for slot in item["target_pairs"]:
+                _qword("slot", slot)
+        count = _qword("inline_count", record["inline_count"])
+        for i in range(count):
+            _validate_item(record["inline_items"][i])
+        for item in record["heap_items"]:
+            _validate_item(item)
+        _validate_pointer_list(record["ptrs_inline"],
+                               record["ptrs_heap"],
+                               record["ptr_count"])
+        _qword("ptr_count", record["ptr_count"])
+    _validate_pointer_list(holder["phase2_inline"],
+                           holder["phase2_heap"],
+                           holder["phase2_count"])
+    _validate_pointer_list(holder["phase3_inline"],
+                           holder["phase3_heap"],
+                           holder["phase3_count"])
+    if holder["tail_scalar"] is not None:
+        _qword("tail_scalar", holder["tail_scalar"])
+
+
 def teardown_holder(holder):
     """Run the whole routine on a holder dict; return the event list."""
+    _validate_holder(holder)
     events = []
     for record in holder["records"]:
         _teardown_record(record, events)
