@@ -58,6 +58,23 @@ def test_callee_receives_exact_arguments():
                      "ITEM", 0x1000 + 0x1118)]
 
 
+def test_callee_address_arguments_wrap_at_qword_width():
+    # The address arguments are lea results in qword registers:
+    # obj + 0x1040, [field10] + 0x40 and obj + 0x1118 wrap modulo
+    # 2**64 instead of reaching the callee as unbounded integers.
+    seen = []
+
+    def callee(a1, a2, a3, a4, a5):
+        seen.append((a1, a2, a3, a4, a5))
+        return 1
+
+    obj = _obj([(1, [{"field28": "ITEM"}])], [], 1,
+               addr=(1 << 64) - 0x1000,
+               field10_addr=(1 << 64) - 0x20, field8c0="F8C0")
+    assert m.group_sum(obj, callee) == 1
+    assert seen == [("F8C0", 0x40, 0x20, "ITEM", 0x118)]
+
+
 def test_zero_count_group_contributes_nothing():
     obj = _obj([(0, []), (1, [{"field28": "X"}])], [], 2)
     assert m.group_sum(obj, lambda *a: 5) == 5
