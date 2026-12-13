@@ -81,20 +81,26 @@ class ControlBlock:
     """A shared_ptr control block: use/weak counts."""
 
     def __init__(self, use_count=1, weak_count=1):
-        self.use_count = use_count
-        self.weak_count = weak_count
+        # Construction is a field write: both dword counts are
+        # exact-read here, not only on first bump/release.
+        self.use_count = _exact(use_count, "use count", 0xFFFFFFFF)
+        self.weak_count = _exact(weak_count, "weak count", 0xFFFFFFFF)
         self.destroyed = False
 
     def bump_use(self):
         # Plain addl when __libc_single_threaded, else lock addl;
         # the outcome is the same either way. The count is a dword:
         # validate before bumping.
-        self.use_count = (_exact(self.use_count, "use count",
-                                 0xFFFFFFFF) + 1) & 0xFFFFFFFF
+        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
+        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        self.weak_count = weak
+        self.use_count = (use + 1) & 0xFFFFFFFF
 
     def release(self):
-        self.use_count = (_exact(self.use_count, "use count",
-                                 0xFFFFFFFF) - 1) & 0xFFFFFFFF
+        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
+        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        self.weak_count = weak
+        self.use_count = (use - 1) & 0xFFFFFFFF
         if self.use_count == 0:
             self.destroyed = True
             return True
@@ -136,6 +142,10 @@ class OptionRecord:
         self.callbacks = CALLBACKS
 
     def pack(self):
+        # Re-read every dword field, so post-construction mutation
+        # to a bool/float spelling refuses here too.
+        _exact(self.offset, "offset", 0xFFFFFFFF)
+        _exact(self.flags, "flags", 0xFFFFFFFF)
         return ((_exact(self.verification, "verification", 0xFFFFFFFF)
                  << 32)
                 | _exact(self.type, "type", 0xFFFFFFFF))
@@ -261,5 +271,6 @@ def manager_op(op, rdi_holder, rsi=None):
     if op == 0:
         rdi_holder[0] = MANAGER_TYPEINFO
     elif op == 1:
-        rdi_holder[0] = rsi
+        # rsi is the qword being stored: exact-read before storing.
+        rdi_holder[0] = _exact(rsi, "stored pointer")
     return 0
