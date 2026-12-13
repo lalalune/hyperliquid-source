@@ -161,5 +161,39 @@ def main():
     print("%d model checks passed" % count)
 
 
+def test_fields_read_at_qword_width():
+    # Wide begin/capacity spellings wrap; a begin reading as
+    # zero returns without reading the capacity end.
+    assert release_storage({0x00: (1 << 64) + 0x1000,
+                            0x10: (1 << 64) + 0x1400}) == (0x1000, 0x400)
+    assert release_storage({0x00: 1 << 64, 0x10: True}) is None
+    obj = {0x00: 1 << 64, 0x190: (1 << 64) + 0x2000,
+           0x198: 0x2800}
+    clear_container(obj)
+    assert obj[0x00] == 1 << 64  # reads as zero: no store
+    assert obj[0x198] == 0x2000
+    obj = {0x00: 0, 0x190: 0x2000, 0x198: (1 << 64) + 0x2000}
+    clear_container(obj)
+    assert obj[0x198] == (1 << 64) + 0x2000  # equal at qword width
+
+
+def test_clear_container_refusal_is_side_effect_free():
+    for bad in ({0x00: 0x5000, 0x190: True, 0x198: 0x2800},
+                {0x00: 0x5000, 0x190: 0x2000, 0x198: "x"},
+                {0x00: True, 0x190: 0x2000, 0x198: 0x2800}):
+        obj = dict(bad)
+        try:
+            clear_container(obj)
+            raise AssertionError("malformed clear did not raise")
+        except ValueError:
+            pass
+        assert obj == bad
+    obj = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    clear_container(obj)
+    assert obj == {0x00: 0, 0x190: 0x2000, 0x198: 0x2000}
+
+
 if __name__ == "__main__":
     main()
+    test_fields_read_at_qword_width()
+    test_clear_container_refusal_is_side_effect_free()
