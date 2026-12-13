@@ -1,0 +1,1140 @@
+{
+  "baseline_sha256": "c691f8d989076af30b8b2fb8dcf4037eee01a3fce31d5dfc0eb1de0b3597362b",
+  "census_sha256": "af56dd62f2003662a126b555f2cd4a7e2d96fdf715f3d3552f09c1de4f6d903f",
+  "lock": "686293e8b0f462122ffcc2a4ea90d6411f7555b7bda1874997776ee1847afc75",
+  "plan_sha256": "f4df9d95ccfc8ebcab467e295e90ff2c4ec176a2fc264e102ef36620e2b1be99",
+  "previous_sha256": "ddbf88a90adb9fcfde3b46a03751a09499a9d70360357f545fa9f707bac61769",
+  "reader_sources": {
+    "140": "20068b6e96dc6c9bd23e01df8827e6c7e1f2fddd43c21810382803c136b99373",
+    "154": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
+  },
+  "records": [
+    {
+      "after_raw_equal_bytes": 611,
+      "before_raw_equal_bytes": 565,
+      "census_id": "node115-w20-serde-json-b-159c0f0",
+      "control_mismatches": 12,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 577,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 6,
+          "destination": 22662112,
+          "kind": 4,
+          "name": "_ZN10serde_json3ser27format_escaped_str_contents17h6b8c6c2309d0e63bE",
+          "offset": 106,
+          "role": "branch",
+          "support": [
+            22658918,
+            22660049
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 260,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 311,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 4622744,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 342,
+          "role": "address",
+          "support": [
+            22659061,
+            22660141
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 9,
+          "destination": 104858000,
+          "kind": 2,
+          "name": "ser.rs:641:42",
+          "offset": 349,
+          "role": "address",
+          "support": [
+            22659068,
+            22660148
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 360,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 393,
+          "role": "branch",
+          "support": [
+            22659282,
+            22660194
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 432,
+          "role": "branch",
+          "support": [
+            22659282,
+            22660194
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 471,
+          "role": "branch",
+          "support": [
+            22659282,
+            22660194
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 522,
+          "role": "branch",
+          "support": [
+            22659282,
+            22660194
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 564,
+          "role": "branch",
+          "support": [
+            22659282,
+            22660194
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 598,
+          "role": "branch",
+          "support": [
+            22659282,
+            22660194
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-a-159c0f0",
+      "length": 611,
+      "linked_sha256": "eb34ddeaf2402f8b8f0af637a63c01eebd7f0f0173e3518b41efcb908f4e86e2",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 0,
+      "sha256": "eb34ddeaf2402f8b8f0af637a63c01eebd7f0f0173e3518b41efcb908f4e86e2",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hfa34c1bc0c1bcaf3E",
+      "target_body_sha256": "eb34ddeaf2402f8b8f0af637a63c01eebd7f0f0173e3518b41efcb908f4e86e2",
+      "unlinked_sha256": "17c4d19f14c4b4b0488cad09912de40dcdbfeb402d594b37abe7313dc7781357"
+    },
+    {
+      "after_raw_equal_bytes": 621,
+      "before_raw_equal_bytes": 575,
+      "census_id": "node115-w20-serde-json-b-159c4f0",
+      "control_mismatches": 13,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 587,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 6,
+          "destination": 22662112,
+          "kind": 4,
+          "name": "_ZN10serde_json3ser27format_escaped_str_contents17h6b8c6c2309d0e63bE",
+          "offset": 106,
+          "role": "branch",
+          "support": [
+            22660049,
+            22661398
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 270,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 321,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 4622744,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 352,
+          "role": "address",
+          "support": [
+            22660141,
+            22661490
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 9,
+          "destination": 104858000,
+          "kind": 2,
+          "name": "ser.rs:641:42",
+          "offset": 359,
+          "role": "address",
+          "support": [
+            22660148,
+            22661497
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 370,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 403,
+          "role": "branch",
+          "support": [
+            22660311,
+            22661543
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 442,
+          "role": "branch",
+          "support": [
+            22660311,
+            22661543
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 481,
+          "role": "branch",
+          "support": [
+            22660311,
+            22661543
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 520,
+          "role": "branch",
+          "support": [
+            22660311,
+            22661543
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 565,
+          "role": "branch",
+          "support": [
+            22660311,
+            22661543
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 21802064,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 608,
+          "role": "branch",
+          "support": [
+            22660311,
+            22661543
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-a-159c4f0",
+      "length": 621,
+      "linked_sha256": "509f0bfef60d3a6d06ceb3deeac6f853b175fb9f0be13abdea69cda9b29dda00",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 611,
+      "sha256": "509f0bfef60d3a6d06ceb3deeac6f853b175fb9f0be13abdea69cda9b29dda00",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hf167574e3fc4ff74E",
+      "target_body_sha256": "509f0bfef60d3a6d06ceb3deeac6f853b175fb9f0be13abdea69cda9b29dda00",
+      "unlinked_sha256": "b755e7f519126017482e4114d90df65d16bfc599296cf4de9db48c83d9d24d4f"
+    },
+    {
+      "after_raw_equal_bytes": 400,
+      "before_raw_equal_bytes": 365,
+      "census_id": "node115-w20-serde-json-b-259b670",
+      "control_mismatches": 9,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 377,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 4,
+          "destination": 39876544,
+          "kind": 4,
+          "name": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h9b3d5bac3912e8bdE",
+          "offset": 20,
+          "role": "branch",
+          "support": [
+            39433231,
+            39434623
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 182,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 233,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 6234471,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 268,
+          "role": "address",
+          "support": [
+            39433504,
+            39434905
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 5,
+          "destination": 105069488,
+          "kind": 2,
+          "name": "ser.rs:664:42",
+          "offset": 275,
+          "role": "address",
+          "support": [
+            39433511,
+            39434912
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 286,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 315,
+          "role": "branch",
+          "support": [
+            39433548,
+            39434949
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 353,
+          "role": "branch",
+          "support": [
+            39433548,
+            39434949
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 387,
+          "role": "branch",
+          "support": [
+            39433548,
+            39434949
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-a-259b670",
+      "length": 400,
+      "linked_sha256": "50379acb10df9871342f54269ddd5550ff3315daeb5426c7590608a01705744a",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 1232,
+      "sha256": "50379acb10df9871342f54269ddd5550ff3315daeb5426c7590608a01705744a",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hcc6c447e99df8f86E",
+      "target_body_sha256": "50379acb10df9871342f54269ddd5550ff3315daeb5426c7590608a01705744a",
+      "unlinked_sha256": "444a06bcc2f6ae706d1864b6549a304a3bdb1512d6a25bf1c197e10a76602e5c"
+    },
+    {
+      "after_raw_equal_bytes": 390,
+      "before_raw_equal_bytes": 355,
+      "census_id": "node115-w20-serde-json-b-25a16e0",
+      "control_mismatches": 9,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 367,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 4,
+          "destination": 39876544,
+          "kind": 4,
+          "name": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h9b3d5bac3912e8bdE",
+          "offset": 20,
+          "role": "branch",
+          "support": [
+            39457809,
+            39458943
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 172,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 223,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 6234471,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 258,
+          "role": "address",
+          "support": [
+            39458009,
+            39459237
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 5,
+          "destination": 105069488,
+          "kind": 2,
+          "name": "ser.rs:664:42",
+          "offset": 265,
+          "role": "address",
+          "support": [
+            39458016,
+            39459244
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 276,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 305,
+          "role": "branch",
+          "support": [
+            39458126,
+            39459281
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 343,
+          "role": "branch",
+          "support": [
+            39458126,
+            39459281
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 36823120,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 377,
+          "role": "branch",
+          "support": [
+            39458126,
+            39459281
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-a-25a16e0",
+      "length": 390,
+      "linked_sha256": "f44706546376834ee80c5b7e39d285180a6cb3710a83ee6b693fe67dd6e04baa",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 1632,
+      "sha256": "f44706546376834ee80c5b7e39d285180a6cb3710a83ee6b693fe67dd6e04baa",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hfc9c66a792047b42E",
+      "target_body_sha256": "f44706546376834ee80c5b7e39d285180a6cb3710a83ee6b693fe67dd6e04baa",
+      "unlinked_sha256": "cc9e070ffa4c19a51099bead8424b1eb858a3ea695729f570af2b09ddd54e03c"
+    },
+    {
+      "after_raw_equal_bytes": 390,
+      "before_raw_equal_bytes": 355,
+      "census_id": "node115-w20-serde-json-b-4643ed0",
+      "control_mismatches": 9,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 367,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 4,
+          "destination": 74529696,
+          "kind": 4,
+          "name": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h9b3d5bac3912e8bdE",
+          "offset": 20,
+          "role": "branch",
+          "support": [
+            73678207,
+            73678959
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 172,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 223,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 8239334,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 258,
+          "role": "address",
+          "support": [
+            73678478,
+            73679235
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 5,
+          "destination": 105462480,
+          "kind": 2,
+          "name": "ser.rs:664:42",
+          "offset": 265,
+          "role": "address",
+          "support": [
+            73678485,
+            73679242
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 276,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 305,
+          "role": "branch",
+          "support": [
+            73678522,
+            73679279
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 343,
+          "role": "branch",
+          "support": [
+            73678522,
+            73679279
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 377,
+          "role": "branch",
+          "support": [
+            73678522,
+            73679279
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-b-4643ed0",
+      "length": 390,
+      "linked_sha256": "065c922154bc8f5e8ca286d0476c2fae6209a29d9bc1c5db6392e584f05775a9",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 2022,
+      "sha256": "065c922154bc8f5e8ca286d0476c2fae6209a29d9bc1c5db6392e584f05775a9",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hfc9c66a792047b42E",
+      "target_body_sha256": "065c922154bc8f5e8ca286d0476c2fae6209a29d9bc1c5db6392e584f05775a9",
+      "unlinked_sha256": "cc9e070ffa4c19a51099bead8424b1eb858a3ea695729f570af2b09ddd54e03c"
+    },
+    {
+      "after_raw_equal_bytes": 400,
+      "before_raw_equal_bytes": 365,
+      "census_id": "node115-w20-serde-json-b-46676a0",
+      "control_mismatches": 9,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 377,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 4,
+          "destination": 74529696,
+          "kind": 4,
+          "name": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h9b3d5bac3912e8bdE",
+          "offset": 20,
+          "role": "branch",
+          "support": [
+            73820420,
+            73824559
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 182,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 233,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 8239334,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 268,
+          "role": "address",
+          "support": [
+            73822743,
+            73824658
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 5,
+          "destination": 105462480,
+          "kind": 2,
+          "name": "ser.rs:664:42",
+          "offset": 275,
+          "role": "address",
+          "support": [
+            73822750,
+            73824665
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 286,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 315,
+          "role": "branch",
+          "support": [
+            73822892,
+            73824702
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 353,
+          "role": "branch",
+          "support": [
+            73822892,
+            73824702
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 71031056,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 387,
+          "role": "branch",
+          "support": [
+            73822892,
+            73824702
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-b-46676a0",
+      "length": 400,
+      "linked_sha256": "4b054114678dec35f63a5f4fd76efdc1832b788897259cd90e8f0fa5df5dccb6",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 2412,
+      "sha256": "4b054114678dec35f63a5f4fd76efdc1832b788897259cd90e8f0fa5df5dccb6",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hcc6c447e99df8f86E",
+      "target_body_sha256": "4b054114678dec35f63a5f4fd76efdc1832b788897259cd90e8f0fa5df5dccb6",
+      "unlinked_sha256": "444a06bcc2f6ae706d1864b6549a304a3bdb1512d6a25bf1c197e10a76602e5c"
+    },
+    {
+      "after_raw_equal_bytes": 400,
+      "before_raw_equal_bytes": 368,
+      "census_id": "node115-w20-serde-json-b-507a7b0",
+      "control_mismatches": 10,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 380,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 4,
+          "destination": 84988464,
+          "kind": 4,
+          "name": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h9b3d5bac3912e8bdE",
+          "offset": 20,
+          "role": "branch",
+          "support": [
+            84387423,
+            84388177
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 182,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 233,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 9552465,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 268,
+          "role": "address",
+          "support": [
+            84387694,
+            84388313
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 5,
+          "destination": 105520824,
+          "kind": 2,
+          "name": "ser.rs:664:42",
+          "offset": 275,
+          "role": "address",
+          "support": [
+            84387701,
+            84388320
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 286,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 315,
+          "role": "branch",
+          "support": [
+            84387738,
+            84388357
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 353,
+          "role": "branch",
+          "support": [
+            84387738,
+            84388357
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 387,
+          "role": "branch",
+          "support": [
+            84387738,
+            84388357
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-b-507a7b0",
+      "length": 400,
+      "linked_sha256": "cff670dfb6226f6433b6607cb894b11763768091eb80df958d27a607131b5a61",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 2812,
+      "sha256": "cff670dfb6226f6433b6607cb894b11763768091eb80df958d27a607131b5a61",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hcc6c447e99df8f86E",
+      "target_body_sha256": "cff670dfb6226f6433b6607cb894b11763768091eb80df958d27a607131b5a61",
+      "unlinked_sha256": "444a06bcc2f6ae706d1864b6549a304a3bdb1512d6a25bf1c197e10a76602e5c"
+    },
+    {
+      "after_raw_equal_bytes": 390,
+      "before_raw_equal_bytes": 358,
+      "census_id": "node115-w20-serde-json-b-509f0d0",
+      "control_mismatches": 9,
+      "dependency": "vendored-crates",
+      "direct_raw_equal_bytes": 370,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 4,
+          "destination": 84988464,
+          "kind": 4,
+          "name": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h9b3d5bac3912e8bdE",
+          "offset": 20,
+          "role": "branch",
+          "support": [
+            84537215,
+            84537972
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105780176,
+          "kind": 9,
+          "name": "_ZN45_$LT$f64$u20$as$u20$zmij..private..Sealed$GT$20write_to_zmij_buffer17h8df1555aeddb7c1eE",
+          "offset": 172,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772296,
+          "kind": 9,
+          "name": "memcpy",
+          "offset": 223,
+          "role": "import"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 151,
+          "destination": 9552465,
+          "kind": 2,
+          "name": "unreachable ca6da24e22ccd442e9c0d1c946cd3b635ae3288168137ecfc24b6da9ca78c560",
+          "offset": 258,
+          "role": "address",
+          "support": [
+            84537488,
+            84538773
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 5,
+          "destination": 105520824,
+          "kind": 2,
+          "name": "ser.rs:664:42",
+          "offset": 265,
+          "role": "address",
+          "support": [
+            84537495,
+            84538780
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772848,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "offset": 276,
+          "role": "got"
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 305,
+          "role": "branch",
+          "support": [
+            84537532,
+            84538352
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 343,
+          "role": "branch",
+          "support": [
+            84537532,
+            84538352
+          ]
+        },
+        {
+          "addend": -4,
+          "basis": "flanking",
+          "choices": 35,
+          "destination": 93731344,
+          "kind": 4,
+          "name": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h4157866f2d26099dE",
+          "offset": 377,
+          "role": "branch",
+          "support": [
+            84537532,
+            84538352
+          ]
+        }
+      ],
+      "id": "node115-w20-serde-json-b-509f0d0",
+      "length": 390,
+      "linked_sha256": "6a54a5a9f5e48c285fcefeca92c583ef9cdfb42de9232786db3d7a018c32ed01",
+      "member": "hl_node115_sjb_bin-f175d8a44df06531.hl_node115_sjb_bin.40e144e80a959bc3-cgu.02.rcgu.o",
+      "offset": 3212,
+      "sha256": "6a54a5a9f5e48c285fcefeca92c583ef9cdfb42de9232786db3d7a018c32ed01",
+      "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17hfc9c66a792047b42E",
+      "target_body_sha256": "6a54a5a9f5e48c285fcefeca92c583ef9cdfb42de9232786db3d7a018c32ed01",
+      "unlinked_sha256": "cc9e070ffa4c19a51099bead8424b1eb858a3ea695729f570af2b09ddd54e03c"
+    }
+  ],
+  "releases_sha256": "8d53df17a12ef7b9d4b9e7f5c1fb6c110045a4eee042feece970e244511c82b6",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "writer_sha256": "0e59c1b149e8d8929ec70874ec09db0b29df3ead10898edc39b63396fd642669"
+}
