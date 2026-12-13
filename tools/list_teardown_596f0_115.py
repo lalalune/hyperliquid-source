@@ -28,29 +28,34 @@ NODE_SIZE = 0x18
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def list_teardown(holder):
     """holder: {"nodes": int (chain length),
     "count": int (buffer element count),
     "buffer_inline": bool (begin == holder+0x30)}.
     Returns the ordered op list."""
     nodes = holder["nodes"]
-    count = holder["count"]
-    # The chain length is a count of walked nodes and the buffer count is
-    # the qword at holder+0x08; neither can be negative, fractional or
-    # wider than a qword. Reject those instead of emitting negative or
-    # fractional memset/free sizes the binary cannot produce.
-    for name, value in (("nodes", nodes), ("count", count)):
-        if not isinstance(value, int) or isinstance(value, bool) \
-                or not 0 <= value <= MASK64:
-            raise ValueError("%s must be an unsigned 64-bit integer" % name)
+    # The chain length is a count of walked nodes: it cannot be negative,
+    # fractional or wider than a qword.
+    if not isinstance(nodes, int) or isinstance(nodes, bool) \
+            or not 0 <= nodes <= MASK64:
+        raise ValueError("nodes must be an unsigned 64-bit integer")
     buffer_inline = holder["buffer_inline"]
     if not isinstance(buffer_inline, bool):
         raise ValueError("buffer_inline must be a bool")
-    # count * 8 is computed in a 64-bit register, so it wraps mod 2**64.
-    size = (count * 8) & MASK64
     ops = []
     for _ in range(nodes):
         ops.append(("free_node", NODE_SIZE))
+    # The buffer count is the qword at holder+0x08, read in the buffer
+    # phase at native width; count * 8 wraps mod 2**64.
+    size = (_qword("count", holder["count"]) * 8) & MASK64
     ops.append(("memset_buffer", size))
     ops.append(("clear_list_slots",))
     if not buffer_inline:
