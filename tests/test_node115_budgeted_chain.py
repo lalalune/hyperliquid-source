@@ -82,13 +82,13 @@ class BudgetedChainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.model(nodes, 10, True)
 
-            class SubInt(int):
-                pass
+        class SubInt(int):
+            pass
 
-            with self.assertRaises(ValueError):
-                m.model(nodes, 10, SubInt(2))
-            with self.assertRaises(ValueError):
-                m.model({10: (SubInt(1), 20), 20: (1, 20)}, 10, 5)
+        with self.assertRaises(ValueError):
+            m.model(nodes, 10, SubInt(2))
+        with self.assertRaises(ValueError):
+            m.model({10: (SubInt(1), 20), 20: (1, 20)}, 10, 5)
 
     def test_readme_counts_match_json(self):
         r = self.record
