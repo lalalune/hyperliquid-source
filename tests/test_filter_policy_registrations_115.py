@@ -204,5 +204,31 @@ class TestManagerTemplate(unittest.TestCase):
             manager_op(0x612D2A0, 9)
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_exact_reads(self):
+        for make in (lambda: split_name(b"bloomfilter:10"),
+                     lambda: parse_double("nan"),
+                     lambda: parse_double("inf"),
+                     lambda: parse_double("1_0"),
+                     lambda: parse_double(" 10"),
+                     lambda: parse_double("1e999"),
+                     lambda: parse_int("1_0"),
+                     lambda: parse_int("٣"),
+                     lambda: manager_op(True, 0),
+                     lambda: manager_op(0x612D2A0, True),
+                     lambda: manager_op(0x612D2A0, 1.0),
+                     lambda: manager_op(0x1234, 0),
+                     lambda: create("bloomfilter:10", slot=[]),
+                     lambda: create(b"bloomfilter:10")):
+            with self.assertRaises(ValueError):
+                make()
+        # Signed-dword wrap and a refused create leave slot untouched.
+        self.assertEqual(parse_int("4294967297"), 1)
+        slot = {"policy": "old"}
+        with self.assertRaises(ValueError):
+            create("bloomfilter:nan", slot=slot)
+        self.assertEqual(slot, {"policy": "old"})
+
+
 if __name__ == "__main__":
     unittest.main()
