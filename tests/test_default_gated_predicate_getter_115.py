@@ -117,6 +117,19 @@ def test_missing_field30_on_override_arm_raises():
         raise AssertionError("expected KeyError for a missing field30")
 
 
+def test_default_slot_compared_by_value_not_identity():
+    # A rebuilt string equal to DEFAULT_SLOT is the same default
+    # slot the binary compares by address value, even though it
+    # is not the imported constant object. The default arm also
+    # needs no field30.
+    rebuilt = "".join(["default-", "0x5d89610"])
+    assert rebuilt == DEFAULT_SLOT
+    out = [None]
+    outer = {"field788": {"field950": {"slot": rebuilt}}}
+    assert predicate_getter(outer, out) == 1
+    assert out[0] == 0
+
+
 def test_packet_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
