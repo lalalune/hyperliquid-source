@@ -49,6 +49,8 @@ def dispose_string(string):
     string: {"inline": bool, "capacity": int}. Short form (the
     pointer equals its own capacity slot) frees nothing.
     """
+    if type(string["inline"]) is not bool:
+        raise ValueError("inline must be a bool")
     if string["inline"]:
         return None
     return (_qword("capacity", string["capacity"]) + 1) & MASK64
@@ -80,6 +82,8 @@ def destroy_holder(nodes, begin, count):
     freed). count: the element count at holder+0x08.
     """
     count = _qword("count", count)
+    if begin not in (None, "inline", "heap"):
+        raise ValueError("invalid buffer representation")
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     ops = []
