@@ -141,6 +141,12 @@ def test_native_width_exactness():
     # Wide crc/len spellings wrap at dword/qword width.
     assert m.extend((1 << 32) + 7, b"abc") == m.extend(7, b"abc")
     assert m.combine(7, 9, (1 << 64) + 3) == m.combine(7, 9, 3)
+    # Negative len2 wraps at qword width; both combine models
+    # agree on it (and on the widest qword length).
+    assert m.combine(7, 9, -1) == m.combine_translit(7, 9, -1)
+    assert m.combine(7, 9, -1) == m.combine(7, 9, (1 << 64) - 1)
+    assert m.advance_raw_fast(7, 1 << 70) == \
+        m.advance_raw_fast(m.advance_raw_fast(7, 1 << 69), 1 << 69)
 
 
 def test_bodies_match_census():

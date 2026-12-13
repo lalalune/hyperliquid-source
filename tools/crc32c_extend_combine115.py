@@ -161,9 +161,16 @@ def advance_raw_fast(state, n_bits):
     """
     state = _dword(state, "crc state")
     n_bits = _count(n_bits, "bit count")
-    ops = _advance_operators()
+    ops = list(_advance_operators())
     k = 0
     while n_bits:
+        # Extend the operator powers past 2^63 bits on demand, so
+        # a wrapped qword len2 (8*len2 up to 2^67 bits) advances
+        # exactly as the transliteration's table walk does.
+        while k >= len(ops):
+            prev = ops[-1]
+            ops.append(tuple(_apply_operator(prev, image)
+                             for image in prev))
         if n_bits & 1:
             state = _apply_operator(ops[k], state)
         n_bits >>= 1
@@ -311,6 +318,9 @@ def combine(crc1, crc2, len2):
     """
     crc1 = _dword(crc1, "crc1")
     crc2 = _dword(crc2, "crc2")
+    # len2 is a size_t: a negative spelling wraps to the qword
+    # length, and the bit advance is the exact 8*len2 (not
+    # masked), agreeing with combine_translit on every spelling.
     len2 = _exact(len2, "len2")
     return (crc2 ^ advance_raw_fast(crc1, 8 * len2)) & MASK32
 
