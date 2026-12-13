@@ -335,3 +335,62 @@ fn free_bid_still_checks_token_and_consumes_slot() {
         SpotBalance::default()
     );
 }
+
+#[test]
+fn both_transfer_wrappers_match_interpreted_checks_and_balance_inputs() {
+    let cases = include_str!(
+        "../../../research/work-items/RE-010-node115-dispatch-integration/transfers.tsv"
+    );
+    for row in cases.lines() {
+        let fields: Vec<_> = row.split('\t').collect();
+        let value = |n: usize| fields[n].parse::<u64>().unwrap();
+        let (kind, class, flags) = (value(0), value(1) as u8, value(2));
+        let mut f = Fixture::default();
+        f.ctx.flag_7b8 = flags & 1 != 0;
+        f.ctx.flag_7b9 = flags & 2 != 0;
+        f.selector.sends_disabled = flags & 4 != 0;
+        f.ctx
+            .transfer_classes
+            .extend([(USER, class), (CHILD, class)]);
+        if matches!(kind, 1 | 3 | 4) {
+            f.rows.push(AliasRow {
+                hash: 0,
+                key: if kind == 3 { EFFECTIVE } else { CHILD },
+                target: if kind == 4 { EFFECTIVE } else { USER },
+            });
+        }
+        let text = match kind {
+            0 => "2.5",
+            5 => "2.5 subaccount:1111111111111111111111111111111111111111",
+            _ => "2.5 subaccount:abababababababababababababababababababab",
+        };
+        let mut raw = action(if kind < 6 { 51 } else { 59 });
+        let direction = (flags >> 3) as u8;
+        if kind < 6 {
+            word(&mut raw, 0x18, text.len() as u64);
+            raw[0x48] = direction;
+        } else {
+            word(&mut raw, 8, [0, LIMIT - 1, LIMIT][kind as usize - 6]);
+            raw[0x10] = direction;
+        }
+        let result = match value(3) {
+            0 => {
+                let account = std::array::from_fn(|i| {
+                    u8::from_str_radix(&fields[4][2 * i..2 * i + 2], 16).unwrap()
+                });
+                Ok(HandlerResult::Forwarded(HandlerArgs::UsdClassTransfer {
+                    account,
+                    amount: value(5),
+                    direction: value(6) as u8,
+                }))
+            }
+            0xeb => Err(SubAccountNotRegistered {
+                caller: USER,
+                account: if kind == 5 { USER } else { CHILD },
+            }),
+            0x154 => Err(Overflow(LIMIT)),
+            code => Err(Rejected(code as u16)),
+        };
+        assert_eq!(f.run(&raw, &[(8, text.as_bytes())]), result, "{row}");
+    }
+}
