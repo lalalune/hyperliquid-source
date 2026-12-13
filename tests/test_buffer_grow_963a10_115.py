@@ -290,6 +290,17 @@ class TestNativeWidthExactness(unittest.TestCase):
             grow(buf, 4, 1, 1, 1, lambda *a: (0, 0x5000, "unread")), 8)
         self.assertEqual(buf.data_ptr, 0x5000)
 
+    def test_grow_validates_all_qwords_before_capacity(self):
+        # A bool alignment plus a zero element size refuses as
+        # non-exact, not as the capacity GrowthFailure, and the
+        # descriptor is unchanged.
+        buf = Buffer(4, 0x1000)
+        with self.assertRaises(ValueError):
+            grow(buf, 0, 1, True, 0, ok_allocator())
+        self.assertEqual((buf.capacity, buf.data_ptr), (4, 0x1000))
+        with self.assertRaises(ValueError):
+            grow(Buffer(4, True), 0, 1, 8, 0, ok_allocator())
+
 
 if __name__ == "__main__":
     unittest.main()

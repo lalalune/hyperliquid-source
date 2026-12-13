@@ -151,14 +151,19 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     and r9 element width. The descriptor only changes on success.
     Legacy fixed-width test callbacks may omit the last parameter.
     """
-    cap = new_capacity(buf.capacity, length, additional, elem_size)
+    # Read every qword up front, before new_capacity can fail on
+    # e.g. a zero element size: which refusal fires must not depend
+    # on which other argument is also malformed.
+    capacity = _exact(buf.capacity, "capacity")
+    data_ptr = _exact(buf.data_ptr, "data pointer")
+    length = _exact(length, "length")
+    additional = _exact(additional, "additional")
+    forwarded = _exact(forwarded, "alignment")
+    elem_size = _exact(elem_size, "element size")
+    cap = new_capacity(capacity, length, additional, elem_size)
     # The callee takes six arguments: forwarded rcx becomes its
-    # r8 alignment and this routine's r8 element size its r9
-    # element width; both are qwords at the call.
-    args = (_exact(buf.capacity, "capacity"),
-            _exact(buf.data_ptr, "data pointer"), cap,
-            _exact(forwarded, "alignment"),
-            _exact(elem_size, "element size"))
+    # r8 alignment and this routine's r8 element width.
+    args = (capacity, data_ptr, cap, forwarded, elem_size)
     # The original reserve evidence supplies four-argument callbacks.
     # Select their shape before calling so a callback error cannot cause
     # a second allocation attempt.
