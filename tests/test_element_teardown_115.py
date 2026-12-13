@@ -151,5 +151,37 @@ def main():
     print("%d checks passed" % CHECKS[0])
 
 
+
+def test_unread_arms_and_qword_width():
+    # Inline string: capacity slot is buffer bytes, unread.
+    check(destroy_string(string(0x1000, True, 0x1000)) is None,
+          "inline cap unread")
+    check(destroy_string(string((1 << 64) + 0x2000, -1, 0x1000))
+          == (0x2000, 0), "heap cap qword")
+    check(destroy_plain_vector({"begin": 1 << 64, "cap": True}) is None,
+          "null begin cap unread")
+    deletes, _ = destroy_loop_vector(
+        {"begin": 1 << 64, "end": 0, "cap": True, "elements": []},
+        0x58, ())
+    check(deletes == [], "empty loop cap unread")
+    deletes, calls = destroy_list({"head": (1 << 64) + 0x5000, "nodes": {
+        (1 << 64) + 0x5000: {"next": 0, "field18": (1 << 64) + 7}}})
+    check(deletes == [(0x5000, 0x30)] and calls == [7],
+          "list addresses/field18 qwords")
+    try:
+        destroy_list({"head": 0x5000, "nodes": {
+            0x5000: {"next": 0, "field18": 1},
+            (1 << 64) + 0x5000: {"next": 0, "field18": 2}}})
+        raise AssertionError("masked node collision did not raise")
+    except ValueError:
+        pass
+    try:
+        destroy_string(string(True, 1, 0x1000))
+        raise AssertionError("bool ptr did not raise")
+    except ValueError:
+        pass
+
+
 if __name__ == "__main__":
     main()
+    test_unread_arms_and_qword_width()
