@@ -54,6 +54,7 @@ exposes no such value.
 """
 
 MASK32 = (1 << 32) - 1
+MASK64 = (1 << 64) - 1
 SENTINEL = 0x100000001
 
 
@@ -155,7 +156,10 @@ def release_table(table, single_threaded):
 
 def free_size(header_count):
     """Sized delete[] bytes for a released table (header base)."""
-    return 16 * header_count + 8
+    if not isinstance(header_count, int) or isinstance(header_count, bool):
+        raise ValueError("header_count is not a qword: %r"
+                         % (header_count,))
+    return (16 * (header_count & MASK64) + 8) & MASK64
 
 
 def replace(obj, hw, single_threaded=False):
