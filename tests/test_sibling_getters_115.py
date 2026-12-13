@@ -134,6 +134,14 @@ def test_pointers_and_fields_at_qword_width():
     total = list_sum(header, nodes,
                      lambda payload: seen.append(payload) or 7)
     assert total == 7 and seen == [0x5000]
+    # Wide-zero payload is the null payload pointer: the
+    # callback sees None, exactly like a None payload.
+    for payload in (1 << 64, None):
+        seen = []
+        nodes = {0x1000: {"payload": payload, "next": HEADER}}
+        total = list_sum(header, nodes,
+                         lambda p: seen.append(p) or 7)
+        assert total == 7 and seen == [None]
     for make in (lambda: field_load({"field_0x18": True}),
                  lambda: getter_field(True, {"field_0x18": 1}),
                  lambda: getter_list_sum(

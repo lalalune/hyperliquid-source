@@ -66,12 +66,7 @@ def list_sum(header, nodes, per_element):
         if node is None or steps > len(nodes):
             raise ValueError("list walk never reaches its header")
         entry = nodes[node]
-        payload = entry["payload"]
-        if type(payload) is int:
-            payload &= MASK64
-        elif isinstance(payload, bool):
-            raise ValueError("payload is not a pointer value: %r"
-                             % (payload,))
+        payload = _ptr(entry["payload"], "payload")
         total = (total + _exact_qword(per_element(payload),
                                       "per-element result")) & MASK64
         node = _ptr(entry["next"], "next")
