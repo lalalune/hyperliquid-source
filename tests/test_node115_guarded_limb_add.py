@@ -75,6 +75,12 @@ class GuardedLimbAddTests(unittest.TestCase):
         self.assertEqual(bind.model(2, -1, 0), (1, mask, 0))
         with self.assertRaises(ValueError):
             bind.model(2, True, 0)
+        # Upper is unread on the guard arm: malformed upper is
+        # inert there, but still refused on the add arm.
+        self.assertEqual(bind.model(1, 5, True), (1, 5, 44))
+        self.assertEqual(bind.model(0, 5, "x"), (0, 5, 44))
+        with self.assertRaises(ValueError):
+            bind.model(2, 5, True)
 
     def test_wrong_digest_and_window_corruption(self):
         off = self.record['window']['file_offset']
