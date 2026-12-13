@@ -246,6 +246,29 @@ def main():
               set(got_destroyed) <= old_labels)
         check("fuzz %d: count" % trial, old.count == new.count)
 
+    # Native-width exactness: bool/float tag/count and non-text
+    # strings refuse; a refused assign leaves dst untouched.
+    for make in (lambda: Node("x", tag=True),
+                 lambda: Node("x", stra=b"bytes"),
+                 lambda: Container(count=1.0)):
+        try:
+            make()
+        except ValueError:
+            check("non-exact node/container refused", True)
+        else:
+            check("non-exact node/container refused", False)
+    dst = Container(root=Node("old"), count=1)
+    src = Container(root=Node("new"), count=1)
+    src.count = True
+    try:
+        assign(dst, src, [])
+    except ValueError:
+        check("bool count assign refused, dst untouched",
+              dst.root.label == "old" and dst.count == 1)
+    else:
+        check("bool count assign refused", False)
+    check("wide tag wraps", Node("x", tag=(1 << 64) + 3).tag == 3)
+
     failed = [name for name, ok in _checks if not ok]
     print("%d checks pass" % (len(_checks) - len(failed)))
     if failed:
