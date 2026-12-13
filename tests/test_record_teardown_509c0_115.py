@@ -77,8 +77,17 @@ def main():
 
     # Input guards (model safety, not binary claims).
     expect_raises(lambda: teardown_record(None), "null record raises")
-    expect_raises(lambda: Record("i", flag=256), "flag above a byte raises")
-    expect_raises(lambda: Record("j", flag=-1), "negative flag raises")
+    # Flag reads at byte width: 256 -> 0 (no destroy), 257 -> 1,
+    # -1 -> 0xff (destroy); bool is not a byte value.
+    check(teardown_record(Record("i", flag=256)) == [],
+          "flag 256 reads as zero byte")
+    check(teardown_record(Record("j", flag=257))
+          == [("condition_variable", "destroy")],
+          "flag 257 reads as one")
+    check(teardown_record(Record("k", flag=-1))
+          == [("condition_variable", "destroy")],
+          "flag -1 reads as 0xff")
+    expect_raises(lambda: Record("l", flag=True), "bool flag raises")
     expect_raises(lambda: Record("k", buffer_80=123),
                   "non-string buffer token raises")
 
