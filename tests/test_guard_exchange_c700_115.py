@@ -165,6 +165,50 @@ def test_unread_value_and_exact_ints():
             raise AssertionError("malformed field not refused")
 
 
+def test_int_subclass_fields_refused():
+    # Read fields are exact integers: an int subclass is refused
+    # like bool, including one whose __and__ would corrupt the
+    # native-width mask (a nonzero gate reading as closed, a
+    # swapped dword stored as 0). A refused exchange writes
+    # nothing, and subclass values on unread arms stay unread.
+    class SubInt(int):
+        pass
+
+    class EvilAnd(int):
+        def __and__(self, mask):
+            return 0
+
+    for bad in (SubInt(9), EvilAnd(9)):
+        state = make_state()
+        try:
+            guard_exchange(state, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("value %r not refused" % (bad,))
+        assert state["object"]["field30"] == 0xAAAA
+    for make in (
+            lambda: guard_exchange(make_state(gate=SubInt(GATE)), 9),
+            lambda: guard_exchange(make_state(gate=EvilAnd(GATE)), 9),
+            lambda: gated_object(make_state(flag=SubInt(1))),
+            lambda: gated_object(make_state(flag=EvilAnd(1))),
+            lambda: guard_exchange(
+                make_state(field30=SubInt(0xAAAA)), 9),
+            lambda: guard_exchange(
+                make_state(field30=EvilAnd(0xAAAA)), 9),
+            lambda: release(make_state(), {"value": SubInt(5)}),
+            lambda: release(make_state(), {"value": EvilAnd(5)})):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("subclass field not refused")
+    assert guard_exchange(make_state(gate=0), SubInt(9)) == 0
+    assert exchange(make_state(with_object=False), SubInt(9)) == 0
+    assert release(make_state(gate=0), {"value": SubInt(5)}) == 0
+
+
 def test_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
@@ -196,6 +240,7 @@ TESTS = [
     test_getter_open_returns_object,
     test_native_width_reads,
     test_unread_value_and_exact_ints,
+    test_int_subclass_fields_refused,
     test_records,
 ]
 
