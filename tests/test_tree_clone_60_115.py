@@ -122,6 +122,19 @@ def main():
     else:
         check(False, "sibling cycle raises")
 
+    # Tag is a dword: wide/negative spellings wrap on clone.
+    src = TreeNode((1 << 32) + 7)
+    src.child = TreeNode(-1)
+    cloned = clone_tree(src)
+    check(preorder_tags(cloned) == [7, 0xFFFFFFFF],
+          "tag read at dword width")
+    try:
+        clone_tree(TreeNode(True))
+    except ValueError:
+        check(True, "bool tag refused")
+    else:
+        check(False, "bool tag refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
