@@ -42,6 +42,8 @@ def _s8(byte):
 
 def hash_entry(data, seed):
     """Hash `data` with the 32-bit `seed` at 0x61c34a0."""
+    if isinstance(seed, bool) or not isinstance(seed, int):
+        raise ValueError("seed must be an exact integer")
     length = len(data)
     seed &= MASK32
     h = (((length & MASK32) * MULT) & MASK32) ^ seed
