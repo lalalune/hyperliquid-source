@@ -133,6 +133,10 @@ def append_group_element(groups, capacities, index, value, refcounts):
     # key is the masked value pointer, not its wide spelling.
     capacity = _exact_qword(capacities[index], "capacity")
     value = _exact_qword(value, "value")
+    # Stored elements are qwords on both arms: validate/mask
+    # them before the capacity branch, so a bool element
+    # refuses inplace exactly as it does on the grow path.
+    elements[:] = [_exact_qword(el, "element") for el in elements]
     if len(elements) < capacity:
         elements.append(value)
         refcounts[value] = refcounts.get(value, 0) + 1

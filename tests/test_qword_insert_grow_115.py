@@ -153,8 +153,6 @@ def main():
     print("%d checks passed" % len(CHECKS))
 
 
-if __name__ == "__main__":
-    main()
 
 def test_native_width_exactness():
     # Bool size/value/element/capacity must not alias 1.
@@ -179,3 +177,15 @@ def test_native_width_exactness():
                                     (1 << 64) + 9, refcounts)
     check("wide-zero capacity grows", arm == "grow" and groups == [[9]])
     check("refcount key masked", refcounts == {9: 1})
+    # Inplace arm validates stored elements too: a bool
+    # element refuses with spare capacity, group unchanged.
+    groups = [[True]]
+    try:
+        append_group_element(groups, [5], 0, 7, {})
+        raise AssertionError("bool stored element not refused")
+    except QwordInsertGrowError:
+        pass
+    check("inplace bool element group unchanged", groups == [[True]])
+
+if __name__ == "__main__":
+    main()
