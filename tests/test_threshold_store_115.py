@@ -251,3 +251,46 @@ if __name__ == "__main__":
         fn()
         print("ok:", name)
     print("ALL %d TESTS PASSED" % len(tests))
+
+
+def test_native_width_exactness_2300():
+    # Threshold/minimum/counts/element fields are exact native
+    # words: bool/float spellings refuse, wide values wrap.
+    obj = make_obj(f28=100, f30=0)
+    for bad in (True, 1.0, "5", None):
+        try:
+            set_threshold(obj, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"accepted {bad!r}")
+        assert obj["f30"] == 0
+    obj = make_obj(f28=100, f30=7)
+    obj["f28"] = True
+    try:
+        set_threshold(obj, 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted bool minimum")
+    assert obj["f30"] == 7
+    # A malformed scanned element refuses before the collection or
+    # minimum is cleared; a skipped record's first qword is unread.
+    obj = make_obj(f28=50, f30=10, coll_size=1,
+                   coll_inline=[(1, make_element(0, 3))],
+                   scan_inline=[("unread", {"flag": 1, "value": 3}),
+                                (0, {"flag": 0, "value": True})],
+                   scan_extra=2)
+    try:
+        recompute(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted bool element value")
+    assert obj["coll_size"] == 1 and obj["f28"] == 50
+    obj = make_obj(f28=50, f30=10,
+                   scan_inline=[("unread", {"flag": 0x100, "value": 30})],
+                   scan_extra=1)
+    recompute(obj)
+    assert obj["f28"] == 30
+    assert make_element(0x100, (1 << 64) + 5) == {"flag": 0, "value": 5}

@@ -79,8 +79,17 @@ class ThresholdStoreError(ValueError):
     """Guard error for inputs the native code would read unchecked."""
 
 
+
+def _exact(value, bits, name):
+    """Read a native field at exact width: bool/float spellings refuse,
+    wide values wrap to the field width."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
+
 def _u64(value):
-    return value & MASK64
+    return _exact(value, 64, "value")
 
 
 def make_obj(f28=0, f30=0, coll_size=0, coll_inline=None,
@@ -101,7 +110,7 @@ def make_obj(f28=0, f30=0, coll_size=0, coll_inline=None,
 
 
 def make_element(flag, value):
-    return {"flag": flag, "value": _u64(value)}
+    return {"flag": _exact(flag, 8, "flag"), "value": _u64(value)}
 
 
 def collection(obj):
@@ -117,7 +126,7 @@ def _append_record(obj, record):
     if size <= 7:
         # Inline arm: first qword is zeroed, then only its low dword
         # is copied from the scan record.
-        record = (record[0] & 0xFFFFFFFF, record[1])
+        record = (_exact(record[0], 32, "record first dword"), record[1])
         inline = obj["coll_inline"]
         if len(inline) <= size:
             inline.append(record)
@@ -134,18 +143,17 @@ def _append_record(obj, record):
                 obj["coll_heap_capacity"] = min(2 * len(heap), MAX_ELEMENTS)
         # Heap arm copies the full 16-byte record (movdqu): the first
         # qword is preserved whole, at qword width.
-        heap.append((record[0] & MASK64, record[1]))
+        heap.append((_exact(record[0], 64, 'record first qword'), record[1]))
     obj["coll_size"] = size + 1
 
 
 def recompute(obj):
     """The 0x5f6bfe0 minimum recompute, exactly as traced."""
-    if obj["coll_size"] != 0:
-        obj["coll_size"] = 0
-    # Heap end := heap begin; capacity retained.
-    obj["coll_heap"] = []
-    obj["f28"] = SENTINEL
-    obj["f30"] = _u64(obj["f30"])
+    # Validate every field the scan will read before clearing the
+    # collection or the minimum: a refused spelling changes nothing.
+    threshold = _u64(obj["f30"])
+    _u64(obj["coll_size"])
+    _u64(obj["coll_heap_capacity"])
     # +0xd30 is a qword count: the total wraps at 64 bits.
     total = _u64(len(obj["scan_heap"]) + _u64(obj["scan_extra"]))
     for i in range(total):
@@ -167,11 +175,43 @@ def recompute(obj):
         if element is None:
             raise ThresholdStoreError("scan record element is null")
         try:
-            flag = element["flag"]
+            flag = _exact(element["flag"], 8, "flag")
             value = _u64(element["value"])
         except (TypeError, KeyError):
             raise ThresholdStoreError("element missing flag/value: %r" % (element,))
-        if flag & 0xFF != 0:
+        # The record's first qword is read only on the append arm.
+        if flag == 0 and 0 < value < threshold:
+            _exact(record[0], 64, "record first qword")
+    if obj["coll_size"] != 0:
+        obj["coll_size"] = 0
+    # Heap end := heap begin; capacity retained.
+    obj["coll_heap"] = []
+    obj["f28"] = SENTINEL
+    obj["f30"] = threshold
+    for i in range(total):
+        if i <= 7:
+            if i >= len(obj["scan_inline"]):
+                raise ThresholdStoreError(
+                    "scan index %d past scan inline array" % i)
+            record = obj["scan_inline"][i]
+        else:
+            j = i - 8
+            if j >= len(obj["scan_heap"]):
+                raise ThresholdStoreError(
+                    "scan index %d past scan heap array" % i)
+            record = obj["scan_heap"][j]
+        try:
+            element = record[1]
+        except (TypeError, IndexError):
+            raise ThresholdStoreError("scan record is not a pair: %r" % (record,))
+        if element is None:
+            raise ThresholdStoreError("scan record element is null")
+        try:
+            flag = _exact(element["flag"], 8, "flag")
+            value = _u64(element["value"])
+        except (TypeError, KeyError):
+            raise ThresholdStoreError("element missing flag/value: %r" % (element,))
+        if flag != 0:
             continue
         if value == 0:
             continue
@@ -184,10 +224,13 @@ def recompute(obj):
 
 def set_threshold(obj, value):
     """The 0x5f6c270 threshold store with its recompute tail jump."""
+    # Validate the new value and the old minimum before the store:
+    # a refused spelling leaves +0xf30 untouched.
     value = _u64(value)
+    old_min = _u64(obj["f28"])
     obj["f30"] = value
     # +0xf28 is a qword: the old minimum compares at native width.
-    obj["f28"] = _u64(obj["f28"])
+    obj["f28"] = old_min
     if obj["f28"] < value:
         recompute(obj)
     return None
