@@ -24,6 +24,23 @@ behavior is not claimed.
 """
 
 _NODE_SIZE = 0x58
+_MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value, name):
+    """True for a null pointer spelling: None or a qword zero.
+
+    The next/child/nested fields are qword pointers, so 0 and
+    1 << 64 are the null pointer; a bool is not a pointer
+    spelling and is refused. Node objects are non-null.
+    """
+    if value is None:
+        return True
+    if isinstance(value, bool):
+        raise ValueError("%s pointer must not be a bool" % name)
+    if isinstance(value, int):
+        return value & _MASK64 == 0
+    return False
 
 
 class Node58:
@@ -47,18 +64,22 @@ def destroy(head, events=None):
     if events is None:
         events = []
     seen = set()
-    _destroy_chain(head, events, seen)
+    if not _is_null_pointer(head, "head"):
+        _destroy_chain(head, events, seen)
     return events
 
 
 def _destroy_chain(head, events, seen):
     node = head
-    while node is not None:
+    while not _is_null_pointer(node, "next"):
+        if isinstance(node, int):
+            raise ValueError("dangling node pointer: %r" % (node,))
         if id(node) in seen:
             raise ValueError("cycle: node %r revisited" % (node.name,))
         seen.add(id(node))
-        _destroy_chain(node.child, events, seen)
-        if node.nested is not None:
+        if not _is_null_pointer(node.child, "child"):
+            _destroy_chain(node.child, events, seen)
+        if not _is_null_pointer(node.nested, "nested"):
             events.append(("nested", node.name))
         events.append(("delete", node.name, _NODE_SIZE))
         node = node.next
