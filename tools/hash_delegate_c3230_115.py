@@ -48,6 +48,11 @@ MASK = (1 << 64) - 1
 PRIME64_1 = 0x9E3779B185EBCA87
 PRIME_MIX = 0x165667B19E3779F9
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 SECRET = bytes.fromhex(
     "b8fe6c3923a44bbe7c01812cf721ad1cded46de9839097db7240a4a4"
     "b7b3671fcb79e64eccc0e578825ad07dccff7221b8084674f743248e"
@@ -85,8 +90,11 @@ def _avalanche(x):
 
 def hash_delegate(data, seed):
     """Hash `data` (129..240 bytes) with the delegate at 0x61c3230."""
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise TypeError("data must be bytes-like")
+    data = bytes(data)
     length = len(data)
-    seed &= MASK
+    seed = _exact(seed, "seed") & MASK
     acc = (length * PRIME64_1) & MASK
     for i in range(8):
         acc = (acc + _mix16(data, 16 * i, 16 * i, seed)) & MASK
