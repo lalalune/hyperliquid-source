@@ -172,8 +172,12 @@ def move_record(dst, src):
         raise ValueError("record header must be 6 bytes")
     pointer = None if src[1] is None else _exact(src[1],
                                                   "record pointer")
-    old_pointer = dst[1]
-    dst[0] = header
+    # The old pointer handed back is a qword too (or null), and
+    # the header keeps the destination's buffer type.
+    old_pointer = None if dst[1] is None else _exact(
+        dst[1], "old record pointer")
+    dst[0] = bytearray(header) if isinstance(dst[0], bytearray) \
+        else header
     dst[1] = pointer
     src[0] = b"\x00" * 6
     src[1] = None
@@ -211,6 +215,12 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
         res.return_value = 0
         res.events.append("early_gate")
         return res
+    # Entry bytes are exact-read before any event/mutation; the
+    # raw-mode byte only where this path reads it (a probe table
+    # is present), so a refused spelling leaves outputs untouched.
+    r9_first_byte = _exact(r9_first_byte, "r9 first byte", 0xFF)
+    if probe_table is not None:
+        raw_mode = _exact(raw_mode, "raw-mode byte", 0xFF)
     out82 = 0
     out81 = 0
     member_resolved = member is not None
@@ -223,14 +233,13 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
                 res.events.append("string_replaced")
         elif transform_result is not None:
             res.events.append("max_unchanged")
-    r9_first_byte = _exact(r9_first_byte, "r9 first byte", 0xFF)
     out81 = 1 if r9_first_byte == 6 else 0
     probe_len = probe_length(range_start, range_end, holder_adj)
     hit = None
     driver_called = False
     if probe_table is None:
         driver_called = True
-    elif _exact(raw_mode, "raw-mode byte", 0xFF):
+    elif raw_mode:
         hash32 = hash_fn(range_start, probe_len, SEED)
         hit = probe_check(probe_table["words"], probe_table["count"],
                           probe_table["rounds"], hash32)

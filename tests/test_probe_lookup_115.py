@@ -171,12 +171,12 @@ def test_probe_length():
 
 
 def test_move_record():
-    dst = [b"\x01\x02\x03\x04\x05\x06", "oldptr"]
+    dst = [b"\x01\x02\x03\x04\x05\x06", 0x01D0]
     src = [b"\x06\x00\x00\x00\x00\x00", None]
     old = m.move_record(dst, src)
     check("move installs record and zeroes source",
           dst == [b"\x06\x00\x00\x00\x00\x00", None]
-          and src == [b"\x00" * 6, None] and old == "oldptr")
+          and src == [b"\x00" * 6, None] and old == 0x01D0)
 
 
 
@@ -243,6 +243,34 @@ def test_native_width_exactness():
         raise AssertionError("accepted short header")
     check("refused move changes nothing",
           dst == [b"oldhdr", 0x1111] and src == [b"12345", 0x2222])
+    # Bool r9 refuses before the transform arm mutates outputs.
+    out_max, out_string = [5], ["old"]
+    try:
+        m.scan(True, {"member": 1}, 0, 16, 0, out_max, out_string,
+               ["p0", "p1", "pair"], 100, 116, 9, None, True, True,
+               False, None, lambda p, n, s: 0, lambda: (1, 0), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool r9 accepted")
+    check("bool r9 leaves outputs untouched",
+          out_max == [5] and out_string == ["old"])
+    # Old pointer exact-read; bytearray header type preserved.
+    dst = [bytearray(b"oldhdr"), (1 << 64) | 0x1111]
+    src = [b"\x06\x00\x00\x00\x00\x00", 0x2222]
+    check("wide old pointer wraps", m.move_record(dst, src) == 0x1111)
+    check("header type preserved",
+          type(dst[0]) is bytearray and bytes(dst[0]) == src[0][:0] + b"\x06\x00\x00\x00\x00\x00")
+    dst = [b"oldhdr", True]
+    src = [b"\x06\x00\x00\x00\x00\x00", 0x2222]
+    try:
+        m.move_record(dst, src)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool old pointer accepted")
+    check("bool old pointer refusal changes nothing",
+          dst == [b"oldhdr", True] and src[1] == 0x2222)
 
 
 TESTS = [v for k, v in sorted(globals().items())
