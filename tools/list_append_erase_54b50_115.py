@@ -94,13 +94,14 @@ class Slot:
 
 def append(holder):
     """Append the source value; return the new node."""
+    size = _qword("size", holder.size)
     node = Node(holder.source_value)
     tail = holder.sentinel.prev
     node.next = holder.sentinel
     node.prev = tail
     tail.next = node
     holder.sentinel.prev = node
-    holder.size = (_qword("size", holder.size) + 1) & MASK64
+    holder.size = (size + 1) & MASK64
     # The routine returns [holder + 0x1268] after the hook, which is
     # the sentinel's prev slot: the new node.
     assert holder.sentinel.prev is node
