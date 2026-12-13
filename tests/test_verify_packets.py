@@ -1,6 +1,9 @@
 import contextlib
 
 
+import subprocess
+
+
 import hashlib
 
 
@@ -73,6 +76,43 @@ class VerifyPacketsTests(unittest.TestCase):
         room = self.packet()
         self.manifest(room, self.entry(room, 'kept.txt', b'ok')
                       + f'{sha(b"never committed")}  gone.txt\n')
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            verify_packets.verify(self.root)
+        self.assertIn('1 grandfathered', buffer.getvalue())
+
+    def test_deleted_committed_payload_rejected(self):
+        # A committed payload that is later deleted must not pass as a
+        # grandfathered historical row: git history tells the vanish
+        # apart from a payload that was never committed.
+        room = self.packet()
+        self.manifest(room, self.entry(room, 'payload.bin', b'evidence'))
+        git = lambda *args: subprocess.run(
+            ['git', '-C', str(self.root), *args],
+            check=True, capture_output=True)
+        git('init', '-q')
+        git('config', 'user.email', 'test@example.invalid')
+        git('config', 'user.name', 'test')
+        git('add', '-A')
+        git('commit', '-qm', 'packet')
+        (room / 'payload.bin').unlink()
+        git('add', '-A')
+        git('commit', '-qm', 'delete payload')
+        with self.assertRaisesRegex(ValueError, 'vanished'):
+            self.run_all()
+
+    def test_never_committed_row_stays_grandfathered_in_git(self):
+        room = self.packet()
+        self.manifest(room, self.entry(room, 'kept.txt', b'ok')
+                      + f'{sha(b"never committed")}  gone.txt\n')
+        git = lambda *args: subprocess.run(
+            ['git', '-C', str(self.root), *args],
+            check=True, capture_output=True)
+        git('init', '-q')
+        git('config', 'user.email', 'test@example.invalid')
+        git('config', 'user.name', 'test')
+        git('add', '-A')
+        git('commit', '-qm', 'packet')
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             verify_packets.verify(self.root)
