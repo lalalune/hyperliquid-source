@@ -229,6 +229,34 @@ def test_boundaries():
           m.bucket_index(1) == 0)
 
 
+def test_exactness_hardening():
+    seed = m.ThreadSeed(b"\x33" * 8)
+    stats = m.StatisticsImpl(level=3, exponent=3)
+    for make in (lambda: m.cpuid_logical_count(True, 0),
+                 lambda: m.pick_shard(1, True),
+                 lambda: m.pick_shard(1, 64),
+                 lambda: m.mersenne_step(1.0),
+                 lambda: m.ThreadSeed(b"short"),
+                 lambda: seed.store(True),
+                 lambda: m.Histogram().record(True),
+                 lambda: m.Histogram().percentile(float("nan")),
+                 lambda: stats.record_ticker(5, True, 8, seed),
+                 lambda: stats.record_histogram(53, 1, 8, seed),
+                 lambda: stats.record_histogram(-1, 1, 8, seed)):
+        try:
+            make()
+        except ValueError:
+            check("non-exact spelling refused", True)
+        else:
+            check("non-exact spelling refused", False)
+    check("negative ticker id wraps past the gate",
+          stats.record_ticker(-1, 1, 8, seed) is False)
+    check("leaf1 unread when max leaf 0",
+          m.cpuid_logical_count(0, "unread") == -1)
+    check("negative hist id leaves seed unadvanced",
+          seed.pointer() == m.ThreadSeed(b"\x33" * 8).pointer())
+
+
 def main():
     test_picker()
     test_shard_pick()
@@ -240,6 +268,7 @@ def main():
     test_histogram_wrapper()
     test_seed_fallback()
     test_boundaries()
+    test_exactness_hardening()
     failed = [n for n, ok in CHECKS if not ok]
     print("checks: %d passed, %d failed" % (len(CHECKS) - len(failed),
                                             len(failed)))
