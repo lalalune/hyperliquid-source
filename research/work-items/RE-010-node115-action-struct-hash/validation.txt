@@ -1,0 +1,58 @@
+RE-010-node115-action-struct-hash on b56b3739f20687772415147121c61c6bdc816223 plus this packet
+Linux x86_64
+Python 3.14.10
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4f7cc42ef038bd2790533f127d2958db92c131b8481aa9c361dffd5554043094  research/work-items/RE-010-node115-action-signer-entry/typed.rs
+3a93c25804443b6a6952dc194c9b988a7b8e90936f833cd197180e6a2cb4d5c2  research/work-items/RE-010-node115-action-signer-entry/driver.rs
+0ffdb00ec94c1d95d4d5a87ecff359bc4d140cb93e44ab0eb29dff2a569ea07b  research/work-items/RE-010-node115-action-struct-hash/chain.rs
+d0408ef0d3b6f6a1a1602970ac5e916732ff2d749ee7f7736a058bb494d8143c  work/action-wire-115/struct-proof/typed.rs
++ bash research/work-items/RE-010-node115-action-struct-hash/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 -B research/work-items/RE-010-node115-action-struct-hash/compare_hashes.py
+RE-010-node115-action-struct-hash a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+standard 0x3bc9b20 1196 / 1326 raw, 1190 / 1190 unmasked, 34 fields, 112 LSDA bytes
+standard 0x14c5020 355 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x1538a50 349 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x3d0c170 355 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x3d8fae0 349 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+standard 0x14c5390 170 / 192 raw, 168 / 168 unmasked, 6 fields, 28 LSDA bytes
+standard 0x3d09a70 17 / 21 raw, 17 / 17 unmasked, 1 fields, 0 LSDA bytes
+standard 0x3b82cb0 267 / 270 raw, 266 / 266 unmasked, 1 fields, 0 LSDA bytes
+standard 0x3b82ae0 21 / 25 raw, 21 / 21 unmasked, 1 fields, 0 LSDA bytes
+field 0x169f9c0 2295 / 2467 raw, 2271 / 2271 unmasked, 49 fields, 184 LSDA bytes
+field 0x16a2020 407 / 445 raw, 401 / 401 unmasked, 11 fields, 52 LSDA bytes
+field 0x16a1df0 349 / 401 raw, 349 / 349 unmasked, 13 fields, 52 LSDA bytes
+field 0x16a21e0 168 / 192 raw, 168 / 168 unmasked, 6 fields, 28 LSDA bytes
+field 0x16a1d40 154 / 172 raw, 148 / 148 unmasked, 6 fields, 28 LSDA bytes
+rebuilt.hex 87ee943c0f21262319bfb281ac8113a5ba9dea524eba96281dda616f44cc68be
+records.json b4e0ff413044c1bb6e24d7faa423d2368d5060dd9122c5632919d35891791464
+negative.json 5d45c9e8095395ba4b63568c2fd928c8fddcd795ed67c29153cbae47fccbf49a
+Rejected 14 opcode changes, 180 binding shifts and 54 jump entry changes per pair of profiles
+Agent retains 53 non-relocation differences and 15 vs 17 LSDA call-site rows
+Standard field encoder 2505 vs 2467, alternate inner signer 1288 vs 1300
++ python3 -B research/work-items/RE-010-node115-action-struct-hash/replay.py
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36aadf0 0x36aaf0e
+FDE 0x421bb70 0x421c084
+FDE 0x3d38530 0x3d38675
+FDE 0x1536a90 0x1536f6f
+FDE 0x14ceb60 0x14cef8c
+FDE 0x3bc9b20 0x3bca04e
+FDE 0x4303490 0x43034ee
+FDE 0x3c267e0 0x3c26bec
+FDE 0x44e5db0 0x44e5f3d
+98 triples, 294 recoveries, 153 addresses, 141 failures, 18 additional instruction-mode digests
+Three injected struct failures, three chain/nonce guard probes
+entries.tsv 3e89d2cd08eb0f3fbd636a815b8d0295d31a05b1a80a93f90ed93fe7fe2233b6
+1 standard 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
+1 field 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
+2 standard 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
+2 field 294 digests and recoveries, 100 field names a136f4f887bdcfa9dfdfc56a04fa0507873578a046589b24a64115c258bdc67b
