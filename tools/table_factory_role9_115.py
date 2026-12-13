@@ -182,6 +182,9 @@ class ControlBlock:
         weak = _signed(self.weak, "weak count")
         if use < 0 or weak < 0:
             raise ValueError("refcounts must not be negative")
+        if use > 0 and weak == 0:
+            # A live shared owner implies a weak count of >= 1.
+            raise ValueError("live use count with zero weak count")
         return use, weak
 
     def addref_use(self):
@@ -242,8 +245,14 @@ class SharedPtr:
         self.control = control
 
     def copy(self):
+        # Validate the pair before addref, so a mutated slot
+        # refuses without bumping the count.
+        if (self.ptr is None) != (self.control is None):
+            raise ValueError("shared_ptr pair must be both set or empty")
         if self.control is None:
             return SharedPtr(None, None)
+        if not isinstance(self.control, ControlBlock):
+            raise ValueError("control must be a ControlBlock")
         self.control.addref_use()
         return SharedPtr(self.ptr, self.control)
 
@@ -373,13 +382,15 @@ def _build_holder(factory):
     if not isinstance(factory.cache_shared, SharedPtr) \
             or factory.cache_shared.is_null():
         raise ValueError("holder build needs a non-null cache shared_ptr")
-    factory.cache_shared.control._counts()
+    if factory.cache_shared.control._counts()[0] == 0:
+        raise ValueError("cache shared_ptr has zero use count")
     old = factory.holder
     if old is not None:
         if not isinstance(old, SharedPtr):
             raise ValueError("holder must be a SharedPtr or None")
         if old.control is not None:
-            old.control._counts()
+            if old.control._counts()[0] == 0:
+                raise ValueError("previous holder has zero use count")
     ctrl_impl = ControlBlock(VTABLE_CTRL_INPLACE_IMPL)
     impl = CacheReservationManagerImpl(factory.cache_shared.copy())
     impl.weak_this = WeakPtr(impl, ctrl_impl)

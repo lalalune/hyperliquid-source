@@ -17,7 +17,7 @@ from table_factory_role9_115 import (  # noqa: E402
     VTABLE_IMPL, VTABLE_CTRL_INPLACE_IMPL, VTABLE_CTRL_MANAGER,
     VTABLE_SLOTS, BlockBasedTableFactory, CacheReservationManagerImpl,
     ConcurrentCacheReservationManager, ControlBlock, OutOfRangeError,
-    RoleMap, SharedPtr, WeakPtr, copy_factory, release,
+    RoleMap, SharedPtr, WeakPtr, _build_holder, copy_factory, release,
 )
 
 CHECKS = [0]
@@ -264,6 +264,41 @@ def main():
               "bool use count refused before dispose")
     else:
         check(False, "bool use count refused")
+    # Impossible pair use>0/weak==0 refuses untouched; copy
+    # validates the pair before addref; zero-use old holder
+    # refuses the build before counts move.
+    ctrl = ControlBlock(VTABLE_CTRL_MANAGER)
+    ctrl.use, ctrl.weak = 1, 0
+    try:
+        release(ctrl)
+    except ValueError:
+        check((ctrl.use, ctrl.weak) == (1, 0)
+              and not ctrl.destroyed and not ctrl.deleted,
+              "use=1/weak=0 refused untouched")
+    else:
+        check(False, "use=1/weak=0 refused untouched")
+    sp_bad = make_cache()
+    use_before = sp_bad.control.use
+    sp_bad.ptr = None
+    try:
+        sp_bad.copy()
+    except ValueError:
+        check(sp_bad.control.use == use_before,
+              "copy validates pair before addref")
+    else:
+        check(False, "copy validates pair before addref")
+    dst = BlockBasedTableFactory()
+    dst.cache_shared = make_cache()
+    dst.holder = make_cache()
+    dst.holder.control.use = 0
+    cache_use = dst.cache_shared.control.use
+    try:
+        _build_holder(dst)
+    except ValueError:
+        check(dst.cache_shared.control.use == cache_use,
+              "zero-use old holder refused before addref")
+    else:
+        check(False, "zero-use old holder refused before addref")
     sp = make_cache()
     sp.release()
     check(sp.is_null() and sp.control is None,
