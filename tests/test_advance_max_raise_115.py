@@ -165,6 +165,35 @@ def main():
         check("non-integer leaves field unchanged", obj, before)
     count += 1
 
+    # Int-subclass values/fields are refused like bool, and a
+    # refused shared-caller triple applies no store at all.
+    class SubInt(int):
+        pass
+
+    for leaf, obj, bad in (
+            (max_store, {0xE0: 0}, SubInt(9)),
+            (advance_past, {0xD8: SubInt(0)}, 9)):
+        before = dict(obj)
+        try:
+            leaf(obj, bad)
+            raise AssertionError("int subclass did not raise")
+        except ValueError:
+            pass
+        check("int subclass leaves field unchanged", obj, before)
+    for obj, vals in (
+            ({0xD8: 0, 0xE0: 0}, (10, 20, True)),
+            ({0xD8: 0, 0xE0: 0}, (10, SubInt(20), 30)),
+            ({0xD8: True, 0xE0: 0}, (10, 20, 30)),
+            ({0xE0: 0}, (10, 20, 30))):
+        before = dict(obj)
+        try:
+            shared_caller_sequence(obj, *vals)
+            raise AssertionError("bad triple did not raise")
+        except ValueError:
+            pass
+        check("refused triple applies no store", obj, before)
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
