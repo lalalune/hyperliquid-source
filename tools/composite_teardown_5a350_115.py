@@ -61,6 +61,16 @@ NODE_SIZE = 0x18
 INLINE_DELTA = 0x38
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 class Record:
     """One 0x40-byte record: a node list plus a counted buffer."""
 
@@ -110,13 +120,13 @@ def _teardown_record(trace, record, record_addr):
     """Append the observable effects of tearing down one record."""
     for node in record.nodes:
         trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
-    trace.append(("memset", PLT_MEMSET, record.buf_begin,
-                  record.buf_count * 8))
+    buf_size = (_qword("buf_count", record.buf_count) * 8) & MASK64
+    trace.append(("memset", PLT_MEMSET, record.buf_begin, buf_size))
     trace.append(("zero", "+0x20"))
     trace.append(("zero", "+0x18"))
     if record.buf_begin != record_addr + INLINE_DELTA:
         trace.append(("free_buffer", PLT_DELETE, record.buf_begin,
-                      record.buf_count * 8))
+                      buf_size))
 
 
 def destruct(holder):
@@ -167,5 +177,5 @@ def destruct(holder):
         trace.append(("free_chunk", PLT_DELETE, chunk_addr, CHUNK_SIZE))
         cursor += 8
     trace.append(("free_chunk_array_tail", PLT_DELETE, holder.chunk_ptr,
-                  holder.chunk_count * 8))
+                  (_qword("chunk_count", holder.chunk_count) * 8) & MASK64))
     return trace
