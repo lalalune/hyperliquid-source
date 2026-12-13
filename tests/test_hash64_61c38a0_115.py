@@ -152,19 +152,6 @@ def test_band_boundaries_change_the_result():
         seen[n] = got
 
 
-def _run_all():
-    tests = [(name, fn) for name, fn in sorted(globals().items())
-             if name.startswith("test_") and callable(fn)]
-    for name, fn in tests:
-        fn()
-        print("ok", name)
-    print("%d tests passed" % len(tests))
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(_run_all())
-
 def test_delegation_length_at_qword_width():
     # Length is the rsi qword: wide spellings wrap before the
     # 0x80/0xf0 dispatch compares.
@@ -188,3 +175,16 @@ def test_delegation_length_at_qword_width():
     else:
         raise AssertionError("list data not refused")
     assert hash64(bytearray(b"abc")) == hash64(b"abc")
+
+
+def _run_all():
+    tests = [(name, fn) for name, fn in sorted(globals().items())
+             if name.startswith("test_") and callable(fn)]
+    for name, fn in tests:
+        fn()
+        print("ok", name)
+    print("%d tests passed" % len(tests))
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(_run_all())
