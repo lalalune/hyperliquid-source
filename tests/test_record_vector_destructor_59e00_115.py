@@ -73,3 +73,27 @@ def test_holder_itself_never_freed():
     ops = destroy_vector([empty_record()], 0x300)
     assert all(op[0] != "free_holder" for op in ops)
     assert ops == [("free_outer_buffer", 0x300)]
+
+
+def test_fields_read_at_qword_width():
+    assert release((1 << 64) + SENTINEL) == "destroy"
+    assert release((1 << 64) + 1) == "destroy"
+    assert release((1 << 64) + 2) == "decrement"
+    ops = string_vector(
+        [{"inline": False, "capacity": (1 << 64) + 7},
+         {"inline": False, "capacity": -1},
+         {"inline": True, "capacity": True}], (1 << 64) + 0x50)
+    assert ops == [("free_string", 8), ("free_string", 0),
+                   ("free_buffer", 0x50)]
+    rec = empty_record()
+    rec["plain"] = {"0xb0": (1 << 64) + 0x40}
+    assert destroy_record(rec) == [("free_buffer", "0xb0", 0x40)]
+    assert destroy_vector([], (1 << 64) + 0x600) == [
+        ("free_outer_buffer", 0x600)]
+    assert destroy_vector([empty_record()], None) == []
+    try:
+        release(True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool count accepted")
