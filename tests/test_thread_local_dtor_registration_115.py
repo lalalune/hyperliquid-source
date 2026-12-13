@@ -226,6 +226,35 @@ def main():
         n += check("bool capacity refused", False)
     n += check("wide capacity wraps",
                grow_capacity(1 << 63) == 4)
+    # Guard panic precedes capacity exactness; a malformed key
+    # refuses with the guard untouched.
+    reg = DtorRegistry()
+    reg.guard = 1
+    reg.capacity = True
+    try:
+        reg.register_dtor(object(), lambda t: None)
+    except RegistrationPanic:
+        n += check("guard panic before capacity read", True)
+    except ValueError:
+        n += check("guard panic before capacity read", False)
+    reg = DtorRegistry()
+    reg.key.key = True
+    try:
+        reg.register_dtor(object(), lambda t: None)
+    except ValueError:
+        n += check("bool pthread key refused, guard untouched",
+                   reg.guard == 0 and reg.count == 0)
+    else:
+        n += check("bool pthread key refused", False)
+    reg = DtorRegistry()
+    reg.entries = [(object(), lambda t: None)]
+    try:
+        reg.register_dtor(object(), lambda t: None)
+    except ValueError:
+        n += check("count past capacity refused, guard untouched",
+                   reg.guard == 0)
+    else:
+        n += check("count past capacity refused", False)
 
     print(f"{n} checks passed")
     return 0

@@ -204,13 +204,27 @@ class DtorRegistry:
             impl_present = _exact(impl_present, "impl flag", 0xFF) != 0
         if impl_present:
             return ("fast-path", dtor, t, DSO_HANDLE_SLOT)
+        # The guard panic is the native first failure: it fires
+        # before capacity/count/key exactness is read. Then every
+        # field the slow path touches -- capacity, the entry
+        # count (entries must be the exact list the count slot
+        # mirrors, never past capacity), and the pthread key --
+        # validates before guard is poisoned to -1.
         guard = _signed(self.guard, "guard")
-        capacity = _exact(self.capacity, "capacity")
         if guard != 0:
             raise RegistrationPanic(f"guard is {guard}, registration refused")
+        capacity = _exact(self.capacity, "capacity")
+        if type(self.entries) is not list:
+            raise ValueError("entries must be the exact entry list")
+        count = _count(len(self.entries), "count")
+        if count > capacity:
+            raise ValueError("count past capacity")
+        _exact(self.key.key, "pthread key", 0xFFFFFFFF)
+        _count(self.key.setspecific_calls, "setspecific calls")
+        _count(self.key.spare_keys_deleted, "spare keys deleted")
         self.guard = -1
         self.key.enable()
-        if self.count == capacity:
+        if count == capacity:
             self.capacity = grow_capacity(capacity)
             self.freed = False
         self.entries.append((t, dtor))
@@ -223,6 +237,14 @@ class DtorRegistry:
         guard = _signed(self.guard, "guard")
         if guard != 0:
             raise RunnerPanic(f"guard is {guard} at runner entry")
+        # Every entry validates before the first pop, so a
+        # malformed entry cannot half-drain the registry.
+        if type(self.entries) is not list:
+            raise ValueError("entries must be the exact entry list")
+        for entry in self.entries:
+            if type(entry) is not tuple or len(entry) != 2 \
+                    or not callable(entry[1]):
+                raise ValueError("entry must be a (t, dtor) pair")
         calls = []
         while self.entries:
             t, dtor = self.entries.pop()
@@ -231,7 +253,7 @@ class DtorRegistry:
         self.freed = True
         self.capacity = 0
         self.vec_ptr = DANGLING_PTR
-        self.guard = guard + 1
+        self.guard = _signed(guard + 1, "guard")
         return calls
 
 
@@ -296,6 +318,8 @@ class TlsObject:
         0 -> drop_a, 1 -> drop_b) decrement the refcount at +0x10 and
         call the drop helper when it hits 0."""
         discriminant = _exact(self.discriminant, "discriminant")
+        if discriminant not in (0, 1, 2):
+            raise ValueError("discriminant must be 0, 1 or 2")
         refcount = _exact(self.refcount, "refcount")
         self.mark_dropped()
         if discriminant == 2:
