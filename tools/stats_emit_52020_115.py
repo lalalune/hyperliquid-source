@@ -60,9 +60,18 @@ class TempString:
         return "temp+0x10" if self.inline else "heap-buffer"
 
 
+MASK64 = (1 << 64) - 1
+
+
 def _dispose_temp(temp, events):
     if not temp.inline:
-        events.append("delete temp pointer size %d" % (temp.capacity + 1))
+        # Capacity is the +0x10 qword, read only on the heap arm;
+        # the sized delete takes (capacity + 1) modulo 2**64.
+        capacity = temp.capacity
+        if not isinstance(capacity, int) or isinstance(capacity, bool):
+            raise ValueError("capacity is not a qword: %r" % (capacity,))
+        events.append("delete temp pointer size %d"
+                      % ((capacity + 1) & MASK64))
     else:
         events.append("temp inline: no free")
 

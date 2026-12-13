@@ -116,6 +116,32 @@ def main():
               events == ["produce called (vtable slot 0xe8)",
                          disposal])
 
+    # 7. Capacity is a qword: wide values wrap, capacity -1 frees
+    # size 0, and an inline temp's capacity is never read.
+    def produce_wide(slot, field):
+        return TempString("heap-ptr", (1 << 64) + 7, False)
+
+    _r, events = run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                     produce_wide, emit)
+    check("wide capacity wraps to delete size 8",
+          events[-1] == "delete temp pointer size 8")
+
+    def produce_neg(slot, field):
+        return TempString("heap-ptr", -1, False)
+
+    _r, events = run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                     produce_neg, emit)
+    check("capacity -1 wraps to delete size 0",
+          events[-1] == "delete temp pointer size 0")
+
+    def produce_inline_bool(slot, field):
+        return TempString("temp+0x10", True, True)
+
+    _r, events = run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                     produce_inline_bool, emit)
+    check("inline capacity never read",
+          events[-1] == "temp inline: no free")
+
     print("%d checks pass" % len(CHECKS))
 
 
