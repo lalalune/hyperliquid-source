@@ -15,11 +15,14 @@ are grandfathered: they are counted and reported, since inventing an anchor
 would falsify what the packet attests. A row whose payload was committed
 and later deleted is not grandfathered: git history distinguishes a
 vanished payload from one that was never committed, and the vanish fails.
+The probe reads HEAD's history only, and only as far as the checkout
+fetched it: in a shallow checkout a vanish older than the shallow
+boundary still reads as grandfathered.
 """
 import hashlib
 import os
-import re
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -100,30 +103,76 @@ def parse_manifest(path):
 
 
 def ever_tracked(root, packet, relative):
-    """True when git history shows a candidate join was once committed.
+    """True when HEAD's history shows a candidate join was once committed.
 
     A dangling row is grandfathered only when its payload was never
-    committed. Without this check, deleting a committed packet file
-    turns its row dangling and the vanish passes as a historical
-    snapshot. Outside a git checkout (unit fixtures) history is
-    unavailable and rows keep the grandfathered reading.
+    committed on this line of history. Without this check, deleting a
+    committed packet file turns its row dangling and the vanish passes
+    as a historical snapshot. Only HEAD's ancestry is probed: a payload
+    committed solely on a side branch was never part of this packet's
+    history, so its row stays grandfathered. The probe sees only the
+    history the checkout fetched, so in a shallow checkout a vanish
+    older than the shallow boundary still reads as grandfathered.
+    Outside a git work tree (unit fixtures) history is unavailable and
+    rows keep the grandfathered reading; any other probe failure inside
+    a checkout raises, so a broken probe cannot silently grandfather a
+    committed deletion.
     """
+    candidates, seen = [], set()
     for ancestor in (packet, *packet.parents):
         if not ancestor.is_relative_to(root):
             break
         candidate = Path(os.path.normpath(ancestor / relative))
         if not candidate.is_relative_to(root):
             continue
-        pathspec = f':(literal){candidate.relative_to(root).as_posix()}'
+        # resolved() follows symlinks, so probe the resolved spelling
+        # too: a payload reached through a symlinked ancestor directory
+        # is tracked under its real path.
+        for spelling in (candidate, candidate.resolve()):
+            if not spelling.is_relative_to(root):
+                continue
+            rel = spelling.relative_to(root).as_posix()
+            if rel not in seen:
+                seen.add(rel)
+                candidates.append(rel)
+    if not candidates:
+        return False
+    try:
+        inside = subprocess.run(
+            ['git', '-C', str(root), 'rev-parse', '--is-inside-work-tree'],
+            capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError(
+            f'Packet history probe failed: {relative}: {error}') from None
+    if inside.returncode != 0:
+        if ('not a git repository' in inside.stderr
+                or 'not a git work tree' in inside.stderr):
+            return False
+        raise ValueError(
+            f'Packet history probe failed: {relative}: '
+            f'{inside.stderr.strip() or inside.returncode}')
+    if inside.stdout.strip() != 'true':
+        return False
+    failures = []
+    for rel in candidates:
+        pathspec = f':(literal){rel}'
         try:
             result = subprocess.run(
-                ['git', '-C', str(root), 'log', '--all', '-1',
+                ['git', '-C', str(root), 'log', '-1',
                  '--format=%H', '--', pathspec],
                 capture_output=True, text=True, timeout=60)
-        except (OSError, subprocess.SubprocessError):
-            return False
-        if result.returncode == 0 and result.stdout.strip():
+        except (OSError, subprocess.SubprocessError) as error:
+            failures.append(str(error))
+            continue
+        if result.returncode != 0:
+            failures.append(
+                result.stderr.strip() or f'git log exited {result.returncode}')
+            continue
+        if result.stdout.strip():
             return True
+    if failures:
+        raise ValueError(
+            f'Packet history probe failed: {relative}: {failures[0]}')
     return False
 
 
