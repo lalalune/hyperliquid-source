@@ -151,6 +151,10 @@ def test_free_sizes():
     assert free_size(8) == 0x88
 
 
+def test_header_count_read_at_qword_width():
+    assert free_size((1 << 64) + 3) == 56
+    assert free_size((1 << 60) + 1) == 24
+
 TESTS = [
     test_sizing_small,
     test_sizing_loop,
@@ -166,6 +170,7 @@ TESTS = [
     test_release_use_zero_wraps,
     test_dispose_helper_weak_paths,
     test_free_sizes,
+    test_header_count_read_at_qword_width,
 ]
 
 

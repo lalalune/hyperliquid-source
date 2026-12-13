@@ -85,6 +85,8 @@ MASK32 = (1 << 32) - 1
 
 def wrap32(value):
     """Wrap an integer to the signed 32-bit range."""
+    if type(value) is not int:
+        raise ValueError("value must be an exact integer")
     value &= MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -112,9 +114,15 @@ def build_status(out, code, byte1, byte2, msg1, msg2):
     """
     if not isinstance(msg1, str) or not isinstance(msg2, str):
         raise ValueError("status messages must be strings")
-    out["code"] = code & 0xFF
-    out["byte1"] = byte1 & 0xFF
-    out["byte2"] = byte2 & 0xFF
+    # Code/bytes are single native bytes: validate all three
+    # before writing any, so a refused byte leaves out untouched.
+    fields = []
+    for name, value in (("code", code), ("byte1", byte1),
+                        ("byte2", byte2)):
+        if type(value) is not int:
+            raise ValueError("%s must be an exact byte" % name)
+        fields.append(value & 0xFF)
+    out["code"], out["byte1"], out["byte2"] = fields
     out["word3"] = 0
     out["byte5"] = 0
     out["message"] = msg1 + (": " + msg2 if msg2 else "")

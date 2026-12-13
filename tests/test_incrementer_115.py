@@ -136,6 +136,54 @@ def test_site_lookup_wraps_at_qword_width():
     expect_equal(obj[0x70], 10)
 
 
+def test_rejects_int_subclass_field_and_lookup():
+    class SubInt(int):
+        pass
+
+    class EvilAnd(int):
+        # Face value differs from what ``value & mask`` reports.
+        def __new__(cls, value, reported):
+            obj = super().__new__(cls, value)
+            obj.reported = reported
+            return obj
+
+        def __and__(self, mask):
+            return self.reported
+
+    # A subclass field must not be incremented and written back,
+    # including one whose __and__ spells a different dword.
+    for bad in (SubInt(10), EvilAnd(0, 0xFFFFFFFF), EvilAnd(41, 7)):
+        obj = {0x70: bad}
+        try:
+            increment_field70(obj)
+        except ValueError:
+            expect_equal(obj[0x70], bad)
+        else:
+            raise AssertionError("accepted field %r" % (bad,))
+    # A subclass lookup must not select the arm: EvilAnd(12345, 0)
+    # would otherwise trigger the increment on the taken arm, and
+    # EvilAnd(0, 1) would suppress it on the null arm.
+    for bad in (SubInt(0), SubInt(5), EvilAnd(12345, 0), EvilAnd(0, 1)):
+        obj = {0x70: 10}
+        try:
+            site_disposition(obj, bad)
+        except ValueError:
+            expect_equal(obj[0x70], 10)
+        else:
+            raise AssertionError("accepted lookup %r" % (bad,))
+
+
+def test_site_taken_arm_leaves_obj_unread():
+    class SubInt(int):
+        pass
+
+    # The taken arm never calls the leaf, so obj is not read at
+    # all: a missing or malformed +0x70 field cannot raise there.
+    expect_equal(site_disposition({}, 5), None)
+    expect_equal(site_disposition({0x70: SubInt(1)}, 5), None)
+    expect_equal(site_disposition({0x70: "x"}, -1), None)
+
+
 def main():
     tests = [
         ("increment_zero", test_increment_zero),
@@ -157,6 +205,10 @@ def main():
          test_site_rejects_bool_and_non_integer_lookup),
         ("site_lookup_wraps_at_qword_width",
          test_site_lookup_wraps_at_qword_width),
+        ("rejects_int_subclass_field_and_lookup",
+         test_rejects_int_subclass_field_and_lookup),
+        ("site_taken_arm_leaves_obj_unread",
+         test_site_taken_arm_leaves_obj_unread),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))

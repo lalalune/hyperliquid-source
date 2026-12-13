@@ -163,3 +163,33 @@ def test_nonzero_address_needs_mapped_control():
         assert exc.args == (1 << 63,)
         return
     raise AssertionError("unmapped control accepted")
+
+
+def test_native_width_exactness_2300():
+    from array import array
+    # Records are raw byte buffers: a memoryview over 8 u16 elements
+    # is the 16-byte record, measured in bytes not elements.
+    words = array("H", range(8))
+    dest, ops = copy_shared(
+        {"base": memoryview(words), "alt": ALT, "selector": None},
+        None, True)
+    assert dest == words.tobytes() and ops == [("copy", "base")]
+    _assert_value_error(lambda: copy_shared(
+        {"base": list(BASE), "alt": ALT, "selector": None}, None, True))
+    # The unselected record is never read, in make_source or copy.
+    dest, _ = copy_shared(make_source(BASE, b"short", None), None, True)
+    assert dest == BASE
+    dest, _ = copy_shared(make_source(b"short", ALT, 1), None, True)
+    assert dest == ALT
+    # The flag byte: wide reads at byte width, float/str refuse with
+    # the control untouched; a null control never reads the flag.
+    control = {"count": 41}
+    _, ops = copy_shared(make_source(BASE, ALT, None), control, 256)
+    assert ops[1][0] == "lock_add" and control["count"] == 42
+    for bad in (1.0, "yes", None):
+        control = {"count": 41}
+        _assert_value_error(lambda b=bad, c=control: copy_shared(
+            make_source(BASE, ALT, None), c, b))
+        assert control["count"] == 41
+    dest, _ = copy_shared(make_source(BASE, ALT, None), None, "unread")
+    assert dest == BASE

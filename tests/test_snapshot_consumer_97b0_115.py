@@ -181,11 +181,32 @@ def test_build_map():
     assert wrapped == c_printf_f(u64_to_double(2**64 - 3) / 1e6)
 
 
+
+def test_bool_and_float_inputs_refuse():
+    for bad in (True, 1.5):
+        for make in (lambda: to_decimal(bad),
+                     lambda: u64_to_double(bad),
+                     lambda: build_map([bad] + [0] * 8, 0, 0),
+                     lambda: build_map([0] * 9, bad, 0),
+                     lambda: select_slot_now(
+                         [(bad, 1)] + [(WALKER, 2)] * 4)):
+            try:
+                make()
+                raise AssertionError("malformed input did not raise")
+            except ValueError:
+                pass
+    # Wide spelling of the walker slot is the walker slot:
+    # the walk continues to the fifth link.
+    links = [(WALKER + (1 << 64), 111), (WALKER, 222),
+             (WALKER, 333), (WALKER, 444), (0x5EEC680, 555)]
+    assert select_slot_now(links) == 555
+
 def main():
     tests = [test_div100, test_digit_count, test_to_decimal,
              test_digit_table_shape, test_u64_to_double,
              test_format_f_against_libc, test_registry, test_map_at,
-             test_insert_or_assign, test_select_slot_now, test_build_map]
+             test_insert_or_assign, test_select_slot_now, test_build_map,
+             test_bool_and_float_inputs_refuse]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)

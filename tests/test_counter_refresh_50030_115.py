@@ -199,3 +199,52 @@ def test_non_null_direct_handler_skips_waiter():
         4, 0, 1, 0, 1, 0, 2, slot98=OTHER_PRODUCER,
         slot_c8=OTHER_HANDLER, waiter_byte=None)
     assert (counter, exit_) == (5, "handler_call")
+
+
+class _Sub(int):
+    pass
+
+
+class _EvilByte(int):
+    def __and__(self, other):
+        return 1
+
+
+def test_int_subclass_fields_refused_where_read():
+    # isinstance-int used to accept subclasses, so _EvilByte(0x100)
+    # (flag20 byte 0, accumulate) read as byte 1 (replace) through
+    # its __and__. Every field actually read now refuses subclasses.
+    bad_calls = [
+        lambda: refresh(10, _Sub(0), 0, 0, 3, 7, 5),
+        lambda: refresh(10, 0, _Sub(1), 0, 3, 7, 5),
+        lambda: refresh(10, 0, 0, _Sub(1), 3, 7, 5),
+        lambda: refresh(_Sub(10), 0, 0, 0, 3, 7, 5),
+        lambda: refresh(10, 0, 0, 0, _Sub(3), 7, 5),
+        lambda: refresh(10, 0, 0, 1, 3, _Sub(7), 5),
+        lambda: refresh(10, 0, 0, 0, 3, 7, _Sub(5)),
+        lambda: refresh(10, 0, 0, 0, 3, 7, 5, slot98=_Sub(KNOWN_PRODUCER)),
+        lambda: refresh(10, 0, 1, 0, 3, 7, 5, slot_c8=_Sub(KNOWN_HANDLER)),
+        lambda: refresh(10, 0, 1, 0, 3, 7, 5,
+                        slot_c8=KNOWN_HANDLER, waiter_byte=_Sub(9)),
+        lambda: refresh(None, 0, _Sub(1), 0, 3, 0, 8),
+        lambda: refresh(10, _EvilByte(0x100), 0, 0, 3, 7, 5),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("int-subclass read field not refused")
+    # Subclasses in fields the taken arm never reads stay unread:
+    # null counter + flag21 byte 0, flag22 byte 0 (sub28), flag21
+    # byte 0 (slot_c8/waiter), replace arm (stored counter).
+    assert refresh(None, _Sub(1), 0x100, _Sub(1), _Sub(3), _Sub(7),
+                   _Sub(5), slot98=_Sub(KNOWN_PRODUCER),
+                   slot_c8=_Sub(KNOWN_HANDLER),
+                   waiter_byte=_Sub(9)) == (None, "return", [])
+    assert refresh(10, 0, 0, 0, 3, _Sub(7), 5,
+                   slot98=OTHER_PRODUCER, slot_c8=_Sub(KNOWN_HANDLER),
+                   waiter_byte=_Sub(9))[0] == 12
+    assert refresh("stored", 1, 0, 0, 3, _Sub(7), 5,
+                   slot98=OTHER_PRODUCER)[0] == 2

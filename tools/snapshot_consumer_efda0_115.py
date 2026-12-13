@@ -67,6 +67,18 @@ SIBLING_NAMES = [
 ]
 
 MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+def _dword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a dword: %r" % (name, value))
+    return value & 0xFFFFFFFF
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
 _NEG_QNAN = struct.unpack("<d", struct.pack("<Q", 0xFFF8000000000000))[0]
 
@@ -81,7 +93,7 @@ def u64_to_f64(value):
     difference, so the branch is reproduced literally rather than
     short-circuited to float(v).
     """
-    value &= MASK64
+    value = _qword("value", value)
     if value < (1 << 63):
         return float(value)
     t = (value >> 1) | (value & 1)
@@ -107,8 +119,8 @@ def format_human_size(value):
 def elapsed_ns(last_value, prev_value):
     """The 0x5eee580 helper (elapsed.txt): last - prev when prev < last,
     else last.  Unsigned 64-bit arithmetic."""
-    last_value &= MASK64
-    prev_value &= MASK64
+    last_value = _qword("last_value", last_value)
+    prev_value = _qword("prev_value", prev_value)
     if prev_value < last_value:
         return (last_value - prev_value) & MASK64
     return last_value
@@ -120,7 +132,7 @@ def divide_by_1e6(value):
     Verified against x // 1_000_000 on 200,010 values (0, 1, 10**6 - 1,
     10**6, 2**63, 2**64 - 1 and 200,000 random 64-bit values): no mismatch.
     """
-    value &= MASK64
+    value = _qword("value", value)
     return (((value * _DIV_MAGIC) >> 64) & MASK64) >> 18
 
 
@@ -158,15 +170,17 @@ def walk_chain(links):
     """
     if not links:
         raise ValueError("walk_chain needs at least one link")
-    if links[0]["slot"] != WALKER:
-        return links[0]["value"]
+    # Slot addresses are qwords, compared at width; links past the
+    # chosen one (and unchosen values) stay unread.
+    if _qword("slot", links[0]["slot"]) != WALKER:
+        return _qword("value", links[0]["value"])
     if len(links) < 2:
         raise ValueError("walk ran past the end of the chain at link 2")
-    if links[1]["slot"] != WALKER:
-        return links[1]["value"]
+    if _qword("slot", links[1]["slot"]) != WALKER:
+        return _qword("value", links[1]["value"])
     if len(links) < 3:
         raise ValueError("walk ran past the end of the chain at link 3")
-    return links[2]["value"]
+    return _qword("value", links[2]["value"])
 
 
 def render_snapshot(snapshot, chain):
@@ -186,28 +200,31 @@ def render_snapshot(snapshot, chain):
     out.append(snapshot["name"])
     out.append(" capacity: " + format_human_size(snapshot["capacity"]))
     out.append(" usage: " + format_human_size(snapshot["usage"]))
-    out.append(" table_size: " + str(snapshot["table_size"] & MASK64))
-    out.append(" occupancy: " + str(snapshot["occupancy"] & MASK64))
-    out.append(" collections: " + str(snapshot["sequence"] & 0xFFFFFFFF))
-    out.append(" last_copies: " + str(snapshot["no_progress"] & 0xFFFFFFFF))
+    out.append(" table_size: " + str(_qword("table_size", snapshot["table_size"])))
+    out.append(" occupancy: " + str(_qword("occupancy", snapshot["occupancy"])))
+    out.append(" collections: " + str(_dword("sequence", snapshot["sequence"])))
+    out.append(" last_copies: " + str(_dword("no_progress", snapshot["no_progress"])))
     last_secs = fdiv(
         u64_to_f64(elapsed_ns(snapshot["last_value"], snapshot["prev_value"])),
         1000000.0,
     )
     out.append(" last_secs: " + format_g6(last_secs))
     slot_now = walk_chain(chain)
-    secs_since = divide_by_1e6((slot_now - snapshot["last_value"]) & MASK64)
+    secs_since = divide_by_1e6(
+        (slot_now - _qword("last_value", snapshot["last_value"])) & MASK64)
     out.append(" secs_since: " + str(secs_since))
     out.append("\n")
     out.append("Block cache entry stats(count,size,portion):")
     capacity = u64_to_f64(snapshot["capacity"])
     for i in range(14):
-        if counts[i] == 0:
+        # Count is a qword: a wide spelling of zero skips the line
+        # (and leaves that slot's value unread).
+        if _qword("count", counts[i]) == 0:
             continue
         portion = fdiv(u64_to_f64(values[i]) * 100.0, capacity)
         out.append(
             " " + NAMES[i]
-            + "(" + str(counts[i] & MASK64)
+            + "(" + str(_qword("count", counts[i]))
             + "," + format_human_size(values[i])
             + "," + format_g6(portion) + "%)"
         )

@@ -48,6 +48,25 @@ class Triple:
 _UNSET = object()
 
 
+def _is_null(value):
+    # A pointer slot holding the qword 0 is null, however spelled.
+    return value is None or (type(value) is int
+                             and value & ((1 << 64) - 1) == 0)
+
+
+def _code(value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("code is not an int32: %r" % (value,))
+    value &= (1 << 32) - 1
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _tag(value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("tag is not a uint16: %r" % (value,))
+    return value & ((1 << 16) - 1)
+
+
 class Holder:
     """The holder object: flag slot (+0x650) and mutex (+0x658).
 
@@ -73,20 +92,24 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     pair16) and returns a Triple. Returns ``out``.
     """
     out.zero()  # step 1: unconditional entry zeroing
-    if holder.flag is None:  # step 2
+    if _is_null(holder.flag):  # step 2
         return out
     holder.locked = True
     holder.ops.append("acquire")  # step 3
     try:
         flag = holder.flag_at_reread
-        if flag is None:  # step 4: re-read null
+        if _is_null(flag):  # step 4: re-read null
             return out
         temp = inner(flag, key_struct, caller_arg, key16, pair16)
         holder.ops.append("inner")  # step 5
         old_ptr = out.ptr  # always None after step 1: the conditional
         # delete[] in the binary never fires on this path.
-        out.code = temp.code
-        out.tag = temp.tag
+        # The record copy reads code as int32 and tag as uint16;
+        # validate both before either store (or clearing the temp).
+        code = _code(temp.code)
+        tag = _tag(temp.tag)
+        out.code = code
+        out.tag = tag
         out.ptr = temp.ptr
         temp.zero()
         if old_ptr is not None:  # unreachable given step 1; kept for shape

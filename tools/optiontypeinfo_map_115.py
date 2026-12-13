@@ -189,20 +189,45 @@ CENSUS_21B_STRUCT_FIELD_SITES = (
 CENSUS_21B_STRUCT_FIELD_FDE = (0x5A897E0, 0x5A8A1CC)
 CENSUS_21B_RSP_SLOTS = 20
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _name(value):
+    if type(value) is not str:
+        raise ValueError("name must be exact text")
+    return value
+
+
+def _offset(value, name="offset"):
+    # Struct offsets are read exactly; negative/wide spellings
+    # never alias a real offset.
+    if type(value) is not int or value < 0 or value >= (1 << 64):
+        raise ValueError("%s must be an exact offset" % name)
+    return value
+
+
 
 def lookup(name):
     """(offset, flags, group) for a map entry name, or None."""
-    return MAP.get(name)
+    return MAP.get(_name(name))
 
 
 def offset_of(name):
     """The map offset for a name, or None."""
-    entry = MAP.get(name)
+    entry = MAP.get(_name(name))
     return entry[0] if entry else None
 
 
 def names_at(offset, group=None):
     """Names whose map offset is `offset` (optionally in one group)."""
+    offset = _offset(offset)
+    if group is not None:
+        _name(group)
     return sorted(
         name
         for name, (off, _flags, grp) in MAP.items()
@@ -212,6 +237,7 @@ def names_at(offset, group=None):
 
 def group_entries(group):
     """Names in one group, in initializer (block) order."""
+    _name(group)
     return [name for name, (_off, _flags, grp) in MAP.items()
             if grp == group]
 
@@ -220,18 +246,18 @@ def ctor_pack_source(dst_offset):
     """DBOptions source bytes the ImmutableDBOptions ctor packs into
     the destination slot `dst_offset`, or None if the ctor does not
     pack that slot from a different offset."""
-    return CTOR_PACK.get(dst_offset)
+    return CTOR_PACK.get(_offset(dst_offset, "destination offset"))
 
 
 def mutable_offset(name):
     """The MutableDBOptions offset BuildDBOptions reads for a group-A
     option name, or None."""
-    return BUILDDBOPTIONS_READS.get(name)
+    return BUILDDBOPTIONS_READS.get(_name(name))
 
 
 def dboptions_tail_field(dboptions_offset):
     """Field name at a DBOptions tail offset, or None."""
-    return DBOPTIONS_TAIL.get(dboptions_offset)
+    return DBOPTIONS_TAIL.get(_offset(dboptions_offset))
 
 
 def is_padding(dboptions_offset):
@@ -240,12 +266,13 @@ def is_padding(dboptions_offset):
     ImmutableDBOptions function reads or writes these bytes; the only
     +0x21b struct-field accesses binary-wide belong to a different
     struct (see CENSUS_21B_STRUCT_FIELD_SITES)."""
-    return 0x21B <= dboptions_offset <= 0x21F
+    return 0x21B <= _offset(dboptions_offset) <= 0x21F
 
 
 def map_offset_for_dboptions_tail(dboptions_offset):
     """The map (ImmutableDBOptions) offset for a DBOptions tail byte,
     via the ctor pack, or None if the byte is padding."""
+    dboptions_offset = _offset(dboptions_offset)
     if is_padding(dboptions_offset):
         return None
     for dst, srcs in CTOR_PACK.items():

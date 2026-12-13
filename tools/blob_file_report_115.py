@@ -42,9 +42,15 @@ KeyError, mirroring the native code's unchecked dereferences.
 MASK = (1 << 64) - 1
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
-    return (f10 + 62) & MASK
+    return (_exact(f10, "f10") + 62) & MASK
 
 
 def sums(entries):
@@ -53,13 +59,15 @@ def sums(entries):
     other_sum = 0
     for entry in entries:
         leaf_sum = (leaf_sum + leaf_value(entry["f10"])) & MASK
-        other_sum = (other_sum + entry["e50"]) & MASK
+        other_sum = (other_sum + _exact(entry["e50"], "e50")) & MASK
     return leaf_sum, other_sum
 
 
 def amplification(leaf_sum, other_sum):
     """The ratio arm: 0.0 when other_sum >= leaf_sum (unsigned), else the
     IEEE double leaf_sum / (leaf_sum - other_sum)."""
+    leaf_sum = _exact(leaf_sum, "leaf_sum")
+    other_sum = _exact(other_sum, "other_sum")
     if other_sum >= leaf_sum:
         return 0.0
     return float(leaf_sum) / float(leaf_sum - other_sum)
@@ -67,6 +75,8 @@ def amplification(leaf_sum, other_sum):
 
 def format_double(value):
     """Default ostream double format: 6 significant digits, %g style."""
+    if type(value) is bool or not isinstance(value, (int, float)):
+        raise ValueError("value must be a number")
     return format(value, ".6g")
 
 

@@ -196,3 +196,35 @@ def test_native_branch_bytes_pin_regression_contracts():
     for address, value in sites.items():
         expected = bytes.fromhex(value)
         assert raw[address - 0x1000:address - 0x1000 + len(expected)] == expected
+
+
+def test_native_width_exactness():
+    import pytest as _pytest
+    for make in (lambda: resolve_field({}, 0x1000, True, 0),
+                 lambda: resolve_field({}, 0x1000, 0, 1.0),
+                 lambda: resolve_field({}, True, 0, 0),
+                 lambda: delegate_decision(
+                     flags=True, config_plus4=1, name="a",
+                     remaining_key="a", value="v", target_id="t"),
+                 lambda: slot12_emit("", "id", ",", "x", True),
+                 lambda: slot12_emit("", 123, ",", "x", 0),
+                 lambda: slot12_emit(b"", "id", ",", "x", 0),
+                 lambda: delegate_decision(
+                     flags=0x100, config_plus4=1, name="id",
+                     remaining_key=b"id", value="v", target_id="t"),
+                 lambda: delegate_decision(
+                     flags=0, config_plus4=1, name=b"a",
+                     remaining_key="a", value="v", target_id="t"),
+                 lambda: string_compare([105, 100], b"id"),
+                 lambda: ends_with("a.id", [46, 105, 100])):
+        with _pytest.raises(ValueError):
+            make()
+    # Wide flag/config spellings wrap at dword width.
+    assert resolve_field({0x1000: 7}, 0x1000, 0,
+                         (1 << 32) | 0x200) == 7
+    # config+0x28 is a qword read: (1 << 32) | 1 is not 1, so the
+    # long form still emits; a surrogate string refuses labelled.
+    assert slot12_emit("", "id", ",", "x", (1 << 32) | 1) != "id"
+    assert slot12_emit("", "id", ",", "x", 1) == "id"
+    with _pytest.raises(ValueError):
+        string_compare("\ud800", b"")

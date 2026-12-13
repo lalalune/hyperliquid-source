@@ -19,8 +19,14 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 
+def _exact(value, name="field"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _to_signed64(value):
-    value &= MASK64
+    value = _exact(value) & MASK64
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
@@ -69,7 +75,11 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
                 element = collection["second"][index - 8]
             element["zeroed_0xa88"] = True
             prepare(element)
-            holder["counter"] = (holder["counter"] + 1) & MASK32
+            # The counter is a dword store: re-validate it
+            # after the callback, so a callback mutating it
+            # to a bool/float refuses instead of aliasing 1.
+            holder["counter"] = (_exact(holder["counter"],
+                                         "counter") + 1) & MASK32
         holder["ready"] = 1
     finally:
         # Normal call at 0x5f133a7 or cleanup via 0x5f133ce.

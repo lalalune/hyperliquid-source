@@ -107,6 +107,8 @@ def _byte(value):
 
 
 def _signed32(value):
+    if type(value) is not int:
+        raise SlotLookupError("index must be an integer")
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -178,11 +180,14 @@ def _leaf(acc, element):
     """The 0x5f6b620 accumulator apply; returns "leaf"."""
     if _byte(_need(element, "flag")) == 0:
         return "leaf"
-    hi = _need(element, "hi")
-    lo = _need(element, "lo")
-    acc["fb0"] = (acc["fb0"] + hi - lo) & MASK64
-    acc["fb8"] = (acc["fb8"] - hi) & MASK64
-    acc["fc0"] = (acc["fc0"] - 1) & MASK64
+    hi = _u64(_need(element, "hi"))
+    lo = _u64(_need(element, "lo"))
+    fb0 = _u64(_need(acc, "fb0"))
+    fb8 = _u64(_need(acc, "fb8"))
+    fc0 = _u64(_need(acc, "fc0"))
+    acc["fb0"] = (fb0 + hi - lo) & MASK64
+    acc["fb8"] = (fb8 - hi) & MASK64
+    acc["fc0"] = (fc0 - 1) & MASK64
     return "leaf"
 
 
@@ -194,6 +199,9 @@ def _append(acc, element, index):
     group = groups[index]
     items = _need(group, "items")
     cap = _need(group, "cap")
+    if type(cap) is not int:
+        raise SlotLookupError("group capacity must be an integer")
+    ref = _u64(_need(element, "ref"))
     if len(items) != 0 and len(items) > cap:
         raise SlotLookupError("group cursor past capacity end")
     if len(items) < cap:
@@ -204,7 +212,7 @@ def _append(acc, element, index):
         # docstring) and append.
         group["cap"] = len(items) + 1
         items.append(element)
-    element["ref"] = (_need(element, "ref") + 1) & MASK64
+    element["ref"] = (ref + 1) & MASK64
     return "append"
 
 
@@ -253,15 +261,11 @@ def slot_lookup(slots, acc, element, index):
     slots is the slot-array list; acc and element are dicts in the
     layouts above; index is the int32 index argument.
     """
-    for field in ("fb0", "fb8", "fc0", "groups"):
-        _need(acc, field)
-    for field in ("key", "lo", "hi", "ref", "flag"):
-        _need(element, field)
     index = _signed32(index)
     if index < 0 or index >= len(slots):
         raise SlotLookupError("index out of range: %d" % index)
     slot = slots[index]
-    key = _need(element, "key") & KEY_MASK
+    key = _u64(_need(element, "key")) & KEY_MASK
     mode1 = _u64(_need(slot, "mode1"))
     if mode1 == 0:
         for ckey in _need(slot, "chain1"):

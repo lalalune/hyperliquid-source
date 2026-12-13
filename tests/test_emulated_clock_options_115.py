@@ -157,3 +157,30 @@ def test_now_micros_nanos_use_offset():
     opts.set_option("time_elapse_only_sleep", "true")
     assert opts.now_micros() == 250
     assert opts.now_nanos() == 250_000
+
+
+def test_native_width_exactness():
+    # Flag bytes and the signed 64-bit time/offset fields refuse
+    # bool/float spellings instead of aliasing 1; a refused sleep
+    # changes no state and performs no real sleep.
+    with pytest.raises(ValueError):
+        format_bool(1.0)
+    with pytest.raises(ValueError):
+        EmulatedClockOptions(FakeClock(), stored_time=True)
+    with pytest.raises(ValueError):
+        EmulatedClockOptions(FakeClock(), mock_sleep=1.0)
+    wrapped = FakeClock()
+    opts = EmulatedClockOptions(wrapped, mock_sleep=True)
+    for bad in (True, 1.0):
+        with pytest.raises(ValueError):
+            opts.sleep_for_microseconds(bad)
+    assert opts.sleep_count == 0 and opts.offset_us == 0
+    assert wrapped.slept == [] and opts.real_sleeps == []
+    opts.mock_sleep = 1.0
+    with pytest.raises(ValueError):
+        opts.sleep_for_microseconds(5)
+    assert opts.sleep_count == 0
+    # Wide durations wrap at signed qword width.
+    opts = EmulatedClockOptions(FakeClock(), mock_sleep=True)
+    opts.sleep_for_microseconds((1 << 64) + 250)
+    assert opts.offset_us == 250 and opts.now_micros() == 1_000_250

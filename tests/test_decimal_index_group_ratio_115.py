@@ -119,6 +119,25 @@ def test_format_result():
     )
 
 
+
+def test_unread_bound_and_groups_on_failure_paths():
+    # Parse failure and trailing garbage return False before the
+    # bound or the group array is read.
+    assert indexed_group_ratio(b"x", None, None) == (False, None)
+    assert indexed_group_ratio(b"1x", None, None) == (False, None)
+    assert format_result(b"", None, None) is None
+    # A bound failure returns False before the array is indexed,
+    # so groups is still unread there.
+    assert indexed_group_ratio(b"2", 2, None) == (False, None)
+    # The guards still fire on the paths that do read the values.
+    try:
+        indexed_group_ratio(b"0", None, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for missing bound")
+
+
 def test_missing_groups_guard():
     try:
         indexed_group_ratio(b"0", 1, None)

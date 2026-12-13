@@ -249,7 +249,10 @@ class SyntheticModelTests(unittest.TestCase):
         for word, result in cases:
             with self.subTest(word=word):
                 self.assertEqual(evidence.classify_word(word), result)
-        for invalid in (-1, 2**64, True, 1.5):
+        # Native qword read of the word.
+        self.assertEqual(evidence.classify_word(2**64 + 2**63 + 1), 2)
+        self.assertEqual(evidence.classify_word(-1), 2**63)
+        for invalid in (True, 1.5):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 evidence.classify_word(invalid)
 
@@ -278,11 +281,15 @@ class SyntheticModelTests(unittest.TestCase):
         self.assertEqual(f(7, 6, 5, 5), ('out_of_range', 6, 5, 0))
         self.assertEqual(f(1, 0, 0, 0), ('out_of_range', 0, 0, 0))
         self.assertEqual(f(1, 0, 1, 0), ('prefix', 0, 0, 0))
+        # Native qword reads before the container invariants are checked.
+        self.assertEqual(f(2**64+7, 2**64+6, 5, 2**64), ('prefix', 0, 4, 0))
+
+        self.assertEqual(f(7, 0, 1, -1), ('out_of_range', 0, 1, 0))
 
     def test_invalid_compact_assumptions_rejected(self):
         f = evidence.compact_removal_model
         for args in ((0, 0, 0, 0), (7, 7, 0, 0), (7, 0, 8, 0),
-                     (7, 0, 1, -1), (7, 0, 1, 2**64), (7, True, 1, 0)):
+                     (7, 0, 1, 1.0), (7, True, 1, 0)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 f(*args)
 
@@ -291,7 +298,8 @@ class SyntheticModelTests(unittest.TestCase):
         self.assertTrue(f(2**63, 31))
         self.assertFalse(f(2**63, 32))
         self.assertFalse(f(0, 31))
-        for args in ((-1, 31), (2**64, 31), (2**63, -1), (2**63, True)):
+        self.assertTrue(f(2**64 + 2**63, 2**64 + 31))
+        for args in ((2**63, True), (True, 31)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 f(*args)
 
@@ -301,7 +309,8 @@ class SyntheticModelTests(unittest.TestCase):
         self.assertEqual(f(0, 64, True), 'compact_conversion')
         self.assertEqual(f(0, 64, False), 'compact_route')
         self.assertEqual(f(2**63, 64, True), 'tree_route')
-        for args in ((0, -1, True), (0, 2**64, True), (0, 64, 1)):
+        self.assertEqual(f(2**64 + 2**63, 2**64 + 64, True), 'tree_route')
+        for args in ((0, 64, 1), (0, True, True)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 f(*args)
 

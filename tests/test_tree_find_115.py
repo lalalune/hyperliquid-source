@@ -63,7 +63,43 @@ def check(name, got, want):
     assert got == want, "%s: got %#x want %#x" % (name, got, want)
 
 
+def native_width_exactness():
+    # Stored lengths are qwords and header/root/node ids are qword
+    # addresses: bool/float spellings must not alias 1, and a list
+    # of ints is not a key buffer. Bytearray keys read identically.
+    for fn in (lambda: string_compare(b"a", True, b"a", 1),
+               lambda: string_compare(b"a", 1, b"a", 1.0),
+               lambda: string_compare([97], 1, b"a", 1),
+               lambda: Node([97]),
+               lambda: Tree(header=True),
+               lambda: Tree(header=0x1000, root=True),
+               lambda: Tree(header=0x1000).add(True, Node(b"a"))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/list native field not refused")
+    tree = build([b"a", b"b"])
+    assert tree_find(tree, bytearray(b"b")) == node_id_for(tree, b"b")
+    try:
+        tree_find(tree, [98])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list search key not refused")
+    tree.nodes[tree.root].left = True
+    tree.nodes[tree.root].right = True
+    try:
+        tree_find(tree, b"zz")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool child id not refused")
+
+
 def main():
+    native_width_exactness()
     count = 0
     # Empty tree: root null returns the sentinel at once.
     tree = Tree(header=0x2000)

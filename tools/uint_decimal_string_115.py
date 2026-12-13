@@ -24,7 +24,9 @@ Net result: the decimal representation of the unsigned input, with
 no sign, no leading zeroes and no separator. The input is the
 unsigned 64-bit integer in rsi, read at native width: bits above
 bit 63 never participate and a negative value is its low qword.
-Bool/non-integer inputs are still refused.
+Bool, non-integer and int-subclass inputs are refused: the rsi
+qword is an exact native word, so a subclass (whose ``__and__``
+could alias the mask operation) never spells it.
 """
 
 _PAIR_TABLE = "".join("%02d" % i for i in range(100))
@@ -61,7 +63,7 @@ def _digit_count(value):
 
 def format_uint(value):
     """Return the decimal string for unsigned 64-bit ``value``."""
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         raise TypeError("value must be an int")
     value &= _UINT64_MAX
     count = _digit_count(value)

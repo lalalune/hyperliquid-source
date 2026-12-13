@@ -121,6 +121,36 @@ def test_tables_match_binary():
     assert list(struct.unpack_from("<32I", binary, 0x97CDE0)) == list(
         m.COMBINE_TABLE)
     assert m.COMBINE_TABLE[0] == m.POLY
+    assert struct.unpack_from("<62I", binary, 0x97CDE0) == m.COMBINE_TABLE_FULL
+    for shift in range(34, 64):
+        length = 1 << shift
+        assert m.combine_translit(7, 9, length) == m.combine(7, 9, length)
+
+
+def test_native_width_exactness():
+    for make in (lambda: m.extend(True, b"abc"),
+                 lambda: m.extend(0, [97, 98]),
+                 lambda: m.extend(0, b"abc", data_addr=1.0),
+                 lambda: m.extend_bitref(0, "abc"),
+                 lambda: m.advance_raw(1, True),
+                 lambda: m.advance_raw_fast(1, -1),
+                 lambda: m.combine(True, 0, 1),
+                 lambda: m.combine_translit(0, 0, 1.0)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    # Wide crc/len spellings wrap at dword/qword width.
+    assert m.extend((1 << 32) + 7, b"abc") == m.extend(7, b"abc")
+    assert m.combine(7, 9, (1 << 64) + 3) == m.combine(7, 9, 3)
+    # Negative len2 wraps at qword width; both combine models
+    # agree on it (and on the widest qword length).
+    assert m.combine(7, 9, -1) == m.combine_translit(7, 9, -1)
+    assert m.combine(7, 9, -1) == m.combine(7, 9, (1 << 64) - 1)
+    assert m.advance_raw_fast(7, 1 << 70) == \
+        m.advance_raw_fast(m.advance_raw_fast(7, 1 << 69), 1 << 69)
 
 
 def test_bodies_match_census():

@@ -67,6 +67,22 @@ def main():
     status, events = unlock("m", 2 ** 31, "oops")
     check("unlock fatal dword is signed", status == "fatal" and
           events[0] == "build_error_string:-2147483648")
+    # Native-width pointer/result spellings: qword-zero mutex is
+    # the null pointer, and bool results do not alias 0/1.
+    for bad_mutex in (0, 1 << 64, True):
+        try:
+            lock(bad_mutex, 0)
+            check("null/bool mutex %r refused" % (bad_mutex,), False)
+        except ValueError:
+            check("null/bool mutex %r refused" % (bad_mutex,), True)
+    for bad_result in (False, True):
+        try:
+            lock("m", bad_result)
+            check("bool result %r refused" % (bad_result,), False)
+        except ValueError:
+            check("bool result %r refused" % (bad_result,), True)
+    check("nonzero pointer spelling ok", lock(0x1000, 0) == ("ok", []))
+
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
 

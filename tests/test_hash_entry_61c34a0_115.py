@@ -62,6 +62,21 @@ def test_seed_is_taken_modulo_2_32():
     assert hash_entry(payload, (1 << 32) + 5) == hash_entry(payload, 5)
 
 
+def test_seed_must_be_exact_integer():
+    # The seed is the uint32_t argument: bool must not alias 1/0,
+    # and float/string/None must be refused, not crash in the mask.
+    for bad in (True, False, 1.0, "1", None):
+        for payload in (b"", b"abc"):
+            try:
+                hash_entry(payload, bad)
+            except ValueError:
+                continue
+            raise AssertionError("non-exact seed accepted: %r" % (bad,))
+    # Wide/negative exact integers still wrap at dword width.
+    assert hash_entry(b"abc", (1 << 32) + 5) == hash_entry(b"abc", 5)
+    assert hash_entry(b"abc", -1) == hash_entry(b"abc", 0xFFFFFFFF)
+
+
 def test_tail_bytes_are_sign_extended():
     # The body uses movsbl on the tail bytes: a 0xff tail byte
     # contributes -1, not 255. A zero-extending variant of the

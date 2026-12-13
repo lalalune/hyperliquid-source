@@ -31,6 +31,29 @@ Python integers (the binary wraps at 64 bits; tests stay inside
 the range where wrapping is invisible).
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _ptr(value, name="pointer"):
+    # Pointer slots are qwords: an integer spelling reads masked
+    # (a wide zero is null); opaque tokens pass through unchanged.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked
+    return value
+
+
+def _masked_map(mapping, name):
+    out = {}
+    for key, value in mapping.items():
+        masked = _ptr(key, name)
+        if masked in out:
+            raise ValueError("%s keys collide at %r" % (name, masked))
+        out[masked] = value
+    return out
+
 
 def chain_length(head, chain):
     """Chain-length counter 0x5f70180: non-head nodes in the cycle.
@@ -40,14 +63,16 @@ def chain_length(head, chain):
     without ever returning to head (model-only guard; the binary
     would loop forever), and KeyError for a missing link.
     """
+    chain = _masked_map(chain, "node address")
+    head = _ptr(head, "head")
     count = 0
-    node = chain[head]
+    node = _ptr(chain[head], "link")
     seen = set()
     while node != head:
         if node in seen:
             raise ValueError("chain never returns to head")
         seen.add(node)
-        node = chain[node]
+        node = _ptr(chain[node], "link")
         count += 1
     return count
 

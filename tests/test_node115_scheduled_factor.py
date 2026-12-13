@@ -189,9 +189,14 @@ class ScheduledObserverEvidenceTest(unittest.TestCase):
             (0xfff8000000000001, 0),
         ):
             self.assertEqual(tool.normalize_product(before, constants), after)
-        for invalid in (-1, 1 << 64, True):
+        for invalid in (True, 1.0):
             with self.assertRaises(ValueError):
                 tool.normalize_product(invalid, constants)
+        # Native qword read of the binary64 pattern.
+        self.assertEqual(tool.normalize_product((1 << 64) | 0x3ff0000000000000, constants),
+                         0x3ff0000000000000)
+        self.assertEqual(tool.normalize_product(-1, constants),
+                         tool.normalize_product((1 << 64) - 1, constants))
 
     def test_normalizer_exponent_classes_against_independent_oracle(self):
         # Enumerate both signs, every binary64 exponent and boundary fractions.
@@ -243,9 +248,13 @@ class ScheduledObserverEvidenceTest(unittest.TestCase):
                             (7, '4_to_7'), (8, '8_to_16'), (16, '8_to_16'),
                             (17, 'at_least_17'), (33, 'at_least_17')):
             self.assertEqual(tool.lookup_length_bucket(n, bounds), expected)
-        for n in (-1, 1 << 64, True):
+        for n in (True, 1.0):
             with self.assertRaises(ValueError):
                 tool.lookup_length_bucket(n, bounds)
+        # Native qword read of the key length.
+        self.assertEqual(tool.lookup_length_bucket((1 << 64) + 17, bounds), 'at_least_17')
+        self.assertEqual(tool.lookup_length_bucket(1 << 64, bounds), '0_to_3')
+        self.assertEqual(tool.lookup_length_bucket(-1, bounds), 'at_least_17')
 
     def test_lookup_length_comparison_corruption(self):
         with self.assertRaises(ValueError):

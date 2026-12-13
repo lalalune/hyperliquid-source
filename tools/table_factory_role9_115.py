@@ -144,6 +144,19 @@ VTABLE_SLOTS = {
 }
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _signed(value, name, bits=32):
+    value = _exact(value, name, (1 << bits) - 1)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
 class OutOfRangeError(Exception):
     """Models std::out_of_range thrown by std::map::at."""
 
@@ -157,16 +170,30 @@ class ControlBlock:
     """
 
     def __init__(self, vtable):
-        self.vtable = vtable
+        self.vtable = _exact(vtable, "vtable")
         self.use, self.weak = REFCOUNT_INIT
         self.destroyed = False  # vtable slot 2 (dispose) ran
         self.deleted = False  # vtable slot 3 (delete) ran
 
+    def _counts(self):
+        # Counts are signed dwords; a non-positive count refuses
+        # before any dispose/delete side effect.
+        use = _signed(self.use, "use count")
+        weak = _signed(self.weak, "weak count")
+        if use < 0 or weak < 0:
+            raise ValueError("refcounts must not be negative")
+        if use > 0 and weak == 0:
+            # A live shared owner implies a weak count of >= 1.
+            raise ValueError("live use count with zero weak count")
+        return use, weak
+
     def addref_use(self):
-        self.use += 1
+        use, _weak = self._counts()
+        self.use = _signed(use + 1, "use count")
 
     def addref_weak(self):
-        self.weak += 1
+        _use, weak = self._counts()
+        self.weak = _signed(weak + 1, "weak count")
 
     def _dispose(self):
         self.destroyed = True
@@ -185,18 +212,21 @@ def release(control):
     then the weak count is decremented and delete runs when
     the old weak count was 1.
     """
-    if (control.use, control.weak) == (1, 1):
+    if not isinstance(control, ControlBlock):
+        raise ValueError("control must be a ControlBlock")
+    use, weak = control._counts()
+    if use == 0:
+        raise ValueError("release of a zero use count")
+    if (use, weak) == (1, 1):
         control.use, control.weak = 0, 0
         control._dispose()
         control._delete()
         return "destroyed"
-    old_use = control.use
-    control.use -= 1
-    if old_use == 1:
+    control.use = use - 1
+    if use == 1:
         control._dispose()
-        old_weak = control.weak
-        control.weak -= 1
-        if old_weak == 1:
+        control.weak = weak - 1
+        if weak == 1:
             control._delete()
             return "destroyed"
         return "disposed"
@@ -207,16 +237,31 @@ class SharedPtr:
     """A {ptr, control} pair; copying addrefs the control."""
 
     def __init__(self, ptr, control):
+        if (ptr is None) != (control is None):
+            raise ValueError("shared_ptr pair must be both set or empty")
+        if control is not None and not isinstance(control, ControlBlock):
+            raise ValueError("control must be a ControlBlock")
         self.ptr = ptr
         self.control = control
 
     def copy(self):
+        # Validate the pair before addref, so a mutated slot
+        # refuses without bumping the count.
+        if (self.ptr is None) != (self.control is None):
+            raise ValueError("shared_ptr pair must be both set or empty")
+        if self.control is None:
+            return SharedPtr(None, None)
+        if not isinstance(self.control, ControlBlock):
+            raise ValueError("control must be a ControlBlock")
         self.control.addref_use()
         return SharedPtr(self.ptr, self.control)
 
     def release(self):
-        if self.control is not None:
-            release(self.control)
+        # Releasing resets the slot, so a second release is a
+        # no-op instead of a second decrement.
+        control, self.ptr, self.control = self.control, None, None
+        if control is not None:
+            release(control)
 
     def is_null(self):
         return self.ptr is None
@@ -226,6 +271,10 @@ class WeakPtr:
     """A {ptr, control} weak reference; creating one addrefs weak."""
 
     def __init__(self, ptr, control):
+        if (ptr is None) != (control is None):
+            raise ValueError("weak_ptr pair must be both set or empty")
+        if control is not None and not isinstance(control, ControlBlock):
+            raise ValueError("control must be a ControlBlock")
         self.ptr = ptr
         self.control = control
         if control is not None:
@@ -237,7 +286,16 @@ class RoleMap:
     value +0x24), modelled as a sorted dict."""
 
     def __init__(self, entries=None):
-        self.entries = dict(entries or {})
+        # Keys/values are signed dwords (map<int, int>); snapshot
+        # and validate every entry before storing any.
+        snapshot = {}
+        for key, value in dict(entries or {}).items():
+            signed_key = _signed(key, "map key")
+            if signed_key in snapshot:
+                raise ValueError(
+                    "map keys collide at native width")
+            snapshot[signed_key] = _signed(value, "map value")
+        self.entries = snapshot
 
     def clone(self):
         """Deep copy (_M_copy): same entries, independent nodes."""
@@ -245,17 +303,20 @@ class RoleMap:
 
     def lower_bound(self, key):
         """First key >= key, or None (the header sentinel)."""
-        for cand in sorted(self.entries):
+        key = _signed(key, "map key")
+        entries = RoleMap(self.entries).entries
+        for cand in sorted(entries):
             if cand >= key:
                 return cand
         return None
 
     def at(self, key):
         """std::map::at: lower_bound must land exactly on key."""
+        key = _signed(key, "map key")
         cand = self.lower_bound(key)
         if cand is None or cand != key:
             raise OutOfRangeError(MAP_AT_MESSAGE)
-        return self.entries[cand]
+        return _signed(self.entries[cand], "map value")
 
 
 class CacheReservationManagerImpl:
@@ -267,6 +328,8 @@ class CacheReservationManagerImpl:
     """
 
     def __init__(self, cache_shared):
+        if not isinstance(cache_shared, SharedPtr):
+            raise ValueError("cache_shared must be a SharedPtr copy")
         self.vtable = VTABLE_IMPL
         self.size = IMPL_SIZE
         self.weak_this = None  # set by the holder build
@@ -318,6 +381,20 @@ def _build_holder(factory):
     (taking over O78's initial use reference); the factory
     holder takes over O18's initial use reference.
     """
+    # Cache and previous holder validate before any addref or
+    # install, so a refused build mutates no counts.
+    if not isinstance(factory.cache_shared, SharedPtr) \
+            or factory.cache_shared.is_null():
+        raise ValueError("holder build needs a non-null cache shared_ptr")
+    if factory.cache_shared.control._counts()[0] == 0:
+        raise ValueError("cache shared_ptr has zero use count")
+    old = factory.holder
+    if old is not None:
+        if not isinstance(old, SharedPtr):
+            raise ValueError("holder must be a SharedPtr or None")
+        if old.control is not None:
+            if old.control._counts()[0] == 0:
+                raise ValueError("previous holder has zero use count")
     ctrl_impl = ControlBlock(VTABLE_CTRL_INPLACE_IMPL)
     impl = CacheReservationManagerImpl(factory.cache_shared.copy())
     impl.weak_this = WeakPtr(impl, ctrl_impl)
@@ -325,7 +402,6 @@ def _build_holder(factory):
     manager.impl_shared = SharedPtr(impl, ctrl_impl)
     manager.weak_this = WeakPtr(manager, ControlBlock(VTABLE_CTRL_MANAGER))
     ctrl_manager = manager.weak_this.control
-    old = factory.holder
     factory.holder = SharedPtr(manager, ctrl_manager)
     if old is not None:
         old.release()
@@ -341,6 +417,13 @@ def copy_factory(src):
     prefix field copies and the record registration are
     modelled in PRs #3254 and #3257 respectively.
     """
+    if not isinstance(src, BlockBasedTableFactory):
+        raise ValueError("src must be a BlockBasedTableFactory")
+    if not isinstance(src.role_map, RoleMap):
+        raise ValueError("src role_map must be a RoleMap")
+    if src.cache_shared is not None \
+            and not isinstance(src.cache_shared, SharedPtr):
+        raise ValueError("src cache_shared must be a SharedPtr or None")
     dst = BlockBasedTableFactory()
     dst.cache_shared = src.cache_shared
     dst.role_map = src.role_map.clone()

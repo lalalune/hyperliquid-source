@@ -35,24 +35,33 @@ class LengthError(ValueError):
     """Mirrors the routine's __throw_length_error on the append path."""
 SSO_CAPACITY = 15
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+    return bytes(value)
+
+
 
 def capacity(string):
     # Capacity is the qword at +0x10 (heap form).
     if string["sso"]:
         return SSO_CAPACITY
-    cap = string["capacity"]
-    if isinstance(cap, bool) or not isinstance(cap, int):
-        raise ValueError("capacity must be an integer")
-    return cap & ((1 << 64) - 1)
+    return _exact(string["capacity"], "capacity") & ((1 << 64) - 1)
 
 
 def make_string(data, capacity=None, sso=None):
+    data = _bytes_like(data, "string data")
     if sso is None:
         sso = len(data) <= SSO_CAPACITY
-    if capacity is not None and (isinstance(capacity, bool)
-                                  or not isinstance(capacity, int)):
-        raise ValueError("capacity must be an integer")
-    return {"bytes": bytes(data),
+    if capacity is not None:
+        capacity = _exact(capacity, "capacity")
+    return {"bytes": data,
             "capacity": (capacity or 0) & ((1 << 64) - 1), "sso": sso}
 
 
@@ -67,8 +76,10 @@ def concat(lhs, rhs):
     insert path, where the routine move-constructs the result out of
     rhs and leaves rhs's fields unpinned.
     """
-    total = len(lhs["bytes"]) + len(rhs["bytes"])
-    result_bytes = lhs["bytes"] + rhs["bytes"]
+    lhs_bytes = _bytes_like(lhs["bytes"], "lhs bytes")
+    rhs_bytes = _bytes_like(rhs["bytes"], "rhs bytes")
+    total = len(lhs_bytes) + len(rhs_bytes)
+    result_bytes = lhs_bytes + rhs_bytes
     result = {"bytes": result_bytes,
               "capacity": 0 if total <= SSO_CAPACITY else None,
               "sso": total <= SSO_CAPACITY}

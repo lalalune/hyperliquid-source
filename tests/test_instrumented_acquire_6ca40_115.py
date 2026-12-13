@@ -151,5 +151,30 @@ class InstrumentedAcquireTests(unittest.TestCase):
         self.assertEqual(out["events"], ["prologue", "lock"])
 
 
+
+class NativeWidthExactnessTests(unittest.TestCase):
+    def test_bool_byte_dword_fields_refused_before_begin_lock(self):
+        for kwargs, o in ((dict(tls_byte=True), obj(ctx_byte=5)),
+                          (dict(tls_byte=5), obj(ctx_byte=True)),
+                          (dict(tls_byte=5), obj(ctx_byte=5, typ=True)),
+                          (dict(tls_byte=5.0), obj(ctx_byte=5))):
+            hooks, calls = make_hooks(**kwargs)
+            with self.assertRaises(ValueError):
+                mod.acquire(o, hooks)
+            # Prologue already ran (binary order); begin/lock did not.
+            self.assertEqual(calls, ["prologue"])
+
+    def test_context_byte_unread_when_ungated(self):
+        hooks, calls = make_hooks(tls_byte=0)
+        out = mod.acquire(obj(ctx_byte=True, flag=False), hooks)
+        self.assertEqual(out["events"], ["prologue", "lock"])
+
+    def test_wide_byte_and_dword_wrap(self):
+        hooks, calls = make_hooks(tls_byte=0x105, timer_values=(10, 25))
+        out = mod.acquire(obj(ctx_byte=0x105, typ=0x34 + (1 << 32)),
+                          hooks)
+        self.assertIn("observe", out["events"])
+        self.assertEqual(out["counter"], 15)
+
 if __name__ == "__main__":
     unittest.main()

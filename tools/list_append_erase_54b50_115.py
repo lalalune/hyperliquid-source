@@ -22,6 +22,14 @@ Returns (frees) where frees is a list of ("node", 0x18) /
 
 NODE_SIZE = 0x18
 CELL_SIZE = 8
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read the +0x1270 size field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
 class Node:
@@ -56,6 +64,7 @@ class Holder:
     def check_links(self):
         """Doubly-linked consistency, sentinel included."""
         cur = self.sentinel
+        size = _qword("size", self.size)
         seen = 0
         while True:
             assert cur.next.prev is cur, "next/prev link broken"
@@ -64,8 +73,8 @@ class Holder:
             seen += 1
             if cur is self.sentinel:
                 break
-            assert seen <= self.size + 1, "list longer than size"
-        assert seen == self.size + 1, "size disagrees with list length"
+        assert seen <= size + 1, "list longer than size"
+        assert seen == size + 1, "size disagrees with list length"
 
 
 class Cell:
@@ -85,13 +94,14 @@ class Slot:
 
 def append(holder):
     """Append the source value; return the new node."""
+    size = _qword("size", holder.size)
     node = Node(holder.source_value)
     tail = holder.sentinel.prev
     node.next = holder.sentinel
     node.prev = tail
     tail.next = node
     holder.sentinel.prev = node
-    holder.size += 1
+    holder.size = (size + 1) & MASK64
     # The routine returns [holder + 0x1268] after the hook, which is
     # the sentinel's prev slot: the new node.
     assert holder.sentinel.prev is node
@@ -117,7 +127,7 @@ def erase(holder, slot):
     if cell is None:
         return []
     node = cell.node
-    holder.size -= 1
+    holder.size = (_qword("size", holder.size) - 1) & MASK64
     node.prev.next = node.next
     node.next.prev = node.prev
     node.freed = True

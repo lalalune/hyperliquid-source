@@ -243,6 +243,11 @@ class PreflightEvidenceTests(unittest.TestCase):
             p.membership_compact_model(bytes(18) + b'\x01\x2c', 0, 400 << 3, [0] * 8)
         with self.assertRaises(ValueError):
             p.membership_compact_model(b'\x01' + bytes(18) + b'\x09', 0, 100, [0])
+        # Only the backing word holding the bit is read, at qword
+        # width; unread words and wide tagged/packed fields wrap.
+        self.assertEqual(p.membership_compact_model(
+            key, 1 << 64, (1 << 64) + (10 << 3),
+            [(1 << 64) + (1 << 9), True]), 1)
 
     def test_policy_miss_journal_truth_table(self):
         expected = {(0, 0): 'append-tag-0', (0, 1): 'no-tag-0',
@@ -253,6 +258,9 @@ class PreflightEvidenceTests(unittest.TestCase):
         for invalid in (-1, 2, True):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 p.loader_miss_model(0, invalid)
+        # Mode/membership are bytes: 256 reads as 0, 257 as 1.
+        self.assertEqual(p.loader_miss_model(256, 257), 'no-tag-0')
+        self.assertEqual(p.loader_miss_model(257, 256), 'result-byte-2')
 
     def test_account_hash_against_32_bit_limb_oracle(self):
         def fold(a, b):
@@ -272,8 +280,14 @@ class PreflightEvidenceTests(unittest.TestCase):
         for bad in (b'', bytes(19), bytes(21), '0' * 20):
             with self.subTest(key=bad), self.assertRaises(ValueError):
                 p.account_hash_model(bad, 0, 0)
+        # Seed/secret are qwords: -1 reads as U64, wide values wrap.
+        self.assertEqual(p.account_hash_model(bytes(20), -1, 0),
+                         p.account_hash_model(bytes(20), p.U64, 0))
+        self.assertEqual(
+            p.account_hash_model(bytes(20), (1 << 64) + 5, (1 << 64) + 6),
+            p.account_hash_model(bytes(20), 5, 6))
         with self.assertRaises(ValueError):
-            p.account_hash_model(bytes(20), -1, 0)
+            p.account_hash_model(bytes(20), True, 0)
 
     def test_account_probe_collision_wrap_and_early_empty(self):
         key, other, seed, secret = bytes(19) + b'\x09', bytes(19) + b'\x08', 17, 39
@@ -303,9 +317,14 @@ class PreflightEvidenceTests(unittest.TestCase):
         self.assertEqual(p.prefix_model(11, 1, 0, 0), (0x21, 1))
         self.assertIsNone(p.prefix_model(11, 3, 0, 1))
         self.assertEqual(p.prefix_model(255, 2, 1, 1), (0x21, 0))
-        for bad in (-1, 256, True):
-            with self.subTest(mode=bad), self.assertRaises(ValueError):
-                p.prefix_model(bad, 1, 0, 0)
+        with self.assertRaises(ValueError):
+            p.prefix_model(True, 1, 0, 0)
+        # Mode/flag are bytes and the qwords are deferred: a mode
+        # reading as 8 never reads flag or the words, and wide
+        # words read as their low qwords past the mode > 10 gate.
+        self.assertIsNone(p.prefix_model(256 + 8, True, True, True))
+        self.assertEqual(p.prefix_model(-1, 1, 1 << 64, 0), (0x21, 1))
+        self.assertIsNone(p.prefix_model(11, 1, (1 << 64) + 1, 0))
 
     def test_type_fee_precedence_and_u128_boundaries(self):
         for kind in (0, 1):
@@ -436,7 +455,8 @@ class PreflightEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             p.admission_model(0, 0, 0, 256)
         with self.assertRaises(ValueError):
-            p.prefix_model(1, 1, -1, 0)
+            p.prefix_model(11, 1, True, 0)
+        self.assertIsNone(p.prefix_model(1, 1, -1, 0))
 
     def test_summary_is_local_selection_only(self):
         summary = json.loads(self.outputs['summary.json'])

@@ -39,17 +39,23 @@ unknown in the packet.
 MASK = (1 << 64) - 1
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _u64(value):
-    return value & MASK
+    return _exact(value, "qword") & MASK
 
 
 def _s64(value):
-    value &= MASK
+    value = _exact(value, "64-bit value") & MASK
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _s32(value):
-    value &= 0xFFFFFFFF
+    value = _exact(value, "32-bit value") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -61,17 +67,19 @@ def _c_percent_d(value64):
 def _group_element_count(begin, end):
     """(end - begin) >> 3, arithmetic shift on the wrapped 64-bit
     difference, as the formatter's group loop computes it."""
-    return _s64(end - begin) >> 3
+    return _s64((_u64(end) - _u64(begin)) & MASK) >> 3
 
 
 def _compaction_count(bd0, bc8, b38):
     """((bd0 - bc8) >> 4, arithmetic) + b38, wrapping at 64 bits."""
-    return _u64((_s64(bd0 - bc8) >> 4) + b38)
+    return _u64((_s64((_u64(bd0) - _u64(bc8)) & MASK) >> 4) + _u64(b38))
 
 
 def _fmt_double_2(value):
     """C %.2f of a double. Python's format uses the same binary-double
     value and the same round-half-even rule glibc printf applies."""
+    if type(value) not in (int, float):
+        raise ValueError("double must be an exact number")
     return format(float(value), ".2f")
 
 
@@ -91,8 +99,10 @@ def format_group_report(obj, groups):
     # 0x5f6c341; mov/test/jle at 0x5f6c380), so a raw dword with
     # the sign bit set is negative and bits above bit 31 are not
     # part of the count.
-    flag = obj["flag_a90"] & 0xFF
+    flag = _exact(obj["flag_a90"], "flag") & 0xFF
     count = _s32(obj["count"])
+    if type(obj["af8"]) not in (int, float):
+        raise ValueError("af8 must be an exact number")
     af8 = float(obj["af8"])
     # Special branch: flag == 0, count > 1, and af8 != 0.0. The native
     # test is ucomisd against +0.0 with jp/jne to the special branch,

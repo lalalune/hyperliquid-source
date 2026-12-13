@@ -205,3 +205,27 @@ def test_throwing_wait_unlocks_mutex_and_propagates():
                              ("mutex_lock", MUTEX_OFFSET, 0),
                              ("condvar_wait", CONDVAR_OFFSET),
                              ("mutex_unlock", MUTEX_OFFSET)]
+
+
+def test_flag_and_errno_exact_reads():
+    # Wide flag spelling reads as the clear byte: no drain cycle.
+    routine = DrainWait()
+    assert routine.run(Holder(flag_drain=0x100)) is None
+    assert routine.trace == [("entry_noop", LOCK_SLOT)]
+    for bad in (1.0, "1"):
+        routine = DrainWait()
+        try:
+            routine.run(Holder(flag_drain=bad))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact flag accepted")
+    # Bool/float errno refuses instead of aliasing 1.
+    holder = Holder(flag_wait=True, watched=object())
+    routine = DrainWait(on_mutex_lock=lambda: True)
+    try:
+        routine.run(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool errno accepted")

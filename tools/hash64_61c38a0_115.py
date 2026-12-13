@@ -139,6 +139,12 @@ def delegation_target(length):
     body, so it forwards whatever the caller held (the model
     reports None for "untouched").
     """
+    # The length arrives in rsi: read it as an exact qword, so a
+    # wide spelling wraps (2**64 + 129 delegates like 129) and a
+    # bool/float length cannot alias a native size_t.
+    if type(length) is not int:
+        raise ValueError("length must be an exact integer")
+    length &= MASK
     if length > 0xF0:
         return (0x61C2890, None)
     if length > 0x80:
@@ -148,6 +154,9 @@ def delegation_target(length):
 
 def hash64(data):
     """Hash `data` (0..128 bytes) with the body at 0x61c38a0."""
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise TypeError("data must be a bytes-like buffer")
+    data = bytes(data)
     n = len(data)
     if n > 0x80:
         raise ValueError(

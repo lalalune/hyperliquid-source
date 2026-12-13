@@ -148,6 +148,83 @@ def test_missing_group_is_guard_error():
     raise AssertionError("expected ElementRatePassError")
 
 
+def test_rate_zero_divisor_ignores_other_fields():
+    # +0xfa0 == 0: the rate is 0 and +0xf88/+0xf90/+0xf98 are never
+    # read, so non-integer values there cannot refuse the rate.
+    assert compute_rate("x", None, True, 0) == 0
+    obj = {"fa0": 0, "count": 0}
+    assert apply_element_rate_pass(obj) == 0
+
+
+def test_nonpositive_count_ignores_missing_groups():
+    # The group array is read only by the positive-count loop, so
+    # a non-positive count returns the rate with no groups supplied.
+    obj = {"f88": 2, "f90": 0, "f98": 10, "fa0": 1, "count": 0}
+    assert apply_element_rate_pass(obj) == 2
+    obj = {"f88": 2, "f90": 0, "f98": 10, "fa0": 1, "count": 0xFFFFFFFF}
+    assert apply_element_rate_pass(obj) == 2
+
+
+def test_rate_trap_preempts_missing_groups():
+    # Native order: the rate block runs before the count and group
+    # guards, so the divide-by-zero trap fires first.
+    obj = {"f88": 5, "f90": 0, "f98": 0, "fa0": 3, "count": 0}
+    try:
+        apply_element_rate_pass(obj)
+    except ElementRatePassError as exc:
+        assert "divide-by-zero" in str(exc)
+        return
+    raise AssertionError("expected ElementRatePassError")
+
+
+def test_exact_integer_refusal():
+    # A field that is read must be an exact integer: bool/float
+    # operands are refused with the guard error, not aliased or
+    # crashed with a bare TypeError.
+    for fn in (lambda: compute_rate(1.0, 0, 10, 1),
+               lambda: make_element(e10=True),
+               lambda: make_obj(count=True),
+               lambda: apply_element_rate_pass(
+                   {"f88": 3, "f90": 0, "f98": 10, "fa0": 1,
+                    "count": True, "groups": [[make_element()]]}),
+               lambda: apply_element_rate_pass(
+                   {"f88": 3, "f90": 0, "f98": 10, "fa0": 1,
+                    "count": 1, "groups": [[{"e78": 1.0}]]})):
+        try:
+            fn()
+        except ElementRatePassError:
+            continue
+        raise AssertionError("expected ElementRatePassError")
+
+
+def test_malformed_element_refused_before_any_write():
+    # A guard refusal on a later element must not leave an earlier
+    # element stamped: validation precedes every +0x78 write.
+    first = make_element(e10=11, e80=25, e88=30, ea0=10, ea8=4, e78=0)
+    bad = make_element(e10=11, e80=25, e88=30, ea0=10, ea8=4, e78=0)
+    del bad["e80"]
+    obj = make_obj(f88=3, f90=0, f98=10, fa0=1, count=1,
+                   groups=[[first, bad]])
+    try:
+        apply_element_rate_pass(obj)
+    except ElementRatePassError:
+        assert first["e78"] == 0
+        return
+    raise AssertionError("expected ElementRatePassError")
+
+
+def test_skipped_element_other_fields_unread():
+    # A nonzero +0x78 skips the element entirely: its other fields
+    # are not required, and the remaining elements still process.
+    skipped = {"e78": 42}
+    el = make_element(e10=11, e80=25, e88=30, ea0=10, ea8=4, e78=0)
+    obj = make_obj(f88=3, f90=0, f98=10, fa0=1, count=1,
+                   groups=[[skipped, el]])
+    apply_element_rate_pass(obj)
+    assert skipped["e78"] == 42
+    assert el["e78"] == 105
+
+
 def test_packet_records():
     records = json.load(open(os.path.join(PACKET, "records.json")))
     assert records["task"] == "RE-001"
@@ -176,6 +253,17 @@ TESTS = [
     ("wrapping_delta_and_result", test_wrapping_delta_and_result),
     ("pass_is_idempotent", test_pass_is_idempotent),
     ("missing_group_is_guard_error", test_missing_group_is_guard_error),
+    ("rate_zero_divisor_ignores_other_fields",
+     test_rate_zero_divisor_ignores_other_fields),
+    ("nonpositive_count_ignores_missing_groups",
+     test_nonpositive_count_ignores_missing_groups),
+    ("rate_trap_preempts_missing_groups",
+     test_rate_trap_preempts_missing_groups),
+    ("exact_integer_refusal", test_exact_integer_refusal),
+    ("malformed_element_refused_before_any_write",
+     test_malformed_element_refused_before_any_write),
+    ("skipped_element_other_fields_unread",
+     test_skipped_element_other_fields_unread),
     ("packet_records", test_packet_records),
 ]
 

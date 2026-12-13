@@ -148,6 +148,32 @@ class TestCheck(unittest.TestCase):
             Holder(None, flag=2), global_pair=[el(0, 0x8000)])
         self.assertEqual(flag_after, 2)
 
+    def test_flag_and_second_fields_are_exact_integers(self):
+        # The flag is one byte and each second field is one qword:
+        # a bool must not alias the byte/qword 1, and a float must
+        # be refused with ValueError, not crash with TypeError.
+        for bad_flag in (True, False, 1.0, "1"):
+            with self.assertRaises(ValueError):
+                Holder([], flag=bad_flag)
+        for bad_second in (True, 32768.0, "32768"):
+            with self.assertRaises(ValueError):
+                sum_second_fields([el(0, bad_second)])
+            with self.assertRaises(ValueError):
+                check(Holder([el(0, bad_second)], flag=0))
+        # The first qword is never read, so it stays unvalidated.
+        self.assertEqual(sum_second_fields([el("unread", 5)]), 5)
+        # Genuine integers keep their native-width reading.
+        self.assertEqual(Holder([], flag=257).flag, 1)
+        self.assertEqual(sum_second_fields([el(0, (1 << 64) + 5)]), 5)
+
+    def test_consumer_branch_refuses_non_integer_result(self):
+        # check() returns a Python bool, so bool stays accepted;
+        # a float/str result is refused instead of crashing.
+        self.assertEqual(consumer_branch(True), "allocate")
+        for bad_result in (1.0, "1", None):
+            with self.assertRaises(ValueError):
+                consumer_branch(bad_result)
+
     def test_consumer_branch(self):
         self.assertEqual(consumer_branch(True), "allocate")
         self.assertEqual(consumer_branch(False), "walk")

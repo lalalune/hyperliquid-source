@@ -176,6 +176,27 @@ def test_packet_checks():
         assert name in manifest, name
 
 
+
+def test_bool_and_float_fields_refuse():
+    for bad in (True, 1.5):
+        for make in (lambda: m.group_sum(
+                         _obj([], [], bad), lambda *a: 0),
+                     lambda: m.group_sum(
+                         _obj([(bad, [{"field28": 1}])], [], 1),
+                         lambda *a: 1),
+                     lambda: m.group_sum(
+                         _obj([(1, [{"field28": 1}])], [], 1),
+                         lambda *a: bad)):
+            try:
+                make()
+                raise AssertionError("malformed field did not raise")
+            except ValueError:
+                pass
+    # Wide-zero object pointer is the null object.
+    out = [None]
+    assert m.getter("x", out, 1 << 64, lambda *a: 1) == 1
+    assert out == [0]
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]

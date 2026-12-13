@@ -142,3 +142,26 @@ if __name__ == "__main__":
     for test in tests:
         test()
     print(f"{len(tests)} tests passed")
+
+
+def test_native_width_exactness_2300():
+    # Count/index are signed dwords and size_field a qword: bool and
+    # float spellings refuse instead of aliasing 1 / truncating.
+    for bad in (True, 1.0, "1"):
+        for fn in (lambda b=bad: format_levels(b, [group([1])]),
+                   lambda b=bad: level_line(b, group([1])),
+                   lambda b=bad: leaf_sum(group([b]))):
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {bad!r}")
+    # Elements after the null stop and groups past the count are
+    # never read, however malformed.
+    assert leaf_sum(group([1048576, None, "unread"])) == 1048576
+    assert format_levels(1, [group([1048576]), "unread"]) == (
+        HEADER_TEXT + "%3d %8d %8.0f\n" % (0, 1, 1))
+    assert format_levels(0, ["unread"]) == HEADER_TEXT
+    # A wide size_field wraps at qword width.
+    assert leaf_sum(group([(1 << 64) + 5])) == 5

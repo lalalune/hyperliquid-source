@@ -30,9 +30,17 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(value):
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         raise ValueError("block_size must be an integer")
     return value & MASK64
+
+
+def _bytes_like(value):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("data must be a bytes-like buffer")
+    # Convert first: len() on a multi-byte-format memoryview
+    # counts elements, not the bytes the loop walks.
+    return bytes(value)
 
 GROUP_NAME = "ROT13BlockCipherOptions"
 GROUP_MAP = 0x65052C0
@@ -104,6 +112,7 @@ def rot13_block(data: bytes, block_size: int) -> bytes:
     """
     # block_size is the size_t qword at object +0x20.
     block_size = _qword(block_size)
+    data = _bytes_like(data)
     if len(data) < block_size:
         raise ValueError(
             f"buffer holds {len(data)} bytes, fewer than block_size {block_size}"

@@ -33,9 +33,20 @@ MASK = (1 << 64) - 1
 
 
 def insertion_sort(pairs):
-    """Sort a list of (first, second) pairs in place, return the list."""
+    """Return a sorted copy of a list/tuple of (first, second) pairs.
+
+    The input range is not mutated. Each element must be an exact
+    2-tuple: unpacking alone would silently accept a bytes/bytearray
+    element as its two byte values, a dict as its two keys, or a
+    list, none of which is the documented pair shape.
+    """
+    if type(pairs) not in (list, tuple):
+        raise ValueError("pairs must be an exact list or tuple")
     out = []
-    for first, second in pairs:
+    for pair in pairs:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("element must be an exact (first, second) tuple")
+        first, second = pair
         if type(first) is not int or type(second) is not int:
             raise ValueError("qword out of range")
         out.append((first & MASK, second & MASK))

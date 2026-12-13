@@ -150,6 +150,24 @@ def main():
     expect_raises(lambda: DrainObject(True, 0), "bool qword raises")
     expect_raises(lambda: DrainObject(0, True), "bool dword raises")
 
+    # Post-construction / worker mutation to bool refuses on
+    # the arm that reads the field; the dword stays unread
+    # while the qword is pending.
+    obj = DrainObject(0, 0)
+    obj.pending_qword = True
+    expect_raises(lambda: drain_until_quiet(obj, lambda a: None),
+                  "mutated bool qword raises")
+    obj = DrainObject(1, 0)
+    obj.pending_dword = True
+
+    def clear_qword_only(arg):
+        obj.pending_qword = 0
+        obj.pending_dword = 0
+
+    trace = drain_until_quiet(obj, clear_qword_only)
+    check(trace.calls == 1 and trace.dword_reads == 1,
+          "bool dword unread while qword pending")
+
     print("%d checks pass" % CHECKS[0])
 
 

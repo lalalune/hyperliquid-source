@@ -37,6 +37,36 @@ def _exact_int(value, label):
     return value
 
 
+def _exact_entries(entries):
+    # Entries are the table itself: an exact list/tuple indexed by
+    # table index, or an exact dict for a sparse table (the tests pin
+    # both). A subclass or other indexable could run __getitem__ side
+    # effects or answer differently on each read, so it must not alias
+    # the plain table.
+    if type(entries) not in (list, tuple, dict):
+        raise ValueError("entries is not an exact list/tuple/dict: %r" % (entries,))
+    return entries
+
+
+def _exact_pair(entry):
+    # An entry is a (low, high) qword pair. Unpacking alone is
+    # shape-blind: a two-byte bytes/bytearray entry would be read as
+    # its byte values, a two-key dict as its keys, and a list would
+    # alias the tuple -- all silently producing a span.
+    if type(entry) is not tuple or len(entry) != 2:
+        raise ValueError("entry is not an exact (low, high) tuple: %r" % (entry,))
+    return entry
+
+
+def _exact_fallbacks(first, second):
+    # Both fallbacks are called before either result is read, so a
+    # non-callable second fallback must be refused before the first
+    # call's side effects happen, not after them.
+    for label, fallback in (("first", first), ("second", second)):
+        if not callable(fallback):
+            raise ValueError("%s fallback is not callable: %r" % (label, fallback))
+
+
 def last_slot_scan(count, entries, first, second):
     """Run the scan. Returns (result, events).
 
@@ -55,8 +85,9 @@ def last_slot_scan(count, entries, first, second):
     idx = _signed32(count - 1)
     if idx <= 0:
         return count, events
+    entries = _exact_entries(entries)
     while True:
-        low, high = entries[idx]
+        low, high = _exact_pair(entries[idx])
         _exact_int(low, "entry low")
         _exact_int(high, "entry high")
         span = _signed64(high - low) >> 3
@@ -65,6 +96,9 @@ def last_slot_scan(count, entries, first, second):
             return _signed32(idx + 1), events
         # Both fallback calls happen before either result is read, as
         # in the binary; validation must not suppress the second call.
+        # Callable shape is checked first so a non-callable second
+        # fallback cannot strand the first call's side effects.
+        _exact_fallbacks(first, second)
         a_raw = first(idx)
         b_raw = second(count)
         a = _exact_int(a_raw, "first fallback result") & MASK64

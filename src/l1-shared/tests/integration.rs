@@ -95,6 +95,21 @@ fn f64_to_decimal_matches_0x5c43c60_and_0x43099f0() {
 }
 
 #[test]
+fn f64_to_decimal_clamp_checks_zero_quotient_before_rounding() {
+    // At 0x5c43ed3..0x5c43ee2 a zero quotient jumps to the scale-zero
+    // exit at 0x5c43f24 before the remainder comparison at 0x5c43ef4.
+    for value in [1e-30, 4e-29, 5e-29, 9e-29, -9e-29] {
+        let d = decimal_from_f64(value).unwrap();
+        assert_eq!((d.scale, d.mantissa), (0, 0));
+        assert_eq!(d.negative, value.is_sign_negative());
+    }
+    for (value, mantissa) in [(1e-28, 1), (1.5e-28, 2)] {
+        let d = decimal_from_f64(value).unwrap();
+        assert_eq!((d.scale, d.mantissa), (28, mantissa));
+    }
+}
+
+#[test]
 fn nonce_ring_enforces_precedence_bounds_pending_eviction_and_19_expanded_addresses() {
     // Unix epoch 1970-01-01 00:00:00 -> 0 ms.
     assert_eq!(clock_to_unix_millis(1970, 1, 0, 0), 0);

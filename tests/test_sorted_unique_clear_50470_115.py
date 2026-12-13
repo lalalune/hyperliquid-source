@@ -146,5 +146,41 @@ class SortedUniqueClearTest(unittest.TestCase):
             clear_container(None, new_tracker())
 
 
+
+class NativeWidthExactnessTest(unittest.TestCase):
+    def test_bool_pair_refused_before_any_disposal(self):
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10), (True, 20)], head="h")
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertTrue(o["flag"])
+        self.assertEqual(o["head"], "h")
+
+    def test_bool_capacity_refused_before_disposal(self):
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10)], capacity=True)
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+
+    def test_unread_arms_stay_unread(self):
+        # Flag-zero path never reads the pairs; an absent buffer
+        # never reads the capacity qword.
+        tracker = new_tracker()
+        o = obj(flag=False, pairs=[(True, True)], capacity=True,
+                buffer=False)
+        out = clear_container(o, tracker)
+        self.assertEqual(out, {"freed_bytes": None, "tail": True})
+
+    def test_float_flag_and_wide_pair_wrap(self):
+        tracker = new_tracker()
+        with self.assertRaises(ValueError):
+            clear_container(obj(flag=1.0), tracker)
+        tracker = new_tracker()
+        o = obj(pairs=[((1 << 64) + 1, 10)])
+        clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [(1, 10)])
+
 if __name__ == "__main__":
     unittest.main()

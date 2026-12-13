@@ -27,6 +27,12 @@ PERF_BYTE_LIMIT = 4
 TIMER_TYPE = 0x34
 
 
+def _exact(value, mask, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 class NullObjectError(ValueError):
     """Raised when the routine's object pointer is null."""
 
@@ -73,13 +79,16 @@ def acquire(obj, hooks):
     # Both perf fields are single bytes and the type code lives in
     # r15d, so read each at its native width: 0x100 is the byte 0
     # (not above the limit) and 0x34 + 2**32 is the dword 0x34.
-    tls_flag = (hooks.get("tls_byte", 0) & 0xFF) > PERF_BYTE_LIMIT
-    type_code = obj["type_code"] & 0xFFFFFFFF
+    tls_flag = _exact(hooks.get("tls_byte", 0), 0xFF,
+                      "tls_byte") > PERF_BYTE_LIMIT
+    type_code = _exact(obj["type_code"], 0xFFFFFFFF, "type_code")
     # Fast path: gated and the context byte is above the limit.
     # Fallback path: the context and the gate flag are zeroed, so the
     # observe step can never run there; only the TLS flag decides
     # whether the begin/timer path is taken.
-    fast = gated and (ctx["byte"] & 0xFF) > PERF_BYTE_LIMIT
+    # The context byte is read only on the gated arm.
+    fast = gated and _exact(ctx["byte"], 0xFF,
+                            "context byte") > PERF_BYTE_LIMIT
     observe_allowed = fast
     begin_called = fast or tls_flag
     record = {

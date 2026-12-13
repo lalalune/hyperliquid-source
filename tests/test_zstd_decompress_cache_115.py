@@ -159,6 +159,25 @@ def main():
                h2 is not None and h2["field_c"] == 2
                and h2["field_10"] == 3)
 
+    # Native-width exactness: bool/float dword/qword spellings
+    # refuse; a non-7 kind leaves its args unread.
+    for make in (lambda: mersenne_step(True),
+                 lambda: cpuid_picker(1.0, 0),
+                 lambda: table_params(True),
+                 lambda: pick_index(True, SeedState(1), 3),
+                 lambda: cpu_feature_flag(7, "x"),
+                 lambda: make_holder(True, 0, 0, lambda: None),
+                 lambda: make_holder(7, 0, 1.0, lambda: None),
+                 lambda: SeedState(1.0)):
+        try:
+            make()
+        except ValueError:
+            n += check("non-exact spelling refused", True)
+        else:
+            n += check("non-exact spelling refused", False)
+    n += check("non-7 kind args unread",
+               make_holder(6, True, "x", lambda: None) is None)
+
     print("all %d tests passed" % n)
     return 0
 

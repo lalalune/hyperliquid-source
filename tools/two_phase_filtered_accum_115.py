@@ -79,9 +79,15 @@ SPECIAL_CAP = 20
 # Element fields the accumulator leaf reads, by native offset.
 LEAF_FIELDS = ("f10", "f80", "f88", "f90", "f98")
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 
 def u64(value):
-    return value & MASK64
+    return _exact(value, "qword field") & MASK64
 
 
 def new_acc():
@@ -95,14 +101,19 @@ def accumulate(acc, elt):
     for field in LEAF_FIELDS:
         if field not in elt:
             raise ValueError("element is missing field %s" % field)
-    acc["f88"] = u64(acc["f88"] + elt["f10"])
-    acc["f90"] = u64(acc["f90"] + elt["f90"])
-    acc["f98"] = u64(acc["f98"] + elt["f98"])
-    acc["fa0"] = u64(acc["fa0"] + elt["f80"] - elt["f88"])
-    acc["fa8"] = u64(acc["fa8"] + elt["f88"])
-    acc["fb0"] = u64(acc["fb0"] + elt["f80"] - elt["f88"])
-    acc["fc0"] = u64(acc["fc0"] + 1)
-    acc["fb8"] = u64(acc["fb8"] + elt["f88"])
+    # Validate every leaf field and accumulator qword before any
+    # counter write, so a refusal leaves the block untouched.
+    vals = {f: u64(elt[f]) for f in LEAF_FIELDS}
+    cur = {k: u64(acc[k]) for k in
+           ("f88", "f90", "f98", "fa0", "fa8", "fb0", "fb8", "fc0")}
+    acc["f88"] = u64(cur["f88"] + vals["f10"])
+    acc["f90"] = u64(cur["f90"] + vals["f90"])
+    acc["f98"] = u64(cur["f98"] + vals["f98"])
+    acc["fa0"] = u64(cur["fa0"] + vals["f80"] - vals["f88"])
+    acc["fa8"] = u64(cur["fa8"] + vals["f88"])
+    acc["fb0"] = u64(cur["fb0"] + vals["f80"] - vals["f88"])
+    acc["fc0"] = u64(cur["fc0"] + 1)
+    acc["fb8"] = u64(cur["fb8"] + vals["f88"])
     return acc
 
 
@@ -135,7 +146,7 @@ def scan(groups, predicate, virtual_chain, acc=None):
                 continue
             accumulate(acc, elt)
             log["accumulate"].append(elt)
-            value = virtual_chain()
+            value = u64(virtual_chain())
             log["virtual"].append(value)
             if value == SENTINEL:
                 continue
@@ -145,7 +156,7 @@ def scan(groups, predicate, virtual_chain, acc=None):
                 break
         if capped:
             break
-    if acc["f98"] != 0:
+    if u64(acc["f98"]) != 0:
         return {"acc": acc, "special": special,
                 "phase2": "skipped-f98-nonzero", "log": log}
     for group in reversed(groups):
@@ -155,7 +166,7 @@ def scan(groups, predicate, virtual_chain, acc=None):
             if matched:
                 accumulate(acc, elt)
                 log["accumulate"].append(elt)
-            if acc["f98"] != 0:
+            if u64(acc["f98"]) != 0:
                 return {"acc": acc, "special": special,
                         "phase2": "stopped-at-nonzero-f98",
                         "log": log}

@@ -33,6 +33,31 @@ READOPTS_INIT = [
     (0x88, 2, 0x0100),
 ]
 READOPTS_SPAN = 0x8A
+MASK64 = (1 << 64) - 1
+MASK8 = (1 << 8) - 1
+
+
+def _qword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK64
+
+
+def _byte(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK8
+
+
+def _flag_byte(value, label):
+    if type(value) is bool:
+        return int(value)
+    return _byte(value, label)
+
+
+def _entry(entry):
+    return (_qword(entry[0], "entry first qword"),
+            _qword(entry[1], "entry second qword"))
 
 
 def default_readopts():
@@ -54,7 +79,7 @@ def readopts_slot_48_callable(opts):
     The ctor zeroes +0x48 and no store in the host flow rewrites it,
     so the slot is always null here and the call never fires.
     """
-    return opts.get(0x48, 0) != 0
+    return _qword(opts.get(0x48, 0), "readopts +0x48 slot") != 0
 
 
 # --- 16-byte index entries and the (first, second) order ----------------
@@ -63,10 +88,14 @@ def readopts_slot_48_callable(opts):
 
 def compare_entry(a, b):
     """Lexicographic unsigned order on (first, second); -1/0/1."""
-    if a[0] != b[0]:
-        return -1 if a[0] < b[0] else 1
-    if a[1] != b[1]:
-        return -1 if a[1] < b[1] else 1
+    a_first = _qword(a[0], "entry first qword")
+    b_first = _qword(b[0], "entry first qword")
+    if a_first != b_first:
+        return -1 if a_first < b_first else 1
+    a_second = _qword(a[1], "entry second qword")
+    b_second = _qword(b[1], "entry second qword")
+    if a_second != b_second:
+        return -1 if a_second < b_second else 1
     return 0
 
 
@@ -243,8 +272,9 @@ def final_insertion_sort(entries):
 
 def sort_index(entries):
     """The host's sort sequence: __introsort_loop, then final insertion sort."""
+    entries = [_entry(entry) for entry in entries]
     return final_insertion_sort(
-        introsort_loop(list(entries), depth_limit(len(entries))))
+        introsort_loop(entries, depth_limit(len(entries))))
 
 
 # --- adjacent-duplicate compaction (host, inlined at 0x5f0a823) ----------
@@ -252,7 +282,7 @@ def sort_index(entries):
 def dedup_sorted(entries):
     """Compact adjacent duplicates in a sorted list (keep the first)."""
     out = []
-    for e in entries:
+    for e in [_entry(entry) for entry in entries]:
         if not out or compare_entry(out[-1], e) != 0:
             out.append(e)
     return out
@@ -317,7 +347,7 @@ class TombstoneCache:
         fn_registry maps fn-id -> callable. trace records each
         observable step in order.
         """
-        if self.ready:
+        if _flag_byte(self.ready, "ready flag byte") != 0:
             trace.append("ready_sort")
             self.index = dedup_sorted(sort_index(self.index))
             trace.append("ready_dedup")
@@ -370,7 +400,7 @@ def build_iterator(owner, rep_iterator):
         "+0x48": owner["+0x10"],
         "+0x50": rep_iterator,
         "+0x58": 0,
-        "+0x5a": owner["+0x31"] ^ 1,
+        "+0x5a": _byte(owner["+0x31"], "owner +0x31 byte") ^ 1,
         "+0x60": owner["+0x6c"],
         "+0x68": 0,
         "+0x6c": 0,
@@ -398,7 +428,7 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     maps fn-ids to callables for the teardown.
     """
     trace = []
-    if owner.already_built:
+    if _flag_byte(owner.already_built, "already-built flag byte") != 0:
         trace.append("early_return")
         return trace, None
     opts = default_readopts()

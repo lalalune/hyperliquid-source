@@ -109,6 +109,13 @@ FILE_STRING_ADDRESS = 0x437DF7
 
 MASK64 = 0xFFFFFFFFFFFFFFFF
 
+def _exact(value, bits, name):
+    """Read a native field at exact width: bool/float spellings refuse,
+    wide values wrap to the field width."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
 
 class Panic(Exception):
     """A non-returning panic exit of the routine. Carries the
@@ -129,7 +136,7 @@ def pow10_scale(reference):
     of reference; the tests prove the closed form against this
     transcription. All arithmetic is on unsigned 64-bit values.
     """
-    x = reference & MASK64
+    x = _exact(reference, 64, 'reference')
     ecx = 1
     if x < 100000:
         return ecx
@@ -181,7 +188,7 @@ def pow10_scale(reference):
 
 def pow10_scale_closed(reference):
     """Closed form of pow10_scale: 10 ** max(0, digits - 5)."""
-    x = reference & MASK64
+    x = _exact(reference, 64, 'reference')
     digits = len(str(x))
     return 10 ** max(0, digits - 5)
 
@@ -190,7 +197,7 @@ def divmod_10000(value):
     """The binary's magic division by 10000: the quotient is
     (value * 0x346dc5d63886594b) >> 75 over the 128-bit product,
     the remainder is value - quotient * 10000."""
-    x = value & MASK64
+    x = _exact(value, 64, 'value')
     quotient = (x * DIV_MAGIC) >> DIV_SHIFT
     return quotient, x - quotient * DIVISOR
 
@@ -204,8 +211,8 @@ class ScaleObject:
     the binary's read."""
 
     def __init__(self, quotient, bound, table_byte):
-        self.quotient = quotient & MASK64
-        self.bound = bound & MASK64
+        self.quotient = _exact(quotient, 64, "quotient")
+        self.bound = _exact(bound, 64, "bound")
         self.table_byte = table_byte
 
 
@@ -214,11 +221,17 @@ def pow10_scale_select(obj, value, reference):
     ten, or raises Panic on either non-returning exit."""
     if obj is None:
         raise ValueError("null object pointer")
+    # reference is consumed only by the final pow10_scale call,
+    # so it is validated there: a quotient/bound mismatch (or a
+    # bad value) panics/refuses first, as in the binary.
     quotient, remainder = divmod_10000(value)
-    if quotient != obj.quotient or remainder >= obj.bound:
+    # Re-read the object qwords at native width (they may have been
+    # mutated since construction) before the checked compare.
+    if quotient != _exact(obj.quotient, 64, "quotient") \
+            or remainder >= _exact(obj.bound, 64, "bound"):
         raise Panic(UNWRAP_MESSAGE, UNWRAP_FILE, UNWRAP_LINE,
                     UNWRAP_COL)
-    byte = obj.table_byte(remainder) & 0xFF
+    byte = _exact(obj.table_byte(remainder), 8, 'table byte')
     if byte >= 7:
         raise Panic(SUB_MESSAGE, SUB_FILE, SUB_LINE, SUB_COL)
     return min(pow10_scale(reference), 10 ** (6 - byte))

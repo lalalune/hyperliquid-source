@@ -21,6 +21,20 @@ RECORD_SIZE = 0x30
 KEY_SIZE = 25
 
 
+def _bytes_like(value, name):
+    # A raw byte buffer: list spellings refuse, multi-byte-format
+    # memoryviews are measured in underlying bytes, not elements.
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a byte buffer" % name)
+    return bytes(value)
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFFFFFFFFFF
+
+
 class Out:
     """The out record; writes are tracked per offset."""
 
@@ -75,11 +89,13 @@ def build_record(g, x, y, events):
     """The builder 0x61bc290: new+0 = G, new+8..0x27 = X[0..31],
     new+0x28 = [Y], then [Y] = 0. y is a one-element list modelling
     the qword at Y, so the zeroing is observable."""
+    x = _bytes_like(x, "X")
     if len(x) < 32:
         raise ValueError("X shorter than 32 bytes")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
-    record = Record(g, x[:32], y[0])
+    moved = _qword(y[0], "[Y]")
+    record = Record(g, x[:32], moved)
     y[0] = 0
     events.append(("build_record", record))
     return record
@@ -100,8 +116,15 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
         out.write_qword(0x08, 0)
         events.append(("release",))
         return out
+    # Fresh path only: the cached arm above never reads X or Y.
+    # Validate both before the key copy or allocation so a refused
+    # spelling leaves the slot untouched.
+    x = _bytes_like(x, "X")
     if len(x) < KEY_SIZE:
         raise ValueError("X shorter than the 25-byte key")
+    if len(y) != 1:
+        raise ValueError("Y must hold exactly one qword")
+    _qword(y[0], "[Y]")
     slot.key[0:16] = x[0:16]
     slot.key[9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))

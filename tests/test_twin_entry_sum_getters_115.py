@@ -88,6 +88,32 @@ def test_missing_fields_raise():
         raise AssertionError("missing member should raise KeyError")
 
 
+def test_fields_read_as_exact_integers():
+    # Bool/float/str spellings refuse instead of aliasing a qword.
+    for bad in (True, 1.0, "1", None):
+        for make in (lambda: leaf_value(bad),
+                     lambda: getter_a([{"f10": bad, "e50": 0}]),
+                     lambda: getter_b([{"f10": 0, "e50": bad}])):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-integer field accepted: {bad!r}")
+    # Getter A never reads e50; getter B still reads f10 for the
+    # discarded leaf call before summing e50.
+    assert getter_a([{"f10": 0, "e50": True}]) == 62
+    try:
+        getter_b([{"f10": True, "e50": 5}])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("getter_b accepted bool f10")
+    # Wide spellings wrap at qword width as before.
+    assert leaf_value((1 << 64) + 5) == 67
+    assert getter_b([{"f10": 0, "e50": (1 << 64) + 5}]) == 5
+
+
 def test_packet_records_exist():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-twin-entry-sum-getters-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):

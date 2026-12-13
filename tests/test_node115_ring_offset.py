@@ -90,6 +90,22 @@ class RingOffsetTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.model(True, 0, 1)
 
+    def test_model_rejects_int_subclasses_that_alias_words(self):
+        # A subclass overriding __and__ makes the qword masking read a
+        # different word than the one spelled: capacity spelled 8 would
+        # mask to 100, head spelled 3 to 0, length spelled 10 to 1.
+        class Aliased(int):
+            def __and__(self, other):
+                return {8: 100, 3: 0, 10: 1}[int(self)]
+
+        for args in [(Aliased(8), 3, 10), (8, Aliased(3), 10),
+                     (8, 3, Aliased(10))]:
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    subject.model(*args)
+        # Exact ints keep the documented qword-width reading.
+        self.assertEqual(subject.model(8, 3, 10), (0, 5))
+
     def test_loop_telescoping_and_unsigned_branches(self):
         rng = random.Random(115)
         for _ in range(3000):

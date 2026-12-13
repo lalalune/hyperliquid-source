@@ -134,3 +134,31 @@ def test_gate_reads_trailing_and_expected_as_qwords():
         True, BLOCK_CURRENT, 5, "decode48")
     assert decode_gate(BLOCK_CURRENT + (1 << 64), 0) == (
         True, BLOCK_CURRENT, None, "decode_current")
+
+
+def test_native_width_exactness():
+    # Bool is an int subclass, so True/False would otherwise read as
+    # 1/0, and a float fails later with a TypeError from the bit ops.
+    # Both must be rejected up front with ValueError, like the
+    # out-of-range guard in encode_block_handle. Out-of-range ints
+    # still wrap at native width (pinned by the tests above).
+    for pair in ((True, 0), (0, False), (1.0, 0), (0, 2.5)):
+        try:
+            encode_block_handle(*pair)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (pair,))
+    for args in ((True, False, BLOCK_CURRENT, (0, 0), (0, 0)),
+                 (0, True, BLOCK_CURRENT, (0, 0), (0, 0)),
+                 (0, 0, True, (0, 0), (0, 0))):
+        try:
+            build_footer(*args)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (args,))
+    for pair in ((True, False), (0, True), ([], 0), (0, [])):
+        try:
+            decode_gate(*pair)
+        except ValueError:
+            continue
+        raise AssertionError("no ValueError for %r" % (pair,))

@@ -256,6 +256,40 @@ for trial in range(100):
     check("random loop builder once %d" % trial, builder.calls["n"] == 1)
 
 
+# --- seqnums, read seq and cached max are qwords; flag is a byte ---
+it = FragmentedTombstoneIterator(
+    [Fragment(0, 100, [(1 << 64) + 90, 50], [b"big", b"e50"])], 100)
+check("seqnum above bit 63 wraps", it.max_covering_seqnum(10)[0] == 90)
+it = FragmentedTombstoneIterator(
+    [Fragment(0, 100, [90], [b"e90"])], (1 << 64) + 5)
+check("read_seq above bit 63 wraps", it.max_covering_seqnum(10)[0] == 0)
+it = FragmentedTombstoneIterator(
+    [Fragment(0, 100, [90], [b"e90"])], True)
+check("uncovered key never reads read_seq",
+      it.max_covering_seqnum(500)[0] == 0)
+st = CachedTombstoneState(max_seqnum=(1 << 64) + 10, covering_key=b"old")
+check("cached max above bit 63 wraps", st.max_seqnum == 10)
+check("raise past wrapped cached max", st.raise_max(20, b"new") is True)
+try:
+    st.raise_max(True, b"x")
+    check("bool new_max raises", False)
+except ValueError:
+    check("bool new_max raises", st.max_seqnum == 20)
+st = fresh_state()
+gate_frags = [Fragment(0, 100, [90], [b"e90"])]
+consulted, raised = table_cache_get_tombstone_gate(
+    st, 10, 256, real_builder(gate_frags, 100), object(), None)
+check("skip flag 256 reads as byte 0", consulted is True and raised is True)
+check("null state never reads skip flag",
+      table_cache_get_tombstone_gate(None, 10, "x", NULL_STUB,
+                                     object(), None) == (False, False))
+try:
+    covering_key_index(0, 8)
+    check("index below base raises", False)
+except ValueError:
+    check("index below base raises", True)
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("%d checks, %d passed, %d failed"

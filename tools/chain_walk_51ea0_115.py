@@ -52,13 +52,19 @@ SENTINEL_ADDRESS = 0x64ED1B8
 MAX_NODES = 5
 MASK64 = (1 << 64) - 1
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 
 class TempString:
     """A 32-byte string-shaped temp: pointer, capacity, inline flag."""
 
     def __init__(self, pointer, capacity, inline):
         self.pointer = pointer
-        self.capacity = capacity
+        self.capacity = _exact(capacity, "capacity") & MASK64
         self.inline = inline
 
     @property
@@ -96,8 +102,8 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
         raise ValueError("null source pointer")
     if dest is None:
         raise ValueError("null destination pointer")
-    if source["field_0x418"] & MASK64 == 0 \
-            and source["field_0x420"] & MASK64 == 0:
+    if _exact(source["field_0x418"], "field_0x418") & MASK64 == 0 \
+            and _exact(source["field_0x420"], "field_0x420") & MASK64 == 0:
         for index in list(range(0, 6)) + list(range(8, 16)):
             dest[index] = 0
         events.append("zero path: destination bytes 0-5, 8-15 zeroed")
@@ -109,17 +115,20 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
 
     def dispose_temp():
         if not temp.inline:
-            events.append("delete temp pointer size %d" % (temp.capacity + 1))
+            events.append("delete temp pointer size %d"
+                          % ((_exact(temp.capacity, "capacity")
+                              & MASK64) + 1))
         else:
             events.append("temp inline: no free")
 
     node = source["head"]
-    previous_slot = sentinel & MASK64
+    previous_slot = _exact(sentinel, "sentinel slot") & MASK64
     for index in range(MAX_NODES):
         if node is None:
             raise ValueError("null chain node at position %d" % index)
-        if index < MAX_NODES - 1 and node.slot & MASK64 == previous_slot:
-            previous_slot = node.slot & MASK64
+        slot = _exact(node.slot, "vtable slot") & MASK64
+        if index < MAX_NODES - 1 and slot == previous_slot:
+            previous_slot = slot
             node = node.next_node
             continue
         try:

@@ -155,6 +155,47 @@ def main():
           build_status("first", "") ==
           Status(CODE_INVALID_ARGUMENT, 0, "first"))
 
+    # Native-width pointer spellings: qword-zero +0x28 takes the
+    # OK gate arm (name never called), a zero object pointer
+    # resolves through the factory, and the default-getter slot
+    # may be spelled by its address. Bool pointers are refused.
+    events = []
+    result = timestamp_guard(
+        None, {"id": "obj"},
+        lambda o: {"field_0x28": 1 << 64},
+        lambda o: (_ for _ in ()).throw(AssertionError("name called")),
+        events)
+    check("wide-zero field_0x28 gate OK",
+          result == Status(CODE_OK, 0, None))
+    events = []
+    result = timestamp_guard(
+        {"slot_0x3e8": DEFAULT_GETTER, "field_0x740": {"id": "resolved"}},
+        0, lambda o: {"field_0x28": 0},
+        lambda o: "unused", events)
+    check("zero obj resolves via default getter address",
+          result == Status(CODE_OK, 0, None)
+          and events[0].startswith("resolve: default"))
+    try:
+        timestamp_guard(None, {"id": "obj"},
+                        lambda o: {"field_0x28": True},
+                        lambda o: "unused", [])
+        check("bool field_0x28 refused", False)
+    except ValueError:
+        check("bool field_0x28 refused", True)
+    # Wide spelling of the default-getter address is the
+    # same qword slot: resolves through field_0x740.
+    events = []
+    result = timestamp_guard(
+        {"slot_0x3e8": DEFAULT_GETTER + (1 << 64),
+         "field_0x740": {"id": "resolved"}},
+        0, lambda o: {"field_0x28": 0}, lambda o: "unused",
+        events)
+    check("wide default getter address resolves",
+          result == Status(CODE_OK, 0, None)
+          and events[0].startswith("resolve: default"))
+    check("status bytes masked",
+          Status(0x104, 0x100, None) == Status(4, 0, None))
+
     print("%d checks pass" % len(CHECKS))
 
 

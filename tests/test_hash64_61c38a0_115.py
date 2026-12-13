@@ -152,6 +152,31 @@ def test_band_boundaries_change_the_result():
         seen[n] = got
 
 
+def test_delegation_length_at_qword_width():
+    # Length is the rsi qword: wide spellings wrap before the
+    # 0x80/0xf0 dispatch compares.
+    assert delegation_target((1 << 64) + 129) == (0x61C3230, 0)
+    assert delegation_target((1 << 64) + 241) == (0x61C2890, None)
+    assert delegation_target((1 << 64) + 128) is None
+    assert delegation_target(-1) == (0x61C2890, None)
+    for bad in (True, 129.0, "129"):
+        try:
+            delegation_target(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact length not refused: %r" % (bad,))
+    # The data buffer is bytes: a list of wide ints is not the
+    # byte string the body reads.
+    try:
+        hash64([256, 257])
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("list data not refused")
+    assert hash64(bytearray(b"abc")) == hash64(b"abc")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
@@ -160,7 +185,6 @@ def _run_all():
         print("ok", name)
     print("%d tests passed" % len(tests))
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(_run_all())

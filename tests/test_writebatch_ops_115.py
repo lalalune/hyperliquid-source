@@ -268,6 +268,69 @@ def test_putentity_size_boundaries():
     check(check_putentity_sizes(0, 0) is None, "zero sizes pass")
 
 
+def check_raises(fn, label):
+    try:
+        fn()
+    except ValueError:
+        check(True, label)
+    else:
+        check(False, label)
+
+
+def test_native_width_fields():
+    check(put_varint32((1 << 32) + 5) == b"\x05",
+          "varint32 truncates to dword")
+    check(put_varint32(-1) == b"\xff\xff\xff\xff\x0f",
+          "varint32 negative reads as dword")
+    check_raises(lambda: put_varint32(True), "varint32 bool refused")
+    b = WriteBatch()
+    rec, path = b.append_record("put", 1 << 32, b"k", b"v")
+    check(rec == b"\x01\x01k\x01v" and path == "tail",
+          "cf id 2**32 reads as default CF")
+    b = WriteBatch()
+    rec, _path = b.append_record("put", (1 << 32) + 3, b"k", b"v")
+    check(rec == b"\x05\x03\x01k\x01v", "cf id dword varint")
+    check_raises(lambda: b.append_record("put", True, b"k", b"v"),
+                 "bool cf id refused")
+    b = WriteBatch()
+    rec, path = b.append_record("put", 0, b"k", b"v", ts_size=1 << 64)
+    check(rec == b"\x01\x01k\x01v" and path == "tail",
+          "ts size 2**64 reads as zero")
+    for bad_ts in (True, -1):
+        b = WriteBatch()
+        check_raises(
+            lambda bad_ts=bad_ts: b.append_record(
+                "put", 0, b"k", b"v", ts_size=bad_ts),
+            "bool/negative ts size refused")
+        check(b.count == 0 and len(b.rep) == 12,
+              "refused ts size leaves batch untouched")
+    check(Status(code=65536).ok, "status code u16 zero is OK")
+    raw = Status(code=65536, subcode=(1 << 32) + 7).to_bytes(
+        msg_ptr=(1 << 64) + 0x1234)
+    check(struct.unpack_from("<H", raw, 0)[0] == 0,
+          "status code packed as u16")
+    check(struct.unpack_from("<I", raw, 2)[0] == 7,
+          "status subcode packed as u32")
+    check(struct.unpack_from("<Q", raw, 8)[0] == 0x1234,
+          "message pointer packed as qword")
+    check_raises(lambda: Status(code=True).ok, "bool status code refused")
+    check(CfResolve(code=256).ok, "resolve code byte zero is OK")
+    out, batch, _record, path = run_operation(
+        "put", Status(), CfResolve(ts_size=1 << 64, cf_id=1 << 32),
+        b"k", b"v")
+    check(out.ok and path == "tail", "pipeline wide fields read at width")
+    check(bytes(batch.rep[12:]) == b"\x01\x01k\x01v",
+          "pipeline record uses default CF")
+    check(check_putentity_sizes((1 << 64) + 5, (1 << 64) + 6) is None,
+          "putentity sizes read as qwords")
+    check_raises(lambda: check_putentity_sizes(True, 0),
+                 "bool key length refused")
+    b = WriteBatch()
+    struct.pack_into("<I", b.rep, 8, 0xFFFFFFFF)
+    b.append_record("put", 0, b"k", b"v")
+    check(b.count == 0, "record count wraps as dword")
+
+
 def main():
     test_batch_init()
     test_varint32()
@@ -278,6 +341,7 @@ def main():
     test_pipeline_success()
     test_pipeline_errors()
     test_putentity_size_boundaries()
+    test_native_width_fields()
     print("all %d checks passed" % CHECKS[0])
     return 0
 

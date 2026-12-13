@@ -121,6 +121,36 @@ def test_early_returns_leave_later_fields_unread():
     assert share(10, 100, 30, 1 << 32, None) == 70
 
 
+def test_read_fields_must_be_exact_ints():
+    # Operands the routine reads must be exact integers: bool must
+    # not alias a native qword/dword, and float/string/None must be
+    # refused with ValueError, not crash with TypeError.
+    bad = [
+        (True, 100, 30, 1, [(0, 800)]),       # total
+        (10.0, 100, 30, 1, [(0, 800)]),       # total
+        (10, True, 30, 1, [(0, 800)]),        # hi
+        (10, 100, "30", 1, [(0, 800)]),       # lo
+        (10, 100, 30, True, [(0, 800)]),      # count
+        (10, 100, 30, 1.0, [(0, 800)]),       # count
+        (10, 100, 30, 1, [(True, 800)]),      # entry first
+        (10, 100, 30, 1, [(0, 800.0)]),       # entry second
+        (10, 100, 30, 1, [(0, None)]),        # entry second
+    ]
+    for args in bad:
+        try:
+            share(*args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (args,))
+    # Wide entry qwords still wrap at native width before the
+    # subtraction: second == 2**64 + 1600 reads as 1600.
+    assert share(100, 100, 30, 1, [(0, (1 << 64) + 1600)]) == 140
+    # Fields past count stay unread even when malformed.
+    assert share(100, 100, 30, 1,
+                 [(0, 1600), (True, "x")]) == 140
+
+
 def test_packet_records():
     packet = os.path.join(
         os.path.dirname(__file__), "..", "research", "work-items",

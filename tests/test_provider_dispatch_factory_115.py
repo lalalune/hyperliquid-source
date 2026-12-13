@@ -180,6 +180,39 @@ class TestWrapperGuard(unittest.TestCase):
         self.assertEqual(wrapper_id_guard(2, True, 1), "forward")
 
 
+class TestNativeWidths(unittest.TestCase):
+    def test_block_size_read_as_qword(self):
+        holder = Holder()
+        _, (_, cipher, _) = dispatch("ROT13", (1 << 64) + 32, holder)
+        self.assertEqual(cipher.block_size, 32)
+        _, outcome = dispatch("AES", (1 << 64) + 32, Holder())
+        self.assertEqual(outcome, ("delegate", "AES", 32))
+
+    def test_gate_never_reads_block_size(self):
+        holder = Holder(SharedPtr("old-cipher", ControlBlock()))
+        status, outcome = dispatch("ROT13", True, holder)
+        self.assertEqual(status.code, K_NOT_SUPPORTED)
+        self.assertEqual(outcome, "gate-error")
+
+    def test_bool_block_size_raises(self):
+        holder = Holder()
+        with self.assertRaises(ValueError):
+            dispatch("ROT13", True, holder)
+        self.assertTrue(holder.cipher.is_null())
+
+    def test_opts_byte01_read_as_byte(self):
+        self.assertEqual(dispatcher_factory_tail(3, 256), "propagate")
+        self.assertEqual(dispatcher_factory_tail(0, 256),
+                         "null-configure")
+
+    def test_wrapper_guard_reads_qwords(self):
+        self.assertEqual(wrapper_id_guard((1 << 64) + 2, True, 1 << 64),
+                         "clear")
+        self.assertEqual(wrapper_id_guard(1, True, True), "forward")
+        with self.assertRaises(ValueError):
+            wrapper_id_guard(True, True, 0)
+
+
 class TestHelpers(unittest.TestCase):
     def test_config_init_defaults(self):
         opts = ConfigOptions()

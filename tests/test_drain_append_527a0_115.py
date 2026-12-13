@@ -138,3 +138,31 @@ def test_map_growth_slot_counts_and_overflow_throws():
         pass
     else:
         raise AssertionError("expected BadAlloc")
+
+
+def test_base_elements_and_map_size_at_qword_width():
+    dq = _deque(4, (1, 0), (1, 0))
+    src = Source([(1 << 64) + 10, 20, True, 0, 0, 0, 0, 0], [],
+                 (1 << 64) + 2)
+    trace = drain((1 << 64) + GUARD, dq, src)
+    stores = [t for t in trace if t[0] == "store"]
+    assert [s[3] for s in stores] == [10, 20]  # bool slot past count unread
+    assert _guard_calls(trace)[0] == ("guard", GUARD)
+    assert map_growth_slots(1 << 64) == 3
+    # A bool element inside the count refuses before any store.
+    dq = _deque(4, (1, 0), (1, 0))
+    src = Source([10, True] + [0] * 6, [], 2)
+    try:
+        drain(GUARD, dq, src)
+        raise AssertionError("bool element did not raise")
+    except ValueError:
+        pass
+    assert dq.finish == (1, 0) and src.base == 2
+    # Wide-zero base: count comes from the heap length, and the
+    # zero-base arm must not fire for a masked-zero base.
+    dq = _deque(4, (1, 0), (1, 0))
+    src = Source([10, 20] + [0] * 6, [99, 98], 1 << 64)
+    trace = drain(GUARD, dq, src)
+    assert [s[3] for s in trace if s[0] == "store"] == [10, 20]
+    assert not any(s[0] == "zero_base" for s in trace)
+    assert src.base == 1 << 64 and src.heap == []
