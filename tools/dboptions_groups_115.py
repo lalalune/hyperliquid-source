@@ -22,28 +22,52 @@ MUTABLE_ENTRIES = 19
 IMMUTABLE_MAP = 0x6506D80
 IMMUTABLE_ENTRIES = 81
 
+def _exact(value, bits, name):
+    """Read a native field at exact width: bool/float spellings refuse,
+    wide values wrap to the field width."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
+
+def _signed(value, bits, name):
+    value = _exact(value, bits, name)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
+def _name(value):
+    if type(value) is not str:
+        raise ValueError("name must be a string")
+    return value
+
+
+def _entries(value):
+    return _exact(value, 64, "map_entries")
+
 
 class OptionGroup:
     """One 0x30-byte element: name string + options base + map pointer."""
 
     def __init__(self, name: str, base_offset: int, map_addr: int, map_entries: int):
-        self.name = name
-        self.base_offset = base_offset
-        self.map_addr = map_addr
-        self.map_entries = map_entries
+        self.name = _name(name)
+        self.base_offset = _exact(base_offset, 64, "base_offset")
+        self.map_addr = _exact(map_addr, 64, "map_addr")
+        self.map_entries = _entries(map_entries)
 
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
-        return len(self.name) > SSO_LIMIT
+        return len(_name(self.name).encode()) > SSO_LIMIT
 
     @property
     def element_bytes(self) -> int:
         return ELEMENT_SIZE
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
-        return (f"OptionGroup(name={self.name!r}, base=+{self.base_offset:#x}, "
-                f"map={self.map_addr:#x}, entries={self.map_entries})")
+        return (f"OptionGroup(name={_name(self.name)!r}, "
+                f"base=+{_exact(self.base_offset, 64, 'base_offset'):#x}, "
+                f"map={_exact(self.map_addr, 64, 'map_addr'):#x}, "
+                f"entries={_entries(self.map_entries)})")
 
 
 class GroupVector:
@@ -69,10 +93,17 @@ class GroupVector:
         the record is written into the slot at end. Either way end
         advances by exactly one 0x30-byte element.
         """
+        # Validate the record and the capacity qword before any
+        # mutation: a refused spelling grows nothing and appends
+        # nothing.
         group = OptionGroup(name, base_offset, map_addr, map_entries)
-        if self.size == self.capacity:
-            self.capacity = 1 if self.capacity == 0 else min(
+        capacity = _exact(self.capacity, 64, "capacity")
+        if capacity < self.size:
+            raise ValueError("capacity below size: vector triple broken")
+        if self.size == capacity:
+            capacity = 1 if capacity == 0 else min(
                 2 * self.size, MAX_SIZE)
+        self.capacity = capacity
         self.groups.append(group)
         return group
 
