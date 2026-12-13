@@ -258,5 +258,64 @@ class TestLayouts(unittest.TestCase):
                          "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
 
+class TestNativeWidth(unittest.TestCase):
+    def test_level_gate_reads_level_byte(self):
+        self.assertTrue(m.level_gate(0x100 + 3, m.HEADER_LEVEL))
+        self.assertFalse(m.level_gate(0x100 + 3, m.WARN_LEVEL))
+        self.assertTrue(m.envlogger_emission_gate(
+            0x100 + 1, m.HEADER_LEVEL))
+        self.assertEqual(m.autoroll_get_log_level(0x100 + 2, "bogus"), 2)
+        self.assertEqual(m.autoroll_get_log_level(None, 0x100 + 3), 3)
+        for bad in (lambda: m.level_gate(True, 5),
+                    lambda: m.level_gate(3, True),
+                    lambda: m.autoroll_get_log_level(True, 3)):
+            with self.assertRaises(ValueError):
+                bad()
+
+    def test_roll_needed_reads_qword_sizes(self):
+        self.assertFalse(m.roll_needed(2 ** 64 + 5, 10, False))
+        self.assertFalse(m.roll_needed(2 ** 64 + 100, 2 ** 64, False))
+        self.assertTrue(m.roll_needed(2 ** 64 + 1000, 1000, False))
+        self.assertTrue(m.roll_needed("bogus", "bogus", True))
+        for bad in (lambda: m.roll_needed(True, 10, False),
+                    lambda: m.roll_needed(10, True, False)):
+            with self.assertRaises(ValueError):
+                bad()
+
+    def test_size_refresh_exact_and_wrapped(self):
+        self.assertTrue(m.size_refresh_needed(
+            2 ** 64 + 0x4C4B40, 2 ** 64))
+        self.assertFalse(m.size_refresh_needed(
+            2 ** 64 + 0x4C4B3F, 2 ** 64))
+        for bad in (lambda: m.size_refresh_needed(True, 0),
+                    lambda: m.size_refresh_needed(10, 2.5)):
+            with self.assertRaises(ValueError):
+                bad()
+
+    def test_slot_lookup_reads_vtable_qword(self):
+        self.assertEqual(
+            m.slot_name(2 ** 64 + m.ENVLOGGER_VTABLE, 4),
+            "Logv(const char*, va_list)")
+        self.assertEqual(
+            m.slot_fn(2 ** 64 + m.AUTOROLL_VTABLE, 10), 0x60551D0)
+        self.assertIsNone(m.slot_name(0xDEADBEEF, "bogus"))
+        for bad in (lambda: m.slot_name(True, 0),
+                    lambda: m.slot_name(m.ENVLOGGER_VTABLE, True)):
+            with self.assertRaises(ValueError):
+                bad()
+
+    def test_file_size_perf_and_buffer_exact(self):
+        self.assertEqual(
+            m.autoroll_get_log_file_size(True, 2 ** 64 + 123), 123)
+        self.assertEqual(m.autoroll_get_log_file_size(False, "bogus"), 0)
+        for bad in (lambda: m.autoroll_get_log_file_size(True, True),
+                    lambda: m.perf_timing_active(True),
+                    lambda: m.perf_timing_active(2.5),
+                    lambda: m.buffer_growth(True, 8),
+                    lambda: m.buffer_growth(8, True)):
+            with self.assertRaises(ValueError):
+                bad()
+
+
 if __name__ == "__main__":
     unittest.main()
