@@ -110,8 +110,24 @@ def main():
     test_capacity_arithmetic()
     test_qword_truncation_and_guards()
     test_packet_records()
+    test_native_width_exactness()
     print("%d checks passed" % len(CHECKS))
 
 
 if __name__ == "__main__":
     main()
+
+def test_native_width_exactness():
+    for fn in (lambda: new_capacity_for_size(True),
+               lambda: insert_grow([], 0, True),
+               lambda: insert_grow([True], 0, 7),
+               lambda: allocation_bytes(True)):
+        try:
+            fn()
+        except ReallocInsertError:
+            pass
+        else:
+            raise AssertionError("bool operand not refused")
+    new, cap, freed = insert_grow([(1 << 64) + 5], 1, (1 << 64) + 6)
+    check("copied/inserted qwords masked", new == [5, 6])
+    check("allocation bytes wrap", allocation_bytes(1 << 61) == 0)
