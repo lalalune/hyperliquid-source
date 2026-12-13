@@ -26,7 +26,11 @@ def _bytes_like(value, name):
     if isinstance(value, (bytes, bytearray)):
         return value
     if isinstance(value, memoryview):
-        return value.cast("B")
+        try:
+            return value.cast("B")
+        except (TypeError, ValueError):
+            raise ValueError(
+                "%s must be a contiguous byte buffer" % name)
     raise ValueError("%s must be a bytes-like buffer" % name)
 
 
@@ -95,7 +99,11 @@ class StepFill:
         # the step itself, so valid/status arrive preset by that slot
         # rather than from the inline inner advance; the caller may
         # seed them via initial_valid / initial_status.
-        _code, _sub, _detail = kw.get("initial_status", (0, 0, None))
+        _status = kw.get("initial_status", (0, 0, None))
+        if not isinstance(_status, (tuple, list)) or len(_status) != 3:
+            raise ValueError(
+                "initial_status must be a (code, subcode, detail) triple")
+        _code, _sub, _detail = _status
         self.status = (_exact(_code, "status code", 0xFFFFFFFF),
                        _exact(_sub, "status subcode", 0xFFFFFFFF),
                        _detail)
@@ -112,6 +120,9 @@ class StepFill:
         # Dispatch: unequal +0x38 slot is called and the perf block
         # and inline inner advance are skipped.
         if not cfg.get("known_step", True):
+            # perf_byte is unread on the dispatch arm (the called
+            # slot performs the step); only the known-step arm
+            # reads the TLS perf byte.
             self._call("dispatch_slot")
         else:
             # The TLS perf byte is one byte: 0x101 reads as 1.

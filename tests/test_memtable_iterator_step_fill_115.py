@@ -206,6 +206,50 @@ def test_native_width_exactness():
     assert m.run()[0] is True and calls == []
 
 
+def test_review_exactness_gaps():
+    # Reader code/subcode and provider length are exact, and a
+    # refused reader leaves the prior status unoverwritten.
+    m = StepFill(width=1, inner_advance=lambda: None,
+                 inner_valid=lambda: True,
+                 reader=lambda: (True, 0, None),
+                 default_buffer=lambda: b"\x01x")
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool reader code accepted")
+    assert m.status == (0, 0, None) and m.reported == []
+    m = StepFill(width=0, initial_valid=True, provider_default=False,
+                 inner_advance=lambda: None, inner_valid=lambda: True,
+                 provider=lambda: (0x1000, True))
+    try:
+        m.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool provider length accepted")
+    assert decode_varint(memoryview(b"\x01")) == (1, 1)
+    try:
+        decode_varint(memoryview(bytearray(b"\x01\x02\x03"))[::2])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-contiguous buffer accepted")
+    try:
+        StepFill(initial_status=(0, 0))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("wrong-arity initial_status accepted")
+    # perf_byte is unread on the dispatch arm.
+    m = StepFill(known_step=False, perf_byte=True, width=0,
+                 initial_valid=True,
+                 dispatch_slot=lambda: None,
+                 default_buffer=lambda: b"\x01x")
+    assert m.run()[0] is True
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
