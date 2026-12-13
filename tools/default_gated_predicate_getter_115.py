@@ -57,7 +57,13 @@ def predicate_getter(outer, out):
     member = outer["field788"]
     obj = member["field950"]
     slot = obj["slot"]
-    if slot is DEFAULT_SLOT:
+    # The binary compares the slot against the default
+    # implementation's address by value. The model carries that
+    # address as a plain string, so an equal string rebuilt by
+    # the caller (joined, decoded, deserialized) is the same
+    # default slot; an identity check sent it down the override
+    # arm, which then tried to call the string.
+    if isinstance(slot, str) and slot == DEFAULT_SLOT:
         out[0] = 0
         return 1
     arg = (member["field30"] + 0x40) & MASK64
