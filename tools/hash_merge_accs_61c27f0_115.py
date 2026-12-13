@@ -84,6 +84,12 @@ ACC_BYTES = 64
 SECRET_BYTES = 64
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def _fold64(a, b):
     """lo64(a * b) XOR hi64(a * b), the one mul per lane
     pair."""
@@ -94,7 +100,7 @@ def _fold64(a, b):
 def avalanche(x):
     """The closing avalanche: xor-shift 37, multiply by
     PRIME64_2, xor-shift 32 (all mod 2^64)."""
-    x &= MASK64
+    x = _exact(x, "avalanche input")
     x ^= x >> 37
     x = (x * PRIME64_2) & MASK64
     x ^= x >> 32
@@ -113,12 +119,20 @@ def merge_accs(acc, secret, start):
     """
     if len(acc) != 8:
         raise ValueError("merge body reads exactly 8 accumulators")
+    if not isinstance(secret, (bytes, bytearray, memoryview)):
+        raise ValueError("secret must be a bytes-like buffer")
+    # Normalize first so a multi-byte-format memoryview reads as
+    # its underlying secret bytes, not as oversized elements.
+    secret = bytes(secret)
     if len(secret) < SECRET_BYTES:
         raise ValueError("merge body reads exactly 64 secret bytes")
-    result = start & MASK64
+    # Accumulators and start are qwords: validate all of them
+    # before folding, so a bool/float spelling cannot alias 1.
+    acc = [_exact(value, "accumulator") for value in acc]
+    result = _exact(start, "start")
     for i in range(4):
         lo = int.from_bytes(secret[16 * i:16 * i + 8], "little")
         hi = int.from_bytes(secret[16 * i + 8:16 * i + 16], "little")
-        result = (result + _fold64((acc[2 * i] & MASK64) ^ lo,
-                                   (acc[2 * i + 1] & MASK64) ^ hi)) & MASK64
+        result = (result + _fold64(acc[2 * i] ^ lo,
+                                   acc[2 * i + 1] ^ hi)) & MASK64
     return avalanche(result)
