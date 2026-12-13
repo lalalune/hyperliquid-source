@@ -164,5 +164,8 @@ def test_bool_size_refused_but_unread_on_null_erase():
         pass
     else:
         raise AssertionError("bool size accepted")
+    assert holder.values() == []
+    assert holder.sentinel.next is holder.sentinel
+    assert holder.sentinel.prev is holder.sentinel
     # A null slot is a no-op: the size field is never read.
     assert erase(holder, Slot()) == []
