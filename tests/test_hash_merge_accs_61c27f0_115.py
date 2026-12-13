@@ -178,6 +178,34 @@ def main():
         else:
             check(False, "width validation")
 
+    # -- Native-width exactness: bool/float accumulators, start
+    #    and avalanche input must not alias 1; a list is not the
+    #    secret buffer, while bytearray/memoryview spellings of
+    #    the same 64 bytes merge identically. --
+    for fn in (lambda: merge_accs((True,) + (0,) * 7, CUSTOM_WIN, 0),
+               lambda: merge_accs((0,) * 8, CUSTOM_WIN, True),
+               lambda: merge_accs((0,) * 8, CUSTOM_WIN, 1.0),
+               lambda: merge_accs((0,) * 8, list(CUSTOM_WIN), 0),
+               lambda: avalanche(True)):
+        try:
+            fn()
+        except ValueError:
+            check(True, "non-exact merge field refused")
+        else:
+            check(False, "non-exact merge field refused")
+    base = merge_accs(tuple(range(8)), CUSTOM_WIN, 7)
+    check(merge_accs(tuple(range(8)), bytearray(CUSTOM_WIN), 7) == base,
+          "bytearray secret merges identically")
+    from array import array
+    wide = memoryview(array("Q", [int.from_bytes(CUSTOM_WIN[i:i + 8],
+                                                 "little")
+                                  for i in range(0, 64, 8)]))
+    check(merge_accs(tuple(range(8)), wide, 7) == base,
+          "multi-byte memoryview secret reads as bytes")
+    check(merge_accs((1 << 64,) + (0,) * 7, CUSTOM_WIN, 0)
+          == merge_accs((0,) * 8, CUSTOM_WIN, 0),
+          "wide accumulator wraps at qword width")
+
     print("%d checks pass" % CHECKS[0])
 
 
