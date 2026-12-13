@@ -47,6 +47,8 @@ def destroy(holder, events=None):
     if begin is not None and (not isinstance(begin, int)
                               or isinstance(begin, bool)):
         raise ValueError("begin is not a qword pointer: %r" % (begin,))
+    if type(holder["inline"]) is not bool:
+        raise ValueError("inline must be a bool")
     begin_null = begin is None or begin & MASK64 == 0
     if begin_null and count != 0:
         raise ValueError("null buffer begin with nonzero count")
