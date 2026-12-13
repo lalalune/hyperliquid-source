@@ -239,6 +239,38 @@ def main():
           "weak_ptr creation bumps weak only")
     check(wp.ptr is not None, "weak_ptr keeps the pointer")
 
+    # Native-width exactness.
+    for make in (lambda: ControlBlock(True),
+                 lambda: RoleMap({True: 0}),
+                 lambda: RoleMap({9: 1.0}),
+                 lambda: RoleMap({9: 0}).at(True),
+                 lambda: SharedPtr(object(), None),
+                 lambda: WeakPtr(None, ControlBlock(
+                     VTABLE_CTRL_MANAGER))):
+        try:
+            make()
+        except ValueError:
+            check(True, "non-exact spelling refused")
+        else:
+            check(False, "non-exact spelling refused")
+    check(RoleMap({(1 << 32) + 9: (1 << 32)}).at(9) == 0,
+          "map key/value wrap at signed-dword width")
+    ctrl = ControlBlock(VTABLE_CTRL_MANAGER)
+    ctrl.use = True
+    try:
+        release(ctrl)
+    except ValueError:
+        check(not ctrl.destroyed and not ctrl.deleted,
+              "bool use count refused before dispose")
+    else:
+        check(False, "bool use count refused")
+    sp = make_cache()
+    sp.release()
+    check(sp.is_null() and sp.control is None,
+          "release resets the shared_ptr slot")
+    sp.release()
+    check(True, "second release is a no-op")
+
     print("all %d checks passed" % CHECKS[0])
 
 
