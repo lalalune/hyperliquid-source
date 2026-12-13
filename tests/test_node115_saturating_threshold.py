@@ -132,11 +132,13 @@ class ThresholdBindTests(unittest.TestCase):
             self.assertEqual(f(a,b,threshold,base,0),1)
             self.assertEqual(f(a,b,threshold-1,base,0),0)
 
-    def test_out_of_range_rejected(self):
+    def test_native_width_reads(self):
+        # Tuple fields are dwords, tick/base/cutoff qwords.
+        self.assertEqual(bind.model((2**32,0,0),(0,0,0),5,0,5),2)
+        self.assertEqual(bind.model((0,0,0),(0,0,0),2**64+5,0,5),2)
+        self.assertEqual(bind.model((-1,0,0),(0,0,0),5,0,5),0)
         with self.assertRaises(ValueError):
-            bind.model((2**32,0,0),(0,0,0),0,0,0)
-        with self.assertRaises(ValueError):
-            bind.model((0,0,0),(0,0,0),2**64,0,0)
+            bind.model((True,0,0),(0,0,0),0,0,0)
 
     def test_census_and_instruction_coverage(self):
         rows = self.record['instructions']
