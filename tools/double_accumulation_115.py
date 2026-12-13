@@ -85,10 +85,11 @@ def _require(obj, key):
 def helper(obj):
     """The 0x5f6b720 helper: 0 when flag is set, else count - 2."""
     flag = _require(obj, "flag")
-    count = _s32(_require(obj, "count"))
-    # cmpb $0,0xa90(%rdi): only the flag low byte is read.
+    # cmpb $0,0xa90(%rdi): only the flag low byte is read, and a
+    # set flag returns 0 without reading count at all.
     if flag & 0xFF:
         return 0
+    count = _s32(_require(obj, "count"))
     return _s32(count - 2)
 
 
@@ -158,17 +159,17 @@ def _ieee_div_mul(g, acc, rem):
 def run(obj, arg2):
     """Run the 0x5f6c750 pass, mutating obj['cache']. Returns None."""
     flag = _require(obj, "flag")
+    # cmpb $0,0xa90(%rdi): only the flag low byte is read. A set
+    # flag resets the cache and returns before any other field
+    # of obj or arg2 is read, so those guards belong below it.
+    if flag & 0xFF:
+        obj["cache"] = 0
+        return None
     groups = _require(obj, "groups")
     count = _s32(_require(obj, "count"))
     level0 = _s32(_require(obj, "level0"))
     _require(obj, "cache")
     count70 = _s32(_require(arg2, "count70"))
-    threshold = _u64(_require(arg2, "threshold"))
-
-    # cmpb $0,0xa90(%rdi): only the flag low byte is read.
-    if flag & 0xFF:
-        obj["cache"] = 0
-        return None
 
     # Step 2: group 0 baseline and the arg2 gate.
     if groups:
@@ -179,6 +180,8 @@ def run(obj, arg2):
         n = 0
     flag_live = True
     if count70 > _s32(n):
+        # The threshold is read only on this arm of the gate.
+        threshold = _u64(_require(arg2, "threshold"))
         if total >= threshold:
             pass
         else:
