@@ -79,7 +79,14 @@ def resolved(root, packet, relative):
 def parse_manifest(path):
     """Return [(digest, relative)] for readable, duplicate-free entries."""
     rows, seen = [], set()
-    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+    try:
+        content = path.read_bytes().decode('utf-8')
+    except UnicodeDecodeError:
+        # Replacement decoding would turn a corrupted row into a path
+        # that resolves nowhere, silently grandfathering it while the
+        # packet payload it attested goes unchecked. Fail closed.
+        raise ValueError(f'Manifest is not valid UTF-8: {path}')
+    for line in content.splitlines():
         text = line.strip()
         if not text or text.startswith('#'):
             continue
@@ -102,11 +109,18 @@ def verify(root):
     checked = total = dangling = 0
     for path in manifests_under(root):
         checked += 1
+        targets = set()
         for want, relative in parse_manifest(path):
             target = resolved(root, path.parent, relative)
             if target is None:
                 dangling += 1  # Historical snapshot row; payload never committed.
                 continue
+            if target in targets:
+                # The duplicate guard binds the resolved file, not only
+                # the row spelling: './a.txt', 'a.txt' and ancestor
+                # spellings of one payload are one duplicated entry.
+                raise ValueError(f'Manifest entries resolve to the same file: {relative}')
+            targets.add(target)
             if not target.is_file():
                 raise ValueError(f'Manifest lists a missing file: {relative}')
             if digest(target) != want:
