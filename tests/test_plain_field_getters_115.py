@@ -126,6 +126,30 @@ def test_packet_checks():
         assert "ret" in text
 
 
+
+def test_bool_and_float_fields_refuse():
+    # Bool/float fields are not qword/dword spellings: they
+    # refuse instead of aliasing 1 / raising TypeError, and
+    # out is left untouched.
+    for bad in (True, 1.5):
+        outer = _outer()
+        outer["field788"]["field30"]["fieldb30"] = bad
+        out = ["untouched"]
+        try:
+            getter_a(outer, out)
+            raise AssertionError("malformed field did not raise")
+        except ValueError:
+            pass
+        assert out == ["untouched"]
+        outer = _outer()
+        outer["field788"]["field928"] = bad
+        try:
+            getter_f(outer, out)
+            raise AssertionError("malformed field did not raise")
+        except ValueError:
+            pass
+        assert out == ["untouched"]
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -135,6 +159,7 @@ TESTS = [
     test_getters_read_only_their_own_field,
     test_missing_field_guards,
     test_fields_read_at_native_width,
+    test_bool_and_float_fields_refuse,
     test_packet_checks,
 ]
 

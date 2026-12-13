@@ -31,15 +31,21 @@ qword (wrapping modulo 2**64).
 MASK64 = (1 << 64) - 1
 
 
+def _exact(value, name="field"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _u64(value):
     # The getters load one qword: read it at 64-bit width.
-    return value & MASK64
+    return _exact(value) & MASK64
 
 
 def _signed32(value):
     # movslq reads the low dword and sign-extends it: a raw
     # 0xffffffff is -1, and bits above the dword never participate.
-    value &= 0xFFFFFFFF
+    value = _exact(value) & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
