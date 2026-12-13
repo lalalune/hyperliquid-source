@@ -84,7 +84,8 @@ def _exact(value, bits, name):
     """Read a native field at exact width: bool/float spellings refuse,
     wide values wrap to the field width."""
     if type(value) is not int:
-        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+        raise ThresholdStoreError(
+            f"{name} must be an exact {bits}-bit integer")
     return value & ((1 << bits) - 1)
 
 
@@ -152,8 +153,8 @@ def recompute(obj):
     # Validate every field the scan will read before clearing the
     # collection or the minimum: a refused spelling changes nothing.
     threshold = _u64(obj["f30"])
-    _u64(obj["coll_size"])
-    _u64(obj["coll_heap_capacity"])
+    coll_size = _u64(obj["coll_size"])
+    coll_heap_capacity = _u64(obj["coll_heap_capacity"])
     # +0xd30 is a qword count: the total wraps at 64 bits.
     total = _u64(len(obj["scan_heap"]) + _u64(obj["scan_extra"]))
     for i in range(total):
@@ -182,6 +183,12 @@ def recompute(obj):
         # The record's first qword is read only on the append arm.
         if flag == 0 and 0 < value < threshold:
             _exact(record[0], 64, "record first qword")
+    # Store the wrapped size/capacity back (after pre-validation,
+    # so a refused scan changes nothing): a mutated wide capacity
+    # reads at qword width in the append growth check, and the
+    # retained capacity is the wrapped value.
+    obj["coll_size"] = coll_size
+    obj["coll_heap_capacity"] = coll_heap_capacity
     if obj["coll_size"] != 0:
         obj["coll_size"] = 0
     # Heap end := heap begin; capacity retained.

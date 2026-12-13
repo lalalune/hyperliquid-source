@@ -244,15 +244,6 @@ def test_packet_files_present():
     assert records["windows"]["recompute"]["start"] == "0x5f6bfe0"
 
 
-if __name__ == "__main__":
-    tests = [(k, v) for k, v in sorted(globals().items())
-             if k.startswith("test_") and callable(v)]
-    for name, fn in tests:
-        fn()
-        print("ok:", name)
-    print("ALL %d TESTS PASSED" % len(tests))
-
-
 def test_native_width_exactness_2300():
     # Threshold/minimum/counts/element fields are exact native
     # words: bool/float spellings refuse, wide values wrap.
@@ -294,3 +285,28 @@ def test_native_width_exactness_2300():
     recompute(obj)
     assert obj["f28"] == 30
     assert make_element(0x100, (1 << 64) + 5) == {"flag": 0, "value": 5}
+    # Refusals raise the module guard type, and a mutated wide
+    # heap capacity is stored back wrapped (retained capacity
+    # reads at qword width, not as the wide spelling).
+    try:
+        make_element(True, 5)
+    except ThresholdStoreError:
+        pass
+    else:
+        raise AssertionError("bool flag did not raise ThresholdStoreError")
+    obj = make_obj(f28=50, f30=10,
+                   scan_inline=[(0, make_element(0, 3))], scan_extra=1)
+    obj["coll_heap_capacity"] = (1 << 64) + 1  # mutated post-construction
+    recompute(obj)
+    assert obj["coll_heap_capacity"] == 1
+
+
+if __name__ == "__main__":
+    tests = [(k, v) for k, v in sorted(globals().items())
+             if k.startswith("test_") and callable(v)]
+    for name, fn in tests:
+        fn()
+        print("ok:", name)
+    print("ALL %d TESTS PASSED" % len(tests))
+
+
