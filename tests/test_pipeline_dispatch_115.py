@@ -129,16 +129,34 @@ def test_fields_read_at_qword_width_before_scan():
                       lambda obj, delta, arg2, arg: (delta, arg2, arg))
     assert result == (0x40, 0x1368, "ARG")  # flag low byte is zero
     assert calls == []
-    for bad_flag, bad_field in ((True, 0x1000), (1, True), ("x", 0x1000)):
+    # Malformed flag refuses before the scan.
+    for bad_flag in (True, "x"):
         calls = []
         try:
-            dispatch({0x10: bad_field}, "ARG", bad_flag,
+            dispatch({0x10: 0x1000}, "ARG", bad_flag,
                      lambda obj: calls.append("scan"),
                      lambda *a: None)
-            raise AssertionError("malformed dispatch did not raise")
+            raise AssertionError("malformed flag did not raise")
         except ValueError:
             pass
-        assert calls == []  # refusal precedes the scan
+        assert calls == []
+    # obj+0x10 reads after the scan: a scan that updates the field
+    # is honoured, and a malformed field refuses after the scan ran.
+    calls = []
+    def mutating_scan(obj):
+        calls.append("scan")
+        obj[0x10] = (1 << 64) + 0x2000
+    result = dispatch({0x10: 0x1000}, "ARG", 1, mutating_scan,
+                      lambda obj, delta, arg2, arg: arg2)
+    assert result == 0x2368 and calls == ["scan"]
+    calls = []
+    try:
+        dispatch({0x10: True}, "ARG", 1,
+                 lambda obj: calls.append("scan"), lambda *a: None)
+        raise AssertionError("malformed field did not raise")
+    except ValueError:
+        pass
+    assert calls == ["scan"]
 
 
 if __name__ == "__main__":
