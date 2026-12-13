@@ -43,7 +43,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 379)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 381)
         bound = {}
         for name in (
             'tokio-worker-link',
@@ -59,6 +59,8 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             'sysinfo-process-link',
             'sysinfo-system-link',
             'sysinfo-pool-link',
+            'sysinfo-bridge-link',
+            'clap-flagbuilder-cleanup-link',
             'clap-parser-bindings-link',
             'clap-anyarg-link',
             'const-codecs-link',
@@ -120,7 +122,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             self.assertNotIn(match['id'], bound)
             bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 368)
+        self.assertEqual(len(placed), 370)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

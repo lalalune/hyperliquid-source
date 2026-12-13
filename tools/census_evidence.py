@@ -24,8 +24,16 @@ def own_placements(root, registry, prefix):
         prior = w.get('prior_candidate')
         if not prior or not w['id'].startswith(prefix):
             continue
-        for path, digest in ((w['evidence'], w['source']['body_sha256']),
-                             (prior.get('path'), w['target_body_sha256'])):
+        sources = [(w['evidence'], w['source']['body_sha256'])]
+        # A linked body can replace an earlier partial placement with its
+        # own archived input. Only follow the same registered FDE.
+        while prior.get('prior_candidate') and all(
+            prior.get(key) == w[key] for key in ('id', 'start', 'end', 'target_body_sha256')
+        ):
+            sources.append((prior['evidence'], prior['source']['body_sha256']))
+            prior = prior['prior_candidate']
+        sources.append((prior.get('path'), w['target_body_sha256']))
+        for path, digest in sources:
             if not path:
                 continue
             file = root / path

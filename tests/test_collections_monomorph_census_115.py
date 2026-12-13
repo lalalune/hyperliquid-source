@@ -59,6 +59,26 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
                 self.assertTrue(is_target_disassembly(row))
                 self.assertFalse(is_target_disassembly(dict(row, source='compiled.o')))
 
+    def test_nested_driftsort_placement_requires_matching_extent_and_digest(self):
+        from census_evidence import own_placements
+        uid = 'node115-coll-w12-5cc8b40'
+        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        row, = [r for r in db['windows'] if r['id'] == uid]
+        db['windows'] = [row]
+        prior = row['prior_candidate']
+        path = prior['evidence']
+        key = (ROOT / path, uid, row['start'], row['end'], prior['source']['body_sha256'])
+        prefix = self.mod.WINDOW_PREFIX
+        known = own_placements(ROOT, db, prefix)
+        self.assertIn(key, known)
+        self.assertIn((ROOT / prior['prior_candidate']['path'], *key[1:4], row['target_body_sha256']), known)
+        for field in ('id', 'start', 'end', 'target_body_sha256'):
+            row['prior_candidate'] = dict(prior, **{field: None})
+            self.assertNotIn(key, own_placements(ROOT, db, prefix))
+        row['prior_candidate'] = prior
+        db['evidence_sha256'][path] = '0' * 64
+        self.assertNotIn(key, own_placements(ROOT, db, prefix))
+
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'
         self.assertTrue(manifest.is_file())
