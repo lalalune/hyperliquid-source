@@ -218,3 +218,73 @@ def test_slot_values_read_at_qword_width():
     holder2.slot480_global = 5
     node2 = link_node(holder2, 0x41, 1)
     assert node2.f08 == "via-108"
+
+
+def test_flag_byte_read_after_handler_call():
+    chain = _std_chain()
+    holder, _tail = _holder(chain)
+    try:
+        link_node(holder, 0x00, "bogus")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("malformed flag byte accepted")
+    assert [h.calls for h in _handlers_of(chain)] == \
+        [["A"], [], [], [], []]
+    assert holder.freed == ["old"]
+    assert holder.mutex_calls == []
+
+
+def test_bool_flag_and_byte_raise():
+    holder, _tail = _holder(_std_chain())
+    try:
+        link_node(holder, 0x00, True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool flag byte accepted")
+    holder, _tail = _holder(_std_chain())
+    try:
+        link_node(holder, True, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool byte argument accepted")
+    assert holder.mutex_calls == [("acquire_606ca40", 0x700)]
+
+
+def test_byte_argument_unread_on_destroy_arm():
+    holder, _tail = _holder(_std_chain(), flag_c98=False)
+    node = link_node(holder, "bogus", 0)
+    assert node is None
+    assert len(holder.destroyed) == 1
+
+
+def test_bool_count_anchor_and_slot_raise():
+    holder, _tail = _holder(_std_chain())
+    holder.count = True
+    try:
+        link_node(holder, 0x00, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool holder count accepted")
+    holder, _tail = _holder(_std_chain())
+    holder.anchor_addr = True
+    try:
+        link_node(holder, 0x00, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool anchor address accepted")
+    chain = _chain([(True, _handler("A")), (7, _handler("B")),
+                    (9, _handler("C")), (10, _handler("D")),
+                    (11, _handler("E"))])
+    holder, _tail = _holder(chain)
+    holder.global_slot = 1
+    try:
+        link_node(holder, 0x00, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool slot value accepted")
