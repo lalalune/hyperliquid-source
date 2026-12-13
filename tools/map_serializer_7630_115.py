@@ -19,13 +19,27 @@ BLOCK_C = "block_c"
 OK = 0
 
 
+def _dword(value):
+    # The node holds type/verification/flags at +0xd0/+0xd4/+0xd8.
+    # ConfigOptions+0x28 is also a dword (0x6097ef8).
+    if isinstance(value, bool) or not isinstance(value, int):
+        return value
+    return value & 0xFFFFFFFF
+
+
 def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
                   rec_d9_bit0, rec_d9_bit7):
     """Full dispatch including the record+0xd9 bit tests."""
+    verification, flags, type_ = (_dword(verification), _dword(flags),
+                                  _dword(type_))
+    opts_plus28 = _dword(opts_plus28)
     if verification in (4, 5):
         return SKIP, "verification in {4, 5}"
-    if flags & FLAGS_SKIP_BIT:
+    if isinstance(flags, int) and flags & FLAGS_SKIP_BIT:
         return SKIP, "flags & 0x2000"
+    # 0x6097747 compares only the byte at ConfigOptions+0x04.
+    if isinstance(opts_plus04, int):
+        opts_plus04 &= 0xFF
     if opts_plus04 == 0:
         return BLOCK_A, "ConfigOptions+0x04 == 0"
     if rec_d9_bit0:
@@ -69,7 +83,11 @@ def serialize_map(entries, prefix="", delimiter="; ",
             entry.get("rec_d9_bit7", False))
         if outcome == SKIP:
             continue
-        if entry.get("serialize_error", 0) != 0:
-            return entry["serialize_error"], out
+        # The serializer Status code is one byte: 256 reads as OK.
+        error = entry.get("serialize_error", 0)
+        if isinstance(error, int) and not isinstance(error, bool):
+            error &= 0xFF
+        if error != 0:
+            return error, out
         out += emit_entry(prefix, entry["name"], entry["value"], delimiter)
     return OK, out

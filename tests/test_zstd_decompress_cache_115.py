@@ -113,6 +113,8 @@ def main():
     n += check("dctx 0x75e0", d["fields"][0x75E0] == 1)
     n += check("dctx last qword", d["fields"][0x176E8] == 0)
     n += check("dctx feature leaf<=6", d["fields"][0x75E4] == 0)
+    n += check("unsigned maximum CPUID leaf", cpu_feature_flag(0x80000000, 0x108) == 1)
+    n += check("low dword below leaf 7", cpu_feature_flag((1 << 32) + 6, 0x108) == 0)
     n += check("feature both bits", cpu_feature_flag(7, 0x108) == 1)
     n += check("feature bmi1 only", cpu_feature_flag(7, 0x8) == 0)
     n += check("feature bmi2 only", cpu_feature_flag(7, 0x100) == 0)
@@ -130,6 +132,26 @@ def main():
     n += check("factory size", h["size"] == 0x38)
     n += check("factory rejects 6", make_holder(6, 0, 0, lambda: None) is None)
     n += check("factory rejects 0x40", make_holder(0x40, 0, 0, lambda: None) is None)
+
+    # --- native-width fields.
+    n += check("seed dword width",
+               mersenne_step((1 << 32) + 1) == mersenne_step(1))
+    n += check("cpuid max leaf dword width",
+               cpuid_picker(1 << 32, 0xFF000000) == -1)
+    n += check("cpuid ebx dword width",
+               cpuid_picker(1, (1 << 32) + 0xAB000000) == 0xAB)
+    n += check("ncpu int64 width", table_params((1 << 64) + 8)
+               == table_params(8))
+    n += check("pick cpu/shift dword width",
+               pick_index((1 << 32) + 5, SeedState(1), (1 << 32) + 3)
+               == 5)
+    n += check("feature leaf dword width",
+               cpu_feature_flag((1 << 32) + 7, 0x108) == 1)
+    h2 = make_holder(7 + 256, (1 << 32) + 2, (1 << 64) + 3,
+                     lambda: object())
+    n += check("holder kind byte / field widths",
+               h2 is not None and h2["field_c"] == 2
+               and h2["field_10"] == 3)
 
     print("all %d tests passed" % n)
     return 0
