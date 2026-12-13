@@ -71,19 +71,30 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
 
 
 def _bytes_like(value, name):
-    # A native byte buffer: str/list spellings never alias, and a
-    # multi-byte-format memoryview is measured in underlying bytes.
-    try:
-        return memoryview(value).tobytes()
-    except (TypeError, ValueError):
-        raise ValueError("%s must be a bytes-like buffer" % name)
+    # A native byte buffer: str/list spellings never alias. No
+    # copy: the image is ~106 MB, so return the buffer itself
+    # (a multi-byte memoryview is viewed as underlying bytes).
+    if isinstance(value, (bytes, bytearray)):
+        return value
+    if isinstance(value, memoryview):
+        return value.cast("B")
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
+def _bounded(value, name):
+    # An address/range argument, not a native field: a spelling
+    # that would wrap reads a different location, so refuse it
+    # instead of masking.
+    if type(value) is not int or value < 0 or value >= (1 << 64):
+        raise ValueError("%s must be an exact address" % name)
+    return value
 
 
 def height_stores(data, lo, hi):
     """8-byte `mov [base+0x28], reg` (REX.W 89 /r, mod=01, disp8 0x28) with a non-stack base."""
     data = _bytes_like(data, "binary image")
-    lo = _exact(lo, "range start")
-    hi = _exact(hi, "range end")
+    lo = _bounded(lo, "range start")
+    hi = _bounded(hi, "range end")
     base, code = text(data)
     out = []
     for m in re.finditer(rb'[\x48\x49\x4c\x4d]\x89([\x40-\x7f])\x28', code):

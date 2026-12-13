@@ -24,9 +24,13 @@ class CounterHeightInvariantTests(unittest.TestCase):
     def test_height_stores_range_exact(self):
         for make in (lambda: packet.height_stores(self.data, True, 1),
                      lambda: packet.height_stores(self.data, 0, 1.0),
-                     lambda: packet.height_stores("image", 0, 1)):
+                     lambda: packet.height_stores("image", 0, 1),
+                     lambda: packet.height_stores(self.data, 1 << 64, 1),
+                     lambda: packet.height_stores(self.data, 0, 1 << 64),
+                     lambda: packet.height_stores(self.data, -1, 1)):
             with self.assertRaises(ValueError):
                 make()
+        self.assertEqual(packet.height_stores(self.data, 10, 5), [])
 
     def test_result(self):
         self.assertEqual(self.result['sha256'], packet.SHA256)
