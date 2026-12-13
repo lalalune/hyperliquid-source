@@ -274,6 +274,50 @@ def test_host():
           "host rebuild tears down the live old cache")
 
 
+def test_native_width():
+    check(m.compare_entry((2 ** 64 + 1, 0), (2, 0)) == -1,
+          "entry first qword wraps")
+    check(m.compare_entry((1, True), (2, 0)) == -1,
+          "second qword unread when first differs")
+    check(m.sort_index([(2 ** 64 + 1, 0), (2, 0)]) == [(1, 0), (2, 0)],
+          "sort_index stores exact qwords")
+    check(m.dedup_sorted([(1, 2), (2 ** 64 + 1, 2)]) == [(1, 2)],
+          "dedup collapses wrapped qword duplicate")
+    check(not m.readopts_slot_48_callable({0x48: 2 ** 64}),
+          "readopts +0x48 qword wraps to null")
+    cache = m.TombstoneCache(index_entries=[(5, 2 ** 64 + 9)],
+                              ready=257)
+    trace = []
+    cache.teardown({9: lambda arg: None}, trace)
+    check(("entry_dtor", 5, 9) in trace,
+          "ready byte 257 runs teardown with wrapped fn-id")
+    quiet = m.TombstoneCache(index_entries=[(5, 9)], ready=256)
+    trace = []
+    quiet.teardown({}, trace)
+    check("ready_sort" not in trace and "delete_cache" in trace,
+          "ready byte 256 skips ready phase, tail still runs")
+    fields = {"+0x10": 0, "+0x31": 256, "+0x60": 0, "+0x6c": 0,
+              "+0xc58": 0}
+    check(m.build_iterator(fields, "r")["+0x5a"] == 1,
+          "owner +0x31 read as byte before xor")
+    owner = m.Owner(fields, already_built=256, old_cache=None)
+    trace, _ = m.construct_fragmented_range_tombstones(
+        owner, lambda it: m.TombstoneCache(), {})
+    check(trace[0] == "build_iterator",
+          "already-built byte 256 does not early-return")
+    owner = m.Owner(None, already_built=257, old_cache=None)
+    trace, new_cache = m.construct_fragmented_range_tombstones(
+        owner, lambda it: m.TombstoneCache(), {})
+    check(trace == ["early_return"] and new_cache is None,
+          "already-built byte 257 early-returns unread fields")
+    try:
+        m.compare_entry((True, 0), (1, 0))
+    except ValueError:
+        check(True, "bool entry qword refused")
+    else:
+        check(False, "bool entry qword refused")
+
+
 def main():
     test_readopts()
     test_compare()
@@ -289,6 +333,7 @@ def main():
     test_cache_teardown()
     test_build_iterator()
     test_host()
+    test_native_width()
     print("%d tests passed" % CHECKS[0])
     return 0
 
