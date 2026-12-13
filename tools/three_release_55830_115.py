@@ -60,8 +60,7 @@ class RefCounted:
 
 def release(ref, events):
     """Apply the helper pair to one refcounted target."""
-    ref.low = _dword("low", ref.low)
-    ref.high = _dword("high", ref.high)
+    ref.low, ref.high = _dword("low", ref.low), _dword("high", ref.high)
     if ref.low == 0 and ref.high == 0:
         raise ValueError(f"{ref.name}: release of a zero-count target")
     if (ref.high << 32) | ref.low == SENTINEL:
