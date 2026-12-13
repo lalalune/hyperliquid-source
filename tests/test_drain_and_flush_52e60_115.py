@@ -182,3 +182,35 @@ def test_flush_heap_capacity_qword_width():
     records = {"r1": _rec(None, 12, str_a=("a", (1 << 64) + 3))}
     ops, _state = flush([], [], records, {2: HEAD}, MOD, "r1", 1, 1)
     assert ("dispose_string", "A", "sized", 4) in ops
+
+
+def test_flush_drains_before_count_and_skips_records_on_zero():
+    order = []
+
+    def chunks(label):
+        order.append(label)
+        yield [None]
+
+    try:
+        flush(chunks("A"), chunks("B"), {}, {}, None, None, True, 0)
+    except ValueError as exc:
+        assert "record count" in str(exc)
+    else:
+        raise AssertionError("invalid record count accepted")
+    assert order == ["A", "B"]
+    _, state = flush([], [], {"stale": None}, {}, None, None, 1 << 64, 1)
+    assert state["count"] == state["tail_counter"] == 0
+
+
+def test_flush_saves_callback_fields_before_unlink_and_disposal():
+    # Competing invalid fields expose read order. The qword at +0x58
+    # precedes +0x50, then +0x60, all before the first div and free.
+    for name in ("f58", "f50", "f60"):
+        record = _rec(None, 12, str_b=("b", "bad capacity"))
+        record[name] = None
+        try:
+            flush([], [], {"r": record}, {2: HEAD}, 0, "r", 1, 1)
+        except ValueError as exc:
+            assert name in str(exc)
+        else:
+            raise AssertionError("invalid callback field accepted")

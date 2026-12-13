@@ -183,3 +183,58 @@ def test_slot_exact_integer_guard():
             pass
         else:
             raise AssertionError("non-integer slot accepted")
+
+
+def test_walk_stops_at_selected_slot_and_dispatch_uses_saved_value():
+    class Links:
+        def __init__(self, last):
+            self.last = last
+            self.reads = []
+
+        def __len__(self):
+            return self.last + 1
+
+        def __getitem__(self, index):
+            assert index == len(self.reads) <= self.last
+            self.reads.append(index)
+            return (1 << 64) + (OTHER if index == self.last else EXPECTED_SLOT)
+
+    # Each mismatch calls/jumps through the register already loaded.
+    # Equal prefixes of length four/eight need one more slot.
+    for walk, limit in ((walk_chain, 4), (walk_expected, 8)):
+        for k in range(limit + 1):
+            links = Links(k)
+            assert walk(links) == k
+            assert links.reads == list(range(k + 1))
+            if walk is walk_chain:
+                links = Links(k)
+                assert dispatch(links, b"", 0, None, None)[0] == ("select", k, OTHER)
+                assert links.reads == list(range(k + 1))
+        assert walk([OTHER, None] + [EXPECTED_SLOT] * limit) == 0
+        for tail in ([], [None]):
+            try:
+                walk([EXPECTED_SLOT] * limit + tail)
+            except ValueError:
+                continue
+            raise AssertionError("inaccessible final link accepted")
+
+
+def test_prefix_width_and_full_length_guard():
+    # Synthetic lengths check register widths without allocating huge strings.
+    class Long(bytes):
+        def __len__(self):
+            return (1 << 32) + 128
+
+    assert build_message(Long(b"t"))[:3] == b"\x80\x01t"
+    assert build_frame(0, 1, Long(b"m"))[9:] == b"\x80\x00\x00\x00m"
+
+    class Oversize(bytes):
+        def __len__(self):
+            return 0x3FFFFFFFFFFFFFFF
+
+    for build in (build_message, lambda msg: build_frame(0, 1, msg)):
+        try:
+            build(Oversize())
+        except LengthError_:
+            continue
+        raise AssertionError("narrowed append guard")

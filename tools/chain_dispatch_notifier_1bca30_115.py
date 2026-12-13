@@ -106,10 +106,12 @@ def build_message(tag):
     LE32(8) || LE32(1), with a length guard before each append."""
     size = 0
     parts = []
-    encoded = uleb128_encode(len(tag))
+    # 0x61bcb18 forwards r14d to the encoder. The append keeps r14.
+    length = len(tag)
+    encoded = uleb128_encode(length & 0xFFFFFFFF)
     size = append_checked(size, len(encoded))
     parts.append(encoded)
-    size = append_checked(size, len(tag))
+    size = append_checked(size, length)
     parts.append(tag)
     size = append_checked(size, 4)
     parts.append((8).to_bytes(4, "little"))
@@ -134,41 +136,34 @@ def build_frame(value, flag, message):
     size = append_checked(size, 1)
     parts.append(bytes([flag]))
     size = append_checked(size, 4)
-    parts.append(len(message).to_bytes(4, "little"))
+    # 0x61b12fc stores eax. 0x61b131f reloads the full append size.
+    parts.append((len(message) & 0xFFFFFFFF).to_bytes(4, "little"))
     size = append_checked(size, len(message))
     parts.append(message)
     return b"".join(parts)
 
 
+def _select(slots, expected, comparisons):
+    previous = _qword(expected, "expected slot")
+    for index in range(comparisons + 1):
+        if index >= len(slots):
+            raise ValueError("missing chain link %d" % index)
+        slot = _qword(slots[index], "slot")
+        if index == comparisons or slot != previous:
+            # The mismatch paths use the register already loaded. The
+            # final unconditional call/jump still reads the last slot.
+            return index, slot
+        previous = slot
+
+
 def walk_chain(slots, expected=EXPECTED_SLOT):
-    """0x61bca30 selection: index of the link whose slot function
-    is called.  slots[0] is the head link; at least five links are
-    required (the routine never checks for a null link)."""
-    if len(slots) < 5:
-        raise ValueError("chain needs at least five links")
-    slots = [_qword(slot, "slot") for slot in slots[:5]]
-    expected = _qword(expected, "expected slot")
-    if slots[0] != expected:
-        return 0
-    for k in (1, 2, 3):
-        if slots[k] != slots[k - 1]:
-            return k
-    return 4
+    """0x61bca30 compares up to four slots starting at the head."""
+    return _select(slots, expected, 4)[0]
 
 
 def walk_expected(slots, expected=EXPECTED_SLOT):
-    """0x5d4d490 selection: slots[0] is the first link after the
-    head; eight pairwise comparisons, ninth link unconditional."""
-    if len(slots) < 9:
-        raise ValueError("walker needs at least nine links")
-    slots = [_qword(slot, "slot") for slot in slots[:9]]
-    expected = _qword(expected, "expected slot")
-    if slots[0] != expected:
-        return 0
-    for k in range(1, 8):
-        if slots[k] != slots[k - 1]:
-            return k
-    return 8
+    """0x5d4d490 compares up to eight slots starting after the head."""
+    return _select(slots, expected, 8)[0]
 
 
 def dispatch(chain_slots, tag, value, owner, target, flag=1,
@@ -178,9 +173,8 @@ def dispatch(chain_slots, tag, value, owner, target, flag=1,
     record the delivery.  The slot-0x98 handler itself is virtual,
     so its return value is supplied as `value`."""
     trace = []
-    selected = walk_chain(chain_slots, expected)
-    trace.append(("select", selected,
-                  _qword(chain_slots[selected], "slot")))
+    selected, slot = _select(chain_slots, expected, 4)
+    trace.append(("select", selected, slot))
     message = build_message(tag)
     trace.append(("message", message))
     frame = build_frame(value, flag, message)

@@ -115,10 +115,15 @@ def unlink(table, head, record_id, records, modulus):
     binary's order: cross-bucket predecessor store, head store, bucket
     clear, predecessor link.
     """
-    ops = []
     modulus = _qword(modulus, "table modulus")
+    key = _qword(records[record_id]["key"], "record key")
+    return _unlink(table, head, record_id, records, modulus, key)
+
+
+def _unlink(table, head, record_id, records, modulus, key):
+    ops = []
     record = records[record_id]
-    index = _qword(record["key"], "record key") % modulus
+    index = key % modulus
     bucket_head = table.get(index)
 
     def nxt(node):
@@ -183,12 +188,14 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     if build is None:
         def build(text):
             return (text, None)
-    count = _qword(count, "record count")
-    records = {k: dict(v) for k, v in records.items()}
-    table = dict(table)
     ops = []
     ops.extend(drain(chunks_a, "A", 0x58, entry_guard=True))
     ops.extend(drain(chunks_b, "B", 0x290, entry_guard=False))
+    # The first count check at 0x5d52f80 follows both drains.
+    count = _qword(count, "record count")
+    table = dict(table)
+    if count:
+        records = {k: dict(v) for k, v in records.items()}
     while count > 0:
         if head is None:
             raise ValueError("record count nonzero but head is null")
@@ -197,8 +204,15 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
         ops.append(("build", "A", record["str_a"][0]))
         out_b = build(record["str_b"][0])
         ops.append(("build", "B", record["str_b"][0]))
+        # Preserve the registers loaded at 0x5d5300d..0x5d53032 before
+        # division and unlinking. The record is freed before the callback.
+        f58 = _qword(record["f58"], "f58")
+        divisor = _qword(modulus, "table modulus")
+        f50 = _dword(record["f50"], "f50")
+        key = _qword(record["key"], "record key")
+        f60 = _dword(record["f60"], "f60")
         removed = head
-        head, link_ops = unlink(table, head, removed, records, modulus)
+        head, link_ops = _unlink(table, head, removed, records, divisor, key)
         ops.extend(link_ops)
         ops.append(_dispose_string("B", record["str_b"]))
         ops.append(_dispose_string("A", record["str_a"]))
@@ -206,9 +220,7 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
         count -= 1
         ops.append(("count", count))
         ops.append(("guard_close", GUARD_CLOSE))
-        ops.append(("emit", EMIT, _dword(record["f60"], "f60"),
-                    out_a[0], out_b[0], _dword(record["f50"], "f50"),
-                    _qword(record["f58"], "f58")))
+        ops.append(("emit", EMIT, f60, out_a[0], out_b[0], f50, f58))
         ops.append(("guard_open", GUARD_OPEN))
         ops.append(_dispose_string("outB", out_b))
         ops.append(_dispose_string("outA", out_a))
