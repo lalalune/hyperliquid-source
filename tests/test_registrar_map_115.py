@@ -260,5 +260,23 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(m.ctor_replay(reg, lambda n, c: None), [])
 
 
+class NativeWidthExactnessTests(unittest.TestCase):
+    def test_exact_reads(self):
+        mem = m.Memory()
+        for make in (lambda: mem.alloc(True),
+                     lambda: mem.free(1.0, 8),
+                     lambda: mem.put(True, 0, 1),
+                     lambda: m.string_assign(mem, 0x1000, b"name"),
+                     lambda: m.string_assign(mem, True, "name"),
+                     lambda: m.RegistrarMap(mem, addr=1.0)):
+            with self.assertRaises(ValueError):
+                make()
+        reg, _strings, _atexit = m.static_init(mem)
+        reg._set(m.MAP_BUCKET_COUNT, True)
+        self.assertFalse(reg.is_empty_state())
+        with self.assertRaises(ValueError):
+            m.map_destroy(mem, reg)
+
+
 if __name__ == "__main__":
     unittest.main()

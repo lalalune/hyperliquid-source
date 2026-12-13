@@ -59,6 +59,24 @@ NULL_CTOR_MESSAGE = "basic_string: construction from null is not valid"
 
 # Census constants (reproduced by census.py).
 MAP_LEA_SITES = (0x61F9234, 0x620B516)
+
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _addr(value, name="address"):
+    return _exact(value, name)
+
+
+def _size(value, name="size"):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % name)
+    return value
+
 STRING_HELPER_CALLS = 12
 GETTER_CALLERS = (0x5FF88FC, 0x61F9420, 0x6206A3D)
 CTOR_CALLER = 0x61F9380
@@ -79,13 +97,16 @@ class Memory:
         self.ops = []
 
     def alloc(self, size):
-        addr = self.next_addr
+        size = _size(size, "allocation size")
+        addr = _addr(self.next_addr, "next address")
         self.next_addr += size
         self.cells[addr] = size
         self.ops.append(("alloc", addr, size))
         return addr
 
     def free(self, addr, size):
+        addr = _addr(addr)
+        size = _size(size, "free size")
         if addr not in self.cells:
             raise AssertionError("free of unknown address %#x" % addr)
         if self.cells[addr] != size:
@@ -96,10 +117,11 @@ class Memory:
         self.ops.append(("free", addr, size))
 
     def put(self, addr, off, value):
-        self.fields[addr + off] = value
+        self.fields[_addr(addr) + _size(off, "offset")] = value
 
     def get(self, addr, off, default=None):
-        return self.fields.get(addr + off, default)
+        return self.fields.get(_addr(addr) + _size(off, "offset"),
+                               default)
 
 
 class StdString:
@@ -107,24 +129,29 @@ class StdString:
 
     def __init__(self, mem, addr):
         self.mem = mem
-        self.addr = addr
+        self.addr = _addr(addr, "string address")
 
     def _set_fields(self, ptr, length, capacity):
+        ptr = _addr(ptr, "string pointer")
+        length = _size(length, "string length")
+        capacity = _size(capacity, "string capacity")
         self.mem.put(self.addr, STR_PTR, ptr)
         self.mem.put(self.addr, STR_LEN, length)
         self.mem.put(self.addr, STR_CAP, capacity)
 
     @property
     def ptr(self):
-        return self.mem.get(self.addr, STR_PTR)
+        value = self.mem.get(self.addr, STR_PTR)
+        return None if value is None else _addr(value, "string pointer")
 
     @property
     def length(self):
-        return self.mem.get(self.addr, STR_LEN)
+        return _size(self.mem.get(self.addr, STR_LEN), "string length")
 
     @property
     def capacity(self):
-        return self.mem.get(self.addr, STR_CAP)
+        return _size(self.mem.get(self.addr, STR_CAP),
+                     "string capacity")
 
     @property
     def sso_buffer(self):
@@ -145,6 +172,8 @@ def string_assign(mem, obj_addr, cstr):
     Returns the StdString. Raises LogicError on a null input, exactly as
     the binary's __throw_logic_error arm does.
     """
+    if cstr is not None and type(cstr) is not str:
+        raise ValueError("cstr must be exact text or None")
     s = StdString(mem, obj_addr)
     # The helper writes the SSO-buffer address into the data pointer first.
     s._set_fields(s.sso_buffer, 0, 0)
@@ -181,7 +210,7 @@ class StdFunction:
 
     def __init__(self, mem, addr, manager=None):
         self.mem = mem
-        self.addr = addr
+        self.addr = _addr(addr, "function address")
         mem.put(addr, FN_MANAGER, manager)
 
     @property
@@ -194,7 +223,7 @@ class RegistrarNode:
 
     def __init__(self, mem, addr, name, manager):
         self.mem = mem
-        self.addr = addr
+        self.addr = _addr(addr, "node address")
         mem.put(addr, NODE_NXT, None)
         mem.put(addr, NODE_HASH, None)
         string_assign(mem, addr + NODE_KEY, name)
@@ -210,7 +239,8 @@ class RegistrarNode:
 
     @nxt.setter
     def nxt(self, value):
-        self.mem.put(self.addr, NODE_NXT, value)
+        self.mem.put(self.addr, NODE_NXT,
+                     None if value is None else _addr(value, "next"))
 
 
 class RegistrarMap:
@@ -218,7 +248,7 @@ class RegistrarMap:
 
     def __init__(self, mem, addr=MAP_ADDR):
         self.mem = mem
-        self.addr = addr
+        self.addr = _addr(addr, "map address")
 
     def _set(self, off, value):
         self.mem.put(self.addr, off, value)
@@ -258,10 +288,13 @@ class RegistrarMap:
         """The exact empty-state invariant the static init establishes."""
         return (
             self.buckets == self.single_bucket
+            and type(self.bucket_count) is int
             and self.bucket_count == 1
             and self.before_begin is None
+            and type(self.element_count) is int
             and self.element_count == 0
             and self.max_load_factor == MAX_LOAD_FACTOR
+            and type(self.next_resize) is int
             and self.next_resize == 0
             and self._get(MAP_SINGLE_BUCKET) is None
         )
@@ -269,8 +302,13 @@ class RegistrarMap:
     def chain(self):
         """Node addresses in _M_before_begin chain order."""
         out = []
+        seen = set()
         node = self.before_begin
         while node is not None:
+            node = _addr(node, "node address")
+            if node in seen:
+                raise ValueError("cyclic registrar chain")
+            seen.add(node)
             out.append(node)
             node = self.mem.get(node, NODE_NXT)
         return out
@@ -331,9 +369,17 @@ def map_destroy(mem, reg):
     dispose, sized free 0x50), then tears down the bucket array.
     Returns the list of (name, manager_called) pairs in destroy order.
     """
+    # Validate bucket fields before destroying any node.
+    count = _size(reg.bucket_count, "bucket count")
+    buckets = _addr(reg.buckets, "buckets")
     destroyed = []
+    seen = set()
     node = reg.before_begin
     while node is not None:
+        node = _addr(node, "node address")
+        if node in seen:
+            raise ValueError("cyclic registrar chain")
+        seen.add(node)
         nxt = mem.get(node, NODE_NXT)
         manager = mem.get(node + NODE_VALUE, FN_MANAGER)
         called = False
@@ -347,8 +393,6 @@ def map_destroy(mem, reg):
         node = nxt
     # Bucket teardown: memset(buckets, 0, count * 8), zero the counters,
     # and free the bucket array unless it is the inline single bucket.
-    count = reg.bucket_count
-    buckets = reg.buckets
     mem.ops.append(("memset", buckets, count * 8))
     reg._set(MAP_ELEMENT_COUNT, 0)
     reg._set(MAP_BEFORE_BEGIN, None)
