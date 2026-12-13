@@ -78,6 +78,8 @@ consumer passes, read at native width: bits above bit 63 never
 participate, so a wide key inserts (or finds) its low qword.
 """
 
+import math
+
 MASK64 = (1 << 64) - 1
 BB = 0x10
 SINGLE = 0x30
@@ -140,8 +142,8 @@ PRIMES = (
 )
 
 def _u64(value):
-    if not isinstance(value, int) or isinstance(value, bool):
-        raise ValueError("key must be an integer")
+    if type(value) is not int:
+        raise ValueError("key must be an exact integer")
     return value & MASK64
 
 
@@ -157,7 +159,10 @@ def _exact_factor(value):
     # max_load_factor is a native double: bool never aliases 1.0.
     if type(value) not in (int, float):
         raise ValueError("max_load_factor must be a number")
-    return float(value)
+    value = float(value)
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError("max_load_factor must be positive and finite")
+    return value
 
 
 def next_prime_above(n):
@@ -182,7 +187,7 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
     n_elt = _exact_count(n_elt, "element count")
     n_ins = _exact_count(n_ins, "insert count")
     next_resize = _exact_count(state["next_resize"], "next_resize")
-    total = n_elt + n_ins
+    total = (n_elt + n_ins) & MASK64  # size_t addition wraps
     if total <= next_resize:
         return (False, 0)
     if next_resize == 0 and total <= 10:
@@ -277,11 +282,18 @@ def insert(state, key):
 
     Returns ``(node_address, inserted)`` mirroring the rax/dl pair.
     """
+    # Validate key and every stored field need_rehash/_alloc will
+    # read into locals first, so a refused insert mutates nothing
+    # (not even the spelling of element_count).
     key = _u64(key)
-    state["element_count"] = _exact_count(
-        state["element_count"], "element count")
-    state["bucket_count"] = _exact_count(
-        state["bucket_count"], "bucket count")
+    element_count = _exact_count(state["element_count"],
+                                 "element count")
+    bucket_count = _exact_count(state["bucket_count"], "bucket count")
+    _exact_factor(state["max_load_factor"])
+    _exact_count(state["next_resize"], "next_resize")
+    _exact_count(state["alloc_next"], "alloc_next")
+    state["element_count"] = element_count
+    state["bucket_count"] = bucket_count
     nodes = state["nodes"]
     if state["element_count"] != 0:
         bkt = key % state["bucket_count"]

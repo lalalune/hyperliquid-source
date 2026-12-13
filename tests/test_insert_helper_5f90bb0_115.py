@@ -227,6 +227,33 @@ def test_native_width_exactness():
         else:
             raise AssertionError("accepted bool/float spelling")
     assert state["next_resize"] == 0
+    # Bool key, non-finite/non-positive factor and a bool factor
+    # stored in the table all refuse before any allocation.
+    for bad_factor in (0.0, -1.0, float("nan"), float("inf")):
+        try:
+            new_table(bad_factor)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad max_load_factor accepted")
+    state = new_table()
+    before = (state["alloc_next"], dict(state["nodes"]),
+              state["element_count"])
+    for make in (lambda: insert(state, True),
+                 lambda: insert({**new_table(),
+                                 "max_load_factor": True}, 7)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool key/factor accepted")
+    assert (state["alloc_next"], state["nodes"],
+            state["element_count"]) == before
+    # size_t total wraps: (2**64-1) + 2 == 1 <= next_resize.
+    state = new_table()
+    state["next_resize"] = 5
+    assert need_rehash(state, 1, (1 << 64) - 1, 2) == (False, 0)
 
 TESTS = [
     test_stored_qword_and_next_node_preserve_duplicate,
