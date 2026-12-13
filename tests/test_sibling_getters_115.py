@@ -126,6 +126,30 @@ def test_packet_records():
         assert "placeholder" not in text
 
 
+
+def test_pointers_and_fields_at_qword_width():
+    header = {"first": (1 << 64) + 0x1000}
+    nodes = {0x1000: {"payload": (1 << 64) + 0x5000, "next": HEADER}}
+    seen = []
+    total = list_sum(header, nodes,
+                     lambda payload: seen.append(payload) or 7)
+    assert total == 7 and seen == [0x5000]
+    for make in (lambda: field_load({"field_0x18": True}),
+                 lambda: getter_field(True, {"field_0x18": 1}),
+                 lambda: getter_list_sum(
+                     True, {"first": HEADER}, {}, lambda p: 0)):
+        try:
+            make()
+            raise AssertionError("bool field did not raise")
+        except ValueError:
+            pass
+    # Bool per-element result refuses.
+    try:
+        list_sum(header, nodes, lambda payload: True)
+        raise AssertionError("bool result did not raise")
+    except ValueError:
+        pass
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
@@ -139,6 +163,7 @@ TESTS = [
     test_field_getter_adds_base_and_returns_one,
     test_field_getter_addition_wraps,
     test_packet_records,
+    test_pointers_and_fields_at_qword_width,
 ]
 
 
