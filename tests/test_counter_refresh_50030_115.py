@@ -136,3 +136,51 @@ def test_byte_flags_and_qword_slots_read_at_native_width():
         4, 0, 1, 0, 1, 0, 2, slot98=OTHER_PRODUCER,
         slot_c8=KNOWN_HANDLER + (1 << 64), waiter_byte=0x102)
     assert (counter, exit_) == (5, "return")
+
+
+def test_unread_fields_and_exact_ints():
+    # Null counter + flag21 byte 0: phase A/B never run, so flag20,
+    # flag22, sub38, sub28, producer_value, both slots and the waiter
+    # byte are never read and malformed values cannot crash the call.
+    assert refresh(None, None, 0x100, "x", None, "x", None,
+                   slot98=None, slot_c8="x", waiter_byte=None) == (
+        None, "return", [])
+    # Null counter + flag21 set: flag20/flag22/sub28/slot98 still unread;
+    # direct-handler arm also leaves the waiter byte unread.
+    counter, exit_, ops = refresh(
+        None, None, 1, "x", 3, None, 8,
+        slot98=None, slot_c8=OTHER_HANDLER, waiter_byte=None)
+    assert (counter, exit_) == (None, "handler_call")
+    assert ops == [("producer_null_path", 5, "computed_unconsumed"),
+                   ("handler", "direct_call")]
+    # flag22 byte 0 leaves sub28 unread; flag21 byte 0 leaves slot_c8
+    # and the waiter byte unread; replace arm leaves the stored
+    # counter qword unread.
+    assert refresh(10, 0, 0, 0x100, 3, None, 5,
+                   slot98=OTHER_PRODUCER, slot_c8=None,
+                   waiter_byte="x")[0] == 12
+    assert refresh("stored", 1, 0, 0, 3, None, 5,
+                   slot98=OTHER_PRODUCER)[0] == 2
+    # Fields actually read are exact integers: bool/float/str/None
+    # refused with ValueError instead of aliasing or TypeError.
+    bad_calls = [
+        lambda: refresh(10, True, 0, 0, 3, 7, 5),
+        lambda: refresh(10, 0, True, 0, 3, 7, 5),
+        lambda: refresh(10, 0, 0, 1.0, 3, 7, 5),
+        lambda: refresh(True, 0, 0, 0, 3, 7, 5),
+        lambda: refresh(10, 0, 0, 0, "3", 7, 5),
+        lambda: refresh(10, 0, 0, 1, 3, None, 5),
+        lambda: refresh(10, 0, 0, 0, 3, 7, 5.0),
+        lambda: refresh(10, 0, 0, 0, 3, 7, 5, slot98=True),
+        lambda: refresh(10, 0, 1, 0, 3, 7, 5, slot_c8="x"),
+        lambda: refresh(10, 0, 1, 0, 3, 7, 5,
+                        slot_c8=KNOWN_HANDLER, waiter_byte=True),
+        lambda: refresh(None, 0, 1, 0, None, 0, 8),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed read field not refused")
