@@ -114,8 +114,16 @@ def decrement(node):
     return parent
 
 
+def _key_byte(key):
+    # The search key is the single payload byte at node +0x20.
+    if isinstance(key, bool) or not isinstance(key, int):
+        raise ValueError("key must be a single byte")
+    return key & 0xFF
+
+
 def get_insert_unique_pos(tree, key):
     """Unhinted search 0x5d49910: the plain tree descent."""
+    key = _key_byte(key)
     x = tree.root
     y = tree.header
     comp = True  # went-left on the last step; True before any step
@@ -136,8 +144,13 @@ def get_insert_unique_pos(tree, key):
 
 def get_insert_hint_unique_pos(tree, hint, key):
     """Hinted search 0x5d4e260; hint is a node or tree.header (end)."""
+    key = _key_byte(key)
     if hint is tree.header:
-        if tree.count > 0 and tree.rightmost.key < key:
+        # Node count is the qword at tree +0x28.
+        count = tree.count & ((1 << 64) - 1) \
+            if isinstance(tree.count, int) \
+            and not isinstance(tree.count, bool) else tree.count
+        if count > 0 and tree.rightmost.key < key:
             return (None, tree.rightmost)
         # The hinted routine inlines this same descent here; the
         # model delegates to the unhinted routine, which the binary
