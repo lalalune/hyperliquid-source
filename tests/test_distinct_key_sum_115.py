@@ -158,6 +158,26 @@ def test_packet_excerpts_present():
     assert "5dd3570" in leaf
 
 
+
+def test_node_and_object_pointers_at_qword_width():
+    nodes = {
+        0x1000: {"next": (1 << 64) + 0x2000, "entries": []},
+        0x2000: {"next": (1 << 64) + 0x1000,
+                 "entries": [{"obj": (1 << 64) + 0x3000},
+                             {"obj": 0x3000}]},
+    }
+    objects = {0x3000: {"key": 7, "field10": 10}}
+    # The duplicate entry (same masked object/key) contributes once.
+    assert distinct_key_sum((1 << 64) + 0x1000, nodes, objects) == 72
+    try:
+        distinct_key_sum(0x1000,
+                         {0x1000: {"next": 0x1000, "entries": []},
+                          (1 << 64) + 0x1000: {"next": 0x1000,
+                                               "entries": []}}, {})
+        raise AssertionError("masked node collision did not raise")
+    except ValueError:
+        pass
+
 TESTS = [
     test_self_loop_head_returns_zero,
     test_single_entry_adds_field_plus_62,
@@ -175,6 +195,7 @@ TESTS = [
     test_key_and_field_read_at_qword_width,
     test_packet_records_match_model,
     test_packet_excerpts_present,
+    test_node_and_object_pointers_at_qword_width,
 ]
 
 
