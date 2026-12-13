@@ -322,5 +322,37 @@ def _run_all():
     print("all %d tests passed" % len(fns))
 
 
+
+def test_hash_and_size_read_at_qword_width():
+    table = Table((1 << 64) + 4)
+    assert len(table.buckets) == 4
+    node = insert(table, b"alpha", (1 << 64) + 5)
+    assert node.hash_code == 5
+    again, inserted = find_or_insert(table, b"alpha", -((1 << 64) - 5),
+                                     no_rehash)
+    assert again is node and not inserted
+    # Negative hash divides as its qword: (2**64 - 1) % 3 == 0.
+    table = Table(3)
+    node = insert(table, b"x", -1)
+    assert node.hash_code == (1 << 64) - 1
+    assert table.buckets[0] is HEAD
+    # Bool hash / bool size on a miss refuse before any mutation;
+    # size stays unread on a hit and wraps on insert.
+    table = Table(4)
+    node = insert(table, b"a", 5)
+    table.size = True
+    hit, inserted = find_or_insert(table, b"a", 5, no_rehash)
+    assert hit is node and not inserted
+    try:
+        find_or_insert(table, b"b", 6, no_rehash)
+        raise AssertionError("bool size did not raise")
+    except ValueError:
+        pass
+    assert table.nodes_in_order() == [node]
+    table.size = (1 << 64) - 1
+    insert(table, b"b", 6)
+    assert table.size == 0
+
+
 if __name__ == "__main__":
     _run_all()
