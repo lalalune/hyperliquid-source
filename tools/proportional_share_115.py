@@ -37,13 +37,23 @@ MASK64 = (1 << 64) - 1
 TWO63 = 1 << 63
 
 
-def _s64(value):
-    value &= MASK64
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _qword(value, name):
+    return _exact_int(value, name) & MASK64
+
+
+def _s64(value, name="entry difference"):
+    value = _exact_int(value, name) & MASK64
     return value - (1 << 64) if value >> 63 else value
 
 
-def _s32(value):
-    value &= 0xFFFFFFFF
+def _s32(value, name="count"):
+    value = _exact_int(value, name) & 0xFFFFFFFF
     return value - (1 << 32) if value >> 31 else value
 
 
@@ -85,12 +95,20 @@ class ShareObject:
 
 
 def proportional_share(obj):
-    """Return the proportional share for ``obj`` (see module docstring)."""
-    total = obj.total & MASK64
+    """Return the proportional share for ``obj`` (see module docstring).
+
+    Every operand the routine actually reads (the qword total/hi/lo,
+    the signed-dword count, and each consumed entry's two qwords)
+    must be an exact integer: bool and non-integer values are
+    rejected with ValueError rather than aliasing a native operand
+    or raising TypeError. Fields on an early-return arm the routine
+    skips stay unread, as before.
+    """
+    total = _qword(obj.total, "total")
     if total == 0:
         return 0
-    hi = obj.hi & MASK64
-    lo = obj.lo & MASK64
+    hi = _qword(obj.hi, "hi")
+    lo = _qword(obj.lo, "lo")
     if lo >= hi:
         return 0
     span = (hi - lo) & MASK64
@@ -106,7 +124,10 @@ def proportional_share(obj):
             first, second = next(entries)
         except StopIteration:
             raise ValueError("fewer entries than count") from None
-        diff = _s64(second - first)
+        # Entry qwords at +0x00/+0x08: read each at native width
+        # before the wrapping subtraction, as the routine does.
+        diff = _s64(_qword(second, "entry second")
+                    - _qword(first, "entry first"))
         total_sum = (total_sum + (diff >> 3)) & MASK64
     if total >= total_sum:
         return span
