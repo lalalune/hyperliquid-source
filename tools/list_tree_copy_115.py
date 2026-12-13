@@ -83,10 +83,13 @@ def _check_source(nodes, address):
     entry = _require(nodes, address)
     word = _exact(_require(entry, "w0"), "w0 dword") & 0xFFFFFFFF
     tail = _require(entry, "tail")
-    if not isinstance(tail, (bytes, bytearray, memoryview)) \
-            or len(tail) != 16:
+    if not isinstance(tail, (bytes, bytearray, memoryview)):
         raise ValueError("tail of %#x must be 16 bytes" % address)
+    # Convert before measuring: len() on a multi-byte-format
+    # memoryview counts elements, not the raw tail bytes.
     tail = bytes(tail)
+    if len(tail) != 16:
+        raise ValueError("tail of %#x must be 16 bytes" % address)
     nxt = _exact(_require(entry, "next"), "next address") & MASK64
     child = _exact(_require(entry, "child"), "child address") & MASK64
     return word, tail, nxt, child

@@ -81,6 +81,20 @@ def native_width_exactness():
     head_copy, copies = copy_list(0x1000, byte_tail, 0, alloc)
     check("bytearray tail copies as bytes",
           copies[head_copy]["tail"], bytes(range(16)))
+    # Multi-byte-format memoryview tails measure in bytes: two
+    # qwords are exactly the 16 raw bytes; sixteen dwords are 64.
+    from array import array
+    wide_tail = worked_tree()
+    wide_tail[0x1000]["tail"] = memoryview(array("Q", [0, 0]))
+    alloc, _state = sequential_alloc()
+    head_copy, copies = copy_list(0x1000, wide_tail, 0, alloc)
+    check("qword memoryview tail copies as 16 bytes",
+          copies[head_copy]["tail"], bytes(16))
+    long_tail = worked_tree()
+    long_tail[0x1000]["tail"] = memoryview(array("I", range(16)))
+    expect_raise("64-byte memoryview tail refused", ValueError,
+                 lambda: copy_list(0x1000, long_tail, 0,
+                                   sequential_alloc()[0]))
 
 
 def main():
