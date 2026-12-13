@@ -70,7 +70,7 @@ def destroy(wrapper, dispatch_fn):
     the embedded object's slot-0 function.
     """
     sub = wrapper.sub
-    if sub.slot0 != DERIVED_DESTRUCTOR:
+    if sub.slot0 & 0xFFFFFFFFFFFFFFFF != DERIVED_DESTRUCTOR:
         dispatch_fn(wrapper)
         wrapper.dispatched_with = wrapper
         return "dispatched"
