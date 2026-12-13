@@ -114,5 +114,26 @@ class TestStatsHistorySize(unittest.TestCase):
         self.assertEqual(len(history.slices), 1)
 
 
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_capacity_refused_at_construction_and_reread(self):
+        with self.assertRaises(ValueError):
+            Entry(False, True)
+        entry = Entry(False, 100)
+        entry.capacity = True
+        with self.assertRaises(ValueError):
+            stats_history_size(hist([entry]))
+
+    def test_sso_capacity_stays_unread(self):
+        entry = Entry(True)
+        entry.capacity = True
+        self.assertEqual(stats_history_size(hist([entry])), 56 + 55)
+
+    def test_bool_limit_refused_before_trim(self):
+        history = hist([Entry(True)])
+        with self.assertRaises(ValueError):
+            trim_history(history, True)
+        self.assertEqual(len(history.slices), 1)
+
 if __name__ == "__main__":
     unittest.main()
