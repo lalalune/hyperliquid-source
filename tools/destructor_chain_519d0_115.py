@@ -103,6 +103,11 @@ def destroy_chain(obj):
     if obj is None:
         raise ValueError("null object")
     first_count = _qword("first_count", obj.first_count)
+    # Validate second_cap_size before any phase-3 mutation
+    # (unread when the begin pointer is null).
+    second_cap_size = None
+    if obj.second_begin is not None:
+        second_cap_size = _qword("second_cap_size", obj.second_cap_size)
     events = []
     # Phase 1: composite destructor.
     events.append(("destructor_call",))
@@ -130,8 +135,7 @@ def destroy_chain(obj):
         obj.second_end = obj.second_begin
         events.append(("reset", "second_end"))
     if obj.second_begin is not None:
-        events.append(("delete", "second_buffer",
-                       _qword("second_cap_size", obj.second_cap_size)))
+        events.append(("delete", "second_buffer", second_cap_size))
     # Phase 4: teardown tail jump.
     events.append(("tail",))
     return events

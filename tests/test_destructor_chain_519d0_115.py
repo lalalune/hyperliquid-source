@@ -189,6 +189,25 @@ def test_fields_read_at_qword_width():
     else:
         check("bool first_count refused", False)
 
+def test_bool_second_cap_size_refusal_is_side_effect_free():
+    obj = CompositeObject(first_count=1, first_chunk=["a"],
+                          second_begin="buf", second_end="other",
+                          second_cap_size=True)
+    try:
+        destroy_chain(obj)
+    except ValueError:
+        check("bool second_cap_size refused", True)
+    else:
+        check("bool second_cap_size refused", False)
+    check("refusal leaves first_count", obj.first_count == 1)
+    check("refusal leaves second_end", obj.second_end == "other")
+    obj.second_cap_size = 0x40
+    events = destroy_chain(obj)
+    check("corrected retry completes",
+          ("zero", "first_count") in events
+          and ("delete", "second_buffer", 0x40) in events)
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -202,6 +221,7 @@ def main():
     test_full_order()
     test_guards()
     test_fields_read_at_qword_width()
+    test_bool_second_cap_size_refusal_is_side_effect_free()
     print("%d checks pass" % len(CHECKS))
 
 
