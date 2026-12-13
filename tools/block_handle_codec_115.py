@@ -70,6 +70,9 @@ def get_varint64(data, pos=0, limit=None):
     """
     if not isinstance(data, (bytes, bytearray, memoryview)):
         raise TypeError("data must be bytes-like")
+    # Normalize first: a memoryview over multi-byte elements must
+    # read as its underlying bytes, not as oversized elements.
+    data = bytes(data)
     _exact(pos, "pos")
     if limit is not None:
         _exact(limit, "limit")
@@ -104,6 +107,8 @@ def block_handle_decode(data):
     final slice position), status ("ok" or "corruption") and
     message (None on success, "bad block handle" on failure).
     """
+    if isinstance(data, (bytes, bytearray, memoryview)):
+        data = bytes(data)
     first = get_varint64(data, 0, len(data))
     if first is None:
         return {"ok": False, "offset": 0, "size": 0, "consumed": 0,

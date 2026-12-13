@@ -11,6 +11,7 @@ Prints a check count and "checks pass" on success.
 """
 
 import random
+from array import array
 import sys
 from pathlib import Path
 
@@ -70,6 +71,10 @@ def test_native_width_exactness():
         else:
             raise AssertionError("non-exact varint field not refused")
     assert get_varint64(bytearray(b"\xac\x02")) == (300, 2)
+    # A multi-byte-format memoryview reads as its underlying bytes.
+    assert get_varint64(memoryview(array("H", [0x02AC]))) == (300, 2)
+    wide = block_handle_decode(memoryview(array("H", [0x02AC, 0x0005])))
+    assert wide["ok"] and wide["offset"] == 300 and wide["size"] == 5
 
 
 def main():
