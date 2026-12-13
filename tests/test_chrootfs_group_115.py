@@ -108,3 +108,60 @@ def test_group_repr_names_fields():
     g = OptionGroup("chroot_dir", 0x30, CHROOT_MAP, 1)
     assert "chroot_dir" in repr(g)
     assert "0x6505240" in repr(g)
+
+
+def test_native_width_exactness_2300():
+    # Name length is measured in bytes (std::string), not characters:
+    # eight 2-byte characters are a 16-byte heap-backed name.
+    assert OptionGroup("é" * 8, 0, 0, None).heap_backed
+    assert not OptionGroup("é" * 7, 0, 0, None).heap_backed
+    # Base/map/entries are qwords: wide wraps, bool/float refuse.
+    g = OptionGroup("g", (1 << 64) + 0x20, (1 << 64) + 0x1234, None)
+    assert g.base_offset == 0x20 and g.map_addr == 0x1234
+    assert g.map_entries is None
+    for bad in (True, 1.0, None):
+        for args in (((123 if bad is True else bad), 0, 0, None),
+                     ("g", bad, 0, None),
+                     ("g", 0, bad, None)):
+            try:
+                OptionGroup(*args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {args!r}")
+    # A refused register mutates neither capacity nor groups, and a
+    # mutated bool capacity refuses before the append.
+    vec = GroupVector()
+    vec.register("a", 0x20, 0x1000, None)
+    for bad_args in (("b", 1.0, 0x1000, None),
+                     ("b", 0x20, True, None)):
+        try:
+            vec.register(*bad_args)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bad register")
+        assert (vec.size, vec.capacity) == (1, 1)
+    vec.capacity = True
+    try:
+        vec.register("b", 0x20, 0x1000, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted bool capacity")
+    assert vec.size == 1
+
+    # MapEntry pack/flags are qwords, offset signed qword.
+    import chrootfs_group_115 as _m
+    e = _m.MapEntry("k", (1 << 64) + 0x100000009, (1 << 64) + 0x400, -1, False)
+    assert e.pack == 0x100000009 and e.option_type == 9
+    assert e.verification == 1 and e.flags == 0x400 and e.offset == -1
+    for bad in (True, 1.0):
+        for args in (("k", bad, 0, 0, False), ("k", 0, bad, 0, False),
+                     ("k", 0, 0, bad, False), ("k", 0, 0, 0, bad if bad is not True else 1)):
+            try:
+                _m.MapEntry(*args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {args!r}")
