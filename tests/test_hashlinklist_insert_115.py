@@ -342,3 +342,24 @@ def test_bucket_spread():
 def test_convert_threshold_clamped_to_three():
     rep = _rep(convert_threshold=1)
     assert rep.convert_threshold == 3
+
+
+def test_native_width_exactness():
+    for make in (lambda: hash64("abc"),
+                 lambda: hash64([1, 2]),
+                 lambda: encode_varint32(True),
+                 lambda: decode_varint32(b"\x01", start=-1),
+                 lambda: decode_varint32(b"\x01", limit=True),
+                 lambda: hex_encode(b"\xab", uppercase=1.0),
+                 lambda: Record("key"),
+                 lambda: HashLinkListRep(bucket_count=True),
+                 lambda: HashLinkListRep(bucket_count=0),
+                 lambda: CountNode(None, count=1.0)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    assert hex_encode(b"\xab", uppercase=0x100) == b"\xab"
+    assert encode_varint32((1 << 32) + 1) == encode_varint32(1)
