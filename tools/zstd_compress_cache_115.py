@@ -73,11 +73,10 @@ def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x08: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0. Same probe as the DCtx
     create in open PR #3635 (+0x75e4 there)."""
-    if _s32(max_leaf) <= 6:
+    # CPUID returns an unsigned dword (cmp eax,6 / ja at 0x6218947).
+    if (max_leaf & 0xFFFFFFFF) <= 6:
         return 0
-    ebx = leaf7_ebx & 0xFFFFFFFF if isinstance(leaf7_ebx, int) \
-        and not isinstance(leaf7_ebx, bool) else leaf7_ebx
-    return 1 if (ebx & 0x108) == 0x108 else 0
+    return 1 if (leaf7_ebx & 0x108) == 0x108 else 0
 
 
 def create_cctx(max_leaf, leaf7_ebx):

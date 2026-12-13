@@ -285,11 +285,12 @@ except LengthError:
 
 # -- native-width ctor/estimate fields -------------------------------
 
-# restart_interval_ is int32 and the index type an int32 enum:
-# 2**32 + 1 reads as 1 for both, so the annex is live.
+# 0x6129a14 stores the interval dword. 0x6129aaa tests only bpl.
 b = BlockBuilder((1 << 32) + 1, 0, 0, (1 << 32) + 1, 1.0)
 eq(b.restart_interval, 1, "restart interval int32 width")
-check(b.annex.live(), "index type int32 width enables annex")
+check(b.annex.live(), "index type low byte enables annex")
+check(BlockBuilder(1, 0, 0, 257, 1.0).annex.live(), "index type 257 enables annex")
+check(not BlockBuilder(1, 0, 0, 256, 1.0).annex.live(), "index type 256 disables annex")
 # Slice sizes in EstimateSizeAfterKV are qwords.
 b = BlockBuilder(16, 0, 0, 0, 0.75)
 eq(b.estimate_after_kv((1 << 64) + 3, (1 << 64) + 5),
@@ -306,14 +307,18 @@ restarts_before = len(b.restarts)
 b.add(b"bbbb" + b"\x00" * 8, b"2")
 eq(len(b.restarts), restarts_before + 1, "counter max forces restart")
 eq(b.counter, 1, "counter resets at restart, never wraps negative")
-# Negative slice sizes read as their qword (size_t) values: no
-# bound check in EstimateSizeAfterKV, the total just goes huge.
+# The estimate counts seven-bit groups across all 64 bits. Its
+# return value wraps even when the input sizes are both near 2**64.
 b = BlockBuilder(16, 0, 0, 0, 0.75)
 eq(b.estimate_after_kv(-1, -2),
    b.estimate_after_kv((1 << 64) - 1, (1 << 64) - 2),
    "negative estimate sizes read at qword width")
-check(b.estimate_after_kv(-1, -2) > (1 << 64),
-      "negative estimate sizes give a huge total, no bound check")
+eq(b.estimate_after_kv(-1, -2), 29, "8 - 1 - 2 + 4 + 10 + 10")
+eq(b.estimate_after_kv(1 << 35, 0), (1 << 35) + 19, "six key groups")
+eq(b.estimate_after_kv(0, 1 << 63), (1 << 63) + 23, "ten value groups")
+b = BlockBuilder(16, 0, 2, 0, 0.75)
+eq(b.estimate_after_kv(127, 128), 204, "single key group returns immediately")
+eq(b.estimate_after_kv(128, 128), 208, "long key tests delta byte against one")
 
 # Bool/float operands are refused, not aliased by the masks.
 for make in (lambda: BlockBuilder(True, 0, 0, 0, 1.0),

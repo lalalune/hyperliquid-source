@@ -113,6 +113,8 @@ def main():
     n += check("dctx 0x75e0", d["fields"][0x75E0] == 1)
     n += check("dctx last qword", d["fields"][0x176E8] == 0)
     n += check("dctx feature leaf<=6", d["fields"][0x75E4] == 0)
+    n += check("unsigned maximum CPUID leaf", cpu_feature_flag(0x80000000, 0x108) == 1)
+    n += check("low dword below leaf 7", cpu_feature_flag((1 << 32) + 6, 0x108) == 0)
     n += check("feature both bits", cpu_feature_flag(7, 0x108) == 1)
     n += check("feature bmi1 only", cpu_feature_flag(7, 0x8) == 0)
     n += check("feature bmi2 only", cpu_feature_flag(7, 0x100) == 0)

@@ -201,7 +201,8 @@ def claim(table, cpu, seed_state, create):
 def cpu_feature_flag(max_leaf, leaf7_ebx):
     """+0x75e4: 0 when max leaf <= 6; else 1 iff leaf-7 EBX has both
     bits 3 and 8 set (BMI1 + BMI2), else 0."""
-    if _s32(max_leaf) <= 6:
+    # 0x628c171 uses ja after comparing eax with six.
+    if _dword(max_leaf) <= 6:
         return 0
     return 1 if (_dword(leaf7_ebx) & 0x108) == 0x108 else 0
 

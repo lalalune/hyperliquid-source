@@ -31,6 +31,8 @@ def main():
     # --- CPU feature probe: leaf<=6 -> 0; else both BMI bits -> 1.
     n += check("feature leaf 0", cpu_feature_flag(0, 0) == 0)
     n += check("feature leaf 6", cpu_feature_flag(6, 0x108) == 0)
+    n += check("unsigned maximum CPUID leaf", cpu_feature_flag(0x80000000, 0x108) == 1)
+    n += check("low dword below leaf 7", cpu_feature_flag((1 << 32) + 6, 0x108) == 0)
     n += check("feature both bits", cpu_feature_flag(7, 0x108) == 1)
     n += check("feature bmi1 only", cpu_feature_flag(7, 0x8) == 0)
     n += check("feature bmi2 only", cpu_feature_flag(7, 0x100) == 0)

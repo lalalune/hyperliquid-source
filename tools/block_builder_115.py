@@ -71,17 +71,14 @@ bucket hash % num_buckets: an empty bucket takes the entry's
 restart index byte, a bucket already holding the same byte is
 left, and any other occupied bucket degrades to 0xfe.
 
-EstimateSizeAfterKV is an estimator, not an exact size: it starts
-from the running estimate field, adds the full key size, the hash
-allowance ((uint16)((int32)accumulator | 1)) + 2 when the annex is
-live, and a header allowance that depends on the mode:
-counter_ < restart_interval_ and counter_ >= restart_interval_
-("restart imminent") use fixed allowances of 4 and 8 plus the
-varint32 lengths of the key and value sizes; with value delta
-encoding and no imminent restart the value counts at half size
-(value_size >> 1) and its varint length is not added (this last
-branch is taken when the stored flag byte is exactly 1; the other
-branches key on the byte being nonzero).
+EstimateSizeAfterKV starts with the running estimate, the full
+key size, and the hash allowance ((uint16)((int32)accumulator | 1))
++ 2 when the annex is live. It adds 4 bytes before the restart
+interval or 8 at a restart, plus the length of the key size in
+seven-bit groups. The value contributes its size and length in
+groups. With value delta enabled before a restart, its size is
+halved and its length is omitted for one-group keys or a flag of
+exactly 1. The size operands, shifts and returned sum are qwords.
 
 Every append the bodies make to buffer_ (and the annex bucket
 appends to the same string in Finish) is guarded by the
@@ -134,8 +131,7 @@ def encode_varint32(value):
 
 
 def varint32_len(value):
-    """Number of bytes encode_varint32 emits (the loop the
-    EstimateSizeAfterKV body uses)."""
+    """Number of bytes encode_varint32 emits."""
     value &= MASK32
     count = 1
     while value > 0x7F:
@@ -279,7 +275,8 @@ class BlockBuilder:
         self.counter = 0
         self.finished = 0
         self.last_key = bytearray()
-        if _s32(_exact_int(index_type, "index_type")) == 1:
+        # 0x6129aaa compares bpl, the low byte of the saved r8d.
+        if (_exact_int(index_type, "index_type") & 0xFF) == 1:
             if ratio > 0:
                 increment = 1.0 / ratio
             elif ratio <= 0:
@@ -371,19 +368,18 @@ class BlockBuilder:
         total = self.estimate + key_size
         if self.annex.live():
             total += num_buckets(self.annex.accumulator) + 2
-        if self.use_value_delta:
-            if self.counter < self.restart_interval:
-                total += value_size >> 1
-                total += 4 + varint32_len(key_size)
-                if self.use_value_delta == 1:
-                    return total
-                return total + varint32_len(value_size)
-            total += value_size
-            total += 8 + varint32_len(key_size) + varint32_len(value_size)
-            return total
-        total += value_size
-        if self.counter < self.restart_interval:
-            total += 4 + varint32_len(key_size) + varint32_len(value_size)
+        # Both length loops shift qwords (0x6129b88, 0x6129bb0).
+        # The entry encoder itself still works on 32-bit lengths.
+        key_groups = max(1, (key_size.bit_length() + 6) // 7)
+        value_groups = max(1, (value_size.bit_length() + 6) // 7)
+        continuing = self.counter < self.restart_interval
+        total += key_groups + (4 if continuing else 8)
+        if self.use_value_delta and continuing:
+            total += value_size >> 1
+            # 0x6129bfb returns directly for a one-byte key length.
+            # The longer loop checks the flag against exactly one.
+            if key_size <= 0x7F or self.use_value_delta == 1:
+                return total & MASK64
         else:
-            total += 8 + varint32_len(key_size) + varint32_len(value_size)
-        return total
+            total += value_size
+        return (total + value_groups) & MASK64

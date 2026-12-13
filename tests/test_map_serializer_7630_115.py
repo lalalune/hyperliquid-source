@@ -131,16 +131,8 @@ def test_serialize_map_block_b_and_c_paths():
     assert out == "b1=1; c1=2; c2=3; "
 
 
-if __name__ == "__main__":
-    tests = [v for k, v in sorted(globals().items())
-             if k.startswith("test_")]
-    for t in tests:
-        t()
-    print(f"{len(tests)} tests passed")
-
-
 def test_native_width_fields():
-    # Verification/type/flags/opts are dwords.
+    # Verification, type, flags and ConfigOptions+0x28 are dwords.
     code, out = serialize_map(
         [entry(name="a", value="1", verification=(1 << 32) + 4)])
     assert (code, out) == (0, "")  # verification 4 skips
@@ -148,11 +140,25 @@ def test_native_width_fields():
         [entry(name="a", value="1", flags=(1 << 32) + 0x2000)])
     assert (code, out) == (0, "")  # skip bit at dword width
     code, out = serialize_map(
-        [entry(name="a", value="1", type=(1 << 32) + 21)],
+        [entry(name="a", value="1", type=(1 << 32) + 21, rec_d9_bit7=True)],
         opts_plus04=(1 << 32) + 1, opts_plus28=(1 << 32) + 2)
     assert (code, out) == (0, "a=1; ")  # type 21, opts read as 1/2
-    # Serializer Status code is one byte: 256 reads as OK.
+    # +0x04 is a byte at 0x6097747. Type 1 reaches the serializer
+    # through block A only when that byte is zero.
+    assert dispatch_full(0, 0, 1, 0x100, 0, False, False)[0] == BLOCK_A
+    assert dispatch_full(0, 0, 1, 0x101, 0, False, False)[0] == SKIP
+    # Status 256 reads as OK. A subsequent error stops the walk and
+    # preserves the text already emitted.
     code, out = serialize_map(
-        [entry(name="a", value="1", serialize_error=256)],
-        opts_plus04=1)
-    assert code == 0 and out == "a=1; "
+        [entry(name="a", value="1", serialize_error=256),
+         entry(name="b", value="2", serialize_error=259),
+         entry(name="c", value="3")])
+    assert (code, out) == (3, "a=1; ")
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items())
+             if k.startswith("test_")]
+    for t in tests:
+        t()
+    print(f"{len(tests)} tests passed")
