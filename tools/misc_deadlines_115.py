@@ -104,15 +104,6 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     return value & mask
 
 
-def _bytes_like(value, name):
-    # A native byte buffer: str/list spellings never alias, and a
-    # multi-byte-format memoryview is measured in underlying bytes.
-    try:
-        return memoryview(value).tobytes()
-    except (TypeError, ValueError):
-        raise ValueError("%s must be a bytes-like buffer" % name)
-
-
 def in_range(x):
     """Model of 0x57c9f7e..0x57c9f8c: accept when (x - 0x2761) mod 2^64 >= 2^64 - 0x275c."""
     x = _exact(x, "range value")

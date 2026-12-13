@@ -34,6 +34,7 @@ class MiscDeadlinesTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 packet.in_range(bad)
         self.assertTrue(packet.in_range((1 << 64) + 5))
+        self.assertFalse(packet.in_range(-1))
 
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
