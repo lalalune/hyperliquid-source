@@ -216,6 +216,29 @@ def test_release_is_last_even_when_flag_clear():
     assert events[0] == ("acquire", "mutex-token")
 
 
+
+def test_native_width_exactness():
+    # Slot/memory qwords: bool must not alias 1.
+    memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000, 0x5000 + 0x58: 0}
+    for owner, mem in ((make_owner(True, 0x2000, 0x3000), memory),
+                       (make_owner(0x1000, 0x2000, 0x3000),
+                        {**memory, 0x42: True}),
+                       (make_owner(0x1000, 0x2000, 0x3000),
+                        {**memory, 0x5000 + 0x58: True})):
+        try:
+            guarded_convert(owner, mem)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool qword field not refused")
+    try:
+        predicate_value(memory, True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool element pointer not refused")
+
+
 if __name__ == "__main__":
     tests = [
         test_first_branch_predicate_set,
@@ -232,6 +255,7 @@ if __name__ == "__main__":
         test_owner_load_order_before_selection,
         test_converter_exception_ranges_in_node_115,
         test_release_is_last_even_when_flag_clear,
+        test_native_width_exactness,
     ]
     for test in tests:
         test()
