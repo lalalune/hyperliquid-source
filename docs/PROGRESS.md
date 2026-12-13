@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 3,275,589/3,401,758 (96.29%) | 1,313/6,729 (19.51%) | 6,729/6,729 (100.00%) |
 | node115 | rust-std | 351,439/374,734 (93.78%) | 169/801 (21.10%) | 801/801 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 9,805,304/10,471,263 (93.64%) | 21,535/40,472 (53.21%) | 40,472/40,472 (100.00%) |
+| node115 | vendored-crates | 9,805,955/10,471,965 (93.64%) | 21,535/40,473 (53.21%) | 40,473/40,473 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -58,13 +58,12 @@ Both complete source and target extents are authenticated. These candidates have
 | Target / candidate | Attribution | Target bytes | Source bytes | Result |
 | --- | --- | ---: | ---: | --- |
 | node115: action-wire signer recovery collector (0x3713300) | action-wire | 547 | 529 | Unmatched; no aligned-byte comparison |
-| node115: action-wire inner payload write_named (0x41d4870) | vendored-crates | 702 | 1,197 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 25,182,193/83,719,936 bytes (30.07909%). Raw-equal positions: 24,121,738/83,719,936 (28.81242%). Whole ELF reproduced: no.
+Compared .text: 25,182,895/83,719,936 bytes (30.07993%). Raw-equal positions: 24,122,389/83,719,936 (28.81320%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 69,709 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 69,710 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -61293,6 +61292,7 @@ Of 135,313 node #115 unwind-index entries, 69,709 start at the address of a comp
 | [action-wire Agent recursive ParamType drop (0x1539230)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x1539230..0x153933c` | sysroot-crate rebuild | 232/268 (86.57%) |
 | [action-wire SendMultiSig recursive ParamType drop (0x3d91810)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3d91810..0x3d9191c` | sysroot-crate rebuild | 232/268 (86.57%) |
 | [action-wire SendMultiSig field name conversion (0x41c5490)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x41c5490..0x41c57e4` | first-party clean-room rebuild | 838/852 (98.36%) |
+| [action-wire inner payload write_named (0x41d4870)](../research/work-items/RE-010-node115-action-inner-writer/records.json) | `0x41d4870..0x41d4b2e` | published-artifact | 651/702 (92.74%) |
 | [action-wire SendMultiSig struct hash (0x3bc9b20)](../research/work-items/RE-010-node115-action-struct-hash/records.json) | `0x3bc9b20..0x3bca04e` | first-party clean-room rebuild | 1,196/1,326 (90.20%) |
 | [action-wire Agent temporary Token drop (0x14c5020)](../research/work-items/RE-010-node115-action-struct-hash/records.json) | `0x14c5020..0x14c51b1` | sysroot-crate rebuild | 355/401 (88.53%) |
 | [action-wire Agent recursive Token drop (0x1538a50)](../research/work-items/RE-010-node115-action-struct-hash/records.json) | `0x1538a50..0x1538be1` | sysroot-crate rebuild | 349/401 (87.03%) |

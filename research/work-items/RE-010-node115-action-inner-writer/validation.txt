@@ -1,0 +1,53 @@
+RE-010-node115-action-inner-writer on 0135e2626a7d3e125dbafcbfc8bf4ba12346f10e plus this packet
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4f7cc42ef038bd2790533f127d2958db92c131b8481aa9c361dffd5554043094  research/work-items/RE-010-node115-action-signer-entry/typed.rs
+3a93c25804443b6a6952dc194c9b988a7b8e90936f833cd197180e6a2cb4d5c2  research/work-items/RE-010-node115-action-signer-entry/driver.rs
+0b9dc7a259f3c1027ba10e990db4eeecff9b3ef0e59be718cc9f460d850abb82  work/action-wire-115/inner-proof/driver.rs
++ bash research/work-items/RE-010-node115-action-inner-writer/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ python3 -B research/work-items/RE-010-node115-action-inner-writer/verify_writer.py
+RE-010-node115-action-inner-writer a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuilt.hex b1a202fa7994cf791b840aca29427ee2592e02f82bf325469624bdebae01ca2e
+records.json dcbe09b83f4946274b5b5c4e48aebb2ca724e2aaca51f817740adfe18b36896f
+helpers.json d51cdc232bd418211adf4c9b4f4ee9e556c3c4762a9bbce0a7dc2d41d6972ae6
+Two links, 1300-byte caller, writer 651 / 702 raw, 650 / 650 outside 13 fields, 36 LSDA bytes
+Rejected 650 code mutations and 13 shifted bindings
+Wire lengths after success and five injected failures [100, 0, 1, 45, 89, 100]
+Unmatched 0x3d50270 735 vs 713
+Unmatched 0x41d3a50 405 vs 357
+Unmatched 0x41d1a60 405 vs 357
+Unmatched 0x36b1600 785 vs 10621
+Unmatched 0x36b1570 3 vs 143
+Unmatched 0x3d517e0 782 vs 626
+Unmatched 0x41d3f60 504 vs 489
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36aadf0 0x36aaf0e
+FDE 0x421bb70 0x421c084
+FDE 0x3d38530 0x3d38675
+FDE 0x1536a90 0x1536f6f
+FDE 0x14ceb60 0x14cef8c
+FDE 0x3bc9b20 0x3bca04e
+FDE 0x4303490 0x43034ee
+FDE 0x3c267e0 0x3c26bec
+FDE 0x44e5db0 0x44e5f3d
+98 triples, 294 recoveries, 153 addresses, 141 failures, 18 additional instruction-mode digests
+Three injected struct failures, three chain/nonce guard probes
+entries.tsv 3e89d2cd08eb0f3fbd636a815b8d0295d31a05b1a80a93f90ed93fe7fe2233b6
+Initial first-party census check rejected the writer record without an explicit source offset.
+ValueError: Relocation record belongs to another window
+Rerun with source_offset set to zero for the single body in rebuilt.hex
++ python3 -B -m unittest tests.test_abci_closure_115 tests.test_action_wire_closure_115 tests.test_first_party_byte_census_115 tests.test_wave20_consolidation_115 -v
+----------------------------------------------------------------------
+Ran 12 tests in 32.893s
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
