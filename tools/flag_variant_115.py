@@ -21,11 +21,12 @@ MASK64 = (1 << 64) - 1
 
 
 def _require_int(name, value, mask):
-    if isinstance(value, bool) or not isinstance(value, int):
+        if type(value) is not int:
         raise ValueError("%s must be an integer" % name)
     # Native-width read: the field/leaf/ebx/virtual values are
     # dwords and the flag arrives in rsi (only its low byte is
     # tested), so bits above the native width never participate.
+# An int subclass (like bool) cannot alias a native-width value.
     return value & mask
 
 
