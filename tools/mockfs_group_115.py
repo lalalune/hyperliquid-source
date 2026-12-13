@@ -23,29 +23,53 @@ MOCKFS_ENTRIES = 1
 MOCKFS_TYPE = 0  # bool, per merged RE-001-optiontypeinfo-mismatches-115
 OBJECT_SIZE = 0x98
 
+def _exact(value, bits, name):
+    """Read a native field at exact width: bool/float spellings refuse,
+    wide values wrap to the field width."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
+
+def _signed(value, bits, name):
+    value = _exact(value, bits, name)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
+def _name(value):
+    if type(value) is not str:
+        raise ValueError("name must be a string")
+    return value
+
+
+def _entries(value):
+    return None if value is None else _exact(value, 64, "map_entries")
+
 
 class OptionGroup:
     """One 0x30-byte element: name string + options base + map pointer."""
 
     def __init__(self, name: str, base_offset: int, map_addr: int,
                  map_entries: int | None):
-        self.name = name
-        self.base_offset = base_offset
-        self.map_addr = map_addr
-        self.map_entries = map_entries
+        self.name = _name(name)
+        self.base_offset = _exact(base_offset, 64, "base_offset")
+        self.map_addr = _exact(map_addr, 64, "map_addr")
+        self.map_entries = _entries(map_entries)
 
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
-        return len(self.name) > SSO_LIMIT
+        return len(_name(self.name).encode()) > SSO_LIMIT
 
     @property
     def element_bytes(self) -> int:
         return ELEMENT_SIZE
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
-        return (f"OptionGroup(name={self.name!r}, base=+{self.base_offset:#x}, "
-                f"map={self.map_addr:#x}, entries={self.map_entries})")
+        return (f"OptionGroup(name={_name(self.name)!r}, "
+                f"base=+{_exact(self.base_offset, 64, 'base_offset'):#x}, "
+                f"map={_exact(self.map_addr, 64, 'map_addr'):#x}, "
+                f"entries={_entries(self.map_entries)})")
 
 
 class MapEntry:
@@ -53,21 +77,23 @@ class MapEntry:
 
     def __init__(self, key: str, pack: int, flags: int, offset: int,
                  callbacks: bool):
-        self.key = key
-        self.pack = pack
-        self.flags = flags
-        self.offset = offset
+        self.key = _name(key)
+        self.pack = _exact(pack, 64, "pack")
+        self.flags = _exact(flags, 64, "flags")
+        self.offset = _signed(offset, 64, "offset")
+        if type(callbacks) is not bool:
+            raise ValueError("callbacks must be a bool")
         self.callbacks = callbacks
 
     @property
     def option_type(self) -> int:
         """Low dword of the pack is the OptionType."""
-        return self.pack & 0xFFFFFFFF
+        return _exact(self.pack, 64, 'pack') & 0xFFFFFFFF
 
     @property
     def verification(self) -> int:
         """High dword of the pack is the OptionVerification."""
-        return (self.pack >> 32) & 0xFFFFFFFF
+        return (_exact(self.pack, 64, 'pack') >> 32) & 0xFFFFFFFF
 
 
 class GroupVector:
@@ -93,10 +119,17 @@ class GroupVector:
         the record is written into the slot at end. Either way end
         advances by exactly one 0x30-byte element.
         """
+        # Validate the record and the capacity qword before any
+        # mutation: a refused spelling grows nothing and appends
+        # nothing.
         group = OptionGroup(name, base_offset, map_addr, map_entries)
-        if self.size == self.capacity:
-            self.capacity = 1 if self.capacity == 0 else min(
+        capacity = _exact(self.capacity, 64, "capacity")
+        if capacity < self.size:
+            raise ValueError("capacity below size: vector triple broken")
+        if self.size == capacity:
+            capacity = 1 if capacity == 0 else min(
                 2 * self.size, MAX_SIZE)
+        self.capacity = capacity
         self.groups.append(group)
         return group
 
@@ -110,7 +143,13 @@ class MockFileSystem:
     """
 
     def __init__(self, supports_direct_io: bool):
-        self.supports_direct_io = supports_direct_io
+        # The member at +0x90 is one bool byte: bool or exact byte
+        # spellings only, validated before the group registers.
+        if type(supports_direct_io) is bool:
+            self.supports_direct_io = supports_direct_io
+        else:
+            self.supports_direct_io = bool(
+                _exact(supports_direct_io, 8, "supports_direct_io"))
         self.groups = GroupVector()
         self.groups.register("", 0x90, MOCKFS_MAP, MOCKFS_ENTRIES)
 
