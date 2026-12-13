@@ -247,19 +247,29 @@ class Allocator:
         size = _exact(size, "size")
         cpuid = _exact(cpuid, "cpuid")
         if entry_route(self.field40, size) == "global":
+            # Validate the touched stored fields before taking the
+            # lock, and always release it on refusal.
+            _exact(self.cur_end, "cur end")
+            _exact(self.cur_remaining, "cur remaining")
+            _exact(self.member_940, "member +0x940")
+            _exact(self.member_counter, "member counter")
             self.global_locked = True
-            carved = current_carve(self.cur_end, self.cur_remaining, size)
-            if carved is None:
-                # The slow callee's installed post-state belongs to the
-                # arena packet's model; this stub leaves the fields
-                # untouched and the snapshot below copies them as-is.
-                result = self.slow_allocate(size)
-            else:
-                result, self.cur_end, self.cur_remaining = carved
-            self.snap_remaining = self.cur_remaining
-            self.snap_940 = self.member_940
-            self.snap_counter = self.member_counter
-            self.global_locked = False
+            try:
+                carved = current_carve(self.cur_end,
+                                       self.cur_remaining, size)
+                if carved is None:
+                    # The slow callee's installed post-state belongs
+                    # to the arena packet's model; this stub leaves
+                    # the fields untouched and the snapshot below
+                    # copies them as-is.
+                    result = self.slow_allocate(size)
+                else:
+                    result, self.cur_end, self.cur_remaining = carved
+                self.snap_remaining = self.cur_remaining
+                self.snap_940 = self.member_940
+                self.snap_counter = self.member_counter
+            finally:
+                self.global_locked = False
             return result
         index = shard_index(cpuid, self.shift)
         shard = self.shards[index]
@@ -267,10 +277,21 @@ class Allocator:
         if bumped is not None:
             result, shard.cursor, shard.remaining = bumped
             return result
-        self.global_locked = True
+        # Route (and its field validation) before taking the lock.
         route = refill_route(self.snap_remaining, size, self.gate888,
                              self.gate8a8, self.gate8d8, self.gate8f8,
                              self.cur_remaining)
+        _exact(self.cur_end, "cur end")
+        _exact(self.member_940, "member +0x940")
+        _exact(self.member_counter, "member counter")
+        self.global_locked = True
+        try:
+            result = self._refill_locked(route, size, shard)
+        finally:
+            self.global_locked = False
+        return result
+
+    def _refill_locked(self, route, size, shard):
         if route == "direct":
             result, self.cur_end, self.cur_remaining = current_carve(
                 self.cur_end, self.cur_remaining, size)
@@ -287,5 +308,4 @@ class Allocator:
             self.snap_counter = self.member_counter
             bumped = shard_bump(shard.cursor, grow, size)
             result, shard.cursor, shard.remaining = bumped
-        self.global_locked = False
         return result

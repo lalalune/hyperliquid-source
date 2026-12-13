@@ -208,6 +208,27 @@ def test_native_width_exactness():
         else:
             raise AssertionError("accepted bool/float spelling")
     assert shard_index(0b101101, 0x100 | 3) == 0b101
+    # A malformed stored field refuses without leaving the global
+    # lock taken, on both the global and refill arms.
+    alloc = Allocator(field40=0)
+    alloc.cur_end = True
+    try:
+        alloc.allocate(8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool cur_end accepted")
+    assert alloc.global_locked is False
+    alloc = Allocator(field40=400, shift=0,
+                      shards=[Shard(cursor=0x1000, remaining=0)])
+    alloc.gate888 = True
+    try:
+        alloc.allocate(8)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool gate accepted")
+    assert alloc.global_locked is False
 
 
 TESTS = [v for k, v in sorted(globals().items())
