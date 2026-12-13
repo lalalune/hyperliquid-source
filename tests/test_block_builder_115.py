@@ -295,4 +295,24 @@ b = BlockBuilder(16, 0, 0, 0, 0.75)
 eq(b.estimate_after_kv((1 << 64) + 3, (1 << 64) + 5),
    b.estimate_after_kv(3, 5), "estimate sizes qword width")
 
+# counter_ is int32: at the top of its range the next add takes the
+# restart branch (counter >= restart_interval) instead of wrapping
+# past INT32_MAX, so a wrapped negative counter is unreachable.
+b = BlockBuilder((1 << 31) - 1, 0, 0, 0, 0.75)
+b.counter = (1 << 31) - 2
+b.add(b"aaaa" + b"\x00" * 8, b"1")
+eq(b.counter, (1 << 31) - 1, "counter reaches int32 max")
+restarts_before = len(b.restarts)
+b.add(b"bbbb" + b"\x00" * 8, b"2")
+eq(len(b.restarts), restarts_before + 1, "counter max forces restart")
+eq(b.counter, 1, "counter resets at restart, never wraps negative")
+# Negative slice sizes read as their qword (size_t) values: no
+# bound check in EstimateSizeAfterKV, the total just goes huge.
+b = BlockBuilder(16, 0, 0, 0, 0.75)
+eq(b.estimate_after_kv(-1, -2),
+   b.estimate_after_kv((1 << 64) - 1, (1 << 64) - 2),
+   "negative estimate sizes read at qword width")
+check(b.estimate_after_kv(-1, -2) > (1 << 64),
+      "negative estimate sizes give a huge total, no bound check")
+
 print("%d checks pass" % CHECKS)
