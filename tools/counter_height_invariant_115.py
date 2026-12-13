@@ -62,14 +62,6 @@ FIXED = {
 CALLS = {0x5a6c0aa: BOX_CLONE, 0x5a077e1: STEP_B, 0x5a05fc9: STEP_A}
 ASSERT_CALL_B = 0x5a06e73  # call [rip+...] -> 0x64e1e68
 
-def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
-    # A native field read exactly: bool/float spellings never alias,
-    # wide values wrap to the field width.
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & mask
-
-
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias. No
     # copy: the image is ~106 MB, so return the buffer itself
