@@ -180,7 +180,7 @@ def _walk(first, second, first_count, label):
     Inputs that would read past a provided chunk raise, since
     the binary would read out of bounds there.
     """
-    total = len(second) + first_count
+    total = (len(second) + first_count) & MASK64
     for i in range(total):
         if i <= 7:
             if i >= len(first):

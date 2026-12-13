@@ -36,7 +36,10 @@ object carries its count at +0x08 as one 64-bit field. Releasing
 decrements the strong count; when the strong count reaches zero the
 managed object is destroyed through its vtable. The packed value
 0x100000001 (strong 1, weak 1) takes the same destroy path after
-zeroing the field. Whether the decrement is plain or atomic (chosen
+zeroing the field. For the other last-strong cases, 0x5d35070
+decrements the weak dword after the destroy callback. Ref.deleted
+tracks dispatch to the +0x18 slot separately from destruction.
+Whether the decrement is plain or atomic (chosen
 by a global flag byte) does not change the observable outcome and is
 not modelled.
 
@@ -71,39 +74,34 @@ class Ref:
         self.name = name
         self.strong = strong
         self.weak = weak
-        # Keep the raw halves so validation defers to the release
-        # read site; packed mirrors the stored qword when the
-        # halves are exact integers.
-        if (isinstance(strong, int) and not isinstance(strong, bool)
-                and isinstance(weak, int) and not isinstance(weak, bool)):
-            self.packed = ((weak & MASK32) << 32) | (strong & MASK32)
-        else:
-            self.packed = None
         self.destroyed = False
+        self.deleted = False
+
+    @property
+    def packed(self):
+        return ((_exact("weak", self.weak, MASK32) << 32)
+                | _exact("strong", self.strong, MASK32))
 
     def release(self, frees):
-        """Release one strong reference; destroy at zero."""
-        if self.packed is None:
-            packed = ((_exact("weak", self.weak, MASK32) << 32)
-                      | _exact("strong", self.strong, MASK32))
-        else:
-            packed = self.packed
+        """Model the two dword decrements without concurrency."""
+        packed = self.packed
+        self.strong = packed & MASK32
+        self.weak = packed >> 32
         if packed == SPECIAL_PACKED:
-            self.packed = 0
-            self.strong = 0
-            self.weak = 0
+            # 0x5d35117 clears both halves before calling vtable +0x10.
+            self.strong = self.weak = 0
             self.destroyed = True
             frees.append(("destroy", self.name))
+            self.deleted = True
             return
-        strong = packed & MASK32
-        weak = packed >> 32
-        strong = (strong - 1) & MASK32
-        self.packed = (weak << 32) | strong
-        self.strong = strong
-        self.weak = weak
-        if strong == 0:
+        self.strong = (self.strong - 1) & MASK32
+        if self.strong == 0:
             self.destroyed = True
             frees.append(("destroy", self.name))
+            # 0x5d3507b precedes the +0xc load or lock xadd.
+            self.weak = (self.weak - 1) & MASK32
+            if self.weak == 0:
+                self.deleted = True
 
 
 class Obj:

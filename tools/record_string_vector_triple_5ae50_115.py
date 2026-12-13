@@ -50,8 +50,13 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _begin(container):
+    ptr = container["begin"]
+    return 0 if ptr is None else _qword("begin", ptr)
+
+
 def _span(begin, cap):
-    return (_qword("cap", cap) - _qword("begin", begin)) & MASK64
+    return (_qword("cap", cap) - begin) & MASK64
 
 
 def _dispose_string(elem, events):
@@ -61,13 +66,14 @@ def _dispose_string(elem, events):
 
 
 def _teardown_string_vector(vec, events):
-    if vec["begin"] is None:
+    begin = _begin(vec)
+    if not begin:
         if vec["elems"]:
             raise ValueError("null vector begin with elements")
         return
     for elem in vec["elems"]:
         _dispose_string(elem, events)
-    events.append(("free_span", _span(vec["begin"], vec["cap"])))
+    events.append(("free_span", _span(begin, vec["cap"])))
 
 
 def _teardown_record(rec, events):
@@ -79,12 +85,12 @@ def destroy(holder, events=None):
     """Return the ordered free events for destroying ``holder``."""
     if events is None:
         events = []
-    if holder["begin"] is None:
+    begin = _begin(holder)
+    if not begin:
         if holder["records"]:
             raise ValueError("null holder begin with records")
-    else:
-        for rec in holder["records"]:
-            _teardown_record(rec, events)
-    if holder["begin"] is not None:
-        events.append(("free_span", _span(holder["begin"], holder["cap"])))
+        return events
+    for rec in holder["records"]:
+        _teardown_record(rec, events)
+    events.append(("free_span", _span(begin, holder["cap"])))
     return events

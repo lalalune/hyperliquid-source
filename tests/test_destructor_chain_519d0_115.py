@@ -208,6 +208,15 @@ def test_bool_second_cap_size_refusal_is_side_effect_free():
           and ("delete", "second_buffer", 0x40) in events)
 
 
+def test_qword_sum_wraps_before_entry_test():
+    # 0x5d51a05 adds at qword width and immediately branches on zero.
+    obj = CompositeObject(first_count=(1 << 64) - 1, second_chunk=["unread"],
+                          second_begin="a", second_end="b", second_cap_size=8)
+    assert destroy_chain(obj) == [
+        ("destructor_call",), ("zero", "first_count"), ("reset", "second_end"),
+        ("delete", "second_buffer", 8), ("tail",)]
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -222,6 +231,7 @@ def main():
     test_guards()
     test_fields_read_at_qword_width()
     test_bool_second_cap_size_refusal_is_side_effect_free()
+    test_qword_sum_wraps_before_entry_test()
     print("%d checks pass" % len(CHECKS))
 
 

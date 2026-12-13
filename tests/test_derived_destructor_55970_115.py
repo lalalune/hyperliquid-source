@@ -142,3 +142,25 @@ def test_bool_buffer_size_refusal_appends_no_frees():
     else:
         raise AssertionError("bool buffer_size accepted")
     assert obj.frees == []
+
+
+def test_release_updates_weak_half_after_destroy():
+    # 0x5d350c0 branches to 0x5d35070 on the last strong reference.
+    # The packed (1,1) case clears both words before the callback.
+    for weak in (0, 1, 2, 0xFFFFFFFF, (1 << 32) + 2):
+        ref = Ref("node", 1, weak)
+        seen = []
+
+        class Trace(list):
+            def append(self, event):
+                seen.append((ref.strong, ref.weak))
+                super().append(event)
+
+        trace = Trace()
+        ref.release(trace)
+        before = weak & 0xFFFFFFFF
+        assert trace == [("destroy", "node")]
+        assert seen == [(0, 0 if before == 1 else before)]
+        assert ref.weak == (before - 1) & 0xFFFFFFFF
+        assert ref.packed == ref.weak << 32
+        assert ref.deleted == (before == 1)

@@ -171,7 +171,10 @@ def destruct(holder):
             _teardown_record(trace, holder.records[cursor], cursor)
             cursor += RECORD_SIZE
     # Phase 4: chunk blocks, then the pointer array (tail delete).
-    if holder.chunk_ptr is None:
+    chunk_ptr = holder.chunk_ptr
+    if chunk_ptr is not None:
+        chunk_ptr = _qword("chunk_ptr", chunk_ptr)
+    if not chunk_ptr:
         trace.append(("return",))
         return trace
     cursor = chunk_begin
@@ -180,6 +183,6 @@ def destruct(holder):
         trace.append(("free_chunk", PLT_DELETE, chunk_addr, CHUNK_SIZE))
         cursor += 8
     trace.append(("free_chunk_array_tail", PLT_DELETE,
-                  _qword("chunk_ptr", holder.chunk_ptr),
+                  chunk_ptr,
                   (_qword("chunk_count", holder.chunk_count) * 8) & MASK64))
     return trace
