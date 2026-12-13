@@ -75,6 +75,13 @@ def test_partial_span():
           bisect_leaf([10], 11, byte_span=(1 << 64) - 16), 0)
     check("non-positive span ignores unread keys", bisect_leaf([1 << 64], 5, byte_span=0), 0)
     check("negative span ignores unread keys", bisect_leaf([1 << 64], 5, byte_span=(1 << 64) - 16), 0)
+    # The target qword is likewise unread on that arm: a placeholder
+    # target must not crash a call that returns the begin index.
+    check("non-positive span ignores unread target",
+          bisect_leaf([10], None, byte_span=0), 0)
+    check("negative span ignores unread target",
+          bisect_leaf([10], True, byte_span=(1 << 64) - 16), 0)
+    check("empty array ignores unread target", bisect_leaf([], None), 0)
 
 
 def test_native_width():
