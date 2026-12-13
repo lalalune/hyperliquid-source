@@ -180,6 +180,34 @@ def main():
             check(True, "guard tag %d" % tag)
         else:
             check(False, "guard tag %d did not raise" % tag)
+    # Native-width buffers: a multi-byte-format memoryview input is
+    # measured in underlying bytes (16 words = the 32-byte slot),
+    # list spellings refuse, and a writable word-view output takes
+    # the case's writes in its underlying bytes.
+    from array import array
+    raw = bytes([4]) + bytes(7) + struct.pack("<Q", 0x1122334455667788) \
+        + bytes(16)
+    words = array("H")
+    words.frombytes(raw)
+    out = bytearray(24)
+    widen(memoryview(words), out)
+    check(out[0] == 1
+          and struct.unpack_from("<Q", out, 8)[0] == 0x1122334455667788,
+          "memoryview input measured in bytes")
+    out_words = array("H", bytes(24))
+    widen(raw, memoryview(out_words))
+    check(out_words.tobytes()[0] == 1
+          and struct.unpack_from("<Q", out_words.tobytes(), 8)[0]
+          == 0x1122334455667788, "memoryview output written in bytes")
+    for bad_in, bad_out in ((list(raw), bytearray(24)),
+                            (raw, [0] * 24),
+                            (raw, bytes(24))):
+        try:
+            widen(bad_in, bad_out)
+            check(False, "malformed buffer spelling accepted")
+        except ValueError:
+            check(True, "malformed buffer spelling refused")
+
     print("%d checks pass" % CHECKS)
     return 0
 
