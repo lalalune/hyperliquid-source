@@ -72,6 +72,9 @@ class Status:
 
     def __init__(self, code=OK, subcode=0, message=None):
         # Code/subcode are the bytes at +0x00/+0x01.
+        for value in (code, subcode):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError("status code/subcode must be integers")
         self.code = code & 0xFF
         self.subcode = subcode & 0xFF
         self.message = message
@@ -103,7 +106,10 @@ def select_key(mode):
     """The mode table: 0 leaves the key empty, 1 selects the
     format-version key, 2 the compatible-version key. Returns
     (key, None) or (None, InvalidArgument Status) for mode > 2."""
-    # The mode is an int32 enum argument.
+    # The mode is an int32 enum argument; a non-integer mode falls
+    # through to InvalidArgument, as it did before the mask.
+    if isinstance(mode, bool) or not isinstance(mode, int):
+        return None, Status(INVALID_ARGUMENT, 0, INVALID_MODE_MESSAGE)
     mode &= (1 << 32) - 1
     if mode == 0:
         return b"", None
