@@ -67,21 +67,32 @@ def _s32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact(name, value):
+    # Raw qword/dword/byte fields: bool must not alias 1/0, and
+    # float/string/None must be refused, not crash in the mask.
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def need_sum(first, second, base):
     """One need sum: ((first - second) >> 4 arithmetic) + base, wrapping.
 
     The native block does mov first, sub second, so the difference is
     first minus second, not the reverse.
     """
+    _exact("first", first)
+    _exact("second", second)
+    _exact("base", base)
     diff = _s64(first - second)
     return ((diff >> 4) + base) & MASK64
 
 
 def level_gate(obj):
     """The 0x5f6b720 gate: 0 when flag set, else count - 2 (s32 wrap)."""
-    if obj["flag"] & 0xFF != 0:
+    if _exact("flag", obj["flag"]) & 0xFF != 0:
         return 0
-    return _s32(obj["count"] - 2)
+    return _s32(_exact("count", obj["count"]) - 2)
 
 
 def predicate(obj):
@@ -115,6 +126,8 @@ def predicate(obj):
         if index >= len(scores):
             raise ValueError("score scan ran past the scores list")
         score = scores[index]
+        if isinstance(score, bool) or not isinstance(score, (int, float)):
+            raise ValueError("score must be a number")
         index += 1
         if score >= SCORE_THRESHOLD:
             return 1
