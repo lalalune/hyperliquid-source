@@ -137,6 +137,15 @@ def test_array_pointer_read_at_qword_width():
     deleting_destroy(obj, events, _member_stub)
     assert ("delete_array", ARRAY_OFFSET) in events
     assert obj.array_deleted is True and obj.freed is True
+    # Bool array refuses before any teardown side effect.
+    obj = Object(array=True, member="m")
+    events = []
+    try:
+        destroy(obj, events, _member_stub)
+        raise AssertionError("bool array did not raise")
+    except ValueError:
+        pass
+    assert events == [] and obj.vptr is None
 
 def _run():
     tests = [

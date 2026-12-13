@@ -72,10 +72,14 @@ def destroy(obj, events, member_destroy):
     is the caller's hook for the 0x605cc30 step (it receives the member
     token and the event list). Returns None, as the window does.
     """
+    # Validate the +0x48 slot before the first side effect: a
+    # bool array refuses with the object untouched, not after
+    # the member is destroyed and the vptr replaced.
+    null_array = _is_null_array(obj.array)
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
     member_destroy(obj.member, events)
-    if not _is_null_array(obj.array):
+    if not null_array:
         events.append(("delete_array", ARRAY_OFFSET))
         obj.array_deleted = True
         obj.array = None
