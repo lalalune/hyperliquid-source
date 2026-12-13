@@ -109,9 +109,15 @@ def destroy_list(linked):
     """Destroy the linked list; return (deletes, external_calls)."""
     head = _qword("head", _require(linked, "head"))
     raw_nodes = _require(linked, "nodes")
-    # Node addresses are qwords, however the map keys are spelled.
-    nodes = {_qword("node address", addr): node
-             for addr, node in raw_nodes.items()}
+    # Node addresses are qwords, however the map keys are spelled;
+    # two keys masking to one address are ambiguous, not last-wins.
+    nodes = {}
+    for addr, node in raw_nodes.items():
+        masked = _qword("node address", addr)
+        if masked in nodes:
+            raise ValueError(
+                "node addresses collide at qword %#x" % masked)
+        nodes[masked] = node
     deletes = []
     external_calls = []
     seen = set()
