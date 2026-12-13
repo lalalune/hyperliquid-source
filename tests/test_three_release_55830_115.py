@@ -20,6 +20,23 @@ def empty_holder():
     return {field: None for field in ("+0x28", "+0x18", "+0x08")}
 
 
+def test_packed_count_halves_are_read_at_dword_width():
+    ref = RefCounted("w", 2**32 + 1, 2**32 + 1)
+    holder = empty_holder()
+    holder["+0x28"] = ref
+    assert teardown(holder) == [("destructor", "w"), ("deleter", "w")]
+    assert (ref.low, ref.high) == (0, 0)
+
+
+def test_bool_count_half_is_rejected():
+    for low, high in ((True, 1), (1, True)):
+        try:
+            RefCounted("b", low, high)
+        except ValueError:
+            continue
+        raise AssertionError("bool count half was accepted")
+
+
 def test_all_null_releases_nothing():
     assert teardown(empty_holder()) == []
 
