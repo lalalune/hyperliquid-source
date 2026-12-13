@@ -66,6 +66,13 @@ REGISTRY = {
     "ROT13": {"factory": 0x5FF7120, "paired": 0x5FEFAB0},
 }
 
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
 
 class SharedPtr:
     """A shared_ptr: (ptr, control). The control carries use/weak counts."""
@@ -79,14 +86,19 @@ class SharedPtr:
 
     def copy(self):
         if self.control is not None:
-            self.control.use_count += 1
+            # The use count is a dword: validate before bumping.
+            self.control.use_count = _exact(
+                self.control.use_count, "use count", 0xFFFFFFFF) + 1
+            self.control.use_count &= 0xFFFFFFFF
         return SharedPtr(self.ptr, self.control)
 
     def release(self):
         """Release one reference; returns True when the control dies."""
         if self.control is None:
             return False
-        self.control.use_count -= 1
+        self.control.use_count = (
+            _exact(self.control.use_count, "use count", 0xFFFFFFFF)
+            - 1) & 0xFFFFFFFF
         if self.control.use_count == 0:
             self.control.destroy()
             return True
@@ -103,7 +115,7 @@ class InplaceRot13Control:
         self.weak_count = 1
         self.cipher = {
             "vtable": VTABLE_ROT13,
-            "block_size": block_size,
+            "block_size": _exact(block_size, "block size"),
         }
         self.destroyed = False
 
@@ -162,6 +174,10 @@ def destroy_provider(provider):
     trace = []
     if provider is None:
         return trace
+    # The deleting-dtor slot is a qword: a float spelling of
+    # 0x5ff30b0 must not alias the base destructor.
+    provider.deleting_dtor = _exact(provider.deleting_dtor,
+                                    "deleting destructor")
     if provider.deleting_dtor != DTOR_CTR:
         trace.append(("call_derived_dtor", provider.deleting_dtor))
         provider.destroyed = True
@@ -209,6 +225,8 @@ def create_provider_1_test(out_slot):
 
 def ends_with_test(spec):
     """Mirror the 0x5ff6d60 gate: ends_with(spec, "://test")."""
+    if type(spec) is not str:
+        raise ValueError("spec must be exact text")
     return spec.endswith(TEST_SUFFIX)
 
 

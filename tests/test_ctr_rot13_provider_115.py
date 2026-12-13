@@ -40,9 +40,12 @@ from ctr_rot13_provider_115 import (  # noqa: E402
     VTABLE_INPLACE,
     VTABLE_ROT13,
     WRAPPER_SIZE,
+    SharedPtr,
+    build_rot13_wrapper,
     create_provider_1_test,
     create_provider_ctr,
     destroy_provider,
+    init_provider,
     ends_with_test,
 )
 
@@ -159,6 +162,29 @@ class TestDestroyProvider(unittest.TestCase):
     def test_base_dtor_constant(self):
         self.assertEqual(DTOR_CTR, 0x5FF30B0)
         self.assertEqual(TEST_SUFFIX, "://test")
+
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_float_spellings_refuse(self):
+        wrapper, _group = build_rot13_wrapper()
+        wrapper.use_count = True
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).copy()
+        self.assertIs(wrapper.use_count, True)
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).release()
+        for make in (lambda: build_rot13_wrapper(True),
+                     lambda: build_rot13_wrapper(32.0),
+                     lambda: ends_with_test(b"1://test")):
+            with self.assertRaises(ValueError):
+                make()
+
+    def test_float_dtor_does_not_alias_base(self):
+        provider = init_provider(SharedPtr(None, None))
+        provider.deleting_dtor = float(DTOR_CTR)
+        with self.assertRaises(ValueError):
+            destroy_provider(provider)
+        self.assertFalse(provider.destroyed)
 
 
 if __name__ == "__main__":
