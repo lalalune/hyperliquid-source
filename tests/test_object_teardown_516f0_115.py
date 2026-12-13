@@ -106,3 +106,29 @@ def test_object_itself_is_never_freed():
     ops = object_teardown(obj)
     assert ops == [("delete", 0xC00, 10)]
     assert all(op[1] != "object" for op in ops)
+
+
+def test_fields_read_at_qword_width():
+    obj = empty_obj()
+    obj["str_160"] = heap((1 << 64) + 0x1000, (1 << 64) + 7)
+    obj["str_138"] = heap(0x2000, -1)
+    obj["str_28"] = String(None, True, False)  # short: unread
+    obj["buf_110"] = ((1 << 64) + 0x5000, (1 << 64) + 0x5040)
+    obj["buf_f8"] = (0x6000, 0x5000)  # wrapping subtraction
+    obj["buf_e0"] = (1 << 64, True)  # begin reads null, end unread
+    ops = object_teardown(obj)
+    assert ("delete", 0x1000, 8) in ops
+    assert ("delete", 0x2000, 0) in ops
+    assert ("delete", 0x5000, 0x40) in ops
+    assert ("delete", 0x6000, (1 << 64) - 0x1000) in ops
+    assert all(op[1] != 0 for op in ops)
+    obj["list_a8"] = Node((1 << 64) + 0x800, "arg")
+    assert ("delete", 0x800, 0x30) in object_teardown(obj)
+    obj = empty_obj()
+    obj["str_160"] = heap(0x1000, True)
+    try:
+        object_teardown(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool heap capacity accepted")
