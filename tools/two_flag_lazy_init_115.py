@@ -29,6 +29,15 @@ field raises KeyError, mirroring that fault.
 MASK64 = (1 << 64) - 1
 
 
+def _is_null_ptr(value, name):
+    # Pointer slots are qwords: a wide-zero integer spelling is
+    # the null arm; dict/object tokens are non-null.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _flag_byte(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an integer: %r" % (name, value))
@@ -52,7 +61,7 @@ def callback(obj, amount, on_170, delegate):
     """
     if _qword(obj["field20"], "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
         on_170(obj)
-    elif obj["first"] is not None:
+    elif not _is_null_ptr(obj["first"], "first"):
         # field10/amount are read only on the subtract arm.
         field10 = _qword(obj["field10"], "field10")
         obj["field10"] = (field10 - _qword(amount, "amount")) & MASK64
@@ -72,13 +81,13 @@ def variant_init(holder, lazy_init, callback_fn):
         lazy_init(holder)
     # Both loads follow the first initializer (0x605e8e5 -> 0x605e8ae).
     inner = holder["inner"]
-    if inner is None:
+    if _is_null_ptr(inner, "inner"):
         return
     if _flag_byte(holder["flag11"], "flag11") != 0:
         return
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
-    if inner["first"] is not None or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+    if not _is_null_ptr(inner["first"], "first") or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
         callback_fn(inner, _qword(holder["cb_arg"], "cb_arg"))
     holder["flag11"] = 1
 
