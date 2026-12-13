@@ -209,6 +209,17 @@ def test_native_width_exactness_2300():
         pass
     else:
         raise AssertionError("accepted bool quotient")
+    # Reference is read only at the final scale call: on the
+    # quotient/bound mismatch arm the unwrap Panic wins over a
+    # malformed reference spelling.
+    try:
+        pow10_scale_select(ScaleObject(8, 10000, lambda r: 6),
+                           71234, True)
+    except Panic as panic:
+        check("panic precedes reference read",
+              panic.message == UNWRAP_MESSAGE)
+    else:
+        raise AssertionError("mismatch with bool reference did not panic")
 
 
 if __name__ == "__main__":

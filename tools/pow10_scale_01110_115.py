@@ -221,7 +221,9 @@ def pow10_scale_select(obj, value, reference):
     ten, or raises Panic on either non-returning exit."""
     if obj is None:
         raise ValueError("null object pointer")
-    _exact(reference, 64, "reference")
+    # reference is consumed only by the final pow10_scale call,
+    # so it is validated there: a quotient/bound mismatch (or a
+    # bad value) panics/refuses first, as in the binary.
     quotient, remainder = divmod_10000(value)
     # Re-read the object qwords at native width (they may have been
     # mutated since construction) before the checked compare.
