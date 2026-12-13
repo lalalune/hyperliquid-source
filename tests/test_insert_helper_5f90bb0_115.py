@@ -213,6 +213,60 @@ def test_linear_comparison_reads_low_qword():
     assert insert(st, -1) == (first, False)
 
 
+
+def test_native_width_exactness():
+    state = new_table()
+    for make in (lambda: new_table(True),
+                 lambda: need_rehash(state, True, 0, 1),
+                 lambda: need_rehash(state, 1, 0.0, 1),
+                 lambda: insert({**new_table(), "element_count": True}, 7)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    assert state["next_resize"] == 0
+    # Bool key, non-finite/non-positive factor and a bool factor
+    # stored in the table all refuse before any allocation.
+    for bad_factor in (0.0, -1.0, float("nan"), float("inf")):
+        try:
+            new_table(bad_factor)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad max_load_factor accepted")
+    state = new_table()
+    before = (state["alloc_next"], dict(state["nodes"]),
+              state["element_count"])
+    for make in (lambda: insert(state, True),
+                 lambda: insert({**new_table(),
+                                 "max_load_factor": True}, 7)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool key/factor accepted")
+    assert (state["alloc_next"], state["nodes"],
+            state["element_count"]) == before
+    # size_t total wraps: (2**64-1) + 2 == 1 <= next_resize.
+    state = new_table()
+    state["next_resize"] = 5
+    assert need_rehash(state, 1, (1 << 64) - 1, 2) == (False, 0)
+    # bucket_count 0 refuses labelled, not ZeroDivisionError.
+    try:
+        insert({**new_table(), "bucket_count": 0, "element_count": 1}, 7)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bucket_count 0 accepted")
+    # alloc_next wraps at qword width instead of growing past it.
+    state = new_table()
+    state["alloc_next"] = (1 << 64) - 8
+    insert(state, 7)
+    assert state["alloc_next"] < (1 << 64)
+
 TESTS = [
     test_stored_qword_and_next_node_preserve_duplicate,
     test_stored_key_during_bucket_start_and_rehash,
@@ -229,6 +283,7 @@ TESTS = [
     test_key_read_at_native_qword_width,
     test_packet_records_match_model,
     test_packet_excerpts_present,
+    test_native_width_exactness,
 ]
 
 
@@ -241,3 +296,5 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
