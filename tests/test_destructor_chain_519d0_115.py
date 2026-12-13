@@ -172,6 +172,23 @@ def test_guards():
         check("first-chunk overrun raises", True)
 
 
+def test_fields_read_at_qword_width():
+    # first_count is a qword: 2**64 reads as zero, so no walk and
+    # no zeroing event; second_cap_size wraps likewise.
+    obj = CompositeObject(first_chunk=["a"], first_count=1 << 64,
+                          second_begin="buf", second_end="buf",
+                          second_cap_size=(1 << 64) + 0x40)
+    events = destroy_chain(obj)
+    check("wide first_count reads zero",
+          events == [("destructor_call",),
+                     ("delete", "second_buffer", 0x40), ("tail",)])
+    try:
+        destroy_chain(CompositeObject(first_count=True))
+    except ValueError:
+        check("bool first_count refused", True)
+    else:
+        check("bool first_count refused", False)
+
 def main():
     test_constants()
     test_empty_object()
@@ -184,6 +201,7 @@ def main():
     test_end_reset_with_null_begin()
     test_full_order()
     test_guards()
+    test_fields_read_at_qword_width()
     print("%d checks pass" % len(CHECKS))
 
 
