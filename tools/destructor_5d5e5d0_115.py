@@ -33,6 +33,16 @@ no defined destroy order; the binary itself would dereference
 or loop on them.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 STRINGS_BEFORE_TREES = (0x3B8, 0x398, 0x368)
 TREE_OFFSETS = (0x318, 0x2E8)
 STRINGS_AFTER_TREES = (0x2B8, 0x298, 0x278, 0x258, 0x238, 0x218,
@@ -54,7 +64,7 @@ class StringField:
     def delete_size(self):
         if self.kind != "heap":
             return None
-        return self.capacity + 1
+        return (_qword("capacity", self.capacity) + 1) & MASK64
 
 
 class Node:
