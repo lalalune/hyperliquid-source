@@ -89,11 +89,8 @@ class Status:
 
     def __init__(self, code=OK, subcode=0, message=None):
         # Code/subcode are the bytes at +0x00/+0x01.
-        for value in (code, subcode):
-            if isinstance(value, bool) or not isinstance(value, int):
-                raise ValueError("status code/subcode must be integers")
-        self.code = code & 0xFF
-        self.subcode = subcode & 0xFF
+        self.code = _exact(code, "status code", 0xFF)
+        self.subcode = _exact(subcode, "status subcode", 0xFF)
         self.message = (None if message is None
                         else _bytes(message, "status message"))
 
@@ -289,11 +286,13 @@ def chain_destroy(head):
         if node.callback is not None and not callable(node.callback):
             raise ValueError("chain callback must be callable or None")
         seen.add(id(node))
-        nodes.append(node)
+        # Snapshot the validated callback/args: an early callback
+        # mutating a later node cannot change what runs.
+        nodes.append((node.callback, node.arg1, node.arg2))
         node = node.next
-    for node in nodes:
-        if node.callback is not None:
-            node.callback(node.arg1, node.arg2)
+    for callback, arg1, arg2 in nodes:
+        if callback is not None:
+            callback(arg1, arg2)
 
 
 def call_slot_f0(source):

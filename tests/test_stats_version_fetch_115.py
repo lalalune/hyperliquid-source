@@ -435,6 +435,25 @@ def test_exactness_hardening():
         check(calls == [], "cyclic chain: no callback ran")
     else:
         check(False, "cyclic chain refused")
+    # Status constructor reads code/subcode exactly (no bool alias).
+    for make in (lambda: Status(True), lambda: Status(0, True),
+                 lambda: Status(1.0)):
+        try:
+            make()
+        except ValueError:
+            check(True, "status bool/float spelling refused")
+        else:
+            check(False, "status bool/float spelling refused")
+    # chain_destroy snapshots callbacks: mutating a later node's
+    # callback mid-destroy does not change what runs.
+    ran = []
+    tail = ChainNode(callback=lambda a, b: ran.append("tail"))
+    head2 = ChainNode(
+        callback=lambda a, b: (ran.append("head"),
+                               setattr(tail, "callback", "bad")),
+        next_node=tail)
+    chain_destroy(head2)
+    check(ran == ["head", "tail"], "chain callbacks snapshotted")
     # A cyclic canonical forwarder refuses instead of recursing.
     loop = FakeSource()
     loop.next_source = loop
