@@ -101,8 +101,27 @@ FIXED = {
     0x46dd744: 'be54000000',        # mov esi,'T'
 }
 
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    # A native byte buffer: str/list spellings never alias, and a
+    # multi-byte-format memoryview is measured in underlying bytes.
+    try:
+        return memoryview(value).tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("%s must be a bytes-like buffer" % name)
+
 
 def read_va(data, va, size):
+    data = _bytes_like(data, "binary image")
+    va = _exact(va, "virtual address")
+    size = _exact(size, "read size")
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -112,6 +131,8 @@ def read_va(data, va, size):
 
 
 def rip_target(data, va, prefix, length):
+    prefix = _bytes_like(prefix, "instruction prefix")
+    length = _exact(length, "instruction length")
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
