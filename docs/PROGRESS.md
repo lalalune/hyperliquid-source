@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 89,180 | 249 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 20,330 | 96 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 27,008 | 100 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 216,329 | 654 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 222,233 | 662 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 60,079 | 53 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 48,075 | 265 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 110,015 | 416 |
@@ -44,11 +44,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,481/7,132,481 (100.00%) | 12,342/12,342 (100.00%) | 12,342/12,342 (100.00%) |
-| node115 | rust-alloc | 2,367,521/2,508,887 (94.37%) | 548/4,816 (11.38%) | 4,816/4,816 (100.00%) |
-| node115 | rust-core | 3,271,599/3,397,196 (96.30%) | 1,313/6,699 (19.60%) | 6,699/6,699 (100.00%) |
+| node115 | rust-alloc | 2,368,124/2,509,524 (94.37%) | 548/4,819 (11.37%) | 4,819/4,819 (100.00%) |
+| node115 | rust-core | 3,273,470/3,399,343 (96.30%) | 1,313/6,720 (19.54%) | 6,720/6,720 (100.00%) |
 | node115 | rust-std | 351,439/374,734 (93.78%) | 169/801 (21.10%) | 801/801 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 9,800,664/10,466,161 (93.64%) | 21,534/40,462 (53.22%) | 40,462/40,462 (100.00%) |
+| node115 | vendored-crates | 9,803,009/10,468,796 (93.64%) | 21,535/40,471 (53.21%) | 40,471/40,471 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -58,12 +58,14 @@ Both complete source and target extents are authenticated. These candidates have
 | Target / candidate | Attribution | Target bytes | Source bytes | Result |
 | --- | --- | ---: | ---: | --- |
 | node115: action-wire signer recovery collector (0x3713300) | action-wire | 547 | 529 | Unmatched; no aligned-byte comparison |
+| node115: action-wire inner payload write_named (0x41d4870) | vendored-crates | 702 | 1,197 | Unmatched; no aligned-byte comparison |
+| node115: action-wire ethers-core encode_eip712_type (0x169f9c0) | vendored-crates | 2,467 | 2,505 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 25,163,755/83,719,936 bytes (30.05706%). Raw-equal positions: 24,105,102/83,719,936 (28.79255%). Whole ELF reproduced: no.
+Compared .text: 25,175,078/83,719,936 bytes (30.07059%). Raw-equal positions: 24,115,286/83,719,936 (28.80471%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 69,654 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 69,695 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -61251,6 +61253,47 @@ Of 135,313 node #115 unwind-index entries, 69,654 start at the address of a comp
 | [anyhow 1.0.86 object_ref for recovery (0x14cb580)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cb580..0x14cb58c` | published-artifact | 8/12 (66.67%) |
 | [anyhow 1.0.86 object_boxed for recovery (0x14cb9b0)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cb9b0..0x14cb9bb` | published-artifact | 7/11 (63.64%) |
 | [anyhow 1.0.86 object_downcast for recovery (0x14cbbd0)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cbbd0..0x14cbbf1` | published-artifact | 29/33 (87.88%) |
+| [action-wire direct Agent recovery (0x36aadf0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x36aadf0..0x36aaf0e` | first-party clean-room rebuild | 259/286 (90.56%) |
+| [action-wire inner MultiSig Agent recovery (0x421bb70)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x421bb70..0x421c084` | first-party clean-room rebuild | 1,202/1,300 (92.46%) |
+| [action-wire outer SendMultiSig recovery (0x3d38530)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3d38530..0x3d38675` | first-party clean-room rebuild | 311/325 (95.69%) |
+| [action-wire Agent typed digest and error conversion (0x46e1cb0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x46e1cb0..0x46e2214` | first-party clean-room rebuild | 1,226/1,380 (88.84%) |
+| [action-wire SendMultiSig typed digest and error conversion (0x46e2460)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x46e2460..0x46e2694` | first-party clean-room rebuild | 480/564 (85.11%) |
+| [action-wire Agent type hash (0x14cef90)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x14cef90..0x14cf1c1` | first-party clean-room rebuild | 493/561 (87.88%) |
+| [action-wire SendMultiSig type hash (0x3bca050)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3bca050..0x3bca2cc` | first-party clean-room rebuild | 556/636 (87.42%) |
+| [action-wire ethers-core encode_eip712 for SendMultiSig (0x3bcae80)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3bcae80..0x3bcb1e6` | published-artifact | 788/870 (90.57%) |
+| [action-wire ethers-core make_type_hash (0x169f720)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x169f720..0x169f9bf` | published-artifact | 601/671 (89.57%) |
+| [action-wire EIP712Domain drop from Agent (0x46ee670)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x46ee670..0x46ee6ca` | sysroot-crate rebuild | 82/90 (91.11%) |
+| [action-wire EIP712Domain drop from SendMultiSig (0x3d11260)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3d11260..0x3d112ba` | sysroot-crate rebuild | 82/90 (91.11%) |
+| [action-wire Eip712Error drop from digest generation (0x46ee560)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x46ee560..0x46ee606` | sysroot-crate rebuild | 146/166 (87.95%) |
+| [action-wire Eip712Error drop from conversion (0x4233e10)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4233e10..0x4233eb6` | sysroot-crate rebuild | 146/166 (87.95%) |
+| [action-wire MessagePack error drop in payload (0x4232760)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4232760..0x42327a6` | sysroot-crate rebuild | 62/70 (88.57%) |
+| [action-wire MessagePack error Debug in payload (0x43021e0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x43021e0..0x43024fc` | published-artifact | 709/796 (89.07%) |
+| [action-wire anyhow construction from Eip712Error (0x4303370)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4303370..0x4303417` | published-artifact | 143/167 (85.63%) |
+| [action-wire Agent field slice drop (0x14c49c0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x14c49c0..0x14c4a37` | sysroot-crate rebuild | 103/119 (86.55%) |
+| [action-wire SendMultiSig field slice drop (0x3cefe90)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3cefe90..0x3ceff14` | sysroot-crate rebuild | 114/132 (86.36%) |
+| [action-wire Agent ParamType drop (0x14c51c0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x14c51c0..0x14c52cc` | sysroot-crate rebuild | 242/268 (90.30%) |
+| [action-wire SendMultiSig ParamType drop (0x3d0f570)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3d0f570..0x3d0f67c` | sysroot-crate rebuild | 242/268 (90.30%) |
+| [action-wire Agent field pair drop (0x14c5700)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x14c5700..0x14c5728` | sysroot-crate rebuild | 32/40 (80.00%) |
+| [action-wire SendMultiSig field pair drop (0x3d15ab0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3d15ab0..0x3d15ad8` | sysroot-crate rebuild | 32/40 (80.00%) |
+| [action-wire typed error Debug reference (0x16a22a0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x16a22a0..0x16a22b4` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [action-wire SendMultiSig Display reference (0x46dd7f0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x46dd7f0..0x46dd803` | sysroot-crate rebuild | 15/19 (78.95%) |
+| [action-wire error writer String drop (0x46ec7c0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x46ec7c0..0x46ec7d5` | sysroot-crate rebuild | 17/21 (80.95%) |
+| [action-wire error writer String write_char (0x4592d30)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4592d30..0x4592e3e` | sysroot-crate rebuild | 266/270 (98.52%) |
+| [action-wire error writer write_fmt (0x44dcd70)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x44dcd70..0x44dcd83` | sysroot-crate rebuild | 12/19 (63.16%) |
+| [action-wire formatting error Debug (0x4592ab0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4592ab0..0x4592ac9` | sysroot-crate rebuild | 21/25 (84.00%) |
+| [action-wire field declaration String collection (0x16a0ff0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x16a0ff0..0x16a114b` | sysroot-crate rebuild | 321/347 (92.51%) |
+| [action-wire field declaration String Display (0x169e930)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x169e930..0x169e944` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [action-wire MessagePack Debug reference (0x44dbc00)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x44dbc00..0x44dbc14` | sysroot-crate rebuild | 17/20 (85.00%) |
+| [action-wire MessagePack Debug formatter (0x46dcb90)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x46dcb90..0x46dcba3` | sysroot-crate rebuild | 15/19 (78.95%) |
+| [action-wire MessagePack PadAdapter write_fmt (0x168aa10)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x168aa10..0x168aa23` | sysroot-crate rebuild | 11/19 (57.89%) |
+| [action-wire anyhow Eip712Error object_ref (0x4302fa0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4302fa0..0x4302fac` | published-artifact | 8/12 (66.67%) |
+| [action-wire anyhow Eip712Error object_boxed (0x4302fc0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4302fc0..0x4302fcb` | published-artifact | 7/11 (63.64%) |
+| [action-wire anyhow Eip712Error object_downcast (0x4303090)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4303090..0x43030b1` | published-artifact | 29/33 (87.88%) |
+| [action-wire anyhow Eip712Error object_drop_front (0x3f46d80)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3f46d80..0x3f46dc8` | published-artifact | 57/72 (79.17%) |
+| [action-wire anyhow Eip712Error no_backtrace (0x4302fb0)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x4302fb0..0x4302fb3` | published-artifact | 3/3 (100.00%) |
+| [action-wire Agent recursive ParamType drop (0x1539230)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x1539230..0x153933c` | sysroot-crate rebuild | 232/268 (86.57%) |
+| [action-wire SendMultiSig recursive ParamType drop (0x3d91810)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3d91810..0x3d9191c` | sysroot-crate rebuild | 232/268 (86.57%) |
+| [action-wire SendMultiSig field name conversion (0x41c5490)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x41c5490..0x41c57e4` | first-party clean-room rebuild | 838/852 (98.36%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x159f520..0x159f9c0` | published-crate rebuild | 1,138/1,184 (96.11%) |

@@ -155,3 +155,101 @@ fn public_recovery_vectors_cover_every_v_and_curve_failure_stage() {
     assert!(seen.into_iter().all(|v| v));
     assert_eq!(totals, [241, 18, 31]);
 }
+
+#[test]
+fn signer_entries_match_direct_inner_and_outer_recovery() {
+    use hl_node::action_wire::user::{EnvelopeError, L1Action, MultiSigEnvelope};
+    let cases =
+        include_str!("../../../research/work-items/RE-010-node115-action-signer-entry/entries.tsv");
+    let curve = verification_primitives().curve;
+    let payload = MultiSigPayload {
+        payload_multi_sig_user: std::array::from_fn(|i| 21 + i as u8),
+        outer_signer: std::array::from_fn(|i| 41 + i as u8),
+    };
+    let mut outcomes = [0; 3];
+    for line in cases.lines().skip(1) {
+        let row: [&str; 18] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        let number = |i: usize| row[i].parse::<u64>().unwrap();
+        let sig = bytes(row[0]);
+        let value = number(2);
+        let asset = u32::try_from(number(3)).unwrap();
+        let action = match number(1) {
+            0 => L1Action::Noop {},
+            35 => L1Action::TwapCancel {
+                asset,
+                twap_id: value,
+            },
+            37 => L1Action::UpdateIsolatedMargin {
+                asset,
+                is_buy: number(4) == 1,
+                ntli: value as i64,
+            },
+            _ => panic!("unknown action in trace"),
+        };
+        let context = ActionContext {
+            chain: ChainSelector::from_byte(row[5].parse().unwrap()).unwrap(),
+            nonce: number(8),
+            vault_address: (number(9) == 1).then_some([0x83; 20]),
+            expires_after: (number(6) == 1).then(|| number(7)),
+        };
+        let mut id = [0; 32];
+        id[..8].copy_from_slice(&value.to_le_bytes());
+        id[24..].copy_from_slice(&number(11).to_le_bytes());
+        let signatures: Vec<_> = (0..number(10))
+            .map(|i| {
+                let mut item = [0; 65];
+                item[..8].copy_from_slice(&i.to_le_bytes());
+                item[32..40].copy_from_slice(&(!i).to_le_bytes());
+                item[56..64].copy_from_slice(&i.to_le_bytes());
+                item[64] = u8::try_from(27 + i).unwrap();
+                item
+            })
+            .collect();
+        let body = action.encode(ContainerMode::Map).unwrap();
+        let outer = MultiSigEnvelope {
+            signature_chain_id_le: id,
+            signatures: &signatures,
+            payload,
+            msgpack_action: &body,
+        };
+        let wrapper = outer.encode().unwrap();
+        let child = NamedAction::parse(&body).unwrap();
+        let parent = NamedAction::parse(&wrapper).unwrap();
+        let routes = [(child, None), (child, Some(payload)), (parent, None)];
+        let digests = [
+            action.signing_digest(&context, None).unwrap(),
+            action.signing_digest(&context, Some(payload)).unwrap(),
+            outer.signing_digest(&context).unwrap(),
+        ];
+        let recovered = [
+            action.recover_signer(&context, &curve, &sig, None),
+            action.recover_signer(&context, &curve, &sig, Some(payload)),
+            outer.recover_signer(&context, &curve, &sig),
+        ];
+        for (i, (named, inner)) in routes.into_iter().enumerate() {
+            let digest = bytes::<32>(row[12 + i]);
+            assert_eq!(digests[i], digest);
+            assert_eq!(named.signing_digest(&context, inner), Ok(digest));
+            let expected = match row[15 + i] {
+                "126/6" => {
+                    outcomes[2] += 1;
+                    Err(RecoverError::BadRecoveryByte)
+                }
+                "126/3" => {
+                    outcomes[1] += 1;
+                    Err(RecoverError::CurveFailure)
+                }
+                addr => {
+                    outcomes[0] += 1;
+                    Ok(bytes::<20>(addr))
+                }
+            };
+            assert_eq!(recovered[i], expected.map_err(EnvelopeError::Recovery));
+            assert_eq!(
+                named.recover_signer(&context, &curve, &sig, inner),
+                expected.map_err(UserSigningError::Recovery)
+            );
+        }
+    }
+    assert_eq!(outcomes, [153, 69, 72]);
+}

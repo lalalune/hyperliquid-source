@@ -20,6 +20,9 @@ reconstructing the outer map. This step does not check account state.
 
 `user::NamedAction::parse` accepts a complete binary-mode named action
 map and selects the signing route for both direct and multisig recovery.
+The [signer entry comparison](../../research/work-items/RE-010-node115-action-signer-entry/README.md)
+checks 98 direct, inner and outer triples against node #115, including
+curve failures and unsupported recovery IDs.
 The [named wire corpus](../../research/work-items/RE-005-node115-action-named-wire/README.md)
 covers all 92 actions and the two nested VoteGlobal selector tables.
 All 92 action indices have canonical signing-body conversion. For

@@ -1,0 +1,94 @@
+RE-010-node115-action-signer-entry on a8b1359677a3db8b9c87b3c6103701ad18a4ce67 with the accompanying changes
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4f7cc42ef038bd2790533f127d2958db92c131b8481aa9c361dffd5554043094  research/work-items/RE-010-node115-action-signer-entry/typed.rs
+3a93c25804443b6a6952dc194c9b988a7b8e90936f833cd197180e6a2cb4d5c2  research/work-items/RE-010-node115-action-signer-entry/driver.rs
++ bash research/work-items/RE-010-node115-action-signer-entry/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 1.48s
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `release` profile [optimized] target(s) in 0.51s
++ python3 -B research/work-items/RE-010-node115-action-signer-entry/names.py
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x41c5490 100 field names 193fd2476f99232bd3eb64b55916068f1b77b6d3ef435cb21271176355cf3097
++ python3 -B research/work-items/RE-010-node115-action-signer-entry/entries.py
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36aadf0 0x36aaf0e
+FDE 0x421bb70 0x421c084
+FDE 0x3d38530 0x3d38675
+FDE 0x1536a90 0x1536f6f
+FDE 0x14ceb60 0x14cef8c
+FDE 0x3bc9b20 0x3bca04e
+FDE 0x4303490 0x43034ee
+FDE 0x3c267e0 0x3c26bec
+FDE 0x44e5db0 0x44e5f3d
+98 triples, 294 recoveries, 153 addresses, 141 failures, 18 additional instruction-mode digests
+Three injected struct failures, three chain/nonce guard probes
+entries.tsv 3e89d2cd08eb0f3fbd636a815b8d0295d31a05b1a80a93f90ed93fe7fe2233b6
++ python3 -B research/work-items/RE-010-node115-action-signer-entry/compare_entries.py
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json a4caf7be40a1839b192e076bc4096289e64331d691f9182fb93de2812a1e7659
+rebuilt.hex 2a75d7bfaa5518a81b9b0f3af81a595f15942fe9bfdc76b7d4089d032600bf83
+unmatched.json a790d9650e48f3baf0997900690f6fb22f5f9151ef0513528fdfb4110a0c6f8a
+unmatched.hex 9ec6a8c57b95d78ed4521b9ecf9593e7e5653c49d1302b5c04f8f251a796d783
+0x36aadf0 259 / 286 raw, 258 / 258 unmasked, 7 fields, 20 LSDA bytes
+0x421bb70 1202 / 1300 raw, 1196 / 1196 unmasked, 26 fields, 76 LSDA bytes
+0x3d38530 311 / 325 raw, 309 / 309 unmasked, 4 fields, 0 LSDA bytes
+0x46e1cb0 1226 / 1380 raw, 1220 / 1220 unmasked, 40 fields, 88 LSDA bytes
+0x46e2460 480 / 564 raw, 476 / 476 unmasked, 22 fields, 48 LSDA bytes
+0x14cef90 493 / 561 raw, 493 / 493 unmasked, 17 fields, 64 LSDA bytes
+0x3bca050 556 / 636 raw, 548 / 548 unmasked, 22 fields, 68 LSDA bytes
+0x3bcae80 788 / 870 raw, 786 / 786 unmasked, 21 fields, 52 LSDA bytes
+0x169f720 601 / 671 raw, 595 / 595 unmasked, 19 fields, 48 LSDA bytes
+0x46ee670 82 / 90 raw, 82 / 82 unmasked, 2 fields, 0 LSDA bytes
+0x3d11260 82 / 90 raw, 82 / 82 unmasked, 2 fields, 0 LSDA bytes
+0x46ee560 146 / 166 raw, 146 / 146 unmasked, 5 fields, 16 LSDA bytes
+0x4233e10 146 / 166 raw, 146 / 146 unmasked, 5 fields, 16 LSDA bytes
+0x4232760 62 / 70 raw, 62 / 62 unmasked, 2 fields, 0 LSDA bytes
+0x43021e0 709 / 796 raw, 704 / 704 unmasked, 23 fields, 0 LSDA bytes
+0x4303370 143 / 167 raw, 143 / 143 unmasked, 6 fields, 28 LSDA bytes
+0x14c49c0 103 / 119 raw, 99 / 99 unmasked, 5 fields, 28 LSDA bytes
+0x3cefe90 114 / 132 raw, 112 / 112 unmasked, 5 fields, 28 LSDA bytes
+0x14c51c0 242 / 268 raw, 240 / 240 unmasked, 7 fields, 40 LSDA bytes
+0x3d0f570 242 / 268 raw, 240 / 240 unmasked, 7 fields, 40 LSDA bytes
+0x14c5700 32 / 40 raw, 32 / 32 unmasked, 2 fields, 0 LSDA bytes
+0x3d15ab0 32 / 40 raw, 32 / 32 unmasked, 2 fields, 0 LSDA bytes
+0x16a22a0 16 / 20 raw, 16 / 16 unmasked, 1 fields, 0 LSDA bytes
+0x46dd7f0 15 / 19 raw, 15 / 15 unmasked, 1 fields, 0 LSDA bytes
+0x46ec7c0 17 / 21 raw, 17 / 17 unmasked, 1 fields, 0 LSDA bytes
+0x4592d30 266 / 270 raw, 266 / 266 unmasked, 1 fields, 0 LSDA bytes
+0x44dcd70 12 / 19 raw, 11 / 11 unmasked, 2 fields, 0 LSDA bytes
+0x4592ab0 21 / 25 raw, 21 / 21 unmasked, 1 fields, 0 LSDA bytes
+0x16a0ff0 321 / 347 raw, 315 / 315 unmasked, 8 fields, 16 LSDA bytes
+0x169e930 16 / 20 raw, 16 / 16 unmasked, 1 fields, 0 LSDA bytes
+0x44dbc00 17 / 20 raw, 16 / 16 unmasked, 1 fields, 0 LSDA bytes
+0x46dcb90 15 / 19 raw, 15 / 15 unmasked, 1 fields, 0 LSDA bytes
+0x168aa10 11 / 19 raw, 11 / 11 unmasked, 2 fields, 0 LSDA bytes
+0x4302fa0 8 / 12 raw, 8 / 8 unmasked, 1 fields, 0 LSDA bytes
+0x4302fc0 7 / 11 raw, 7 / 7 unmasked, 1 fields, 0 LSDA bytes
+0x4303090 29 / 33 raw, 29 / 29 unmasked, 1 fields, 0 LSDA bytes
+0x3f46d80 57 / 72 raw, 56 / 56 unmasked, 4 fields, 12 LSDA bytes
+0x4302fb0 3 / 3 raw, 3 / 3 unmasked, 0 fields, 0 LSDA bytes
+0x1539230 232 / 268 raw, 232 / 232 unmasked, 9 fields, 40 LSDA bytes
+0x3d91810 232 / 268 raw, 232 / 232 unmasked, 9 fields, 40 LSDA bytes
+0x41c5490 838 / 852 raw, 836 / 836 unmasked, 4 fields, 16 LSDA bytes
+Unmatched 0x14ceb60 1068 source, 1068 target, 53 non-relocation differences
+Unmatched 0x3bc9b20 1326 source, 1326 target, 83 non-relocation differences
+Unmatched 0x41d4870 1197 source, 702 target, unequal extents
+Unmatched 0x169f9c0 2505 source, 2467 target, unequal extents
+Two links. Rejected 41 opcode changes, 300 shifted bindings and 53 changed jump entries
++ cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test action_signing
+Initial aggregate assertion in signer_entries_match_direct_inner_and_outer_recovery
+assertion `left == right` failed
+  left: [153, 69, 72]
+ right: [153, 48, 93]
+Rerun after counting /3 and /6 separately in entries.tsv
+running 3 tests
+test recovery_uses_the_action_digest_and_native_scalar_order ... ok
+test public_recovery_vectors_cover_every_v_and_curve_failure_stage ... ok
+test signer_entries_match_direct_inner_and_outer_recovery ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
