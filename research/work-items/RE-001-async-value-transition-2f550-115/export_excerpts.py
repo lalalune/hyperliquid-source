@@ -6,7 +6,8 @@ Usage (from the repository root):
 
 Writes main.txt (0x5a2f550..0x5a2f661), the whole routine body;
 helper.txt (0x5a2f760..0x5a2fa70), the whole helper routine the
-transition calls for its verdict; release.txt
+transition calls for its verdict; slot.txt (0x5a55e70..0x5a55ee2),
+the whole slot drop used on helper unwind; release.txt
 (0x5a52490..0x5a52518), the whole field-release routine;
 guard_completion.txt (0x1681e60..0x1681e7a) and guard_panicking.txt
 (0x1681e80..0x1681e9a), the two resume-guard shims; and caller.txt
@@ -26,6 +27,7 @@ ROOT = PACKET.parents[2]
 WINDOWS = [
     ("main.txt", 0x5A2F550, 0x5A2F661),
     ("helper.txt", 0x5A2F760, 0x5A2FA70),
+    ("slot.txt", 0x5A55E70, 0x5A55EE2),
     ("release.txt", 0x5A52490, 0x5A52518),
     ("guard_completion.txt", 0x1681E60, 0x1681E7A),
     ("guard_panicking.txt", 0x1681E80, 0x1681E9A),

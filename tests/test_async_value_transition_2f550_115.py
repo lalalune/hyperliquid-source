@@ -20,7 +20,7 @@ from async_value_transition_2f550_115 import (
     GLOBAL_CELL_VALUE, GUARD_COMPLETION, GUARD_MESSAGE_COMPLETION,
     GUARD_MESSAGE_PANICKING, GUARD_PANICKING, HELPER, JUMP_TABLE,
     RELEASE, ROUTINE, SLOT_OFFSET, STATE_OFFSET, TABLE_TARGETS,
-    TAG_OFFSET, VALUE_OFFSET, Env, transition)
+    TAG_OFFSET, VALUE_OFFSET, CleanupPanic, Env, transition)
 
 CHECKS = []
 
@@ -49,6 +49,138 @@ def helper_false(env, arg, events):
 def helper_false_tag3(env, arg, events):
     env.tag = 3
     return False
+
+
+def test_exception_paths():
+    # Helper returns are tested in AL. The high bits cannot keep a slot live.
+    for al, state, count in ((0x100, 1, 0), (0x101, 3, 1)):
+        env = Env(state=3, tag=3)
+        result, _ = run(env, lambda *_: al)
+        check("helper byte", (result, env.state, env.arc_count)
+              == (("returned", al & 1), state, count))
+
+    # Both guard calls lie entirely in the no-pad range. A second resume
+    # after completion must still hit the completion guard.
+    for state, message in ((0x101, GUARD_MESSAGE_COMPLETION),
+                           (0x102, GUARD_MESSAGE_PANICKING)):
+        env = Env(state=state, tag=3)
+        for _ in range(2):
+            result, events = run(env, helper_false)
+            check("no guard cleanup", result == ("unwind", message)
+                  and len(events) == 1 and env.state == state and env.arc_count == 1)
+
+    for tag in (0, 1, 2, 4, 0x103):
+        for count in (0, 1, 2, (1 << 64) + 1):
+            env = Env(value=1.0, tag=3, arc_count=count)
+            events, drops = [], []
+            error = RuntimeError("helper")
+
+            def helper(obj, arg, log):
+                check("initial tag clear", obj.tag == 0)
+                obj.tag = tag
+                raise error
+
+            try:
+                transition(env, helper, None, events, on_drop=drops.append)
+            except RuntimeError as exc:
+                check("helper exception identity", exc is error)
+            else:
+                raise AssertionError("helper failure lost")
+            expected = count if tag != 0x103 else (count - 1) % (1 << 64)
+            order = [] if tag != 0x103 else (
+                [ARC_DTOR_FLAG_CLEAR, RELEASE] if expected == 0 else [RELEASE])
+            check("post-helper tag gates slot cleanup",
+                  drops == order and env.arc_count == expected
+                  and env.state == 2 and events[-1] == "state := 2; resume unwind")
+
+    # A second exception during cleanup takes action 1 before either store.
+    for flag, dtor in ((0x100, ARC_DTOR_FLAG_CLEAR), (0x101, ARC_DTOR_FLAG_SET)):
+        for helper_fails, failures, panic_site in (
+                (False, {dtor}, None),
+                (False, {RELEASE}, None),
+                (False, {dtor, RELEASE}, 0x5A2F629),
+                (True, {dtor}, 0x5A2F65B),
+                (True, {RELEASE}, 0x5A2F65B),
+                (True, {dtor, RELEASE}, 0x5A55EDC)):
+            env = Env(state=3, flag=flag, tag=3)
+            events, drops = [], []
+
+            def verdict(*_):
+                if helper_fails:
+                    raise RuntimeError("helper")
+                return False
+
+            def record(addr):
+                drops.append((addr, env.arc_count, env.state))
+                if addr in failures:
+                    raise RuntimeError(addr)
+
+            try:
+                transition(env, verdict, None, events, on_drop=record)
+            except CleanupPanic:
+                check("terminal panic pad", panic_site is not None and env.state == 3
+                      and events[-1] == "cleanup panic 0x1680cab at %#x" % panic_site)
+            except RuntimeError as exc:
+                check("resume first exception", panic_site is None
+                      and exc.args[0] in failures and env.state == 2)
+            else:
+                raise AssertionError("drop failure lost")
+            check("release exactly once before store",
+                  drops == [(dtor, 0, 3), (RELEASE, 0, 3)])
+
+
+def test_duration_unwind():
+    import async_duration_step_2f760_115 as duration
+
+    for nested in (False, True):
+        env = Env(state=3, tag=3)
+        events = []
+
+        def fail(event):
+            if nested or event[0] == "predicate":
+                raise RuntimeError(event[0])
+
+        def helper(obj, arg, log):
+            slot = duration.StepObject(obj.tag)
+            try:
+                return duration.step(slot, False, on_call=fail)[0]
+            finally:
+                obj.tag = slot.tag
+
+        try:
+            transition(env, helper, None, events)
+        except duration.CleanupPanic:
+            check("terminal helper panic bypasses caller cleanup",
+                  nested and len(events) == 1 and env.tag == env.state == 3)
+        except RuntimeError as exc:
+            check("duration step poisons before caller examines tag",
+                  not nested and exc.args == ("predicate",)
+                  and env.tag == env.state == 2 and env.arc_count == 1)
+        else:
+            raise AssertionError("duration failure lost")
+
+
+def test_shared_release_unwind():
+    from shared_release_52490_115 import Cell, release
+
+    for failures in ({"callback"}, {"first", "callback"}):
+        env = Env(state=3, tag=3, arc_count=2)
+        cell = Cell(0, 1, callback_table=0x20)
+        trace = []
+
+        def on_drop(target):
+            check("release entry", target == RELEASE)
+            release(cell, trace, fail=failures)
+
+        try:
+            transition(env, helper_false, None, [], on_drop=on_drop)
+        except CleanupPanic:
+            check("callee terminal panic", len(failures) == 2 and env.state == 3)
+        except RuntimeError:
+            check("tail callback escape", len(failures) == 1 and env.state == 2)
+        else:
+            raise AssertionError("shared release failure lost")
+        check("one decrement in each frame", cell.refcount == 0 and env.arc_count == 1)
 
 
 def main():
@@ -170,27 +302,10 @@ def main():
     check("state3 false released",
           any("destructor" in e for e in events))
 
-    # 10. State 1: the completion guard fires, the cleanup
-    # releases field +0x28, the state becomes 2.
-    env = Env(state=1)
-    outcome, events = run(env, helper_true)
-    check("state1 unwinds", outcome == ("unwind",
-                                         GUARD_MESSAGE_COMPLETION))
-    check("state1 guard event",
-          any("guard %#x" % GUARD_COMPLETION in e for e in events))
-    check("state1 cleanup", env.state == 2
-          and any("release field +0x28" in e for e in events))
-
-    # 11. State 2: the panicking guard fires first, same
-    # cleanup, state stays 2.
-    env = Env(state=2)
-    outcome, events = run(env, helper_true)
-    check("state2 unwinds", outcome == ("unwind",
-                                        GUARD_MESSAGE_PANICKING))
-    check("state2 guard event",
-          any("guard %#x" % GUARD_PANICKING in e for e in events))
-    check("state2 cleanup", env.state == 2
-          and any("release field +0x28" in e for e in events))
+    # 10-11. Each resume guard bypasses local cleanup.
+    test_exception_paths()
+    test_duration_unwind()
+    test_shared_release_unwind()
 
     # 12. A state above 3 is not modelled.
     env = Env(state=4)
