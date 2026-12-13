@@ -170,6 +170,24 @@ def test_apply_leaves_groups_beyond_count_unread():
     assert out["groups"] == [["not-a-stamp"]]
 
 
+
+def test_native_width_exactness():
+    # Count/stamps/flag byte are native fields; groups past the
+    # count stay unread.
+    assert apply_group_stamp(1, [[5], [True]], 999, 0)["groups"][1] == [True]
+    for fn in (lambda: has_zero_stamp([[0]], True),
+               lambda: max_stamp([[True]], 1),
+               lambda: apply_group_stamp(1, [[True]], 999, 0),
+               lambda: apply_group_stamp(1, [[5]], 999, True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    assert has_zero_stamp([[1 << 64]], 1) is True
+
+
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]
 
 if __name__ == "__main__":
