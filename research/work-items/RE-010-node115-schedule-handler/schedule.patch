@@ -1,0 +1,51 @@
+--- main.rs
++++ main.rs
+@@ -143 +143 @@
+-    Overflow(u64) = 0x154,
++    Overflow([u16; 3], u64) = 0x154,
+@@ -480 +480 @@
+-        Err(ActionError::Overflow(input))
++        Err(ActionError::Overflow([0; 3], input))
+@@ -531,0 +532,39 @@
++
++#[inline(never)]
++fn schedule_request(
++    ex: &mut Exchange,
++    user: &User,
++    deadline: Option<u64>,
++) -> Result<(), ActionError> {
++    black_box((ex, user, deadline));
++    black_box(Ok(()))
++}
++#[inline(never)]
++pub fn e2b_schedule(ex: &mut Exchange, user: &User, deadline: Option<u64>) -> ActionResultWrap {
++    let mut effective;
++    if let Some(ov) = alias_override(ex, user) {
++        effective = ov;
++    } else {
++        effective = *user;
++        let k = *user;
++        if let Some(&a) = ex.alias_table.get(&k) {
++            effective = a;
++        }
++    }
++    let aux = AuxSet::new();
++    if let Err(e) = check1(ex, &effective, &aux) {
++        return ActionResultWrap::Err(e);
++    }
++    if let Err(e) = check2(ex, effective, aux, 1) {
++        return ActionResultWrap::Err(e);
++    }
++
++    let u = *user;
++    if deadline.is_some_and(|v| v >= LIMIT) {
++        return ActionResultWrap::Err(ActionError::Overflow([0; 3], 1));
++    }
++    match schedule_request(ex, &u, deadline) {
++        Ok(()) => ActionResultWrap::OkUnit,
++        Err(e) => ActionResultWrap::Err(e),
++    }
++}
+@@ -541,0 +581,2 @@
++
++    black_box(e2b_schedule(&mut ex, &u, black_box(Some(7))));

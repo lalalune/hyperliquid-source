@@ -11,12 +11,35 @@ path = "src/lib.rs"
 
 [dependencies]
 action-wire = { path = "../action-wire" }
+bridge = { path = "../bridge" }
+clearinghouse = { path = "../clearinghouse" }
+global-constants = { path = "../global-constants" }
+l1-shared = { path = "../l1-shared" }
+node115-abci-blake3 = { path = "../node115-abci-blake3" }
 node115-action-admission-binding = { path = "../node115-action-admission-binding" }
 node115-builder-approval = { path = "../node115-builder-approval" }
 node115-claim-rewards = { path = "../node115-claim-rewards" }
+node115-consensus = { path = "../node115-consensus" }
+node115-daycount-date = { path = "../node115-daycount-date" }
+node115-digest-support-gate = { path = "../node115-digest-support-gate" }
+node115-digest-vote-admission = { path = "../node115-digest-vote-admission" }
 node115-display-name-decision = { path = "../node115-display-name-decision" }
 node115-display-name-state = { path = "../node115-display-name-state" }
+node115-event-context-id = { path = "../node115-event-context-id" }
+node115-mid-market-plan = { path = "../node115-mid-market-plan" }
+node115-modify-window-admission = { path = "../node115-modify-window-admission" }
+node115-nonce-key-decode = { path = "../node115-nonce-key-decode" }
+node115-price-core = { path = "../node115-price-core" }
+node115-price-list-retain = { path = "../node115-price-list-retain" }
+node115-quantity-notification = { path = "../node115-quantity-notification" }
+node115-quantity-source = { path = "../node115-quantity-source" }
 node115-referral-code = { path = "../node115-referral-code" }
+node115-schedule-cancel = { path = "../node115-schedule-cancel" }
 node115-set-referrer = { path = "../node115-set-referrer" }
+node115-staking = { path = "../node115-staking" }
+rust_decimal = { version = "=1.36.0", default-features = false }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "=1.0.154"
+vaults = { path = "../vaults" }
 
 [workspace]

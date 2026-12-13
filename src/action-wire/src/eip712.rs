@@ -1,4 +1,4 @@
-//! EIP-712 user-signed action signing domain, selector tables, 38 schemas, and digest computation.
+//! EIP-712 user-signed action signing domain, selector tables, 40 payload schemas, and digest computation.
 //!
 //! Anchored to `research/work-items/action-wire-signing-digest-115`
 //! (38 resolved user-signed actions, 2,673 cases, 0 mismatches).
@@ -15,7 +15,7 @@ pub const DOMAIN_NAME: &str = "HyperliquidSignTransaction";
 /// Exact EIP-712 domain version (`1` byte).
 pub const DOMAIN_VERSION: &str = "1";
 
-/// Exact EIP-712 verifyingContract (always zero address across all 38 wrappers).
+/// Exact EIP-712 verifyingContract (always zero address across the user wrappers).
 pub const VERIFYING_CONTRACT: Address = [0u8; 20];
 
 /// Chain selector byte table (`0x648e198` / `0x458700`).
@@ -117,7 +117,9 @@ impl AbstractionKind {
 pub enum Eip712FieldValue<'a> {
     String(&'a str),
     Address(Address),
+    Uint32(u32),
     Uint64(u64),
+    Bytes(&'a [u8]),
     Bool(bool),
     Bytes32([u8; 32]),
 }
@@ -131,6 +133,8 @@ pub fn encode_field_word(value: Eip712FieldValue<'_>) -> [u8; 32] {
             word[12..32].copy_from_slice(&addr);
             word
         }
+        Eip712FieldValue::Bytes(bytes) => keccak256(bytes),
+        Eip712FieldValue::Uint32(v) => encode_field_word(Eip712FieldValue::Uint64(v.into())),
         Eip712FieldValue::Uint64(v) => {
             let mut word = [0u8; 32];
             word[24..32].copy_from_slice(&v.to_be_bytes());
@@ -145,22 +149,84 @@ pub fn encode_field_word(value: Eip712FieldValue<'_>) -> [u8; 32] {
     }
 }
 
+/// Optional domain fields read by 0x169e950, in EIP-712 order.
+/// A present zero word or empty string contributes to both the type and the hash.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Eip712Domain<'a> {
+    pub name: Option<&'a str>,
+    pub version: Option<&'a str>,
+    pub chain_id_be: Option<[u8; 32]>,
+    pub verifying_contract: Option<Address>,
+    pub salt: Option<[u8; 32]>,
+}
+
+impl<'a> Eip712Domain<'a> {
+    fn fields(&self) -> [(&'static str, Option<Eip712FieldValue<'a>>); 5] {
+        use Eip712FieldValue as Field;
+        [
+            ("string name", self.name.map(Field::String)),
+            ("string version", self.version.map(Field::String)),
+            ("uint256 chainId", self.chain_id_be.map(Field::Bytes32)),
+            (
+                "address verifyingContract",
+                self.verifying_contract.map(Field::Address),
+            ),
+            ("bytes32 salt", self.salt.map(Field::Bytes32)),
+        ]
+    }
+
+    pub fn encode_type(&self) -> std::borrow::Cow<'static, str> {
+        if self.name.is_some()
+            && self.version.is_some()
+            && self.chain_id_be.is_some()
+            && self.verifying_contract.is_some()
+            && self.salt.is_none()
+        {
+            return EIP712_DOMAIN_TYPE.into();
+        }
+        let mut ty = String::from("EIP712Domain(");
+        for (label, value) in self.fields() {
+            if value.is_some() {
+                if !ty.ends_with('(') {
+                    ty.push(',');
+                }
+                ty.push_str(label);
+            }
+        }
+        ty.push(')');
+        ty.into()
+    }
+
+    pub fn separator(&self) -> [u8; 32] {
+        let mut buf = [0u8; 6 * 32];
+        buf[..32].copy_from_slice(&keccak256(self.encode_type().as_bytes()));
+        let mut used = 32;
+        for (_, value) in self.fields() {
+            if let Some(field) = value {
+                buf[used..used + 32].copy_from_slice(&encode_field_word(field));
+                used += 32;
+            }
+        }
+        keccak256(&buf[..used])
+    }
+}
+
 /// Computes `domainSeparator` for the fixed Hyperliquid EIP-712 domain (`0x169e950`).
 ///
 /// `chain_id_be` is the big-endian 256-bit `uint256 chainId` word.
 pub fn domain_separator(chain_id_be: [u8; 32]) -> [u8; 32] {
-    let type_hash = keccak256(EIP712_DOMAIN_TYPE.as_bytes());
-    let name_hash = keccak256(DOMAIN_NAME.as_bytes());
-    let version_hash = keccak256(DOMAIN_VERSION.as_bytes());
-    let contract_word = encode_field_word(Eip712FieldValue::Address(VERIFYING_CONTRACT));
+    domain_with_name(DOMAIN_NAME, chain_id_be)
+}
 
-    let mut buf = [0u8; 160];
-    buf[0..32].copy_from_slice(&type_hash);
-    buf[32..64].copy_from_slice(&name_hash);
-    buf[64..96].copy_from_slice(&version_hash);
-    buf[96..128].copy_from_slice(&chain_id_be);
-    buf[128..160].copy_from_slice(&contract_word);
-    keccak256(&buf)
+pub(crate) fn domain_with_name(name: &str, chain_id_be: [u8; 32]) -> [u8; 32] {
+    Eip712Domain {
+        name: Some(name),
+        version: Some(DOMAIN_VERSION),
+        chain_id_be: Some(chain_id_be),
+        verifying_contract: Some(VERIFYING_CONTRACT),
+        salt: None,
+    }
+    .separator()
 }
 
 /// Convenience helper computing [`domain_separator`] from a `u64` chain ID.
@@ -181,15 +247,21 @@ pub fn struct_hash(encode_type: &str, fields: &[Eip712FieldValue<'_>]) -> [u8; 3
     keccak256(&preimage)
 }
 
-/// Computes the final EIP-712 signing digest (`0x44e5db0`):
-/// `keccak256(0x19 || 0x01 || domain_separator || struct_hash)`.
+/// Computes `keccak256(0x19 || 0x01 || domain_separator || struct_hash)`.
+/// In the SendMultiSig wrapper (`0x3bcae80`), `0x44e5db0` concatenates
+/// the three slices. The wrapper then hashes the resulting 66 bytes.
 pub fn signing_digest(
     chain_id_be: [u8; 32],
     encode_type: &str,
     fields: &[Eip712FieldValue<'_>],
 ) -> [u8; 32] {
-    let domain = domain_separator(chain_id_be);
-    let st = struct_hash(encode_type, fields);
+    digest(
+        domain_separator(chain_id_be),
+        struct_hash(encode_type, fields),
+    )
+}
+
+pub(crate) fn digest(domain: [u8; 32], st: [u8; 32]) -> [u8; 32] {
     let mut preimage = [0u8; 66];
     preimage[0] = 0x19;
     preimage[1] = 0x01;
@@ -198,7 +270,7 @@ pub fn signing_digest(
     keccak256(&preimage)
 }
 
-/// One resolved user-signed action EIP-712 schema from `action-wire-signing-digest-115/actions.tsv`.
+/// One user-signed EIP-712 schema, with the address of its #115 digest wrapper.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct UserSignedSchema {
     pub action: &'static str,
@@ -207,8 +279,8 @@ pub struct UserSignedSchema {
     pub encode_type: &'static str,
 }
 
-/// All 38 resolved user-signed EIP-712 schemas (19 base actions × single-sig / multi-sig payload).
-pub const USER_SIGNED_SCHEMAS: [UserSignedSchema; 38] = [
+/// All 20 actions with both standalone and multisig payload wrappers.
+pub const USER_SIGNED_SCHEMAS: [UserSignedSchema; 40] = [
     UserSignedSchema { action: "CWithdraw", is_multisig_payload: true, wrapper_va: 0x442f740, encode_type: "HyperliquidTransaction:CWithdraw(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,uint64 wei,uint64 nonce)" },
     UserSignedSchema { action: "SendAsset", is_multisig_payload: true, wrapper_va: 0x4430f50, encode_type: "HyperliquidTransaction:SendAsset(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string destination,string sourceDex,string destinationDex,string token,string amount,string fromSubAccount,uint64 nonce)" },
     UserSignedSchema { action: "GovPropose", is_multisig_payload: true, wrapper_va: 0x442f3d0, encode_type: "HyperliquidTransaction:GovPropose(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string title,string description,string category,uint64 nonce)" },
@@ -247,14 +319,42 @@ pub const USER_SIGNED_SCHEMAS: [UserSignedSchema; 38] = [
     UserSignedSchema { action: "UserSetAbstraction", is_multisig_payload: false, wrapper_va: 0x4434690, encode_type: "HyperliquidTransaction:UserSetAbstraction(string hyperliquidChain,address user,string abstraction,uint64 nonce)" },
     UserSignedSchema { action: "SpotSend", is_multisig_payload: true, wrapper_va: 0x4435100, encode_type: "HyperliquidTransaction:SpotSend(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string destination,string token,string amount,uint64 time)" },
     UserSignedSchema { action: "ApproveBuilderFee", is_multisig_payload: false, wrapper_va: 0x44365a0, encode_type: "HyperliquidTransaction:ApproveBuilderFee(string hyperliquidChain,string maxFeeRate,address builder,uint64 nonce)" },
+    UserSignedSchema { action: "SendToEvmWithData", is_multisig_payload: false, wrapper_va: 0x4434d70, encode_type: "HyperliquidTransaction:SendToEvmWithData(string hyperliquidChain,string token,string amount,string sourceDex,string destinationRecipient,string addressEncoding,uint32 destinationChainId,uint64 gasLimit,bytes data,uint64 nonce)" },
+    UserSignedSchema { action: "SendToEvmWithData", is_multisig_payload: true, wrapper_va: 0x4433f90, encode_type: "HyperliquidTransaction:SendToEvmWithData(string hyperliquidChain,address payloadMultiSigUser,address outerSigner,string token,string amount,string sourceDex,string destinationRecipient,string addressEncoding,uint32 destinationChainId,uint64 gasLimit,bytes data,uint64 nonce)" },
 ];
 
-/// Looks up one of the 38 resolved user-signed schemas by action name and multisig payload mode.
+/// Separate outer envelope at 0x3bcae80. Its input is the already computed action hash.
+pub const SEND_MULTI_SIG: UserSignedSchema = UserSignedSchema {
+    action: "SendMultiSig",
+    is_multisig_payload: false,
+    wrapper_va: 0x3bcae80,
+    encode_type: "HyperliquidTransaction:SendMultiSig(string hyperliquidChain,bytes32 multiSigActionHash,uint64 nonce)",
+};
+
+pub fn send_multi_sig_digest(
+    chain_id_be: [u8; 32],
+    chain: ChainSelector,
+    action_hash: [u8; 32],
+    nonce: u64,
+) -> [u8; 32] {
+    signing_digest(
+        chain_id_be,
+        SEND_MULTI_SIG.encode_type,
+        &[
+            Eip712FieldValue::String(chain.label()),
+            Eip712FieldValue::Bytes32(action_hash),
+            Eip712FieldValue::Uint64(nonce),
+        ],
+    )
+}
+
+/// Looks up a user-signed schema by action name and multisig payload mode.
 pub fn find_user_signed_schema(
     action: &str,
     is_multisig_payload: bool,
 ) -> Option<&'static UserSignedSchema> {
     USER_SIGNED_SCHEMAS
         .iter()
+        .chain(std::iter::once(&SEND_MULTI_SIG))
         .find(|s| s.action == action && s.is_multisig_payload == is_multisig_payload)
 }

@@ -1,0 +1,69 @@
+   Compiling action-dispatch v0.1.0 (src/action-dispatch)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8m 12s
+     Running unittests src/lib.rs (work/re010-dispatch/local-build/debug/deps/action_dispatch-c3fd04f013ceba16)
+
+running 1 test
+test rewards::scale::tests::entry_zero_bypasses_metadata_and_value_zero_uses_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/claim_settlement.rs (work/re010-dispatch/local-build/debug/deps/claim_settlement-036f410daae39313)
+
+running 4 tests
+test entry_price_fallback_differs_from_account_valuation ... ok
+test writer_completes_before_ledger_and_skips_small_rows ... ok
+test ordinary_cap_is_after_the_strict_wide_quotient_guard ... ok
+test credit_saturates_total_and_counter_and_preserves_entry_on_overflow ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handler_admission.rs (work/re010-dispatch/local-build/debug/deps/handler_admission-975df1c079604470)
+
+running 18 tests
+test canonical_market_round_trip ... ok
+test effective_user_checks_and_original_user_effects ... ok
+test frozen_then_approval_then_class_and_first_assignment ... ok
+test both_approval_forms_reach_one_writer_and_zero_bypasses_summary ... ok
+test overrides_stop_after_two_hops_even_on_cycles ... ok
+test local_guards_at_exact_thresholds ... ok
+test names_and_referrals_share_state_across_actions ... ok
+test deployment_subtable_and_class_conflict ... ok
+test probe_checks_candidates_before_empty_and_rejects_corruption ... ok
+test percentage_fallback_integrality_and_signed_bounds ... ok
+test every_selector_and_classifier_table_entry ... ok
+test reward_writer_credits_original_once ... ok
+test send_asset_lookup_and_error_order ... ok
+test validator_status_is_keyed_by_original_in_the_central_switch ... ok
+test special_address_iterator_and_half_open_endpoints ... ok
+test vector_layouts_and_nested_reduction ... ok
+test typed_classifier_agrees_with_nested_and_row_predicates ... ok
+test address_hash_matches_all_recorded_hash20_vectors ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/re010-dispatch/local-build/debug/deps/integration-3554c5a734e888c7)
+
+running 5 tests
+test handler_micro_crates_compose_under_action_dispatch ... ok
+test prior_key_wrapper_enforces_override_alias_btree_and_dual_checks ... ok
+test route_action_honors_flag_50_gate_and_timer_sentinel ... ok
+test timed_router_guards_and_action_tag_classifier_match_node115 ... ok
+test router_table_matches_0x2bda7c0_92_arms_and_flag_50_mask ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selector_limits.rs (work/re010-dispatch/local-build/debug/deps/selector_limits-6cee75b8a47dccfb)
+
+running 3 tests
+test transfer_checks_all_utf8_byte_lengths_in_address_order ... ok
+test valid_transfer_propagates_the_resolver_error_without_reordering_names ... ok
+test batch_limit_keeps_the_input_header_and_checks_before_collecting ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests action_dispatch
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

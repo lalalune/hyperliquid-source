@@ -9,7 +9,7 @@ use action_wire::{
     },
     rmp_signable::{
         check_user_outcome_entry, connection_id, connection_id_preimage, fold_action_result,
-        ActionEnvelopeFold, DelayedActionRecord, UserOutcomeEntryReject,
+        ActionEnvelopeFold, Broadcaster, DelayedActionId, DelayedActionRecord, UserOutcomeEntryReject,
         ACTION_DELAYER_FIELD_COUNT, ENVELOPE_ERR_BYTE, ENVELOPE_OK_BYTE,
         USER_OUTCOME_BLOCKED_SUBCODE, USER_OUTCOME_BLOCKED_TAG, USER_OUTCOME_DISABLED_TAG,
         USER_OUTCOME_UNKNOWN_USER_TAG,
@@ -53,7 +53,7 @@ fn all_92_action_variants_and_vote_global_niche_rule_match_crosswalk() {
 
 #[test]
 fn eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive() {
-    assert_eq!(USER_SIGNED_SCHEMAS.len(), 38);
+    assert_eq!(USER_SIGNED_SCHEMAS.len(), 40);
     assert_eq!(ChainSelector::Mainnet.label(), "Mainnet");
     assert_eq!(VoteChoice::Abstain.label(), "abstain");
     assert_eq!(ProposalCategory::Constitutional.label(), "constitutional");
@@ -237,11 +237,17 @@ fn vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115() {
     // ActionDelayer schema field count & record representation.
     assert_eq!(ACTION_DELAYER_FIELD_COUNT, 6);
     let rec = DelayedActionRecord {
-        id: 1,
-        action_index: 14,
+        user: [1; 20],
+        action: b"\x81\xa4type\xa4noop",
+        id: DelayedActionId {
+            height: 1,
+            tx_index: 14,
+        },
         is_frontend: true,
         expires_after: Some(1_700_000_000_000),
-        delay_scale: 1,
+        broadcaster: Broadcaster::Evm([2; 32]),
     };
-    assert_eq!(rec.action_index, 14);
+    let data = action_wire::user::DataMode::Binary;
+    let wire = rec.encode(ContainerMode::Map, data).unwrap();
+    assert_eq!(DelayedActionRecord::decode(&wire, data), Some(rec));
 }

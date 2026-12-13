@@ -35,6 +35,7 @@ pub mod commit;
 pub mod heartbeat;
 pub mod proposer;
 pub mod round_progression;
+pub mod signing;
 pub mod tc_verify;
 pub mod timeout_flow;
 pub mod voting;

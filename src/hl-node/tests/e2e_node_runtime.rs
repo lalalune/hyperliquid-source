@@ -883,7 +883,7 @@ fn e2e_phase5_full_closure_runtime_integration() {
     };
     assert_eq!(NodeEngine::classify_action(&order_mixed), Some(false));
 
-    // Prior-key wrapper: rejects prior key with 0x120, bypasses via override_key
+    // An override skips alias lookup. The original and effective keys still face the prior-key check.
     let orig = [0x33; 20];
     let override_k = [0x44; 20];
     let mut prior_keys = BTreeSet::new();
@@ -907,17 +907,36 @@ fn e2e_phase5_full_closure_runtime_integration() {
             code: PRIOR_KEY_REJECT_CODE,
         }
     );
-    let bypassed = NodeEngine::admit_prior_key_action(
+    for blocked in [orig, override_k] {
+        let overridden = NodeEngine::admit_prior_key_action(
+            orig,
+            Some(override_k),
+            &[],
+            &BTreeSet::from([blocked]),
+            |_| panic!("first check reached for blocked user"),
+            |_| panic!("second check reached for blocked user"),
+            |_| panic!("handler reached for blocked user"),
+        );
+        assert_eq!(overridden, rejected);
+    }
+    let unused_alias = [0x55; 20];
+    let admitted = NodeEngine::admit_prior_key_action(
         orig,
         Some(override_k),
-        &[],
-        &prior_keys,
-        |_| ok_slot,
-        |_| ok_slot,
+        &[(orig, unused_alias)],
+        &BTreeSet::from([unused_alias]),
+        |key| {
+            assert_eq!(key, override_k);
+            ok_slot
+        },
+        |key| {
+            assert_eq!(key, override_k);
+            ok_slot
+        },
         |k| k,
     );
     assert_eq!(
-        bypassed,
+        admitted,
         PriorKeyWrapperOutcome::Dispatched {
             effective_key: override_k,
             output: orig,

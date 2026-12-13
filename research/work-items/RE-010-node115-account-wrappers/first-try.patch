@@ -1,0 +1,219 @@
+--- main.rs
++++ main.rs
+@@ -142,3 +142,2 @@
+     PriorKey = 0x120,
+-    Overflow(u64) = 0x154,
+     Other([u128; 6]) = 417,
+@@ -167,3 +166,3 @@
+ 
+-pub struct Act(pub [u32; 22]);
++pub struct Act(pub [u64; 4]);
+ 
+@@ -294,3 +293,3 @@
+         user,
+-        match to_keys(select::<false>()) {
++        match select::<false>() {
+             Ok(set) => set,
+@@ -306,3 +305,3 @@
+         user,
+-        match to_keys(select::<false>()) {
++        match select::<false>() {
+             Ok(set) => set,
+@@ -318,3 +317,3 @@
+         user,
+-        match to_keys(select::<true>()) {
++        match select::<true>() {
+             Ok(set) => set,
+@@ -369,164 +368,2 @@
+ }
+-#[inline(always)]
+-fn to_keys<E>(input: Result<AuxSet, E>) -> Result<AuxSet, ActionError>
+-where
+-    ActionError: From<E>,
+-{
+-    Ok(input?)
+-}
+-
+-#[inline(never)]
+-pub fn e2b_nop(ex: &mut Exchange, user: &User) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    ActionResultWrap::OkUnit
+-}
+-#[inline(never)]
+-pub fn e2b_value(ex: &mut Exchange, user: &User, act: &Act) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    sink_value(act, *user, ex)
+-}
+-#[inline(never)]
+-pub fn e2b_borrow(ex: &mut Exchange, user: &User, act: &Act) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    sink_ref(act, user, ex)
+-}
+-#[inline(never)]
+-fn ack(ex: &mut Exchange, mut user: User, act: &Act) -> Result<(), ActionError> {
+-    black_box((ex, &mut user, act));
+-    black_box(Ok(()))
+-}
+-#[inline(never)]
+-fn validator(ex: &mut Exchange, user: &User, act: &Act) -> Result<(), ActionError> {
+-    black_box((ex, user, act));
+-    black_box(Ok(()))
+-}
+-#[inline(never)]
+-pub fn e2b_ack(ex: &mut Exchange, user: &User, act: &Act) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    match ack(ex, *user, act) {
+-        Ok(()) => ActionResultWrap::OkUnit,
+-        Err(e) => ActionResultWrap::Err(e),
+-    }
+-}
+-#[inline(never)]
+-pub fn e2b_validator(ex: &mut Exchange, user: &User, act: &Act) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    match validator(ex, user, act) {
+-        Ok(()) => ActionResultWrap::OkUnit,
+-        Err(e) => ActionResultWrap::Err(e),
+-    }
+-}
+-#[inline(never)]
+-fn vault(ex: &mut Exchange, user: &User, mut payload: [u8; 22]) -> Result<(), ActionError> {
+-    black_box((ex, user, &mut payload));
+-    black_box(Ok(()))
+-}
+-#[inline(never)]
+-pub fn e2b_vault(ex: &mut Exchange, user: &User, act: &[u8; 22]) -> ActionResultWrap {
+-    admit!(
+-        ex,
+-        user,
+-        match to_keys(select::<false>()) {
+-            Ok(k) => k,
+-            Err(e) => return ActionResultWrap::Err(e),
+-        }
+-    );
+-    match vault(ex, user, *act) {
+-        Ok(()) => ActionResultWrap::OkUnit,
+-        Err(e) => ActionResultWrap::Err(e),
+-    }
+-}
+-#[inline(never)]
+-fn outcome_deploy(act: &[u64; 29], mut user: User, ex: &mut Exchange) -> ActionResultWrap {
+-    black_box((act, &mut user, ex));
+-    black_box(ActionResultWrap::OkUnit)
+-}
+-#[inline(never)]
+-pub fn e2b_deploy(ex: &mut Exchange, user: &User, act: &[u64; 29]) -> ActionResultWrap {
+-    admit!(
+-        ex,
+-        user,
+-        match to_keys(select::<true>()) {
+-            Ok(k) => k,
+-            Err(e) => return ActionResultWrap::Err(e),
+-        }
+-    );
+-    outcome_deploy(act, *user, ex)
+-}
+-
+-#[inline(never)]
+-fn reserve(ex: &mut Exchange, u: &User, fee: u64, rest: &[u8; 21]) -> Result<(), ActionError> {
+-    black_box((ex, u, fee, rest));
+-    black_box(Ok(()))
+-}
+-#[inline(never)]
+-pub fn e2b_reserve(ex: &mut Exchange, user: &User, act: &(u64, [u8; 21])) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    let u = *user;
+-    if let Err(e) = checked(act.0) {
+-        return ActionResultWrap::Err(e);
+-    }
+-    if let Err(e) = reserve(ex, &u, act.0, &act.1) {
+-        return ActionResultWrap::Err(e);
+-    }
+-    ActionResultWrap::OkUnit
+-}
+-
+-#[inline(always)]
+-fn checked(input: u64) -> Result<u64, ActionError> {
+-    if input < LIMIT {
+-        Ok(input)
+-    } else {
+-        Err(ActionError::Overflow(input))
+-    }
+-}
+-const LIMIT: u64 = 0xccccccccccccccc;
+-#[repr(C)]
+-pub struct Delegation {
+-    prefix: [u64; 4],
+-    amount: u64,
+-    pad: [u8; 8],
+-    dest: User,
+-    flag: u8,
+-    remove: u8,
+-}
+-#[inline(never)]
+-fn withdraw(ex: &mut Exchange, user: &User, amount: u64) -> Result<(), ActionError> {
+-    black_box((ex, user, amount));
+-    black_box(Ok(()))
+-}
+-#[inline(never)]
+-fn delegate(
+-    ex: &mut Exchange,
+-    user: &User,
+-    dest: &User,
+-    amount: u64,
+-    remove: u8,
+-) -> Result<(), ActionError> {
+-    black_box((ex, user, dest, amount, remove));
+-    black_box(Ok(()))
+-}
+-#[inline(never)]
+-pub fn e2b_withdraw(ex: &mut Exchange, user: &User, amount: u64) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    if let Err(e) = checked(amount) {
+-        return ActionResultWrap::Err(e);
+-    }
+-    if let Err(e) = withdraw(ex, user, amount) {
+-        return ActionResultWrap::Err(e);
+-    }
+-    ActionResultWrap::OkUnit
+-}
+-#[inline(never)]
+-pub fn e2b_delegate(ex: &mut Exchange, user: &User, act: &Delegation) -> ActionResultWrap {
+-    admit!(ex, user, AuxSet::new());
+-    let dest = act.dest;
+-    if let Err(e) = checked(act.amount) {
+-        return ActionResultWrap::Err(e);
+-    }
+-    if let Err(e) = delegate(ex, user, &dest, act.amount, act.remove) {
+-        return ActionResultWrap::Err(e);
+-    }
+-    ActionResultWrap::OkUnit
+-}
+ fn main() {
+@@ -541,3 +378,3 @@
+     let u = User([1; 20]);
+-    let act = Act([7; 22]);
++    let act = Act([7; 4]);
+     use_into_iter_other(AuxSet::new());
+@@ -555,22 +392,2 @@
+ 
+-    black_box(e2b_nop(&mut ex, &u));
+-    black_box(e2b_deploy as *const ());
+-    black_box(e2b_deploy(&mut ex, &u, &black_box([1; 29])));
+-    black_box(e2b_vault(&mut ex, &u, &black_box([1; 22])));
+-    black_box(e2b_value(&mut ex, &u, &act));
+-    black_box(e2b_borrow(&mut ex, &u, &act));
+-    black_box(e2b_validator as *const ());
+-    black_box(e2b_validator(&mut ex, &u, black_box(&act)));
+-    black_box(e2b_ack(&mut ex, &u, &act));
+-    black_box(e2b_withdraw(&mut ex, &u, black_box(7)));
+-    let del = black_box(Delegation {
+-        prefix: [0; 4],
+-        amount: 0,
+-        pad: [0; 8],
+-        dest: u,
+-        flag: 0,
+-        remove: 0,
+-    });
+-    black_box(e2b_delegate(&mut ex, &u, &del));
+-    black_box(e2b_reserve(&mut ex, &u, &black_box((1, [0; 21]))));
+     black_box(e2b_claim(&mut ex, &u));

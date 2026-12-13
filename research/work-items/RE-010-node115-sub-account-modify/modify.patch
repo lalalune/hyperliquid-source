@@ -1,0 +1,23 @@
+--- a/main.rs
++++ b/main.rs
+@@ -673,8 +673,10 @@
+ pub fn e2b_sub(ex: &mut Exchange, user: &User, act: &Sub) -> ActionResultWrap {
+     admit!(ex, user, AuxSet::new());
+     let sender = *user;
++    let state = &mut ex.ahead[0x3c58 - 0xdd0];
++    let child = act.owner.as_slice();
+     match boundary::sub(
+-        &mut ex.ahead[0x3c58 - 0xdd0],
++        state,
+         &sender.0,
+         Sub {
+             name: match &act.name {
+@@ -685,7 +687,7 @@
+                 }),
+                 None => None,
+             },
+-            owner: act.owner,
++            owner: child.try_into().unwrap(),
+         },
+     ) {
+         Ok(()) => ActionResultWrap::OkUnit,

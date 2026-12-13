@@ -17,6 +17,13 @@ pub struct Row {
     pub divisor: NonZeroU32,
 }
 impl Row {
+    /// Value after a returning size diagnostic at 0x44837e5 / 0x4483821.
+    /// Only i64::MIN can take this path. Twice the magnitude becomes
+    /// u64::MAX, so the residual budget either underflows or is zero.
+    pub fn settled_cost(&self) -> u64 {
+        cost(self, self.quantity).unwrap_or_else(|_| self.sides[1] / u64::from(self.divisor.get()))
+    }
+
     /// Decodes only consumed fields in a 72-byte row. Zero divisor is outside
     /// the defined arithmetic domain; returning None is local input validation.
     pub fn decode(bytes: &[u8; 72]) -> Option<(u64, Self)> {
@@ -188,6 +195,21 @@ mod tests {
         ));
     }
     #[test]
+    fn returning_size_diagnostic_uses_the_nonpositive_base() {
+        for budget in [1, u64::MAX - 1, u64::MAX] {
+            let r = Row {
+                multiplier: 0,
+                sides: [u64::MAX, 35],
+                budgets: [budget, 0],
+                quantity: i64::MIN,
+                divisor: NonZeroU32::new(3).unwrap(),
+            };
+            assert_eq!(cost(&r, r.quantity), Err(()));
+            assert_eq!(r.settled_cost(), 11);
+        }
+    }
+
+    #[test]
     fn widened_formula_oracle() {
         let mut seed = 0x12345678u64;
         for n in 0..32768 {
@@ -221,6 +243,10 @@ mod tests {
             } else {
                 base
             };
+            assert_eq!(
+                Row { quantity: q, ..r }.settled_cost(),
+                result as u64 / u64::from(r.divisor.get())
+            );
             assert_eq!(
                 cost(&r, q),
                 Ok((result / i128::from(r.divisor.get())) as u64)
