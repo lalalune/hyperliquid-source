@@ -61,7 +61,10 @@ Notes on fidelity:
     the count or when a group entry is missing. Fields are read at
     native width: the count is the signed dword at +0x10 (a raw
     0xffffffff is -1, bits above the dword never participate) and
-    begin/end are qwords compared modulo 2**64.
+    begin/end are qwords compared modulo 2**64. Count, begin/end and
+    the flag byte are exact ints: bool and int subclasses (whose
+    ``__and__`` could alias the native-width mask to a different
+    field value) are refused, as in the sibling exactness models.
 """
 
 
@@ -73,14 +76,14 @@ class PipelineTrimError(Exception):
 
 
 def _s32(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise PipelineTrimError("value is not an integer: %r" % (value,))
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _u64(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise PipelineTrimError("value is not an integer: %r" % (value,))
     return value & MASK64
 
@@ -127,7 +130,7 @@ def pipeline_prologue(count, groups, flag, steps=None):
     ("tail 0x5f880b0",). final is "tail-direct" when the flag byte
     is nonzero and "via-0x5f6d700" otherwise.
     """
-    if not isinstance(flag, int) or isinstance(flag, bool):
+    if type(flag) is not int:
         raise PipelineTrimError("flag is not an integer: %r" % (flag,))
     seq = steps if steps is not None else []
     seq.append(("0x5f6b660",))
