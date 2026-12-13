@@ -81,12 +81,14 @@ def _fin(x):
 
 
 def _read64(data, off):
+    data = _bytes_like(data, "read buffer")
     if type(off) is not int or off < 0 or off + 8 > len(data):
         raise ValueError("qword read out of range")
     return int.from_bytes(data[off:off + 8], "little")
 
 
 def _read32(data, off):
+    data = _bytes_like(data, "read buffer")
     if type(off) is not int or off < 0 or off + 4 > len(data):
         raise ValueError("dword read out of range")
     return int.from_bytes(data[off:off + 4], "little")
@@ -338,9 +340,10 @@ class HashLinkListRep(object):
             raise ValueError("bucket count must be nonzero")
         self.convert_threshold = max(
             _exact(convert_threshold, "convert threshold"), 3)
-        if type(log_threshold) is not int:
-            raise ValueError("log threshold must be an exact integer")
-        self.log_threshold = log_threshold
+        # Signed qword: wide spellings wrap at 64 bits.
+        wrapped = _exact(log_threshold, "log threshold")
+        self.log_threshold = (wrapped - (1 << 64)
+                              if wrapped >= (1 << 63) else wrapped)
         self.transform_nodes = list(transform_nodes)
         if terminal is not None:
             # The chain ends in its terminal transform; appending it
@@ -348,16 +351,25 @@ class HashLinkListRep(object):
             # level arithmetic for the pair it receives.
             self.transform_nodes.append(terminal)
         self.log_sink = log_sink
-        self.buckets = [None] * bucket_count
+        self.buckets = [None] * self.bucket_count
 
     def _bucket_index(self, key):
         """Hash the transformed key, bucket = (count * hash) >> 64."""
         transformed, tlen = run_transform_chain(self.transform_nodes, key)
         transformed = _bytes_like(transformed, "transformed key")
-        if type(tlen) is not int:
-            raise ValueError("transformed length must be exact")
+        # tlen is the signed remaining length after canonical
+        # hops strip 8 each, so short keys legitimately arrive
+        # negative and transformed[:tlen] (empty past the start)
+        # is the hashed prefix; only an over-long length, which
+        # would silently cap at the buffer end, refuses.
+        if type(tlen) is not int or tlen > len(transformed):
+            raise ValueError("transformed length out of range")
+        # Stored bucket count is re-read exactly on every use.
+        bucket_count = _exact(self.bucket_count, "bucket count")
+        if bucket_count == 0:
+            raise ValueError("bucket count must be nonzero")
         h = hash64(transformed[:tlen])
-        return ((self.bucket_count * h) >> 64) & MASK, transformed[:tlen]
+        return ((bucket_count * h) >> 64) & MASK, transformed[:tlen]
 
     def insert(self, record):
         """Transcription of the host 0x605f700 for one record.
@@ -386,12 +398,19 @@ class HashLinkListRep(object):
             head.insert(record)
             return ("sub-index-insert", bucket)
         # Plain chain head: a CountNode. Threshold checks run on the
-        # pre-insert count, then the count increments.
-        if self.log_threshold > 0 and head.count == self.log_threshold:
+        # pre-insert count, then the count increments. Stored
+        # count/thresholds are re-read exactly before comparing.
+        head_count = _exact(head.count, "chain count")
+        convert_threshold = _exact(self.convert_threshold,
+                                   "convert threshold")
+        log_wrapped = _exact(self.log_threshold, "log threshold")
+        log_threshold = (log_wrapped - (1 << 64)
+                         if log_wrapped >= (1 << 63) else log_wrapped)
+        if log_threshold > 0 and head_count == log_threshold:
             if self.log_sink is not None:
                 self.log_sink(bucket, head.count,
                               hex_encode(key, uppercase=True))
-        if head.count == self.convert_threshold:
+        if head_count == convert_threshold:
             index = IndexNode(head.count + 1)
             node = head.next
             while node is not None:

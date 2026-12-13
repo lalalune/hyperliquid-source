@@ -363,3 +363,22 @@ def test_native_width_exactness():
             raise AssertionError("accepted non-exact spelling")
     assert hex_encode(b"\xab", uppercase=0x100) == b"\xab"
     assert encode_varint32((1 << 32) + 1) == encode_varint32(1)
+    # Transform length range, stored-field re-reads, signed wrap.
+    for bad_len in (99,):
+        rep = HashLinkListRep(
+            4, terminal=lambda pair, n=bad_len: (b"abc", n))
+        try:
+            rep.insert(Record(b"abc"))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad transformed length accepted")
+    rep = HashLinkListRep(4, terminal=identity_transform)
+    rep.bucket_count = True
+    try:
+        rep.insert(Record(b"abc"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool stored bucket_count accepted")
+    assert HashLinkListRep(4, log_threshold=1 << 100).log_threshold == 0
