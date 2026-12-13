@@ -29,12 +29,18 @@ FIRST_BUFFER_OFFSET = 0x80
 CONDITION_VARIABLE_OFFSET = 0xC0
 
 
+def _byte(name, value):
+    """Read the +0x50 flag at native byte width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s must be a byte value" % name)
+    return value & 0xFF
+
+
 class Record:
     """One record as the routine sees it. ``name`` is a test label."""
 
     def __init__(self, name, flag=0, buffer_80=None, buffer_70=None):
-        if not isinstance(flag, int) or not 0 <= flag <= 255:
-            raise ValueError("flag must be a byte value 0..255")
+        flag = _byte("flag", flag)
         for token in (buffer_80, buffer_70):
             if token is not None and not isinstance(token, str):
                 raise TypeError("buffer token must be a string or None")

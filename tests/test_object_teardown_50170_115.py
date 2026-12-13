@@ -85,3 +85,14 @@ def test_short_form_strings_and_null_chains_free_nothing():
         ("call", "arg"),
         ("delete", 0x1000, 0x60),
     ]
+
+
+def test_capacity_read_at_qword_width():
+    obj = empty_obj()
+    obj["str_228"] = heap(0x1000, (1 << 64) + 7)
+    obj["str_208"] = String(None, True, False)  # short: unread
+    obj["str_c8"] = heap(0x3000, -1)
+    assert object_teardown(obj) == [
+        ("delete", 0x1000, 8),
+        ("delete", 0x3000, 0),
+    ]

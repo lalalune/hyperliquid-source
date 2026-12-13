@@ -174,6 +174,11 @@ def apply_placements(merged, evidence):
                               ('serde-json-callers', 36, 16327), ('serde-json-zmij', 8, 3602),
                               ('sysinfo-threadpool', 1, 27481), ('tokio-harness', 1, 5289),
                               ('indexmap-insert-cleanup', 6, 7362), ('indexmap-insert-twins', 5, 5348),
+                              ('indexmap-unique-payload', 4, 4432),
+                              ('indexmap-unique-return', 3, 2865),
+                              ('indexmap-vector-alias', 3, 3112),
+                              ('indexmap-recursive', 5, 1310),
+                              ('indexmap-sibling', 2, 2052),
                               ('btree-strides', 3, 92873),
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
@@ -296,7 +301,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                         'indexmap-stride', 'indexmap-parent', 'indexmap-secondary',
                         'indexmap-version', 'indexmap-key', 'indexmap-nested', 'indexmap-wave4', 'indexmap-swap',
                         'indexmap-unique', 'indexmap-insert', 'indexmap-insert-cleanup',
-                        'indexmap-insert-twins')
+                        'indexmap-insert-twins', 'indexmap-unique-payload', 'indexmap-unique-return',
+                        'indexmap-vector-alias', 'indexmap-recursive', 'indexmap-sibling')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -328,6 +334,21 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-insert-cleanup':
             kind = 'Rust IndexMap 2.10.0 insertion cleanup'
             basis = 'Outside rehash and cleanup calls distinguish the stack and pointer transfers.'
+        if name == 'indexmap-unique-payload':
+            kind = 'Rust IndexMap unique payloads'
+            basis = 'Disjoint resize calls and payload cleanup sites fix both slot pairs and destructors.'
+        if name == 'indexmap-unique-return':
+            kind = 'Rust IndexMap return layouts'
+            basis = 'Separate consumer transfers and compiler result layouts determine the resize pair.'
+        if name == 'indexmap-vector-alias':
+            kind = 'Rust IndexMap vector aliases'
+            basis = 'Disjoint vector calls and two independent alias groups constrain resize and cleanup.'
+        if name == 'indexmap-recursive':
+            kind = 'Rust IndexMap recursive drops'
+            basis = 'Separate recursive caller chains distinguish nested cleanup targets.'
+        if name == 'indexmap-sibling':
+            kind = 'Rust IndexMap insertion siblings'
+            basis = 'Two disjoint caller groups independently predict the grow and rehash pair.'
         if name == 'indexmap-insert-twins':
             kind = 'Rust IndexMap 2.10.0 insertion layouts'
             basis = 'Disjoint common landmarks and consumer strides constrain the cleanup twins.'
@@ -412,6 +433,21 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'indexmap-insert-cleanup':
         assert sha(raw) == 'c2cf35266705a0ffe4428991fd524cbb46d72a0eed03842ff3bb98af811555e5'
         assert sha(code) == '3766851838a0b58a5412485f4d3ce8fae5a30ac522ba8ac662cc4159d3f966a7'
+    elif name == 'indexmap-unique-payload':
+        assert sha(raw) == 'd17b1a670af2d8382b59b0bc76a906dfc337f303800598ba603489075eeb9ca3'
+        assert sha(code) == '00ca91066e86e0b71c71901145e423bd9c5f2e3b4eeaebee45b22ab39d89842e'
+    elif name == 'indexmap-unique-return':
+        assert sha(raw) == '2fa8b0b0d662e328753e0cea078620bf0fccb7d98ab4988e623908b850200c9f'
+        assert sha(code) == '481285257a32723b169687969d60ace2417a8911eb1b81391ac65f918ff7c824'
+    elif name == 'indexmap-vector-alias':
+        assert sha(raw) == '8280e5b4ce239acfcd0aaf0d4c7d0c5735da23b571065d1a6e2bd19e926bcfde'
+        assert sha(code) == '0ba5de161af2a51dae27240cda11c20871a895927cd6a9d7c6fa24b16178a01c'
+    elif name == 'indexmap-recursive':
+        assert sha(raw) == '49f217d7e7c608f1e5268313dc7574ac06f407d75338a9af8b49822a65d2de41'
+        assert sha(code) == '0cb35be4f53a010050ab34c88ffde11a65524f28523a07c15fe89237e22b9e33'
+    elif name == 'indexmap-sibling':
+        assert sha(raw) == 'bdbc65c8c41c4fa5062b5275f502ea879f62190158674dc65ec6a09c7ed1e216'
+        assert sha(code) == '8eaa737a27783a75f7919fc218557a7be76c5e44eb3ebbc2c00cb82f0ebf6b27'
     elif name == 'indexmap-insert-twins':
         assert sha(raw) == '635d045bf890c3eab4e81450783f578c56991ef05c35c3b22949b171d050cb97'
         assert sha(code) == 'a9c3ba4e764cd6e912b5369a3cb4579742001ffda9a0e810ee3827b6313f3a0b'
