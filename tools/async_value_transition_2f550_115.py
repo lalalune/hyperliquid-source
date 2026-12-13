@@ -101,7 +101,10 @@ def _helper_arm(env, helper, arg, events):
         events.append("state := 3")
         return ("returned", 1)
     if (env.tag & 0xFF) == 3:
-        env.arc_count -= 1
+        # The counter cell behind +0x20 is a qword: decrement
+        # wraps mod 2**64, and only a wrapped-to-zero releases.
+        env.arc_count = ((env.arc_count & ((1 << 64) - 1)) - 1) \
+            & ((1 << 64) - 1)
         events.append("arc counter at +0x20 decremented to %d"
                       % env.arc_count)
         if env.arc_count == 0:

@@ -236,6 +236,20 @@ def main():
         raised = True
     check("state 0x104 reads as unmodelled state 4", raised)
 
+    # Arc counter is a qword: 2**64 + 1 reads as 1 and
+    # decrements to zero, so the destructor runs.
+    env = Env(value=2.5, arc_count=(1 << 64) + 1, flag=1, tag=3,
+              state=3)
+    outcome, events = run(env, helper_false)
+    check("arc counter qword width",
+          outcome == ("returned", 0)
+          and env.arc_count == 0
+          and any("destructor" in e for e in events))
+    env = Env(value=2.5, arc_count=0, flag=1, tag=3, state=3)
+    outcome, events = run(env, helper_false)
+    check("arc counter decrement wraps",
+          env.arc_count == (1 << 64) - 1)
+
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))
 
