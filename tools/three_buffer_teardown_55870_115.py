@@ -44,8 +44,9 @@ def teardown(buf_a, buf_b, buf_c, ref48):
         buffers.append((name, begin, end))
     frees = [("sized_delete", name, begin, (end - begin) & MASK64)
              for name, begin, end in buffers]
-    if type(ref48) is int:
-        ref48 &= MASK64
-    if ref48 is not None and ref48 != 0:
+    if ref48 is not None:
+        ref48 = _pointer("ref48", ref48)
+    if ref48:
+
         frees.append(("release", ref48))
     return frees
