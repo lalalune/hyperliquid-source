@@ -53,14 +53,11 @@ def test_size_is_end_minus_begin_not_capacity():
 
 def test_invalid_buffers_rejected():
     bad = [
-        ((200, 100), (None, 0), (None, 0), None),   # end below begin
         ((True, 10), (None, 0), (None, 0), None),   # bool begin
         ((100, True), (None, 0), (None, 0), None),  # bool end
         ((100.5, 200), (None, 0), (None, 0), None),  # fractional
-        ((-8, 100), (None, 0), (None, 0), None),    # negative
-        ((100, 1 << 64), (None, 0), (None, 0), None),  # wider than qword
         # A valid A must not mask an invalid later buffer.
-        ((100, 140), (300, 200), (None, 0), "r"),
+        ((100, 140), (300, True), (None, 0), "r"),
     ]
     for args in bad:
         try:
@@ -84,4 +81,18 @@ def test_pointer_width_and_null_distinct_from_empty():
         ("sized_delete", "A", 1, maximum - 1),
         ("sized_delete", "C", maximum, 0),
         ("release", maximum),
+    ]
+
+
+def test_pointers_read_at_qword_width():
+    # Wide/negative pointers read as low qwords and the size
+    # subtraction wraps; a begin reading as null skips its end.
+    assert teardown(((1 << 64) + 100, (1 << 64) + 140),
+                    (200, 100), (1 << 64, True), (1 << 64) + 7) == [
+        ("sized_delete", "A", 100, 40),
+        ("sized_delete", "B", 200, (1 << 64) - 100),
+        ("release", 7),
+    ]
+    assert teardown((-8, 100), (None, 0), (None, 0), 1 << 64) == [
+        ("sized_delete", "A", (1 << 64) - 8, 108),
     ]
