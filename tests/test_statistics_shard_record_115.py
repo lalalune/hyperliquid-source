@@ -255,6 +255,30 @@ def test_exactness_hardening():
           m.cpuid_logical_count(0, "unread") == -1)
     check("negative hist id leaves seed unadvanced",
           seed.pointer() == m.ThreadSeed(b"\x33" * 8).pointer())
+    # A bool stored counter/record refuses before the seed moves
+    # on the negative-cpu arm; mutated exponent refuses too.
+    for corrupt in ("ticker", "record", "exponent"):
+        stats2 = m.StatisticsImpl(level=3, exponent=3)
+        seed2 = m.ThreadSeed(b"\x33" * 8)
+        before = seed2.pointer()
+        if corrupt == "ticker":
+            for shard in stats2.shards:
+                shard.tickers[5] = True
+            call = lambda: stats2.record_ticker(5, 1, -1, seed2)
+        elif corrupt == "record":
+            for shard in stats2.shards:
+                shard.records[3].count = True
+            call = lambda: stats2.record_histogram(3, 1, -1, seed2)
+        else:
+            stats2.exponent = True
+            call = lambda: stats2.record_ticker(5, 1, -1, seed2)
+        try:
+            call()
+        except ValueError:
+            check("stored %s refuses, seed unadvanced" % corrupt,
+                  seed2.pointer() == before)
+        else:
+            check("stored %s refuses, seed unadvanced" % corrupt, False)
 
 
 def main():

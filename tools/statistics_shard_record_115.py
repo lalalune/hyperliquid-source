@@ -328,6 +328,9 @@ class StatisticsImpl:
         self.slot_d8 = self.CANONICAL_D8
 
     def _validate_store(self):
+        if type(self.exponent) is not int \
+                or not 0 <= self.exponent <= 10:
+            raise ValueError("exponent must be an exact count 0..10")
         if type(self.shards) is not list \
                 or len(self.shards) != (1 << self.exponent):
             raise ValueError("shard store does not match exponent")
@@ -338,6 +341,14 @@ class StatisticsImpl:
                     or type(shard.records) is not list \
                     or len(shard.records) != RECORD_COUNT:
                 raise ValueError("malformed shard in store")
+            # Every counter/record validates before the seed can
+            # advance in _shard_for, so refusal is atomic.
+            for counter in shard.tickers:
+                _exact(counter, "ticker counter")
+            for record in shard.records:
+                if not isinstance(record, Histogram):
+                    raise ValueError("malformed record in store")
+                record._fields()
 
     def _shard_for(self, cpu_count, seed):
         """Shard pick shared by all three record slots.
