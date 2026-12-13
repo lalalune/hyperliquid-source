@@ -174,6 +174,36 @@ def test_native_width_exactness():
     # compares 16 >= rounded.
     assert entry_route((1 << 64) + 64, 16, 0) == "tls"
     assert grow_size(1 << 63, (1 << 64) - 1) == 0
+    # Global path exact-reads the arena result before recording it.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.arena_allocate = lambda *a: True
+    try:
+        alloc.allocate_global(64, 0, logger=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool arena result accepted globally")
+    assert alloc.calls == [] and alloc.global_locked is False
+    alloc.arena_allocate = lambda *a: (1 << 64) | 0x7777
+    assert alloc.allocate_global(64, 0, logger=None) == 0x7777
+    # A raising allocator leaves snapshot/gate fields as spelled.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = (1 << 64) + 100
+    alloc.gate_a = (1 << 64) + 5
+    alloc.gate_b = 5
+    def boom(*a):
+        raise RuntimeError("arena down")
+    alloc.arena_allocate = boom
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising allocator swallowed")
+    assert alloc.snap_remaining == (1 << 64) + 100
+    assert alloc.gate_a == (1 << 64) + 5 and alloc.gate_b == 5
+    assert alloc.global_locked is False
 
 
 TESTS = [v for k, v in sorted(globals().items())

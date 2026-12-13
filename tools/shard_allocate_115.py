@@ -82,7 +82,6 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
     return value & mask
 
 
-
 def round_up8(size):
     """Rounded size exactly as the window computes it (64-bit)."""
     size = _exact(size, "size")
@@ -198,7 +197,15 @@ class ShardAllocator:
         rounded = _exact(rounded, "rounded size")
         quantum = _exact(quantum, "quantum")
         self.global_locked = True
-        result = self.arena_allocate(0x60, rounded, quantum, logger)
+        try:
+            # Same callee, same qword result as the shard refill:
+            # exact-read before recording a completed allocation.
+            result = _exact(
+                self.arena_allocate(0x60, rounded, quantum, logger),
+                "allocated block")
+        except Exception:
+            self.global_locked = False
+            raise
         self.calls.append(("arena", 0x60, rounded, quantum, logger))
         self._refresh_snapshots()
         self.global_locked = False
@@ -218,23 +225,35 @@ class ShardAllocator:
         if bumped is not None:
             return bumped
         # Snapshot/gate fields are qwords, read only on the refill
-        # arm: validate them before taking the global lock.
-        self.snap_remaining = _exact(self.snap_remaining,
-                                     "snapshot remaining")
-        self.gate_a = _exact(self.gate_a, "gate field +0x888")
-        self.gate_b = _exact(self.gate_b, "gate field +0x8a8")
+        # arm: read into locals before the lock, write back only
+        # on success, so a raising allocator leaves them as spelled.
+        snap_remaining = _exact(self.snap_remaining,
+                                "snapshot remaining")
+        gate_a = _exact(self.gate_a, "gate field +0x888")
+        gate_b = _exact(self.gate_b, "gate field +0x8a8")
         self.global_locked = True
-        if self.snap_remaining >= size and self.gate_a == self.gate_b:
-            result = self.arena_allocate(0x60, size, 0, logger)
-            self.calls.append(("arena", 0x60, size, 0, logger))
-            self.post_direct(self)
-            self.calls.append(("post_direct",))
+        try:
+            if snap_remaining >= size and gate_a == gate_b:
+                result = _exact(
+                    self.arena_allocate(0x60, size, 0, logger),
+                    "allocated block")
+                self.calls.append(("arena", 0x60, size, 0, logger))
+                self.snap_remaining = snap_remaining
+                self.gate_a = gate_a
+                self.gate_b = gate_b
+                self.post_direct(self)
+                self.calls.append(("post_direct",))
+                self.global_locked = False
+                shard.locked = False
+                return result
+            grow = grow_size(self.field40, snap_remaining)
+            block = _exact(self.arena_allocate(0x60, grow, 0, 0),
+                           "allocated block")
+        except Exception:
             self.global_locked = False
-            shard.locked = False
-            return result
-        grow = grow_size(self.field40, self.snap_remaining)
-        block = _exact(self.arena_allocate(0x60, grow, 0, 0),
-                       "allocated block")
+            raise
+        self.gate_a = gate_a
+        self.gate_b = gate_b
         self.calls.append(("arena", 0x60, grow, 0, 0))
         shard.cursor = block
         shard.remaining = grow
