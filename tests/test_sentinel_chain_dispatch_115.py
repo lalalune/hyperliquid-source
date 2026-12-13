@@ -90,6 +90,28 @@ def test_slot_ids_compared_at_qword_width():
     assert run_sentinel(recv, 0x70) == "r0"
 
 
+def test_slot_id_read_as_exact_integer():
+    # A bool slot_id must not alias the native qword 1, and other
+    # non-integers are refused with ValueError at the read site,
+    # including on the ninth node whose slot is loaded before the
+    # unconditional dispatch.
+    for bad in (True, False, 1.0, "1", None):
+        for slots in ([bad], [SENT70] * 8 + [bad]):
+            try:
+                run_sentinel(chain(slots), 0x70)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"bad slot_id {bad!r} accepted")
+    # Unread arms stay unread: the receiver's slot and every node
+    # past the dispatching node are never loaded.
+    recv = chain([0x1111, True])
+    recv["slot_id"] = True
+    assert run_sentinel(recv, 0x70) == "r0"
+    recv = chain([SENT70, 0x2222, "bad"])
+    assert run_sentinel(recv, 0x70) == "r1"
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-sentinel-chain-dispatch-115"
     assert (packet / "records.json").exists()
