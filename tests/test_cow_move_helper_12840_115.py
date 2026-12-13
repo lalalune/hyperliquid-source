@@ -322,6 +322,38 @@ def main():
     else:
         check(False, "bool stored pointer refused")
 
+    # Review gaps: read-only memory, half-splice, corrupt mid-list
+    # node (no allocator side effect), empty range at end of memory.
+    try:
+        list_unhook(memoryview(bytes(MEM_SIZE)), THIS)
+    except ValueError:
+        check(True, "read-only memoryview refused as ValueError")
+    else:
+        check(False, "read-only memoryview refused as ValueError")
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, THIS, MEM_SIZE - 8)
+    wr64(mem, THIS + 8, OLD)
+    before = bytes(mem)
+    try:
+        list_unhook(mem, THIS)
+    except ValueError:
+        check(bytes(mem) == before, "half-splice refused, untouched")
+    else:
+        check(False, "half-splice refused")
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, 0x3100, MEM_SIZE - 4)
+    alloc = BumpAlloc(HEAP)
+    try:
+        list_copy_range(mem, THIS, THIS, 0x3100, 0x3000, alloc)
+    except ValueError:
+        check(alloc.next == HEAP, "corrupt mid-list: no allocation")
+    else:
+        check(False, "corrupt mid-list refused")
+    alloc = BumpAlloc(HEAP)
+    list_copy_range(mem, THIS, THIS, MEM_SIZE - 0x10,
+                    MEM_SIZE - 0x10, alloc)
+    check(alloc.next == HEAP, "empty range at end copies nothing")
+
     print("%d checks pass" % CHECKS[0])
 
 
