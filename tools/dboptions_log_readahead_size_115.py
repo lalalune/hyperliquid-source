@@ -108,6 +108,75 @@ CONFIGURABLE_IMMUTABLE_OFFSET = 0x98
 # hit binary-wide is a negative stack slot (-0x21b(%rbp)). No function
 # reads DBOptions+0x21b.
 NO_READ_SITES_21B = True
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+MASK8 = (1 << 8) - 1
+
+
+def _qword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK64
+
+
+def _byte(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK8
+
+
+def _bool_byte(value, label):
+    if type(value) is bool:
+        return value
+    return _byte(value, label) != 0
+
+
+def _signed_dword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    value &= MASK32
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _tail_values(src):
+    return {
+        "wal_compression": _byte(src.wal_compression, "wal_compression"),
+        "atomic_flush": _bool_byte(src.atomic_flush, "atomic_flush"),
+        "avoid_unnecessary_blocking_io": _bool_byte(
+            src.avoid_unnecessary_blocking_io,
+            "avoid_unnecessary_blocking_io"),
+        "log_readahead_size": _qword(src.log_readahead_size,
+                                     "log_readahead_size"),
+        "best_efforts_recovery": _bool_byte(src.best_efforts_recovery,
+                                            "best_efforts_recovery"),
+        "max_bgerror_resume_count": _signed_dword(
+            src.max_bgerror_resume_count, "max_bgerror_resume_count"),
+        "bgerror_resume_retry_interval": _qword(
+            src.bgerror_resume_retry_interval,
+            "bgerror_resume_retry_interval"),
+        "allow_data_in_errors": _bool_byte(src.allow_data_in_errors,
+                                           "allow_data_in_errors"),
+        "lowest_used_cache_tier": _byte(src.lowest_used_cache_tier,
+                                        "lowest_used_cache_tier"),
+        "enforce_single_del_contracts": _bool_byte(
+            src.enforce_single_del_contracts,
+            "enforce_single_del_contracts"),
+        "persist_stats_to_disk": _bool_byte(src.persist_stats_to_disk,
+                                            "persist_stats_to_disk"),
+        "enable_thread_tracking": _bool_byte(src.enable_thread_tracking,
+                                             "enable_thread_tracking"),
+        "enable_pipelined_write": _bool_byte(src.enable_pipelined_write,
+                                             "enable_pipelined_write"),
+        "unordered_write": _bool_byte(src.unordered_write,
+                                      "unordered_write"),
+        "allow_concurrent_memtable_write": _bool_byte(
+            src.allow_concurrent_memtable_write,
+            "allow_concurrent_memtable_write"),
+        "enable_write_thread_adaptive_yield": _bool_byte(
+            src.enable_write_thread_adaptive_yield,
+            "enable_write_thread_adaptive_yield"),
+    }
+
 
 OPEN_UNKNOWNS = [
     "DBOptions+0x21b (write_dbid_to_manifest per the v8.1.1 header): never "
@@ -170,6 +239,7 @@ class DBOptions:
         mov %rax,0x220(%rbx) -- the field is copied verbatim."""
         other = DBOptions.__new__(DBOptions)
         other.__dict__.update(self.__dict__)
+        other.__dict__.update(_tail_values(self))
         return other
 
     @classmethod
@@ -179,7 +249,9 @@ class DBOptions:
 
     def assign(self, other):
         """DBOptions::operator= 0x60c3480: copies +0x220 verbatim."""
+        tail = _tail_values(other)
         self.__dict__.update(other.__dict__)
+        self.__dict__.update(tail)
         return self
 
 
@@ -201,36 +273,65 @@ class ImmutableDBOptions:
         if db_options is None:
             db_options = DBOptions()
         # mov 0x220(%rbp),%rax; mov %rax,0x1a0(%rbx)
-        self.log_readahead_size = db_options.log_readahead_size
-        self.best_efforts_recovery = db_options.best_efforts_recovery
-        self.max_bgerror_resume_count = db_options.max_bgerror_resume_count
-        self.bgerror_resume_retry_interval = db_options.bgerror_resume_retry_interval
-        self.allow_data_in_errors = db_options.allow_data_in_errors
+        tail = _tail_values(db_options)
+        self.log_readahead_size = tail["log_readahead_size"]
+        self.best_efforts_recovery = tail["best_efforts_recovery"]
+        self.max_bgerror_resume_count = tail["max_bgerror_resume_count"]
+        self.bgerror_resume_retry_interval = tail[
+            "bgerror_resume_retry_interval"]
+        self.allow_data_in_errors = tail["allow_data_in_errors"]
         self.db_host_id = db_options.db_host_id
         self.checksum_handoff_file_types = db_options.checksum_handoff_file_types
         self.compaction_service = db_options.compaction_service
-        self.lowest_used_cache_tier = db_options.lowest_used_cache_tier
-        self.enforce_single_del_contracts = db_options.enforce_single_del_contracts
+        self.lowest_used_cache_tier = tail["lowest_used_cache_tier"]
+        self.enforce_single_del_contracts = tail[
+            "enforce_single_del_contracts"]
         # Packed bool groups, in destination order (LE byte order):
         # +0x197 = wal_compression, atomic_flush, persist_stats_to_disk,
         #   avoid_unnecessary_blocking_io
-        self.pack_197 = (db_options.wal_compression,
-                         db_options.atomic_flush,
-                         db_options.persist_stats_to_disk,
-                         db_options.avoid_unnecessary_blocking_io)
+        self.pack_197 = (tail["wal_compression"],
+                         tail["atomic_flush"],
+                         tail["persist_stats_to_disk"],
+                         tail["avoid_unnecessary_blocking_io"])
         # +0x158 = enable_thread_tracking, enable_pipelined_write,
         #   unordered_write, allow_concurrent_memtable_write; +0x15c =
         #   enable_write_thread_adaptive_yield
-        self.pack_158 = (db_options.enable_thread_tracking,
-                         db_options.enable_pipelined_write,
-                         db_options.unordered_write,
-                         db_options.allow_concurrent_memtable_write)
-        self.pack_15c = db_options.enable_write_thread_adaptive_yield
+        self.pack_158 = (tail["enable_thread_tracking"],
+                         tail["enable_pipelined_write"],
+                         tail["unordered_write"],
+                         tail["allow_concurrent_memtable_write"])
+        self.pack_15c = tail["enable_write_thread_adaptive_yield"]
 
     def copy(self):
         """ImmutableDBOptions copy ctor 0x5da6bc0: +0x1a0 -> +0x1a0."""
         other = ImmutableDBOptions.__new__(ImmutableDBOptions)
         other.__dict__.update(self.__dict__)
+        other.log_readahead_size = _qword(self.log_readahead_size,
+                                          "log_readahead_size")
+        other.best_efforts_recovery = _bool_byte(
+            self.best_efforts_recovery, "best_efforts_recovery")
+        other.max_bgerror_resume_count = _signed_dword(
+            self.max_bgerror_resume_count, "max_bgerror_resume_count")
+        other.bgerror_resume_retry_interval = _qword(
+            self.bgerror_resume_retry_interval,
+            "bgerror_resume_retry_interval")
+        other.allow_data_in_errors = _bool_byte(
+            self.allow_data_in_errors, "allow_data_in_errors")
+        other.lowest_used_cache_tier = _byte(
+            self.lowest_used_cache_tier, "lowest_used_cache_tier")
+        other.enforce_single_del_contracts = _bool_byte(
+            self.enforce_single_del_contracts,
+            "enforce_single_del_contracts")
+        other.pack_197 = (_byte(self.pack_197[0], "wal_compression"),
+                          _bool_byte(self.pack_197[1], "atomic_flush"),
+                          _bool_byte(self.pack_197[2],
+                                     "persist_stats_to_disk"),
+                          _bool_byte(self.pack_197[3],
+                                     "avoid_unnecessary_blocking_io"))
+        other.pack_158 = tuple(
+            _bool_byte(value, "packed bool") for value in self.pack_158)
+        other.pack_15c = _bool_byte(
+            self.pack_15c, "enable_write_thread_adaptive_yield")
         return other
 
 
@@ -247,7 +348,8 @@ def build_db_options(immutable, mutable):
     options.log_readahead_size = immutable_db_options.log_readahead_size;
     options.max_open_files = mutable_db_options.max_open_files."""
     out = DBOptions()
-    out.log_readahead_size = immutable.log_readahead_size
+    out.log_readahead_size = _qword(immutable.log_readahead_size,
+                                    "log_readahead_size")
     out.max_open_files = mutable.max_open_files
     return out
 
@@ -293,8 +395,10 @@ def persist_outer(db_options):
     cfg = ConfigOptions()
     cfg.delimiter = PERSIST_DELIMITER
     cfg.invoke_prepare_options = False
-    if db_options.log_readahead_size > 0:
-        cfg.file_readahead_size = db_options.log_readahead_size
+    log_readahead_size = _qword(db_options.log_readahead_size,
+                                "log_readahead_size")
+    if log_readahead_size > 0:
+        cfg.file_readahead_size = log_readahead_size
     return cfg
 
 
@@ -311,7 +415,8 @@ def persist_inner(cfg, db_options, cf_names=("default",)):
              "  options_file_version=1.0",
              "",
              "[DBOptions]",
-             "  log_readahead_size=%d" % db_options.log_readahead_size]
+             "  log_readahead_size=%d" % _qword(
+               db_options.log_readahead_size, "log_readahead_size")]
     for name in cf_names:
         lines += ["", '[CFOptions "%s"]' % name]
     return lines, cfg
@@ -324,7 +429,8 @@ def verify_from_file(cfg, db_options, lines):
     (options_parser.cc L502-504) and parses the file back. Returns the
     DBOptions the file parses to; raises ValueError on a corrupt file."""
     parsed = parse_options_file(cfg, lines)
-    if parsed.log_readahead_size != db_options.log_readahead_size:
+    if _qword(parsed.log_readahead_size, "log_readahead_size") != _qword(
+            db_options.log_readahead_size, "log_readahead_size"):
         raise ValueError("persisted log_readahead_size %r != %r"
                          % (parsed.log_readahead_size,
                             db_options.log_readahead_size))
@@ -337,6 +443,8 @@ def parse_options_file(cfg, lines, file_readahead_size=None):
     mov %rdx,0x30(%rbx) at 0x60d0a0f). The readahead size only sizes the
     LineFileReader; it does not change what is parsed."""
     if file_readahead_size is not None:
+        file_readahead_size = _qword(file_readahead_size,
+                                     "file_readahead_size")
         if file_readahead_size > 0:
             cfg.file_readahead_size = file_readahead_size
     out = DBOptions()
@@ -352,7 +460,8 @@ def parse_options_file(cfg, lines, file_readahead_size=None):
             raise ValueError("not a statement: %r" % raw)
         name, value = (part.strip() for part in line.split("=", 1))
         if section == "DBOptions" and name == "log_readahead_size":
-            out.log_readahead_size = int(value)
+            out.log_readahead_size = _qword(int(value),
+                                            "log_readahead_size")
     return out
 
 
