@@ -8,8 +8,8 @@ the range: 1 means some file overlaps, 0 means none does (one arm-B
 sub-case returns the flag itself, see below).
 
 Native arguments, mirrored here:
-  flag     -- sil selects the find arm when nonzero. The null-end
-              return in that arm preserves all 32 bits of esi.
+  flag     -- sil: 0 selects the linear-scan arm; any nonzero value
+              selects the find arm.
   count    -- the qword at brief+0 (re-read at every loop bound check
               in the native code; the model treats it as stable across
               one call, as the sibling models do).
@@ -44,7 +44,7 @@ Raises LengthError when the key builder's capacity guard trips
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
-FOOTER_PACKED = (-8) & MASK64   # qword the caller stores at record+0x10
+FOOTER_PACKED = 0x00FFFFFFFFFFFFFF  # 0x5f6a951, stored at record+0x10
 FOOTER_TAG = 0x16               # byte the caller loads from rodata 0x9702ab
 STRING_MAX = 0x3FFFFFFFFFFFFFFF  # the builder's capacity constant
 
@@ -85,7 +85,7 @@ def _build(smallest):
 class SelectorDispatch:
     def __init__(self, flag, count, entries, smallest, largest,
                  compare, find):
-        """flag: esi (tested as sil); count: brief+0 qword; entries: list
+        """flag: esi (low byte selects the arm); count: brief+0 qword; entries: list
         of ((a_data, a_size), (b_data, b_size)); smallest/largest:
         (data, length) slice values or None; compare: oracle(a, b)->int;
         find: oracle(built_bytes)->int."""
@@ -115,7 +115,7 @@ class SelectorDispatch:
         return self.entries[index]
 
     def _scan_arm(self):
-        # flag == 0; count > 0 already established by run().
+        # sil == 0; count > 0 already established by run().
         if self.smallest is None:
             return self._null_start_arm()
         smallest = _slice(self.smallest)
@@ -133,7 +133,7 @@ class SelectorDispatch:
                 return 0
 
     def _null_start_arm(self):
-        # flag == 0, count > 0, smallest is null.
+        # sil == 0, count > 0, smallest is null.
         if self.largest is None:
             return 1
         largest = _slice(self.largest)
@@ -161,7 +161,7 @@ class SelectorDispatch:
         return 1 if result >= 0 else 0
 
     def run(self):
-        if self.flag & 0xFF:
+        if self.flag & 0xff:
             return self._find_arm()
         if self.count == 0:
             return 0

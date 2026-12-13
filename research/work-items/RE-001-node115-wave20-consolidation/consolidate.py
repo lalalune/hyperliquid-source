@@ -170,7 +170,9 @@ def apply_placements(merged, evidence):
                               ('indexmap-version', 8, 2241), ('indexmap-key', 15, 3110),
                               ('clap-error-methods', 1, 6706), ('indexmap-nested', 3, 567),
                               ('indexmap-wave4', 1, 1909), ('indexmap-swap', 8, 5611),
-                              ('serde-json-callers', 36, 16327),
+                              ('indexmap-unique', 4, 4248), ('indexmap-insert', 6, 6178),
+                              ('serde-json-callers', 36, 16327), ('serde-json-zmij', 8, 3602),
+                              ('sysinfo-threadpool', 1, 27481),
                               ('btree-strides', 3, 92873),
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
@@ -291,7 +293,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     hashbrown = name in ('hashbrown-reserve', 'hashbrown-raw')
     indexmap = name in ('indexmap-drop', 'indexmap-cleanup', 'indexmap-drop-family',
                         'indexmap-stride', 'indexmap-parent', 'indexmap-secondary',
-                        'indexmap-version', 'indexmap-key', 'indexmap-nested', 'indexmap-wave4', 'indexmap-swap')
+                        'indexmap-version', 'indexmap-key', 'indexmap-nested', 'indexmap-wave4', 'indexmap-swap',
+                        'indexmap-unique', 'indexmap-insert')
     if indexmap:
         packet = f'research/work-items/RE-002-node115-{name}-link/'
         kind = 'Rust IndexMap drop glue'
@@ -320,6 +323,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         if name == 'indexmap-swap':
             kind = 'Rust IndexMap 2.10.0 swap removal'
             basis = 'Two disjoint insert_full callers per layout constrain stack cleanup. Payload code remains open.'
+        if name == 'indexmap-unique':
+            kind = 'Rust IndexMap 2.10.0 unique insertion'
+            basis = 'Outside reserve and cleanup callers distinguish growth and drop targets.'
+        if name == 'indexmap-insert':
+            kind = 'Rust IndexMap 2.10.0 full insertion'
+            basis = 'Separate reserve witnesses and matching layouts constrain the slot pairs.'
         if name == 'indexmap-nested':
             kind = 'Rust IndexMap 2.10.0 nested lookup'
             basis = 'Outside consumers constrain nested and wide bucket layouts. Prior labels identify the census.'
@@ -342,6 +351,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-btree-tracking-layouts/'
         kind = 'Rust 1.95.0 BTree removal tracking'
         basis = 'Separate panic sites and compiler layouts constrain BTree removal calls.'
+    if name == 'sysinfo-threadpool':
+        packet = 'research/work-items/RE-002-node115-sysinfo-threadpool-link/'
+        kind = 'Rust textwrap and threadpool'
+        basis = 'Section order and independent TLS references constrain shared operands.'
+    if name == 'serde-json-zmij':
+        packet = 'research/work-items/RE-002-node115-serde-json-zmij-link/'
+        kind = 'Rust serde_json floating-point callers'
+        basis = 'A disjoint compiled zmij writer and its unique slot complete the held-out calls.'
     if name == 'serde-json-callers':
         packet = 'research/work-items/RE-002-node115-serde-json-callers-link/'
         kind = 'Rust serde_json and serde_core callers'
@@ -371,6 +388,18 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'indexmap-swap':
         assert sha(raw) == 'fa723d5e25e29f38ad14e62a33fdb50e1ae420860a68a21d1715647159f42bd4'
         assert sha(code) == '5f1790dd9402f5ad8591c6bc33c13abfc3bbf1a2808b16f471c1ca20cdb2bd80'
+    elif name == 'indexmap-unique':
+        assert sha(raw) == 'b9b3fcfe0f2d00020ed5db75c403acfe44f93a9f5be5c4ff0a698084123c421f'
+        assert sha(code) == '72bb5823af68f18c305fd3655fa93f0abe5eb034301d1ddf4af8fcf09ca5953b'
+    elif name == 'indexmap-insert':
+        assert sha(raw) == '6eaaa260a333757a6c7d0b3321dc75c12b754407822e17436ae230d3f9b76034'
+        assert sha(code) == '7bc893f1c1a41a107682096122e3a778f1854d1c3e512f71b73e4e6ed8de3279'
+    elif name == 'sysinfo-threadpool':
+        assert sha(raw) == '96b5b4327e139ed98b04a87e39aec0006f42dcd10fc2c53b582023876db294af'
+        assert sha(code) == 'c295bd08696dfcf98e116333601c21421f42fc3fd1a92aa6d628351ee8610ce1'
+    elif name == 'serde-json-zmij':
+        assert sha(raw) == 'd938635238a6aa1347e61e03c6096d6cb9279d19a9184f912a7930cdbcf98dd6'
+        assert sha(code) == '96f43740a0af9014f6627be15781d376684a35b13977e42b1490af72072fc343'
     elif name == 'indexmap-nested':
         assert sha(code) == 'f389f26bf097f02dc7ae1796b2d35c3679232173dc764ad39067e743d002d742'
     elif name == 'indexmap-key':
@@ -444,7 +473,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
                     'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs',
                     'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides',
-                    'btree-tracking-layouts') and not uid.startswith(W20_PREFIX):
+                    'btree-tracking-layouts', 'sysinfo-threadpool') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -456,11 +485,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup',
                        'iterator-owner', 'clone-growth', 'tokio-runtime', 'tokio-worker',
-                       'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon'):
+                       'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout', 'rayon', 'sysinfo-threadpool'):
             assert uid.startswith('node115-w20-unattributed-b-')
         elif name in ('clap-core-dispatch', 'clap-drop-runs', 'clap-vendor-dispatch', 'clap-error-methods'):
             assert uid.startswith('node115-w20-unattributed-a-') and rec['dependency'] == 'rust-core'
-        elif name == 'serde-json-callers':
+        elif name in ('serde-json-callers', 'serde-json-zmij'):
             assert uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))
             assert rec['census_id'] == 'node115-w20-serde-json-b-' + uid.rsplit('-', 1)[1]
         elif not (indexmap or hashbrown):
@@ -478,7 +507,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
             original = rec['unlinked_sha256']
-        elif name == 'serde-json-callers':
+        elif name in ('serde-json-callers', 'serde-json-zmij'):
             assert w['dependency'] == rec['dependency'] == 'vendored-crates'
             assert rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']
             original = rec['unlinked_sha256']
@@ -492,7 +521,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['prior'] and w['start'] == int(rec['start'], 16)
             assert rec['wrong_bindings'] and all(c['differences'] for c in rec['wrong_bindings'])
             original = rec['source_sha256']
-        elif name in ('tokio-runtime', 'tokio-worker', 'tokio-timer', 'rayon'):
+        elif name in ('tokio-runtime', 'tokio-worker', 'tokio-timer', 'rayon', 'sysinfo-threadpool'):
             assert w['dependency'] == rec['dependency'] == 'rust-core'
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
