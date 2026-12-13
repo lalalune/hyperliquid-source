@@ -29,6 +29,24 @@ SCALAR2C_DEFAULT = 0xFF
 SCALAR30_DEFAULT = 0x80000
 SIZE_BYTES = 0x50
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _byte(value, name):
+    return _exact(value, name, 0xFF)
+
+
+def _dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
 # The nine construction sites: (call site, host, config address, overrides,
 # consumer). Overrides are (offset, value) applied after the ctor returns.
 SITES = [
@@ -81,7 +99,7 @@ class ControlBlock:
 
     def __init__(self, obj, vtable=VTABLE):
         self.obj = obj
-        self.vtable = vtable
+        self.vtable = _exact(vtable, "vtable")
         self.use_count = 1
         self.weak_count = 1
         self.disposed = False
@@ -113,27 +131,35 @@ class SharedPtr:
         0); False models the plain-addl path. The (1,1) fast path calls
         the vtable dispose slot then the destroy slot.
         """
+        # A null control block returns without reading the
+        # selector byte at all (unread on that arm).
         if self.cb is None:
             trace.append("release: null control block, return")
             return
-        if (self.cb.use_count, self.cb.weak_count) == (1, 1):
+        # Selector is one byte (bool is its 0/1 spelling); counts
+        # are dwords, validated before any decrement.
+        if type(selector_zero) is not bool:
+            selector_zero = _byte(selector_zero, "selector") == 0
+        use_count = _dword(self.cb.use_count, "use count")
+        weak_count = _dword(self.cb.weak_count, "weak count")
+        if (use_count, weak_count) == (1, 1):
             trace.append("release: (1,1) fast path")
             self.cb.dispose(trace)
             self.cb.destroy(trace)
             self.cb.use_count = 0
             self.cb.weak_count = 0
             return
-        old = self.cb.use_count
+        old = use_count
         if selector_zero:
             trace.append("release: selector 0, lock addl -1")
         else:
             trace.append("release: selector non-zero, plain addl -1")
-        self.cb.use_count -= 1
+        self.cb.use_count = (use_count - 1) & 0xFFFFFFFF
         if old == 1:
             # __exchange_and_add_dispatch returned 1: last use.
             trace.append("release: last use, _M_release_last_use_cold")
             self.cb.dispose(trace)
-            self.cb.weak_count -= 1
+            self.cb.weak_count = (weak_count - 1) & 0xFFFFFFFF
             if self.cb.weak_count == 0:
                 self.cb.destroy(trace)
 
@@ -206,10 +232,13 @@ class ConfigOptions:
         return cls()
 
     def flags(self):
-        return (self.flag0, self.flag1, self.flag2, self.flag3, self.flag4)
+        return tuple(_byte(getattr(self, "flag%d" % i), "flag byte")
+                     for i in range(5))
 
     def set_flag(self, index, value):
-        setattr(self, "flag%d" % index, value)
+        if type(index) is not int or not 0 <= index <= 4:
+            raise ValueError("flag index must be an exact index 0..4")
+        setattr(self, "flag%d" % index, _byte(value, "flag byte"))
 
     def apply_override(self, offset, value):
         """Apply one post-ctor site override, by field offset."""
@@ -224,15 +253,18 @@ class ConfigOptions:
         elif offset == "+0x04":
             self.set_flag(4, value)
         elif offset == "+0x08":
+            if type(value) is not str:
+                raise ValueError("delimiter must be exact text")
             self.delimiter = value
         elif offset == "+0x28":
-            self.scalar28 = value
+            self.scalar28 = _dword(value, "scalar +0x28")
         elif offset == "+0x2c":
-            self.scalar2c = value
+            self.scalar2c = _byte(value, "scalar +0x2c")
         elif offset == "+0x30":
-            self.scalar30 = value
+            self.scalar30 = _exact(value, "scalar +0x30")
         else:
-            raise ValueError("unknown ConfigOptions offset " + offset)
+            raise ValueError("unknown ConfigOptions offset %r"
+                             % (offset,))
 
     def destroy(self, trace=None):
         """ConfigOptions::~ConfigOptions() 0x5e33fb0: release the registry
@@ -252,17 +284,33 @@ class ConfigOptions:
         string copy helper, u32/u8/qword scalars, env pointer, registry
         shared_ptr with the use-count bump."""
         trace = [] if trace is None else trace
+        # Validate every copied field before the use-count bump.
+        flags = self.flags()
+        if type(self.delimiter) is not str:
+            raise ValueError("delimiter must be exact text")
+        scalar28 = _dword(self.scalar28, "scalar +0x28")
+        scalar2c = _byte(self.scalar2c, "scalar +0x2c")
+        scalar30 = _exact(self.scalar30, "scalar +0x30")
+        # The env pointer and registry ptr are copied as object
+        # tokens; a non-object spelling (bool/float/text) in
+        # either slot refuses before the bump, like every other
+        # copied field.
+        if not isinstance(self.env, Env):
+            raise ValueError("env must be an Env pointer token")
+        if not isinstance(self.registry.ptr, ObjectRegistry):
+            raise ValueError("registry ptr must be a registry token")
+        use_count = _dword(self.registry.cb.use_count, "use count")
         other = ConfigOptions.__new__(ConfigOptions)
         other.flag0, other.flag1, other.flag2, other.flag3, other.flag4 = \
-            self.flags()
+            flags
         other.delimiter = self.delimiter
         trace.append("copy delimiter via string copy helper")
-        other.scalar28 = self.scalar28
-        other.scalar2c = self.scalar2c
-        other.scalar30 = self.scalar30
+        other.scalar28 = scalar28
+        other.scalar2c = scalar2c
+        other.scalar30 = scalar30
         other.env = self.env
         other.registry = SharedPtr(self.registry.ptr, self.registry.cb)
-        self.registry.cb.use_count += 1
+        self.registry.cb.use_count = (use_count + 1) & 0xFFFFFFFF
         trace.append("copy registry: use-count bump")
         return other
 
@@ -270,6 +318,8 @@ class ConfigOptions:
 def site_config(call_site):
     """Build the ConfigOptions a construction site ends up with: default
     ctor plus that site's post-ctor overrides."""
+    if type(call_site) is not str:
+        raise ValueError("call site must be exact text")
     for site, _host, _addr, overrides, _consumer in SITES:
         if site == call_site:
             cfg = ConfigOptions.default()
@@ -290,4 +340,4 @@ def persist_scalar30(db_options_220):
     DBOptions+0x220 is non-null, in which case it is overwritten."""
     if db_options_220 is None:
         return SCALAR30_DEFAULT
-    return db_options_220
+    return _exact(db_options_220, "DBOptions+0x220")
