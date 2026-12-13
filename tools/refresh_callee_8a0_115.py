@@ -112,12 +112,15 @@ def walk_slots(slots, identity):
     if not slots:
         raise ValueError("empty chain")
     identity = _exact(identity, "slot identity")
+    exact_last = None
     for index, value in enumerate(slots):
         # Slot values are qwords: a float spelling of the identity
-        # must not count as a match.
-        if _exact(value, "slot value") != identity:
-            return index, value
-    return len(slots) - 1, slots[-1]
+        # must not count as a match, and the value handed back is
+        # the exact qword read, never the wider spelling.
+        exact_last = _exact(value, "slot value")
+        if exact_last != identity:
+            return index, exact_last
+    return len(slots) - 1, exact_last
 
 
 def format_name(name, ptr, pid):
@@ -179,14 +182,18 @@ def refresh_step(state, flag, walk_results, produce, name, ptr, pid):
     """
     if not state["subobject_present"]:
         return {"path": "noop"}
-    state["counter_lo"] = _exact(state["counter_lo"], "counter_lo")
-    state["counter_hi"] = _exact(state["counter_hi"], "counter_hi")
+    # Read counters into locals and validate flag/walk before any
+    # write-back, so a refused call leaves state untouched.
+    counter_lo = _exact(state["counter_lo"], "counter_lo")
+    counter_hi = _exact(state["counter_hi"], "counter_hi")
     gap = None
-    if state["counter_lo"] < state["counter_hi"]:
-        gap = state["counter_hi"] - state["counter_lo"]
+    if counter_lo < counter_hi:
+        gap = counter_hi - counter_lo
     _per_unit, _cap, allowed = budget(flag, gap)
     value = _exact(next(walk_results), "walk value")
-    delta = (value - state["counter_hi"]) & MASK64
+    state["counter_lo"] = counter_lo
+    state["counter_hi"] = counter_hi
+    delta = (value - counter_hi) & MASK64
     if not is_progress(delta, allowed):
         state["no_progress"] += 1
         if state["snapshot"] is not None:

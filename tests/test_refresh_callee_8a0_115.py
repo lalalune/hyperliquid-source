@@ -234,6 +234,22 @@ def test_native_width_exactness():
     check("seq wraps at dword",
           fill_snapshot(0xFFFFFFFF, 0, "db", 0x1234, 42, 1, 2)["seq"]
           == 0)
+    check("walk returns exact qword, not wide spelling",
+          walk_slots([1 << 64], 0) == (0, 0))
+    check("walk differing slot returns exact qword",
+          walk_slots([(1 << 64) | 5], 0) == (0, 5))
+    state = fresh_state(lo=(1 << 64) + 100, hi=120)
+    before = dict(state)
+    try:
+        refresh_step(state, True, iter([150]), produce(),
+                     "db", 0x1234, 42)
+    except ValueError:
+        check("bool flag leaves state untouched", state == before)
+    else:
+        check("bool flag leaves state untouched", False)
+    check("supplied produce80 -1 wraps to qword identity",
+          fill_snapshot(0, 0, "db", 0x1234, 42, 1, 2,
+                        produce80=-1)["produce80"] == (1 << 64) - 1)
 
 
 def main():
