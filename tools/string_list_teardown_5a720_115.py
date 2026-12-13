@@ -33,6 +33,14 @@ nonzero size.
 DELETE_PLT = 0x63F0D80
 MEMSET_PLT = 0x63F0A90
 NODE_SIZE = 0x68
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a capacity/count field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
 def dispose_string(string):
@@ -43,7 +51,7 @@ def dispose_string(string):
     """
     if string["inline"]:
         return None
-    return string["capacity"] + 1
+    return (_qword("capacity", string["capacity"]) + 1) & MASK64
 
 
 def destroy_node(node):
@@ -71,17 +79,18 @@ def destroy_holder(nodes, begin, count):
     (begin == holder+0x30, no buffer free) or "heap" (buffer
     freed). count: the element count at holder+0x08.
     """
+    count = _qword("count", count)
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))
-    ops.append(("memset_buffer", count * 8))
+    ops.append(("memset_buffer", (count * 8) & MASK64))
     ops.append(("zero_fields", ["+0x10", "+0x18"]))
     if begin in ("heap", None):
         # A null begin still reaches the tail-jump delete with
         # size count * 8 (0 in the only modelled case).
-        ops.append(("free_buffer", count * 8))
+        ops.append(("free_buffer", (count * 8) & MASK64))
     return ops
 
 
