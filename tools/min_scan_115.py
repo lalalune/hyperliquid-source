@@ -160,15 +160,18 @@ def caller_min(flag_nonzero, field948, scan_nodes, record8e8_value):
     object + 0x8e8, with a zero value leaving the candidate in
     place instead of forcing zero.
     """
-    # field948 (`mov 0x948(%rdi),%rbp`) and the +0x8e8 record
-    # value (the same qword callee) are native 64-bit loads.
+    # field948 (`mov 0x948(%rdi),%rbp`) is a native 64-bit load and
+    # is returned at once on the zero-flag arm, so it is masked here.
+    # The +0x8e8 record value (the same qword callee) is only read
+    # after the scan on the nonzero arm; masking it eagerly crashed
+    # the zero-flag arm on a placeholder for a field the caller
+    # never reads there.
     field948 &= MASK
-    record8e8_value &= MASK
     if not flag_nonzero:
         return field948
     s = scan(scan_nodes, None)
     candidate = s if (s != 0 and s < field948) else field948
-    v = record8e8_value
+    v = record8e8_value & MASK
     if v != 0 and v < candidate:
         return v
     return candidate
