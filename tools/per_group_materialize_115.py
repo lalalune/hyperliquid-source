@@ -118,13 +118,33 @@ class BadArrayNewLength(Exception):
     """Native __cxa_throw_bad_array_new_length for an overlong span."""
 
 
+
+def _exact(value, bits, name):
+    """Read a native field at exact width: bool/float spellings refuse,
+    wide values wrap to the field width."""
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
+
+def _signed64(value, name):
+    value = _exact(value, 64, name)
+    return value - (1 << 64) if value >= (1 << 63) else value
+
+
+def _bytes_like(value, name):
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError(f"{name} must be a byte buffer")
+    return bytes(value)
+
+
 def u64(value):
-    return value & MASK64
+    return _exact(value, 64, "value")
 
 
 def factory_value(a, b):
     """The 0x5f54680 leaf: (a | (b << 62)) mod 2**64."""
-    return u64(a | (u64(b) << 62))
+    return u64(_exact(a, 64, 'a') | (_exact(b, 64, 'b') << 62))
 
 
 def init_pattern():
@@ -165,10 +185,24 @@ def materialize(out, group, allocator):
     def alloc(size, rdx, rcx):
         return allocator(size, rdx, rcx)
 
-    byte_span = group["byte_span"]
+    byte_span = _signed64(group["byte_span"], "byte_span")
     elements = group["elements"]
     span_u = u64(byte_span)
     count = byte_span >> 3  # arithmetic shift of the signed difference
+    # Validate the elements the fill phase will read before writing
+    # out or calling the allocator; elements past the fill count
+    # and, on the overlong-span throw arm, every element stay unread.
+    if span_u != 0 and span_u <= SPAN_LIMIT:
+        iterations = max(count, 1)
+        if len(elements) < iterations:
+            raise ValueError(
+                "group supplies %d elements, fill phase reads %d"
+                % (len(elements), iterations))
+        for elt in elements[:iterations]:
+            for field in ("f00", "f08", "f10", "f18", "f20"):
+                _exact(elt[field], 64, field)
+            _bytes_like(elt["seg1"], "seg1")
+            _bytes_like(elt["seg2"], "seg2")
     out["count"] = count
     calls = {"allocator": [], "factory": 0, "memcpy": []}
 
@@ -196,8 +230,8 @@ def materialize(out, group, allocator):
             % (len(elements), iterations))
     for index in range(iterations):
         elt = elements[index]
-        seg1 = elt["seg1"]
-        seg2 = elt["seg2"]
+        seg1 = _bytes_like(elt["seg1"], "seg1")
+        seg2 = _bytes_like(elt["seg2"], "seg2")
         size = u64(len(seg1) + len(seg2))
         concat = alloc(size, 0, 0)
         calls["allocator"].append((size, 0, 0))
@@ -205,11 +239,11 @@ def materialize(out, group, allocator):
         calls["memcpy"].append((concat, "seg2", len(seg2)))
         concats.append(seg1 + seg2)
         slot = {
-            0x00: elt["f00"],
-            0x08: elt["f08"],
-            0x10: elt["f10"],
-            0x18: elt["f18"],
-            0x20: elt["f20"],
+            0x00: _exact(elt["f00"], 64, "f00"),
+            0x08: _exact(elt["f08"], 64, "f08"),
+            0x10: _exact(elt["f10"], 64, "f10"),
+            0x18: _exact(elt["f18"], 64, "f18"),
+            0x20: _exact(elt["f20"], 64, "f20"),
             0x28: ("element", index),
             0x30: ("buffer", concat),
             0x38: len(seg1),
