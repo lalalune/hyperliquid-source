@@ -113,8 +113,16 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         return 0
     if result is None:
         return 0
-    for src, dst in COPY_FIELDS:
-        # Each copy is a qword mov (0x5f7722b..0x5f77260), so the
-        # stored value is the source's low 64 bits.
-        elt[dst] = _need(result, src) & MASK64
+    # Read every copy source before writing any element field: a
+    # result missing a later source (the model-only
+    # missing-field guard) otherwise left the earlier fields
+    # already overwritten on an element whose flag is set, so the
+    # half-copied values
+    # stuck and no retry could repair them. Each copy is a qword
+    # mov (0x5f7722b..0x5f77260), so the stored value is the
+    # source's low 64 bits.
+    copies = [(_need(result, src) & MASK64, dst)
+              for src, dst in COPY_FIELDS]
+    for value, dst in copies:
+        elt[dst] = value
     return 1
