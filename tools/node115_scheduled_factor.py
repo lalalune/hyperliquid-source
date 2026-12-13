@@ -344,7 +344,8 @@ def lookup_thresholds(image):
 
 
 def lookup_length_bucket(length, thresholds):
-    need(type(length) is int and 0 <= length < 1 << 64, 'invalid key length')
+    need(type(length) is int, 'invalid key length')
+    length &= (1 << 64) - 1  # qword length compared against imm8 thresholds
     upper, middle, lower = thresholds
     if length >= upper:
         return 'at_least_17'
@@ -377,8 +378,9 @@ def factor_at(values, index):
 
 
 def product_bits(value_bits, factor_bits):
-    x = struct.unpack('<d', struct.pack('<Q', value_bits))[0]
-    factor = struct.unpack('<d', struct.pack('<Q', factor_bits))[0]
+    need(type(value_bits) is int and type(factor_bits) is int, 'invalid binary64 bits')
+    x = struct.unpack('<d', struct.pack('<Q', value_bits & (1 << 64) - 1))[0]
+    factor = struct.unpack('<d', struct.pack('<Q', factor_bits & (1 << 64) - 1))[0]
     return struct.unpack('<Q', struct.pack('<d', x * factor))[0]
 
 
@@ -401,7 +403,8 @@ def normalizer_constants(image):
 
 def normalize_product(bits, constants):
     """Model the selected integer/SSE bit branches after MULSD, not the MULSD itself."""
-    need(type(bits) is int and 0 <= bits < 1 << 64, 'invalid binary64 bits')
+    need(type(bits) is int, 'invalid binary64 bits')
+    bits &= (1 << 64) - 1  # one binary64 qword; high bits never participate
     magnitude_mask, bias, shift, special_cutoff, fraction_mask = constants
     modulus = (1 << 64) - 1
     magnitude = bits & magnitude_mask
