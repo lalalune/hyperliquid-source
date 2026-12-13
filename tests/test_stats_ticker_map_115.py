@@ -160,6 +160,21 @@ def main():
           {s for o in model.DB_OVERRIDES.values() for s in o},
           "no subclass overrides the rebuild slot")
 
+    # Dict keys are native slots too: bool/float shard keys must
+    # not alias ticker 1, an oversized shard_bits refuses with
+    # ValueError (not IndexError), and a float slot key must not
+    # alias the rebuild slot.
+    for make in (lambda: model.ticker_sum([{True: 7}], 0, 1),
+                 lambda: model.ticker_sum([{1.0: 7}], 0, 1),
+                 lambda: model.ticker_sum([{1: 1}], 5, 1),
+                 lambda: model.rebuild_slot_target({720.0: 1})):
+        try:
+            make()
+        except ValueError:
+            check(True, "exact-key refusal")
+        else:
+            check(False, "exact-key refusal")
+
     print("%d checks passed" % CHECKS[0])
 
 

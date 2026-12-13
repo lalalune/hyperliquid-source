@@ -126,11 +126,19 @@ def ticker_sum(shards, shard_bits, ticker):
     dicts {ticker: count}; missing entries count as 0."""
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
+    if (1 << shard_bits) > len(shards):
+        raise ValueError("shard_bits exceeds the shard list")
     ticker = _exact(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
-        if ticker in shards[shard]:
-            total += _exact(shards[shard][ticker], "ticker count")
+        # Shard keys are ticker ids (u64 slot indices): a bool/float
+        # key hashes and compares equal to the exact ticker, so
+        # scan keys exactly instead of using dict membership.
+        for key, count in shards[shard].items():
+            if type(key) is not int:
+                raise ValueError("ticker key must be an exact integer")
+            if key & 0xFFFFFFFFFFFFFFFF == ticker:
+                total += _exact(count, "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
 
@@ -178,7 +186,14 @@ def ticker_map_items(mapping):
 def rebuild_slot_target(vtable_slots):
     """Slot 0x2d0 of a DB-family vtable: the rebuild routine.
     `vtable_slots` is a {slot offset: target} dict."""
-    return vtable_slots[REBUILD_SLOT]
+    # Slot offsets are native addresses: a float key such as
+    # 720.0 hashes and compares equal to 0x2d0, so scan exactly.
+    for key, target in vtable_slots.items():
+        if type(key) is not int:
+            raise ValueError("slot key must be an exact integer")
+        if key == REBUILD_SLOT:
+            return target
+    raise KeyError(REBUILD_SLOT)
 
 
 def override_slots(class_name):
