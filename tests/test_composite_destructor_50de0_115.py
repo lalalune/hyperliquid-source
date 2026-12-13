@@ -205,6 +205,13 @@ def main():
         "negptr", ptr_first_count=-1)),
         "negative ptr count masks huge and raises")
 
+    # 0x5d50f72 branches on the wrapped sum before reading any pointer.
+    check(destroy_composite(CompositeObject(
+        "wrap", ptr_first_count=(1 << 64) - 1, ptr_second=["unread"])) == [
+        ("reset_elem_count", 0), ("reset_elem_end",),
+        ("clear_ptr_count", 0), ("reset_ptr_end",),
+    ], "zero qword sum skips the pointer walk and preserves resets")
+
     print("%d checks pass" % CHECKS[0])
 
 
