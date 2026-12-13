@@ -322,6 +322,13 @@ def main():
     else:
         check(False, "bool stored pointer refused")
 
+    for bad_first in (True, 1.0):
+        try:
+            list_copy_range(mem, 0x100, 0x100, bad_first, 1, None)
+        except ValueError:
+            check(True, "bool/float src_first refused, not empty range")
+        else:
+            check(False, "bool/float src_first refused, not empty range")
     # Review gaps: read-only memory, half-splice, corrupt mid-list
     # node (no allocator side effect), empty range at end of memory.
     try:

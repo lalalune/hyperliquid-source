@@ -197,6 +197,10 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
     dest_base = _addr(mem, dest_base, 0x18, "dest base")
     dest_header = _addr(mem, dest_header, 0x10, "dest header")
     src_header = _addr(mem, src_header, 0x10, "source header")
+    # src_first exact-checks before the empty-range comparison,
+    # so True/1.0 cannot alias the header and no-op the copy.
+    if type(src_first) is not int:
+        raise ValueError("source first must be an exact address")
     if src_first == src_header:
         return  # empty range: no source field is read
     src_first = _addr(mem, src_first, 0x18, "source first")
