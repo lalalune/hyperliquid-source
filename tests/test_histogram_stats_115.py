@@ -243,6 +243,32 @@ def main():
     check("wide merge min/max", (dest.min_value(), dest.max_value()),
           (2, 20))
 
+    # Native-width exactness: bool/float qword spellings refuse,
+    # and a refused add/merge mutates nothing.
+    h = Histogram()
+    for make in (lambda: h.add(True),
+                 lambda: h.add(1.0),
+                 lambda: bucket_index(True),
+                 lambda: u64_to_f64(1.0),
+                 lambda: h.percentile(True)):
+        try:
+            make()
+        except ValueError:
+            check("exactness refusal", True, True)
+        else:
+            check("exactness refusal", False, True)
+    check("refused add mutates nothing", h.count, 0)
+    dest = Histogram(); dest.add(10)
+    other = Histogram(); other.add(20); other.count = True
+    try:
+        dest.merge(other)
+    except ValueError:
+        check("bool merge count refused", True, True)
+    else:
+        check("bool merge count refused", False, True)
+    check("refused merge mutates nothing",
+          (dest.count, dest.min_value(), dest.max_value()), (1, 10, 10))
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
