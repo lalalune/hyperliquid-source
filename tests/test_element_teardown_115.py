@@ -169,6 +169,13 @@ def test_unread_arms_and_qword_width():
     check(deletes == [(0x5000, 0x30)] and calls == [7],
           "list addresses/field18 qwords")
     try:
+        destroy_list({"head": 0x5000, "nodes": {
+            0x5000: {"next": 0, "field18": 1},
+            (1 << 64) + 0x5000: {"next": 0, "field18": 2}}})
+        raise AssertionError("masked node collision did not raise")
+    except ValueError:
+        pass
+    try:
         destroy_string(string(True, 1, 0x1000))
         raise AssertionError("bool ptr did not raise")
     except ValueError:
