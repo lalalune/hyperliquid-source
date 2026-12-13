@@ -14,6 +14,15 @@ strings (fields +0x40 and +0x20) and a successor; each node is freed
 with size 0x60 after its strings.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
 
 class String:
     """A string member: heap form carries (pointer, capacity)."""
@@ -37,7 +46,8 @@ class Node:
 
 def _free_string(ops, string):
     if string.is_heap:
-        ops.append(("delete", string.pointer, string.capacity + 1))
+        ops.append(("delete", string.pointer,
+                    (_qword("capacity", string.capacity) + 1) & MASK64))
 
 
 def _free_chain(ops, node):
