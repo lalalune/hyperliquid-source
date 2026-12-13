@@ -46,6 +46,12 @@ MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
+def _exact(value, name="field"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _require(obj, offset):
     if not isinstance(obj, dict) or offset not in obj:
         raise ValueError("missing field %#x" % offset)
@@ -54,7 +60,7 @@ def _require(obj, offset):
 
 def get_field70(obj):
     """Return the dword at obj+0x70, zero-extended (0x5d8d0c0)."""
-    return _require(obj, 0x70) & MASK32
+    return _exact(_require(obj, 0x70), "field70") & MASK32
 
 
 def raise_field70(obj, value):
@@ -63,8 +69,8 @@ def raise_field70(obj, value):
     Returns void in the binary; here it returns None and the
     caller inspects obj[0x70]. (0x5d8d0d0)
     """
-    current = _require(obj, 0x70) & MASK32
-    incoming = value & MASK32
+    current = _exact(_require(obj, 0x70), "field70") & MASK32
+    incoming = _exact(value, "value") & MASK32
     if current < incoming:
         obj[0x70] = incoming
     else:
@@ -74,4 +80,4 @@ def raise_field70(obj, value):
 
 def get_field18(obj):
     """Return the qword at obj+0x18 (0x5d8d0e0)."""
-    return _require(obj, 0x18) & MASK64
+    return _exact(_require(obj, 0x18), "field18") & MASK64
