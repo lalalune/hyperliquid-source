@@ -288,5 +288,24 @@ class TestCensusConstants(unittest.TestCase):
         self.assertEqual(m.HIST_ID_MAX, 0x33)
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_float_spellings_refuse(self):
+        s = m.build_statistics()
+        for make in (lambda: m.level_name(True),
+                     lambda: m.record_tick_allowed(True, 0),
+                     lambda: m.record_tick_allowed(1, 1.0),
+                     lambda: m.timed_lock_allowed(True, True, 5, True),
+                     lambda: s.set_stats_level(True),
+                     lambda: s.record_tick(10, True),
+                     lambda: s.record_hist(2, True),
+                     lambda: m.split_microseconds(True),
+                     lambda: m.FakeClock().advance(1.0)):
+            with self.assertRaises(ValueError):
+                make()
+        self.assertEqual(s.level, m.LEVEL_DEFAULT)
+        self.assertEqual(s.ticks, {})
+        self.assertEqual(s.hists, {})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

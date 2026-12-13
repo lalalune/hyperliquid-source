@@ -61,19 +61,34 @@ def level_name(level):
     return STATS_LEVEL_NAMES[_level_byte(level)]
 
 
+def _exact(value, name, mask):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def _level_byte(level):
     """The level as the binary reads it: one byte at +0x20 (movzbl)."""
-    return level & 0xFF
+    return _exact(level, "stats level", 0xFF)
 
 
 def _dword(value):
     """An id/code as the binary reads it: one dword (%esi/%ebx/cmpl)."""
-    return value & 0xFFFFFFFF
+    return _exact(value, "id/code", 0xFFFFFFFF)
 
 
 def _qword(value):
     """A microsecond count as the binary reads it: one qword (%rsi)."""
-    return value & 0xFFFFFFFFFFFFFFFF
+    return _exact(value, "microsecond count", 0xFFFFFFFFFFFFFFFF)
+
+
+def _double(value, name):
+    # A native double field: bool spellings never alias 1.0.
+    if type(value) not in (int, float):
+        raise ValueError("%s must be a number" % name)
+    return float(value)
 
 
 def record_tick_allowed(level, ticker_id):
@@ -116,7 +131,7 @@ class Statistics:
 
     def set_stats_level(self, level):
         # Non-virtual inline: relaxed atomic store == plain byte store.
-        if level not in STATS_LEVEL_NAMES:
+        if type(level) is not int or level not in STATS_LEVEL_NAMES:
             raise ValueError("not a StatsLevel: %r" % (level,))
         self.level = level
 
@@ -128,7 +143,11 @@ class Statistics:
         ticker_id = _dword(ticker_id)
         if not record_tick_allowed(self.level, ticker_id):
             return False
-        self.ticks[ticker_id] = self.ticks.get(ticker_id, 0) + count
+        # The count is a u64: validate before accumulating or
+        # forwarding, and wrap the accumulated sum at qword width.
+        count = _qword(count)
+        self.ticks[ticker_id] = _qword(
+            self.ticks.get(ticker_id, 0) + count)
         if self.delegate is not None:
             self.delegate.record_tick(ticker_id, count)
         return True
@@ -137,6 +156,7 @@ class Statistics:
         hist_id = _dword(hist_id)
         if not record_hist_allowed(self.level):
             return False
+        value = _double(value, "histogram value")
         self.hists.setdefault(hist_id, []).append(value)
         if self.delegate is not None and hist_id <= HIST_ID_MAX:
             self.delegate.record_hist(hist_id, value)
@@ -159,7 +179,7 @@ class FakeClock:
         return self.now
 
     def advance(self, micros):
-        self.now += micros
+        self.now = _qword(_qword(self.now) + _qword(micros))
 
 
 class InstrumentedMutex:
@@ -178,6 +198,7 @@ class InstrumentedMutex:
         self.wait_micros = 0  # time spent blocked in Lock()
 
     def lock(self, wait_micros=0):
+        wait_micros = _qword(wait_micros)
         if timed_lock_allowed(self.stats is not None,
                               self.clock is not None,
                               self.stats.level if self.stats else 0,
@@ -210,6 +231,7 @@ class InstrumentedCondVar:
         self.code = code
 
     def wait(self, wait_micros=0):
+        wait_micros = _qword(wait_micros)
         if timed_lock_allowed(self.stats is not None,
                               self.clock is not None,
                               self.stats.level if self.stats else 0,
