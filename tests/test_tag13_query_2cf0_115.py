@@ -265,6 +265,82 @@ def test_length_guard_raises():
         raise AssertionError("guard must raise at the limit")
 
 
+def test_uleb128_reads_dword_width():
+    assert uleb128(2 ** 32 + 5) == b"\x05"
+    assert uleb128(2 ** 32 - 1) == b"\xff\xff\xff\xff\x0f"
+    try:
+        uleb128(True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool uleb128 value accepted")
+
+
+def test_limit_check_reads_qword_width():
+    assert limit_check(_obj(limit8=2 ** 64 + 5,
+                            slot20=lambda: 10)) == 1
+    assert limit_check(_obj(limit8=10,
+                            slot20=lambda: 2 ** 64 + 5)) == 0
+    for obj in (_obj(limit8=True), _obj(slot20=lambda: True)):
+        try:
+            limit_check(obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool limit field accepted")
+
+
+def test_gate_counter_and_limit_read_qword_width():
+    obj = _obj(limit10=2 ** 64)
+    assert gate(obj, 13) is True
+    assert obj.counter30 == 0
+    obj = _obj(limit10=1)
+    obj.counter30 = 2 ** 64 - 1
+    assert gate(obj, 13) is False
+    assert obj.counter30 == 0
+    obj = _obj(flags18=2 ** 64 + 0x10, limit10=1)
+    assert gate(obj, 13) is False
+    assert obj.counter30 == 0
+    for obj in (_obj(flags18=True), _obj(limit10=True)):
+        try:
+            gate(obj, 13)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool gate field accepted")
+        assert obj.counter30 == 0
+
+
+def test_pick_handler_reads_slot_qwords():
+    assert pick_handler([2 ** 64 + WALKER] + [WALKER] * 8
+                        + ["bogus"]) == 9
+    assert pick_handler([WALKER, 2 ** 64 + 0x2222]
+                        + [WALKER] * 8) == 1
+    try:
+        pick_handler([True] + [WALKER] * 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool handler slot accepted")
+
+
+def test_build_and_frame_reject_bool_fields():
+    assert build_s2([lambda: 2 ** 64 + 7]) == struct.pack("<I", 7)
+    assert frame(2 ** 64 + 0x99, 0x100 + 13, b"MSG") == frame(
+        0x99, 13, b"MSG")
+    for bad in (lambda: build_s2([lambda: True]),
+                lambda: build_s3([(b"AB", -1)]),
+                lambda: build_s3([(b"AB", True)]),
+                lambda: frame(True, 13, b"MSG"),
+                lambda: frame(0x99, True, b"MSG")):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/negative field accepted")
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):
