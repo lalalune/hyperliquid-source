@@ -111,7 +111,9 @@ def manager(op, functor_ptr=None):
     if op == 0:
         return TYPEINFO_OBJECT, 0
     if op == 1:
-        return functor_ptr, 0
+        # The stored functor pointer is a qword; unread on other ops.
+        return _exact(functor_ptr, "functor pointer",
+                      0xFFFFFFFFFFFFFFFF), 0
     return None, 0
 
 
@@ -135,7 +137,8 @@ class Status:
 
     def __repr__(self):
         return "Status(code=%d, subcode=%d, state=%r)" % (
-            self.code, self.subcode, self.state)
+            _exact(self.code, "status code"),
+            _exact(self.subcode, "status subcode", 0xFFFF), self.state)
 
 
 class CountedBase:
@@ -143,8 +146,9 @@ class CountedBase:
     0x18 (destroy), packed use/weak counts at +0x08."""
 
     def __init__(self, use=1, weak=1, dispose=None, destroy=None):
-        self.use = use
-        self.weak = weak
+        # Construction is a field write: counts exact-read here.
+        self.use = _exact(use, "use count")
+        self.weak = _exact(weak, "weak count")
         self.dispose = dispose or (lambda cb: None)
         self.destroy = destroy or (lambda cb: None)
         self.disposed = False
@@ -165,6 +169,9 @@ class CountedBase:
         call dispose_fn (0x5d35070). Returns True when the object was
         disposed, else False.
         """
+        # The selector is the byte at 0x64ed290: exact-read it
+        # before deciding (1.0/"x" never select an arm).
+        selector_zero = _exact(selector_zero, "selector byte", 0xFF)
         if self.packed() == PACKED_LAST:
             self.use = 0
             self.weak = 0
@@ -196,7 +203,7 @@ class SharedPtr:
 
 
 def invoker(out, config_options, id_string, name_string, dest, create_host,
-            selector_zero=True, dispose_fn=None):
+            selector_zero=1, dispose_fn=None):
     """The std::function _M_invoke 0x60780a0.
 
     out: Status to fill (returned). config_options: passed through
