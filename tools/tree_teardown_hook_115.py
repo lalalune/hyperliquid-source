@@ -35,6 +35,23 @@ binary claim.
 
 _DELETED_SIZE = 0x48
 _HOOK_THIRD_ARG = 3
+_MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value, name):
+    """True for a null pointer spelling: None or a qword zero.
+
+    The next/child/hook fields are qword pointers, so 0 and
+    1 << 64 are the null pointer; a bool is not a pointer
+    spelling and is refused. Node/callable objects are non-null.
+    """
+    if value is None:
+        return True
+    if isinstance(value, bool):
+        raise ValueError("%s pointer must not be a bool" % name)
+    if isinstance(value, int):
+        return value & _MASK64 == 0
+    return False
 
 
 class Node:
@@ -67,19 +84,23 @@ def destroy_chain(head):
     seen = set()
 
     def destroy(node):
-        while node is not None:
+        while not _is_null_pointer(node, "next"):
+            if isinstance(node, int):
+                raise ValueError("dangling node pointer: %r" % (node,))
             if id(node) in seen:
                 raise ValueError("cyclic tree: node %r revisited" % node.name)
             seen.add(id(node))
             nxt = node.next  # loaded before hook call and delete
-            destroy(node.child)
-            if node.hook is not None:
+            if not _is_null_pointer(node.child, "child"):
+                destroy(node.child)
+            if not _is_null_pointer(node.hook, "hook"):
                 node.hook(node, node, _HOOK_THIRD_ARG)
                 events.append(("hook", node.name, _HOOK_THIRD_ARG))
             events.append(("node", node.name, _DELETED_SIZE))
             node = nxt
 
-    destroy(head)
+    if not _is_null_pointer(head, "head"):
+        destroy(head)
     return events
 
 
