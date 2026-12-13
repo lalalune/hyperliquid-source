@@ -59,6 +59,14 @@ def snapshot_refresh(obj):
     Performs the three copies in window order and returns None,
     like the window, which returns no value.
     """
+    # Refuse a malformed object before any copy lands: a short
+    # bytearray would otherwise take the first copies and then
+    # raise struct.error part-way, leaving a half-refreshed
+    # snapshot no run of the window can produce.
+    if not isinstance(obj, bytearray) or len(obj) < OBJECT_MIN_SIZE:
+        raise ValueError(
+            "object must be a bytearray of at least %#x bytes: %r"
+            % (OBJECT_MIN_SIZE, obj))
     for src, dst in COPIES:
         _store_qword(obj, dst, _load_qword(obj, src))
     return None
