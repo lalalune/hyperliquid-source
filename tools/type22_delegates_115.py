@@ -52,7 +52,10 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 def _bytes_like(value, name):
     if isinstance(value, str):
-        return value.encode("utf-8")
+        try:
+            return value.encode("utf-8")
+        except UnicodeEncodeError:
+            raise ValueError("%s must be encodable text" % name)
     if isinstance(value, (bytes, bytearray)):
         return bytes(value)
     if isinstance(value, memoryview):
@@ -110,6 +113,8 @@ def slot12_emit(rcx_arg, obj_id, delimiter, nested_options, config_plus28):
     config+0x28 != 1, the id is non-empty, and the nested options are
     non-empty; otherwise the bare id is returned.
     """
+    # config+0x28 is read at qword width (unlike the +0x04 dword):
+    # a wide spelling such as (1 << 32) | 1 is not 1.
     if _exact(config_plus28, "config +0x28") != 1 and obj_id \
             and nested_options:
         return rcx_arg + "id" + "=" + obj_id + delimiter + nested_options

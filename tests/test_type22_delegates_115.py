@@ -214,3 +214,9 @@ def test_native_width_exactness():
     # Wide flag/config spellings wrap at dword width.
     assert resolve_field({0x1000: 7}, 0x1000, 0,
                          (1 << 32) | 0x200) == 7
+    # config+0x28 is a qword read: (1 << 32) | 1 is not 1, so the
+    # long form still emits; a surrogate string refuses labelled.
+    assert slot12_emit("", "id", ",", "x", (1 << 32) | 1) != "id"
+    assert slot12_emit("", "id", ",", "x", 1) == "id"
+    with _pytest.raises(ValueError):
+        string_compare("\ud800", b"")
