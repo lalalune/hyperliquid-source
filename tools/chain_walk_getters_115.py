@@ -91,7 +91,11 @@ def run_getter(outer, slot_offset, out):
         slot_id = _exact_qword(node["slot_id"], "slot_id")
         if i == MAX_NODES - 1 or slot_id != prev:
             result = node["handler"](node)
-            if isinstance(result, bool):
+            # The store is a qword write: bool/float results are
+            # malformed qwords and refuse with out untouched.
+            # Integer results mask; opaque tokens (the model
+            # stand-in for a pointer result, e.g. None) pass.
+            if isinstance(result, (bool, float, complex)):
                 raise ValueError("handler result is not a qword: %r"
                                  % (result,))
             out[0] = result & MASK64 if type(result) is int else result

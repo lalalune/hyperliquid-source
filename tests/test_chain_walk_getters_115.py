@@ -155,7 +155,7 @@ def test_head_and_slot_values_at_qword_width():
     # Handler result stores as a qword; bool slot/handler refuse.
     head = node(1, (1 << 64) + 7)
     assert run(head) == (1, 7)
-    for bad in (node(True, 7), node(1, True)):
+    for bad in (node(True, 7), node(1, True), node(1, 1.5)):
         try:
             run(bad)
             raise AssertionError("bool value did not raise")
