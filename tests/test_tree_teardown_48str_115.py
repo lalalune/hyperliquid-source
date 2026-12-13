@@ -113,6 +113,18 @@ def main():
     a.next = a
     expect_raises(lambda: destroy_chain(a), "self-cycle rejected")
 
+    # Capacity is a qword read at dispose time on the heap arm only.
+    wide = Node("w", string=StringField(b"x", inline=False,
+                                        capacity=(1 << 64) + 7))
+    check(destroy_chain(wide) == [("string", "w", 8), ("node", "w", 0x48)],
+          "wide capacity frees at qword width")
+    neg = Node("n", string=StringField(b"x", inline=False, capacity=-1))
+    check(destroy_chain(neg) == [("string", "n", 0), ("node", "n", 0x48)],
+          "negative capacity wraps at qword width")
+    expect_raises(
+        lambda: destroy_chain(Node(
+            "b", string=StringField(b"x", inline=False, capacity=True))),
+        "bool capacity refused")
     print("%d checks pass" % CHECKS[0])
 
 
