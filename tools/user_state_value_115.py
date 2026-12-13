@@ -101,14 +101,6 @@ FIXED = {
     0x46dd744: 'be54000000',        # mov esi,'T'
 }
 
-def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
-    # A native field read exactly: bool/float spellings never alias,
-    # wide values wrap to the field width.
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % name)
-    return value & mask
-
-
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias. No
     # copy: the image is ~106 MB, so return the buffer itself
