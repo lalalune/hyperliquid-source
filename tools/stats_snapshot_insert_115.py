@@ -53,12 +53,24 @@ OK = 0
 INVALID_ARGUMENT = 4
 
 
+def _qword(value):
+    # Bound/lower/upper are qwords (node +0x08/+0x10/+0x18); a
+    # non-integer is left alone so comparisons behave as before.
+    if isinstance(value, bool) or not isinstance(value, int):
+        return value
+    return value & MAX_U64
+
+
 class Status:
     """The 16-byte Status: code, subcode, message (or None)."""
 
     def __init__(self, code=OK, subcode=0, message=None):
-        self.code = code
-        self.subcode = subcode
+        # Code/subcode are the bytes at +0x00/+0x01.
+        for value in (code, subcode):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError("status code/subcode must be integers")
+        self.code = code & 0xFF
+        self.subcode = subcode & 0xFF
         self.message = message
 
     def ok(self):
@@ -83,7 +95,8 @@ def state_init_bytes():
 
 def format_seek_bound(node_count, bound):
     """The %010d seek key: max(node+0x8, bound) as 10 digits."""
-    return (SEEK_FORMAT % max(node_count, bound)).encode("ascii")
+    return (SEEK_FORMAT % max(_qword(node_count),
+                              _qword(bound))).encode("ascii")
 
 
 def compare_keys(a, b):
@@ -154,7 +167,7 @@ def parse_delimited_key(text, bound):
     if pos < 0:
         return MAX_U64, b""
     sequence = parse_decimal(text[:pos])
-    if sequence < bound:
+    if sequence < _qword(bound):
         return MAX_U64, b""
     return sequence, text[pos + 1:]
 
@@ -185,8 +198,8 @@ class SnapshotNode:
         self.source = source
         self.fields = {
             "bound": 0,          # +0x08
-            "lower": lower,      # +0x10
-            "upper": upper,      # +0x18
+            "lower": _qword(lower),   # +0x10
+            "upper": _qword(upper),   # +0x18
             "payload": None,     # +0x20 (fresh-allocation contents)
             "header_u32": 0,     # +0x50
             "header_u16": 0,     # +0x54
@@ -227,8 +240,9 @@ class SnapshotNode:
 
     def slot7_copy_header(self, owner):
         """Slot 7: copy the node's header into the owner."""
-        owner["header_u32"] = self.fields["header_u32"]
-        owner["header_u16"] = self.fields["header_u16"]
+        # Header fields are a dword at +0x50 and a word at +0x54.
+        owner["header_u32"] = self.fields["header_u32"] & 0xFFFFFFFF
+        owner["header_u16"] = self.fields["header_u16"] & 0xFFFF
         owner["header_ptr"] = (None if self.fields["header_ptr"] is None
                                else str(self.fields["header_ptr"]))
         return owner
@@ -254,8 +268,9 @@ def node_init(node, lower, upper, source_tree):
 def locked_lookup(tree, lower, upper):
     """0x5d52660: first tree node with key in [lower, upper).
     Returns (key, map) on a hit, (None, None) on a miss."""
+    lower, upper = _qword(lower), _qword(upper)
     for key, entries in tree:
-        if lower <= key < upper:
+        if lower <= _qword(key) < upper:
             return key, dict(entries)
     return None, None
 
@@ -301,7 +316,7 @@ def insert(node, bound, upper, source_bound, entries):
     first_key, _first_value = entries[0]
     first_seq, _first_suffix = parse_delimited_key(first_key, bound)
     node.fields["bound"] = first_seq
-    if first_seq > upper:
+    if first_seq > _qword(upper):
         node.fields["flag"] = 0
         node.released = True
         return node
@@ -324,14 +339,15 @@ def insert(node, bound, upper, source_bound, entries):
 def wrapper_refresh(node, source_bound, entries):
     """Type B slot 3 (0x606f920): insert(node, 1+*(node+0x8),
     *(node+0x18))."""
-    return insert(node, 1 + node.fields["bound"],
+    # 1 + *(node+0x8) wraps at qword width.
+    return insert(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
                   node.fields["upper"], source_bound, entries)
 
 
 def slot3_a_refresh(node, lower, upper, source_tree):
     """Type A slot 3 (0x606c6b0): node_init(node, 1+*(node+0x8),
     *(node+0x18))."""
-    return node_init(node, 1 + node.fields["bound"],
+    return node_init(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
                      node.fields["upper"], source_tree)
 
 
