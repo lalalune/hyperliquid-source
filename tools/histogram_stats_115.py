@@ -219,7 +219,7 @@ class Histogram:
         sum_sq = _qword(self.sum_sq, "sum of squares")
         index = bucket_index(value)
         buckets[index] = (buckets[index] + 1) & MASK64
-        self.buckets = buckets
+        self.buckets[:] = buckets  # keep bucket-list identity
         # mov 0x0(%rbp),%rax / cmp %rax,%rbx / jb (0x606b15b) and
         # mov 0x8(%rbp),%rax / cmp %rbx,%rax / jb (0x606b164):
         # min/max comparisons read the qword fields, so a value
@@ -242,19 +242,23 @@ class Histogram:
         lower boundary; running past the last bucket returns max.
         """
         pct = _double(pct, "percentile")
+        if not math.isfinite(pct):
+            raise ValueError("percentile must be finite")
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
+        # Snapshot bucket qwords once so cumulative and the
+        # divisor read the same values.
+        buckets = [_qword(b, "bucket") for b in self.buckets]
         cumulative = 0
         previous = 0
         for index in range(BUCKET_COUNT):
-            cumulative = (cumulative
-                          + _qword(self.buckets[index], "bucket")) & MASK64
+            cumulative = (cumulative + buckets[index]) & MASK64
             if u64_to_f64(cumulative) >= threshold:
                 lower = 0 if index == 0 else BOUNDARIES[index - 1]
                 upper = BOUNDARIES[index]
                 # Bucket entries are qwords at inner+0x28; mask on
                 # read so a stored 2**64 is the empty bucket the
                 # binary sees, not a divisor that converts to 0.0.
-                bucket_count = _qword(self.buckets[index], "bucket")
+                bucket_count = buckets[index]
                 if bucket_count == 0:
                     value = float(lower)
                 else:
@@ -348,8 +352,8 @@ class Histogram:
         self.count = (s_count + o_count) & MASK64
         self.sum = (s_sum + o_sum) & MASK64
         self.sum_sq = (s_sum_sq + o_sum_sq) & MASK64
-        self.buckets = [(s_buckets[i] + o_buckets[i]) & MASK64
-                        for i in range(BUCKET_COUNT)]
+        self.buckets[:] = [(s_buckets[i] + o_buckets[i]) & MASK64
+                           for i in range(BUCKET_COUNT)]
         return True
 
     def _check_append_room(self, out_len, chunk_len):

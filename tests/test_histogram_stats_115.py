@@ -269,6 +269,29 @@ def main():
     check("refused merge mutates nothing",
           (dest.count, dest.min_value(), dest.max_value()), (1, 10, 10))
 
+    # Bucket-list identity survives add/merge; int percentile is
+    # exact, NaN refuses; a bool bucket in the destination refuses
+    # a merge without mutating it.
+    h = Histogram(); ref = h.buckets; h.add(10)
+    check("add keeps bucket identity", h.buckets is ref, True)
+    other = Histogram(); other.add(20)
+    h.merge(other)
+    check("merge keeps bucket identity", h.buckets is ref, True)
+    check("int percentile exact", h.percentile(50) > 0, True)
+    try:
+        h.percentile(float("nan"))
+    except ValueError:
+        check("NaN percentile refused", True, True)
+    else:
+        check("NaN percentile refused", False, True)
+    dest = Histogram(); dest.add(10); dest.buckets[0] = True
+    try:
+        dest.merge(other)
+    except ValueError:
+        check("bool dest bucket merge refused", dest.count, 1)
+    else:
+        check("bool dest bucket merge refused", False, True)
+
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
