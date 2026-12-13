@@ -55,7 +55,25 @@ def expect_decode(data, ok, offset, size, consumed):
               "decode %s status" % bytes(data).hex())
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: encode_varint64(True),
+               lambda: encode_varint64(1.0),
+               lambda: block_handle_encode(0, True),
+               lambda: get_varint64([1, 2]),
+               lambda: get_varint64(b"\x01", True),
+               lambda: block_handle_decode([0, 0])):
+        try:
+            fn()
+        except (ValueError, TypeError):
+            pass
+        else:
+            raise AssertionError("non-exact varint field not refused")
+    assert get_varint64(bytearray(b"\xac\x02")) == (300, 2)
+
+
 def main():
+    test_native_width_exactness()
     # Encoder vectors (varint64: LEB128, low groups first).
     expect_encode(0, "00")
     expect_encode(1, "01")

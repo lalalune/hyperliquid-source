@@ -33,9 +33,15 @@ first varint) with the handle zeroed.
 
 MASK64 = (1 << 64) - 1
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 
 def encode_varint64(value):
     """The encoder loop shared by both EncodeTo bodies."""
+    _exact(value, "varint64 value")
     if not 0 <= value <= MASK64:
         raise ValueError("varint64 value out of range")
     out = bytearray()
@@ -62,6 +68,11 @@ def get_varint64(data, pos=0, limit=None):
     A modelled slice outside ``data`` is also a failure, rather
     than a Python negative-index read or an IndexError.
     """
+    if not isinstance(data, (bytes, bytearray, memoryview)):
+        raise TypeError("data must be bytes-like")
+    _exact(pos, "pos")
+    if limit is not None:
+        _exact(limit, "limit")
     if limit is None:
         limit = len(data)
     if pos < 0 or limit < pos or limit > len(data):
