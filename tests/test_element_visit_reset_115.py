@@ -104,6 +104,30 @@ def main():
     check("site2 empty arm skips qword",
           site2_call_arg(object(), empty_arm_byte=0x101) is None)
 
+    # Exact integers: bool/float/str must not alias qwords/byte.
+    for begin, end in ((True, True), (0x1000, float(0x1180)), ("4096", 0x1180)):
+        obj = {0x00: 7, 0x08: begin, 0x10: end}
+        try:
+            element_visit_reset(obj, lambda p: None)
+            raise AssertionError("non-integer range not raised")
+        except ValueError:
+            pass
+        check("non-integer range leaves field 0", obj[0x00] == 7)
+    for bad in (True, 8.0, "8"):
+        for call in (lambda: site1_call_arg(bad),
+                     lambda: site2_call_arg(bad),
+                     lambda: site2_call_arg(0x6000, empty_arm_byte=bad)):
+            try:
+                call()
+                raise AssertionError("non-integer operand not raised")
+            except ValueError:
+                pass
+    check("non-integer site operands raise", True)
+    # Wrapping preserved; skipped empty arm still leaves stack unread.
+    check("wrapped range preserved",
+          element_visit_reset({0x00: 1, 0x08: limit + 0x1000, 0x10: limit + 0x1000}, lambda p: None) == [])
+    check("skipped arm leaves stack unread", site2_call_arg(object(), empty_arm_byte=1) is None)
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
