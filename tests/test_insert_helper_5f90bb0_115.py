@@ -254,6 +254,18 @@ def test_native_width_exactness():
     state = new_table()
     state["next_resize"] = 5
     assert need_rehash(state, 1, (1 << 64) - 1, 2) == (False, 0)
+    # bucket_count 0 refuses labelled, not ZeroDivisionError.
+    try:
+        insert({**new_table(), "bucket_count": 0, "element_count": 1}, 7)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bucket_count 0 accepted")
+    # alloc_next wraps at qword width instead of growing past it.
+    state = new_table()
+    state["alloc_next"] = (1 << 64) - 8
+    insert(state, 7)
+    assert state["alloc_next"] < (1 << 64)
 
 TESTS = [
     test_stored_qword_and_next_node_preserve_duplicate,

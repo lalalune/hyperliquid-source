@@ -221,7 +221,7 @@ def new_table(max_load_factor=1.0):
 def _alloc(state, size):
     size = _exact_count(size, "allocation size")
     addr = _exact_count(state["alloc_next"], "alloc_next")
-    state["alloc_next"] = addr + ((size + 15) & ~15)
+    state["alloc_next"] = (addr + ((size + 15) & ~15)) & ((1 << 64) - 1)
     return addr
 
 
@@ -289,6 +289,8 @@ def insert(state, key):
     element_count = _exact_count(state["element_count"],
                                  "element count")
     bucket_count = _exact_count(state["bucket_count"], "bucket count")
+    if bucket_count == 0:
+        raise ValueError("bucket count must be nonzero")
     _exact_factor(state["max_load_factor"])
     _exact_count(state["next_resize"], "next_resize")
     _exact_count(state["alloc_next"], "alloc_next")
