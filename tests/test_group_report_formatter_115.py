@@ -196,6 +196,31 @@ def test_base_level_range_applies_only_to_the_prefix():
         "base level 1 level multiplier 2.50 max bytes base 200 ")
 
 
+
+def test_native_width_exactness():
+    # Flag/count/af0/group endpoints/compaction qwords and the
+    # double fields: bool must not alias 1. af0 is unread off the
+    # special arm.
+    assert format_group_report(_obj(af0=True), []) == \
+        "files] max score 0.00"
+    special = {"flag_a90": 0, "count": 2, "af8": 2.5,
+               "arr18": [100, 200]}
+    for over, groups in (({"flag_a90": True}, []),
+                         ({"count": True}, []),
+                         ({"af8": True}, []),
+                         ({"max_score": True}, []),
+                         ({"b38": True}, []),
+                         ({**special, "af0": True}, [(0, 8), (8, 16)]),
+                         ({"count": 1}, [(True, 8)]),
+                         ({"count": 1}, [(0, True)])):
+        try:
+            format_group_report(_obj(**over), groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused: %r" % (over,))
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
