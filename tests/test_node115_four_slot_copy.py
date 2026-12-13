@@ -86,6 +86,14 @@ class FourSlotCopyTests(unittest.TestCase):
             self.assertEqual(result[:index], slots[:index])
             self.assertEqual(result[index + 1:], slots[index + 1:])
         self.assertEqual(slots[4], b'\x04' * 32)
+        # Index is the qword at [rdi+0x30]: wide/negative inputs
+        # read at native qword width.
+        status, updated, result = subject.model((1 << 64) + 4, slots)
+        self.assertEqual((status, updated), (0, 5))
+        self.assertEqual(result[4], slots[0])
+        status, updated, result = subject.model(-1, slots)
+        self.assertEqual((status, updated, result),
+                         (45, 2**64 - 1, slots))
 
     def test_readme_counts(self):
         readme = (PACKET / 'README.md').read_text()
