@@ -121,6 +121,29 @@ def test_packet_records():
     assert (PACKET / "README.md").exists()
 
 
+
+def test_bool_and_float_fields_refuse():
+    for bad in (True, 1.5):
+        for make in (lambda: m.leaf550(
+                         {"slot68": {"field_e0": bad}}),
+                     lambda: m.leaf560(
+                         {"head_first": {"payload": bad}},
+                         lambda _o: None),
+                     lambda: m.getter_e(
+                         "x", [None], {"count": bad, "ptr": 1}),
+                     lambda: m.getter_e(
+                         "x", [None], {"count": 1, "ptr": bad}),
+                     lambda: m.getter_f("x", [None], bad)):
+            try:
+                make()
+                raise AssertionError("malformed field did not raise")
+            except ValueError:
+                pass
+    # Non-positive count stores 0 without reading ptr.
+    out = [None]
+    assert m.getter_e("x", out, {"count": 0, "ptr": True}) == 1
+    assert out == [0]
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
