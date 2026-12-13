@@ -1,0 +1,43 @@
+
+work/hl-node-115.bin:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005a55e70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f25c0>:
+ 5a55e70:	41 56                	push   %r14
+ 5a55e72:	53                   	push   %rbx
+ 5a55e73:	50                   	push   %rax
+ 5a55e74:	80 7f 78 03          	cmpb   $0x3,0x78(%rdi)
+ 5a55e78:	75 21                	jne    5a55e9b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f2595>
+ 5a55e7a:	48 89 f8             	mov    %rdi,%rax
+ 5a55e7d:	48 83 c7 10          	add    $0x10,%rdi
+ 5a55e81:	49 89 c6             	mov    %rax,%r14
+ 5a55e84:	80 78 08 00          	cmpb   $0x0,0x8(%rax)
+ 5a55e88:	74 19                	je     5a55ea3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f258d>
+ 5a55e8a:	48 8b 07             	mov    (%rdi),%rax
+ 5a55e8d:	f0 48 ff 08          	lock decq (%rax)
+ 5a55e91:	75 1f                	jne    5a55eb2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f257e>
+ 5a55e93:	ff 15 2f 9f a8 00    	call   *0xa89f2f(%rip)        # 64dfdc8 <__register_atfork@plt+0xee238>
+ 5a55e99:	eb 17                	jmp    5a55eb2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f257e>
+ 5a55e9b:	48 83 c4 08          	add    $0x8,%rsp
+ 5a55e9f:	5b                   	pop    %rbx
+ 5a55ea0:	41 5e                	pop    %r14
+ 5a55ea2:	c3                   	ret
+ 5a55ea3:	48 8b 07             	mov    (%rdi),%rax
+ 5a55ea6:	f0 48 ff 08          	lock decq (%rax)
+ 5a55eaa:	75 06                	jne    5a55eb2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f257e>
+ 5a55eac:	ff 15 06 9f a8 00    	call   *0xa89f06(%rip)        # 64dfdb8 <__register_atfork@plt+0xee228>
+ 5a55eb2:	4c 89 f7             	mov    %r14,%rdi
+ 5a55eb5:	48 83 c7 18          	add    $0x18,%rdi
+ 5a55eb9:	48 83 c4 08          	add    $0x8,%rsp
+ 5a55ebd:	5b                   	pop    %rbx
+ 5a55ebe:	41 5e                	pop    %r14
+ 5a55ec0:	e9 cb c5 ff ff       	jmp    5a52490 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5fa0>
+ 5a55ec5:	48 89 c3             	mov    %rax,%rbx
+ 5a55ec8:	4c 89 f7             	mov    %r14,%rdi
+ 5a55ecb:	48 83 c7 18          	add    $0x18,%rdi
+ 5a55ecf:	e8 bc c5 ff ff       	call   5a52490 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2f5fa0>
+ 5a55ed4:	48 89 df             	mov    %rbx,%rdi
+ 5a55ed7:	e8 74 ab 99 00       	call   63f0a50 <_Unwind_Resume@plt>
+ 5a55edc:	ff 15 de 95 a8 00    	call   *0xa895de(%rip)        # 64df4c0 <__register_atfork@plt+0xed930>
