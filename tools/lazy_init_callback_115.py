@@ -33,6 +33,12 @@ def _flag_byte(value, name):
     return value & 0xFF
 
 
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an integer: %r" % (name, value))
+    return value & MASK64
+
+
 def callback(inner, amount):
     """Callback 0x606a110.
 
@@ -42,7 +48,9 @@ def callback(inner, amount):
     """
     if inner["first"] is None:
         return
-    inner["field18"] = (inner["field18"] - amount) & MASK64
+    # field18/amount are read only on the subtract arm.
+    field18 = _qword(inner["field18"], "field18")
+    inner["field18"] = (field18 - _qword(amount, "amount")) & MASK64
 
 
 def lazy_init(holder):
@@ -61,6 +69,8 @@ def lazy_init(holder):
         return
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
-    if inner["first"] is not None or inner["field20"] & MASK64 != 0:
-        callback(inner, holder["cb_arg"])
+    # field20 is read only when [inner] is null (short-circuit), and
+    # cb_arg only on the arm that actually calls the callback.
+    if inner["first"] is not None or _qword(inner["field20"], "field20") != 0:
+        callback(inner, _qword(holder["cb_arg"], "cb_arg"))
     holder["flag10"] = 1
