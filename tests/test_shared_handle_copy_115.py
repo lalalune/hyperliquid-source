@@ -145,6 +145,36 @@ def main():
     expect_raises(TypeError, lambda: copy_active_handle(holder, None), "invalid global byte")
     check(ctrl.count == 17, "invalid global leaves count intact")
 
+
+    # Exact reads: an int subclass is not a native byte/dword, at
+    # construction or mutated in afterwards; the global byte stays
+    # unread when the copied control is null.
+    class Sub(int):
+        pass
+
+    expect_raises(TypeError, lambda: ControlBlock(Sub(1)),
+                  "subclass count refused")
+    expect_raises(TypeError, lambda: Selector(Sub(1)),
+                  "subclass flag refused")
+    ctrl = ControlBlock(3)
+    holder = Holder(("a", ctrl), None, ("b", None))
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(holder, Sub(0)),
+                  "subclass global byte refused")
+    check(ctrl.count == 3, "subclass global leaves count intact")
+    ctrl.count = Sub(3)
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "mutated subclass count refused")
+    check(type(ctrl.count) is Sub, "subclass count left intact")
+    sel = Selector(0)
+    sel.flag = Sub(1)
+    holder = Holder(("a", None), sel, ("b", None))
+    expect_raises(TypeError, lambda: copy_active_handle(holder),
+                  "mutated subclass flag refused")
+    holder = Holder(("a", None), None, ("b", None))
+    check(copy_active_handle(holder, Sub(1))[2] is None,
+          "subclass global byte unread for a null control")
+
     print("%d checks pass" % CHECKS[0])
 
 
