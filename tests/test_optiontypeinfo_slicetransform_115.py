@@ -413,6 +413,37 @@ def test_exactness_hardening():
         check("refused copy leaves out untouched", out == {"keep": 1})
     else:
         check("refused copy leaves out untouched", False)
+    # False/0.0 members are not the empty member; falsy non-list
+    # buckets refuse; mutated hooks refuse before counts zero.
+    for bad_member in (False, 0.0):
+        src = _record_with_members()
+        src["+0x28"] = bad_member
+        out = {"keep": 1}
+        try:
+            m.copy_record(out, src)
+        except ValueError:
+            check("bool/float member refused, out untouched",
+                  out == {"keep": 1})
+        else:
+            check("bool/float member refused, out untouched", False)
+    for bad_buckets in (False, 0, 0.0, ""):
+        try:
+            m.Registry(buckets=bad_buckets)
+        except ValueError:
+            check("falsy non-list buckets refused", True)
+        else:
+            check("falsy non-list buckets refused", False)
+    check("empty registry still constructs",
+          m.Registry().buckets == [] and m.Registry(buckets=[]).buckets == [])
+    counted = m.CountedBase(use=1, weak=1)
+    counted.dispose = "bad"
+    try:
+        counted.release(True, lambda c: None)
+    except ValueError:
+        check("mutated hook refused before counts zero",
+              (counted.use, counted.weak) == (1, 1))
+    else:
+        check("mutated hook refused before counts zero", False)
     # Cyclic parent registry refuses instead of recursing.
     reg = m.Registry()
     reg.parent = reg

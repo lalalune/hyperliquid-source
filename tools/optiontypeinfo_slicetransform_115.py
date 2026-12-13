@@ -144,7 +144,8 @@ def copy_record(out, src):
                             else _exact(src_member["functor"], "functor")),
                 "manager": _exact(src_member["manager"], "manager"),
                 "invoker": _exact(src_member["invoker"], "invoker")}
-        elif src_member in (0, None) or isinstance(src_member, dict):
+        elif src_member is None or type(src_member) is int \
+                and src_member == 0 or isinstance(src_member, dict):
             plan[member] = {"functor": None, "manager": None,
                             "invoker": None}
         else:
@@ -263,6 +264,10 @@ class CountedBase:
         if use == 0:
             raise ValueError("release of a zero use count")
         if (use, weak) == (1, 1):
+            # Hooks validate before the counts are zeroed.
+            for hook in (self.dispose, self.destroy):
+                if hook is not None and not callable(hook):
+                    raise ValueError("control hooks must be callable")
             self.use = 0
             self.weak = 0
             self._dispose()
@@ -369,7 +374,7 @@ class Registry:
     def __init__(self, buckets=None, parent=None):
         if parent is not None and not isinstance(parent, Registry):
             raise ValueError("parent must be a Registry or None")
-        self.buckets = _validate_buckets(buckets or [])
+        self.buckets = _validate_buckets([] if buckets is None else buckets)
         self.parent = parent
 
 
