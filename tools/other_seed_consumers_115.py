@@ -74,6 +74,34 @@ LEVELITER_PLUS_0XC8 = 0x100
 NODE_DESCRIPTOR = (4, 32)
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _count(value, name):
+    # A divisor/count the native code divides or indexes by:
+    # exact and positive, never a zero-division or a negative
+    # Python modulo.
+    if type(value) is not int or value <= 0:
+        raise ValueError("%s must be an exact positive count" % name)
+    return value
+
+
+def _bytes(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        try:
+            return value.cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
 # ---------------------------------------------------------------------------
 # The shared advance: seed = seed * 0x41a7 mod 0x7fffffff (mersenne fold)
 # ---------------------------------------------------------------------------
@@ -90,7 +118,8 @@ def mersenne_step(seed):
     input is a single 31-bit value and never arises from the seed
     getter's range in practice, but the model follows the instructions.
     """
-    t = (seed * LCG_MULTIPLIER) & ((1 << 64) - 1)
+    t = (_exact(seed, "seed", 0xFFFFFFFF) * LCG_MULTIPLIER) \
+        & ((1 << 64) - 1)
     low = t & MERSENNE_MODULUS
     high = t >> 31
     s = (low + high) & 0xFFFFFFFF
@@ -107,6 +136,9 @@ def seed_init(pthread_self_bytes):
     that is 0. The derivations below take the current seed word as
     their input; this helper documents where it comes from.
     """
+    pthread_self_bytes = _bytes(pthread_self_bytes, "pthread_self bytes")
+    if len(pthread_self_bytes) != 8:
+        raise ValueError("pthread_self is one qword (8 bytes)")
     return _hash_bytes(pthread_self_bytes, 0xC70F6907) & MERSENNE_MODULUS or 1
 
 
@@ -117,6 +149,8 @@ _MASK64 = (1 << 64) - 1
 
 def _hash_bytes(data, seed):
     """libstdc++ _Hash_bytes (MurmurHash64A); reused from #3613."""
+    data = _bytes(data, "hash data")
+    seed = _exact(seed, "hash seed")
     h = (seed ^ ((len(data) * _MURMUR_M) & _MASK64)) & _MASK64
     nblocks = len(data) // 8
     for i in range(nblocks):
@@ -154,8 +188,13 @@ def height_draw(seed, bound, count):
     is still called first). The byte offset of the height slot
     in the node is (height - 1) * 8.
     """
+    seed = _exact(seed, "seed", 0xFFFFFFFF)
+    if type(count) is not int:
+        raise ValueError("count must be an exact integer")
     if count <= 1:
+        # bound is unread on the no-advance arm.
         return (1, seed, 0)
+    bound = _exact(bound, "bound", 0xFFFFFFFF)
     tries = 1
     cur = seed
     while True:
@@ -171,6 +210,8 @@ def height_draw(seed, bound, count):
 
 def height_byte_offset(height):
     """Byte offset of the height slot: (height - 1) * 8."""
+    if type(height) is not int or not 1 <= height <= 32:
+        raise ValueError("height must be an exact count 1..32")
     return (height - 1) * 8
 
 
@@ -185,6 +226,7 @@ def descent_pick(seed, n):
     the current level's array, computed by the host as
     (array_end - array_base) / 8.
     """
+    n = _count(n, "level entry count")
     cur = mersenne_step(seed)
     return (cur, cur % n)
 
@@ -224,6 +266,9 @@ def sampler_step(seed, remaining_nodes, remaining_count):
     On a hit the host hash-looks the sampled node up and decrements
     remaining_count; it loops while remaining_count != 0.
     """
+    remaining_nodes = _count(remaining_nodes, "remaining nodes")
+    if type(remaining_count) is not int or remaining_count < 0:
+        raise ValueError("remaining count must be an exact count")
     cur = mersenne_step(seed)
     index = cur % remaining_nodes
     return (cur, index, index < remaining_count)
@@ -239,6 +284,7 @@ def zstd_gate(seed, divisor):
     The heavy ZSTD CCtx setup runs only when the gate is true; the
     divisor is *(arg2+0x20). A divisor of 1 always runs.
     """
+    divisor = _count(divisor, "divisor")
     cur = mersenne_step(seed)
     return (cur, cur % divisor == 0)
 
@@ -249,6 +295,7 @@ def zstd_gate(seed, divisor):
 
 def log2_byte(count):
     """The node+0x10 byte: 0 when count < 2, else floor(log2(count >> 1)) + 1."""
+    count = _exact(count, "count")
     if count < 2:
         return 0
     return (count >> 1).bit_length()
@@ -262,6 +309,7 @@ def bitmap_start(seed, count):
     derived from the same count. The bitmap word count is a separate
     computation over *(this+0x30) -- see bitmap_word_count.
     """
+    count = _count(count, "bitmap count")
     cur = mersenne_step(seed)
     return (cur, cur % count, log2_byte(count))
 
@@ -273,6 +321,7 @@ def bitmap_word_count(table_count):
     *(this+0x30) (not the rdx argument used for the seed modulus) and
     32 is the descriptor's high u32 at 0x459a38.
     """
+    table_count = _count(table_count, "table count")
     shift = log2_byte(table_count)
     return ((table_count - 1) >> shift) // NODE_DESCRIPTOR[1] + 1
 
@@ -294,21 +343,26 @@ def level_record(shard_index, predicate, sample_flag, stats_record,
     +0x80 = &this+0x1118 (recorded symbolically here); +0x93 is
     per-builder, see level_record_flag_byte.
     """
-    rec = {
+    # Pointer/shard fields are qwords; the +0x90/+0x92 flags are
+    # bytes (bool is their 0/1 spelling).
+    def flag(value, name):
+        if type(value) is bool:
+            return value
+        return _exact(value, name, 0xFF) != 0
+    return {
         "vtable": LEVELITER_VTABLE,
         "size": LEVELITER_RECORD_SIZE,
-        "cleanable": cleanable_ptr,
-        "stats_record": stats_record,
-        "sample_flag": sample_flag,
-        "predicate": predicate,
-        "entry_ptr": entry_ptr,
-        "shard_index": shard_index,
+        "cleanable": _exact(cleanable_ptr, "cleanable pointer"),
+        "stats_record": _exact(stats_record, "stats record pointer"),
+        "sample_flag": flag(sample_flag, "sample flag"),
+        "predicate": flag(predicate, "predicate"),
+        "entry_ptr": _exact(entry_ptr, "entry pointer"),
+        "shard_index": _exact(shard_index, "shard index"),
         "path_pointer": ONESHOT_PATH_POINTER,
-        "arg2": arg2,
-        "arg3": arg3,
-        "next_ptr": next_ptr,
+        "arg2": _exact(arg2, "arg2"),
+        "arg3": _exact(arg3, "arg3"),
+        "next_ptr": _exact(next_ptr, "next pointer"),
     }
-    return rec
 
 
 def level_record_flag_byte(builder, sixth_arg_byte=None):
@@ -322,7 +376,8 @@ def level_record_flag_byte(builder, sixth_arg_byte=None):
     if builder == "builder":
         if sixth_arg_byte is None:
             raise ValueError("builder needs the 6th argument byte")
-        return sixth_arg_byte & 0xFF
+        return _exact(sixth_arg_byte, "sixth argument byte", 0xFF)
     if builder == "lookup":
+        # The sixth argument is unread on the lookup arm.
         return 0x00
-    raise ValueError(builder)
+    raise ValueError("unknown builder %r" % (builder,))
