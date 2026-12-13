@@ -218,3 +218,9 @@ def test_wide_inline_buf_begin_is_inline():
     assert not [t for t in trace
                 if t[0] == "free_buffer" and t[2] == 0x9138]
     assert trace[-1][2] == 0x8000
+
+
+def test_zero_map_address_skips_array_and_count():
+    for null in (0, 1 << 64):
+        holder = Holder(chunk_ptr=null, chunk_count=None, chunk_begin=0, chunk_end=0)
+        assert destruct(holder) == [("return",)]

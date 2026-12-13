@@ -25,9 +25,9 @@ were. What the record and its strings denote is not claimed.
 
 The model is deliberately data-only: pointers are opaque tokens,
 capacities are integers, and a freed buffer is recorded as a
-(pointer, size) pair in disposal order. It raises on malformed
-model inputs (a negative capacity, a non-integer capacity) as a
-model safety property, not a binary claim.
+(pointer, size) pair in disposal order. Heap capacity and capacity + 1 use
+qword arithmetic. Inline strings leave the capacity slot unread.
+The model rejects non-integer heap capacities.
 """
 
 # Disposal order, exactly as the routine walks the fields.
