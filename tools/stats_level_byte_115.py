@@ -130,8 +130,10 @@ class Statistics:
         self.hists = {}   # hist id -> list of values
 
     def set_stats_level(self, level):
-        # Non-virtual inline: relaxed atomic store == plain byte store.
-        if type(level) is not int or level not in STATS_LEVEL_NAMES:
+        # Non-virtual inline: relaxed atomic store == plain byte
+        # store, so membership is tested on the byte as read.
+        level = _level_byte(level)
+        if level not in STATS_LEVEL_NAMES:
             raise ValueError("not a StatsLevel: %r" % (level,))
         self.level = level
 
@@ -198,11 +200,12 @@ class InstrumentedMutex:
         self.wait_micros = 0  # time spent blocked in Lock()
 
     def lock(self, wait_micros=0):
-        wait_micros = _qword(wait_micros)
         if timed_lock_allowed(self.stats is not None,
                               self.clock is not None,
                               self.stats.level if self.stats else 0,
                               self.code):
+            # The wait is read only on the timed arm.
+            wait_micros = _qword(wait_micros)
             start = self.clock.now_micros()
             self.clock.advance(wait_micros)
             end = self.clock.now_micros()
@@ -231,11 +234,11 @@ class InstrumentedCondVar:
         self.code = code
 
     def wait(self, wait_micros=0):
-        wait_micros = _qword(wait_micros)
         if timed_lock_allowed(self.stats is not None,
                               self.clock is not None,
                               self.stats.level if self.stats else 0,
                               self.code):
+            wait_micros = _qword(wait_micros)
             start = self.clock.now_micros()
             self.clock.advance(wait_micros)
             elapsed = self.clock.now_micros() - start

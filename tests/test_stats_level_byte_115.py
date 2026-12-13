@@ -306,6 +306,19 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(s.ticks, {})
         self.assertEqual(s.hists, {})
 
+    def test_wait_unread_on_plain_arm_and_level_byte_store(self):
+        # No stats/clock: the wait is never recorded, so a bool
+        # spelling is not read and the plain path is taken.
+        self.assertEqual(m.InstrumentedMutex().lock(True), ("plain", 0))
+        self.assertEqual(m.InstrumentedCondVar().wait(True), ("plain", 0))
+        s = m.build_statistics()
+        s.set_stats_level(0x100 | m.LEVEL_DEFAULT)
+        self.assertEqual(s.level, m.LEVEL_DEFAULT)
+        # An exact int histogram value stores as the double.
+        s.set_stats_level(m.K_ALL)
+        self.assertTrue(s.record_hist(2, 3))
+        self.assertEqual(s.hists[2], [3.0])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
