@@ -264,5 +264,32 @@ class TestReserveDispatch(unittest.TestCase):
         self.assertIs(type(zero.exception), GrowthFailure)
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_float_spellings_refuse(self):
+        for make in (lambda: min_capacity(True),
+                     lambda: new_capacity(True, 0, 1, 1),
+                     lambda: new_capacity(0, 1.0, 1, 1),
+                     lambda: new_capacity(0, 0, 1, True),
+                     lambda: grow(Buffer(0, 0), 0, 1, True, 1,
+                                  ok_allocator()),
+                     lambda: grow(Buffer(0, True), 0, 1, 1, 1,
+                                  ok_allocator())):
+            with self.assertRaises(ValueError):
+                make()
+
+    def test_result_words_exact_and_descriptor_unchanged(self):
+        buf = Buffer(4, 0x1000)
+        with self.assertRaises(ValueError):
+            grow(buf, 4, 1, 1, 1, lambda *a: (True, 0x5000, 0))
+        self.assertEqual((buf.capacity, buf.data_ptr), (4, 0x1000))
+        with self.assertRaises(ValueError):
+            grow(buf, 4, 1, 1, 1, lambda *a: (0, 1.0, 0))
+        self.assertEqual((buf.capacity, buf.data_ptr), (4, 0x1000))
+        # word2 is unread on the success arm.
+        self.assertEqual(
+            grow(buf, 4, 1, 1, 1, lambda *a: (0, 0x5000, "unread")), 8)
+        self.assertEqual(buf.data_ptr, 0x5000)
+
+
 if __name__ == "__main__":
     unittest.main()
