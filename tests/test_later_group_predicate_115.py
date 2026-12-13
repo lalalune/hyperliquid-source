@@ -108,6 +108,17 @@ def test_nonzero_group_r8_ignored():
     assert pred(3, entries, 2, 999).run() == 0
 
 
+def test_nonzero_group_unread_elem_index_not_masked():
+    # r8d is read only when group == 0: outside that arm a
+    # non-integer elem_index is never touched, so it cannot crash
+    # the model. On the group-0 arm it is still read at dword width.
+    entries = [(0, 0), (0, 0), (0x2000, 0x2000)]
+    assert pred(3, entries, 1, None).run() == 0
+    assert pred(3, entries, 2, "not-an-index").run() == 0
+    entries = [(0x1000, 0x1018), (0, 0), (0, 0)]
+    assert pred(3, entries, 0, (1 << 32) + 2).run() == 0
+
+
 def test_guards():
     for bad in (pred(3, [(0x1000, 0x1008)], 0, 0),
                 pred(3, [(0x1000, 0x1008), (0, 0)], 0, 0)):
