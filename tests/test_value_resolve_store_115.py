@@ -174,18 +174,6 @@ def test_packet_checks():
     assert records["hash_fold"]["calls"][1]["seed"] == "0xd28aad72f49bd50b"
 
 
-def _run_all():
-    fns = [(n, f) for n, f in sorted(globals().items())
-           if n.startswith("test_") and callable(f)]
-    for name, fn in fns:
-        fn()
-        print("ok", name)
-    print("all %d tests passed" % len(fns))
-
-
-if __name__ == "__main__":
-    _run_all()
-
 def test_native_width_exactness():
     # Bool width/value must not alias 1; out stays untouched.
     for kwargs in ({"host_width": True, "value": 7},
@@ -220,3 +208,15 @@ def test_native_width_exactness():
         pass
     else:
         raise AssertionError("bool hash result not refused")
+
+
+def _run_all():
+    fns = [(n, f) for n, f in sorted(globals().items())
+           if n.startswith("test_") and callable(f)]
+    for name, fn in fns:
+        fn()
+        print("ok", name)
+    print("all %d tests passed" % len(fns))
+
+if __name__ == "__main__":
+    _run_all()
