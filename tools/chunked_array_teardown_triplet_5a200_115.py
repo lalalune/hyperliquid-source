@@ -35,6 +35,14 @@ OWNER_SEQUENCE = [0x5D5A2E0, 0x5D5A270, 0x5D5A200]
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def visited_slot_count(slot_start_index, slot_bound_index):
     """Slots visited when the cursor runs from slot_start_index while
     below slot_bound_index + 1 (the bound slot itself is included)."""
@@ -51,9 +59,7 @@ def chunked_array_teardown(holder, chunk_size):
     for _slot in holder["slots"]:
         ops.append(("free_chunk", chunk_size))
     # The tail reads +0x08 only after traversing the slot range.
-    count = holder["inner_count"]
-    if not isinstance(count, int) or isinstance(count, bool) or not 0 <= count <= MASK64:
-        raise ValueError("inner_count must be an unsigned 64-bit integer")
+    count = _qword("inner_count", holder["inner_count"])
     ops.append(("free_inner", (count * 8) & MASK64))
     return ops
 
