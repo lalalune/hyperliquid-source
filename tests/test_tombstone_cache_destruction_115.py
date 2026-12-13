@@ -317,6 +317,30 @@ def test_native_width_counters_flags_and_counts():
     eq(m.destroy_flush_job_info({"vector_len": (1 << 64) + 2}),
        ["destroy_vector_element:0", "destroy_vector_element:1",
         "delete_0x340"], "vector_len qword")
+    # dispose flag_set byte: 256 reads unset, 257 reads set.
+    cache = m.Cache(entries=[(1, 2)])
+    trace = m.dispose(cache, flag_set=256)
+    check("free_array" in trace and "sort_dedup_invoke" not in trace,
+          "dispose flag_set byte 256 unset")
+    cache = m.Cache(entries=[(1, 2)])
+    trace = m.dispose(cache, flag_set=257)
+    check("sort_dedup_invoke" in trace, "dispose flag_set byte 257 set")
+    # AllocTracker freed byte: 256 reads as not freed.
+    tracker = m.AllocTracker(manager=m.WriteBufferManager(first=0),
+                             amount=1)
+    tracker.done = 1
+    tracker.freed = 256
+    eq(tracker.free_mem(), "freed", "freed flag byte width")
+    # inner_dispose decrement arm wraps use_count at dword width.
+    chain = m.SharedPtrChain(m.Cache(entries=[]), use_count=0,
+                             weak_count=1)
+    eq(chain.inner_dispose(), "decremented", "inner dispose decrement")
+    eq(chain.use_count, 0xFFFFFFFF, "use_count wraps to dword max")
+    chain = m.SharedPtrChain(m.Cache(entries=[]), use_count=2,
+                             weak_count=3)
+    eq(chain.inner_dispose(), "decremented", "inner dispose decrement 2")
+    eq((chain.use_count, chain.weak_count), (1, 3),
+       "decrement leaves weak count")
 
 
 test_native_width_counters_flags_and_counts()
