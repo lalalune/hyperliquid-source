@@ -130,3 +130,41 @@ def test_parse_kv_text_matches_pinned_algorithm():
     assert st.ok and entries == {"a": "1", "b": "2"}
     st, entries = parse_kv_text("  { a=1 }  ")
     assert st.ok and entries == {"a": "1"}
+
+
+def test_wide_options_base_byte_reads_as_zero():
+    for wide in (256, -256):
+        st, applied, ov, destroyed = parse_then_apply(
+            "custom_opt=zzz", TYPE_INFO,
+            options_base_first_byte=wide, overflow=None)
+        assert st.code == NOT_FOUND
+        assert st.message == "Unrecognized optioncustom_opt"
+        assert applied == {}
+
+
+def test_wide_options_base_byte_reads_as_one():
+    st, applied, ov, destroyed = parse_then_apply(
+        "custom_opt=zzz", TYPE_INFO,
+        options_base_first_byte=257, overflow=None)
+    assert st.ok and applied == {}
+
+
+def test_bool_options_base_byte_raises_on_unknown_arm():
+    try:
+        parse_then_apply("custom_opt=zzz", TYPE_INFO,
+                         options_base_first_byte=True, overflow=None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool options base byte accepted")
+
+
+def test_options_base_byte_unread_off_the_unknown_arm():
+    st, applied, ov, destroyed = parse_then_apply(
+        "max_open_files=1", TYPE_INFO, options_base_first_byte=True)
+    assert st.ok and applied == {"max_open_files": "1"}
+    overflow = {}
+    st, applied, ov, destroyed = parse_then_apply(
+        "custom_opt=zzz", TYPE_INFO,
+        options_base_first_byte=True, overflow=overflow)
+    assert st.ok and ov == {"custom_opt": "zzz"}
