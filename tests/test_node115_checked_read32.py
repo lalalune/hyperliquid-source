@@ -93,6 +93,15 @@ class CheckedRead32(unittest.TestCase):
         self.assertEqual((r['tag'], r['count'], r['remaining']), (0, 36, 0))
         with self.assertRaises(ValueError):
             subject.model(True, 4, 36, 32, p)
+        # Limit is unread off the mode-1 compare: malformed limit
+        # is inert there (and on the overflow return), refused
+        # only where the compare reads it.
+        self.assertEqual(subject.model(0, 4, True, 36, p)['tag'], 0)
+        self.assertEqual(subject.model(2, 4, "x", 36, p)['tag'], 0)
+        self.assertEqual(
+            subject.model(1, (1 << 64) - 10, True, 36, p)['error'], 2)
+        with self.assertRaises(ValueError):
+            subject.model(1, 4, True, 36, p)
 
     def test_readme_counts_match_json(self):
         text = (PACKET / 'README.md').read_text()
