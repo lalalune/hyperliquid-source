@@ -25,10 +25,15 @@ U64_MAX = (1 << 64) - 1
 # (2**64 - 1) // 10, the overflow threshold the parser compares against.
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 
 def to_i32(value):
     """Wrap an integer to signed 32-bit, as the binary's 32-bit compare does."""
-    value &= 0xFFFFFFFF
+    value = _exact(value, "32-bit value") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -48,6 +53,9 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    if not isinstance(text, (bytes, bytearray, memoryview)):
+        raise TypeError("text must be bytes-like")
+    text = bytes(text)
     if len(text) == 0:
         return False, 0, b""
     value = 0
@@ -91,5 +99,10 @@ def decimal_index_group_count(bound, groups, text):
     if index >= len(groups):
         raise ValueError("index names no group: binary reads past the array")
     begin, end = groups[index]
-    count = (end - begin) >> 3  # arithmetic shift, as the binary's sar
+    begin = _exact(begin, "group begin") & U64_MAX
+    end = _exact(end, "group end") & U64_MAX
+    diff = (end - begin) & U64_MAX
+    if diff >= (1 << 63):
+        diff -= 1 << 64
+    count = diff >> 3  # arithmetic shift, as the binary's sar
     return True, str(to_i32(count))  # "%d" reads the value as 32-bit int
