@@ -144,3 +144,42 @@ def test_caller_builds_then_notifies_when_slot_null():
     assert trace[2] == ("flag_byte", 1)
     assert any(t[0] == "select" for t in trace)
     assert trace[-1] == ("call_60d52f0",)
+
+
+def test_walk_chain_slot_qword_width():
+    slots = [EXPECTED_SLOT + (1 << 64)] + [EXPECTED_SLOT] * 4
+    assert walk_chain(slots) == 4
+    slots[2] = EXPECTED_SLOT + (1 << 65)
+    assert walk_chain(slots) == 4
+    assert walk_chain([EXPECTED_SLOT] * 5,
+                      expected=EXPECTED_SLOT + (1 << 64)) == 4
+
+
+def test_walk_expected_slot_qword_width():
+    slots = [EXPECTED_SLOT + (1 << 64)] * 9
+    assert walk_expected(slots) == 8
+
+
+def test_build_frame_native_width():
+    frame = build_frame(1 << 64, 0x101, b"")
+    assert frame[:8] == (0).to_bytes(8, "little")
+    assert frame[8] == 1
+    frame = build_frame(-1, 0x100, b"")
+    assert frame[:8] == (0xFFFFFFFFFFFFFFFF).to_bytes(8, "little")
+    assert frame[8] == 0
+
+
+def test_dispatch_trace_records_qword_slot():
+    slots = [EXPECTED_SLOT + (1 << 64)] * 5
+    trace = dispatch(slots, b"AB", 1, "owner", "target")
+    assert trace[0] == ("select", 4, EXPECTED_SLOT)
+
+
+def test_slot_exact_integer_guard():
+    for bad in (True, 1.0, "slot"):
+        try:
+            walk_chain([bad] + [EXPECTED_SLOT] * 4)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-integer slot accepted")
