@@ -69,3 +69,13 @@ def test_count_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool count accepted")
+
+
+def test_bool_begin_refused_like_bool_count():
+    for bad in (False, True, 1.5, "x"):
+        try:
+            destroy(_holder([], bad, 2))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed begin accepted: %r" % (bad,))
