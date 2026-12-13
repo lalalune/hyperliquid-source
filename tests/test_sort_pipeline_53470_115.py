@@ -234,3 +234,22 @@ def test_insertion_pass_first_element_path():
     c = SsoList(elements)
     insertion_sort(c, 0, len(elements), _key, _tiebreak)
     _check_sorted(c, _sorted(elements))
+
+
+def test_native_width_exactness():
+    c = SsoList([(1, 0), (2, 1)])
+    for make in (lambda: depth_limit(True),
+                 lambda: depth_limit(0),
+                 lambda: c.slot(True),
+                 lambda: c.slot(-1),
+                 lambda: c.store(1.0, (9, 9)),
+                 lambda: less_than((1, 0), (2, 0),
+                                   lambda e: True, lambda a, b: 0),
+                 lambda: sort_entry(c, 1.0, _key, _tiebreak)):
+        try:
+            make()
+        except (ValueError, IndexError):
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    assert c.data == [(1, 0), (2, 1)]
