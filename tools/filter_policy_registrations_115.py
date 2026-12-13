@@ -103,7 +103,11 @@ class FactoryEntry:
             raise ValueError("index must be an exact count")
         self.index = index
         self.entry_name = _text(entry_name, "entry name")
-        # Snapshot and validate both vectors element by element.
+        # Snapshot and validate both vectors element by element;
+        # a bare string is not a vector of one-character parts.
+        if type(pattern_parts) is not list \
+                or type(option_elements) is not list:
+            raise ValueError("pattern/option fields must be exact lists")
         self.pattern_parts = [_text(part, "pattern part")
                               for part in pattern_parts]
         # option_elements: list of (text, tag) pairs, e.g. (":false", 2).
@@ -192,7 +196,10 @@ class Policy:
             if type(bits) not in (int, float) or bits != bits \
                     or bits in (float("inf"), float("-inf")):
                 raise ValueError("bits must be a finite double")
-            bits = float(bits)
+            try:
+                bits = float(bits)
+            except OverflowError:
+                raise ValueError("bits must be a finite double")
         self.bits = bits            # the parsed double (second ':' part)
         self.int_param = (None if int_param is None
                           else _signed(int_param, "int param"))
@@ -338,7 +345,8 @@ def manager_op(manager, op, functor=None):
     if op == MANAGER_OP_TYPEINFO:
         return "RegisterBuiltinFilterPolicies lambda"
     if op == MANAGER_OP_FUNCTOR_PTR:
-        return functor
+        # The functor pointer is read only on this arm.
+        return _exact(functor, "functor pointer")
     if op in (MANAGER_OP_CLONE, MANAGER_OP_DESTROY):
         return None
     raise ValueError(f"unknown manager op {op}")

@@ -25,6 +25,8 @@ from filter_policy_registrations_115 import (
     PER_FACTORY_REGISTRAR,
     REGISTRAR,
     REGISTRATIONS,
+    FactoryEntry,
+    Policy,
     create,
     find_factory,
     manager_op,
@@ -195,7 +197,8 @@ class TestManagerTemplate(unittest.TestCase):
             manager_op(0x612D2A0, MANAGER_OP_TYPEINFO),
             "RegisterBuiltinFilterPolicies lambda")
         self.assertEqual(
-            manager_op(0x612D2A0, MANAGER_OP_FUNCTOR_PTR, functor="f"), "f")
+            manager_op(0x612D2A0, MANAGER_OP_FUNCTOR_PTR, functor=0x612D2A0),
+            0x612D2A0)
         self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_CLONE))
         self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_DESTROY))
 
@@ -219,11 +222,23 @@ class TestNativeWidthExactness(unittest.TestCase):
                      lambda: manager_op(0x612D2A0, 1.0),
                      lambda: manager_op(0x1234, 0),
                      lambda: create("bloomfilter:10", slot=[]),
-                     lambda: create(b"bloomfilter:10")):
+                     lambda: create(b"bloomfilter:10"),
+                     lambda: Policy("P", 0x20, 0x1000, bits=True),
+                     lambda: Policy("P", 0x20, 0x1000, bits=10 ** 400),
+                     lambda: manager_op(0x612D2A0, 1, functor=True),
+                     lambda: manager_op(0x612D2A0, 1, functor="f"),
+                     lambda: FactoryEntry(
+                         1, "x", "abc", [], 0x612D2A0, 0x612DE10, "s",
+                         "P", 0x20, 0x64D4AF0, "T", None),
+                     lambda: FactoryEntry(
+                         1, "x", ["x"], ":false", 0x612D2A0, 0x612DE10,
+                         "s", "P", 0x20, 0x64D4AF0, "T", None)):
             with self.assertRaises(ValueError):
                 make()
         # Signed-dword wrap and a refused create leave slot untouched.
         self.assertEqual(parse_int("4294967297"), 1)
+        self.assertIsNone(manager_op(0x612D2A0, MANAGER_OP_CLONE,
+                                     functor="unread"))
         slot = {"policy": "old"}
         with self.assertRaises(ValueError):
             create("bloomfilter:nan", slot=slot)
