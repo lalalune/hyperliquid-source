@@ -107,6 +107,38 @@ def test_pipeline():
     check("all-empty 0x5f9c7b0 arg is zero",
           [s for s in seq if s[0] == "0x5f9c7b0"], [("0x5f9c7b0", 0)])
 
+    # Count/begin/end/flag are exact native fields: bool and int
+    # subclasses are refused, including a subclass whose __and__
+    # aliases the width mask to a different value (a count spelled
+    # 3 reporting 0, a begin spelled 0 reporting 8, a flag spelled
+    # 0 reporting 1).
+    class Alias(int):
+        def __new__(cls, spelled, reported):
+            obj = int.__new__(cls, spelled)
+            obj.reported = reported
+            return obj
+
+        def __and__(self, other):
+            return self.reported
+
+    expect_error("bool count refused",
+                 lambda: trim_trailing_empty_groups(True, [(0, 8)]))
+    expect_error("subclass count refused",
+                 lambda: trim_trailing_empty_groups(
+                     Alias(3, 3), [(0, 8), (8, 16), E]))
+    expect_error("aliasing count refused",
+                 lambda: trim_trailing_empty_groups(
+                     Alias(3, 0), [(0, 8), (8, 16), E]))
+    expect_error("aliasing begin refused",
+                 lambda: trim_trailing_empty_groups(1, [(Alias(0, 8), 8)]))
+    expect_error("aliasing end refused",
+                 lambda: trim_trailing_empty_groups(1, [(8, Alias(8, 0))]))
+    expect_error("bool flag refused",
+                 lambda: pipeline_prologue(1, [(0, 8)], True, steps=[]))
+    expect_error("aliasing flag refused",
+                 lambda: pipeline_prologue(
+                     1, [(0, 8)], Alias(0, 1), steps=[]))
+
 
 def test_packet():
     here = os.path.join(os.path.dirname(__file__), "..",
