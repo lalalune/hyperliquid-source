@@ -91,11 +91,17 @@ def destruct(holder, inline_base=0x1000):
     # with count 0, then the zeroing, then the free unless the
     # begin equals the inline storage address.
     buf_size = (_qword("buf_count", holder.buf_count) * 8) & MASK64
-    trace.append(("memset", PLT_MEMSET, holder.buf_begin, buf_size))
+    buf_begin = holder.buf_begin
+    if buf_begin is not None:
+        buf_begin = _qword("buf_begin", buf_begin)
+    sub_buf_begin = holder.sub_buf_begin
+    if sub_buf_begin is not None:
+        sub_buf_begin = _qword("sub_buf_begin", sub_buf_begin)
+    trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
     trace.append(("zero", "+0xf0"))
     trace.append(("zero", "+0xe8"))
-    if holder.buf_begin != inline_base + 0x108:
-        trace.append(("free_buffer", PLT_DELETE, holder.buf_begin,
+    if buf_begin != (inline_base + 0x108) & MASK64:
+        trace.append(("free_buffer", PLT_DELETE, buf_begin,
                       buf_size))
     for field, member in (("+0xd0", holder.member_d0),
                           ("+0xc0", holder.member_c0),
@@ -103,9 +109,9 @@ def destruct(holder, inline_base=0x1000):
         if member is not None:
             trace.append(("release", HELPER_RELEASE, field))
     trace.append(("call", SUB_CLEAR, "+0x58"))
-    if holder.sub_buf_begin != inline_base + 0x88:
+    if sub_buf_begin != (inline_base + 0x88) & MASK64:
         trace.append(("free_buffer_tail", PLT_DELETE,
-                      holder.sub_buf_begin,
+                      sub_buf_begin,
                       (_qword("sub_buf_count", holder.sub_buf_count) * 8)
                       & MASK64))
     return trace

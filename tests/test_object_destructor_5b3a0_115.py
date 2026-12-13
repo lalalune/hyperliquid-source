@@ -126,3 +126,13 @@ def test_counts_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool buf_count accepted")
+
+
+def test_wide_inline_begin_pointers_are_inline():
+    holder = Holder(buf_begin=(1 << 64) + 0x1108, buf_count=3,
+                    sub_buf_begin=(1 << 64) + 0x1088,
+                    sub_buf_count=True)
+    trace = destruct(holder, inline_base=0x1000)
+    assert ("memset", PLT_MEMSET, 0x1108, 24) in trace
+    assert not [t for t in trace
+                if t[0] in ("free_buffer", "free_buffer_tail")]
