@@ -139,6 +139,13 @@ def main():
               "fresh-object append takes the growth path")
         check(len(v) == 1, "exactly one record appended")
 
+    # a/b are u64 fields; owner+0x20 wraps at qword width.
+    r = Record("k", (1 << 64) + 5, (1 << 64) + 6)
+    check((r.a, r.b) == (5, 6), "record a/b qword width")
+    check(table_init_record((1 << 64) - 0x10).a == 0x10,
+          "owner pointer arithmetic wraps")
+    check(new_capacity(1 << 64) == 1, "size qword width")
+
     print("all %d checks passed" % CHECKS[0])
 
 

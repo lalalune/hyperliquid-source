@@ -58,6 +58,10 @@ def new_capacity(size):
     Raises LengthError when size == MAX_SIZE (the growth path's
     _M_check_len-equivalent: max_size() - size() < 1).
     """
+    # Size is the element count from the qword vector triple.
+    if isinstance(size, bool) or not isinstance(size, int):
+        raise ValueError("size must be an integer")
+    size &= (1 << 64) - 1
     if size == MAX_SIZE:
         raise LengthError("vector::_M_realloc_insert")
     if size == 0:
@@ -74,8 +78,12 @@ class Record:
     def __init__(self, key, a, b):
         storage, _ = string_storage(key)
         self.key = key
-        self.a = a
-        self.b = b
+        # a/b are the u64 fields at +0x20/+0x28.
+        for value in (a, b):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError("record fields a/b must be integers")
+        self.a = a & ((1 << 64) - 1)
+        self.b = b & ((1 << 64) - 1)
         self.storage = storage
 
     def as_tuple(self):
