@@ -109,6 +109,25 @@ class RecordCopyTest(unittest.TestCase):
         self.assertEqual(dest["field32"], 0xFFFFFFFF)
         self.assertEqual(dest["field16"], 0xFFFF)
 
+    def test_scalar_fields_must_be_exact_integers(self):
+        # bool/non-integer fields must not alias the u32/u16 native
+        # operands, and rejection leaves the destination (including
+        # its old string pointer) completely untouched.
+        for field in ("field32", "field16"):
+            for bad in (True, 1.0, "1"):
+                tracker = new_tracker()
+                old_id = alloc(tracker, "old")
+                src = {"field32": 5, "field16": 6,
+                       "pad": "AB", "text": None}
+                src[field] = bad
+                dest = {"field32": 7, "field16": 9,
+                        "pad": "ZZ", "text": old_id}
+                with self.assertRaises(ValueError):
+                    copy_record(dest, src, tracker)
+                self.assertEqual(dest, {"field32": 7, "field16": 9,
+                                        "pad": "ZZ", "text": old_id})
+                self.assertEqual(tracker["strings"], {old_id: "old"})
+
     def test_null_guards(self):
         tracker = new_tracker()
         src = {"field32": 0, "field16": 0, "pad": "P", "text": None}
