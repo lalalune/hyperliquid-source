@@ -135,6 +135,47 @@ def test_guards():
         check("count mismatch raises", True)
 
 
+def test_fields_read_at_qword_width():
+    obj = CompositeObject(
+        first=[StringField("a", (1 << 64) + 7)],
+        second=[StringField("b", -1), StringField("c", True, inline=True)],
+        second_buffer_size=(1 << 64) + 0x90,
+        head_count=1 << 64,
+        ptr_begin="p", ptr_end="p", ptr_cap_size=(1 << 64) + 0x40)
+    events = teardown_composite(obj)
+    check("wide capacity wraps", ("delete", "a", 8) in events)
+    check("capacity -1 frees 0", ("delete", "b", 0) in events)
+    check("second buffer size qword",
+          ("delete", "second_buffer", 0x90) in events)
+    check("head count reading zero is not zeroed",
+          ("zero", "head_count") not in events)
+    check("ptr cap size qword", ("tail_delete", "p", 0x40) in events)
+    try:
+        teardown_composite(CompositeObject(head_count=True))
+    except ValueError:
+        check("bool head count refused", True)
+    else:
+        check("bool head count refused", False)
+
+def test_bool_second_capacity_refusal_is_side_effect_free():
+    obj = CompositeObject(first=[StringField("a", 7)],
+                          second=[StringField("b", True)])
+    try:
+        teardown_composite(obj)
+    except ValueError:
+        check("bool second capacity refused", True)
+    else:
+        check("bool second capacity refused", False)
+    check("refusal leaves first_count", obj.first_count == 1)
+    check("refusal leaves second_end_reset",
+          obj.second_end_reset is False)
+    obj.second[0].capacity = 3
+    events = teardown_composite(obj)
+    check("corrected retry completes",
+          ("delete", "a", 8) in events
+          and ("delete", "b", 4) in events)
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -146,6 +187,8 @@ def main():
     test_pointer_null_begin_resets_end()
     test_full_order()
     test_guards()
+    test_fields_read_at_qword_width()
+    test_bool_second_capacity_refusal_is_side_effect_free()
     print("%d checks pass" % len(CHECKS))
 
 
