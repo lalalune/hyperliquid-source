@@ -237,10 +237,12 @@ class CheckpointPolicyTests(unittest.TestCase):
             self.assertTrue(archive['second_helper_called'])
             self.assertFalse(archive['second_error_log_boundary'])
             self.assertTrue(archive['second_error_drop'])
+        self.assertEqual(subject.maintenance_flow(1,False,True,256,self.params),
+                         subject.maintenance_flow(1,False,True,0,self.params))
         for tag in (18,21,33):
             self.assertTrue(subject.maintenance_flow(1,False,True,tag,self.params)['second_error_log_boundary'])
         for args in [(0,False,False,19),(1,False,None,19),(2,False,None,19),
-                     (True,False,False,19),(1,0,False,19),(1,False,True,256)]:
+                     (True,False,False,19),(1,0,False,19),(1,False,True,1.5)]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 subject.maintenance_flow(*args,self.params)
 

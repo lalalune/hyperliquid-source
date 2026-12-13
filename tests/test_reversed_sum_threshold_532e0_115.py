@@ -155,7 +155,7 @@ class TestCheck(unittest.TestCase):
         for bad_flag in (True, False, 1.0, "1"):
             with self.assertRaises(ValueError):
                 Holder([], flag=bad_flag)
-        for bad_second in (True, 0x8000.0, "32768"):
+        for bad_second in (True, 32768.0, "32768"):
             with self.assertRaises(ValueError):
                 sum_second_fields([el(0, bad_second)])
             with self.assertRaises(ValueError):

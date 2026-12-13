@@ -455,7 +455,7 @@ class SyntheticDateFastPathControls(unittest.TestCase):
         self.assertIsNone(subject.date_fast_path(first, -(1 << 31)))
         self.assertEqual(subject.date_fast_path(self.packed(2024, 2, 0), -1), first)
         # Native dword reads of packed date and i32 delta.
-        self.assertEqual(subject.date_fast_path(start + (1 << 32), 14 + (1 << 32)),
+        self.assertEqual(subject.date_fast_path(first + (1 << 32), 14 + (1 << 32)),
                          self.packed(2024, 15, 0))
 
     def test_invalid_input_range_is_rejected(self):

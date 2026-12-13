@@ -351,7 +351,10 @@ class ReferrerActionEvidence(unittest.TestCase):
         self.assertEqual(re010.registration_wrapper_gate(altered, self.secs, 100)[0], 'reject')
 
     def test_invalid_word_domain_is_rejected(self):
-        for value in (-1, 1 << 64, True):
+        for value in (-1, 1 << 64):
+            self.assertEqual(re010.instruction_arm(self.data, self.secs, value, 0, 0),
+                             re010.instruction_arm(self.data, self.secs, value % (1 << 64), 0, 0))
+        for value in (1.0, None, True):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 re010.instruction_arm(self.data, self.secs, value, 0, 0)
 

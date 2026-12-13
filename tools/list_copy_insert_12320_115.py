@@ -179,16 +179,16 @@ class ListCopyInsert:
                     self.free(built, NODE)
                 raise
             node = _exact_qword(node, "allocated node")
-                # The body's only own store to the new node:
-                # the payload qword, copied from the source.
-                self._store_qword(node + PAYLOAD_OFFSET,
-                                  self._qword(cur + PAYLOAD_OFFSET))
-                self.hook(node, ("temp", 0))
-                temp.append(node)
-                copied += 1
-                cur = self._qword(cur)
-                if cur == last:
-                    break
+            # The body's only own store to the new node:
+            # the payload qword, copied from the source.
+            self._store_qword(node + PAYLOAD_OFFSET,
+                              self._qword(cur + PAYLOAD_OFFSET))
+            self.hook(node, ("temp", 0))
+            temp.append(node)
+            copied += 1
+            cur = self._qword(cur)
+            if cur == last:
+                break
         # One bulk splice of the whole temp chain before the
         # position node, then -- and only then -- the size add.
         self.transfer(position, ("temp", 0), ("temp", copied))

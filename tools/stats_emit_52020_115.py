@@ -43,6 +43,7 @@ EMIT_LEVEL = 1
 FIELD_OFFSET = 0x548
 EMIT_FIELD_OFFSET = 0x360
 VTABLE_SLOT = 0xE8
+MASK64 = (1 << 64) - 1
 
 
 class TempString:
@@ -57,21 +58,21 @@ class TempString:
     def slot_address(self):
         # The temp's own +0x10 slot address; only its identity
         # matters: inline means pointer == slot address.
-        return "temp+0x10" if self.inline else "heap-buffer"
+        return "temp+0x10"
 
 
-MASK64 = (1 << 64) - 1
+def _delete_size(temp):
+    if temp.pointer == temp.slot_address:
+        return None
+    if type(temp.capacity) is not int:
+        raise ValueError("temp capacity must be an exact integer")
+    return ((temp.capacity & MASK64) + 1) & MASK64
 
 
 def _dispose_temp(temp, events):
-    if not temp.inline:
-        # Capacity is the +0x10 qword, read only on the heap arm;
-        # the sized delete takes (capacity + 1) modulo 2**64.
-        capacity = temp.capacity
-        if not isinstance(capacity, int) or isinstance(capacity, bool):
-            raise ValueError("capacity is not a qword: %r" % (capacity,))
-        events.append("delete temp pointer size %d"
-                      % ((capacity + 1) & MASK64))
+    size = _delete_size(temp)
+    if size is not None:
+        events.append("delete temp pointer size %d" % size)
     else:
         events.append("temp inline: no free")
 

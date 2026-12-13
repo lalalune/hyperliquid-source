@@ -166,4 +166,3 @@ def test_base_elements_and_map_size_at_qword_width():
     assert [s[3] for s in trace if s[0] == "store"] == [10, 20]
     assert not any(s[0] == "zero_base" for s in trace)
     assert src.base == 1 << 64 and src.heap == []
-

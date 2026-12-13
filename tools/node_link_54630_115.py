@@ -166,7 +166,7 @@ def link_node(holder, byte_arg, flag):
     # Anchor address is stored as a qword.
     if isinstance(holder.anchor_addr, bool):
         raise ValueError("anchor address must be an exact integer")
-        anchor = holder.anchor_addr & MASK64 \
+    anchor = holder.anchor_addr & MASK64 \
         if isinstance(holder.anchor_addr, int) \
         else holder.anchor_addr
     node.f18 = anchor

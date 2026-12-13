@@ -344,4 +344,3 @@ def test_native_width_counters_flags_and_counts():
 
 
 test_native_width_counters_flags_and_counts()
-

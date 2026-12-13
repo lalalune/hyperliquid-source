@@ -32,7 +32,7 @@ MASK64 = (1 << 64) - 1
 
 
 def _exact(value, name):
-        if type(value) is not int:
+    if type(value) is not int:
         raise ValueError("%s must be an integer" % name)
     return value
 

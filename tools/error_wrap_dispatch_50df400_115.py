@@ -101,9 +101,7 @@ Callee contracts (bodies not claimed by this packet):
     path with T != 0, with the payload word A, the tag
     word and a zero third argument, through the GOT
     function pointer above.
-     * cleanup(value): called only when the
-       wrap call throws, with the value
-         pointer as its sole argument.
+  * cleanup(value): called with the value pointer only when wrap throws.
 
 Memory interface: `mem` is a bytearray addressed by
 absolute address minus MEM_BASE (MEM_BASE = 0 in the
@@ -151,15 +149,14 @@ def error_wrap(mem, out, value, env):
     called once and its return value is returned on every
     path; `env.drop_b(word_b)` and
     `env.drop_tagged(word_a, tag, 0)` are the conditional
-        drop calls. If `env.wrap` throws, `env.cleanup(value)`
-        runs and the exception propagates.
+    drop calls. If `env.wrap` throws, `env.cleanup(value)`
+    runs and the exception propagates.
     """
-        try:
-            result = env.wrap(DESCRIPTOR_ID,
-                                                build_descriptor(out, value))
-        except Exception:
-            env.cleanup(value)
-            raise
+    try:
+        result = env.wrap(DESCRIPTOR_ID, build_descriptor(out, value))
+    except Exception:
+        env.cleanup(value)
+        raise
     tag = _rd64(mem, value)
     disc = discriminant(tag)
     if (disc - 1) & MASK64 < 3:

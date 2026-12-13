@@ -341,4 +341,3 @@ def test_slot_release_and_poll_copy_read_native_width():
             pass
         else:
             raise AssertionError("bool field accepted")
-

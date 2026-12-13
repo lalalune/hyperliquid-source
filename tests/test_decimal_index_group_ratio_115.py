@@ -168,4 +168,3 @@ if __name__ == "__main__":
     for test in tests:
         test()
     print("%d model tests pass" % len(tests))
-

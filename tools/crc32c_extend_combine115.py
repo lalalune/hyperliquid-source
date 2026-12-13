@@ -18,7 +18,7 @@ Reconstructs two vendored RocksDB functions from the node #115 binary
   09b69c91e274c5adf31eb408cf6a7fc004f4db177f34b61dc053cff1b8b4480c):
   combine(crc1, crc2, len2) == crc2 ^ advance_raw(crc1, 8*len2), where
   advance_raw is the reflected one-bit CRC step. The binary implements
-  the advance with a 32-entry .rodata table at 0x97cde0 (entry[0] is the
+  the advance with a 62-entry .rodata table at 0x97cde0 (entry[0] is the
   polynomial; the inner loop multiplies the state by x^(32*2^p) for each
   set bit p of len2>>2) plus a slow path for len2 % 4 != 0 that advances
   by the remainder through the public Extend entry.
@@ -107,6 +107,11 @@ COMBINE_TABLE = (
     0x05B74F3F, 0xA51E1F42, 0x40000000, 0x20000000, 0x08000000, 0x00800000,
     0x00008000, 0x82F63B78,
 )
+
+
+# The qword shift at 0x61c2632 leaves 62 possible bit positions.
+# At 0x97ce60 the next 30 entries repeat indices 1 through 30.
+COMBINE_TABLE_FULL = COMBINE_TABLE + COMBINE_TABLE[1:31]
 
 
 def _step(state):
@@ -303,7 +308,7 @@ def combine_translit(crc1, crc2, len2):
         tz = (remaining & -remaining).bit_length() - 1
         remaining >>= tz
         index += tz
-        acc, _ = _combine_inner(acc, COMBINE_TABLE[index])
+        acc, _ = _combine_inner(acc, COMBINE_TABLE_FULL[index])
         index += 1
         remaining >>= 1
     return (crc2 ^ acc) & MASK32

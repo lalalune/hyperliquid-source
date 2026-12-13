@@ -165,13 +165,13 @@ def main():
     env.fail_wrap = True
     try:
         error_wrap(mem, OUT, VALUE, env)
-            check(False, "throwing wrap propagates")
+        check(False, "throwing wrap propagates")
     except RuntimeError:
         check(True, "throwing wrap propagates")
-    check(env.events == [("wrap", DESCRIPTOR_ID,
-                                                                         (OUT, DESCRIPTOR_THUNK, VALUE, DESCRIPTOR_FN)),
-                                                                    ("cleanup", VALUE)],
-                                                     "throwing wrap destroys the value, no drop call")
+    check(env.events == [
+        ("wrap", DESCRIPTOR_ID, (OUT, DESCRIPTOR_THUNK, VALUE, DESCRIPTOR_FN)),
+        ("cleanup", VALUE),
+    ], "throwing wrap destroys the value, no drop call")
 
     print("%d checks pass" % CHECKS[0])
 

@@ -121,6 +121,10 @@ def test_tables_match_binary():
     assert list(struct.unpack_from("<32I", binary, 0x97CDE0)) == list(
         m.COMBINE_TABLE)
     assert m.COMBINE_TABLE[0] == m.POLY
+    assert struct.unpack_from("<62I", binary, 0x97CDE0) == m.COMBINE_TABLE_FULL
+    for shift in range(34, 64):
+        length = 1 << shift
+        assert m.combine_translit(7, 9, length) == m.combine(7, 9, length)
 
 
 def test_native_width_exactness():

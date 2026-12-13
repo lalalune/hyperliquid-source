@@ -142,6 +142,27 @@ def main():
     check("inline capacity never read",
           events[-1] == "temp inline: no free")
 
+    for temp, disposal in (
+            (TempString("temp+0x10", 99, False),
+             "temp inline: no free"),
+            (TempString("heap-ptr", 7, True),
+             "delete temp pointer size 8"),
+            (TempString("heap-ptr", (1 << 64) - 1, False),
+             "delete temp pointer size 0")):
+        _r, events = run({"ptr_0x548": "field-obj",
+                          "field_0x360": "sink"},
+                         lambda slot, field, t=temp: t, emit)
+        check("disposal by pointer comparison: %s" % disposal,
+              events[-1] == disposal)
+    calls.clear()
+    try:
+        run({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+            lambda slot, field: TempString("heap-ptr", True, False),
+            emit)
+        check("bool capacity raises", False)
+    except ValueError:
+        check("bool capacity raises", True)
+    check("capacity is read after emit", len(calls) == 1)
     print("%d checks pass" % len(CHECKS))
 
 

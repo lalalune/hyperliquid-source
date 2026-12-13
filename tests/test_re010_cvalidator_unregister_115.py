@@ -284,10 +284,12 @@ class SyntheticModelTests(unittest.TestCase):
         # Native qword reads before the container invariants are checked.
         self.assertEqual(f(2**64+7, 2**64+6, 5, 2**64), ('prefix', 0, 4, 0))
 
+        self.assertEqual(f(7, 0, 1, -1), ('out_of_range', 0, 1, 0))
+
     def test_invalid_compact_assumptions_rejected(self):
         f = evidence.compact_removal_model
         for args in ((0, 0, 0, 0), (7, 7, 0, 0), (7, 0, 8, 0),
-                     (7, 0, 1, -1), (7, True, 1, 0)):
+                     (7, 0, 1, 1.0), (7, True, 1, 0)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 f(*args)
 

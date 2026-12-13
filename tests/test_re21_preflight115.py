@@ -455,7 +455,8 @@ class PreflightEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             p.admission_model(0, 0, 0, 256)
         with self.assertRaises(ValueError):
-            p.prefix_model(1, 1, -1, 0)
+            p.prefix_model(11, 1, True, 0)
+        self.assertIsNone(p.prefix_model(1, 1, -1, 0))
 
     def test_summary_is_local_selection_only(self):
         summary = json.loads(self.outputs['summary.json'])
