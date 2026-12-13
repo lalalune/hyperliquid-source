@@ -19,6 +19,12 @@ MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def record_fill(src, dst, ptr_qword, oracle):
     """Apply the 0x5f6eb50 rule in place.
 
@@ -32,18 +38,28 @@ def record_fill(src, dst, ptr_qword, oracle):
     so out-of-range bits are truncated, not seen by the routine.
     Raises ValueError when a field the routine reads or writes is
     absent, so a caller cannot silently model a partially known
-    record. Returns the destination mapping, for chaining.
+    record. Every operand the routine actually reads (the copied
+    qwords, the gate byte, src+0x40 on the taken arm, and the
+    callee's 32-bit return) must be an exact integer: bool and
+    non-integer values are rejected with ValueError rather than
+    aliasing a native operand or raising TypeError. Operands on
+    the untaken arm stay unread. Returns the destination mapping,
+    for chaining.
     """
     if 0xD8 not in src:
         raise ValueError("src is missing field 0xd8")
     for offset in (0x58, 0x7C, 0x7F, 0x70, 0x134):
         if offset not in dst:
             raise ValueError("dst is missing field %#x" % offset)
-    if dst[0x134] & MASK8 != 0:
+    _exact_int(src[0xD8], "src field 0xd8")
+    _exact_int(ptr_qword, "ptr_qword")
+    gate = _exact_int(dst[0x134], "dst field 0x134") & MASK8
+    if gate != 0:
         # Validate the taken arm's fields before any write, so a
         # missing field raises without leaving dst half-filled.
         if 0x40 not in src:
             raise ValueError("src is missing field 0x40")
+        _exact_int(src[0x40], "src field 0x40")
         for offset in (0x7D, 0x60):
             if offset not in dst:
                 raise ValueError("dst is missing field %#x" % offset)
@@ -51,9 +67,10 @@ def record_fill(src, dst, ptr_qword, oracle):
     dst[0x7C] = 1
     dst[0x7F] = 1
     dst[0x70] = ptr_qword & MASK64
-    if dst[0x134] & MASK8 == 0:
+    if gate == 0:
         return dst
-    result = oracle(src[0x40] & MASK64, dst)
+    result = _exact_int(oracle(src[0x40] & MASK64, dst),
+                        "callee return value")
     dst[0x7D] = 1
     dst[0x60] = result & MASK32
     return dst

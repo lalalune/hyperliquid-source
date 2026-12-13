@@ -132,6 +132,35 @@ def main():
     check("gate 0x101 oracle arg truncates", seen, [0x4242])
     count += 1
 
+    # Exact-integer operands: bool must not alias a qword/byte and
+    # float/string operands raise ValueError, not TypeError. Every
+    # rejection before the writes leaves dst untouched; a bool
+    # callee return is rejected before +0x7d/+0x60 are written.
+    # src+0x40 stays unread on the zero arm, even when malformed.
+    for name, src, gate, ptr in (
+            ("bool src+0xd8", {0xD8: True}, 0, 0),
+            ("float src+0xd8", {0xD8: 1.0}, 0, 0),
+            ("bool gate", {0xD8: 1, 0x40: 2}, True, 0),
+            ("string gate", {0xD8: 1}, "1", 0),
+            ("bool ptr_qword", {0xD8: 1}, 0, True),
+            ("float ptr_qword", {0xD8: 1}, 0, 1.0),
+            ("bool src+0x40 taken", {0xD8: 1, 0x40: True}, 1, 0),
+            ("string src+0x40 taken", {0xD8: 1, 0x40: "2"}, 1, 0)):
+        dst = fresh_dst(gate)
+        before = dict(dst)
+        expect_raises(name, record_fill, src, dst, ptr,
+                      lambda a, d: 0)
+        check(name + " leaves dst untouched", dst, before)
+    dst = fresh_dst(1)
+    expect_raises("bool callee return", record_fill,
+                  {0xD8: 1, 0x40: 2}, dst, 3, lambda a, d: True)
+    check("bool callee return +0x7d untouched", dst[0x7D], 0)
+    check("bool callee return +0x60 untouched", dst[0x60], 0xDEAD)
+    dst = fresh_dst(0x100)
+    record_fill({0xD8: 1, 0x40: True}, dst, 0, lambda a, d: 0)
+    check("zero arm leaves malformed src+0x40 unread", dst[0x58], 1)
+    count += 1
+
     # Packet checks: semantic records only, bound to the digest,
     # with the single census site.
     records = json.loads((PACKET / "records.json").read_text())
