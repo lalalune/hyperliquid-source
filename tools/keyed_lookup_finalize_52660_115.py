@@ -43,6 +43,12 @@ TAIL_HELPER = 0x606C190
 MASK64 = (1 << 64) - 1
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 class TreeNode:
     """One tree node: compared field plus left/right children."""
 
@@ -106,13 +112,13 @@ def lookup_52660(key, value1, value2, node, hooks,
         return 0
     # value1/value2 arrive in registers and the compared field is a
     # qword, so all three are read at unsigned 64-bit width.
-    value1 &= MASK64
-    value2 &= MASK64
+    value1 = _exact(value1, "value1")
+    value2 = _exact(value2, "value2")
     hooks.aux_lookup(key, value1, value2, node)
     current = key.root
     candidate = key.header
     while current is not None:
-        if current.key & MASK64 < value1:
+        if _exact(current.key, "node key") < value1:
             current = current.right
         else:
             candidate = current
@@ -120,7 +126,7 @@ def lookup_52660(key, value1, value2, node, hooks,
     if candidate is key.header:
         hooks.aux_release(key)
         return 0
-    candidate_key = candidate.key & MASK64
+    candidate_key = _exact(candidate.key, "candidate key")
     if candidate_key >= value2:
         hooks.aux_release(key)
         return 0
