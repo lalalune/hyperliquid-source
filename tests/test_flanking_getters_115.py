@@ -111,6 +111,36 @@ def test_refresh_getter_missing_field_raises():
         raise AssertionError("expected KeyError for a missing +0x1440 field")
 
 
+def test_malformed_results_and_field_refused():
+    # Native-width results/fields are exact integers: bool must not
+    # alias 1/0 and float/str/None are refused with ValueError.
+    for bad in (True, False, 1.0, "1", None):
+        out = [None]
+        try:
+            virtual_getter(out, {"vptr": {"slot478": lambda o, v=bad: v}})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for slot478 %r" % (bad,))
+        assert out == [None]
+        try:
+            delegating_getter({"field788": {"field28": {}}}, out,
+                              lambda sub, v=bad: v)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for target %r" % (bad,))
+        assert out == [None]
+        try:
+            refresh_field_getter(out, {"field700": None, "field1440": bad},
+                                 lambda arg: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for field1440 %r" % (bad,))
+        assert out == [None]
+
+
 def test_packet_records_present():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
