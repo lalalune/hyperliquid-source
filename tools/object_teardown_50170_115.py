@@ -37,7 +37,13 @@ class Node:
 
 def _free_string(ops, string):
     if string.is_heap:
-        ops.append(("delete", string.pointer, string.capacity + 1))
+        # Capacity is read only on the heap arm, at qword width;
+        # the sized delete takes (capacity + 1) modulo 2**64.
+        capacity = string.capacity
+        if not isinstance(capacity, int) or isinstance(capacity, bool):
+            raise ValueError("capacity is not a qword: %r" % (capacity,))
+        ops.append(("delete", string.pointer,
+                    (capacity + 1) & ((1 << 64) - 1)))
 
 
 def _free_chain(ops, node):
