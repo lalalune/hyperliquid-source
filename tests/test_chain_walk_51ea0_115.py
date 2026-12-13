@@ -58,7 +58,35 @@ def chain(slots):
     return head
 
 
+def native_width_exactness():
+    # Gate fields, sentinel/node slots and temp capacity are
+    # qwords: bool must not alias 1; field_0x420 stays unread
+    # when field_0x418 is nonzero.
+    for fn in (lambda: TempString("p", True, False),
+               lambda: run(bytearray(16),
+                           source_with(chain([SENTINEL]), f418=True)),
+               lambda: run(bytearray(16),
+                           source_with(chain([SENTINEL]), f418=0,
+                                       f420=True)),
+               lambda: run(bytearray(16),
+                           source_with(chain([True]))),
+               lambda: run(bytearray(16),
+                           source_with(chain([SENTINEL])),
+                           sentinel=True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    check("field_0x420 unread when 0x418 nonzero",
+          run(bytearray(16),
+              source_with(chain([0x2222]), f418=1, f420=True))[0]
+          == "returned")
+
+
 def main():
+    native_width_exactness()
     check("sentinel address constant", SENTINEL_ADDRESS == 0x64ED1B8)
     check("max nodes constant", MAX_NODES == 5)
 
