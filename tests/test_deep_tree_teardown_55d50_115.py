@@ -99,8 +99,19 @@ def _assert_value_error(fn):
     raise AssertionError("expected ValueError")
 
 
+def test_heap_capacity_read_at_native_qword_width():
+    for capacity, size in (((1 << 64) + 7, 8), (-1, 0), (1 << 64, 1)):
+        events = []
+        teardown(Node("R", heap_string=True, capacity=capacity), events)
+        assert ("delete_string", size) in events, events
+    # Inline capacity is never read, whatever it holds.
+    events = []
+    teardown(Node("R", heap_string=False, capacity="junk"), events)
+    assert _names(events) == ["R"]
+
+
 def test_invalid_heap_capacity_rejected():
-    for capacity in (-2, True, 1.5, 2 ** 64, "15", None):
+    for capacity in (True, 1.5, "15", None):
         node = Node("R", heap_string=True, capacity=capacity)
         _assert_value_error(lambda n=node: teardown(n, []))
         assert node.disposed is False
@@ -154,7 +165,7 @@ def test_ref_released_more_than_owners_rejected_before_disposal():
 
 
 def test_invalid_deep_node_rejected_without_partial_disposal():
-    root = Node("R", down=Node("C", heap_string=True, capacity=-1))
+    root = Node("R", down=Node("C", heap_string=True, capacity=True))
     events = []
     _assert_value_error(lambda: teardown(root, events))
     assert events == []
