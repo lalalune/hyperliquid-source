@@ -51,10 +51,12 @@ def clear_container(obj):
     """
     if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
         raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
-    if _qword("field_0x00", obj[0x00]) != 0:
-        obj[0x00] = 0
+    field_0 = _qword("field_0x00", obj[0x00])
     begin = _qword("begin", obj[0x190])
-    if begin != _qword("end", obj[0x198]):
+    end = _qword("end", obj[0x198])
+    if field_0 != 0:
+        obj[0x00] = 0
+    if begin != end:
         obj[0x198] = begin
     return obj
 
