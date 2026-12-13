@@ -18,9 +18,38 @@ MASK64 = (1 << 64) - 1
 HEADER = "HEADER"
 
 
+
+def _ptr(value, name="pointer"):
+    # Pointer slots are qwords: an integer spelling reads masked
+    # (a wide zero is null); opaque tokens pass through unchanged.
+    if isinstance(value, bool):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if type(value) is int:
+        masked = value & MASK64
+        return masked if masked else None
+    return value
+
+
+def _masked_map(mapping, name):
+    out = {}
+    for key, value in mapping.items():
+        masked = _ptr(key, name)
+        if masked in out:
+            raise ValueError("%s keys collide at %r" % (name, masked))
+        out[masked] = value
+    return out
+
+
+
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK64
+
+
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
-    return record["field_0x18"] & MASK64
+    return _exact_qword(record["field_0x18"], "field_0x18")
 
 
 def list_sum(header, nodes, per_element):
@@ -29,24 +58,28 @@ def list_sum(header, nodes, per_element):
     per_element(payload) stands in for 0x5f0e2d0, called once per node
     with the node's payload pointer; its return is added into the sum.
     """
+    nodes = _masked_map(nodes, "node address")
     total = 0
-    node = header["first"]
+    node = _ptr(header["first"], "first")
     steps = 0
     while node != HEADER:
-        if steps > len(nodes):
+        if node is None or steps > len(nodes):
             raise ValueError("list walk never reaches its header")
         entry = nodes[node]
-        total = (total + per_element(entry["payload"])) & MASK64
-        node = entry["next"]
+        payload = _ptr(entry["payload"], "payload")
+        total = (total + _exact_qword(per_element(payload),
+                                      "per-element result")) & MASK64
+        node = _ptr(entry["next"], "next")
         steps += 1
     return total
 
 
 def getter_list_sum(base, header, nodes, per_element):
     """The 0x5eeb490 getter: (stored_value, return_value)."""
-    return (list_sum(header, nodes, per_element) + (base & MASK64)) & MASK64, 1
+    return (list_sum(header, nodes, per_element)
+            + _exact_qword(base, "base")) & MASK64, 1
 
 
 def getter_field(base, record):
     """The 0x5eeb4d0 getter: (stored_value, return_value)."""
-    return (field_load(record) + (base & MASK64)) & MASK64, 1
+    return (field_load(record) + _exact_qword(base, "base")) & MASK64, 1
