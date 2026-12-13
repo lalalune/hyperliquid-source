@@ -36,7 +36,7 @@ class Wave20Consolidation115(unittest.TestCase):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
         promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3876, 1099605))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3888, 1112373))
         tracking = [r for r in promoted if r['source_kind'] == 'Rust 1.95.0 BTree removal tracking']
         self.assertEqual({(r['start'], r['end'] - r['start']) for r in tracking},
                          {(0x1d5c850, 730), (0x4d2fb90, 730), (0x4d30420, 730)})

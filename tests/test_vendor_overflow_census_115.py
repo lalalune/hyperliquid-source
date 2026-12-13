@@ -43,7 +43,7 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 105)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 118)
         bound = {}
         for name in (
             'p256-keccak-sha2-link',
@@ -53,6 +53,7 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
             'aurora-modexp-link',
             'revm-pairing-link',
             'zmij-source-link',
+            'rust-decimal-arithmetic-link',
             'url-source-link',
             'blake3-rust-link',
             'bytes-block-link',
@@ -99,7 +100,7 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
             self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
             bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 97)
+        self.assertEqual(len(placed), 110)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
