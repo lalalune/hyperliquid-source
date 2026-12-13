@@ -94,8 +94,12 @@ class SelectorDispatch:
         # the native loop-bound checks do.
         self.count = count & MASK64
         self.entries = list(entries)
-        self.smallest = _slice(smallest)
-        self.largest = _slice(largest)
+        # Slice lengths are read (and masked) only by the arm that
+        # actually reads each slice; storing them raw keeps a
+        # malformed length on an unread slice from raising here,
+        # matching the native read order.
+        self.smallest = smallest
+        self.largest = largest
         self.compare = compare
         self.find = find
 
@@ -108,13 +112,15 @@ class SelectorDispatch:
         # flag == 0; count > 0 already established by run().
         if self.smallest is None:
             return self._null_start_arm()
+        smallest = _slice(self.smallest)
         index = 0
         while True:
             key_a, key_b = self._entry(index)
-            if self.compare(self.smallest, user_slice(key_b)) <= 0:
+            if self.compare(smallest, user_slice(key_b)) <= 0:
                 if self.largest is None:
                     return 1
-                if self.compare(self.largest, user_slice(key_a)) >= 0:
+                if self.compare(_slice(self.largest),
+                                user_slice(key_a)) >= 0:
                     return 1
             index += 1
             if index >= self.count:
@@ -124,10 +130,11 @@ class SelectorDispatch:
         # flag == 0, count > 0, smallest is null.
         if self.largest is None:
             return 1
+        largest = _slice(self.largest)
         index = 0
         while True:
             key_a, _key_b = self._entry(index)
-            if self.compare(self.largest, user_slice(key_a)) >= 0:
+            if self.compare(largest, user_slice(key_a)) >= 0:
                 return 1
             index += 1
             if index >= self.count:
@@ -144,7 +151,7 @@ class SelectorDispatch:
         if self.largest is None:
             return self.flag
         key_a, _key_b = self._entry(index)
-        result = self.compare(self.largest, user_slice(key_a))
+        result = self.compare(_slice(self.largest), user_slice(key_a))
         return 1 if result >= 0 else 0
 
     def run(self):
