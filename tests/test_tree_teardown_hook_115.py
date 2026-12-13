@@ -147,6 +147,19 @@ def main():
     a.next = a
     expect_raises(lambda: destroy_chain(a), "self-cycle rejected")
 
+    # Native-width pointer spellings: qword-zero head/child/
+    # hook/next are null pointers (no hook call, no child walk).
+    check(destroy_chain(0) == [] and destroy_chain(1 << 64) == [],
+          "zero head destroys nothing")
+    z = Node("z", hook=0, child=1 << 64, next_=0)
+    check(destroy_chain(z) == [("node", "z", 0x48)],
+          "wide-zero child/hook/next are null")
+    try:
+        destroy_chain(Node("b", hook=True))
+        check(False, "bool hook pointer refused")
+    except ValueError:
+        check(True, "bool hook pointer refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
