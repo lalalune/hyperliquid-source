@@ -16,6 +16,14 @@ NODE_SIZE = 0x50
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 class Ref:
     """A refcounted pointer target; owners counts owning references."""
 
@@ -70,9 +78,8 @@ def _check_node(node):
         raise ValueError(f"node {node.name!r} is already disposed")
     if type(node.heap_string) is not bool:
         raise ValueError("heap_string must be a bool")
-    if node.heap_string and (type(node.capacity) is not int
-                             or not 0 <= node.capacity <= MASK64):
-        raise ValueError("heap string capacity must be a u64")
+    if node.heap_string:
+        _qword("capacity", node.capacity)
     if node.ref is not None:
         _check_ref(node.ref)
 
@@ -111,7 +118,7 @@ def dispose_node(node, events):
     _check_node(node)
     release(node.ref, events)
     if node.heap_string:
-        events.append(("delete_string", (node.capacity + 1) & MASK64))
+        events.append(("delete_string", (_qword("capacity", node.capacity) + 1) & MASK64))
     events.append(("delete_node", node.name, NODE_SIZE))
     node.disposed = True
 
