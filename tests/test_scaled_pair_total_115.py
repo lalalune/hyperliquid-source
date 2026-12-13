@@ -115,6 +115,28 @@ def test_packet_records_present():
     assert "5f09a50" in excerpt and "5f09b05" in excerpt
 
 
+
+def test_fields_read_exactly_on_the_arm_that_reads_them():
+    # Contribution unread on the sentinel arm; a68/a70 unread
+    # when the total is zero.
+    first = Subobject(SENTINEL, True)
+    second = Subobject(None, True)
+    assert scaled_total(first, second, True, True, 1, 2) == (0, 0)
+    # Zero cap: field_a68 unread.
+    first = Subobject(OTHER, 20)
+    assert scaled_total(first, second, True, 1 << 64, 1, 2) == (0, 0)
+    # Bool contribution / cap / field refuse on their arms.
+    for make in (lambda: scaled_total(Subobject(OTHER, True), second,
+                                      100, 30, 1, 2),
+                 lambda: scaled_total(first, second, 100, True, 1, 2),
+                 lambda: scaled_total(first, second, True, 30, 1, 2),
+                 lambda: pair_total(Subobject(True, 1), second, 1, 2)):
+        try:
+            make()
+            raise AssertionError("bool field did not raise")
+        except ValueError:
+            pass
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
