@@ -191,3 +191,11 @@ def test_unread_fields_and_exact_ints():
             pass
         else:
             raise AssertionError("malformed read field not refused")
+
+
+def test_non_null_direct_handler_skips_waiter():
+    # Same direct-handler arm after a real phase A.
+    counter, exit_, ops = refresh(
+        4, 0, 1, 0, 1, 0, 2, slot98=OTHER_PRODUCER,
+        slot_c8=OTHER_HANDLER, waiter_byte=None)
+    assert (counter, exit_) == (5, "handler_call")
