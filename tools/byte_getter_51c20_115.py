@@ -76,8 +76,20 @@ def byte_getter(source):
     """Return the single byte the routine returns for ``source``."""
     if not isinstance(source, ByteSource):
         raise TypeError("source must be a ByteSource")
-    if source.flag != 1:
-        return source.vector[0] if source.vector else source.default
-    if source.selector >= 0:
+    # Re-read each field at native width on the arm that reads
+    # it, so post-construction mutation cannot alias a bool
+    # flag/selector/default or a wide flag spelling; fields on
+    # unread arms stay unread.
+    if _byte(source.flag, "flag") != 1:
+        return _vector_or_default(source)
+    if _selector(source.selector) >= 0:
         return 0
-    return source.vector[0] if source.vector else source.default
+    return _vector_or_default(source)
+
+
+def _vector_or_default(source):
+    if not isinstance(source.vector, (bytes, bytearray)):
+        raise TypeError("vector must be bytes")
+    if source.vector:
+        return source.vector[0]
+    return _byte(source.default, "default")

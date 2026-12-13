@@ -90,6 +90,25 @@ def main():
     expect_raises(lambda: ByteSource(1, 0, "AB", 0),
                   "non-bytes vector raises")
 
+    # Post-construction mutation is re-read at native width:
+    # a bool flag/default refuses, a wide flag spelling reads
+    # as its low byte, and unread arms stay unread.
+    src = ByteSource(0, 0, b"", 0x99)
+    src.flag = True
+    expect_raises(lambda: byte_getter(src), "mutated bool flag raises")
+    src = ByteSource(0, 0, b"", 0x99)
+    src.default = True
+    expect_raises(lambda: byte_getter(src),
+                  "mutated bool default raises")
+    src = ByteSource(0, 5, b"\x41", 0x99)
+    src.flag = 0x101
+    check(byte_getter(src) == 0,
+          "wide flag spelling reads as byte 1, selector arm")
+    src = ByteSource(1, 0, b"", 0x99)
+    src.default = True
+    check(byte_getter(src) == 0,
+          "non-negative selector never reads mutated default")
+
     print("%d checks pass" % CHECKS[0])
 
 
