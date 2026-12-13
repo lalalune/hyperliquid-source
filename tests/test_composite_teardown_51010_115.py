@@ -157,6 +157,25 @@ def test_fields_read_at_qword_width():
     else:
         check("bool head count refused", False)
 
+def test_bool_second_capacity_refusal_is_side_effect_free():
+    obj = CompositeObject(first=[StringField("a", 7)],
+                          second=[StringField("b", True)])
+    try:
+        teardown_composite(obj)
+    except ValueError:
+        check("bool second capacity refused", True)
+    else:
+        check("bool second capacity refused", False)
+    check("refusal leaves first_count", obj.first_count == 1)
+    check("refusal leaves second_end_reset",
+          obj.second_end_reset is False)
+    obj.second[0].capacity = 3
+    events = teardown_composite(obj)
+    check("corrected retry completes",
+          ("delete", "a", 8) in events
+          and ("delete", "b", 4) in events)
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -169,6 +188,7 @@ def main():
     test_full_order()
     test_guards()
     test_fields_read_at_qword_width()
+    test_bool_second_capacity_refusal_is_side_effect_free()
     print("%d checks pass" % len(CHECKS))
 
 

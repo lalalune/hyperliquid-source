@@ -118,6 +118,17 @@ def teardown_composite(obj):
     likewise raises instead of inventing a layout."""
     if obj is None:
         raise ValueError("null object")
+    # Validate every qword field that can refuse before the
+    # first mutation, keeping inline capacities and the
+    # null-begin ptr_cap_size unread.
+    for field in obj.first + obj.second:
+        if not field.inline:
+            _qword("capacity", field.capacity)
+    if obj.second_buffer_size is not None:
+        _qword("second_buffer_size", obj.second_buffer_size)
+    _qword("head_count", obj.head_count)
+    if obj.ptr_begin is not None:
+        _qword("ptr_cap_size", obj.ptr_cap_size)
     events = []
     # Phase 1: member.
     if obj.member is not None:
