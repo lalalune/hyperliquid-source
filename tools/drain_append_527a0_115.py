@@ -227,7 +227,7 @@ def drain(owner_guard_target, dq, source):
     for value in values:
         trace.append(("guard", guard))
         _append_one(trace, dq, value)
-    if source.base != 0:
+    if _qword("base", source.base) != 0:
         trace.append(("zero_base",))
         source.base = 0
     if source.heap:
