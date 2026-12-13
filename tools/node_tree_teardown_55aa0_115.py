@@ -60,9 +60,12 @@ def destroy(root, emit):
     """
     node = root
     while node is not None:
+        # Validate the payload slot before recursing into the
+        # down-chain: a bool payload refuses with nothing
+        # emitted, not after the subtree is already freed.
+        payload = _payload(node.payload)
         if node.down is not None:
             destroy(node.down, emit)
-        payload = _payload(node.payload)
         if payload is not None:
             emit(("release", payload))
         emit(("free", node, NODE_SIZE))

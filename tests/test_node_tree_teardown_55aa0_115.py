@@ -100,3 +100,13 @@ def test_payload_pointer_read_at_qword_width():
         raise AssertionError("bool payload did not raise")
     except ValueError:
         pass
+    # Bool payload on a node with a down child refuses before
+    # the down-chain is destroyed: no events at all.
+    events = []
+    try:
+        destroy(Node(payload=True, down=Node(payload="c")),
+                events.append)
+        raise AssertionError("bool payload with down did not raise")
+    except ValueError:
+        pass
+    assert events == []
