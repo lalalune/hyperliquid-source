@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from selector_dispatch_6a820_115 import (
-    FOOTER_TAG, LengthError, SelectorDispatch, user_slice)
+    LengthError, SelectorDispatch, user_slice)
 
 
 def bytewise(a, b):
@@ -99,7 +99,7 @@ def test_find_arm_built_string_is_exact():
     d = disp(1, 1, entries, (b"key", 3), (b"z", 1),
              find=lambda built: seen.append(built) or 0)
     assert d.run() == 1
-    assert seen == [b"key" + bytes([FOOTER_TAG]) + b"\xf8" + b"\xff" * 6]
+    assert seen == [b"key" + b"\x16" + b"\xff" * 7]
 
 
 def test_find_arm_index_past_count_returns_zero():
@@ -121,9 +121,17 @@ def test_find_arm_null_largest_returns_the_flag():
     entries = [(key(b"b"), key(b"d"))]
     assert disp(1, 1, entries, (b"a", 1), None,
                 find=lambda built: 0).run() == 1
-    # Any nonzero flag takes this arm and is itself returned here.
+    # A nonzero low byte selects find, which returns esi here.
     assert disp(2, 1, entries, (b"a", 1), None,
                 find=lambda built: 0).run() == 2
+
+
+def test_selector_dispatch_uses_sil():
+    entries = [(key(b"b"), key(b"d"))]
+    # 0x5f6a84f tests sil. On the find path with a null range end,
+    # 0x5f6a920 and 0x5f6a9c3 preserve and return all of esi.
+    assert disp(0x100, 1, entries, None, None).run() == 1
+    assert disp(0x101, 1, entries, None, None).run() == 0x101
 
 
 def test_find_arm_single_file_compare_decides():
@@ -186,7 +194,7 @@ def test_slice_lengths_read_at_qword_width():
     d = disp(1, 1, entries, (b"key", (1 << 64) + 3), (b"z", 1),
              find=lambda built: seen.append(built) or 0)
     assert d.run() == 1
-    assert seen == [b"key" + bytes([FOOTER_TAG]) + b"\xf8" + b"\xff" * 6]
+    assert seen == [b"key" + b"\x16" + b"\xff" * 7]
 
 
 def test_unread_slice_lengths_are_not_validated():

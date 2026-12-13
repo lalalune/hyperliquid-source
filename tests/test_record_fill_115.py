@@ -7,6 +7,7 @@ Run from the repository root: python3 tests/test_record_fill_115.py
 
 import json
 import sys
+from collections.abc import Mapping
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -33,6 +34,52 @@ def expect_raises(name, func, *args):
 def fresh_dst(gate):
     return {0x58: 0, 0x60: 0xDEAD, 0x70: 0, 0x7C: 0, 0x7D: 0,
             0x7F: 0, 0x134: gate}
+
+
+def check_changing_inputs():
+    # Mapping.__contains__ can read the value. A second access leaks
+    # a different value even if the first one passed validation.
+    reads = []
+
+    class Source(Mapping):
+        def __init__(self, fields):
+            self.fields = fields
+
+        def __iter__(self):
+            return iter(self.fields)
+
+        def __len__(self):
+            return len(self.fields)
+
+        def __getitem__(self, key):
+            reads.append(key)
+            return self.fields[key] if reads.count(key) == 1 else True
+
+    class Edit(dict):
+        def __getitem__(self, key):
+            if key == 0x134:
+                reads.append(key)
+            return super().__getitem__(key)
+
+    def maximum(ptr, edit):
+        reads.append("call")
+        check("first pointer", ptr, 19)
+        check("next file at call", edit[0x58], 12)
+        check("sequence at call", edit[0x70], 31)
+        check("flags at call", (edit[0x7C], edit[0x7F], edit[0x7D]), (1, 1, 0))
+        return 0x100000055
+
+    for gate in (0x100, 0x101):
+        reads.clear()
+        fields = {0xD8: (1 << 64) + 12}
+        if gate == 0x101:
+            fields[0x40] = (1 << 64) + 19
+        dst = Edit(fresh_dst(gate))
+        record_fill(Source(fields), dst, (1 << 64) + 31, maximum)
+        tail = [0x40, "call"] if gate == 0x101 else []
+        check("single ordered loads", reads, [0xD8, 0x134] + tail)
+        check("copied first next file", dst[0x58], 12)
+        check("maximum", dst[0x60], 0x55 if tail else 0xDEAD)
 
 
 def main():
@@ -159,6 +206,9 @@ def main():
     dst = fresh_dst(0x100)
     record_fill({0xD8: 1, 0x40: True}, dst, 0, lambda a, d: 0)
     check("zero arm leaves malformed src+0x40 unread", dst[0x58], 1)
+    count += 1
+
+    check_changing_inputs()
     count += 1
 
     # Packet checks: semantic records only, bound to the digest,
