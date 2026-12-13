@@ -242,6 +242,31 @@ def main():
     n += check("refresh emit failure", add_compression_type_record(owner4, lambda t, p: 5, mk_create(), set_parameter) == 5)
     n += check("refresh failure clears kind", owner4["kind"] == 0 and owner4["holder"] is None)
 
+    # --- native-width fields: param/value int32, kind byte.
+    n += check("bounds param int32 width",
+               bounds_for((1 << 32) + 201) == bounds_for(201))
+    n += check("range value int32 width",
+               range_ok(201, (1 << 32) + 1) == 1)
+    p = {}
+    n += check("apply param/value int32 width",
+               apply_param(p, (1 << 32) + 201, 1 << 32) == 0
+               and p[0x24] == 0)
+    ctx = {"params": {}, 0xE18: 0, 0x388: 0}
+    n += check("setter param int32 width",
+               set_parameter(ctx, (1 << 32) + 201, (1 << 32) + 1) == 1)
+    h2 = make_holder(7 + 256, ((1 << 64) + 5,), (1 << 64) + 2,
+                     (1 << 64) + 3, mk_create(), set_parameter)
+    n += check("holder kind byte / qword fields",
+               h2 is not None and h2["template"] == (5,)
+               and h2["field_40"] == 2 and h2["field_48"] == 3)
+    n += check("flag18 byte width", refresh_template(256)[1] == 0x7FF9)
+    owner5 = {"kind": 256, "flag44": 1, "flag18": 1,
+              "holder": None, "array": None}
+    n += check("owner kind byte width",
+               add_compression_type_record(
+                   owner5, emit_ok, mk_create(), set_parameter) == 0
+               and owner5["holder"] is None)
+
     print("all %d tests passed" % n)
     return 0
 
