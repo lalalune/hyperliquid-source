@@ -186,9 +186,13 @@ class CountedPtr:
         use = _exact(self.use_count, "use count", 0xFFFFFFFF)
         if use >= (1 << 31):
             use -= 1 << 32
-        _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        if weak >= (1 << 31):
+            weak -= 1 << 32
         if use <= 0:
             raise ValueError("release of a zero use count")
+        if weak <= 0:
+            raise ValueError("release with a non-positive weak count")
         self.use_count = use - 1
         if self.use_count == 0:
             self.dispose()
