@@ -272,5 +272,6 @@ def test_cursor_base_and_mutated_fields_at_qword_width():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    _rc = main()
     test_cursor_base_and_mutated_fields_at_qword_width()
+    sys.exit(_rc)
