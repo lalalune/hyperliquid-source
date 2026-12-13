@@ -39,7 +39,7 @@ def _count(value):
     # The count is the dword at object +0x40, read at native
     # width: bits above bit 31 never participate. Bool/non-integer
     # inputs are still refused.
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("count must be an unsigned 32-bit integer")
     return value & UINT32_MAX
 
