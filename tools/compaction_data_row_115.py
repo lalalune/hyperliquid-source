@@ -142,7 +142,10 @@ def _double(value, name="value"):
     # A native double field: bool never aliases 1.0.
     if type(value) not in (int, float):
         raise ValueError("%s must be a number" % name)
-    return float(value)
+    try:
+        return float(value)
+    except OverflowError:
+        raise ValueError("%s is out of double range" % name)
 
 
 def _exact(value, name, mask=(1 << 64) - 1):
@@ -182,8 +185,10 @@ def trunc_div(n, d):
     """Truncating signed division, as the magic-multiply sequences do."""
     if type(n) is not int or type(d) is not int:
         raise ValueError("division operands must be exact integers")
-    q = abs(n) // d
-    return q if n >= 0 else -q
+    if d == 0:
+        raise ValueError("division by zero")
+    q = abs(n) // abs(d)
+    return -q if (n < 0) != (d < 0) else q
 
 
 def int_format(n):
@@ -254,8 +259,20 @@ def format_double(value, width, prec):
     set and "nan" otherwise, while Python prints "nan" for both.
     """
     value = _double(value)
+    # printf width/precision are signed ints: sign-extend the
+    # dword, so -1 width left-justifies and negative precision is
+    # treated as omitted (6 for %f), instead of requesting a
+    # ~4-billion-wide field. Absurd magnitudes refuse outright.
     width = _exact(width, "width", 0xFFFFFFFF)
     prec = _exact(prec, "precision", 0xFFFFFFFF)
+    if width >= (1 << 31):
+        width -= 1 << 32
+    if prec >= (1 << 31):
+        prec -= 1 << 32
+    if prec < 0:
+        prec = 6
+    if abs(width) > MAXLEN or prec > MAXLEN:
+        raise ValueError("width/precision out of range")
     if math.isnan(value):
         negative = struct.pack("<d", value)[7] & 0x80
         body = "-nan" if negative else "nan"
