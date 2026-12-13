@@ -156,6 +156,23 @@ def main():
     except ValueError:
         check("copy-site-refusal", dst, {})
 
+    # Dict keys are native slots too: bool/float keys must not
+    # alias the exact ticker / offset key.
+    for make in (lambda: ticker_sum([{True: 7}], 0, 1),
+                 lambda: ticker_sum([{1.0: 7}], 0, 1)):
+        try:
+            make()
+            check("ticker-key-refusal", False, True)
+        except ValueError:
+            check("ticker-key-refusal", True, True)
+    dst = {}
+    try:
+        stats_copy_site(dst, {672.0: 0, 680.0: 0, 688.0: 0,
+                              696.0: 0, 704.0: None})
+        check("offset-key-refusal", False, True)
+    except ValueError:
+        check("offset-key-refusal", dst, {})
+
     print("%d checks, %d failed" % (CHECKS, FAILED))
     return 1 if FAILED else 0
 

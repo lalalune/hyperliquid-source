@@ -87,8 +87,14 @@ def ticker_sum(shards, shard_bits, ticker):
     ticker = _exact(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
-        if ticker in shards[shard]:
-            total += _exact(shards[shard][ticker], "ticker count")
+        # Shard keys are ticker ids: a bool/float key hashes and
+        # compares equal to the exact ticker, so scan keys exactly
+        # instead of using dict membership.
+        for key, count in shards[shard].items():
+            if type(key) is not int:
+                raise ValueError("ticker key must be an exact integer")
+            if key & 0xFFFFFFFFFFFFFFFF == ticker:
+                total += _exact(count, "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
 
@@ -186,6 +192,12 @@ def stats_copy_site(dst, src):
     dst+0x540 = src+0x2b0. `dst`/`src` are dicts keyed by
     offset holding ints; the control is a dict with
     'use_count'. Returns the use count after the copy."""
+    # Offset keys are native field addresses: a float key such as
+    # 672.0 hashes and compares equal to 0x2a0, so refuse any
+    # non-exact key before reading through it.
+    for key in src:
+        if type(key) is not int:
+            raise ValueError("src offset key must be an exact integer")
     # Validate every copied field before the first dst store.
     qword530 = _exact(src[0x2A0], "src+0x2a0")
     qword538 = _exact(src[0x2A8], "src+0x2a8")
