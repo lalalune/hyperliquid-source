@@ -66,6 +66,25 @@ def test_multiple_records_in_order():
                                ("free_span", 200)]
 
 
+def test_capacities_and_spans_read_at_native_qword_width():
+    rec = _rec(_vec([(False, (1 << 64) + 7), (False, -1), (True, "junk")],
+                    (1 << 64) + 1000, (1 << 64) + 2000),
+               _empty_vec(), _empty_vec())
+    holder = {"records": [rec], "begin": 100, "cap": (1 << 64) + 900}
+    assert destroy(holder) == [("free", 8), ("free", 0),
+                               ("free_span", 1000), ("free_span", 800)]
+    for bad in ({"records": [], "begin": True, "cap": 900},
+                {"records": [], "begin": 100, "cap": True},
+                {"records": [_rec(_vec([(False, True)], 1000, 2000),
+                                  _empty_vec(), _empty_vec())],
+                 "begin": 100, "cap": 900}):
+        try:
+            destroy(bad)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r" % (bad,))
+
+
 def test_inconsistent_holder_raises():
     holder = {"records": [_rec(_empty_vec(), _empty_vec(), _empty_vec())],
               "begin": None, "cap": None}
