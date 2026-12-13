@@ -35,6 +35,16 @@ MEMBER_VPTR = 0x64D1FB8
 MEMBER_SUBOBJECT_OFFSET = 0x8E8
 MEMBER_SUBOBJECT_DESTROY = 0x605E8A0
 MEMBER_ELEMENT_DESTROY = 0x60D4F70
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_array(value):
+    # The +0x48 array slot is a qword pointer: a wide-zero
+    # integer spelling is the null that skips delete[].
+    if isinstance(value, bool):
+        raise ValueError("array is not a pointer value: %r" % (value,))
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
 
 
 class Object:
@@ -65,7 +75,7 @@ def destroy(obj, events, member_destroy):
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
     member_destroy(obj.member, events)
-    if obj.array is not None:
+    if not _is_null_array(obj.array):
         events.append(("delete_array", ARRAY_OFFSET))
         obj.array_deleted = True
         obj.array = None

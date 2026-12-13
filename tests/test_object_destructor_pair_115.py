@@ -125,6 +125,19 @@ def test_returns_none():
     assert deleting_destroy(obj2, [], _member_stub) is None
 
 
+
+def test_array_pointer_read_at_qword_width():
+    obj = Object(array=1 << 64, member="m")
+    events = []
+    destroy(obj, events, _member_stub)
+    assert ("delete_array", ARRAY_OFFSET) not in events
+    assert obj.array_deleted is False
+    obj = Object(array=(1 << 64) + 0x5000, member="m")
+    events = []
+    deleting_destroy(obj, events, _member_stub)
+    assert ("delete_array", ARRAY_OFFSET) in events
+    assert obj.array_deleted is True and obj.freed is True
+
 def _run():
     tests = [
         test_base_installs_vptr,
@@ -138,6 +151,7 @@ def _run():
         test_deleting_with_null_array_still_frees_self,
         test_window_addresses,
         test_returns_none,
+        test_array_pointer_read_at_qword_width,
     ]
     for fn in tests:
         fn()
