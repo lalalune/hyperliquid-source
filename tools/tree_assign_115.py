@@ -194,12 +194,15 @@ def _teardown(node, events, seen):
 
 
 def _validate_tree(node, seen=None):
-    # Whole-tree exactness before any pool node is disposed.
+    # Whole-tree exactness before any pool node is disposed. One
+    # shared seen set: a node reachable twice (cycle or DAG) is
+    # refused, as a tree node carries a single link.
     seen = set() if seen is None else seen
     while node is not None:
         if id(node) in seen:
             raise ValueError("cyclic tree")
         seen.add(id(node))
+        _exact_str(node.label, "label")
         _exact(node.tag, "tag")
         _exact_str(node.stra, "string A")
         _exact_str(node.strb, "string B")
@@ -255,8 +258,11 @@ def assign(dst, src, events):
     """Assign src's tree into dst, reusing dst's old nodes."""
     if dst is src:
         return
-    # Count is a qword, validated before dst is cleared.
+    # Count is a qword and the whole source tree is validated,
+    # both before dst is cleared: a refused assign (bad count,
+    # bad nested tag/string/label, cycle) leaves dst untouched.
     src_count = _exact(src.count, "count")
+    _validate_tree(src.root)
     old_root = dst.root
     old_last = dst.slot20
     pool = [old_root, None]
