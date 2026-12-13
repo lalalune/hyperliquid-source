@@ -121,6 +121,12 @@ def slot_replace(owner, key, a, b, slot, hooks):
     # allocating, so a malformed operand leaves no node behind:
     # the flag is one byte and a/b are stored as qwords at
     # +0x10/+0x18 (wide spellings wrap, bools do not alias 1).
+    if not isinstance(slot, list) or len(slot) != 1:
+        raise ValueError("slot must be a one-element list holding "
+                         "the current node or None")
+    # The old node slot is read before allocating too, so a
+    # bool old node refuses with no node left behind.
+    _is_null_pointer(slot[0], "old node")
     if type(key.flag_byte) is not int:
         raise ValueError("flag byte must be an exact integer")
     a = _exact_qword(a, "value a")

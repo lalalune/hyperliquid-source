@@ -190,6 +190,14 @@ def test_native_width_exactness():
             check("bool operand refused", False)
         except ValueError:
             check("bool operand refused", hooks.events == [])
+    # Malformed slot shapes refuse before allocating.
+    for bad_slot in (5, []):
+        hooks = RecordingHooks()
+        try:
+            slot_replace("owner", Key(1), 1, 2, bad_slot, hooks)
+            check("malformed slot refused", False)
+        except ValueError:
+            check("malformed slot refused", hooks.events == [])
     # A qword-zero slot pointer takes the report path.
     hooks = RecordingHooks()
     check("zero slot reports",
