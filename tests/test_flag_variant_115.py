@@ -88,6 +88,19 @@ def main():
             ("float virtual", site_disposition, (9, 9, 1.0))):
         expect_raises(name, func, *args)
         count += 1
+# An int subclass is not an exact integer either: like bool,
+    # it must not alias a native-width value.
+    class SubInt(int):
+        pass
+
+        for name, func, args in (
+            ("subclass field", flag_variant, ({0x10: SubInt(10)}, 0)),
+            ("subclass flag", flag_variant, ({0x10: 10}, SubInt(0))),
+        ("subclass leaf", site_disposition, (SubInt(9), 9, 1)),
+            ("subclass ebx", site_disposition, (9, SubInt(9), 1)),
+            ("subclass virtual", site_disposition, (9, 9, SubInt(1)))):
+                expect_raises(name, func, *args)
+                count += 1
     check("wide field and flag read at native width",
           flag_variant({0x10: (1 << 32) + 10}, 1 << 64), 9)
     count += 1
