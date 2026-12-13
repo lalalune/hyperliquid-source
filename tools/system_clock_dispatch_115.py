@@ -63,8 +63,39 @@ CTRL_VTABLE_SLOTS = [0x5FCC690, 0x5FCC800, 0x5FCC750, 0x5FCC810, 0x5FCC770]
 CTRL_SIZE = 0x18
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
+def _bytes(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        try:
+            return value.cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
 def status_message(msg1, msg2):
     """The 0x61cf670 message rule: msg1, or msg1 + ': ' + msg2."""
+    msg1 = _text(msg1, "message")
+    msg2 = _text(msg2, "message")
     if not msg2:
         return msg1
     return msg1 + ": " + msg2
@@ -74,13 +105,15 @@ class Status:
     """A rocksdb Status: code byte + optional message (state_ at +0x08)."""
 
     def __init__(self, code, message=""):
-        self.code = code
-        self.message = message
+        self.code = _exact(code, "status code", 0xFF)
+        self.message = _text(message, "status message")
 
     def __eq__(self, other):
         return (isinstance(other, Status)
-                and self.code == other.code
-                and self.message == other.message)
+                and _exact(self.code, "status code", 0xFF)
+                == _exact(other.code, "status code", 0xFF)
+                and _text(self.message, "status message")
+                == _text(other.message, "status message"))
 
     def __repr__(self):
         return f"Status({self.code}, {self.message!r})"
@@ -96,9 +129,12 @@ class FactoryRecord:
     SIZE = 0x20
 
     def __init__(self, manager, invoker, functor=b"\x00" * 16):
-        self.functor = bytes(functor)
-        self.manager = manager
-        self.invoker = invoker
+        functor = _bytes(functor, "functor storage")
+        if len(functor) != 16:
+            raise ValueError("functor storage is 16 bytes")
+        self.functor = functor
+        self.manager = _exact(manager, "manager")
+        self.invoker = _exact(invoker, "invoker")
 
     def clone(self):
         """Manager op 2 (a no-op here) plus the explicit 16-byte copy of
@@ -116,8 +152,8 @@ class FactoryRecord:
                 and self.invoker == other.invoker)
 
     def __repr__(self):
-        return (f"FactoryRecord(manager={self.manager:#x}, "
-                f"invoker={self.invoker:#x})")
+        return (f"FactoryRecord(manager={_exact(self.manager, 'manager'):#x}, "
+                f"invoker={_exact(self.invoker, 'invoker'):#x})")
 
 
 class ControlBlock:
@@ -147,6 +183,10 @@ class SharedSlot:
 
     def store(self, obj, control):
         """Store a new pair, releasing the old control block first."""
+        if (obj is None) != (control is None):
+            raise ValueError("shared slot pair must be both set or empty")
+        if control is not None and not isinstance(control, ControlBlock):
+            raise ValueError("control must be a ControlBlock")
         old = self.control
         self.object = obj
         self.control = control
@@ -169,6 +209,11 @@ def pattern_matches(pattern, elements, name):
     mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
     an all-digit non-empty tail.
     """
+    pattern = _text(pattern, "pattern")
+    name = _text(name, "name")
+    elements = [(_text(elem, "pattern element"),
+                 _exact(mode, "element mode", 0xFFFFFFFF))
+                for elem, mode in elements]
     if not name.startswith(pattern):
         return False
     rest = name[len(pattern):]
@@ -188,7 +233,8 @@ def pattern_matches(pattern, elements, name):
     if last_mode == 2:
         return tail == ""
     if last_mode == 3:
-        return tail != "" and tail.isdigit()
+        # ASCII digits only; str.isdigit also accepts unicode digits.
+        return tail != "" and tail.isascii() and tail.isdigit()
     return False
 
 
@@ -202,8 +248,10 @@ class FactoryEntry:
     """
 
     def __init__(self, pattern, elements, invoker, manager):
-        self.pattern = pattern
-        self.elements = list(elements)
+        self.pattern = _text(pattern, "pattern")
+        self.elements = [(_text(elem, "pattern element"),
+                          _exact(mode, "element mode", 0xFFFFFFFF))
+                         for elem, mode in elements]
         self.record = FactoryRecord(manager, invoker)
 
     def matches(self, name):
@@ -218,11 +266,11 @@ class ObjectLibrary:
     """
 
     def __init__(self, name):
-        self.name = name
+        self.name = _text(name, "library name")
         self.entries = {}  # type name -> [FactoryEntry]
 
     def map_get(self, type_name):
-        return self.entries.get(type_name)
+        return self.entries.get(_text(type_name, "type name"))
 
 
 class ObjectRegistry:
@@ -234,10 +282,14 @@ class ObjectRegistry:
     """
 
     def __init__(self, parent=None):
+        if parent is not None and not isinstance(parent, ObjectRegistry):
+            raise ValueError("parent must be an ObjectRegistry or None")
         self.libraries = []  # vector of ObjectLibrary, +0x00/+0x08
         self.parent = parent  # +0x60
 
     def add_library(self, library):
+        if not isinstance(library, ObjectLibrary):
+            raise ValueError("library must be an ObjectLibrary")
         self.libraries.append(library)
 
 
@@ -273,13 +325,25 @@ def lookup(registry, name, type_name=TYPE_SYSTEM_CLOCK):
     exhaustion recurses into the parent registry (+0x60); with no parent
     the out record is zeroed (None).
     """
+    name = _text(name, "name")
+    type_name = _text(type_name, "type name")
     reg = registry
+    seen = set()
     while reg is not None:
-        for lib in reversed(reg.libraries):
+        if not isinstance(reg, ObjectRegistry) or id(reg) in seen:
+            raise ValueError("cyclic or malformed registry chain")
+        seen.add(id(reg))
+        if type(reg.libraries) is not list:
+            raise ValueError("libraries must be the exact vector")
+        for lib in reversed(list(reg.libraries)):
+            if not isinstance(lib, ObjectLibrary):
+                raise ValueError("library must be an ObjectLibrary")
             candidates = lib.map_get(type_name)
             if not candidates:
                 continue
-            for candidate in candidates:
+            for candidate in list(candidates):
+                if not isinstance(candidate, FactoryEntry):
+                    raise ValueError("candidate must be a FactoryEntry")
                 if candidate.matches(name):
                     return candidate.record.clone()
         reg = reg.parent
@@ -301,14 +365,23 @@ def dispatch(registry, name, out_slot, invokers,
 
     Returns (Status, out_slot).
     """
+    # Out slot and invoker table validate before the creator
+    # runs, so a malformed dispatch has no creator side effect.
+    if not isinstance(out_slot, SharedSlot):
+        raise ValueError("out_slot must be a SharedSlot")
+    if type(invokers) is not dict:
+        raise ValueError("invokers must be the exact invoker map")
     record = lookup(registry, name, type_name)
     if record is None:
         return (Status(K_NOT_SUPPORTED,
                        status_message("Could not load " + type_name, name)),
                 out_slot)
+    creator = invokers.get(_exact(record.invoker, "invoker"))
+    if not callable(creator):
+        raise ValueError("no callable creator for the invoker")
     raw_slot = [None]
     message_slot = [None]
-    raw = invokers[record.invoker](record, name, raw_slot, message_slot)
+    raw = creator(record, name, raw_slot, message_slot)
     if raw is None:
         # 0x5fd4340: the factory's string arg decides the message. Empty
         # (0x88(%rsp) == 0) -> "Could not load SystemClock: <name>";

@@ -128,3 +128,35 @@ def test_native_width_pack_and_addresses():
     assert option_type((1 << 64) + 0x6504C60) == 0x1A
     assert verification((1 << 64) + 0x6504C60) == 1
     assert lookup((1 << 64) + 0x6504C60, "target") is not None
+
+
+def test_exact_pack_address_and_key():
+    # An int subclass overriding __and__ must not alias another
+    # pack/map through the qword masking, a bool is not a pack,
+    # and a str subclass overriding __eq__ must not alias a key.
+    class Aliased(int):
+        def __and__(self, other):
+            return {0x10000001A: 0x100000016,
+                    0x6504C60: 0x6504BE0}[int(self)]
+
+    class AliasedKey(str):
+        def __eq__(self, other):
+            return True
+
+        def __ne__(self, other):
+            return False
+
+        __hash__ = str.__hash__
+
+    for bad in (lambda: decode_pack(Aliased(0x10000001A)),
+                lambda: decode_pack(True),
+                lambda: lookup(Aliased(0x6504C60), "clock"),
+                lambda: lookup(0x6504C60, AliasedKey("wrong"))):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased pack/address/key accepted")
+    assert decode_pack(0x10000001A) == (26, 1)
+    assert lookup(0x6504C60, "target")["key"] == "target"

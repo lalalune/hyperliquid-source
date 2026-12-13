@@ -44,12 +44,21 @@ class LengthError(Exception):
     """The native __throw_length_error arm (size == maximum)."""
 
 
+def _exact_qword(value, name):
+    """Read a native qword field/operand at exact integer width."""
+    if type(value) is not int:
+        raise QwordInsertGrowError("%s must be an exact integer" % name)
+    return value & QWORD_MASK
+
+
 def new_capacity_for_size(size):
     """New element capacity for a container of `size` elements.
 
     Pure arithmetic from the native arms; usable for sizes too large
     to build as a list.
     """
+    if type(size) is not int:
+        raise QwordInsertGrowError("size must be an exact integer")
     if size < 0:
         raise QwordInsertGrowError("negative size")
     if size == MAX_ELEMENTS:
@@ -78,18 +87,27 @@ def insert_grow(elements, index, value, old_begin_null=True):
         raise QwordInsertGrowError("index must be an integer")
     if index < 0 or index > len(elements):
         raise QwordInsertGrowError("insert position outside [begin, end]")
+    # The inserted value and every copied element are qword loads:
+    # validate/mask all of them before building the new buffer, so
+    # a bool element cannot alias 1 and a wide spelling wraps.
+    value = _exact_qword(value, "value")
+    copied = [_exact_qword(el, "element") for el in elements]
     size = len(elements)
     new_capacity = new_capacity_for_size(size)
-    new_elements = (list(elements[:index])
-                    + [value & QWORD_MASK]
-                    + list(elements[index:]))
+    new_elements = copied[:index] + [value] + copied[index:]
     freed = (not old_begin_null) if size == 0 else True
     return new_elements, new_capacity, freed
 
 
 def allocation_bytes(new_capacity_elements):
-    """Allocation byte count for a capacity (capacity * 8)."""
-    return new_capacity_elements * 8
+    """Allocation byte count for a capacity (capacity * 8).
+
+    The byte count is a qword register value, so it wraps mod
+    2**64; a bool/non-integer capacity is refused.
+    """
+    if type(new_capacity_elements) is not int:
+        raise QwordInsertGrowError("capacity must be an exact integer")
+    return (new_capacity_elements * 8) & QWORD_MASK
 
 
 def append_group_element(groups, capacities, index, value, refcounts):
@@ -110,9 +128,17 @@ def append_group_element(groups, capacities, index, value, refcounts):
     if index < 0 or index >= len(groups):
         raise QwordInsertGrowError("group index outside the entry array")
     elements = groups[index]
-    capacity = capacities[index]
+    # Capacity and the appended value pointer are qwords: a
+    # wide-zero capacity reads as 0 (grow arm), and the refcount
+    # key is the masked value pointer, not its wide spelling.
+    capacity = _exact_qword(capacities[index], "capacity")
+    value = _exact_qword(value, "value")
+    # Stored elements are qwords on both arms: validate/mask
+    # them before the capacity branch, so a bool element
+    # refuses inplace exactly as it does on the grow path.
+    elements[:] = [_exact_qword(el, "element") for el in elements]
     if len(elements) < capacity:
-        elements.append(value & QWORD_MASK)
+        elements.append(value)
         refcounts[value] = refcounts.get(value, 0) + 1
         return "inplace", capacity
     new_elements, new_capacity, _ = insert_grow(

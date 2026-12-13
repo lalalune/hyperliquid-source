@@ -172,6 +172,61 @@ def test_null_inputs_raise():
     print("ok: null inputs raise")
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: Record(True, 0), lambda: Record(0, True),
+               lambda: Record(1.0, 0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/float record field not refused")
+    dest = Record(7, 8, "old")
+    src = Record(1, 2, "new")
+    src.flags = True
+    deleted = []
+    try:
+        move_assign(dest, src, deleted.append)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool flags not refused")
+    assert (dest.value, dest.flags, dest.pointer) == (7, 8, "old")
+    assert deleted == []
+
+    # run() take path: a fill-mutated bool/float temp is refused
+    # before the copy into out, the slot clear, and destroy/delete.
+    # out was already zeroed at entry (the pre-filled pointer drop),
+    # and the raise propagates before release, as a fill raise would.
+    for bad in (True, 1.0):
+        slot = object()
+        source = Source(slot=slot, guard="G")
+        calls = []
+
+        def fill(temp, slot_object, bad=bad):
+            temp.value = bad
+            temp.flags = 8
+            temp.pointer = "data"
+
+        out = Record(7, 8, "old")
+        try:
+            run(out, source,
+                lambda g: calls.append(("acquire", g)),
+                lambda g: calls.append(("release", g)), fill,
+                lambda s: calls.append(("destroy", s)),
+                lambda s, size: calls.append(("delete_object", s, size)),
+                lambda *a: calls.append(("report",)),
+                lambda ptr: calls.append(("delete_array", ptr)))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fill-mutated bool/float temp not refused")
+        assert (out.value, out.flags, out.pointer) == (0, 0, None)
+        assert source.slot is slot
+        assert calls == [("acquire", "G")], calls
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -181,6 +236,7 @@ def main():
     test_record_fields_read_at_native_width()
     test_take_path_reads_temp_at_native_width()
     test_null_inputs_raise()
+    test_native_width_exactness()
     print("ALL MODEL TESTS PASSED")
 
 

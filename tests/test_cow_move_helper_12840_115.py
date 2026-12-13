@@ -300,6 +300,67 @@ def main():
     check(rd64(mem, OLD) == OLD and rd64(mem, OLD + 8) == OLD,
           "unhook empties a one-node list")
 
+    # Native-width exactness: bool/float/wide/negative pointer
+    # spellings refuse before the prologue writes anything.
+    mem = bytearray(MEM_SIZE)
+    fresh_old(mem, [], [])
+    fresh_this(mem)
+    before = bytes(mem)
+    for bad in (True, 1.0, -1, MEM_SIZE):
+        try:
+            cow_move_helper(mem, bad, REFS, OLD, BumpAlloc(HEAP))
+        except ValueError:
+            check(bytes(mem) == before,
+                  "non-exact this refused, memory untouched")
+        else:
+            check(False, "non-exact this refused")
+    try:
+        cow_move_helper(mem, THIS, True, OLD, BumpAlloc(HEAP))
+    except ValueError:
+        check(bytes(mem) == before,
+              "bool stored pointer refused, memory untouched")
+    else:
+        check(False, "bool stored pointer refused")
+
+    for bad_first in (True, 1.0):
+        try:
+            list_copy_range(mem, 0x100, 0x100, bad_first, 1, None)
+        except ValueError:
+            check(True, "bool/float src_first refused, not empty range")
+        else:
+            check(False, "bool/float src_first refused, not empty range")
+    # Review gaps: read-only memory, half-splice, corrupt mid-list
+    # node (no allocator side effect), empty range at end of memory.
+    try:
+        list_unhook(memoryview(bytes(MEM_SIZE)), THIS)
+    except ValueError:
+        check(True, "read-only memoryview refused as ValueError")
+    else:
+        check(False, "read-only memoryview refused as ValueError")
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, THIS, MEM_SIZE - 8)
+    wr64(mem, THIS + 8, OLD)
+    before = bytes(mem)
+    try:
+        list_unhook(mem, THIS)
+    except ValueError:
+        check(bytes(mem) == before, "half-splice refused, untouched")
+    else:
+        check(False, "half-splice refused")
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, 0x3100, MEM_SIZE - 4)
+    alloc = BumpAlloc(HEAP)
+    try:
+        list_copy_range(mem, THIS, THIS, 0x3100, 0x3000, alloc)
+    except ValueError:
+        check(alloc.next == HEAP, "corrupt mid-list: no allocation")
+    else:
+        check(False, "corrupt mid-list refused")
+    alloc = BumpAlloc(HEAP)
+    list_copy_range(mem, THIS, THIS, MEM_SIZE - 0x10,
+                    MEM_SIZE - 0x10, alloc)
+    check(alloc.next == HEAP, "empty range at end copies nothing")
+
     print("%d checks pass" % CHECKS[0])
 
 

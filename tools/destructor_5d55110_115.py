@@ -31,6 +31,16 @@ or a dangling (unknown) node reference; the binary would loop
 or dereference on such inputs instead.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 STRING_OFFSETS = (0x290, 0x270, 0x250, 0x230, 0x210, 0x1F0, 0x1D0,
                   0x1B0, 0x190, 0x170, 0x150, 0x130, 0x40, 0x20, 0x00)
 NODE_SIZE = 0x60
@@ -48,7 +58,7 @@ class StringField:
     def delete_size(self):
         if self.kind != "heap":
             return None
-        return self.capacity + 1
+        return (_qword("capacity", self.capacity) + 1) & MASK64
 
 
 class Node:

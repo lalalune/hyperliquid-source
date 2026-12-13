@@ -30,9 +30,28 @@ THRESHOLD = 16
 INLINE_CAPACITY = 32
 
 
+def _exact(value, name, mask=0xFFFFFFFF):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _index(value, length):
+    # A slot index: exact, and never a from-the-end spelling.
+    if type(value) is not int or value < 0 or value >= length:
+        raise IndexError("slot index out of range: %r" % (value,))
+    return value
+
+
 def depth_limit(count):
     """2 * floor(log2(count)), exactly as the sort entry computes
     it: bsr(count), then doubled. count 0 never reaches this."""
+    if type(count) is not int or count < 0 or count >= (1 << 64):
+        raise ValueError("depth_limit count must be an exact count")
+    if count == 0:
+        raise ValueError("depth_limit count must be nonzero")
     return 2 * (count.bit_length() - 1)
 
 
@@ -47,17 +66,19 @@ class SsoList:
         return len(self.data)
 
     def address_kind(self, i):
+        if type(i) is not int or i < 0:
+            raise IndexError("slot index out of range: %r" % (i,))
         return "inline" if i <= INLINE_CAPACITY - 1 else "heap"
 
     def slot(self, i):
-        return self.data[i]
+        return self.data[_index(i, len(self.data))]
 
     def store(self, i, value):
-        self.data[i] = value
+        self.data[_index(i, len(self.data))] = value
 
 
 def _u32(value):
-    return value & 0xFFFFFFFF
+    return _exact(value, "key/tiebreak dword")
 
 
 def less_than(a, b, key, tiebreak):
@@ -240,7 +261,9 @@ def sort_entry(container, flag, key, tiebreak):
     linear insert per remaining element). Returns True when the
     sort ran."""
     count = len(container)
-    if flag & 0xFF:
+    if type(flag) is bool:
+        flag = int(flag)
+    if _exact(flag, "flag byte", 0xFF):
         return False
     if count == 0:
         return False

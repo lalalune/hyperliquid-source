@@ -226,6 +226,35 @@ def test_comparisons_at_qword_width():
           OUT1_OFFSET not in node.fields)
 
 
+def test_native_width_exactness():
+    # value registers and node keys are qwords: bool/float must
+    # not alias 1, and refusal happens before the aux call.
+    for value1, value2 in ((True, 25), (15, True), (15.0, 25)):
+        node = Node(tree_10_20_30())
+        hooks = RecordingHooks()
+        try:
+            lookup_52660(node.key, value1, value2, node, hooks)
+        except ValueError:
+            check("bool/float value refused", hooks.events == [])
+        else:
+            check("bool/float value refused", False)
+    node = Node(Key(TreeNode(True)))
+    hooks = RecordingHooks()
+    try:
+        lookup_52660(node.key, 0, 25, node, hooks)
+    except ValueError:
+        check("bool node key refused", OUT1_OFFSET not in node.fields)
+    else:
+        check("bool node key refused", False)
+    # Null-out arm returns before the value registers are read.
+    node = Node(tree_10_20_30())
+    hooks = RecordingHooks()
+    result = lookup_52660(node.key, True, True, node, hooks,
+                          out1_present=False)
+    check("null out leaves values unread", result == 0
+          and hooks.events == [])
+
+
 def main():
     test_constants()
     test_wrapper_null_node_raises()
@@ -241,6 +270,7 @@ def main():
     test_wrapper_stores_lookup_result()
     test_unsigned_max_boundaries()
     test_comparisons_at_qword_width()
+    test_native_width_exactness()
     print("%d checks pass" % len(CHECKS))
 
 

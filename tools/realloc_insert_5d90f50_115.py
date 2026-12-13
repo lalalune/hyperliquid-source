@@ -62,12 +62,21 @@ class LengthError(Exception):
     """The native __throw_length_error arm (size == maximum)."""
 
 
+def _exact_qword(value, name):
+    """Read a native qword field/operand at exact integer width."""
+    if type(value) is not int:
+        raise ReallocInsertError("%s must be an exact integer" % name)
+    return value & QWORD_MASK
+
+
 def new_capacity_for_size(size):
     """New element capacity for a container of `size` elements.
 
     Pure arithmetic from the native arms; usable for sizes too large
     to build as a list.
     """
+    if type(size) is not int:
+        raise ReallocInsertError("size must be an exact integer")
     if size < 0:
         raise ReallocInsertError("negative size")
     if size == MAX_ELEMENTS:
@@ -96,15 +105,24 @@ def insert_grow(elements, index, value, old_begin_null=True):
         raise ReallocInsertError("index must be an integer")
     if index < 0 or index > len(elements):
         raise ReallocInsertError("insert position outside [begin, end]")
+    # The inserted value and every copied element are qword loads:
+    # validate/mask all of them before building the new buffer, so
+    # a bool element cannot alias 1 and a wide spelling wraps.
+    value = _exact_qword(value, "value")
+    copied = [_exact_qword(el, "element") for el in elements]
     size = len(elements)
     new_capacity = new_capacity_for_size(size)
-    new_elements = (list(elements[:index])
-                    + [value & QWORD_MASK]
-                    + list(elements[index:]))
+    new_elements = copied[:index] + [value] + copied[index:]
     freed = (not old_begin_null) if size == 0 else True
     return new_elements, new_capacity, freed
 
 
 def allocation_bytes(new_capacity_elements):
-    """Allocation byte count for a capacity (capacity * 8)."""
-    return new_capacity_elements * 8
+    """Allocation byte count for a capacity (capacity * 8).
+
+    The byte count is a qword register value, so it wraps mod
+    2**64; a bool/non-integer capacity is refused.
+    """
+    if type(new_capacity_elements) is not int:
+        raise ReallocInsertError("capacity must be an exact integer")
+    return (new_capacity_elements * 8) & QWORD_MASK

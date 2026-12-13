@@ -107,3 +107,32 @@ def test_release_order_d0_c0_b0():
     releases = [t for t in trace if t[0] == "release"]
     assert releases == [("release", HELPER_RELEASE, "+0xd0"),
                         ("release", HELPER_RELEASE, "+0xb0")]
+
+
+def test_counts_read_at_qword_width():
+    holder = Holder(buf_begin=0x5000, buf_count=(1 << 61) + 3,
+                    sub_buf_begin=0x9000, sub_buf_count=(1 << 61) + 2)
+    trace = destruct(holder, inline_base=0x1000)
+    assert ("memset", PLT_MEMSET, 0x5000, 24) in trace
+    assert ("free_buffer", PLT_DELETE, 0x5000, 24) in trace
+    assert trace[-1] == ("free_buffer_tail", PLT_DELETE, 0x9000, 16)
+    # Inline sub-buffer: sub count is never read.
+    holder = Holder(sub_buf_begin=0x1088, sub_buf_count=True)
+    destruct(holder, inline_base=0x1000)
+    holder = Holder(buf_count=True, sub_buf_begin=0x1088)
+    try:
+        destruct(holder, inline_base=0x1000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool buf_count accepted")
+
+
+def test_wide_inline_begin_pointers_are_inline():
+    holder = Holder(buf_begin=(1 << 64) + 0x1108, buf_count=3,
+                    sub_buf_begin=(1 << 64) + 0x1088,
+                    sub_buf_count=True)
+    trace = destruct(holder, inline_base=0x1000)
+    assert ("memset", PLT_MEMSET, 0x1108, 24) in trace
+    assert not [t for t in trace
+                if t[0] in ("free_buffer", "free_buffer_tail")]

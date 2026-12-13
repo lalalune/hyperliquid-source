@@ -94,6 +94,12 @@ STATUS_NOT_SUPPORTED = 3
 STATUS_INVALID_ARGUMENT = 4
 
 
+def _dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
 def not_supported_message(name):
     return "Deserializing the option " + name + " is not supported"
 
@@ -110,7 +116,7 @@ def apply_outcome(verification, parse_ok, type_id, name):
     the value parsed), written (was the options struct written).
     """
     # 0x60bedeb compares the dword before consulting the type.
-    verification &= 0xFFFFFFFF
+    verification = _dword(verification, "verification")
     if verification == 4:
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": False, "written": False}
@@ -118,7 +124,9 @@ def apply_outcome(verification, parse_ok, type_id, name):
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": True, "written": True}
     # The failed-parse path reloads the dword into eax at 0x60bf078.
-    if (type_id & 0xFFFFFFFF) in (21, 22):
+    # The type dword is read only on the failed-parse arm; it
+    # stays unread when verification wraps to 4 or parsing worked.
+    if _dword(type_id, "type_id") in (21, 22):
         return {"status_code": None, "message": None,
                 "parsed": False, "written": False,
                 "fallback_arm": "0x60bf1e0"}
@@ -133,7 +141,7 @@ def apply_outcome(verification, parse_ok, type_id, name):
 
 def serialize_outcome(verification):
     """Outcome of serializing one option entry: 'skip' or 'emit'."""
-    return "skip" if (verification & 0xFFFFFFFF) == 4 else "emit"
+    return "skip" if _dword(verification, "verification") == 4 else "emit"
 
 
 def verification_counts(part):

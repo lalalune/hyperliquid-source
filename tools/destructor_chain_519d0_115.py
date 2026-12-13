@@ -57,6 +57,16 @@ DELETE_CALLEE = 0x63F0D80
 FIRST_CHUNK_LIMIT = 8
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 class CompositeObject:
     """The object destroyed by 0x5d519d0, as plain fields."""
 
@@ -92,13 +102,17 @@ def destroy_chain(obj):
     a layout."""
     if obj is None:
         raise ValueError("null object")
-    if obj.first_count < 0:
-        raise ValueError("negative first count")
+    first_count = _qword("first_count", obj.first_count)
+    # Validate second_cap_size before any phase-3 mutation
+    # (unread when the begin pointer is null).
+    second_cap_size = None
+    if obj.second_begin is not None:
+        second_cap_size = _qword("second_cap_size", obj.second_cap_size)
     events = []
     # Phase 1: composite destructor.
     events.append(("destructor_call",))
     # Phase 2: pointer vector, index order, chunk rule literal.
-    total = obj.first_count + len(obj.second_chunk)
+    total = first_count + len(obj.second_chunk)
     for index in range(total):
         if index < FIRST_CHUNK_LIMIT:
             if index >= len(obj.first_chunk):
@@ -114,14 +128,14 @@ def destroy_chain(obj):
         events.append(("destroy", element))
         events.append(("delete", element, ELEMENT_DELETE_SIZE))
     # Phase 3: field handling, in binary order.
-    if obj.first_count != 0:
+    if first_count != 0:
         obj.first_count = 0
         events.append(("zero", "first_count"))
     if obj.second_end != obj.second_begin:
         obj.second_end = obj.second_begin
         events.append(("reset", "second_end"))
     if obj.second_begin is not None:
-        events.append(("delete", "second_buffer", obj.second_cap_size))
+        events.append(("delete", "second_buffer", second_cap_size))
     # Phase 4: teardown tail jump.
     events.append(("tail",))
     return events

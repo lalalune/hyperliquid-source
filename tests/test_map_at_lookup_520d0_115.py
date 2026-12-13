@@ -211,3 +211,51 @@ def test_phase_2_copy_leaves_gap_unwritten():
     assert hs.deletes == [], hs.deletes
     assert (out.dword, out.word, out.qword) == (0x11111111, 0x2222, 0x33333333)
     assert out.gap is None
+
+
+
+def test_native_width_exactness():
+    # Flag dwords, kind/temp-flag bytes and the copied dword/word:
+    # bool must not alias 1.
+    hs = Harness({2: Temp(0, 7, 8, 0xC2)})
+    for fn in (lambda: map_at_lookup(True, 0, Node(kind=2),
+                                     hs.builder, hs.assign, hs.delete),
+               lambda: map_at_lookup(0, True, Node(kind=2),
+                                     hs.builder, hs.assign, hs.delete),
+               lambda: map_at_lookup(0, 0, Node(kind=True),
+                                     hs.builder, hs.assign, hs.delete)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    # temp flag is read on the phase-A arm, not phase 2.
+    hs = Harness({0: Temp(True)})
+    try:
+        map_at_lookup(1, 0, _full_graph(), hs.builder, hs.assign, hs.delete)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool temp flag not refused")
+    for temp in (Temp(0, True, 8), Temp(0, 7, True),
+                 Temp(0, 7, 8, True), Temp(0, 7, 8, 1.0)):
+        hs = Harness({2: temp})
+        try:
+            map_at_lookup(0, 0, Node(kind=2),
+                          hs.builder, hs.assign, hs.delete)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool temp field not refused")
+
+    # A wide exact qword spelling wraps to its low 64 bits, and a
+    # null qword stays null.
+    hs = Harness({2: Temp(0, 7, 8, (1 << 64) + 0xC2)})
+    out, _ = map_at_lookup(0, 0, Node(kind=2),
+                           hs.builder, hs.assign, hs.delete)
+    assert out.qword == 0xC2
+    hs = Harness({2: Temp(0, 7, 8, None)})
+    out, _ = map_at_lookup(0, 0, Node(kind=2),
+                           hs.builder, hs.assign, hs.delete)
+    assert out.qword is None

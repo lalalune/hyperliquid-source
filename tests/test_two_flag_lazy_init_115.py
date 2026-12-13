@@ -303,6 +303,30 @@ def test_unread_fields_and_exact_ints():
             raise AssertionError("malformed read field accepted")
 
 
+
+def test_pointer_slots_read_at_qword_width():
+    # Wide-zero inner: returns before flag11 is read.
+    holder = {"inner": 1 << 64, "cb_arg": True,
+              "flag10": 1, "flag11": True}
+    calls = []
+    variant_init(holder, lazy_init_stub(calls),
+                 lambda inner, arg: calls.append("cb"))
+    assert calls == []
+    # Wide-zero first with zero field20: callback skipped, flag11 set.
+    holder = make_holder(flag10=1, flag11=0,
+                         inner={"first": 1 << 64, "field20": 0,
+                                "field10": 100})
+    calls = []
+    variant_init(holder, lazy_init_stub(calls),
+                 lambda inner, arg: calls.append("cb"))
+    assert calls == [] and holder["flag11"] == 1
+    # Callback: wide-zero first skips the subtract, still delegates.
+    obj = {"first": 1 << 64, "field20": 0, "field10": 100}
+    seen = []
+    callback(obj, True, lambda o: seen.append("170"),
+             lambda o: seen.append("delegate"))
+    assert obj["field10"] == 100 and seen == ["delegate"]
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

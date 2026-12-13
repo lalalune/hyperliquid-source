@@ -92,7 +92,6 @@ def bisect_leaf(records, target, byte_span=None):
     64-bit key sought. byte_span overrides the native (end - begin)
     byte difference; it defaults to 16 * len(records).
     """
-    target = _u64(target)
     if byte_span is None:
         span = 16 * len(records)
     else:
@@ -102,7 +101,11 @@ def bisect_leaf(records, target, byte_span=None):
         span = byte_span & MASK64
     diff = _s64(span)
     if diff <= 0:
+        # The native loop returns the begin index at once on a
+        # non-positive span, without reading any record -- or the
+        # target qword, which only the compare inside the loop reads.
         return 0
+    target = _u64(target)
     remaining = diff >> 4
     lo = 0
     while True:

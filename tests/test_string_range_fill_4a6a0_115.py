@@ -101,5 +101,28 @@ class TestStringRangeFill(unittest.TestCase):
             string_range_fill(dest, b"1234567890")
 
 
+
+
+class TestNativeWidth(unittest.TestCase):
+    def test_size_read_at_qword_width(self):
+        dest = StringObject(buffer=bytearray(b"hello\x00pad"),
+                            size=(1 << 64) + 3, capacity=15)
+        self.assertEqual(dest.data, b"hel")
+        self.assertEqual(dest.terminator, ord("l"))
+        dest.size = -1
+        self.assertEqual(dest.data, b"hello\x00pad")
+        self.assertIsNone(dest.terminator)
+
+    def test_bool_size_refused_capacity_unread_on_short_path(self):
+        dest = StringObject(buffer=bytearray(b"hello\x00pad"),
+                            size=True, capacity=True)
+        with self.assertRaises(ValueError):
+            dest.data
+        # The short path never reads +0x10 capacity.
+        string_range_fill(dest, b"hi")
+        self.assertEqual(dest.size, 2)
+        self.assertIs(dest.capacity, True)
+
+
 if __name__ == "__main__":
     unittest.main()

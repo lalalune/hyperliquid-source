@@ -55,12 +55,21 @@ USE_COUNT_OFFSET = 0x00
 NEW_CALLEE = 0x63F0DD0
 COUNT_MASK = 0xFFFFFFFF
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _count(value):
+    return _exact(value, "use count") & COUNT_MASK
+
 
 class Target:
     """A target object carrying a 32-bit use count at +0x00."""
 
     def __init__(self, use_count=0):
-        self.use_count = use_count & COUNT_MASK
+        self.use_count = _count(use_count)
 
 
 class Block:
@@ -86,7 +95,7 @@ def make_control_block(out, target):
     if not isinstance(out, list) or len(out) != 1:
         raise ValueError("out slot must be a one-element list")
     events = []
-    target.use_count = (target.use_count + 1) & COUNT_MASK
+    target.use_count = (_count(target.use_count) + 1) & COUNT_MASK
     events.append("count_inc")
     block = Block(target)
     events.append("alloc16")
@@ -106,9 +115,10 @@ def reset_control_block(block):
     after the decrement."""
     if block is None or block.target is None:
         raise ValueError("null block or target")
-    block.vptr = VTABLE_ADDRESS
     target = block.target
-    target.use_count = (target.use_count - 1) & COUNT_MASK
+    count = _count(target.use_count)
+    block.vptr = VTABLE_ADDRESS
+    target.use_count = (count - 1) & COUNT_MASK
     return target.use_count
 
 

@@ -17,7 +17,7 @@ class Machine(cpu.Machine):
 def put(m,a,v):
  for j,b in enumerate(v.to_bytes(8,'little')):m.mem[a+j]=b
 def qword(value):
- if isinstance(value,bool) or not isinstance(value,int):raise ValueError('bootstrap115 qword input')
+ if type(value) is not int:raise ValueError('bootstrap115 qword input')
  return value&cpu.U64
 def evaluate(image,lower,target):
  lower,target=qword(lower),qword(target)

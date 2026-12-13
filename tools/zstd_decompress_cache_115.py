@@ -47,10 +47,16 @@ SEED_MODULUS = 0x7FFFFFFF
 
 def _dword(value):
     # CPUID registers, the seed word and the shift field are
-    # dwords; non-integers pass through unchanged.
-    if isinstance(value, bool) or not isinstance(value, int):
-        return value
+    # dwords, read exactly: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ValueError("dword field must be an exact integer")
     return value & 0xFFFFFFFF
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & ((1 << 64) - 1)
 
 
 def _s32(value):
@@ -147,7 +153,7 @@ class SeedState:
     """Per-thread LCG seed cell; None means "not yet seeded". """
 
     def __init__(self, seed=None):
-        self.seed = seed
+        self.seed = None if seed is None else _dword(seed)
 
     def advance(self):
         """Advance once by *0x41a7 mod 0x7fffffff and store it back."""
@@ -248,18 +254,18 @@ def make_holder(kind, arg_a, arg_b, create):
     returns None; kind 7 builds the 0x38-byte object with a fresh
     DCtx at +0x18."""
     # Kind is one byte; field_c is the dword at +0xc and
-    # field_10 the qword at +0x10.
-    if isinstance(kind, bool) or not isinstance(kind, int) \
-            or kind & 0xFF != KIND_ZSTD:
+    # field_10 the qword at +0x10. A non-7 kind byte returns
+    # None with arg_a/arg_b unread; malformed spellings refuse.
+    if type(kind) is not int:
+        raise ValueError("kind must be an exact integer")
+    if kind & 0xFF != KIND_ZSTD:
         return None
     return {
         "size": 0x38,
         "vtable": FACTORY_VTABLE,
         "kind_byte": KIND_ZSTD,
         "field_c": _dword(arg_a),
-        "field_10": arg_b & ((1 << 64) - 1)
-        if isinstance(arg_b, int) and not isinstance(arg_b, bool)
-        else arg_b,
+        "field_10": _qword(arg_b, "field +0x10"),
         "dctx": create(),
         "field_20": 0,
         "field_28": 0,

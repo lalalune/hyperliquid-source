@@ -149,6 +149,51 @@ def test_randomised_states_match_arm_table():
                     assert mem[i] == mem_before[i]
 
 
+def test_malformed_slot_refused_before_any_write():
+    # An immutable slot previously cleared the lock byte in mem and
+    # only then raised TypeError on the owns-byte store.
+    for bad in (bytes(_slot(device=0x40, owns=1)),
+                bytearray(SLOT_SIZE - 1), None, "slot"):
+        if isinstance(bad, bytearray) and len(bad) == SLOT_SIZE - 1:
+            struct.pack_into("<Q", bad, DEVICE_OFFSET, 0x40)
+            bad[OWNS_OFFSET] = 1
+        mem = _mem(fill=0x77)
+        mem_before = bytes(mem)
+        try:
+            guard_release(bad, mem)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed slot accepted: %r" % (bad,))
+        assert bytes(mem) == mem_before
+
+
+def test_malformed_mem_refused_before_any_write():
+    slot = _slot(device=0x40, owns=1)
+    for bad in (bytes(MEM_SIZE), bytearray(0x40), None, "mem"):
+        try:
+            guard_release(slot, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed mem accepted: %r" % (bad,))
+        assert slot[OWNS_OFFSET] == 1
+
+
+def test_mem_unread_on_throw_and_null_device_arms():
+    # The throw and null-device arms never touch mem, so a
+    # malformed mem must not be required there.
+    try:
+        guard_release(_slot(device=0x40, owns=0), None)
+    except SystemErrorThrow as exc:
+        assert exc.code == THROW_CODE
+    else:
+        raise AssertionError("expected SystemErrorThrow")
+    slot = _slot(device=0, owns=1)
+    assert guard_release(slot, None) is None
+    assert slot[OWNS_OFFSET] == 1
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

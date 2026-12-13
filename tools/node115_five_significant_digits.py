@@ -116,6 +116,9 @@ def run(rows, x):
     recorded as (va, c, k): the unsigned compare of x >> k with constant c, so
     the following jb tests x < c << k and jbe tests x < (c + 1) << k.
     """
+    if type(x) is not int:
+        raise ValueError('x is not an integer')
+    x &= MASK  # rdi is a qword: bits above 64 never participate
     at = {r['va']: i for i, r in enumerate(rows)}
     val = {'rax': 0, 'rcx': 0, 'rdx': 0, 'rsi': 0, 'rdi': x}
     tag = {'rax': None, 'rcx': None, 'rdx': None, 'rsi': None, 'rdi': ('x', 0)}
@@ -190,6 +193,9 @@ def run(rows, x):
 
 
 def significant5(x):
+    if type(x) is not int:
+        raise ValueError('x is not an integer')
+    x &= MASK
     s = 10 ** max(0, len(str(x)) - 5)
     return s, x // s * s
 

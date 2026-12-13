@@ -45,6 +45,11 @@ SLOT_DELETE_SIZE = 0x38
 VALUE_MASK = 0xFFFFFFFF
 FLAGS_MASK = 0xFFFF
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
 
 class ModelError(ValueError):
     """Raised on null or malformed model inputs (stated openly)."""
@@ -54,8 +59,8 @@ class Record:
     """One (value, flags, pointer) record: +0x00 u32, +0x04 u16, +0x08 ptr."""
 
     def __init__(self, value=0, flags=0, pointer=None):
-        self.value = value & VALUE_MASK
-        self.flags = flags & FLAGS_MASK
+        self.value = _exact(value, "value") & VALUE_MASK
+        self.flags = _exact(flags, "flags") & FLAGS_MASK
         self.pointer = pointer
 
     def zero(self):
@@ -82,10 +87,12 @@ def move_assign(dest, src, delete_array):
     """
     if dest is src:
         return
+    value = _exact(src.value, "value") & VALUE_MASK
+    flags = _exact(src.flags, "flags") & FLAGS_MASK
     old_pointer = dest.pointer
     # Six movzbl byte copies: only the dword + word survive.
-    dest.value = src.value & VALUE_MASK
-    dest.flags = src.flags & FLAGS_MASK
+    dest.value = value
+    dest.flags = flags
     dest.pointer = src.pointer
     src.value = 0
     src.flags = 0
@@ -110,8 +117,10 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
         fill(temp, slot)
         # mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax, then
         # mov %eax,(%rbx) / mov %ax,0x4(%rbx): dword + word only.
-        out.value = temp.value & VALUE_MASK
-        out.flags = temp.flags & FLAGS_MASK
+        value = _exact(temp.value, "value") & VALUE_MASK
+        flags = _exact(temp.flags, "flags") & FLAGS_MASK
+        out.value = value
+        out.flags = flags
         out.pointer = temp.pointer
         temp.value = 0
         temp.flags = 0

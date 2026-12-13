@@ -235,5 +235,34 @@ class TestIdentities(unittest.TestCase):
         self.assertEqual(len(TYPE_SYSTEM_CLOCK), 11)
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_exact_reads(self):
+        for make in (lambda: Status(True),
+                     lambda: Status(1, b"msg"),
+                     lambda: FactoryRecord(True, 1),
+                     lambda: FactoryRecord(1, 2, functor=16),
+                     lambda: FactoryRecord(1, 2, functor=b"short"),
+                     lambda: pattern_matches(b"a", [], "a"),
+                     lambda: lookup(ObjectRegistry(), b"name")):
+            with self.assertRaises(ValueError):
+                make()
+        self.assertFalse(pattern_matches("a", [(":", 3)], "a:٣"))
+        self.assertTrue(pattern_matches("a", [(":", 3)], "a:3"))
+        # A cyclic parent chain refuses instead of looping.
+        reg = ObjectRegistry()
+        reg.parent = reg
+        with self.assertRaises(ValueError):
+            lookup(reg, "TimeEmulatedSystemClock")
+        # A malformed out slot refuses before the creator runs.
+        calls = []
+        registry = ObjectRegistry()
+        registry.add_library(clock_library())
+        with self.assertRaises(ValueError):
+            dispatch(registry, "TimeEmulatedSystemClock", [],
+                     {FIXTURE_INVOKER:
+                      lambda *a: calls.append(a)})
+        self.assertEqual(calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()

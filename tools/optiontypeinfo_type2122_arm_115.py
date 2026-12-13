@@ -47,6 +47,37 @@ REACHABLE_ENTRIES = {e[1] for e in TYPE22_ENTRIES} - CUSTOM_PARSE_ENTRIES
 FLAG_BITS = 0x200 | 0x400 | 0x800  # the arm's flags gate
 BSS_NULL_NAME = "<bss:0x6508980>"  # runtime string; contents are an open unknown
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _byte(value, name):
+    return _exact(value, name, 0xFF)
+
+
+def _dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
+def _text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
+def _present(value):
+    # Object presence is a pointer test; bool is its spelling.
+    if type(value) is bool:
+        return value
+    return _exact(value, "object pointer") != 0
+
+
 # (manager, invoker) of the custom parse pair installed for entries that
 # never reach the arm. Source: records.json construction section.
 PARSE_PAIRS = {
@@ -65,6 +96,7 @@ MAP_ERRORS = {
 
 
 def entry_by_name(name):
+    _text(name, "name")
     for e in TYPE22_ENTRIES:
         if e[1] == name:
             return {"map": e[0], "name": e[1], "type": e[2],
@@ -75,7 +107,7 @@ def entry_by_name(name):
 def reaches_arm(name):
     """True iff the entry's parse function is empty, so apply dispatches it
     to the type-21/22 arm at 0x60bf1e0."""
-    return name in REACHABLE_ENTRIES
+    return _text(name, "name") in REACHABLE_ENTRIES
 
 
 def effective_flags(name):
@@ -101,6 +133,7 @@ def parse_map(value):
     Returns (True, {k: v}) or (False, (code, message)).
     A trailing ';' ends the scan cleanly at 0x60c1321.
     """
+    _text(value, "map value")
     if any(ord(char) < 33 or ord(char) > 126 for char in value):
         raise ValueError("map model requires printable ASCII without whitespace")
     if len(value) > 2 and value.startswith("{") and value.endswith("}"):
@@ -135,6 +168,8 @@ def parse_map(value):
 
 def custom_parse(name, value):
     """Model of the custom parse 0x60809e0 (helper entries only)."""
+    _text(name, "name")
+    _text(value, "value")
     if name == "id" and value == "":
         return ("ok", "shared_ptr reset to null")
     return ("delegate", "0x61ca3d0")
@@ -148,6 +183,7 @@ def equals_path(value, config_byte3=0, slot40_is_empty_stub=True, *,
     stops before PrepareOptions. A successful result continues through the
     ConfigOptions+0x3 gate, including when slot 0x40 is a real function.
     """
+    _text(value, "value")
     if ";" in value or "=" in value:
         ok, parsed = parse_map(value)
         if not ok:
@@ -164,7 +200,7 @@ def equals_path(value, config_byte3=0, slot40_is_empty_stub=True, *,
         if slot40_status[0] != "ok":
             return slot40_status
         status = slot40_status
-    if config_byte3 != 0:
+    if _byte(config_byte3, "config byte +0x3") != 0:
         if prepare_status is None:
             return ("delegate", "slot 0x28")
         return prepare_status
@@ -177,6 +213,8 @@ def no_equals_path(name, registry, entry_type=22, *, parse_status=None):
     registry supplies the lookup outcome. GetOptionName's return is ignored.
     Other record types also depend on a separate name-comparison boundary.
     """
+    _text(name, "name")
+    entry_type = _dword(entry_type, "entry type")
     found = registry.get(name)
     if found is None:
         return ("error", 1, "Could not find option: " + name)
@@ -196,6 +234,8 @@ def apply_arm(name, value, object_present, config_byte3=0,
     registry supplies the nested lookup. The arm clears byte +0x3 in its
     ConfigOptions copy at 0x60bf23e before calling the setter.
     """
+    _text(value, "value")
+    object_present = _present(object_present)
     entry = entry_by_name(name)
     if entry is None:
         return ("error", 1, "Could not find option: " + name)
@@ -231,6 +271,7 @@ def serialize_type22(name, object_present, config_byte4=0, config_u32_28=0,
     semicolon ConfigOptions delimiter; its internals remain a call boundary.
     Returns ("ok", emitted_string).
     """
+    object_present = _present(object_present)
     entry = entry_by_name(name)
     if entry is None:
         return ("error", 1, "Could not find option: " + name)
@@ -239,19 +280,20 @@ def serialize_type22(name, object_present, config_byte4=0, config_u32_28=0,
         if not object_present:
             if flags & 0x100:
                 return ("ok", BSS_NULL_NAME)
-            if config_byte4 != 0:
+            if _byte(config_byte4, "config byte +0x4") != 0:
                 return ("ok", "")
             return ("ok", BSS_NULL_NAME)
         # Non-null object: the 0x60bbc15 branch.
-        if not (flags & 0x8000) or config_u32_28 == 2:
+        if not (flags & 0x8000) or _dword(config_u32_28, "config +0x28") == 2:
             if object_options is None:
                 return ("delegate", "0x60971c0")
+            object_options = _text(object_options, "object options")
             # The caller clears copied byte +4 for flags 0x100, then checks
             # the helper output for '=' at 0x60bbd56 when that byte is set.
-            if not (flags & 0x100) and config_byte4 != 0 and "=" not in object_options:
+            if not (flags & 0x100) and _byte(config_byte4, "config byte +0x4") != 0 and "=" not in object_options:
                 return ("ok", "")
             return ("ok", object_options)
-        if config_byte4 == 0:
+        if _byte(config_byte4, "config byte +0x4") == 0:
             return ("ok", object_name)
         if not (flags & 0x100):
             return ("ok", "")

@@ -128,6 +128,32 @@ class RecordCopyTest(unittest.TestCase):
                                         "pad": "ZZ", "text": old_id})
                 self.assertEqual(tracker["strings"], {old_id: "old"})
 
+    def test_bad_source_text_leaves_destination_untouched(self):
+        for strings, src_text in (({}, "alloc9"),
+                                  ({"alloc0": 123}, "alloc0"),
+                                  ({"alloc0": "new"}, ["alloc0"])):
+            tracker = {"strings": dict(strings), "freed": set()}
+            old_id = alloc(tracker, "old")
+            src = {"field32": 5, "field16": 6,
+                   "pad": "AB", "text": src_text}
+            dest = {"field32": 7, "field16": 9,
+                    "pad": "ZZ", "text": old_id}
+            with self.assertRaises(ValueError):
+                copy_record(dest, src, tracker)
+            self.assertEqual(dest, {"field32": 7, "field16": 9,
+                                    "pad": "ZZ", "text": old_id})
+            self.assertEqual(tracker["freed"], set())
+
+    def test_self_copy_drops_text_without_clone(self):
+        tracker = new_tracker()
+        src_id = alloc(tracker, "hello")
+        record = {"field32": 5, "field16": 6,
+                  "pad": "AB", "text": src_id}
+        out = copy_record(record, record, tracker)
+        self.assertIsNone(record["text"])
+        self.assertEqual(out, {"dropped_old": src_id, "freed": []})
+        self.assertEqual(tracker["strings"], {src_id: "hello"})
+
     def test_null_guards(self):
         tracker = new_tracker()
         src = {"field32": 0, "field16": 0, "pad": "P", "text": None}

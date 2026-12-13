@@ -86,9 +86,9 @@ record to the 20-byte message stub at 0x1680cab (FDE
 0x1680cab..0x1680cbf), reachable only if _Unwind_Resume
 returns. The only call in the body that can throw is the
 wrap call (the two drop calls run after it, on the return
-path the pad does not cover). Exception behaviour is
-pinned at this level only; the model and the packet
-differential cover non-throwing runs.
+path the pad does not cover). The model runs
+cleanup(value) when the wrap call throws, then
+propagates; the drop calls are outside the pad.
 
 Callee contracts (bodies not claimed by this packet):
   * wrap(desc_id, descriptor) -> result: called exactly
@@ -101,12 +101,13 @@ Callee contracts (bodies not claimed by this packet):
     path with T != 0, with the payload word A, the tag
     word and a zero third argument, through the GOT
     function pointer above.
+  * cleanup(value): called with the value pointer only when wrap throws.
 
 Memory interface: `mem` is a bytearray addressed by
 absolute address minus MEM_BASE (MEM_BASE = 0 in the
 model's own coordinate system; callers translate). The
-three callees are supplied as one `env` object with
-wrap/drop_b/drop_tagged callables, so the tests and the
+four callees are supplied as one `env` object with
+wrap/cleanup/drop_b/drop_tagged callables, so the tests and the
 differential answer them with recording stubs.
 """
 
@@ -148,9 +149,14 @@ def error_wrap(mem, out, value, env):
     called once and its return value is returned on every
     path; `env.drop_b(word_b)` and
     `env.drop_tagged(word_a, tag, 0)` are the conditional
-    drop calls. Only non-throwing runs are modelled.
+    drop calls. If `env.wrap` throws, `env.cleanup(value)`
+    runs and the exception propagates.
     """
-    result = env.wrap(DESCRIPTOR_ID, build_descriptor(out, value))
+    try:
+        result = env.wrap(DESCRIPTOR_ID, build_descriptor(out, value))
+    except Exception:
+        env.cleanup(value)
+        raise
     tag = _rd64(mem, value)
     disc = discriminant(tag)
     if (disc - 1) & MASK64 < 3:

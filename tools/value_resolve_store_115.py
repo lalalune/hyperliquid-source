@@ -52,6 +52,13 @@ SEED_QWORD = 0x77A00858DDD37F21
 WIDTH_BYTES = {1: 1, 2: 2, 4: 4, 8: 8}
 
 
+def _exact(value, name, mask):
+    """Read a native field/operand at its exact integer width."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def resolve_and_store(host_width, out, value=None, first=b"",
                       second=b"", byte_input=0, qword_input=0,
                       hash_fn=None, calls=None):
@@ -66,24 +73,30 @@ def resolve_and_store(host_width, out, value=None, first=b"",
     (stored, value): stored is True when bytes were written, value
     is the resolved qword, or None when width 0 returns early.
     """
-    width = host_width & 0xFFFFFFFF
+    # Host width is the dword at host+0x6c. Width 0 returns at
+    # once: the value and hash inputs are never read on that arm.
+    width = _exact(host_width, "host width", 0xFFFFFFFF)
     if width == 0:
         return False, None
     if value is not None:
-        resolved = value & MASK64
+        # Direct path: the loaded qword only; hash inputs unread.
+        resolved = _exact(value, "value", MASK64)
     else:
         if hash_fn is None:
             raise ValueError("hash path needs hash_fn")
+        # Validate the byte/qword hash inputs before the first
+        # hash call, so a malformed input refuses with no call run.
+        byte_value = _exact(byte_input, "byte input", 0xFF)
+        qword_value = _exact(qword_input, "qword input", MASK64)
         def call(data, seed):
             if calls is not None:
                 calls.append((data, seed))
-            return hash_fn(data, seed) & MASK64
+            return _exact(hash_fn(data, seed), "hash result", MASK64)
         resolved = (
             call(first, SEED_FIRST)
             ^ call(second, SEED_SECOND)
-            ^ call(bytes([byte_input & 0xFF]), SEED_BYTE)
-            ^ call((qword_input & MASK64).to_bytes(8, "little"),
-                   SEED_QWORD)
+            ^ call(bytes([byte_value]), SEED_BYTE)
+            ^ call(qword_value.to_bytes(8, "little"), SEED_QWORD)
         )
     nbytes = WIDTH_BYTES.get(width)
     if nbytes is None:

@@ -33,7 +33,11 @@ caller-visible write of such a state is pinned. The state, tag
 and flag fields are single bytes, so each is read at byte width:
 only its low 8 bits select the arm (a stored 0x100 reads as
 state 0, a tag of 0x103 reads as tag 3, a flag of 0x100 reads
-as flag clear).
+as flag clear). Each such field, the qword arc counter and the
+helper's AL verdict must be an exact integer when read: a bool
+does not alias a native operand and a float/string/None is
+refused with ValueError instead of crashing on the mask. Fields
+on an arm that never reads them stay unread.
 """
 
 if __package__:
@@ -75,6 +79,12 @@ GUARD_MESSAGE_COMPLETION = "`async fn` resumed after completion"
 GUARD_MESSAGE_PANICKING = "`async fn` resumed after panicking"
 
 
+def _read(value, name, mask):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 class Env:
     """The environment object the routine transitions."""
 
@@ -107,10 +117,12 @@ def _cleanup(events, site, operation):
 
 def _drop_slot(env, events, on_drop, *, unwinding):
     # 0x5a2f5b1 inline, or 0x5a55e74 with slot = env + 0x10.
-    if env.tag & 0xFF != 3:
+    if _read(env.tag, "tag", 0xFF) != 3:
         return
-    dtor = ARC_DTOR_FLAG_SET if env.flag & 0xFF else ARC_DTOR_FLAG_CLEAR
-    env.arc_count = (env.arc_count - 1) & ((1 << 64) - 1)
+    dtor = (ARC_DTOR_FLAG_SET if _read(env.flag, "flag", 0xFF)
+            else ARC_DTOR_FLAG_CLEAR)
+    env.arc_count = (_read(env.arc_count, "arc_count",
+                           (1 << 64) - 1) - 1) & ((1 << 64) - 1)
     events.append("arc counter at +0x20 decremented to %d" % env.arc_count)
 
     def release():
@@ -150,7 +162,7 @@ def _helper_arm(env, helper, arg, events, on_drop):
                  lambda: _drop_slot(env, events, on_drop, unwinding=True))
         _poison(env, events)
         raise
-    if verdict & 0xFF:
+    if _read(verdict, "helper verdict", 0xFF):
         env.state = 3
         events.append("state := 3")
         return ("returned", 1)
@@ -178,7 +190,7 @@ def transition(env, helper, arg, events, *, on_drop=None):
     helper unmodified and otherwise unread. Returns
     ("returned", 0|1) or ("unwind", guard message).
     """
-    state = env.state & 0xFF
+    state = _read(env.state, "state", 0xFF)
     if state == 0:
         env.copy = env.value
         events.append("copy +0x0 -> +0x8")

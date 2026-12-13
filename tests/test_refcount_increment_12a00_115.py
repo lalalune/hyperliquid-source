@@ -87,6 +87,19 @@ def main():
     expect_raises(lambda: refcount_increment(None),
                   "null count raises")
 
+    # An int subclass overriding __and__ must not alias another
+    # dword: spelled 41 but masking to 7 would increment to 8,
+    # and spelled 0xffffffff masking to 0 would return 1 not 0.
+    class Aliased(int):
+        def __and__(self, other):
+            return {41: 7, 0xFFFFFFFF: 0}[int(self)]
+
+    expect_raises(lambda: refcount_increment(Aliased(41)),
+                  "aliased subclass count raises")
+    expect_raises(lambda: refcount_increment(Aliased(0xFFFFFFFF)),
+                  "aliased subclass max count raises")
+    check(refcount_increment(41) == 42, "exact 41 still increments")
+
     print("%d checks pass" % CHECKS[0])
 
 

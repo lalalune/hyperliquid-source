@@ -104,5 +104,30 @@ class TestIpVariantJson(unittest.TestCase):
             Buffer(capacity=1, initial=b"ab")
 
 
+
+
+class TestNativeWidth(unittest.TestCase):
+    def test_capacity_and_length_read_at_qword_width(self):
+        buf = Buffer(capacity=(1 << 64) + 16)
+        self.assertEqual(buf.capacity, 16)
+        buf.length = (1 << 64) + 3
+        buf.data[:3] = b"abc"
+        self.assertEqual(buf.bytes(), b"abc")
+        status = write_ip_variant(None, [buf], lambda v, c: 0)
+        self.assertEqual(status, 0)
+        self.assertEqual(buf.bytes(), b'abc{"Ip":}')
+
+    def test_full_after_masking_grows(self):
+        buf = Buffer(capacity=8, initial=b"12345678")
+        buf.length = (1 << 64) + 8
+        write_ip_variant(None, [buf], lambda v, c: 0)
+        self.assertTrue(buf.grow_calls)
+        self.assertEqual(buf.bytes()[:8], b"12345678")
+
+    def test_bool_capacity_refused(self):
+        with self.assertRaises(ValueError):
+            Buffer(capacity=True)
+
+
 if __name__ == "__main__":
     unittest.main()

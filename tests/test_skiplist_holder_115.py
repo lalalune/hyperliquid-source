@@ -299,6 +299,32 @@ check("digest bound to node #115",
       NODE115_DIGEST == "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
 
+# --- Native-width exactness --------------------------------------------------
+expect_raises("unicode digits refused", parse_decimal, "١٢٣")
+expect_raises("bool record a refused", skiplist_record, True)
+expect_raises("float hash value refused", build_hashlink_holder, 1.0)
+expect_raises("bool accessor index refused", accessor, True, True)
+expect_raises("int accessor selector refused", accessor, 1, 0)
+expect_raises("bytes gate name refused", replacement_gate_passes,
+              b"HashSkipListRepFactory")
+check("wide record a wraps", skiplist_record((1 << 64) + 5).a == 5)
+check("hash field widths wrap",
+      build_hashlink_holder(1, rdx=(1 << 32) + 7,
+                            rcx=0x100).field_0x38 == 7
+      and build_hashlink_holder(1, rcx=0x100).field_0x3c == 0)
+_slot = [build_skiplist_holder(1)]
+_old = _slot[0]
+try:
+    setter_skip("skip_list:١٢", _slot)
+except ValueError:
+    check("refused setter leaves slot untouched",
+          _slot[0] is _old
+          and not getattr(_old, "destroyed_via_slot1", False))
+else:
+    check("refused setter leaves slot untouched", False)
+expect_raises("tuple slot refused", setter_skip, "skip_list", (None,))
+
+
 def main():
     failed = [name for name, ok in CHECKS if not ok]
     print("ran %d checks, %d failed" % (len(CHECKS), len(failed)))

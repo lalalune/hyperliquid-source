@@ -309,6 +309,29 @@ def test_packet_records():
     assert "0x605d88d" in records["census"]["slow"]["tail_jumps"]
 
 
+
+def test_native_width_exactness():
+    # Bool size/quantum/consume/hook results must not alias 1; the
+    # quantum is unread on the gate-clear bump arm.
+    arena, calls = make_arena(cursor=0x1000, remaining=0x100, gate=0)
+    assert arena.allocate_aligned(0x30, True, None) == 0x1000
+    arena, calls = make_arena(cursor=0x1000, remaining=0x100, gate=1,
+                              grow_result=True)
+    for fn in (lambda: arena.allocate_aligned(True, 16, None),
+               lambda: arena.allocate_aligned(0x30, True, None),
+               lambda: arena.allocate_aligned(0x30, 16, None),
+               lambda: arena.slow_allocate(0x30, True),
+               lambda: Arena115(cursor=True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool qword/byte field not refused")
+    arena, _ = make_arena(cursor=0x1000, remaining=0x100, gate=1 << 64)
+    assert arena.allocate_aligned(0x30, 16, None) == 0x1000
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

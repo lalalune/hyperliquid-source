@@ -218,7 +218,38 @@ def main():
     check("callback entry and data are qword-width",
           events[-1] == ("callback-tail", 0x8, 0x55))
 
+    test_native_width_exactness_2300()
     print("%d checks pass" % len(CHECKS))
+
+
+def test_native_width_exactness_2300():
+    # State is a dword, refcount/callback fields qwords: bool/float
+    # spellings refuse before any event or decrement.
+    for bad in (True, 1.0, "1", None):
+        for cell in (Cell(state=bad, refcount=2),
+                     # refcount None is the null-pointer spelling,
+                     # refused after the first callee by contract.
+                     Cell(state=1, refcount=bad if bad is not None else 1.0),
+                     Cell(state=1, refcount=2, callback_table=bad),
+                     Cell(state=1, refcount=2, callback_table=0x1000,
+                          callback_data=bad)):
+            events = []
+            try:
+                release(cell, events)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {bad!r}")
+            check("refused release emits nothing", events == [])
+    # The released arm touches nothing else, and callback_data is
+    # unread when the table is absent.
+    cell = Cell(state=2, refcount="unread", callback_table="unread",
+                callback_data="unread")
+    check("released arm unread fields", release(cell, []) == "noop")
+    cell = Cell(state=1, refcount=2, callback_table=0,
+                callback_data="unread")
+    check("absent callback data unread",
+          release(cell, []) == "returned" and cell.refcount == 1)
 
 
 if __name__ == "__main__":

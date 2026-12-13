@@ -314,5 +314,35 @@ class TestTargetBoundaries(unittest.TestCase):
                                  expected)
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_exact_reads(self):
+        for make in (lambda: entry_by_name(True),
+                     lambda: parse_map(b"a=1"),
+                     lambda: equals_path("BasicStatistics",
+                                         config_byte3=True),
+                     lambda: no_equals_path("id", {"id": 1},
+                                            entry_type=22.0),
+                     lambda: apply_arm("comparator", b"", False),
+                     lambda: serialize_type22("comparator", False,
+                                              config_byte4=1.0),
+                     lambda: serialize_type22(
+                         "table_factory", True, config_u32_28=True,
+                         object_options="a=1"),
+                     lambda: serialize_type22(
+                         "comparator", True,
+                         object_options=b"a=1"),
+                     lambda: serialize_type22(
+                         "comparator", True,
+                         object_options=["="])):
+            with self.assertRaises(ValueError):
+                make()
+        # Wide byte/dword spellings wrap; config byte unread on
+        # the map arm of equals_path.
+        self.assertEqual(equals_path("BasicStatistics",
+                                     config_byte3=0x100)[0], "ok")
+        self.assertEqual(equals_path("a=1", config_byte3=True)[0],
+                         "delegate")
+
+
 if __name__ == "__main__":
     unittest.main()

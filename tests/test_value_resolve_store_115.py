@@ -174,6 +174,42 @@ def test_packet_checks():
     assert records["hash_fold"]["calls"][1]["seed"] == "0xd28aad72f49bd50b"
 
 
+def test_native_width_exactness():
+    # Bool width/value must not alias 1; out stays untouched.
+    for kwargs in ({"host_width": True, "value": 7},
+                   {"host_width": 8, "value": True}):
+        out = fresh_out()
+        try:
+            resolve_and_store(out=out, **kwargs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool field not refused: %r" % (kwargs,))
+        assert out == fresh_out()
+    # Wide-zero width is the early-return arm: value unread.
+    out = fresh_out()
+    assert resolve_and_store(1 << 32, out, value=True) == (False, None)
+    assert out == fresh_out()
+    # Bool byte input refuses before any hash call runs.
+    calls = []
+    try:
+        resolve_and_store(8, fresh_out(), byte_input=True,
+                          hash_fn=lambda d, s: 0, calls=calls)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool byte input not refused")
+    assert calls == []
+    # A bool hash result is not a qword result.
+    try:
+        resolve_and_store(8, fresh_out(),
+                          hash_fn=lambda d, s: True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool hash result not refused")
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
@@ -181,7 +217,6 @@ def _run_all():
         fn()
         print("ok", name)
     print("all %d tests passed" % len(fns))
-
 
 if __name__ == "__main__":
     _run_all()

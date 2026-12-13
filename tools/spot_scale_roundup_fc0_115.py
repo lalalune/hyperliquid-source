@@ -46,6 +46,13 @@ round(0.9 * n) or round(1.1 * n) clamped as above, and the
 result snaps that reference down (flag == 0) or up (flag != 0)
 to a multiple of the spot scale, never returning 0.
 
+Native-width reads: n (rcx), the reference and the selector's
+scale are u64 values, so raw inputs are read modulo 2**64 --
+bits above bit 63 never participate, e.g. a raw n of
+2**64 + 100 is n = 100 and a raw scale of 2**64 + 10 is 10
+(a raw scale of exactly 2**64 is scale 0, the faulting case
+below).
+
 The selector's return value is an input of this model (its
 body is another packet's question). The model raises on
 inputs the binary cannot express through that callee (a scale
@@ -79,11 +86,11 @@ def _dbl(bits):
     return struct.unpack("<d", struct.pack("<Q", bits & _MASK64))[0]
 
 
-def _check_u64(name, value):
+def _u64(name, value):
+    """Read a raw input at native u64 width (modulo 2**64)."""
     if isinstance(value, bool) or not isinstance(value, int):
         raise TypeError("%s must be an int" % name)
-    if value < 0 or value > _MASK64:
-        raise ValueError("%s out of u64 range" % name)
+    return value & _MASK64
 
 
 def u64_to_f64_sim(n):
@@ -92,7 +99,7 @@ def u64_to_f64_sim(n):
     0x45300000), subpd against the pair at 0x450170 (2**52,
     2**84), unpckhpd, addsd. Returns the f64 the sequence
     leaves in xmm2."""
-    _check_u64("n", n)
+    n = _u64("n", n)
     lo = _dbl(0x4330000000000000 | (n & 0xFFFFFFFF)) - _dbl(0x4330000000000000)
     hi = _dbl(0x4530000000000000 | (n >> 32)) - _dbl(0x4530000000000000)
     return hi + lo
@@ -194,7 +201,7 @@ def reference(flag, value, n):
     sequence. `value` is the f64 input, `n` the u64 input."""
     if not isinstance(value, float):
         raise TypeError("value must be a float")
-    _check_u64("n", n)
+    n = _u64("n", n)
     # test %edx,%edx at 0x5a00fd0: only the low 32 bits count.
     v = _dbl(_bits(value) ^ _SIGN) if flag & 0xFFFFFFFF else value
     product = (v + 1.0) * u64_to_f64_sim(n)
@@ -206,7 +213,7 @@ def reference_closed(flag, value, n):
     round_half_away in place of the transcribed sequences."""
     if not isinstance(value, float):
         raise TypeError("value must be a float")
-    _check_u64("n", n)
+    n = _u64("n", n)
     v = -value if flag & 0xFFFFFFFF else value
     product = (v + 1.0) * float(n)
     return reference_spec(round_half_away(product))
@@ -218,8 +225,8 @@ def round_to_scale(ref, scale, flag):
     quotient plus one (flag != 0, saturating), multiply back
     by the scale with overflow saturation, and raise a 0
     product to 1."""
-    _check_u64("ref", ref)
-    _check_u64("scale", scale)
+    ref = _u64("ref", ref)
+    scale = _u64("scale", scale)
     if scale == 0:
         raise ValueError("scale 0 would fault the binary's division; "
                          "the pinned selector never returns it")
@@ -240,8 +247,8 @@ def round_to_scale(ref, scale, flag):
 
 def round_to_scale_spec(ref, scale, flag):
     """Closed form of round_to_scale()."""
-    _check_u64("ref", ref)
-    _check_u64("scale", scale)
+    ref = _u64("ref", ref)
+    scale = _u64("scale", scale)
     if scale == 0:
         raise ValueError("scale 0 would fault the binary's division; "
                          "the pinned selector never returns it")

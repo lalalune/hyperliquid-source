@@ -43,22 +43,30 @@ by-contract callees, not claims about those callees' internals.
 MASK64 = (1 << 64) - 1
 
 
-def _u64(value):
+def _exact_int(value, name):
+    # A native-width field/result is an exact integer: bool must not
+    # alias 1/0, and float/str/None are refused, not masked.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer, got %r" % (name, value))
+    return value
+
+
+def _u64(value, name="target result"):
     # The stored result is one qword: read it at 64-bit width.
-    return value & MASK64
+    return _exact_int(value, name) & MASK64
 
 
-def _signed32(value):
+def _signed32(value, name="field1440"):
     # movslq reads the low dword and sign-extends it: a raw
     # 0xffffffff is -1, and bits above the dword never participate.
-    value &= 0xFFFFFFFF
+    value = _exact_int(value, name) & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
     slot = obj["vptr"]["slot478"]
-    out[0] = slot(obj) & 0xFF
+    out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
 
 

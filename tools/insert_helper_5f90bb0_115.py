@@ -78,6 +78,8 @@ consumer passes, read at native width: bits above bit 63 never
 participate, so a wide key inserts (or finds) its low qword.
 """
 
+import math
+
 MASK64 = (1 << 64) - 1
 BB = 0x10
 SINGLE = 0x30
@@ -140,13 +142,32 @@ PRIMES = (
 )
 
 def _u64(value):
-    if not isinstance(value, int) or isinstance(value, bool):
-        raise ValueError("key must be an integer")
+    if type(value) is not int:
+        raise ValueError("key must be an exact integer")
     return value & MASK64
+
+
+def _exact_count(value, name):
+    # Bucket/element counts are qwords: bool/float spellings
+    # never alias, wide values wrap.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _exact_factor(value):
+    # max_load_factor is a native double: bool never aliases 1.0.
+    if type(value) not in (int, float):
+        raise ValueError("max_load_factor must be a number")
+    value = float(value)
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError("max_load_factor must be positive and finite")
+    return value
 
 
 def next_prime_above(n):
     """First policy-list prime strictly greater than ``n``."""
+    n = _exact_count(n, "growth target")
     for p in PRIMES:
         if p > n:
             return p
@@ -160,11 +181,16 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
     and returns ``(grow, new_bucket_count)``; the count is 0 when
     ``grow`` is False.
     """
-    mlf = state["max_load_factor"]
-    total = n_elt + n_ins
-    if total <= state["next_resize"]:
+    # Validate every count/factor before next_resize can move.
+    mlf = _exact_factor(state["max_load_factor"])
+    n_bkt = _exact_count(n_bkt, "bucket count")
+    n_elt = _exact_count(n_elt, "element count")
+    n_ins = _exact_count(n_ins, "insert count")
+    next_resize = _exact_count(state["next_resize"], "next_resize")
+    total = (n_elt + n_ins) & MASK64  # size_t addition wraps
+    if total <= next_resize:
         return (False, 0)
-    if state["next_resize"] == 0 and total <= 10:
+    if next_resize == 0 and total <= 10:
         min_bkts = 11.0 / mlf
     else:
         min_bkts = total / mlf
@@ -178,6 +204,7 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
 
 def new_table(max_load_factor=1.0):
     """A default-constructed table: one inline bucket, empty list."""
+    max_load_factor = _exact_factor(max_load_factor)
     return {
         "nodes": {},
         "buckets": [None],
@@ -192,8 +219,9 @@ def new_table(max_load_factor=1.0):
 
 
 def _alloc(state, size):
-    addr = state["alloc_next"]
-    state["alloc_next"] = addr + ((size + 15) & ~15)
+    size = _exact_count(size, "allocation size")
+    addr = _exact_count(state["alloc_next"], "alloc_next")
+    state["alloc_next"] = (addr + ((size + 15) & ~15)) & ((1 << 64) - 1)
     return addr
 
 
@@ -254,7 +282,20 @@ def insert(state, key):
 
     Returns ``(node_address, inserted)`` mirroring the rax/dl pair.
     """
+    # Validate key and every stored field need_rehash/_alloc will
+    # read into locals first, so a refused insert mutates nothing
+    # (not even the spelling of element_count).
     key = _u64(key)
+    element_count = _exact_count(state["element_count"],
+                                 "element count")
+    bucket_count = _exact_count(state["bucket_count"], "bucket count")
+    if bucket_count == 0:
+        raise ValueError("bucket count must be nonzero")
+    _exact_factor(state["max_load_factor"])
+    _exact_count(state["next_resize"], "next_resize")
+    _exact_count(state["alloc_next"], "alloc_next")
+    state["element_count"] = element_count
+    state["bucket_count"] = bucket_count
     nodes = state["nodes"]
     if state["element_count"] != 0:
         bkt = key % state["bucket_count"]

@@ -223,3 +223,35 @@ def test_end_to_end_id_prefixed_name():
         serialize_ok, parse_kv_text)
     assert (status, out, note) == (OK, "MyOptions", PROCEED)
     assert m == {"a": "1", "b": "2"}
+
+
+def test_wide_weak_count_reads_as_dword_one():
+    ptr = SharedPtr(1, 2 ** 32 + 1)
+    assert ptr.weak_count == 1
+    assert ptr.combined() == 0x100000001
+    assert ptr.release_after_copy(False) == ["dispose", "destroy"]
+
+
+def test_wide_use_count_decrements_to_zero():
+    ptr = SharedPtr(2 ** 32 + 1, 2)
+    assert ptr.release_after_copy(False) == ["release-helper"]
+    assert ptr.use_count == 0
+
+
+def test_release_helper_wide_weak_count_destroys():
+    ptr = SharedPtr(0, 2 ** 32 + 1)
+    assert release_helper(ptr) == ["dispose", "destroy"]
+    assert ptr.weak_count == 0
+
+
+def test_bool_counts_raise_and_decrement_wraps():
+    for bad in ((True, 1), (1, True)):
+        try:
+            SharedPtr(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool shared_ptr count accepted")
+    ptr = SharedPtr(0, 1)
+    assert ptr.release_after_copy(False) == []
+    assert ptr.use_count == 0xFFFFFFFF

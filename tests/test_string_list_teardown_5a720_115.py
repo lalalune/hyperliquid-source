@@ -56,3 +56,26 @@ def test_two_nodes_run_in_list_order():
 def test_holder_itself_never_freed():
     ops = destroy_holder([empty_node()], "heap", 1)
     assert all(op[0] != "free_holder" for op in ops)
+
+
+def test_fields_read_at_qword_width():
+    node = {"a": {"inline": False, "capacity": (1 << 64) + 7},
+            "b": {"inline": False, "capacity": -1}}
+    assert destroy_node(node) == [("free_string", "a", 8),
+                                  ("free_string", "b", 0),
+                                  ("free_node", 0x68)]
+    # Short-form capacity is never read.
+    node = {"a": {"inline": True, "capacity": True},
+            "b": {"inline": True, "capacity": "x"}}
+    assert destroy_node(node) == [("free_node", 0x68)]
+    # count * 8 wraps; a count reading as zero pairs with null begin.
+    assert destroy_holder([], "heap", 1 << 61) == [
+        ("memset_buffer", 0), ("zero_fields", ["+0x10", "+0x18"]),
+        ("free_buffer", 0)]
+    assert destroy_holder([], None, 1 << 64)[0] == ("memset_buffer", 0)
+    try:
+        destroy_holder([], "heap", True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool count accepted")

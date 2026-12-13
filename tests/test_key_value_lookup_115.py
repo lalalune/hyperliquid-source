@@ -222,6 +222,35 @@ def main():
     check_raises("guard missing value flag",
                  lambda: value_lookup({"value_head": None}, 1))
 
+    # Exactness: bool/float field values are rejected, not silently
+    # aliased to 1/0 (bool is an int subclass; a float fails later
+    # with a TypeError from the bit ops). Only out-of-range ints
+    # wrap, as pinned by the native-width checks above.
+    check_raises("exact count bool",
+                 lambda: lookup_id(base_map(count=True, small_head=n1), b"apple", 0))
+    check_raises("exact count float",
+                 lambda: lookup_id(base_map(count=1.0, small_head=n1), b"apple", 0))
+    check_raises("exact hash bool",
+                 lambda: lookup_id(base_map(small_head=n1), b"apple", True))
+    check_raises("exact hash float",
+                 lambda: lookup_id(base_map(small_head=n1), b"apple", 1.0))
+    check_raises("exact node id bool",
+                 lambda: lookup_id(base_map(small_head=key_node(b"apple", True, 0)), b"apple", 0))
+    check_raises("exact node hash bool",
+                 lambda: lookup_id(base_map(count=21, buckets=[None, {"next": key_node(b"apple", 42, True)}, None, None]), b"apple", 13))
+    check_raises("exact bucket count bool",
+                 lambda: lookup_id(base_map(count=21, bucket_count=True, buckets=[None, {"next": hit}, None, None]), b"apple", 13))
+    check_raises("exact wanted id bool",
+                 lambda: value_lookup(base_map(value_head=v1), True))
+    check_raises("exact value flag bool",
+                 lambda: value_lookup(base_map(value_flag=True, value_head=v1), 20))
+    check_raises("exact value id bool",
+                 lambda: value_lookup(base_map(value_head=value_node(True, 0x5000)), True))
+    check_raises("exact value bool",
+                 lambda: value_lookup(base_map(value_head=value_node(10, True)), 10))
+    check_raises("exact value bucket count bool",
+                 lambda: value_lookup(base_map(value_flag=1, value_bucket_count=True, value_buckets=[None, {"next": vfirst}, None, None]), 21))
+
     print("%d checks pass" % len(CHECKS))
 
 

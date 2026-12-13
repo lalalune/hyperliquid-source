@@ -39,6 +39,14 @@ paths produce identical observable events.
 FIELDS = ("+0x28", "+0x18", "+0x08")
 
 SENTINEL = 0x100000001
+MASK32 = (1 << 32) - 1
+
+
+def _dword(name, value):
+    """Read one 32-bit count half at native dword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a dword: %r" % (name, value))
+    return value & MASK32
 
 
 class RefCounted:
@@ -52,6 +60,7 @@ class RefCounted:
 
 def release(ref, events):
     """Apply the helper pair to one refcounted target."""
+    ref.low, ref.high = _dword("low", ref.low), _dword("high", ref.high)
     if ref.low == 0 and ref.high == 0:
         raise ValueError(f"{ref.name}: release of a zero-count target")
     if (ref.high << 32) | ref.low == SENTINEL:
@@ -61,11 +70,11 @@ def release(ref, events):
         events.append(("deleter", ref.name))
         return
     old_low = ref.low
-    ref.low = (ref.low - 1) & 0xFFFFFFFF
+    ref.low = (ref.low - 1) & MASK32
     if old_low == 1:
         events.append(("destructor", ref.name))
         old_high = ref.high
-        ref.high = (ref.high - 1) & 0xFFFFFFFF
+        ref.high = (ref.high - 1) & MASK32
         if old_high == 1:
             events.append(("deleter", ref.name))
 

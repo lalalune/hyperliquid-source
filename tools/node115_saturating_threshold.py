@@ -179,8 +179,14 @@ def analyze(data):
 
 def model(first, second, tick, base, cutoff):
     """Machine-level normal-return relation; words are unsigned raw bit patterns."""
-    if any(not 0 <= x < 2**32 for x in (*first,*second)) or any(not 0 <= x < 2**64 for x in (tick,base,cutoff)):
+    if any(isinstance(x, bool) or not isinstance(x, int) for x in (*first,*second,tick,base,cutoff)):
         raise ValueError('out of range')
+    # Tuple fields are dwords (mov eax,dword [rdi+0x60] etc.) and
+    # tick/base/cutoff are qwords (mov rcx,[rdi+0x28] / mov rax,[rdi+0x10]):
+    # read each at its native width.
+    first = tuple(x & 0xFFFFFFFF for x in first)
+    second = tuple(x & 0xFFFFFFFF for x in second)
+    tick, base, cutoff = tick & (2**64-1), base & (2**64-1), cutoff & (2**64-1)
     signed = lambda x: x if x < 2**31 else x-2**32
     left = (signed(first[0]), first[1], first[2])
     right = (signed(second[0]), second[1], second[2])

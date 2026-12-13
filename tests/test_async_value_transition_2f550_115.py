@@ -39,16 +39,16 @@ def run(env, helper, arg="ctx"):
 
 def helper_true(env, arg, events):
     events.append("helper saw arg %r" % (arg,))
-    return True
+    return 1
 
 
 def helper_false(env, arg, events):
-    return False
+    return 0
 
 
 def helper_false_tag3(env, arg, events):
     env.tag = 3
-    return False
+    return 0
 
 
 def test_exception_paths():
@@ -108,7 +108,7 @@ def test_exception_paths():
             def verdict(*_):
                 if helper_fails:
                     raise RuntimeError("helper")
-                return False
+                return 0
 
             def record(addr):
                 drops.append((addr, env.arc_count, env.state))
@@ -183,6 +183,65 @@ def test_shared_release_unwind():
         check("one decrement in each frame", cell.refcount == 0 and env.arc_count == 1)
 
 
+def test_read_fields_must_be_exact_ints():
+    bad = (True, 1.0, "1", None)
+    # State byte: bool must not alias the completion guard.
+    for value in bad:
+        env = Env(state=value)
+        try:
+            run(env, helper_true)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("state %r accepted" % (value,))
+    check("malformed state refused", True)
+    # Helper verdict is AL: bool/float/str/None refused, state kept.
+    for value in bad:
+        env = Env(state=3, tag=3)
+        try:
+            run(env, lambda *_: value)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("verdict %r accepted" % (value,))
+        check("malformed verdict refused unread drop",
+              env.state == 3 and env.arc_count == 1)
+    # Tag byte on the false arm; flag/arc only once tag reads 3.
+    for value in bad:
+        env = Env(state=3, tag=value)
+        try:
+            run(env, helper_false)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("tag %r accepted" % (value,))
+        check("malformed tag refused", env.arc_count == 1)
+        for field in ("flag", "arc_count"):
+            env = Env(state=3, tag=3)
+            setattr(env, field, value)
+            try:
+                run(env, helper_false)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("%s %r accepted" % (field, value))
+    check("malformed flag/arc refused", True)
+    # Unread arms: verdict-true never reads tag/flag/arc, a
+    # non-3 tag never reads flag/arc, guards never read tag.
+    env = Env(state=3, tag="x", flag=None, arc_count=1.0)
+    outcome, _ = run(env, helper_true)
+    check("true arm leaves drop fields unread",
+          outcome == ("returned", 1) and env.state == 3)
+    env = Env(state=3, tag=2, flag=True, arc_count="x")
+    outcome, _ = run(env, helper_false)
+    check("non-3 tag leaves flag/arc unread",
+          outcome == ("returned", 0) and env.state == 1)
+    env = Env(state=1, tag=None)
+    outcome, _ = run(env, helper_false)
+    check("guard leaves tag unread",
+          outcome == ("unwind", GUARD_MESSAGE_COMPLETION))
+
+
 def main():
     check("routine address", ROUTINE == 0x5A2F550)
     check("jump table", JUMP_TABLE == 0x938F54)
@@ -234,7 +293,7 @@ def main():
     def spy_helper(env, arg, events):
         seen["tag_at_call"] = env.tag
         seen["arg"] = arg
-        return True
+        return 1
 
     env = Env(value=2.5, tag=9)
     outcome, events = run(env, spy_helper, arg="CTX-7")
@@ -282,7 +341,7 @@ def main():
 
     def spy3(env, arg, events):
         seen["tag_at_call"] = env.tag
-        return True
+        return 1
 
     env = Env(value=9.0, tag=7, state=3)
     env.slot = 4.5
@@ -364,6 +423,8 @@ def main():
     outcome, events = run(env, helper_false)
     check("arc counter decrement wraps",
           env.arc_count == (1 << 64) - 1)
+
+    test_read_fields_must_be_exact_ints()
 
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))

@@ -29,6 +29,13 @@ class MiscDeadlinesTests(unittest.TestCase):
         self.assertIn('5..=10080', self.result['tce_handler']['range'])
         self.assertEqual(self.result['sha256'], packet.SHA256)
 
+    def test_range_value_exact(self):
+        for bad in (True, 5.0, "5", None):
+            with self.assertRaises(ValueError):
+                packet.in_range(bad)
+        self.assertTrue(packet.in_range((1 << 64) + 5))
+        self.assertFalse(packet.in_range(-1))
+
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:

@@ -35,8 +35,17 @@ def run_wrapper(op, mutex, result, error_text):
     """
     if op not in OPS:
         raise ValueError("unknown op: %r" % (op,))
-    if mutex is None:
+    # The mutex argument is a pointer: None and any qword-zero
+    # spelling are the null pointer; opaque tokens pass through.
+    if isinstance(mutex, bool):
+        raise ValueError("mutex pointer must not be a bool")
+    if mutex is None or (isinstance(mutex, int)
+                         and mutex & ((1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
+    # The pthread result is tested at dword width; a bool result
+    # must not alias the accepted 0 / fatal 1 codes.
+    if type(result) is not int:
+        raise ValueError("result must be an exact integer")
     result &= MASK32
     if result >= 1 << 31:
         result -= 1 << 32

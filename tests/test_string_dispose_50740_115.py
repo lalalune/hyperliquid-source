@@ -99,6 +99,14 @@ def main():
                       [False] + [True] * 3, ["x", 0, 0, 0])),
                   "non-integer heap capacity rejected at disposal")
 
+    freed = dispose_record_strings(make_record(
+        [False, False, True, True], [(1 << 64) + 7, -1, True, "x"]))
+    check(freed == [("ptr-0x80", 8), ("ptr-0x60", 0)],
+          "capacity read at qword width, inline unread")
+    expect_raises(TypeError, lambda: dispose_record_strings(
+        make_record([False, True, True, True], [True, 0, 0, 0])),
+        "bool heap capacity refused")
+
     print("%d checks pass" % CHECKS[0])
 
 

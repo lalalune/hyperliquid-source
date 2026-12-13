@@ -48,9 +48,9 @@ class NullObjectError(ValueError):
     pass
 
 
-def _qword(value):
-    if isinstance(value, bool) or not isinstance(value, int):
-        return value
+def _qword(value, name="pair field"):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
     return value & ((1 << 64) - 1)
 
 
@@ -59,13 +59,22 @@ def clear_container(obj, tracker):
         raise NullObjectError("null object")
     # Flag is the byte at +0x20; pair elements are qwords.
     flag = obj["flag"]
-    if isinstance(flag, int) and not isinstance(flag, bool):
+    if type(flag) is int:
         flag &= 0xFF
+    elif type(flag) is not bool:
+        raise ValueError("flag must be a bool or exact integer byte")
+    # The capacity qword is read only when the buffer is present,
+    # but validate it before any disposal either way it is read.
+    freed = _qword(obj["capacity_bytes"], "capacity_bytes") \
+        if obj["buffer_present"] else None
     if flag:
-        obj["flag"] = False
+        # Validate every pair qword before clearing/disposing, so
+        # a refused spelling leaves the container untouched. The
+        # pairs stay unread on the flag-zero free-only path.
         pairs = sorted(((_qword(p[0]), _qword(p[1]))
                         for p in obj["pairs"]),
                        key=lambda p: (p[0], p[1]))
+        obj["flag"] = False
         kept = []
         for pair in pairs:
             if kept and kept[-1][0] == pair[0] and kept[-1][1] == pair[1]:
@@ -88,6 +97,4 @@ def clear_container(obj, tracker):
         obj["head"] = None
         obj["chain"] = []
     # Freed size is the qword difference +0x38 minus +0x28.
-    freed = _qword(obj["capacity_bytes"]) \
-        if obj["buffer_present"] else None
     return {"freed_bytes": freed, "tail": True}

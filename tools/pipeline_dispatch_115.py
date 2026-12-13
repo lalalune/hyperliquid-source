@@ -14,6 +14,12 @@ re-claimed here); the prologue is the RE-001-pipeline-trim-115 item's
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 def dispatch(obj, arg, flag_value, scan, prologue):
     """Route one pipeline object through the scan and the prologue.
 
@@ -34,7 +40,12 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     """
     if 0x10 not in obj:
         raise ValueError("obj is missing field 0x10")
-    if flag_value & 0xFF != 0:
+    # The flag register reads before the scan; obj+0x10 reads after
+    # it, in the modelled order, so a scan that updates the field is
+    # honoured and a malformed field refuses only after the scan.
+    flag = _qword("flag_value", flag_value)
+    if flag & 0xFF != 0:
         scan(obj)
-    arg2 = (obj[0x10] + 0x368) & MASK64
+    field = _qword("obj[0x10]", obj[0x10])
+    arg2 = (field + 0x368) & MASK64
     return prologue(obj, 0x40, arg2, arg)

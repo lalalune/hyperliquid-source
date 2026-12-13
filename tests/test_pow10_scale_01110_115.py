@@ -173,7 +173,53 @@ def main():
                      ScaleObject(1, 10000, forbidden), 4321, 0),
                  UNWRAP_MESSAGE, 163, 38)
 
+    test_native_width_exactness_2300()
     print("pow10_scale_01110_115: %d checks pass" % len(CHECKS))
+
+
+def test_native_width_exactness_2300():
+    # Reference/value/quotient/bound are qwords and the table entry
+    # a byte: bool/float spellings refuse, wide values wrap.
+    check("wide reference wraps", pow10_scale((1 << 64) + 100000) == 10)
+    check("wide value wraps", divmod_10000((1 << 64) + 71234) == (7, 1234))
+    for bad in (True, 1.0, "5", None):
+        for call in (lambda b=bad: pow10_scale(b),
+                     lambda b=bad: pow10_scale_closed(b),
+                     lambda b=bad: divmod_10000(b),
+                     lambda b=bad: ScaleObject(b, 10000, lambda r: 6),
+                     lambda b=bad: ScaleObject(7, b, lambda r: 6),
+                     lambda b=bad: pow10_scale_select(
+                         ScaleObject(7, 10000, lambda r: b), 71234, 0),
+                     lambda b=bad: pow10_scale_select(
+                         ScaleObject(7, 10000, lambda r: 6), 71234, b)):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted {bad!r}")
+    # A mutated object field is re-read exactly; the table byte
+    # wraps at byte width (256 reads as byte 0).
+    obj = ScaleObject(7, 10000, lambda r: 256)
+    check("table byte wraps", pow10_scale_select(obj, 71234, 0) == 1)
+    obj.quotient = True
+    try:
+        pow10_scale_select(obj, 71234, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted bool quotient")
+    # Reference is read only at the final scale call: on the
+    # quotient/bound mismatch arm the unwrap Panic wins over a
+    # malformed reference spelling.
+    try:
+        pow10_scale_select(ScaleObject(8, 10000, lambda r: 6),
+                           71234, True)
+    except Panic as panic:
+        check("panic precedes reference read",
+              panic.message == UNWRAP_MESSAGE)
+    else:
+        raise AssertionError("mismatch with bool reference did not panic")
 
 
 if __name__ == "__main__":

@@ -153,5 +153,19 @@ class TestCipherObject(unittest.TestCase):
         self.assertEqual(prev.block_size, 32)
 
 
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_payload_must_be_bytes_like(self):
+        with self.assertRaises(ValueError):
+            rot13_block([97, 98], 2)
+        with self.assertRaises(ValueError):
+            rot13_block(b"ab", True)
+
+    def test_multi_byte_memoryview_reads_as_bytes(self):
+        from array import array
+        out = rot13_block(memoryview(array("H", [0x6261])), 2)
+        self.assertEqual(out, bytes([97 + 13, 98 + 13]))
+        self.assertEqual(rot13_block(bytearray(b"ab"), 2), out)
+
 if __name__ == "__main__":
     unittest.main()

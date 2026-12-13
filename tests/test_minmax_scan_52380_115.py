@@ -159,3 +159,32 @@ def test_fields_read_at_native_width():
         "s": {"kind": 0x102, "nxt": None, "down": None},
     }
     assert walk_chain(walk, "h", "sentinel") == ("found", "d")
+
+
+
+def test_native_width_exactness():
+    # Flag/kind bytes and the a/b qwords: bool must not alias 1; a
+    # flagged node's pair is unread.
+    flagged = {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+               "n1": {"next": "root", "a": True, "b": True, "flag": 1}}
+    assert scan_list(flagged, "root") is None
+    for nodes in (
+            {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+             "n1": {"next": "root", "a": True, "b": 5, "flag": 0}},
+            {"root": {"next": "n1", "a": 0, "b": 0, "flag": 0},
+             "n1": {"next": "root", "a": 5, "b": 5, "flag": True}}):
+        try:
+            scan_list(nodes, "root")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    for fn in (lambda: quotient(True),
+               lambda: walk_chain({"h": {"kind": True, "nxt": None,
+                                         "down": None}}, "h", "s")):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")

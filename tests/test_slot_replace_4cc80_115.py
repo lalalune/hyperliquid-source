@@ -168,6 +168,43 @@ def test_guards():
           result is owner)
 
 
+def test_native_width_exactness():
+    # a/b are qword stores: wide spellings wrap in the node
+    # fields and in the insert call arguments.
+    hooks = RecordingHooks()
+    slot = [0]  # qword-zero old node: no release
+    slot_replace("owner", Key(1), (1 << 64) + 5, (1 << 64) + 6,
+                 slot, hooks)
+    node = slot[0]
+    check("a/b stored as qwords",
+          node.fields[0x10] == 5 and node.fields[0x18] == 6)
+    check("insert args masked",
+          ("insert_b", node, 5, 6) in hooks.events)
+    check("zero old node not released",
+          not any(e[0] == "release" for e in hooks.events))
+    # Bool flag/a refuse before any allocation.
+    for key, a in ((Key(True), 1), (Key(1), True)):
+        hooks = RecordingHooks()
+        try:
+            slot_replace("owner", key, a, 2, [None], hooks)
+            check("bool operand refused", False)
+        except ValueError:
+            check("bool operand refused", hooks.events == [])
+    # Malformed slot shapes refuse before allocating.
+    for bad_slot in (5, []):
+        hooks = RecordingHooks()
+        try:
+            slot_replace("owner", Key(1), 1, 2, bad_slot, hooks)
+            check("malformed slot refused", False)
+        except ValueError:
+            check("malformed slot refused", hooks.events == [])
+    # A qword-zero slot pointer takes the report path.
+    hooks = RecordingHooks()
+    check("zero slot reports",
+          slot_replace("owner", Key(1), 1, 2, 0, hooks) == "owner"
+          and hooks.events[0][0] == "report")
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -176,6 +213,7 @@ def main():
     test_flag_is_zero_vs_nonzero_only()
     test_flag_read_as_one_byte()
     test_guards()
+    test_native_width_exactness()
     print("%d checks pass" % len(CHECKS))
 
 

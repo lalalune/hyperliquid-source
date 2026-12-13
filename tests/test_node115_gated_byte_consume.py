@@ -54,12 +54,19 @@ class GatedByteConsume(unittest.TestCase):
             ((1, m-1, m, 0, None), (0, m, 0, None, 1)),
             ((1, 0, 0, 0, None), (2, 1, 0, None, None)),
             ((2, 17, 0, 0, None), (0, 17, 0, None, 1)),
+            # Native-width reads: mode dword, count/limit/remaining qwords,
+            # consumed byte; bits above the width never participate.
+            ((2**32+1, -1, 0, 0, None), (2, m, 0, None, None)),
+            ((2**32, 17, 0, 0, None), (0, 17, 0, None, 1)),
+            ((1, 2**64, 2**64+1, 2**64+1, 256), (18, 1, 1, 0, None)),
+            ((0, 0, 0, 1, -1), (18, 0, 1, 255, None)),
         ]
         for args, expected in vectors:
             with self.subTest(args=args):
                 self.assertEqual(b.model(*args), expected)
-        with self.assertRaises(ValueError):
-            b.model(1, -1, 0, 0)
+        for args in ((True, 0, 0, 0), (1, 0.0, 0, 0), (0, 0, 0, 1, True)):
+            with self.assertRaises(ValueError):
+                b.model(*args)
 
     def test_wrong_digest_no_output(self):
         with tempfile.TemporaryDirectory() as tmp:

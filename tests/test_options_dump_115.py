@@ -70,6 +70,72 @@ class TestRegistries(unittest.TestCase):
         self.assertEqual(model.STOP_STYLE_REGISTRY, 0x65071E0)
 
 
+class TestByteWidthReads(unittest.TestCase):
+    # The value rules read the compression, registry and bool
+    # fields as single bytes: bits above bit 7 are not in the
+    # object, so a stored byte of 0xff is Disabled however the
+    # caller spells the integer, and bool/non-integer operands
+    # are refused instead of aliasing a byte value.
+
+    def test_registry_reads_byte_width(self):
+        self.assertEqual(model.registry_name(
+            model.COMPACTION_STYLE_NAMES, 257),
+            "kCompactionStyleUniversal")
+        self.assertEqual(model.registry_name(
+            model.COMPACTION_STYLE_NAMES, 300), "unknown_44")
+        self.assertEqual(model.registry_name(
+            model.COMPACTION_STYLE_NAMES, -1), "unknown_255")
+
+    def test_bool_reads_byte_width(self):
+        self.assertEqual(model.bool_str(256), "false")
+        self.assertEqual(model.bool_str(512), "false")
+        self.assertEqual(model.bool_str(-256), "false")
+        self.assertEqual(model.bool_str(257), "true")
+
+    def test_bottommost_ff_compare_reads_byte_width(self):
+        for value in (511, 767):
+            lines = model.dump_lines(
+                {"bottommost_compression": value})
+            self.assertIn(
+                "Options.bottommost_compression: Disabled", lines)
+
+    def test_dump_byte_lines_read_byte_width(self):
+        lines = model.dump_lines({"compaction_style": 257})
+        self.assertIn(
+            "Options.compaction_style: kCompactionStyleUniversal",
+            lines)
+        lines = model.dump_lines({"enable_blob_files": 256})
+        self.assertIn("Options.enable_blob_files: false", lines)
+
+    def test_byte_reads_refuse_non_exact_integers(self):
+        with self.assertRaises(ValueError):
+            model.compression_type_name(True)
+        with self.assertRaises(ValueError):
+            model.compression_type_name(1.0)
+        with self.assertRaises(ValueError):
+            model.bool_str(1.5)
+        with self.assertRaises(ValueError):
+            model.registry_name(model.COMPACTION_STYLE_NAMES, 1.0)
+        with self.assertRaises(ValueError):
+            model.dump_lines({"compaction_style": 0.0})
+        with self.assertRaises(ValueError):
+            model.dump_lines({"enable_blob_files": False})
+
+    def test_byte_domain_unchanged(self):
+        for value in range(256):
+            self.assertEqual(
+                model.compression_type_name(value),
+                model.COMPRESSION_NAMES.get(value, ""))
+            self.assertEqual(
+                model.bool_str(value),
+                "true" if value else "false")
+            self.assertEqual(
+                model.registry_name(
+                    model.COMPACTION_STYLE_NAMES, value),
+                model.COMPACTION_STYLE_NAMES.get(
+                    value, "unknown_%d" % value))
+
+
 class TestHelperGate(unittest.TestCase):
     def test_header_always_emits(self):
         for logger_level in range(6):

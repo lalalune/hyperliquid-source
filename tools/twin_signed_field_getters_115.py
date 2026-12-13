@@ -33,9 +33,13 @@ and bits above the dword never participate.
 MASK64 = (1 << 64) - 1
 
 
-def _signed32(value):
+def _signed32(value, name):
     # The leaf loads one dword and the getter cltq-sign-extends
     # it: a raw 0xffffffff is -1, bits above the dword are absent.
+    # The field is read exactly: bool and non-integer spellings
+    # refuse instead of aliasing a dword value.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
@@ -43,13 +47,13 @@ def _signed32(value):
 def leaf_a(arg):
     """Leaf 0x5f12a10: return signed32([inner + 0x10])."""
     inner = arg["field8"]
-    return _signed32(inner["field10"])
+    return _signed32(inner["field10"], "field10")
 
 
 def leaf_b(arg):
     """Leaf 0x5f12a20: return signed32([inner + 0x28])."""
     inner = arg["field8"]
-    return _signed32(inner["field28"])
+    return _signed32(inner["field28"], "field28")
 
 
 def getter_a(outer, out):

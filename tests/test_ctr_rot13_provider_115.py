@@ -40,9 +40,12 @@ from ctr_rot13_provider_115 import (  # noqa: E402
     VTABLE_INPLACE,
     VTABLE_ROT13,
     WRAPPER_SIZE,
+    SharedPtr,
+    build_rot13_wrapper,
     create_provider_1_test,
     create_provider_ctr,
     destroy_provider,
+    init_provider,
     ends_with_test,
 )
 
@@ -159,6 +162,47 @@ class TestDestroyProvider(unittest.TestCase):
     def test_base_dtor_constant(self):
         self.assertEqual(DTOR_CTR, 0x5FF30B0)
         self.assertEqual(TEST_SUFFIX, "://test")
+
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_float_spellings_refuse(self):
+        wrapper, _group = build_rot13_wrapper()
+        wrapper.use_count = True
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).copy()
+        self.assertIs(wrapper.use_count, True)
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).release()
+        for make in (lambda: build_rot13_wrapper(True),
+                     lambda: build_rot13_wrapper(32.0),
+                     lambda: ends_with_test(b"1://test")):
+            with self.assertRaises(ValueError):
+                make()
+
+    def test_float_dtor_does_not_alias_base(self):
+        provider = init_provider(SharedPtr(None, None))
+        provider.deleting_dtor = float(DTOR_CTR)
+        with self.assertRaises(ValueError):
+            destroy_provider(provider)
+        self.assertFalse(provider.destroyed)
+
+    def test_weak_count_exact_and_dtor_read_not_stored(self):
+        wrapper, _group = build_rot13_wrapper()
+        wrapper.weak_count = True
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).copy()
+        self.assertEqual(wrapper.use_count, 1)
+        self.assertIs(wrapper.weak_count, True)
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).release()
+        wrapper.weak_count = (1 << 32) + 1
+        SharedPtr(wrapper.cipher, wrapper).copy()
+        self.assertEqual(wrapper.weak_count, 1)
+        provider = init_provider(SharedPtr(None, None))
+        wide = (1 << 64) | DTOR_CTR
+        provider.deleting_dtor = wide
+        destroy_provider(provider)
+        self.assertEqual(provider.deleting_dtor, wide)
 
 
 if __name__ == "__main__":

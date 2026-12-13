@@ -38,6 +38,30 @@ TICKER_MAX = 0xB1          # ticker ids 0..0xb1 inclusive are recorded
 HISTOGRAM_FORWARD_MAX = 0x33  # only hist ids 0..0x33 are forwarded
 MASK64 = (1 << 64) - 1
 
+
+def _exact(value, name, mask=MASK64):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _signed(value, name, bits=32):
+    value = _exact(value, name, (1 << bits) - 1)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
+def _bytes(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        try:
+            return value.cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
 # ---------------------------------------------------------------------------
 # 0x60d5cd0: CPUID logical-processor picker
 # ---------------------------------------------------------------------------
@@ -51,14 +75,18 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
     EBX >> 24 (the maximum number of addressable logical-processor
     IDs). max_leaf / leaf1_ebx are the injected cpuid results.
     """
-    if max_leaf == 0:
+    # Both cpuid results are dwords; leaf 1 is unread when the
+    # max leaf is 0 (the picker returns -1 first).
+    if _exact(max_leaf, "max leaf", 0xFFFFFFFF) == 0:
         return -1
-    return (leaf1_ebx >> 24) & 0xFF
+    return (_exact(leaf1_ebx, "leaf1 ebx", 0xFFFFFFFF) >> 24) & 0xFF
 
 
 def pick_shard(source_value, exponent):
     """Shard index: source & ((1 << exponent) - 1)."""
-    return source_value & ((1 << exponent) - 1)
+    if type(exponent) is not int or not 0 <= exponent <= 63:
+        raise ValueError("exponent must be an exact count 0..63")
+    return _exact(source_value, "shard source") & ((1 << exponent) - 1)
 
 
 # ---------------------------------------------------------------------------
@@ -73,6 +101,8 @@ _MASK64 = (1 << 64) - 1
 
 def _hash_bytes(data, seed):
     """libstdc++ _Hash_bytes (MurmurHash64A) over data with the given seed."""
+    data = _bytes(data, "hash data")
+    seed = _exact(seed, "hash seed")
     h = (seed ^ ((len(data) * _MURMUR_M) & _MASK64)) & _MASK64
     nblocks = len(data) // 8
     for i in range(nblocks):
@@ -104,7 +134,10 @@ class ThreadSeed:
     SEED_CONSTANT = 0xC70F6907
 
     def __init__(self, tid_bytes):
-        self._tid_bytes = bytes(tid_bytes)
+        tid_bytes = _bytes(tid_bytes, "pthread_self bytes")
+        if len(tid_bytes) != 8:
+            raise ValueError("pthread_self is one qword (8 bytes)")
+        self._tid_bytes = tid_bytes
         self._cached = None
 
     def pointer(self):
@@ -112,10 +145,10 @@ class ThreadSeed:
         if self._cached is None:
             v = _hash_bytes(self._tid_bytes, self.SEED_CONSTANT) & 0x7FFFFFFF
             self._cached = v if v != 0 else 1
-        return self._cached
+        return _exact(self._cached, "cached seed", 0xFFFFFFFF)
 
     def store(self, value):
-        self._cached = value & 0xFFFFFFFF
+        self._cached = _exact(value, "seed", 0xFFFFFFFF)
 
 
 def mersenne_step(seed):
@@ -127,7 +160,7 @@ def mersenne_step(seed):
     does not touch flags). The result is the true modulus except that
     a true 0 is represented as 0x7fffffff.
     """
-    v = seed * 0x41A7
+    v = _exact(seed, "seed", 0xFFFFFFFF) * 0x41A7
     folded = (v & 0x7FFFFFFF) + (v >> 31)
     folded &= 0xFFFFFFFF
     if folded & 0x80000000:
@@ -174,6 +207,7 @@ BOUNDARIES = generate_boundaries()
 def bucket_index(value):
     """First index j with BOUNDARIES[j] >= value; values at or above
     the ceiling return count - 1 (std::lower_bound rule, #3371)."""
+    value = _exact(value, "histogram value")
     lo, hi = 0, len(BOUNDARIES)
     while lo < hi:
         mid = (lo + hi) // 2
@@ -195,36 +229,57 @@ class Histogram:
         self.sum = 0
         self.sum_sq = 0
 
+    def _fields(self):
+        # Every stored qword validates before any mutation/read.
+        if type(self.buckets) is not list \
+                or len(self.buckets) != len(BOUNDARIES):
+            raise ValueError("buckets must hold the 109 counters")
+        buckets = [_exact(c, "bucket count") for c in self.buckets]
+        lo = None if self.min is None else _exact(self.min, "min")
+        hi = None if self.max is None else _exact(self.max, "max")
+        return (buckets, lo, hi, _exact(self.count, "count"),
+                _exact(self.sum, "sum"), _exact(self.sum_sq, "sum_sq"))
+
     def record(self, value):
-        value &= (1 << 64) - 1
-        self.buckets[bucket_index(value)] += 1
-        self.min = value if self.min is None else min(self.min, value)
-        self.max = value if self.max is None else max(self.max, value)
-        self.count += 1
-        self.sum = (self.sum + value) & ((1 << 64) - 1)
-        self.sum_sq = (self.sum_sq + value * value) & ((1 << 64) - 1)
+        value = _exact(value, "histogram value")
+        buckets, lo, hi, count, total, total_sq = self._fields()
+        buckets[bucket_index(value)] = \
+            (buckets[bucket_index(value)] + 1) & MASK64
+        self.buckets = buckets
+        self.min = value if lo is None else min(lo, value)
+        self.max = value if hi is None else max(hi, value)
+        self.count = (count + 1) & MASK64
+        self.sum = (total + value) & MASK64
+        self.sum_sq = (total_sq + value * value) & MASK64
 
     def average(self):
-        return self.sum / self.count if self.count else 0.0
+        _b, _lo, _hi, count, total, _sq = self._fields()
+        return total / count if count else 0.0
 
     def stddev(self):
-        if not self.count:
+        _b, _lo, _hi, count, total, total_sq = self._fields()
+        if not count:
             return 0.0
-        avg = self.average()
-        var = self.sum_sq / self.count - avg * avg
+        avg = total / count
+        var = total_sq / count - avg * avg
         return math.sqrt(var) if var > 0 else 0.0
 
     def median(self):
         return self.percentile(50.0)
 
     def percentile(self, p):
-        if not self.count:
+        if type(p) not in (int, float) or p != p \
+                or p in (float("inf"), float("-inf")) \
+                or not 0 <= p <= 100:
+            raise ValueError("percentile must be a finite 0..100")
+        buckets, _lo, _hi, count, _t, _sq = self._fields()
+        if not count:
             return 0.0
         # Linear interpolation inside the bucket holding the rank,
         # matching the renderer's percentile helper (0x606b260).
-        rank = p / 100.0 * self.count
+        rank = p / 100.0 * count
         seen = 0
-        for i, c in enumerate(self.buckets):
+        for i, c in enumerate(buckets):
             if c == 0:
                 continue
             if seen + c >= rank:
@@ -263,11 +318,37 @@ class StatisticsImpl:
     CANONICAL_D8 = 0x606FEF0
 
     def __init__(self, level=3, exponent=3, delegate=None):
-        self.level = level & 0xFF
+        self.level = _exact(level, "level", 0xFF)
+        if type(exponent) is not int or not 0 <= exponent <= 10:
+            raise ValueError("exponent must be an exact count 0..10 "
+                             "(the shard-store allocation bound)")
         self.delegate = delegate
         self.exponent = exponent
         self.shards = [Shard() for _ in range(1 << exponent)]
         self.slot_d8 = self.CANONICAL_D8
+
+    def _validate_store(self):
+        if type(self.exponent) is not int \
+                or not 0 <= self.exponent <= 10:
+            raise ValueError("exponent must be an exact count 0..10")
+        if type(self.shards) is not list \
+                or len(self.shards) != (1 << self.exponent):
+            raise ValueError("shard store does not match exponent")
+        for shard in self.shards:
+            if not isinstance(shard, Shard) \
+                    or type(shard.tickers) is not list \
+                    or len(shard.tickers) != TICKER_MAX + 1 \
+                    or type(shard.records) is not list \
+                    or len(shard.records) != RECORD_COUNT:
+                raise ValueError("malformed shard in store")
+            # Every counter/record validates before the seed can
+            # advance in _shard_for, so refusal is atomic.
+            for counter in shard.tickers:
+                _exact(counter, "ticker counter")
+            for record in shard.records:
+                if not isinstance(record, Histogram):
+                    raise ValueError("malformed record in store")
+                record._fields()
 
     def _shard_for(self, cpu_count, seed):
         """Shard pick shared by all three record slots.
@@ -276,8 +357,12 @@ class StatisticsImpl:
         negative count the caller's per-thread seed is advanced by
         one mersenne step and that value picks the shard.
         """
+        cpu_count = _signed(cpu_count, "cpu count")
         if cpu_count >= 0:
+            # The seed is unread on the CPUID arm.
             return pick_shard(cpu_count, self.exponent), None
+        if not isinstance(seed, ThreadSeed):
+            raise ValueError("seed must be a ThreadSeed")
         new_seed = mersenne_step(seed.pointer())
         seed.store(new_seed)
         return pick_shard(new_seed, self.exponent), new_seed
@@ -290,14 +375,22 @@ class StatisticsImpl:
         without recording and without forwarding. The delegate, when
         present, receives the same (id, value) through its slot 0xb0.
         """
+        ticker_id = _exact(ticker_id, "ticker id", 0xFFFFFFFF)
         if ticker_id > TICKER_MAX:
             return False
-        if self.level == 0:
+        if _exact(self.level, "level", 0xFF) == 0:
             return False
+        # Value, store, counter and delegate all validate before
+        # the counter moves or the seed advances.
+        value = _exact(value, "ticker value")
+        self._validate_store()
+        if self.delegate is not None and not callable(
+                getattr(self.delegate, "record_ticker", None)):
+            raise ValueError("delegate has no record_ticker slot")
         shard_index, _ = self._shard_for(cpu_count, seed)
         shard = self.shards[shard_index]
-        shard.tickers[ticker_id] = (
-            shard.tickers[ticker_id] + (value & MASK64)) & MASK64
+        counter = _exact(shard.tickers[ticker_id], "ticker counter")
+        shard.tickers[ticker_id] = (counter + value) & MASK64
         if self.delegate is not None:
             self.delegate.record_ticker(ticker_id, value, cpu_count, seed)
         return True
@@ -312,8 +405,17 @@ class StatisticsImpl:
         delegate, when present, receives the same (id, value)
         through its slot 0xd8 only when hist_id <= 0x33.
         """
-        if self.level <= 1:
+        if _exact(self.level, "level", 0xFF) <= 1:
             return False
+        hist_id = _exact(hist_id, "histogram id", 0xFFFFFFFF)
+        if hist_id >= RECORD_COUNT:
+            raise ValueError("histogram id past the record store")
+        value = _exact(value, "histogram value")
+        self._validate_store()
+        if hist_id <= HISTOGRAM_FORWARD_MAX \
+                and self.delegate is not None and not callable(
+                    getattr(self.delegate, "record_histogram", None)):
+            raise ValueError("delegate has no record_histogram slot")
         shard_index, _ = self._shard_for(cpu_count, seed)
         shard = self.shards[shard_index]
         shard.records[hist_id].record(value)
@@ -329,6 +431,8 @@ class StatisticsImpl:
         gate is not consulted); otherwise the canonical body above
         runs. Returns whatever the dispatched call returns.
         """
-        if self.slot_d8 != self.CANONICAL_D8:
+        if callable(self.slot_d8):
             return self.slot_d8(self, hist_id, value, cpu_count, seed)
+        if _exact(self.slot_d8, "slot 0xd8") != self.CANONICAL_D8:
+            raise ValueError("slot 0xd8 must be callable or canonical")
         return self.record_histogram(hist_id, value, cpu_count, seed)

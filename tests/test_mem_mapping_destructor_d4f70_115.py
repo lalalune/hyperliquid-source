@@ -102,6 +102,27 @@ def main():
           "pair at an arbitrary address")
     check(ret == 0, "arbitrary address: result 0")
 
+    # -- Native-width exactness: a bool pair address must not
+    #    alias address 1, a list is not model memory, and a
+    #    multi-byte-format memoryview reads as its bytes. --
+    mem = fresh_mem(0x7F0000001000, 0x1000)
+    for fn in (lambda: mem_mapping_release(mem, True, Env(0)),
+               lambda: mem_mapping_release(list(mem), PAIR, Env(0)),
+               lambda: mem_mapping_release(mem, PAIR + 0x10000, Env(0))):
+        try:
+            fn()
+        except ValueError:
+            check(True, "non-exact pair/mem refused")
+        else:
+            check(False, "non-exact pair/mem refused")
+    from array import array
+    words = array("Q", bytes(mem))
+    env = Env(0)
+    ret = mem_mapping_release(memoryview(words), PAIR, env)
+    check(env.events == [("munmap", 0x7F0000001000, 0x1000)],
+          "multi-byte memoryview mem reads as bytes")
+    check(ret == 0, "memoryview mem result")
+
     print("%d checks pass" % CHECKS[0])
     print("ALL TESTS PASSED")
     return 0

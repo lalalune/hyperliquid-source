@@ -51,6 +51,19 @@ MASK64 = (1 << 64) - 1
 MAX_NODES = 5
 
 
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK64
+
+
+def _is_null_ptr(value):
+    if isinstance(value, bool):
+        raise ValueError("node is not a pointer value: %r" % (value,))
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def head_value(outer):
     """Head helper 0x5eee5b0: [[outer + 0x788] + 0x6b0]."""
     return outer["member788"]["head6b0"]
@@ -65,19 +78,27 @@ def run_getter(outer, slot_offset, out):
     """
     sentinel = SENTINELS[slot_offset]
     node = head_value(outer)
-    if node is None:
+    if _is_null_ptr(node):
         return 0
     prev = sentinel
     for i in range(MAX_NODES):
-        if node is None:
+        if _is_null_ptr(node):
             raise ValueError("chain exhausted before the walk resolved")
         # The slot is the qword at vtable + SLOT, so compare it
         # at 64-bit width: a slot value differing from the
         # sentinel only above bit 63 is the same qword and the
         # walk continues instead of invoking this node.
-        slot_id = node["slot_id"] & MASK64
+        slot_id = _exact_qword(node["slot_id"], "slot_id")
         if i == MAX_NODES - 1 or slot_id != prev:
-            out[0] = node["handler"](node)
+            result = node["handler"](node)
+            # The store is a qword write: bool/float results are
+            # malformed qwords and refuse with out untouched.
+            # Integer results mask; opaque tokens (the model
+            # stand-in for a pointer result, e.g. None) pass.
+            if isinstance(result, (bool, float, complex)):
+                raise ValueError("handler result is not a qword: %r"
+                                 % (result,))
+            out[0] = result & MASK64 if type(result) is int else result
             return 1
         prev = slot_id
         node = node["next"]

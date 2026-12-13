@@ -76,6 +76,15 @@ else:
     from hash_table_rehash_115 import HEAD, Table as _Table, rehash as _reference_rehash
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 class Node(object):
     """One hash-table node (offsets +0x00/+0x08/+0x10/+0x18/+0x20)."""
 
@@ -93,6 +102,7 @@ class Table(_Table):
     """Container fields +0x00/+0x08/+0x10/+0x18 (+0x28 saved field)."""
 
     def __init__(self, bucket_count, field_0x28=None):
+        bucket_count = _qword("bucket_count", bucket_count)
         super().__init__([None] * bucket_count, bucket_count, None,
                          field_0x28=field_0x28)
         self.size = 0  # +0x18
@@ -131,6 +141,8 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     """
     if rehash is None:
         rehash = _reference_rehash
+    # The hash code is compared and divided as a full qword.
+    hash_code = _qword("hash_code", hash_code)
     count = len(table.buckets)
     bucket = hash_code % count  # no zero guard in-window
     marker = table.buckets[bucket]
@@ -139,7 +151,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
         while True:
             if cur is None:
                 break
-            if cur.hash_code != hash_code:
+            if _qword("node hash_code", cur.hash_code) != hash_code:
                 pass  # advance below
             elif len(cur.key) != len(key) or cur.key != key:
                 pass  # advance below (length check, then memcmp)
@@ -148,7 +160,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
             nxt = cur.next
             if nxt is None:
                 break
-            if nxt.hash_code % count != bucket:
+            if _qword("node hash_code", nxt.hash_code) % count != bucket:
                 break  # the bucket's run has ended
             cur = nxt
     # Miss: allocate the node, copy the key record, zero the value.
@@ -156,9 +168,12 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     # does at 0x5f0e7af); it does NOT splice after the last walked
     # node. A run that ends at a foreign-bucket node still inserts
     # directly after the bucket's before-node.
+    # Element count (+0x18) is read only on the miss path; validate
+    # it before the policy call so a refusal leaves the table alone.
+    size = _qword("element_count", table.size)
     node = Node(key, hash_code)
     saved = table.field_0x28  # copied to a stack slot before the call
-    needed, new_count = need_rehash(len(table.buckets), table.size, 1)
+    needed, new_count = need_rehash(len(table.buckets), size, 1)
     if needed:
         rehash(table, new_count, saved)
         bucket = hash_code % len(table.buckets)  # recomputed, as in-window
@@ -171,10 +186,11 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
             # Old head's bucket slot first, then this slot: a
             # same-bucket old head ends up pointing at the head
             # field, not at the new node.
-            table.buckets[old_head.hash_code % len(table.buckets)] = node
+            table.buckets[_qword("node hash_code", old_head.hash_code)
+                          % len(table.buckets)] = node
         table.buckets[bucket] = HEAD
     else:
         node.next = _deref(marker, table.head)
         _set_next(marker, table, node)
-    table.size += 1
+    table.size = (size + 1) & MASK64
     return node, True

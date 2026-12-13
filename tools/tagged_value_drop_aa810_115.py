@@ -56,7 +56,11 @@ buffer through the same slot as a call, and resumes unwinding
 with _Unwind_Resume; a raise out of a box arm's recursion frees
 the 32-byte box first. A raise inside such a cleanup call itself
 routes to the panic-in-a-destructor shim (slot 0x64df4c0, addend
-0x1680cab, message "panic in a destructor during cleanup").
+0x1680cab, message "panic in a destructor during cleanup"). The
+model runs that cleanup: the optional ``emit`` callback receives
+each effect as it occurs and may raise to stand in for a raising
+twin, pair or recursive drop, and a raise out of a cleanup effect
+raises CleanupPanic instead of resuming the original unwind.
 
 The twin destructor's body, the pair glue 0x5b0ad70 (which drops a
 pair by two twin calls), the deallocation entry's body and the
@@ -91,7 +95,18 @@ class Value:
                 f"b={self.b:#x}, c={self.c:#x})")
 
 
-def drop(value, heap):
+PANIC_SHIM_SLOT = 0x64DF4C0
+PANIC_SHIM = 0x1680CAB
+PANIC_MESSAGE = "panic in a destructor during cleanup"
+
+
+class CleanupPanic(Exception):
+    """A raise inside a landing-pad cleanup call reaches the
+    panic-in-a-destructor shim at 0x1680cab through slot
+    0x64df4c0 instead of resuming the original unwind."""
+
+
+def drop(value, heap, emit=None):
     """Return the ordered effects of dropping ``value``.
 
     ``heap`` resolves a pointer to the Value stored there; it is
@@ -100,30 +115,80 @@ def drop(value, heap):
     destructor 0x5b20680, ("self", address) for a recursive entry
     into this routine, and ("dealloc", pointer, size) for a sized
     deallocation through slot 0x64df4a0 with third argument 0.
+
+    ``emit``, when given, receives each effect as it occurs; a
+    raise out of it stands in for that drop call raising, and the
+    landing-pad cleanup for the arm then runs over the remainder
+    before the exception propagates.
     """
     effects = []
+
+    def record(effect):
+        effects.append(effect)
+        if emit is not None:
+            emit(effect)
+
+    def cleanup(effect):
+        try:
+            record(effect)
+        except Exception as second:
+            raise CleanupPanic(PANIC_MESSAGE) from second
     tag = value.tag
     if tag >= FIRST_PAIR_TAG:
         base = value.b
         for i in range(value.c):
-            effects.append(("twin", base + PAIR_SIZE * i))
-            effects.append(("twin", base + PAIR_SIZE * i + ELEMENT_SIZE))
+            try:
+                record(("twin", base + PAIR_SIZE * i))
+            except Exception:
+                cleanup(("twin", base + PAIR_SIZE * i
+                         + ELEMENT_SIZE))
+                for j in range(i + 1, value.c):
+                    cleanup(("twin", base + PAIR_SIZE * j))
+                    cleanup(("twin", base + PAIR_SIZE * j
+                             + ELEMENT_SIZE))
+                if value.a != 0:
+                    cleanup(("dealloc", value.b, value.a << 6))
+                raise
+            try:
+                record(("twin", base + PAIR_SIZE * i
+                        + ELEMENT_SIZE))
+            except Exception:
+                for j in range(i + 1, value.c):
+                    cleanup(("twin", base + PAIR_SIZE * j))
+                    cleanup(("twin", base + PAIR_SIZE * j
+                             + ELEMENT_SIZE))
+                if value.a != 0:
+                    cleanup(("dealloc", value.b, value.a << 6))
+                raise
         if value.a != 0:
-            effects.append(("dealloc", value.b, value.a << 6))
+            record(("dealloc", value.b, value.a << 6))
     elif tag in NO_PAYLOAD_TAGS:
         pass
     elif tag in BYTE_BUFFER_TAGS:
         if value.a != 0:
-            effects.append(("dealloc", value.b, value.a))
+            record(("dealloc", value.b, value.a))
     elif tag in BOX_TAGS:
         child = heap(value.a)
-        effects.append(("self", value.a))
-        effects.extend(drop(child, heap))
-        effects.append(("dealloc", value.a, VALUE_SIZE))
+        record(("self", value.a))
+        try:
+            effects.extend(drop(child, heap, emit))
+        except CleanupPanic:
+            raise
+        except Exception:
+            cleanup(("dealloc", value.a, VALUE_SIZE))
+            raise
+        record(("dealloc", value.a, VALUE_SIZE))
     elif tag == VECTOR_TAG:
         base = value.b
         for i in range(value.c):
-            effects.append(("twin", base + ELEMENT_SIZE * i))
+            try:
+                record(("twin", base + ELEMENT_SIZE * i))
+            except Exception:
+                for j in range(i + 1, value.c):
+                    cleanup(("twin", base + ELEMENT_SIZE * j))
+                if value.a != 0:
+                    cleanup(("dealloc", value.b, value.a << 5))
+                raise
         if value.a != 0:
-            effects.append(("dealloc", value.b, value.a << 5))
+            record(("dealloc", value.b, value.a << 5))
     return effects

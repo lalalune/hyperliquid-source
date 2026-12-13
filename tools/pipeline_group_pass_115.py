@@ -46,6 +46,14 @@ valid group count reaches.
 """
 
 ZERO = b"\x00" * 16
+MASK32 = (1 << 32) - 1
+
+
+def _signed_dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    bits = value & MASK32
+    return bits - (1 << 32) if bits >= (1 << 31) else bits
 
 
 class PipelineGroupPass:
@@ -59,11 +67,10 @@ class PipelineGroupPass:
         self.groups = list(groups)
 
     def _check(self):
-        if not isinstance(self.count, int) or self.count < 0:
+        self.count = _signed_dword(self.count, "count")
+        if self.count < 0:
             raise ValueError("count must be a non-negative integer")
-        if self.count > 0x7FFFFFFF:
-            raise ValueError("count must fit in a signed 32-bit value")
-        if not isinstance(self.f30, int) or self.f30 < 0:
+        if type(self.f30) is not int or self.f30 < 0:
             raise ValueError("f30 cursor must be a non-negative integer")
         if len(self.inline) != 8:
             raise ValueError("inline must hold exactly 8 slots")

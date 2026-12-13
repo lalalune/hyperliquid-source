@@ -138,21 +138,29 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         if id(cur) in seen:
             raise ValueError("node list does not terminate")
         seen.add(id(cur))
-        if not isinstance(cur.hash_code, int) or \
-                isinstance(cur.hash_code, bool):
+        # Read the hash code exactly once and snapshot it: the value
+        # validated here must be the value bucketed below. A node
+        # whose hash_code attribute changes between reads (e.g. a
+        # property) would otherwise be bucketed by an unvalidated
+        # second value -- or crash mid-loop, after the detach and
+        # earlier splices have already rewired the chain this
+        # pre-validation exists to protect.
+        hash_code = cur.hash_code
+        if not isinstance(hash_code, int) or \
+                isinstance(hash_code, bool):
             raise ValueError(
-                "hash code %r is not an integer qword" % (cur.hash_code,))
-        nodes.append(cur)
+                "hash code %r is not an integer qword" % (hash_code,))
+        nodes.append((cur, hash_code & MASK64))
         cur = cur.next
 
     # Detach the old list (this+0x10 = 0) and walk it in order.
     table.head = None
 
     prev_started = 0
-    for node in nodes:
+    for node, hash_qword in nodes:
         if new_count == 0:
             raise ZeroDivisionError("hash %% 0: div faults in-window")
-        bkt = (node.hash_code & MASK64) % new_count
+        bkt = hash_qword % new_count
         before = new_buckets[bkt]
         if before is not None:
             if before is HEAD:

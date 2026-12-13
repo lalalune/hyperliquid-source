@@ -266,3 +266,78 @@ def test_ctor_seeded_random_kind0():
             assert len(node.inner.bitmap) == bitmap_words(
                 adj, shift_for_count(count))
             assert new_seed == seed_advance(123)
+
+
+def test_ctor_reads_arg2_size_as_qword():
+    node, seed, moved = ctor(arg2(2 ** 64 + 2), 10, 0x2000, 123,
+                             "bogus")
+    assert node.size == 0 and node.inner is None and seed == 123
+    assert moved[0x08] == 2
+    node, _, moved = ctor(
+        arg2(100, buf=2 ** 64 + 0x1000, a10=2 ** 64 + 7,
+             a18=2 ** 64 + 9),
+        16, 0x2000, 7, 0x00000005)
+    assert node.buf == 0x1000 and node.arg10 == 7 and node.arg18 == 9
+    assert moved[0x10] == 7 and moved[0x18] == 0
+    assert node.inner is not None
+
+
+def test_magnitude_kind_and_words_read_native_width():
+    assert magnitude(0x80000005, 2 ** 64 + 100) == 5
+    assert kind(0x80000005, 2 ** 64 + 100) == 1
+    assert bitmap_words(2 ** 32 + 32, 0) == 1
+    assert bitmap_words(33, 256) == 2
+    for bad in (lambda: magnitude(True, 100),
+                lambda: magnitude(5, True),
+                lambda: kind(5, True),
+                lambda: bitmap_words(True, 0),
+                lambda: bitmap_words(32, True)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool field accepted")
+
+
+def test_allocate_reads_arg4_as_pointer_qword():
+    node, seed, _ = ctor(arg2(100), 16, 2 ** 64, 7, 0x00000005)
+    assert node.inner is None and seed == 7
+    node, seed, _ = ctor(arg2(100), 0, "bogus", "bogus", 0x00000005)
+    assert node.inner is None and seed == "bogus"
+    try:
+        ctor(arg2(100), True, 0x2000, 7, 0x00000005)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool count accepted")
+
+
+def test_dtor_and_factory_read_native_width():
+    node = BitmapNode()
+    node.arg18, node.arg10 = 2 ** 64, "bogus"
+    assert dtor_actions(node) == []
+    node.arg18, node.arg10 = 2 ** 64 + 0x3000, 2 ** 64
+    assert dtor_actions(node) == [("delete_array", "node+0x18")]
+    node.size, node.mag = 2 ** 64 + 8, 2 ** 32
+    assert factory_path(node) == "B"
+    node.size, node.mag = 2 ** 64 + 7, "bogus"
+    assert factory_path(node) == "C"
+
+
+def test_slot_release_and_poll_copy_read_native_width():
+    assert slot_release({0x10: 2 ** 64, 0x18: 1}) == "flag_delete"
+    assert slot_release({0x10: 2 ** 64 + 5,
+                         0x18: "bogus"}) == "chain"
+    assert poll_copy(0x100, 0, 0) == "report_then_copy"
+    assert poll_copy(0, 2 ** 64, 2 ** 64) == "report_then_copy"
+    assert poll_copy(1, "bogus", "bogus") == "copy"
+    for bad in (lambda: slot_release({0x10: True, 0x18: 0}),
+                lambda: poll_copy(True, 0, 0),
+                lambda: poll_copy(0, True, 0)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool field accepted")

@@ -39,6 +39,8 @@ def clone_string(text, tracker):
     # The id must be fresh: len() alone collides when the tracker was
     # seeded with non-contiguous ids (e.g. only "alloc1" present), which
     # would alias the clone to a live string and overwrite its entry.
+    if type(text) is not str:
+        raise ValueError("cloned text must be a string")
     suffix = len(tracker["strings"])
     new_id = f"alloc{suffix}"
     while new_id in tracker["strings"]:
@@ -70,14 +72,22 @@ def copy_record(dest, src, tracker):
         raise ValueError("field32 must be an exact integer")
     if type(field16) is not int:
         raise ValueError("field16 must be an exact integer")
+    src_text = None if dest is src else src.get("text")
+    cloned_text = None
+    if src_text is not None:
+        if type(src_text) is not str \
+                or src_text not in tracker["strings"]:
+            raise ValueError("source text is not a tracked string")
+        cloned_text = tracker["strings"][src_text]
+        if type(cloned_text) is not str:
+            raise ValueError("source text is not a tracked string")
     dest["field32"] = field32 & 0xFFFFFFFF
     dest["field16"] = field16 & 0xFFFF
     # Prologue zero: the prior destination string is dropped here,
     # with no delete, before the clone runs.
     dropped_old = dest.get("text")
     dest["text"] = None
-    if src.get("text") is not None:
-        dest["text"] = clone_string(tracker["strings"][src["text"]],
-                                    tracker)
+    if src_text is not None:
+        dest["text"] = clone_string(cloned_text, tracker)
     # Post-clone delete[] check: reads a zeroed stack slot, dead.
     return {"dropped_old": dropped_old, "freed": []}

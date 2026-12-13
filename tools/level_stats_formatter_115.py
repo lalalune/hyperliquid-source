@@ -53,13 +53,19 @@ LEAF = 0x5DA4DE0
 _MASK64 = (1 << 64) - 1
 
 
+def _exact(value, bits, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact {bits}-bit integer")
+    return value & ((1 << bits) - 1)
+
+
 def _wrap_signed(value):
-    value &= _MASK64
+    value = _exact(value, 64, "value")
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _signed32(value):
-    value &= 0xFFFFFFFF
+    value = _exact(value, 32, "value")
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -76,7 +82,7 @@ def leaf_sum(group):
     for element in group["elements"]:
         if element is None:
             break
-        total = _wrap_signed(total + element["size_field"])
+        total = _wrap_signed(total + _exact(element["size_field"], 64, "size_field"))
     return total
 
 

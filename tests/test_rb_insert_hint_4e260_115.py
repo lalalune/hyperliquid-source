@@ -225,6 +225,21 @@ class TestHinted(unittest.TestCase):
         with self.assertRaises(ValueError):
             Node(-1)
 
+    def test_native_width_exactness(self):
+        # Node/search keys are payload bytes and count a qword:
+        # bool must not alias 1 at construction, after mutation,
+        # or in the hinted count read.
+        with self.assertRaises(ValueError):
+            Node(True)
+        tree = build(SPEC)
+        tree.root.key = True
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 20)
+        tree = build(SPEC)
+        tree.count = True
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, tree.header, 99)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -400,6 +400,71 @@ def test_caller():
           "caller logs both Status strings")
 
 
+def test_exactness_hardening():
+    for make in (lambda: produce_path(True),
+                 lambda: produce_path(1.0),
+                 lambda: parse_u64("42\u00e9"),
+                 lambda: parse_u64(42),
+                 lambda: build_status_message("msg", b""),
+                 lambda: ProduceResult(flag=True),
+                 lambda: ProduceResult(value="42"),
+                 lambda: caller_log_message("x", b"y"),
+                 lambda: status_to_string(Status(1, 0, "msg"))):
+        try:
+            make()
+        except ValueError:
+            check(True, "non-exact spelling refused")
+        else:
+            check(False, "non-exact spelling refused")
+    # Unread arms stay unread.
+    status, out = apply_produce_result(
+        ProduceResult(flag=1, value=b"42"))
+    check(status.code == NOT_FOUND and out is None,
+          "nonzero flag arm")
+    forged = ProduceResult(flag=0, value=b"42")
+    forged.replacement = "unread"
+    status, out = apply_produce_result(forged)
+    check(out == 42, "replacement unread when aux clear")
+    # A cyclic cleanup chain refuses before any callback.
+    calls = []
+    head = ChainNode(callback=lambda a, b: calls.append(a))
+    head.next = head
+    try:
+        chain_destroy(head)
+    except ValueError:
+        check(calls == [], "cyclic chain: no callback ran")
+    else:
+        check(False, "cyclic chain refused")
+    # Status constructor reads code/subcode exactly (no bool alias).
+    for make in (lambda: Status(True), lambda: Status(0, True),
+                 lambda: Status(1.0)):
+        try:
+            make()
+        except ValueError:
+            check(True, "status bool/float spelling refused")
+        else:
+            check(False, "status bool/float spelling refused")
+    # chain_destroy snapshots callbacks: mutating a later node's
+    # callback mid-destroy does not change what runs.
+    ran = []
+    tail = ChainNode(callback=lambda a, b: ran.append("tail"))
+    head2 = ChainNode(
+        callback=lambda a, b: (ran.append("head"),
+                               setattr(tail, "callback", "bad")),
+        next_node=tail)
+    chain_destroy(head2)
+    check(ran == ["head", "tail"], "chain callbacks snapshotted")
+    # A cyclic canonical forwarder refuses instead of recursing.
+    loop = FakeSource()
+    loop.next_source = loop
+    try:
+        call_slot_f0(loop)
+    except ValueError:
+        check(True, "cyclic forwarder refused")
+    else:
+        check(False, "cyclic forwarder refused")
+
+
 def main():
     test_addresses_and_constants()
     test_mode_table()
@@ -413,6 +478,7 @@ def main():
     test_forward_and_chase()
     test_fetch_end_to_end()
     test_caller()
+    test_exactness_hardening()
     print("%d checks passed" % CHECKS[0])
 
 

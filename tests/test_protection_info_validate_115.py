@@ -175,6 +175,53 @@ def test_packet_records_match_model():
         m.SEED_TAG_BYTE)
 
 
+def test_qword_fields_read_at_native_width():
+    stub, _ = stub_hash_factory()
+    buf, protection = build_record(b"KEYDATA!", b"VALUE!", 0x5A, stub)
+    # Wide key_capacity/protection_qword read as their low qwords.
+    ok, err = m.validate(buf, (1 << 64) + 8, protection + (1 << 64), stub)
+    assert ok and err is None, (ok, err)
+    # Neither field is read when the key prefix does not parse.
+    assert m.validate(b"", True, "unread", stub) == (
+        False, m.MSG_KEY_PARSE)
+    # The protection qword is unread when an earlier bound fails.
+    assert m.validate(bytes([8]) + struct.pack("<Q", 0) + bytes([0]),
+                      1, "unread", stub) == (False, m.MSG_KEY_SHORT)
+
+
+def test_varint_past_u64_is_parse_failure():
+    stub, _ = stub_hash_factory()
+    overflow = bytes([0x80] * 9 + [0x02])
+    assert m.parse_length_prefix(overflow, 0) is None
+    assert m.validate(overflow + b"x" * 20, 0, 0, stub) == (
+        False, m.MSG_KEY_PARSE)
+    assert m.parse_length_prefix(b"\x05\x07", -1) is None
+    assert m.parse_length_prefix(b"\x05\x07", True) is None
+
+
+def test_protection_qword_read_at_qword_width():
+    stub, _ = stub_hash_factory()
+    buf, protection = build_record(b"KEYDATA!", b"VALUE!", 0x5A, stub)
+    ok, err = m.validate(buf, 0, protection + (1 << 64), stub)
+    assert ok and err is None, (ok, err)
+    try:
+        m.validate(buf, 0, True, stub)
+        raise AssertionError("bool protection_qword did not raise")
+    except ValueError:
+        pass
+    try:
+        m.validate(buf, -1, protection, stub)
+        raise AssertionError("negative key_capacity did not raise")
+    except ValueError:
+        pass
+
+
+def test_varint32_fifth_byte_is_the_last_dword_shift():
+    assert m.parse_length_prefix(bytes([0xff] * 4 + [0x7f]), 0) == (0xffffffff, 5)
+    assert m.parse_length_prefix(bytes([0x80] * 5 + [0]), 0) is None
+    assert m.parse_length_prefix(bytes([0x80] * 4 + [0x10]), 0) == (0, 5)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

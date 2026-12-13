@@ -85,12 +85,16 @@ def keyed_group_sum(key_text, count, groups):
     Raises ValueError when ``count`` names more groups than the
     model supplies, instead of silently summing only the prefix.
     """
-    if groups is None:
-        raise ValueError("groups is required")
     ok, key, rest = parse_decimal_u64(key_text)
     if not ok or rest:
+        # Parse failure returns False before the binary reads the
+        # group array (or the count), so a missing groups value is
+        # not required on this arm -- the same ordering the count
+        # guard below already follows.
         return False, None
     total = 0
+    if groups is None:
+        raise ValueError("groups is required")
     if count is None:
         raise ValueError("count is required")
     # Read count at its native signed 32-bit width and each element

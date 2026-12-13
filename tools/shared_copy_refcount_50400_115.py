@@ -29,21 +29,27 @@ UINT32_MAX = 2 ** 32 - 1
 
 
 def _check_record(name, value):
-    if not isinstance(value, (bytes, bytearray)) \
-            or len(value) != RECORD_BYTES:
+    # The record is 16 raw bytes: any byte buffer spelling counts,
+    # measured in underlying bytes (a multi-byte-format memoryview
+    # of 8 elements is the 16-byte record), lists refuse.
+    if not isinstance(value, (bytes, bytearray, memoryview)):
         raise ValueError("%s record must be exactly %d bytes"
                          % (name, RECORD_BYTES))
-    return bytes(value)
+    data = bytes(value)
+    if len(data) != RECORD_BYTES:
+        raise ValueError("%s record must be exactly %d bytes"
+                         % (name, RECORD_BYTES))
+    return data
 
 
 def _byte(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("byte_68 must be an integer byte 0..255")
     return value & 0xFF
 
 
 def _count(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("count must be an unsigned 32-bit integer")
     return value & UINT32_MAX
 
@@ -59,10 +65,21 @@ def _copy(source):
     return dest, [("copy", kind)]
 
 
+def _flag(value):
+    # The flag reached through 0x64ed290 is one byte: bool or exact
+    # byte spellings only, wide values read at byte width.
+    if type(value) is bool:
+        return value
+    return _byte(value) != 0
+
+
 def _increment(ops, control, flag_nonzero):
+    # Validate flag and count before the store: a refused spelling
+    # leaves the control untouched.
+    plain = _flag(flag_nonzero)
     count = (_count(control["count"]) + 1) & UINT32_MAX
     control["count"] = count
-    ops.append(("add" if flag_nonzero else "lock_add", control, count))
+    ops.append(("add" if plain else "lock_add", control, count))
 
 
 def copy_shared(source, control, flag_nonzero):
@@ -83,15 +100,25 @@ def copy_shared_by_address(source, controls, flag_byte):
     # 0x5d5041d and 0x5d50458 both read back the destination's +8.
     address = int.from_bytes(dest[8:], "little")
     if address:
-        if not isinstance(flag_byte, int) or isinstance(flag_byte, bool):
+        if type(flag_byte) is not int:
             raise ValueError("flag must be an integer")
         _increment(ops, controls[address], (flag_byte & 0xff) != 0)
     return dest, ops
 
 
 def make_source(base, alt, selector_byte_68=None):
-    """Build a source; selector_byte_68 None means a null selector."""
-    selector = None if selector_byte_68 is None else {
-        "byte_68": _byte(selector_byte_68)}
-    return {"base": _check_record("base", base),
-            "alt": _check_record("alt", alt), "selector": selector}
+    """Build a source; selector_byte_68 None means a null selector.
+
+    Only the record the selector selects is read (and validated);
+    the unselected record is carried untouched, exactly as the
+    routine never loads it.
+    """
+    if selector_byte_68 is None:
+        return {"base": _check_record("base", base), "alt": alt,
+                "selector": None}
+    byte = _byte(selector_byte_68)
+    if byte != 0:
+        return {"base": base, "alt": _check_record("alt", alt),
+                "selector": {"byte_68": byte}}
+    return {"base": _check_record("base", base), "alt": alt,
+            "selector": {"byte_68": byte}}

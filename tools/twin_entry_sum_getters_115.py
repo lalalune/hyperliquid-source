@@ -24,9 +24,17 @@ KeyError, mirroring the native code's unchecked dereferences.
 MASK = (1 << 64) - 1
 
 
+def _exact_qword(value, name):
+    # Entry fields are qwords read exactly: bool and non-integer
+    # spellings refuse instead of aliasing a qword value.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
-    return (f10 + 62) & MASK
+    return (_exact_qword(f10, "f10") + 62) & MASK
 
 
 def getter_a(entries):
@@ -42,7 +50,7 @@ def getter_b(entries):
     total = 0
     for entry in entries:
         leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
-        total = (total + entry["e50"]) & MASK
+        total = (total + _exact_qword(entry["e50"], "e50")) & MASK
     return total
 
 

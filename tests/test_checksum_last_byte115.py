@@ -67,6 +67,27 @@ class ChecksumLastByteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.checksum_crc32c_arm(b'', bad)
 
+    def test_last_byte_refuses_int_subclass_spellings(self):
+        class AliasedByte(int):
+            # Spelled value differs from what __and__ reports, so the
+            # old isinstance gate read a byte the value never held.
+            def __new__(cls, spelled, reported):
+                obj = super().__new__(cls, spelled)
+                obj.reported = reported
+                return obj
+
+            def __and__(self, mask):
+                return self.reported & mask
+
+        for spelled, reported in ((0, 0x61), (0x61, 0), (0x100, 0x61)):
+            bad = AliasedByte(spelled, reported)
+            with self.assertRaises(ValueError):
+                m.checksum_crc32c_arm(b'', bad)
+            with self.assertRaises(ValueError):
+                m.checksum_crc32c_arm_reference(b'', bad, self.table)
+            with self.assertRaises(ValueError):
+                m.case_aggregate([(b'', bad, 0)])
+
     def test_model_matches_reference_on_all_cases(self):
         cases = m.generate_cases()
         self.assertEqual(len(cases), m.CASE_COUNT)

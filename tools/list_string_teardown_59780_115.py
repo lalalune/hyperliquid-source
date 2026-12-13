@@ -29,10 +29,12 @@ NODE_SIZE = 0x38
 MASK64 = (1 << 64) - 1
 
 
-def _check_size(name, value):
-    if not isinstance(value, int) or isinstance(value, bool) \
-            or not 0 <= value <= MASK64:
-        raise ValueError("%s must be an unsigned 64-bit integer" % name)
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 def dispose_string(field):
@@ -41,8 +43,7 @@ def dispose_string(field):
         return "skip_string"
     if field[0] != "heap":
         raise ValueError("unknown string field kind %r" % (field[0],))
-    capacity = field[1]
-    _check_size("capacity", capacity)
+    capacity = _qword("capacity", field[1])
     return ("free_string", (capacity + 1) & MASK64)
 
 
@@ -54,8 +55,7 @@ def _buffer_kind(holder):
 
 
 def _byte_count(holder):
-    count = holder["count"]
-    _check_size("count", count)
+    count = _qword("count", holder["count"])
     return (count * 8) & MASK64
 
 

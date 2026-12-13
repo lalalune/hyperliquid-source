@@ -157,6 +157,16 @@ INT64_MAX = 2 ** 63 - 1
 UINT64_MAX = 2 ** 64 - 1
 
 
+def _exact_int(value, label):
+    # Kind (esi) and every numeric value read are native-width
+    # integers: mask genuine ints to the read width at the read
+    # site, but refuse bool/non-integer inputs instead of letting
+    # True/1.0 alias a dword/qword or crashing with TypeError.
+    if type(value) is not int:
+        raise ValueError("%s is not an integer value: %r" % (label, value))
+    return value
+
+
 # --- decimal via the two-digit table -------------------------------------
 
 
@@ -167,8 +177,7 @@ def _decimal_u64(value):
     the leading one or two digits -- the same order the binary
     writes them from the end of the string backwards.
     """
-    if isinstance(value, int):
-        value &= UINT64_MAX
+    value = _exact_int(value, "value") & UINT64_MAX
     if value == 0:
         return "0"
     pairs = []
@@ -184,8 +193,7 @@ def _decimal_u64(value):
 
 
 def _decimal_u32(value):
-    if isinstance(value, int):
-        value &= UINT32_MAX
+    value = _exact_int(value, "value") & UINT32_MAX
     return _decimal_u64(value)
 
 
@@ -195,10 +203,9 @@ def _decimal_i64(value):
     The binary takes the absolute value in 64-bit arithmetic, so
     INT64_MIN formats as "-9223372036854775808" (magnitude 2**63).
     """
-    if isinstance(value, int):
-        value &= UINT64_MAX
-        if value > INT64_MAX:
-            value -= 1 << 64
+    value = _exact_int(value, "value") & UINT64_MAX
+    if value > INT64_MAX:
+        value -= 1 << 64
     if value < 0:
         return "-" + _decimal_u64((-value) & UINT64_MAX)
     return _decimal_u64(value)
@@ -211,10 +218,9 @@ def int_to_string(value):
     argument is the int in edi: read at native width, a raw
     0xffffffff is -1 and bits above the dword never participate.
     """
-    if isinstance(value, int):
-        value &= UINT32_MAX
-        if value > INT32_MAX:
-            value -= 1 << 32
+    value = _exact_int(value, "value") & UINT32_MAX
+    if value > INT32_MAX:
+        value -= 1 << 32
     if value < 0:
         return "-" + _decimal_u32((-value) & UINT32_MAX)
     return _decimal_u32(value)
@@ -232,6 +238,7 @@ def escape_predicate(byte):
     through to an early return-0, so 0x5d..0x7f and 0x80..0xff
     are NOT escaped.
     """
+    byte = _exact_int(byte, "byte")
     if not 0 <= byte <= 0xFF:
         raise ValueError("byte out of range: %r" % (byte,))
     if byte > 0x5C:
@@ -248,6 +255,7 @@ def escape_letter(byte):
 
     0x0a -> 'n', 0x0d -> 'r', anything else -> the byte itself.
     """
+    byte = _exact_int(byte, "byte")
     if not 0 <= byte <= 0xFF:
         raise ValueError("byte out of range: %r" % (byte,))
     if byte == 0x0A:
@@ -274,6 +282,7 @@ def escape_copy(data):
 
 def hexchar(nibble):
     """0x61c7da0: nibble -> UPPERCASE hex char ('0'-'9', 'A'-'F')."""
+    nibble = _exact_int(nibble, "nibble")
     if not 0 <= nibble <= 0xF:
         raise ValueError("nibble out of range: %r" % (nibble,))
     if nibble <= 9:
@@ -343,13 +352,11 @@ def serialize(kind, value, enum_maps=None):
     """
     if enum_maps is None:
         enum_maps = {}
-    if isinstance(kind, int):
-        kind &= UINT32_MAX
+    kind = _exact_int(kind, "kind") & UINT32_MAX
     if not 0 <= kind <= KIND_MAX or kind in UNSUPPORTED_KINDS:
         return (False, None)
     if kind == 0:
-        if isinstance(value, int):
-            value &= 0xFF
+        value = _exact_int(value, "value") & 0xFF
         return (True, "true" if value != 0 else "false")
     if kind in (1, 2):
         return (True, int_to_string(value))
@@ -358,8 +365,7 @@ def serialize(kind, value, enum_maps=None):
     if kind in (4, 6):
         return (True, _decimal_u32(value))
     if kind == 5:
-        if isinstance(value, int):
-            value &= 0xFF
+        value = _exact_int(value, "value") & 0xFF
         return (True, int_to_string(value))
     if kind in (7, 8):
         return (True, _decimal_u64(value))
@@ -371,8 +377,7 @@ def serialize(kind, value, enum_maps=None):
         enum_map = enum_maps.get(ENUM_MAPS[kind])
         if enum_map is None:
             return (False, None)
-        if isinstance(value, int):
-            value &= UINT32_MAX if kind == 14 else 0xFF
+        value = _exact_int(value, "value") & (UINT32_MAX if kind == 14 else 0xFF)
         name = enum_map.lookup(value)
         if name is None:
             return (False, None)

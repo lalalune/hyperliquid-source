@@ -125,6 +125,20 @@ class PredicateTests(unittest.TestCase):
             subject.lazy_materialize_predicate(
                 {}, e, lambda o, x: (0, {"f58": 1}))
 
+    def test_missing_copy_source_leaves_element_fields_untouched(self):
+        # A result missing a later copy source raises the model-only
+        # ValueError; the earlier fields must not already be
+        # overwritten, since the set flag makes the half-copied
+        # element unretryable.
+        e = elt(f80=101, f88=102, f98=103, f90=104, fa0=105)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, {"f58": 1, "f68": 2}))
+        self.assertEqual(
+            (e["f80"], e["f88"], e["f98"], e["f90"], e["fa0"]),
+            (101, 102, 103, 104, 105))
+        self.assertEqual(e["flag"], 1)
+
     def test_flag_and_status_are_read_as_bytes(self):
         def run(flag, status):
             errors = []

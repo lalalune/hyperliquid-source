@@ -264,3 +264,33 @@ def test_pre_lock_exceptions_do_not_release():
             assert events == expected
         else:
             raise AssertionError("pre-lock error was swallowed")
+
+
+def test_native_width_exactness():
+    # A bool shared length is refused before the free/resolver
+    # steps; a bool consumer result must not alias byte 1.
+    events = []
+    try:
+        insert(_holder([0x111]), _producer(length=True),
+               lambda h: 9, _consumer(1), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool length not refused")
+    assert events == [("producer", 0)]
+    events = []
+    try:
+        insert(_holder([0x111]), _producer(), lambda h: 9,
+               _consumer(True), events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool consumer result not refused")
+    assert ("log", LOG_FILE, LOG_FORMAT, "component", 77, 42) \
+        not in events
+    # Wide length/result wrap at native width.
+    events = []
+    result = insert(_holder([0x111]),
+                    _producer(length=(1 << 64) + 42),
+                    lambda h: 9, _consumer(0x101), events)
+    assert result == 1

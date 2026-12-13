@@ -230,6 +230,18 @@ class StatusBuilderTests(unittest.TestCase):
         self.assertEqual(out["message"], "fresh")
         self.assertEqual(out["code"], 4)
 
+    def test_status_bytes_exact_and_unmutated_on_refusal(self):
+        for bad in (True, 1.0, "4"):
+            out = {"code": 9, "message": "stale"}
+            with self.assertRaises(ValueError):
+                subject.build_status(out, 4, bad, 0, "msg", "")
+            self.assertEqual(out, {"code": 9, "message": "stale"})
+        out = subject.build_status({}, 0x104, 0x100, -1, "msg", "")
+        self.assertEqual((out["code"], out["byte1"], out["byte2"]),
+                         (4, 0, 0xFF))
+        with self.assertRaises(ValueError):
+            subject.wrap32(True)
+
 
 class PacketTests(unittest.TestCase):
     def test_records_are_semantic_only(self):

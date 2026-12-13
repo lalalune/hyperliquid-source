@@ -51,8 +51,14 @@ sar/add, cmpq/jb and add do.
 MASK64 = (1 << 64) - 1
 
 
+def _exact_qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK64
+
+
 def _signed64(value):
-    value &= MASK64
+    value = _exact_qword(value, "value")
     return value - (1 << 64) if value >> 63 else value
 
 
@@ -66,8 +72,10 @@ def group_sum(obj, callee):
     callee(field10.field8c0, obj.addr + 0x1040,
     field10.addr + 0x40, item.field28, obj.addr + 0x1118).
     """
-    total = ((_signed64(obj["vec_end"] - obj["vec_begin"]) >> 4)
-             + obj["field70"]) & MASK64
+    total = ((_signed64(_exact_qword(obj["vec_end"], "vec_end")
+                         - _exact_qword(obj["vec_begin"],
+                                        "vec_begin")) >> 4)
+             + _exact_qword(obj["field70"], "field70")) & MASK64
     if total >> 63:
         raise ValueError("negative group total %d" % _signed64(total))
     if total == 0:
@@ -78,19 +86,20 @@ def group_sum(obj, callee):
             count, items = obj["inline_descs"][i]
         else:
             count, items = obj["vec_descs"][i - 8]
-        count &= MASK64
+        count = _exact_qword(count, "descriptor count")
         for j in range(count):
             field10 = obj["field10"]
             # The address arguments are lea results in qword
             # registers, so they wrap modulo 2**64 like the total,
             # the descriptor count and the running sum already do.
-            result = (result + callee(
+            result = (result + _exact_qword(callee(
                 field10["field8c0"],
-                (obj["addr"] + 0x1040) & MASK64,
-                (field10["addr"] + 0x40) & MASK64,
+                (_exact_qword(obj["addr"], "addr") + 0x1040) & MASK64,
+                (_exact_qword(field10["addr"], "field10 addr")
+                 + 0x40) & MASK64,
                 items[j]["field28"],
-                (obj["addr"] + 0x1118) & MASK64,
-            )) & MASK64
+                (_exact_qword(obj["addr"], "addr") + 0x1118) & MASK64,
+            ), "callee result")) & MASK64
     return result
 
 
@@ -99,7 +108,8 @@ def getter(outer, out, obj, callee):
 
     The outer argument is ignored entirely. Returns 1 always.
     """
-    if obj is None:
+    if obj is None or (type(obj) is int
+                       and obj & MASK64 == 0):
         out[0] = 0
     else:
         out[0] = group_sum(obj, callee)
