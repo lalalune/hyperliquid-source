@@ -149,6 +149,30 @@ def main():
         CHECKS[0] += 1
     else:
         raise AssertionError("no raise: dangling node")
+
+    # Native width: heap capacity and capacity_bytes are qwords;
+    # inline capacity and null-begin capacity_bytes stay unread.
+    strings = inline_strings()
+    strings[0x3B8] = StringField("heap", (1 << 64) + 7)
+    strings[0x368] = StringField("heap", -1)
+    strings[0x00] = StringField("inline", True)
+    check(destroy_vector({"begin_present": True,
+                          "elements": [element(strings=strings)],
+                          "capacity_bytes": (1 << 64) + ELEMENT_STRIDE})
+          == [("delete-string", "0x3b8", 8),
+              ("delete-string", "0x368", 0),
+              ("delete-storage", ELEMENT_STRIDE)],
+          "capacity and capacity_bytes read at qword width")
+    check(destroy_vector({"begin_present": False, "elements": [],
+                          "capacity_bytes": True}) == [],
+          "null begin leaves capacity_bytes unread")
+    try:
+        destroy_vector({"begin_present": True, "elements": [],
+                        "capacity_bytes": True})
+    except ValueError:
+        CHECKS[0] += 1
+    else:
+        raise AssertionError("no raise: bool capacity_bytes")
     print("checks pass (%d)" % CHECKS[0])
 
 
