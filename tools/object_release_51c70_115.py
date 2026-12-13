@@ -35,6 +35,15 @@ VECTOR_CAPACITY_OFFSET = 0x18
 SINGLE_OFFSET = 0x20
 VIRTUAL_RELEASE_SLOT = 0x08
 ELEMENT_SIZE = 8
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
 
 
 class ReleaseObject:
@@ -54,8 +63,7 @@ class ReleaseObject:
                 raise TypeError("member/element token must be a string or None")
         if buffer is not None and not isinstance(buffer, str):
             raise TypeError("buffer token must be a string or None")
-        if not isinstance(capacity_slots, int) or capacity_slots < 0:
-            raise ValueError("capacity_slots must be a non-negative integer")
+        capacity_slots = _qword("capacity_slots", capacity_slots)
         elements = list(elements)
         if len(elements) > capacity_slots:
             raise ValueError("vector length exceeds capacity_slots")
@@ -89,7 +97,8 @@ def release_object(obj):
             events.append(("release", VECTOR_BEGIN_OFFSET, token))
     if obj.buffer is not None:
         events.append(("delete_buffer", obj.buffer,
-                       obj.capacity_slots * ELEMENT_SIZE))
+                       (_qword("capacity_slots", obj.capacity_slots)
+                        * ELEMENT_SIZE) & MASK64))
     if obj.head is not None:
         events.append(("release_tail", HEAD_OFFSET, obj.head))
     return events
