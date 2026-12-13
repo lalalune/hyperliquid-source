@@ -180,7 +180,7 @@ def inspect(data):
 
 def model(nodes, start, budget):
     """Model only valid, nonaliasing node/output memory; nodes map keys to (u16, next)."""
-    if isinstance(budget, bool) or not isinstance(budget, int):
+    if type(budget) is not int:
         raise ValueError('budget is not a u64')
     # Budget arrives in rdx and is decremented as a qword
     # (dec rdx): read it at native qword width.
@@ -188,7 +188,7 @@ def model(nodes, start, budget):
     current = start
     while True:
         flag, successor = nodes[current]
-        if isinstance(flag, bool) or not isinstance(flag, int):
+        if type(flag) is not int:
             raise ValueError('flag is not a u16')
         # cmp word [rsi+0x2ca],0 reads only the low word.
         flag &= 0xFFFF
