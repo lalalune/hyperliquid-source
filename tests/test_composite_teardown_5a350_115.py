@@ -205,3 +205,16 @@ def test_counts_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool chunk_count accepted")
+
+
+def test_wide_inline_buf_begin_is_inline():
+    holder = _full_holder()
+    holder.chunk_ptr = (1 << 64) + 0x8000
+    # Middle chunk first record sits at 0x9100; inline is +0x38.
+    holder.chunks[0x9100][0] = Record(
+        buf_begin=(1 << 64) + 0x9138, buf_count=2)
+    trace = destruct(holder)
+    assert ("memset", PLT_MEMSET, 0x9138, 16) in trace
+    assert not [t for t in trace
+                if t[0] == "free_buffer" and t[2] == 0x9138]
+    assert trace[-1][2] == 0x8000
