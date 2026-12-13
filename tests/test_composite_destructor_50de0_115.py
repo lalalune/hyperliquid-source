@@ -143,8 +143,8 @@ def main():
 
     # Input guards: bad kinds, negative counts, wrong types,
     # and walks past a provided chunk all raise.
-    expect_raises(lambda: Element("bad", ("heap", "p", -1)),
-                  "negative heap capacity rejected")
+    expect_raises(lambda: Element("bad", ("heap", "p", True)),
+                  "bool heap capacity rejected")
     expect_raises(lambda: Element("bad", ("other", "p", None)),
                   "unknown string kind rejected")
     expect_raises(lambda: Element("bad", ("heap", "p", 1),
@@ -152,8 +152,8 @@ def main():
                   "non-integer slot rejected")
     expect_raises(lambda: CompositeObject("bad", ptr_first=[42]),
                   "non-string pointer token rejected")
-    expect_raises(lambda: CompositeObject("bad", elem_first_count=-1),
-                  "negative first count rejected")
+    expect_raises(lambda: CompositeObject("bad", elem_first_count=True),
+                  "bool first count rejected")
     expect_raises(lambda: destroy_composite(CompositeObject(
         "bad", elem_first=[Element("x", ("inline", "s", None))],
         elem_first_count=1, elem_second=[
@@ -165,6 +165,25 @@ def main():
         "pointer walk past second chunk rejected")
     expect_raises(lambda: destroy_composite("not-an-object"),
                   "non-object input rejected")
+
+    # Native width: counts, capacities and the sentinel slot are
+    # qwords, so wide spellings wrap instead of rejecting.
+    elem = Element("w", ("heap", "pw", (1 << 64) + 7),
+                   [("o1", (1 << 64) + SENTINEL_SLOT)])
+    events = destroy_composite(CompositeObject(
+        "wide", elem_first=[elem],
+        elem_first_count=(1 << 64) + 1,
+        ptr_first=["r0"], ptr_first_count=(1 << 64) + 1))
+    check(("delete_string", "pw", 8) in events,
+          "wide capacity frees 8")
+    check(not [e for e in events if e[0] == "virtual_call"],
+          "wide sentinel slot skipped")
+    check(("destroy", "r0") in events, "wide ptr count reads as 1")
+    elem = Element("n", ("heap", "pn", -1))
+    events = destroy_composite(CompositeObject(
+        "neg", elem_first=[elem], elem_first_count=1))
+    check(("delete_string", "pn", 0) in events,
+          "capacity -1 frees 0")
 
     print("%d checks pass" % CHECKS[0])
 
