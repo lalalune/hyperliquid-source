@@ -110,3 +110,35 @@ def test_fields_read_at_native_width():
             pass
         else:
             raise AssertionError("bool strong accepted")
+
+
+def test_repeated_release_decrements_stored_count():
+    frees = []
+    r = Ref("x", strong=2, weak=0)
+    r.release(frees)
+    assert frees == [] and r.packed == 1 and r.strong == 1
+    r.release(frees)
+    assert frees == [("destroy", "x")]
+    r.release(frees)
+    assert frees == [("destroy", "x")]
+    frees = []
+    r = Ref("y", strong=1)
+    r.release(frees)
+    r.release(frees)
+    assert frees == [("destroy", "y")]
+    frees = []
+    r = Ref("s", strong=1, weak=1)
+    r.release(frees)
+    r.release(frees)
+    assert frees == [("destroy", "s")]
+
+
+def test_bool_buffer_size_refusal_appends_no_frees():
+    obj = Obj((True, [(True, 7)], True))
+    try:
+        complete_destroy(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool buffer_size accepted")
+    assert obj.frees == []

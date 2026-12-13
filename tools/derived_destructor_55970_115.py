@@ -83,11 +83,15 @@ class Ref:
 
     def release(self, frees):
         """Release one strong reference; destroy at zero."""
-        packed = ((_exact("weak", self.weak, MASK32) << 32)
-                  | _exact("strong", self.strong, MASK32))
-        self.packed = packed
+        if self.packed is None:
+            packed = ((_exact("weak", self.weak, MASK32) << 32)
+                      | _exact("strong", self.strong, MASK32))
+        else:
+            packed = self.packed
         if packed == SPECIAL_PACKED:
             self.packed = 0
+            self.strong = 0
+            self.weak = 0
             self.destroyed = True
             frees.append(("destroy", self.name))
             return
@@ -95,6 +99,8 @@ class Ref:
         weak = packed >> 32
         strong = (strong - 1) & MASK32
         self.packed = (weak << 32) | strong
+        self.strong = strong
+        self.weak = weak
         if strong == 0:
             self.destroyed = True
             frees.append(("destroy", self.name))
@@ -119,11 +125,16 @@ def _base_destroy(obj):
         if elements:
             raise ValueError("null vector begin with elements")
         return
-    for index, (is_heap, capacity) in enumerate(elements):
-        if is_heap:
-            obj.frees.append(("elem", index,
-                              (_exact("capacity", capacity, MASK64) + 1) & MASK64))
-    obj.frees.append(("buffer", _exact("buffer_size", buffer_size, MASK64)))
+    # Validate before appending any free, so a refusal is
+    # side-effect free; short capacities stay unread.
+    sizes = [(_exact("capacity", capacity, MASK64) + 1) & MASK64
+             if is_heap else None
+             for is_heap, capacity in elements]
+    buffer_size = _exact("buffer_size", buffer_size, MASK64)
+    for index, size in enumerate(sizes):
+        if size is not None:
+            obj.frees.append(("elem", index, size))
+    obj.frees.append(("buffer", buffer_size))
 
 
 def _shared_stages(obj):
