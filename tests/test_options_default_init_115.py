@@ -180,6 +180,25 @@ def main():
           model.DIGEST ==
           "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
 
+    # Native-width exactness: bool/float offsets and option keys
+    # refuse instead of aliasing the exact field.
+    for make in (lambda: model.temp_bytes(True, 8),
+                 lambda: model.temp_bytes(0, 8.0),
+                 lambda: model.temp_u64(8.0),
+                 lambda: model.main_init({8.0: 1}),
+                 lambda: model.apply_preset({True: 1})):
+        try:
+            make()
+        except ValueError:
+            check("exactness refusal", True)
+        else:
+            check("exactness refusal", False)
+    opts = {8.0: 1}
+    try:
+        model.main_init(opts)
+    except ValueError:
+        check("refused main_init mutates nothing", opts == {8.0: 1})
+
     print("all %d checks passed" % CHECKS[0])
 
 
