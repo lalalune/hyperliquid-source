@@ -16,18 +16,18 @@ def test_all_null_no_frees():
 
 
 def test_full_order_a_b_c_then_release():
-    assert teardown((100, 140), (200, 215), (300, 300 + 64), "r") == [
+    assert teardown((100, 140), (200, 215), (300, 300 + 64), 0x48) == [
         ("sized_delete", "A", 100, 40),
         ("sized_delete", "B", 200, 15),
         ("sized_delete", "C", 300, 64),
-        ("release", "r"),
+        ("release", 0x48),
     ]
 
 
 def test_null_buffer_skips_only_itself():
-    assert teardown((None, 0), (200, 210), (None, 0), "r") == [
+    assert teardown((None, 0), (200, 210), (None, 0), 0x48) == [
         ("sized_delete", "B", 200, 10),
-        ("release", "r"),
+        ("release", 0x48),
     ]
 
 
@@ -57,7 +57,7 @@ def test_invalid_buffers_rejected():
         ((100, True), (None, 0), (None, 0), None),  # bool end
         ((100.5, 200), (None, 0), (None, 0), None),  # fractional
         # A valid A must not mask an invalid later buffer.
-        ((100, 140), (300, True), (None, 0), "r"),
+        ((100, 140), (300, True), (None, 0), 0x48),
     ]
     for args in bad:
         try:
@@ -96,3 +96,15 @@ def test_pointers_read_at_qword_width():
     assert teardown((-8, 100), (None, 0), (None, 0), 1 << 64) == [
         ("sized_delete", "A", (1 << 64) - 8, 108),
     ]
+
+def test_ref48_read_through_pointer_helper():
+    # ref48 is null-checked and released by the routine, so it
+    # reads as an exact qword like every buffer pointer.
+    for bad in (True, 1.5, "x", 0.0):
+        try:
+            teardown((None, 0), (None, 0), (None, 0), bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed ref48 accepted: %r" % (bad,))
+    assert teardown((None, 0), (None, 0), (None, 0), 1 << 64) == []
