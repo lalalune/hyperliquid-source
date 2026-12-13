@@ -122,10 +122,6 @@ def test_threshold_inputs_read_at_native_width():
     assert threshold_check(0, 0x80000000, 2 ** 33, 0, 0, 0) is False
 
 
-TESTS = [v for k, v in sorted(globals().items())
-         if k.startswith("test_")]
-
-
 def test_terms_and_unread_arms_at_native_width():
     wide = Payload(1 << 64, 5, -1)
     assert element_terms(wide) == 4
@@ -144,6 +140,10 @@ def test_terms_and_unread_arms_at_native_width():
     except ValueError:
         pass
     assert refresh((1 << 64) + 7, True)["cached_total"] == 7
+
+
+TESTS = [v for k, v in sorted(globals().items())
+         if k.startswith("test_")]
 
 
 if __name__ == "__main__":
