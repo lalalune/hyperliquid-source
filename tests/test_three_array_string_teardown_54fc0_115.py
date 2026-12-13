@@ -76,6 +76,19 @@ def test_null_begin_with_elements_is_rejected():
         raise AssertionError("expected ValueError")
 
 
+def test_capacities_read_at_qword_width():
+    holder = empty_holder()
+    holder["A"] = (True, [(True, (1 << 64) + 7), (False, True),
+                          (True, -1)], (1 << 64) + 96)
+    assert teardown(holder) == [("elem", "A", 0, 8),
+                                ("elem", "A", 2, 0),
+                                ("buffer", "A", 96)]
+    # A null vector's capacity_bytes is never read.
+    holder = empty_holder()
+    holder["B"] = (False, [], True)
+    assert teardown(holder) == []
+
+
 def test_holder_is_not_mutated():
     holder = empty_holder()
     holder["A"] = (True, [(True, 7)], 32)
