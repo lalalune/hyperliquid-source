@@ -152,6 +152,15 @@ def main():
     expect_raises("bad-string-type",
                   lambda: destroy_object(obj(strings={0x3B8: "heap"})))
 
+
+    # Native width: heap capacity is a qword; inline capacity unread.
+    check("capacity-qword",
+          destroy_object(obj(strings={0x3B8: heap((1 << 64) + 7),
+                                      0x398: heap(-1),
+                                      0x368: StringField("inline", True)})),
+          [("delete-string", "0x3b8", 8), ("delete-string", "0x398", 0)])
+    expect_raises("bool-heap-capacity",
+                  lambda: destroy_object(obj(strings={0x00: heap(True)})))
     print("checks pass (%d checks)" % len(CHECKS))
 
 
