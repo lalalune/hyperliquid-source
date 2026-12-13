@@ -86,19 +86,23 @@ class SharedPtr:
 
     def copy(self):
         if self.control is not None:
-            # The use count is a dword: validate before bumping.
-            self.control.use_count = _exact(
-                self.control.use_count, "use count", 0xFFFFFFFF) + 1
-            self.control.use_count &= 0xFFFFFFFF
+            # Both counts are dwords in the same control block:
+            # validate both before bumping either.
+            use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
+            weak = _exact(self.control.weak_count, "weak count",
+                          0xFFFFFFFF)
+            self.control.weak_count = weak
+            self.control.use_count = (use + 1) & 0xFFFFFFFF
         return SharedPtr(self.ptr, self.control)
 
     def release(self):
         """Release one reference; returns True when the control dies."""
         if self.control is None:
             return False
-        self.control.use_count = (
-            _exact(self.control.use_count, "use count", 0xFFFFFFFF)
-            - 1) & 0xFFFFFFFF
+        use = _exact(self.control.use_count, "use count", 0xFFFFFFFF)
+        weak = _exact(self.control.weak_count, "weak count", 0xFFFFFFFF)
+        self.control.weak_count = weak
+        self.control.use_count = (use - 1) & 0xFFFFFFFF
         if self.control.use_count == 0:
             self.control.destroy()
             return True
@@ -176,10 +180,11 @@ def destroy_provider(provider):
         return trace
     # The deleting-dtor slot is a qword: a float spelling of
     # 0x5ff30b0 must not alias the base destructor.
-    provider.deleting_dtor = _exact(provider.deleting_dtor,
-                                    "deleting destructor")
-    if provider.deleting_dtor != DTOR_CTR:
-        trace.append(("call_derived_dtor", provider.deleting_dtor))
+    # Read into a local: deciding must not rewrite the slot.
+    deleting_dtor = _exact(provider.deleting_dtor,
+                           "deleting destructor")
+    if deleting_dtor != DTOR_CTR:
+        trace.append(("call_derived_dtor", deleting_dtor))
         provider.destroyed = True
         provider.destroy_trace = trace
         return trace
@@ -225,7 +230,7 @@ def create_provider_1_test(out_slot):
 
 def ends_with_test(spec):
     """Mirror the 0x5ff6d60 gate: ends_with(spec, "://test")."""
-    if type(spec) is not str:
+    if not isinstance(spec, str):
         raise ValueError("spec must be exact text")
     return spec.endswith(TEST_SUFFIX)
 

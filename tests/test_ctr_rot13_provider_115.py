@@ -186,6 +186,24 @@ class TestNativeWidthExactness(unittest.TestCase):
             destroy_provider(provider)
         self.assertFalse(provider.destroyed)
 
+    def test_weak_count_exact_and_dtor_read_not_stored(self):
+        wrapper, _group = build_rot13_wrapper()
+        wrapper.weak_count = True
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).copy()
+        self.assertEqual(wrapper.use_count, 1)
+        self.assertIs(wrapper.weak_count, True)
+        with self.assertRaises(ValueError):
+            SharedPtr(wrapper.cipher, wrapper).release()
+        wrapper.weak_count = (1 << 32) + 1
+        SharedPtr(wrapper.cipher, wrapper).copy()
+        self.assertEqual(wrapper.weak_count, 1)
+        provider = init_provider(SharedPtr(None, None))
+        wide = (1 << 64) | DTOR_CTR
+        provider.deleting_dtor = wide
+        destroy_provider(provider)
+        self.assertEqual(provider.deleting_dtor, wide)
+
 
 if __name__ == "__main__":
     unittest.main()
