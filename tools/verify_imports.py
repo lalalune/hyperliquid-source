@@ -73,6 +73,12 @@ def verify(root):
             git(root, repo['path'], *options, 'read-tree', '--no-sparse-checkout', 'HEAD', env=env)
             if git(root, repo['path'], *options, 'status', '--porcelain', '--untracked-files=all', env=env):
                 raise ValueError(f"Modified source reference: {repo['path']}")
+        # Porcelain status never lists ignored files, so an extra file under
+        # an ignore rule would pass both status checks above while the tree
+        # differs from the pinned commit. List ignored untracked files
+        # explicitly and refuse them.
+        if git(root, repo['path'], 'ls-files', '--others', '--ignored', '--exclude-standard'):
+            raise ValueError(f"Ignored files in pinned source: {repo['path']}")
     print(f"Verified {len(manifest['files'])} imported files and all pinned source repositories.")
 
 
