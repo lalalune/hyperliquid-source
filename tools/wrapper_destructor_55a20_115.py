@@ -35,6 +35,22 @@ DERIVED_TABLE = 0x64D08A8
 MIDDLE_TABLE = 0x64CF200
 GUARD_STORAGE = 0x64ED3F0
 VTABLE_SLOT = 0x64C9840
+MASK64 = (1 << 64) - 1
+
+
+def _is_derived(slot0):
+    # Slot 0 is a qword function pointer compared against the qword at
+    # 0x64ed3f0, so only its low 64 bits participate.
+    return isinstance(slot0, int) and slot0 & MASK64 == DERIVED_DESTRUCTOR
+
+
+def _non_null(field):
+    # The release arms test the field qword against null; a field
+    # spelled 0 (or wrapping to 0 at qword width) is null, exactly
+    # like the None token, and must skip the release helper.
+    if field is None:
+        return False
+    return not (isinstance(field, int) and field & MASK64 == 0)
 
 
 class Subobject:
@@ -70,15 +86,15 @@ def destroy(wrapper, dispatch_fn):
     the embedded object's slot-0 function.
     """
     sub = wrapper.sub
-    if sub.slot0 != DERIVED_DESTRUCTOR:
+    if not _is_derived(sub.slot0):
         dispatch_fn(wrapper)
         wrapper.dispatched_with = wrapper
         return "dispatched"
     sub.vptr = DERIVED_TABLE
-    if sub.field_48 is not None:
+    if _non_null(sub.field_48):
         wrapper.released.append(sub.field_48)
     sub.vptr = MIDDLE_TABLE
-    if sub.field_38 is not None:
+    if _non_null(sub.field_38):
         wrapper.released.append(sub.field_38)
     wrapper.base_called_with = sub
     return "inlined"
