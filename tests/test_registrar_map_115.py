@@ -277,6 +277,33 @@ class NativeWidthExactnessTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.map_destroy(mem, reg)
 
+    def test_wide_address_and_atomic_destroy(self):
+        mem = m.Memory()
+        # Address arithmetic wraps: 2^64-8 + 8 is the field at 0.
+        mem.put((1 << 64) - 8, 8, "wrapped")
+        self.assertEqual(mem.get(0, 0), "wrapped")
+        # A wide node address stores under its normalized form.
+        addr = mem.alloc(m.NODE_SIZE)
+        node = m.RegistrarNode(mem, addr + (1 << 64), "TTL", None)
+        self.assertEqual(node.addr, addr)
+        self.assertEqual(mem.get(addr, m.NODE_NXT), None)
+        # Unset string fields read as None, like ptr.
+        fresh = m.StdString(mem, 0x2000)
+        self.assertIsNone(fresh.length)
+        self.assertIsNone(fresh.capacity)
+        # A cyclic chain refuses before any manager runs.
+        reg, _s, _a = m.static_init(mem)
+        calls = []
+        a1 = mem.alloc(m.NODE_SIZE)
+        m.RegistrarNode(mem, a1, "one",
+                        lambda *args: calls.append(args))
+        reg._set(m.MAP_BEFORE_BEGIN, a1)
+        mem.put(a1, m.NODE_NXT, a1)
+        with self.assertRaises(ValueError):
+            m.map_destroy(mem, reg)
+        self.assertEqual(calls, [])
+        self.assertIn(a1, mem.cells)
+
 
 if __name__ == "__main__":
     unittest.main()

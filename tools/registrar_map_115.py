@@ -99,7 +99,10 @@ class Memory:
     def alloc(self, size):
         size = _size(size, "allocation size")
         addr = _addr(self.next_addr, "next address")
-        self.next_addr += size
+        if addr in self.cells:
+            raise ValueError("allocation collides with a live cell")
+        # The bump pointer wraps at qword width like the address.
+        self.next_addr = (addr + size) & ((1 << 64) - 1)
         self.cells[addr] = size
         self.ops.append(("alloc", addr, size))
         return addr
@@ -117,11 +120,15 @@ class Memory:
         self.ops.append(("free", addr, size))
 
     def put(self, addr, off, value):
-        self.fields[_addr(addr) + _size(off, "offset")] = value
+        # Address arithmetic wraps at qword width: a field at
+        # 2^64-8 + 8 is the field at 0.
+        self.fields[(_addr(addr) + _size(off, "offset"))
+                    & ((1 << 64) - 1)] = value
 
     def get(self, addr, off, default=None):
-        return self.fields.get(_addr(addr) + _size(off, "offset"),
-                               default)
+        return self.fields.get(
+            (_addr(addr) + _size(off, "offset"))
+            & ((1 << 64) - 1), default)
 
 
 class StdString:
@@ -146,16 +153,19 @@ class StdString:
 
     @property
     def length(self):
-        return _size(self.mem.get(self.addr, STR_LEN), "string length")
+        value = self.mem.get(self.addr, STR_LEN)
+        return None if value is None else _size(value,
+                                                "string length")
 
     @property
     def capacity(self):
-        return _size(self.mem.get(self.addr, STR_CAP),
-                     "string capacity")
+        value = self.mem.get(self.addr, STR_CAP)
+        return None if value is None else _size(value,
+                                                "string capacity")
 
     @property
     def sso_buffer(self):
-        return self.addr + STR_CAP
+        return (self.addr + STR_CAP) & ((1 << 64) - 1)
 
     def is_local(self):
         return self.ptr == self.sso_buffer
@@ -174,6 +184,7 @@ def string_assign(mem, obj_addr, cstr):
     """
     if cstr is not None and type(cstr) is not str:
         raise ValueError("cstr must be exact text or None")
+    obj_addr = _addr(obj_addr, "string address")
     s = StdString(mem, obj_addr)
     # The helper writes the SSO-buffer address into the data pointer first.
     s._set_fields(s.sso_buffer, 0, 0)
@@ -211,7 +222,7 @@ class StdFunction:
     def __init__(self, mem, addr, manager=None):
         self.mem = mem
         self.addr = _addr(addr, "function address")
-        mem.put(addr, FN_MANAGER, manager)
+        mem.put(self.addr, FN_MANAGER, manager)
 
     @property
     def manager(self):
@@ -224,10 +235,11 @@ class RegistrarNode:
     def __init__(self, mem, addr, name, manager):
         self.mem = mem
         self.addr = _addr(addr, "node address")
-        mem.put(addr, NODE_NXT, None)
-        mem.put(addr, NODE_HASH, None)
-        string_assign(mem, addr + NODE_KEY, name)
-        self.creator = StdFunction(mem, addr + NODE_VALUE, manager=manager)
+        mem.put(self.addr, NODE_NXT, None)
+        mem.put(self.addr, NODE_HASH, None)
+        string_assign(mem, self.addr + NODE_KEY, name)
+        self.creator = StdFunction(mem, self.addr + NODE_VALUE,
+                                   manager=manager)
 
     @property
     def key(self):
@@ -282,7 +294,7 @@ class RegistrarMap:
 
     @property
     def single_bucket(self):
-        return self.addr + MAP_SINGLE_BUCKET
+        return (self.addr + MAP_SINGLE_BUCKET) & ((1 << 64) - 1)
 
     def is_empty_state(self):
         """The exact empty-state invariant the static init establishes."""
@@ -369,28 +381,38 @@ def map_destroy(mem, reg):
     dispose, sized free 0x50), then tears down the bucket array.
     Returns the list of (name, manager_called) pairs in destroy order.
     """
-    # Validate bucket fields before destroying any node.
+    # Validate bucket fields and walk the whole chain before
+    # destroying any node: a cyclic chain, a non-callable
+    # manager, or a bad string/cell refuses atomically, with no
+    # manager called and nothing freed.
     count = _size(reg.bucket_count, "bucket count")
     buckets = _addr(reg.buckets, "buckets")
-    destroyed = []
-    seen = set()
-    node = reg.before_begin
-    while node is not None:
-        node = _addr(node, "node address")
-        if node in seen:
-            raise ValueError("cyclic registrar chain")
-        seen.add(node)
-        nxt = mem.get(node, NODE_NXT)
+    plan = []
+    for node in reg.chain():
         manager = mem.get(node + NODE_VALUE, FN_MANAGER)
+        if manager is not None and not callable(manager):
+            raise ValueError("node manager must be callable or None")
+        key = StdString(mem, node + NODE_KEY)
+        name = key.value()
+        if not key.is_local():
+            if key.ptr is None or key.capacity is None \
+                    or mem.cells.get(key.ptr) != key.capacity + 1:
+                raise ValueError("key string heap cell is inconsistent")
+        if mem.cells.get(node) != NODE_SIZE:
+            raise ValueError("node cell is inconsistent")
+        plan.append((node, manager, name))
+    if buckets != reg.single_bucket \
+            and mem.cells.get(buckets) != count * 8:
+        raise ValueError("bucket array cell is inconsistent")
+    destroyed = []
+    for node, manager, name in plan:
         called = False
         if manager is not None:
             manager(node + NODE_VALUE, node + NODE_VALUE, 3)
             called = True
-        name = StdString(mem, node + NODE_KEY).value()
         string_dispose(mem, node + NODE_KEY)
         mem.free(node, NODE_SIZE)
         destroyed.append((name, called))
-        node = nxt
     # Bucket teardown: memset(buckets, 0, count * 8), zero the counters,
     # and free the bucket array unless it is the inline single bucket.
     mem.ops.append(("memset", buckets, count * 8))
