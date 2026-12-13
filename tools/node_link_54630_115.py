@@ -98,12 +98,21 @@ class Holder:
         self.destroyed = []
 
 
+def _slot_eq(a, b):
+    # Slot values are qwords at node +0xc0; opaque non-integer
+    # stand-ins compare by identity/equality as before.
+    if isinstance(a, int) and isinstance(b, int) \
+            and not isinstance(a, bool) and not isinstance(b, bool):
+        return a & ((1 << 64) - 1) == b & ((1 << 64) - 1)
+    return a == b
+
+
 def walk_chain(head, global_slot):
     """Return the chain node whose handler the routine calls."""
     node = head
     prev = global_slot
     for i in range(5):
-        if i == 4 or node.slot_id != prev:
+        if i == 4 or not _slot_eq(node.slot_id, prev):
             return node
         prev = node.slot_id
         node = node.next
@@ -131,16 +140,21 @@ def link_node(holder, byte_arg, flag):
             holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
         holder.destroyed.append(node)
         return None
-    if holder.slot480_value != holder.slot480_global:
+    if not _slot_eq(holder.slot480_value, holder.slot480_global):
         node.f08 = holder.slot480_fn(holder)
     elif holder.flag_17b2_zero:
         node.f08 = holder.obj68_120
     else:
         node.f08 = holder.obj68_108
     tail = holder.anchor_tail
-    node.f18 = holder.anchor_addr
+    # Anchor address is stored as a qword.
+    anchor = holder.anchor_addr & ((1 << 64) - 1) \
+        if isinstance(holder.anchor_addr, int) \
+        and not isinstance(holder.anchor_addr, bool) \
+        else holder.anchor_addr
+    node.f18 = anchor
     node.f20 = tail
-    node.f28 = holder.anchor_addr
+    node.f28 = anchor
     node.f30 = aux[0]
     node.f38 = -1
     node.f40 = byte_arg & 0xFF

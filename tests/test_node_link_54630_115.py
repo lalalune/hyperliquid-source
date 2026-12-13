@@ -197,3 +197,24 @@ def test_flag_read_as_byte_and_count_wraps_qword():
     node = link_node(holder, 0x00, 1)
     assert node is not None
     assert holder.count == 0
+
+
+def test_slot_values_read_at_qword_width():
+    # Slot ids are qwords: a wrapped global slot matches node 0,
+    # so the walk advances to the first differing node.
+    chain = _chain([((1 << 64) + 7, _handler("A")),
+                    (7, _handler("B")), (9, _handler("C")),
+                    (10, _handler("D")), (11, _handler("E"))])
+    holder, _tail = _holder(chain)
+    holder.global_slot = 7
+    holder.anchor_addr = (1 << 64) + 0x11E0
+    node = link_node(holder, 0x41, 1)
+    assert [h.calls for h in _handlers_of(chain)] == \
+        [[], [], ["C"], [], []]
+    assert node.f18 == 0x11E0 and node.f28 == 0x11E0
+    # Wrapped slot480 value still equals its global.
+    holder2, _tail2 = _holder(_std_chain())
+    holder2.slot480_value = (1 << 64) + 5
+    holder2.slot480_global = 5
+    node2 = link_node(holder2, 0x41, 1)
+    assert node2.f08 == "via-108"
