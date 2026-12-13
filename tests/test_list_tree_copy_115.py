@@ -54,7 +54,37 @@ def worked_tree():
     }
 
 
+def native_width_exactness():
+    # w0 is a dword, addresses/link qwords, tail 16 raw bytes:
+    # bool must not alias 1 and a list is not the tail buffer;
+    # bytearray tail copies identically.
+    nodes = worked_tree()
+    for fn in (lambda: copy_list(True, nodes, 0, lambda: 0x9000),
+               lambda: copy_list(0x1000, nodes, True, lambda: 0x9000),
+               lambda: site_tails({}, True)):
+        expect_raise("bool address/link refused", ValueError, fn)
+    for field, bad in (("w0", True), ("next", True), ("child", 1.0),
+                       ("tail", list(range(16)))):
+        broken = worked_tree()
+        broken[0x1000][field] = bad
+        expect_raise("bool/list %s refused" % field, ValueError,
+                     lambda broken=broken: copy_list(
+                         0x1000, broken, 0, sequential_alloc()[0]))
+    alloc, _state = sequential_alloc()
+    head_copy, copies = copy_list(0x1000, worked_tree(), 0, alloc)
+    copies[head_copy]["next"] = True
+    expect_raise("bool copy next refused", ValueError,
+                 lambda: site_tails(copies, head_copy))
+    byte_tail = worked_tree()
+    byte_tail[0x1000]["tail"] = bytearray(range(16))
+    alloc, _state = sequential_alloc()
+    head_copy, copies = copy_list(0x1000, byte_tail, 0, alloc)
+    check("bytearray tail copies as bytes",
+          copies[head_copy]["tail"], bytes(range(16)))
+
+
 def main():
+    native_width_exactness()
     expect_raise("null head raises",
                  ValueError, lambda: copy_list(0, {}, 0, lambda: 0x1000))
     # Single node: fields copied, links set, gap bytes absent.
