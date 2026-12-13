@@ -12,12 +12,33 @@ length-prefix fill are modeled and tested here.
 """
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes_like(value, name):
+    # A native byte buffer: str/list spellings never alias; no
+    # copy of the caller's buffer.
+    if isinstance(value, (bytes, bytearray)):
+        return value
+    if isinstance(value, memoryview):
+        return value.cast("B")
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
 def decode_varint(data, limit=5):
     """Bounded LEB128 decode, as the 0x61bd4f0 contract: at most
     `limit` bytes are consumed (the window passes buffer + 5 as the
     limit). Returns (value, bytes_consumed). Raises ValueError on a
     truncated or over-long encoding.
     """
+    data = _bytes_like(data, "varint buffer")
+    if type(limit) is not int or limit < 0:
+        raise ValueError("varint limit must be an exact count")
     value = 0
     for i in range(limit):
         if i >= len(data):
@@ -37,6 +58,7 @@ def parse_length_prefix(buf):
     gives the length and the slice starts past the varint.
     Returns (offset, length).
     """
+    buf = _bytes_like(buf, "length-prefix buffer")
     if not buf:
         raise ValueError("empty buffer")
     first = buf[0]
@@ -73,7 +95,10 @@ class StepFill:
         # the step itself, so valid/status arrive preset by that slot
         # rather than from the inline inner advance; the caller may
         # seed them via initial_valid / initial_status.
-        self.status = kw.get("initial_status", (0, 0, None))
+        _code, _sub, _detail = kw.get("initial_status", (0, 0, None))
+        self.status = (_exact(_code, "status code", 0xFFFFFFFF),
+                       _exact(_sub, "status subcode", 0xFFFFFFFF),
+                       _detail)
         self.valid = bool(kw.get("initial_valid", False))
         self.cfg = kw
 
@@ -89,12 +114,13 @@ class StepFill:
         if not cfg.get("known_step", True):
             self._call("dispatch_slot")
         else:
-            if cfg.get("perf_byte", 0) > 1:
+            # The TLS perf byte is one byte: 0x101 reads as 1.
+            if _exact(cfg.get("perf_byte", 0), "perf byte", 0xFF) > 1:
                 self._call("perf_helper")
                 self.counters["perf_148"] += 1
             self._call("inner_advance")
             self.valid = bool(self._call("inner_valid"))
-        width = cfg.get("width", 0)
+        width = _exact(cfg.get("width", 0), "width")
         if width:
             if cfg.get("predicate_known", True):
                 if not self.valid:
@@ -133,6 +159,10 @@ class StepFill:
 
     def _reader(self):
         code, sub, detail = self._call("reader")
+        # Status code/subcode are dwords, validated before the
+        # status slot is overwritten or a report fires.
+        code = _exact(code, "status code", 0xFFFFFFFF)
+        sub = _exact(sub, "status subcode", 0xFFFFFFFF)
         old_detail = self.status[2]
         self.status = (code, sub, detail)
         if old_detail is not None:
@@ -148,5 +178,6 @@ class StepFill:
             out = (offset, length, 0x100)
         else:
             pointer, length = self._call("provider")
-            out = (pointer, length, 0x100)
+            # Pointer is opaque in the model; length is a qword.
+            out = (pointer, _exact(length, "provider length"), 0x100)
         return True, out

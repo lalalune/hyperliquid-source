@@ -181,6 +181,30 @@ def test_packet_records_window():
     assert records["provider_gate"]["compared_against"].startswith(
         "relocated GOT slot 0x64ed7b0")
 
+def test_native_width_exactness():
+    for make in (lambda: decode_varint("abc"),
+                 lambda: decode_varint([1]),
+                 lambda: decode_varint(b"\x01", limit=True),
+                 lambda: decode_varint(b"\x01", limit=-1),
+                 lambda: parse_length_prefix("hello"),
+                 lambda: StepFill(perf_byte=1.0).run(),
+                 lambda: StepFill(width=True).run(),
+                 lambda: StepFill(initial_status=(True, 0, None))):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted non-exact spelling")
+    # Perf byte 0x101 reads as byte 1: helper not called.
+    calls = []
+    m = StepFill(perf_byte=0x101, width=0,
+                 perf_helper=lambda: calls.append(1),
+                 inner_advance=lambda: None,
+                 inner_valid=lambda: True,
+                 default_buffer=lambda: b"\x01x")
+    assert m.run()[0] is True and calls == []
+
 
 def main():
     tests = [v for k, v in sorted(globals().items())
