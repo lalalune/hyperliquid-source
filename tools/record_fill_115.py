@@ -60,12 +60,24 @@ def record_fill(src, dst, ptr_qword, oracle):
     for offset in required:
         if offset not in dst:
             raise ValueError("dst is missing field %#x" % offset)
-    dst[0x58] = next_file
-    dst[0x7C] = 1
-    dst[0x7F] = 1
-    dst[0x70] = sequence
-    if gate:
-        result = _exact_int(oracle(families, dst), "callee return value")
-        dst[0x7D] = 1
-        dst[0x60] = result & MASK32
+    # The callee return can only be validated after the call, and
+    # the call must observe the unconditional stores, so snapshot
+    # every field this routine writes and roll them back if the
+    # call or its return is refused: a malformed callee result
+    # must not leave the edit half-filled either.
+    saved = {offset: dst[offset] for offset in required}
+    try:
+        dst[0x58] = next_file
+        dst[0x7C] = 1
+        dst[0x7F] = 1
+        dst[0x70] = sequence
+        if gate:
+            result = _exact_int(oracle(families, dst),
+                                "callee return value")
+            dst[0x7D] = 1
+            dst[0x60] = result & MASK32
+    except BaseException:
+        for offset, value in saved.items():
+            dst[offset] = value
+        raise
     return dst
