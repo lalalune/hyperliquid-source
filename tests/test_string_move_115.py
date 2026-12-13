@@ -153,5 +153,37 @@ def main():
     return 1 if failed else 0
 
 
+
+# Native-width reads: size/capacity are qword fields (+0x08/+0x10).
+_wide = HeapBuffer(b"abc", capacity=(1 << 64) + 10)
+check("wide heap capacity reads low", _wide.capacity == 10
+      and len(_wide.data) == 11)
+_src = heap(b"x" * 20, capacity=30)
+_src.size = (1 << 64) + 5
+_src.capacity = (1 << 64) + 30
+_dst = inline(b"hi")
+move_assign(_dst, _src)
+check("heap move masks size/capacity", _dst.size == 5
+      and _dst.capacity == 30 and _dst.content() == b"x" * 5)
+_src = inline(b"abc")
+_src.size = (1 << 64) + 3
+_dst = inline(b"0123456789")
+move_assign(_dst, _src)
+check("inline move masks size", _dst.size == 3
+      and _dst.content() == b"abc")
+_src = inline(b"abc")
+_src.size = True
+try:
+    move_assign(inline(b"0123456789"), _src)
+    check("bool size refused", False)
+except ValueError:
+    check("bool size refused", True)
+_self = inline(b"abc")
+_self.capacity = True  # unread on the self-move path
+move_assign(_self, _self)
+check("self move leaves capacity unread", _self.size == 0
+      and _self.capacity is True)
+
+
 if __name__ == "__main__":
     sys.exit(main())
