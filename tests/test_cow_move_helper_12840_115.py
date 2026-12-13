@@ -300,6 +300,28 @@ def main():
     check(rd64(mem, OLD) == OLD and rd64(mem, OLD + 8) == OLD,
           "unhook empties a one-node list")
 
+    # Native-width exactness: bool/float/wide/negative pointer
+    # spellings refuse before the prologue writes anything.
+    mem = bytearray(MEM_SIZE)
+    fresh_old(mem, [], [])
+    fresh_this(mem)
+    before = bytes(mem)
+    for bad in (True, 1.0, -1, MEM_SIZE):
+        try:
+            cow_move_helper(mem, bad, REFS, OLD, BumpAlloc(HEAP))
+        except ValueError:
+            check(bytes(mem) == before,
+                  "non-exact this refused, memory untouched")
+        else:
+            check(False, "non-exact this refused")
+    try:
+        cow_move_helper(mem, THIS, True, OLD, BumpAlloc(HEAP))
+    except ValueError:
+        check(bytes(mem) == before,
+              "bool stored pointer refused, memory untouched")
+    else:
+        check(False, "bool stored pointer refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
