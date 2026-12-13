@@ -142,12 +142,21 @@ def copy_config(opts):
     return copied
 
 
+MASK32 = (1 << 32) - 1
+
+
+def _dword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK32
+
+
 class SharedPtr:
     """A shared_ptr control block (use_count at +0x08, weak at +0x0c)."""
 
     def __init__(self, use_count, weak_count):
-        self.use_count = use_count
-        self.weak_count = weak_count
+        self.use_count = _dword(use_count, "use_count")
+        self.weak_count = _dword(weak_count, "weak_count")
 
     def combined(self):
         return (self.weak_count << 32) | self.use_count
@@ -165,7 +174,7 @@ class SharedPtr:
         if self.combined() == COMBINED_ONE_ONE:
             return ["dispose", "destroy"]
         old_use = self.use_count
-        self.use_count -= 1
+        self.use_count = (self.use_count - 1) & MASK32
         if old_use == 1:
             return ["release-helper"]
         return []
@@ -179,7 +188,7 @@ def release_helper(control):
     """
     actions = ["dispose"]
     old_weak = control.weak_count
-    control.weak_count -= 1
+    control.weak_count = (control.weak_count - 1) & MASK32
     if old_weak == 1:
         actions.append("destroy")
     return actions
