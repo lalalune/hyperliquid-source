@@ -110,3 +110,14 @@ def test_base_pointer_read_at_qword_width():
 def test_init_writes_no_other_offsets():
     record = _fresh()
     assert set(record.mem) == set(established_offsets())
+
+
+def test_base_near_top_of_address_space_wraps():
+    # Stored self-pointer wraps to a small qword; recovering its
+    # buffer offset subtracts at qword width too.
+    record = Record(base=-1)
+    record.init()
+    assert record.short_string(0x08) == (0x17, 0, 0)
+    record = Record(base=(1 << 64) - 0x10)
+    record.init()
+    assert record.short_string(0x08) == (0x8, 0, 0)
