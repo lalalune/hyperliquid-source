@@ -25,6 +25,21 @@ def check(name, condition):
     CHECKS.append(name)
 
 
+
+def test_pointer_slots_read_at_qword_width():
+    obj = {"array_0xd10": [1 << 64, (1 << 64) + 0x8000],
+           "default_0xd08": (1 << 64) + 0x9000}
+    seen = []
+    def miss(query, index):
+        seen.append(query)
+        return 1 << 64  # wide-zero callee result is null
+    # Wide-zero entry falls through to the masked default.
+    assert fallback_lookup(obj, (1 << 64) + 0x7000, 0, miss) == 0x9000
+    assert seen == [0x7000]
+    assert fallback_lookup(obj, "q", 1, miss) == 0x8000
+    assert fallback_lookup(
+        obj, "q", 0, lambda q, i: (1 << 64) + 0x6000) == 0x6000
+
 def main():
     calls = []
 
@@ -131,3 +146,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    test_pointer_slots_read_at_qword_width()
