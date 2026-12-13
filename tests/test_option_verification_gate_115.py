@@ -159,5 +159,22 @@ class TestDistribution(unittest.TestCase):
             self.assertEqual(out["message"], "Error parsing:" + name)
 
 
+
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_bool_dwords_refused(self):
+        with self.assertRaises(ValueError):
+            gate.apply_outcome(True, False, 0, "ttl")
+        with self.assertRaises(ValueError):
+            gate.apply_outcome(0, False, True, "ttl")
+        with self.assertRaises(ValueError):
+            gate.serialize_outcome(True)
+
+    def test_type_dword_unread_on_skip_and_parse_arms(self):
+        out = gate.apply_outcome(4, False, True, "ttl")
+        self.assertEqual(out["status_code"], 0)
+        out = gate.apply_outcome(1, True, True, "ttl")
+        self.assertEqual(out["status_code"], 0)
+        self.assertTrue(out["parsed"])
+
 if __name__ == "__main__":
     unittest.main()
