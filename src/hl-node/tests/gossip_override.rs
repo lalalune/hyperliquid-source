@@ -38,6 +38,9 @@ fn dry_run_uses_the_working_directory_override_before_restoring_state() {
     let bad = run("Testnet", "run-non-validator");
     assert_eq!(bad.status.code(), Some(4));
     assert!(String::from_utf8_lossy(&bad.stderr).contains("gossip configuration failed"));
+    assert!(String::from_utf8_lossy(&bad.stderr).contains(
+        "Invalid config file (override_gossip_config.json): serde_json::from_str: override_gossip_config.json: "
+    ));
     assert!(!data.exists());
     fs::write(&path, br#"{"root_node_ips":[{"Ip":"127.0.0.1"}],"try_new_peers":false,"chain":"Testnet","reserved_peer_ips":["127.0.0.2","127.0.0.2"]}"#).unwrap();
     let mismatch = run("Local", "run-non-validator");
@@ -63,9 +66,16 @@ fn dry_run_uses_the_working_directory_override_before_restoring_state() {
     let default = run("Testnet", "run-non-validator");
     assert!(default.status.success());
     assert!(
-        !String::from_utf8(default.stdout)
-            .unwrap()
+        !String::from_utf8_lossy(&default.stdout)
             .contains("gossip override loaded")
     );
+    assert!(String::from_utf8_lossy(&default.stdout).contains("gossip built-in roots=2"));
+    let missing = run("Mainnet", "run-non-validator");
+    assert!(missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stderr)
+        .contains("Missing config file: override_gossip_config.json"));
+    let validator = run("Mainnet", "run-validator");
+    assert!(validator.status.success());
+    assert!(!String::from_utf8_lossy(&validator.stderr).contains("Missing config file"));
     fs::remove_dir_all(dir).unwrap();
 }

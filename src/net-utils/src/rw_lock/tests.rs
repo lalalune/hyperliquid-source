@@ -1,0 +1,172 @@
+use super::*;
+use std::thread;
+
+#[test]
+fn acquisition_and_compute_have_different_names_and_limits() {
+    for (access, name, acquire, compute) in [
+        (Access::Read, "read", None, 0.5),
+        (Access::Write, "write", Some(0.25), 0.25),
+    ] {
+        let rules = Rules::new("peers".into(), access, None, None);
+        assert_eq!(access.to_string(), name);
+        assert_eq!(
+            rules.acquire(),
+            Observer {
+                name: format!("profiled_rw_lock/peers/acquire_{name}_all"),
+                primary: 0.025,
+                secondary: acquire,
+            }
+        );
+        assert_eq!(
+            rules.compute("lookup"),
+            Observer {
+                name: format!("profiled_rw_lock/peers/compute_{name}/lookup"),
+                primary: 0.02,
+                secondary: Some(compute),
+            }
+        );
+    }
+}
+
+#[test]
+fn slow_driver_override_is_for_one_action_on_writes_only() {
+    let write = Rules::slow_abci("engine".into(), Access::Write);
+    let read = Rules::slow_abci("engine".into(), Access::Read);
+    let operation = "spawn_slow_abci_driver_apply_block";
+    let hit = write.compute(operation);
+    assert_eq!(hit.primary, 0.05);
+    assert_eq!(hit.secondary, Some(0.35));
+    assert_eq!(hit.name, format!("profiled_rw_lock/engine/{APPLY_BLOCK}"));
+    let miss = read.compute(operation);
+    assert_eq!((miss.primary, miss.secondary), (0.02, Some(0.5)));
+    for other in [
+        "",
+        "spawn_slow_abci_driver_apply_bloc",
+        "spawn_slow_abci_driver_apply_block/",
+        APPLY_BLOCK,
+    ] {
+        let miss = write.compute(other);
+        assert_eq!((miss.primary, miss.secondary), (0.02, Some(0.25)));
+    }
+    assert_eq!(write.acquire().primary, 0.025);
+}
+
+#[test]
+fn both_map_representations_override_independently() {
+    let tree = Limits::Large(std::collections::BTreeMap::from([("compute_read/a", 0.04)]));
+    let mut ring = Limits::new();
+    ring.insert("compute_read/b", 0.7);
+    let rules = Rules::new("metrics".into(), Access::Read, Some(tree), Some(ring));
+    let a = rules.compute("a");
+    let b = rules.compute("b");
+    assert_eq!((a.primary, a.secondary), (0.04, Some(0.5)));
+    assert_eq!((b.primary, b.secondary), (0.02, Some(0.7)));
+}
+
+#[test]
+fn writer_marker_and_reader_overlap_have_distinct_zero_semantics() {
+    assert_eq!(nanos(Duration::ZERO), 0);
+    assert_eq!(nanos(Duration::from_nanos(u64::MAX - 1)), u64::MAX - 1);
+    assert_eq!(nanos(Duration::MAX), u64::MAX);
+    assert_eq!(overlap(100, 200, 201), 1e-9);
+    assert_eq!(overlap(200, 100, 201), 1e-9);
+    assert_eq!(overlap(100, 200, 200), 0.);
+    assert_eq!(overlap(200, 100, 199), 0.);
+    assert_eq!(overlap(0, 1, 1_000_000_001), 1.);
+}
+
+#[test]
+fn one_waiting_writer_can_overlap_two_reads() {
+    let lock = ProfiledRwLock::with_tracking("peers", 0, Duration::from_secs(1));
+    let tracking = lock.tracking.as_ref().unwrap();
+    let named = ReadSite::Named("peer");
+    let site = ReadSite::Caller(CodeLocation {
+        fln: "peer",
+        line: 0,
+    });
+    // Both readers hold the shared lock before the writer tries to enter.
+    thread::scope(|scope| {
+        lock.compute_read(named, |_| {
+            lock.compute_read(site, |_| {
+                scope.spawn(|| *lock.write() = 1);
+                let start = Instant::now();
+                while tracking.writer.load(Ordering::SeqCst) == 0 {
+                    assert!(
+                        start.elapsed() < Duration::from_secs(10),
+                        "writer did not publish its stamp"
+                    );
+                    thread::yield_now();
+                }
+            });
+        });
+    });
+    assert_eq!(tracking.writer.load(Ordering::SeqCst), 0);
+    assert_eq!(lock.blocked_writer_count(), 2);
+    assert_eq!(lock.read_count(), 2);
+    assert_eq!(lock.write_count(), 1);
+    let (value, report) = lock.compute_write(|v| *v);
+    assert_eq!(value, 1);
+    let report = report.unwrap();
+    assert_eq!(report.len(), 2);
+    for key in [site, named] {
+        assert_eq!(report[&key].count, 1);
+        assert_eq!(report[&key].total_seconds, report[&key].max_seconds);
+    }
+    assert!(tracking.lock_samples().by_reader.is_empty());
+    lock.compute_read(site, |_| {});
+    assert_eq!(lock.blocked_writer_count(), 2);
+}
+
+#[test]
+fn disabled_origin_runs_both_closures_without_a_report() {
+    let lock = ProfiledRwLock::new("peers", 4);
+    assert_eq!(lock.compute_read(ReadSite::Named("test"), |v| *v), 4);
+    let (value, report) = lock.compute_write(|v| {
+        *v += 1;
+        *v
+    });
+    assert_eq!(value, 5);
+    assert!(report.is_none());
+    assert_eq!(lock.blocked_writer_count(), 0);
+}
+
+#[test]
+fn empty_tick_consumes_the_deadline_and_accumulators_saturate() {
+    let mut samples = Samples {
+        by_reader: Delays::new(),
+        cadence: Cadence::new(1.),
+    };
+    let epoch = chrono::DateTime::UNIX_EPOCH.naive_utc();
+    assert!(samples.take_due(&epoch).is_none());
+    let key = ReadSite::Named("scan");
+    let entry = samples.by_reader.entry(key).or_default();
+    entry.count = u64::MAX - 1;
+    entry.add(2.);
+    entry.add(0.5);
+    assert!(
+        samples
+            .take_due(&(epoch + Duration::from_secs(1)))
+            .is_none()
+    );
+    assert!(samples.take_due(&epoch).is_none());
+    let report = samples
+        .take_due(&(epoch + Duration::from_nanos(1_000_000_001)))
+        .unwrap();
+    assert_eq!(
+        report[&key],
+        WriterDelay {
+            count: u64::MAX,
+            total_seconds: 2.5,
+            max_seconds: 2.
+        }
+    );
+}
+
+#[test]
+fn check_target_field_widths() {
+    assert_eq!(std::mem::size_of::<Rules>(), 0x60);
+    assert_eq!(std::mem::offset_of!(Rules, access), 0x58);
+    assert_eq!(std::mem::size_of::<(ReadSite, WriterDelay)>(), 0x30);
+    #[cfg(feature = "profiled-lock")]
+    assert_eq!(std::mem::size_of::<RwLock<u64>>(), 0x10);
+}

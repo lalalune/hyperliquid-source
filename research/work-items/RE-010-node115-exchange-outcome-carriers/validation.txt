@@ -1,0 +1,79 @@
+RE-010 outcome conversion, node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e7931ff17efdfb73715d03d96c8b0f9534d3cc889638910aa643913da97d9b71  src/exchange/Cargo.lock
+4e7f13eb7527e755a06f78a2e4515b65d258fd9bdee8ca7cf54fd2c7a4c4f41d  src/exchange/src/outcome.rs
+c75de66dc70d760e67a0d7fda3a11d177e202753b0de104a04e7a945664a6575  src/exchange/tests/outcome.rs
+8b0b29bdb366c25c13d9fb134f3807000bf757971d5c549f274725acf2295b66  research/work-items/RE-010-node115-exchange-outcome/verify.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Local command excerpts. Vendor warnings and absolute paths omitted.
+$ python3 -B research/work-items/RE-010-node115-exchange-outcome-carriers/verify.py
+0x2c267b0 2182 cases, 1091 reports, {0: 1854, 1: 316, 2: 12} allocations, 6 mutations detected
+0x2c26590 2182 cases, 1091 reports, {0: 1854, 1: 316, 2: 12} allocations, 6 mutations detected
+0x2c269b0 1091 cases, 1028 reports, {0: 784, 1: 295, 2: 12} allocations, 5 mutations detected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+5455 comparisons, zero mismatches
+53a34f89c7956b81d1a548cb405c61c4ad43932cdceea9e266599c650e6827bd  work/exchange115/carriers/inputs.txt
+542ea07fc1150f0c56c4bfb1fda155f18755b4ef12d445e94bcb5f9d9182b207  work/exchange115/carriers/rust.txt
+542ea07fc1150f0c56c4bfb1fda155f18755b4ef12d445e94bcb5f9d9182b207  work/exchange115/carriers/target.txt
+$ python3 -B research/work-items/RE-010-node115-exchange-outcome/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2182 cases, zero mismatches, eight byte mutations detected
+Allocation counts per case: {0: 1568, 1: 590, 2: 24}
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 14.65s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test operation_distinguishes_inner_errors_from_the_reserved_tag ... ok
+test preparation_checks_a_dword_and_preserves_the_remaining_record ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+    Finished `release` profile [optimized] target(s) in 15.25s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test operation_distinguishes_inner_errors_from_the_reserved_tag ... ok
+test preparation_checks_a_dword_and_preserves_the_remaining_record ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.90s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0
+    Checking hl-node v0.1.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.64s

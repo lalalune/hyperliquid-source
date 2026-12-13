@@ -1,0 +1,40 @@
+[workspace]
+
+[package]
+name = "lz4-timing"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+net-utils = { path = "../../../src/net-utils", features = ["tcp-reports"] }
+tokio = { version = "=1.52.3", features = ["time"] }
+tikv-jemallocator = "=0.6.0"
+
+[patch.crates-io]
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.net-utils]
+codegen-units = 32
+
+[features]
+default = ["tcp-reports"]
+tcp-reports = []
+tcp-client = []
+
+[dev-dependencies]
+anyhow = "=1.0.86"
+serde = "=1.0.228"
+serde_json = "=1.0.154"
+rand = "=0.8.5"
+chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now", "serde"] }
+node115-base = { path = "../../../src/node115-base" }
+node115-tcp-frame-plan = { path = "../../../src/node115-tcp-frame-plan" }
+global-constants = { path = "../../../src/global-constants" }
+parking_lot = "=0.12.3"

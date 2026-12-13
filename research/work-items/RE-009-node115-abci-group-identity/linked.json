@@ -1,0 +1,388 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "trials": [
+    {
+      "caller": 44144048,
+      "callee": 43918432,
+      "source_symbol": "_ZN4core3ptr96drop_in_place$LT$rayon..vec..IntoIter$LT$core..option..Option$LT$batch_probe..Status$GT$$GT$$GT$17hbd7e3a2da1701543E.llvm.8553699741630224850",
+      "source_hex": "55415741564155415453504989fe488b5f08488b47104885c0743a41bd010000004929c548c7c590ffffff4531ffeb114883c59049ffc54983c7704983fd0174146642813c3ba20174e64a8d3c3be800000000ebdb498b064885c0741d486bf0704889df31d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc34989c74d85ed751f498b064885c0740f486bf0704889df31d2ff15000000004c89ffe8000000004989dc4929ec49f7ddeb0e0f1f4400004983c47049ffcd74c86641813c24a20174ee4c89e7e800000000ebe4ff1500000000",
+      "source_bytes": 226,
+      "target_bytes": 226,
+      "target_sha256": "fccda545464d5506780aa68e7ed8e05502d26f3b672b9fadda79a1d566740fb3",
+      "relocations": [
+        {
+          "offset": 79,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 164,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 214,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 226,
+        "raw_equal_bytes": 202,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 202,
+        "equal_non_relocation_bytes": 202,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          79,
+          80,
+          81,
+          82,
+          118,
+          119,
+          120,
+          121,
+          164,
+          165,
+          166,
+          167,
+          172,
+          173,
+          174,
+          175,
+          214,
+          215,
+          216,
+          217,
+          222,
+          223,
+          224,
+          225
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "caller": 82881248,
+      "callee": 83041888,
+      "source_symbol": "_ZN4core3ptr2246drop_in_place$LT$rayon_core..registry..Registry..in_worker_cold$LT$rayon_core..join..join_context$LT$rayon..iter..plumbing..bridge_producer_consumer..helper$LT$rayon..vec..DrainProducer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$core..option..Option$LT$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..map..MapConsumer$LT$rayon..iter..collect..consumer..CollectConsumer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$batch_probe..groups..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$rayon..iter..plumbing..bridge_producer_consumer..helper$LT$rayon..vec..DrainProducer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$core..option..Option$LT$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..map..MapConsumer$LT$rayon..iter..collect..consumer..CollectConsumer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$batch_probe..groups..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$$LP$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$RP$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8b93e0921157a242E.llvm.13545666758199176847",
+      "source_hex": "415653504889fb4883c718e8000000004883c3504889df4883c4085b415ee9000000004989c64883c3504889dfe8000000004c89f7e800000000ff1500000000",
+      "source_bytes": 64,
+      "target_bytes": 246,
+      "target_sha256": "16f1979814acbd0d0bce571cba04ee0cafe00f400f775eced64792be3760515d",
+      "relocations": [
+        {
+          "offset": 12,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 31,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": "unequal extent"
+    },
+    {
+      "caller": 82889920,
+      "callee": 83041888,
+      "source_symbol": "_ZN4core3ptr2246drop_in_place$LT$rayon_core..registry..Registry..in_worker_cold$LT$rayon_core..join..join_context$LT$rayon..iter..plumbing..bridge_producer_consumer..helper$LT$rayon..vec..DrainProducer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$core..option..Option$LT$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..map..MapConsumer$LT$rayon..iter..collect..consumer..CollectConsumer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$batch_probe..groups..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$rayon..iter..plumbing..bridge_producer_consumer..helper$LT$rayon..vec..DrainProducer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$core..option..Option$LT$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..map..MapConsumer$LT$rayon..iter..collect..consumer..CollectConsumer$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$batch_probe..groups..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$GT$..$u7b$$u7b$closure$u7d$$u7d$$C$$LP$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$C$rayon..iter..collect..consumer..CollectResult$LT$$LP$$RF$alloc..vec..Vec$LT$$u5b$u64$u3b$$u20$45$u5d$$GT$$C$alloc..vec..Vec$LT$batch_probe..row..CheckedAction$LT$$u5b$u64$u3b$$u20$45$u5d$$C$batch_probe..Status$GT$$GT$$RP$$GT$$RP$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h8b93e0921157a242E.llvm.13545666758199176847",
+      "source_hex": "415653504889fb4883c718e8000000004883c3504889df4883c4085b415ee9000000004989c64883c3504889dfe8000000004c89f7e800000000ff1500000000",
+      "source_bytes": 64,
+      "target_bytes": 246,
+      "target_sha256": "16f1979814acbd0d0bce571cba04ee0cafe00f400f775eced64792be3760515d",
+      "relocations": [
+        {
+          "offset": 12,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 31,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 46,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 54,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 60,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": "unequal extent"
+    },
+    {
+      "caller": 90278032,
+      "callee": 90487808,
+      "source_symbol": "_ZN5rayon4iter7collect21collect_with_consumer17h611fa8a2d01a704cE",
+      "source_hex": "415741564154534881eca80000004889d34989f74989fe48893424488b074c8b67104889c14c29e14839ce0f87c30000004c29e00f82e30000004c39f80f82e90000004b8d04e448c1e004490346080f10030f104b100f1053200f295424600f294c24500f29442440488d4c24680f10030f29442470488b542450488b7424604839f24889f7480f42fa4c8b442458488994248000000048894c242048894424284c897c243048897c24384c894424104889742418488dbc2490000000488d742470488d542410e800000000488b8424a000000048894424084c39f875694d01fc4d8966104881c4a80000005b415c415e415fc3b91000000041b8900000004c89f74c89e64c89fae800000000498b064d8b66104c29e00f831dffffff488d3d00000000ff1500000000eb57488d3d00000000488d1500000000be2f000000ff1500000000eb3c4889e04889442410488b05000000004889442418488d4c240848894c24204889442428488d3d00000000488d1500000000488d742410ff15000000000f0b4989c64889dfe800000000eb1d4989c6488dbc2490000000e800000000eb0b4989c64889dfe8000000004c89f7e800000000ff1500000000",
+      "source_bytes": 445,
+      "target_bytes": 446,
+      "target_sha256": "d06af8eb05ecf3f437c9213c996c1de29d91855890286da39755642bfe376716",
+      "relocations": [
+        {
+          "offset": 200,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 310,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 414,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 435,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": "unequal extent"
+    },
+    {
+      "caller": 90278288,
+      "callee": 90486592,
+      "source_symbol": "_ZN5rayon4iter7collect21collect_with_consumer17h611fa8a2d01a704cE",
+      "source_hex": "415741564154534881eca80000004889d34989f74989fe48893424488b074c8b67104889c14c29e14839ce0f87c30000004c29e00f82e30000004c39f80f82e90000004b8d04e448c1e004490346080f10030f104b100f1053200f295424600f294c24500f29442440488d4c24680f10030f29442470488b542450488b7424604839f24889f7480f42fa4c8b442458488994248000000048894c242048894424284c897c243048897c24384c894424104889742418488dbc2490000000488d742470488d542410e800000000488b8424a000000048894424084c39f875694d01fc4d8966104881c4a80000005b415c415e415fc3b91000000041b8900000004c89f74c89e64c89fae800000000498b064d8b66104c29e00f831dffffff488d3d00000000ff1500000000eb57488d3d00000000488d1500000000be2f000000ff1500000000eb3c4889e04889442410488b05000000004889442418488d4c240848894c24204889442428488d3d00000000488d1500000000488d742410ff15000000000f0b4989c64889dfe800000000eb1d4989c6488dbc2490000000e800000000eb0b4989c64889dfe8000000004c89f7e800000000ff1500000000",
+      "source_bytes": 445,
+      "target_bytes": 446,
+      "target_sha256": "eb7f756f6e975b421c82600a5bee1a778c9c1e2790ab3c7f39f439a61a231d34",
+      "relocations": [
+        {
+          "offset": 200,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 310,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 383,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 414,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 427,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 435,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": "unequal extent"
+    }
+  ]
+}

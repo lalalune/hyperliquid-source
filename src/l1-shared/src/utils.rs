@@ -4,7 +4,8 @@
 //! - `l1/src/utils.rs:19:42` (`0x38d2ce0`, `0x38d2ef0`, `0x38d3100`, `0x4e36af0`):
 //!   MessagePack-named Keccak-256 (`rate = 0x88`, `delim = 0x01`)
 //! - `l1/src/utils.rs:28:43` (`0x38d2920`, `0x38d2b00`):
-//!   MessagePack-named SHA-256 (`.rodata 0x457ae0..0x457b00` FIPS 180-4 IV)
+//!   MessagePack followed by BLAKE3 (update 0x160b3a0, finalize 0x160bcd0).
+//!   See node115-abci-blake3's compute_vote_digest.
 //! - `l1/src/utils.rs:121:5` (`0x38d7f20`):
 //!   `utils_hard_link_and_replace/` same-`(dev, ino)` short-circuit + hard-link & rename
 
@@ -21,7 +22,7 @@ pub const KECCAK256_RATE: usize = 0x88;
 /// Keccak-256 domain-separation byte (`0x01`) initialized at `0x38d2db9` (`l1/src/utils.rs:19:42`).
 pub const KECCAK256_DELIM: u8 = 0x01;
 
-/// Exact SHA-256 initial hash values loaded from `.rodata 0x457ae0..0x457b00` at `0x38d299d`.
+/// SHA-256 initial values. BLAKE3 uses these same eight words.
 pub const SHA256_IV: [u32; 8] = [
     0x6a09_e667,
     0xbb67_ae85,
@@ -46,7 +47,7 @@ const SHA256_K: [u32; 64] = [
     0xc671_78f2,
 ];
 
-/// Pure-Rust SHA-256 matching node #115's `l1/src/utils.rs:28` digest step (`0x38d2920`).
+/// Pure-Rust SHA-256.
 pub fn sha256(data: &[u8]) -> [u8; 32] {
     let mut h = SHA256_IV;
     let bit_len = (data.len() as u64).wrapping_mul(8);

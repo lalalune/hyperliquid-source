@@ -71,7 +71,7 @@ pub enum PriorKeyWrapperOutcome<R> {
 }
 
 /// Reconstructs the 5-step prior-key handler wrapper template (`10 × 1,087 B` clones):
-/// 1. Consult alias override (`0x2a8ab70`); if present, bypasses alias table and B-tree check (step 4).
+/// 1. Consult alias override (`0x2a8ab70`); if present, skip only the alias table (step 2).
 /// 2. Otherwise resolve alias in `alias_table` (`count == 1` direct compare, `count > 1` lookup).
 /// 3. Walk `prior_keys` B-tree for `original_key` and effective `v`; any hit rejects with `0xf` / `0x120`.
 /// 4. Run shared checks `0x2c202b0` then `0x2c206b0` (each succeeds iff `[slot..2] == 0x1a2`).
@@ -90,27 +90,18 @@ where
     F2: FnOnce(Address) -> [u8; 0x70],
     S: FnOnce(Address) -> R,
 {
-    let effective = if let Some(ov) = override_key {
-        ov
-    } else {
-        let mut resolved = original_key;
-        if alias_table.len() == 1 {
-            if alias_table[0].0 == original_key {
-                resolved = alias_table[0].1;
-            }
-        } else if alias_table.len() > 1 {
-            if let Some((_, target)) = alias_table.iter().find(|(k, _)| *k == original_key) {
-                resolved = *target;
-            }
-        }
-        if prior_keys.contains(&original_key) || prior_keys.contains(&resolved) {
-            return PriorKeyWrapperOutcome::PriorKeyRejected {
-                tag_byte: ENVELOPE_ERR_BYTE,
-                code: PRIOR_KEY_REJECT_CODE,
-            };
-        }
-        resolved
-    };
+    let effective = override_key.unwrap_or_else(|| {
+        alias_table
+            .iter()
+            .find(|(key, _)| *key == original_key)
+            .map_or(original_key, |(_, target)| *target)
+    });
+    if prior_keys.contains(&original_key) || prior_keys.contains(&effective) {
+        return PriorKeyWrapperOutcome::PriorKeyRejected {
+            tag_byte: ENVELOPE_ERR_BYTE,
+            code: PRIOR_KEY_REJECT_CODE,
+        };
+    }
 
     let slot1 = check1(effective);
     let tag1 = u16::from_le_bytes([slot1[0], slot1[1]]);
@@ -218,6 +209,7 @@ pub fn classify_action_tag(action: &ClassifierAction<'_>) -> Option<bool> {
                 3 | 4 | 18 | 35 => true,
                 2 | 12 | 36 => *flag_byte,
                 14 => order_flags.iter().all(|&f| f),
+                MULTISIG_ARM_INDEX => return None,
                 _ => false,
             })
         }

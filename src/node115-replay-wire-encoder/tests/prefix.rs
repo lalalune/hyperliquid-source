@@ -137,3 +137,19 @@ fn replay_writer_reproduces_timeout_commit_proof_and_attachment_bytes() {
         Err(ReplayEncodeError::InvalidTimestamp)
     );
 }
+
+#[test]
+fn gossip_clients_have_mandatory_attachments_and_no_per_row_length() {
+    use node115_replay_wire_encoder::encode_client_blocks;
+
+    let payload = successful_payload();
+    let clients = decode_payload_prefix(&payload).result.unwrap();
+    let mut expected = vec![0, 0, 2];
+    expected.extend_from_slice(&payload[1..]);
+    expected.extend_from_slice(&payload[1..]);
+    assert_eq!(
+        encode_client_blocks(&[&clients[0], &clients[0]]).unwrap(),
+        expected
+    );
+    assert_eq!(encode_client_blocks(&[]).unwrap(), [0, 0, 0]);
+}

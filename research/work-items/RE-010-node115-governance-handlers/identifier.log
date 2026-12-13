@@ -1,0 +1,31 @@
+   Compiling node115-event-context-permutation v0.1.0 (src/node115-event-context-id/permutation-adapter)
+   Compiling node115-event-context-id v0.1.0 (src/node115-event-context-id)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 33s
+     Running unittests lib.rs (work/re010-dispatch/local-build/debug/deps/node115_event_context_id-cb8a0eb471abd6ed)
+
+running 7 tests
+test tests::abi_words_are_big_endian_in_the_last_eight_bytes ... ok
+test tests::message_pack_width_boundaries ... ok
+test tests::branch_choice_at_every_threshold ... ok
+test tests::overlay_keeps_unwritten_bytes_and_drops_leading_zeros ... ok
+test tests::overlay_skips_a_third_field_that_does_not_fit ... ok
+test tests::spot_deploy_context_is_zero_unless_the_tag_is_one ... ok
+test tests::keccak_short_matches_published_vectors ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle.rs (work/re010-dispatch/local-build/debug/deps/oracle-93ada9d81aef67c0)
+
+running 3 tests
+test one_field_changes_and_mode_only_selects_the_branch ... ok
+test spot_deploy_call_site_passes_third_value_zero ... ok
+test function_level_corpus_matches_spec_derived_expectations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests node115_event_context_id
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

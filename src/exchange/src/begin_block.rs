@@ -1,0 +1,254 @@
+//! Selected #115 begin-block transitions in 0x2bdf8f0.
+//! RE-010-node115-exchange-transitions documents the two clock sources,
+//! guard locations, and the boundary at the clearinghouse call.
+
+use crate::bole_liquidation::BeginBlockPhase;
+use crate::clock::ExchangeTime;
+use crate::orchestrator::{Exchange, PerpDexClearinghouse};
+use dex_registry::registry::Pdi;
+use node115_assets::{Pdi as AssetGroup, PDI_STRIDE};
+use node115_funding_rate::{rate, Config};
+use std::collections::{BTreeMap, BTreeSet};
+use std::num::NonZeroU64;
+use std::time::Duration;
+
+/// Both words are persisted by the caller. There is no inferred default period.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Bucket {
+    pub interval_ms: NonZeroU64,
+    pub last_bucket: u64,
+}
+
+impl Bucket {
+    /// Unsigned comparison. A jump over several periods triggers a single run.
+    pub fn advance(&mut self, millis: u64) -> bool {
+        let current = millis / self.interval_ms;
+        if current <= self.last_bucket {
+            return false;
+        }
+        self.last_bucket = current;
+        true
+    }
+}
+
+impl BeginBlockPhase {
+    /// Offset of (period, last bucket) relative to the exchange owner.
+    pub const fn bucket_offset(self) -> usize {
+        match self {
+            Self::DistributeFunding => 0x4158,
+            Self::UpdateFundingRates => 0x4168,
+            Self::CancelAggressiveOrdersAtOiCap => 0x4178,
+            Self::PruneBookEmptyUserStates => 0x4188,
+            Self::RefreshMainPerpDexStaleOracle => 0x39b8,
+            Self::RefreshHip3StaleMarkPxs => 0x41d8,
+            Self::ApplyBoleLiquidations => 0x718,
+        }
+    }
+
+    /// Call only when the guard is reached. In particular the main oracle
+    /// check has an additional eligibility branch before 0x2be65c5.
+    pub fn advance_if_reached(
+        self,
+        bucket: &mut Bucket,
+        exchange_ms: u64,
+        argument_ms: u64,
+    ) -> bool {
+        // At 0x2be1dd8 the second context word supplies the timestamp used
+        // by the later guards, independently of the owner clock at +0x60.
+        let clock = match self {
+            Self::DistributeFunding
+            | Self::UpdateFundingRates
+            | Self::CancelAggressiveOrdersAtOiCap
+            | Self::PruneBookEmptyUserStates => exchange_ms,
+            Self::RefreshMainPerpDexStaleOracle
+            | Self::RefreshHip3StaleMarkPxs
+            | Self::ApplyBoleLiquidations => argument_ms,
+        };
+        bucket.advance(clock)
+    }
+}
+
+/// The per-row inputs read by 0x2bdfc53..0x2bdfda9. The group word is
+/// read from the clearinghouse, not derived from the row's position.
+pub struct FundingRow<'a> {
+    pub group: AssetGroup,
+    pub item_count: u64,
+    pub config: Config<'a>,
+    /// Logical keys of the tree rooted at clearinghouse +0x4c8.
+    pub exclusions: &'a BTreeSet<u64>,
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub struct FundingBatch {
+    /// The common map passed to every clearinghouse at 0x2bdfe9e.
+    pub rates: BTreeMap<u64, f64>,
+    /// Trace of the temporary vector released at 0x2bdfde2.
+    pub missing_keys: Vec<u64>,
+}
+
+/// Rust diagnostics for a checked key or an interrupted settlement call.
+#[derive(Debug, PartialEq, Eq)]
+pub enum FundingStop<E> {
+    KeyOverflow { row: Pdi, index: u64 },
+    Settlement { row: Pdi, cause: E },
+}
+
+impl Exchange {
+    /// Begin the block and handle the distribution guard at +0x4158.
+    /// The supplied closure is the boundary at 0x44770f0. It receives all
+    /// rates before that clearinghouse's sample vectors are cleared.
+    pub fn begin_block_with_funding<E>(
+        &mut self,
+        height: u64,
+        block_time_ms: u64,
+        bucket: &mut Bucket,
+        rows: &[FundingRow<'_>],
+        mut settle: impl FnMut(Pdi, &mut PerpDexClearinghouse, &BTreeMap<u64, f64>) -> Result<(), E>,
+    ) -> Result<Option<FundingBatch>, FundingStop<E>> {
+        self.begin_block(height, block_time_ms);
+        if !bucket.advance(self.block_time_ms) {
+            return Ok(None);
+        }
+
+        // The mismatch diagnostics at 0x2bdfbd4 and 0x2bdfe09 are assumed
+        // to return normally. Both continuations take the shorter length.
+        let paired = &rows[..rows.len().min(self.dex_registry.len())];
+        let mut batch = FundingBatch::default();
+        for (i, row) in paired.iter().enumerate() {
+            let pdi = Pdi(i);
+            let ch = &self.dex_registry.get(pdi).unwrap().clearinghouse;
+            for index in 0..row.item_count {
+                let asset = row
+                    .group
+                    .perp_checked(index)
+                    .ok_or(FundingStop::KeyOverflow { row: pdi, index })?;
+                let key = asset.0;
+                let value = rate(key, &ch.funding_samples, &row.config).unwrap_or_else(|| {
+                    if key < PDI_STRIDE && !row.exclusions.contains(&key) {
+                        batch.missing_keys.push(key);
+                    }
+                    0.0
+                });
+                batch.rates.insert(key, value);
+            }
+        }
+
+        for (i, row) in paired.iter().enumerate() {
+            let pdi = Pdi(i);
+            let ch = &mut self.dex_registry.get_mut(pdi).unwrap().clearinghouse;
+            settle(pdi, ch, &batch.rates)
+                .map_err(|cause| FundingStop::Settlement { row: pdi, cause })?;
+            // The last-rate map and summary are observations for Rust callers.
+            ch.last_funding_rates.clear();
+            for index in 0..row.item_count {
+                let key = row.group.perp_checked(index).unwrap().0;
+                ch.last_funding_rates.insert(key, batch.rates[&key]);
+            }
+            self.updated_funding_rates += ch.last_funding_rates.len();
+            // 0x2bdffa4 resets length only, including for unqueried keys.
+            for samples in ch.funding_samples.values_mut() {
+                samples.clear();
+            }
+        }
+        Ok(Some(batch))
+    }
+}
+
+/// Guard calls between book pruning and the main oracle. An absent auction
+/// denotes tag 2. A missing OI bucket denotes a non-main DEX row.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Maintenance {
+    /// Slots in address order, +0x3a00, +0x3a40 and +0x3a80.
+    pub auctions: [Option<Bucket>; 3],
+    /// Owner +0x4078
+    pub prune_votes: Bucket,
+    /// DEX +0x3c0, in registry order.
+    pub reset_oi: Vec<Option<Bucket>>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MaintenanceCall {
+    GasAuctionRestart(usize),
+    PruneExpiredVotes,
+    ResetRecentOis(Pdi),
+}
+
+impl Maintenance {
+    /// Emit each reached call with its actual enable bit. The target calls
+    /// its timed wrappers even when the bucket has not advanced.
+    pub fn advance(
+        &mut self,
+        argument_time: ExchangeTime,
+        mut observe: impl FnMut(MaintenanceCall, bool),
+    ) {
+        let millis = argument_time.unix_millis();
+        // 0x60a4d0 selects stack +0x30, +0x28, +0x20, then the exit.
+        for i in [1, 0, 2] {
+            if let Some(guard) = &mut self.auctions[i] {
+                observe(MaintenanceCall::GasAuctionRestart(i), guard.advance(millis));
+            }
+        }
+        observe(
+            MaintenanceCall::PruneExpiredVotes,
+            self.prune_votes.advance(millis),
+        );
+        for (i, guard) in self.reset_oi.iter_mut().enumerate() {
+            if let Some(guard) = guard {
+                observe(
+                    MaintenanceCall::ResetRecentOis(Pdi(i)),
+                    guard.advance(millis),
+                );
+            }
+        }
+    }
+}
+
+/// Eligibility checks before +0x39b8. Word names describe only how the
+/// caller compares them. Unrelated hooks between these checks are excluded.
+#[derive(Debug, Clone, Copy)]
+pub struct MainOracleGuard {
+    /// Delay at owner +0x3910, present when the tag at +0x3908 equals 1.
+    pub delay_seconds: Option<f64>,
+    /// Owner +0x4294 and +0x4228.
+    pub activation_time: ExchangeTime,
+    pub activation_counter: u64,
+    /// Owner +0x10. The alternative branch adds 5000 with saturation.
+    pub base_counter: u64,
+    pub bucket: Bucket,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MissingMainDex;
+
+impl MainOracleGuard {
+    /// 0x2be635a..0x2be66b6. The argument timestamp and owner timestamp
+    /// are distinct. A missing first DEX reaches a bounds failure only
+    /// after the activation checks pass.
+    pub fn advance(
+        &mut self,
+        exchange_time: ExchangeTime,
+        argument_time: ExchangeTime,
+        current_counter: u64,
+        main_last_update: Option<ExchangeTime>,
+    ) -> Result<bool, MissingMainDex> {
+        let Some(delay) = self.delay_seconds else {
+            return Ok(false);
+        };
+        if (exchange_time < self.activation_time || current_counter < self.activation_counter)
+            && current_counter < self.base_counter.saturating_add(5000)
+        {
+            return Ok(false);
+        }
+        let updated = main_last_update.ok_or(MissingMainDex)?;
+        // 0x15ed960 falls back to rounded microseconds when the ordinary
+        // seconds conversion refuses the input. Nonfinite products map to zero.
+        let duration = Duration::try_from_secs_f64(delay).unwrap_or_else(|_| {
+            let micros = (delay * 1e6).round();
+            Duration::from_micros(if micros.is_finite() { micros as u64 } else { 0 })
+        });
+        if argument_time < updated.deadline(duration) {
+            return Ok(false);
+        }
+        Ok(self.bucket.advance(argument_time.unix_millis()))
+    }
+}

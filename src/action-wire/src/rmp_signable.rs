@@ -137,12 +137,71 @@ pub const fn check_user_outcome_entry(
     Ok(())
 }
 
-/// Delayed action envelope metadata matching `.rodata 0x5c9a46` (`ActionDelayer` / `DelayedAction`).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct DelayedActionRecord {
-    pub id: u64,
-    pub action_index: usize,
+/// Transaction position emitted as the nested id at 0x2755a0b.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DelayedActionId {
+    pub height: u64,
+    pub tx_index: u64,
+}
+
+/// 0x22ec540 always emits a single-key map, including in array mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Broadcaster {
+    Evm([u8; 32]),
+    Broadcaster(Address),
+}
+
+/// Six fields from the two DelayedAction serializers at 0x2755900 and
+/// 0x2755c50. The complete embedded action is preserved in its wire mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DelayedActionRecord<'a> {
+    pub user: Address,
+    pub action: &'a [u8],
+    pub id: DelayedActionId,
     pub is_frontend: bool,
     pub expires_after: Option<u64>,
-    pub delay_scale: u64,
+    pub broadcaster: Broadcaster,
+}
+
+/// L1 action binding of 0x46e1cb0. Only selector 3 chooses source "a"
+/// in 0x36aa9a0.
+pub fn agent_digest(chain: crate::eip712::ChainSelector, connection_id: [u8; 32]) -> [u8; 32] {
+    let source = if chain == crate::eip712::ChainSelector::Mainnet {
+        "a"
+    } else {
+        "b"
+    };
+    exchange_agent_digest(source, connection_id, 1337)
+}
+
+/// 0x46e1cb0 consumes a source string, a Keccak digest at +0x18 and
+/// a chain ID at +0x38. Bridge calls at 0x44d734e use the Arbitrum ID.
+pub fn exchange_agent_digest(source: &str, connection_id: [u8; 32], id: u64) -> [u8; 32] {
+    use crate::eip712::{digest, domain_with_name, struct_hash, Eip712FieldValue};
+    let mut chain_id = [0; 32];
+    chain_id[24..].copy_from_slice(&id.to_be_bytes());
+    digest(
+        domain_with_name("Exchange", chain_id),
+        struct_hash(
+            "Agent(string source,bytes32 connectionId)",
+            &[
+                Eip712FieldValue::String(source),
+                Eip712FieldValue::Bytes32(connection_id),
+            ],
+        ),
+    )
+}
+
+/// L1 digest consumed by recovery at 0x36aae79, given a serialized action.
+pub fn signing_digest(
+    chain: crate::eip712::ChainSelector,
+    msgpack_action: &[u8],
+    nonce: u64,
+    vault_address: Option<Address>,
+    expires_after: Option<u64>,
+) -> [u8; 32] {
+    agent_digest(
+        chain,
+        connection_id(msgpack_action, nonce, vault_address, expires_after),
+    )
 }

@@ -8,7 +8,7 @@ use alloc::vec::Vec;
 use node115_varint_buffer_writer::{Error as VarintError, write_u64};
 
 use node115_client_block_success::{
-    AdmittedTimestamp, Attachment, Block, CommitProof, Header, Parent, QuorumCertificate,
+    AdmittedTimestamp, Attachment, Block, Client, CommitProof, Header, Parent, QuorumCertificate,
     ReplayPayload, Signature, TimeoutCertificate, admit_timestamp,
 };
 
@@ -17,6 +17,21 @@ pub enum ReplayEncodeError {
     Varint(VarintError),
     BufferGrowth,
     InvalidTimestamp,
+}
+
+/// Encode a successful #115 gossip response (0x5aaa810 -> 0x4fb65f0).
+/// Every block is followed directly by its attachment vector. The replay
+/// variant and the replay attachment option are both absent on this path.
+pub fn encode_client_blocks(clients: &[&Client]) -> Result<Vec<u8>, ReplayEncodeError> {
+    let mut output = Output(Vec::new());
+    output.scalar(0)?;
+    output.scalar(0)?;
+    output.length(clients.len())?;
+    for client in clients {
+        output.block(&client.block)?;
+        output.attachments(&client.attachments)?;
+    }
+    Ok(output.0)
 }
 
 struct Output(Vec<u8>);

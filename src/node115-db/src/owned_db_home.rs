@@ -75,3 +75,14 @@ impl OwnedDbOpenConfig {
         }
     }
 }
+
+mod build_mode;
+mod directory;
+mod singleton;
+pub use directory::OwnedDbDir;
+
+fn registry() -> std::sync::MutexGuard<'static, std::collections::BTreeMap<String, ()>> {
+    use std::{collections::BTreeMap, sync::Mutex};
+    static NAMES: Mutex<BTreeMap<String, ()>> = Mutex::new(BTreeMap::new());
+    NAMES.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}

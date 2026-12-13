@@ -1,0 +1,168 @@
+#![cfg(unix)]
+
+use node_runtime::gossip_config::{GossipConfigFile, GossipStartup};
+use node_runtime::{Chain, NodeError, OVERRIDE_GOSSIP_CONFIG_FILENAME};
+use std::fs;
+use std::net::Ipv4Addr;
+use std::path::PathBuf;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+fn directory() -> PathBuf {
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let dir =
+        std::env::temp_dir().join(format!("gossip115-startup-{}-{nonce}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    dir
+}
+
+#[test]
+fn run_rejects_local_before_resolving_even_explicit_roots() {
+    let dir = directory();
+    let roots = vec![std::net::Ipv4Addr::LOCALHOST];
+    assert!(GossipStartup::resolve(&dir, Chain::Local, Some(roots.clone())).is_ok());
+    for explicit in [None, Some(vec![]), Some(roots)] {
+        let error = std::panic::catch_unwind(|| {
+            GossipStartup::for_non_validator(&dir, Chain::Local, explicit)
+        })
+        .unwrap_err();
+        assert_eq!(error.downcast_ref::<&str>(), Some(&"unsupported chain"));
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn chain_table_selects_missing_or_little_endian_root_words() {
+    let dir = directory();
+    let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    for chain in [Chain::Local, Chain::Mainnet] {
+        assert_eq!(
+            GossipStartup::resolve(&dir, chain, None).unwrap_err(),
+            NodeError::MissingConfigFln("override_gossip_config.json".into())
+        );
+    }
+    fs::create_dir(&path).unwrap();
+    for (chain, octets) in [
+        (Chain::Sandbox, vec![[54, 95, 235, 126]]),
+        (
+            Chain::Testnet,
+            vec![[13, 231, 133, 202], [54, 249, 160, 165]],
+        ),
+    ] {
+        let GossipStartup::Fixed(inner) = GossipStartup::resolve(&dir, chain, None).unwrap() else {
+            panic!()
+        };
+        assert_eq!(inner.chain, chain);
+        assert_eq!(
+            inner.root_node_ips,
+            octets.into_iter().map(Ipv4Addr::from).collect::<Vec<_>>()
+        );
+        assert!(inner.try_new_peers);
+        assert!(inner.reserved_peer_ips.is_empty());
+        assert!(!inner.split_client_blocks);
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent() {
+    let dir = directory();
+    let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+    fs::write(&path, b"{").unwrap();
+    let roots = vec![Ipv4Addr::LOCALHOST; 2];
+    let GossipStartup::Fixed(inner) =
+        GossipStartup::for_non_validator(&dir, Chain::Mainnet, Some(roots.clone()))
+    else {
+        panic!()
+    };
+    assert_eq!(inner.root_node_ips, roots);
+    let err = GossipStartup::resolve(&dir, Chain::Testnet, Some(vec![])).unwrap_err();
+    assert!(matches!(err, NodeError::Config(s) if s.contains("root_node_ips.is_empty()")));
+    let err = GossipStartup::resolve(&dir, Chain::Testnet, None).unwrap_err();
+    let expected = format!(
+        "Invalid config file ({}): serde_json::from_str: {}: ",
+        path.display(),
+        path.display()
+    );
+    assert!(err.to_string().starts_with(&expected), "{err}");
+    fs::write(&path, [0xff]).unwrap();
+    assert!(
+        GossipStartup::resolve(&dir, Chain::Testnet, None)
+            .unwrap_err()
+            .to_string()
+            .contains("read_to_string: ")
+    );
+    let other = dir.join("config.RMP");
+    fs::write(&other, [0xc1]).unwrap();
+    assert!(
+        GossipConfigFile::read(&other)
+            .unwrap_err()
+            .to_string()
+            .contains("rmp_from_slice: ")
+    );
+
+    fs::write(
+        &path,
+        br#"{"root_node_ips":[{"Ip":"127.0.0.1"}],"try_new_peers":false,"chain":"Mainnet"}"#,
+    )
+    .unwrap();
+    assert!(GossipStartup::resolve(&dir, Chain::Testnet, None).is_err());
+    let GossipStartup::Override(file) = GossipStartup::resolve(&dir, Chain::Mainnet, None).unwrap()
+    else {
+        panic!()
+    };
+    assert_eq!(file.current().root_node_ips, [Ipv4Addr::LOCALHOST]);
+    assert!(!file.current().try_new_peers);
+    assert_ne!(file.cached_stamp(), [0; 3]);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn non_validator_startup_uses_the_fatal_error_adapter() {
+    let dir = directory();
+    let result =
+        std::panic::catch_unwind(|| GossipStartup::for_non_validator(&dir, Chain::Mainnet, None));
+    fs::remove_dir_all(dir).unwrap();
+    let message = result.unwrap_err().downcast::<String>().unwrap();
+    assert_eq!(
+        *message,
+        "error loading gossip config for non-validator: Missing config file: override_gossip_config.json"
+    );
+    assert_eq!(
+        NodeError::GossipRpc("failure".into()).to_string(),
+        "Gossip RPC error: failure"
+    );
+}
+
+#[test]
+fn owned_runtime_errors_render_the_native_string_fields() {
+    // Outer entries 0, 1, 16..19 at 0x92882c share the String formatter.
+    for detail in ["", "disk: {δ}\n"] {
+        let cases = [
+            (NodeError::Gossip(detail.into()), "Gossip error: "),
+            (NodeError::GossipRpc(detail.into()), "Gossip RPC error: "),
+            (NodeError::EvmKvsRead(detail.into()), "Evm Kvs read error: "),
+            (
+                NodeError::EvmKvsWrite(detail.into()),
+                "Evm Kvs write error: ",
+            ),
+            (
+                NodeError::MissingConfigFln(detail.into()),
+                "Missing config file: ",
+            ),
+        ];
+        for (error, prefix) in cases {
+            assert_eq!(error.to_string(), format!("{prefix}{detail}"));
+        }
+        let invalid = NodeError::InvalidConfigFln {
+            fln: "override.json".into(),
+            err: detail.into(),
+        };
+        assert_eq!(
+            invalid.to_string(),
+            format!("Invalid config file (override.json): {detail}")
+        );
+    }
+}

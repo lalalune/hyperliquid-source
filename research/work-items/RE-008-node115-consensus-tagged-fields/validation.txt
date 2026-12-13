@@ -1,0 +1,168 @@
+RE-008 / node #115 / static validation. Repository root, local changes on
+043140db1f03cf49f10d462436a5f385ad28abb3
+$ uname -sm
+Linux x86_64
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+$ make reproduce (excerpt)
+SHA-256 OK: artifacts/node/115/hl-node
+Valid signature: artifacts/node/115/hl-node
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Comparison triage, unqualified lengths first (data, unit, digest)
+t1_1 _data1003 _unit1007 igest1126
+t1_16 4tags260 _data1008=0 _unit1012=0 igest1044=0
+$ H=research/work-items/RE-008-node115-consensus-tagged-fields
+$ python3 -B "$H/rebuild.py"
+running 3 tests
+test compact_escapes_duplicate_keys_and_growth ... ok
+test decimal_boundaries_and_direct_entry_control ... ok
+test pretty_separators_and_unsigned_range ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test all_octets_in_wire_order ... ok
+test empty_slice_emits_only_prefix ... ok
+test zeroes_and_null_are_distinct ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test absent_values_have_no_object_wrapper ... ok
+test digest_retains_leading_zeroes_and_byte_order ... ok
+test explicit_unit_and_fixed_width_zero ... ok
+test pretty_formatter_restores_parent_indent ... ok
+test two_payload_adapters ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+records.json f4c0f7bf797d9396c1a83c14b49f5c29a4aae9816f9e2e90b7c74257f48f7f6d
+bodies.bin 0dd65f8af5667050f2a3fc8bd78421f52421f78acadac7620c5edeb066dd6b68
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 16 FDEs 30 incoming references 346 RELA fields
+{'bytes': 16311, 'raw_equal_bytes': 15058, 'equal_non_relocation_bytes': 14927}
+PASS tag, relocation and source pointer controls
+{'total': 300, 'matched': 260, 'total_bytes': 121063, 'matched_bytes': 86841}
+$ CARGO_HOME=$PWD/work/re008-numbers/cargo python3 -B "$H/rebuild.py"
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Only local ThinLTO suffix differs, stored report f4c0f7bf797d9396c1a83c14b49f5c29a4aae9816f9e2e90b7c74257f48f7f6d
+records.json 05026ef05b89dc205d60789b43751b393af1417adab3589742192d284bb79654
+bodies.bin 0dd65f8af5667050f2a3fc8bd78421f52421f78acadac7620c5edeb066dd6b68
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 16 FDEs 30 incoming references 346 RELA fields
+{'bytes': 16311, 'raw_equal_bytes': 15058, 'equal_non_relocation_bytes': 14927}
+PASS tag, relocation and source pointer controls
+{'total': 300, 'matched': 260, 'total_bytes': 121063, 'matched_bytes': 86841}
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+First-party / dependency [(5125, 1625365), (63417, 24489154)] -> [(5125, 1625365), (63433, 24505465)]
+$ cargo +1.95.0 test --offline --locked [--release] --manifest-path src/{node115-certificate-caller,node115-consensus}/Cargo.toml
+In package order, debug then release, with isolated CARGO_HOME and CARGO_TARGET_DIR.
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ make test (interrupted at file 1745 of 1793, 73 failures recorded before resumption)
+The first 62 reruns are documented in ../RE-008-node115-consensus-referenced-helpers/validation.txt and the earlier local check logs.
+Resumed from 1745 inclusive after verifying the first 1745 paths against git ls-tree -r --name-only HEAD tests.
+Invoked tools.run_tests.test_command per file with PYTEST_DISABLE_PLUGIN_AUTOLOAD=1.
+resume attempted 49 failed 3 ['test_wave20_serde_json_b_115.py', 'test_wave20_unattributed_a_115.py', 'test_zforks_wave3_byte_matches_115.py']
+added attempted 22 failed 0 []
+Retried after moving untracked Python caches out of the two Wave 20 packets and refreshing the RE-009 inputs.
+Testing test_wave20_serde_json_b_115.py
+Ran 10 tests in 21.273s
+OK
+Testing test_wave20_unattributed_a_115.py
+Ran 8 tests in 22.974s
+OK
+Testing test_revm_alloy_wave18_census_115.py
+Ran 3 tests in 45.182s
+OK
+Testing test_rmp_serde_any_inner_census_115.py
+Ran 3 tests in 35.949s
+OK
+Testing test_rmp_serde_json_monomorph_census_115.py
+Ran 3 tests in 17.209s
+OK
+Testing test_rmp_serde_opaque_containers_census_115.py
+Ran 3 tests in 14.021s
+OK
+Testing test_rmp_serde_std_visitors_census_115.py
+Ran 3 tests in 28.785s
+OK
+attempted 7 failed 0 []
+$ E1_JEM_TARGET_DIR=$PWD/work/re008-progress/e1-target TMPDIR=$PWD/work/re008-progress/e1temp PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_stream_e1_orderbook_assets_logic_byte_matches_115
+..
+----------------------------------------------------------------------
+Ran 2 tests in 75.443s
+
+OK
+After restoring registry ordering
+Testing test_wave20_consolidation_115.py
+Ran 5 tests in 13.481s
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+attempted 1 failed 0 []
+Original overlapping comparison reports, excerpts
+work/re008-progress/retry.log:AssertionError: True is not false : overlap at 0x5cf22f0
+work/re008-progress/retry.log:AssertionError: True is not false : overlap at 0x5ce94c0
+work/re008-progress/retry.log:AssertionError: True is not false : overlap at 0x2a01b00
+work/re008-progress/retry.log:SystemExit: Window node115-ser-w14-37be4d0 (0x37be4d0..0x37be53c) overlaps occupied windows
+work/re008-progress/retry.log:AssertionError: True is not false : overlap at 0x37be4d0
+work/re008-progress/resume.log:AssertionError: overlap at 0x4efc300..0x4efc810 against research/work-items/RE-012-node115-rate-config/records.json (0x4efc300..0x4
+With exact-body peer checks, via tools.run_tests.test_command using python3 -B
+Testing test_rust_tls_runtime_census_115.py
+Ran 5 tests in 21.071s
+OK
+Testing test_rust_vendor_wave5_census_115.py
+Ran 7 tests in 17.649s
+OK
+Testing test_rust_vendor_wave6_census_115.py
+Ran 5 tests in 29.973s
+OK
+Testing test_ser_encode_wave14_census_115.py
+Ran 3 tests in 45.747s
+OK
+Testing test_zforks_wave3_byte_matches_115.py
+Ran 2 tests in 17.947s
+OK
+attempted 5 failed 0 []
+$ PYTHONDONTWRITEBYTECODE=1 bash work/re008-next/unit.sh
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 60.334s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+File retries used multiple build directories, including a clean base for earlier comparisons. No single uninterrupted suite pass.
+$ make verify catalogue-check (during concurrent client changes)
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/tcp/client.rs
+make: *** [Makefile:14: verify] Error 1

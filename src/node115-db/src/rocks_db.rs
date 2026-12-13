@@ -5,7 +5,7 @@
 //! Binary anchors (`RE-009-node115-db-crate-map`,
 //! `RE-009-node115-rocksdb-profiles-and-apply-block-lifecycle`):
 //! - `0x4524660..0x4524adb` (`rocks_db.rs:58:49`): `EvmState` open (2 GiB cache, 16 KiB block,
-//!   128 MiB write buffer, multi-CF open `0x3d5ed10`).
+//!   128 MiB write buffer, empty family list at `0x452487f`, plain open at `0x3d5f2c3`).
 //! - `0x57c6530..0x57c70b4`: Core L1 (`Exchange`, `Rpc`) open (16 GiB cache, 32 KiB block,
 //!   128 MiB write buffer, single default CF).
 //! - `0x5a69415..0x5a6941f`: `(size >> 11) > 0x2e90edc` (`>= 100_000_000_000` B `"RocksDb too large"`).
@@ -56,13 +56,9 @@ pub const CHECKPOINT_COMPLETE_SHARD_PREFIX: &str = "CHECKPOINT_COMPLETE_";
 /// Forbidden substring rejected by `OwnedDbDir` at `0x16961b0..0x1696729`
 /// (`.rodata 0x447e28` `"OwnedDbDir invalid dir "`).
 pub const OWNED_DB_DIR_FORBIDDEN_SUBSTR: &str = "checkpoint";
-/// Column family names opened for the `EvmState` shard (`0x3d5ed10`, `.rodata 0x456bf0`, `0x7bd710`, `0x7bd721`).
-pub const EVM_STATE_COLUMN_FAMILIES: [&str; 4] = [
-    "default",
-    "EvmStateAccounts",
-    "EvmStateContracts",
-    "EvmStateStorage",
-];
+/// The three EVM table names identify prefixed keys in a single family.
+/// See RE-009-node115-owned-native-open for the empty descriptor path.
+pub const EVM_STATE_COLUMN_FAMILIES: [&str; 1] = ["default"];
 
 pub mod persisted_layout;
 
@@ -74,6 +70,17 @@ pub enum RocksDbShard {
     EvmState,
 }
 
+impl std::fmt::Display for RocksDbShard {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Per-arm padding preserves the pointer/length table order at 0x1696be7.
+        match self {
+            Self::Exchange => f.pad(Self::Exchange.dir_name()),
+            Self::Rpc => f.pad(Self::Rpc.dir_name()),
+            Self::EvmState => f.pad(Self::EvmState.dir_name()),
+        }
+    }
+}
+
 impl RocksDbShard {
     pub const fn dir_name(self) -> &'static str {
         match self {
@@ -83,13 +90,24 @@ impl RocksDbShard {
         }
     }
 
-    /// Uppercase shard marker filename matching `0x1696b90..0x1696d23`:
-    /// `format!("{dir}/CHECKPOINT_COMPLETE_{}", shard.to_string().to_uppercase())`.
+    /// Native UTF-8 formatter at 0x1696b90. The separator is unconditional.
+    #[inline(never)]
+    fn checkpoint_marker(self, dir: &str) -> String {
+        let name = self.to_string();
+        // The root format argument is materialized after the shard at 0x1696c1f.
+        let root = dir;
+        format!("{root}/CHECKPOINT_COMPLETE_{}", name.to_uppercase())
+    }
+
     pub fn checkpoint_complete_marker_path(self, checkpoint_root: &Path) -> PathBuf {
-        checkpoint_root.join(format!(
-            "{CHECKPOINT_COMPLETE_SHARD_PREFIX}{}",
-            self.dir_name().to_ascii_uppercase()
-        ))
+        match checkpoint_root.to_str() {
+            Some(dir) if !dir.is_empty() => self.checkpoint_marker(dir).into(),
+            // Keep relative empty paths and non-UTF-8 Unix paths usable for fixtures.
+            _ => checkpoint_root.join(format!(
+                "{CHECKPOINT_COMPLETE_SHARD_PREFIX}{}",
+                self.dir_name().to_ascii_uppercase()
+            )),
+        }
     }
 
     pub const fn column_families(self) -> &'static [&'static str] {
@@ -115,7 +133,7 @@ impl RocksDbShard {
                 block_size_bytes: EVM_BLOCK_SIZE,
                 write_buffer_bytes: WRITE_BUFFER_BYTES,
                 create_if_missing: true,
-                multi_column_family: true,
+                multi_column_family: false,
             },
         }
     }
@@ -216,6 +234,8 @@ pub struct PersistentShardKvStore {
 impl PersistentShardKvStore {
     /// Open or initialize `<db_home>/<shard.dir_name()>` and load all configured column families.
     pub fn open(db_home: &Path, shard: RocksDbShard) -> io::Result<Self> {
+        crate::db_home::check_shard_home(db_home, shard)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidInput, error))?;
         let root_dir = db_home.join(shard.dir_name());
         fs::create_dir_all(&root_dir)?;
         let mut data = BTreeMap::new();
@@ -322,14 +342,16 @@ impl PersistentShardKvStore {
         Ok(())
     }
 
-    /// Create an atomic on-disk checkpoint under `<checkpoint_root>/<shard.dir_name()>`
-    /// and write both `CHECKPOINT_COMPLETE` and the per-shard `CHECKPOINT_COMPLETE_<SHARD>`
-    /// marker (`0x1696b90..0x1696d23`) in `<checkpoint_root>` once all CF files are durable.
+    /// Snapshot the fixture column families and publish completion markers.
+    /// At 0x1693056 an existing regular EvmState marker skips the entire copy.
     pub fn create_checkpoint(&self, checkpoint_root: &Path) -> io::Result<PathBuf> {
         let shard_ckpt = checkpoint_root.join(self.shard.dir_name());
+        let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);
+        if self.shard == RocksDbShard::EvmState && shard_marker.is_file() {
+            return Ok(shard_ckpt);
+        }
         fs::create_dir_all(&shard_ckpt)?;
         let marker = checkpoint_root.join("CHECKPOINT_COMPLETE");
-        let shard_marker = self.shard.checkpoint_complete_marker_path(checkpoint_root);
         let prior_shard_marker = match fs::read(&shard_marker) {
             Ok(contents) => Some(contents),
             Err(error) if error.kind() == io::ErrorKind::NotFound => None,
@@ -384,7 +406,7 @@ fn write_kv_file_atomic(path: &Path, entries: &BTreeMap<Vec<u8>, Vec<u8>>) -> io
     write_bytes_atomic(path, &buf)
 }
 
-fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
+pub(crate) fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let tmp = path.with_extension("tmp");
     {
         let mut f = File::create(&tmp)?;
@@ -445,3 +467,6 @@ pub fn interpret_open_word(word: u64) -> Result<u64, u64> {
         Ok(word)
     }
 }
+
+#[cfg(test)]
+mod batch_flush_failure;

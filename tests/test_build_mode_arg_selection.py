@@ -113,18 +113,17 @@ class BuildModeArgSelectionTest(unittest.TestCase):
             self.assertEqual(
                 bm.build_mode_value(list(vec['argv'])), vec['value'],
                 vec['argv'])
-        # The stored value is never exactly one of the candidates:
-        # it carries a leading space whenever anything contributed,
-        # and run-client loses its tail at the last '-'.
         values = {tuple(v['argv']): v['value']
                   for v in self.payload['simulation_vectors']}
-        self.assertEqual(values[('/opt/hl/cham/run-client',)], ' run')
-        self.assertEqual(values[('/opt/hl/cham/release',)], ' release')
-        for value in values.values():
-            if value.startswith('panic:'):
-                continue
-            self.assertNotIn(value,
-                             ('debug', 'release', 'run-client'))
+        self.assertEqual(values[('/opt/hl/cham/run-client',)], 'run')
+        self.assertEqual(values[('/opt/hl/cham/release',)], 'release')
+        self.assertEqual(values[('/a/cham/RELEASE',)], 'RELEASE')
+        self.assertEqual(values[('run-client',)], 'run-client')
+        self.assertEqual(values[('A', '', 'B')], 'A  B')
+        self.assertEqual(bm.build_mode_value(['\u3000A\xa0', '\x1c']), 'A \x1c')
+
+    def test_mutation_whitespace_table(self):
+        self._mutated_analyze(0x479266 + 0xa0, 0x01)
 
     def _mutated_analyze(self, va, xor):
         data = bytearray(self.data)

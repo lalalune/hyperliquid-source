@@ -7,10 +7,19 @@ use std::sync::Arc;
 
 use bincode_fork::{ByteVec, Encode, encode_to_vec, standard};
 pub use dex_registry::date_time_display::{Date, Time};
-use dex_registry::{date_time_display, format_address_hex, msgpack};
+use dex_registry::{format_address_hex, msgpack};
 use net_utils::{AbciStreamGreeting, DEFAULT_MAX_FRAME_BYTES, EvmKvsMsg, TcpClient, TcpListener};
 
 use crate::error::NodeError;
+
+mod latency;
+mod observers;
+mod replica;
+mod visor;
+pub use latency::{AbciLatencyMetric, AbciTimingInput, BlockTimingAux};
+pub use observers::{AbciDriver, AbciTimingLog, AbciTimingObserver};
+pub use replica::{ReplicaBlock, ReplicaMessage};
+pub use visor::{SlowAbciReader, VisorAbciState, VisorStateInput, VisorStatePublisher};
 
 /// Serialized payload wrapped in `Arc<Vec<u8>>` for zero-copy fan-out,
 /// matching `node/src/stream_msg.rs:43:48` (`0x4e09ab0..0x4e09bff`, 40-byte `ArcInner<Vec<u8>>`).
@@ -49,9 +58,7 @@ impl SharedStreamMsg {
         msgpack::write_str(&mut bytes, b"abci_block");
         msgpack::write_map_len(&mut bytes, 6);
         msgpack::write_str(&mut bytes, b"time");
-        let date = date_time_display::render_date(record.date);
-        let time = date_time_display::render_time(record.time);
-        let datetime = format!("{}T{}", date.as_str(), time.as_str());
+        let datetime = replica::timestamp(record.date, record.time);
         msgpack::write_str(&mut bytes, datetime.as_bytes());
         msgpack::write_str(&mut bytes, b"signed_action_bundles");
         msgpack::write_array_len(&mut bytes, bundles as usize);
@@ -159,7 +166,8 @@ pub fn serve_evm_kvs_stream(
 /// Key-value byte pairs received from an `EvmKvs` stream (port 3998).
 pub type EvmKvsPairs = Vec<(Vec<u8>, Vec<u8>)>;
 
-/// Receive all `EvmKvsMsg::Batch` frames until `EvmKvsMsg::Done` from `addr`.
+/// Collect a standalone stream. For an existing gossip connection or
+/// incremental checkpoint writes use [`crate::recv_evm_kvs_pages`].
 pub fn recv_evm_kvs_stream(addr: SocketAddrV4) -> Result<EvmKvsPairs, NodeError> {
     let raw = std::net::TcpStream::connect(SocketAddr::V4(addr))
         .map_err(|e| NodeError::EvmKvsRead(e.to_string()))?;
@@ -167,25 +175,18 @@ pub fn recv_evm_kvs_stream(addr: SocketAddrV4) -> Result<EvmKvsPairs, NodeError>
         net_utils::FramedTcpStream::new(raw, DEFAULT_MAX_FRAME_BYTES, DEFAULT_MAX_FRAME_BYTES)
             .map_err(|e| NodeError::EvmKvsRead(e.to_string()))?;
     let mut pairs = Vec::new();
-    loop {
-        let msg: EvmKvsMsg = framed
-            .recv_bincode(Some(DEFAULT_MAX_FRAME_BYTES))
-            .map_err(|e| NodeError::EvmKvsRead(e.to_string()))?;
-        match msg {
-            EvmKvsMsg::Batch(batch) => {
-                for (k, v) in batch {
-                    pairs.push((k.0, v.0));
-                }
-            }
-            EvmKvsMsg::Done => break,
-        }
-    }
+    crate::recv_evm_kvs_pages(&mut framed, |batch| {
+        pairs.extend(batch.into_iter().map(|(k, v)| (k.0, v.0)));
+        Ok(())
+    })?;
     Ok(pairs)
 }
 
-/// Lightweight ABCI latency ring sampler matching `node/src/abci_latency_sampler.rs`.
+/// ABCI block timing. The separate millisecond history is a local summary
+/// for callers of `record_ms`. Native observations use seconds.
 #[derive(Clone, Debug)]
 pub struct AbciLatencySampler {
+    begin: Option<node115_base::time::NaiveDateTime>,
     samples_ms: Vec<f64>,
     capacity: usize,
     cursor: usize,
@@ -194,6 +195,7 @@ pub struct AbciLatencySampler {
 impl AbciLatencySampler {
     pub fn new(capacity: usize) -> Self {
         Self {
+            begin: None,
             samples_ms: Vec::with_capacity(capacity),
             capacity: capacity.max(1),
             cursor: 0,

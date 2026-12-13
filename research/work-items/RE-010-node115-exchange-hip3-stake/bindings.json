@@ -1,0 +1,167 @@
+{
+  "caller": {
+    "direct": {
+      "0x2c48f6e": "0x2c4faf0",
+      "0x2c48fa9": "0x2bf2c70",
+      "0x2c4aa37": "0x2c4fa30",
+      "0x2c4aa56": "0x2bee530"
+    },
+    "end": "0x2c4d2e9",
+    "selector": 3,
+    "sha256": "60f6a969d83d1731dcdf772db78d46517cfaffe2b5e8c380fee66e3910291910",
+    "start": "0x2c47660",
+    "table": "0x60a848"
+  },
+  "changes": {
+    "0x2c4fa6b": {
+      "case": 0,
+      "difference": "arguments",
+      "original": 116,
+      "replacement": 117,
+      "tag": 418
+    },
+    "0x2c4fa78": {
+      "case": 121,
+      "difference": "arguments",
+      "original": 16,
+      "replacement": 15,
+      "tag": 418
+    },
+    "0x2c4fa86": {
+      "case": 1,
+      "difference": "arguments",
+      "original": 4,
+      "replacement": 0,
+      "tag": 418
+    },
+    "0x2c4fa96": {
+      "case": 1,
+      "difference": "output",
+      "original": 117,
+      "replacement": 116,
+      "tag": 418
+    },
+    "0x2c4fa9b": {
+      "case": 0,
+      "difference": "output",
+      "original": 162,
+      "replacement": 163,
+      "tag": 418
+    },
+    "0x2c4fab1": {
+      "case": 1,
+      "difference": "output",
+      "original": 96,
+      "replacement": 80,
+      "tag": 282
+    }
+  },
+  "live": {
+    "cases": 384,
+    "comparisons": 768,
+    "counts": {
+      "282": 96,
+      "418": 672
+    },
+    "inputs_sha256": "06b1ad28af61c279b17a202c394bf355b3b058dc00b7b732bfef81bf5a5308b3",
+    "instructions": 45,
+    "mismatches": 0,
+    "rust_sha256": "6f80a6dcc86287ff2c5b765b0c297440bbdb52df69bdd93d7d0e6cb41d87fc54",
+    "skipped": 384,
+    "target_sha256": "bc112b790ccf08562e4fa878d254d623afdf07d1b7288fdc6b0dae1dcf8ec2b2"
+  },
+  "node115_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "propagation": {
+    "cases": 483,
+    "mismatches": 0,
+    "sha256": "840cfaa0c0aaaf8731e47738ffd59b4961d06a09210abaca828877edc08073ac"
+  },
+  "records": [
+    {
+      "comparison": {
+        "bytes": 192,
+        "equal_non_relocation_bytes": 188,
+        "non_relocation_bytes": 188,
+        "non_relocation_difference_offsets": [],
+        "raw_difference_offsets": [
+          91,
+          92
+        ],
+        "raw_equal": false,
+        "raw_equal_bytes": 190,
+        "relocation_bytes": 4,
+        "relocation_qualified": true
+      },
+      "controls": {
+        "destination": 4,
+        "instruction": 187,
+        "opcode": 1
+      },
+      "direct": "0x2c59480",
+      "end": 46463728,
+      "relocations": [
+        {
+          "addend": -4,
+          "kind": 4,
+          "offset": 91,
+          "width": 4
+        }
+      ],
+      "source_body_sha256": "f0645823abfda7ad4a9d0db11a25b455aa74c91ce49dd631b93e19c4178654a8",
+      "source_offset": 0,
+      "start": 46463536,
+      "target_body_sha256": "819f8225ff4a2702db96cdb14d64bcf9e9302412ef4805102e05c4ba5812f05a",
+      "target_hex": "534881ec900000004889fb660fefc0660f7f442420c744243000000000f30f6f0a660f6e5210660f74d0660f74c8660fdbca660fd7c13dffff0000742bf30f6f02660f7f04248b421089442410488d7c24204889e2b904000000e8f199000066817c2420a201750e66c703a2014881c4900000005bc30f288424800000000f2943600f284424700f2943500f284424600f2943400f284424200f284c24300f285424400f285c24500f295b300f2953200f294b100f29034881c4900000005bc3",
+      "whole_address": {
+        "comparison": {
+          "bytes": 192,
+          "equal_non_relocation_bytes": 172,
+          "non_relocation_bytes": 188,
+          "non_relocation_difference_offsets": [
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76
+          ],
+          "raw_difference_offsets": [
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            68,
+            69,
+            70,
+            71,
+            72,
+            73,
+            74,
+            75,
+            76,
+            91,
+            92
+          ],
+          "raw_equal": false,
+          "raw_equal_bytes": 174,
+          "relocation_bytes": 4,
+          "relocation_qualified": false
+        },
+        "source_hex": "534881ec900000004889fb660fefc0660f7f442420c744243000000000f30f6f0a660f6e5210660f74d0660f74c8660fdbca660fd7c13dffff0000742b8b421089442410f30f6f02660f7f0424488d7c24204889e2b904000000e80000000066817c2420a201750e66c703a2014881c4900000005bc30f288424800000000f2943600f284424700f2943500f284424600f2943400f284424200f284c24300f285424400f285c24500f295b300f2953200f294b100f29034881c4900000005bc3"
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+RE-012-node115-gossip-signer-quorum
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5be46b7148087d970777c294c031944fec23aefb38a3976cda41c38b2a223a1c  src/node-runtime/Cargo.lock
+ba4e5962fd6d166e14b8d81ec81f286467f9bef2bc17030864e933913e8e36b5  src/node-runtime/src/connections/quorum.rs
+f5ffc0c149a04d14548552b2956c3167c5264aa0ebf7d5f17e1f00d28dcc52a5  src/node-runtime/tests/gossip_signatures.rs
+3c5f8bed42fb0e5b1bec64b80146751178e440d18c432f0b19236aff00805d07  src/hl-node/tests/gossip_checkpoint.rs
+b5385365ee57ae31c5f699164f19c17ae274dcdae710d8647f631137ebec06af  tools/staking_listed_set115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU ld (GNU Binutils) 2.47
+python3 -B research/work-items/RE-012-node115-gossip-signer-quorum/evidence.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1521 cases 3397742 steps 2054 visited 13 changed decisions
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 34.69s
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 7.47s
+2b3e417e8302fe03a1abd9562b4b4ef7e789613c732bc5feb2c15cdaebe5a67a  work/runtime-gossip-115/build15/release/libnode_runtime.rlib
+0afa37bab14342598232104afc5326fb5efdf1811c868973e859a451f448eea5  work/runtime-gossip-115/signers15
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 47.46s
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 19.22s
+f9b324f1379fe69833a71720770b58a41d39a6414d0e0dd74c2b637998ecc6ea  work/runtime-gossip-115/build16/release/libnode_runtime.rlib
+0afa37bab14342598232104afc5326fb5efdf1811c868973e859a451f448eea5  work/runtime-gossip-115/signers16
+bash research/work-items/RE-012-node115-gossip-signer-quorum/link.sh work/runtime-gossip-115
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint
+Concurrent action-dispatch edit during the second application check
+error[E0583]: file not found for module `sub_accounts`
+  --> <repo>/src/action-dispatch/src/lib.rs:28:1
+   |
+28 | pub mod sub_accounts;
+   | ^^^^^^^^^^^^^^^^^^^^^
+Retry after sub_accounts.rs became available
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+make -k verify test catalogue-check (full run across concurrent changes, started before the signer change)
+Isolated unittest discovery: 1793 files attempted; 55 failed.
+make: *** [Makefile:16: test] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+test_first_party_byte_census_115.py
+test_node115_consensus_crate_map.py
+test_node115_lockwait_caller_1site_bitloop.py
+test_node115_lockwait_caller_1site_bitmapdrain.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_tailjump_1site.py
+test_node115_lu_coop_context.py
+test_node115_lu_entry_word.py
+test_node115_lu_miss_caller_10site_threewalk.py
+test_node115_lu_miss_caller_1site.py
+test_node115_lu_miss_caller_1site_arraywalk.py
+test_node115_lu_miss_caller_1site_dispatch2.py
+test_node115_lu_wait_callers.py
+test_node115_lu_wait_helper.py
+test_node115_lu_wait_provenance.py
+test_revm_alloy_wave18_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_verify_packets.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py
+Focused retries
+make verify
+python3 tools/verify_packets.py
+Verified 5838 evidence-packet manifests and 39733 entries (0 grandfathered rows reference no committed file).
+make reproduce
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.107s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 2.154s
+OK
+python3 -B -m unittest discover -s tests -p test_staking_listed_set115.py -v
+Ran 43 tests in 18.976s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_consensus_crate_map.py -v
+Ran 4 tests in 0.636s
+OK
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v
+Ran 12 tests in 50.386s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+Ran 3 tests in 6.332s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+AssertionError: Tuples differ: (63103, 24352456) != (63093, 24351861)
+Ran 14 tests in 52.198s
+FAILED (failures=1)
+r=research/work-items/RE-010-node115-action-public-recovery
+(cd "$r" && sha256sum -c MANIFEST.sha256); python3 -B "$r/linked.py"; python3 -B "$r/traces.py"
+README.md: OK
+build.sh: OK
+driver.rs: OK
+linked.py: OK
+rebuilt.hex: OK
+records.json: OK
+recovery.tsv: OK
+signature.rs: OK
+traces.py: OK
+validation.txt: OK
+RE-010-node115-action-public-recovery a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json 1ca1b019a4bff1c46dd41ce6278763627bb14c1f4590ad1214c626ad1fa1dd0c
+rebuilt.hex 5dadceb58bd03392925c7f055056019ec0972626a9b4288f923430d297c7caff
+0x1536a90 1183 / 1247 raw, 1183 / 1183 unmasked, 16 fields, 0 LSDA bytes
+0x5c4dfd0 109 / 137 raw, 101 / 101 unmasked, 9 fields, 0 LSDA bytes
+0x5c4de70 21 / 25 raw, 21 / 21 unmasked, 1 fields, 0 LSDA bytes
+0x1536fe0 39 / 51 raw, 39 / 39 unmasked, 3 fields, 0 LSDA bytes
+0x1534050 39 / 51 raw, 39 / 39 unmasked, 3 fields, 0 LSDA bytes
+0x14cca30 37 / 45 raw, 37 / 37 unmasked, 2 fields, 0 LSDA bytes
+0x14cc260 135 / 158 raw, 134 / 134 unmasked, 6 fields, 28 LSDA bytes
+0x14cb6f0 57 / 72 raw, 56 / 56 unmasked, 4 fields, 12 LSDA bytes
+0x14cb580 8 / 12 raw, 8 / 8 unmasked, 1 fields, 0 LSDA bytes
+0x14cb9b0 7 / 11 raw, 7 / 7 unmasked, 1 fields, 0 LSDA bytes
+0x14cbbd0 29 / 33 raw, 29 / 29 unmasked, 1 fields, 0 LSDA bytes
+Two links, three action references, all 29 table entries and two previous error methods
+Rejected 13 opcode mutations, 51 shifted destinations and 29 altered jump entries
+Downcast data {'source_type_id': 'a231687f4efb29d3835597cbad169b94', 'target_type_id': '59f4401a15bbd3031742ef9198fb7558', 'equal': False}
+RE-010-node115-action-public-recovery a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+290 public inputs, 870 static traces, all 256 recovery bytes
+241 addresses, 18 curve errors, 31 invalid recovery IDs
+recovery.tsv 2cb75ebdae4ded36d5d030f22e8c8de1767ccaf69c6cbfad02a38e83a071a8e3
+Count only relocation-qualified rows for the 11 registered IDs with that evidence path. Verify totals including and excluding them.
+dependency (63093, 24351861) + (10, 595) = (63103, 24352456)
+first party (4907, 1518457) + (1, 1247) = (4908, 1519704)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+test_all_scope_is_node115_with_no_unearned_gates (test_node115_catalogue.CatalogueTests.test_all_scope_is_node115_with_no_unearned_gates) ... ok
+test_census_relaxed_match_uses_the_comparator_rule (test_node115_catalogue.CatalogueTests.test_census_relaxed_match_uses_the_comparator_rule) ... ok
+test_census_relocation_pointer_must_name_the_window_record (test_node115_catalogue.CatalogueTests.test_census_relocation_pointer_must_name_the_window_record) ... ok
+test_completed_gate_requires_evidence (test_node115_catalogue.CatalogueTests.test_completed_gate_requires_evidence) ... ok
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite (test_node115_catalogue.CatalogueTests.test_gotpcrelx_relaxation_requires_the_exact_psabi_rewrite) ... ok
+test_index_coverage_counts_coincident_starts_independently_of_the_end (test_node115_catalogue.CatalogueTests.test_index_coverage_counts_coincident_starts_independently_of_the_end) ... ok
+test_multi_copy_windows_are_native_and_fully_explained (test_node115_catalogue.CatalogueTests.test_multi_copy_windows_are_native_and_fully_explained) ... ok
+test_old_target_cannot_enter_generated_scope (test_node115_catalogue.CatalogueTests.test_old_target_cannot_enter_generated_scope) ... ok
+test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes (test_node115_catalogue.CatalogueTests.test_plt32_and_displaced_pc32_fields_mask_only_their_four_bytes) ... ok
+test_relocation_field_rejections_cannot_widen_credit (test_node115_catalogue.CatalogueTests.test_relocation_field_rejections_cannot_widen_credit) ... ok
+test_rustc_195_std_windows_are_relocation_qualified_dependencies (test_node115_catalogue.CatalogueTests.test_rustc_195_std_windows_are_relocation_qualified_dependencies) ... ok
+test_vendored_crate_windows_are_own_crate_dependencies (test_node115_catalogue.CatalogueTests.test_vendored_crate_windows_are_own_crate_dependencies) ... ok
+test_wrong_owner_target_and_changed_evidence_rejected (test_node115_catalogue.CatalogueTests.test_wrong_owner_target_and_changed_evidence_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 54.295s
+
+OK

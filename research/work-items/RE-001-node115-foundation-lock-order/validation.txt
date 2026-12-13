@@ -1,0 +1,145 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+replay-locks-c
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+replay-locks-d
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+     Running tests/lock_tracking.rs (work/foundation-wave20-integrated/test-liner/debug/deps/lock_tracking-01ca6736ed416776)
+
+running 4 tests
+test constructor_captures_caller_and_assigns_distinct_identities_to_the_same_name ... ok
+test recursive_tracking_pushes_a_duplicate_but_skips_reverse_checks ... ok
+test first_witness_survives_repetition_and_reversals_on_another_thread ... ok
+test lazy_reentry_releases_unused_payload_and_unwinding_restores_stack ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Recheck after counter integration
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+
+Lock name and hash order integration
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+
+Replays after file timestamp integration
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+0x154cd10 LockId::is_held 258/299 raw
+0x15d3ff0 LocalKey::with lock identity check 224/244 raw
+0x15d3300 LocalKey::with held stack snapshot 211/243 raw
+0x476a290 LocalKey::with held stack snapshot 211/243 raw
+0x154d330 lock TLS accessor 70/83 raw
+0x4774fa0 lock TLS accessor 71/83 raw
+0x15b6ca0 held stack release 26/30 raw
+0x26a05d0 held stack release 26/30 raw
+0x4780330 held stack release 26/30 raw
+0x4e39190 held stack release 26/30 raw
+0x15d3214 lazy lock initialization 65/77 raw
+0x15d32ae lazy lock initialization 65/77 raw
+0x15d8450 lazy lock initializer shim 180/212 raw
+0x15d2ed0 lazy lock initializer callback 180/212 raw
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.

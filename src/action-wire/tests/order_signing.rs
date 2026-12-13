@@ -1,0 +1,269 @@
+//! The native inputs are in RE-005-node115-order-signing/orders.py.
+use action_wire::{
+    eip712::ChainSelector,
+    user::{orders::*, ContainerMode, DataMode, MultiSigPayload, NamedAction, SignedAction},
+    ActionContext,
+};
+
+const CASES: &str =
+    include_str!("../../../research/work-items/RE-005-node115-order-signing/orders.tsv");
+const SIZES: [u64; 12] = [
+    0,
+    1,
+    10,
+    100,
+    123000,
+    10000000,
+    100000000,
+    100000002,
+    21890123456,
+    4294967295,
+    4294967296,
+    i64::MAX as u64,
+];
+const LENGTHS: [usize; 12] = [0, 1, 2, 1, 2, 1, 3, 1, 1, 2, 15, 16];
+const CONTEXT: ActionContext = ActionContext {
+    chain: ChainSelector::Mainnet,
+    nonce: 0x0123456789abcdef,
+    vault_address: None,
+    expires_after: None,
+};
+
+fn bytes(text: &str) -> Vec<u8> {
+    assert_eq!(text.len() % 2, 0);
+    (0..text.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap())
+        .collect()
+}
+
+fn check_order(order: &Order, n: usize) {
+    assert_eq!(order.price.atoms(), SIZES[n % 12]);
+    assert_eq!(order.size.atoms(), SIZES[(n + 1) % 12]);
+    assert_eq!(order.reduce_only, n & 4 != 0);
+    assert_eq!(order.is_buy, n & 2 != 0);
+    assert_eq!(
+        order.cloid,
+        (n & 1 == 1).then(|| std::array::from_fn(|i| (i + n) as u8))
+    );
+    let expected = match n % 9 {
+        0..=3 => OrderType::Trigger {
+            is_market: n & 2 != 0,
+            trigger_px: Quantity::from_atoms(SIZES[(n + 5) % 12]).unwrap(),
+            tpsl: if n & 1 == 0 {
+                TriggerKind::TakeProfit
+            } else {
+                TriggerKind::StopLoss
+            },
+        },
+        j => OrderType::Limit(
+            [
+                TimeInForce::Alo,
+                TimeInForce::Ioc,
+                TimeInForce::Gtc,
+                TimeInForce::FrontendMarket,
+                TimeInForce::LiquidationMarket,
+            ][j - 4],
+        ),
+    };
+    assert_eq!(order.order_type, expected);
+}
+
+fn check_native(action: &OrderAction<'_>, case: usize) {
+    match action {
+        OrderAction::Order {
+            orders,
+            grouping,
+            builder,
+        } => {
+            assert_eq!(orders.len(), LENGTHS[case]);
+            for (i, item) in orders.iter().enumerate() {
+                check_order(item, i + case);
+            }
+            match case % 4 {
+                0 => assert_eq!(*grouping, Grouping::Na),
+                1 => assert_eq!(*grouping, Grouping::NormalTpsl),
+                2 => assert_eq!(*grouping, Grouping::PositionTpsl),
+                _ => assert!(matches!(grouping, Grouping::P(_))),
+            }
+            assert_eq!(builder.is_some(), !case.is_multiple_of(3));
+            if let Some(info) = builder {
+                assert_eq!(info.builder, std::array::from_fn(|n| (case + n) as u8));
+                assert_eq!(info.shares.len(), if case % 3 == 1 { 0 } else { 2 });
+                if case == 2 {
+                    assert_eq!(
+                        info.shares[0],
+                        BuilderShare {
+                            builder: [1; 20],
+                            share: 127
+                        }
+                    );
+                    assert_eq!(
+                        info.shares[1],
+                        BuilderShare {
+                            builder: [2; 20],
+                            share: 128
+                        }
+                    );
+                }
+            }
+        }
+        OrderAction::BatchModify { modifies, a } => {
+            assert_eq!(modifies.len(), LENGTHS[case]);
+            assert_eq!(*a, case & 1 != 0);
+            for (i, item) in modifies.iter().enumerate() {
+                check_order(&item.order, i + case);
+                assert_eq!(matches!(item.oid, OrderId::Client(_)), (case + i) & 1 != 0);
+            }
+        }
+        OrderAction::Modify { modification, a } => {
+            assert_eq!(*a, case & 2 != 0);
+            check_order(&modification.order, case);
+            if case & 1 != 0 {
+                assert_eq!(
+                    modification.oid,
+                    OrderId::Client(std::array::from_fn(|n| (case + 1 + n) as u8))
+                );
+            }
+        }
+        OrderAction::Cancel { cancels, f } => {
+            assert_eq!(cancels.len(), LENGTHS[case]);
+            assert_eq!(*f, case & 1 != 0);
+            if case == 11 {
+                assert_eq!(cancels[0].oid, u64::MAX);
+            }
+        }
+        OrderAction::CancelByCloid { cancels, f } => {
+            assert_eq!(cancels.len(), LENGTHS[case]);
+            assert_eq!(*f, case & 1 != 0);
+            for (i, item) in cancels.iter().enumerate() {
+                assert_eq!(item.cloid, std::array::from_fn(|j| (j + i + case) as u8));
+            }
+        }
+        OrderAction::TwapOrder { twap, details } => {
+            assert_eq!(twap.size.atoms(), SIZES[case]);
+            assert_eq!(twap.is_buy, case & 1 != 0);
+            assert_eq!(twap.reduce_only, case & 2 != 0);
+            assert_eq!(twap.randomize, case & 4 != 0);
+            assert_eq!(details.is_none(), case % 5 == 4);
+            if let Some(value) = details {
+                assert_eq!(value.t.is_some(), case % 5 >= 2);
+                assert_eq!(value.s.is_some(), matches!(case % 5, 1 | 3));
+            }
+        }
+        OrderAction::TrailingStop {
+            size,
+            retracement,
+            activation_px,
+            ..
+        } => {
+            assert_eq!(*size, format!("sz{case}"));
+            assert_eq!(matches!(retracement, Retracement::Pct(_)), case & 1 == 0);
+            assert_eq!(activation_px.is_none(), case % 3 == 1);
+        }
+    }
+}
+
+#[test]
+fn order_variants_match_serializers_and_both_recovery_callers() {
+    let payload = MultiSigPayload {
+        payload_multi_sig_user: std::array::from_fn(|n| n as u8 + 21),
+        outer_signer: std::array::from_fn(|n| n as u8 + 41),
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    for line in CASES.lines().skip(1) {
+        let r: Vec<_> = line.split('\t').collect();
+        let index: usize = r[0].parse().unwrap();
+        let case: usize = r[1].parse().unwrap();
+        assert!(seen.insert((index, case)));
+        let compact = bytes(r[2]);
+        let named = bytes(r[3]);
+        let action =
+            OrderAction::decode(&compact).unwrap_or_else(|| panic!("compact {index} case {case}"));
+        assert_eq!(action.variant().index, index);
+        assert_eq!(OrderAction::decode(&named).as_ref(), Some(&action));
+        check_native(&action, case);
+        let map = NamedAction::parse(&named).unwrap();
+        for (i, extra) in [None, Some(payload)].into_iter().enumerate() {
+            let expected = bytes(r[4 + i]);
+            assert_eq!(
+                map.signing_digest(&CONTEXT, extra).unwrap().as_slice(),
+                expected
+            );
+            assert_eq!(
+                action.signing_digest(&CONTEXT, extra).unwrap().as_slice(),
+                expected
+            );
+        }
+        for (mode, raw) in [
+            (ContainerMode::Map, &named),
+            (ContainerMode::Array, &compact),
+        ] {
+            assert_eq!(&action.encode(mode).unwrap(), raw);
+            let signed = SignedAction {
+                signature: [0; 65],
+                vault_address: None,
+                action: raw,
+                is_frontend: false,
+                nonce: CONTEXT.nonce,
+                expires_after: None,
+            };
+            assert_eq!(
+                signed.signing_body(DataMode::Binary, &mut []).unwrap(),
+                named
+            );
+            let mut bad = raw.clone();
+            bad[0] -= 1;
+            assert!(OrderAction::decode(&bad).is_none());
+            bad[0] += 1;
+            bad.push(0xc0);
+            assert!(OrderAction::decode(&bad).is_none());
+            for cut in 0..raw.len() {
+                assert!(OrderAction::decode(&raw[..cut]).is_none());
+            }
+        }
+    }
+    assert_eq!(seen.len(), 84);
+}
+
+#[test]
+fn orders_require_exact_decimal_fields_enums_and_collection_sizes() {
+    assert!(Quantity::from_atoms(1 << 63).is_none());
+    assert!(Quantity::from_atoms(u64::MAX).is_none());
+    for raw in [
+        b"\x92\xa6cancel\xdd\xff\xff\xff\xff".as_slice(),
+        b"\x92\xa6cancel\xdc\x00\x00",
+        b"\x93\xa6cancel\x90\xc2",
+        b"\x93\xa5order\x90\xa2Na",
+        b"\x93\xa5order\x90\x91\x00",
+    ] {
+        assert!(OrderAction::decode(raw).is_none());
+    }
+    for (index, case, old, new) in [
+        (12, 0, "0", "00"),
+        (12, 0, "0", "-1"),
+        (12, 0, "0", "0.1e8"),
+        (12, 0, "0", "0.123456789"),
+        (12, 0, "0", "0.10"),
+        (12, 0, "0", "0."),
+        (12, 0, "0", "92233720368.54775808"),
+        (12, 0, "0", "99999999999.99999999"),
+        (12, 0, "tp", "TP"),
+        (12, 0, "trigger", "trIgger"),
+        (12, 4, "Alo", "alo"),
+        (89, 1, "px", "PX"),
+        (14, 3, "p", "x"),
+    ] {
+        let line = CASES
+            .lines()
+            .find(|v| v.starts_with(&format!("{index}\t{case}\t")))
+            .unwrap();
+        let mut wire = bytes(line.split('\t').nth(3).unwrap());
+        let tagged = |s: &str| [&[0xa0 + s.len() as u8][..], s.as_bytes()].concat();
+        let part = tagged(old);
+        let pos = wire.windows(part.len()).rposition(|v| v == part).unwrap();
+        wire.splice(pos..pos + part.len(), tagged(new));
+        assert!(OrderAction::decode(&wire).is_none(), "{index} {case} {new}");
+        assert!(NamedAction::parse(&wire).is_none());
+    }
+}

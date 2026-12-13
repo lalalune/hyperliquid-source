@@ -1,0 +1,716 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 40472384,
+      "end": 40472778,
+      "symbol": "_ZN18native_block_reads5point17ha780b0b463a1a964E",
+      "instructions": 93,
+      "source_offset": 0,
+      "source_size": 143,
+      "source_body_sha256": "8ed92cc9b9a18148bb5d5f5d360a93cc29ad32acbfa2b137a9cfdbb489d33c0f",
+      "target_hex": "554157415641554154534881eca80700004889fb4c8b76184983c6104c8dbc24c80300004c89ffe864010000488d7c24104c89f64c89fae8944837004c8b7424104c89f048f7d80f8188000000837c2418010f859e0000004c8b64242048c744241000000000488d7424104c89e7ff15fcd1e403488b542410488dbc24c80300004889c6e807f6ffff488bac24c80300004c8bac24d00300004c8bb424d80300004c8bbc24e00300004883fd02754e4c89e7ff15c0d1e40348c703020000004983fd020f828e0000000f849d0000004983fd03eb0c4c8b7c241848c703020000004d85f674714c89ff4c89f631d2ff156c64e403eb61bd02000000eb33488b8424e80300004889442408488db424f0030000488d7c2410bab8030000ff15a664e4034c89e7ff154dd1e403488b44240848892b4c896b084c8973104c897b1848894320488d7b28488d742410bab8030000ff157164e4034889d84881c4a80700005b415c415d415e415f5dc3498b064c89f7ff10ebe14889c34c89e7ff15f6d0e4034889dfe88679d503",
+      "target_body_sha256": "72a0f964551575e7e2c97a4172243890588b826158c4b5b5a9c922cabf1aec1e",
+      "relocations": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 35,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 83,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "labels": {
+        "21": "_ZN10node115_db12block_reader5table10BlockTable3key17hfbdc12307919db27E",
+        "35": "_ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h3a9ba0d14716761aE",
+        "83": "rocksdb_pinnableslice_value",
+        "107": "rocksdb_pinnableslice_destroy",
+        "126": "_rjem_sdallocx"
+      },
+      "bindings": [
+        {
+          "offset": 83,
+          "site": 40472494,
+          "slot": 105800112,
+          "callee": 97734736
+        },
+        {
+          "offset": 107,
+          "site": 40472562,
+          "slot": 105800120,
+          "callee": 97734672
+        }
+      ],
+      "comparison": null
+    },
+    {
+      "start": 40468480,
+      "end": 40469964,
+      "symbol": "_ZN18native_block_reads4scan17h0471be4d204ae27eE",
+      "instructions": 326,
+      "source_offset": 143,
+      "source_size": 1194,
+      "source_body_sha256": "1e1cc74ac2b3cd14e6aa76e44d27cfa98e653311765c23cf6d8c47e357fd997c",
+      "target_hex": "554157415641554154534881ecd80800004889d0488b52104c8b7818bd080000004c39fa771f4989f6488b48080fb63048894c24684885c90f94c1408874240f4084ce740b4531ff4531e4e93f04000048897c24600fb640208844240e48c74424280000000048c74424300800000048c7442438000000004c8dac24800000004c89ef4c89f6e8451000004c8da424980000004c89e74c89f64c89fae82f100000488d7c24404c89f6e872feffff49bf00000000000000804d8b7618ff15dee0e4034889c3498b7e404889c6ff15e6dae4034989c64c89bc24100100004c89bc242801000048899c24400100004885c00f84e80300004c89bc24d00000004c89bc24e800000048899c24000100004c89b42408010000807c240e0048895c245874414c8bbc24980000004c8ba424a0000000488b9424a80000004c89f74c89e6ff1562dae403c644240dff4d85ff740e4c89e74c89fe31d2ff154273e4034d89eceb3c4c8bbc24800000004c8bac2488000000488b9424900000004c89f74c89eeff1529dae403c644240d014d85ff740e4c89ef4c89fe31d2ff150173e403498b04244889442410498b4424084889442420498b44241048894424784c89f7ff15e39ee40384c00f846c020000488b44244848894424704c8b642450488b1dc59ee4034c89742418eb1c660f1f4400004c89f7ff15d7cee4034c89f7ffd384c00f84330200004c89f7ffd384c00f842602000048c7842410010000000000004c89f7488db42410010000ff15809ee4034885c00f8400020000488bac24100100004989ed4d29e50f82ec0100004989c74889c7488b7424704c89e2ff159777e40385c00f85d00100004d89e64989dc4889eb488b4424784829c3480f43e84c89ff488b7424204889eaff15c178e403489885c0480f45d84885db4c89e34d89f44c8b7424180f98c00f9fc128c13a4c240d0f84820100004c89f7ffd384c00f847501000048c7842410010000000000004c89f7488db42410010000ff15d79de4034885c00f844f010000488b9424100100004d85ed74294983fd080f851f0100004f8b3c27490fcfb9010000004883f9017419e9080100000f1f84000000000031c94883f9010f85f4000000488dbc24f80400004889c6e8940200004c8bac24f80400004983fd027542488b8424000500004883f8020f82c4000000488bb424080500000f84a3000000488bbc24100500004883f8034885f60f84a100000031d2ff151971e403e994000000bad8030000488dbc2420010000488db42400050000ff156171e4034c89bc24100100004c89ac24180100004c8b7c24384c3b7c2428750b488d7c2428ff15dadde403488b6c24304969ffe80300004801efbae8030000488db42410010000ff151871e40349ffc74c897c2438807c240f00488b742410741c4c3b7c24687215eb3b488b064889f7ff1066662e0f1f840000000000807c240e000f85c5fdffff4c89f7ff15accce403e9c0fdffff488b6c24304c8b7c2438488b7424104c8b6424284885f6740d488b7c242031d2ff154170e4034c89f7ff1540cce403488b7c2458ff1515d7e403488b7424404885f6740d488b7c244831d2ff151670e403488b7c24604969c7e80300004801e84889ac24b00000004889ac24b80000004c89a424c000000048898424c8000000488db424b00000004889fbe86737c8ff4889d84881c4d80800005b415c415d415e415f5dc3488d3ddb7cd903ff154573e4030f0b4889c3488dbc2410010000e8d3cc0100eb09ff15bb6fe4034889c348837c2410007412488b7c2420488b74241031d2ff157e6fe403488dbc24d0000000e8c13b0100eb244889c3eb3e4889c3eb564889c3eb6e4889c3488dbc2410010000e8d0f9d9ff4c89742418488b7424404885f6740d488b7c244831d2ff15346fe40348837c241800753a488bb424980000004885f67410488bbc24a000000031d2ff150f6fe403488bb424800000004885f67410488bbc248800000031d2ff15f26ee403488d7c2428e8b8f400004889dfe89084d503ff15fa6ee403ff15f46ee403",
+      "target_body_sha256": "ef4bd70caf1422fb2f31423bb721595dbf3e45258f986349057b98b84816bd29",
+      "relocations": [
+        {
+          "offset": 152,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 360,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 395,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 414,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 484,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 501,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 558,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 611,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 654,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 739,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 799,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 877,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 927,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 936,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 947,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 974,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 986,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 992,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1023,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1036,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1069,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1092,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1126,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1149,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1176,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1184,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1190,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "labels": {
+        "152": "_ZN10node115_db12block_reader5table10BlockTable3key17hfbdc12307919db27E",
+        "175": "_ZN10node115_db12block_reader5table10BlockTable3key17hfbdc12307919db27E",
+        "189": "_ZN10node115_db12block_reader5table10BlockTable10key_prefix17h4d52cf53fa6dbee4E",
+        "205": "rocksdb_readoptions_create",
+        "220": "rocksdb_create_iterator",
+        "341": "rocksdb_iter_seek_for_prev",
+        "360": "_rjem_sdallocx",
+        "395": "rocksdb_iter_seek",
+        "414": "_rjem_sdallocx",
+        "449": "rocksdb_iter_valid",
+        "484": "rocksdb_iter_valid",
+        "501": "rocksdb_iter_prev",
+        "558": "rocksdb_iter_key",
+        "611": "bcmp",
+        "654": "memcmp",
+        "739": "rocksdb_iter_value",
+        "799": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17ha2540d9ea0360350E",
+        "877": "rocksdb_iter_next",
+        "927": "_rjem_sdallocx",
+        "936": "rocksdb_iter_destroy",
+        "947": "rocksdb_readoptions_destroy",
+        "974": "_rjem_sdallocx",
+        "986": "anon.20",
+        "992": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+        "1023": "_rjem_sdallocx",
+        "1036": ".text._ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17hd28ed5c7d778eb7fE",
+        "1069": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
+        "1092": "_rjem_sdallocx",
+        "1126": "_rjem_sdallocx",
+        "1149": "_rjem_sdallocx",
+        "1176": "_rjem_sdallocx",
+        "1184": "_Unwind_Resume",
+        "1190": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      },
+      "bindings": [
+        {
+          "offset": 205,
+          "site": 40468668,
+          "slot": 105800096,
+          "callee": 97733776
+        },
+        {
+          "offset": 220,
+          "site": 40468684,
+          "slot": 105798584,
+          "callee": 97731872
+        },
+        {
+          "offset": 341,
+          "site": 40468800,
+          "slot": 105798568,
+          "callee": 97732752
+        },
+        {
+          "offset": 395,
+          "site": 40468865,
+          "slot": 105798576,
+          "callee": 97732672
+        },
+        {
+          "offset": 449,
+          "site": 40468927,
+          "slot": 105783464,
+          "callee": 97732624
+        },
+        {
+          "offset": 501,
+          "site": 40468979,
+          "slot": 105795792,
+          "callee": 97732848
+        },
+        {
+          "offset": 558,
+          "site": 40469034,
+          "slot": 105783472,
+          "callee": 97732864
+        },
+        {
+          "offset": 739,
+          "site": 40469211,
+          "slot": 105783480,
+          "callee": 97732896
+        },
+        {
+          "offset": 877,
+          "site": 40469550,
+          "slot": 105795808,
+          "callee": 97732832
+        },
+        {
+          "offset": 936,
+          "site": 40469602,
+          "slot": 105795752,
+          "callee": 97732576
+        },
+        {
+          "offset": 947,
+          "site": 40469613,
+          "slot": 105798536,
+          "callee": 97733920
+        }
+      ],
+      "comparison": null
+    },
+    {
+      "start": 44095504,
+      "end": 44096080,
+      "symbol": "_ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h3a9ba0d14716761aE",
+      "instructions": 143,
+      "source_offset": 1337,
+      "source_size": 498,
+      "source_body_sha256": "e86291cdcfbe62da78560231072ad740218873139c9e87980ed5bf48a1e89428",
+      "target_hex": "554157415641554154534883ec784889f348897c241049bf0000000000000080488b2a4c8b6a084c8b7210ff155f89ad034989c448894424704c897c24404c897c24584885c00f849100000048896c2408488b7b3048c7442420000000004c8d4424204c89e64c89ea4c89f1ff15de96ad03488b6c24204885ed0f84af0000004889efff15ff1dad03488d7c24284889ee4889c2ff15961dad034c896c24184c8b6c24284c8b742430488b5c243848b800000000000000804939c54c8b7c24100f85e30000004885db797e31ff4c8b6c24184889deff15ad1bad030f0bbf98000000ff15881bad034885c00f84040100004989c6488d35174dbffdba980000004889c7ff15ef1bad034c8b7c241049c707980000004d89770849c74710980000004885ed0f85a2000000e9ab0000004885c074464c8b7c241049894710b801000000488b6c2408eb3d74534889df4989ddff15191bad034885c00f84a90000004889c34889c74c89f64c89eaff15861bad034989de4c89ebeb2f31c0488b6c24084c8b7c24104989470848b800000000000000804989074885ed7530eb3c41be010000004531ed31db4889efff151647ad034d892f4d89770849895f10488b6c24084c8b6c24184885ed740e4c89ef4889ee31d2ff15b61aad034c89e7ff159581ad034c89f84883c4785b415c415d415e415f5dc348896c2408bf01000000bb98000000e9c9feffffbf010000004c89ebe9b7feffff4989c6488b7424084885f6740b4c89ef31d2ff15621aad03488d7c2440e83802feff4c89f7e800309e03",
+      "target_body_sha256": "12fdef3617546eb4b9efd7652f227fdc1a56113c1a8e7c8eebd00c666f32b1a3",
+      "relocations": [
+        {
+          "offset": 35,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 117,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 173,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 425,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 486,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 494,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "labels": {
+        "35": "rocksdb_readoptions_create",
+        "94": "rocksdb_get_pinned",
+        "117": "strlen",
+        "134": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+        "173": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+        "191": "_rjem_malloc",
+        "210": "anon.21",
+        "224": "memcpy",
+        "300": "_rjem_malloc",
+        "327": "memcpy",
+        "380": "free",
+        "416": "_rjem_sdallocx",
+        "425": "rocksdb_readoptions_destroy",
+        "476": "_rjem_sdallocx",
+        "486": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
+        "494": "_Unwind_Resume"
+      },
+      "bindings": [
+        {
+          "offset": 35,
+          "site": 44095547,
+          "slot": 105800096,
+          "callee": 97733776
+        },
+        {
+          "offset": 94,
+          "site": 44095612,
+          "slot": 105803616,
+          "callee": 97734208
+        },
+        {
+          "offset": 425,
+          "site": 44095981,
+          "slot": 105798536,
+          "callee": 97733920
+        }
+      ],
+      "comparison": null
+    },
+    {
+      "start": 43965568,
+      "end": 43965661,
+      "symbol": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
+      "instructions": 30,
+      "source_offset": 1835,
+      "source_size": 93,
+      "source_body_sha256": "89dadd606f29bb389eab1549083dad810a376e6d5d79b44463183b5759e3aa90",
+      "target_hex": "415653504889fb49be0000000000000080488b7f30ff15ed7eaf03488b334889f048f7d8700e730c488b7b0831d2ff15ec17af03488b73184c39f674184885f67413488b7b2031d24883c4085b415eff25cb17af034883c4085b415ec3",
+      "target_body_sha256": "0355f62e8ee46886937a2a848be3909e632726b0066136e06b796828ca60d15e",
+      "relocations": [
+        {
+          "offset": 23,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "labels": {
+        "23": "rocksdb_readoptions_destroy",
+        "48": "_rjem_sdallocx",
+        "81": "_rjem_sdallocx"
+      },
+      "bindings": [
+        {
+          "offset": 23,
+          "slot": 105798536,
+          "callee": 97733920
+        },
+        {
+          "offset": 48,
+          "slot": 105772192,
+          "callee": 104193584
+        },
+        {
+          "offset": 81,
+          "slot": 105772192,
+          "callee": 104193584
+        }
+      ],
+      "comparison": {
+        "bytes": 93,
+        "raw_equal_bytes": 81,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          48,
+          49,
+          50,
+          51,
+          81,
+          82,
+          83,
+          84
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 40550640,
+      "end": 40550743,
+      "symbol": "_ZN4core3ptr171drop_in_place$LT$rocksdb..db_iterator..DBRawIteratorWithThreadMode$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$$GT$17hd28ed5c7d778eb7fE",
+      "instructions": 32,
+      "source_offset": 1928,
+      "source_size": 103,
+      "source_body_sha256": "f38cefd333d6e1bb87e9510b1ad8be3735d7681f2de247fc510e259001c1951a",
+      "target_hex": "415653504889fb49be0000000000000080488b7f38ff159d8fe303488b7b30ff15739ae303488b334889f048f7d8700e730c488b7b0831d2ff157233e303488b73184c39f674184885f67413488b7b2031d24883c4085b415eff255133e3034883c4085b415ec3",
+      "target_body_sha256": "4cd5fe7178c1d2702fb88edfdeb0344df667cb487084189d29ef619e65aa8ba2",
+      "relocations": [
+        {
+          "offset": 23,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 33,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 91,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "labels": {
+        "23": "rocksdb_iter_destroy",
+        "33": "rocksdb_readoptions_destroy",
+        "58": "_rjem_sdallocx",
+        "91": "_rjem_sdallocx"
+      },
+      "bindings": [
+        {
+          "offset": 23,
+          "slot": 105795752,
+          "callee": 97732576
+        },
+        {
+          "offset": 33,
+          "slot": 105798536,
+          "callee": 97733920
+        },
+        {
+          "offset": 58,
+          "slot": 105772192,
+          "callee": 104193584
+        },
+        {
+          "offset": 91,
+          "slot": 105772192,
+          "callee": 104193584
+        }
+      ],
+      "comparison": {
+        "bytes": 103,
+        "raw_equal_bytes": 87,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 87,
+        "equal_non_relocation_bytes": 87,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          33,
+          34,
+          35,
+          36,
+          58,
+          59,
+          60,
+          61,
+          91,
+          92,
+          93,
+          94
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "start": 37977888,
+      "end": 37977981,
+      "symbol": "_ZN4core3ptr53drop_in_place$LT$rocksdb..db_options..ReadOptions$GT$17h04339f767edd8833E",
+      "instructions": 30,
+      "source_offset": 2031,
+      "source_size": 93,
+      "source_body_sha256": "89dadd606f29bb389eab1549083dad810a376e6d5d79b44463183b5759e3aa90",
+      "target_hex": "415653504889fb49be0000000000000080488b7f30ff154ddc0a04488b334889f048f7d8700e730c488b7b0831d2ff154c750a04488b73184c39f674184885f67413488b7b2031d24883c4085b415eff252b750a044883c4085b415ec3",
+      "target_body_sha256": "b97aaa5665232bc88f4d9de3f2974624b5705c8919f5af9f2af100f9ecb7f3ea",
+      "relocations": [
+        {
+          "offset": 23,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "labels": {
+        "23": "rocksdb_readoptions_destroy",
+        "48": "_rjem_sdallocx",
+        "81": "_rjem_sdallocx"
+      },
+      "bindings": [
+        {
+          "offset": 23,
+          "slot": 105798536,
+          "callee": 97733920
+        },
+        {
+          "offset": 48,
+          "slot": 105772192,
+          "callee": 104193584
+        },
+        {
+          "offset": 81,
+          "slot": 105772192,
+          "callee": 104193584
+        }
+      ],
+      "comparison": {
+        "bytes": 93,
+        "raw_equal_bytes": 81,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 81,
+        "equal_non_relocation_bytes": 81,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25,
+          26,
+          48,
+          49,
+          50,
+          51,
+          81,
+          82,
+          83,
+          84
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

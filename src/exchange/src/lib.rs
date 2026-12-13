@@ -5,12 +5,39 @@
 
 #![forbid(unsafe_code)]
 
+pub mod annotation;
+pub mod aqav2;
+pub mod begin_block;
 pub mod bole_liquidation;
+pub mod bole_position;
 pub mod bole_reserve;
+pub mod builder_fees;
+pub mod clock;
+pub mod end_block;
+pub mod funding_settlement;
+pub mod global_actions;
+pub mod global_vote;
+pub mod halt;
+pub mod margin_acceptance;
 pub mod orchestrator;
+pub mod outcome;
+pub mod outcome_orders;
+pub mod perp_caps;
+pub mod perp_match_entry;
+pub mod perp_order_ids;
+pub mod perp_pretrade;
+pub mod perp_rest_risk;
+pub mod placement;
+pub mod placement_accounts;
+pub mod placement_gate;
+pub mod priority;
+pub mod priority_debit;
+pub mod resting_priority;
 pub mod spot_deploy;
+pub mod spot_orders;
 pub mod stake_requirement;
 pub mod token_scaling;
+pub mod trading;
 
 pub use action_dispatch;
 pub use action_wire;

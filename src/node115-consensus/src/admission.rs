@@ -7,12 +7,17 @@
 //! - `0x2786870`: signed block wrapper
 //! - `0x2786a20`: timeout message wrapper
 
+use crate::block_rules::{
+    BlockJustification, BlockProposerProvider, BlockRuleError, ConsensusBlock, verify_block_rules,
+};
+use crate::certificate_caller::{Block, Parent, serialize_variant_zero};
 use crate::nested_certificate::{
     Certificate, Context, Output as DecisionOutput, StakeSetProvider, TAG_CONTINUE, Verdict,
     decide_nested,
     sigmap::{Address, Signature},
     signer::SignaturePrimitives,
 };
+use crate::tc_verify::{TcSignatureEntry, VerifiableTimeoutCertificate};
 
 /// Niche tag word `0x8000000000000001` read at block `+0x18` and `+0xa8` in `0x57e8970` / `0x2786870`.
 pub const BLOCK_CERT_ABSENT_TAG: u64 = 0x8000_0000_0000_0001;
@@ -24,7 +29,8 @@ pub const DIGEST_VARIANT_TIMEOUT: u64 = 2;
 /// Primitives for message-level digest/recovery (variants 0 = block, 2 = timeout),
 /// extending [`SignaturePrimitives`] (variant 1 = nested QC vote frame).
 pub trait AdmissionPrimitives: SignaturePrimitives {
-    /// Computes the 32-byte digest for message `variant` (`0` = block, `2` = timeout).
+    /// Hash the domain, one variant byte (0 = block, 2 = timeout), then
+    /// the encoded body. The body excludes the variant byte.
     fn digest_payload(&self, variant: u64, payload: &[u8]) -> [u8; 32];
 }
 
@@ -57,6 +63,8 @@ pub struct SignedBlockInput<B> {
     pub envelope: BlockEnvelope,
     pub proposer: Address,
     pub signature: Signature,
+    /// Encoded block body without its tag. Prefer `verify_signed_block` for
+    /// typed input where all fields come from the same block.
     pub payload_digest_message: Vec<u8>,
     pub block: B,
 }
@@ -97,37 +105,124 @@ where
     R: BlockRules<B>,
 {
     let round = select_block_certificate_round(&input.envelope);
-    let stake_set = stakes
-        .stake_set(ctx, round)
-        .ok_or(BlockAdmissionError::MissingStakeSet { round })?;
-
-    // Membership check precedes digest & recovery (`0x57e8bd0`).
-    if !stake_set.stakes.contains(&input.proposer) {
-        return Err(BlockAdmissionError::InvalidSigner);
-    }
-    let digest = primitives.digest_payload(DIGEST_VARIANT_BLOCK, &input.payload_digest_message);
-    if primitives.recover(&input.signature, &digest).as_ref() != Some(&input.proposer) {
-        return Err(BlockAdmissionError::InvalidSigner);
-    }
-
+    check_block_signer(
+        round,
+        input.proposer,
+        &input.signature,
+        ctx,
+        stakes,
+        primitives,
+        || primitives.digest_payload(DIGEST_VARIANT_BLOCK, &input.payload_digest_message),
+    )?;
     rules
         .validate_block(&input.block)
         .map_err(BlockAdmissionError::BlockRulesRejected)?;
     Ok(input.block)
 }
 
-/// 0x38-byte timeout digest payload constructed by `0x2786a20` (rule 8):
-/// `words [+0x68, +0x70, +0x78, +0x30]` followed by 20-byte signer address.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub struct TimeoutDigestPayload {
-    pub hardfork_version: u64,
-    pub hardfork_round: u64,
-    pub timeout_round: u64,
-    pub high_qc_round: u64,
-    pub signer: Address,
+fn check_block_signer<S, P, E>(
+    round: u64,
+    proposer: Address,
+    signature: &Signature,
+    ctx: &Context,
+    stakes: &S,
+    primitives: &P,
+    digest: impl FnOnce() -> [u8; 32],
+) -> Result<(), BlockAdmissionError<E>>
+where
+    S: StakeSetProvider,
+    P: AdmissionPrimitives,
+{
+    let set = stakes
+        .stake_set(ctx, round)
+        .ok_or(BlockAdmissionError::MissingStakeSet { round })?;
+    if !set.stakes.contains(&proposer) || primitives.recover(signature, &digest()) != Some(proposer)
+    {
+        return Err(BlockAdmissionError::InvalidSigner);
+    }
+    Ok(())
 }
 
+/// Typed front end for 0x2786870. Use the same block for the stake lookup,
+/// variant-0 digest (including timestamp and full parent), and block rules.
+/// TC rows are in native map order as required by `serialize_variant_zero`.
+pub fn verify_signed_block<S, P, L>(
+    block: &Block,
+    signature: &Signature,
+    ctx: &Context,
+    stakes: &S,
+    primitives: &P,
+    proposers: &L,
+) -> Result<(), BlockAdmissionError<BlockRuleError<L::Error>>>
+where
+    S: StakeSetProvider,
+    P: AdmissionPrimitives,
+    L: BlockProposerProvider,
+{
+    let parent = match &block.parent {
+        Parent::Simple(qc) => qc,
+        Parent::Composite {
+            primary, optional, ..
+        } => optional.as_ref().unwrap_or(primary),
+    };
+    check_block_signer(
+        parent.f40,
+        block.address,
+        signature,
+        ctx,
+        stakes,
+        primitives,
+        || {
+            let message = serialize_variant_zero(block);
+            primitives.digest_payload(DIGEST_VARIANT_BLOCK, &message[1..])
+        },
+    )?;
+
+    let justification = match &block.parent {
+        Parent::Simple(qc) => BlockJustification::Qc(qc.clone()),
+        Parent::Composite {
+            primary,
+            round,
+            timeout_rows,
+            optional,
+        } => BlockJustification::Tc {
+            tc: VerifiableTimeoutCertificate {
+                high_qc: primary.clone(),
+                round: *round,
+                signatures: timeout_rows
+                    .iter()
+                    .map(|row| TcSignatureEntry {
+                        signer: row.key,
+                        high_qc_round: row.value,
+                        signature: row.signature,
+                    })
+                    .collect(),
+            },
+            extra_qc: optional.clone(),
+        },
+    };
+    let view = ConsensusBlock {
+        proposer: block.address,
+        tx_hashes: block.hashes.clone(),
+        justification,
+    };
+    verify_block_rules(&view, ctx, proposers, stakes, primitives)
+        .map_err(BlockAdmissionError::BlockRulesRejected)
+}
+
+/// The four words and signer copied into the variant-2 box at 0x2786aac.
+pub type TimeoutDigestPayload = crate::TimeoutSigningPayload;
+
 impl TimeoutDigestPayload {
+    pub(crate) fn admission_digest<P: AdmissionPrimitives>(&self, primitives: &P) -> [u8; 32] {
+        let bytes = self
+            .encode_signing_bytes()
+            .expect("timeout encoding allocation failed");
+        primitives.digest_payload(DIGEST_VARIANT_TIMEOUT, &bytes[1..])
+    }
+
+    /// The initialized 52 bytes of the native 0x38-byte box, excluding
+    /// trailing padding. The signing encoder reorders and compacts them.
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut out = Vec::with_capacity(4 * 8 + 20);
         out.extend_from_slice(&self.hardfork_version.to_le_bytes());
@@ -142,8 +237,6 @@ impl TimeoutDigestPayload {
 /// Input to `admit_signed_timeout` (`0x2786a20`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SignedTimeoutInput {
-    /// Round at `+0x40` used for stake-set lookup.
-    pub stake_lookup_round: u64,
     /// Hardfork pair (`+0x68`, `+0x70`) compared against `ctx.pair`.
     pub hardfork_pair: [u64; 2],
     /// Timeout round (`+0x78`); must strictly exceed `high_qc.f30` (`+0x30`).
@@ -175,7 +268,7 @@ pub enum TimeoutAdmissionError {
 }
 
 /// Reconstructs `0x2786a20` (`admit_signed_timeout`):
-/// 1. Queries stake set for `stake_lookup_round` (`+0x40`).
+/// 1. Queries stake set for `high_qc.f40` (`+0x40`).
 /// 2. Builds timeout digest payload (variant 2) and verifies signer via `0x57e8bd0`.
 /// 3. Checks `hardfork_pair == ctx.pair` (else tag `0`).
 /// 4. Checks `high_qc.f30 < timeout_round` (else tag `0x0a`).
@@ -190,11 +283,12 @@ where
     S: StakeSetProvider,
     P: AdmissionPrimitives,
 {
-    let stake_set = stakes
-        .stake_set(ctx, input.stake_lookup_round)
-        .ok_or(TimeoutAdmissionError::MissingStakeSet {
-            round: input.stake_lookup_round,
-        })?;
+    let stake_set =
+        stakes
+            .stake_set(ctx, input.high_qc.f40)
+            .ok_or(TimeoutAdmissionError::MissingStakeSet {
+                round: input.high_qc.f40,
+            })?;
 
     if !stake_set.stakes.contains(&input.signer) {
         return Err(TimeoutAdmissionError::InvalidSigner);
@@ -207,7 +301,7 @@ where
         high_qc_round: input.high_qc.f30,
         signer: input.signer,
     };
-    let digest = primitives.digest_payload(DIGEST_VARIANT_TIMEOUT, &digest_payload.to_bytes());
+    let digest = digest_payload.admission_digest(primitives);
     if primitives.recover(&input.signature, &digest).as_ref() != Some(&input.signer) {
         return Err(TimeoutAdmissionError::InvalidSigner);
     }
@@ -437,7 +531,6 @@ mod tests {
 
         let ok = admit_signed_timeout(
             SignedTimeoutInput {
-                stake_lookup_round: 10,
                 hardfork_pair: [1, 10],
                 timeout_round: 11,
                 signer,
@@ -455,7 +548,6 @@ mod tests {
         // Equal timeout_round == high_qc.f30 fails with RoundOrderInvalid (tag 0x0a).
         let eq_round = admit_signed_timeout(
             SignedTimeoutInput {
-                stake_lookup_round: 10,
                 hardfork_pair: [1, 10],
                 timeout_round: 10,
                 signer,
@@ -479,7 +571,6 @@ mod tests {
         // Hardfork mismatch fails with HardforkMismatch (tag 0).
         let bad_hf = admit_signed_timeout(
             SignedTimeoutInput {
-                stake_lookup_round: 10,
                 hardfork_pair: [2, 10],
                 timeout_round: 11,
                 signer,

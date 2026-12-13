@@ -1,0 +1,24 @@
+--- a/main.rs
++++ b/main.rs
+@@ -601,13 +601,19 @@
+     admit!(ex, user, AuxSet::new());
+     if act.mode != 0 {
+         match boundary::finalize(&mut ex.links, &[user.0, act.peer.0]) {
+-            Ok(()) => ActionResultWrap::OkUnit,
++            Ok(()) => {
++                std::hint::cold_path();
++                ActionResultWrap::OkUnit
++            }
+             Err(e) => ActionResultWrap::Err(e),
+         }
+     } else {
+         match request(ex, &[act.peer.0, user.0]) {
+             Ok(()) => ActionResultWrap::OkUnit,
+-            Err(e) => ActionResultWrap::Err(e),
++            Err(e) => {
++                std::hint::cold_path();
++                ActionResultWrap::Err(e)
++            }
+         }
+     }
+ }

@@ -1,0 +1,79 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build snapshot35j.log
+   Compiling node115-rocksdb-checkpoint v0.1.0 (./src/node115-db/rocksdb-checkpoint)
+   Compiling current-evm-snapshot v0.1.0 (./research/work-items/RE-009-node115-current-evm-snapshot)
+    Finished `release` profile [optimized] target(s) in 1m 11s
+Three payload checksums and counter controls passed. Height 115 created with marker and matching sidecar.
+Completed height kept the old shard and refreshed JSON. Explicit destination replaced the shard and kept the marker.
+
+thread 'main' (PID) panicked at probe.rs:51:5:
+assertion `left == right` failed
+  left: Rpc
+ right: EvmState
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Sidecar and marker failures remained independent. Offline live-home guard and wrong-shard control passed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38c2e00 1073 1073 (974, 'raw equal, all byte changes rejected')
+0x38c2580 271 271 (236, 'raw equal, all byte changes rejected')
+0x160b3a0 2350 2350 (2143, 'raw equal, all byte changes rejected')
+0x422f030 280 740 excluded
+Offline build RE-009-node115-current-evm-snapshot-35k.log
+   Compiling node115-rocksdb-checkpoint v0.1.0 (./src/node115-db/rocksdb-checkpoint)
+   Compiling current-evm-snapshot v0.1.0 (./research/work-items/RE-009-node115-current-evm-snapshot)
+    Finished `release` profile [optimized] target(s) in 54.73s
+Three payload checksums and counter controls passed. Height 115 created with marker and matching sidecar.
+Completed height kept the old shard and refreshed JSON. Explicit destination replaced the shard and kept the marker.
+
+thread 'main' (PID) panicked at probe.rs:51:5:
+assertion `left == right` failed
+  left: Rpc
+ right: EvmState
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Sidecar and marker failures remained independent. Offline live-home guard and wrong-shard control passed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38c2e00 1073 1073 (974, 'raw equal, all byte changes rejected')
+0x38c2580 271 271 (236, 'raw equal, all byte changes rejected')
+0x160b3a0 2350 2350 (2143, 'raw equal, all byte changes rejected')
+0x422f030 280 740 excluded
+Checkpoint creation regression
+0x1696e00 608 608 536 True
+31 complete FDE decodes verified
+Shared save implementation, build j
+    Finished `release` profile [optimized] target(s) in 0.93s
+Three payload checksums and counter controls passed. Height 115 created with marker and matching sidecar.
+Completed height kept the old shard and refreshed JSON. Explicit destination replaced the shard and kept the marker.
+
+thread 'main' (PID) panicked at probe.rs:49:5:
+assertion `left == right` failed
+  left: Rpc
+ right: EvmState
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Sidecar and marker failures remained independent. Offline live-home guard and wrong-shard control passed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38c2e00 1073 1073 (974, 'raw equal, all byte changes rejected')
+0x38c2580 271 271 (236, 'raw equal, all byte changes rejected')
+0x160b3a0 2350 2350 (2143, 'raw equal, all byte changes rejected')
+0x422f030 280 740 excluded
+Shared save implementation, build k
+   Compiling current-evm-snapshot v0.1.0 (./research/work-items/RE-009-node115-current-evm-snapshot)
+    Finished `release` profile [optimized] target(s) in 7.24s
+Three payload checksums and counter controls passed. Height 115 created with marker and matching sidecar.
+Completed height kept the old shard and refreshed JSON. Explicit destination replaced the shard and kept the marker.
+
+thread 'main' (PID) panicked at probe.rs:49:5:
+assertion `left == right` failed
+  left: Rpc
+ right: EvmState
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Sidecar and marker failures remained independent. Offline live-home guard and wrong-shard control passed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38c2e00 1073 1073 (974, 'raw equal, all byte changes rejected')
+0x38c2580 271 271 (236, 'raw equal, all byte changes rejected')
+0x160b3a0 2350 2350 (2143, 'raw equal, all byte changes rejected')
+0x422f030 280 740 excluded

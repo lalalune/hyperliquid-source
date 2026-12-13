@@ -1,0 +1,64 @@
+Rebuild a
+0x15027d0 whole-second file timestamp 233/273 raw
+0x14cc980 anyhow From io::Error 80/100 raw
+0x14cc830 anyhow From SystemTimeError 41/49 raw
+0x14cc9f0 anyhow From TryFromIntError 23/31 raw
+0x14cc070 anyhow construct io::Error 122/146 raw
+0x14cc640 anyhow construct SystemTimeError 147/170 raw
+0x14cc110 anyhow construct TryFromIntError 129/152 raw
+0x14c5540 io::Error wrapper cleanup 51/70 raw
+0x14cb640 anyhow io::Error object_ref 8/12 raw
+0x14cb900 anyhow io::Error object_boxed 7/11 raw
+0x14cbc30 anyhow io::Error object_downcast 29/33 raw
+0x14cbce0 anyhow io::Error object_drop_front 57/72 raw
+0x14cb5b0 anyhow SystemTimeError object_ref 8/12 raw
+0x14cb940 anyhow SystemTimeError object_boxed 7/11 raw
+0x14cbb70 anyhow SystemTimeError object_downcast 29/33 raw
+0x14cb740 anyhow TryFromIntError object_drop 57/72 raw
+0x14cb610 anyhow TryFromIntError object_ref 8/12 raw
+0x14cb920 anyhow TryFromIntError object_boxed 7/11 raw
+0x14cbae0 anyhow TryFromIntError object_downcast 29/33 raw
+0x14cbd30 anyhow TryFromIntError object_drop_front 57/72 raw
+Checked 11 context changes, 22 opcodes, 71 redirects.
+Rebuild b
+0x15027d0 whole-second file timestamp 233/273 raw
+0x14cc980 anyhow From io::Error 80/100 raw
+0x14cc830 anyhow From SystemTimeError 41/49 raw
+0x14cc9f0 anyhow From TryFromIntError 23/31 raw
+0x14cc070 anyhow construct io::Error 122/146 raw
+0x14cc640 anyhow construct SystemTimeError 147/170 raw
+0x14cc110 anyhow construct TryFromIntError 129/152 raw
+0x14c5540 io::Error wrapper cleanup 51/70 raw
+0x14cb640 anyhow io::Error object_ref 8/12 raw
+0x14cb900 anyhow io::Error object_boxed 7/11 raw
+0x14cbc30 anyhow io::Error object_downcast 29/33 raw
+0x14cbce0 anyhow io::Error object_drop_front 57/72 raw
+0x14cb5b0 anyhow SystemTimeError object_ref 8/12 raw
+0x14cb940 anyhow SystemTimeError object_boxed 7/11 raw
+0x14cbb70 anyhow SystemTimeError object_downcast 29/33 raw
+0x14cb740 anyhow TryFromIntError object_drop 57/72 raw
+0x14cb610 anyhow TryFromIntError object_ref 8/12 raw
+0x14cb920 anyhow TryFromIntError object_boxed 7/11 raw
+0x14cbae0 anyhow TryFromIntError object_downcast 29/33 raw
+0x14cbd30 anyhow TryFromIntError object_drop_front 57/72 raw
+Checked 11 context changes, 22 opcodes, 71 redirects.
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test metadata_boundaries_preserve_errors_and_discard_subseconds ... ok
+test only_strictly_newer_representable_whole_seconds_advance ... ok
+test polling_retries_a_failed_version_and_keeps_a_usable_value ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -10,7 +10,7 @@ accessor `0x1560a40`'s call sites, all of which discard the value.
 Neither packet established what the initializer computes: **which
 process argument it picks to build the string, in which order, what
 the `/cham/` search actually hits, and which of `debug` / `release`
-/ `run-client` can survive the lowercase transform as the stored
+/ `run-client` can survive the trimming operation as the stored
 value** — and whether the artifact names the static or its getter.
 
 This packet answers that question from the node-115 binary alone.
@@ -82,7 +82,7 @@ The accumulator starts as the empty `String` (capacity 0, pointer
 3. **Plain arguments** (no `/cham/`) contribute themselves whole;
    the `-` cut does not apply to them.
 
-Each piece is lowercased by the transform `0x150caf0` (call pin
+Each piece is trimmed by the transform `0x150caf0` (call pin
 `0x1568e9c`) and merged into the accumulator through the
 packed-format `format` behind slot `0x64df6e8` (`0x141e3a0`; call
 pin `0x1568ef2`). The format machinery is this toolchain's packed
@@ -95,47 +95,35 @@ encoding to **`{0} {1}`**, with argument 0 the accumulator (via the
 String `Display` shim `0x155c6e0`, setup pin `0x1568eb9`) and
 argument 1 the piece (via the `&str` shim `0x15ebba0`, setup pin
 `0x1568ed2`). The merge is therefore
-`acc = format!("{} {}", acc, lowercased_piece)` — one literal
+`acc = format!("{} {}", acc, trimmed_piece)` — one literal
 space per contribution, including the first.
 
-After the last argument, the accumulator is lowercased once more
+After the last argument, the accumulator is trimmed once more
 by the same transform (pin `0x15695bb`) and stored as the cached
 value with equal capacity and length (store pins
 `0x1569609`–`0x1569615`).
 
-## Observed: which candidates are reachable
+## Corrected transform and reachability
 
-`records.json` carries a simulation of exactly these semantics
-over synthetic argument vectors, each entry re-derived by the
-tool. The decisive ones:
+The [Foundation replay](../RE-001-node115-foundation-build-mode/README.md)
+identifies both calls as Rust whitespace trimming. The original simulation
+used lowercasing and retained a leading space. This contradicted the complete
+663-byte helper and its Unicode table, blocking validation of the cached value.
+Only the interpretation, dependent vectors and data checks changed. The
+recorded disassembly, locations and FDE hashes are unchanged.
 
 | argv | stored value |
 | --- | --- |
-| `['/opt/hl/cham/release']` | `' release'` |
-| `['/opt/hl/cham/debug']` | `' debug'` |
-| `['/opt/hl/cham/run-client']` | `' run'` |
-| `['/opt/hl/cham/run-client', '--chain', 'Mainnet']` | `' run mainnet'` |
-| `['--chain', 'Mainnet']` | `' mainnet'` |
-| `['/srv/cham/release/bin/hl-node']` | `' hl'` |
-| `['rel-ease']` | `' rel-ease'` |
-| `['/a/cham/x-y-z']` | `' x-y'` |
-| `['/a/cham/-x']` | `' '` |
-| `['--version']` | `''` |
-| `['/cham/']`, `['/a/b/cham/']` | panic at `build_mode.rs:28:13` |
+| `['/opt/hl/cham/release']` | `'release'` |
+| `['/opt/hl/cham/debug']` | `'debug'` |
+| `['/opt/hl/cham/run-client', '--chain', 'Mainnet']` | `'run Mainnet'` |
+| `['run-client']` | `'run-client'` |
+| `['/a/cham/RELEASE']` | `'RELEASE'` |
+| `['A', '', 'B']` | `'A  B'` |
+| `['/cham/']` | assertion at build_mode.rs:28:13 |
 
-Two consequences are pinned by construction, not by sampling:
-
-- **The stored value is never exactly `debug`, `release` or
-  `run-client`.** Every contribution prepends a space (the format
-  is `{0} {1}` over an initially empty accumulator), and *every*
-  non-flag argument contributes — the value is the space-joined,
-  lowercased pieces of the whole argv, so even a single matching
-  deployment path yields `' release'`, not `'release'`.
-- **`run-client` is unreachable even as a piece.** Through the
-  `/cham/` path its component is cut at the last `-`, leaving
-  `run`; as a bare argument it would survive whole, but then it
-  is one piece among the joined pieces, never the whole value.
-  Only `debug` and `release` can appear as whole pieces.
+All three labels are reachable as complete strings. This says nothing about
+the command line of any particular deployment.
 
 The literal census agrees: a whole-`.text` scan for RIP-relative
 references finds **zero** references to `/cham/` itself (the
@@ -167,12 +155,9 @@ none.
 
 ## Boundary
 
-- The simulation is exact for the ASCII vectors in
-  `records.json`. The transform is the full Unicode lowercase
-  mapping (the table-driven body PR #2999 pinned), so non-ASCII
-  pieces follow Unicode rules the vectors do not enumerate;
-  context-sensitive mappings (e.g. final sigma) are the standard
-  library's, applied per piece and once to the whole.
+- The simulation uses the 25 Unicode White_Space characters identified by
+  the Rust helper and table. It preserves case, interior separators and
+  U+001C through U+001F.
 - The semantics assume the `args()` conversion succeeds. A
   non-UTF-8 argument makes `next()` panic at the std site above
   before any selection happens; the initializer stores nothing in

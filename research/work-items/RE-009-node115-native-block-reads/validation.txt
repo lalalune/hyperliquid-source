@@ -1,0 +1,29 @@
+Native archives reused in both offline runs
+932ae219fa902027d7e62c676642801e8b44d7eabffd4803b0074de04a1fc477  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  work/target/pr-merger-1-w2-rdb/release/build/librocksdb-sys-7dc886542c922cc9/out/libsnappy.a
+bash research/work-items/RE-009-node115-native-block-reads/check.sh with the shared offline Cargo target
+    Finished `release` profile [optimized] target(s) in 0.06s
+12 native points and 1728 scans agreed with the ordered fixture
+malformed suffixes and values, inclusive endpoints, pin lifetime and overwrite passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x2698f40 143 394 None
+0x2698000 1194 1484 None
+0x2a0d810 498 576 None
+0x29edc80 93 93 81
+0x26ac0f0 103 103 87
+0x2437f20 93 93 81
+33 rejected operand mutations and three rejected entry changes
+Second Cargo target k, synthetic tree under /dev/shm
+   Compiling node115-rocksdb-checkpoint v0.1.0 (./src/node115-db/rocksdb-checkpoint)
+   Compiling native-block-reads v0.1.0 (./research/work-items/RE-009-node115-native-block-reads)
+    Finished `release` profile [optimized] target(s) in 6.78s
+12 native points and 1728 scans agreed with the ordered fixture
+malformed suffixes and values, inclusive endpoints, pin lifetime and overwrite passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x2698f40 143 394 None
+0x2698000 1194 1484 None
+0x2a0d810 498 576 None
+0x29edc80 93 93 81
+0x26ac0f0 103 103 87
+0x2437f20 93 93 81
+33 rejected operand mutations and three rejected entry changes

@@ -1,0 +1,28 @@
+[package]
+name = "route-writer"
+edition = "2024"
+license = "MIT"
+version = "0.1.0"
+publish = false
+
+[[bin]]
+name = "route-writer"
+path = "probe.rs"
+
+[dependencies]
+evm-hub-release = { path = "../RE-009-node115-evm-hub-release" }
+node115-db = { path = "../../../src/node115-db" }
+node115-rocksdb-checkpoint = { path = "../../../src/node115-db/rocksdb-checkpoint" }
+node115-base = { path = "../../../src/node115-base" }
+chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[[bin]]
+name = "release-buffer"
+path = "buffer.rs"

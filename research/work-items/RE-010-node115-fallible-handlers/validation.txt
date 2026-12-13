@@ -1,0 +1,63 @@
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+Capstone 5.0.7
+python3 research/work-items/RE-010-node115-fallible-handlers/verify.py --deps work/re010-identity/htarget/release/deps
+order                         0x2c168e0 -> 0x2e41890  raw 1426/1481, non-relocation 1421/1421
+twap_order                    0x2c1f370 -> 0x29414e0  raw 1377/1433, non-relocation 1373/1373
+update_isolated_margin        0x2c13e70 -> 0x25c0200  raw 1313/1369, non-relocation 1309/1309
+top_up_strict_isolated_margin 0x2c09400 -> 0x285e890  raw 1343/1401, non-relocation 1341/1341
+update_user_leverage          0x2c11af0 -> 0x25bfd90  raw 1313/1369, non-relocation 1309/1309
+multi_sig                     0x2c12690 -> 0x2bdbaa0  raw 1341/1401, non-relocation 1337/1337
+cdeposit                      0x2c17820 -> 0x2c6bbf0  raw 1378/1433, non-relocation 1373/1373
+hip3_deploy                   0x2c1c680 -> 0x29467e0  raw 1297/1353, non-relocation 1293/1293
+send_to_evm_with_data         0x2c04350 -> 0x2399250  raw 1295/1353, non-relocation 1293/1293
+trailing_stop_order           0x2c0bfa0 -> 0x285d440  raw 1343/1401, non-relocation 1341/1341
+cdeposit2                     0x2c0f810 -> 0x2c6bbf0  raw 1376/1433, non-relocation 1373/1373
+evm_guard                     0x2399250 -> 0x2c33880  raw 126/129, non-relocation 125/125
+12 qualified bodies {'bytes': 15556, 'raw_equal_bytes': 14928, 'non_relocation_bytes': 14888, 'relocation_bytes': 668}
+python3 research/work-items/RE-010-node115-fallible-handlers/verify.py --deps work/re010-dispatch/probe-1/release/deps
+order                         0x2c168e0 -> 0x2e41890  raw 1426/1481, non-relocation 1421/1421
+twap_order                    0x2c1f370 -> 0x29414e0  raw 1377/1433, non-relocation 1373/1373
+update_isolated_margin        0x2c13e70 -> 0x25c0200  raw 1313/1369, non-relocation 1309/1309
+top_up_strict_isolated_margin 0x2c09400 -> 0x285e890  raw 1343/1401, non-relocation 1341/1341
+update_user_leverage          0x2c11af0 -> 0x25bfd90  raw 1313/1369, non-relocation 1309/1309
+multi_sig                     0x2c12690 -> 0x2bdbaa0  raw 1341/1401, non-relocation 1337/1337
+cdeposit                      0x2c17820 -> 0x2c6bbf0  raw 1378/1433, non-relocation 1373/1373
+hip3_deploy                   0x2c1c680 -> 0x29467e0  raw 1297/1353, non-relocation 1293/1293
+send_to_evm_with_data         0x2c04350 -> 0x2399250  raw 1295/1353, non-relocation 1293/1293
+trailing_stop_order           0x2c0bfa0 -> 0x285d440  raw 1343/1401, non-relocation 1341/1341
+cdeposit2                     0x2c0f810 -> 0x2c6bbf0  raw 1376/1433, non-relocation 1373/1373
+evm_guard                     0x2399250 -> 0x2c33880  raw 126/129, non-relocation 125/125
+12 qualified bodies {'bytes': 15556, 'raw_equal_bytes': 14928, 'non_relocation_bytes': 14888, 'relocation_bytes': 668}
+python3 -m unittest -v tests.test_action_dispatch_fallible_handlers_115
+test_all_entries_and_evm_guard (tests.test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_all_entries_and_evm_guard) ... ok
+test_deposit_projection_and_reduction_flags (tests.test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_deposit_projection_and_reduction_flags) ... ok
+test_distinct_sinks_and_shared_deposit (tests.test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_distinct_sinks_and_shared_deposit) ... ok
+test_masked_operands_are_checked_independently (tests.test_action_dispatch_fallible_handlers_115.FallibleHandlers.test_masked_operands_are_checked_independently) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.451s
+
+OK
+order                         0x2c168e0 -> 0x2e41890  raw 1426/1481, non-relocation 1421/1421
+twap_order                    0x2c1f370 -> 0x29414e0  raw 1377/1433, non-relocation 1373/1373
+update_isolated_margin        0x2c13e70 -> 0x25c0200  raw 1313/1369, non-relocation 1309/1309
+top_up_strict_isolated_margin 0x2c09400 -> 0x285e890  raw 1343/1401, non-relocation 1341/1341
+update_user_leverage          0x2c11af0 -> 0x25bfd90  raw 1313/1369, non-relocation 1309/1309
+multi_sig                     0x2c12690 -> 0x2bdbaa0  raw 1341/1401, non-relocation 1337/1337
+cdeposit                      0x2c17820 -> 0x2c6bbf0  raw 1378/1433, non-relocation 1373/1373
+hip3_deploy                   0x2c1c680 -> 0x29467e0  raw 1297/1353, non-relocation 1293/1293
+send_to_evm_with_data         0x2c04350 -> 0x2399250  raw 1295/1353, non-relocation 1293/1293
+trailing_stop_order           0x2c0bfa0 -> 0x285d440  raw 1343/1401, non-relocation 1341/1341
+cdeposit2                     0x2c0f810 -> 0x2c6bbf0  raw 1376/1433, non-relocation 1373/1373
+evm_guard                     0x2399250 -> 0x2c33880  raw 126/129, non-relocation 125/125
+12 qualified bodies {'bytes': 15556, 'raw_equal_bytes': 14928, 'non_relocation_bytes': 14888, 'relocation_bytes': 668}

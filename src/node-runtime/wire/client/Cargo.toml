@@ -1,0 +1,18 @@
+# The standalone decoder uses the pinned reader snapshot. The runtime already
+# links its byte-identical twin through bincode-fork (RE-012 gossip RPC).
+[package]
+name = "node115-client-block-success"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+license = "MIT"
+publish = false
+
+[lib]
+path = "../../../node115-client-block-success/src/lib.rs"
+
+[dependencies]
+node115-u64-reader-state = { path = "../../../node115-u64-reader-state" }
+node115-u32-varint = { path = "../../../node115-u32-varint" }
+node115-signed-scalar = { path = "../../../node115-signed-scalar" }
+node115-daycount-date = { path = "../../../node115-daycount-date" }

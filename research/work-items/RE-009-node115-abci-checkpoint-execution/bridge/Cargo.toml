@@ -1,0 +1,17 @@
+[package]
+name = "root-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace]
+[dependencies]
+observe = { path = "observe" }
+node115-abci = { path = "../../../../src/node115-abci" }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 256

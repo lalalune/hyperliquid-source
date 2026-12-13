@@ -1,0 +1,77 @@
+RE-010 node #115 exchange spot quote selection. Base 043140db1f03cf49f10d462436a5f385ad28abb3
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3cab26f48be65a31bec2dd6fe8d04e2ecbe94c9b3043108692fb44c3451ed8f5  src/exchange/Cargo.lock
+6d3aa5cdebf3d7a9b51ace6af24a74ff94d78efc7cdcfd15825eedc4f830a883  src/exchange/src/stake_requirement.rs
+9d1008891f5c8275d285c0a6661b785218ed2e29ac1c1487812a1573e96d33f6  src/exchange/tests/spot_stake.rs
+a0ba98b21259b279c6027ac668b19a1b02818ea438837854d29dd21eba5910ee  src/node115-staking/src/snapshot.rs
+0ed509f50223ec59157e074426d42e9a6d2e1c87542beb93ba0cafe1143d9346  src/node115-assets/src/meta.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+$ python3 -B research/work-items/RE-010-node115-exchange-spot-stake/verify.py
+    Finished `release` profile [optimized] target(s) in 10.34s
+{'cases': 1105, 'comparisons': 2210, 'counts': {'0': 1136, 'missing': 28, '2': 282, '1': 746, '3': 18}, 'mismatches': 0, 'inputs_sha256': 'db94965122cdbd512ca2207683202a02015e9a18eee9c5a957e649c6d41f6ae6', 'target_sha256': '28cd5d734bbe2bf5a4a4a4f01b9c631c268c8f3b93bc391495a3c5565496f10e', 'rust_sha256': 'cd229228caa5a88dbed805d4e1db2f22ba29bff94d7e3ccb602ddd80e6c55b35'}
+12 mutations changed a compared result
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 spot quote selection verified
+Offline cargo results. Excerpts, vendor warnings omitted.
+set -e
+for mode in debug release clippy; do
+  options=(--locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3)
+  case "$mode" in
+    debug) cargo +1.95.0 test "${options[@]}" ;;
+    release) cargo +1.95.0 test "${options[@]}" --release ;;
+    clippy) cargo +1.95.0 clippy "${options[@]}" --all-targets -- -D warnings ;;
+  esac
+done
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 21.46s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test exact_name_and_deduplication_apply_to_quotes_only ... ok
+test only_explicit_false_bypasses_a_recorded_time ... ok
+test signer_and_zero_address_use_absent_deployer ... ok
+test quote_bounds_are_checked_after_chain_exclusions ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 10.96s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test quote_bounds_are_checked_after_chain_exclusions ... ok
+test exact_name_and_deduplication_apply_to_quotes_only ... ok
+test only_explicit_false_bypasses_a_recorded_time ... ok
+test signer_and_zero_address_use_absent_deployer ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.55s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0 (<repo>/src/exchange)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.05s

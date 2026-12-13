@@ -31,10 +31,10 @@ impl core::fmt::Display for Lz4Error {
 
 impl std::error::Error for Lz4Error {}
 
-/// Maximum worst-case LZ4 block size plus 4-byte LE uncompressed size prefix.
+/// TCP encoder allocation including the four-byte LE prefix. The checked
+/// product precedes integer division at 0x5ab5c58..0x5ab5c81.
 pub fn max_compressed_len(input_len: usize) -> Option<usize> {
-    let overhead = input_len / 255 + 16;
-    input_len.checked_add(overhead)?.checked_add(4)
+    Some(input_len.checked_mul(110)? / 100 + 24)
 }
 
 /// Compress `input` into a 4-byte little-endian uncompressed-length prefix followed

@@ -1,0 +1,66 @@
+//! The #115 NodePort::listen specialization (0x2a64130 and 0x2b905a0).
+//! These retries surround binding a listener, before the accept loop.
+
+use anyhow::{Error, Result};
+use std::future::Future;
+use std::net::SocketAddr;
+use std::time::Duration;
+use tokio::net::TcpListener;
+
+/// Bind the supplied socket address with the observed two-second retry.
+/// Dropping the future cancels a pending bind or delay.
+pub async fn listen(address: SocketAddr) -> TcpListener {
+    retry(
+        || async { Ok(TcpListener::bind(address).await?) },
+        sleep_seconds,
+        usize::MAX,
+    )
+    .await
+    .unwrap()
+}
+
+async fn retry<T, F, D>(
+    mut bind: impl FnMut() -> F,
+    mut delay: impl FnMut(f64) -> D,
+    attempts: usize,
+) -> Result<T>
+where
+    F: Future<Output = Result<T>>,
+    D: Future<Output = ()>,
+{
+    let mut last = None;
+    for index in 0..attempts.max(1) {
+        match bind().await {
+            Ok(listener) => return Ok(listener),
+            Err(error) => {
+                last = Some(format!(
+                    "AsyncSleepRetry::retry desc=[NodePort::listen] n_tries={index} failed: {error}"
+                ));
+                // 0x2a646a3 precedes both the error drop at 0x2a6470f
+                // and the next bound check, even for the final failure.
+                delay(2.0).await;
+                drop(error);
+            }
+        }
+    }
+    let reason = last.unwrap_or_default();
+    Err(Error::msg(format!(
+        "async_sleep_retry retries exhausted: {reason} @@ [n_retries: {attempts}]"
+    )))
+}
+
+// 0x2a90a50 has separate outer and inner resume states. Both signs of
+// zero complete without constructing a Tokio timer.
+pub(crate) async fn sleep_seconds(seconds: f64) {
+    if seconds != 0.0 {
+        wait(seconds).await;
+    }
+}
+
+async fn wait(seconds: f64) {
+    tokio::time::sleep(Duration::from_secs_f64(seconds)).await;
+}
+
+#[cfg(test)]
+#[path = "listener/tests.rs"]
+mod tests;

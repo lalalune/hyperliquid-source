@@ -1,0 +1,104 @@
+Rebuild a
+0x1563d10 diagnostic occurrence 577/677 raw
+0x1554a90 hashbrown diagnostic entry 799/807 raw
+0x155bbf0 hashbrown diagnostic rehash callback 399/399 raw
+0x1570bd0 counter table initializer 21/29 raw
+0x15687e0 counter table Once shim 75/87 raw
+0x155fcc0 counter table Once callback 75/87 raw
+0x1534090 held stack Debug 189/205 raw
+0x15344a0 lock violations Debug 195/211 raw
+0x15d4f40 optional lock row Debug 308/344 raw
+0x14ce560 LimitedDisplay held stack Debug 101/120 raw
+0x14ce7e0 LimitedDisplay lock violations Debug 101/120 raw
+0x14ce4e0 LimitedDisplay optional lock row Debug 101/120 raw
+0x14ce960 LimitedDisplay LockId Debug 101/120 raw
+Checked 15 context changes, 13 opcodes, 72 redirects.
+
+running 7 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+Rebuild b
+0x1563d10 diagnostic occurrence 577/677 raw
+0x1554a90 hashbrown diagnostic entry 799/807 raw
+0x155bbf0 hashbrown diagnostic rehash callback 399/399 raw
+0x1570bd0 counter table initializer 21/29 raw
+0x15687e0 counter table Once shim 75/87 raw
+0x155fcc0 counter table Once callback 75/87 raw
+0x1534090 held stack Debug 189/205 raw
+0x15344a0 lock violations Debug 195/211 raw
+0x15d4f40 optional lock row Debug 308/344 raw
+0x14ce560 LimitedDisplay held stack Debug 101/120 raw
+0x14ce7e0 LimitedDisplay lock violations Debug 101/120 raw
+0x14ce4e0 LimitedDisplay optional lock row Debug 101/120 raw
+0x14ce960 LimitedDisplay LockId Debug 101/120 raw
+Checked 15 context changes, 13 opcodes, 72 redirects.
+
+running 7 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test lock_id::tests::release_forgets_both_directions_but_keeps_unrelated_pairs ... ok
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+test occurrences::counter_tests::an_expired_maximum_resets_before_checked_addition ... ok
+test occurrences::counter_tests::unexpired_maximum_cannot_wrap - should panic ... ok
+test occurrences::counter_tests::sites_are_independent_and_the_first_event_anchors_the_hour ... ok
+test occurrences::counter_tests::one_counter_across_threads_reports_each_power_once ... ok
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Replays after file timestamp integration
+0x1563d10 diagnostic occurrence 577/677 raw
+0x1554a90 hashbrown diagnostic entry 799/807 raw
+0x155bbf0 hashbrown diagnostic rehash callback 399/399 raw
+0x1570bd0 counter table initializer 21/29 raw
+0x15687e0 counter table Once shim 75/87 raw
+0x155fcc0 counter table Once callback 75/87 raw
+0x1534090 held stack Debug 189/205 raw
+0x15344a0 lock violations Debug 195/211 raw
+0x15d4f40 optional lock row Debug 308/344 raw
+0x14ce560 LimitedDisplay held stack Debug 101/120 raw
+0x14ce7e0 LimitedDisplay lock violations Debug 101/120 raw
+0x14ce4e0 LimitedDisplay optional lock row Debug 101/120 raw
+0x14ce960 LimitedDisplay LockId Debug 101/120 raw
+Checked 15 context changes, 13 opcodes, 72 redirects.
+0x1563d10 diagnostic occurrence 577/677 raw
+0x1554a90 hashbrown diagnostic entry 799/807 raw
+0x155bbf0 hashbrown diagnostic rehash callback 399/399 raw
+0x1570bd0 counter table initializer 21/29 raw
+0x15687e0 counter table Once shim 75/87 raw
+0x155fcc0 counter table Once callback 75/87 raw
+0x1534090 held stack Debug 189/205 raw
+0x15344a0 lock violations Debug 195/211 raw
+0x15d4f40 optional lock row Debug 308/344 raw
+0x14ce560 LimitedDisplay held stack Debug 101/120 raw
+0x14ce7e0 LimitedDisplay lock violations Debug 101/120 raw
+0x14ce4e0 LimitedDisplay optional lock row Debug 101/120 raw
+0x14ce960 LimitedDisplay LockId Debug 101/120 raw
+Checked 15 context changes, 13 opcodes, 72 redirects.

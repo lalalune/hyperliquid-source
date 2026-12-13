@@ -1,0 +1,53 @@
+va	file_offset	bytes	instruction
+0x2ceb59f	0x2cea59f	483b81180a0000	cmp rax, qword ptr [rcx + 0xa18]
+0x2ceb5c2	0x2cea5c2	4885c9	test rcx, rcx
+0x2ceb5d7	0x2cea5d7	4c8d642440	lea r12, [rsp + 0x40]
+0x2ceb5e3	0x2cea5e3	488db1f0070000	lea rsi, [rcx + 0x7f0]
+0x2ceb5fb	0x2cea5fb	8d048500000000	lea eax, [rax*4]
+0x2ceb602	0x2cea602	4c8d3c80	lea r15, [rax + rax*4]
+0x2ceb610	0x2cea610	4d85ff	test r15, r15
+0x2ceb615	0x2cea615	4c8d6e14	lea r13, [rsi + 0x14]
+0x2ceb621	0x2cea621	ffd3	call rbx
+0x2ceb625	0x2cea625	4885c0	test rax, rax
+0x2ceb63a	0x2cea63a	3c01	cmp al, 1
+0x2ceb641	0x2cea641	85c0	test eax, eax
+0x2ceb66d	0x2cea66d	498dbe180a0000	lea rdi, [r14 + 0xa18]
+0x2ceb674	0x2cea674	488d742440	lea rsi, [rsp + 0x40]
+0x2ceb679	0x2cea679	e8d21d7eff	call 0x24cd450
+0x2ceb67e	0x2cea67e	4885c0	test rax, rax
+0x2ceb683	0x2cea683	4180beac42000000	cmp byte ptr [r14 + 0x42ac], 0
+0x2ceb68d	0x2cea68d	66c745100801	mov word ptr [rbp + 0x10], 0x108
+0x2ceb69d	0x2cea69d	66c745101c00	mov word ptr [rbp + 0x10], 0x1c
+0x2ceb6b7	0x2cea6b7	4180beac42000000	cmp byte ptr [r14 + 0x42ac], 0
+0x2ceb6d6	0x2cea6d6	498db648060000	lea rsi, [r14 + 0x648]
+0x2ceb6e4	0x2cea6e4	4885c0	test rax, rax
+0x2ceb708	0x2cea708	4c8dac2480000000	lea r13, [rsp + 0x80]
+0x2ceb718	0x2cea718	488d7308	lea rsi, [rbx + 8]
+0x2ceb728	0x2cea728	8d048500000000	lea eax, [rax*4]
+0x2ceb72f	0x2cea72f	4c8d2480	lea r12, [rax + rax*4]
+0x2ceb740	0x2cea740	4d85e4	test r12, r12
+0x2ceb745	0x2cea745	4c8d7e14	lea r15, [rsi + 0x14]
+0x2ceb751	0x2cea751	ff15f9437f03	call qword ptr [rip + 0x37f43f9]
+0x2ceb759	0x2cea759	4885c0	test rax, rax
+0x2ceb76e	0x2cea76e	3c01	cmp al, 1
+0x2ceb775	0x2cea775	85c0	test eax, eax
+0x2ceb794	0x2cea794	66b84701	mov ax, 0x147
+0x2ceb798	0x2cea798	f644240c01	test byte ptr [rsp + 0xc], 1
+0x2ceb7ad	0x2cea7ad	488db42480000000	lea rsi, [rsp + 0x80]
+0x2ceb7b5	0x2cea7b5	e8263975ff	call 0x243f0e0
+0x2ceb7c1	0x2cea7c1	66b84801	mov ax, 0x148
+0x2ceb7c5	0x2cea7c5	807c240c01	cmp byte ptr [rsp + 0xc], 1
+0x2ceb802	0x2cea802	488dbc2498000000	lea rdi, [rsp + 0x98]
+0x2ceb80a	0x2cea80a	488d742440	lea rsi, [rsp + 0x40]
+0x2ceb80f	0x2cea80f	e87c0d9fff	call 0x26dc590
+0x2ceb81b	0x2cea81b	66b84801	mov ax, 0x148
+0x2ceb81f	0x2cea81f	f644240c01	test byte ptr [rsp + 0xc], 1
+0x2ceb84f	0x2cea84f	8d048500000000	lea eax, [rax*4]
+0x2ceb856	0x2cea856	4c8d2c80	lea r13, [rax + rax*4]
+0x2ceb86a	0x2cea86a	4b8d042c	lea rax, [r12 + r13]
+0x2ceb86e	0x2cea86e	4883f808	cmp rax, 8
+0x2ceb874	0x2cea874	4b8d3426	lea rsi, [r14 + r12]
+0x2ceb882	0x2cea882	ff15c8427f03	call qword ptr [rip + 0x37f42c8]
+0x2ceb88a	0x2cea88a	4885c0	test rax, rax
+0x2ceb89c	0x2cea89c	3c01	cmp al, 1
+0x2ceb8a3	0x2cea8a3	85c0	test eax, eax

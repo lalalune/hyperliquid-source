@@ -79,9 +79,18 @@ pub struct Stop {
     pub row: Option<usize>,
     pub stage: Stage,
 }
+/// First two words returned by 0x3beb980 in mode 4. The sweep at
+/// 0x447c3b0 needs the signed deficit before the withdrawal floor and
+/// applies a different reserve from the quantity check at 0x446bdd0.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Summary {
+    pub value: i64,
+    pub required: i64,
+}
+
 /// Input positions are in native visitation order and address maps have exact
 /// twenty-byte keys. Native indexing/hash/storage validity are premises.
-pub fn quantity(context: &Context, address: [u8; 20]) -> Result<u64, Stop> {
+pub fn mode_four(context: &Context, address: [u8; 20]) -> Result<Summary, Stop> {
     let empty = Account::default();
     let account = context.accounts.get(&address).unwrap_or(&empty);
     let mut net = account.base;
@@ -122,11 +131,22 @@ pub fn quantity(context: &Context, address: [u8; 20]) -> Result<u64, Stop> {
             .checked_add(magnitude)
             .ok_or(stop(Stage::MagnitudeOverflow))?;
     }
-    let fail = |stage| Stop { row: None, stage };
-    let cost = i64::try_from(requirement).map_err(|_| fail(Stage::RequirementSignedRange))?;
-    let difference = net
-        .checked_sub(cost)
-        .ok_or(fail(Stage::DifferenceOverflow))?;
+    let required = i64::try_from(requirement).map_err(|_| Stop {
+        row: None,
+        stage: Stage::RequirementSignedRange,
+    })?;
+    Ok(Summary {
+        value: net,
+        required,
+    })
+}
+
+pub fn quantity(context: &Context, address: [u8; 20]) -> Result<u64, Stop> {
+    let summary = mode_four(context, address)?;
+    let difference = summary.value.checked_sub(summary.required).ok_or(Stop {
+        row: None,
+        stage: Stage::DifferenceOverflow,
+    })?;
     let reserve = if SPECIAL.contains(&address) {
         0
     } else {

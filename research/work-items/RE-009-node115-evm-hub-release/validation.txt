@@ -1,0 +1,40 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build j
+   Compiling evm-hub-release v0.1.0 (./research/work-items/RE-009-node115-evm-hub-release)
+    Finished `release` profile [optimized] target(s) in 13.84s
+
+thread 'main' (PID) panicked at ./src/node115-db/src/owned_db_home/singleton.rs:16:13:
+Singleton already created: /dev/shm/lease115-TMP/data/EvmState
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Two hub releases, surviving handle, exclusive lease and zero-cache reopen passed
+
+thread 'main' (PID) panicked at ./src/node115-db/rocksdb-checkpoint/owned.rs:56:17:
+db_home contains db_bundle in path: EvmState
+Rejected shard in home unwound and released the directory before native open
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38fe5f0 246 246 (222, 'raw equal, all byte changes rejected')
+0x38ea850 246 246 (222, 'raw equal, all byte changes rejected')
+0x38f40d0 124 124 (114, 'raw equal, all byte changes rejected')
+0x38f3ad0 124 124 (114, 'raw equal, all byte changes rejected')
+Offline build k
+    Finished `release` profile [optimized] target(s) in 1.25s
+
+thread 'main' (PID) panicked at ./src/node115-db/src/owned_db_home/singleton.rs:16:13:
+Singleton already created: /dev/shm/lease115-TMP/data/EvmState
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+Two hub releases, surviving handle, exclusive lease and zero-cache reopen passed
+
+thread 'main' (PID) panicked at ./src/node115-db/rocksdb-checkpoint/owned.rs:56:17:
+db_home contains db_bundle in path: EvmState
+Rejected shard in home unwound and released the directory before native open
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x38fe5f0 246 246 (222, 'raw equal, all byte changes rejected')
+0x38ea850 246 246 (222, 'raw equal, all byte changes rejected')
+0x38f40d0 124 124 (114, 'raw equal, all byte changes rejected')
+0x38f3ad0 124 124 (114, 'raw equal, all byte changes rejected')

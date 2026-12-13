@@ -1,0 +1,118 @@
+RE-010 disableDex, node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+1121c84d1736f4011258dd6049c3b0b65710cdfa653a38877cf8e59d8ce2118c  src/exchange/Cargo.lock
+b38f8ab1b30b22390021d3a571618703a3585e47129fefddbf9d87400fdf591c  src/exchange/src/annotation.rs
+29c310b39db0b1bfa00e5b049e80eb0db639bef109f99a3a9d1839e437c37ab0  src/exchange/src/halt.rs
+c2aa47bae70bfc7022b5a0e6430fdfe0c37f0d816908bc5184f350972091ce0c  src/exchange/src/lib.rs
+2614ea2b30b17ec3d1625efd1975d735a7b6005bbf06703358fe8ee56f06779a  src/exchange/src/orchestrator.rs
+d60c1170ecda30725068e50235befedf03cbedf68306a25c58e90ed0376621f0  src/exchange/src/clock.rs
+3633588b5d6ca08f6ef73443f450c5b83bb93e6774066afa8bd462986c68b042  src/exchange/tests/stake_gate.rs
+05d2dbd13fbf6f74ddb83a7615f0f4ce8e85e33b2277d4e9762d8cd82592d64e  research/work-items/RE-010-node115-exchange-annotation/verify.py
+d22cd6119683a311eb3c6546c981ecce00627c5fed650e7854b80006f2a99c7c  research/work-items/RE-010-node115-exchange-halt/verify.py
+7cae99e5a1ab03488ec7067855503057a5c16792169888fe6befe6653358b999  research/work-items/RE-010-node115-exchange-stake-gate/verify.py
+4195023d52a7155874914eb23c16c924b35abee81c890124d786b7e54e650b51  research/work-items/RE-010-node115-exchange-spot-stake/verify.py
+23cb91a3ad807a9df3629921bb3747852176fcf96a8f5f012f5eea2f33b67006  research/work-items/RE-010-node115-exchange-stake-inputs/verify.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Local command excerpts. Vendor warnings and absolute paths omitted.
+First release attempt during a concurrent action-dispatch change. Rebuilt once the chain binding was present.
+error[E0425]: cannot find value `chain` in this scope
+$ python3 -B research/work-items/RE-010-node115-exchange-disable/verify.py
+    Finished `release` profile [optimized] target(s) in 0.18s
+{'bytes': 123, 'raw_equal_bytes': 123, 'relocation_bytes': 0, 'non_relocation_bytes': 123, 'equal_non_relocation_bytes': 123, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []} 123 byte controls detected
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+557 cases 1114 comparisons {'418': 78, '240': 588, '376': 48, '244': 72, '342': 192, '344': 128, 'panic': 8} zero mismatches
+comparisons reaching each PC {'0x2c47660': 1114, '0x446af70': 986, '0x469e170': 330, '0x446b070': 674, '0x243ca40': 648, '0x243caa9': 476, '0x2c4b080': 78, '0x2c4c701': 8, '0x2c49c9a': 588}
+13 bound FDEs including writer, 13 behavioral controls
+75da3faaaa713c3713fda3afe301d78fca7fcc4e080eef3f5c09c64fafde3e91  work/exchange115/disable/inputs.txt
+7fdecce8ec6b24ccb0c3ebc2b3563475835f471fc2157025ae848cc75c2f81fa  work/exchange115/disable/rust.txt
+3231d6772627206c22e832993c2b67f133ac813097181e9d4a5490ad6a2cddf2  work/exchange115/disable/target.txt
+$ python3 -B research/work-items/RE-010-node115-exchange-annotation/verify.py
+    Finished `release` profile [optimized] target(s) in 0.28s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+405 cases 1215 comparisons {'418': 306, '240': 147, '344': 222, '244': 132, '104': 96, '342': 96, '376': 216} 0 mismatches
+comparisons reaching each PC {'0x2c47660': 1215, '0x469e170': 291, '0x3be2390': 579, '0x2db8650': 453, '0x3be11d0': 345, '0x2421010': 306, '0x2421148': 198, '0x24211b0': 108}
+28 bound FDEs including the writer, 13 mutations detected
+$ python3 -B research/work-items/RE-010-node115-exchange-halt/verify.py
+    Finished `release` profile [optimized] target(s) in 1m 09s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+1564 cases 3128 comparisons {'inserted': 244, '282': 728, 'unchanged': 326, 'resumed': 134, '104': 232, '342': 104, '344': 104, '125': 224, '376': 636, 'panic': 16, '244': 380} 0 mismatches
+comparisons reaching each PC {'0x2c47660': 960, '0x2c66560': 960, '0x469e170': 400, '0x2c485e7': 200, '0x2c4faf0': 2368, '0x2c4fa30': 1572, '0x2c59480': 1372, '0x2bf2c70': 676, '0x2bee530': 844, '0x2bee760': 444, '0x243fb20': 260, '0x26dbd40': 244, '0x4473440': 244, '0x4473b24': 232, '0x276d4d0': 244, '0x2beea4e': 244}
+62 bound FDEs including the serializer, 18 mutations detected
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ python3 -B -X pycache_prefix=work/exchange115/uncached -m unittest -v tests.test_node115_catalogue tests.test_first_party_byte_census_115 tests.test_exchange_closure_115 tests.test_exchange_orchestration_map_115 tests.test_token_decimal_scaling_115 tests.test_bole_user_reply115 tests.test_node115_tree_key_search
+----------------------------------------------------------------------
+Ran 106 tests in 105.271s
+
+OK
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 59.66s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test perp_deploy::admission_orders_name_state_and_permission_then_charges_the_owner ... ok
+test perp_deploy::disable_requires_all_global_keys_and_preserves_the_deployment_clock ... ok
+test perp_deploy::resume_checks_stake_before_disabled_state_and_removes_only_the_global_key ... ok
+test perp_deploy::annotation_permission_and_clocks_are_scoped_to_their_keys ... ok
+test perp_deploy::annotation_validation_precedes_rolling_day_and_preserves_old_data ... ok
+test perp_deploy::check_settlement_before_membership_and_run_cleanup_only_once ... ok
+test perp_deploy::disable_uses_the_short_name_and_skips_key_arithmetic_for_an_empty_universe ... ok
+test perp_deploy::prefix_selects_the_dex_but_the_full_name_must_match ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+    Finished `release` profile [optimized] target(s) in 18.16s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test perp_deploy::admission_orders_name_state_and_permission_then_charges_the_owner ... ok
+test perp_deploy::annotation_permission_and_clocks_are_scoped_to_their_keys ... ok
+test perp_deploy::annotation_validation_precedes_rolling_day_and_preserves_old_data ... ok
+test perp_deploy::check_settlement_before_membership_and_run_cleanup_only_once ... ok
+test perp_deploy::disable_requires_all_global_keys_and_preserves_the_deployment_clock ... ok
+test perp_deploy::disable_uses_the_short_name_and_skips_key_arithmetic_for_an_empty_universe ... ok
+test perp_deploy::prefix_selects_the_dex_but_the_full_name_must_match ... ok
+test perp_deploy::resume_checks_stake_before_disabled_state_and_removes_only_the_global_key ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 09s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0
+    Checking hl-node v0.1.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.20s

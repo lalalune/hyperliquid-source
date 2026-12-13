@@ -9,10 +9,12 @@ same block, nested certificate and context, but its correctness is a caller
 premise. Existing stake provider and signature primitive traits remain explicit;
 no actual signature is verified by test stand-ins.
 
-The variant-zero encoder takes already-projected timestamp seconds/nanoseconds
-and timeout rows in native iterator order. It reuses the existing compact-u64
-writer, `SigMap::entries` and Keccak implementation; it does not reconstruct
-native calendar conversion, container ABI, iterator validation, allocation
-failure, wire decoding or complete consensus acceptance. The nested
-certificate is a caller input and is intentionally not part of the variant-zero
-block preimage. See the target-bound evidence packet for scope and premises.
+The variant-zero encoder accepts timestamp seconds and nanoseconds and
+timeout rows in native iterator order. `Timestamp::from_packed_calendar`
+projects the three native words observed by the #115 signing writers.
+The encoder reuses the compact-u64 writer, `SigMap::entries` and Keccak
+implementation. Date validation, container ABI, iterator validation,
+allocation failure, wire decoding and complete consensus acceptance remain
+outside this adapter. The caller supplies the nested certificate separately
+from the variant-zero preimage. The [writer comparisons](../../research/work-items/RE-008-node115-consensus-writer-depth/README.md)
+record the calendar layout and its three output paths.

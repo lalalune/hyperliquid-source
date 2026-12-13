@@ -1,0 +1,59 @@
+Linux x86-64 #115 RE-010 wide scaler. Working tree on 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+X=research/work-items/RE-010-node115-exchange-wide
+$ sha256sum artifacts/node/115/hl-node research/work-items/RE-002-node115-thinlto-wave3-census/w3cs/Cargo.{toml,lock} tools/{token_decimal_scaling_115,decimal_scaled_u64}.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+16aa8ff7b6c675dfd1317a16ddeb596e1c07e75bccd815df2cfb6e36f8b3b168  research/work-items/RE-002-node115-thinlto-wave3-census/w3cs/Cargo.toml
+fa2716e8b57a9e785f62573ac7eb753d81cf58f9ef5a4ad2da19c75087982bda  research/work-items/RE-002-node115-thinlto-wave3-census/w3cs/Cargo.lock
+ab3cfa589fdbf31c370e6b5d3dc84d4a3e678df7301dcda680d65cac471d70ad  tools/token_decimal_scaling_115.py
+c2363fdac14525a4c8a321348171670d872ba39c840ce9f0fa14fa0818ef0bf0  tools/decimal_scaled_u64.py
+$ python3 -B "$X/verify.py"
+    Finished `release` profile [optimized] target(s) in 10m 11s
+Two builds agree {'bytes': 453, 'raw_equal_bytes': 447, 'relocation_bytes': 8, 'non_relocation_bytes': 445, 'equal_non_relocation_bytes': 445, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [227, 228, 229, 369, 371, 372], 'non_relocation_difference_offsets': []}
+Rejected 18 mutations. Earlier size 452
+Return values only {'cases': 2747, 'counts': Counter({'refused': 2560, 'accepted': 187}), 'input_sha256': '452f8c80fc97defd581c1f1ac06a15bb575b228311e1fa4f8f4de207409cf464', 'target_sha256': 'bf8a9cb9f332c5e5a8b164bb27ed68906b85e1fcd046e02515e7f0c8e134555c', 'rust_sha256': 'bf8a9cb9f332c5e5a8b164bb27ed68906b85e1fcd046e02515e7f0c8e134555c', 'mismatches': 0}
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ python3 -B -m unittest -v tests.test_node115_catalogue tests.test_first_party_byte_census_115 tests.test_exchange_closure_115 tests.test_token_decimal_scaling_115
+Excerpts. Two failures compared different revisions of the shared dependency census during updates.
+FAIL: test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party)
+AssertionError: Tuples differ: (62742, 24124722) != (62735, 24120329)
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: 62742 != 62735
+Ran 71 tests in 1396.988s
+FAILED (failures=2)
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 7.736s
+
+OK
+$ make -k verify catalogue-check
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5772 evidence-packet manifests and 39162 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

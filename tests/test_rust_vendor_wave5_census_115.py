@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-002-node115-rust-vendor-wave5-census'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
+import peer_comparisons  # noqa: E402
 import verify_packets  # noqa: E402
 
 
@@ -29,6 +30,49 @@ class RustVendorWave5Census115Tests(unittest.TestCase):
         self.census = json.loads((PACKET / 'census.json').read_text())
         self.licenses = json.loads((PACKET / 'licenses.json').read_text())
         self.components = json.loads((ROOT / 'research/components.json').read_text())['components']
+
+    def test_only_repeated_bodies_or_explicit_failures_are_references(self):
+        owner = dict(start=100, end=114, target='node115', id='owner-1',
+                     target_body_sha256='f' * 64, source={'body_sha256': 'd' * 64})
+        packet = dict(target_sha256=peer_comparisons.NODE115)
+        owned = peer_comparisons.owned_bodies(ROOT, 'owner-', {'windows': [owner]})
+        check = peer_comparisons.repeats_body
+        good = dict(start=100, end=114, target_body_sha256='f' * 64,
+                    source_body_sha256='d' * 64, source_size=14,
+                    comparison=dict(bytes=14, relocation_qualified=True))
+        failed = dict(good, source_body_sha256='e' * 64, comparison=dict(
+            bytes=14, relocation_qualified=False, non_relocation_difference_offsets=[8]))
+        self.assertTrue(check(owned, packet, good))
+        self.assertTrue(check(owned, packet, dict(good, comparison=None, source_size=12)))
+        self.assertTrue(check(owned, packet, failed))
+        self.assertFalse(check(owned, {}, failed))
+        self.assertFalse(check({}, packet, failed))
+        for change in (dict(id='second'), dict(end=115), dict(source_length=14),
+                       dict(target_body_sha256='c' * 64), dict(source_body_sha256='e' * 64),
+                       dict(comparison=None), dict(source_size=12),
+                       dict(comparison=dict(failed['comparison'], non_relocation_difference_offsets=[])),
+                       dict(comparison=dict(failed['comparison'], non_relocation_difference_offsets=[14]))):
+            with self.subTest(change=change):
+                self.assertFalse(check(owned, packet, dict(good, **change)))
+
+    def test_repeated_unlinked_body_must_belong_to_the_same_window(self):
+        owner = dict(start=100, end=114, id='owner-1', target='node115',
+                     target_body_sha256='f' * 64, source={'body_sha256': 'f' * 64})
+        packet = dict(target_sha256=peer_comparisons.NODE115)
+        row = dict(start=100, end=114, target_body_sha256='f' * 64,
+                   source_body_sha256='d' * 64, source_size=14,
+                   comparison=dict(bytes=14, relocation_qualified=True))
+        prior = dict(source={'body_sha256': 'd' * 64})
+        def repeated(candidate):
+            owned = {(100, 114): dict(owner, prior_candidate=candidate)}
+            return peer_comparisons.repeats_body(owned, packet, row)
+
+        self.assertTrue(repeated(prior))
+        self.assertTrue(repeated(dict(owner, **prior)))
+        for change in (dict(id='other'), dict(start=99), dict(end=115),
+                       dict(target_body_sha256='e' * 64), dict(source={'body_sha256': 'c' * 64})):
+            with self.subTest(change=change):
+                self.assertFalse(repeated(dict(prior, **change)))
 
     def test_packet_verifies_and_manifest_sha256(self):
         self.mod.verify()

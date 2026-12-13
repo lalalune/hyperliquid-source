@@ -1,0 +1,23 @@
+[package]
+name = "preflight-evm"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+publish = false
+
+
+[[bin]]
+name = "preflight-evm"
+path = "hub.rs"
+
+[dependencies]
+hub-ownership = { path = "../RE-009-node115-db-hub-ownership" }
+anyhow = "=1.0.86"
+node115-db = { path = "../../../src/node115-db" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

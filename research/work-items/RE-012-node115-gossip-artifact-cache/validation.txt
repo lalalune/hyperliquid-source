@@ -1,0 +1,337 @@
+RE-012-node115-gossip-artifact-cache
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5be46b7148087d970777c294c031944fec23aefb38a3976cda41c38b2a223a1c  src/node-runtime/Cargo.lock
+fe78bae32324c83594dcb93c5ddd51e2849ba9528eba2741c249e42590e94f8b  src/node-runtime/src/connections/quorum.rs
+f5ffc0c149a04d14548552b2956c3167c5264aa0ebf7d5f17e1f00d28dcc52a5  src/node-runtime/tests/gossip_signatures.rs
+b696a17c18b875c93da0612ad1ac114e2808d347b3ec747fc86e5e2cd21b9b00  src/node-runtime/tests/gossip_maps.rs
+98794672b0994c33c985f35c9f33c2b8e28a5d93940f457631e4e0d775927e0f  src/node-runtime/tests/gossip_artifact.rs
+dc868743b70d78646457201205dff8fe7cf20742b321f1ee591e3ba65b4a6ed7  src/node-runtime/src/artifact.rs
+4205b9a1334ad47362089398c7371b7dee5d360afe14078e681dc5b6c268dec9  src/node-runtime/src/artifact/signed.rs
+1a918ab3b22dcf35f0bfa5856db338f02dd015e8a21c9075f949b9c9f04fb668  src/node-runtime/src/artifact/update.rs
+362806d51a1d837b107308695868072372784622b12aa3cc4094bbf8cad418a0  src/node-runtime/tests/gossip_artifact_retry.rs
+837804543d9caa0d4088e4e0ed50b34006bc031d89ee219a3480b15dba93dde9  src/node-runtime/tests/gossip_artifact_cache.rs
+22a6c34e3b527649e5c2e13f42e96935a5fdcf5b1ff7b35a97c33a2d8b0293bb  src/node-runtime/src/artifact/signed/envelope.rs
+450966d1bf1994a22f669d1b72b662756d48163fba24f70d2a223cb41c2ff2c9  src/node-runtime/tests/gossip_artifact_envelope.rs
+e0827419c89fd92f947f15999b2150894a0a039748c085194dfdb9e1e7378fa4  src/node-runtime/tests/gossip_signed_artifact.rs
+ec0b669a437f3eb83dd14a7e0dc4a40fca8e5a8d63e84efbb50ef672479d8fe3  src/node-runtime/src/connections/startup.rs
+40da72a6190ae2bdd7047e48da9abb8e20a60514315a9aa5615928929a430b65  src/node-runtime/src/connections.rs
+193f46f16532448d3d282e6903141652a36d35b8ced218b853eec8f76bd2b053  src/node-runtime/src/lib.rs
+1bd670ec9356f7add03daf0f7384ef7816b042629b23a45a26613d7c4050fe05  src/hl-node/tests/gossip_checkpoint.rs
+ef1c0044b8e91bb7a92a0cf1a7621beaee186b7a626042c0eacd1d76c4352b1d  src/net-utils/src/rw_lock.rs
+b5385365ee57ae31c5f699164f19c17ae274dcdae710d8647f631137ebec06af  tools/staking_listed_set115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU ld (GNU Binutils) 2.47
+python3 -B research/work-items/RE-012-node115-gossip-artifact-cache/verify.py work/runtime-gossip-115/signed-reference
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'cases': 136, 'reads': 489} 14908400 steps 12691 visited 14 controls
+9da315c308d6ffd8d2fab402bd2b2cbcd2405f16b9b4a90dc50eedd0daa6cebb  work/runtime-gossip-115/signed-reference
+f0b98fa37056154d612a999e1fcd5603b2d5da2b87381c8d3f5db0bd927e4c14  work/runtime-gossip-115/state-vectors/release/deps/libblake3-769283690a5c1151.rlib
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 20.74s
+69679402161ed396cbd00a9d74a52e9ef16349026b7b28f9d55a707fa120184e  work/runtime-gossip-115/build27/release/libnode_runtime.rlib
+ec2d5bb082d043bbb4f5b27d056502462dde6da052c8a691cc72d58b5a138b4b  work/runtime-gossip-115/gossip_signatures27
+723ffa5b31d1c9730bf66179706d5a50654129ebf4967d2b4e48e35e65b745a7  work/runtime-gossip-115/gossip_maps27
+419de734898ab423ad79dd49ed144117d8d719c671550c250e286e7cc2a8dcf2  work/runtime-gossip-115/gossip_artifact27
+9115b1f162e0d386eb6e12cf67c3a35550204478341bf4f2142c69cf56efe520  work/runtime-gossip-115/gossip_signed_artifact27
+1355e6aca15fb50ff2c92e76b57e4673a85fbca9486d90c22d2ebbce2df01d10  work/runtime-gossip-115/gossip_artifact_envelope27
+60776768911ef5595662edb7e0d463a5c1ddc2039074c53d1c6137e517f8fe99  work/runtime-gossip-115/gossip_artifact_retry27
+d62294400ab894ca4b9f2aae490d90733434f8169602875e8cfb6e3555f2efc0  work/runtime-gossip-115/gossip_artifact_cache27
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 23.06s
+ff5f6e24a0d909075bfd95b90602ae3804317a5daad34fbf07690aa7ba07e9eb  work/runtime-gossip-115/build28/release/libnode_runtime.rlib
+ec2d5bb082d043bbb4f5b27d056502462dde6da052c8a691cc72d58b5a138b4b  work/runtime-gossip-115/gossip_signatures28
+723ffa5b31d1c9730bf66179706d5a50654129ebf4967d2b4e48e35e65b745a7  work/runtime-gossip-115/gossip_maps28
+419de734898ab423ad79dd49ed144117d8d719c671550c250e286e7cc2a8dcf2  work/runtime-gossip-115/gossip_artifact28
+9115b1f162e0d386eb6e12cf67c3a35550204478341bf4f2142c69cf56efe520  work/runtime-gossip-115/gossip_signed_artifact28
+1355e6aca15fb50ff2c92e76b57e4673a85fbca9486d90c22d2ebbce2df01d10  work/runtime-gossip-115/gossip_artifact_envelope28
+60776768911ef5595662edb7e0d463a5c1ddc2039074c53d1c6137e517f8fe99  work/runtime-gossip-115/gossip_artifact_retry28
+d62294400ab894ca4b9f2aae490d90733434f8169602875e8cfb6e3555f2efc0  work/runtime-gossip-115/gossip_artifact_cache28
+bash research/work-items/RE-012-node115-gossip-artifact-cache/link.sh work/runtime-gossip-115
+
+running 2 tests
+test signed_value_survives_pretty_cache_round_trip ... ok
+test truncated_or_invalid_cache_reaches_remote_fallback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test a_malformed_signed_reply_ends_the_current_poll ... ok
+test retries_stop_before_index_parsing ... ok
+test startup_and_poll_failures_preserve_the_observed_policy ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test envelope_to_verified_signers_matches_node_115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test authenticate_before_replacing_the_policy_used_by_votes ... ok
+test signed_artifact_matches_node_115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test constructor_and_refresh_keep_chain_and_index_boundaries ... ok
+test vote_snapshot_outlives_artifact_replacement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test peer_maps_match_key_order_recovery_and_quorum ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test signed_value_survives_pretty_cache_round_trip ... ok
+test truncated_or_invalid_cache_reaches_remote_fallback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test a_malformed_signed_reply_ends_the_current_poll ... ok
+test retries_stop_before_index_parsing ... ok
+test startup_and_poll_failures_preserve_the_observed_policy ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test envelope_to_verified_signers_matches_node_115 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test authenticate_before_replacing_the_policy_used_by_votes ... ok
+test signed_artifact_matches_node_115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test constructor_and_refresh_keep_chain_and_index_boundaries ... ok
+test vote_snapshot_outlives_artifact_replacement ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test peer_maps_match_key_order_recovery_and_quorum ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test constructor_and_refresh_keep_chain_and_index_boundaries ... ok
+test vote_snapshot_outlives_artifact_replacement ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.83s
+test truncated_or_invalid_cache_reaches_remote_fallback ... ok
+test signed_value_survives_pretty_cache_round_trip ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test envelope_to_verified_signers_matches_node_115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test a_malformed_signed_reply_ends_the_current_poll ... ok
+test startup_and_poll_failures_preserve_the_observed_policy ... ok
+test retries_stop_before_index_parsing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test peer_maps_match_key_order_recovery_and_quorum ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test local_first_list_fails_before_recovery - should panic ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test authenticate_before_replacing_the_policy_used_by_votes ... ok
+test signed_artifact_matches_node_115 ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.32s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+make -k verify test catalogue-check (full run across concurrent changes, started before the artifact change)
+Isolated unittest discovery: 1793 files attempted; 55 failed.
+make: *** [Makefile:16: test] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+test_first_party_byte_census_115.py
+test_node115_consensus_crate_map.py
+test_node115_lockwait_caller_1site_bitloop.py
+test_node115_lockwait_caller_1site_bitmapdrain.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_tailjump_1site.py
+test_node115_lu_coop_context.py
+test_node115_lu_entry_word.py
+test_node115_lu_miss_caller_10site_threewalk.py
+test_node115_lu_miss_caller_1site.py
+test_node115_lu_miss_caller_1site_arraywalk.py
+test_node115_lu_miss_caller_1site_dispatch2.py
+test_node115_lu_wait_callers.py
+test_node115_lu_wait_helper.py
+test_node115_lu_wait_provenance.py
+test_revm_alloy_wave18_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_verify_packets.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py
+Focused retries
+make verify
+python3 tools/verify_packets.py
+Verified 5874 evidence-packet manifests and 40076 entries (0 grandfathered rows reference no committed file).
+make reproduce
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+Initial existence-branch mutation callback failure and catalogue retries
+Traceback (most recent call last):
+  File "research/work-items/RE-012-node115-gossip-artifact-cache/verify.py", line 133, in <module>
+    controls=controls(r,ops))
+             ~~~~~~~~^^^^^^^
+  File "research/work-items/RE-012-node115-gossip-artifact-cache/verify.py", line 97, in controls
+    outcome=run.load(saved)
+  File "research/work-items/RE-012-node115-gossip-artifact-cache/cache.py", line 94, in load
+    self.machine.run(0x50db530,{RDI:IN,RSI:BUF,RDX:len(PATH),RCX:0x64b6778})
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tools/staking_listed_set115.py", line 733, in run
+    pc = self.step(row)
+  File "research/work-items/RE-012-node115-gossip-signed-artifact/decimal_ops.py", line 29, in step
+    return core(row)
+  File "tools/staking_listed_set115.py", line 784, in step
+    self.stub(hook)
+    ~~~~~~~~~^^^^^^
+  File "tools/staking_listed_set115.py", line 701, in stub
+    hook(self)
+    ~~~~^^^^^^
+  File "research/work-items/RE-012-node115-gossip-artifact-cache/cache.py", line 29, in text
+    return super().text(m)
+           ~~~~~~~~~~~~^^^
+  File "research/work-items/RE-012-node115-gossip-signed-artifact/auth.py", line 53, in text
+    assert self.reason.startswith('invalid index: ')
+           ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.074s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 2.133s
+OK
+python3 -B -m unittest discover -s tests -p test_artifact_and_stream_msg_115.py -v
+Ran 6 tests in 0.357s
+OK
+python3 -B -m unittest discover -s tests -p test_staking_listed_set115.py -v
+Ran 43 tests in 23.431s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_consensus_crate_map.py -v
+Ran 4 tests in 0.416s
+OK
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v
+Ran 12 tests in 6.063s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+Ran 3 tests in 5.062s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+Ran 14 tests in 46.991s
+FAILED (errors=1)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 61079481 (char 61079480)
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+----------------------------------------------------------------------
+Ran 14 tests in 93.872s
+
+OK

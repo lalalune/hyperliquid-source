@@ -1,0 +1,167 @@
+RE-010 exchange stake-gate. Linux x86-64 node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3cab26f48be65a31bec2dd6fe8d04e2ecbe94c9b3043108692fb44c3451ed8f5  src/exchange/Cargo.lock
+649211062dddbfc746f30be265c98bdc2137226a1dfa666ce4c23a9ac827f25d  src/exchange/src/stake_requirement.rs
+f5e3a6e4edd2d0300146200f2e6499e23d04de830fc8f18e444cfbb61e6c1f18  src/exchange/src/aqav2.rs
+87157efe01cdbfce70f3b000b7e27f34c7fa54e5276f6227f4f5e0d5c743a4a5  src/exchange/src/orchestrator.rs
+304d16021c1852457272654c15128c7742b02f126598ffd953bb756d02a720b8  src/exchange/src/clock.rs
+e9ec7da1cb926e54585d5fb26110026c93f074a11c6dd3feb80d607a26af7525  src/exchange/tests/aqav2.rs
+78768b0863df663a6deef5dca1e9246c3f8733c7ed5ed70bd5dfc952852340c6  src/exchange/tests/stake_gate.rs
+55afb24e623108d1f55e2f781cca3350978a2f6a5063b45602465b37242ead1a  src/node115-date-time-display/src/lib.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Output excerpts, omitting vendor warnings and local paths. Concurrent action-dispatch edits interrupted two earlier builds.
+error[E0583]: file not found for module `outcome`
+error[E0599]: no method named `rebased` found for reference `&ActionView<'a>` in the current scope
+Original mutation setup failures. The long branch opcode is at +1. The link comparison is reached on the compact path.
+ValueError: control byte 0x2c58d94
+ValueError: unobserved mutation at 0x2c5956b
+$ python3 -B research/work-items/RE-007-node115-hip3-disabled-state-writer/verify.py --target artifacts/node/115/hl-node
+{
+  "issue": null,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 38,
+  "selected_bytes": 4270,
+  "selected_instructions": 1022,
+  "semantic_facts": 1040,
+Rejected 1040 static controls
+$ python3 -B research/work-items/RE-012-date-time-display-115/qualify.py --out work/exchange115/hip-display --rustc "$(rustup which --toolchain 1.95.0 rustc)"
+{
+  "cases": 325212,
+  "builds": 2,
+  "mutants_killed": 8
+}
+$ python3 -B research/work-items/RE-010-node115-exchange-stake-gate/verify.py
+    Finished `release` profile [optimized] target(s) in 0.26s
+{'cases': 646, 'comparisons': 1938, 'counts': {'282': 447, '418': 873, '280': 198, 'missing': 12, '281': 408}, 'mismatches': 0, 'inputs_sha256': '067c95f4df463421e771e0b3d790ee9f5563dec90449f3cd910ce21f14acb6fa', 'target_sha256': '85a6d3fd9b5f18d8ffcd7c606252bfd076d8e0554576b238cefad663873c14a0', 'rust_sha256': '3066bc307c24163d6ca377bc4c5a73bad917222fcc796928e7069a546c206b3b'}
+15 mutations changed a compared result
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 40 stake gate FDEs checked
+067c95f4df463421e771e0b3d790ee9f5563dec90449f3cd910ce21f14acb6fa  work/exchange115/stake-gate-inputs.txt
+3066bc307c24163d6ca377bc4c5a73bad917222fcc796928e7069a546c206b3b  work/exchange115/stake-gate-rust.txt
+85a6d3fd9b5f18d8ffcd7c606252bfd076d8e0554576b238cefad663873c14a0  work/exchange115/stake-gate-target.txt
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --release
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 24.61s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test token_and_duplicate_checks_precede_stake_admission ... ok
+test authorization_adds_exactly_one_persistent_unit_only_after_success ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test all_four_categories_use_the_same_account_and_balance ... ok
+test hip3_uses_the_deployment_clock_and_all_four_registry_tags ... ok
+test pre_deploy_checks_stop_before_bad_market_metadata ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 18.09s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test token_and_duplicate_checks_precede_stake_admission ... ok
+test authorization_adds_exactly_one_persistent_unit_only_after_success ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test pre_deploy_checks_stop_before_bad_market_metadata ... ok
+test all_four_categories_use_the_same_account_and_balance ... ok
+test hip3_uses_the_deployment_clock_and_all_four_registry_tags ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.85s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0 (<repo>/src/exchange)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.15s
+$ python3 -B research/work-items/RE-010-node115-exchange-transitions/verify.py
+maintenance Counter({'maintenance': 384}) mismatches {}
+oracle Counter({'oracle': 2048}) mismatches {}
+stake Counter({'stake': 1600}) mismatches {}
+cooldown Counter({'cooldown': 5100}) mismatches {}
+ending Counter({'end': 512}) mismatches {}
+guards Counter({'guard': 1176}) mismatches {}
+distribution Counter({'distribution': 400}) mismatches {}
+reads Counter({'delta': 4738, 'scaled': 2369, 'equity': 2369, 'bps': 2369, 'float': 2369, 'rate_bps': 2369, 'rate_float': 2369}) mismatches {}
+accruals Counter({'accrue': 11636}) mismatches {}
+nonces Counter({'nonce': 4500}) mismatches {}
+46308 cases, zero mismatches, nine byte mutations detected
+$ python3 -B research/work-items/RE-007-node115-hip3-record-source/verify.py
+{
+  "issue": 3920,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 13,
+  "selected_bytes": 6164,
+  "selected_instructions": 1587,
+  "semantic_facts": 417,
+  "semantic_corruptions_rejected": [
+    "wrong field count",
+    "wrong array field count",
+    "wrong first key guard",
+    "swap timestamp source",
+    "repeat first timestamp",
+    "wrong counter source",
+    "wrong enum field",
+    "wrong enum key guard",
+    "wrong boolean field",
+    "mistake Time for extension",
+    "space instead of T",
+    "wrong time subfield",
+    "wrong fixed map threshold",
+    "array instead of map",
+    "map instead of array",
+    "off-by-one str8 boundary",
+    "wrong str8 marker",
+    "wrong uint8 boundary",
+    "wrong uint16 boundary",
+    "wrong uint32 boundary",
+    "wrong uint16 marker",
+    "wrong word byte order",
+    "wrong uint32 marker",
+    "wrong uint64 marker",
+    "separator length two",
+    "wrong separator byte register",
+    "integer marker instead of boolean",
+    "wrong raw marker range",
+    "date/time formatter swapped",
+    "time/date formatter swapped",
+    "wrong disabled-state mapping",
+    "wrong disabled field key"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+$ python3 -B research/work-items/RE-007-node115-hip3-record-source/reference.py
+{
+  "cases": 3520,
+  "maximum_fixture_bytes": 174,
+  "sha256": "3b456c70024ecc9ac884f82420de9fa6420ded33c397c652af43bcf4e2c1abc8",
+  "method": "Independent Python datetime and recursive object packer, not native execution"
+}

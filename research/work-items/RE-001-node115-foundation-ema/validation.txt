@@ -1,0 +1,30 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Build c
+0x162a9a0 354 bytes, relocation-qualified
+0x16290d0 556 bytes, relocation-qualified
+0x162a290 411 bytes, relocation-qualified
+Update unmatched 799 versus 846
+Rejected 16 mutations of gates, operands, arithmetic, assertions and readers.
+Build d
+0x162a9a0 354 bytes, relocation-qualified
+0x16290d0 556 bytes, relocation-qualified
+0x162a290 411 bytes, relocation-qualified
+Update unmatched 799 versus 846
+Rejected 16 mutations of gates, operands, arithmetic, assertions and readers.
+     Running tests/ema.rs (work/foundation-wave20-integrated/test-liner/debug/deps/ema-17a8a9999241e800)
+
+running 5 tests
+test both_cutoffs_are_exclusive_and_thirty_seconds_can_cross_midnight ... ok
+test elapsed_weight_and_decay_use_the_same_fractional_span ... ok
+test old_time_rejected_but_equal_time_runs_the_arithmetic ... ok
+test fused_numerator_retains_the_roundoff_after_cancellation ... ok
+test negative_or_nonfinite_quotients_preserve_prior_weight ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+node115-base 58 passed, 0 failed

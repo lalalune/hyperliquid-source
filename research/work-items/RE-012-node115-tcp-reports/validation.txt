@@ -1,0 +1,226 @@
+RE-012-node115-tcp-reports, Linux x86-64 node #115, 2026-12-12
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Offline output excerpts. Omitted vendor warnings, machine-specific paths and unrelated test names.
+
+--- First fixture with serde_json 1.0.140 ---
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+--- Replacing ryu with the target-bound zmij exposed the old expectation ---
+assertion `left == right` failed
+  left: "[\"2024-02-29T13:05:07.123456789\",[[[\"Out\",\"10.0.255.7\",8000],0.25],[[\"In\",\"192.168.1.20\",9],1e+22]]]"
+ right: "[\"2024-02-29T13:05:07.123456789\",[[[\"Out\",\"10.0.255.7\",8000],0.25],[[\"In\",\"192.168.1.20\",9],1e22]]]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+
+--- cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --features tcp-reports, debug and release, and complete suite ---
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 48.62s
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 53.16s
+traffic records 3. compression records [["2026-12-12T16:59:53.689571636",[[["Out","192.0.2.20",4002],1025,1,0.018536585365853658]]],["2026-12-12T16:59:53.689603304",[1025,1,0.018536585365853658]]]
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/net-utils/src/tcp/asynchronous.rs src/net-utils/src/tcp/asynchronous/reporting.rs src/net-utils/src/tcp/asynchronous/logs.rs src/net-utils/tests/tcp_reports.rs research/work-items/RE-012-node115-tcp-reports/src/main.rs
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.31s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 00s
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.80s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+    Finished `release` profile [optimized] target(s) in 48.56s
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.26s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/net-utils/Cargo.toml --features tcp-reports --test tcp_reports -- --nocapture
+    Finished `release` profile [optimized] target(s) in 10.77s
+traffic records 3. compression records [["2026-12-12T17:03:04.324222827",[[["Out","192.0.2.20",4002],1025,1,0.018536585365853658]]],["2026-12-12T17:03:04.324235646",[1025,1,0.018536585365853658]]]
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+--- CARGO_TARGET_DIR=work/transport115/a RUSTFLAGS=-Csave-temps cargo +1.95.0 build --offline --locked --manifest-path research/work-items/RE-012-node115-tcp-reports/Cargo.toml --release ---
+    Finished `release` profile [optimized] target(s) in 2m 16s
+
+--- CARGO_TARGET_DIR=work/transport115/admit-b RUSTFLAGS=-Csave-temps cargo +1.95.0 build --offline --locked --manifest-path research/work-items/RE-012-node115-tcp-reports/Cargo.toml --release ---
+    Finished `release` profile [optimized] target(s) in 46.46s
+
+--- Static replay ---
+python3 -B research/work-items/RE-012-node115-tcp-reports/replay.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+0x4772bc0 641 641 (601, 597)
+0x4783120 81 81 (73, 73)
+0x4781880 1673 587 extent mismatch
+0x4784e90 1828 652 extent mismatch
+0x4778320 552 552 (520, 512)
+0x1628bc0 527 527 (503, 503)
+0x162a760 566 566 (538, 538)
+0x5d0e4c0 945 945 (868, 841)
+0x4781f10 811 881 extent mismatch
+python3 -B research/work-items/RE-012-node115-tcp-reports/replay.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+0x4772bc0 641 641 (601, 597)
+0x4783120 81 81 (73, 73)
+0x4781880 1673 587 extent mismatch
+0x4784e90 1828 652 extent mismatch
+0x4778320 552 552 (520, 512)
+0x1628bc0 527 527 (503, 503)
+0x162a760 566 566 (538, 538)
+0x5d0e4c0 945 945 (868, 841)
+0x4781f10 811 881 extent mismatch
+
+--- Original stream polls ---
+    Finished `release` profile [optimized] target(s) in 2m 44s
+Port sweep and two selector mutation controls passed {'delta': -4002, 'mask': 65533, 'seconds_candidates': (0.001, 0.05), 'ports_checked': 65536, 'second_entry_ports': [4002, 4004]}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Call, LOCK and jump table mutation controls passed
+
+--- lock-profiles ---
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 1m 37s
++ python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 1194 extent mismatch
+0x4780430 1039 1056 extent mismatch
+
+--- receive-select ---
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-receive-select/Cargo.toml --bin stream -- -Ccodegen-units=6
+    Finished `release` profile [optimized] target(s) in 39.27s
++ python3 -B research/work-items/RE-012-node115-receive-select/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 24 calls, 950 native mutations
+0x2ced6b0 613 613 (504, 503, [])
+0x2ce0de0 348 348 (311, 301, [])
+0x5cdf410 71 71 (59, 55, [])
+0x5cdf270 37 37 (26, 21, [])
+0x5cf2ff0 86 86 (72, 71, [])
+0x2cf08b0 650 290 extent mismatch
+0x5cf32b0 83 63 extent mismatch
+0x5cf3b90 162 156 extent mismatch
+0x2ccf230 403 438 extent mismatch
+0x5cdfa40 10 211 extent mismatch
+
+--- rate-config ---
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-rate-config/Cargo.toml --bin rate-config
+    Finished `release` profile [optimized] target(s) in 12.49s
++ python3 -B research/work-items/RE-012-node115-rate-config/replay.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 344 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 198 extent mismatch
+0x4773b90 862 711 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 91 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 829 fused guard
+0x477dea0 1016 381 reification shim
+
+--- client-deadlines ---
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-client-deadlines/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 2m 42s
++ python3 -B research/work-items/RE-012-node115-client-deadlines/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 38 calls, 503 mutations
+0x5a5b2e0 198 198 (181, 178, [])
+0x5a485d0 115 115 (100, 99, [])
+0x5a47e40 73 73 (62, 61, [])
+0x5a419f0 136 136 (111, 100, [])
+0x5a423a0 96 96 (80, 72, [])
+0x5a4f0e0 43 43 (37, 35, [])
+0x5cf1ce0 43 43 (37, 35, [])
+0x5a41f10 174 174 (153, 142, [])
+0x5ab3b90 2038 2038 (1790, 1742, [])
+0x5ab2680 2009 1602 extent mismatch
+0x5ab2e60 3053 1389 extent mismatch
+0x5a52490 136 210 extent mismatch
+0x5aa9050 58 66 extent mismatch
+0x5ce94c0 247 229 extent mismatch
+0x5a47f20 202 97 extent mismatch
+0x5a44d30 174 124 extent mismatch
+
+--- Focused tests during concurrent catalogue change ---
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+Ran 3 tests in 16.409s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+AssertionError: Tuples differ: (63108, 24353705) != (63107, 24353582)
+Ran 14 tests in 74.077s
+FAILED (failures=1)
+status=1
+python3 -B -m unittest discover -s tests -p test_*transport*115.py
+Ran 223 tests in 77.055s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+Ran 4 tests in 14.381s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*permit*static.py
+Ran 13 tests in 21.502s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
+Ran 6 tests in 61.769s
+OK
+status=0
+
+--- python3 -B -m unittest discover -s tests -p test_node115_catalogue.py ---
+Ran 14 tests in 35.420s
+OK
+
+--- python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py ---
+Ran 3 tests in 10.872s
+OK
+
+--- make -k verify catalogue-check reproduce ---
+python3 tools/artifacts.py verify
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5844 evidence-packet manifests and 39785 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.

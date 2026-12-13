@@ -3,6 +3,7 @@
 
 pub mod cli;
 pub mod engine;
+pub mod gossip;
 pub mod http_server;
 pub mod peer_loopback;
 pub mod wiring;

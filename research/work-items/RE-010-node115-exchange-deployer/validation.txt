@@ -1,0 +1,124 @@
+RE-010 Exchange outcome registry. Offline Linux x86-64 node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node src/exchange/{Cargo.lock,src/outcome.rs,src/stake_requirement.rs,tests/outcome_deployer.rs} src/node115-base/src/l1_map.rs tools/x86_115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b768db22b26b057bcfdc0103a62ff3d1379b6da60529313360edc14ecbdaf442  src/exchange/Cargo.lock
+34190b0d743731b709619738916daea7b0014c47ce1595ad07195b9331e3ee39  src/exchange/src/outcome.rs
+d761217b8331c451c2955b536079eecaf7c695c90c7a27ed37869cead9eae635  src/exchange/src/stake_requirement.rs
+7c3870c0144dee70c1e95e2b5e5b001acc55017bb1b93bb796dfbfe57dc9f1c1  src/exchange/tests/outcome_deployer.rs
+5a56be4897eb39c891811aefb13be2cc4dad25bc3a442f193ca17a9b0f09dba9  src/node115-base/src/l1_map.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Output excerpts, workspace paths shortened
+$ python3 -B research/work-items/RE-010-node115-exchange-deployer/verify.py
+    Finished `release` profile [optimized] target(s) in 0.12s
+Search {'bytes': 455, 'raw_equal_bytes': 435, 'relocation_bytes': 20, 'non_relocation_bytes': 435, 'equal_non_relocation_bytes': 435, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [68, 69, 70, 71, 224, 225, 226, 227, 266, 267, 268, 269, 365, 366, 367, 368, 408, 409, 410, 411], 'non_relocation_difference_offsets': []} Validator bytes 350 749
+Inputs 6611 Counter({'layout 0': 5081, 'success': 3236, 'not an outcome deployer': 1757, 'not an active outcome deployer': 1618, 'layout 3': 714, 'layout 2': 540, 'layout 1': 276}) mismatches 0. Status mutations 3
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --release
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --all-targets -- -D warnings
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 06s
+     Running unittests src/lib.rs (work/exchange115/build/debug/deps/exchange-64188074870777d0)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/debug/deps/bole_position-772f08c1fe5161bb)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/debug/deps/end_block-56566c72ef5b43b9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/debug/deps/funding-d02b1739b336a8eb)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/debug/deps/funding_settlement-d469318ade33e481)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/debug/deps/integration-2c2bddddf462207d)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/debug/deps/maintenance-65d54cdbc1991441)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/debug/deps/nonce_admission-4580ab340e6f8e1d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/debug/deps/outcome-8bdd8ab5ffa88ab6)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_deployer.rs (work/exchange115/build/debug/deps/outcome_deployer-039a4d2ff1974741)
+test membership_and_active_status_are_distinct ... ok
+test stake_units_follow_the_current_registry_on_each_lookup ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/debug/deps/reserve_record-c4f13e05a04807bb)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/debug/deps/stake_clock-7211f1153354ee46)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 14.40s
+     Running unittests src/lib.rs (work/exchange115/build/release/deps/exchange-a488279313200a18)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/release/deps/bole_position-73280b6ffd9967c8)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/release/deps/end_block-b5df21f5e6d65280)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/release/deps/funding-26c28219116727a2)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/release/deps/funding_settlement-54c1cf531badfdcc)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/release/deps/integration-9bf7499549d6ef44)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/release/deps/maintenance-a2c48d767043cd0e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/release/deps/nonce_admission-56b62083e6cd75c1)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/release/deps/outcome-5c7d15ffa2d51059)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_deployer.rs (work/exchange115/build/release/deps/outcome_deployer-0eb654800a5aad7c)
+test membership_and_active_status_are_distinct ... ok
+test stake_units_follow_the_current_registry_on_each_lookup ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/release/deps/reserve_record-05ea0fab432b2629)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/release/deps/stake_clock-1503ede103eb0ee0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo clippy --fix --lib -p anyhow -- -D warnings` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 55.01s
+$ python3 -B research/work-items/RE-010-node115-exchange-transitions/verify.py
+maintenance Counter({'maintenance': 384}) mismatches {}
+oracle Counter({'oracle': 2048}) mismatches {}
+stake Counter({'stake': 1600}) mismatches {}
+cooldown Counter({'cooldown': 5100}) mismatches {}
+ending Counter({'end': 512}) mismatches {}
+guards Counter({'guard': 1176}) mismatches {}
+distribution Counter({'distribution': 400}) mismatches {}
+reads Counter({'delta': 4738, 'scaled': 2369, 'equity': 2369, 'bps': 2369, 'float': 2369, 'rate_bps': 2369, 'rate_float': 2369}) mismatches {}
+accruals Counter({'accrue': 11636}) mismatches {}
+nonces Counter({'nonce': 4500}) mismatches {}
+46308 cases, zero mismatches, nine byte mutations detected
+$ python3 -B research/work-items/RE-010-node115-exchange-leg/verify.py
+    Finished `release` profile [optimized] target(s) in 8.17s
+4648 leg checks {'7': 297, '13': 2891, '12': 364, 'power': 648, 'divide': 108, 'index': 340} zero mismatches
+9 mutants detected, 737003 decoded steps
+Deque search raw equal 284/284. Guard 879 vs 465 bytes.
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (./src/node-runtime)
+    Checking action-dispatch v0.1.0 (./src/action-dispatch)
+    Checking exchange v0.1.0 (./src/exchange)
+    Checking hl-node v0.1.0 (./src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.41s
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_node115_catalogue tests.test_first_party_byte_census_115 tests.test_exchange_closure_115 tests.test_exchange_orchestration_map_115 tests.test_token_decimal_scaling_115 tests.test_bole_user_reply115
+----------------------------------------------------------------------
+Ran 98 tests in 143.149s
+
+OK

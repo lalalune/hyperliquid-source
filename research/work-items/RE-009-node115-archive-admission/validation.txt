@@ -1,0 +1,200 @@
+RUSTFLAGS='-C save-temps' TMPDIR=/dev/shm ROCKSDB_STATIC=1 SNAPPY_STATIC=1
+932ae219fa902027d7e62c676642801e8b44d7eabffd4803b0074de04a1fc477  librocksdb.a
+9e2209344ec444814762d98895538b87f995bc5f167c9b0a6c0641f7e40ff5db  libsnappy.a
+6e24dbabf9d9ae7fe0a4805c8df7f13cb95c318c05c4ad006c04a311a78c7eb9  src/node115-db/archive-block/Cargo.toml
+f4400c29e70b42857037eddf9520de2ed3652a7e67452c3548b10d9b1ef06f38  src/node115-db/archive-block/Cargo.lock
+55cf246ba38828ef90eec18303e84879145f0ad003e02c65b53353f8081f93e3  src/node115-db/archive-block/checked.rs
+e1a1a0ac5f7a504ed5080f20bc43dae556cd39a4cfe9b83c2c1e4658c8222b91  src/node115-db/archive-block/lib.rs
+090b4e7b892d2c7fdffb7b500281d64110d6442bb30d00fb59a97036f9e92787  src/node115-db/archive-block/reader.rs
+976e01c01458e594916f44db37233a5258b211b301889c89e82314aba9f3325b  src/node115-db/archive-block/transaction.rs
+3c43836bd414c5eec26ef3a9063af4046bf1039b3dd0c2290cb3de5e9e0b6caa  src/node115-db/archive-block/wire.rs
+89558f2055cafb2265f9678c2c30223701b5070232ef1d2985be2802645f4d33  src/node115-db/archive-block/tests/admission.rs
+8b80960df9ff2f9aec72d7c5d5a57ac2cf908e667ff6d20e2dc06a7085bbb02f  src/node115-db/archive-block/tests/support/admission.rs
+3b3eeeaca02ae40ea4b53a0aa67988909cfbeb8d52102509f7014e0c4e3a663b  src/node115-db/archive-block/tests/payload.rs
+5ac1dd3740d9c3872dc29cbf2d6ccadf57df3f003516b3c9d6153e2a86dfb384  src/node115-base/src/l1_map.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+Python 3.14.10
+bash research/work-items/RE-009-node115-archive-admission/check.sh work/storage115/j
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 28s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test positional_fields_require_the_nil_slot ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test receipt_positions_required_and_type_checked ... ok
+test legacy_map_alias_and_missing_price ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.08s
+    Finished `release` profile [optimized] target(s) in 24.49s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test x86_64_row_strides ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test five_transaction_layouts_and_quantity_widths ... ok
+test legacy_map_alias_and_missing_price ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+    Finished `release` profile [optimized] target(s) in 2m 24s
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+28 complete FDEs, 286 mutations and 9 slot redirects rejected
+0x41d5d90 checked block 893 828 None
+0x176cc20 wire conversion 792 605 None
+0x1427910 header RLP 1380 1380 1344
+0x2dabca0 input map 507 471 None
+0x24d42d0 input ring shrink 327 327 301
+0x2489020 input guard 128 128 120
+0x26ce820 input small sort 557 557 549
+0x2da77c0 address map 520 469 None
+0x24d2dd0 address ring shrink 327 327 301
+0x24888d0 address guard 128 128 120
+0x2698f40 typed point 337 394 None
+0x2698000 typed scan 1522 1484 None
+0x231bc30 row projection 514 514 350
+0x28262a0 pair iterator drop 194 194 170
+0x2304b90 projected buffer drop 190 190 170
+8 entry mutations and 43 masked redirects rejected
+04cde0a06f9eec9d354a1bf0cb703cf49fa4e14ef68b0f9ac942323cd4b04b6e  work/storage115/j/release/archive-admission
+bash research/work-items/RE-009-node115-archive-block-reader/check.sh work/storage115/j
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+10 complete FDEs, 135 instruction, name and table changes rejected
+0x1843ad0 680 680 676
+bash research/work-items/RE-009-node115-archive-block-payloads/check.sh work/storage115/j
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+93 complete FDEs, 211 call, branch, literal and variant controls
+16 field visitors, 238 linked data mutations rejected
+bash research/work-items/RE-009-node115-archive-admission/check.sh work/storage115/k
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 04s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test legacy_map_alias_and_missing_price ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2m 32s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test positional_fields_require_the_nil_slot ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test five_transaction_layouts_and_quantity_widths ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test legacy_map_alias_and_missing_price ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test receipt_positions_required_and_type_checked ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2m 33s
+Eb/Rpc point, absent, bad seal, malformed row/key, namespace, shard, inclusive bounds, 14 scans, retained handle and reopen passed
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+28 complete FDEs, 286 mutations and 9 slot redirects rejected
+0x41d5d90 checked block 893 828 None
+0x176cc20 wire conversion 792 605 None
+0x1427910 header RLP 1380 1380 1344
+0x2dabca0 input map 507 471 None
+0x24d42d0 input ring shrink 327 327 301
+0x2489020 input guard 128 128 120
+0x26ce820 input small sort 557 557 549
+0x2da77c0 address map 520 469 None
+0x24d2dd0 address ring shrink 327 327 301
+0x24888d0 address guard 128 128 120
+0x2698f40 typed point 337 394 None
+0x2698000 typed scan 1522 1484 None
+0x231bc30 row projection 514 514 350
+0x28262a0 pair iterator drop 194 194 170
+0x2304b90 projected buffer drop 190 190 170
+8 entry mutations and 43 masked redirects rejected
+04cde0a06f9eec9d354a1bf0cb703cf49fa4e14ef68b0f9ac942323cd4b04b6e  work/storage115/k/release/archive-admission
+bash research/work-items/RE-009-node115-archive-block-reader/check.sh work/storage115/k
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+10 complete FDEs, 135 instruction, name and table changes rejected
+0x1843ad0 680 680 676
+bash research/work-items/RE-009-node115-archive-block-payloads/check.sh work/storage115/k
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+93 complete FDEs, 211 call, branch, literal and variant controls
+16 field visitors, 238 linked data mutations rejected

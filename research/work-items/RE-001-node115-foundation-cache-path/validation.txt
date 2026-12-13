@@ -1,0 +1,49 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+Build c
+0x1457040 cache error Debug 5/9 raw.
+0x5616320 cache Display 16/19 raw.
+0x58621b0 cache Display 17/20 raw.
+0x5940470 config Once callback 93/102 raw.
+0x59429e0 data cache path 298/350 raw.
+0x5942c00 data cache startup write 156/186 raw.
+0x5944f60 config Once shim 93/102 raw.
+0x5951260 cache error drop 8/8 raw.
+9 decoded calls. Serializer probe 262/1542 bytes.
+Checked 12 context changes, 8 opcodes, 33 redirects.
+Success and failure each called the writer once. Both locations reached the callback and the error panicked at its caller.
+Both node keys, state key and double extension matched under a synthetic HOME.
+Build d
+0x1457040 cache error Debug 5/9 raw.
+0x5616320 cache Display 16/19 raw.
+0x58621b0 cache Display 17/20 raw.
+0x5940470 config Once callback 93/102 raw.
+0x59429e0 data cache path 298/350 raw.
+0x5942c00 data cache startup write 156/186 raw.
+0x5944f60 config Once shim 93/102 raw.
+0x5951260 cache error drop 8/8 raw.
+9 decoded calls. Serializer probe 262/1542 bytes.
+Checked 12 context changes, 8 opcodes, 33 redirects.
+Success and failure each called the writer once. Both locations reached the callback and the error panicked at its caller.
+Both node keys, state key and double extension matched under a synthetic HOME.
+test data_cache::tests::build_both_levels_without_normalizing ... ok
+test data_cache::tests::only_the_complete_state_key_selects_rmp ... ok
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test truncated_or_invalid_cache_reaches_remote_fallback ... ok
+test signed_value_survives_pretty_cache_round_trip ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test a_malformed_signed_reply_ends_the_current_poll ... ok
+test startup_and_poll_failures_preserve_the_observed_policy ... ok
+test retries_stop_before_index_parsing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s

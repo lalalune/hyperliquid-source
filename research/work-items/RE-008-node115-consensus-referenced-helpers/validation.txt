@@ -1,0 +1,243 @@
+RE-008 node #115. Offline command excerpts, repository root shown as a dot.
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ make doctor (selected)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+      "version": "Python 3.14.10",
+  "captured_binaries_executed": false
+$ python3 -B "$D/verify.py" --collections-deps work/re008-close/deps/x86_64-unknown-linux-gnu/release/deps
+0x59681d0 signature 354/354 9 sites exact at fixed VAs
+0x5827e70 ring 385/385 3 sites exact at fixed VAs
+0x5826dc0 inner_ring 385/385 3 sites exact at fixed VAs
+0x5826c70 ring_size 335/335 4 sites exact at fixed VAs
+0x5826b20 inner_ring_size 335/335 4 sites exact at fixed VAs
+0x5821f30 word 422/422 5 sites exact at fixed VAs
+0x5200190 tree_size 743/761 7 sites flow only
+0x542d860 set_size 658/676 7 sites flow only
+0x51ff790 tree 763/781 7 sites flow only
+0x542d2c0 keys 703/721 6 sites flow only
+0x5b5b360 peer 175/175 4 sites exact at fixed VAs
+0x5b561e0 status 311/311 6 sites exact at fixed VAs
+0x5b56070 status_size 363/363 8 sites exact at fixed VAs
+0x5b5c1c0 snapshot_size 259/259 6 sites exact at fixed VAs
+0x4e05ad0 snapshot 317/317 5 sites exact at fixed VAs
+0x59cdf40 inner 250/250 4 sites exact at fixed VAs
+0x4e057e0 pair 343/343 5 sites exact at fixed VAs
+0x4e059d0 pair_size 242/242 5 sites exact at fixed VAs
+0x5822910 compact 640/640 7 sites exact at fixed VAs
+0x5822b90 compact_size 180/180 2 sites exact at fixed VAs
+0x58220e0 word_size 119/119 2 sites exact at fixed VAs
+0x58221e0 address 118/118 1 sites exact at fixed VAs
+0x58223a0 address_size 43/43 2 sites exact at fixed VAs
+19/23 equal extents, 5576 bytes, 85 resolved operands in equal extents
+6/8 equal extents, 2216 bytes, 28 resolved operands in equal extents
+PASS: two builds, target FDEs, operand and branch controls, 3 Locations, 7 slots, 2 allocation helpers
+$ python3 -B "$D/references.py" (initial concurrent evidence update, then rerun)
+ValueError: Byte evidence digest changed: research/work-items/RE-009-node115-db-shard-guards/records.json
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26
+$ cargo +1.95.0 test --release --locked --offline --manifest-path "$E/Cargo.toml" --lib
+     Running unittests fields.rs (work/re008-next/fields/release/deps/reference_json-c90f7c9155300426)
+
+running 2 tests
+test tests::empty_and_zero_sized_elements ... ok
+test tests::order_and_two_deque_slices ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ rustc +1.95.0 --edition=2021 --test -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=1 "$E/format.rs" -o work/re008-next/native/fmt-case && work/re008-next/native/fmt-case
+
+running 1 test
+test tests::widths_and_prefixes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ python3 -B "$E/verify_helpers.py"
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 96 matches 32713 bytes
+modes {'sysroot': 1, 'base': 86, 'optimized': 9} templates 17
+sites 572 caller references 211
+records.json 92cb04612370822d7c6a9678db61333d260a1c8867d42ed27900f3dc2932080f
+bodies.bin b477340a9833bf47683365b931998e6427036eab937ebf037fe5af43987b7743
+PASS two clean writer builds, sysroot object, fixed positions, data, negative controls
+$ python3 -B "$E/verify_format.py"
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 9 matches 708 bytes 22 relocations
+direct helpers {'dependency': 77, 'format-or-alloc': 6, 'serde-or-sub': 96, 'unmapped': 71, 'first-party': 46, 'extent-mismatch': 4} bytes {'dependency': 17409, 'format-or-alloc': 622, 'serde-or-sub': 32713, 'unmapped': 52775, 'first-party': 14605, 'extent-mismatch': 2939}
+format.json 5eff1649dde961ac618211ed60fc16ac6dae4c88992382897ade06da08966aed
+format.bin 30f467453654bfa1aa74558ac210561e86d1f780baa150da4f3bcb92097c17af
+inventory.tsv 4b19e2816092f6fbf723c4ba14c4da1a9cb9e0cc7b53e0b97cf25325f9bab8f4
+PASS PIC and ThinLTO builds, two sysroot entries, symbol bindings, data and controls
+$ python3 -B "$E/verify_data.py"
+PASS rejected string, path and method pointer corruptions
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 69 data references {'vtable-prefix': 28, 'strings': 15, 'compiled-location': 22, 'observed-location': 4}
+330 caller operands 42 strings 36 code pointers
+PASS data.json 9c00688ccd7c3757ef8a8294d92faa3f662d18d486ebae70922e509734c185de
+$ python3 -B "$E/verify_integer.py"
+integer.json 6b77eec7632d19ff82b05cb240305a21571bc57c996521eac3c41ceac10cd7e7
+integer.bin 85ae055a696f313cf79bf7dacba7f7dd1a9620dc37733b51e1ef2a4f740ed553
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 decimal helpers, 644 bytes, 14 operands, 4 callers 588 raw equal
+PASS two offline builds, digit tables, Locations, overflow targets, mutations
+Measured registry changes in three batches, intervening independent updates excluded
+Dependency windows (62513, 24030341) -> (62609, 24063054)
+Dependency windows (62618, 24064858) -> (62627, 24065566)
+Dependency windows (62657, 24082005) -> (62659, 24082649)
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ make reproduce (tail)
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+$ make test (in progress at capture, failures observed)
+ERROR: test_verify_packet_end_to_end (test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end)
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+FAIL: test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources)
+FAIL: test_no_pycache_in_packet_dir (test_node115_consensus_crate_map.TestNode115ConsensusCrateMap.test_no_pycache_in_packet_dir)
+FAIL: test_no_pycache_in_packet_dir (test_node115_hotstuff_vote_and_qc.TestNode115HotStuffVoteAndQc.test_no_pycache_in_packet_dir)
+Shared run nonzero child exit count so far
+62
+ValueError: prior record digest mismatch: research/work-items/RE-005-node115-build-mode-arg-selection/records.json
+PRIOR_CORPUS 46cf6bd20d074b66c54a76ebeeea3a8d0b80446ff233b13c1a0aa86d3bcee674 1211 records verified
+[942/1793] test_node115_lu_slotfind.py
+$ CARGO_HOME="$PWD/work/re008-next/empty" cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml (before offline patch)
+cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml
+error: no matching package named `rust_decimal` found
+location searched: crates.io index
+required by package `action-dispatch v0.1.0 (./src/action-dispatch)`
+    ... which satisfies path dependency `action-dispatch` (locked to 0.1.0) of package `hl-node v0.1.0 (./src/hl-node)`
+As a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without `--offline`.
+Input .crate SHA-256 and member checks
+47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d arrayvec-0.7.9.crate 25 files verified
+b082d80e3e3cc52b2ed634388d436fe1f4de6af5786cc2de9ba9737527bdf555 rust_decimal-1.36.0.crate 60 files verified
+$ sha256sum --quiet -c "$E/vendor.sha256"
+PASS
+$ CARGO_HOME="$PWD/work/re008-next/empty" CARGO_BUILD_JOBS=3 cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked (after offline patch, tail)
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
+Default Python cache check before scoped import fix
+FAIL: test_no_pycache_in_packet_dir (tests.test_node115_consensus_crate_map.TestNode115ConsensusCrateMap.test_no_pycache_in_packet_dir)
+FAIL: test_no_pycache_in_packet_dir (tests.test_node115_hotstuff_vote_and_qc.TestNode115HotStuffVoteAndQc.test_no_pycache_in_packet_dir)
+FAIL: test_no_pycache_in_packet_dir (tests.test_node115_staking_crate_map.TestNode115StakingCrateMap.test_no_pycache_in_packet_dir)
+FAIL: test_no_pycache_in_packet_dir (tests.test_node115_staking_delegation.TestNode115StakingDelegation.test_no_pycache_in_packet_dir)
+Interrupted shared registry writes and repeat comparison failure (before)
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 2883582 (char 2883581)
+SystemExit: Window node115-coll-w12-3d65110 (0x3d65110..0x3d6518b) overlaps occupied windows
+$ TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+..........................................
+----------------------------------------------------------------------
+Ran 42 tests in 57.446s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+
+Consensus debug and release reruns in the empty Cargo home
+The first run reached the doctest stage but rustdoc was missing from the empty Cargo home path.
+Caused by:
+  No such file or directory (os error 2)
+$ export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)" RUSTC="$(rustup which --toolchain 1.95.0 rustc)"
+$ export CARGO_HOME="$PWD/work/re008-next/empty" CARGO_TARGET_DIR="$PWD/work/re008-next/consensus-target" CARGO_BUILD_JOBS=2
+$ cargo +1.95.0 test --locked --offline --manifest-path src/node115-consensus/Cargo.toml
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.93s
+$ cargo +1.95.0 test --locked --offline --release --manifest-path src/node115-consensus/Cargo.toml
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Isolated reruns after restoring matching LFS content in a temporary local checkout
+The local clone contained a 134-byte pointer at first. The SHA-256 of the local binary matches its oid.
+043140db1f03cf49f10d462436a5f385ad28abb3
+PRIOR_CORPUS 46cf6bd20d074b66c54a76ebeeea3a8d0b80446ff233b13c1a0aa86d3bcee674 1211 records verified
+Ran python3 -B tests/<file> with private TMPDIR. Test and verifier paths compared to live inputs.
+test_node115_lockwait_caller_1site_duffs.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_indirect.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_indirectexp.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_lookup.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_100.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_138.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_140.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_178.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_180.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_200.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_238.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_240.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_278.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_280.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_2f8.py  PASS 14 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_300.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_338.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_340.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_378.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_380.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader.py  PASS 14 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q28.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q30.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q38.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q40.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q48.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_dead_duff_q50x18.py  PASS 12 FAIL 0
+test_node115_lockwait_caller_1site_resolver_noloader_duff.py  PASS 14 FAIL 0
+test_node115_lockwait_caller_1site_resolver_twin.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_strcmp.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_tablecopy.py  PASS 13 FAIL 0
+test_node115_lockwait_caller_1site_thunk.py  PASS 13 FAIL 0
+test_node115_lu_bintableinit_caller_1walk_extract_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 172
+test_node115_lu_bintableinit_caller_1walk_extract_trylock_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 163
+test_node115_lu_bintableinit_caller_2scan_fieldset_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 92
+test_node115_lu_bintableinit_caller_2walk_constwrite_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 109
+test_node115_lu_bintableinit_caller_2walk_fieldwrite_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 98
+test_node115_lu_bintableinit_caller_2walk_fieldwrite_ecxgate_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 138
+test_node115_lu_bintableinit_caller_4bsr_sizeclass_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 71
+test_node115_lu_bintableinit_caller_4walk_resolveall_1site.py  TESTS PASS count: 15, FAIL count: 0 | verifier checks in clean run: 179
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 205
+test_node115_lu_bintableinit_caller_insert_18rsp_2sites.py  TESTS PASS count: 15, FAIL count: 0
+test_node115_lu_bintableinit_caller_leaf_update_1site.py  TESTS PASS count: 12, FAIL count: 0 | verifier checks in clean run: 63
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py  TESTS PASS count: 11, FAIL count: 0 | verifier checks in clean run: 66
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py  TESTS PASS count: 11, FAIL count: 0 | verifier checks in clean run: 62
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py  TESTS PASS count: 11, FAIL count: 0 | verifier checks in clean run: 64
+Rerun in shared workspace after prior corpus returned to pinned state
+PRIOR_CORPUS 46cf6bd20d074b66c54a76ebeeea3a8d0b80446ff233b13c1a0aa86d3bcee674 1211 records verified
+$ python3 -B tests/test_node115_lu_miss_caller_2site_singlewalk.py
+TESTS PASS count: 12, FAIL count: 0
+verifier checks in clean run: 375
+Repository checks before refreshing this log and its manifest
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5742 evidence-packet manifests and 38897 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.

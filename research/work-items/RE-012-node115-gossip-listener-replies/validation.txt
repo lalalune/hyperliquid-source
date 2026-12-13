@@ -1,0 +1,31 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 24, 'instructions': 763, 'edges': 47, 'slots': 7, 'jumps': 7}
+28 changed jump bytes rejected {'no_quorum': {'niche': '0x8000000000000001', 'writer': '0x582059f', 'wire': 2}, 'live': {'niche': '0x8000000000000002', 'writer': '0x2cd6f9a', 'wire': 3}, 'capacity': {'niche': '0x8000000000000003', 'writer': '0x5820584', 'wire': 4}, 'membership': {'niche': '0x8000000000000003', 'writer': '0x5820584', 'wire': 4}, 'state_quota': {'niche': '0x8000000000000004', 'writer': '0x582065d', 'wire': 5}}
+reply-runtime
+     Running tests/gossip_listener_replies.rs (work/runtime-gossip-115/target/debug/deps/gossip_listener_replies-50e65faf91ca12b2)
+
+running 5 tests
+test missing_membership_has_same_wire_tag_as_capacity ... ok
+test failed_reply_releases_only_the_latest_claim ... ok
+test quorum_then_state_snapshot_then_rate_limit ... ok
+test verification_and_duplicate_failures_do_not_write_rejection_frames ... ok
+test client_and_server_keep_live_stream_or_report_peer_full ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+67 passed, 0 failed
+reply-hl
+     Running tests/e2e_node_runtime.rs (work/runtime-gossip-115/target/debug/deps/e2e_node_runtime-e198656b2d9a0bac)
+
+running 10 tests
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+18 passed, 0 failed

@@ -10,7 +10,7 @@ use std::num::{
 };
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use crate::config::{Configuration, Endian, IntEncoding};
+use crate::config::{Configuration, Endian, IntEncoding, Limit};
 use crate::error::EncodeError;
 
 /// Byte sink abstraction matching `bincode::enc::write::Writer`.
@@ -122,19 +122,89 @@ impl Writer for SizeWriter {
     }
 }
 
+// On the x86-64 greeting path the configuration is passed in two
+// registers (0x232b86d). Both writers begin at +0x10. The public
+// Configuration takes three words. Preserve all its combinations
+// here. Only standard, unlimited (tag 0) is observed on this path.
+#[derive(Clone, Copy)]
+#[repr(u64)]
+enum EncoderConfig {
+    Varint,
+    VarintLimited(u64),
+    BigVarint,
+    BigVarintLimited(u64),
+    Fixed,
+    FixedLimited(u64),
+    BigFixed,
+    BigFixedLimited(u64),
+}
+
+impl From<Configuration> for EncoderConfig {
+    fn from(c: Configuration) -> Self {
+        match (c.int_encoding, c.endian, c.limit) {
+            (IntEncoding::Varint, Endian::Little, Limit::NoLimit) => Self::Varint,
+            (IntEncoding::Varint, Endian::Little, Limit::Bytes(n)) => Self::VarintLimited(n),
+            (IntEncoding::Varint, Endian::Big, Limit::NoLimit) => Self::BigVarint,
+            (IntEncoding::Varint, Endian::Big, Limit::Bytes(n)) => Self::BigVarintLimited(n),
+            (IntEncoding::Fixed, Endian::Little, Limit::NoLimit) => Self::Fixed,
+            (IntEncoding::Fixed, Endian::Little, Limit::Bytes(n)) => Self::FixedLimited(n),
+            (IntEncoding::Fixed, Endian::Big, Limit::NoLimit) => Self::BigFixed,
+            (IntEncoding::Fixed, Endian::Big, Limit::Bytes(n)) => Self::BigFixedLimited(n),
+        }
+    }
+}
+
+impl EncoderConfig {
+    fn endian(self) -> Endian {
+        match self {
+            Self::BigVarint
+            | Self::BigVarintLimited(_)
+            | Self::BigFixed
+            | Self::BigFixedLimited(_) => Endian::Big,
+            _ => Endian::Little,
+        }
+    }
+
+    fn int_encoding(self) -> IntEncoding {
+        match self {
+            Self::Varint | Self::VarintLimited(_) | Self::BigVarint | Self::BigVarintLimited(_) => {
+                IntEncoding::Varint
+            }
+            _ => IntEncoding::Fixed,
+        }
+    }
+
+    fn limit(self) -> Limit {
+        match self {
+            Self::VarintLimited(n)
+            | Self::BigVarintLimited(n)
+            | Self::FixedLimited(n)
+            | Self::BigFixedLimited(n) => Limit::Bytes(n),
+            _ => Limit::NoLimit,
+        }
+    }
+}
+
 /// Encoder wrapping a `Writer` and `Configuration`.
 pub struct EncoderImpl<W> {
     writer: W,
-    config: Configuration,
+    config: EncoderConfig,
 }
 
 impl<W: Writer> EncoderImpl<W> {
     pub fn new(writer: W, config: Configuration) -> Self {
-        Self { writer, config }
+        Self {
+            writer,
+            config: config.into(),
+        }
     }
 
     pub fn config(&self) -> Configuration {
-        self.config
+        Configuration {
+            limit: self.config.limit(),
+            endian: self.config.endian(),
+            int_encoding: self.config.int_encoding(),
+        }
     }
 
     pub fn writer(&mut self) -> &mut W {
@@ -154,8 +224,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_u16(&mut self, v: u16) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -164,8 +234,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_u32(&mut self, v: u32) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -174,8 +244,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_u64(&mut self, v: u64) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -184,8 +254,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_u128(&mut self, v: u128) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -202,8 +272,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_i16(&mut self, v: i16) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -212,8 +282,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_i32(&mut self, v: i32) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -222,8 +292,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_i64(&mut self, v: i64) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -232,8 +302,8 @@ impl<W: Writer> EncoderImpl<W> {
     }
 
     pub fn write_i128(&mut self, v: i128) -> Result<(), EncodeError> {
-        match self.config.int_encoding {
-            IntEncoding::Fixed => match self.config.endian {
+        match self.config.int_encoding() {
+            IntEncoding::Fixed => match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             },
@@ -253,27 +323,27 @@ impl<W: Writer> EncoderImpl<W> {
         } else if v <= u128::from(u16::MAX) {
             self.writer.write(&[251])?;
             let n = v as u16;
-            match self.config.endian {
+            match self.config.endian() {
                 Endian::Little => self.writer.write(&n.to_le_bytes()),
                 Endian::Big => self.writer.write(&n.to_be_bytes()),
             }
         } else if v <= u128::from(u32::MAX) {
             self.writer.write(&[252])?;
             let n = v as u32;
-            match self.config.endian {
+            match self.config.endian() {
                 Endian::Little => self.writer.write(&n.to_le_bytes()),
                 Endian::Big => self.writer.write(&n.to_be_bytes()),
             }
         } else if v <= u128::from(u64::MAX) {
             self.writer.write(&[253])?;
             let n = v as u64;
-            match self.config.endian {
+            match self.config.endian() {
                 Endian::Little => self.writer.write(&n.to_le_bytes()),
                 Endian::Big => self.writer.write(&n.to_be_bytes()),
             }
         } else {
             self.writer.write(&[254])?;
-            match self.config.endian {
+            match self.config.endian() {
                 Endian::Little => self.writer.write(&v.to_le_bytes()),
                 Endian::Big => self.writer.write(&v.to_be_bytes()),
             }
@@ -493,6 +563,14 @@ impl<T: Encode> Encode for Box<T> {
     }
 }
 
+// The shared ABCI greeting at 0x232b889 feeds only the value to both
+// encoding passes. The Arc header never appears on the wire.
+impl<T: Encode + ?Sized> Encode for std::sync::Arc<T> {
+    fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
+        (**self).encode(encoder)
+    }
+}
+
 impl<K: Encode, V: Encode> Encode for BTreeMap<K, V> {
     fn encode<W: Writer>(&self, encoder: &mut EncoderImpl<W>) -> Result<(), EncodeError> {
         encoder.write_usize(self.len())?;
@@ -624,5 +702,72 @@ impl Encode for SystemTime {
                 duration: e.duration(),
             })?;
         duration.encode(encoder)
+    }
+}
+
+/// Size the value, allocate the requested capacity and write it a second time.
+/// The TCP greeting checks the result of each call independently.
+#[inline]
+pub fn encode_to_vec_sized<E: Encode>(
+    value: &E,
+    config: Configuration,
+) -> Result<Vec<u8>, EncodeError> {
+    encode_sized(value, config.into())
+}
+
+fn encode_sized<E: Encode>(value: &E, config: EncoderConfig) -> Result<Vec<u8>, EncodeError> {
+    let size = {
+        let mut measure = EncoderImpl {
+            writer: SizeWriter::new(),
+            config,
+        };
+        value.encode(&mut measure)?;
+        measure.into_writer().bytes_written
+    };
+    let mut encoder = EncoderImpl {
+        writer: VecWriter::with_capacity(size as usize),
+        config,
+    };
+    value.encode(&mut encoder)?;
+    Ok(encoder.into_writer().into_inner())
+}
+
+#[cfg(all(test, target_arch = "x86_64", target_os = "linux"))]
+#[test]
+fn greeting_encoder_state_matches_both_passes() {
+    use std::mem::{offset_of, size_of};
+
+    // At 0x2cd6add the count is the third word. At 0x2cd6e29
+    // and 0x5820459 the Vec starts at the same offset.
+    type Sizing = EncoderImpl<SizeWriter>;
+    type Writing = EncoderImpl<VecWriter>;
+    assert_eq!(size_of::<EncoderConfig>(), 0x10);
+    assert_eq!(offset_of!(Sizing, config), 0);
+    assert_eq!(offset_of!(Sizing, writer), 0x10);
+    assert_eq!(offset_of!(Writing, config), 0);
+    assert_eq!(offset_of!(Writing, writer), 0x10);
+    assert_eq!(size_of::<Sizing>(), 0x18);
+    assert_eq!(size_of::<Writing>(), 0x28);
+    for format in [crate::standard(), crate::legacy()] {
+        for format in [format, format.with_big_endian()] {
+            for config in [
+                format,
+                format.with_limit_bytes(0),
+                format.with_limit_bytes(u64::MAX),
+            ] {
+                let mut encoder = Sizing::new(SizeWriter::new(), config);
+                assert_eq!(encoder.config(), config);
+                encoder.write_u32(0).unwrap();
+                assert_eq!(
+                    encoder.writer().bytes_written,
+                    if config.int_encoding == IntEncoding::Varint {
+                        1
+                    } else {
+                        4
+                    }
+                );
+                assert_eq!(Writing::new(VecWriter::new(), config).config(), config);
+            }
+        }
     }
 }

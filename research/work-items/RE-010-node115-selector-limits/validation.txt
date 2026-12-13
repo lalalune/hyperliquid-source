@@ -1,0 +1,107 @@
+043140db1f03cf49f10d462436a5f385ad28abb3
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c68155bf87ccae0402a0aa56ebfae228553ce22f545dc3be491973b58e9b5f04  src/action-dispatch/src/dispatch.rs
+de00cba1d6b39f3df512fd766cd249cd47d9ca404fc430ff8188c7650b9c9836  src/action-dispatch/src/limits.rs
+$ python3 -m unittest -v tests.test_action_dispatch_selector_limits_115 tests.test_action_dispatch_switches_115
+test_all_comparisons_and_masked_call_controls (tests.test_action_dispatch_selector_limits_115.SelectorLimits.test_all_comparisons_and_masked_call_controls) ... ok
+test_rebuild (tests.test_action_dispatch_selector_limits_115.SelectorLimits.test_rebuild) ... ok
+test_mid_instruction_arm_rejected (tests.test_action_dispatch_switches_115.DispatchSwitches.test_mid_instruction_arm_rejected) ... ok
+test_rebuild_and_trace_all_tables (tests.test_action_dispatch_switches_115.DispatchSwitches.test_rebuild_and_trace_all_tables) ... 
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+ok
+test_spot_user_low_byte_is_significant (tests.test_action_dispatch_switches_115.DispatchSwitches.test_spot_user_low_byte_is_significant) ... ok
+test_target_identity (tests.test_action_dispatch_switches_115.DispatchSwitches.test_target_identity) ... ok
+test_wrong_masked_call_still_fails_operand_check (tests.test_action_dispatch_switches_115.DispatchSwitches.test_wrong_masked_call_still_fails_operand_check) ... ok
+test_wrong_opcode_fails_even_with_all_relocations (tests.test_action_dispatch_switches_115.DispatchSwitches.test_wrong_opcode_fails_even_with_all_relocations) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 3.182s
+
+OK
+ 2 batch    0x2cf0440..0x2cf049a -> 0x2784740  raw 86/90, non-relocation 86/86
+ 3 cancel   0x2608ee0..0x2608f36 -> 0x27852b0  raw 83/86, non-relocation 82/82
+ 4 cloid    0x250f370..0x250f3c7 -> 0x2785a10  raw 84/87, non-relocation 83/83
+69 transfer 0x246d020..0x246d09a -> 0x2c36940  raw 119/122, non-relocation 118/118
+81 transfer 0x2392180..0x23921fa -> 0x2c36940  raw 119/122, non-relocation 118/118
+central target 2661 source 2661 arms 92 relocations 100
+direct target 4293 source 4173 arms 92 relocations 98
+timed target 4297 source 4177 arms 92 relocations 98
+$ rustfmt --edition 2021 --config skip_children=true --check src/action-dispatch/src/limits.rs src/action-dispatch/tests/selector_limits.rs research/work-items/RE-010-node115-selector-limits/roots.rs
+$ cargo clippy --offline --locked --all-targets --manifest-path src/action-dispatch/Cargo.toml -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+$ cargo test --offline --locked --release --manifest-path src/action-dispatch/Cargo.toml
+   Compiling action-dispatch v0.1.0 (src/action-dispatch)
+    Finished `release` profile [optimized] target(s) in 3.26s
+     Running unittests src/lib.rs (work/re010-identity/target/release/deps/action_dispatch-123686936321570c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/handler_admission.rs (work/re010-identity/target/release/deps/handler_admission-05f7c438270fa604)
+
+running 18 tests
+test both_approval_forms_reach_one_writer_and_zero_bypasses_summary ... ok
+test deployment_subtable_and_class_conflict ... ok
+test canonical_market_round_trip ... ok
+test every_selector_and_classifier_table_entry ... ok
+test names_and_referrals_share_state_across_actions ... ok
+test effective_user_checks_and_original_user_effects ... ok
+test frozen_then_approval_then_class_and_first_assignment ... ok
+test reward_writer_returns_uncredited_pairs_only_once ... ok
+test local_guards_at_exact_thresholds ... ok
+test overrides_stop_after_two_hops_even_on_cycles ... ok
+test percentage_fallback_integrality_and_signed_bounds ... ok
+test probe_checks_candidates_before_empty_and_rejects_corruption ... ok
+test send_asset_lookup_and_error_order ... ok
+test special_address_iterator_and_half_open_endpoints ... ok
+test typed_classifier_agrees_with_nested_and_row_predicates ... ok
+test validator_status_is_keyed_by_original_in_the_central_switch ... ok
+test address_hash_matches_all_recorded_hash20_vectors ... ok
+test vector_layouts_and_nested_reduction ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/re010-identity/target/release/deps/integration-5d1b1f30aa6ff467)
+
+running 5 tests
+test handler_micro_crates_compose_under_action_dispatch ... ok
+test prior_key_wrapper_enforces_override_alias_btree_and_dual_checks ... ok
+test route_action_honors_flag_50_gate_and_timer_sentinel ... ok
+test router_table_matches_0x2bda7c0_92_arms_and_flag_50_mask ... ok
+test timed_router_guards_and_action_tag_classifier_match_node115 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/selector_limits.rs (work/re010-identity/target/release/deps/selector_limits-a07a76fcb22b3036)
+
+running 3 tests
+test transfer_checks_all_utf8_byte_lengths_in_address_order ... ok
+test batch_limit_keeps_the_input_header_and_checks_before_collecting ... ok
+test valid_transfer_propagates_the_resolver_error_without_reordering_names ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests action_dispatch
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

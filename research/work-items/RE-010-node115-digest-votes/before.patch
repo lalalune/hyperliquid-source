@@ -1,0 +1,27 @@
+--- vote.rs
++++ vote.rs
+@@ -20,7 +20,7 @@
+ }
+ #[repr(C)]
+ pub struct Input<'a> {
+-    signature: Option<&'a [u8; 65]>,
++    signature: &'a [u8; 65],
+     height: u64,
+     digest: Digest,
+     signer: Address,
+@@ -85,13 +85,11 @@
+                     &mut self.$state,
+                     {
+                         let mut i = Input {
+-                            signature: None,
++                            signature: sig,
+                             height: vote.height,
+-                            digest: [0; 32],
++                            digest: vote.digest,
+                             signer: [0; 20],
+                         };
+-                        i.digest = vote.digest;
+-                        i.signature = Some(sig);
+                         i.signer = *user;
+                         i
+                     },

@@ -1,0 +1,196 @@
+RE-010-node115-exchange-outcome, Linux x86-64, synthetic local inputs
+Base 043140db1f03cf49f10d462436a5f385ad28abb3 plus the working tree below
+Linux 7.2.15-1-omarchy x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node src/exchange/Cargo.{toml,lock} src/exchange/src/{outcome,orchestrator,lib}.rs src/exchange/tests/outcome.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4816492d415625a4b87e43cb8613455dca7f11f973726218d7d0621b833d9b9b  src/exchange/Cargo.toml
+ff9f9ec4fa1fec6c1e8ca196b278a12b744752ccd1d7c92f1d57a5dfebe868ab  src/exchange/Cargo.lock
+48d1146b7e3a87fcf561a942922ca92aff818caaa20880edf7b2d86f68e82af6  src/exchange/src/outcome.rs
+a213a4d10783e455317553e795538dd8504f8ad4fa2d0508a8f66c2c24f0e1bd  src/exchange/src/orchestrator.rs
+d5cf0cd2e3c6d9a994a22a01f8411246fad3c531d498288e3cba46c782c58134  src/exchange/src/lib.rs
+a217627b284ad467c7295429ee3c4f89565a521f118cc698eabb9d794c1802c8  src/exchange/tests/outcome.rs
+O=research/work-items/RE-010-node115-exchange-outcome
+W=work/exchange115
+$ python3 -B "$O/verify.py"
+   Compiling action-wire v0.1.0 (./src/action-wire)
+   Compiling action-dispatch v0.1.0 (./src/action-dispatch)
+   Compiling exchange v0.1.0 (./src/exchange)
+    Finished `release` profile [optimized] target(s) in 3.27s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+2182 cases, zero mismatches, eight byte mutations detected
+Allocation counts per case: {0: 1568, 1: 590, 2: 24}
+$ python3 -B "$O/identity.py" --save
+0x555d0a0 target 173 candidate 173 different 153 first 0
+0x555d150 target 173 candidate 173 different 153 first 0
+Repeated local Rust checks with a separate offline cache and explicit rustup toolchain paths.
+The first isolated-cache doctest run could not resolve rustdoc. The retry below supplied RUSTDOC.
+export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)"
+export RUSTC="$(rustup which --toolchain 1.95.0 rustc)"
+export CARGO_HOME="$PWD/work/exchange115/cache"
+set -e
+for mode in debug release clippy; do
+  options=(--locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3)
+  case "$mode" in
+    debug) cargo +1.95.0 test "${options[@]}" ;;
+    release) cargo +1.95.0 test "${options[@]}" --release ;;
+    clippy) cargo +1.95.0 clippy "${options[@]}" --all-targets -- -D warnings ;;
+  esac
+done
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 40s
+     Running unittests src/lib.rs (work/exchange115/build/debug/deps/exchange-d650672959385d1a)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/debug/deps/end_block-9976eb63258b3d14)
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/debug/deps/funding-e848435b0107b73e)
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test only_normally_returning_rows_reset ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/debug/deps/funding_settlement-55c54815f157fcb1)
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/debug/deps/integration-04fa37089fc38949)
+test bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115 ... ok
+test bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115 ... ok
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test stake_requirement_table_cooldown_and_gates_match_node115_0x2c59480 ... ok
+test token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910 ... ok
+test exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/debug/deps/maintenance-1fef242f169ea3e5)
+test invokes_all_present_wrappers_even_when_disabled ... ok
+test oracle_checks_both_activation_paths_before_reading_row_zero ... ok
+test oracle_delay_applies_to_argument_time_at_nanosecond_precision ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/debug/deps/nonce_admission-ce37db4e6bfae87c)
+test counters_saturate_independently_at_both_inc_cmove_pairs ... ok
+test lookup_precedes_rejection_and_only_success_advances_both_counters ... ok
+test two_addresses_select_window_and_ring_independently ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/debug/deps/outcome-fa9000447e2b7d42)
+test absent_and_zero_addresses_still_signal_rejection ... ok
+test diagnostics_precede_insertion_and_repeat_for_duplicates ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/debug/deps/reserve_record-111256eda4c696f3)
+test exact_word_equality_bypasses_math_but_same_millisecond_does_not ... ok
+test exactly_a_julian_year_updates_both_indices_and_reports_both_saturations ... ok
+test different_raw_clock_with_zero_elapsed_time_still_stamps ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/debug/deps/stake_clock-e35b59f45d1c5793)
+test a_nanosecond_past_the_deadline_releases_both_kinds_of_stake ... ok
+test calendar_carry_and_static_maximum_are_distinct ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests exchange
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 48.84s
+     Running unittests src/lib.rs (work/exchange115/build/release/deps/exchange-ce245794e763251b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/release/deps/end_block-756c263b384663d9)
+test token_suffix_is_big_endian_and_wrapper_reloads_the_sequence ... ok
+test held_amounts_and_increments_saturate_before_dispatch_and_latch_persists ... ok
+test unsigned_high_water_comparison_propagates_borrow_across_four_words ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/release/deps/funding-cb513b6193bdf297)
+test clocks_and_unsigned_bucket_boundaries ... ok
+test distribution_updates_accounts_before_reusing_sample_buffers ... ok
+test only_normally_returning_rows_reset ... ok
+test rates_are_shared_and_missing_exclusions_only_affect_the_temporary_list ... ok
+test key_overflow_precedes_every_settlement_and_does_not_undo_the_guard ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/release/deps/funding_settlement-b29e9102dc840183)
+test active_tree_filters_before_oracle_lookup_and_empty_means_none ... ok
+test first_equal_notional_wins_even_with_an_odd_tail ... ok
+test invalid_oracle_and_absolute_size_stop_before_different_writes ... ok
+test zero_aggregate_skips_correction_and_zero_time_skips_records ... ok
+test signed_sum_and_size_adjustments_saturate_separately ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/integration.rs (work/exchange115/build/release/deps/integration-7bfbe34dcaf317cc)
+test bole_liquidation_0x2c80670_and_begin_block_7_phase_schedule_match_node115 ... ok
+test bole_reserve_utilization_curve_interest_accrual_and_limits_match_node115 ... ok
+test spot_deploy_charge_and_rate_scaler_match_0x2c57090_and_0x44811d0 ... ok
+test exchange_orchestrator_runs_block_nonce_dispatch_and_funding_lifecycle ... ok
+test stake_requirement_table_cooldown_and_gates_match_node115_0x2c59480 ... ok
+test token_decimal_scaling_matches_0x434f660_0x434f790_0x434f910 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/maintenance.rs (work/exchange115/build/release/deps/maintenance-ea163e8c0c22570a)
+test oracle_checks_both_activation_paths_before_reading_row_zero ... ok
+test invokes_all_present_wrappers_even_when_disabled ... ok
+test oracle_delay_applies_to_argument_time_at_nanosecond_precision ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/release/deps/nonce_admission-c0c9868d6ee61184)
+test counters_saturate_independently_at_both_inc_cmove_pairs ... ok
+test lookup_precedes_rejection_and_only_success_advances_both_counters ... ok
+test two_addresses_select_window_and_ring_independently ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/release/deps/outcome-25358ef09ab75482)
+test absent_and_zero_addresses_still_signal_rejection ... ok
+test diagnostics_precede_insertion_and_repeat_for_duplicates ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/release/deps/reserve_record-d6daffacd6b20358)
+test exact_word_equality_bypasses_math_but_same_millisecond_does_not ... ok
+test different_raw_clock_with_zero_elapsed_time_still_stamps ... ok
+test exactly_a_julian_year_updates_both_indices_and_reports_both_saturations ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/release/deps/stake_clock-5ecf289ca3248d73)
+test a_nanosecond_past_the_deadline_releases_both_kinds_of_stake ... ok
+test calendar_carry_and_static_maximum_are_distinct ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests exchange
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.29s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir "$W/integration" -j 3
+    Checking action-dispatch v0.1.0 (./src/action-dispatch)
+    Checking node-runtime v0.1.0 (./src/node-runtime)
+    Checking exchange v0.1.0 (./src/exchange)
+    Checking hl-node v0.1.0 (./src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 17.27s
+$ make -k verify test catalogue-check (ongoing, excerpt from the first observed failed file)
+ERROR: test_verify_packet_end_to_end (test_chrono_uint_wave18_census_115.TestChronoUintWave18Census115.test_verify_packet_end_to_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_chrono_uint_wave18_census_115.py", line 42, in test_verify_packet_end_to_end
+    self.mod.verify(rebuild=False)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "./research/work-items/RE-002-node115-chrono-uint-wave18-census/census.py", line 434, in verify
+    occupied = load_occupied_intervals()
+  File "./research/work-items/RE-002-node115-chrono-uint-wave18-census/census.py", line 181, in load_occupied_intervals
+    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+  File "/usr/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/json/decoder.py", line 361, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ~~~~~~~~~~~~~~^^^^^^^^
+json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 62652414 (char 62652413)
+$ python3 -B -m unittest -v tests.test_chrono_uint_wave18_census_115
+test_harness_forbid_unsafe_and_zero_drop_glue (tests.test_chrono_uint_wave18_census_115.TestChronoUintWave18Census115.test_harness_forbid_unsafe_and_zero_drop_glue) ... ok
+test_manifest_and_licenses (tests.test_chrono_uint_wave18_census_115.TestChronoUintWave18Census115.test_manifest_and_licenses) ... ok
+test_negative_controls_rejected (tests.test_chrono_uint_wave18_census_115.TestChronoUintWave18Census115.test_negative_controls_rejected) ... ok
+test_verify_packet_end_to_end (tests.test_chrono_uint_wave18_census_115.TestChronoUintWave18Census115.test_verify_packet_end_to_end) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 3.400s
+
+OK
+PASS: 56/56 relocation-qualified & Location-audited, 29,000 B (27,170/29,000 = 93.69% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False

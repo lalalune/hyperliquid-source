@@ -1,0 +1,187 @@
+RE-009-node115-archive-block-reader — node #115 offline verification
+bash research/work-items/RE-009-node115-archive-block-reader/check.sh work/storage115/j
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+   Compiling node115-archive-block v0.1.0 (./src/node115-db/archive-block)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6.57s
+     Running unittests lib.rs (work/storage115/j/debug/deps/node115_archive_block-cfe9de0960e8161c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/envelope.rs (work/storage115/j/debug/deps/envelope-8f3ab8925f620397)
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payload.rs (work/storage115/j/debug/deps/payload-0751039ebf6007c9)
+
+running 8 tests
+test legacy_map_alias_and_missing_price ... ok
+test receipt_positions_required_and_type_checked ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_archive_block
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-archive-block v0.1.0 (./src/node115-db/archive-block)
+    Finished `release` profile [optimized] target(s) in 10.81s
+     Running unittests lib.rs (work/storage115/j/release/deps/node115_archive_block-8f9dc74ac492a6d7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/envelope.rs (work/storage115/j/release/deps/envelope-9ce584aa2df49c41)
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payload.rs (work/storage115/j/release/deps/payload-4d63da4b9f81eb99)
+
+running 8 tests
+test legacy_map_alias_and_missing_price ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test receipt_positions_required_and_type_checked ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test typed_point_value_and_every_truncation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_archive_block
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 1.55s
+archive envelope point and both inclusive scans skipped a short row between 255 and 257
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+10 complete FDEs, 135 instruction, name and table changes rejected
+0x1843ad0 680 680 676
+0x22dc350 200 203 None
+0x22dc420 59 59 51
+bash research/work-items/RE-009-node115-archive-block-reader/check.sh work/storage115/k
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU nm (GNU Binutils) 2.47
+   Compiling node115-archive-block v0.1.0 (./src/node115-db/archive-block)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.18s
+     Running unittests lib.rs (work/storage115/k/debug/deps/node115_archive_block-cfe9de0960e8161c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/envelope.rs (work/storage115/k/debug/deps/envelope-8f3ab8925f620397)
+
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payload.rs (work/storage115/k/debug/deps/payload-0751039ebf6007c9)
+
+running 8 tests
+test binary_signature_parity_and_address_boundaries ... ok
+test receipt_positions_required_and_type_checked ... ok
+test legacy_map_alias_and_missing_price ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test typed_point_value_and_every_truncation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests node115_archive_block
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-archive-block v0.1.0 (./src/node115-db/archive-block)
+    Finished `release` profile [optimized] target(s) in 12.30s
+     Running unittests lib.rs (work/storage115/k/release/deps/node115_archive_block-8f9dc74ac492a6d7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/envelope.rs (work/storage115/k/release/deps/envelope-9ce584aa2df49c41)
+
+running 4 tests
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/payload.rs (work/storage115/k/release/deps/payload-4d63da4b9f81eb99)
+
+running 8 tests
+test hash_before_header_and_withdrawal_slot ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test legacy_map_alias_and_missing_price ... ok
+test receipt_positions_required_and_type_checked ... ok
+test typed_point_value_and_every_truncation ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_archive_block
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 1.41s
+archive envelope point and both inclusive scans skipped a short row between 255 and 257
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+10 complete FDEs, 135 instruction, name and table changes rejected
+0x1843ad0 680 680 676
+0x22dc350 200 203 None
+0x22dc420 59 59 51

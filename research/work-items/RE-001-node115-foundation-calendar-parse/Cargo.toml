@@ -1,0 +1,24 @@
+[workspace]
+
+[package]
+name = "foundation-calendar-replay"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "roots.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+anyhow = { path = "../../../src/node115-base/vendor/anyhow-1.0.86" }
+node115-base = { path = "../../../src/node115-base" }
+
+[patch.crates-io]
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true

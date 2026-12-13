@@ -1,0 +1,15 @@
+[package]
+name = "node115-abci-restore-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace]
+
+[dependencies]
+anyhow = "=1.0.105"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

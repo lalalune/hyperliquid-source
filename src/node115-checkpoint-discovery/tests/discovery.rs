@@ -30,7 +30,7 @@ fn marker(directory: &Path, marker: &str) {
     File::create(directory.join(marker)).unwrap();
 }
 const COMPLETE: &str = "CHECKPOINT_COMPLETE";
-const EVM: &str = "CHECKPOINT_COMPLETE_EvmState";
+const EVM: &str = "CHECKPOINT_COMPLETE_EVMSTATE";
 
 #[test]
 fn canonical_spelling_precedes_marker_admission_and_preserves_duplicates() {
@@ -140,4 +140,103 @@ fn selects_from_a_large_directory_with_aliases_and_missing_markers() {
         tree.0.join(selected.to_string())
     );
     assert!(find_checkpoint(&tree.0, first + 1).is_none());
+}
+
+#[test]
+fn only_global_or_uppercase_evm_marker_qualifies() {
+    let tree = Tree::new();
+    for (height, suffix) in ["EvmState", "evmstate", "RPC", "EXCHANGE"]
+        .iter()
+        .enumerate()
+    {
+        marker(
+            &tree.dir(&height.to_string()),
+            &format!("CHECKPOINT_COMPLETE_{suffix}"),
+        );
+    }
+    assert!(candidates(&tree.0).unwrap().is_empty());
+}
+
+#[test]
+fn scan_errors_retain_the_original_or_canonical_names_at_each_stage() {
+    use node115_checkpoint_discovery::{ScanError, scan};
+    use std::os::unix::ffi::OsStrExt;
+
+    let tree = Tree::new();
+    let outer = tree.0.join("checkpoint");
+    let missing = scan(&outer).unwrap_err();
+    assert_eq!(
+        missing.to_string(),
+        format!("checkpoint outer dir does not exist {}", outer.display())
+    );
+    fs::create_dir(&outer).unwrap();
+    assert_eq!(
+        scan(&outer).unwrap_err().to_string(),
+        "no checkpoints to load: {}"
+    );
+
+    marker(&outer, "999");
+    fs::create_dir(outer.join(std::ffi::OsStr::from_bytes(b"\xff"))).unwrap();
+    let z = outer.join("z");
+    let a = outer.join("a\"1");
+    fs::create_dir(&z).unwrap();
+    fs::create_dir(&a).unwrap();
+    let empty = scan(&outer).unwrap_err();
+    assert_eq!(
+        empty.to_string(),
+        format!("no checkpoints to load: {{{a:?}, {z:?}}}")
+    );
+    assert!(matches!(empty, ScanError::NoHeights(_)));
+
+    for name in ["+0009", "10", "0009", "1"] {
+        fs::create_dir(outer.join(name)).unwrap();
+    }
+    marker(&outer.join("0009"), COMPLETE);
+    let all = [10, 9, 9, 1].map(|h| outer.join(h.to_string()));
+    let incomplete = scan(&outer).unwrap_err();
+    assert_eq!(
+        incomplete.to_string(),
+        format!("unable to load any current checkpoint from {all:?} {all:?}")
+    );
+    assert!(matches!(incomplete, ScanError::NoComplete(_)));
+    marker(&outer.join("1"), EVM);
+    marker(&outer.join("10"), COMPLETE);
+    assert_eq!(
+        scan(&outer)
+            .unwrap()
+            .into_iter()
+            .map(|r| r.height)
+            .collect::<Vec<_>>(),
+        [10, 1]
+    );
+}
+
+#[test]
+fn diagnostics_share_one_utf8_byte_budget_across_the_whole_message() {
+    use node115_checkpoint_discovery::ScanError;
+
+    let intro = "checkpoint outer dir does not exist ";
+    let path = "a".repeat(9_999 - intro.len());
+    let missing = |name: String| ScanError::Missing(name.into()).to_string();
+    assert_eq!(missing(path.clone()), format!("{intro}{path}"));
+    assert_eq!(missing(format!("{path}b")), format!("{intro}{path}b[...]"));
+    assert_eq!(missing(format!("{path}éx")), format!("{intro}{path}[...]"));
+
+    let prefix = "no checkpoints to load: {\"";
+    let name = "a".repeat(9_998 - prefix.len());
+    let names = [format!("{name}🍐more"), "z".to_string()].into();
+    let error = ScanError::NoHeights(names);
+    assert_eq!(error.to_string(), format!("{prefix}{name}[...]"));
+
+    let path = "7".repeat(6_000);
+    let prefix = format!("unable to load any current checkpoint from [\"{path}\"] [\"");
+    let error = ScanError::NoComplete(vec![path]);
+    let tail = "7".repeat(10_000 - prefix.len());
+    assert_eq!(error.to_string(), format!("{prefix}{tail}[...]"));
+    assert!(matches!(error, ScanError::NoComplete(rows) if rows[0].len() == 6_000));
+
+    // read_dir's returned error bypasses the three formatter calls.
+    let raw = "m".repeat(10_001);
+    let listing = ScanError::Listing(std::io::Error::other(raw.clone()));
+    assert_eq!(listing.to_string(), raw);
 }

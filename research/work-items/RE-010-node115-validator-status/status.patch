@@ -1,0 +1,58 @@
+--- a/main.rs
++++ b/main.rs
+@@ -632,15 +632,17 @@
+     black_box((ex, &mut caller, act));
+     black_box(Ok(Vec::new()))
+ }
++type Payload = Option<[u8; 20]>;
+ #[repr(C)]
++#[derive(Clone, Copy)]
+ pub struct Status {
+     time: [u32; 3],
+-    payload: [u8; 21],
++    payload: Payload,
+ }
+ #[inline(never)]
+-fn status(dest: &mut u8, caller: &User, act: &Status) -> [u32; 9] {
++fn status(dest: &mut u8, caller: &User, act: &Status) -> Option<Status> {
+     black_box((dest, caller, act));
+-    black_box([0; 9])
++    black_box(None)
+ }
+ 
+ #[inline(never)]
+@@ -734,16 +736,19 @@
+ }
+ 
+ #[inline(never)]
+-pub fn e2b_status(ex: &mut Exchange, user: &User, act: &[u8; 21]) -> ActionResultWrap {
++pub fn e2b_status(ex: &mut Exchange, user: &User, act: &Payload) -> ActionResultWrap {
+     admit!(ex, user, AuxSet::new());
+     if ex.members.contains(user) {
+         let dest = &mut ex.ahead[0x3988 - 0xdd0];
+-        let entry = Status {
+-            time: ex.now,
+-            payload: *act,
++        let prior = {
++            let entry = Status {
++                time: ex.now,
++                payload: *act,
++            };
++            let sender = *user;
++            status(dest, &sender, &entry)
+         };
+-        let sender = *user;
+-        status(dest, &sender, &entry);
++        let _ = prior;
+         ActionResultWrap::OkUnit
+     } else {
+         ActionResultWrap::Err(ActionError::Missing)
+@@ -799,7 +804,7 @@
+         }),
+     ));
+     black_box(e2b_reference(&mut ex, &u, black_box(&act)));
+-    black_box(e2b_status(&mut ex, &u, black_box(&[1; 21])));
++    black_box(e2b_status(&mut ex, &u, black_box(&Some([1; 20]))));
+ 
+     black_box(e2b_link(
+         &mut ex,

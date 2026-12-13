@@ -1,0 +1,36 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build c
+0x1570f30 observer deadline 271/286 raw
+0x1540d80 observer deque samples 679/691 raw
+0x152dc10 observer stable sort driver 245/277 raw
+0x154fbd0 observer median pivot 233/245 raw
+0x14c60c0 observer stable sort eight 841/853 raw
+0x152d270 observer stable sort driver 245/277 raw
+Rejected 69 site changes, 6 opcodes and 29 redirects.
+4 new, 2 rechecked, 2629 bytes total.
+Offline build d
+0x1570f30 observer deadline 271/286 raw
+0x1540d80 observer deque samples 679/691 raw
+0x152dc10 observer stable sort driver 245/277 raw
+0x154fbd0 observer median pivot 233/245 raw
+0x14c60c0 observer stable sort eight 841/853 raw
+0x152d270 observer stable sort driver 245/277 raw
+Rejected 69 site changes, 6 opcodes and 29 redirects.
+4 new, 2 rechecked, 2629 bytes total.
+     Running tests/observer.rs (work/foundation-wave20-integrated/test-liner/debug/deps/observer-09160cc2c27498c4)
+
+running 6 tests
+test calendar_overflow_uses_max_and_the_interval_saturates_before_addition ... ok
+test date_changes_clear_the_day_only_and_the_sample_deviation_uses_n_minus_one ... ok
+test invalid_products_are_zero_but_raw_values_keep_their_total_order ... ok
+test zero_bypasses_clock_and_the_boundary_sample_stays_in_the_window ... ok
+test product_and_accumulated_sum_overflow_have_different_fallbacks ... ok
+test first_two_thousand_in_window_latest_two_thousand_in_day ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

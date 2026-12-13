@@ -1,20 +1,32 @@
 //! Gossip configuration and hot-reload gating matching node #115
 //! `node/src/gossip_config.rs` (`.rodata 0x92a77b..0x92a878`, `node115-gossip-reload`).
 
+#[cfg(unix)]
+use node115_base::time::NaiveDateTime;
 use std::net::Ipv4Addr;
 #[cfg(unix)]
-use std::{fs, os::unix::fs::MetadataExt, path::Path};
+use std::{
+    fs,
+    os::unix::fs::MetadataExt,
+    path::{Path, PathBuf},
+    time::Duration,
+};
 
 use crate::cli::Chain;
 use crate::error::NodeError;
 
 mod file;
+#[cfg(unix)]
+mod startup;
 pub use file::{GossipConfigFile, RootNodeIp};
+#[cfg(unix)]
+pub use startup::GossipStartup;
 
 /// Override config filename observed at `.rodata 0x92a85b`.
 pub const OVERRIDE_GOSSIP_CONFIG_FILENAME: &str = "override_gossip_config.json";
 
-/// Configuration fields recovered from `.rodata 0x92a793..0x92a80a` (`GossipConfigInner`).
+/// Resolved form of the six fields at 0x5656a20. The last name ends
+/// at 0x92a7f5, where the slow ABCI read counter's timing label starts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GossipConfigInner {
     pub root_node_ips: Vec<Ipv4Addr>,
@@ -23,10 +35,17 @@ pub struct GossipConfigInner {
     pub reserved_peer_ips: Vec<Ipv4Addr>,
     pub n_gossip_peers: usize,
     pub split_client_blocks: bool,
-    pub slow_abci_engine_read_increment: u64,
 }
 
 impl GossipConfigInner {
+    pub const DEFAULT_GOSSIP_PEERS: usize = 8;
+
+    /// Connection admission clamps the configured count at 0x5a62b6f.
+    /// Keep the original value for file reloads and diagnostics.
+    pub fn effective_peer_limit(&self) -> usize {
+        self.n_gossip_peers.clamp(Self::DEFAULT_GOSSIP_PEERS, 100)
+    }
+
     /// Validate invariants enforced in `node/src/gossip_config.rs`
     /// (`assertion failed: !res.read().root_node_ips.is_empty()` at `0x92a75d`).
     pub fn validate(&self) -> Result<(), NodeError> {
@@ -42,17 +61,20 @@ impl GossipConfigInner {
         chain: Chain,
         root_node_ips: Vec<Ipv4Addr>,
     ) -> Result<Self, NodeError> {
-        let cfg = Self {
+        let cfg = Self::for_roots(chain, root_node_ips);
+        cfg.validate()?;
+        Ok(cfg)
+    }
+
+    fn for_roots(chain: Chain, root_node_ips: Vec<Ipv4Addr>) -> Self {
+        Self {
             root_node_ips,
             try_new_peers: true,
             chain,
             reserved_peer_ips: Vec::new(),
-            n_gossip_peers: 8,
+            n_gossip_peers: Self::DEFAULT_GOSSIP_PEERS,
             split_client_blocks: false,
-            slow_abci_engine_read_increment: 1,
-        };
-        cfg.validate()?;
-        Ok(cfg)
+        }
     }
 }
 
@@ -79,11 +101,21 @@ fn metadata_stamp(path: &Path, metadata: &fs::Metadata) -> Result<[u32; 3], Node
     })
 }
 
+#[cfg(unix)]
+#[derive(Clone, Debug)]
+struct OverrideFile {
+    path: PathBuf,
+    last_check: Option<NaiveDateTime>,
+    last_error: Option<NodeError>,
+}
+
 /// Hot-reloadable gossip config holder gated by node #115's metadata stamp check.
 #[derive(Clone, Debug)]
 pub struct GossipConfigReloader {
     current: GossipConfigInner,
     cached_stamp: [u32; 3],
+    #[cfg(unix)]
+    file: Option<OverrideFile>,
 }
 
 impl GossipConfigReloader {
@@ -92,6 +124,8 @@ impl GossipConfigReloader {
         Ok(Self {
             current: initial,
             cached_stamp: initial_stamp,
+            #[cfg(unix)]
+            file: None,
         })
     }
 
@@ -109,7 +143,11 @@ impl GossipConfigReloader {
         directory: &Path,
         chain: Chain,
     ) -> Result<Option<Self>, NodeError> {
-        let path = directory.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+        let path = if directory == Path::new(".") {
+            OVERRIDE_GOSSIP_CONFIG_FILENAME.into()
+        } else {
+            directory.join(OVERRIDE_GOSSIP_CONFIG_FILENAME)
+        };
         let Ok(metadata) = fs::metadata(&path) else {
             return Ok(None);
         };
@@ -126,7 +164,60 @@ impl GossipConfigReloader {
                 chain.as_str()
             )));
         }
-        Self::new(file.into_runtime()?, stamp).map(Some)
+        let mut tracker = Self::new(file.into_runtime()?, stamp)?;
+        tracker.file = Some(OverrideFile {
+            path,
+            last_check: None,
+            last_error: None,
+        });
+        Ok(Some(tracker))
+    }
+
+    /// The error at +0x78 is replaced on a failed parse and cleared on
+    /// success. A metadata error or unchanged stamp leaves it alone.
+    #[cfg(unix)]
+    pub fn last_load_error(&self) -> Option<&NodeError> {
+        self.file.as_ref()?.last_error.as_ref()
+    }
+
+    /// Poll the startup override before reading admission limits. The UTC
+    /// gate (0x154ce40) advances before stat, even when stat or parsing fails.
+    /// The file stamp advances only on a successful replacement (0x57d317f).
+    #[cfg(unix)]
+    pub fn poll_override_at(&mut self, now: NaiveDateTime) -> bool {
+        let Some(file) = &mut self.file else {
+            return false;
+        };
+        if let Some(previous) = file.last_check {
+            // 0x57d270f installs exactly five seconds. An overflowing
+            // deadline falls back to the maximum representable date.
+            let delay = Duration::from_secs(5);
+            if previous >= NaiveDateTime::MAX - delay || now <= previous + delay {
+                return false;
+            }
+        }
+        file.last_check = Some(now);
+        let Ok(metadata) = fs::metadata(&file.path) else {
+            return false;
+        };
+        let Ok(stamp) = metadata_stamp(&file.path, &metadata) else {
+            return false;
+        };
+        if !metadata_gate_opens(stamp, self.cached_stamp) {
+            return false;
+        }
+        match GossipConfigFile::read_resolved(&file.path) {
+            Ok(config) => {
+                self.current = config.into_snapshot();
+                self.cached_stamp = stamp;
+                file.last_error = None;
+                true
+            }
+            Err(error) => {
+                file.last_error = Some(error);
+                false
+            }
+        }
     }
 
     /// Apply `candidate` only if `metadata_gate_opens(stamp, cached_stamp)` is true
@@ -174,6 +265,10 @@ impl GossipConfigReloader {
         candidate.validate()?;
         self.current = candidate;
         self.cached_stamp = stamp;
+        #[cfg(unix)]
+        if let Some(file) = &mut self.file {
+            file.last_error = None;
+        }
         Ok(true)
     }
 }
