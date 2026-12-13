@@ -175,6 +175,33 @@ def test_packet_records_match_model():
         m.SEED_TAG_BYTE)
 
 
+def test_varint_past_u64_is_parse_failure():
+    stub, _ = stub_hash_factory()
+    overflow = bytes([0x80] * 9 + [0x02])
+    assert m.parse_length_prefix(overflow, 0) is None
+    assert m.validate(overflow + b"x" * 20, 0, 0, stub) == (
+        False, m.MSG_KEY_PARSE)
+    assert m.parse_length_prefix(b"\x05\x07", -1) is None
+    assert m.parse_length_prefix(b"\x05\x07", True) is None
+
+
+def test_protection_qword_read_at_qword_width():
+    stub, _ = stub_hash_factory()
+    buf, protection = build_record(b"KEYDATA!", b"VALUE!", 0x5A, stub)
+    ok, err = m.validate(buf, 0, protection + (1 << 64), stub)
+    assert ok and err is None, (ok, err)
+    try:
+        m.validate(buf, 0, True, stub)
+        raise AssertionError("bool protection_qword did not raise")
+    except ValueError:
+        pass
+    try:
+        m.validate(buf, -1, protection, stub)
+        raise AssertionError("negative key_capacity did not raise")
+    except ValueError:
+        pass
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
