@@ -340,17 +340,35 @@ def render_readme_progress(components, progress, coverage=None, inventory=None, 
     return '\n'.join(lines)
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'Duplicate key in catalogue input: {key}')
+        result[key] = value
+    return result
+
+
+def _load_json(path):
+    # Plain json.loads keeps only the last spelling of a repeated key, so a
+    # duplicated record would silently decide the published tables while
+    # catalogue-check still passes. Reject ambiguity like the other
+    # provenance loaders in tools/ do.
+    return json.loads(Path(path).read_text(encoding='utf-8'),
+                      object_pairs_hook=_unique_object)
+
+
 def generate(root=ROOT):
-    config = json.loads((root / 'research/components.json').read_text())
+    config = _load_json(root / 'research/components.json')
     components = config['components']
-    progress = json.loads((root / 'research/progress.json').read_text())
+    progress = _load_json(root / 'research/progress.json')
     validate_progress(components, progress, root)
     if progress.get('baseline') != 'node115' or any(c['artifact'] != 'node115' for c in components):
         raise ValueError('Only node115 belongs in the active reconstruction scope')
     data = authenticated_binary(root, 'artifacts/node/115/hl-node')
     from elf_index import unwind_index
     _, index = unwind_index(data)
-    inv = json.loads((root / 'research/imported/hl-node-115.inventory.json').read_text())
+    inv = _load_json(root / 'research/imported/hl-node-115.inventory.json')
     if len(index) != inv['fde_count_eh_frame_hdr']:
         raise ValueError('Inventory unwind count differs from the authenticated node115 binary')
     paths = sorted(f'{crate}/{file}' for crate, files in inv['first_party_files'].items()
