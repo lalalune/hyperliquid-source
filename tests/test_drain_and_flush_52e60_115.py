@@ -153,3 +153,32 @@ def test_tail_counter_zero_wraps_as_dword():
     ops, state = flush([], [], {}, {}, MOD, None, 0, 0)
     assert state["tail_counter"] == 0xFFFFFFFF
     assert ("tail_count", 0xFFFFFFFF) in ops
+
+
+def test_flush_count_qword_width():
+    ops, state = flush([], [], {}, {}, MOD, None, 1 << 64, 9)
+    assert state == {"head": None, "count": 0, "tail_counter": 8,
+                     "table": {}}
+    assert not [op for op in ops if op[0] == "emit"]
+
+
+def test_unlink_key_qword_width():
+    records = {"r1": _rec("r2", (1 << 64) + 12), "r2": _rec(None, 22)}
+    table = {2: HEAD}
+    head, ops = unlink(table, "r1", "r1", records, MOD)
+    assert head == "r2"
+    assert ops == [("store", ("next", HEAD), "r2")]
+
+
+def test_flush_callback_fields_native_width():
+    records = {"r1": _rec(None, 12, f50=(1 << 32) + 11,
+                          f58=(1 << 64) + 12, f60=(1 << 32) + 13)}
+    ops, state = flush([], [], records, {2: HEAD}, MOD, "r1", 1, 1)
+    assert ("emit", 0x5E4B7C0, 13, "a", "b", 11, 12) in ops
+    assert state["count"] == 0
+
+
+def test_flush_heap_capacity_qword_width():
+    records = {"r1": _rec(None, 12, str_a=("a", (1 << 64) + 3))}
+    ops, _state = flush([], [], records, {2: HEAD}, MOD, "r1", 1, 1)
+    assert ("dispose_string", "A", "sized", 4) in ops
