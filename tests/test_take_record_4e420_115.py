@@ -195,6 +195,37 @@ def test_native_width_exactness():
     assert (dest.value, dest.flags, dest.pointer) == (7, 8, "old")
     assert deleted == []
 
+    # run() take path: a fill-mutated bool/float temp is refused
+    # before the copy into out, the slot clear, and destroy/delete.
+    # out was already zeroed at entry (the pre-filled pointer drop),
+    # and the raise propagates before release, as a fill raise would.
+    for bad in (True, 1.0):
+        slot = object()
+        source = Source(slot=slot, guard="G")
+        calls = []
+
+        def fill(temp, slot_object, bad=bad):
+            temp.value = bad
+            temp.flags = 8
+            temp.pointer = "data"
+
+        out = Record(7, 8, "old")
+        try:
+            run(out, source,
+                lambda g: calls.append(("acquire", g)),
+                lambda g: calls.append(("release", g)), fill,
+                lambda s: calls.append(("destroy", s)),
+                lambda s, size: calls.append(("delete_object", s, size)),
+                lambda *a: calls.append(("report",)),
+                lambda ptr: calls.append(("delete_array", ptr)))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("fill-mutated bool/float temp not refused")
+        assert (out.value, out.flags, out.pointer) == (0, 0, None)
+        assert source.slot is slot
+        assert calls == [("acquire", "G")], calls
+
 
 def main():
     test_normal_take()
