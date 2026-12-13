@@ -234,13 +234,17 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool inner field not refused")
+    untouched = {"position": "p", "counter": 7, "sum": 9}
+    hook_calls = []
     try:
-        pre_call({"position": "p", "counter": 0, "sum": 0}, {},
-                 lambda c: True, lambda n, pos: None)
+        pre_call(untouched, {}, lambda c: True,
+                 lambda n, pos: hook_calls.append(pos))
     except ValueError:
         pass
     else:
         raise AssertionError("bool aggregate result not refused")
+    assert untouched == {"position": "p", "counter": 7, "sum": 9}
+    assert hook_calls == []
     arg = {"inner": {"first": None, "field20": True},
            "cb_arg": None, "flag": 0}
     try:

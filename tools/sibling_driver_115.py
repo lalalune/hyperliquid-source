@@ -68,11 +68,13 @@ def pre_call(inner, collection, aggregate, hook):
     """
     counter = _exact(inner["counter"], "inner counter") & MASK64
     total = _exact(inner["sum"], "inner sum") & MASK64
+    # Validate the aggregate before any hook/store, so a refused
+    # result leaves the inner object and hook untouched.
+    added = _exact(aggregate(collection), "aggregate result") & MASK64
     node = {"collection": collection}
     hook(node, inner["position"])
     inner["counter"] = (counter + 1) & MASK64
-    inner["sum"] = (total + (_exact(aggregate(collection),
-                                     "aggregate result") & MASK64)) & MASK64
+    inner["sum"] = (total + added) & MASK64
     return node
 
 
