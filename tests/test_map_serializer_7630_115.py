@@ -137,3 +137,22 @@ if __name__ == "__main__":
     for t in tests:
         t()
     print(f"{len(tests)} tests passed")
+
+
+def test_native_width_fields():
+    # Verification/type/flags/opts are dwords.
+    code, out = serialize_map(
+        [entry(name="a", value="1", verification=(1 << 32) + 4)])
+    assert (code, out) == (0, "")  # verification 4 skips
+    code, out = serialize_map(
+        [entry(name="a", value="1", flags=(1 << 32) + 0x2000)])
+    assert (code, out) == (0, "")  # skip bit at dword width
+    code, out = serialize_map(
+        [entry(name="a", value="1", type=(1 << 32) + 21)],
+        opts_plus04=(1 << 32) + 1, opts_plus28=(1 << 32) + 2)
+    assert (code, out) == (0, "a=1; ")  # type 21, opts read as 1/2
+    # Serializer Status code is one byte: 256 reads as OK.
+    code, out = serialize_map(
+        [entry(name="a", value="1", serialize_error=256)],
+        opts_plus04=1)
+    assert code == 0 and out == "a=1; "

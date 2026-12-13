@@ -19,12 +19,23 @@ BLOCK_C = "block_c"
 OK = 0
 
 
+def _dword(value):
+    # Type (+0xa8), verification (+0xac), flags (+0xb0) and the
+    # ConfigOptions fields are dwords; non-integers pass through.
+    if isinstance(value, bool) or not isinstance(value, int):
+        return value
+    return value & 0xFFFFFFFF
+
+
 def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
                   rec_d9_bit0, rec_d9_bit7):
     """Full dispatch including the record+0xd9 bit tests."""
+    verification, flags, type_ = (_dword(verification), _dword(flags),
+                                  _dword(type_))
+    opts_plus04, opts_plus28 = _dword(opts_plus04), _dword(opts_plus28)
     if verification in (4, 5):
         return SKIP, "verification in {4, 5}"
-    if flags & FLAGS_SKIP_BIT:
+    if isinstance(flags, int) and flags & FLAGS_SKIP_BIT:
         return SKIP, "flags & 0x2000"
     if opts_plus04 == 0:
         return BLOCK_A, "ConfigOptions+0x04 == 0"
@@ -69,7 +80,11 @@ def serialize_map(entries, prefix="", delimiter="; ",
             entry.get("rec_d9_bit7", False))
         if outcome == SKIP:
             continue
-        if entry.get("serialize_error", 0) != 0:
-            return entry["serialize_error"], out
+        # The serializer Status code is one byte: 256 reads as OK.
+        error = entry.get("serialize_error", 0)
+        if isinstance(error, int) and not isinstance(error, bool):
+            error &= 0xFF
+        if error != 0:
+            return error, out
         out += emit_entry(prefix, entry["name"], entry["value"], delimiter)
     return OK, out
