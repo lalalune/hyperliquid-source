@@ -47,7 +47,7 @@ class Node:
 
 def _free_string(ops, string):
     if string.is_heap:
-        ops.append(("delete", string.pointer,
+        ops.append(("delete", _qword("pointer", string.pointer),
                     (_qword("capacity", string.capacity) + 1) & MASK64))
 
 
@@ -83,7 +83,7 @@ def object_teardown(obj):
     while node is not None:
         ops.append(("teardown_call", node.field_18))
         nxt = node.next
-        ops.append(("delete", node.pointer, 0x30))
+        ops.append(("delete", _qword("pointer", node.pointer), 0x30))
         node = nxt
     for elem in obj["elems_80"]:
         _free_string(ops, elem["str_08"])
