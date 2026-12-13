@@ -95,7 +95,15 @@ class SlotLookupError(ValueError):
 
 
 def _u64(value):
+    if type(value) is not int:
+        raise SlotLookupError("qword field must be an integer")
     return value & MASK64
+
+
+def _byte(value):
+    if type(value) is not int:
+        raise SlotLookupError("byte field must be an integer")
+    return value & 0xFF
 
 
 def _signed32(value):
@@ -114,7 +122,7 @@ def make_element(key=0, lo=0, hi=0, ref=0, flag=0):
         "lo": _u64(lo),
         "hi": _u64(hi),
         "ref": _u64(ref),
-        "flag": flag & 0xFF,
+        "flag": _byte(flag),
     }
 
 
@@ -168,7 +176,7 @@ def _need(mapping, field):
 
 def _leaf(acc, element):
     """The 0x5f6b620 accumulator apply; returns "leaf"."""
-    if _need(element, "flag") & 0xFF == 0:
+    if _byte(_need(element, "flag")) == 0:
         return "leaf"
     hi = _need(element, "hi")
     lo = _need(element, "lo")

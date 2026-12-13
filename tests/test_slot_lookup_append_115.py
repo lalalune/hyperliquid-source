@@ -188,6 +188,19 @@ class TestMaskAndGuards(unittest.TestCase):
         outcome, _, _ = run_case(slot, element)
         self.assertEqual(outcome, "leaf")
 
+    def test_bool_float_operands_refused(self):
+        # Bool/float qword and flag operands raise SlotLookupError
+        # instead of aliasing through the masks.
+        with self.assertRaises(SlotLookupError):
+            make_element(flag=True)
+        with self.assertRaises(SlotLookupError):
+            make_slot(mode1=1.0)
+        slot = make_slot(mode1=0, chain1=[9])
+        element = make_element(key=9, flag=1)
+        element["flag"] = "1"
+        with self.assertRaises(SlotLookupError):
+            run_case(slot, element)
+
     def test_zero_count_traps(self):
         slot = make_slot(mode1=1, count1=0, table1={})
         with self.assertRaises(SlotLookupError):
