@@ -241,5 +241,36 @@ def main():
     return 0
 
 
+
+def test_cursor_base_and_mutated_fields_at_qword_width():
+    seen = []
+    obj = _obj((1 << 64) + 1, [(1, 0x1000)] + [(0, "x")] * 7, [],
+               {(0x1000, 0): Element(5, 1, 2, 3, 4)})
+    filter_pass(obj, lambda o, rsi, rdx, i, r8: seen.append(i) or False)
+    assert seen == [0] and obj.scan_records == [(0, 5)]
+    # Wide element base matches the masked key.
+    obj = _obj(1, [(1, (1 << 64) + 0x1000)] + [(0, "x")] * 7, [],
+               {(0x1000, 0): Element(6, 1, 2, 3, 4)})
+    filter_pass(obj, lambda *a: False)
+    assert obj.scan_records == [(0, 6)]
+    # Bool cursor / mutated bool element field: no consultation.
+    for make in (lambda: _obj(True, [(1, "g")] + [(0, "x")] * 7, [], {}),
+                 None):
+        if make is None:
+            el = Element(5, 1, 2, 3, 4)
+            el.f30 = True
+            obj = _obj(1, [(1, "g")] + [(0, "x")] * 7, [], {("g", 0): el})
+        else:
+            obj = make()
+        seen = []
+        try:
+            filter_pass(obj, lambda *a: seen.append(1) or False)
+            raise AssertionError("malformed field did not raise")
+        except ValueError:
+            pass
+        assert seen == [] and obj.scan_records == []
+
+
 if __name__ == "__main__":
     sys.exit(main())
+    test_cursor_base_and_mutated_fields_at_qword_width()
