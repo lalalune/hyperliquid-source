@@ -176,6 +176,39 @@ def test_count_read_at_qword_width():
                 find=lambda built: 0).run() == 2
 
 
+def test_slice_lengths_read_at_qword_width():
+    entries = [(key(b"b"), key(b"d"))]
+    # Range slice lengths are qwords: 2**64 + 1 reads as 1 in both
+    # the scan compare and the find-arm key builder.
+    assert disp(0, 1, entries, (b"dx", (1 << 64) + 1),
+                (b"bx", (1 << 64) + 1)).run() == 1
+    seen = []
+    d = disp(1, 1, entries, (b"key", (1 << 64) + 3), (b"z", 1),
+             find=lambda built: seen.append(built) or 0)
+    assert d.run() == 1
+    assert seen == [b"key" + bytes([FOOTER_TAG]) + b"\xf8" + b"\xff" * 6]
+
+
+def test_unread_slice_lengths_are_not_validated():
+    entries = [(key(b"b"), key(b"d"))]
+    # count == 0 scan returns 0 without reading either slice, so a
+    # malformed length on either side must not raise.
+    assert disp(0, 0, [], (b"a", True), (b"z", "x")).run() == 0
+    # Find arm past the count returns before reading largest.
+    assert disp(1, 1, entries, (b"a", 1), (b"z", True),
+                find=lambda built: 5).run() == 0
+    # Scan arm whose files all sit below the range never reads
+    # largest either.
+    assert disp(0, 1, entries, (b"x", 1), (b"z", "x")).run() == 0
+    # But a slice that is read still validates its length.
+    try:
+        disp(0, 1, entries, (b"a", True), (b"z", 1)).run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError for read slice")
+
+
 def test_packet_records_match_model_windows():
     here = os.path.dirname(os.path.abspath(__file__))
     rec = json.load(open(os.path.join(
