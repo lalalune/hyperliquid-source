@@ -48,7 +48,12 @@ def table_entry(owner, index):
 
     Returns the entry qword, or None when the table is empty.
     """
-    if owner is None:
+    # The owner is a pointer: None and any qword-zero spelling
+    # are the null owner the binary would dereference.
+    if isinstance(owner, bool):
+        raise ValueError("owner pointer must not be a bool")
+    if owner is None or (isinstance(owner, int)
+                         and owner & ((1 << 64) - 1) == 0):
         raise ValueError("null owner pointer")
     begin = owner["table_begin_0x988"]
     end = owner["table_end_0x990"]
@@ -62,6 +67,14 @@ def table_entry(owner, index):
     # maximum qword, still out of range for any real table).
     index &= (1 << 64) - 1
     try:
-        return begin[index]
+        entry = begin[index]
     except IndexError:
         raise ValueError("index out of range")
+    # The entry load is one qword: an integer entry reads at
+    # 64-bit width (wide spellings wrap, a bool must not alias
+    # 1); opaque non-integer entry tokens pass through unchanged.
+    if isinstance(entry, bool):
+        raise ValueError("entry qword must not be a bool")
+    if isinstance(entry, int):
+        return entry & ((1 << 64) - 1)
+    return entry
