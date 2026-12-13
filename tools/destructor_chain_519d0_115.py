@@ -97,7 +97,7 @@ def destroy_chain(obj):
     ("reset", field) and ("tail",) tuples, in binary order.
     A null object raises, matching the binary calling
     0x5d50de0 with rdi immediately and with no null check;
-    a negative first count, or an index walk that runs past
+    an index walk that runs past
     a modelled chunk, likewise raises instead of inventing
     a layout."""
     if obj is None:
@@ -112,7 +112,7 @@ def destroy_chain(obj):
     # Phase 1: composite destructor.
     events.append(("destructor_call",))
     # Phase 2: pointer vector, index order, chunk rule literal.
-    total = first_count + len(obj.second_chunk)
+    total = (first_count + len(obj.second_chunk)) & MASK64
     for index in range(total):
         if index < FIRST_CHUNK_LIMIT:
             if index >= len(obj.first_chunk):

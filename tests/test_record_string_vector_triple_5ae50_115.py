@@ -143,3 +143,12 @@ def test_bool_capacity_and_begin_raise():
         pass
     else:
         raise AssertionError("bool holder begin accepted")
+
+
+def test_null_qword_skips_capacity_end_at_all_four_tests():
+    for null in (None, 0, 1 << 64):
+        assert destroy({"records": [], "begin": null}) == []
+        empty = {"elems": [], "begin": null}
+        rec = _rec(empty, empty, empty)
+        assert destroy({"records": [rec], "begin": 1, "cap": 0}) == [
+            ("free_span", (1 << 64) - 1)]
