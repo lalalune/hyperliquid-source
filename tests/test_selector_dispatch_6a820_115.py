@@ -229,6 +229,34 @@ def test_unread_slice_lengths_are_not_validated():
         raise AssertionError("expected ValueError for read slice")
 
 
+def test_read_fields_must_be_exact_ints():
+    entries = [(key(b"b"), key(b"d"))]
+    bad = [True, 1.0, "1", None]
+    for value in bad:
+        for make in (
+                lambda v=value: disp(v, 1, entries, (b"a", 1), (b"z", 1)),
+                lambda v=value: disp(0, v, entries, (b"a", 1), (b"z", 1)),
+                lambda v=value: disp(1, v, entries, None, None),
+                # Entry key B size is read on the scan compare.
+                lambda v=value: disp(0, 1, [(key(b"b"), (b"d", v))],
+                                     (b"a", 1), (b"z", 1)),
+                lambda v=value: disp(0, 1, entries, (b"a", 1), (b"z", 1),
+                                     compare=lambda a, b, v=v: v),
+                lambda v=value: disp(1, 1, entries, (b"a", 1), (b"z", 1),
+                                     find=lambda built, v=v: v)):
+            try:
+                make().run()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("expected ValueError for %r" % (value,))
+    # Wide entry key sizes still wrap at qword width before the -8.
+    assert user_slice((b"abcd", (1 << 64) + 12)) == (b"abcd", 4)
+    # An entry past the count stays unread even when malformed.
+    assert disp(0, 1, entries + [((b"x", True), (b"y", "x"))],
+                (b"x", 1), (b"z", 1)).run() == 0
+
+
 def test_packet_records_match_model_windows():
     here = os.path.dirname(os.path.abspath(__file__))
     rec = json.load(open(os.path.join(
