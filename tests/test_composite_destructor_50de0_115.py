@@ -185,6 +185,26 @@ def main():
     check(("delete_string", "pn", 0) in events,
           "capacity -1 frees 0")
 
+    # Phase 3 symmetric branch: wide/negative second-chunk
+    # capacities wrap the same way as phase 2.
+    second = [Element("w2", ("heap", "pw2", (1 << 64) + 9)),
+              Element("n2", ("heap", "pn2", -1))]
+    events = destroy_composite(CompositeObject(
+        "wide2", elem_first=[Element("g", ("inline", "pg", None))] * 8,
+        elem_first_count=8, elem_second=second))
+    check(("delete_string", "pw2", 10) in events,
+          "wide second-chunk capacity frees 10")
+    check(("delete_string", "pn2", 0) in events,
+          "second-chunk capacity -1 frees 0")
+    # Negative counts mask to huge qwords and fail fast on the
+    # walk bounds check instead of looping or reading as empty.
+    expect_raises(lambda: destroy_composite(CompositeObject(
+        "negcount", elem_first_count=-1)),
+        "negative elem count masks huge and raises")
+    expect_raises(lambda: destroy_composite(CompositeObject(
+        "negptr", ptr_first_count=-1)),
+        "negative ptr count masks huge and raises")
+
     print("%d checks pass" % CHECKS[0])
 
 
