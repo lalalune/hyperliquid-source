@@ -300,6 +300,59 @@ def test_exactness_hardening():
         check(False, "refused append leaves batch untouched")
 
 
+def test_exact_op_slice_and_parts():
+    class OpStr(str):
+        pass
+
+    class LyingSlice(Slice):
+        def __len__(self):
+            return 8
+
+    factory = Factory(Resolved(8), name="cf")
+    # A str-subclass op and an unhashable op refuse as ValueError
+    # everywhere, before any gate validator/dispatch side effect.
+    for make in (
+            lambda: WriteBatch().append_record(
+                OpStr("put"), 0, [Slice(b"k")], [Slice(b"v")]),
+            lambda: WriteBatch().append_record(
+                ["put"], 0, [Slice(b"k")], [Slice(b"v")]),
+            lambda: run_operation(
+                OpStr("put"), factory, CfObj(8),
+                Slice(b"12345678"), Slice(b"k"), Slice(b"v")),
+            lambda: gate(factory, LyingSlice(b"short"), 0),
+            lambda: resolve(CfObj(8), LyingSlice(b"short")),
+            lambda: WriteBatch().append_record(
+                "put", 0, {Slice(b"k"): 1}, [Slice(b"v")]),
+            lambda: WriteBatch().append_record(
+                "put", 0, (Slice(b"k") for _ in range(1)),
+                [Slice(b"v")]),
+            lambda: WriteBatch().append_record(
+                "put", 0, [LyingSlice(b"k")], [Slice(b"v")])):
+        try:
+            make()
+        except ValueError:
+            check(True, "shape-blind op/slice/parts refused")
+        else:
+            check(False, "shape-blind op/slice/parts refused")
+    # Tuple parts stay valid.
+    batch = WriteBatch()
+    batch.append_record("put", 0, (Slice(b"k"),), (Slice(b"v"),))
+    check(batch.count() == 1, "tuple parts array still appends")
+    # A refused middle leaves batch+0x22 untouched: mutated
+    # cf_id is validated before the flag is set.
+    batch = WriteBatch()
+    cf = CfObj(8)
+    cf.cf_id = True
+    try:
+        middle("put", batch, cf, Slice(b"k"),
+               Slice(b"12345678"), Slice(b"v"))
+    except ValueError:
+        check(batch.flag_22 == 0 and batch.count() == 0,
+              "refused middle leaves batch unflagged")
+    else:
+        check(False, "refused middle leaves batch unflagged")
+
+
 def main():
     test_status_layout()
     test_nibble_and_hex()
@@ -311,6 +364,7 @@ def main():
     test_pipeline_success()
     test_pipeline_errors()
     test_exactness_hardening()
+    test_exact_op_slice_and_parts()
     print("all %d checks passed" % CHECKS[0])
     return 0
 
