@@ -48,12 +48,24 @@ class NullObjectError(ValueError):
     pass
 
 
+def _qword(value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        return value
+    return value & ((1 << 64) - 1)
+
+
 def clear_container(obj, tracker):
     if obj is None:
         raise NullObjectError("null object")
-    if obj["flag"]:
+    # Flag is the byte at +0x20; pair elements are qwords.
+    flag = obj["flag"]
+    if isinstance(flag, int) and not isinstance(flag, bool):
+        flag &= 0xFF
+    if flag:
         obj["flag"] = False
-        pairs = sorted(obj["pairs"], key=lambda p: (p[0], p[1]))
+        pairs = sorted(((_qword(p[0]), _qword(p[1]))
+                        for p in obj["pairs"]),
+                       key=lambda p: (p[0], p[1]))
         kept = []
         for pair in pairs:
             if kept and kept[-1][0] == pair[0] and kept[-1][1] == pair[1]:
@@ -75,5 +87,7 @@ def clear_container(obj, tracker):
         # so no chain_calls/chain_deleted entries are recorded for them.
         obj["head"] = None
         obj["chain"] = []
-    freed = obj["capacity_bytes"] if obj["buffer_present"] else None
+    # Freed size is the qword difference +0x38 minus +0x28.
+    freed = _qword(obj["capacity_bytes"]) \
+        if obj["buffer_present"] else None
     return {"freed_bytes": freed, "tail": True}
