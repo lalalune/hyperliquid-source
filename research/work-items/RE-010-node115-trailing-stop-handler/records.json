@@ -1,0 +1,1802 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "args": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type",
+    "bin",
+    "--crate-name",
+    "amounts",
+    "--edition",
+    "2021",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=16",
+    "-Clto=thin"
+  ],
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--locked",
+    "--release",
+    "--offline",
+    "-p",
+    "ad_val_ref"
+  ],
+  "lock_sha256": "37e4d106956bca302ab7ebe8458b444565a715528607b4061182396de05e6630",
+  "source_sha256": {
+    "amount.rs": "59efd748e35fb2ec592c4bf7461e04e15492a8942530d41d4aeafe0ed3df63c7",
+    "main.rs": "aeda6738771da2efbab3396ea43766d4c72918cbf1edaa602dadfc7965273040"
+  },
+  "handler_sha256": "ea694d98026bba8500038000c094f5dcfe2718e6dc70487b2a7ff23f567cb456",
+  "sites_sha256": "c7276a22fb05145bb5ddfbc32b6513e7de9cda3845fa903a83c2c04f795a58b7",
+  "anchors": {
+    "0x1506710": {
+      "end": 22046772,
+      "sha256": "16dce8376b9e8d99ca79457637eec17a046d4ef5f46a61b4348e9145444eb5bb",
+      "site_count": 25
+    },
+    "0x274b760": {
+      "end": 41203849,
+      "sha256": "7fdd5cb9ef901c9af226c413f204031b2210960485691ccd0a4db65024dfc0d9",
+      "site_count": 10,
+      "unreached": []
+    },
+    "0x285d440": {
+      "end": 42328323,
+      "sha256": "702fa148dd6448a5836326efecfaedc62a48436d938276b95606da20abe77912",
+      "site_count": 190,
+      "unreached": [
+        42326466,
+        42326472,
+        42326475,
+        42327985,
+        42327988,
+        42327995,
+        42328001,
+        42328003,
+        42328008,
+        42328011,
+        42328017,
+        42328022,
+        42328025,
+        42328031,
+        42328033,
+        42328038,
+        42328041,
+        42328047,
+        42328049,
+        42328056,
+        42328063,
+        42328070,
+        42328077,
+        42328082,
+        42328087,
+        42328093,
+        42328095,
+        42328097,
+        42328100,
+        42328106,
+        42328112,
+        42328117,
+        42328122,
+        42328127,
+        42328130,
+        42328133,
+        42328135,
+        42328138,
+        42328143,
+        42328148,
+        42328151,
+        42328153,
+        42328159,
+        42328162,
+        42328168,
+        42328170,
+        42328175,
+        42328180,
+        42328182,
+        42328188,
+        42328190,
+        42328193,
+        42328199,
+        42328201,
+        42328203,
+        42328206,
+        42328211,
+        42328219,
+        42328222,
+        42328224,
+        42328232,
+        42328237,
+        42328239,
+        42328245,
+        42328253,
+        42328259,
+        42328261,
+        42328266,
+        42328271,
+        42328273,
+        42328279,
+        42328285,
+        42328288,
+        42328292,
+        42328295,
+        42328297,
+        42328302,
+        42328307,
+        42328309,
+        42328315,
+        42328318
+      ]
+    },
+    "0x28b5a70": {
+      "end": 42687886,
+      "sha256": "6b6fd68f4bb634e1bebcc9375aecb42e7db7630208a5f859ad3a9ebe381a24d9",
+      "site_count": 45,
+      "unreached": [
+        42687814,
+        42687816,
+        42687818,
+        42687820,
+        42687826,
+        42687833,
+        42687839,
+        42687841,
+        42687848,
+        42687854,
+        42687856,
+        42687859,
+        42687862,
+        42687864,
+        42687867,
+        42687870,
+        42687872,
+        42687878,
+        42687881
+      ]
+    },
+    "0x2c0bfa0": {
+      "end": 46187801,
+      "sha256": "760163b12829df157a682c1fe9c384d872d485a05e817fb72f9c7438dade3130",
+      "site_count": 9
+    },
+    "0x3be4ba0": {
+      "end": 62804011,
+      "sha256": "4ba03c8d6a7ee8008d5d4c2b0a2ee0ae9a48122b53d58e2051d0ff449ad11089",
+      "site_count": 72
+    },
+    "0x3d19800": {
+      "end": 64067688,
+      "sha256": "9b311473fd0324d7d7d4d3dcb103ca562f8abb3ddb5d4db24110dfbc843fe85f",
+      "site_count": 17
+    },
+    "0x421e240": {
+      "end": 69330141,
+      "sha256": "b7976704106b8fce879881cd3d97a05e5b601026561028a371a52ae34523f074",
+      "site_count": 34
+    },
+    "0x514a080": {
+      "end": 85240903,
+      "sha256": "8e2e22e1a61b0c39d424c4d3b0c9005e6f5eda722c3106278dc8afcce5afc141",
+      "site_count": 178,
+      "unreached": [
+        85239063,
+        85239068,
+        85239071,
+        85239195,
+        85239837,
+        85240610,
+        85240613,
+        85240620,
+        85240626,
+        85240628,
+        85240635,
+        85240642,
+        85240649,
+        85240656,
+        85240661,
+        85240666,
+        85240672,
+        85240674,
+        85240676,
+        85240679,
+        85240682,
+        85240688,
+        85240693,
+        85240698,
+        85240703,
+        85240706,
+        85240709,
+        85240711,
+        85240714,
+        85240719,
+        85240724,
+        85240727,
+        85240729,
+        85240735,
+        85240738,
+        85240743,
+        85240751,
+        85240754,
+        85240756,
+        85240764,
+        85240769,
+        85240771,
+        85240777,
+        85240786,
+        85240788,
+        85240794,
+        85240796,
+        85240801,
+        85240806,
+        85240808,
+        85240814,
+        85240820,
+        85240823,
+        85240826,
+        85240828,
+        85240830,
+        85240836,
+        85240838,
+        85240843,
+        85240848,
+        85240850,
+        85240856,
+        85240862,
+        85240865,
+        85240868,
+        85240872,
+        85240874,
+        85240882,
+        85240887,
+        85240889,
+        85240895,
+        85240898
+      ]
+    },
+    "0x518e370": {
+      "end": 85517966,
+      "sha256": "eecf3ed0fbf63e5b0f2404f2a827edb2f90f2ad42947f12efe43195e8265ee00",
+      "site_count": 45,
+      "unreached": [
+        85517894,
+        85517896,
+        85517898,
+        85517900,
+        85517906,
+        85517913,
+        85517919,
+        85517921,
+        85517928,
+        85517934,
+        85517936,
+        85517939,
+        85517942,
+        85517944,
+        85517947,
+        85517950,
+        85517952,
+        85517958,
+        85517961
+      ]
+    },
+    "0x520d6d0": {
+      "end": 86038801,
+      "sha256": "d3bcd402c3d359be0d1130ed508eb996da5ad151842135c6ab3d521d06013a40",
+      "site_count": 50,
+      "unreached": [
+        86038699,
+        86038704,
+        86038707,
+        86038713,
+        86038718,
+        86038721,
+        86038727,
+        86038729,
+        86038734,
+        86038737,
+        86038743,
+        86038745,
+        86038748,
+        86038751,
+        86038753,
+        86038756,
+        86038759,
+        86038761,
+        86038767,
+        86038769,
+        86038772,
+        86038775,
+        86038777,
+        86038782,
+        86038785,
+        86038787,
+        86038793,
+        86038796
+      ]
+    },
+    "0x57c70c0": {
+      "end": 92041705,
+      "sha256": "26f679d9972ec7a46142b227b77264718966c1859f06fc28f7d29191820ae425",
+      "site_count": 10,
+      "unreached": []
+    }
+  },
+  "slots": {
+    "0x64df480": "0x6355830",
+    "0x64df498": "0x141e264",
+    "0x64df4a0": "0x635de30",
+    "0x64e5b38": "0x46aac00",
+    "0x64e6a60": "0x3d19800",
+    "0x64e50c8": "0x421e240",
+    "0x64e4d00": "0x3be4ba0",
+    "0x64e4e60": "0x43099f0",
+    "0x64e6468": "0x421e9d0",
+    "0x64e95c0": "0x5c44210",
+    "0x64e0048": "0x16876b0",
+    "0x64e0a70": "0x1506710",
+    "0x64e95c8": "0x5c449c0",
+    "0x64e0a78": "0x1688740",
+    "0x64df6e8": "0x141e3a0",
+    "0x64df508": "memcpy",
+    "0x64df9f8": "bcmp"
+  },
+  "pairs": [
+    {
+      "start": 42687088,
+      "timed": 85517168,
+      "ranges": [
+        [
+          42687088,
+          42687886
+        ]
+      ],
+      "direct_operands": {
+        "60": [
+          9,
+          105795168
+        ],
+        "205": [
+          9,
+          105800808
+        ],
+        "265": [
+          4,
+          41411472
+        ],
+        "290": [
+          9,
+          105772192
+        ],
+        "450": [
+          9,
+          105772192
+        ],
+        "554": [
+          4,
+          41411472
+        ],
+        "693": [
+          9,
+          105772192
+        ],
+        "741": [
+          2,
+          105343144
+        ],
+        "747": [
+          9,
+          105773104
+        ],
+        "756": [
+          2,
+          105349720
+        ],
+        "762": [
+          9,
+          105773128
+        ],
+        "786": [
+          9,
+          105772192
+        ],
+        "794": [
+          4,
+          104794704
+        ]
+      },
+      "timed_operands": {
+        "60": [
+          9,
+          105795168
+        ],
+        "205": [
+          9,
+          105800808
+        ],
+        "265": [
+          4,
+          92149248
+        ],
+        "290": [
+          9,
+          105772192
+        ],
+        "450": [
+          9,
+          105772192
+        ],
+        "554": [
+          4,
+          92149248
+        ],
+        "693": [
+          9,
+          105772192
+        ],
+        "741": [
+          2,
+          105343144
+        ],
+        "747": [
+          9,
+          105773104
+        ],
+        "756": [
+          2,
+          105349720
+        ],
+        "762": [
+          9,
+          105773128
+        ],
+        "786": [
+          9,
+          105772192
+        ],
+        "794": [
+          4,
+          104794704
+        ]
+      }
+    },
+    {
+      "start": 41203552,
+      "timed": 92041408,
+      "ranges": [
+        [
+          41203552,
+          41203849
+        ]
+      ],
+      "direct_operands": {
+        "23": [
+          9,
+          105800808
+        ],
+        "71": [
+          4,
+          41411472
+        ],
+        "180": [
+          4,
+          41411472
+        ]
+      },
+      "timed_operands": {
+        "23": [
+          9,
+          105800808
+        ],
+        "71": [
+          4,
+          92149248
+        ],
+        "180": [
+          4,
+          92149248
+        ]
+      }
+    }
+  ],
+  "results": [
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        2250000,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        2250000,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        1500000,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        1500000,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        1500000,
+        1,
+        1,
+        2250000,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        1500000,
+        1,
+        1,
+        2250000,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        22500,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        22500,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        15000,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        15000,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        15000,
+        1,
+        1,
+        22500,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        15000,
+        1,
+        1,
+        22500,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 98,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1000000,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1000000,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1000000,
+        225,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1000000,
+        225,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        150,
+        1,
+        1000000,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        150,
+        1,
+        1000000,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        150,
+        1,
+        1000000,
+        225,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        150,
+        1,
+        1000000,
+        225,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        2,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        2,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        2,
+        1,
+        1,
+        2,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 106,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 222,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "percent"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1,
+        1,
+        100,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        50000,
+        1,
+        100,
+        0,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 222,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "percent"
+      ]
+    },
+    {
+      "status": 315,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "percent"
+      ]
+    },
+    {
+      "status": 315,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "percent"
+      ]
+    },
+    {
+      "status": 344,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 315,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "percent"
+      ]
+    },
+    {
+      "status": 176,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "price"
+      ]
+    },
+    {
+      "status": 176,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "activation"
+      ]
+    },
+    {
+      "status": 176,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "price"
+      ]
+    },
+    {
+      "status": 176,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "activation"
+      ]
+    },
+    {
+      "status": 173,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale"
+      ]
+    },
+    {
+      "status": 173,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale"
+      ]
+    },
+    {
+      "status": 173,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale"
+      ]
+    },
+    {
+      "status": 173,
+      "request": [],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        20002,
+        1,
+        100,
+        0,
+        1,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        100,
+        20002,
+        0,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        1,
+        20002,
+        1,
+        100,
+        0,
+        1,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "price",
+        "scale",
+        "exchange"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        100,
+        20002,
+        0,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 344,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 344,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 172,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 172,
+      "request": [],
+      "calls": [
+        "market",
+        "size"
+      ]
+    },
+    {
+      "status": 344,
+      "request": [],
+      "calls": [
+        "market"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        1000,
+        1,
+        100,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 223,
+      "request": [],
+      "calls": []
+    },
+    {
+      "status": 223,
+      "request": [],
+      "calls": []
+    },
+    {
+      "status": 260,
+      "request": [],
+      "calls": [
+        "market"
+      ]
+    },
+    {
+      "status": 418,
+      "request": [
+        0,
+        2000,
+        10000,
+        100,
+        12500,
+        0,
+        0
+      ],
+      "calls": [
+        "market",
+        "size",
+        "activation",
+        "scale",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 345,
+      "request": [
+        0,
+        1000,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      "calls": [
+        "market",
+        "size",
+        "percent",
+        "exchange"
+      ]
+    },
+    {
+      "status": 405,
+      "request": [],
+      "calls": [
+        "market"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "name": "trailing_size_formatter",
+      "start": 22046480,
+      "end": 22046772,
+      "file_offset": 22042384,
+      "source_symbol": "_ZN7amounts6amount9wire_size17h98ba88b153fe5b29E",
+      "source_offset": 0,
+      "source_bytes": 292,
+      "target_body_sha256": "16dce8376b9e8d99ca79457637eec17a046d4ef5f46a61b4348e9145444eb5bb",
+      "source_body_sha256": "94bfe6869d8621d4d202250195879a57e4e2a0af3dd7696a582651b54b417c6b",
+      "relocations": [
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt",
+          "addend": -4
+        },
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 2,
+          "symbol": ".Lanon.8ee5ffca17f7d4a993c89c0af5c81ebb.0",
+          "addend": -4,
+          "format_bytes": "e520000070010000"
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_malloc",
+          "addend": -4
+        },
+        {
+          "offset": 236,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 9,
+          "symbol": "_rjem_sdallocx",
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 292,
+        "raw_equal_bytes": 260,
+        "relocation_bytes": 32,
+        "non_relocation_bytes": 260,
+        "equal_non_relocation_bytes": 260,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          29,
+          30,
+          31,
+          32,
+          57,
+          58,
+          59,
+          60,
+          73,
+          74,
+          75,
+          76,
+          188,
+          189,
+          190,
+          191,
+          236,
+          237,
+          238,
+          239,
+          254,
+          255,
+          256,
+          257,
+          280,
+          281,
+          282,
+          283,
+          288,
+          289,
+          290,
+          291
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -337,6 +337,10 @@ pub fn blake3_xof(input: &[u8], out: &mut [u8]) {
 /// Compute the exact node #115 leaf-mode digest (`0x41c51be..0x41c5220`):
 /// MessagePack `str8(66)` `"0x" || lowercase_hex(digest)` hashed with BLAKE3.
 pub fn compute_leaf_root(leaf_digest: &[u8; 32]) -> [u8; 32] {
+    blake3_hash(&encode_leaf(leaf_digest))
+}
+
+fn encode_leaf(leaf_digest: &[u8; 32]) -> [u8; 68] {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut buf = [0u8; 68];
     buf[0] = 0xd9;
@@ -347,7 +351,31 @@ pub fn compute_leaf_root(leaf_digest: &[u8; 32]) -> [u8; 32] {
         buf[4 + i * 2] = HEX[(b >> 4) as usize];
         buf[5 + i * 2] = HEX[(b & 0x0f) as usize];
     }
-    blake3_hash(&buf)
+    buf
+}
+
+/// Vote tuples at #115 0x38d2920 and 0x38d2b00. The serializer at
+/// 0x41d4610 writes a pair, a compact unsigned height and the same hex
+/// string used by leaf mode. The maximum preimage is 1 + 9 + 68 bytes.
+pub fn compute_vote_digest(height: u64, digest: &[u8; 32]) -> [u8; 32] {
+    let mut buf = [0u8; 78];
+    buf[0] = 0x92;
+    let start = if height <= 0x7f {
+        buf[1] = height as u8;
+        2
+    } else {
+        let (tag, width) = match height {
+            0..=0xff => (0xcc, 1),
+            0x100..=0xffff => (0xcd, 2),
+            0x1_0000..=0xffff_ffff => (0xce, 4),
+            _ => (0xcf, 8),
+        };
+        buf[1] = tag;
+        buf[2..2 + width].copy_from_slice(&height.to_be_bytes()[8 - width..]);
+        2 + width
+    };
+    buf[start..start + 68].copy_from_slice(&encode_leaf(digest));
+    blake3_hash(&buf[..start + 68])
 }
 
 /// Compute the exact node #115 state root for any MessagePack-encoded reduction tree preimage.

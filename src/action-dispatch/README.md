@@ -20,6 +20,20 @@ and the independently authored Rust reconstruction of node #115's central
   - `node115-referral-code` (`0x285c730`, `0x3c193d0`)
   - `node115-set-referrer` (`0x3c17590`)
 
+## Using the reconstructed handlers
+
+`dispatch::{central,direct,timed}` route typed actions. For a detached decoded
+record, `selection::Admission::handle` selects the effective key, checks prior
+restrictions and market admission, and runs the recovered handler branches.
+The original account remains the caller. A forwarded result passes the
+remaining operation to the supplied continuation. For example, USD class
+transfers hand off normalized inputs at 0x2a82ea0. An accepted priority
+bid updates the slot, spot balance and collected fees locally.
+
+The [RE-010 integration packet](../../research/work-items/RE-010-node115-dispatch-integration/README.md)
+separates entry-point coverage from byte comparisons. The 92 route entries
+do not establish complete downstream exchange behavior or binary identity.
+
 ## Test
 
 ```sh

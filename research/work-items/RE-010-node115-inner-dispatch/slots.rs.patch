@@ -1,0 +1,17 @@
+--- a/slots.rs
++++ b/slots.rs
+@@ -24,10 +24,10 @@
+ }
+ #[inline(never)]
+-pub fn slot41(b: &mut u8, mode: u8, mut user: Key, p: &P, v: &mut u8) -> Check {
+-    black_box((b, mode, &mut user, p, v));
++pub fn slot41(b: &mut u8, mode: u8, user: &Key, p: &P, v: &mut u8) -> Check {
++    black_box((b, mode, user, p, v));
+     black_box(Ok(()))
+ }
+ #[inline(never)]
+-pub fn slot63(d: &mut u8, t: [u32; 3], mode: u8, mut user: Key, p: &P) {
+-    black_box((d, t, mode, &mut user, p));
++pub fn slot63(d: &mut u8, t: [u32; 3], mode: u8, user: &Key, p: &P) {
++    black_box((d, t, mode, user, p));
+ }

@@ -1,0 +1,120 @@
+--- a/dispatch.rs
++++ b/dispatch.rs
+@@ -204,4 +204,12 @@
+     fn disabled() -> Self::Error;
+     fn amount_error(amount: u64) -> Self::Error;
++    #[inline(always)]
++    fn ok() -> Self::Reply {
++        Self::fold(Ok(()))
++    }
++    #[inline(always)]
++    fn err(e: Self::Error) -> Self::Reply {
++        Self::fold(Err(e))
++    }
+     fn fold(result: Result<(), Self::Error>) -> Self::Reply;
+     fn approve_agent3(payload: &P, user: Key, ctx: &mut Self) -> Self::Reply;
+@@ -248,5 +256,5 @@
+     fn update_user_leverage(payload: &P, user: &Key, ctx: &mut Self) -> Self::Reply;
+     fn usd_send(payload: &P, user: Key, ctx: &mut Self) -> Self::Reply;
+-    fn validator_sign_withdrawal(&mut self, user: Key, payload: &P) -> Result<(), Self::Error>;
++    fn validator_sign_withdrawal(&mut self, user: &Key, payload: &P) -> Result<(), Self::Error>;
+     fn vault_distribute(payload: &P, user: Key, ctx: &mut Self) -> Self::Reply;
+     fn vault_modify(&mut self, user: &Key, payload: [u8; 22]) -> Result<(), Self::Error>;
+@@ -258,5 +266,6 @@
+         ctx: &mut Self,
+     ) -> Self::Reply;
+-    fn vote_eth_finalized_withdrawal(&mut self, user: Key, payload: &P) -> Result<(), Self::Error>;
++    fn vote_eth_finalized_withdrawal(&mut self, user: &Key, payload: &P)
++        -> Result<(), Self::Error>;
+     fn withdraw3(payload: &P, user: Key, ctx: &mut Self) -> Self::Reply;
+     fn gov_propose(payload: &P, user: &Key, ctx: &mut Self) -> Self::Reply;
+@@ -274,5 +283,5 @@
+     fn cwithdraw(&mut self, user: &Key, payload: u64) -> Result<(), Self::Error>;
+     fn cdeposit(&mut self, user: &Key, payload: u64) -> Result<(), Self::Error>;
+-    fn cuser_modify(&mut self, user: Key, payload: &P);
++    fn cuser_modify(&mut self, user: &Key, payload: &P);
+     fn reassess_fees(&mut self, payload: &[u32; 3]);
+     fn evm_user_modify(payload: &u32, user: Key, ctx: &mut Self) -> Self::Reply;
+@@ -289,5 +298,5 @@
+     ) -> Self::Reply;
+     fn user_dex_abstraction(payload: &P, user: &Key, ctx: &mut Self) -> Self::Reply;
+-    fn bole(&mut self, user: Key, payload: &P) -> Result<(), Self::Error>;
++    fn bole(&mut self, user: &Key, payload: &P) -> Result<(), Self::Error>;
+     fn send_to_evm_with_data(&mut self, user: &Key, payload: &P) -> Result<(), Self::Error>;
+     fn user_portfolio_margin(payload: &P, user: &Key, ctx: &mut Self) -> Self::Reply;
+@@ -369,5 +378,8 @@
+             Action::UpdateUserLeverage(v) => C::update_user_leverage(v, u, c),
+             Action::UsdSend(v) => C::usd_send(v, *u, c),
+-            Action::ValidatorSignWithdrawal(v) => C::fold(c.validator_sign_withdrawal(*u, v)),
++            Action::ValidatorSignWithdrawal(v) => {
++                let sender = *u;
++                C::fold(c.validator_sign_withdrawal(&sender, v))
++            }
+             Action::VaultDistribute(v) => C::vault_distribute(v, *u, c),
+             Action::VaultModify(v) => C::fold(c.vault_modify(u, *v)),
+@@ -378,5 +390,6 @@
+             }
+             Action::VoteEthFinalizedWithdrawal(v) => {
+-                C::fold(c.vote_eth_finalized_withdrawal(*u, v))
++                let sender = *u;
++                C::fold(c.vote_eth_finalized_withdrawal(&sender, v))
+             }
+             Action::Withdraw3(v) => C::withdraw3(v, *u, c),
+@@ -401,20 +414,23 @@
+             Action::SystemUsdClassTransfer(v) => C::system_usd_class_transfer(v, u, c),
+             Action::CSigner(v) => C::csigner(v, u, c),
+-            Action::CWithdraw(v) => {
+-                if v[4] < 0x0ccc_cccc_cccc_cccc {
+-                    C::fold(c.cwithdraw(u, v[4]))
+-                } else {
+-                    C::fold(Err(C::amount_error(v[4])))
++            Action::CWithdraw(v) => 'guard: {
++                if !(v[4] < 0x0ccc_cccc_cccc_cccc) {
++                    break 'guard C::err(C::amount_error(v[4]));
++                }
++                if let Err(e) = c.cwithdraw(u, v[4]) {
++                    break 'guard C::err(e);
+                 }
++                C::ok()
+             }
+             Action::CDeposit(v) => C::fold(c.cdeposit(u, v[4])),
+             Action::CUserModify(v) => {
+                 let user = *u;
+-                C::fold(if c.mode() == 3 {
++                let check = if c.mode() == 3 {
+                     Err(C::mode_error())
+                 } else {
+-                    c.cuser_modify(user, v);
++                    c.cuser_modify(&user, v);
+                     Ok(())
+-                })
++                };
++                C::fold(check)
+             }
+             Action::ReassessFees(_) => C::fold(if c.mode() == 3 {
+@@ -433,10 +449,19 @@
+             Action::AgentEnableDexAbstraction(_) => C::agent_enable_dex_abstraction(a, *u, c),
+             Action::UserDexAbstraction(v) => C::user_dex_abstraction(v, u, c),
+-            Action::Bole(v) => C::fold(c.bole(*u, v)),
+-            Action::SendToEvmWithData(v) => {
+-                if c.send_enabled() {
+-                    C::fold(c.send_to_evm_with_data(u, v))
+-                } else {
+-                    C::fold(Err(C::disabled()))
++            Action::Bole(v) => {
++                let sender = *u;
++                C::fold(c.bole(&sender, v))
++            }
++            Action::SendToEvmWithData(v) => 'check: {
++                if !c.send_enabled() {
++                    break 'check C::err(C::disabled());
++                }
++                match c.send_to_evm_with_data(u, v) {
++                    Ok(()) => {
++                        // Code generation hint for this probe, not an observed frequency.
++                        std::hint::cold_path();
++                        C::ok()
++                    }
++                    Err(e) => break 'check C::err(e),
+                 }
+             }

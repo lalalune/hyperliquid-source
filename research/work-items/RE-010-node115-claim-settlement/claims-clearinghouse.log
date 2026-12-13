@@ -1,0 +1,40 @@
+   Compiling node115-margin-range v0.1.0 (src/node115-margin-range)
+   Compiling node115-quantity-notification v0.1.0 (src/node115-quantity-notification)
+   Compiling node115-borrow-lend-codec v0.1.0 (src/node115-borrow-lend-codec)
+   Compiling node115-margin-row-adapter v0.1.0 (src/node115-margin-flat-compose/row-adapter)
+   Compiling node115-margin-flat-compose v0.1.0 (src/node115-margin-flat-compose)
+   Compiling node115-borrow-lend-content-assembly v0.1.0 (src/node115-borrow-lend-content-assembly)
+   Compiling node115-oracle-outcome-kind v0.1.0 (src/node115-oracle-outcome-kind)
+   Compiling node115-position-transition v0.1.0 (src/node115-position-transition)
+   Compiling node115-margin-mode-identifier v0.1.0 (src/node115-margin-mode-identifier)
+   Compiling node115-oracle-named-admission v0.1.0 (src/node115-oracle-named-admission)
+   Compiling node115-oracle-nested-keys v0.1.0 (src/node115-oracle-nested-keys)
+   Compiling node115-outcome-payload v0.1.0 (src/node115-outcome-payload)
+   Compiling node115-notional-collector v0.1.0 (src/node115-notional-collector)
+   Compiling node115-margin-mode-codec v0.1.0 (src/node115-margin-mode-codec)
+   Compiling node115-outcome-record-msgpack v0.1.0 (src/node115-outcome-record-msgpack)
+   Compiling node115-outcome-fraction-scale v0.1.0 (src/node115-outcome-fraction-scale)
+   Compiling node115-clearinghouse-ntl-ratio v0.1.0 (src/node115-clearinghouse-ntl-ratio)
+   Compiling node115-outcome-account-projection v0.1.0 (src/node115-outcome-account-projection)
+   Compiling node115-oracle-entry-lifecycle v0.1.0 (src/node115-oracle-entry-lifecycle)
+   Compiling node115-leverage-aggregate v0.1.0 (src/node115-leverage-aggregate)
+   Compiling node115-margin-tree-range v0.1.0 (src/node115-margin-tree-range)
+   Compiling clearinghouse v0.1.0 (src/clearinghouse)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 23s
+     Running tests/integration.rs (src/clearinghouse/target/debug/deps/integration-1c4b322f631d6085)
+
+running 11 tests
+test clearinghouse_micro_crates_compose_cleanly ... ok
+test isolated_check_0x447e810_enforces_fraction_mode_and_shortfall_emit ... ok
+test position_fold_0x3bebd70_handles_cross_isolated_and_bounds ... ok
+test liquidation_backstop_allocation_0x44dcf80_and_adl_classification_match_rules ... ok
+test position_margin_summary_0x448b800_and_available_margin_0x3beb700_match_rules ... ok
+test margin_table_maintenance_and_backstop_match_node115_0x38b54b0_and_0x38b5300 ... ok
+test position_ratio_0x446b840_and_margin_test_0x469b990_match_rules ... ok
+test reference_oracle_0x366f900_and_oracle_kind_0x3db4e40_match_rules ... ok
+test spot_existing_token_balances_0x3d5e540_enforces_ratio_filter_and_overflow ... ok
+test spot_clearinghouse_pro_rata_distribution_balance_and_fill_deltas_match_node115 ... ok
+test spot_clearinghouse_genesis_validation_and_hyperliquidity_rules_match_node115 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

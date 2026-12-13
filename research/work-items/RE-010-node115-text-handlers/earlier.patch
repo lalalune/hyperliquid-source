@@ -1,0 +1,24 @@
+--- main.rs
++++ main.rs
+@@ -115,3 +115 @@
+-    pub _before: [u8; 0x60],
+-    now: [u32; 3],
+-    _pad0: [u8; 0xb78 - 0x6c],
++    pub _pad0: [u8; 0xb78],
+@@ -545 +543 @@
+-    let state = &mut ex._pad0[0x7d8 - 0x6c];
++    let state = &mut ex._pad0[0x7d8];
+@@ -560,2 +558,6 @@
+-    let now = ex.now;
+-    let state = &mut ex._pad0[0x7d8 - 0x6c];
++    let mut now = [0u32; 3];
++    for i in [2usize, 0, 1] {
++        let a = 0x60 + i * 4;
++        now[i] = u32::from_le_bytes(ex._pad0[a..a + 4].try_into().unwrap());
++    }
++    let state = &mut ex._pad0[0x7d8];
+@@ -589,3 +591 @@
+-        _before: [0; 0x60],
+-        now: [3; 3],
+-        _pad0: [0; 0xb78 - 0x6c],
++        _pad0: [0; 0xb78],

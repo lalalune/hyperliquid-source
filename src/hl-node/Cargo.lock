@@ -7,13 +7,36 @@ name = "action-dispatch"
 version = "0.1.0"
 dependencies = [
  "action-wire",
+ "bridge",
+ "clearinghouse",
+ "global-constants",
+ "l1-shared",
+ "node115-abci-blake3",
  "node115-action-admission-binding",
  "node115-builder-approval",
  "node115-claim-rewards",
+ "node115-consensus",
+ "node115-daycount-date",
+ "node115-digest-support-gate",
+ "node115-digest-vote-admission",
  "node115-display-name-decision",
  "node115-display-name-state",
+ "node115-event-context-id",
+ "node115-mid-market-plan",
+ "node115-modify-window-admission",
+ "node115-nonce-key-decode",
+ "node115-price-core",
+ "node115-price-list-retain",
+ "node115-quantity-notification",
+ "node115-quantity-source",
  "node115-referral-code",
+ "node115-schedule-cancel",
  "node115-set-referrer",
+ "node115-staking",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "vaults",
 ]
 
 [[package]]
@@ -21,13 +44,20 @@ name = "action-wire"
 version = "0.1.0"
 dependencies = [
  "l1-shared",
+ "node115-action-admission-binding",
  "node115-action-any-reader",
  "node115-action-enum-variant-matchers",
  "node115-action-msgpack-identifier",
+ "node115-date-time-display",
+ "node115-nested-certificate-decision",
  "node115-signed-action-four-field",
  "node115-usd-class-transfer",
  "node115-vault-address",
 ]
+
+[[package]]
+name = "arrayvec"
+version = "0.7.9"
 
 [[package]]
 name = "autocfg"
@@ -64,6 +94,14 @@ dependencies = [
 [[package]]
 name = "byteorder"
 version = "1.5.0"
+
+[[package]]
+name = "cc"
+version = "1.12.0"
+dependencies = [
+ "find-msvc-tools",
+ "shlex",
+]
 
 [[package]]
 name = "clearinghouse"
@@ -145,6 +183,10 @@ dependencies = [
  "node115-orderbook",
  "vaults",
 ]
+
+[[package]]
+name = "find-msvc-tools"
+version = "0.1.16"
 
 [[package]]
 name = "global-constants"
@@ -538,6 +580,7 @@ dependencies = [
  "node115-stake-predicate",
  "node115-varint-buffer-writer",
  "node115-vote-eligibility",
+ "secp256k1",
 ]
 
 [[package]]
@@ -610,6 +653,17 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-elf-build-id"
+version = "0.1.0"
+
+[[package]]
+name = "node115-event-context-id"
+version = "0.1.0"
+dependencies = [
+ "node115-event-context-permutation",
+]
+
+[[package]]
+name = "node115-event-context-permutation"
 version = "0.1.0"
 
 [[package]]
@@ -887,6 +941,10 @@ name = "node115-newline-requests"
 version = "0.1.0"
 
 [[package]]
+name = "node115-nonce-key-decode"
+version = "0.1.0"
+
+[[package]]
 name = "node115-nonce-ring"
 version = "0.1.0"
 
@@ -1020,6 +1078,10 @@ dependencies = [
 
 [[package]]
 name = "node115-post-broadcast-targets"
+version = "0.1.0"
+
+[[package]]
+name = "node115-price-core"
 version = "0.1.0"
 
 [[package]]
@@ -1448,6 +1510,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "rust_decimal"
+version = "1.36.0"
+dependencies = [
+ "arrayvec",
+ "num-traits",
+]
+
+[[package]]
+name = "secp256k1"
+version = "0.29.0"
+dependencies = [
+ "secp256k1-sys",
+]
+
+[[package]]
+name = "secp256k1-sys"
+version = "0.10.0"
+dependencies = [
+ "cc",
+]
+
+[[package]]
 name = "serde"
 version = "1.0.229"
 dependencies = [
@@ -1481,6 +1565,10 @@ dependencies = [
  "serde_core",
  "zmij",
 ]
+
+[[package]]
+name = "shlex"
+version = "2.0.1"
 
 [[package]]
 name = "snap"

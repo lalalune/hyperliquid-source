@@ -1,0 +1,52 @@
+RE-010-node115-rmp-signable a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+bash research/work-items/RE-010-node115-rmp-signable/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.26s
+Before adjusting the fixed number of first-party windows
+python3 -B -m unittest tests.test_first_party_byte_census_115 -v
+AssertionError: 4891 != 4889
+Ran 3 tests in 6.036s
+FAILED (failures=1)
+python3 -B -m unittest tests.test_first_party_byte_census_115 tests.test_action_wire_closure_115 -v
+python3 -B research/work-items/RE-010-node115-rmp-signable/bindings.py
+python3 -B research/work-items/RE-010-node115-rmp-signable/vectors.py
+test_committed_packet_verifies_against_authenticated_node115 (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_manifest_sha256_and_no_pycache (tests.test_action_wire_closure_115.TestActionWireClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_wire_closure_115.TestActionWireClosure115.test_verify_self_test_and_summary_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 9.657s
+
+OK
+RE-010-node115-rmp-signable a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records.json 9bfac021fb7c61a8e2d4f4a64e255b9b3f369ffa6906bf9ed1603881fbe71b31
+rebuilt.hex 6dc4546573a08dcde038c624867bf3e2e44ce7bad99340e8a4dbb69d8e377719
+0x36aa9a0 1012 / 1094 raw, 1006 / 1006 unmasked, 22 fields, 68 LSDA bytes
+0x3c267e0 963 / 1036 raw, 956 / 956 unmasked, 20 fields, 64 LSDA bytes
+Two matching links, nine prior callees, two serializers, two vtables and two Location differences
+Rejected two opcode mutations and 42 shifted destinations
+RE-010-node115-rmp-signable a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36aa9a0 0x36aade6
+FDE 0x3c267e0 0x3c26bec
+FDE 0x36b1600 0x36b3f7d
+FDE 0x3c27530 0x3c27681
+102 pairs, 204 wire and hash checks, 28 instruction-mode Keccak
+cases.tsv 2c94c9fef7efddc54b6b040c5c99809f0452199a24a40f672ac7787688dfe981
+cargo test --offline --locked --manifest-path src/action-wire/Cargo.toml --test multisig_wire
+cargo clippy --offline --locked --manifest-path src/action-wire/Cargo.toml --all-targets -- -D warnings
+   Compiling action-wire v0.1.0 (./src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
+     Running tests/multisig_wire.rs (<target>/debug/deps/multisig_wire-8a91dcf6503f9d54)
+
+running 3 tests
+test multisig_counts_modes_and_child_representation ... ok
+test paired_agent_and_outer_connection_ids ... ok
+test multisig_all_children_payload_and_outer_calls ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+    Checking action-wire v0.1.0 (./src/action-wire)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s

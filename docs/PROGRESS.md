@@ -15,8 +15,8 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 89,180 | 249 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 20,330 | 96 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 27,008 | 100 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 212,102 | 643 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 60,079 | 53 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 216,329 | 654 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 149,770 | 156 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 48,075 | 265 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 110,015 | 416 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 111,343 | 508 |
@@ -44,18 +44,31 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 2,805,325/2,872,163 (97.67%) | 2,855/5,123 (55.73%) | 5,123/5,123 (100.00%) |
-| node115 | rust-core | 3,426,617/3,485,975 (98.30%) | 4,525/7,284 (62.12%) | 7,284/7,284 (100.00%) |
-| node115 | rust-std | 362,880/381,087 (95.22%) | 418/857 (48.77%) | 857/857 (100.00%) |
+| node115 | rust-alloc | 2,809,094/2,876,171 (97.67%) | 2,855/5,129 (55.66%) | 5,129/5,129 (100.00%) |
+| node115 | rust-core | 3,428,242/3,487,756 (98.29%) | 4,525/7,291 (62.06%) | 7,291/7,291 (100.00%) |
+| node115 | rust-std | 363,278/381,501 (95.22%) | 418/859 (48.66%) | 859/859 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,175,472/10,516,112 (96.76%) | 29,561/40,753 (72.54%) | 40,753/40,753 (100.00%) |
+| node115 | vendored-crates | 10,179,952/10,520,980 (96.76%) | 29,561/40,763 (72.52%) | 40,763/40,763 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
+
+### Unmatched candidates with different extents
+
+Both complete source and target extents are authenticated. These candidates have no aligned-byte comparison and contribute no byte-equality credit or aligned-window denominator. Their full hashes, bounds and evidence remain in the byte registry and generated records.
+
+| Target / candidate | Attribution | Target bytes | Source bytes | Result |
+| --- | --- | ---: | ---: | --- |
+| node115: Action dispatch direct router at 0x2bdbaa0 | action-dispatch | 4,293 | 4,173 | Unmatched; no aligned-byte comparison |
+| node115: Action dispatch timed router at 0x55f99b0 | action-dispatch | 4,297 | 4,177 | Unmatched; no aligned-byte comparison |
+| node115: action-dispatch two-hop override resolver | action-dispatch | 741 | 728 | Unmatched; no aligned-byte comparison |
+| node115: action-dispatch token and pair freeze check | action-dispatch | 1,019 | 953 | Unmatched; no aligned-byte comparison |
+| node115: action-dispatch typed reduction flag | action-dispatch | 133 | 138 | Unmatched; no aligned-byte comparison |
+| node115: action-wire signer recovery collector (0x3713300) | action-wire | 547 | 529 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 25,670,090/83,719,936 bytes (30.66186%). Raw-equal positions: 25,083,442/83,719,936 (29.96113%). Whole ELF reproduced: no.
+Compared .text: 25,775,079/83,719,936 bytes (30.78727%). Raw-equal positions: 25,183,260/83,719,936 (30.08036%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 70,888 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 71,027 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -70966,5 +70979,144 @@ Of 135,313 node #115 unwind-index entries, 70,888 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x59635e0..0x5963644` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next](../research/work-items/RE-002-node115-location-order-link/linked-comparison.json) | `0x5c67fe0..0x5c6838a` | Rust unwrap location placement | 938/938 (100.00%) |
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
+| [Action dispatch central router at 0x2bda7c0](../research/work-items/RE-010-node115-dispatch-switches/records.json) | `0x2bda7c0..0x2bdb225` | first-party rebuild | 2,355/2,661 (88.50%) |
+| [action-wire Order ALO check (0x38ffea0)](../research/work-items/RE-010-node115-action-delay-bindings/records.json) | `0x38ffea0..0x38ffef1` | first-party clean-room rebuild | 81/81 (100.00%) |
+| [action-wire BatchModify ALO check (0x41d5d10)](../research/work-items/RE-010-node115-action-delay-bindings/records.json) | `0x41d5d10..0x41d5d8c` | first-party clean-room rebuild | 121/124 (97.58%) |
+| [action-dispatch VecDeque keyed binary search](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x24cd450..0x24cd62d` | published-crate rebuild | 457/477 (95.81%) |
+| [action-dispatch indexmap 2.5.0 IndexMapCore::get_index_of](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x3ed25b0..0x3ed26d2` | published-crate rebuild | 258/290 (88.97%) |
+| [action-dispatch RandomState / DefaultHasher address hash](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x4717440..0x47175ab` | published-crate rebuild | 359/363 (98.90%) |
+| [Action dispatch batch selector at 0x2cf0440](../research/work-items/RE-010-node115-selector-limits/records.json) | `0x2cf0440..0x2cf049a` | first-party rebuild | 86/90 (95.56%) |
+| [Action dispatch cancel selector at 0x2608ee0](../research/work-items/RE-010-node115-selector-limits/records.json) | `0x2608ee0..0x2608f36` | first-party rebuild | 83/86 (96.51%) |
+| [Action dispatch cloid selector at 0x250f370](../research/work-items/RE-010-node115-selector-limits/records.json) | `0x250f370..0x250f3c7` | first-party rebuild | 84/87 (96.55%) |
+| [Action dispatch transfer selector at 0x246d020](../research/work-items/RE-010-node115-selector-limits/records.json) | `0x246d020..0x246d09a` | first-party rebuild | 119/122 (97.54%) |
+| [Action dispatch transfer selector at 0x2392180](../research/work-items/RE-010-node115-selector-limits/records.json) | `0x2392180..0x23921fa` | first-party rebuild | 119/122 (97.54%) |
+| [action-wire Action weight (0x36c5a80)](../research/work-items/RE-010-node115-action-weight-dispatch/records.json) | `0x36c5a80..0x36c5af8` | first-party clean-room rebuild | 108/120 (90.00%) |
+| [action-wire MultiSig weight (0x3d38680)](../research/work-items/RE-010-node115-action-weight-dispatch/records.json) | `0x3d38680..0x3d386bf` | first-party clean-room rebuild | 59/63 (93.65%) |
+| [action-wire Hip3Deploy weight (0x37bdec0)](../research/work-items/RE-010-node115-action-delay-bindings/weights.json) | `0x37bdec0..0x37bdf60` | first-party clean-room rebuild | 156/160 (97.50%) |
+| [Action dispatch dex_value admission wrapper at 0x2c0da60](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c0da60..0x2c0df3d` | first-party rebuild | 1,179/1,245 (94.70%) |
+| [Action dispatch dex_value admission wrapper at 0x2c07730](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c07730..0x2c07c0d` | first-party rebuild | 1,179/1,245 (94.70%) |
+| [Action dispatch dex_value admission wrapper at 0x2c0df40](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c0df40..0x2c0e41d` | first-party rebuild | 1,179/1,245 (94.70%) |
+| [Action dispatch dex_value admission wrapper at 0x2c0ab50](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c0ab50..0x2c0b02d` | first-party rebuild | 1,179/1,245 (94.70%) |
+| [Action dispatch dex_value admission wrapper at 0x2c1e440](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c1e440..0x2c1e91d` | first-party rebuild | 1,181/1,245 (94.86%) |
+| [Action dispatch dex_value admission wrapper at 0x2c1b7d0](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c1b7d0..0x2c1bcad` | first-party rebuild | 1,181/1,245 (94.86%) |
+| [Action dispatch dex_ref admission wrapper at 0x2c18c40](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c18c40..0x2c190fd` | first-party rebuild | 1,149/1,213 (94.72%) |
+| [Action dispatch dex_ref admission wrapper at 0x2c057b0](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c057b0..0x2c05c6d` | first-party rebuild | 1,147/1,213 (94.56%) |
+| [Action dispatch dex_ref admission wrapper at 0x2c139b0](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c139b0..0x2c13e6d` | first-party rebuild | 1,149/1,213 (94.72%) |
+| [Action dispatch outcome admission wrapper at 0x2c19f20](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c19f20..0x2c1a3ee` | first-party rebuild | 1,166/1,230 (94.80%) |
+| [Action dispatch outcome admission wrapper at 0x2c108a0](../research/work-items/RE-010-node115-single-key-handlers/records.json) | `0x2c108a0..0x2c10d6e` | first-party rebuild | 1,166/1,230 (94.80%) |
+| [action-wire is_cancel (0x36c5b00)](../research/work-items/RE-010-node115-action-delay-seconds/records.json) | `0x36c5b00..0x36c5b50` | first-party clean-room rebuild | 76/80 (95.00%) |
+| [action-wire delay seconds (0x36c3030)](../research/work-items/RE-010-node115-action-delay-seconds/records.json) | `0x36c3030..0x36c30f0` | first-party clean-room rebuild | 176/192 (91.67%) |
+| [Action dispatch claim_rewards handler at 0x2c03ed0](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2c03ed0..0x2c0434f` | first-party rebuild | 1,097/1,151 (95.31%) |
+| [Action dispatch cvalidator handler at 0x2c0f350](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2c0f350..0x2c0f802` | first-party rebuild | 1,149/1,202 (95.59%) |
+| [Action dispatch spot_user handler at 0x2c12c10](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2c12c10..0x2c13065` | first-party rebuild | 1,058/1,109 (95.40%) |
+| [Action dispatch reassess_fees handler at 0x2c116b0](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2c116b0..0x2c11ae7` | first-party rebuild | 1,023/1,079 (94.81%) |
+| [Action dispatch agent_enable handler at 0x2c1e920](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2c1e920..0x2c1edbe` | first-party rebuild | 1,131/1,182 (95.69%) |
+| [Action dispatch agent_set handler at 0x2c15660](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2c15660..0x2c15b32` | first-party rebuild | 1,183/1,234 (95.87%) |
+| [Action dispatch inner_enable handler at 0x2668e80](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2668e80..0x2668f15` | first-party rebuild | 146/149 (97.99%) |
+| [Action dispatch inner_set handler at 0x2399970](../research/work-items/RE-010-node115-empty-key-handlers/records.json) | `0x2399970..0x2399a03` | first-party rebuild | 144/147 (97.96%) |
+| [Action dispatch vault_modify handler at 0x2c1a3f0](../research/work-items/RE-010-node115-asset-and-vault-handlers/records.json) | `0x2c1a3f0..0x2c1a92d` | first-party rebuild | 1,277/1,341 (95.23%) |
+| [action-dispatch TokenDelegate amount wrapper](../research/work-items/RE-010-node115-account-wrappers/records.json) | `0x2c060b0..0x2c0652a` | first-party clean-room rebuild | 1,093/1,146 (95.38%) |
+| [action-dispatch ReserveRequestWeight amount wrapper](../research/work-items/RE-010-node115-account-wrappers/records.json) | `0x2c0b5a0..0x2c0ba3d` | first-party clean-room rebuild | 1,128/1,181 (95.51%) |
+| [Action dispatch order handler at 0x2c168e0](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c168e0..0x2c16ea9` | first-party rebuild | 1,426/1,481 (96.29%) |
+| [Action dispatch twap_order handler at 0x2c1f370](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c1f370..0x2c1f909` | first-party rebuild | 1,377/1,433 (96.09%) |
+| [Action dispatch update_isolated_margin handler at 0x2c13e70](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c13e70..0x2c143c9` | first-party rebuild | 1,313/1,369 (95.91%) |
+| [Action dispatch top_up_strict_isolated_margin handler at 0x2c09400](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c09400..0x2c09979` | first-party rebuild | 1,343/1,401 (95.86%) |
+| [Action dispatch update_user_leverage handler at 0x2c11af0](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c11af0..0x2c12049` | first-party rebuild | 1,313/1,369 (95.91%) |
+| [Action dispatch multi_sig handler at 0x2c12690](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c12690..0x2c12c09` | first-party rebuild | 1,341/1,401 (95.72%) |
+| [Action dispatch cdeposit handler at 0x2c17820](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c17820..0x2c17db9` | first-party rebuild | 1,378/1,433 (96.16%) |
+| [Action dispatch hip3_deploy handler at 0x2c1c680](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c1c680..0x2c1cbc9` | first-party rebuild | 1,297/1,353 (95.86%) |
+| [Action dispatch send_to_evm_with_data handler at 0x2c04350](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c04350..0x2c04899` | first-party rebuild | 1,295/1,353 (95.71%) |
+| [Action dispatch trailing_stop_order handler at 0x2c0bfa0](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c0bfa0..0x2c0c519` | first-party rebuild | 1,343/1,401 (95.86%) |
+| [Action dispatch cdeposit2 handler at 0x2c0f810](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2c0f810..0x2c0fda9` | first-party rebuild | 1,376/1,433 (96.02%) |
+| [Action dispatch evm_guard handler at 0x2399250](../research/work-items/RE-010-node115-fallible-handlers/records.json) | `0x2399250..0x23992d1` | first-party rebuild | 126/129 (97.67%) |
+| [action-wire Action signer class (0x36c2030)](../research/work-items/RE-005-node115-action-multisig/selector.json) | `0x36c2030..0x36c204e` | first-party clean-room rebuild | 26/30 (86.67%) |
+| [VoteL1Hash recovery, height check and tracker handoff](../research/work-items/RE-010-node115-digest-votes/comparison.json) | `0x283ad10..0x283af1e` | first-party clean-room rebuild | 514/526 (97.72%) |
+| [VoteAbciDigest recovery, height check and tracker handoff](../research/work-items/RE-010-node115-digest-votes/comparison.json) | `0x294fdd0..0x294ffde` | first-party clean-room rebuild | 515/526 (97.91%) |
+| [RegisterReferrer admission, text limit and account write handoff](../research/work-items/RE-010-node115-text-handlers/records.json) | `0x2c0d190..0x2c0d62b` | first-party clean-room rebuild | 1,125/1,179 (95.42%) |
+| [SetDisplayName admission, text limit and account write handoff](../research/work-items/RE-010-node115-text-handlers/records.json) | `0x2c08600..0x2c08ac8` | first-party clean-room rebuild | 1,159/1,224 (94.69%) |
+| [SetReferrer admission, text limit and account write handoff](../research/work-items/RE-010-node115-text-handlers/records.json) | `0x2c1b320..0x2c1b7c3` | first-party clean-room rebuild | 1,135/1,187 (95.62%) |
+| [Action dispatch cancel handler at 0x2c0ede0](../research/work-items/RE-010-node115-batch-handlers/records.json) | `0x2c0ede0..0x2c0f34b` | first-party rebuild | 1,326/1,387 (95.60%) |
+| [Action dispatch cancel_by_cloid handler at 0x2c1fd40](../research/work-items/RE-010-node115-batch-handlers/records.json) | `0x2c1fd40..0x2c202a4` | first-party rebuild | 1,322/1,380 (95.80%) |
+| [Action dispatch sub_account_owner handler at 0x2c00d20](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x2c00d20..0x2c00e90` | first-party rebuild | 352/368 (95.65%) |
+| [Action dispatch central_user_dex_abstraction handler at 0x2c1bcb0](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x2c1bcb0..0x2c1c232` | first-party rebuild | 1,355/1,410 (96.10%) |
+| [Action dispatch direct_user_dex_abstraction handler at 0x2399630](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x2399630..0x23997cf` | first-party rebuild | 409/415 (98.55%) |
+| [Action dispatch central_user_portfolio_margin handler at 0x2c048a0](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x2c048a0..0x2c04e23` | first-party rebuild | 1,354/1,411 (95.96%) |
+| [Action dispatch direct_user_portfolio_margin handler at 0x2399a10](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x2399a10..0x2399bae` | first-party rebuild | 408/414 (98.55%) |
+| [Action dispatch central_user_set_abstraction handler at 0x2c0e420](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x2c0e420..0x2c0e99c` | first-party rebuild | 1,347/1,404 (95.94%) |
+| [Action dispatch direct_user_set_abstraction handler at 0x23997d0](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x23997d0..0x2399968` | first-party rebuild | 402/408 (98.53%) |
+| [Action dispatch timed_sub_account_owner handler at 0x54edf00](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x54edf00..0x54ee070` | first-party rebuild | 354/368 (96.20%) |
+| [Action dispatch timed_user_dex_abstraction handler at 0x58c1e20](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x58c1e20..0x58c1fbf` | first-party rebuild | 407/415 (98.07%) |
+| [Action dispatch timed_user_portfolio_margin handler at 0x58c2160](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x58c2160..0x58c22fe` | first-party rebuild | 406/414 (98.07%) |
+| [Action dispatch timed_user_set_abstraction handler at 0x5344f90](../research/work-items/RE-010-node115-user-abstraction/records.json) | `0x5344f90..0x5345128` | first-party rebuild | 402/408 (98.53%) |
+| [Transfer admission keys set at 0x451e890](../research/work-items/RE-010-node115-transfer-handlers/records.json) | `0x451e890..0x451e9af` | rustc 1.95.0 sysroot generic on reconstructed transfer key types | 259/287 (90.24%) |
+| [Transfer admission keys vector at 0x3dd26a0](../research/work-items/RE-010-node115-transfer-handlers/records.json) | `0x3dd26a0..0x3dd2886` | rustc 1.95.0 sysroot generic on reconstructed transfer key types | 467/486 (96.09%) |
+| [Transfer admission keys build at 0x38fff00](../research/work-items/RE-010-node115-transfer-handlers/records.json) | `0x38fff00..0x38fffeb` | rustc 1.95.0 sysroot generic on reconstructed transfer key types | 215/235 (91.49%) |
+| [Transfer admission keys insert at 0x43632b0](../research/work-items/RE-010-node115-transfer-handlers/records.json) | `0x43632b0..0x43634f7` | rustc 1.95.0 sysroot generic on reconstructed transfer key types | 567/583 (97.26%) |
+| [Transfer admission keys push at 0x3585cf0](../research/work-items/RE-010-node115-transfer-handlers/records.json) | `0x3585cf0..0x3586471` | rustc 1.95.0 sysroot generic on reconstructed transfer key types | 1,809/1,921 (94.17%) |
+| [RegisterValidator admission and validator registration call](../research/work-items/RE-010-node115-staking-handlers/records.json) | `0x2c06da0..0x2c0725f` | first-party clean-room rebuild | 1,161/1,215 (95.56%) |
+| [ValidatorSignWithdrawal admission and signing call](../research/work-items/RE-010-node115-staking-handlers/records.json) | `0x2c103b0..0x2c10891` | first-party clean-room rebuild | 1,197/1,249 (95.84%) |
+| [CUserModify admission, mode gate and staking update call](../research/work-items/RE-010-node115-staking-handlers/records.json) | `0x2c1cbd0..0x2c1d064` | first-party clean-room rebuild | 1,120/1,172 (95.56%) |
+| [Action dispatch central_schedule_cancel handler at 0x2c06530](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x2c06530..0x2c068a1` | first-party rebuild | 836/881 (94.89%) |
+| [Action dispatch direct_schedule_cancel handler at 0x283c900](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x283c900..0x283c9ab` | first-party rebuild | 168/171 (98.25%) |
+| [Action dispatch central_deployer_send_to_evm_for_frozen_user handler at 0x2c19a40](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x2c19a40..0x2c19f15` | first-party rebuild | 1,186/1,237 (95.88%) |
+| [Action dispatch direct_deployer_send_to_evm_for_frozen_user handler at 0x285f290](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x285f290..0x285f31c` | first-party rebuild | 137/140 (97.86%) |
+| [Action dispatch direct_evm_user_modify handler at 0x283c890](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x283c890..0x283c8f8` | first-party rebuild | 97/104 (93.27%) |
+| [Action dispatch central_finalize_evm_contract handler at 0x2c068b0](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x2c068b0..0x2c06d92` | first-party rebuild | 1,197/1,250 (95.76%) |
+| [Action dispatch direct_finalize_evm_contract handler at 0x285e210](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x285e210..0x285e2c1` | first-party rebuild | 174/177 (98.31%) |
+| [Action dispatch timed_schedule_cancel handler at 0x532fd80](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x532fd80..0x532fe2b` | first-party rebuild | 168/171 (98.25%) |
+| [Action dispatch timed_deployer_send_to_evm_for_frozen_user handler at 0x534bb70](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x534bb70..0x534bbfc` | first-party rebuild | 137/140 (97.86%) |
+| [Action dispatch timed_evm_user_modify handler at 0x532fbf0](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x532fbf0..0x532fc58` | first-party rebuild | 96/104 (92.31%) |
+| [Action dispatch timed_finalize_evm_contract handler at 0x50a5c20](../research/work-items/RE-010-node115-evm-handlers/records.json) | `0x50a5c20..0x50a5cd1` | first-party rebuild | 174/177 (98.31%) |
+| [Action dispatch central_sub_account_spot_transfer handler at 0x2c186f0](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x2c186f0..0x2c18c35` | first-party rebuild | 1,289/1,349 (95.55%) |
+| [Action dispatch central_convert_to_multi_sig_user handler at 0x2c08f00](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x2c08f00..0x2c093fa` | first-party rebuild | 1,217/1,274 (95.53%) |
+| [Action dispatch direct_convert_to_multi_sig_user handler at 0x239ac10](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x239ac10..0x239ad24` | first-party rebuild | 269/276 (97.46%) |
+| [Action dispatch central_approve_builder_fee handler at 0x2c0b030](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x2c0b030..0x2c0b5a0` | first-party rebuild | 1,335/1,392 (95.91%) |
+| [Action dispatch direct_approve_builder_fee handler at 0x2398cc0](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x2398cc0..0x2398df0` | first-party rebuild | 297/304 (97.70%) |
+| [Action dispatch central_system_approve_builder_fee handler at 0x2c13070](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x2c13070..0x2c13564` | first-party rebuild | 1,217/1,268 (95.98%) |
+| [Action dispatch direct_system_approve_builder_fee handler at 0x239daa0](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x239daa0..0x239db4a` | first-party rebuild | 167/170 (98.24%) |
+| [Action dispatch timed_convert_to_multi_sig_user handler at 0x58c2ba0](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x58c2ba0..0x58c2cb4` | first-party rebuild | 268/276 (97.10%) |
+| [Action dispatch timed_approve_builder_fee handler at 0x58c1410](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x58c1410..0x58c1540` | first-party rebuild | 297/304 (97.70%) |
+| [Action dispatch timed_system_approve_builder_fee handler at 0x534b540](../research/work-items/RE-010-node115-signer-and-transfer-handlers/records.json) | `0x534b540..0x534b5ea` | first-party rebuild | 167/170 (98.24%) |
+| [Action dispatch direct_modify handler at 0x2939d00](../research/work-items/RE-010-node115-single-order-handlers/records.json) | `0x2939d00..0x2939dda` | first-party rebuild | 215/218 (98.62%) |
+| [Action dispatch direct_twap_cancel handler at 0x2a2fb70](../research/work-items/RE-010-node115-single-order-handlers/records.json) | `0x2a2fb70..0x2a2fd02` | first-party rebuild | 395/402 (98.26%) |
+| [Action dispatch timed_modify handler at 0x52087b0](../research/work-items/RE-010-node115-single-order-handlers/records.json) | `0x52087b0..0x520888a` | first-party rebuild | 215/218 (98.62%) |
+| [Action dispatch timed_twap_cancel handler at 0x543aae0](../research/work-items/RE-010-node115-single-order-handlers/records.json) | `0x543aae0..0x543ac72` | first-party rebuild | 395/402 (98.26%) |
+| [action-wire result prefix drop_in_place (0x36d1860)](../research/work-items/RE-010-node115-action-recovery-collector/records.json) | `0x36d1860..0x36d18e0` | sysroot-crate rebuild | 116/128 (90.62%) |
+| [ethers-core 2.0.14 EIP712Domain::separator (0x169e950)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169e950..0x169f713` | published-artifact | 3,333/3,523 (94.61%) |
+| [ethabi 18.0.0 encoder::encode (0x169e350)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169e350..0x169e59b` | published-artifact | 507/587 (86.37%) |
+| [alloc Vec::from_iter for ABI words (0x169bf30)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169bf30..0x169c18a` | sysroot-crate rebuild | 562/602 (93.36%) |
+| [core drop_in_place of ethabi Token (0x16a0370)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x16a0370..0x16a0501` | sysroot-crate rebuild | 361/401 (90.02%) |
+| [core drop_in_place of ethabi Token (ThinLTO import) (0x16a1440)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x16a1440..0x16a15d1` | sysroot-crate rebuild | 349/401 (87.03%) |
+| [core drop_in_place of Vec<ethabi Token> (0x16a0590)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x16a0590..0x16a0650` | sysroot-crate rebuild | 172/192 (89.58%) |
+| [action-wire Agent signable (0x36aa9a0)](../research/work-items/RE-010-node115-rmp-signable/records.json) | `0x36aa9a0..0x36aade6` | first-party clean-room rebuild | 1,012/1,094 (92.50%) |
+| [action-wire SendMultiSig signable (0x3c267e0)](../research/work-items/RE-010-node115-rmp-signable/records.json) | `0x3c267e0..0x3c26bec` | first-party clean-room rebuild | 963/1,036 (92.95%) |
+| [VoteGlobal admission, action clone and vote result](../research/work-items/RE-010-node115-validator-dispatch/records.json) | `0x2c1da50..0x2c1df29` | first-party clean-room rebuild | 1,185/1,241 (95.49%) |
+| [ValidatorL1Stream admission and owned rate submission](../research/work-items/RE-010-node115-validator-dispatch/records.json) | `0x2c1df30..0x2c1e43a` | first-party clean-room rebuild | 1,226/1,290 (95.04%) |
+| [SignValidatorSetUpdate admission and profile set clone](../research/work-items/RE-010-node115-validator-dispatch/records.json) | `0x2c1edc0..0x2c1f366` | first-party clean-room rebuild | 1,382/1,446 (95.57%) |
+| [VoteEthFinalizedValidatorSetUpdate admission and profile set clone](../research/work-items/RE-010-node115-validator-dispatch/records.json) | `0x2c07c10..0x2c08128` | first-party clean-room rebuild | 1,238/1,304 (94.94%) |
+| [Action dispatch direct_update_isolated_margin handler at 0x25c0200](../research/work-items/RE-010-node115-margin-handlers/records.json) | `0x25c0200..0x25c035f` | first-party rebuild | 344/351 (98.01%) |
+| [Action dispatch direct_update_user_leverage handler at 0x25bfd90](../research/work-items/RE-010-node115-margin-handlers/records.json) | `0x25bfd90..0x25bfed2` | first-party rebuild | 315/322 (97.83%) |
+| [Action dispatch timed_update_isolated_margin handler at 0x514dac0](../research/work-items/RE-010-node115-margin-handlers/records.json) | `0x514dac0..0x514dc1f` | first-party rebuild | 344/351 (98.01%) |
+| [Action dispatch timed_update_user_leverage handler at 0x514bb70](../research/work-items/RE-010-node115-margin-handlers/records.json) | `0x514bb70..0x514bcb2` | first-party rebuild | 315/322 (97.83%) |
+| [action-wire compact signature recovery (0x1536a90)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x1536a90..0x1536f6f` | first-party clean-room rebuild | 1,183/1,247 (94.87%) |
+| [secp256k1 0.29.0 verification_only (0x5c4dfd0)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x5c4dfd0..0x5c4e059` | published-artifact | 109/137 (79.56%) |
+| [core LayoutError::fmt in secp256k1 (0x5c4de70)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x5c4de70..0x5c4de89` | sysroot-crate rebuild | 21/25 (84.00%) |
+| [core FnOnce shim for verification context (0x1536fe0)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x1536fe0..0x1537013` | sysroot-crate rebuild | 39/51 (76.47%) |
+| [std Once closure for verification context (0x1534050)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x1534050..0x1534083` | sysroot-crate rebuild | 39/51 (76.47%) |
+| [anyhow 1.0.86 conversion from secp256k1::Error (0x14cca30)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cca30..0x14cca5d` | published-artifact | 37/45 (82.22%) |
+| [anyhow 1.0.86 construct secp256k1 error (0x14cc260)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cc260..0x14cc2fe` | published-artifact | 135/158 (85.44%) |
+| [anyhow 1.0.86 object_drop for recovery (0x14cb6f0)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cb6f0..0x14cb738` | published-artifact | 57/72 (79.17%) |
+| [anyhow 1.0.86 object_ref for recovery (0x14cb580)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cb580..0x14cb58c` | published-artifact | 8/12 (66.67%) |
+| [anyhow 1.0.86 object_boxed for recovery (0x14cb9b0)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cb9b0..0x14cb9bb` | published-artifact | 7/11 (63.64%) |
+| [anyhow 1.0.86 object_downcast for recovery (0x14cbbd0)](../research/work-items/RE-010-node115-action-public-recovery/records.json) | `0x14cbbd0..0x14cbbf1` | published-artifact | 29/33 (87.88%) |
+| [Action dispatch special_keys handler at 0x4200a50](../research/work-items/RE-010-node115-special-addresses/records.json) | `0x4200a50..0x4200d89` | first-party rebuild | 705/825 (85.45%) |
+| [Action dispatch special_address handler at 0x4200710](../research/work-items/RE-010-node115-special-addresses/records.json) | `0x4200710..0x42009c2` | first-party rebuild | 644/690 (93.33%) |
+| [Action dispatch trailing_size_formatter handler at 0x1506710](../research/work-items/RE-010-node115-trailing-stop-handler/records.json) | `0x1506710..0x1506834` | first-party rebuild | 260/292 (89.04%) |
+| [Action dispatch batch_reduction_flag handler at 0x41d5cb0](../research/work-items/RE-010-node115-reduction-classifier/records.json) | `0x41d5cb0..0x41d5d0b` | first-party rebuild | 88/91 (96.70%) |
+| [Action dispatch batch_modify handler at 0x2c12050](../research/work-items/RE-010-node115-shared-handler-exits/records.json) | `0x2c12050..0x2c1268b` | first-party rebuild | 1,536/1,595 (96.30%) |
+| [Action dispatch outcome_deploy handler at 0x2c15b40](../research/work-items/RE-010-node115-shared-handler-exits/records.json) | `0x2c15b40..0x2c16011` | first-party rebuild | 1,169/1,233 (94.81%) |
+| [Action dispatch central_evm_user_modify handler at 0x2c1d590](../research/work-items/RE-010-node115-shared-handler-exits/records.json) | `0x2c1d590..0x2c1da4b` | first-party rebuild | 1,156/1,211 (95.46%) |
+| [ValidatorL1Status admission, membership and timestamped update](../research/work-items/RE-010-node115-validator-status/records.json) | `0x2c143d0..0x2c149a8` | first-party clean-room rebuild | 1,441/1,496 (96.32%) |
+| [SubAccountModify admission, optional name clone and child key dispatch](../research/work-items/RE-010-node115-sub-account-modify/records.json) | `0x2c03970..0x2c03ec2` | first-party clean-room rebuild | 1,296/1,362 (95.15%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

@@ -1,0 +1,42 @@
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+python3 research/work-items/RE-010-node115-asset-and-vault-handlers/verify.py --deps work/re010-identity/htarget/release/deps
+37 isolated_margin 0x2c13e70 -> 0x25c0200  raw 939/1369, non-relocation 935/1309
+38 top_up     0x2c09400 -> 0x285e890  raw 970/1401, non-relocation 968/1341
+39 leverage   0x2c11af0 -> 0x25bfd90  raw 939/1369, non-relocation 935/1309
+89 trailing_stop 0x2c0bfa0 -> 0x285d440  raw 970/1401, non-relocation 968/1341
+43 vault_modify 0x2c1a3f0 -> 0x2bde430  raw 1277/1341, non-relocation 1273/1273
+90 outcome_deploy 0x2c15b40 -> 0x283c2d0  raw 1164/1233, non-relocation 1160/1165
+6 compared bodies {'bytes': 8114, 'raw_equal_bytes': 6259, 'non_relocation_bytes': 7738, 'relocation_bytes': 376}
+python3 research/work-items/RE-010-node115-asset-and-vault-handlers/verify.py --deps work/re010-dispatch/probe-1/release/deps
+37 isolated_margin 0x2c13e70 -> 0x25c0200  raw 939/1369, non-relocation 935/1309
+38 top_up     0x2c09400 -> 0x285e890  raw 970/1401, non-relocation 968/1341
+39 leverage   0x2c11af0 -> 0x25bfd90  raw 939/1369, non-relocation 935/1309
+89 trailing_stop 0x2c0bfa0 -> 0x285d440  raw 970/1401, non-relocation 968/1341
+43 vault_modify 0x2c1a3f0 -> 0x2bde430  raw 1277/1341, non-relocation 1273/1273
+90 outcome_deploy 0x2c15b40 -> 0x283c2d0  raw 1164/1233, non-relocation 1160/1165
+6 compared bodies {'bytes': 8114, 'raw_equal_bytes': 6259, 'non_relocation_bytes': 7738, 'relocation_bytes': 376}
+python3 -m unittest -v tests.test_action_dispatch_asset_and_vault_115
+test_corrupted_selector_copies_and_call_sites (tests.test_action_dispatch_asset_and_vault_115.AssetAndVaultHandlers.test_corrupted_selector_copies_and_call_sites) ... ok
+test_full_comparisons (tests.test_action_dispatch_asset_and_vault_115.AssetAndVaultHandlers.test_full_comparisons) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.369s
+
+OK
+37 isolated_margin 0x2c13e70 -> 0x25c0200  raw 939/1369, non-relocation 935/1309
+38 top_up     0x2c09400 -> 0x285e890  raw 970/1401, non-relocation 968/1341
+39 leverage   0x2c11af0 -> 0x25bfd90  raw 939/1369, non-relocation 935/1309
+89 trailing_stop 0x2c0bfa0 -> 0x285d440  raw 970/1401, non-relocation 968/1341
+43 vault_modify 0x2c1a3f0 -> 0x2bde430  raw 1277/1341, non-relocation 1273/1273
+90 outcome_deploy 0x2c15b40 -> 0x283c2d0  raw 1164/1233, non-relocation 1160/1165
+6 compared bodies {'bytes': 8114, 'raw_equal_bytes': 6259, 'non_relocation_bytes': 7738, 'relocation_bytes': 376}

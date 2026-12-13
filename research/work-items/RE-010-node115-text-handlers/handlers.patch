@@ -1,0 +1,89 @@
+--- main.rs
++++ main.rs
+@@ -115 +115,3 @@
+-    pub _pad0: [u8; 0xb78],
++    pub _before: [u8; 0x60],
++    now: [u32; 3],
++    _pad0: [u8; 0xb78 - 0x6c],
+@@ -138,9 +140 @@
+-#[repr(u16)]
+-pub enum ActionError {
+-    A0 = 0,
+-    WrongMode = 0x91,
+-    PriorKey = 0x120,
+-    Overflow(u64) = 0x154,
+-    Other([u128; 6]) = 417,
+-}
+-
++use boundary::ActionError;
+@@ -531,0 +526,61 @@
++
++#[inline(always)]
++fn text(s: &String) -> Result<&str, ActionError> {
++    if s.len().min(101) == 101 {
++        Err(ActionError::Length(s as *const _ as usize))
++    } else {
++        Ok(s)
++    }
++}
++#[inline(never)]
++fn display(ex: &mut Exchange, user: &User, name: String) -> Result<(), ActionError> {
++    black_box((ex, user, name));
++    black_box(Ok(()))
++}
++#[inline(never)]
++pub fn e2b_register(ex: &mut Exchange, user: &User, act: &String) -> ActionResultWrap {
++    admit!(ex, user, AuxSet::new());
++    let u = *user;
++
++    let state = &mut ex._pad0[0x7d8 - 0x6c];
++    let value = match text(act) {
++        Ok(v) => v,
++        Err(e) => return ActionResultWrap::Err(e),
++    };
++    if let Err(e) = boundary::register(state, &u.0, value, 0, 0) {
++        return ActionResultWrap::Err(e);
++    }
++    ActionResultWrap::OkUnit
++}
++
++#[inline(never)]
++pub fn e2b_referrer(ex: &mut Exchange, user: &User, act: &String) -> ActionResultWrap {
++    admit!(ex, user, AuxSet::new());
++    let u = *user;
++    let now = ex.now;
++    let state = &mut ex._pad0[0x7d8 - 0x6c];
++    let value = match text(act) {
++        Ok(v) => v,
++        Err(e) => return ActionResultWrap::Err(e),
++    };
++    if let Err(e) = boundary::referrer(state, &u.0, value, &now) {
++        return ActionResultWrap::Err(e);
++    }
++    ActionResultWrap::OkUnit
++}
++
++#[inline(never)]
++pub fn e2b_name(ex: &mut Exchange, user: &User, act: &String) -> ActionResultWrap {
++    admit!(ex, user, AuxSet::new());
++    let u = *user;
++
++    let value = match text(act) {
++        Ok(v) => v,
++        Err(e) => return ActionResultWrap::Err(e),
++    };
++    if let Err(e) = display(ex, &u, value.to_owned()) {
++        return ActionResultWrap::Err(e);
++    }
++    ActionResultWrap::OkUnit
++}
++
+@@ -534 +589,3 @@
+-        _pad0: [0; 0xb78],
++        _before: [0; 0x60],
++        now: [3; 3],
++        _pad0: [0; 0xb78 - 0x6c],
+@@ -541,0 +599,3 @@
++    black_box(e2b_register(&mut ex, &u, &black_box(String::new())));
++    black_box(e2b_referrer(&mut ex, &u, &black_box(String::new())));
++    black_box(e2b_name(&mut ex, &u, &black_box(String::new())));

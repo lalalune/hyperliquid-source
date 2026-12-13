@@ -165,7 +165,21 @@ fn prior_key_wrapper_enforces_override_alias_btree_and_dual_checks() {
         }
     );
 
-    // Override from 0x2a8ab70 bypasses B-tree check and proceeds to check1/check2/sink.
+    // The override at 0x2c05cb1 jumps to 0x2c05d7f, just before the root load.
+    for restricted in [user, override_addr] {
+        let result = run_prior_key_wrapper(
+            user,
+            Some(override_addr),
+            &aliases,
+            &BTreeSet::from([restricted]),
+            |_| panic!("first check reached"),
+            |_| panic!("second check reached"),
+            |_| panic!("sink reached"),
+        );
+        assert_eq!(result, rej);
+    }
+
+    // An override replaces the alias, so a restriction on the unused alias is irrelevant.
     let dis = run_prior_key_wrapper(
         user,
         Some(override_addr),
