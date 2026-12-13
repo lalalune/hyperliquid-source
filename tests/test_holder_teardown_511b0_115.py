@@ -132,3 +132,33 @@ def test_full_holder_end_to_end():
     assert ("call", PHASE2_DTOR, 0x9200) in events
     assert events[-2:] == [("call", TAIL_DTOR, 0x9300),
                            ("delete", 0x9300, 0x10)]
+
+
+def test_fields_read_at_qword_width():
+    # Slot compares at qword width; counts read low; field10 wraps
+    # on the heap arm and is unread for an inline item; pointers
+    # reading as null are skipped.
+    items = [_item((1 << 64) + 0x9000, (1 << 64) + 7, 0x4000,
+                   [(1 << 64) + NOOP_SLOT, (1 << 64) + 0x5D40000])]
+    items += [_item(0x4010 + i * 0x30, True, 0x4000 + i * 0x30, [])
+              for i in range(1, 8)]
+    holder = empty_holder()
+    record = _record(items, [], [1 << 64] + [None] * 7, [],
+                     ptr_count=(1 << 64) + 8)
+    record["inline_count"] = (1 << 64) + 8
+    holder["records"] = [record]
+    holder["tail_scalar"] = 1 << 64
+    events = teardown_holder(holder)
+    assert ("notify", 0x5D40000, 0) in events
+    assert not [e for e in events
+                if e[0] == "notify" and e[1] == NOOP_SLOT]
+    assert ("delete", 0x9000, 8) in events
+    assert not [e for e in events if e[0] == "call"]
+    holder = empty_holder()
+    holder["phase2_count"] = True
+    try:
+        teardown_holder(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool count accepted")

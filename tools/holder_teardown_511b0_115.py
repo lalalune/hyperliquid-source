@@ -34,11 +34,31 @@ REC_DTOR = 0x5D8D820
 PHASE2_DTOR = 0x5F10D40
 PHASE3_DTOR = 0x5F04800
 TAIL_DTOR = 0x5F3C850
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a count/pointer/capacity field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+def _dispose_item(item, events):
+    """Sized-delete one item unless its pointer is its inline slot.
+
+    field10 (the capacity) is read only on the heap arm.
+    """
+    ptr = _qword("ptr", item["ptr"])
+    addr = _qword("addr", item["addr"])
+    if ptr != (addr + 0x10) & MASK64:
+        size = (_qword("field10", item["field10"]) + 1) & MASK64
+        events.append(("delete", ptr, size))
 
 
 def _list_elements(inline, heap, inline_count):
     """Elements of one shaped list, in the binary's visiting order."""
-    total = len(heap) + inline_count
+    total = (len(heap) + _qword("inline_count", inline_count)) & MASK64
     out = []
     for i in range(total):
         if i <= 7:
@@ -54,21 +74,19 @@ def _teardown_record(record, events):
                            record["inline_count"])
     for idx, item in enumerate(items):
         for slot in item["target_pairs"]:
+            slot = _qword("slot", slot)
             if slot == NOOP_SLOT:
                 continue
             events.append(("notify", slot, idx))
     # 2. Pop inline items in reverse index order.
-    count = record["inline_count"]
+    count = _qword("inline_count", record["inline_count"])
     while count != 0:
         count -= 1
-        item = record["inline_items"][count]
-        if item["ptr"] != item["addr"] + 0x10:
-            events.append(("delete", item["ptr"], item["field10"] + 1))
+        _dispose_item(record["inline_items"][count], events)
     record["inline_count"] = 0
     # 3. Dispose heap items in forward order.
     for item in record["heap_items"]:
-        if item["ptr"] != item["addr"] + 0x10:
-            events.append(("delete", item["ptr"], item["field10"] + 1))
+        _dispose_item(item, events)
     record["heap_items_cleared"] = True
     # 4. Dispose the record's pointer array.
     ptrs = _list_elements(record["ptrs_inline"], record["ptrs_heap"],
@@ -76,9 +94,12 @@ def _teardown_record(record, events):
     for ptr in ptrs:
         if ptr is None:
             continue
+        ptr = _qword("ptr", ptr)
+        if ptr == 0:
+            continue
         events.append(("call", REC_DTOR, ptr))
         events.append(("delete", ptr, 0x290))
-    if record["ptr_count"] != 0:
+    if _qword("ptr_count", record["ptr_count"]) != 0:
         record["ptr_count"] = 0
     record["ptrs_heap_cleared"] = True
 
@@ -86,6 +107,9 @@ def _teardown_record(record, events):
 def _teardown_pointer_list(inline, heap, count, dtor, size, events):
     for ptr in _list_elements(inline, heap, count):
         if ptr is None:
+            continue
+        ptr = _qword("ptr", ptr)
+        if ptr == 0:
             continue
         events.append(("call", dtor, ptr))
         events.append(("delete", ptr, size))
@@ -108,8 +132,10 @@ def teardown_holder(holder):
     scalar = holder["tail_scalar"]
     holder["tail_scalar"] = None
     if scalar is not None:
-        events.append(("call", TAIL_DTOR, scalar))
-        events.append(("delete", scalar, 0x10))
+        scalar = _qword("tail_scalar", scalar)
+        if scalar != 0:
+            events.append(("call", TAIL_DTOR, scalar))
+            events.append(("delete", scalar, 0x10))
     return events
 
 
