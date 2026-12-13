@@ -132,6 +132,25 @@ def test_offset_zero_entries_are_unresolved():
     assert "experimental_mempurge_policy" in unresolved
 
 
+def test_native_width_exactness():
+    for make in (lambda: m.lookup(True),
+                 lambda: m.offset_of(b"log_readahead_size"),
+                 lambda: m.names_at(True),
+                 lambda: m.names_at(0x10, 1.0),
+                 lambda: m.group_entries(None),
+                 lambda: m.ctor_pack_source(-1),
+                 lambda: m.dboptions_tail_field(1.0),
+                 lambda: m.is_padding("0x21b"),
+                 lambda: m.map_offset_for_dboptions_tail(1 << 64)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    assert m.is_padding(0x21B) and not m.is_padding(0x220)
+
+
 def test_names_at_offset():
     # rate_limiter and rate_limiter_bytes_per_sec share offset 0x10
     # (in group C; group A has writable_file_max_buffer_size at 0x10).
