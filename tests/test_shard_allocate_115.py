@@ -156,6 +156,26 @@ def test_packet_records_digest():
     assert records["windows"]["main"]["end"] == "0x5f11c38"
 
 
+def test_native_width_exactness():
+    for make in (lambda: round_up8(True),
+                 lambda: entry_route(True, 8, 0),
+                 lambda: entry_route(64, 8, 0.0),
+                 lambda: shard_index(True, 3),
+                 lambda: shard_index(7, 3.0),
+                 lambda: grow_size(True, 0),
+                 lambda: bump_allocate(0x1000, True, 8)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted bool/float spelling")
+    # Wide field40 wraps: 2**64+64 reads as 64, so the TLS gate
+    # compares 16 >= rounded.
+    assert entry_route((1 << 64) + 64, 16, 0) == "tls"
+    assert grow_size(1 << 63, (1 << 64) - 1) == 0
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
