@@ -146,6 +146,29 @@ def test_packet_files_exist():
     assert (root / "tools" / "chain_walk_getters_115.py").is_file()
 
 
+
+def test_head_and_slot_values_at_qword_width():
+    # Wide-zero head is null: return 0, out untouched.
+    out = ["untouched"]
+    assert run_getter(outer(1 << 64), 0x70, out) == 0
+    assert out == ["untouched"]
+    # Handler result stores as a qword; bool slot/handler refuse.
+    head = node(1, (1 << 64) + 7)
+    assert run(head) == (1, 7)
+    for bad in (node(True, 7), node(1, True)):
+        try:
+            run(bad)
+            raise AssertionError("bool value did not raise")
+        except ValueError:
+            pass
+    # Wide-zero next exhausts the chain like a null link.
+    head = node(SENT, 7, nxt=1 << 64)
+    try:
+        run(head)
+        raise AssertionError("wide-zero next did not raise")
+    except ValueError:
+        pass
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
