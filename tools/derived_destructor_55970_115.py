@@ -53,6 +53,15 @@ MIDDLE_VPTR = 0x64CF200
 BASE_VPTR = 0x64D3430
 OBJECT_SIZE = 0x48
 SPECIAL_PACKED = 0x100000001
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(name, value, mask):
+    """Read a field at native width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not an integer field: %r" % (name, value))
+    return value & mask
 
 
 class Ref:
@@ -60,19 +69,31 @@ class Ref:
 
     def __init__(self, name, strong, weak=0):
         self.name = name
-        self.packed = (weak << 32) | strong
+        self.strong = strong
+        self.weak = weak
+        # Keep the raw halves so validation defers to the release
+        # read site; packed mirrors the stored qword when the
+        # halves are exact integers.
+        if (isinstance(strong, int) and not isinstance(strong, bool)
+                and isinstance(weak, int) and not isinstance(weak, bool)):
+            self.packed = ((weak & MASK32) << 32) | (strong & MASK32)
+        else:
+            self.packed = None
         self.destroyed = False
 
     def release(self, frees):
         """Release one strong reference; destroy at zero."""
-        if self.packed == SPECIAL_PACKED:
+        packed = ((_exact("weak", self.weak, MASK32) << 32)
+                  | _exact("strong", self.strong, MASK32))
+        self.packed = packed
+        if packed == SPECIAL_PACKED:
             self.packed = 0
             self.destroyed = True
             frees.append(("destroy", self.name))
             return
-        strong = self.packed & 0xFFFFFFFF
-        weak = self.packed >> 32
-        strong -= 1
+        strong = packed & MASK32
+        weak = packed >> 32
+        strong = (strong - 1) & MASK32
         self.packed = (weak << 32) | strong
         if strong == 0:
             self.destroyed = True
@@ -100,8 +121,9 @@ def _base_destroy(obj):
         return
     for index, (is_heap, capacity) in enumerate(elements):
         if is_heap:
-            obj.frees.append(("elem", index, capacity + 1))
-    obj.frees.append(("buffer", buffer_size))
+            obj.frees.append(("elem", index,
+                              (_exact("capacity", capacity, MASK64) + 1) & MASK64))
+    obj.frees.append(("buffer", _exact("buffer_size", buffer_size, MASK64)))
 
 
 def _shared_stages(obj):

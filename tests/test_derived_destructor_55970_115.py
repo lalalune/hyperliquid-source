@@ -88,3 +88,25 @@ def test_null_vector_with_elements_is_an_error():
     except ValueError:
         return
     raise AssertionError("expected ValueError")
+
+
+def test_fields_read_at_native_width():
+    # Ref halves are dwords: strong 2**32+1 releases to 0 and
+    # destroys; weak 2**32+1 packs as weak 1.
+    r = Ref("wide", strong=(1 << 32) + 1, weak=(1 << 32) + 1)
+    assert r.packed == 0x100000001
+    obj = complete_destroy(Obj((False, [], True), ptr38=r))
+    assert obj.frees == [("destroy", "wide")]
+    # Heap capacity and buffer_size are qwords; short capacity and
+    # null-vector buffer_size stay unread.
+    obj = complete_destroy(Obj((True, [(True, (1 << 64) + 7),
+                                        (True, -1), (False, True)],
+                                (1 << 64) + 64)))
+    assert obj.frees == [("elem", 0, 8), ("elem", 1, 0), ("buffer", 64)]
+    for bad in (Ref("b", strong=True),):
+        try:
+            complete_destroy(Obj((False, [], 0), ptr38=bad))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool strong accepted")
