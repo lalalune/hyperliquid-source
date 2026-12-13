@@ -98,6 +98,27 @@ def test_fields_read_at_dword_width():
         assert out_b[0] == expected
 
 
+def test_fields_read_as_exact_integers():
+    # Bool/float/str spellings refuse instead of aliasing a dword.
+    for bad in (True, 1.0, "1", None):
+        for make in (lambda: leaf_a({"field8": {"field10": bad}}),
+                     lambda: leaf_b({"field8": {"field28": bad}}),
+                     lambda: getter_a(outer_for(bad, 0), [None]),
+                     lambda: getter_b(outer_for(0, bad), [None])):
+            try:
+                make()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-integer field accepted: {bad!r}")
+    # Each leaf reads only its own field; the twin field stays unread.
+    assert leaf_a({"field8": {"field10": 7, "field28": True}}) == 7
+    assert leaf_b({"field8": {"field10": True, "field28": 9}}) == 9
+    # Wide spellings still wrap at dword width as before.
+    assert leaf_a({"field8": {"field10": (1 << 32) + 7}}) == 7
+    assert leaf_b({"field8": {"field28": 0xFFFFFFFF}}) == -1
+
+
 def test_packet_checks():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
@@ -122,6 +143,7 @@ TESTS = [
     test_twin_getters_share_base_but_differ,
     test_missing_field_guards,
     test_fields_read_at_dword_width,
+    test_fields_read_as_exact_integers,
     test_packet_checks,
 ]
 
