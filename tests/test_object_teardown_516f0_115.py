@@ -110,7 +110,7 @@ def test_object_itself_is_never_freed():
 
 def test_fields_read_at_qword_width():
     obj = empty_obj()
-    obj["str_160"] = heap(0x1000, (1 << 64) + 7)
+    obj["str_160"] = heap((1 << 64) + 0x1000, (1 << 64) + 7)
     obj["str_138"] = heap(0x2000, -1)
     obj["str_28"] = String(None, True, False)  # short: unread
     obj["buf_110"] = ((1 << 64) + 0x5000, (1 << 64) + 0x5040)
@@ -122,6 +122,8 @@ def test_fields_read_at_qword_width():
     assert ("delete", 0x5000, 0x40) in ops
     assert ("delete", 0x6000, (1 << 64) - 0x1000) in ops
     assert all(op[1] != 0 for op in ops)
+    obj["list_a8"] = Node((1 << 64) + 0x800, "arg")
+    assert ("delete", 0x800, 0x30) in object_teardown(obj)
     obj = empty_obj()
     obj["str_160"] = heap(0x1000, True)
     try:
