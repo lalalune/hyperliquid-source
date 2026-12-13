@@ -24,7 +24,13 @@ class UserStateValueTests(unittest.TestCase):
                      lambda: packet.read_va(self.data, 0x1000, 1.0),
                      lambda: packet.read_va("image", 0x1000, 1),
                      lambda: packet.rip_target(
-                         self.data, 0x1000, "\xe8", 5)):
+                         self.data, 0x1000, "\xe8", 5),
+                     lambda: packet.read_va(
+                         self.data, (1 << 64) + 0x1000, 1),
+                     lambda: packet.read_va(self.data, 0x1000, 1 << 64),
+                     lambda: packet.read_va(self.data, -1, 1),
+                     lambda: packet.rip_target(
+                         self.data, 0x1000, b"\xe8\x00", 1)):
             with self.assertRaises(ValueError):
                 make()
 

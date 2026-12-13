@@ -110,18 +110,29 @@ def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
 
 
 def _bytes_like(value, name):
-    # A native byte buffer: str/list spellings never alias, and a
-    # multi-byte-format memoryview is measured in underlying bytes.
-    try:
-        return memoryview(value).tobytes()
-    except (TypeError, ValueError):
-        raise ValueError("%s must be a bytes-like buffer" % name)
+    # A native byte buffer: str/list spellings never alias. No
+    # copy: the image is ~106 MB, so return the buffer itself
+    # (a multi-byte memoryview is viewed as underlying bytes).
+    if isinstance(value, (bytes, bytearray)):
+        return value
+    if isinstance(value, memoryview):
+        return value.cast("B")
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
+def _bounded(value, name):
+    # An address/range argument, not a native field: a spelling
+    # that would wrap reads a different location, so refuse it
+    # instead of masking.
+    if type(value) is not int or value < 0 or value >= (1 << 64):
+        raise ValueError("%s must be an exact address" % name)
+    return value
 
 
 def read_va(data, va, size):
     data = _bytes_like(data, "binary image")
-    va = _exact(va, "virtual address")
-    size = _exact(size, "read size")
+    va = _bounded(va, "virtual address")
+    size = _bounded(size, "read size")
     hits = [s for s in sections(data)
             if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(hits) != 1:
@@ -132,9 +143,11 @@ def read_va(data, va, size):
 
 def rip_target(data, va, prefix, length):
     prefix = _bytes_like(prefix, "instruction prefix")
-    length = _exact(length, "instruction length")
+    length = _bounded(length, "instruction length")
+    if len(prefix) > length:
+        raise ValueError("instruction prefix longer than length")
     raw = read_va(data, va, length)
-    if raw[:len(prefix)] != prefix:
+    if bytes(raw[:len(prefix)]) != bytes(prefix):
         raise ValueError(f'instruction at {va:#x} changed')
     return va + length + struct.unpack_from('<i', raw, len(prefix))[0]
 
