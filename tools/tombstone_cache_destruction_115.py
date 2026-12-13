@@ -65,9 +65,39 @@ MEMTABLE_DTOR_ORDER = [
 
 SORT_DEPTH_LIMIT_FACTOR = 2  # introsort depth limit is 2*log2(n)
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
+def _dword(name, value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a dword: %r" % (name, value))
+    return value & 0xFFFFFFFF
+
+
+def _byte_flag(name, value):
+    # A flag byte: only the low byte decides, however spelled.
+    if not isinstance(value, int):
+        raise ValueError("%s is not a flag byte: %r" % (name, value))
+    return bool(value & 0xFF)
+
+
+def _gate(value):
+    # The cache gate at +0x20: a bool in the model, or a qword
+    # pointer spelling (zero is no cache).
+    if isinstance(value, bool):
+        return value
+    return _qword("cache gate", value) != 0
+
 
 def depth_limit(n):
     """libstdc++ __introsort_loop depth limit: 2 * floor(log2(n))."""
+    n = _qword("n", n)
     if n <= 1:
         return -2 if n == 0 else 0
     return 2 * (n.bit_length() - 1)
@@ -119,8 +149,8 @@ def dispose(cache, flag_set):
     """The 0x5f061b0 dispose. Returns the trace of observable steps."""
     trace = []
     if cache.entries is None:
-        return ["return_null_list"]
-    if flag_set:
+        return ["return_null_list"]  # flag byte unread on this arm
+    if _byte_flag("flag_set", flag_set):
         trace.append("sort_dedup_invoke")
         cache.flag_set = False
         cache.index = dedup_sorted(sort_index(cache.index))
@@ -167,21 +197,24 @@ class WriteBufferManager:
 
     def free_mem(self, amount):
         """WriteBufferManager::FreeMem (0x606a890)."""
-        if self.has_cache:
+        if _gate(self.has_cache):
             self.cache_freed = True
             self.stall_checked = True
-            return "free_mem_with_cache"
-        if self.first != 0:
-            self.first -= amount
+            return "free_mem_with_cache"  # amount unread on this arm
+        first = _qword("first counter", self.first)
+        if first != 0:
+            # Atomic sub at qword width; amount read only here.
+            self.first = (first - _qword("amount", amount)) & MASK64
         self.stall_checked = True
         return "atomic_sub_first"
 
     def done_allocating_amount(self, amount):
         """The 0x606a110 helper: atomic sub of the second counter."""
-        if self.first != 0:
-            self.second -= amount
+        if _qword("first counter", self.first) != 0:
+            second = _qword("second counter", self.second)
+            self.second = (second - _qword("amount", amount)) & MASK64
             return "atomic_sub_second"
-        return "no_manager"
+        return "no_manager"  # amount/second unread on this arm
 
 
 class AllocTracker:
@@ -197,22 +230,24 @@ class AllocTracker:
         """AllocTracker::DoneAllocating (0x605e860)."""
         if self.manager is None:
             return "no_manager"
-        if self.done:
+        if _byte_flag("done", self.done):
             return "already_done"
-        if self.manager.first != 0 or self.manager.has_cache:
+        if _qword("first counter", self.manager.first) != 0 \
+                or _gate(self.manager.has_cache):
             self.manager.done_allocating_amount(self.amount)
         self.done = True
         return "done"
 
     def free_mem(self):
         """AllocTracker::FreeMem (0x605e8a0)."""
-        if not self.done:
+        if not _byte_flag("done", self.done):
             self.done_allocating()
         if self.manager is None:
             return "no_manager"
-        if self.freed:
+        if _byte_flag("freed", self.freed):
             return "already_freed"
-        if self.manager.first != 0 or self.manager.has_cache:
+        if _qword("first counter", self.manager.first) != 0 \
+                or _gate(self.manager.has_cache):
             self.manager.free_mem(self.amount)
         self.freed = True
         return "freed"
@@ -230,17 +265,19 @@ class SharedPtrChain:
 
     def inner_dispose(self):
         """The 0x5f0a290 inner control-block dispose."""
-        if self.use_count == 0 and self.weak_count == 0:
+        # Packed count halves are dwords (0x100000001 == (1, 1)).
+        use = _dword("use_count", self.use_count)
+        weak = _dword("weak_count", self.weak_count)
+        if use == 0 and weak == 0:
             return "already_released"
-        # single-threaded fast path: (use, weak) == (1, 1) encoded as
-        # 0x100000001; otherwise the lock-xadd slow path.
-        if self.use_count == 1 and self.weak_count == 1:
+        if use == 1 and weak == 1:
             self.use_count = 0
             self.weak_count = 0
             trace = dispose(self.cache, flag_set=self.cache.flag_set)
             self.destroyed = True
             return ["cache_dispose"] + trace + ["cache_destroy"]
-        self.use_count -= 1
+        self.use_count = (use - 1) & 0xFFFFFFFF
+        self.weak_count = weak
         return "decremented"
 
 
@@ -270,7 +307,7 @@ def destroy_flush_job_info(info):
         trace.append("dispose_string:" + name)
     for name in info.get("maps", []):
         trace.append("erase_map:" + name)
-    for i in range(info.get("vector_len", 0)):
+    for i in range(_qword("vector_len", info.get("vector_len", 0))):
         trace.append("destroy_vector_element:%d" % i)
     trace.append("delete_0x340")
     return trace
