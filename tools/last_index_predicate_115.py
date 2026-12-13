@@ -8,6 +8,12 @@ the final comparison is on 32-bit patterns.
 """
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _s32(value):
     value &= 0xFFFFFFFF
     return value - 0x100000000 if value >= 0x80000000 else value
@@ -25,10 +31,18 @@ def last_index_predicate(link_byte, index, flag_byte, count):
     flag_byte: the low byte of the rdx argument (upper bits ignored).
     count: the signed 32-bit value at obj+0x54.
     """
+    # Fields are read in native order, so a malformed field on an arm
+    # that never reads it stays unread: index/flag/count after a zero
+    # link byte, flag when the signed index already passes the gate,
+    # and count when the gate fails.
+    link_byte = _exact_int(link_byte, "link_byte")
     if (link_byte & 0xFF) == 0:
         return 0
-    if not (_s32(index) > 0 or (flag_byte & 0xFF) != 0):
+    index = _exact_int(index, "index")
+    if not (_s32(index) > 0
+            or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
         return 0
+    count = _exact_int(count, "count")
     if _u32(count - 1) == _u32(index):
         return 1
     return 0
@@ -47,10 +61,12 @@ def predicate_from_obj(obj, index, flag_byte):
     """
     if "link_byte" not in obj:
         raise KeyError("obj is missing link_byte")
-    link_byte = obj["link_byte"]
+    link_byte = _exact_int(obj["link_byte"], "link_byte")
     if (link_byte & 0xFF) == 0:
         return 0
-    if not (_s32(index) > 0 or (flag_byte & 0xFF) != 0):
+    index = _exact_int(index, "index")
+    if not (_s32(index) > 0
+            or (_exact_int(flag_byte, "flag_byte") & 0xFF) != 0):
         return 0
     if "count" not in obj:
         raise KeyError("obj is missing count")

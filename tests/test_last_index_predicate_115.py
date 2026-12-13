@@ -68,6 +68,36 @@ def main():
           predicate_from_obj({"link_byte": 0}, 5, 1), 0)
     check("gate fails, count absent",
           predicate_from_obj({"link_byte": 1}, 0, 0), 0)
+    # Fields are exact integers: bool must not alias 1/0 and
+    # float/str/None are refused with ValueError, not TypeError
+    # from inside the masks.
+    for bad in [(True, 5, 0, 6), (1.0, 5, 0, 6), ("1", 5, 0, 6),
+                (None, 5, 0, 6), (1, True, 0, 2), (1, 1.0, 0, 2),
+                (1, 0, True, 1), (1, 0, "x", 1), (1, 5, 0, True),
+                (1, 5, 0, 6.0), (1, 5, 0, None)]:
+        try:
+            last_index_predicate(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed field not refused: %r" % (bad,))
+    for bad_obj in ({"link_byte": True, "count": 6},
+                    {"link_byte": 1, "count": 6.0}):
+        try:
+            predicate_from_obj(bad_obj, 5, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed obj not refused: %r" % bad_obj)
+    # Malformed fields on arms that never read them stay unread.
+    check("zero link byte, rest malformed",
+          last_index_predicate(0, "x", "x", "x"), 0)
+    check("positive index, flag malformed unread",
+          last_index_predicate(1, 5, "x", 6), 1)
+    check("gate fails, count malformed unread",
+          last_index_predicate(1, 0, 0, "x"), 0)
+    check("zero link byte obj, rest malformed",
+          predicate_from_obj({"link_byte": 0, "count": "x"}, "x", "x"), 0)
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
@@ -77,7 +107,7 @@ def main():
     check("records call sites", len(records["call_sites"]), 4)
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
-    print("OK: 22 checks passed")
+    print("OK: 39 checks passed")
 
 
 if __name__ == "__main__":
