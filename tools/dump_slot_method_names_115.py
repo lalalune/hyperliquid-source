@@ -151,8 +151,8 @@ NAMES = {
 def vtable_slot(class_name, slot):
     """Function address at `slot` of `class_name`'s vtable."""
     _name(class_name)
-    if type(slot) is not int or slot < 0:
-        raise ValueError("slot must be an exact index")
+    if type(slot) is not int or slot not in SLOTS[class_name]:
+        raise ValueError("slot must be an exact recorded index")
     return SLOTS[class_name][slot]
 
 
@@ -274,9 +274,10 @@ def collector_to_string(factory_slot20):
     the base ToString (the dump then uses the factory's own slot 14 =
     Name), else ("call_slot20", factory_slot20).
     """
-    if _exact(factory_slot20, "factory slot 20") == BASE_TOSTRING:
+    slot20 = _exact(factory_slot20, "factory slot 20")
+    if slot20 == BASE_TOSTRING:
         return ("name_fast_path", "slot_14_name")
-    return ("call_slot20", factory_slot20)
+    return ("call_slot20", slot20)
 
 
 def collector_to_string_for_class(class_name):

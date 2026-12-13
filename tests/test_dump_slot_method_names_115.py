@@ -288,6 +288,14 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertTrue(logger_gate(0x100, 0))
         self.assertEqual(logger_close(0x100), ("close_impl", True))
         self.assertEqual(host_dump_gate(1 << 64), "dump")
+        # The returned slot-20 address is the normalized qword,
+        # and an oversized vtable slot is a ValueError.
+        self.assertEqual(collector_to_string((1 << 64) + 0x1234),
+                         ("call_slot20", 0x1234))
+        self.assertEqual(collector_to_string(-1),
+                         ("call_slot20", (1 << 64) - 1))
+        with self.assertRaises(ValueError):
+            vtable_slot("LRUCache", 10 ** 6)
 
 
 if __name__ == "__main__":
