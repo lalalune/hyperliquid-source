@@ -239,6 +239,70 @@ def test_packet_checks():
         assert (PACKET_DIR / name).exists(), name
 
 
+def test_unread_fields_and_exact_ints():
+    # Unread arms must not consult malformed fields: flag11 set skips
+    # field20/cb_arg; a skipped callback skips cb_arg; [inner] non-null
+    # skips the variant's field20 read; the callback's on_170 and
+    # null-first arms skip field10/amount.
+    calls = []
+    holder = make_holder(flag10=1, flag11=1, cb_arg="bad",
+                         inner={"first": None, "field20": "bad",
+                                "field10": "bad"})
+    variant_init(holder, lazy_init_stub(calls), callback_recorder(calls))
+    assert calls == [] and holder["flag11"] == 1
+    holder = make_holder(flag10=1, cb_arg=True,
+                         inner={"first": None, "field20": 0,
+                                "field10": 50})
+    variant_init(holder, lazy_init_stub(calls), callback_recorder(calls))
+    assert calls == [] and holder["flag11"] == 1
+    holder = make_holder(flag10=1, cb_arg=(1 << 64) + 30,
+                         inner={"first": "live", "field20": "bad",
+                                "field10": 100})
+    variant_init(holder, lazy_init_stub(calls),
+                 lambda inner, amount: calls.append(amount))
+    assert calls == [30] and holder["flag11"] == 1
+    calls = []
+    obj = {"first": "x", "field20": 3, "field10": "bad"}
+    callback(obj, "bad", lambda o: calls.append("on_170"),
+             lambda o: calls.append("delegate"))
+    assert calls == ["on_170", "delegate"] and obj["field10"] == "bad"
+    calls = []
+    obj = {"first": None, "field20": 0, "field10": True}
+    callback(obj, 1.0, lambda o: calls.append("on_170"),
+             lambda o: calls.append("delegate"))
+    assert calls == ["delegate"] and obj["field10"] is True
+    # Fields actually read are exact integers: bool/float/string/None
+    # are refused with ValueError, not aliased or TypeError.
+    bad_calls = [
+        lambda: callback({"first": "x", "field20": True,
+                          "field10": 1}, 1, lambda o: None,
+                         lambda o: None),
+        lambda: callback({"first": "x", "field20": 0,
+                          "field10": 1.0}, 1, lambda o: None,
+                         lambda o: None),
+        lambda: callback({"first": "x", "field20": 0,
+                          "field10": 1}, "1", lambda o: None,
+                         lambda o: None),
+        lambda: variant_init(
+            make_holder(flag10=1, inner={"first": None,
+                                         "field20": None,
+                                         "field10": 1}),
+            lazy_init_stub([]), callback_recorder([])),
+        lambda: variant_init(
+            make_holder(flag10=1, cb_arg=False,
+                        inner={"first": "live", "field20": 0,
+                               "field10": 1}),
+            lazy_init_stub([]), callback_recorder([])),
+    ]
+    for fn in bad_calls:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed read field accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 

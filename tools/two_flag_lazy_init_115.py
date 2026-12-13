@@ -35,6 +35,12 @@ def _flag_byte(value, name):
     return value & 0xFF
 
 
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an integer: %r" % (name, value))
+    return value & MASK64
+
+
 def callback(obj, amount, on_170, delegate):
     """Refcount-style callback 0x606a890.
 
@@ -44,10 +50,12 @@ def callback(obj, amount, on_170, delegate):
     Every path ends by calling ``delegate`` with the object, mirroring
     the tail jump to 0x606a650.
     """
-    if obj["field20"] & MASK64 != 0:  # cmpq $0,0x20(%rdi) @0x606a895
+    if _qword(obj["field20"], "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
         on_170(obj)
     elif obj["first"] is not None:
-        obj["field10"] = (obj["field10"] - amount) & MASK64
+        # field10/amount are read only on the subtract arm.
+        field10 = _qword(obj["field10"], "field10")
+        obj["field10"] = (field10 - _qword(amount, "amount")) & MASK64
     delegate(obj)
 
 
@@ -68,8 +76,10 @@ def variant_init(holder, lazy_init, callback_fn):
         return
     if _flag_byte(holder["flag11"], "flag11") != 0:
         return
-    if inner["first"] is not None or inner["field20"] & MASK64 != 0:  # cmpq @0x605e8c8
-        callback_fn(inner, holder["cb_arg"])
+    # field20 is read only when [inner] is null (short-circuit), and
+    # cb_arg only on the arm that actually calls the callback.
+    if inner["first"] is not None or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+        callback_fn(inner, _qword(holder["cb_arg"], "cb_arg"))
     holder["flag11"] = 1
 
 
