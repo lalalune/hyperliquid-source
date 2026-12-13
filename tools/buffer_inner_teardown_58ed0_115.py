@@ -18,6 +18,7 @@ is well-formed, with the capacity end at or above the buffer begin.
 """
 
 INNER_SIZE = 0x18
+MASK64 = (1 << 64) - 1
 
 
 def buffer_inner_teardown(holder):
@@ -25,20 +26,20 @@ def buffer_inner_teardown(holder):
     "buffer_cap_end": int}. None or integer zero means a null buffer
     pointer (buffer free skipped, inner free still runs).
     Returns the ordered op list."""
-    if holder is None or (type(holder) is int and holder == 0):
+    if holder is None or (type(holder) is int
+                          and holder & MASK64 == 0):
         return []
     ops = []
     begin = holder["buffer_begin"]
-    if begin is not None and not (type(begin) is int and begin == 0):
+    if begin is not None:
+        if isinstance(begin, bool) or not isinstance(begin, int):
+            raise ValueError("buffer_begin must be a qword pointer")
+        begin &= MASK64
+    if begin:
         cap_end = holder["buffer_cap_end"]
-        for name, value in (("buffer_begin", begin),
-                            ("buffer_cap_end", cap_end)):
-            if isinstance(value, bool) or not isinstance(value, int) \
-                    or not 0 <= value < 1 << 64:
-                raise ValueError(
-                    f"{name} must be an unsigned 64-bit integer")
-        if cap_end < begin:
-            raise ValueError("buffer_cap_end below buffer_begin")
-        ops.append(("free_buffer", cap_end - begin))
+        if isinstance(cap_end, bool) or not isinstance(cap_end, int):
+            raise ValueError("buffer_cap_end must be a qword pointer")
+        # The sized delete size is the unchecked qword subtraction.
+        ops.append(("free_buffer", (cap_end - begin) & MASK64))
     ops.append(("free_inner", INNER_SIZE))
     return ops
