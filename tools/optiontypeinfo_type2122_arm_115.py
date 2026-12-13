@@ -287,6 +287,7 @@ def serialize_type22(name, object_present, config_byte4=0, config_u32_28=0,
         if not (flags & 0x8000) or _dword(config_u32_28, "config +0x28") == 2:
             if object_options is None:
                 return ("delegate", "0x60971c0")
+            object_options = _text(object_options, "object options")
             # The caller clears copied byte +4 for flags 0x100, then checks
             # the helper output for '=' at 0x60bbd56 when that byte is set.
             if not (flags & 0x100) and _byte(config_byte4, "config byte +0x4") != 0 and "=" not in object_options:

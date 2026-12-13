@@ -327,7 +327,13 @@ class TestNativeWidthExactness(unittest.TestCase):
                                               config_byte4=1.0),
                      lambda: serialize_type22(
                          "table_factory", True, config_u32_28=True,
-                         object_options="a=1")):
+                         object_options="a=1"),
+                     lambda: serialize_type22(
+                         "comparator", True,
+                         object_options=b"a=1"),
+                     lambda: serialize_type22(
+                         "comparator", True,
+                         object_options=["="])):
             with self.assertRaises(ValueError):
                 make()
         # Wide byte/dword spellings wrap; config byte unread on
