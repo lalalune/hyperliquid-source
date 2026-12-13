@@ -69,6 +69,16 @@ MSG_VALUE_LONG = "Value length too long"
 MSG_PROTECTION = "ProtectionInfo mismatch"
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width, at its read site."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
+
 def parse_length_prefix(buf, pos):
     """Parse one length prefix at pos.
 
@@ -108,7 +118,8 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     if parsed is None:
         return (False, MSG_KEY_PARSE)
     key_len, key_start = parsed
-    if key_len < key_capacity + 8:
+    key_capacity = _qword("key_capacity", key_capacity)
+    if key_len < (key_capacity + 8) & MASK64:
         return (False, MSG_KEY_SHORT)
     if len(buffer) - key_start < key_len:
         return (False, MSG_KEY_LONG)
@@ -127,13 +138,14 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     value_payload = buffer[value_start:value_start + value_len]
     shifted = struct.pack("<Q", trailer >> 8)
     tag = bytes([trailer & 0xFF])
+    protection_qword = _qword("protection_qword", protection_qword)
     fold = (
         hash_fn(shifted, SEED_SHIFTED_TRAILER)
         ^ hash_fn(key_payload, SEED_KEY)
         ^ protection_qword
         ^ hash_fn(value_payload, SEED_VALUE)
-    )
-    if fold != hash_fn(tag, SEED_TAG_BYTE):
+    ) & MASK64
+    if fold != hash_fn(tag, SEED_TAG_BYTE) & MASK64:
         return (False, MSG_PROTECTION)
     return (True, None)
 

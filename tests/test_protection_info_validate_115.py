@@ -175,6 +175,20 @@ def test_packet_records_match_model():
         m.SEED_TAG_BYTE)
 
 
+def test_qword_fields_read_at_native_width():
+    stub, _ = stub_hash_factory()
+    buf, protection = build_record(b"KEYDATA!", b"VALUE!", 0x5A, stub)
+    # Wide key_capacity/protection_qword read as their low qwords.
+    ok, err = m.validate(buf, (1 << 64) + 8, protection + (1 << 64), stub)
+    assert ok and err is None, (ok, err)
+    # Neither field is read when the key prefix does not parse.
+    assert m.validate(b"", True, "unread", stub) == (
+        False, m.MSG_KEY_PARSE)
+    # The protection qword is unread when an earlier bound fails.
+    assert m.validate(bytes([8]) + struct.pack("<Q", 0) + bytes([0]),
+                      1, "unread", stub) == (False, m.MSG_KEY_SHORT)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
