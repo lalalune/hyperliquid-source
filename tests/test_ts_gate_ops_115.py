@@ -270,6 +270,10 @@ def test_exactness_hardening():
                  lambda: Resolved(True),
                  lambda: CfObj(8, cf_id=1.0),
                  lambda: put_varint32(True),
+                 lambda: put_varint32(-1),
+                 lambda: CfObj(8, cf_id=-1),
+                 lambda: WriteBatch().append_record(
+                     "put", -1, [Slice(b"k")], [Slice(b"v")]),
                  lambda: gate(factory, Slice(b"12345678"), "flag"),
                  lambda: WriteBatch().append_record(
                      "bogus", 0, [Slice(b"k")]),

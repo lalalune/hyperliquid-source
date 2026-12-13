@@ -286,14 +286,14 @@ class CfObj:
 
     def __init__(self, ts_size, cf_id=0):
         self.ts_size = _ts_size(ts_size)
-        self.cf_id = _exact(cf_id, "column family id", 0xFFFFFFFF)
+        self.cf_id = _cf_id(cf_id)
 
     def describe(self):
         _ts_size(self.ts_size)
         return self
 
     def cf_id_of(self):
-        return _exact(self.cf_id, "column family id", 0xFFFFFFFF)
+        return _cf_id(self.cf_id)
 
 
 def gate(factory, ts_slice, flag):
@@ -352,8 +352,18 @@ def resolve(cf_obj, ts_slice):
     return Status()
 
 
+def _cf_id(value):
+    # A cf id is an unsigned dword argument, not a stored field:
+    # negative spellings refuse instead of wrapping huge.
+    if type(value) is int and value < 0:
+        raise ValueError("column family id must not be negative")
+    return _exact(value, "column family id", 0xFFFFFFFF)
+
+
 def put_varint32(value):
     """Unsigned LEB128, as the inner appenders encode lengths."""
+    if type(value) is int and value < 0:
+        raise ValueError("varint32 of negative value")
     value = _exact(value, "varint32 value", 0xFFFFFFFF)
     out = bytearray()
     while True:
@@ -401,7 +411,7 @@ class WriteBatch:
         # record count moves.
         if op not in RECORD_TYPES:
             raise ValueError("unknown operation %r" % (op,))
-        cf_id = _exact(cf_id, "column family id", 0xFFFFFFFF)
+        cf_id = _cf_id(cf_id)
         def joined(parts, name):
             if parts is None:
                 raise ValueError("%s parts are required" % name)
