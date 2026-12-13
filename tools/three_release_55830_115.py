@@ -41,17 +41,25 @@ FIELDS = ("+0x28", "+0x18", "+0x08")
 SENTINEL = 0x100000001
 
 
+def _dword(value):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("count half must be an integer")
+    return value & 0xFFFFFFFF
+
+
 class RefCounted:
     """One refcounted target: two 32-bit count halves."""
 
     def __init__(self, name, low, high):
         self.name = name
-        self.low = low
-        self.high = high
+        self.low = _dword(low)
+        self.high = _dword(high)
 
 
 def release(ref, events):
     """Apply the helper pair to one refcounted target."""
+    ref.low = _dword(ref.low)
+    ref.high = _dword(ref.high)
     if ref.low == 0 and ref.high == 0:
         raise ValueError(f"{ref.name}: release of a zero-count target")
     if (ref.high << 32) | ref.low == SENTINEL:
