@@ -57,6 +57,16 @@ THRESHOLD = 0x7FFF
 SHIFT = 8
 
 
+def _exact_int(value, name):
+    # The flag is one byte and each second field is one qword:
+    # genuine integers are read at that native width below, but a
+    # bool or non-integer must not alias the native operand (True
+    # reading as the byte/qword 1) or crash with TypeError.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 class Holder:
     """The holder object the routine reads through rsi.
 
@@ -68,7 +78,7 @@ class Holder:
 
     def __init__(self, range_pair, flag=0):
         self.range_pair = None if range_pair is None else list(range_pair)
-        self.flag = flag & 0xFF
+        self.flag = _exact_int(flag, "flag") & 0xFF
 
 
 def reverse_in_place(elements):
@@ -92,6 +102,9 @@ def sum_second_fields(elements):
     """
     total = 0
     for _first, second in elements:
+        # The first qword is never read, so it stays unvalidated;
+        # the second is the summed qword and must be exact.
+        second = _exact_int(second, "second field")
         total = (total + (second & MASK64)) & MASK64
     return total
 
@@ -127,4 +140,9 @@ def check(holder, global_pair=()):
 
 def consumer_branch(result):
     """The single consumer's branch on the returned byte."""
+    # check() hands back a Python bool for the returned byte, so
+    # bool stays accepted here; any other non-integer is refused
+    # instead of crashing on the byte mask.
+    if type(result) is not bool:
+        result = _exact_int(result, "result")
     return "allocate" if result & 0xFF else "walk"
