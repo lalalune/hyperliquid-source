@@ -62,6 +62,20 @@ def _signed64(value):
     return value - (1 << 64) if value >> 63 else value
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _field(mapping, name):
+    _exact_shape(mapping, dict, "mapping")
+    for key in mapping:
+        if key == name and type(key) is not str:
+            raise ValueError("%s key must be an exact string" % name)
+    return mapping[name]
+
+
 def group_sum(obj, callee):
     """Group sum 0x5f6abb0: sum of callee returns over all groups.
 
@@ -72,34 +86,52 @@ def group_sum(obj, callee):
     callee(field10.field8c0, obj.addr + 0x1040,
     field10.addr + 0x40, item.field28, obj.addr + 0x1118).
     """
-    total = ((_signed64(_exact_qword(obj["vec_end"], "vec_end")
-                         - _exact_qword(obj["vec_begin"],
+    _exact_shape(obj, dict, "object")
+    total = ((_signed64(_exact_qword(_field(obj, "vec_end"), "vec_end")
+                         - _exact_qword(_field(obj, "vec_begin"),
                                         "vec_begin")) >> 4)
-             + _exact_qword(obj["field70"], "field70")) & MASK64
+             + _exact_qword(_field(obj, "field70"), "field70")) & MASK64
     if total >> 63:
         raise ValueError("negative group total %d" % _signed64(total))
     if total == 0:
         return 0
-    result = 0
+    inline = _exact_shape(_field(obj, "inline_descs"), list,
+                          "inline_descs")
+    vec = _exact_shape(_field(obj, "vec_descs"), list, "vec_descs") \
+        if total > 8 else []
+    groups = []
     for i in range(total):
-        if i <= 7:
-            count, items = obj["inline_descs"][i]
-        else:
-            count, items = obj["vec_descs"][i - 8]
-        count = _exact_qword(count, "descriptor count")
-        for j in range(count):
-            field10 = obj["field10"]
-            # The address arguments are lea results in qword
-            # registers, so they wrap modulo 2**64 like the total,
-            # the descriptor count and the running sum already do.
-            result = (result + _exact_qword(callee(
-                field10["field8c0"],
-                (_exact_qword(obj["addr"], "addr") + 0x1040) & MASK64,
-                (_exact_qword(field10["addr"], "field10 addr")
-                 + 0x40) & MASK64,
-                items[j]["field28"],
-                (_exact_qword(obj["addr"], "addr") + 0x1118) & MASK64,
-            ), "callee result")) & MASK64
+        descs = inline if i <= 7 else vec
+        index = i if i <= 7 else i - 8
+        if index >= len(descs):
+            raise ValueError("fewer descriptors than group total")
+        desc = descs[index]
+        if type(desc) not in (list, tuple) or len(desc) != 2:
+            raise ValueError("descriptor must be an exact pair")
+        count = _exact_qword(desc[0], "descriptor count")
+        items = _exact_shape(desc[1], list, "descriptor items")
+        if count > len(items):
+            raise ValueError("descriptor count exceeds its items")
+        values = [_field(item, "field28") for item in items[:count]]
+        groups.append(values)
+    result = 0
+    if any(groups):
+        if not callable(callee):
+            raise ValueError("callee must be callable")
+        field10 = _exact_shape(_field(obj, "field10"), dict, "field10")
+        field8c0 = _field(field10, "field8c0")
+        addr = _exact_qword(_field(obj, "addr"), "addr")
+        field10_addr = _exact_qword(_field(field10, "addr"),
+                                    "field10 addr")
+        for values in groups:
+            for value in values:
+                result = (result + _exact_qword(callee(
+                    field8c0,
+                    (addr + 0x1040) & MASK64,
+                    (field10_addr + 0x40) & MASK64,
+                    value,
+                    (addr + 0x1118) & MASK64,
+                ), "callee result")) & MASK64
     return result
 
 
@@ -108,9 +140,13 @@ def getter(outer, out, obj, callee):
 
     The outer argument is ignored entirely. Returns 1 always.
     """
-    if obj is None or (type(obj) is int
-                       and obj & MASK64 == 0):
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    if obj is None or (type(obj) is int and obj & MASK64 == 0):
         out[0] = 0
+    elif type(obj) is not dict:
+        raise ValueError("object must be an exact dict or a null spelling")
     else:
         out[0] = group_sum(obj, callee)
     return 1
