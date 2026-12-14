@@ -29,15 +29,17 @@ def buffer_inner_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
+    if type(holder) is not dict:
+        raise ValueError("holder is not a map: %r" % (holder,))
     ops = []
     begin = holder["buffer_begin"]
     if begin is not None:
-        if isinstance(begin, bool) or not isinstance(begin, int):
+        if type(begin) is not int:
             raise ValueError("buffer_begin must be a qword pointer")
         begin &= MASK64
     if begin:
         cap_end = holder["buffer_cap_end"]
-        if isinstance(cap_end, bool) or not isinstance(cap_end, int):
+        if type(cap_end) is not int:
             raise ValueError("buffer_cap_end must be a qword pointer")
         # The sized delete size is the unchecked qword subtraction.
         ops.append(("free_buffer", (cap_end - begin) & MASK64))
