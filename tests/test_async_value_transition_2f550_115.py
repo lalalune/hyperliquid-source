@@ -242,6 +242,48 @@ def test_read_fields_must_be_exact_ints():
           outcome == ("unwind", GUARD_MESSAGE_COMPLETION))
 
 
+def test_inexact_env_events_and_value_refused():
+    class LyingEnv(Env):
+        @property
+        def state(self):
+            return 1
+
+        @state.setter
+        def state(self, value):
+            self.__dict__["state"] = value
+
+    env = LyingEnv(value=2.5)
+    env.state = 0
+    try:
+        transition(env, helper_true, None, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact env accepted")
+
+    class LyingEvents(list):
+        def append(self, event):
+            pass
+
+    try:
+        transition(Env(value=0.0), helper_true, None, LyingEvents())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact events accepted")
+
+    class LyingFloat(float):
+        def __eq__(self, other):
+            return True
+
+    try:
+        transition(Env(value=LyingFloat(2.5)), helper_true, None, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact value accepted")
+
+
 def main():
     check("routine address", ROUTINE == 0x5A2F550)
     check("jump table", JUMP_TABLE == 0x938F54)
@@ -425,6 +467,7 @@ def main():
           env.arc_count == (1 << 64) - 1)
 
     test_read_fields_must_be_exact_ints()
+    test_inexact_env_events_and_value_refused()
 
     print("async_value_transition_2f550_115: %d checks pass"
           % len(CHECKS))
