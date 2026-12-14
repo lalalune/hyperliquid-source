@@ -220,3 +220,34 @@ def test_deep_chain_returns_to_pending_siblings():
     events = []
     teardown(root, events)
     assert _names(events) == [k for i in range(2048) for k in (i, i + 2048)]
+
+
+def test_inexact_node_and_ref_refused_before_disposal():
+    class LyingNode(Node):
+        @property
+        def down(self):
+            return None
+
+        @down.setter
+        def down(self, value):
+            self.__dict__["down"] = value
+
+    child = Node("child")
+    root = LyingNode("root")
+    root.down = child
+    events = []
+    _assert_value_error(lambda: teardown(root, events))
+    assert events == [] and not child.disposed
+
+    class LyingRef(Ref):
+        @property
+        def owners(self):
+            return 1
+
+        @owners.setter
+        def owners(self, value):
+            self.__dict__["owners"] = value
+
+    node = Node("R", ref=LyingRef("P", owners=2))
+    _assert_value_error(lambda: teardown(node, []))
+    assert not node.disposed
