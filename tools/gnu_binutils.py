@@ -7,14 +7,25 @@ GNU-only flags these cross-checks use (-M intel, --no-show-raw-insn, -wf,
 SKIP with an explicit reason; a skip is never a pass, and the pure-Python
 pinned-output, tamper and mutation tests run regardless.
 """
+import re
 import shutil
 import subprocess
 import unittest
 
 
+def _exact_tool_name(name):
+    if type(name) is not str or not re.fullmatch(
+            r'[A-Za-z0-9][A-Za-z0-9._+-]*', name):
+        raise ValueError('tool name must be an exact bare program name')
+    return name
+
+
 def gnu_tool(name):
     """Return (path, version_line) for GNU `name`, or (None, reason)."""
+    name = _exact_tool_name(name)
     path = shutil.which(name)
+    if path is not None and type(path) is not str:
+        raise ValueError('tool path must be exact text')
     if not path:
         return None, f"{name} not found on PATH"
     try:
@@ -22,9 +33,12 @@ def gnu_tool(name):
                               env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"}, timeout=30)
     except (OSError, subprocess.SubprocessError) as exc:
         return None, f"{name} --version failed: {exc}"
-    text = (proc.stdout or "") + (proc.stderr or "")
+    if type(proc.returncode) is not int or type(proc.stdout) is not str \
+            or type(proc.stderr) is not str:
+        raise ValueError('tool version result must be exact text and status')
+    text = proc.stdout + proc.stderr
     line = text.splitlines()[0] if text.strip() else "(empty --version)"
-    if proc.returncode != 0 or "GNU" not in line:
+    if proc.returncode != 0 or not re.search(r'(^|\s)GNU(\s|\()', line):
         return None, f"{name} is not GNU binutils (got {line!r})"
     return path, line
 
@@ -39,6 +53,11 @@ def gnu_readelf():
 
 def requires_gnu(*names):
     """unittest decorator: skip (never pass) unless every named tool is GNU binutils."""
+    if not names:
+        raise ValueError('at least one GNU tool must be named')
+    names = tuple(_exact_tool_name(name) for name in names)
+    if len(set(names)) != len(names):
+        raise ValueError('GNU tool names must not repeat')
     for name in names:
         path, why = gnu_tool(name)
         if path is None:
