@@ -13,6 +13,8 @@ ignore -> serialized value -- not only constants.
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 import optiontypeinfo_maps_115 as m
@@ -225,3 +227,29 @@ def test_serialize_native_width():
     opts["mutable"][0x0] = "unread"
     assert m.serialize(opts, "allow_os_buffer") is None
     assert m.serialize(_fresh(), "max_background_jobs") is None
+
+
+def test_signed_and_unsigned_dispatch():
+    # Type 2 and 3 are additional jump-table cases, even though
+    # neither is represented by a row in these two DB maps.
+    for code, width in ((1, 32), (2, 32), (3, 64)):
+        sign = 1 << (width - 1)
+        assert m._stored_integer(code, sign, "test") == -sign
+        assert m._stored_integer(code, 2 * sign - 1, "test") == -1
+        assert m._parse_scalar(code, str(-sign)) == -sign
+        with pytest.raises(ValueError):
+            m._parse_scalar(code, str(sign))
+        with pytest.raises(ValueError):
+            m._parse_scalar(code, str(-sign - 1))
+    for code, width in ((4, 32), (6, 32), (7, 64), (8, 64)):
+        assert m._stored_integer(code, -1, "test") == (1 << width) - 1
+
+
+def test_serialize_refuses_non_integer_storage():
+    opts = _fresh()
+    for bad in (True, 1.5, "123"):
+        opts["mutable"][0] = bad
+        with pytest.raises(ValueError):
+            m.serialize(opts, "max_background_jobs")
+    opts["mutable"][0xc] = 257
+    assert m.serialize(opts, "avoid_flush_during_shutdown") == "true"

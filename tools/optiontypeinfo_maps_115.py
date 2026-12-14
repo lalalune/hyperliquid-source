@@ -184,9 +184,15 @@ def _exact(value, mask, label):
     return value & mask
 
 
-def _signed_dword(value, label):
-    value = _exact(value, MASK32, label)
-    return value - (1 << 32) if value >= (1 << 31) else value
+def _stored_integer(type_, value, label):
+    # 0x978650 dispatches both 1 and 2 to the signed formatter
+    # 0x5f06bb0. Type 3 extracts bit 63 at 0x60ba8a8. Types
+    # 4/6 and 7/8 use unsigned dword and qword conversions.
+    mask = MASK32 if type_ in (1, 2, 4, 6) else MASK64
+    value = _exact(value, mask, label)
+    if type_ in (1, 2, 3) and value > mask // 2:
+        return value - (mask + 1)
+    return value
 
 
 def _bool_byte(value, label):
@@ -236,14 +242,17 @@ def _parse_scalar(type_, value):
         raise ValueError(f"not a bool: {value!r}")
     if type_ in (1, 2, 4, 6):  # 4-byte int/uint
         v = int(value, 0)
-        if type_ in (2, 4, 6) and not 0 <= v <= 0xFFFFFFFF:
+        if type_ in (4, 6) and not 0 <= v <= 0xFFFFFFFF:
             raise ValueError(f"out of uint32 range: {value!r}")
-        if type_ == 1 and not -0x80000000 <= v <= 0x7FFFFFFF:
+        if type_ in (1, 2) and not -0x80000000 <= v <= 0x7FFFFFFF:
             raise ValueError(f"out of int32 range: {value!r}")
         return v
     if type_ in (3, 7, 8):  # 8-byte int/uint
         v = int(value, 0)
-        if not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
+        if type_ == 3:
+            if not -(1 << 63) <= v < (1 << 63):
+                raise ValueError(f"out of int64 range: {value!r}")
+        elif not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
             raise ValueError(f"out of uint64 range: {value!r}")
         return v
     if type_ == 9:  # string
@@ -330,10 +339,6 @@ def serialize(options, name):
         return names.get(value, str(value))
     if type_ in _STRUCT_TYPES or type_ in _CUSTOM_TYPES or type_ == 13:
         return str(value)
-    if type_ == 1:
-        return str(_signed_dword(value, name))
-    if type_ in (2, 4, 6):
-        return str(_exact(value, MASK32, name))
-    if type_ in (3, 7, 8):
-        return str(_exact(value, MASK64, name))
+    if type_ in (1, 2, 3, 4, 6, 7, 8):
+        return str(_stored_integer(type_, value, name))
     return str(value)
