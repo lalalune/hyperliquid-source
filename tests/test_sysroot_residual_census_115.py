@@ -75,15 +75,32 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 for root in roots:
                     self.assertIn('#![forbid(unsafe_code)]', root.read_text(), root)
 
+    def peer_snapshot(self):
+        # The independent JSON path probe completes the second reference
+        # in one peer result. Still replay both historical candidates.
+        for w in self.registry['windows']:
+            if w['id'] == 'node115-rsc-5c5f2a0':
+                prior = w['prior_candidate']
+                for key in ('id', 'label', 'start', 'end', 'dependency', 'target_body_sha256'):
+                    self.assertEqual(prior[key], w[key])
+                self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
+                self.assertIsNone(w['relocations'])
+                self.assertEqual(w['evidence'], 'research/work-items/'
+                                 'RE-002-node115-json-error-path-link/linked-comparison.json')
+                self.assertEqual(prior['evidence'], str((PEERS / 'comparison.json').relative_to(ROOT)))
+                yield prior
+            else:
+                yield w
+
     def test_windows_registered_and_qualified(self):
         records = self.census['records']
         self.assertEqual(sha(self.blob), self.census['bodies']['sha256'])
         self.assertEqual(len(self.blob), self.census['bodies']['bytes'])
         self.assertEqual(self.census['summary']['windows'], len(records))
-        rows = {w['start']: w for w in self.registry['windows'] if w['id'].startswith(PREFIX)}
+        rows = {w['start']: w for w in self.peer_snapshot() if w['id'].startswith(PREFIX)}
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
-        shared = [w for w in self.registry['windows']
+        shared = [w for w in self.peer_snapshot()
                   if w.get('prior_candidate', {}).get('id', '').startswith('node115-rsc-')]
         self.assertEqual(len(shared), 148)
         same_id = {w['start'] for w in shared if w['id'] == w['prior_candidate']['id']}
@@ -166,7 +183,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
             path = str((PEERS / name).relative_to(ROOT))
             self.assertEqual(sha((PEERS / name).read_bytes()), self.registry['evidence_sha256'][path])
         originals = {r['start']: r for r in self.census['records']}
-        live = {w['start']: w for w in self.registry['windows'] if w['id'].startswith(PREFIX)}
+        live = {w['start']: w for w in self.peer_snapshot() if w['id'].startswith(PREFIX)}
         measured = {r['start'] for r in report['records']}
         self.assertEqual(len(measured), 1889)
         self.assertEqual(len(report['records']), len(measured))

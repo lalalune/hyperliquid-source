@@ -1,0 +1,41 @@
+RE-002 node #115 Tokio scheduler setup and worker handoff
+First offline replay
+f88ef5e78bbff3144830244a7f25a1f2bc02e1c01736f3dc89eede14c088b979 linked-code.bin
+8ee649fc630a46f5d0b0492f9cf274466c5c044f968797148b666e74f9fab3e4 linked-comparison.json
+Second offline replay
+f88ef5e78bbff3144830244a7f25a1f2bc02e1c01736f3dc89eede14c088b979 linked-code.bin
+8ee649fc630a46f5d0b0492f9cf274466c5c044f968797148b666e74f9fab3e4 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Task tables 14 callbacks 98 context TLS -4400
+0x24519c0 0x2451bbe 420 to 510 predicted 0x2b3d7f0
+0x2451bc0 0x2451dbe 420 to 510 predicted 0x2b3b980
+0x2451dc0 0x2451fbe 420 to 510 predicted 0x2b3b130
+0x2451fc0 0x24521be 420 to 510 predicted 0x2b3cfa0
+0x24521c0 0x24523be 420 to 510 predicted 0x2b3e350
+0x24523c0 0x24525be 420 to 510 predicted 0x2b3c470
+0x24525c0 0x24527be 420 to 510 predicted 0x2b3d540
+0x24527c0 0x24529be 420 to 510 predicted 0x2b3c720
+0x24529c0 0x2452bbe 420 to 510 predicted 0x2b3e600
+0x2452bc0 0x2452dbe 420 to 510 predicted 0x2b3e0a0
+0x2452dc0 0x2452fbe 420 to 510 predicted 0x2b3bc30
+0x2452fc0 0x24531be 420 to 510 predicted 0x2b3b6d0
+0x24531c0 0x24533be 420 to 510 predicted 0x2b3bee0
+0x24533c0 0x24535be 420 to 510 predicted 0x2b3ae80
+0x2b3ae80 0x2b3b12d 601 to 685 predicted 0x644a230
+0x2b3b130 0x2b3b3dd 602 to 685 predicted 0x64496a0
+0x2b3b6d0 0x2b3b97d 601 to 685 predicted 0x6449ec0
+0x2b3b980 0x2b3bc2d 601 to 685 predicted 0x6449e20
+0x2b3bc30 0x2b3bedd 602 to 685 predicted 0x6449b50
+0x2b3bee0 0x2b3c18d 601 to 685 predicted 0x6449560
+0x2b3c470 0x2b3c71d 601 to 685 predicted 0x644a000
+0x2b3c720 0x2b3c9cd 601 to 685 predicted 0x6449a10
+0x2b3cfa0 0x2b3d24d 601 to 685 predicted 0x6449880
+0x2b3d540 0x2b3d7ed 601 to 685 predicted 0x64496f0
+0x2b3d7f0 0x2b3da9d 601 to 685 predicted 0x6449d80
+0x2b3e0a0 0x2b3e34d 601 to 685 predicted 0x644a190
+0x2b3e350 0x2b3e5fd 601 to 685 predicted 0x64499c0
+0x2b3e600 0x2b3e8ad 601 to 685 predicted 0x644a0f0
+Raw unlinked 14296 linked 16730 different 0
+Shifted fields 616 changed bytes 621 alternatives 364 changed bytes 713
+Single-bit failures 16730

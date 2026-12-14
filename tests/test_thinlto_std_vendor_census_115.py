@@ -43,9 +43,10 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 424)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 427)
         bound = {}
         for name in (
+            'json-error-path-link',
             'tokio-builder-link',
             'tokio-readiness-link',
             'tokio-driver-link',
@@ -132,7 +133,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             self.assertNotIn(match['id'], bound)
             bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 413)
+        self.assertEqual(len(placed), 416)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
