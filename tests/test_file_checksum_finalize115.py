@@ -101,5 +101,22 @@ class FinalizeTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 0
+
+        with self.assertRaises(ValueError):
+            m.finalize(True, b"a")
+        with self.assertRaises(ValueError):
+            m.finalize(1, LyingBytes(b"junkjunk"))
+        with self.assertRaises(ValueError):
+            m.finalize_reference(1, "abc")
+        self.assertEqual(m.finalize(1, bytearray(b"a")),
+                         b"a\x00\x00\x00\x01")
+
+
 if __name__ == '__main__':
     unittest.main()
