@@ -53,7 +53,9 @@ def _exact(value, name="field"):
 
 
 def _require(obj, offset):
-    if not isinstance(obj, dict) or offset not in obj:
+    # Exact dict: a subclass could fabricate field values or
+    # intercept the raiser's store at +0x70.
+    if type(obj) is not dict or offset not in obj:
         raise ValueError("missing field %#x" % offset)
     return obj[offset]
 
