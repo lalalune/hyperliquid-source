@@ -182,5 +182,35 @@ class NativeWidthExactnessTest(unittest.TestCase):
         clear_container(o, tracker)
         self.assertEqual(tracker["disposed"], [(1, 10)])
 
+    def test_malformed_tracker_and_head_refuse_before_disposal(self):
+        tracker = new_tracker()
+        tracker["disposed"] = ()
+        o = obj(pairs=[(1, 10)])
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertTrue(o["flag"])
+        self.assertEqual(o["pairs"], [(1, 10)])
+
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10)], head="h", head_args=(1,))
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertTrue(o["flag"])
+        self.assertEqual(o["pairs"], [(1, 10)])
+
+        tracker = new_tracker()
+        o = obj(pairs=[(1, 10)], head="h",
+                chain=[{"func": "c", "args": (1,)}])
+        with self.assertRaises(ValueError):
+            clear_container(o, tracker)
+        self.assertEqual(tracker["disposed"], [])
+        self.assertEqual(tracker["head_calls"], [])
+
+    def test_buffer_present_must_be_exact_bool(self):
+        tracker = new_tracker()
+        with self.assertRaises(ValueError):
+            clear_container(obj(flag=False, buffer="false"), tracker)
+
 if __name__ == "__main__":
     unittest.main()
