@@ -78,5 +78,37 @@ class HeightAdvanceTests(unittest.TestCase):
         self._rejects(self._patch(0x5484194 + 1, b'\xd8'))
 
 
+
+class HeightAdvanceExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b""), [])
+        with self.assertRaises(ValueError):
+            packet.bind(b"", LyingList([{"start": 0, "end": 10}]))
+        with self.assertRaises(ValueError):
+            packet.bind(b"", [{"start": True, "end": 10}])
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.render({"gates_changed": "false", "nested": [bytearray(b"x")]})
+        with self.assertRaises(ValueError):
+            packet.generate("hl-node", packet.PACKET)
+        with self.assertRaises(ValueError):
+            packet.main(("--check",))
+        saved = packet.BEGIN
+        try:
+            packet.BEGIN = {"A": True, "B": 2}
+            with self.assertRaises(ValueError):
+                packet.bind(b"", [])
+        finally:
+            packet.BEGIN = saved
+
+
 if __name__ == '__main__':
     unittest.main()
