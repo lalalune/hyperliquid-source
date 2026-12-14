@@ -207,6 +207,37 @@ def test_node_and_object_pointers_at_qword_width():
     except ValueError:
         pass
 
+def test_float_and_subclass_pointers_refused():
+    class Spelling(int):
+        pass
+
+    nodes = {1: {"next": 2, "entries": []},
+             2: {"next": 1, "entries": [{"obj": 10}]}}
+    objects = {10: {"key": 7, "field10": 100}}
+    assert distinct_key_sum(1, nodes, objects) == 162
+    bad_calls = [
+        lambda: distinct_key_sum(1.0, nodes, objects),
+        lambda: distinct_key_sum(Spelling(1), nodes, objects),
+        lambda: distinct_key_sum(
+            1, {1: {"next": 2.0, "entries": []},
+                2: {"next": 1, "entries": []}}, objects),
+        lambda: distinct_key_sum(
+            1, {1: {"next": 2, "entries": []},
+                2: {"next": 1, "entries": [{"obj": 10.0}]}}, objects),
+        lambda: distinct_key_sum(
+            1, {1: {"next": 2, "entries": []},
+                2: {"next": 1, "entries": {"obj": 10}}}, objects),
+        lambda: distinct_key_sum(1, [(1, nodes[1])], objects),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("float/subclass pointer or shape accepted")
+
+
 TESTS = [
     test_self_loop_head_returns_zero,
     test_single_entry_adds_field_plus_62,
@@ -226,6 +257,7 @@ TESTS = [
     test_packet_records_match_model,
     test_packet_excerpts_present,
     test_node_and_object_pointers_at_qword_width,
+    test_float_and_subclass_pointers_refused,
 ]
 
 
