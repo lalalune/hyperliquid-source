@@ -105,6 +105,13 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     if type(holder.nodes) is not list or any(
             type(node) is not str or not node for node in holder.nodes):
         raise ValueError("nodes must be exact non-empty strings")
+    if len(set(holder.nodes)) != len(holder.nodes):
+        raise ValueError("node identity shared between list slots")
+    members = [member for member in (holder.member_160, holder.member_d0,
+                                     holder.member_c0, holder.member_b0)
+               if member is not None]
+    if len(set(members)) != len(members):
+        raise ValueError("member identity shared between fields")
     buf_size = (_qword("buf_count", holder.buf_count) * 8) & MASK64
     buf_begin = holder.buf_begin
     if buf_begin is not None:
