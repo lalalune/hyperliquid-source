@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 408,392 | 685 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 412,976 | 692 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,373 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 20,425 | 72 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,794,690/83,719,936 bytes (35.58852%). Raw-equal positions: 29,252,225/83,719,936 (34.94057%). Whole ELF reproduced: no.
+Compared .text: 29,799,274/83,719,936 bytes (35.59400%). Raw-equal positions: 29,256,748/83,719,936 (34.94598%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,830 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,837 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -76965,5 +76965,12 @@ Of 135,313 node #115 unwind-index entries, 76,830 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x59635e0..0x5963644` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next](../research/work-items/RE-002-node115-location-order-link/linked-comparison.json) | `0x5c67fe0..0x5c6838a` | Rust unwrap location placement | 938/938 (100.00%) |
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
+| [Foundation nested blocking extra capture (0x269ab70)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ab70..0x269ae1e` | Rust 1.95.0 blocking capture with runtime references | 678/686 (98.83%) |
+| [Foundation nested blocking slice capture (0x269ae20)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ae20..0x269b095` | Rust 1.95.0 blocking capture with runtime references | 621/629 (98.73%) |
+| [Foundation nested blocking slice capture (0x4e35990)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35990..0x4e35c05` | Rust 1.95.0 blocking capture with runtime references | 620/629 (98.57%) |
+| [Foundation nested blocking slice capture (0x4e35c10)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35c10..0x4e35e85` | Rust 1.95.0 blocking capture with runtime references | 620/629 (98.57%) |
+| [Foundation nested blocking extra capture (0x4e35e90)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35e90..0x4e3613e` | Rust 1.95.0 blocking capture with runtime references | 677/686 (98.69%) |
+| [Foundation nested blocking direct capture (0x4e36140)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e36140..0x4e363bf` | Rust 1.95.0 blocking capture with runtime references | 630/639 (98.59%) |
+| [Foundation nested blocking extra capture (0x4e363c0)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e363c0..0x4e3666e` | Rust 1.95.0 blocking capture with runtime references | 677/686 (98.69%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
