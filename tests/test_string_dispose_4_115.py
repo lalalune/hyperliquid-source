@@ -101,6 +101,40 @@ def main():
                       make_record([False] * 4, ["x"] * 4)),
                   "non-integer heap capacity rejected")
 
+    class Sneaky(int):
+        def __and__(self, other):
+            return 1
+
+    class LyingField(StringField):
+        @property
+        def inline(self):
+            return True
+
+        @inline.setter
+        def inline(self, value):
+            self._inline = value
+
+    count = len(FIELD_OFFSETS)
+    fields = {offset: StringField("p", 10, False)
+              for offset in FIELD_OFFSETS}
+    fields[FIELD_OFFSETS[0]] = LyingField("heap", 10, False)
+    for make in (lambda: dispose_record_strings(Record(fields)),
+                 lambda: dispose_record_strings(
+                     make_record([False] * count,
+                                 [Sneaky(10)] + [10] * (count - 1))),
+                 lambda: dispose_record_strings(
+                     make_record([1] + [False] * (count - 1),
+                                 [10] * count))):
+        try:
+            make()
+        except (TypeError, ValueError):
+            check(True, "exact record/field/inline/capacity shapes")
+        else:
+            check(False, "exact record/field/inline/capacity shapes")
+    check(len(dispose_record_strings(
+        make_record([False] * count, [10] * count))) == count,
+        "plain record still disposes every heap field")
+
     print("%d checks pass" % CHECKS[0])
 
 
