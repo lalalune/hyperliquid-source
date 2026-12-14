@@ -193,6 +193,7 @@ def apply_placements(merged, evidence):
     place_packet(merged, evidence, 'json-parser-terminators', 2, 6126)
     place_packet(merged, evidence, 'tokio-binding', 4, 7547)
     place_packet(merged, evidence, 'tokio-owned', 10, 8574)
+    place_packet(merged, evidence, 'tokio-paired-tasks', 6, 6068)
 
 
 def place_collection_peers(merged, evidence):
@@ -464,6 +465,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-tokio-owned-link/'
         kind = 'Rust Tokio owned tasks'
         basis = 'Paired scheduling paths distinguish owned task methods.'
+    if name == 'tokio-paired-tasks':
+        packet = 'research/work-items/RE-002-node115-tokio-paired-tasks-link/'
+        kind = 'Rust Tokio paired tasks'
+        basis = 'Separate dispatch paths and scheduling table pairs constrain the binding operands.'
     if name == 'json-content':
         packet = 'research/work-items/RE-002-node115-json-content-link/'
         kind = 'Rust JSON content methods'
@@ -546,6 +551,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'tokio-owned':
         assert sha(raw) == 'e5a27a0ba75a0d89f1c107f8e0fe9f30a5403b4c221552e014cea0f44603c96d'
         assert sha(code) == 'b2e9d693a0c6a3b4d908e54f334b831a7b9098184c20bad6075d214f123fbbb5'
+    elif name == 'tokio-paired-tasks':
+        assert sha(raw) == '7c0548af908d1d1258d97cd8b464948111fa70274525909b8e1b10723ea23571'
+        assert sha(code) == 'b6ee08f9f6ead1e405d63e68bf534cb17ab37315c575fed45eb34624f2060a43'
     elif name == 'json-content':
         assert sha(raw) == 'b50674e750c1700bf9f1b82248381fec8632675ce77deafebabde98ceb793d26'
         assert sha(code) == '80f25e2e5b0bbeb378b9fb285e2796ba76b06fe91cda13052e93578c60eadecb'
@@ -661,7 +669,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'btree-tracking-layouts', 'sysinfo-threadpool', 'tokio-harness',
                     'indexmap-hash-calls', 'tokio-scheduler', 'tokio-peer', 'tokio-cell', 'json-content',
                     'tokio-output', 'json-variant-ends', 'json-parser-terminators',
-                    'tokio-binding', 'tokio-owned') and not uid.startswith(W20_PREFIX):
+                    'tokio-binding', 'tokio-owned', 'tokio-paired-tasks') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -691,7 +699,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith('node115-w20-serde-json-b-')
         elif name == 'json-parser-terminators':
             assert uid.startswith('node115-w20-serde-json-a-')
-        elif name in ('tokio-output', 'tokio-binding', 'tokio-owned'):
+        elif name in ('tokio-output', 'tokio-binding', 'tokio-owned', 'tokio-paired-tasks'):
             assert uid.startswith('node115-w20-vendored-deps-')
         elif name == 'json-content':
             assert uid in ('node115-w20-unattributed-b-5c4e660', 'node115-w20-unattributed-b-5c4e900')
@@ -730,7 +738,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['wrong_binding_mismatches'] > 0 and rec['source_corruptions'] == rec['length']
             original = rec['source_sha256']
         elif name in ('tokio-scheduler', 'tokio-peer', 'tokio-cell', 'tokio-output',
-                       'tokio-binding', 'tokio-owned'):
+                       'tokio-binding', 'tokio-owned', 'tokio-paired-tasks'):
             assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
