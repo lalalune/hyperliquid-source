@@ -103,11 +103,27 @@ def trim_trailing_empty_groups(count, groups):
     if count < 0:
         # 0x5f6bc3d uses 24 * (sign_extend(count) - 1) even on overflow.
         raise PipelineTrimError("INT32_MIN would read before the group list")
+    # The group entries live in one array: read it as an exact
+    # list, so a dict keyed by index, a tuple, or a list subclass
+    # spelling its length/entries cannot stand in for the array.
+    # (Reached only when the native loop reads the array at all;
+    # counts that return above never touch it.)
+    if type(groups) is not list:
+        raise PipelineTrimError("groups is not a list: %r" % (groups,))
     if len(groups) < count:
         raise PipelineTrimError(
             "group list shorter than count: %d < %d" % (len(groups), count))
     while True:
-        begin, end = groups[index]
+        entry = groups[index]
+        # Each entry is a (begin, end) pair. Unpacking alone would
+        # silently accept a bytes entry as its two byte values, a
+        # dict as its two keys, or a list -- none of which is the
+        # documented pair shape. Entries the scan never reaches
+        # stay unread, as in the native loop.
+        if type(entry) is not tuple or len(entry) != 2:
+            raise PipelineTrimError(
+                "group entry is not a (begin, end) pair: %r" % (entry,))
+        begin, end = entry
         begin = _u64(begin)
         end = _u64(end)
         if begin == end:
@@ -132,6 +148,8 @@ def pipeline_prologue(count, groups, flag, steps=None):
     """
     if type(flag) is not int:
         raise PipelineTrimError("flag is not an integer: %r" % (flag,))
+    if steps is not None and type(steps) is not list:
+        raise PipelineTrimError("steps is not a list: %r" % (steps,))
     seq = steps if steps is not None else []
     seq.append(("0x5f6b660",))
     trimmed = trim_trailing_empty_groups(count, groups)
