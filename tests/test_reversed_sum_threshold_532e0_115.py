@@ -182,5 +182,37 @@ class TestCheck(unittest.TestCase):
         self.assertEqual(consumer_branch(257), "allocate")
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_inexact_holder_and_elements_refused(self):
+        class LyingHolder(Holder):
+            @property
+            def flag(self):
+                return 1
+
+            @flag.setter
+            def flag(self, value):
+                pass
+
+        holder = LyingHolder([el(1, 0x9000), el(2, 0x9000)], flag=0)
+        with self.assertRaises(ValueError):
+            check(holder)
+
+        class LyingList(list):
+            def __iter__(self):
+                return iter([el(9, 0x9000), el(9, 0x9000)])
+
+        with self.assertRaises(ValueError):
+            Holder(LyingList([el(1, 5)]))
+        holder = Holder([el(1, 5)], flag=0)
+        holder.range_pair = LyingList([el(1, 5)])
+        with self.assertRaises(ValueError):
+            check(holder)
+        with self.assertRaises(ValueError):
+            sum_second_fields(LyingList([el(1, 5)]))
+        self.assertEqual(
+            check(Holder(None, flag=1), global_pair=(el(0, 0x8000),))[2],
+            True)
+
+
 if __name__ == "__main__":
     unittest.main()
