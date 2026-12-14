@@ -354,3 +354,34 @@ def test_suffix_width_and_unsigned_negation():
         parse_section("CompactionOptionsUniversal", "size_ratio=4G")
     with pytest.raises(ValueError):
         serialize_section("CompressionOptions", {"window_bits": True})
+
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+        def __hash__(self):
+            return hash("window_bits")
+    class LyingText(str):
+        def splitlines(self):
+            return ["window_bits=7"]
+    class LyingValues(dict):
+        def __contains__(self, key):
+            return True
+        def get(self, key, default=None):
+            return 7
+        def __getitem__(self, key):
+            return 7
+    for fn in (lambda: lookup("CompressionOptions", LyingStr("junk")),
+               lambda: map_entries(LyingStr("junk")),
+               lambda: parse_section("CompressionOptions",
+                                     LyingText("junk")),
+               lambda: serialize_section("CompressionOptions",
+                                         LyingValues()),
+               lambda: aliases_for_offset("CompressionOptions", True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
