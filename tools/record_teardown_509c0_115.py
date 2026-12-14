@@ -30,24 +30,37 @@ CONDITION_VARIABLE_OFFSET = 0xC0
 
 
 def _byte(name, value):
-    """Read the +0x50 flag at native byte width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read the +0x50 flag at native byte width.
+
+    Exact int only: bool aliases 0/1, and an int subclass can
+    override __and__ so the mask reads a different byte than the
+    value carries (a flag of 1 masking to 0 would skip the
+    condition-variable destroy).
+    """
+    if type(value) is not int:
         raise ValueError("%s must be a byte value" % name)
     return value & 0xFF
+
+
+def _token(value):
+    """Read a buffer token: an exact string, or None for null.
+
+    A str subclass can lie about equality/identity in the
+    emitted delete[] event, so only the exact spelling passes.
+    """
+    if value is not None and type(value) is not str:
+        raise TypeError("buffer token must be a string or None")
+    return value
 
 
 class Record:
     """One record as the routine sees it. ``name`` is a test label."""
 
     def __init__(self, name, flag=0, buffer_80=None, buffer_70=None):
-        flag = _byte("flag", flag)
-        for token in (buffer_80, buffer_70):
-            if token is not None and not isinstance(token, str):
-                raise TypeError("buffer token must be a string or None")
         self.name = name
-        self.flag = flag
-        self.buffer_80 = buffer_80
-        self.buffer_70 = buffer_70
+        self.flag = _byte("flag", flag)
+        self.buffer_80 = _token(buffer_80)
+        self.buffer_70 = _token(buffer_70)
 
 
 def teardown_record(record):
@@ -56,17 +69,28 @@ def teardown_record(record):
     The record object is left unchanged: the routine writes no
     record slot and never frees the record itself.
     """
-    if not isinstance(record, Record):
+    if type(record) is not Record:
+        # Exact Record only: a subclass can override the flag /
+        # buffer properties and feed the teardown slots the
+        # constructor never validated.
         raise TypeError("record must be a Record (the binary reads"
                         " +0x50 immediately, so a null record is not"
                         " a defined input)")
+    # Re-read every slot exactly before building any event, so
+    # post-construction mutation cannot alias a float/bool/str
+    # flag onto the destroy arm, emit a non-string token in a
+    # delete[] event, or widen the flag past its byte (a mutated
+    # 256 must read as the zero byte, as in the constructor).
+    flag = _byte("flag", record.flag)
+    buffer_80 = _token(record.buffer_80)
+    buffer_70 = _token(record.buffer_70)
     events = []
-    if record.flag != 0:
+    if flag != 0:
         events.append(("condition_variable", "destroy"))
-    if record.buffer_80 is not None:
+    if buffer_80 is not None:
         events.append(("delete_array", FIRST_BUFFER_OFFSET,
-                       record.buffer_80))
-    if record.buffer_70 is not None:
+                       buffer_80))
+    if buffer_70 is not None:
         events.append(("delete_array", SECOND_BUFFER_OFFSET,
-                       record.buffer_70))
+                       buffer_70))
     return events

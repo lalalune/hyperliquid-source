@@ -91,6 +91,50 @@ def main():
     expect_raises(lambda: Record("k", buffer_80=123),
                   "non-string buffer token raises")
 
+    # Exact shapes: an int-subclass flag can mask 1 to the zero
+    # byte and skip the destroy, a str-subclass token can lie in
+    # the delete[] event, and a Record subclass can override the
+    # slots. All refuse; post-construction mutation is re-read
+    # exactly too, with a wide exact flag masking to its byte.
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    class LyingStr(str):
+        pass
+
+    class LyingRecord(Record):
+        @property
+        def flag(self):
+            return 1
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+    expect_raises(lambda: Record("m", flag=MaskToZero(1)),
+                  "int-subclass flag raises")
+    expect_raises(lambda: Record("n", buffer_80=LyingStr("x")),
+                  "str-subclass token raises")
+    expect_raises(lambda: teardown_record(LyingRecord("o")),
+                  "Record subclass raises")
+    for bad_flag in (1.5, True, "x", MaskToZero(1)):
+        rec = Record("p", buffer_80="x")
+        rec.flag = bad_flag
+        expect_raises(lambda: teardown_record(rec),
+                      "mutated flag %r raises" % (bad_flag,))
+    rec = Record("q", buffer_80="x", buffer_70="y")
+    rec.flag = 256
+    check(teardown_record(rec) ==
+          [("delete_array", 0x80, "x"), ("delete_array", 0x70, "y")],
+          "mutated wide flag reads as zero byte")
+    for attr, bad_token in (("buffer_80", 123), ("buffer_70", b"y"),
+                            ("buffer_80", LyingStr("x"))):
+        rec = Record("r", flag=1, buffer_80="x", buffer_70="y")
+        setattr(rec, attr, bad_token)
+        expect_raises(lambda: teardown_record(rec),
+                      "mutated token %r raises" % (bad_token,))
+
     print("%d checks pass" % CHECKS[0])
 
 
