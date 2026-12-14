@@ -23,7 +23,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 50,479 | 241 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 43,715 | 136 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 44,529 | 137 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 35,538 | 150 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 128,360 | 289 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,710,329/4,759,227 (98.97%) | 5,918/9,694 (61.05%) | 9,694/9,694 (100.00%) |
 | node115 | rust-std | 428,072/442,287 (96.79%) | 517/1,008 (51.29%) | 1,008/1,008 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,605,035/10,856,454 (97.68%) | 30,976/41,505 (74.63%) | 41,505/41,505 (100.00%) |
+| node115 | vendored-crates | 10,606,482/10,858,108 (97.68%) | 30,976/41,509 (74.62%) | 41,509/41,509 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,835,020/83,719,936 bytes (35.63670%). Raw-equal positions: 29,319,365/83,719,936 (35.02077%). Whole ELF reproduced: no.
+Compared .text: 29,837,488/83,719,936 bytes (35.63965%). Raw-equal positions: 29,321,513/83,719,936 (35.02333%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,900 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,905 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77035,5 +77035,10 @@ Of 135,313 node #115 unwind-index entries, 76,900 start at the address of a comp
 | [staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x183f850)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x183f850..0x183f997` | first-party clean-room rebuild | 327/327 (100.00%) |
 | [staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x2fc5f90)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x2fc5f90..0x2fc60d7` | first-party clean-room rebuild | 327/327 (100.00%) |
 | [staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x4817290)](../research/work-items/RE-008-node115-staking-state-field-visitors/windows.json) | `0x4817290..0x48173d7` | first-party clean-room rebuild | 327/327 (100.00%) |
+| [bridge <Bridge2 as serde::Serialize>::serialize JSON PrettyFormatter copy 2 (0x44d27a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44d27a0..0x44d2ace` | first-party clean-room rebuild | 701/814 (86.12%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tags 1..=3 (String, u64, u64) (0x44e6980)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e6980..0x44e6ae5` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 313/357 (87.68%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 7 invalidateWithdrawals (String, Vec<H256>, u64) (0x44e6c40)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e6c40..0x44e6de4` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 360/420 (85.71%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e82d0..0x44e84a8` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 413/472 (87.50%) |
+| [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e96a0..0x44e9835` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 361/405 (89.14%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
