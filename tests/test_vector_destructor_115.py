@@ -206,6 +206,21 @@ def main():
         check(False, "bool offset key must raise")
     except ValueError:
         check(True, "bool offset key raises")
+    class Alias(str):
+        pass
+
+    for key in ("begin_present", "elements", "capacity_bytes", "trees", "strings"):
+        item = element()
+        vector = {"begin_present": True, "elements": [item],
+                  "capacity_bytes": ELEMENT_STRIDE}
+        owner = vector if key in vector else item
+        owner[Alias(key)] = owner.pop(key)
+        try:
+            destroy_vector(vector)
+        except ValueError:
+            check(True, "refused aliased field " + key)
+        else:
+            check(False, "accepted aliased field " + key)
     print("checks pass (%d)" % CHECKS[0])
 
 
