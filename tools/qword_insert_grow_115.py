@@ -83,8 +83,12 @@ def insert_grow(elements, index, value, old_begin_null=True):
 
     Returns (new_elements, new_capacity_elements, freed_old_buffer).
     """
-    if not isinstance(index, int) or isinstance(index, bool):
-        raise QwordInsertGrowError("index must be an integer")
+    if type(elements) is not list:
+        raise QwordInsertGrowError("elements must be an exact list")
+    if type(index) is not int:
+        raise QwordInsertGrowError("index must be an exact integer")
+    if type(old_begin_null) is not bool:
+        raise QwordInsertGrowError("old_begin_null must be an exact bool")
     if index < 0 or index > len(elements):
         raise QwordInsertGrowError("insert position outside [begin, end]")
     # The inserted value and every copied element are qword loads:
@@ -123,16 +127,24 @@ def append_group_element(groups, capacities, index, value, refcounts):
     the group had spare capacity and "grow" when the realloc-insert
     helper ran. The helper's capacity rule applies on the grow arm.
     """
-    if not isinstance(index, int) or isinstance(index, bool):
-        raise QwordInsertGrowError("group index must be an integer")
-    if index < 0 or index >= len(groups):
+    if type(groups) is not list or type(capacities) is not list:
+        raise QwordInsertGrowError("groups and capacities must be exact lists")
+    if type(refcounts) is not dict:
+        raise QwordInsertGrowError("refcounts must be an exact dict")
+    if type(index) is not int:
+        raise QwordInsertGrowError("group index must be an exact integer")
+    if index < 0 or index >= len(groups) or index >= len(capacities):
         raise QwordInsertGrowError("group index outside the entry array")
     elements = groups[index]
+    if type(elements) is not list:
+        raise QwordInsertGrowError("group elements must be an exact list")
     # Capacity and the appended value pointer are qwords: a
     # wide-zero capacity reads as 0 (grow arm), and the refcount
     # key is the masked value pointer, not its wide spelling.
     capacity = _exact_qword(capacities[index], "capacity")
     value = _exact_qword(value, "value")
+    if value in refcounts and type(refcounts[value]) is not int:
+        raise QwordInsertGrowError("refcount must be an exact integer")
     # Stored elements are qwords on both arms: validate/mask
     # them before the capacity branch, so a bool element
     # refuses inplace exactly as it does on the grow path.
