@@ -417,5 +417,36 @@ class BindingsTest(unittest.TestCase):
         self.assertEqual(a["result_sha256"], b["result_sha256"])
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+            def __bool__(self):
+                return False
+
+        db, cf = m.default_db_options(), m.default_cf_options()
+        cf["compression_per_level"] = LyingList([6])
+        cf["supported_compression"] = [0]
+        with self.assertRaises(ValueError):
+            m.validate_options(db, cf)
+        db, cf = m.default_db_options(), m.default_cf_options()
+        cf["ttl"] = True
+        cf["table_factory_is_block_based"] = False
+        with self.assertRaises(ValueError):
+            m.validate_options(db, cf)
+        db, cf = m.default_db_options(), m.default_cf_options()
+        db["allow_concurrent_memtable_write"] = "false"
+        with self.assertRaises(ValueError):
+            m.validate_options(db, cf)
+        self.assertTrue(m.validate_options(
+            m.default_db_options(), m.default_cf_options()).is_ok())
+
+
 if __name__ == "__main__":
     unittest.main()
