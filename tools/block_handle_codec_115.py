@@ -68,7 +68,7 @@ def get_varint64(data, pos=0, limit=None):
     A modelled slice outside ``data`` is also a failure, rather
     than a Python negative-index read or an IndexError.
     """
-    if not isinstance(data, (bytes, bytearray, memoryview)):
+    if type(data) not in (bytes, bytearray, memoryview):
         raise TypeError("data must be bytes-like")
     # Normalize first: a memoryview over multi-byte elements must
     # read as its underlying bytes, not as oversized elements.
@@ -107,7 +107,7 @@ def block_handle_decode(data):
     final slice position), status ("ok" or "corruption") and
     message (None on success, "bad block handle" on failure).
     """
-    if isinstance(data, (bytes, bytearray, memoryview)):
+    if type(data) in (bytes, bytearray, memoryview):
         data = bytes(data)
     first = get_varint64(data, 0, len(data))
     if first is None:
