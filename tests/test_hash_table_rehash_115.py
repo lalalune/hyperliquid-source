@@ -286,6 +286,69 @@ def test_cyclic_list_raises_before_detach():
     assert table.bucket_count == 4
 
 
+def test_table_record_read_exactly():
+    # The table record is plain memory (+0x00 array, +0x08 count,
+    # +0x10 head): duck records, flag/count spellings and an
+    # array whose length disagrees with the count are refused
+    # with the table and chain untouched.
+    def refused(table):
+        head = table.head if isinstance(table, Table) else None
+        count = table.bucket_count if isinstance(table, Table) else None
+        nxt = head.next if isinstance(head, Node) else None
+        try:
+            rehash(table, 8)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed table record not refused")
+        if isinstance(table, Table):
+            assert table.head is head
+            assert table.bucket_count == count
+            if isinstance(head, Node):
+                assert head.next is nxt
+
+    class DuckNode:
+        def __init__(self, hash_code, nxt=None):
+            self.hash_code = hash_code
+            self.next = nxt
+
+    class FrozenNode(Node):
+        @property
+        def next(self):
+            return self._n
+
+        @next.setter
+        def next(self, value):
+            raise AttributeError("read-only next")
+
+    table, nodes = table_of([5, 9])
+    refused({})
+    refused(None)
+    duck = DuckNode(3)
+    refused(Table([None] * 4, 4, duck))
+    frozen = object.__new__(FrozenNode)
+    frozen.hash_code = 7
+    frozen._n = None
+    ok = Node(11, frozen)
+    refused(Table([None] * 4, 4, ok))
+    assert ok.next is frozen
+    refused(Table([None] * 4, 4, HEAD))
+    refused(Table([None] * 4, 4, 5))
+    for embedded in (0.0, 1, "no", []):
+        refused(Table([None] * 4, 4, Node(5), embedded=embedded))
+    for count in (True, 2.0, "2", -1):
+        refused(Table([None] * 4, count, Node(5)))
+    for buckets in ((None,) * 4, "abcd", {0: None}):
+        refused(Table(buckets, 4, Node(5)))
+    refused(Table([None] * 3, 4, Node(5)))
+    # Controls: exact records rehash as before, both freed arms.
+    table, nodes = table_of([5, 9])
+    assert rehash(table, 8)["freed_old_array"] is True
+    assert chain(table.head) == [9, 5] or chain(table.head) == [5, 9]
+    table, nodes = table_of([5], embedded=True)
+    assert rehash(table, 8)["freed_old_array"] is False
+
+
 def test_packet_checks():
     here = os.path.dirname(__file__)
     packet = os.path.join(here, "..", "research", "work-items",

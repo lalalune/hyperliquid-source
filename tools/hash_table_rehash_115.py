@@ -100,6 +100,74 @@ def _allocate_buckets(count):
     return [None] * count
 
 
+def _validate_table(table):
+    """Refuse a table record the binary's layout cannot spell.
+
+    The table fields are plain memory: +0x00 the bucket-array
+    pointer, +0x08 the bucket count qword, +0x10 the list head,
+    and the embedded-slot state is the +0x00 pointer equalling
+    this+0x30. A duck-typed table or node, a flag spelling such
+    as 0.0 or "no" aliasing the embedded state, a bool/float/str
+    old count, or a bucket array whose length disagrees with
+    the count (the sized delete[] reads count*8 bytes) is not a
+    state the window can hold. Validating here, before the
+    allocation and the detach, also means a node whose ``next``
+    cannot be stored is refused before any splice rewires the
+    chain instead of faulting halfway through the rebuild.
+    The old slots' contents are never read by the window, so
+    only the array's shape is gated, not its entries.
+    Returns the validated (node, hash_qword) list in list order.
+    """
+    if type(table) is not Table:
+        raise ValueError("table must be an exact Table")
+    if type(table.embedded) is not bool:
+        raise ValueError(
+            "embedded flag %r is not a boolean state" % (table.embedded,))
+    if type(table.bucket_count) is not int:
+        raise ValueError(
+            "old bucket count %r is not an integer qword"
+            % (table.bucket_count,))
+    if type(table.buckets) is not list:
+        raise ValueError("bucket array must be an exact list")
+    if len(table.buckets) != table.bucket_count & MASK64:
+        raise ValueError("bucket array length disagrees with the count")
+    nodes = []
+    seen = set()
+    cur = table.head
+    while cur is not None:
+        if not isinstance(cur, Node):
+            raise ValueError("list node must be a Node")
+        if id(cur) in seen:
+            raise ValueError("node list does not terminate")
+        seen.add(id(cur))
+        # Read the hash code exactly once and snapshot it: the value
+        # validated here must be the value bucketed below.
+        hash_code = cur.hash_code
+        if type(hash_code) is not int:
+            # Exact int only: the hash is a plain qword (node+0x20),
+            # but an int subclass masks through its own __and__, so
+            # the bucketed value (hash & MASK64) % new_count is not
+            # the validated hash the snapshot above exists to pin.
+            raise ValueError(
+                "hash code %r is not an integer qword" % (hash_code,))
+        # Snapshot the link once and prove it storable before the
+        # detach: the splice below stores through ``next``, so a
+        # node whose link cannot be stored (or whose store
+        # transforms the value) would otherwise fault or rewire
+        # wrongly halfway through the rebuild. Writing the
+        # snapshotted link back is idempotent for a plain node.
+        link = cur.next
+        try:
+            cur.next = link
+        except Exception:
+            raise ValueError("node link is not storable")
+        if cur.next is not link:
+            raise ValueError("node link store does not hold its value")
+        nodes.append((cur, hash_code & MASK64))
+        cur = link
+    return nodes
+
+
 def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     """Rebuild the table, restoring the caller's snapshot on allocation failure.
 
@@ -115,6 +183,12 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         raise ValueError(
             "bucket count %r is not an integer qword" % (new_count,))
     new_count &= MASK64
+    # Validate the table record and collect the old list before
+    # allocating or detaching anything: a malformed record is
+    # refused with the table and chain untouched, and the
+    # allocation-failure restore below only ever writes the
+    # snapshot into a validated table.
+    nodes = _validate_table(table)
     if new_count == 1:
         new_buckets = [None]
         embedded_new = True
@@ -128,38 +202,9 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
             raise
         embedded_new = False
 
-    # Collect and validate the old list before detaching it: a
-    # non-integer hash code is otherwise discovered mid-loop, after
-    # earlier nodes have been spliced and their next fields rewired
-    # (losing the rest of the chain), and a cyclic list never
-    # terminates the collection walk. Both are model-side guards,
-    # like the distinct-key walk's cycle check; the binary faults or
-    # loops on such state. Valid lists detach and reinsert exactly
-    # as before, including the count-0 div fault after the detach.
-    nodes = []
-    seen = set()
-    cur = table.head
-    while cur is not None:
-        if id(cur) in seen:
-            raise ValueError("node list does not terminate")
-        seen.add(id(cur))
-        # Read the hash code exactly once and snapshot it: the value
-        # validated here must be the value bucketed below. A node
-        # whose hash_code attribute changes between reads (e.g. a
-        # property) would otherwise be bucketed by an unvalidated
-        # second value -- or crash mid-loop, after the detach and
-        # earlier splices have already rewired the chain this
-        # pre-validation exists to protect.
-        hash_code = cur.hash_code
-        if type(hash_code) is not int:
-            # Exact int only: the hash is a plain qword (node+0x20),
-            # but an int subclass masks through its own __and__, so
-            # the bucketed value (hash & MASK64) % new_count is not
-            # the validated hash the snapshot above exists to pin.
-            raise ValueError(
-                "hash code %r is not an integer qword" % (hash_code,))
-        nodes.append((cur, hash_code & MASK64))
-        cur = cur.next
+    # The list was collected and validated above, before the
+    # detach: valid lists detach and reinsert exactly as before,
+    # including the count-0 div fault after the detach.
 
     # Detach the old list (this+0x10 = 0) and walk it in order.
     table.head = None
