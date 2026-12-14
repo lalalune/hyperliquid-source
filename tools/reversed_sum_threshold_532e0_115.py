@@ -77,13 +77,25 @@ class Holder:
     """
 
     def __init__(self, range_pair, flag=0):
+        if range_pair is not None and type(range_pair) not in (list, tuple):
+            raise ValueError("range_pair must be an exact list or tuple")
         self.range_pair = None if range_pair is None else list(range_pair)
         self.flag = _exact_int(flag, "flag") & 0xFF
 
 
+def _exact_elements(elements, name="elements"):
+    if type(elements) not in (list, tuple):
+        raise ValueError("%s must be an exact list or tuple" % name)
+    elements = list(elements)
+    for element in elements:
+        if type(element) is not tuple or len(element) != 2:
+            raise ValueError("each element must be an exact pair tuple")
+    return elements
+
+
 def reverse_in_place(elements):
     """Swap 16-byte elements front-to-back until cursors cross."""
-    elements = list(elements)
+    elements = _exact_elements(elements)
     lo, hi = 0, len(elements) - 1
     while lo < hi:
         elements[lo], elements[hi] = elements[hi], elements[lo]
@@ -101,7 +113,7 @@ def sum_second_fields(elements):
     contributes 2**64 - 1.
     """
     total = 0
-    for _first, second in elements:
+    for _first, second in _exact_elements(elements):
         # The first qword is never read, so it stays unvalidated;
         # the second is the summed qword and must be exact.
         second = _exact_int(second, "second field")
@@ -126,11 +138,15 @@ def check(holder, global_pair=()):
     not on a holder-owned list) and flag_after is the holder's flag
     byte afterwards (untouched on the null-pair path).
     """
-    flag = holder.flag & 0xFF
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
+    flag = _exact_int(holder.flag, "flag") & 0xFF
     if holder.range_pair is None:
-        # Globals path: the flag byte is never read or written.
-        return None, flag, evaluate_range(list(global_pair))
-    elements = list(holder.range_pair)
+        return None, flag, evaluate_range(
+            _exact_elements(global_pair, "global_pair"))
+    if type(holder.range_pair) is not list:
+        raise ValueError("range_pair must be an exact list")
+    elements = _exact_elements(holder.range_pair)
     flag_after = flag
     if flag:
         elements = reverse_in_place(elements)
