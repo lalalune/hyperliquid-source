@@ -263,6 +263,47 @@ def test_int_subclass_flag_and_refcount_rejected():
         raise AssertionError("expected ValueError at decrement read")
 
 
+def test_bool_and_subclass_aggregate_and_drain_results_rejected():
+    class EvilAnd(int):
+        def __new__(cls, value):
+            return super().__new__(cls, value)
+
+        def __and__(self, mask):
+            return 0
+
+    # The aggregate value stored at outer + 0x20 is a qword: True
+    # must not alias 1 and a subclass __and__ must not corrupt the
+    # native-width mask (5 read as 0). Non-integers pass through.
+    for value in (True, False, EvilAnd(5)):
+        outer = make_outer(flag=0, refcount=1, items=[])
+        try:
+            refresh(outer, lambda inner, v=value: v)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for aggregate %r" % (value,))
+        assert outer["agg"] is None
+    outer = make_outer(flag=0, refcount=1, items=[])
+    refresh(outer, lambda inner: (1 << 64) + 5)
+    assert outer["agg"] == 5
+    refresh(outer, lambda inner: "opaque")
+    assert outer["agg"] == "opaque"
+    # The drain result in EAX is a dword, read the same way.
+    for popped in (True, False, EvilAnd(7)):
+        outer = make_outer(flag=0, refcount=1, items=[])
+        try:
+            drive(outer, "coll", "pred", lambda o: None,
+                  lambda inner, coll, arg, v=popped: v, lambda o: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for drain %r" % (popped,))
+    outer = make_outer(flag=0, refcount=1, items=[])
+    assert drive(outer, "coll", "pred", lambda o: None,
+                 lambda inner, coll, arg: (1 << 32) + 10,
+                 lambda o: None) == 10
+
+
 def test_packet_records_are_semantic_only():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
