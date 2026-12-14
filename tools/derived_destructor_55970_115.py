@@ -144,6 +144,8 @@ def _validate(obj):
         raise ValueError("destroy takes an Obj")
     if type(obj.frees) is not list:
         raise ValueError("frees must be an exact list")
+    if obj.ptr38 is not None and obj.ptr38 is obj.ptr28:
+        raise ValueError("ref shared between ptr38 and ptr28")
     for ref in (obj.ptr38, obj.ptr28):
         if ref is not None:
             _check_ref(ref)
