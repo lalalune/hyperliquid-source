@@ -220,7 +220,7 @@ Read-only info requests and position responses.
 JSON-RPC routing, EVM reads and transaction forwarding.
 
 - Target: node115.
-- Implementation paths: `src/evm-rpc`, `src/node115-block-number-text`, `src/node115-fee-history-reward`, `src/node115-raw-hex-decoder`, `src/node115-raw-response-translation`, `src/node115-rpc-store-fifo`, `src/node115-storage-key-builder`.
+- Implementation paths: `src/evm-rpc`, `src/node115-block-number-text`, `src/node115-fee-history-reward`, `src/node115-raw-hex-decoder`, `src/node115-raw-response-translation`, `src/node115-rpc-store-fifo`, `src/node115-storage-key-builder`, `src/node115-evm-rpc-field-identifier-expecting`.
 - Observed diagnostic paths: 6.
 - First task: Map method dispatch and wire errors against the captured release.
 

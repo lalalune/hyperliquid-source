@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 128,360 | 289 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 2,308 | 12 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 2,358 | 14 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,670 | 51 |
 
 Accepted full-scope gates: **69/92**.
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,797,548/83,719,936 bytes (35.59194%). Raw-equal positions: 29,255,007/83,719,936 (34.94390%). Whole ELF reproduced: no.
+Compared .text: 29,797,598/83,719,936 bytes (35.59200%). Raw-equal positions: 29,255,049/83,719,936 (34.94395%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,838 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,840 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -76973,5 +76973,7 @@ Of 135,313 node #115 unwind-index entries, 76,838 start at the address of a comp
 | [evm HyperEVM scaled standard-precompile selector (0x46a0eb0)](../research/work-items/RE-011-node115-evm-scaled-precompile-selector-identity/records.json) | `0x46a0eb0..0x46a0fa1` | first-party clean-room rebuild | 213/241 (88.38%) |
 | [SpotClearinghouse hold-plus-wei within total guard (0x3bf4fa0)](../research/work-items/RE-007-node115-risk-spot-balance-guards/records.json) | `0x3bf4fa0..0x3bf511a` | first-party clean-room rebuild | 344/378 (91.01%) |
 | [SpotClearinghouse available-wei (total minus hold) covering guard (0x3bf4950)](../research/work-items/RE-007-node115-risk-spot-balance-guards/records.json) | `0x3bf4950..0x3bf4af8` | first-party clean-room rebuild | 383/424 (90.33%) |
+| [evm-rpc serde field-identifier Visitor::expecting (0x174c730)](../research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/records.json) | `0x174c730..0x174c749` | first-party clean-room rebuild | 21/25 (84.00%) |
+| [evm-rpc serde field-identifier Visitor::expecting (0x17577e0)](../research/work-items/RE-011-node115-evm-rpc-field-identifier-expecting-identity/records.json) | `0x17577e0..0x17577f9` | first-party clean-room rebuild | 21/25 (84.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
