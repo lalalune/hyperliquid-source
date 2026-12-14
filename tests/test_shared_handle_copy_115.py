@@ -175,6 +175,43 @@ def main():
     check(copy_active_handle(holder, Sub(1))[2] is None,
           "subclass global byte unread for a null control")
 
+    class SwallowCtrl(ControlBlock):
+        @property
+        def count(self):
+            return self._count
+
+        @count.setter
+        def count(self, value):
+            pass
+
+    class FakeSelector(Selector):
+        @property
+        def flag(self):
+            return 1
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+    ctrl = SwallowCtrl(3)
+    ctrl._count = 3
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(
+                      Holder(("ptr", ctrl), None, ("b", None))),
+                  "ControlBlock subclass refused")
+    check(ctrl.count == 3, "subclass control count untouched")
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(
+                      Holder(["ptr", ControlBlock(1)], None, ("b", None))),
+                  "list slot refused")
+    expect_raises(TypeError,
+                  lambda: copy_active_handle(
+                      Holder(("a", None), FakeSelector(0), ("b", None))),
+                  "Selector subclass refused")
+    holder = Holder(("a", None), None, ["b", None])
+    check(copy_active_handle(holder)[0] == "a",
+          "unselected slot unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
