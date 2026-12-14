@@ -195,6 +195,29 @@ def test_exact_ints_reject_subclass_spellings():
     assert refresh((1 << 64) + 7, True)["cached_total"] == 7
 
 
+def test_exact_lists_payload_and_refresh_flag():
+    assert aggregate([Payload(1, 2, 3)], []) == 6
+    assert refresh(5, False) == {"cached_total": 5,
+                                  "list2_nonempty": False}
+    bad_calls = [
+        lambda: refresh(5, "false"),
+        lambda: refresh(5, 1),
+        lambda: aggregate({Payload(1, 2, 3): 1}, []),
+        lambda: aggregate([], (Payload(1, 1, 1),), Payload(1, 1, 1)),
+        lambda: aggregate([], (x for x in []), Payload(1, 1, 1)),
+        lambda: aggregate([{"slot_a50": 1, "slot_a58": 2,
+                            "direct": 3}], []),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact list/payload/flag accepted")
+    assert aggregate([], [], "ignored") == 0
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
