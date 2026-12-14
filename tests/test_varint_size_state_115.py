@@ -26,6 +26,22 @@ class SizeStateTests(unittest.TestCase):
             self.assertEqual(subject.evaluate(self.image, which, 0, maximum)[0], f'P\t{maximum}')
             self.assertEqual(subject.evaluate(self.image, which, 251, maximum-3)[0], f'O\t{maximum}')
 
+    def test_exact_domain_refuses_bool_float_and_negative_site(self):
+        # A bool/float must not alias a site index or a native field, and
+        # a negative index must not wrap to the last ABI site. The domain
+        # check runs before the image is touched, so None is safe here.
+        for args in [(-1, 0, 0), (True, 0, 0), (1.0, 0, 0), (5, 0, 0),
+                     (0, True, 0), (0, 1.0, 0), (0, 0, True), (0, 0, 1.0)]:
+            with self.subTest(args=args):
+                with self.assertRaisesRegex(ValueError, 'domain'):
+                    subject.evaluate(None, *args)
+        with self.assertRaisesRegex(ValueError, 'domain'):
+            subject.evaluate(None, 0, 0, 0, True)
+        for args in [(True, 0), (1.0, 0), (0, True), (0, 1.0), (-1, 0), (0, -1)]:
+            with self.subTest(model=args):
+                with self.assertRaisesRegex(ValueError, 'domain'):
+                    subject.model(*args)
+
     def test_payload_width_and_qualified_modes(self):
         for which in (0, 3, 4):
             self.assertEqual(subject.evaluate(self.image, which, 1 << 32, 0)[0], 'O\t9')
