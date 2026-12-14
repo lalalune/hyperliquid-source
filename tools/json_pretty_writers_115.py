@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+from pathlib import Path
 import random
 import struct
 import sys
@@ -50,13 +51,381 @@ CANON_ESCAPE = bytes([{8: 0x62, 9: 0x74, 10: 0x6e, 12: 0x66, 13: 0x72, 0x22: 0x2
     i, 0x75 if i < 0x20 else 0) for i in range(256)])
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_value(value, label):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_value(key, label)
+            _exact_value(item, label)
+    elif type(value) in (list, tuple, set, frozenset):
+        for item in value:
+            _exact_value(item, label)
+    elif type(value) not in (str, bytes, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_data_mutable(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("data must be exact bytes or bytearray")
+    return data
+
+
+def _exact_sections(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        if set(sec) != {"type", "flags", "address", "offset", "size", "name"}:
+            raise ValueError("section keys must be exact")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[field], "section " + field)
+        _exact_str(sec["name"], "section name")
+    return secs
+
+
+def _exact_rows(rows, label="rows"):
+    _exact_dict(rows, label)
+    for va, row in rows.items():
+        _exact_int(va, label + " address")
+        _exact_tuple(row, label + " entry", 2)
+        if type(row[0]) is not str or not row[0] or len(row[0]) % 2:
+            raise ValueError("%s bytes must be exact hex text" % label)
+        bytes.fromhex(row[0])
+        _exact_str(row[1], label + " text")
+    return rows
+
+
+def _exact_range(entry, label):
+    _exact_tuple(entry, label, 2)
+    _exact_int(entry[0], label + " start")
+    _exact_int(entry[1], label + " end")
+    if entry[1] <= entry[0]:
+        raise ValueError("%s end must exceed start" % label)
+    return entry
+
+
+def _exact_tables():
+    _exact_str(DIGEST, "digest")
+    for label, value in (("escape fn", F_ESC), ("seq fn", F_SEQ), ("key fn", F_KEY),
+                         ("end fn", F_END), ("begin fn", F_BEGIN), ("grow fn", F_GROW),
+                         ("close fn", F_CLOSE), ("value fn", F_VALUE),
+                         ("esc slot", SLOT_ESC), ("hex slot", SLOT_HEX),
+                         ("copy slot", SLOT_COPY), ("panic slot a", SLOT_PANIC_A),
+                         ("panic slot b", SLOT_PANIC_B), ("panic slot c", SLOT_PANIC_C),
+                         ("copy symbol index", COPY_SYMBOL_INDEX),
+                         ("copy sentinel", COPY_SENTINEL), ("decimal lut", DEC_LUT),
+                         ("key text", KEY_TEXT), ("key len", KEY_LEN),
+                         ("writer", WRITER), ("buf", BUF), ("keymem", KEYMEM),
+                         ("indmem", INDMEM), ("ser", SER), ("state", STATE),
+                         ("elem", ELEM), ("holder", HOLDER),
+                         ("stack top", STACK_TOP), ("u64", U64),
+                         ("sample rows", SAMPLE_ROWS), ("panel", PANEL)):
+        _exact_int(value, label)
+    if U64 != (1 << 64) - 1:
+        raise ValueError("u64 must be exact")
+    _exact_tuple(FUNCTIONS, "functions")
+    for entry in FUNCTIONS:
+        _exact_tuple(entry, "function", 2)
+        _exact_str(entry[0], "function name")
+        _exact_int(entry[1], "function address")
+    _exact_tuple(GROUPS, "groups")
+    for group in GROUPS:
+        _exact_str(group, "group")
+    _exact_dict(PER_GROUP, "per group")
+    if set(PER_GROUP) != set(GROUPS):
+        raise ValueError("per group must name the groups")
+    for group, count in PER_GROUP.items():
+        _exact_str(group, "group")
+        _exact_int(count, "group count", 10000000)
+    _exact_bytes(CANON_ESCAPE, "canon escape")
+    if len(CANON_ESCAPE) != 256:
+        raise ValueError("canon escape must be 256 bytes")
+    _exact_list(SPECIAL, "special")
+    for value in SPECIAL:
+        _exact_int(value, "special byte", 255)
+    _exact_list(INDENTS, "indents")
+    for indent in INDENTS:
+        _exact_bytes(indent, "indent")
+    _exact_list(CAPS, "caps")
+    for cap in CAPS:
+        _exact_int(cap, "cap", 10000000)
+    _exact_tuple(ANCHORS, "anchors")
+    for entry in ANCHORS:
+        _exact_tuple(entry, "anchor", 2)
+        _exact_str(entry[0], "anchor group")
+        _exact_tuple(entry[1], "anchor case")
+        _exact_value(entry[1], "anchor case")
+    _exact_path(BINARY, "binary")
+    _exact_path(HERE, "here")
+
+
+def _exact_variant(var):
+    if type(var) is not Variant:
+        raise ValueError("variant must be an exact Variant")
+    _exact_dict(var.kw, "variant knobs")
+    for key, value in var.kw.items():
+        _exact_str(key, "variant knob")
+        if key in ("skip_escape", "pad"):
+            _exact_bool(value, "variant knob")
+        elif key == "indent_extra":
+            _exact_int(value, "variant knob", 100, -100)
+        elif key in ("zeros", "first", "next", "open_quote", "close_quote",
+                     "brace", "open", "close", "colon", "newline"):
+            _exact_bytes(value, "variant knob")
+        else:
+            raise ValueError("variant knob must be known")
+    return var
+
+
+def _exact_tab(tab):
+    _exact_dict(tab, "tables")
+    if set(tab) != {"esc", "hex", "lut", "key"}:
+        raise ValueError("table keys must be exact")
+    _exact_bytes(tab["esc"], "escape table")
+    _exact_bytes(tab["hex"], "hex table")
+    _exact_bytes(tab["lut"], "decimal lut")
+    _exact_bytes(tab["key"], "key text")
+    if len(tab["esc"]) != 256 or len(tab["hex"]) != 16 or len(tab["lut"]) != 200:
+        raise ValueError("table lengths must be exact")
+    return tab
+
+
+def _exact_group(group):
+    _exact_str(group, "group")
+    if group not in GROUPS:
+        raise ValueError("group must be known")
+    return group
+
+
+def _exact_case(group, case):
+    _exact_group(group)
+    lengths = {"escape": 3, "array": 5, "key": 7, "end": 4, "close": 5, "begin": 5}
+    _exact_tuple(case, "case", lengths[group])
+    _exact_bytes(case[0], "case prefix")
+    _exact_int(case[-1], "case capacity", 10000000)
+    if group == "escape":
+        _exact_bytes(case[1], "case data")
+    elif group == "array":
+        _exact_bytes(case[1], "case indent")
+        _exact_int(case[2], "case depth")
+        _exact_bytes(case[3], "case data")
+    elif group == "key":
+        _exact_int(case[1], "case error", 255)
+        _exact_int(case[2], "case state", 255)
+        _exact_bytes(case[3], "case indent")
+        _exact_int(case[4], "case depth")
+        _exact_bytes(case[5], "case key")
+    elif group == "end":
+        _exact_int(case[1], "case error", 255)
+        _exact_int(case[2], "case state", 255)
+    elif group == "close":
+        _exact_bytes(case[1], "case indent")
+        _exact_int(case[2], "case depth")
+        _exact_int(case[3], "case has value", 255)
+    else:
+        _exact_bytes(case[1], "case indent")
+        _exact_int(case[2], "case depth")
+        _exact_bool(case[3], "case value fails")
+    return case
+
+
+
 class Variant:
     """Knobs that let the negative controls build deliberately wrong reference models."""
 
     def __init__(self, **kw):
+        _exact_dict(kw, "variant knobs")
+        for _k in kw:
+            _exact_str(_k, "variant knob")
         self.kw = kw
 
     def get(self, name, default):
+        _exact_str(name, "variant knob")
+        _exact_value(default, "variant default")
+        _exact_variant(self)
         return self.kw.get(name, default)
 
 
@@ -64,6 +433,12 @@ NORMAL = Variant()
 
 
 def ref_escape(data, esc, hexes, var=NORMAL):
+    _exact_bytes(data, "data")
+    _exact_bytes(esc, "escape table")
+    _exact_bytes(hexes, "hex table")
+    if len(esc) != 256 or len(hexes) != 16:
+        raise ValueError("table lengths must be exact")
+    _exact_variant(var)
     out = bytearray()
     for b in data:
         e = esc[b]
@@ -79,10 +454,21 @@ def ref_escape(data, esc, hexes, var=NORMAL):
 
 
 def ref_indent(indent, count, var):
+    _exact_bytes(indent, "indent")
+    _exact_int(count, "count")
+    _exact_variant(var)
     return indent * (count + var.get("indent_extra", 0)) if count + var.get("indent_extra", 0) > 0 else b""
 
 
 def ref_key(err, state, indent, depth, key, esc, hexes, var=NORMAL):
+    _exact_int(err, "error", 255)
+    _exact_int(state, "state", 255)
+    _exact_bytes(indent, "indent")
+    _exact_int(depth, "depth")
+    _exact_bytes(key, "key")
+    _exact_bytes(esc, "escape table")
+    _exact_bytes(hexes, "hex table")
+    _exact_variant(var)
     if err == 1:
         return None
     first, nxt = var.get("first", b"\n"), var.get("next", b",\n")
@@ -92,12 +478,20 @@ def ref_key(err, state, indent, depth, key, esc, hexes, var=NORMAL):
 
 
 def ref_end(err, state, var=NORMAL):
+    _exact_int(err, "error", 255)
+    _exact_int(state, "state", 255)
+    _exact_variant(var)
     if err == 1:
         return None
     return b"" if state == 0 else var.get("brace", b"}")
 
 
 def ref_digits(n, lut, var):
+    _exact_int(n, "number", 255)
+    _exact_bytes(lut, "decimal lut")
+    if len(lut) != 200:
+        raise ValueError("decimal lut must be 200 bytes")
+    _exact_variant(var)
     text = b""
     if n >= 100:
         text = bytes([0x30 | n // 100]) + lut[2 * (n % 100):2 * (n % 100) + 2]
@@ -112,6 +506,13 @@ def ref_digits(n, lut, var):
 
 def ref_array(indent, cur, data, lut, var=NORMAL):
     """Returns (output, new_current_indent, has_value) or None when the depth counter overflows."""
+    _exact_bytes(indent, "indent")
+    _exact_int(cur, "depth")
+    _exact_bytes(data, "data")
+    _exact_bytes(lut, "decimal lut")
+    if len(lut) != 200:
+        raise ValueError("decimal lut must be 200 bytes")
+    _exact_variant(var)
     if cur == U64:
         return None
     out = bytearray(var.get("open", b"["))
@@ -127,6 +528,10 @@ def ref_array(indent, cur, data, lut, var=NORMAL):
 
 def ref_close(indent, cur, has, var=NORMAL):
     """Returns (output, new_current_indent) or None when the depth counter is already zero."""
+    _exact_bytes(indent, "indent")
+    _exact_int(cur, "depth")
+    _exact_int(has, "has value", 255)
+    _exact_variant(var)
     if cur == 0:
         return None
     cur -= 1
@@ -138,6 +543,13 @@ def ref_close(indent, cur, has, var=NORMAL):
 
 def ref_begin(indent, depth, value_fails, key, esc, hexes, var=NORMAL):
     """Returns (output, depth_after, has_value_after) or None on overflow of the depth counter."""
+    _exact_bytes(indent, "indent")
+    _exact_int(depth, "depth")
+    _exact_bool(value_fails, "value fails")
+    _exact_bytes(key, "key")
+    _exact_bytes(esc, "escape table")
+    _exact_bytes(hexes, "hex table")
+    _exact_variant(var)
     if depth == U64:
         return None
     depth += 1
@@ -231,6 +643,7 @@ class Emu(Machine):
 
 
 def new_image():
+    _exact_tables()
     data = bytearray(BINARY.read_bytes())
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ToolError("binary digest differs from node #115")
@@ -241,16 +654,25 @@ def new_image():
 
 
 def read_va(img, va, n):
+    _exact_int(va, "address")
+    _exact_int(n, "size", 10000000)
+    _exact_tables()
     off = img.file_offset(va)
     return bytes(img.data[off:off + n])
 
 
 def put_bytes(m, at, data):
+    _exact_int(at, "address")
+    _exact_bytes(data, "data")
+    _exact_tables()
     for i, b in enumerate(data):
         m.store(at + i, 1, b)
 
 
 def put_writer(m, prefix, cap):
+    _exact_bytes(prefix, "prefix")
+    _exact_int(cap, "capacity", 10000000)
+    _exact_tables()
     m.store(WRITER, 8, cap)
     m.store(WRITER + 8, 8, BUF)
     m.store(WRITER + 16, 8, len(prefix))
@@ -258,6 +680,7 @@ def put_writer(m, prefix, cap):
 
 
 def take_writer(m):
+    _exact_tables()
     cap, ptr, length = (m.load(WRITER + 8 * i, 8) for i in range(3))
     out = bytes(m.mem.get(ptr + i, 0xee) for i in range(length))
     top = max([a - BUF for a in m.mem if BUF <= a < BUF + 0x100000] or [-1])
@@ -265,6 +688,12 @@ def take_writer(m):
 
 
 def execute(m, start, regs):
+    _exact_int(start, "start")
+    _exact_dict(regs, "registers")
+    for _reg, _value in regs.items():
+        _exact_int(_reg, "register", 255)
+        _exact_int(_value, "register value")
+    _exact_tables()
     for reg, value in regs.items():
         m.set_reg(reg, value)
     try:
@@ -275,6 +704,9 @@ def execute(m, start, regs):
 
 
 def check_writer(m, how, length_before):
+    _exact_str(how, "how")
+    _exact_int(length_before, "length before", 10000000)
+    _exact_tables()
     out, cap, length, top = take_writer(m)
     if how != "ret":
         return out
@@ -288,6 +720,9 @@ def check_writer(m, how, length_before):
 # ---------------------------------------------------------------- case drivers
 
 def run_escape(img, tab, case):
+    _exact_tab(tab)
+    _exact_case("escape", case)
+    _exact_tables()
     prefix, data, cap = case
     m = Emu(img, {})
     put_writer(m, prefix, cap)
@@ -297,11 +732,18 @@ def run_escape(img, tab, case):
 
 
 def expect_escape(tab, case, var=NORMAL):
+    _exact_tab(tab)
+    _exact_case("escape", case)
+    _exact_variant(var)
+    _exact_tables()
     prefix, data, cap = case
     return "ret", prefix + ref_escape(data, tab["esc"], tab["hex"], var)
 
 
 def run_array(img, tab, case):
+    _exact_tab(tab)
+    _exact_case("array", case)
+    _exact_tables()
     prefix, indent, cur, data, cap = case
     m = Emu(img, {})
     put_writer(m, prefix, cap)
@@ -316,6 +758,10 @@ def run_array(img, tab, case):
 
 
 def expect_array(tab, case, var=NORMAL):
+    _exact_tab(tab)
+    _exact_case("array", case)
+    _exact_variant(var)
+    _exact_tables()
     prefix, indent, cur, data, cap = case
     ref = ref_array(indent, cur, data, tab["lut"], var)
     if ref is None:
@@ -324,6 +770,9 @@ def expect_array(tab, case, var=NORMAL):
 
 
 def run_key(img, tab, case):
+    _exact_tab(tab)
+    _exact_case("key", case)
+    _exact_tables()
     prefix, err, state, indent, depth, key, cap = case
     m = Emu(img, {})
     put_writer(m, prefix, cap)
@@ -339,6 +788,10 @@ def run_key(img, tab, case):
 
 
 def expect_key(tab, case, var=NORMAL):
+    _exact_tab(tab)
+    _exact_case("key", case)
+    _exact_variant(var)
+    _exact_tables()
     prefix, err, state, indent, depth, key, cap = case
     ref = ref_key(err, state, indent, depth, key, tab["esc"], tab["hex"], var)
     if ref is None:
@@ -347,6 +800,9 @@ def expect_key(tab, case, var=NORMAL):
 
 
 def run_end(img, tab, case):
+    _exact_tab(tab)
+    _exact_case("end", case)
+    _exact_tables()
     prefix, err, state, cap = case
     m = Emu(img, {})
     put_writer(m, prefix, cap)
@@ -359,6 +815,10 @@ def run_end(img, tab, case):
 
 
 def expect_end(tab, case, var=NORMAL):
+    _exact_tab(tab)
+    _exact_case("end", case)
+    _exact_variant(var)
+    _exact_tables()
     prefix, err, state, cap = case
     ref = ref_end(err, state, var)
     if ref is None:
@@ -367,6 +827,9 @@ def expect_end(tab, case, var=NORMAL):
 
 
 def run_close(img, tab, case):
+    _exact_tab(tab)
+    _exact_case("close", case)
+    _exact_tables()
     prefix, indent, cur, has, cap = case
     m = Emu(img, {})
     put_writer(m, prefix, cap)
@@ -378,6 +841,10 @@ def run_close(img, tab, case):
 
 
 def expect_close(tab, case, var=NORMAL):
+    _exact_tab(tab)
+    _exact_case("close", case)
+    _exact_variant(var)
+    _exact_tables()
     prefix, indent, cur, has, cap = case
     ref = ref_close(indent, cur, has, var)
     if ref is None:
@@ -386,6 +853,9 @@ def expect_close(tab, case, var=NORMAL):
 
 
 def run_begin(img, tab, case):
+    _exact_tab(tab)
+    _exact_case("begin", case)
+    _exact_tables()
     prefix, indent, depth, fails, cap = case
     m = Emu(img, {"value_result": 0x1234 if fails else 0})
     put_writer(m, prefix, cap)
@@ -401,6 +871,11 @@ def run_begin(img, tab, case):
 
 
 def expect_begin(tab, case, key, var=NORMAL):
+    _exact_tab(tab)
+    _exact_case("begin", case)
+    _exact_bytes(key, "key")
+    _exact_variant(var)
+    _exact_tables()
     prefix, indent, depth, fails, cap = case
     ref = ref_begin(indent, depth, fails, key, tab["esc"], tab["hex"], var)
     if ref is None:
@@ -410,6 +885,10 @@ def expect_begin(tab, case, key, var=NORMAL):
 
 def observe(group, img, tab, case):
     """Run one case; returns the comparable observation without the growth count."""
+    _exact_group(group)
+    _exact_tab(tab)
+    _exact_case(group, case)
+    _exact_tables()
     runner = {"escape": run_escape, "array": run_array, "key": run_key, "end": run_end, "close": run_close,
               "begin": run_begin}[group]
     got = runner(img, tab, case)
@@ -417,6 +896,11 @@ def observe(group, img, tab, case):
 
 
 def expected(group, tab, case, var=NORMAL):
+    _exact_group(group)
+    _exact_tab(tab)
+    _exact_case(group, case)
+    _exact_variant(var)
+    _exact_tables()
     if group == "escape":
         return expect_escape(tab, case, var)
     if group == "array":
@@ -432,6 +916,10 @@ def expected(group, tab, case, var=NORMAL):
 
 def comparable(group, got):
     """Normalise an observation so a panic compares only by outcome."""
+    _exact_group(group)
+    _exact_tuple(got, "observation")
+    _exact_value(got, "observation")
+    _exact_tables()
     if got[0] == "panic":
         return ("panic",)
     return got
@@ -445,12 +933,17 @@ CAPS = [0, 1, 2, 3, 5, 6, 8, 13, 64, 4096]
 
 
 def rand_bytes(rng, top):
+    _exact_int(top, "top", 10000000)
+    _exact_tables()
     n = rng.choice([0, 0, 1, 2, 3, 5, 8, 13, 21, 40])
     pool = rng.choice([SPECIAL, list(range(32)), list(range(256)), list(range(32, 127))])
     return bytes(rng.choice(pool) for _ in range(min(n, top)))
 
 
 def gen_cases(group, count):
+    _exact_group(group)
+    _exact_int(count, "count", 10000000)
+    _exact_tables()
     rng = random.Random(f"json-pretty-115-{group}")
     for i in range(count):
         prefix = bytes(rng.choice(b"abc{") for _ in range(rng.choice([0, 0, 1, 4])))
@@ -476,16 +969,22 @@ def gen_cases(group, count):
 
 
 def case_text(case):
+    _exact_tuple(case, "case")
+    _exact_value(case, "case")
+    _exact_tables()
     return ",".join(x.hex() if isinstance(x, bytes) else str(x) for x in case)
 
 
 def obs_text(obs):
+    _exact_value(obs, "observation")
+    _exact_tables()
     return json.dumps(obs, default=lambda v: v.hex() if isinstance(v, bytes) else str(v), sort_keys=True)
 
 
 # ---------------------------------------------------------------- derived tables
 
 def derive_tables(img):
+    _exact_tables()
     esc = read_va(img, img.slots[SLOT_ESC], 256)
     hexes = read_va(img, img.slots[SLOT_HEX], 16)
     lut = read_va(img, DEC_LUT, 200)
@@ -494,6 +993,8 @@ def derive_tables(img):
 
 
 def table_rows(img, tab):
+    _exact_tab(tab)
+    _exact_tables()
     rows = [("escape_table", i, f"{tab['esc'][i]:#04x}", f"{CANON_ESCAPE[i]:#04x}", str(tab["esc"][i] == CANON_ESCAPE[i]))
             for i in range(256)]
     rows += [("hex_digit", i, f"{tab['hex'][i]:#04x}", f"{b'0123456789abcdef'[i]:#04x}",
@@ -509,6 +1010,7 @@ def table_rows(img, tab):
 
 def copy_symbol_name(img):
     """Name of dynamic symbol 7, read from .dynsym/.dynstr, and the relocation that binds the copy slot."""
+    _exact_tables()
     rela_off, rela_size = img.sections[".rela.dyn"][1:]
     found = False
     for addr, info, _ in struct.iter_unpack("<QQq", bytes(img.data[rela_off:rela_off + rela_size])):
@@ -523,6 +1025,7 @@ def copy_symbol_name(img):
 
 
 def function_rows(img):
+    _exact_tables()
     rows = []
     for name, start in FUNCTIONS:
         lo, hi = img.fde_of(start)
@@ -538,6 +1041,14 @@ def function_rows(img):
 
 def patch_detect(img, tab, group, va, delta, panel):
     """Flip one byte (xor delta) of the original code, rerun a panel and report whether it differs."""
+    _exact_group(group)
+    _exact_tab(tab)
+    _exact_int(va, "address")
+    _exact_int(delta, "delta", 255)
+    _exact_list(panel, "panel")
+    for _case in panel:
+        _exact_case(group, _case)
+    _exact_tables()
     off = img.file_offset(va)
     old = img.data[off]
     img.data[off] = old ^ delta
@@ -557,6 +1068,11 @@ def patch_detect(img, tab, group, va, delta, panel):
 
 
 def variant_detect(group, tab, var, observed):
+    _exact_group(group)
+    _exact_tab(tab)
+    _exact_variant(var)
+    _exact_list(observed, "observed")
+    _exact_tables()
     for case, got in observed:
         if comparable(group, got) != comparable(group, expected(group, tab, case, var)):
             return True
@@ -565,6 +1081,7 @@ def variant_detect(group, tab, var, observed):
 
 def make_controls():
     """(name, group, kind, argument) rows; every one must be detected."""
+    _exact_tables()
     patches = [
         ("key opening quote 0x22 -> 0x23", "key", 0x26078e9 + 3, 1),
         ("key closing quote 0x22 -> 0x23", "key", 0x260790c + 3, 1),
@@ -655,6 +1172,14 @@ def run_control(img, tab, row, panels, observed):
 
 def table_detect(img, tab, group, va, value, panel):
     """Overwrite a table byte in the image (the model keeps the true table) and rerun a panel."""
+    _exact_group(group)
+    _exact_tab(tab)
+    _exact_int(va, "address")
+    _exact_int(value, "value", 255)
+    _exact_list(panel, "panel")
+    for _case in panel:
+        _exact_case(group, _case)
+    _exact_tables()
     off = img.file_offset(va)
     old = img.data[off]
     img.data[off] = value
@@ -682,6 +1207,8 @@ ANCHORS = (
 )
 
 def build(out_dir):
+    _exact_path_or_text(out_dir, "out dir")
+    _exact_tables()
     img = new_image()
     tab = derive_tables(img)
     for name, start in FUNCTIONS:
@@ -731,6 +1258,15 @@ def build(out_dir):
 
 
 def tsv(path, header, rows):
+    _exact_path_or_text(path, "path")
+    _exact_tuple(header, "header")
+    for _field in header:
+        _exact_str(_field, "header field")
+    _exact_list(rows, "rows")
+    for _row in rows:
+        _exact_tuple(_row, "row")
+        _exact_value(_row, "row")
+    _exact_tables()
     with open(path, "w", newline="\n") as fh:
         fh.write("\t".join(header) + "\n")
         for row in rows:
@@ -751,6 +1287,8 @@ def write_outputs(out, img, tab, stats, samples, control_rows, cases, controls, 
 
 
 def main(argv=None):
+    _exact_argv(argv)
+    _exact_tables()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, help="evidence folder to (re)generate")
     args = parser.parse_args(argv)
