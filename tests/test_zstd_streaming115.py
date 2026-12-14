@@ -84,6 +84,49 @@ class CreateTests(unittest.TestCase):
         self.assertEqual(obj.max_output_len, 0x8000)
         obj.close()
 
+    def test_create_reads_kind_options_and_fields_exactly(self):
+        # The kind byte, the 48-byte options blob, the u32
+        # format_version and the size_t max_output_len are read
+        # exactly: lookalikes must not alias the stored fields.
+        bad_compress = [
+            (7.0, bytes(48), 2, 64),          # float kind == 7
+            (True, bytes(48), 2, 64),         # bool kind
+            (7, {i: 0 for i in range(48)}, 2, 64),   # dict keys as blob
+            (7, list(range(48)), 2, 64),      # list as blob
+            (7, bytearray(48), 2, 64),        # mutable blob
+            (7, bytes(48), True, 64),         # bool format_version
+            (7, bytes(48), 2.0, 64),          # float format_version
+            (7, bytes(48), 2, True),          # bool max_output_len
+            (7, bytes(48), 2, 64.0),          # float max_output_len
+        ]
+        for args in bad_compress:
+            with self.assertRaises(TypeError, msg=repr(args)):
+                m.StreamingCompress.create(*args)
+        with self.assertRaises(ValueError):
+            m.StreamingCompress.create(7, bytes(48), 2, -1)
+        # Direct construction reads the same fields exactly.
+        with self.assertRaises(TypeError):
+            m.StreamingCompress(b"xy", 2, 64)
+        bad_uncompress = [(7.0, 2, 64), (7, False, 64), (7, 2, True),
+                          (7, 2, 64.0)]
+        for args in bad_uncompress:
+            with self.assertRaises(TypeError, msg=repr(args)):
+                m.StreamingUncompress.create(*args)
+        with self.assertRaises(ValueError):
+            m.StreamingUncompress.create(7, 2, -1)
+        # Lazy arm preserved: a non-ZSTD kind returns None without
+        # reading the options content or the remaining fields, while
+        # a wrong-length options blob still raises as before.
+        self.assertIsNone(m.StreamingCompress.create(
+            3, {i: 0 for i in range(48)}, True, -1))
+        self.assertIsNone(m.StreamingUncompress.create(3, True, -1))
+        with self.assertRaises(ValueError):
+            m.StreamingCompress.create(3, b"xy", 2, 64)
+        # Well-typed control is unchanged.
+        obj = m.StreamingCompress.create(7, bytes(48), 2, 64)
+        self.assertEqual((obj.format_version, obj.max_output_len), (2, 64))
+        obj.close()
+
 
 class ResetTests(unittest.TestCase):
     def test_reset_clears_buffer_and_fresh_frame(self):
