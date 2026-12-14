@@ -128,6 +128,27 @@ def main():
           element_visit_reset({0x00: 1, 0x08: limit + 0x1000, 0x10: limit + 0x1000}, lambda p: None) == [])
     check("skipped arm leaves stack unread", site2_call_arg(object(), empty_arm_byte=1) is None)
 
+    lst = [0] * 17
+    lst[1] = 8
+    lst[2] = 16
+    lst[8] = 0x1000
+    lst[0x10] = 0x1000
+    try:
+        element_visit_reset(lst, lambda p: None)
+        check("list obj refused", False)
+    except ValueError:
+        check("list obj refused", True)
+    obj = {0x00: 9, 0x08: 0x1000, 0x10: 0x1180}
+    try:
+        element_visit_reset(obj, None)
+        check("non-callable visit refused", False)
+    except ValueError:
+        check("non-callable visit refused", True)
+    check("field 0 untouched on refused visit", obj[0x00] == 9)
+    check("empty range needs no visit",
+          element_visit_reset({0x00: 9, 0x08: 0x1000, 0x10: 0x1000},
+                              None) == [])
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
