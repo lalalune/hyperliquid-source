@@ -7,6 +7,36 @@ from tools.re19_json_number_tail_115 import DEFAULT, finish_model
 U64_MAX = (1 << 64) - 1
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _validate_entry(data, cursor, coefficient, positive):
+    """Refuse loose spellings of the retained significand state.
+
+    The caller hands over exact bytes, a cursor into them, the
+    retained u64 coefficient and the sign as a bool.  Without this
+    gate a list of byte values is walked as the input (its slices
+    never equal b"e"/b"E", so an exponent is silently treated as
+    the end of the number), a str crashes in the digit compare, a
+    negative cursor reads from the end of the input, a coefficient
+    past u64 rides into the exponent handoff, and positive=1 is
+    stored in the handoff where a bool belongs.
+    """
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    _exact_int(cursor, "cursor")
+    if not 0 <= cursor <= len(data):
+        raise ValueError("cursor is outside the input")
+    _exact_int(coefficient, "coefficient")
+    if not 0 <= coefficient <= U64_MAX:
+        raise ValueError("coefficient does not fit u64")
+    if type(positive) is not bool:
+        raise ValueError("positive must be an exact bool")
+
+
 @dataclass(frozen=True)
 class FloatResult:
     bits: int
@@ -68,6 +98,7 @@ def finish_long_whole(data, cursor, coefficient, positive, env):
     that did not fit. A subsequent fraction can still contribute digits that
     fit the retained coefficient.
     """
+    _validate_entry(data, cursor, coefficient, positive)
     end = digit_end(data, cursor)
     scale = end - cursor
     if data[end:end + 1] == b".":
@@ -77,4 +108,6 @@ def finish_long_whole(data, cursor, coefficient, positive, env):
 
 def finish_long_fraction(data, cursor, coefficient, scale, positive, env):
     """Consume overflowing fractional digits without changing coefficient or scale."""
+    _validate_entry(data, cursor, coefficient, positive)
+    _exact_int(scale, "scale")
     return after_digits(data, digit_end(data, cursor), coefficient, scale, positive, env)
