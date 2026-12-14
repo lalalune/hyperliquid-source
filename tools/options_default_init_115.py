@@ -223,7 +223,7 @@ def _check_option_keys(opts):
     # Option keys are field offsets: a float key such as 8.0
     # hashes and compares equal to +0x08, so refuse any non-exact
     # key before the init stores through it.
-    if not isinstance(opts, dict):
+    if type(opts) is not dict:
         raise ValueError("options must be a dict of offset fields")
     for key in opts:
         _exact_offset(key, "option offset key")
@@ -303,6 +303,8 @@ def temp_double(off):
 def table_copy(temp=None):
     """The deterministic prefix of the table-options copy:
     heap offset -> value, from the default temp."""
+    if temp is not None:
+        raise ValueError("table_copy models the default temp only")
     heap = {0x00: ("ptr", "vtable64d39b8")}
     for heap_off, temp_off, size, kind in TABLE_COPY:
         if kind == "zero":
