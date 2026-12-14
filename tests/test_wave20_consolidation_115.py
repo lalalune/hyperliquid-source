@@ -36,7 +36,11 @@ class Wave20Consolidation115(unittest.TestCase):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
         promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3961, 1130100))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4016, 1141266))
+        for kind, count, size in [('Rust Tokio task methods', 53, 10775),
+                                  ('Rust JSON content methods', 2, 391)]:
+            placed = [r for r in promoted if r['source_kind'] == kind]
+            self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)
         self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))
