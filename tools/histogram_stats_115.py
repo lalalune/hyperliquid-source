@@ -172,6 +172,17 @@ def bucket_index(value):
 class Histogram:
     """One HistogramImpl statistics struct (the `inner` object)."""
 
+    def _check_self(self):
+        if type(self) is not Histogram:
+            raise ValueError("histogram must be exact")
+
+    def _check_buckets(self):
+        self._check_self()
+        if type(self.buckets) is not list or \
+                len(self.buckets) != BUCKET_COUNT:
+            raise ValueError("buckets must be an exact bucket list")
+        return [_qword(b, "bucket") for b in self.buckets]
+
     def __init__(self):
         # 0x606b020: min = ceiling, max/count/sum/sumSq = 0,
         # buckets zeroed; bucket count set by 0x606b080.
@@ -184,6 +195,7 @@ class Histogram:
 
     def name(self):
         """0x606af40 (vtable slot 0x38)."""
+        self._check_self()
         return "HistogramImpl"
 
     def is_empty(self):
@@ -191,16 +203,19 @@ class Histogram:
         # mov 0x10(%rdi),%rax / test %rax,%rax (0x606b114): the
         # count is qword storage, so mask on read -- a value stored
         # after construction reads back mod 2**64.
+        self._check_self()
         return _qword(self.count, "count") == 0
 
     def min_value(self):
         """0x606af50 (vtable slot 0x40)."""
         # mov 0x8(%rdi),%rax (0x606af54): qword field, mask on read.
+        self._check_self()
         return _qword(self.min, "min")
 
     def max_value(self):
         """0x606af60 (vtable slot 0x48)."""
         # mov 0x10(%rdi),%rax (0x606af64): qword field, mask on read.
+        self._check_self()
         return _qword(self.max, "max")
 
     def add(self, value):
@@ -211,7 +226,7 @@ class Histogram:
         """
         value = _qword(value)
         # Validate every field this call touches before mutating.
-        buckets = [_qword(b, "bucket") for b in self.buckets]
+        buckets = self._check_buckets()
         cur_min = _qword(self.min, "min")
         cur_max = _qword(self.max, "max")
         count = _qword(self.count, "count")
@@ -244,10 +259,11 @@ class Histogram:
         pct = _double(pct, "percentile")
         if not math.isfinite(pct):
             raise ValueError("percentile must be finite")
+        self._check_self()
         threshold = u64_to_f64(self.count) * (pct / PCT_DIVISOR)
         # Snapshot bucket qwords once so cumulative and the
         # divisor read the same values.
-        buckets = [_qword(b, "bucket") for b in self.buckets]
+        buckets = self._check_buckets()
         cumulative = 0
         previous = 0
         for index in range(BUCKET_COUNT):
@@ -277,6 +293,7 @@ class Histogram:
         """0x606b540 (vtable slot 0x68, via thunk 0x606b5c0)."""
         # mov 0x10(%rdi),%rax / test %rax,%rax / je (0x606b544):
         # the zero-count arm tests the qword count.
+        self._check_self()
         if _qword(self.count, "count") == 0:
             return 0.0
         return u64_to_f64(self.sum) / u64_to_f64(self.count)
@@ -287,6 +304,7 @@ class Histogram:
         sqrt(max(0, (count*sumSq - sum*sum) / count*count));
         count == 0 returns 0.0.
         """
+        self._check_self()
         if _qword(self.count, "count") == 0:
             return 0.0
         count_f = u64_to_f64(self.count)
@@ -304,6 +322,7 @@ class Histogram:
         prints: P50, P95, P99, average, stddev, P100 (= max),
         count, sum, min.
         """
+        self._check_self()
         return {
             "p50": self.median(),
             "p95": self.percentile(P95_CONST),
@@ -327,21 +346,27 @@ class Histogram:
         lock cmpxchg / lock add; the model performs the same
         updates plainly.
         """
-        if other.name() != self.name():
+        self._check_self()
+        other_name = other.name()
+        if type(other_name) is not str:
+            raise ValueError("other name must be exact text")
+        if other_name != self.name():
             return False
+        if type(other) is not Histogram:
+            raise ValueError("other histogram must be exact")
         # Validate both sides' qwords before any field moves.
         o_min = _qword(other.min, "other min")
         o_max = _qword(other.max, "other max")
         o_count = _qword(other.count, "other count")
         o_sum = _qword(other.sum, "other sum")
         o_sum_sq = _qword(other.sum_sq, "other sum of squares")
-        o_buckets = [_qword(b, "other bucket") for b in other.buckets]
+        o_buckets = other._check_buckets()
         s_min = _qword(self.min, "min")
         s_max = _qword(self.max, "max")
         s_count = _qword(self.count, "count")
         s_sum = _qword(self.sum, "sum")
         s_sum_sq = _qword(self.sum_sq, "sum of squares")
-        s_buckets = [_qword(b, "bucket") for b in self.buckets]
+        s_buckets = self._check_buckets()
         # mov (%rdi),%rax / mov (%rsi),%rsi / cmp %rax,%rsi
         # (0x606b1d4) and the +0x8 pair at 0x606b1ec: both sides'
         # min/max are qword reads before the lock cmpxchg.
@@ -358,6 +383,9 @@ class Histogram:
 
     def _check_append_room(self, out_len, chunk_len):
         """The renderer's __throw_length_error guard."""
+        self._check_self()
+        if type(out_len) is not int or type(chunk_len) is not int:
+            raise ValueError("append lengths must be exact integers")
         if 0x3FFFFFFFFFFFFFFF - out_len < chunk_len:
             raise LengthError(LENGTH_ERROR_MESSAGE)
 
@@ -373,6 +401,10 @@ class Histogram:
         # The renderer prints the qword fields with %lu; mask on
         # read so stored values print mod 2**64, and the empty
         # arm keys off the qword count.
+        self._check_self()
+        if type(self.buckets) is not list or \
+                len(self.buckets) != BUCKET_COUNT:
+            raise ValueError("buckets must be an exact bucket list")
         count = _qword(self.count, "count")
         out = ""
         line = COUNT_FORMAT % (count, self.average(), self.stddev())
