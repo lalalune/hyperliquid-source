@@ -149,3 +149,42 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_element_and_holder_shapes_refused():
+    class S(str):
+        pass
+
+    def holder(elements):
+        return {"elements": elements, "begin_nonnull": True,
+                "buffer_bytes": 8}
+
+    for fn, label in [
+        (lambda: nested_array_teardown(holder(
+            [{"string_alloc": False, "capacity": 0, "x": 1}])),
+         "extra element field did not raise"),
+        (lambda: nested_array_teardown(holder([{"capacity": 0}])),
+         "missing string_alloc did not raise"),
+        (lambda: nested_array_teardown(holder(
+            [{S("string_alloc"): False}])),
+         "str-subclass element key did not raise"),
+        (lambda: nested_array_teardown(holder(
+            [{"string_alloc": True}])),
+         "missing capacity did not raise"),
+        (lambda: nested_array_teardown([]),
+         "non-map holder did not raise"),
+        (lambda: nested_array_teardown({"begin_nonnull": True}),
+         "missing elements did not raise"),
+        (lambda: nested_array_teardown(
+            {"elements": [], "buffer_bytes": 8}),
+         "missing begin_nonnull did not raise"),
+        (lambda: nested_array_teardown(
+            {"elements": [], "begin_nonnull": True}),
+         "missing buffer_bytes did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
