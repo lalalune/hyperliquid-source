@@ -173,6 +173,34 @@ def main():
         ("cleanup", VALUE),
     ], "throwing wrap destroys the value, no drop call")
 
+    class LyingMem(bytearray):
+        def __getitem__(self, item):
+            return bytes(8)
+
+    class SpellInt(int):
+        def __and__(self, other):
+            return 0
+
+    mem = LyingMem(MEM_SIZE)
+    wr64(mem, VALUE, SIGN | 1)
+    env = Env(0x1234)
+    try:
+        error_wrap(mem, OUT, VALUE, env)
+        check(False, "inexact mem refused")
+    except ValueError:
+        check(True, "inexact mem refused")
+    check(env.events[0][0] == "wrap", "wrap still runs before tag read")
+    try:
+        discriminant(SpellInt(SIGN | 1))
+        check(False, "inexact tag refused")
+    except ValueError:
+        check(True, "inexact tag refused")
+    try:
+        build_descriptor(SpellInt(OUT), VALUE)
+        check(False, "inexact out refused")
+    except ValueError:
+        check(True, "inexact out refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
