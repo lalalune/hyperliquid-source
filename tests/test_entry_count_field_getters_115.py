@@ -143,6 +143,32 @@ def test_bool_and_float_fields_refuse():
         {"ptr": 0x2000, "sentinel": 0x2000,
          "field30": True}) == (1, 0)
 
+
+def test_shapes_read_exactly():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return 4242
+
+    for make in (lambda: field_770_getter(Lying(f770=1)),
+                 lambda: signed_field_getter(Lying(f1438=1)),
+                 lambda: field_1228_getter(Lying(f1228=1)),
+                 lambda: guarded_field_getter(
+                     Lying(ptr=1, sentinel=2, field30=3)),
+                 lambda: count_getter(Lying(sub30={})),
+                 lambda: count_getter(
+                     {"sub30": Lying(begin=0, end=16)}),
+                 lambda: field_770_getter([42])):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
+    assert field_770_getter({"f770": 42}) == (1, 42)
+    assert guarded_field_getter(
+        {"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
