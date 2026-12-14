@@ -93,7 +93,20 @@ def resolve_field(store, base, offset, flags):
     signed_offset = (offset ^ 0x80000000) - 0x80000000
     addr = (base + signed_offset) & ((1 << 64) - 1)
     if flags & DEREF_FLAG_MASK:
-        return store[addr]
+        # The store is read only on this arm, as an exact dict keyed
+        # by the exact field address: a list aliases it by index, a
+        # dict subclass can spell the load through its own
+        # __getitem__, and a float/bool/int-subclass key hashes and
+        # compares equal to the address without being it. A missing
+        # exact address stays the documented KeyError.
+        if type(store) is not dict:
+            raise ValueError("store must be an exact dict")
+        for key in store:
+            if type(key) is int and key == addr:
+                return store[addr]
+            if isinstance(key, (int, float)) and key == addr:
+                raise ValueError("store key must be the exact address")
+        raise KeyError(addr)
     return addr
 
 
