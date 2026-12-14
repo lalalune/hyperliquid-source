@@ -197,6 +197,29 @@ def test_bool_and_float_fields_refuse():
     assert m.getter("x", out, 1 << 64, lambda *a: 1) == 1
     assert out == [0]
 
+def test_malformed_shapes_refuse_before_callee():
+    calls = []
+    obj = _obj([(1, [{"field28": 1}]), (2, [{"field28": 2}])], [], 2)
+    try:
+        m.group_sum(obj, lambda *a: calls.append(a) or 5)
+        raise AssertionError("short descriptor did not raise")
+    except ValueError:
+        pass
+    assert calls == []
+    out = {}
+    try:
+        m.getter("x", out, None, lambda *a: 1)
+        raise AssertionError("dict out did not raise")
+    except ValueError:
+        pass
+    assert out == {}
+    try:
+        m.getter("x", [None], 0.0, lambda *a: 1)
+        raise AssertionError("float object did not raise")
+    except ValueError:
+        pass
+
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
