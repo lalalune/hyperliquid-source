@@ -54,47 +54,83 @@ def _qword(value, name="pair field"):
     return value & ((1 << 64) - 1)
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _field(mapping, name):
+    _exact_shape(mapping, dict, "mapping")
+    for key in mapping:
+        if key == name and type(key) is not str:
+            raise ValueError("%s key must be an exact string" % name)
+    return mapping[name]
+
+
+def _pair(value, name):
+    if type(value) not in (list, tuple) or len(value) != 2:
+        raise ValueError("%s must be an exact two-element pair" % name)
+    return value[0], value[1]
+
+
 def clear_container(obj, tracker):
     if obj is None:
         raise NullObjectError("null object")
+    _exact_shape(obj, dict, "object")
     # Flag is the byte at +0x20; pair elements are qwords.
-    flag = obj["flag"]
+    flag = _field(obj, "flag")
     if type(flag) is int:
         flag &= 0xFF
     elif type(flag) is not bool:
         raise ValueError("flag must be a bool or exact integer byte")
-    # The capacity qword is read only when the buffer is present,
-    # but validate it before any disposal either way it is read.
-    freed = _qword(obj["capacity_bytes"], "capacity_bytes") \
-        if obj["buffer_present"] else None
+    buffer_present = _field(obj, "buffer_present")
+    if type(buffer_present) is not bool:
+        raise ValueError("buffer_present must be an exact bool")
+    freed = _qword(_field(obj, "capacity_bytes"), "capacity_bytes") \
+        if buffer_present else None
     if flag:
-        # Validate every pair qword before clearing/disposing, so
-        # a refused spelling leaves the container untouched. The
-        # pairs stay unread on the flag-zero free-only path.
-        pairs = sorted(((_qword(p[0]), _qword(p[1]))
-                        for p in obj["pairs"]),
-                       key=lambda p: (p[0], p[1]))
+        raw_pairs = _exact_shape(_field(obj, "pairs"), list, "pairs")
+        pairs = sorted((_qword(_pair(p, "pair")[0]),
+                         _qword(_pair(p, "pair")[1]))
+                        for p in raw_pairs)
+        _exact_shape(tracker, dict, "tracker")
+        disposed = _exact_shape(_field(tracker, "disposed"), list,
+                                "tracker disposed")
+        head = _field(obj, "head")
+        head_call = None
+        chain_calls = []
+        if head is not None:
+            head_calls = _exact_shape(_field(tracker, "head_calls"),
+                                      list, "tracker head_calls")
+            chain = _exact_shape(_field(obj, "chain"), list, "chain")
+            tracker_chain = _exact_shape(_field(tracker, "chain_calls"),
+                                         list, "tracker chain_calls")
+            tracker_deleted = _exact_shape(
+                _field(tracker, "chain_deleted"), list,
+                "tracker chain_deleted")
+            a, b = _pair(_field(obj, "head_args"), "head_args")
+            head_call = (head_calls, (head, a, b))
+            for node in chain:
+                _exact_shape(node, dict, "chain node")
+                func = _field(node, "func")
+                a, b = _pair(_field(node, "args"), "chain args")
+                chain_calls.append((func, a, b))
         obj["flag"] = False
         kept = []
         for pair in pairs:
             if kept and kept[-1][0] == pair[0] and kept[-1][1] == pair[1]:
-                continue  # duplicate copy: never disposed
+                continue
             kept.append(pair)
         for first, second in kept:
-            tracker["disposed"].append((first, second))
+            disposed.append((first, second))
         obj["pairs"] = []  # array end reset to begin
-        if obj["head"] is not None:
-            a, b = obj["head_args"]
-            tracker["head_calls"].append((obj["head"], a, b))
+        if head_call is not None:
+            head_call[0].append(head_call[1])
             # The chain walk runs only after a non-null head call.
-            for node in obj["chain"]:
-                a, b = node["args"]
-                tracker["chain_calls"].append((node["func"], a, b))
-                tracker["chain_deleted"].append(32)  # 0x20 per node
-        # +0x00 and +0x18 are zeroed on both paths; on the null-head
-        # path the chain nodes are abandoned, never called or deleted,
-        # so no chain_calls/chain_deleted entries are recorded for them.
+            for call in chain_calls:
+                tracker_chain.append(call)
+                tracker_deleted.append(32)  # 0x20 per node
         obj["head"] = None
         obj["chain"] = []
-    # Freed size is the qword difference +0x38 minus +0x28.
     return {"freed_bytes": freed, "tail": True}
