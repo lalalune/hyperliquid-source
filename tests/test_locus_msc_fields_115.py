@@ -82,5 +82,28 @@ class LocusFieldsTests(unittest.TestCase):
         self._rejects(self._patch(packet.DEFAULT_F64[0], struct.pack('<d', 0.5)))
 
 
+
+class LocusMscExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.fixed(b'', True, type('S', (str,), {})('aa'))
+        with self.assertRaises(ValueError):
+            packet.matcher_indices(bytearray(b''))
+        with self.assertRaises(ValueError):
+            packet.bind(b'', LyingList([{'start': 0, 'end': 10}]))
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
