@@ -1,0 +1,33 @@
+# Tool versions
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+capstone 5.0.7
+
+# Static rebuild audit (--reuse after clean offline build)
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3c12800 757 52e2718331566ec5c5cf72a65e69764441372b67802a9f3e8a04445e7d10949a
+rejected deferred_tag_drop negative: 738 bytes 33 fields 9a7a7930b28a7a2456fb2a6bd4af6b25279a7433a32f63fe2e99bd0932d3c277
+_ZN8boundary13restore_state17hf8a6828984988080E 757 a004f17a13204051647a319d82629a6ebad993d55b4da3423603eda1ce4052a5 {'bytes': 757, 'raw_equal_bytes': 630, 'relocation_bytes': 132, 'non_relocation_bytes': 625, 'equal_non_relocation_bytes': 625, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [22, 23, 24, 25, 72, 73, 74, 110, 111, 112, 113, 120, 121, 122, 123, 164, 165, 166, 167, 198, 199, 200, 201, 292, 293, 294, 301, 302, 303, 304, 327, 328, 329, 341, 342, 343, 344, 395, 396, 397, 398, 420, 421, 422, 423, 441, 442, 443, 444, 448, 449, 450, 451, 455, 456, 457, 458, 469, 470, 471, 472, 481, 482, 483, 484, 487, 488, 489, 490, 500, 501, 502, 503, 507, 508, 509, 510, 514, 515, 516, 517, 528, 529, 530, 531, 537, 538, 539, 540, 557, 558, 559, 560, 600, 601, 602, 603, 643, 644, 645, 646, 654, 655, 656, 657, 673, 674, 675, 699, 700, 701, 702, 714, 715, 716, 739, 740, 741, 742, 747, 748, 749, 750, 753, 754, 755, 756], 'non_relocation_difference_offsets': []}
+182 instructions, 33 operands bound. Rejected opcode and detected destination mutation.
+bodies.bin a004f17a13204051647a319d82629a6ebad993d55b4da3423603eda1ce4052a5
+compiled.json e2ebac95c80d30998d770dc73ccc00017c1a284571ad72eeeaf80a3f10f484bf
+
+# Committed artifact & mutation check (--verify-only)
+Verified committed 0x3c12800..0x3c12af5 (757 B, 33 relocs, 625/625 non-reloc equal).
+
+# Integrated Rust tests (src/node115-abci --test state_restore_verify)
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 16.88s
+     Running tests/state_restore_verify.rs (work/i3923/target/abci/debug/deps/state_restore_verify-da8d8cb7f915b09b)
+
+running 4 tests
+test resolve_panic_drops_found_then_ctx ... ok
+test restore_success_applies_exact_resets_and_saturates_counter ... ok
+test loader_err_and_height_mismatch_and_reset_panic_clean_up_state ... ok
+test missing_checkpoint_panics_and_drops_ctx ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

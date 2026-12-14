@@ -1,0 +1,39 @@
+RE-010-node115-action-address-elements on 73981d0fd632e4df8665a80519ad740150537819
+Linux x86_64
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0b9dc7a259f3c1027ba10e990db4eeecff9b3ef0e59be718cc9f460d850abb82  work/action-wire-115/inner-proof/driver.rs
++ bash research/work-items/RE-010-node115-action-address-elements/build.sh
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ sha256sum work/action-wire-115/address-proof/driver.rs
+3decb5bb3dfa02cc0d5082424d05dfb382083a5a3d21953eac724882d605a7d0  work/action-wire-115/address-proof/driver.rs
++ python3 -B research/work-items/RE-010-node115-action-address-elements/check_elements.py
+RE-010-node115-action-address-elements a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rebuilt.hex ea67a7f4d07f697fb86315d38df93c82d8d54174452b2c4d5abeb496c9ce16f2
+records.json bbdc88282bc21963f76abc4378e9b0681740738c3bce1789638556c367c4efc2
+0x41d3a50 337 /357 raw, 337/337 outside five fields, 357/357 rebound
+0x41d1a60 337 /357 raw, 337/337 outside five fields, 357/357 rebound
+Two links, 1300-byte signer, 702-byte writer, 14 element and six writer probes
+Rejected 674 mutations and 10 shifted destinations. Five earlier mismatches reproduced.
+write_str 1307 vs 1270. to_hex_raw 338/338 outside 15 fields. No helper credit.
+RE-010-node115-action-signer-entry a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x36aadf0 0x36aaf0e
+FDE 0x421bb70 0x421c084
+FDE 0x3d38530 0x3d38675
+FDE 0x1536a90 0x1536f6f
+FDE 0x14ceb60 0x14cef8c
+FDE 0x3bc9b20 0x3bca04e
+FDE 0x4303490 0x43034ee
+FDE 0x3c267e0 0x3c26bec
+FDE 0x44e5db0 0x44e5f3d
+98 triples, 294 recoveries, 153 addresses, 141 failures, 18 additional instruction-mode digests
+Three injected struct failures, three chain/nonce guard probes
+entries.tsv 3e89d2cd08eb0f3fbd636a815b8d0295d31a05b1a80a93f90ed93fe7fe2233b6

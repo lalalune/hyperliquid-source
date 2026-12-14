@@ -160,7 +160,9 @@ def validate_progress(components, progress, root):
     for c in components:
         if (not isinstance(c, dict)
                 or not {'id', 'name', 'scope', 'artifact', 'first_task', 'depends_on'} <= c.keys()
-                or not isinstance(c['scope'], str) or not isinstance(c['depends_on'], list)):
+                or not isinstance(c['scope'], str) or not isinstance(c['depends_on'], list)
+                or any(not isinstance(c[key], str) or not c[key]
+                       for key in ('id', 'name', 'artifact', 'first_task'))):
             raise ValueError('Invalid component record')
     ids = [c['id'] for c in components]
     if len(set(ids)) != len(ids):
@@ -340,17 +342,30 @@ def render_readme_progress(components, progress, coverage=None, inventory=None, 
     return '\n'.join(lines)
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'Duplicate key in catalogue input: {key}')
+        result[key] = value
+    return result
+
+
+def _load_json(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+
+
 def generate(root=ROOT):
-    config = json.loads((root / 'research/components.json').read_text())
+    config = _load_json(root / 'research/components.json')
     components = config['components']
-    progress = json.loads((root / 'research/progress.json').read_text())
+    progress = _load_json(root / 'research/progress.json')
     validate_progress(components, progress, root)
     if progress.get('baseline') != 'node115' or any(c['artifact'] != 'node115' for c in components):
         raise ValueError('Only node115 belongs in the active reconstruction scope')
     data = authenticated_binary(root, 'artifacts/node/115/hl-node')
     from elf_index import unwind_index
     _, index = unwind_index(data)
-    inv = json.loads((root / 'research/imported/hl-node-115.inventory.json').read_text())
+    inv = _load_json(root / 'research/imported/hl-node-115.inventory.json')
     if len(index) != inv['fde_count_eh_frame_hdr']:
         raise ValueError('Inventory unwind count differs from the authenticated node115 binary')
     paths = sorted(f'{crate}/{file}' for crate, files in inv['first_party_files'].items()
@@ -368,7 +383,7 @@ def generate(root=ROOT):
               'path_totals': {'node115': len(paths)}, 'components': rows}
     from question_registry import render_question_catalogue
     questions_json, questions_md = render_question_catalogue(root)
-    questions = json.loads(questions_json).get('questions', [])
+    questions = json.loads(questions_json, object_pairs_hook=_unique_object).get('questions', [])
     accepted, total = progress_totals(components, progress)
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
               'research/catalogue/byte-coverage.json': json.dumps(published_coverage(coverage), separators=(',', ':'))+'\n',

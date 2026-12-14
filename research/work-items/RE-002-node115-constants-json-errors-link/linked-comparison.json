@@ -1,0 +1,3936 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "node115",
+  "source_sha256": "b24081fd10e0711b5c5e7b03569aef8070952d6d5a3574115d20eb41d9379997",
+  "linked_sha256": "7abd56cf38bf690836d929c214f8cd6bf4ba7376b854614c84107cb8b23e858b",
+  "bytes": 2364,
+  "locks": [
+    {
+      "project": "RE-015-node115-constants-thinlto-byte-matches/verify.py",
+      "recipe": "0710ef39b09a71588a66c158ccbd2ad7d6b7841395939363bc50ad20f0019fcd",
+      "lock": "58ba4f894f2ff9d57f97318131ece0148dc479439c86597603ff5e6ef29c3928"
+    }
+  ],
+  "raw_equal_before": 2193,
+  "records": [
+    {
+      "id": "node115-fp-w4-17762a0",
+      "start": 24601248,
+      "length": 391,
+      "end": 24601639,
+      "source_symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE",
+      "dependency": "vendored-crates",
+      "source_sha256": "63e1f3195547cbd0708171bf6c94c123c1476fdd258aa0a7d5019e0e5cc19976",
+      "sha256": "3f17c0d076c92649503cdcdd8b308d51bbdd53b6bd1d10377d0d3ddc14060504",
+      "offset": 0,
+      "source_offset": 0,
+      "fields": [
+        [
+          92,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          238,
+          9,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$18parse_long_integer17hd9f32f55a9571577E"
+        ],
+        [
+          281,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E"
+        ],
+        [
+          296,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E"
+        ],
+        [
+          324,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+        ],
+        [
+          381,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.6"
+        ],
+        [
+          387,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ]
+      ],
+      "bindings": [
+        24600288,
+        105780032,
+        24600400,
+        24600400,
+        24603680,
+        104928072,
+        105772320
+      ],
+      "references": [
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 0,
+          "alternatives": [
+            24592640,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "StrRead long integer",
+          "index": 1,
+          "alternatives": [
+            105772192,
+            105772320,
+            105774816,
+            105777400,
+            105777408,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "method": "compiler method placement",
+          "index": 2,
+          "alternatives": [
+            24592640,
+            24600288,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1,
+            2,
+            4,
+            4,
+            4,
+            4,
+            3
+          ]
+        },
+        {
+          "method": "compiler method placement",
+          "index": 3,
+          "alternatives": [
+            24592640,
+            24600288,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1,
+            2,
+            4,
+            4,
+            4,
+            4,
+            3
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 4,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            2,
+            2,
+            2,
+            4
+          ]
+        },
+        {
+          "method": "de.rs panic Location",
+          "index": 5,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            24610192,
+            104928120,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 6,
+          "alternatives": [
+            105772192,
+            105774816,
+            105777400,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 365,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "wrong_binding_mismatches": 8,
+      "source_corruptions": 391,
+      "section": 13,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcce524",
+        "cie_va": "0xca6ed8",
+        "target_fde": "4400000050760200747daa008701000000410e10440e3083020309010e10410e08410e30470e10410e08450e30490e10410e08450e306b0e10410e08410e30540e10410e08410e30",
+        "source_fde": "4400000058000000000000008701000000410e10440e3083020309010e10410e08410e30470e10410e08450e30490e10410e08450e306b0e10410e08410e30540e10410e08410e30",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "disjoint CGU callers and aligned number sections",
+        "fde_end": 24601639,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-fp-w4-1776910",
+      "start": 24602896,
+      "length": 775,
+      "end": 24603671,
+      "source_symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403",
+      "dependency": "vendored-crates",
+      "source_sha256": "f8d9b19427c7aa81ef7d267c63fefa49bb6a27c6680dbfa08b8b399fa452f4c8",
+      "sha256": "815461cabf203b6000a8dc920ca64a8e2cf6c83f1b802d4b0bfe962afc8439bf",
+      "offset": 391,
+      "source_offset": 391,
+      "fields": [
+        [
+          58,
+          2,
+          -4,
+          "unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403"
+        ],
+        [
+          274,
+          9,
+          -4,
+          "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE"
+        ],
+        [
+          540,
+          9,
+          -4,
+          "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17h8274610a9a8ab512E"
+        ],
+        [
+          561,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+        ],
+        [
+          606,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE"
+        ],
+        [
+          668,
+          9,
+          -4,
+          "_ZN10serde_json2de12ParserNumber12invalid_type17ha92e8be85e700516E"
+        ],
+        [
+          710,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE"
+        ],
+        [
+          743,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          754,
+          4,
+          -4,
+          "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+        ]
+      ],
+      "bindings": [
+        4726724,
+        105777400,
+        105777408,
+        24603680,
+        24601248,
+        105780048,
+        24601248,
+        24600288,
+        24608864
+      ],
+      "references": [
+        {
+          "method": "33-way compiler dispatch",
+          "index": 7,
+          "alternatives": [
+            4416958,
+            4455935,
+            24610192,
+            104928072,
+            104928120,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 8,
+          "alternatives": [
+            105772192,
+            105772320,
+            105774816,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "type error",
+          "index": 9,
+          "alternatives": [
+            105772192,
+            105772320,
+            105774816,
+            105777400,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 10,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            2,
+            4
+          ]
+        },
+        {
+          "method": "compiler method placement",
+          "index": 11,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "ParserNumber invalid type",
+          "index": 12,
+          "alternatives": [
+            105772192,
+            105772320,
+            105774816,
+            105777400,
+            105777408,
+            105780032
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "method": "compiler method placement",
+          "index": 13,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 14,
+          "alternatives": [
+            24592640,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 15,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            2,
+            4
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 744,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 9,
+      "source_corruptions": 775,
+      "section": 20,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcce5dc",
+        "cie_va": "0xca6ed8",
+        "target_fde": "30000000087702002c83aa000703000000420e10420e18410e20440e7083048e038f0203f1020e20410e18420e10420e08410e70",
+        "source_fde": "3000000024010000000000000703000000420e10420e18410e20440e7083048e038f0203f1020e20410e18420e10420e08410e70",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "disjoint CGU callers and aligned number sections",
+        "fde_end": 24603671,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-fp-w4-1776dc0",
+      "start": 24604096,
+      "length": 385,
+      "end": 24604481,
+      "source_symbol": "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h1fe530a317220413E",
+      "dependency": "vendored-crates",
+      "source_sha256": "d69e17ca1d10d197e60f440f7ab20724c9137bfa32045a97f0188d7ec6333bb0",
+      "sha256": "33d289825e2032fe6e975f65af2734975219ea813674988a09547af2aeea783e",
+      "offset": 1166,
+      "source_offset": 1166,
+      "fields": [
+        [
+          146,
+          9,
+          -4,
+          "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE"
+        ],
+        [
+          176,
+          4,
+          -4,
+          "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E"
+        ],
+        [
+          270,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          357,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+        ],
+        [
+          363,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          379,
+          4,
+          -4,
+          "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+        ]
+      ],
+      "bindings": [
+        105777400,
+        24592640,
+        24600288,
+        104928120,
+        105772320,
+        24608864
+      ],
+      "references": [
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 16,
+          "alternatives": [
+            105772192,
+            105772320,
+            105774816,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "compiler method placement",
+          "index": 17,
+          "alternatives": [
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 18,
+          "alternatives": [
+            24592640,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 19,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            24610192,
+            104928072,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 20,
+          "alternatives": [
+            105772192,
+            105774816,
+            105777400,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 21,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            4
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 363,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 6,
+      "source_corruptions": 385,
+      "section": 35,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcce610",
+        "cie_va": "0xca6ed8",
+        "target_fde": "380000003c770200a887aa008101000000420e10420e18420e20410e28440e5083058c048e038f02032c010e28410e20420e18420e10420e08410e50",
+        "source_fde": "380000006c010000000000008101000000420e10420e18420e20410e28440e5083058c048e038f02032c010e28410e20420e18420e10420e08410e50",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "disjoint CGU callers and aligned number sections",
+        "fde_end": 24604481,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-fp-w4-1776f50",
+      "start": 24604496,
+      "length": 298,
+      "end": 24604794,
+      "source_symbol": "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$12unit_variant17h863e1c7cc2ed4fa8E",
+      "dependency": "vendored-crates",
+      "source_sha256": "3dbddf677a685b173a6ef2b02ce72bc81ef6b50ddc59da826cf495dce060dd47",
+      "sha256": "660f4e1fdbae6007246ceb4331e2b315f17db0a1c8dc7bafa4e5ec6f7b96f931",
+      "offset": 1551,
+      "source_offset": 1551,
+      "fields": [
+        [
+          99,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          227,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+        ],
+        [
+          251,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.12.llvm.7038331827875822403"
+        ],
+        [
+          264,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403"
+        ],
+        [
+          275,
+          4,
+          -4,
+          "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+        ],
+        [
+          288,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+        ],
+        [
+          294,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ]
+      ],
+      "bindings": [
+        24600288,
+        24603680,
+        104928176,
+        24602896,
+        24608864,
+        104928120,
+        105772320
+      ],
+      "references": [
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 22,
+          "alternatives": [
+            24592640,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            1,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 23,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "vtable from paired visitor formatters",
+          "index": 24,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            24610192,
+            104928072,
+            104928120,
+            104928144
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 25,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 26,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 27,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            24610192,
+            104928072,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 28,
+          "alternatives": [
+            105772192,
+            105774816,
+            105777400,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 272,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 8,
+      "source_corruptions": 298,
+      "section": 37,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcce64c",
+        "cie_va": "0xca6ed8",
+        "target_fde": "3c00000078770200fc88aa002a01000000410e10440e30830202660e10410e08410e3002650e10410e08410e30570e10410e08410e306e0e10410e08410e3000",
+        "source_fde": "3c000000a8010000000000002a01000000410e10440e30830202660e10410e08410e3002650e10410e08410e30570e10410e08410e306e0e10410e08410e3000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "disjoint CGU callers and aligned number sections",
+        "fde_end": 24604794,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-fp-w4-1777080",
+      "start": 24604800,
+      "length": 291,
+      "end": 24605091,
+      "source_symbol": "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h0662d910b1ce6d98E",
+      "dependency": "vendored-crates",
+      "source_sha256": "ca932e92c1062b3aedbc6f68aa03d90c8932a22e0e51435b7b4566d210f90c56",
+      "sha256": "8ec6f1fa1a8a1b1cab7152db0c7cb981e0a814741d8f735005eda982e306cf6f",
+      "offset": 1849,
+      "source_offset": 1849,
+      "fields": [
+        [
+          120,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          166,
+          9,
+          -4,
+          "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE"
+        ],
+        [
+          202,
+          4,
+          -4,
+          "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E"
+        ],
+        [
+          238,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.11.llvm.7038331827875822403"
+        ],
+        [
+          251,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403"
+        ],
+        [
+          269,
+          4,
+          -4,
+          "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+        ],
+        [
+          281,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+        ],
+        [
+          287,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ]
+      ],
+      "bindings": [
+        24600288,
+        105777400,
+        24592640,
+        104928144,
+        24602896,
+        24608864,
+        104928120,
+        105772320
+      ],
+      "references": [
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 29,
+          "alternatives": [
+            24592640,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 30,
+          "alternatives": [
+            105772192,
+            105772320,
+            105774816,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            1,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "compiler method placement",
+          "index": 31,
+          "alternatives": [
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "vtable from paired visitor formatters",
+          "index": 32,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            24610192,
+            104928072,
+            104928120,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            3,
+            2,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 33,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24603680,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 34,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 35,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            24610192,
+            104928072,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 36,
+          "alternatives": [
+            105772192,
+            105774816,
+            105777400,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 261,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 8,
+      "source_corruptions": 291,
+      "section": 39,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcce68c",
+        "cie_va": "0xca6ed8",
+        "target_fde": "28000000b8770200ec89aa002301000000420e10410e18440e5083038e0202e00e18410e10420e08410e5000",
+        "source_fde": "28000000e8010000000000002301000000420e10410e18440e5083038e0202e00e18410e10420e08410e5000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "disjoint CGU callers and aligned number sections",
+        "fde_end": 24605091,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-fp-w4-1777fd0",
+      "start": 24608720,
+      "length": 139,
+      "end": 24608859,
+      "source_symbol": "_ZN10serde_core2de5Error15unknown_variant17h31420322cbbde6a0E",
+      "dependency": "vendored-crates",
+      "source_sha256": "6966c39dac5b256d4ec74ea46171c83bc34b3bffc58478533517d4b3ac4b8721",
+      "sha256": "1333e12d23a1fee6551fbc553663b848cf9e17f258982f7f867224a0d4b41ff7",
+      "offset": 2140,
+      "source_offset": 2140,
+      "fields": [
+        [
+          32,
+          2,
+          -4,
+          "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h641d97c849089becE.llvm.8360837328472152473"
+        ],
+        [
+          44,
+          2,
+          -4,
+          "anon.1712a4d0dcdaf18b19f6f646f7a88b19.1.llvm.8360837328472152473"
+        ],
+        [
+          54,
+          4,
+          -4,
+          "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3b10c2dde86c5ba8E.llvm.8360837328472152473"
+        ],
+        [
+          86,
+          2,
+          -4,
+          "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h641d97c849089becE.llvm.8360837328472152473"
+        ],
+        [
+          108,
+          9,
+          -4,
+          "_ZN60_$LT$serde_core..de..OneOf$u20$as$u20$core..fmt..Display$GT$3fmt17h0156c8dca1ae5c5eE"
+        ],
+        [
+          120,
+          2,
+          -4,
+          "anon.1712a4d0dcdaf18b19f6f646f7a88b19.2.llvm.8360837328472152473"
+        ],
+        [
+          130,
+          4,
+          -4,
+          "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3b10c2dde86c5ba8E.llvm.8360837328472152473"
+        ]
+      ],
+      "bindings": [
+        24610192,
+        4455935,
+        24611792,
+        24610192,
+        105774816,
+        4416958,
+        24611792
+      ],
+      "references": [
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 37,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            104928072,
+            104928120,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "method": "unique diagnostic format",
+          "index": 38,
+          "alternatives": [
+            4416958,
+            4726724,
+            24610192,
+            104928072,
+            104928120,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 39,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 40,
+          "alternatives": [
+            4416958,
+            4455935,
+            4726724,
+            104928072,
+            104928120,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            3,
+            4
+          ]
+        },
+        {
+          "method": "serde_core OneOf display",
+          "index": 41,
+          "alternatives": [
+            105772192,
+            105772320,
+            105777400,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "unique diagnostic format",
+          "index": 42,
+          "alternatives": [
+            4455935,
+            4726724,
+            24610192,
+            104928072,
+            104928120,
+            104928144,
+            104928176
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 43,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            4
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 119,
+      "wrong_per_reference": [
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 8,
+      "source_corruptions": 139,
+      "section": 7,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcce6cc",
+        "cie_va": "0xca6ed8",
+        "target_fde": "1c000000f8770200fc98aa008b00000000440e507a0e08410e50024b0e080000",
+        "source_fde": "1c00000048000000000000008b00000000440e507a0e08410e50024b0e080000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "disjoint CGU callers and aligned number sections",
+        "fde_end": 24608859,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-fp-w4-1778060",
+      "start": 24608864,
+      "length": 85,
+      "end": 24608949,
+      "source_symbol": "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E",
+      "dependency": "vendored-crates",
+      "source_sha256": "51c959d9d08c3d36b63d7a5f14e05dd8092bbb5b9dbf2e9e06e9c74d35a71307",
+      "sha256": "c0b7aca73022c748d9c856b8cf5502677717523df42d32250697b7c0ca47aa24",
+      "offset": 2279,
+      "source_offset": 2279,
+      "fields": [
+        [
+          21,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+        ],
+        [
+          40,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          73,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          81,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ]
+      ],
+      "bindings": [
+        24603680,
+        105772192,
+        105772192,
+        104794704
+      ],
+      "references": [
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 44,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24608864,
+            24611792,
+            104794704
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 45,
+          "alternatives": [
+            105772320,
+            105774816,
+            105777400,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            1,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 46,
+          "alternatives": [
+            105772320,
+            105774816,
+            105777400,
+            105777408,
+            105780032,
+            105780048
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "same symbol in disjoint compiler caller",
+          "index": 47,
+          "alternatives": [
+            24592640,
+            24600288,
+            24600400,
+            24601248,
+            24602896,
+            24603680,
+            24608864,
+            24611792
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 69,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 4,
+      "source_corruptions": 85,
+      "section": 9,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0x1081408",
+        "cie_va": "0x103d604",
+        "target_fde": "2c000000083e0400506c6f00550000000447d711ff420e10410e18410e2083038e02720e18410e10420e08410e200000",
+        "source_fde": "2c0000002400000000000000550000000400000000420e10410e18410e2083038e02720e18410e10420e08410e200000",
+        "source_cie": "1c00000000000000017a504c5200017810079b000000001b1b0c070890010000",
+        "target_cie": "1c00000000000000017a504c5200017810079b11244b051b1b0c070890010000",
+        "lsda": "0x19eb60",
+        "lsda_bytes": "ffff01080e0b3a00193c0000",
+        "personality_slot": 105839144
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "disjoint CGU callers and aligned number sections",
+        "fde_end": 24608949,
+        "alignment_remainder": 0
+      }
+    }
+  ],
+  "reference_groups": [
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E",
+      "address": 24600288,
+      "sites": [
+        [
+          24588400,
+          105
+        ],
+        [
+          24600400,
+          678
+        ],
+        [
+          24605104,
+          115
+        ],
+        [
+          24605104,
+          1979
+        ],
+        [
+          24605104,
+          2135
+        ],
+        [
+          24605104,
+          2371
+        ],
+        [
+          24605104,
+          2440
+        ],
+        [
+          24605104,
+          2519
+        ],
+        [
+          24605104,
+          2645
+        ],
+        [
+          24605104,
+          2893
+        ],
+        [
+          24605104,
+          3014
+        ],
+        [
+          24605104,
+          3041
+        ],
+        [
+          24605104,
+          3214
+        ],
+        [
+          24605104,
+          3241
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$18parse_long_integer17hd9f32f55a9571577E",
+      "address": 105780032,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E",
+      "address": 24600400,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E",
+      "address": 24600400,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E",
+      "address": 24603680,
+      "sites": [
+        [
+          24588400,
+          3746
+        ],
+        [
+          24600400,
+          776
+        ],
+        [
+          24605104,
+          2467
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "anon.ba07a8ae1e14204ce651fb037380fcc5.6",
+      "address": 104928072,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "address": 105772320,
+      "sites": [
+        [
+          24588400,
+          3862
+        ],
+        [
+          24588400,
+          3888
+        ],
+        [
+          24600400,
+          817
+        ],
+        [
+          24605104,
+          3332
+        ],
+        [
+          24605104,
+          3370
+        ],
+        [
+          24605104,
+          3385
+        ],
+        [
+          24605104,
+          3426
+        ],
+        [
+          24605104,
+          3441
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403",
+      "address": 4726724,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE",
+      "address": 105777400,
+      "sites": [
+        [
+          24605104,
+          403
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17h8274610a9a8ab512E",
+      "address": 105777408,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E",
+      "address": 24603680,
+      "sites": [
+        [
+          24588400,
+          3746
+        ],
+        [
+          24600400,
+          776
+        ],
+        [
+          24605104,
+          2467
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE",
+      "address": 24601248,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json2de12ParserNumber12invalid_type17ha92e8be85e700516E",
+      "address": 105780048,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE",
+      "address": 24601248,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E",
+      "address": 24600288,
+      "sites": [
+        [
+          24588400,
+          105
+        ],
+        [
+          24600400,
+          678
+        ],
+        [
+          24605104,
+          115
+        ],
+        [
+          24605104,
+          1979
+        ],
+        [
+          24605104,
+          2135
+        ],
+        [
+          24605104,
+          2371
+        ],
+        [
+          24605104,
+          2440
+        ],
+        [
+          24605104,
+          2519
+        ],
+        [
+          24605104,
+          2645
+        ],
+        [
+          24605104,
+          2893
+        ],
+        [
+          24605104,
+          3014
+        ],
+        [
+          24605104,
+          3041
+        ],
+        [
+          24605104,
+          3214
+        ],
+        [
+          24605104,
+          3241
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E",
+      "address": 24608864,
+      "sites": [
+        [
+          24605104,
+          2692
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE",
+      "address": 105777400,
+      "sites": [
+        [
+          24605104,
+          403
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E",
+      "address": 24592640,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E",
+      "address": 24600288,
+      "sites": [
+        [
+          24588400,
+          105
+        ],
+        [
+          24600400,
+          678
+        ],
+        [
+          24605104,
+          115
+        ],
+        [
+          24605104,
+          1979
+        ],
+        [
+          24605104,
+          2135
+        ],
+        [
+          24605104,
+          2371
+        ],
+        [
+          24605104,
+          2440
+        ],
+        [
+          24605104,
+          2519
+        ],
+        [
+          24605104,
+          2645
+        ],
+        [
+          24605104,
+          2893
+        ],
+        [
+          24605104,
+          3014
+        ],
+        [
+          24605104,
+          3041
+        ],
+        [
+          24605104,
+          3214
+        ],
+        [
+          24605104,
+          3241
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403",
+      "address": 104928120,
+      "sites": [
+        [
+          24605104,
+          3326
+        ],
+        [
+          24605104,
+          3364
+        ],
+        [
+          24605104,
+          3379
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "address": 105772320,
+      "sites": [
+        [
+          24588400,
+          3862
+        ],
+        [
+          24588400,
+          3888
+        ],
+        [
+          24600400,
+          817
+        ],
+        [
+          24605104,
+          3332
+        ],
+        [
+          24605104,
+          3370
+        ],
+        [
+          24605104,
+          3385
+        ],
+        [
+          24605104,
+          3426
+        ],
+        [
+          24605104,
+          3441
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E",
+      "address": 24608864,
+      "sites": [
+        [
+          24605104,
+          2692
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E",
+      "address": 24600288,
+      "sites": [
+        [
+          24588400,
+          105
+        ],
+        [
+          24600400,
+          678
+        ],
+        [
+          24605104,
+          115
+        ],
+        [
+          24605104,
+          1979
+        ],
+        [
+          24605104,
+          2135
+        ],
+        [
+          24605104,
+          2371
+        ],
+        [
+          24605104,
+          2440
+        ],
+        [
+          24605104,
+          2519
+        ],
+        [
+          24605104,
+          2645
+        ],
+        [
+          24605104,
+          2893
+        ],
+        [
+          24605104,
+          3014
+        ],
+        [
+          24605104,
+          3041
+        ],
+        [
+          24605104,
+          3214
+        ],
+        [
+          24605104,
+          3241
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E",
+      "address": 24603680,
+      "sites": [
+        [
+          24588400,
+          3746
+        ],
+        [
+          24600400,
+          776
+        ],
+        [
+          24605104,
+          2467
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "anon.ba07a8ae1e14204ce651fb037380fcc5.12.llvm.7038331827875822403",
+      "address": 104928176,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403",
+      "address": 24602896,
+      "sites": [
+        [
+          24605104,
+          2970
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E",
+      "address": 24608864,
+      "sites": [
+        [
+          24605104,
+          2692
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403",
+      "address": 104928120,
+      "sites": [
+        [
+          24605104,
+          3326
+        ],
+        [
+          24605104,
+          3364
+        ],
+        [
+          24605104,
+          3379
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "address": 105772320,
+      "sites": [
+        [
+          24588400,
+          3862
+        ],
+        [
+          24588400,
+          3888
+        ],
+        [
+          24600400,
+          817
+        ],
+        [
+          24605104,
+          3332
+        ],
+        [
+          24605104,
+          3370
+        ],
+        [
+          24605104,
+          3385
+        ],
+        [
+          24605104,
+          3426
+        ],
+        [
+          24605104,
+          3441
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E",
+      "address": 24600288,
+      "sites": [
+        [
+          24588400,
+          105
+        ],
+        [
+          24600400,
+          678
+        ],
+        [
+          24605104,
+          115
+        ],
+        [
+          24605104,
+          1979
+        ],
+        [
+          24605104,
+          2135
+        ],
+        [
+          24605104,
+          2371
+        ],
+        [
+          24605104,
+          2440
+        ],
+        [
+          24605104,
+          2519
+        ],
+        [
+          24605104,
+          2645
+        ],
+        [
+          24605104,
+          2893
+        ],
+        [
+          24605104,
+          3014
+        ],
+        [
+          24605104,
+          3041
+        ],
+        [
+          24605104,
+          3214
+        ],
+        [
+          24605104,
+          3241
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE",
+      "address": 105777400,
+      "sites": [
+        [
+          24605104,
+          403
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E",
+      "address": 24592640,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.ba07a8ae1e14204ce651fb037380fcc5.11.llvm.7038331827875822403",
+      "address": 104928144,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403",
+      "address": 24602896,
+      "sites": [
+        [
+          24605104,
+          2970
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E",
+      "address": 24608864,
+      "sites": [
+        [
+          24605104,
+          2692
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403",
+      "address": 104928120,
+      "sites": [
+        [
+          24605104,
+          3326
+        ],
+        [
+          24605104,
+          3364
+        ],
+        [
+          24605104,
+          3379
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+      "address": 105772320,
+      "sites": [
+        [
+          24588400,
+          3862
+        ],
+        [
+          24588400,
+          3888
+        ],
+        [
+          24600400,
+          817
+        ],
+        [
+          24605104,
+          3332
+        ],
+        [
+          24605104,
+          3370
+        ],
+        [
+          24605104,
+          3385
+        ],
+        [
+          24605104,
+          3426
+        ],
+        [
+          24605104,
+          3441
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h641d97c849089becE.llvm.8360837328472152473",
+      "address": 24610192,
+      "sites": [
+        [
+          24605104,
+          3292
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "anon.1712a4d0dcdaf18b19f6f646f7a88b19.1.llvm.8360837328472152473",
+      "address": 4455935,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3b10c2dde86c5ba8E.llvm.8360837328472152473",
+      "address": 24611792,
+      "sites": [
+        [
+          24605104,
+          3314
+        ]
+      ]
+    },
+    {
+      "kind": 2,
+      "name": "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h641d97c849089becE.llvm.8360837328472152473",
+      "address": 24610192,
+      "sites": [
+        [
+          24605104,
+          3292
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_ZN60_$LT$serde_core..de..OneOf$u20$as$u20$core..fmt..Display$GT$3fmt17h0156c8dca1ae5c5eE",
+      "address": 105774816,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.1712a4d0dcdaf18b19f6f646f7a88b19.2.llvm.8360837328472152473",
+      "address": 4416958,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3b10c2dde86c5ba8E.llvm.8360837328472152473",
+      "address": 24611792,
+      "sites": [
+        [
+          24605104,
+          3314
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E",
+      "address": 24603680,
+      "sites": [
+        [
+          24588400,
+          3746
+        ],
+        [
+          24600400,
+          776
+        ],
+        [
+          24605104,
+          2467
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_rjem_sdallocx",
+      "address": 105772192,
+      "sites": [
+        [
+          24605104,
+          2681
+        ],
+        [
+          24605104,
+          3525
+        ]
+      ]
+    },
+    {
+      "kind": 9,
+      "name": "_rjem_sdallocx",
+      "address": 105772192,
+      "sites": [
+        [
+          24605104,
+          2681
+        ],
+        [
+          24605104,
+          3525
+        ]
+      ]
+    },
+    {
+      "kind": 4,
+      "name": "_Unwind_Resume",
+      "address": 104794704,
+      "sites": [
+        [
+          24588400,
+          3914
+        ],
+        [
+          24605104,
+          3533
+        ],
+        [
+          24605104,
+          3573
+        ]
+      ]
+    }
+  ],
+  "witnesses": [
+    {
+      "start": 96824160,
+      "length": 619,
+      "credited": false,
+      "sha256": "b1116896f7e5f7ff18d8470564122213279503bdac661f09354a01582600a508",
+      "packet": "serde-json-reserve",
+      "source_offset": 1470
+    },
+    {
+      "start": 96816080,
+      "length": 94,
+      "credited": false,
+      "sha256": "246de2b566106293b6fc92a9b84400dc4f78d37e73546b24a627a5346365cd43",
+      "packet": "json-error-tables",
+      "source_offset": 2975
+    },
+    {
+      "start": 96800128,
+      "length": 100,
+      "credited": false,
+      "sha256": "7fc02ed4037bca247e844d6988b0f1f33c7bfa620cd5cc82c9f1d9d406173ca9",
+      "packet": "json-map-reader",
+      "source_offset": 0
+    },
+    {
+      "start": 96803728,
+      "length": 471,
+      "credited": false,
+      "sha256": "3863a8513b9eb1c0f655ac98d57bd7e814e9b2bd3b375c56f442e023d6d004df",
+      "packet": "json-numeric",
+      "source_offset": 1977
+    },
+    {
+      "start": 96792992,
+      "length": 393,
+      "credited": false,
+      "sha256": "46b5205a3e453ec8cc0bfd4f85046f05110527c51fecfec55d1272b91c76f441",
+      "packet": "json-serde-format",
+      "source_offset": 102
+    },
+    {
+      "start": 24588400,
+      "length": 3924,
+      "credited": false,
+      "sha256": "3ea72c0fc3741f921c0e08196b9bdcaf5f3d086c6d8c9f254f99bd34ab9c95f4",
+      "source_sha256": "346546afd39cb1745b8f0bf097884e537bcba9b70aeb1f77b3564e5b8e75e661",
+      "fields": [
+        [
+          105,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          128,
+          4,
+          -4,
+          "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h0662d910b1ce6d98E"
+        ],
+        [
+          217,
+          4,
+          -4,
+          "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h1fe530a317220413E"
+        ],
+        [
+          266,
+          2,
+          -4,
+          "_ZN16global_constants8aws_name1_93_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$11deserialize17h65447dc5e01654a0E"
+        ],
+        [
+          292,
+          4,
+          -4,
+          "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$12unit_variant17h863e1c7cc2ed4fa8E"
+        ],
+        [
+          305,
+          2,
+          312,
+          "_ZN16global_constants8aws_name1_93_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$11deserialize17h65447dc5e01654a0E"
+        ],
+        [
+          3746,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+        ],
+        [
+          3856,
+          2,
+          -4,
+          "anon.0db7a3c69c84c61a81257f8cbc18083e.90"
+        ],
+        [
+          3862,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          3869,
+          2,
+          -4,
+          "anon.0db7a3c69c84c61a81257f8cbc18083e.93"
+        ],
+        [
+          3875,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ],
+        [
+          3882,
+          2,
+          -4,
+          "anon.0db7a3c69c84c61a81257f8cbc18083e.93"
+        ],
+        [
+          3888,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          3906,
+          4,
+          -4,
+          "_ZN4core3ptr45drop_in_place$LT$serde_json..error..Error$GT$17h74683fe19cb0fdfcE"
+        ],
+        [
+          3914,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          3920,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ]
+      ],
+      "bindings": [
+        24600288,
+        24604800,
+        24604096,
+        4725032,
+        24604496,
+        4725032,
+        24603680,
+        104927928,
+        105772320,
+        104927952,
+        105773128,
+        104927952,
+        105772320,
+        24595920,
+        104794704,
+        105772224
+      ],
+      "source_symbol": "_ZN16global_constants8aws_name1_93_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$11deserialize17h65447dc5e01654a0E"
+    },
+    {
+      "start": 24592640,
+      "length": 2785,
+      "credited": false,
+      "sha256": "4cd254433c8dd8f0dd875627092a576ab7c5ddef35ed68236f2b7e53e9601efd",
+      "source_sha256": "9ef376b0aa90a2661bdafbb8233aa058ec0004fe70f5e703866f87266b5aae09",
+      "fields": [
+        [
+          20,
+          2,
+          -4,
+          "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E"
+        ],
+        [
+          2122,
+          2,
+          -4,
+          "anon.0db7a3c69c84c61a81257f8cbc18083e.80"
+        ],
+        [
+          2144,
+          4,
+          -4,
+          "_ZN10serde_core2de5Error15unknown_variant17h31420322cbbde6a0E"
+        ]
+      ],
+      "bindings": [
+        4725664,
+        104926440,
+        24608720
+      ],
+      "source_symbol": "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E"
+    },
+    {
+      "start": 24600400,
+      "length": 834,
+      "credited": false,
+      "sha256": "8adef30f6127b4b06bc07274b4070e7ac0d48ff52f474913181facd5777047fd",
+      "source_sha256": "d7552630e6bda6e646ef851bbac43688c0c9c68c66c11885733b707f1d97801f",
+      "fields": [
+        [
+          69,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$14parse_exponent17hbe74eb0d17b10e51E"
+        ],
+        [
+          139,
+          2,
+          -4,
+          ".LCPI2_0"
+        ],
+        [
+          147,
+          2,
+          -4,
+          ".LCPI2_1"
+        ],
+        [
+          402,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$14parse_exponent17hbe74eb0d17b10e51E"
+        ],
+        [
+          436,
+          2,
+          -4,
+          ".LCPI2_0"
+        ],
+        [
+          444,
+          2,
+          -4,
+          ".LCPI2_1"
+        ],
+        [
+          483,
+          2,
+          -4,
+          ".LCPI2_2"
+        ],
+        [
+          541,
+          9,
+          -4,
+          "_ZN10serde_json2de5POW1017hf391d192bfd11a57E"
+        ],
+        [
+          604,
+          2,
+          -4,
+          ".LCPI2_3"
+        ],
+        [
+          678,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          743,
+          9,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$22parse_decimal_overflow17h91c37bc7966f1a4dE"
+        ],
+        [
+          776,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+        ],
+        [
+          811,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.4"
+        ],
+        [
+          817,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          824,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.5"
+        ],
+        [
+          830,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ]
+      ],
+      "bindings": [
+        24602240,
+        4526608,
+        4522352,
+        24602240,
+        4526608,
+        4522352,
+        4558496,
+        105780016,
+        4544960,
+        24600288,
+        105780024,
+        24603680,
+        104928024,
+        105772320,
+        104928048,
+        105773128
+      ],
+      "source_symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E"
+    },
+    {
+      "start": 24605104,
+      "length": 3583,
+      "credited": false,
+      "sha256": "d6c39509e09bad05a57a97a3e9f7b8f998ff3f9bf050195c12ae43dc8c03fe43",
+      "source_sha256": "4f34bf7d4da43165b1bce29744b2442aa2291e85f175b9bd3946dc961ac426b4",
+      "fields": [
+        [
+          115,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          403,
+          9,
+          -4,
+          "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE"
+        ],
+        [
+          722,
+          2,
+          -4,
+          "_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h5561fbec8e9bea48E"
+        ],
+        [
+          1179,
+          9,
+          -4,
+          "_ZN70_$LT$serde_json..read..SliceRead$u20$as$u20$serde_json..read..Read$GT$10ignore_str17ha685e84f88a2144dE"
+        ],
+        [
+          1202,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$14ignore_integer17h6d3cb2e9e7311208E"
+        ],
+        [
+          1317,
+          4,
+          -4,
+          "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h17881f9387af3810E.llvm.8360837328472152473"
+        ],
+        [
+          1677,
+          9,
+          -4,
+          "_ZN70_$LT$serde_json..read..SliceRead$u20$as$u20$serde_json..read..Read$GT$10ignore_str17ha685e84f88a2144dE"
+        ],
+        [
+          1912,
+          4,
+          -4,
+          "_ZN16global_constants8aws_name1_93_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$11deserialize17h65447dc5e01654a0E"
+        ],
+        [
+          1979,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          2135,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          2163,
+          9,
+          -4,
+          "_ZN16global_constants8aws_name22read_aws_name_fallback17h7f09d12c59df32b4E"
+        ],
+        [
+          2189,
+          9,
+          -4,
+          "_ZN16global_constants8aws_name22read_aws_name_fallback17h7f09d12c59df32b4E"
+        ],
+        [
+          2218,
+          4,
+          -4,
+          "_ZN16global_constants8aws_name1_93_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$11deserialize17h65447dc5e01654a0E"
+        ],
+        [
+          2371,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          2391,
+          4,
+          -4,
+          "_ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$17h8fe921b423369d32E.llvm.7038331827875822403"
+        ],
+        [
+          2440,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          2467,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+        ],
+        [
+          2519,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          2645,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          2665,
+          4,
+          -4,
+          "_ZN4core3ptr49drop_in_place$LT$serde_json..error..ErrorCode$GT$17h8fe921b423369d32E.llvm.7038331827875822403"
+        ],
+        [
+          2681,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          2692,
+          4,
+          -4,
+          "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+        ],
+        [
+          2893,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          2957,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.15"
+        ],
+        [
+          2970,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403"
+        ],
+        [
+          3014,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          3041,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          3214,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          3241,
+          4,
+          -4,
+          "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+        ],
+        [
+          3261,
+          2,
+          -4,
+          ".Lanon.ba07a8ae1e14204ce651fb037380fcc5.8"
+        ],
+        [
+          3292,
+          2,
+          -4,
+          "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h641d97c849089becE.llvm.8360837328472152473"
+        ],
+        [
+          3304,
+          2,
+          -4,
+          "anon.1712a4d0dcdaf18b19f6f646f7a88b19.0.llvm.8360837328472152473"
+        ],
+        [
+          3314,
+          4,
+          -4,
+          "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3b10c2dde86c5ba8E.llvm.8360837328472152473"
+        ],
+        [
+          3326,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+        ],
+        [
+          3332,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          3339,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.0"
+        ],
+        [
+          3346,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.2"
+        ],
+        [
+          3357,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          3364,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+        ],
+        [
+          3370,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          3379,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+        ],
+        [
+          3385,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          3394,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.14"
+        ],
+        [
+          3400,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ],
+        [
+          3407,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.13"
+        ],
+        [
+          3413,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ],
+        [
+          3420,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.13"
+        ],
+        [
+          3426,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          3435,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.14"
+        ],
+        [
+          3441,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+        ],
+        [
+          3450,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.0"
+        ],
+        [
+          3457,
+          2,
+          -4,
+          "anon.ba07a8ae1e14204ce651fb037380fcc5.3"
+        ],
+        [
+          3468,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          3485,
+          4,
+          -4,
+          "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$global_constants..static_config..file_repr..StaticConfig$C$serde_json..error..Error$GT$$GT$17h2902b8378b0c3846E"
+        ],
+        [
+          3502,
+          4,
+          -4,
+          "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$global_constants..static_config..file_repr..StaticConfig$C$serde_json..error..Error$GT$$GT$17h2902b8378b0c3846E"
+        ],
+        [
+          3525,
+          9,
+          -4,
+          "_rjem_sdallocx"
+        ],
+        [
+          3533,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          3548,
+          4,
+          -4,
+          "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$global_constants..static_config..file_repr..StaticConfig$C$serde_json..error..Error$GT$$GT$17h2902b8378b0c3846E"
+        ],
+        [
+          3565,
+          4,
+          -4,
+          "_ZN4core3ptr132drop_in_place$LT$core..result..Result$LT$global_constants..static_config..file_repr..StaticConfig$C$serde_json..error..Error$GT$$GT$17h2902b8378b0c3846E"
+        ],
+        [
+          3573,
+          4,
+          -4,
+          "_Unwind_Resume"
+        ],
+        [
+          3579,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+        ]
+      ],
+      "bindings": [
+        24600288,
+        105777400,
+        4726856,
+        105780008,
+        24601648,
+        24611680,
+        105780008,
+        24588400,
+        24600288,
+        24600288,
+        105784312,
+        105784312,
+        24588400,
+        24600288,
+        24603840,
+        24600288,
+        24603680,
+        24600288,
+        24600288,
+        24603840,
+        105772192,
+        24608864,
+        24600288,
+        104928256,
+        24602896,
+        24600288,
+        24600288,
+        24600288,
+        24600288,
+        4558776,
+        24610192,
+        4404506,
+        24611792,
+        104928120,
+        105772320,
+        4726988,
+        104927976,
+        105772848,
+        104928120,
+        105772320,
+        104928120,
+        105772320,
+        104928232,
+        105773128,
+        104928208,
+        105773128,
+        104928208,
+        105772320,
+        104928232,
+        105772320,
+        4726988,
+        104928000,
+        105772848,
+        24603760,
+        24603760,
+        105772192,
+        104794704,
+        24603760,
+        24603760,
+        104794704,
+        105772224
+      ],
+      "source_symbol": "_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h5561fbec8e9bea48E"
+    },
+    {
+      "start": 24595552,
+      "length": 25,
+      "credited": false,
+      "sha256": "e3e214d782364d89e4a413ae217c2bddb837f5b0a2986d0866041e2b1862310e",
+      "source_symbol": "_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h50bc7d0122f5c3b1E",
+      "literal": "variant identifier",
+      "table": 104928144,
+      "literal_address": 4726648
+    },
+    {
+      "start": 24610224,
+      "length": 25,
+      "credited": false,
+      "sha256": "a36e4df85b8124c49041f5e953dc7c91633614d3214fb6a3c6d4174a5beecd85",
+      "source_symbol": "_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h446c84c368700afaE",
+      "literal": "unit",
+      "table": 104928176,
+      "literal_address": 4562504
+    }
+  ],
+  "aliases": {},
+  "placement_evidence": {
+    "compiler_candidates": {
+      "24601248": [
+        {
+          "unit": "1",
+          "section": 13,
+          "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE",
+          "fields": [
+            [
+              92,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+            ],
+            [
+              238,
+              9,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$18parse_long_integer17hd9f32f55a9571577E"
+            ],
+            [
+              281,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E"
+            ],
+            [
+              296,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E"
+            ],
+            [
+              324,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+            ],
+            [
+              381,
+              2,
+              -4,
+              "anon.ba07a8ae1e14204ce651fb037380fcc5.6"
+            ],
+            [
+              387,
+              9,
+              -4,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+            ]
+          ],
+          "same_fields": true
+        }
+      ],
+      "24602896": [
+        {
+          "unit": "1",
+          "section": 20,
+          "symbol": "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403",
+          "fields": [
+            [
+              58,
+              2,
+              -4,
+              "unlikely._ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403"
+            ],
+            [
+              274,
+              9,
+              -4,
+              "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE"
+            ],
+            [
+              540,
+              9,
+              -4,
+              "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$12invalid_type17h8274610a9a8ab512E"
+            ],
+            [
+              561,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+            ],
+            [
+              606,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE"
+            ],
+            [
+              668,
+              9,
+              -4,
+              "_ZN10serde_json2de12ParserNumber12invalid_type17ha92e8be85e700516E"
+            ],
+            [
+              710,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE"
+            ],
+            [
+              743,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+            ],
+            [
+              754,
+              4,
+              -4,
+              "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+            ]
+          ],
+          "same_fields": true
+        }
+      ],
+      "24604096": [
+        {
+          "unit": "1",
+          "section": 35,
+          "symbol": "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h1fe530a317220413E",
+          "fields": [
+            [
+              146,
+              9,
+              -4,
+              "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE"
+            ],
+            [
+              176,
+              4,
+              -4,
+              "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E"
+            ],
+            [
+              270,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+            ],
+            [
+              357,
+              2,
+              -4,
+              "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+            ],
+            [
+              363,
+              9,
+              -4,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+            ],
+            [
+              379,
+              4,
+              -4,
+              "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+            ]
+          ],
+          "same_fields": true
+        }
+      ],
+      "24604496": [
+        {
+          "unit": "1",
+          "section": 37,
+          "symbol": "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$12unit_variant17h863e1c7cc2ed4fa8E",
+          "fields": [
+            [
+              99,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+            ],
+            [
+              227,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+            ],
+            [
+              251,
+              2,
+              -4,
+              "anon.ba07a8ae1e14204ce651fb037380fcc5.12.llvm.7038331827875822403"
+            ],
+            [
+              264,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403"
+            ],
+            [
+              275,
+              4,
+              -4,
+              "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+            ],
+            [
+              288,
+              2,
+              -4,
+              "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+            ],
+            [
+              294,
+              9,
+              -4,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+            ]
+          ],
+          "same_fields": true
+        }
+      ],
+      "24604800": [
+        {
+          "unit": "1",
+          "section": 39,
+          "symbol": "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h0662d910b1ce6d98E",
+          "fields": [
+            [
+              120,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$10peek_error17ha305ef5962b70428E"
+            ],
+            [
+              166,
+              9,
+              -4,
+              "_ZN68_$LT$serde_json..read..StrRead$u20$as$u20$serde_json..read..Read$GT$9parse_str17h7f2573593f043b9dE"
+            ],
+            [
+              202,
+              4,
+              -4,
+              "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E"
+            ],
+            [
+              238,
+              2,
+              -4,
+              "anon.ba07a8ae1e14204ce651fb037380fcc5.11.llvm.7038331827875822403"
+            ],
+            [
+              251,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403"
+            ],
+            [
+              269,
+              4,
+              -4,
+              "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E"
+            ],
+            [
+              281,
+              2,
+              -4,
+              "anon.ba07a8ae1e14204ce651fb037380fcc5.10.llvm.7038331827875822403"
+            ],
+            [
+              287,
+              9,
+              -4,
+              "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow"
+            ]
+          ],
+          "same_fields": true
+        }
+      ],
+      "24608720": [
+        {
+          "unit": "2",
+          "section": 7,
+          "symbol": "_ZN10serde_core2de5Error15unknown_variant17h31420322cbbde6a0E",
+          "fields": [
+            [
+              32,
+              2,
+              -4,
+              "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h641d97c849089becE.llvm.8360837328472152473"
+            ],
+            [
+              44,
+              2,
+              -4,
+              "anon.1712a4d0dcdaf18b19f6f646f7a88b19.1.llvm.8360837328472152473"
+            ],
+            [
+              54,
+              4,
+              -4,
+              "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3b10c2dde86c5ba8E.llvm.8360837328472152473"
+            ],
+            [
+              86,
+              2,
+              -4,
+              "_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h641d97c849089becE.llvm.8360837328472152473"
+            ],
+            [
+              108,
+              9,
+              -4,
+              "_ZN60_$LT$serde_core..de..OneOf$u20$as$u20$core..fmt..Display$GT$3fmt17h0156c8dca1ae5c5eE"
+            ],
+            [
+              120,
+              2,
+              -4,
+              "anon.1712a4d0dcdaf18b19f6f646f7a88b19.2.llvm.8360837328472152473"
+            ],
+            [
+              130,
+              4,
+              -4,
+              "_ZN66_$LT$serde_json..error..Error$u20$as$u20$serde_core..de..Error$GT$6custom17h3b10c2dde86c5ba8E.llvm.8360837328472152473"
+            ]
+          ],
+          "same_fields": true
+        }
+      ],
+      "24608864": [
+        {
+          "unit": "2",
+          "section": 9,
+          "symbol": "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E",
+          "fields": [
+            [
+              21,
+              4,
+              -4,
+              "_ZN10serde_json2de21Deserializer$LT$R$GT$5error17h6c1193396aed91f1E"
+            ],
+            [
+              40,
+              9,
+              -4,
+              "_rjem_sdallocx"
+            ],
+            [
+              73,
+              9,
+              -4,
+              "_rjem_sdallocx"
+            ],
+            [
+              81,
+              4,
+              -4,
+              "_Unwind_Resume"
+            ]
+          ],
+          "same_fields": true
+        }
+      ]
+    },
+    "prior": {
+      "RE-002-node115-rmp-serde-json-monomorph-census": {
+        "file": "bodies.bin",
+        "sha256": "b3a97a0f77a8103d15e5209fb5cf58b43e99dd4f6e7b1493bf7c5cdc12d3fd67"
+      },
+      "RE-001-node115-first-party-wave4-consolidation": {
+        "file": "bodies.bin",
+        "sha256": "f02fbb196456efaff48bc67de2e6410b5758ebbcfbccdff6ee74d9e3e63c06d2"
+      },
+      "RE-002-node115-serde-json-reserve-link": {
+        "file": "linked-code.bin",
+        "sha256": "b1fa1df3912efffd17903e01547d6a451a83ed95eaf6ac134052506330bde53b"
+      },
+      "RE-002-node115-json-error-tables-link": {
+        "file": "linked-code.bin",
+        "sha256": "9bb49cefbc26156b20623dd6082030921a778ee8c16961d0687c6c239495374c"
+      },
+      "RE-002-node115-json-map-reader-link": {
+        "file": "linked-code.bin",
+        "sha256": "c254ebc3f3afffb0f07057320c357b3005229b457e1dc2011076a65e059176b2"
+      },
+      "RE-002-node115-json-numeric-link": {
+        "file": "linked-code.bin",
+        "sha256": "67e58637fd07f9de777a1a11e5cc6318e60dd3a8e034b1404dcbd974fdbea118"
+      },
+      "RE-002-node115-json-serde-format-link": {
+        "file": "linked-code.bin",
+        "sha256": "8739607e8cfc5bb806343d67dd0d4f152f36de7de4714a20b89b2fcb01a6c482"
+      }
+    },
+    "placements": {
+      "24602896": {
+        "caller": 24605104,
+        "table": 4726724,
+        "table_sha256": "4cc915ef745f5284131c72acfbfa1b249b6d271bed237bc8fc7e1e1ad2a91b87"
+      }
+    },
+    "case_offsets": [
+      646,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      72,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      443,
+      674,
+      674,
+      674,
+      674,
+      674,
+      327,
+      674,
+      674,
+      674,
+      674,
+      674,
+      674,
+      637
+    ],
+    "table_mutations": 132,
+    "locations": [
+      {
+        "address": 104928024,
+        "target_line": 548,
+        "source_line": 548,
+        "column": 27,
+        "path_sha256": "2d598afee4481963bc6def91717274f43d4308744c1cd1e3840841a476adb017"
+      },
+      {
+        "address": 104928048,
+        "target_line": 549,
+        "source_line": 549,
+        "column": 13,
+        "path_sha256": "2d598afee4481963bc6def91717274f43d4308744c1cd1e3840841a476adb017"
+      },
+      {
+        "address": 104928072,
+        "target_line": 497,
+        "source_line": 497,
+        "column": 43,
+        "path_sha256": "2d598afee4481963bc6def91717274f43d4308744c1cd1e3840841a476adb017"
+      },
+      {
+        "address": 104928096,
+        "target_line": 611,
+        "source_line": 611,
+        "column": 19,
+        "path_sha256": "2d598afee4481963bc6def91717274f43d4308744c1cd1e3840841a476adb017"
+      },
+      {
+        "address": 104928120,
+        "target_line": 570,
+        "source_line": 597,
+        "column": 9,
+        "path_sha256": "b0f077f5d9c56cd0d0de1eefba0a59c1058447e23dbc2f4d092a6f150234f333"
+      }
+    ],
+    "visitors": {
+      "62": 104928144,
+      "64": 104928176
+    },
+    "starts": {
+      "_ZN16global_constants8aws_name1_93_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$11deserialize17h65447dc5e01654a0E": 24588400,
+      "_ZN196_$LT$global_constants..aws_name.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$global_constants..aws_name..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_str17hf793ff3d38c22f84E": 24592640,
+      "_ZN10serde_json2de21Deserializer$LT$R$GT$12parse_number17h98a1e56657d1f6c4E": 24600400,
+      "_ZN98_$LT$$RF$mut$u20$serde_json..de..Deserializer$LT$R$GT$$u20$as$u20$serde_core..de..Deserializer$GT$18deserialize_struct17h5561fbec8e9bea48E": 24605104,
+      "_ZN10serde_json2de21Deserializer$LT$R$GT$13parse_integer17h93e69658df45058bE": 24601248,
+      "_ZN10serde_json2de21Deserializer$LT$R$GT$17peek_invalid_type17hd7deb7b2aae6bbe9E.llvm.7038331827875822403": 24602896,
+      "_ZN85_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h1fe530a317220413E": 24604096,
+      "_ZN88_$LT$serde_json..de..VariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..VariantAccess$GT$12unit_variant17h863e1c7cc2ed4fa8E": 24604496,
+      "_ZN89_$LT$serde_json..de..UnitVariantAccess$LT$R$GT$$u20$as$u20$serde_core..de..EnumAccess$GT$12variant_seed17h0662d910b1ce6d98E": 24604800,
+      "_ZN10serde_core2de5Error15unknown_variant17h31420322cbbde6a0E": 24608720,
+      "_ZN10serde_json5error5Error12fix_position17hee5b89aa3243ee57E": 24608864
+    },
+    "raw_prior_offsets": [
+      21387,
+      23012,
+      24107,
+      24492,
+      24790,
+      28684,
+      28823
+    ]
+  }
+}

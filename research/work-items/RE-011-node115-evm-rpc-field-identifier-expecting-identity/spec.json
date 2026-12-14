@@ -1,0 +1,105 @@
+{
+ "packet": "RE-011-node115-evm-rpc-field-identifier-expecting-identity",
+ "task": "RE-011",
+ "component": "evm-rpc",
+ "implementation_paths": [
+  "src/node115-evm-rpc-field-identifier-expecting"
+ ],
+ "first_party_symbol_tokens": [
+  "node115_evm_rpc_field_identifier_expecting"
+ ],
+ "build": {
+  "toolchain": "+1.95.0",
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+   "--edition=2021",
+   "--crate-type=lib",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=1"
+  ],
+  "sources": [
+   {
+    "path": "src/node115-evm-rpc-field-identifier-expecting/lib.rs",
+    "crate_name": "node115_evm_rpc_field_identifier_expecting"
+   }
+  ]
+ },
+ "windows": [
+  {
+   "id": "node115-evm-rpc-field-identifier-expecting-174c730",
+   "start": "0x174c730",
+   "size": 25,
+   "symbol_token": "12FieldVisitor9expecting17h",
+   "label": "evm-rpc serde field-identifier Visitor::expecting (0x174c730)",
+   "expect": "relocation-qualified",
+   "boundary_basis": "Complete node #115 .eh_frame .text FDE 0x174c730..0x174c749 matched by an independently authored rustc 1.95.0 rebuild; one PC32 text reference masked and authenticated; placed between the registered evm_rpc JsonRpc* Visitor::expecting FDEs 0x174c710 and 0x174c750",
+   "data_checks": [
+    {
+     "va": "0x454c20",
+     "text": "field identifier",
+     "what": "expecting text (16 bytes)"
+    }
+   ],
+   "rip_checks": [
+    {
+     "at": 14,
+     "va": "0x454c20",
+     "what": "lea rsi names the expecting text"
+    }
+   ],
+   "rela_checks": [
+    {
+     "slot": "0x640bd08",
+     "va": "0x174c730",
+     "what": "Expected vtable 0x640bcf0 method slot"
+    },
+    {
+     "slot": "0x640bd28",
+     "va": "0x174c730",
+     "what": "Expected vtable 0x640bd10 method slot"
+    },
+    {
+     "slot": "0x640bd48",
+     "va": "0x174c730",
+     "what": "Expected vtable 0x640bd30 method slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-evm-rpc-field-identifier-expecting-17577e0",
+   "start": "0x17577e0",
+   "size": 25,
+   "symbol_token": "12FieldVisitor9expecting17h",
+   "label": "evm-rpc serde field-identifier Visitor::expecting (0x17577e0)",
+   "expect": "relocation-qualified",
+   "boundary_basis": "Complete node #115 .eh_frame .text FDE 0x17577e0..0x17577f9 matched by an independently authored rustc 1.95.0 rebuild; one PC32 text reference masked and authenticated; placed directly after the registered evm_rpc struct EvmRpcConfig Visitor::expecting FDE 0x17577c0",
+   "data_checks": [
+    {
+     "va": "0x454c20",
+     "text": "field identifier",
+     "what": "expecting text (16 bytes)"
+    }
+   ],
+   "rip_checks": [
+    {
+     "at": 14,
+     "va": "0x454c20",
+     "what": "lea rsi names the expecting text"
+    }
+   ],
+   "rela_checks": [
+    {
+     "slot": "0x640f200",
+     "va": "0x17577e0",
+     "what": "Expected vtable 0x640f1e8 method slot"
+    }
+   ]
+  }
+ ]
+}

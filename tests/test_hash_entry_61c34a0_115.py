@@ -150,6 +150,29 @@ def test_length_and_seed_sensitivity():
     assert hash_entry(payload, 0x18D) != hash_entry(payload, 0xBC9F1D34)
 
 
+def test_seed_subclass_and_non_bytes_payload_are_refused():
+    # An int subclass can spell a different dword through __and__
+    # than its face value, so it is not the exact seed the test
+    # above promises; a str/list payload used to crash with
+    # TypeError in the word/tail reads instead of being refused.
+    class SneakySeed(int):
+        def __and__(self, other):
+            return 0xDEADBEEF & other
+
+    for payload, seed in ((b"", SneakySeed(0)), (b"abc", SneakySeed(1)),
+                          ("abc", 0), ("abcd", 0), ([97, 98, 99], 0),
+                          (None, 0), (1234, 0)):
+        try:
+            hash_entry(payload, seed)
+        except ValueError:
+            continue
+        raise AssertionError("non-exact input accepted: %r %r"
+                             % (payload, seed))
+    # Genuine bytes-like payloads still hash identically.
+    assert hash_entry(bytearray(b"abc"), 0) == hash_entry(b"abc", 0)
+    assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

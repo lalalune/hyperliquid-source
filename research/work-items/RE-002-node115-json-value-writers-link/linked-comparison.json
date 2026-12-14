@@ -1,0 +1,2811 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "node115",
+  "source_sha256": "4acc11d5daa8626e6f8f8fcb713a6b81c1efff8d24dd8bfcb90edff6988ed708",
+  "linked_sha256": "69136ea75117dcd4bd93905e93dd90c5eb63240cba38f8ebd36ecea357d95e68",
+  "bytes": 1705,
+  "locks": [
+    [
+      5,
+      "w5_serde_http",
+      "11baa9c755ed377b6f9317947fc3c5c4cc6c20a25037dd7af01aec3eb3b41f59"
+    ]
+  ],
+  "raw_equal_before": 1473,
+  "records": [
+    {
+      "id": "node115-w5-thinlto-vendored-crates-2532490",
+      "start": 39003280,
+      "length": 296,
+      "end": 39003576,
+      "source_symbol": "_ZN10serde_core3ser10Serializer11collect_seq17h1124854f2114d759E",
+      "dependency": "vendored-crates",
+      "source_sha256": "b313e50fd0cad31cddf6203aaeacf5d3840f12962a0b238fce9bb9674f5ecc0d",
+      "sha256": "7afd9c5a857a65647c0b5698f060d7c7e6d9b7bbd5f93e931e551bd75599d690",
+      "offset": 0,
+      "source_offset": 0,
+      "fields": [
+        [
+          59,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.15.llvm.9113773921622053662"
+        ],
+        [
+          68,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          93,
+          4,
+          -4,
+          "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662"
+        ],
+        [
+          160,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662"
+        ],
+        [
+          166,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          182,
+          4,
+          -4,
+          "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662"
+        ],
+        [
+          221,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.19.llvm.9113773921622053662"
+        ],
+        [
+          230,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          259,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755"
+        ],
+        [
+          279,
+          9,
+          -4,
+          "_ZN10serde_json5error5Error2io17h4e40a142162c9c3eE"
+        ],
+        [
+          286,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.45.llvm.15223044446173307755"
+        ],
+        [
+          292,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ]
+      ],
+      "bindings": [
+        6231122,
+        105776752,
+        39581968,
+        6231124,
+        105776752,
+        39581968,
+        6231126,
+        105776752,
+        105043064,
+        105780168,
+        105044896,
+        105773128
+      ],
+      "references": [
+        {
+          "method": "JSON token",
+          "index": 0,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 1,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "W5 FDE",
+          "index": 2,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39579264
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 3,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 4,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "W5 FDE",
+          "index": 5,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39579264
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            4,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 6,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 7,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "write failure",
+          "index": 8,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "method": "error conversion",
+          "index": 9,
+          "alternatives": [
+            105772848,
+            105773128,
+            105776752,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "BytesMut Location",
+          "index": 10,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "method": "BytesMut subtraction",
+          "index": 11,
+          "alternatives": [
+            105772848,
+            105776752,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 250,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 12,
+      "source_corruptions": 296,
+      "section": 147,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xd1f8fc",
+        "cie_va": "0xca6ed8",
+        "target_fde": "60000000288a07008c2b81012801000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202ea0e38410e30420e28420e20420e18420e10410e08410e404b0e38410e30420e28420e20420e18420e10410e08460e4000",
+        "source_fde": "60000000fc070000000000002801000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f03860202ea0e38410e30420e28420e20420e18420e10410e08410e404b0e38410e30420e28420e20420e18420e10410e08460e4000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "Wave 5 Value writers",
+        "fde_end": 39003576,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-w5-thinlto-vendored-crates-25ad070",
+      "start": 39506032,
+      "length": 262,
+      "end": 39506294,
+      "source_symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h0377761a13020239E",
+      "dependency": "vendored-crates",
+      "source_sha256": "263c940da145b37379fe6216e7d9fc9c59e0d91785107cc49451dbd8e34e5a01",
+      "sha256": "e96dd3af40fbf162e28107f7b7edea424490060aab96f0acd1a0d5375c50934e",
+      "offset": 296,
+      "source_offset": 296,
+      "fields": [
+        [
+          82,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662"
+        ],
+        [
+          88,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          112,
+          4,
+          -4,
+          "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E"
+        ],
+        [
+          144,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.18.llvm.9113773921622053662"
+        ],
+        [
+          150,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          181,
+          4,
+          -4,
+          "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662"
+        ],
+        [
+          188,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755"
+        ],
+        [
+          197,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755"
+        ],
+        [
+          220,
+          9,
+          -4,
+          "_ZN10serde_json5error5Error2io17h4e40a142162c9c3eE"
+        ],
+        [
+          227,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.66.llvm.9113773921622053662"
+        ],
+        [
+          234,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.101.llvm.9113773921622053662"
+        ],
+        [
+          245,
+          9,
+          -4,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic"
+        ],
+        [
+          252,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.45.llvm.15223044446173307755"
+        ],
+        [
+          258,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ]
+      ],
+      "bindings": [
+        6231124,
+        105776752,
+        39579264,
+        6231125,
+        105776752,
+        39581968,
+        105043064,
+        105043064,
+        105780168,
+        6234471,
+        105069464,
+        105772848,
+        105044896,
+        105773128
+      ],
+      "references": [
+        {
+          "method": "JSON token",
+          "index": 12,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 13,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "external serializer",
+          "index": 14,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39581968
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 15,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 16,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "W5 FDE",
+          "index": 17,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39579264
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            4,
+            4,
+            2
+          ]
+        },
+        {
+          "method": "write failure",
+          "index": 18,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "write failure",
+          "index": 19,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "error conversion",
+          "index": 20,
+          "alternatives": [
+            105772848,
+            105773128,
+            105776752,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "unreachable message",
+          "index": 21,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "unreachable Location",
+          "index": 22,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "external panic call",
+          "index": 23,
+          "alternatives": [
+            105773128,
+            105776752,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "BytesMut Location",
+          "index": 24,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "BytesMut subtraction",
+          "index": 25,
+          "alternatives": [
+            105772848,
+            105776752,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 208,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 14,
+      "source_corruptions": 262,
+      "section": 199,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xd28034",
+        "cie_va": "0xca6ed8",
+        "target_fde": "6000000060110800345088010601000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f038602029f0e38410e30420e28420e20420e18420e10410e08450e40570e38410e30420e28420e20420e18420e10410e08460e4000",
+        "source_fde": "60000000100e0000000000000601000000410e10420e18420e20420e28420e30410e38410e4083078c068d058e048f038602029f0e38410e30420e28420e20420e18420e10410e08450e40570e38410e30420e28420e20420e18420e10410e08460e4000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "Wave 5 Value writers",
+        "fde_end": 39506294,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-w5-thinlto-vendored-crates-25bf910",
+      "start": 39581968,
+      "length": 1147,
+      "end": 39583115,
+      "source_symbol": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+      "dependency": "vendored-crates",
+      "source_sha256": "3a498e4ba3c67a8a309f2a1317da14ec3a5e338c29728c01991b94de6b73428d",
+      "sha256": "6e846599fbb3a15288fb7fe8dad8a5f2b88c1c676fb1b4011cea36ccc30236ef",
+      "offset": 558,
+      "source_offset": 558,
+      "fields": [
+        [
+          51,
+          2,
+          -4,
+          "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662"
+        ],
+        [
+          76,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.14.llvm.9113773921622053662"
+        ],
+        [
+          133,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          184,
+          4,
+          -4,
+          "_ZN10serde_core3ser10Serializer11collect_seq17h1124854f2114d759E"
+        ],
+        [
+          210,
+          4,
+          -4,
+          "_ZN73_$LT$serde_json..number..Number$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h45add54f729850c9E"
+        ],
+        [
+          226,
+          4,
+          -4,
+          "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E"
+        ],
+        [
+          266,
+          2,
+          -4,
+          ".Lanon.6732120cccb647ce57116bb038ebe406.13"
+        ],
+        [
+          325,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          395,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.16.llvm.9113773921622053662"
+        ],
+        [
+          404,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          466,
+          4,
+          -4,
+          "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E"
+        ],
+        [
+          493,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.12"
+        ],
+        [
+          549,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          609,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.10.llvm.9113773921622053662"
+        ],
+        [
+          618,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          700,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662"
+        ],
+        [
+          709,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          747,
+          4,
+          -4,
+          "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E"
+        ],
+        [
+          794,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.18.llvm.9113773921622053662"
+        ],
+        [
+          803,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          824,
+          4,
+          -4,
+          "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662"
+        ],
+        [
+          907,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662"
+        ],
+        [
+          913,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          946,
+          4,
+          -4,
+          "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E"
+        ],
+        [
+          996,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.18.llvm.9113773921622053662"
+        ],
+        [
+          1002,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          1018,
+          4,
+          -4,
+          "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662"
+        ],
+        [
+          1067,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.10.llvm.9113773921622053662"
+        ],
+        [
+          1076,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          1105,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755"
+        ],
+        [
+          1125,
+          9,
+          -4,
+          "_ZN10serde_json5error5Error2io17h4e40a142162c9c3eE"
+        ],
+        [
+          1137,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.45.llvm.15223044446173307755"
+        ],
+        [
+          1143,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ]
+      ],
+      "bindings": [
+        6223380,
+        4562760,
+        105776752,
+        39003280,
+        38096656,
+        39579264,
+        4562904,
+        105776752,
+        6231123,
+        105776752,
+        39579264,
+        6231117,
+        105776752,
+        6231115,
+        105776752,
+        6231124,
+        105776752,
+        39579264,
+        6231125,
+        105776752,
+        39581968,
+        6231124,
+        105776752,
+        39579264,
+        6231125,
+        105776752,
+        39581968,
+        6231115,
+        105776752,
+        105043064,
+        105780168,
+        105044896,
+        105773128
+      ],
+      "references": [
+        {
+          "method": "Value case table",
+          "index": 26,
+          "alternatives": [
+            4562760,
+            4562904,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 27,
+          "alternatives": [
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 28,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "W5 FDE",
+          "index": 29,
+          "alternatives": [
+            38096656,
+            39506032,
+            39579264,
+            39581968
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3
+          ]
+        },
+        {
+          "method": "external serializer",
+          "index": 30,
+          "alternatives": [
+            39003280,
+            39506032,
+            39579264,
+            39581968
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "external serializer",
+          "index": 31,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39581968
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 32,
+          "alternatives": [
+            4562760,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            1,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 33,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 34,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 35,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "external serializer",
+          "index": 36,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39581968
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 37,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 38,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 39,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 40,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 41,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 42,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "external serializer",
+          "index": 43,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39581968
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 44,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 45,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "W5 FDE",
+          "index": 46,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39579264
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 47,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 48,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "external serializer",
+          "index": 49,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39581968
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 50,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 51,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "W5 FDE",
+          "index": 52,
+          "alternatives": [
+            38096656,
+            39003280,
+            39506032,
+            39579264
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            3,
+            3,
+            2
+          ]
+        },
+        {
+          "method": "JSON token",
+          "index": 53,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            3,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            4,
+            4,
+            4
+          ]
+        },
+        {
+          "method": "put_slice",
+          "index": 54,
+          "alternatives": [
+            105772848,
+            105773128,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            2,
+            2,
+            2
+          ]
+        },
+        {
+          "method": "write failure",
+          "index": 55,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105044896,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "method": "error conversion",
+          "index": 56,
+          "alternatives": [
+            105772848,
+            105773128,
+            105776752,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            2,
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "method": "BytesMut Location",
+          "index": 57,
+          "alternatives": [
+            4562760,
+            4562904,
+            6223380,
+            6231115,
+            6231117,
+            6231122,
+            6231123,
+            6231124,
+            6231125,
+            6231126,
+            6234471,
+            105043064,
+            105069464
+          ],
+          "wrong_alias_mismatches": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "method": "BytesMut subtraction",
+          "index": 58,
+          "alternatives": [
+            105772848,
+            105776752,
+            105780168,
+            105780176,
+            105780184,
+            105780192
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 1015,
+      "wrong_per_reference": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "wrong_binding_mismatches": 33,
+      "source_corruptions": 1147,
+      "section": 349,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xd2a600",
+        "cie_va": "0xca6ed8",
+        "target_fde": "940000002c370800085389017b04000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f038602029f0e38410e30420e28420e20420e18420e10410e08450e504b0e38410e30420e28420e20420e18420e10410e08450e50036d030e38410e30420e28420e20420e18420e10410e08410e504b0e38410e30420e28420e20420e18420e10410e08460e50000000",
+        "source_fde": "94000000a8110000000000007b04000000410e10420e18420e20420e28420e30410e38440e5083078c068d058e048f038602029f0e38410e30420e28420e20420e18420e10410e08450e504b0e38410e30420e28420e20420e18420e10410e08450e50036d030e38410e30420e28420e20420e18420e10410e08410e504b0e38410e30420e28420e20420e18420e10410e08460e50000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": false,
+      "start_evidence": {
+        "method": "Wave 5 Value writers",
+        "fde_end": 39583115,
+        "alignment_remainder": 0
+      }
+    }
+  ],
+  "reference_groups": [
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.15.llvm.9113773921622053662",
+      "address": 6231122,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+      "address": 39581968,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662",
+      "address": 6231124,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+      "address": 39581968,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.19.llvm.9113773921622053662",
+      "address": 6231126,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755",
+      "address": 105043064,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json5error5Error2io17h4e40a142162c9c3eE",
+      "address": 105780168,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.d20228524eac380e982953304cc0773c.45.llvm.15223044446173307755",
+      "address": 105044896,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+      "address": 105773128,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662",
+      "address": 6231124,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E",
+      "address": 39579264,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.18.llvm.9113773921622053662",
+      "address": 6231125,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+      "address": 39581968,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755",
+      "address": 105043064,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755",
+      "address": 105043064,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json5error5Error2io17h4e40a142162c9c3eE",
+      "address": 105780168,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.66.llvm.9113773921622053662",
+      "address": 6234471,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.101.llvm.9113773921622053662",
+      "address": 105069464,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+      "address": 105772848,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.d20228524eac380e982953304cc0773c.45.llvm.15223044446173307755",
+      "address": 105044896,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+      "address": 105773128,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+      "address": 6223380,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.14.llvm.9113773921622053662",
+      "address": 4562760,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_core3ser10Serializer11collect_seq17h1124854f2114d759E",
+      "address": 39003280,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN73_$LT$serde_json..number..Number$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h45add54f729850c9E",
+      "address": 38096656,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E",
+      "address": 39579264,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": ".Lanon.6732120cccb647ce57116bb038ebe406.13",
+      "address": 4562904,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.16.llvm.9113773921622053662",
+      "address": 6231123,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E",
+      "address": 39579264,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.12",
+      "address": 6231117,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.10.llvm.9113773921622053662",
+      "address": 6231115,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662",
+      "address": 6231124,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E",
+      "address": 39579264,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.18.llvm.9113773921622053662",
+      "address": 6231125,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+      "address": 39581968,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.17.llvm.9113773921622053662",
+      "address": 6231124,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E",
+      "address": 39579264,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.18.llvm.9113773921622053662",
+      "address": 6231125,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 4,
+      "name": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+      "address": 39581968,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.6732120cccb647ce57116bb038ebe406.10.llvm.9113773921622053662",
+      "address": 6231115,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE",
+      "address": 105776752,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755",
+      "address": 105043064,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_ZN10serde_json5error5Error2io17h4e40a142162c9c3eE",
+      "address": 105780168,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.d20228524eac380e982953304cc0773c.45.llvm.15223044446173307755",
+      "address": 105044896,
+      "sites": []
+    },
+    {
+      "kind": 9,
+      "name": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+      "address": 105773128,
+      "sites": []
+    }
+  ],
+  "witnesses": [
+    {
+      "start": 23190048,
+      "length": 175,
+      "credited": false,
+      "sha256": "97c015c40ce9b052741e345ec1b4eaabf701853f058a147eb36372c5e6420a40",
+      "packet": "bytes-block",
+      "packet_sha256": "6c4a4908e8ca22c900716799f92844d7282cc24a8b55fcb2f40672345901cf6f",
+      "packet_offset": 7468
+    },
+    {
+      "start": 96814976,
+      "length": 120,
+      "credited": false,
+      "sha256": "ac53341b88743772696440abe49b79bfe185404f78ee3fd9fcdbbf4a20e50b6e",
+      "packet": "serde-json-helper",
+      "packet_sha256": "a0e93a63294416d45366c25a0e9e58b390a43ec21cf151f168b18cf684b7ac63",
+      "packet_offset": 19577
+    },
+    {
+      "start": 97576128,
+      "length": 945,
+      "credited": false,
+      "sha256": "951ebcd81157f0ab072399ae1466195274825b8b9b9013212909a3be7df843ec",
+      "packet": "zmij-source",
+      "packet_sha256": "41eab7fbae05c1b6cd8729625af204eca4421b31206614d3568f8af5c0a183a2",
+      "packet_offset": 1050
+    },
+    {
+      "start": 39579264,
+      "length": 736,
+      "credited": false,
+      "fields": [
+        [
+          57,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.11.llvm.9113773921622053662"
+        ],
+        [
+          66,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          78,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755"
+        ],
+        [
+          90,
+          9,
+          -4,
+          "_ZN10serde_json3ser6ESCAPE17h7da8d0b8afc14089E"
+        ],
+        [
+          227,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          281,
+          9,
+          -4,
+          "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17he730c494c4b8a5f4E"
+        ],
+        [
+          380,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          492,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          529,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755"
+        ],
+        [
+          546,
+          9,
+          -4,
+          "_ZN10serde_json3ser6ESCAPE17h7da8d0b8afc14089E"
+        ],
+        [
+          625,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          681,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.23.llvm.15223044446173307755"
+        ],
+        [
+          692,
+          2,
+          -4,
+          "anon.6732120cccb647ce57116bb038ebe406.11.llvm.9113773921622053662"
+        ],
+        [
+          701,
+          9,
+          -4,
+          "_ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$9put_slice17hf5322e9b1fbb1c1aE"
+        ],
+        [
+          726,
+          2,
+          -4,
+          "anon.d20228524eac380e982953304cc0773c.45.llvm.15223044446173307755"
+        ],
+        [
+          732,
+          9,
+          -4,
+          "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow"
+        ]
+      ],
+      "bindings": {
+        "57": 6231116,
+        "66": 105776752,
+        "78": 105043064,
+        "90": 105780184,
+        "227": 105776752,
+        "281": 105780192,
+        "380": 105776752,
+        "492": 105776752,
+        "529": 105043064,
+        "546": 105780184,
+        "625": 105776752,
+        "681": 105043064,
+        "692": 6231116,
+        "701": 105776752,
+        "726": 105044896,
+        "732": 105773128
+      },
+      "sha256": "fb21308eeb0e63d707b561377b2ea56fbdf5315a6af3306b4695d11e0c1597ac",
+      "source_sha256": "eaf6c9f4a1e308f1d724452cf34f60ef240b8b5a0d5a01dc4f911f161e3495d5",
+      "source_symbol": "_ZN10serde_json3ser18format_escaped_str17h1def09f1716b2f61E",
+      "eligible": 30
+    },
+    {
+      "start": 38096656,
+      "length": 522,
+      "eligible": 50,
+      "credited": false,
+      "refs": [
+        [
+          115,
+          "call",
+          105776752
+        ],
+        [
+          227,
+          "call",
+          105776752
+        ],
+        [
+          299,
+          "lea",
+          4562760
+        ],
+        [
+          355,
+          "call",
+          105776752
+        ],
+        [
+          382,
+          "call",
+          105780176
+        ],
+        [
+          431,
+          "call",
+          105776752
+        ],
+        [
+          467,
+          "lea",
+          105043064
+        ],
+        [
+          474,
+          "call",
+          105780168
+        ],
+        [
+          482,
+          "lea",
+          105043064
+        ],
+        [
+          503,
+          "jmp",
+          105780168
+        ],
+        [
+          509,
+          "lea",
+          105044896
+        ],
+        [
+          516,
+          "call",
+          105773128
+        ]
+      ],
+      "sha256": "7bedfb77215c72e8343bfe2be5099acd0cfb9cc0dc094eaf48bc36a5a2cd90ff",
+      "unlinked_sha256": "d07707f46882e4e19bd8bfad16555a4a4b6b49935161e33e5a1151655c3bef6d",
+      "source_length": 599,
+      "source_symbol": "_ZN73_$LT$serde_json..number..Number$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h45add54f729850c9E"
+    },
+    {
+      "start": 39553904,
+      "length": 229,
+      "credited": false,
+      "refs": [
+        [
+          42,
+          "lea",
+          6231124
+        ],
+        [
+          95,
+          "lea",
+          6231125
+        ],
+        [
+          131,
+          "lea",
+          4562904
+        ],
+        [
+          138,
+          "lea",
+          6231117
+        ],
+        [
+          198,
+          "jmp",
+          105780168
+        ],
+        [
+          204,
+          "lea",
+          6234471
+        ],
+        [
+          211,
+          "lea",
+          105069464
+        ],
+        [
+          223,
+          "call",
+          105772848
+        ]
+      ],
+      "sha256": "81db4abab6e915d29baa5aa6c940da23df81ac7881ac59e531c2a4b2311e4089"
+    }
+  ],
+  "aliases": {},
+  "placement_evidence": {
+    "compiler_candidates": {
+      "39003280": [
+        {
+          "unit": "http",
+          "section": 147,
+          "symbol": "_ZN10serde_core3ser10Serializer11collect_seq17h1124854f2114d759E",
+          "same_fields": true
+        }
+      ],
+      "39506032": [
+        {
+          "unit": "http",
+          "section": 199,
+          "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h0377761a13020239E",
+          "same_fields": true
+        }
+      ],
+      "39581968": [
+        {
+          "unit": "http",
+          "section": 349,
+          "symbol": "_ZN10serde_json5value3ser81_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$serde_json..value..Value$GT$9serialize17haca1ee4f6382e516E.llvm.9113773921622053662",
+          "same_fields": true
+        }
+      ]
+    },
+    "prior": {
+      "thinlto-wave5-census": [
+        "0de4e72f8d17d30fb6ec964e2b24b36417ee81dd0fc2f6dfc2be05a336433f0b",
+        "20e3f60076cbb65eb5865876baddaa6ac937238d5cb2a11fccbeff0489430a54"
+      ]
+    },
+    "placements": {
+      "147": 39003280,
+      "199": 39506032,
+      "349": 39581968,
+      "220": 39579264,
+      "548": 38096656
+    },
+    "prior_slots": {
+      "39003280": {
+        "before": 250,
+        "after": 254,
+        "placed": [
+          292
+        ],
+        "sha256": "2774ffbf61c32fa7503004255887b4f9e6ff5903986637b7020901b56bb7ffe6"
+      },
+      "39506032": {
+        "before": 208,
+        "after": 216,
+        "placed": [
+          245,
+          258
+        ],
+        "sha256": "ae6eff97c48b385899837ee005c72c713b99e3f7e3de365f2fbfcbe6ac4c8429"
+      },
+      "39581968": {
+        "before": 1015,
+        "after": 1019,
+        "placed": [
+          1143
+        ],
+        "sha256": "51204f6ca29019c7a49124a79efe26fa4497fef9ad7b3dbda2c60484f35ea2e9"
+      }
+    },
+    "escape_start": 9727436,
+    "escape_sha256": "fded237751d150ed8e353d32ca1f8b941509912869ea63851ee463f4509ce523",
+    "tables": {
+      "_ZN10serde_json3ser6ESCAPE17h7da8d0b8afc14089E": 105780184,
+      "_ZN10serde_json3ser9Formatter17write_char_escape10HEX_DIGITS17he730c494c4b8a5f4E": 105780192
+    },
+    "jump_table": 6223380,
+    "jump_bytes": 24,
+    "jump_sha256": "4af2ceaab028a508008a7ae88a38c5349040e6629a6ceb477ac347a1d8a0ca87",
+    "destinations": [
+      39582032,
+      39582212,
+      39582156,
+      39582182,
+      39582127,
+      39582319
+    ],
+    "jump_corruptions": 24,
+    "compiler_line": 1268,
+    "node_line": 1178,
+    "column": 9
+  }
+}

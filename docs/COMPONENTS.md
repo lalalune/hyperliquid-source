@@ -120,7 +120,7 @@ Book storage, price/time priority and order lifecycle.
 Positions, margin, oracles, liquidations and spot balances.
 
 - Target: node115.
-- Implementation paths: `src/clearinghouse`, `src/node115-borrow-lend-codec`, `src/node115-borrow-lend-content-assembly`, `src/node115-clearinghouse-ntl-ratio`, `src/node115-finite-ratio-clamp`, `src/node115-leverage-aggregate`, `src/node115-margin-flat-compose`, `src/node115-margin-mode-codec`, `src/node115-margin-mode-identifier`, `src/node115-margin-range`, `src/node115-margin-row`, `src/node115-margin-tree-range`, `src/node115-notional-collector`, `src/node115-open-interest-cap`, `src/node115-oracle-entry-lifecycle`, `src/node115-oracle-nested-keys`, `src/node115-oracle-outcome-kind`, `src/node115-outcome-payload`, `src/node115-outcome-record-msgpack`, `src/node115-portfolio-split-entries`, `src/node115-position-transition`, `src/node115-price-list-retain`, `src/node115-quantity-notification`, `src/node115-scale-zero-caller`.
+- Implementation paths: `src/clearinghouse`, `src/node115-borrow-lend-codec`, `src/node115-borrow-lend-content-assembly`, `src/node115-clearinghouse-ntl-ratio`, `src/node115-finite-ratio-clamp`, `src/node115-leverage-aggregate`, `src/node115-margin-flat-compose`, `src/node115-margin-mode-codec`, `src/node115-margin-mode-identifier`, `src/node115-margin-range`, `src/node115-margin-row`, `src/node115-margin-tree-range`, `src/node115-notional-collector`, `src/node115-open-interest-cap`, `src/node115-oracle-entry-lifecycle`, `src/node115-oracle-nested-keys`, `src/node115-oracle-outcome-kind`, `src/node115-outcome-payload`, `src/node115-outcome-record-msgpack`, `src/node115-portfolio-split-entries`, `src/node115-position-transition`, `src/node115-price-list-retain`, `src/node115-quantity-notification`, `src/node115-scale-zero-caller`, `src/node115-risk-spot-balance-guards`.
 - Observed diagnostic paths: 14.
 - First task: Map margin/liquidation formulas and state mutations; prove sign and unit conventions.
 
@@ -170,7 +170,7 @@ Deposit/withdrawal requests and cross-chain signing.
 EVM state, database adapters, transaction execution and hashing.
 
 - Target: node115.
-- Implementation paths: `src/evm`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`.
+- Implementation paths: `src/evm`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`, `src/node115-evm-scaled-precompile-selector`.
 - Observed diagnostic paths: 4.
 - First task: Identify reth/revm private fork boundaries and state transition inputs.
 
@@ -180,7 +180,7 @@ EVM state, database adapters, transaction execution and hashing.
 Stake, validator membership and jailing.
 
 - Target: node115.
-- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`, `src/node115-link-staking-logical-state`.
+- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`, `src/node115-link-staking-logical-state`, `src/node115-staking-field-visitors`.
 - Observed diagnostic paths: 2.
 - First task: Recover stake accounting and epoch transitions separately for #115.
 
@@ -220,7 +220,7 @@ Read-only info requests and position responses.
 JSON-RPC routing, EVM reads and transaction forwarding.
 
 - Target: node115.
-- Implementation paths: `src/evm-rpc`, `src/node115-block-number-text`, `src/node115-fee-history-reward`, `src/node115-raw-hex-decoder`, `src/node115-raw-response-translation`, `src/node115-rpc-store-fifo`, `src/node115-storage-key-builder`.
+- Implementation paths: `src/evm-rpc`, `src/node115-block-number-text`, `src/node115-fee-history-reward`, `src/node115-raw-hex-decoder`, `src/node115-raw-response-translation`, `src/node115-rpc-store-fifo`, `src/node115-storage-key-builder`, `src/node115-evm-rpc-field-identifier-expecting`.
 - Observed diagnostic paths: 6.
 - First task: Map method dispatch and wire errors against the captured release.
 

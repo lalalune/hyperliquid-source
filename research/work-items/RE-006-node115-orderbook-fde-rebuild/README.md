@@ -1,0 +1,102 @@
+# RE-006: which uncovered node #115 order-book FDEs rebuild byte-for-byte from independent Rust?
+
+- Component ID: `orderbook` (acceptance issue 3915, task RE-006)
+- Target release and full SHA-256: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`,
+  `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
+- Source commit / reference commit: `origin/main @ 34b21ae50` (76,893 registered windows)
+- Claim status: observation (byte comparison) for the listed windows; names, types and field
+  meanings are inferences from layouts, `.rodata` strings and panic `Location` records
+- Scope included: complete `.eh_frame` `.text` FDEs listed in `candidates.json` (the 180 FDEs of
+  `RE-006-node115-orderbook-closure`: 176 FDEs that reference an `l1/src/book/*`, `l1/src/slab/*` or
+  `l1/src/books.rs` panic `Location`, plus 4 audited business FDEs) that had no window in
+  `research/byte-windows.json`. Excluded: everything else; no gate is requested.
+
+## Result
+
+**5 windows / 1,815 B, all complete FDEs, 0 non-relocation differences, 1,555 / 1,815 B raw-equal.**
+All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
+
+| Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
+|---|---:|---|---|
+| `0x25da200` | 471 | `book::modify_order_sz` over the 0x2c8-byte event | `level.rs:32:54` unwrap; alerts at `qtys/impl_sz.rs:9:1` and `qtys/mod.rs:831:1` |
+| `0x25da3e0` | 471 | same, 0x2b8-byte event | same |
+| `0x2c68a80` | 291 | `cursor::ExM::perp_cursor`, dex vector at `+0x3ac0`, 0x2c8-byte event | `perp_dex.rs:34:33` unwrap of `UnknownPdi` (0x156), `books.rs:19:47` unwrap |
+| `0x55e9f00` | 291 | same layout, 0x2b8-byte event | same |
+| `0x55e9dd0` | 291 | `cursor::ExL::perp_cursor`, dex vector at `+0x4630`, 0x2b8-byte event | same |
+
+Denominators: 5 / 180 candidate FDEs; 1,815 / 750,257 candidate bytes (0.24%). Before this packet
+27 of the 180 were registered; 148 remain without a window. This is a selected-window count,
+not a census of the order book.
+
+### Recovered semantics
+
+`modify_order_sz(order, asset, new_sz, events, level_total, user_state)`:
+
+1. Return when `new_sz == order.sz` (`+0xe0`). Otherwise store `new_sz`.
+2. Push event discriminant 2 / record discriminant 2 with
+   `{old_sz, new_sz, limit_px (+0xb0), asset, oid (+0xf0), user (+0xf8, 20 B), side (+0xd2)}`.
+   `RawVec::grow_one` for the event type is reached through the GOT.
+3. `level_total -= old_sz` then `+= new_sz`. Each step is checked; on underflow the alert sink is
+   called with kind 0 and the value saturates to 0, on overflow it saturates to `u64::MAX`.
+4. With a user aggregate, apply the same two steps to its `+0x70` field. Without one, the function
+   unwraps a signed-to-unsigned conversion of `limit_px` and discards the value.
+
+The two 471-byte FDEs differ from the registered 479-byte twins `0x5192060` / `0x5192240` only in
+the user-aggregate underflow path: the 471-byte bodies store `new_sz` once, the 479-byte bodies
+store 0 first. The rebuild reproduces the 471-byte form when the user update is a method in another
+codegen unit that ThinLTO inlines after import, and the level update is local inline code.
+
+`perp_cursor(exchange, asset)`: `dex = perp_dexes.get(asset / 10_000)` or `UnknownPdi` unwrap;
+`book = dex.books.get(asset % 10_000).unwrap()` (`Book` is 0x120 B, a dex is 0x200 B); returns
+`{pending: Vec::new(), book, exchange}`. An empty event vector is live across the second unwrap,
+so the unwind path drops it.
+
+## Reproduce
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q tests/test_orderbook_fde_rebuild_115.py
+(cd research/work-items/RE-006-node115-orderbook-fde-rebuild && sha256sum -c MANIFEST.sha256)
+# regenerate windows.json + bodies.bin from the sources
+PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+```
+
+Toolchain: `rustc 1.95.0 (59807616e 2026-04-14)`, x86-64 Linux, offline, no external crates.
+`stubs.rs` is built as an rlib at `opt-level=3`. `lib_pie.rs` is built with `--crate-type=lib
+-C relocation-model=pie -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C save-temps`.
+Each `mod` becomes one codegen unit and rustc runs crate-local ThinLTO across them; the compared
+bodies are the `.text.<symbol>` sections of the post-ThinLTO `*.rcgu.o` objects. No captured
+binary is executed. `register.py` applies the windows to `research/byte-windows.json`.
+
+## Evidence
+
+Addresses are ELF virtual addresses in `.text`. Window bounds are complete FDEs from
+`tools/fde_extents.py`. Raw comparison output is `windows.json` (`records`, per-window relocation
+lists) and `bodies.bin` (built bodies). A compiled function is compared only against the FDE named
+by its `_t<address>` suffix.
+
+## Implementation and comparison
+
+- `stubs.rs`: alert sink `bug_log(kind, &Location)`, event enums of 0x2c8 and 0x2b8 bytes with a
+  possibly unwinding destructor, and one exported `push` per event type so that `grow_one` is an
+  upstream instantiation called through the GOT.
+- `lib_pie.rs`: modules `qty`, `user_state`, `book`, `err`, `cursor`.
+- Mask: only the four-byte fields of recorded `R_X86_64_PC32`, `PLT32`, `GOTPCREL`, `GOTPCRELX` and
+  `REX_GOTPCRELX` relocations. Every other byte must be equal. Windows need at least 64 bytes and
+  48 unmasked bytes.
+- Modelling assumptions: `#[repr(C, u64)]` event enums fix the observed field order; the `L1Err`
+  model only reproduces size, tag width and a non-trivial destructor; callee bodies are placeholders,
+  so call targets and `Location` addresses are relocation fields and are not compared.
+- Negative controls (`tests/test_orderbook_fde_rebuild_115.py`): a flipped non-relocation byte, a
+  window shifted by one byte, a dropped relocation mask and swapped target symbols each make
+  `census.verify` fail. The rebuild test requires every committed body to be reproduced.
+
+## Results and limitations
+
+- 5 / 5 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
+  `windows.json` for this revision.
+- Source text that reproduces a body is not unique. The codegen-unit placement, enum
+  representations and helper shapes are devices chosen to match and are not recovered source.
+- Not measured: data, vtables, unwind tables, callee identity behind relocation fields.
+- No gate is requested. Next question: can the level/slab link and unlink FDEs
+  (`0x58dfbc0`, `0x58dff20`, `0x23cd2d0` family) be rebuilt the same way?

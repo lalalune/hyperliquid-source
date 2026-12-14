@@ -69,6 +69,14 @@ def load_manifest(root=ROOT):
         raise ValueError('Invalid artifact manifest')
     if any(not isinstance(item, dict) or 'path' not in item for item in manifest['files']):
         raise ValueError('Invalid artifact record')
+    for item in manifest['files']:
+        # A null URL identifies a pinned input recoverable only from Git or LFS.
+        if (type(item.get('size')) is not int or item['size'] < 0
+                or not isinstance(item.get('sha256'), str)
+                or len(item['sha256']) != 64
+                or any(ch not in '0123456789abcdef' for ch in item['sha256'])
+                or (item.get('recovery_url') is not None and not isinstance(item['recovery_url'], str))):
+            raise ValueError('Invalid artifact record')
     paths = [_relative_artifact_path(item['path']) for item in manifest['files']]
     if len(set(paths)) != len(paths):
         raise ValueError('Duplicate path in artifact manifest')

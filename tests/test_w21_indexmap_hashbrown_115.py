@@ -69,12 +69,33 @@ class Wave21IndexmapHashbrownCensus(unittest.TestCase):
 
     def test_no_overlap_with_registry_or_self(self):
         bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        # Two ordered JSON wrappers now have raw-equal linked objects.
         # Require the original candidate and identical target before
         # treating a linked interval as part of this census.
         linked = {w['start']: w for w in bw['windows']
                   if w.get('prior_candidate', {}).get('id', '').startswith(PREFIX)}
-        self.assertEqual(set(linked), {0x5c55760, 0x5c593b0})
+        proof = ROOT / 'research/work-items/RE-002-node115-hashbrown-wave21-link/linked-comparison.json'
+        expected = {int(r['id'].rsplit('-', 1)[1], 16): r
+                    for r in json.loads(proof.read_bytes())['records'] if r['id'].startswith(PREFIX)}
+        self.assertEqual(set(expected), {0x2501f70, 0x2502130, 0x2a349b0, 0x3ee6620, 0x4e4fc70,
+                                         0x4e50360, 0x4ef9360, 0x4efa590, 0x4efc810})
+        checked = set(expected)
+        for stem, count in [('hashbrown-wave21-link', 9), ('indexmap-wave21-drop-link', 103),
+                            ('indexmap-wave21-core-link', 14), ('indexmap-wave21-map-link', 11),
+                            ('hashbrown-lru-link', 2), ('indexmap-wave21-erase-link', 14),
+                            ('indexmap-wave21-payload-link', 8), ('indexmap-wave21-unique-link', 6)]:
+            file = ROOT / f'research/work-items/RE-002-node115-{stem}/linked-comparison.json'
+            entries = [r for r in json.loads(file.read_bytes())['records'] if r['id'].startswith(PREFIX)]
+            self.assertEqual(len(entries), count)
+            for entry in entries:
+                start = int(entry['id'].rsplit('-', 1)[1], 16)
+                active = linked[start]
+                self.assertEqual(active['id'], entry['id'])
+                self.assertEqual(active['evidence'], str(file.relative_to(ROOT)))
+                self.assertEqual(active['source']['body_sha256'], entry['sha256'])
+                self.assertEqual(active['prior_candidate']['source']['body_sha256'], entry['unlinked_sha256'])
+                checked.add(start)
+        self.assertEqual(len(checked), 167)
+        self.assertEqual(set(linked), {0x5c55760, 0x5c593b0} | checked)
         for active in linked.values():
             old = active['prior_candidate']
             self.assertEqual(active['id'], old['id'])

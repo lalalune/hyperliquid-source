@@ -1,0 +1,26 @@
+RE-002 node #115 ThinLTO task creation
+First offline replay
+d564cf96c2b9900528c31b3ce1d1f4cdbd66b1ee503326f46818215c0d1e7835 linked-code.bin
+af7e74d1bb47c53d08d748dc5c4f967878575671db6c30e36c5e372da713fc3e linked-comparison.json
+Second offline replay
+d564cf96c2b9900528c31b3ce1d1f4cdbd66b1ee503326f46818215c0d1e7835 linked-code.bin
+af7e74d1bb47c53d08d748dc5c4f967878575671db6c30e36c5e372da713fc3e linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Dispatch callers 17 task tables 34 Arc slots 0x64dfdc8 0x64dfdb8
+upgrade 0x15fc070 0x15fc1bd 305 to 333 fields 7
+upgrade 0x15fc740 0x15fc893 307 to 339 fields 8
+upgrade 0x15fc8a0 0x15fca11 337 to 369 fields 8
+upgrade 0x15fcff0 0x15fd143 307 to 339 fields 8
+upgrade 0x15fd450 0x15fd5f5 393 to 421 fields 7
+upgrade 0x15fd750 0x15fd8a3 307 to 339 fields 8
+upgrade 6 unlinked 1956 linked 2140 different 0
+Shifted fields 46 changed bytes 47 alternatives 102 changed bytes 193
+Single-bit failures 2140
+node115-w2-thinlto-15fc070 [271, 297, 323, 329] e458ceeef67f3275bf3be9052be94d13a22a6edba8799e67933401959b2c42ff
+node115-zforks-thinlto-vendored-crates-15fc740 earlier source unchanged
+node115-w2-thinlto-15fc8a0 [113, 301, 333, 359, 365] 34d4041847297e82d9281e83fe039a45ebd858be7ec5433100a8c17a08136122
+node115-w2-thinlto-15fcff0 [83, 271, 303, 329, 335] e97ff61ce9f6a8bc59ac937da8f2e814b034fd53b6f2a08246d64416d4bdb491
+node115-w2-thinlto-15fd450 [359, 385, 411, 417] 8b0f74dca596edb5bd0f5814973a8a09e6bbc92a00cbbfa8a778eb66588f99dc
+node115-w2-thinlto-15fd750 [83, 271, 303, 329, 335] 3011d248c1ec711633e13ca5ef74c6fd46d36f7da5629d454431f0df6e5d57bb
+Prior fields 23 equal bytes 92 original 1956 earlier 2048 final 2140

@@ -13,6 +13,8 @@ use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::Path;
 
+pub mod restore;
+
 use node115_db::db_home::find_checkpoint;
 
 pub use node115_checkpoint_clock_text::{CheckpointClocks, ClockWords};

@@ -43,7 +43,7 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-ovf-vendor-')]
         self.assertEqual(len(rows), 237)
         self.assertEqual(sum(r['bytes'] for r in rows), 183902)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 127)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 128)
         bound = {}
         for name in (
             'json-read-positions-link',
@@ -105,8 +105,17 @@ class VendorOverflowCensus115Tests(unittest.TestCase):
             self.assertTrue(all(f['basis'] == 'direct' for f in match['fields']))
             self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
             bound[match['id']] = match['sha256']
+        dispatch = PACKET.parent / 'RE-002-node115-tokio-multi-dispatch-link' / 'linked-comparison.json'
+        cleanup, = [m for m in json.loads(dispatch.read_bytes())['records'] if m['status'] == 'upgrade']
+        self.assertEqual((cleanup['id'], cleanup['start'], cleanup['length']),
+                         ('node115-ovf-vendor-2aa40e0', 0x2aa40e0, 66))
+        original, = [r['prior_candidate'] for r in rows if r['id'] == cleanup['id']]
+        self.assertEqual(original['source']['body_sha256'], cleanup['unlinked_sha256'])
+        self.assertEqual(cleanup['prior_sha256'], cleanup['unlinked_sha256'])
+        self.assertNotIn(cleanup['id'], bound)
+        bound[cleanup['id']] = cleanup['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 119)
+        self.assertEqual(len(placed), 120)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

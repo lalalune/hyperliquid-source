@@ -32,5 +32,10 @@
     {"url": "https://github.com/lalalune/hyperliquid-source/pull/4011", "decision": "merged evidence; scoped result only"}
   ],
   "linked_issue": {"url": "https://github.com/lalalune/hyperliquid-source/issues/3923", "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"},
-  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+  "binary_ranges": [
+    {"start": "0x2cb6500", "end": "0x2cbbbdf", "purpose": "startup continuation FDE copying restored +0x28/+0x30 to +0x9a0/+0x9a8"},
+    {"start": "0x2cbbbe0", "end": "0x2cbfc3f", "purpose": "parent B output staging FDE"},
+    {"start": "0x3c12800", "end": "0x3c12af5", "purpose": "checkpoint loader FDE reading +0x28 and copying +0x30 to +0x20"}
+  ]
 }
