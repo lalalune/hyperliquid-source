@@ -111,5 +111,12 @@ def project(host_base, host_end, key, hash_fn):
     """
     host_base = _exact(host_base, "host base") & MASK64
     host_end = _exact(host_end, "host end") & MASK64
+    # The key is a plain byte string and hash_fn the hash callee:
+    # a str/bytearray/list key or a non-callable would otherwise
+    # be handed to the callee as a spelling it never receives.
+    if type(key) is not bytes:
+        raise ValueError("key is not exact bytes: %r" % (key,))
+    if not callable(hash_fn):
+        raise ValueError("hash_fn is not callable")
     span = _signed64((host_end - host_base) & MASK64)
     return entry_address(host_base, hash_fn(key), span)
