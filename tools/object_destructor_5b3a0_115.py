@@ -95,6 +95,12 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     """
     if type(holder) is not Holder:
         raise ValueError("destruct takes a Holder")
+    if type(holder.__dict__) is not dict or set(holder.__dict__) != {
+            "member_160", "member_110", "nodes", "buf_begin",
+            "buf_count", "member_d0", "member_c0", "member_b0",
+            "sub_buf_begin", "sub_buf_count"} or \
+            any(type(k) is not str for k in holder.__dict__):
+        raise ValueError("holder slots are not the exact record")
     inline_base = _qword("inline_base", inline_base)
     _check_member("member_160", holder.member_160)
     _check_member("member_d0", holder.member_d0)
@@ -105,6 +111,7 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     if type(holder.nodes) is not list or any(
             type(node) is not str or not node for node in holder.nodes):
         raise ValueError("nodes must be exact non-empty strings")
+    nodes = list(holder.nodes)
     buf_size = (_qword("buf_count", holder.buf_count) * 8) & MASK64
     buf_begin = holder.buf_begin
     if buf_begin is not None:
@@ -127,7 +134,7 @@ def destruct(holder, inline_base=0x1000, *, mutex_result=0):
     if result not in (0, 16, 110):
         trace.append(("abort", PLT_ABORT, result))
         return trace
-    for node in holder.nodes:
+    for node in nodes:
         trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
     trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
     trace.append(("zero", "+0xf0"))
