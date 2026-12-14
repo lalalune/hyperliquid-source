@@ -94,3 +94,30 @@ class LatencyProjectionTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class LatencyProjectionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        params = {'divisor': 1e9, 'positive_infinity_hex': '000000000000f07f', 'cap': 60.0, 'first_correction': -1000000000, 'second_correction': -1000000000, 'saved_value_stack_offset': 72, 'reload_stack_offset': 72, 'record_stack_offset': 40, 'record_base_stack_offset': 16}
+        with self.assertRaises(ValueError):
+            subject.corrected_pair(True, True)
+        with self.assertRaises(ValueError):
+            subject.numeric_projection(params, True, 0)
+        with self.assertRaises(ValueError):
+            subject.numeric_projection(dict(params, divisor=1), 1, 0)
+        with self.assertRaises(ValueError):
+            subject.read(b'', True, 1)
+        with self.assertRaises(ValueError):
+            subject.analyze('data')
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), subject.PACKET)
+        self.assertEqual(subject.corrected_pair(-1, 1), (0, -999999999))
+        self.assertEqual(subject.numeric_projection(params, 1, 0), {'observer_value': 1.0, 'record_value': 1.0})
