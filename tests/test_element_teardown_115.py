@@ -185,3 +185,18 @@ def test_unread_arms_and_qword_width():
 if __name__ == "__main__":
     main()
     test_unread_arms_and_qword_width()
+
+
+Addr = type("Addr", (int,), {})
+expect_raises(lambda: destroy_plain_vector(
+    {"begin": Addr(0x1000), "end": 0x1000, "cap": 0x1000, "elements": []}),
+    "int subclass begin raises")
+Bag = type("Bag", (dict,), {})
+expect_raises(lambda: destroy_plain_vector(
+    Bag(begin=0x1000, end=0x1000, cap=0x1000, elements=[])),
+    "dict subclass vector raises")
+expect_raises(lambda: destroy_plain_vector(
+    {"begin": 0x1000, "end": 0x1000, "cap": 0x1000, "elements": ()}),
+    "tuple elements raises")
+expect_raises(lambda: destroy_list(
+    {"head": 0x5000, "nodes": Bag()}), "dict subclass nodes raises")
