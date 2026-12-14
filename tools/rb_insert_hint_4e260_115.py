@@ -74,29 +74,45 @@ class Tree:
         node = self.root
         if node is None:
             return self.header
-        while node.left is not None:
+        while True:
+            if type(node) is not Node:
+                raise ValueError("tree nodes must be exact Nodes")
+            if node.left is None:
+                return node
             node = node.left
-        return node
 
     @property
     def rightmost(self):
         node = self.root
         if node is None:
             return self.header
-        while node.right is not None:
+        while True:
+            if type(node) is not Node:
+                raise ValueError("tree nodes must be exact Nodes")
+            if node.right is None:
+                return node
             node = node.right
-        return node
+
+
+def _exact_node(node, name="node"):
+    if type(node) is not Node:
+        raise ValueError("%s must be an exact Node" % name)
+    return node
 
 
 def increment(node):
     """In-order successor of a real node (never the header here)."""
+    _exact_node(node)
     if node.right is not None:
-        node = node.right
+        node = _exact_node(node.right)
         while node.left is not None:
-            node = node.left
+            node = _exact_node(node.left)
         return node
     parent = node.parent
-    while parent is not None and node is parent.right:
+    while parent is not None:
+        _exact_node(parent, "parent node")
+        if node is not parent.right:
+            break
         node = parent
         parent = parent.parent
     if parent is None:
@@ -106,13 +122,17 @@ def increment(node):
 
 def decrement(node):
     """In-order predecessor of a real node (never the header here)."""
+    _exact_node(node)
     if node.left is not None:
-        node = node.left
+        node = _exact_node(node.left)
         while node.right is not None:
-            node = node.right
+            node = _exact_node(node.right)
         return node
     parent = node.parent
-    while parent is not None and node is parent.left:
+    while parent is not None:
+        _exact_node(parent, "parent node")
+        if node is not parent.left:
+            break
         node = parent
         parent = parent.parent
     if parent is None:
@@ -134,10 +154,14 @@ def _node_key(node):
 def get_insert_unique_pos(tree, key):
     """Unhinted search 0x5d49910: the plain tree descent."""
     key = _key_byte(key)
+    if type(tree) is not Tree:
+        raise ValueError("tree must be an exact Tree")
+    _exact_node(tree.header, "header node")
     x = tree.root
     y = tree.header
     comp = True  # went-left on the last step; True before any step
     while x is not None:
+        _exact_node(x)
         y = x
         comp = key < _node_key(x)
         x = x.left if comp else x.right
@@ -155,6 +179,10 @@ def get_insert_unique_pos(tree, key):
 def get_insert_hint_unique_pos(tree, hint, key):
     """Hinted search 0x5d4e260; hint is a node or tree.header (end)."""
     key = _key_byte(key)
+    if type(tree) is not Tree:
+        raise ValueError("tree must be an exact Tree")
+    _exact_node(tree.header, "header node")
+    _exact_node(hint, "hint node")
     if hint is tree.header:
         # Node count is the qword at tree +0x28.
         count = _exact(tree.count, "node count") & ((1 << 64) - 1)
