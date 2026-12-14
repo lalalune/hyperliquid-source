@@ -168,6 +168,37 @@ def test_bool_and_float_operands_refuse():
             pass
         assert slow.calls == []
 
+def test_arena_exact_and_slow_callable():
+    class SwallowArena(Arena):
+        @property
+        def remaining(self):
+            return self._remaining
+
+        @remaining.setter
+        def remaining(self, value):
+            pass
+
+    arena = SwallowArena(end=0x5000, remaining=0x800)
+    arena._remaining = 0x800
+    try:
+        arena_allocate(arena, 0x100, Slow())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("Arena subclass accepted")
+    assert arena.end == 0x5000
+    arena = Arena(end=0x5000, remaining=0x10)
+    try:
+        arena_allocate(arena, 0x100, 42)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable slow accepted")
+    assert (arena.end, arena.remaining) == (0x5000, 0x10)
+    arena = Arena(end=0x5000, remaining=0x800)
+    assert arena_allocate(arena, 0x100, 42) == 0x4F00
+
+
 def _run():
     fns = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0
