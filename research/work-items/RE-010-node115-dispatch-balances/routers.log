@@ -1,0 +1,21 @@
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+patching file dispatch.rs
+patching file roots.rs
+patching file slots.rs
+
+running 5 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+patching file dispatch.rs
+patching file roots.rs
+patching file slots.rs
+direct 4293 bytes, 92 arms, 98 operands, 3919 raw equal, 3899 of 3901 unmasked equal, 104 controls
+direct unmatched {'site': '0x2bdbdd9', 'target_destination': '0x2bdcb27', 'source_destination_at_base': '0x2bdc0e7', 'target_operand': '490d0000', 'source_operand': '09030000', 'common_store': '0x2bdc94a'}
+timed 4297 bytes, 92 arms, 98 operands, 3945 raw equal, 3903 of 3905 unmasked equal, 104 controls
+timed unmatched {'site': '0x55f9cd5', 'target_destination': '0x55faa3b', 'source_destination_at_base': '0x55f9fe3', 'target_operand': '610d0000', 'source_operand': '09030000', 'common_store': '0x55fa85e'}

@@ -1,0 +1,11 @@
+--- main.rs
++++ main.rs
+@@ -343,7 +343,7 @@
+     let _ = black_box(check2(&ex, u, AuxMap::new(), black_box(1)));
+ 
+     black_box(route_12 as *const ());
+-    black_box(route_35 as *const ());
++    let _ = black_box(route_35(&mut ex, &u, black_box(1), black_box(0)));
+     black_box(inner_12 as *const ());
+     black_box(inner_35 as *const ());
+     black_box(apply as *const ());
