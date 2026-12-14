@@ -69,8 +69,26 @@ class Wave21IndexmapHashbrownCensus(unittest.TestCase):
 
     def test_no_overlap_with_registry_or_self(self):
         bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        # Two ordered JSON wrappers now have raw-equal linked objects.
+        # Require the original candidate and identical target before
+        # treating a linked interval as part of this census.
+        linked = {w['start']: w for w in bw['windows']
+                  if w.get('prior_candidate', {}).get('id', '').startswith(PREFIX)}
+        self.assertEqual(set(linked), {0x5c55760, 0x5c593b0})
+        for active in linked.values():
+            old = active['prior_candidate']
+            self.assertTrue(self.C.linked_census_body(active))
+            for field, value in (('id', 'other'), ('start', old['start'] + 1),
+                                 ('end', old['end'] + 1), ('target_body_sha256', '0' * 64)):
+                changed = dict(active, prior_candidate={**old, field: value})
+                self.assertFalse(self.C.linked_census_body(changed), field)
+            self.assertFalse(self.C.linked_census_body(dict(active, source={'body_sha256': '0' * 64})))
+            self.assertIsNone(active['relocations'])
+            self.assertEqual(active['source']['body_sha256'], old['target_body_sha256'])
+            for field in ('start', 'end', 'target_body_sha256'):
+                self.assertEqual(active[field], old[field])
         occ = sorted((w['start'], w['end']) for w in bw['windows'] if w.get('target') == 'node115'
-                     and not w['id'].startswith(PREFIX))
+                     and not w['id'].startswith(PREFIX) and linked.get(w['start']) is not w)
         starts = [s for s, _ in occ]
         prev = -1
         for w in self.doc['windows']:

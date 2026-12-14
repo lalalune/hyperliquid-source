@@ -360,11 +360,23 @@ def location_proof(data, text, loc_by_va, start, relocations):
     return sorted(set(locs))
 
 
+def linked_census_body(row):
+    """A linked ordered-map body can share an FDE with our original build."""
+    prior = row.get('prior_candidate', {})
+    return (prior.get('id') == f"{WINDOW_PREFIX}{row['start']:x}"
+            and prior.get('target') == 'node115'
+            and prior.get('start') == row['start'] and prior.get('end') == row['end']
+            and row.get('relocations') is None and bool(prior.get('relocations'))
+            and row['target_body_sha256'] == prior.get('target_body_sha256')
+            and row['source']['body_sha256'] == row['target_body_sha256'])
+
+
 def occupied_intervals():
     """Registered research/byte-windows.json windows (excluding this packet's own ids)."""
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
     iv = sorted((w['start'], w['end']) for w in bw['windows']
-                if w.get('target') == 'node115' and not w['id'].startswith(WINDOW_PREFIX))
+                if w.get('target') == 'node115' and not w['id'].startswith(WINDOW_PREFIX)
+                and not linked_census_body(w))
     merged = []
     for s, e in iv:
         if merged and s <= merged[-1][1]:

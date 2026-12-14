@@ -84,7 +84,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         # candidate even where the registry counts a different build.
         shared = [w for w in self.registry['windows']
                   if w.get('prior_candidate', {}).get('id', '').startswith('node115-rsc-')]
-        self.assertEqual(len(shared), 138)
+        self.assertEqual(len(shared), 148)
         for active in shared:
             prior = active['prior_candidate']
             self.assertNotIn(active['start'], rows)
@@ -92,7 +92,11 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertEqual(active[field], prior[field])
             rows[active['start']] = prior
         linked = [w for w in shared if w['relocations'] is None]
-        self.assertEqual({w['start'] for w in linked}, {0x5cdd0d0, 0x5cdd130, 0x5cdd190, 0x5cef8e0})
+        self.assertEqual({w['start'] for w in linked}, {
+            0x5cdd0d0, 0x5cdd130, 0x5cdd190, 0x5cef8e0,
+            0x5ce7d70, 0x5ce8660, 0x5cf3570, 0x5cf7b10, 0x5cf7cb0,
+            0x5cf8130, 0x5cf84c0, 0x5cf89c0, 0x5cf8bc0, 0x5cfc3e0,
+        })
         for active in linked:
             self.assertEqual(active['source']['body_sha256'], active['target_body_sha256'])
         self.assertEqual(sorted(rows), [r['start'] for r in records])

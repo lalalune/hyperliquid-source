@@ -37,9 +37,12 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-w2-thinlto-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (869, 583475))
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 360)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 374)
         bound = {}
         for name in (
+            'json-error-adapters-link',
+            'tokio-driver-link',
+            'tokio-scheduler-link',
             'tokio-worker-link',
             'rayon-link',
             'crossbeam-epoch-link',
@@ -101,7 +104,7 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
                 self.assertNotIn(match['id'], bound)
                 bound[match['id']] = match['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 329)
+        self.assertEqual(len(placed), 343)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
