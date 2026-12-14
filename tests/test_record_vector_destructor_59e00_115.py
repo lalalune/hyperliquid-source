@@ -110,6 +110,7 @@ def test_none_outer_skips_record_walk_and_bool_outer_refused_first():
     else:
         raise AssertionError("bool outer_buffer_size not refused")
 
+
 def test_exact_shapes_refused():
     class I(int):
         pass
