@@ -211,7 +211,45 @@ def main():
         raise AssertionError("first failure: expected CopyFailed")
     except CopyFailed as exc:
         check("first failure deletes", exc.deletes, [])
+    test_inexact_nodes_tail_and_copies_refused()
     print("%d checks passed" % len(CHECKS))
+
+
+def test_inexact_nodes_tail_and_copies_refused():
+    class LyingNodes(dict):
+        def __getitem__(self, key):
+            entry = dict(super().__getitem__(key))
+            entry["w0"] = 99
+            return entry
+
+    nodes = LyingNodes({0x1000: {"w0": 1, "tail": bytes(16),
+                                 "next": 0, "child": 0}})
+    try:
+        copy_list(0x1000, nodes, 0, lambda: 0x2000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact nodes accepted")
+
+    class LyingTail(bytes):
+        def __bytes__(self):
+            return b"Z" * 16
+
+    nodes = {0x1000: {"w0": 1, "tail": LyingTail(bytes(16)),
+                      "next": 0, "child": 0}}
+    try:
+        copy_list(0x1000, nodes, 0, lambda: 0x2000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact tail accepted")
+
+    try:
+        site_tails({0x1000: {"next": 0x1000, "child": 0}}, 0x1000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic copies accepted")
 
 
 if __name__ == "__main__":
