@@ -195,6 +195,32 @@ def main():
         aliased[Key(key)] = aliased.pop(key)
         expect_raises("subclass-field-" + key, lambda: destroy_object(aliased))
 
+
+    # Exact records: extra/missing/aliased slots on StringField and
+    # Node refuse before any delete is emitted.
+    extra_s = heap(3); extra_s.bogus = 1
+    missing_s = inline(); del missing_s.capacity
+    aliased_s = heap(3)
+    aliased_s.__dict__[Key("kind")] = aliased_s.__dict__.pop("kind")
+    extra_n = Node("x"); extra_n.bogus = 1
+    missing_n = Node("x"); del missing_n.child
+    aliased_n = Node("x")
+    aliased_n.__dict__[Key("label")] = aliased_n.__dict__.pop("label")
+    for name, make in (
+            ("extra-string-slot", lambda: destroy_object(
+                obj(strings={0x00: extra_s}))),
+            ("missing-string-slot", lambda: destroy_object(
+                obj(strings={0x00: missing_s}))),
+            ("aliased-string-slot", lambda: destroy_object(
+                obj(strings={0x00: aliased_s}))),
+            ("extra-node-slot", lambda: destroy_object(obj(t318=extra_n))),
+            ("missing-node-slot", lambda: destroy_object(
+                obj(t318=missing_n))),
+            ("aliased-node-slot", lambda: destroy_object(
+                obj(t2e8=aliased_n))),
+            ("direct-delete-size-extra", extra_s.delete_size)):
+        expect_raises(name, make)
+
     print("checks pass (%d checks)" % len(CHECKS))
 
 
