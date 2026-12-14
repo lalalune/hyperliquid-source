@@ -34,6 +34,41 @@ def expect_raises(fn, label):
         raise AssertionError(label)
 
 
+
+def exact_shape_checks():
+    class LyingObject(ReleaseObject):
+        @property
+        def single(self):
+            return "substitute"
+
+        @single.setter
+        def single(self, value):
+            pass
+
+    class LyingElements(list):
+        def __iter__(self):
+            return iter(["substitute"])
+
+    class LyingToken(str):
+        pass
+
+    obj = ReleaseObject("x", elements=["a"], buffer="buf",
+                        capacity_slots=1)
+    obj.elements = LyingElements(["a"])
+    wide = ReleaseObject("y", buffer="buf", capacity_slots=1)
+    wide.elements = ["a", "b"]
+    for fn in (lambda: release_object(LyingObject("x", single=None)),
+               lambda: release_object(obj),
+               lambda: release_object(wide),
+               lambda: ReleaseObject("x", single=LyingToken("a"))):
+        try:
+            fn()
+        except (TypeError, ValueError):
+            pass
+        else:
+            raise AssertionError("inexact object/elements/token accepted")
+    check("exact object/elements/token shapes", True)
+
 def main():
     # Empty object: nothing happens, no buffer delete, no head release.
     check(release_object(ReleaseObject("empty")) == [],
@@ -130,8 +165,10 @@ def main():
           [("delete_buffer", "buf", 0xFFFFFFFFFFFFFFF8)],
           "negative capacity wraps at qword width")
 
+    exact_shape_checks()
     print("%d checks pass" % CHECKS[0])
 
 
 if __name__ == "__main__":
     main()
+
