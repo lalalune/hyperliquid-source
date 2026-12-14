@@ -168,6 +168,61 @@ def test_record_fields_move_at_native_width():
     assert holder.ops == ["acquire", "inner", "release"]
 
 
+def test_inexact_holder_out_and_inner_result_refused():
+    class LyingHolder(Holder):
+        @property
+        def flag(self):
+            return "substitute"
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+        @property
+        def flag_at_reread(self):
+            return "substitute"
+
+        @flag_at_reread.setter
+        def flag_at_reread(self, value):
+            pass
+
+    holder = LyingHolder(flag=None)
+    out = Triple(1, 2, "old")
+    try:
+        guarded_query(holder, out, _inner(), "ks", "ca", "k16", "p16")
+        raise AssertionError("inexact holder accepted")
+    except ValueError:
+        pass
+    assert holder.ops == [] and (out.code, out.tag, out.ptr) == (1, 2, "old")
+    class SwallowTriple(Triple):
+        def __setattr__(self, name, value):
+            pass
+
+    for bad_out, bad_inner in ((SwallowTriple(), _inner()),
+                               (Triple(), 42)):
+        holder = Holder(flag="f")
+        try:
+            guarded_query(holder, bad_out, bad_inner,
+                          "ks", "ca", "k16", "p16")
+            raise AssertionError("inexact out/inner accepted")
+        except ValueError:
+            pass
+        assert holder.ops == []
+    holder = Holder(flag="f")
+    out = Triple()
+    try:
+        guarded_query(holder, out, lambda *a: object(),
+                      "ks", "ca", "k16", "p16")
+        raise AssertionError("inexact inner result accepted")
+    except ValueError:
+        pass
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+    holder = Holder(flag=None)
+    out = Triple(9, 9, "old")
+    assert guarded_query(holder, out, 42, "ks", "ca", "k16", "p16") is out
+    assert (out.code, out.tag, out.ptr) == (0, 0, None)
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
