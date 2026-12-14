@@ -69,7 +69,11 @@ def _dword(value, name):
 
 def _dispose_string(label, string):
     """Disposal operation for a (text, heap_capacity_or_None) string."""
+    if type(string) is not tuple or len(string) != 2:
+        raise ValueError("string must be an exact pair")
     _text, heap_cap = string
+    if type(_text) is not str:
+        raise ValueError("string text must be an exact str")
     if heap_cap is None:
         return ("dispose_string", label, "short")
     return ("dispose_string", label, "sized",
@@ -87,10 +91,25 @@ def drain(chunks, label, destroy_size, entry_guard=True):
     the cursor that sees the end. Popping the last slot of a chunk
     frees that chunk's 0x200 buffer before the guard close.
     """
+    if type(label) is not str:
+        raise ValueError("label must be an exact str")
+    if type(destroy_size) is not int:
+        raise ValueError("destroy size must be an exact integer")
+    if type(entry_guard) is not bool:
+        raise ValueError("entry guard must be an exact bool")
+    if isinstance(chunks, list):
+        chunks = list.__getitem__(chunks, slice(None))
+    else:
+        chunks = list(chunks)
+    snapshot = []
+    for chunk in chunks:
+        if not isinstance(chunk, list):
+            raise ValueError("chunk must be a list")
+        snapshot.append(list.__getitem__(chunk, slice(None)))
     ops = []
     if entry_guard:
         ops.append(("guard_open", GUARD_OPEN))
-    for chunk in chunks:
+    for chunk in snapshot:
         if not chunk:
             continue
         for position, element in enumerate(chunk):
@@ -115,6 +134,10 @@ def unlink(table, head, record_id, records, modulus):
     binary's order: cross-bucket predecessor store, head store, bucket
     clear, predecessor link.
     """
+    if type(table) is not dict or type(records) is not dict:
+        raise ValueError("table and records must be exact dicts")
+    if type(records.get(record_id)) is not dict:
+        raise ValueError("record must be an exact dict")
     modulus = _qword(modulus, "table modulus")
     key = _qword(records[record_id]["key"], "record key")
     return _unlink(table, head, record_id, records, modulus, key)
@@ -127,7 +150,11 @@ def _unlink(table, head, record_id, records, modulus, key):
     bucket_head = table.get(index)
 
     def nxt(node):
-        return head if node == HEAD else records[node]["next"]
+        if node == HEAD:
+            return head
+        if type(records.get(node)) is not dict:
+            raise ValueError("record must be an exact dict")
+        return records[node]["next"]
 
     cur = bucket_head
     while True:
@@ -147,6 +174,8 @@ def _unlink(table, head, record_id, records, modulus, key):
             table[index] = None
             ops.append(("store", ("bucket", index), None))
         else:
+            if type(records.get(succ)) is not dict:
+                raise ValueError("record must be an exact dict")
             succ_index = _qword(records[succ]["key"], "record key") % modulus
             if succ_index != index:
                 table[succ_index] = pred
@@ -163,6 +192,8 @@ def _unlink(table, head, record_id, records, modulus, key):
         ops.append(("store", ("next", pred), succ))
     else:
         if succ is not None:
+            if type(records.get(succ)) is not dict:
+                raise ValueError("record must be an exact dict")
             succ_index = _qword(records[succ]["key"], "record key") % modulus
             if succ_index != index:
                 table[succ_index] = pred
@@ -193,16 +224,34 @@ def flush(chunks_a, chunks_b, records, table, modulus, head, count,
     ops.extend(drain(chunks_b, "B", 0x290, entry_guard=False))
     # The first count check at 0x5d52f80 follows both drains.
     count = _qword(count, "record count")
+    if type(table) is not dict:
+        raise ValueError("table must be an exact dict")
+    _dword(tail_counter, "tail counter")
+    if count and not callable(build):
+        raise ValueError("build must be callable")
     table = dict(table)
     if count:
+        if type(records) is not dict or any(
+                type(v) is not dict for v in records.values()):
+            raise ValueError("records must be exact dicts")
         records = {k: dict(v) for k, v in records.items()}
     while count > 0:
         if head is None:
             raise ValueError("record count nonzero but head is null")
         record = records[head]
+        for field in ("str_a", "str_b"):
+            if type(record[field]) is not tuple or len(record[field]) != 2 \
+                    or type(record[field][0]) is not str:
+                raise ValueError("record string must be an exact pair")
         out_a = build(record["str_a"][0])
+        if type(out_a) is not tuple or len(out_a) != 2 \
+                or type(out_a[0]) is not str:
+            raise ValueError("build output must be an exact pair")
         ops.append(("build", "A", record["str_a"][0]))
         out_b = build(record["str_b"][0])
+        if type(out_b) is not tuple or len(out_b) != 2 \
+                or type(out_b[0]) is not str:
+            raise ValueError("build output must be an exact pair")
         ops.append(("build", "B", record["str_b"][0]))
         # Preserve the registers loaded at 0x5d5300d..0x5d53032 before
         # division and unlinking. The record is freed before the callback.
