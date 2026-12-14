@@ -311,6 +311,104 @@ class Status:
             self.severity, self.state)
 
 
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(name + " must be an exact bool")
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError(name + " must be an exact int in range")
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError(name + " must be an exact str")
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict or \
+            any(type(key) is not str for key in value):
+        raise ValueError(name + " must be an exact dict of exact str keys")
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError(name + " must be an exact list")
+    return value
+
+
+def _field(opts, name, kind):
+    _exact_dict(opts, "options")
+    value = opts[name]
+    if kind == "bool":
+        return _exact_bool(value, name)
+    if kind == "str":
+        return _exact_str(value, name)
+    if kind == "u8":
+        return _exact_int(value, name, 0, 0xFF)
+    if kind == "u32":
+        return _exact_int(value, name, 0, 0xFFFFFFFF)
+    if kind == "u64":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "i32":
+        return _exact_int(value, name, -0x80000000, 0x7FFFFFFF)
+    if kind == "count":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "float":
+        if type(value) is float or (type(value) is str and value == "nan"):
+            return value
+        raise ValueError(name + " must be an exact float")
+    if kind == "state":
+        if value is None or type(value) is str:
+            return value
+        raise ValueError(name + " must be None or an exact str")
+    if kind == "list_u8":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFF)
+        return value
+    if kind == "list_int":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "list_str":
+        _exact_list(value, name)
+        for item in value:
+            _exact_str(item, name)
+        return value
+    if kind == "list_path":
+        _exact_list(value, name)
+        for item in value:
+            _exact_dict(item, name)
+            _exact_str(item["path"], name + ".path")
+            _exact_int(item["target_size"], name + ".target_size",
+                       0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "opts":
+        _exact_dict(value, name)
+        _exact_int(_field(value, "zstd_max_train_bytes", "u32"),
+                   name + ".zstd_max_train_bytes", 0, 0xFFFFFFFF)
+        _exact_bool(_field(value, "use_zstd_dict_trainer", "bool"),
+                    name + ".use_zstd_dict_trainer")
+        _exact_int(_field(value, "max_dict_bytes", "u32"), name + ".max_dict_bytes",
+                   0, 0xFFFFFFFF)
+        return value
+    raise ValueError("unknown field kind " + kind)
+
+
+def _exact_fail_at(value):
+    if value is not None and type(value) is not str:
+        raise ValueError("fail_at must be None or an exact str")
+    return value
+
+
 def status_ctor(code, message, msg2="", subcode=0, severity=0,
                 alloc_ok=True, site=None, pad=None, cleanup=None):
     """The Status ctor 0x61cf670 as the binary implements it.
@@ -325,14 +423,28 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     its cleanup and the exception propagates. The ctor's trailing
     delete[] of the old state_ is dead: state_ was zeroed before
     the read, so it never fires."""
+    _exact_int(code, "code", 0, 0xFF)
+    _exact_int(subcode, "subcode", 0, 0xFF)
+    _exact_int(severity, "severity", 0, 0xFF)
+    _exact_bool(alloc_ok, "alloc_ok")
     out = Status(code, subcode, severity, None)
     if not alloc_ok:
+        if site is not None:
+            _exact_int(site, "site", 0, 0xFFFFFFFFFFFFFFFF)
+        if pad is not None:
+            _exact_int(pad, "pad", 0, 0xFFFFFFFFFFFFFFFF)
+        if cleanup is not None:
+            _exact_list(cleanup, "cleanup")
+            for _item in cleanup:
+                _exact_str(_item, "cleanup")
         err = BadAlloc()
         err.partial = out
         err.site = site
         err.pad = pad
         err.cleanup = list(cleanup or [])
         raise err
+    _exact_str(message, "message")
+    _exact_str(msg2, "msg2")
     if msg2:
         out.state = message + ": " + msg2
     else:
@@ -349,6 +461,8 @@ def move_assign(dst, src):
     operator delete[] tail-jump. Returns the (new-state, freed)
     pair: the moved status and the old state_ that was freed
     (None when the old state_ was nullptr)."""
+    if type(dst) is not Status or type(src) is not Status:
+        raise ValueError("dst and src must be exact Status")
     if dst is src:
         return dst, None
     old_state = dst.state
@@ -436,8 +550,10 @@ def _num(value):
     """Normalize a case-file number: the string "nan" decodes to
     float NaN (cases.tsv is Python JSON, which round-trips NaN
     as the literal NaN; the string form keeps the file strict)."""
-    if isinstance(value, str) and value == "nan":
+    if type(value) is str and value == "nan":
         return float("nan")
+    if type(value) is not float:
+        raise ValueError("value must be an exact float")
     return value
 
 
@@ -447,10 +563,11 @@ def check_compression_supported(cf):
     The helper's body is NOT reconstructed here; this oracle
     follows the source check order with the linked-codec set as
     an explicit input."""
-    if cf.get("helper_ok_state") is not None:
-        return Status(0, 0, 0, cf["helper_ok_state"])
-    supported = set(cf["supported_compression"])
-    per_level = cf["compression_per_level"]
+    _exact_dict(cf, "options")
+    if _field(cf, "helper_ok_state", "state") is not None:
+        return Status(0, 0, 0, _field(cf, "helper_ok_state", "state"))
+    supported = set(_field(cf, "supported_compression", "list_int"))
+    per_level = _field(cf, "compression_per_level", "list_int")
     if per_level:
         for level in per_level:
             if level not in supported:
@@ -458,51 +575,52 @@ def check_compression_supported(cf):
                     "kInvalidArgument",
                     "Compression type %s is not linked with the "
                     "binary." % COMPRESSION_NAMES.get(level, ""))
-    elif cf["compression"] not in supported:
+    elif _field(cf, "compression", "u64") not in supported:
         return Status.error(
             "kInvalidArgument",
             "Compression type %s is not linked with the binary."
-            % COMPRESSION_NAMES.get(cf["compression"], ""))
-    opts = cf["compression_opts"]
-    if opts["zstd_max_train_bytes"] > 0:
-        if opts["use_zstd_dict_trainer"]:
-            if not cf["zstd_train_supported"]:
+            % COMPRESSION_NAMES.get(_field(cf, "compression", "u64"), ""))
+    opts = _field(cf, "compression_opts", "opts")
+    if _field(opts, "zstd_max_train_bytes", "u32") > 0:
+        if _field(opts, "use_zstd_dict_trainer", "bool"):
+            if not _field(cf, "zstd_train_supported", "bool"):
                 return Status.error(
                     "kInvalidArgument",
                     "zstd dictionary trainer cannot be used because "
                     "ZSTD 1.1.3+ is not linked with the binary.")
-        elif not cf["zstd_finalize_supported"]:
+        elif not _field(cf, "zstd_finalize_supported", "bool"):
             return Status.error(
                 "kInvalidArgument",
                 "zstd finalizeDictionary cannot be used because "
                 "ZSTD 1.4.5+ is not linked with the binary.")
-        if opts["max_dict_bytes"] == 0:
+        if _field(opts, "max_dict_bytes", "u32") == 0:
             return Status.error(
                 "kInvalidArgument",
                 "The dictionary size limit "
                 "(`CompressionOptions::max_dict_bytes`) should be "
                 "nonzero if we're using zstd's dictionary generator.")
-    if cf["blob_compression_type"] not in supported:
+    if _field(cf, "blob_compression_type", "u64") not in supported:
         return Status.error(
             "kInvalidArgument",
             "The specified blob compression type %s is not "
             "available."
-            % COMPRESSION_NAMES.get(cf["blob_compression_type"], ""))
+            % COMPRESSION_NAMES.get(_field(cf, "blob_compression_type", "u64"), ""))
     return Status.ok()
 
 
 def check_concurrent_writes_supported(cf):
     """CheckConcurrentWritesSupported 0x5d8ba60, modelled from
     upstream v8.1.1 db/column_family.cc:161-171 (read live)."""
-    if cf.get("helper_ok_state") is not None:
-        return Status(0, 0, 0, cf["helper_ok_state"])
-    if cf["inplace_update_support"]:
+    _exact_dict(cf, "options")
+    if _field(cf, "helper_ok_state", "state") is not None:
+        return Status(0, 0, 0, _field(cf, "helper_ok_state", "state"))
+    if _field(cf, "inplace_update_support", "bool"):
         return Status.error(
             "kInvalidArgument",
             "In-place memtable updates (inplace_update_support) is "
             "not compatible with concurrent writes "
             "(allow_concurrent_memtable_write)")
-    if not cf["memtable_insert_concurrently_supported"]:
+    if not _field(cf, "memtable_insert_concurrently_supported", "bool"):
         return Status.error(
             "kInvalidArgument",
             "Memtable doesn't concurrent writes "
@@ -513,15 +631,16 @@ def check_concurrent_writes_supported(cf):
 def check_cf_paths_supported(db, cf):
     """CheckCFPathsSupported 0x5d8bb50, modelled from upstream
     v8.1.1 db/column_family.cc:173-192 (read live)."""
-    if cf.get("helper_ok_state") is not None:
-        return Status(0, 0, 0, cf["helper_ok_state"])
-    if cf["compaction_style"] not in (1, 0):  # universal, level
-        if cf["cf_paths_count"] > 1:
+    _exact_dict(cf, "options")
+    if _field(cf, "helper_ok_state", "state") is not None:
+        return Status(0, 0, 0, _field(cf, "helper_ok_state", "state"))
+    if _field(cf, "compaction_style", "u8") not in (1, 0):  # universal, level
+        if _field(cf, "cf_paths_count", "count") > 1:
             return Status.error(
                 "kNotSupported",
                 "More than one CF paths are only supported in "
                 "universal and level compaction styles. ")
-        if cf["cf_paths_count"] == 0 and db["db_paths_count"] > 1:
+        if _field(cf, "cf_paths_count", "count") == 0 and _field(db, "db_paths_count", "count") > 1:
             return Status.error(
                 "kNotSupported",
                 "More than one DB paths are only supported in "
@@ -562,7 +681,7 @@ def _throw(site, t2, canary_ok=True):
     canary the pad raises StackCheckFailed instead of resuming."""
     addr, pad, _is_ctor = THROW_SITES[site]
     cleanup = _pad_cleanup(pad, t2)
-    if not canary_ok:
+    if not _exact_bool(canary_ok, "canary_ok"):
         err = StackCheckFailed(
             "stack canary mismatch in LSDA pad 0x%x" % pad)
         err.site, err.pad, err.cleanup = addr, pad, cleanup
@@ -587,34 +706,34 @@ def _failing_check(db_options, cf_options):
     age, blob force, fifo, memtable protection."""
     if not check_compression_supported(cf_options).is_ok():
         return 1
-    if db_options["allow_concurrent_memtable_write"]:
+    if _field(db_options, "allow_concurrent_memtable_write", "bool"):
         if not check_concurrent_writes_supported(cf_options).is_ok():
             return 2
-    if db_options["unordered_write"] and \
-            cf_options["max_successive_merges"] != 0:
+    if _field(db_options, "unordered_write", "bool") and \
+            _field(cf_options, "max_successive_merges", "u64") != 0:
         return 3
     if not check_cf_paths_supported(db_options, cf_options).is_ok():
         return 4
-    ttl = cf_options["ttl"]
+    ttl = _field(cf_options, "ttl", "u64")
     if ttl != 0 and ttl != K_DEFAULT_TTL and \
-            not cf_options["table_factory_is_block_based"]:
+            not _field(cf_options, "table_factory_is_block_based", "bool"):
         return 5
-    periodic = cf_options["periodic_compaction_seconds"]
+    periodic = _field(cf_options, "periodic_compaction_seconds", "u64")
     if periodic != 0 and periodic != K_DEFAULT_PERIODIC_COMP_SECS and \
-            not cf_options["table_factory_is_block_based"]:
+            not _field(cf_options, "table_factory_is_block_based", "bool"):
         return 6
-    if cf_options["enable_blob_garbage_collection"]:
-        age = _num(cf_options["blob_garbage_collection_age_cutoff"])
+    if _field(cf_options, "enable_blob_garbage_collection", "bool"):
+        age = _num(_field(cf_options, "blob_garbage_collection_age_cutoff", "float"))
         if age < 0.0 or age > 1.0:
             return 7
         force = _num(
-            cf_options["blob_garbage_collection_force_threshold"])
+            _field(cf_options, "blob_garbage_collection_force_threshold", "float"))
         if force < 0.0 or force > 1.0:
             return 8
-    if cf_options["compaction_style"] == 2 and \
-            db_options["max_open_files"] != -1 and ttl != 0:
+    if _field(cf_options, "compaction_style", "u8") == 2 and \
+            _field(db_options, "max_open_files", "i32") != -1 and ttl != 0:
         return 9
-    if cf_options["memtable_protection_bytes_per_key"] not in \
+    if _field(cf_options, "memtable_protection_bytes_per_key", "u32") not in \
             MEMTABLE_PROTECTION_SUPPORTED:
         return 10
     return 0
@@ -649,15 +768,15 @@ def validate_options(db_options, cf_options, canary_ok=True,
     out = Status.ok()
 
     def _check_throw(site):
-        if fail_at == site:
+        if _exact_fail_at(fail_at) == site:
             _throw(site, t2, canary_ok=canary_ok)
 
     def _ctor(code_name, message, site, pad):
         # The Status ctor at the given call site; on BadAlloc the
         # pad's cleanup runs (resolved against the current T2).
-        if fail_at == site:
+        if _exact_fail_at(fail_at) == site:
             cleanup = _pad_cleanup(pad, t2)
-            if not canary_ok:
+            if not _exact_bool(canary_ok, "canary_ok"):
                 err = StackCheckFailed(
                     "stack canary mismatch in LSDA pad 0x%x" % pad)
                 err.site, err.pad = THROW_SITES[site][0], pad
@@ -676,7 +795,7 @@ def validate_options(db_options, cf_options, canary_ok=True,
         # delete[] T2.state_ if non-null (dead on every normal
         # path: T2 was zeroed by the final move-assign, or holds
         # the last helper's OK status), then the canary check.
-        if not canary_ok:
+        if not _exact_bool(canary_ok, "canary_ok"):
             raise StackCheckFailed("stack canary mismatch")
         return result
 
@@ -689,7 +808,7 @@ def validate_options(db_options, cf_options, canary_ok=True,
         return _epilogue(out)
     # 2. CheckConcurrentWritesSupported (0x5d8e7ee), gated on
     # allow_concurrent_memtable_write (+0x1d2).
-    if db_options["allow_concurrent_memtable_write"]:
+    if _field(db_options, "allow_concurrent_memtable_write", "bool"):
         _check_throw("concurrent-call")
         t1 = check_concurrent_writes_supported(cf_options)
         move_assign(t2, t1)
@@ -697,8 +816,8 @@ def validate_options(db_options, cf_options, canary_ok=True,
             move_assign(out, t2)
             return _epilogue(out)
     # 3. unordered_write + max_successive_merges (inline).
-    if db_options["unordered_write"] and \
-            cf_options["max_successive_merges"] != 0:
+    if _field(db_options, "unordered_write", "bool") and \
+            _field(cf_options, "max_successive_merges", "u64") != 0:
         msg, _a, _l = MESSAGES["unordered"]
         t1 = _ctor("kInvalidArgument", msg, "status-ctor:unordered",
                    0x607)
@@ -714,35 +833,35 @@ def validate_options(db_options, cf_options, canary_ok=True,
         move_assign(out, t2)
         return _epilogue(out)
     # 5. TTL: ttl != 0 and != kDefaultTtl -> BlockBasedTable.
-    ttl = cf_options["ttl"]
+    ttl = _field(cf_options, "ttl", "u64")
     if ttl != 0 and ttl != K_DEFAULT_TTL:
         _check_throw("string-ctor-ttl")
         _check_throw("isinstanceof-ttl")
         _check_throw("isinstanceof-ttl-virtual")
-        if not cf_options["table_factory_is_block_based"]:
+        if not _field(cf_options, "table_factory_is_block_based", "bool"):
             msg, _a, _l = MESSAGES["ttl"]
             out = _ctor("kNotSupported", msg, "status-ctor:ttl", 0x607)
             return _epilogue(out)
     # 6. Periodic: same gate with kDefaultPeriodicCompSecs.
-    periodic = cf_options["periodic_compaction_seconds"]
+    periodic = _field(cf_options, "periodic_compaction_seconds", "u64")
     if periodic != 0 and periodic != K_DEFAULT_PERIODIC_COMP_SECS:
         _check_throw("string-ctor-periodic")
         _check_throw("isinstanceof-periodic")
         _check_throw("isinstanceof-periodic-virtual")
-        if not cf_options["table_factory_is_block_based"]:
+        if not _field(cf_options, "table_factory_is_block_based", "bool"):
             msg, _a, _l = MESSAGES["periodic"]
             out = _ctor("kNotSupported", msg, "status-ctor:periodic",
                         0x607)
             return _epilogue(out)
     # 7-8. Blob GC cutoffs (comisd: NaN passes both range checks).
-    if cf_options["enable_blob_garbage_collection"]:
-        age = _num(cf_options["blob_garbage_collection_age_cutoff"])
+    if _field(cf_options, "enable_blob_garbage_collection", "bool"):
+        age = _num(_field(cf_options, "blob_garbage_collection_age_cutoff", "float"))
         if age < 0.0 or age > 1.0:
             msg, _a, _l = MESSAGES["age"]
             out = _ctor("kInvalidArgument", msg, "status-ctor:age",
                         0x607)
             return _epilogue(out)
-        force = _num(cf_options["blob_garbage_collection_force_threshold"])
+        force = _num(_field(cf_options, "blob_garbage_collection_force_threshold", "float"))
         if force < 0.0 or force > 1.0:
             msg, _a, _l = MESSAGES["force"]
             out = _ctor("kInvalidArgument", msg, "status-ctor:force",
@@ -750,8 +869,8 @@ def validate_options(db_options, cf_options, canary_ok=True,
             return _epilogue(out)
     # 9. FIFO + max_open_files != -1 + ttl != 0 (plain != 0: the
     # kDefaultTtl exclusion of check 5 does NOT apply here).
-    if cf_options["compaction_style"] == 2 and \
-            db_options["max_open_files"] != -1 and ttl != 0:
+    if _field(cf_options, "compaction_style", "u8") == 2 and \
+            _field(db_options, "max_open_files", "i32") != -1 and ttl != 0:
         msg, _a, _l = MESSAGES["fifo"]
         out = _ctor("kNotSupported", msg, "status-ctor:fifo", 0x607)
         return _epilogue(out)
@@ -761,7 +880,7 @@ def validate_options(db_options, cf_options, canary_ok=True,
     _check_throw("operator-new")
     if not alloc_ok:
         cleanup = _pad_cleanup(0x607, t2)
-        if not canary_ok:
+        if not _exact_bool(canary_ok, "canary_ok"):
             err = StackCheckFailed(
                 "stack canary mismatch in LSDA pad 0x607")
             err.site, err.pad = THROW_SITES["operator-new"][0], 0x607
@@ -771,7 +890,7 @@ def validate_options(db_options, cf_options, canary_ok=True,
         err.site, err.pad = THROW_SITES["operator-new"][0], 0x607
         err.cleanup = cleanup
         raise err
-    if cf_options["memtable_protection_bytes_per_key"] not in \
+    if _field(cf_options, "memtable_protection_bytes_per_key", "u32") not in \
             MEMTABLE_PROTECTION_SUPPORTED:
         msg, _a, _l = MESSAGES["memtable"]
         out = _ctor("kNotSupported", msg, "status-ctor:memtable", 0x5EF)
@@ -790,9 +909,9 @@ def _status_dict(status):
 
 def _opts(inputs):
     db_opts = default_db_options()
-    db_opts.update(inputs.get("db_overrides", {}))
+    db_opts.update(_exact_dict(inputs.get("db_overrides", {}), "db_overrides"))
     cf_opts = default_cf_options()
-    cf_opts.update(inputs.get("cf_overrides", {}))
+    cf_opts.update(_exact_dict(inputs.get("cf_overrides", {}), "cf_overrides"))
     return db_opts, cf_opts
 
 
@@ -1024,7 +1143,7 @@ def _gen_group(rng, group, n):
                     "inplace_update_support": rng.random() < 0.2,
                     "cf_paths_count": rng.choice([0, 1, 2]),
                 }
-                if cf["enable_blob_garbage_collection"]:
+                if _field(cf, "enable_blob_garbage_collection", "bool"):
                     cf["blob_garbage_collection_age_cutoff"] = \
                         rng.choice([0.0, 0.5, 1.0, 1.5, -0.5, "nan"])
                     cf["blob_garbage_collection_force_threshold"] = \
