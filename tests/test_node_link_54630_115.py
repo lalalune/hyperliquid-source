@@ -288,3 +288,52 @@ def test_bool_count_anchor_and_slot_raise():
         pass
     else:
         raise AssertionError("bool slot value accepted")
+
+
+def test_inexact_holder_and_chain_node_refused():
+    class LyingHolder(Holder):
+        @property
+        def c98_nonzero(self):
+            return False
+
+        @c98_nonzero.setter
+        def c98_nonzero(self, value):
+            pass
+
+    chain = _std_chain()
+    handler = chain.slot_fn
+    holder, _tail = _holder(chain)
+    lying = LyingHolder(
+        chain_head=chain, global_slot="G", c98_nonzero=True,
+        slot480_value="S", slot480_global="S",
+        slot480_fn=lambda h: "x", flag_17b2_zero=False,
+        obj68_108="via-108", obj68_120="via-120",
+        anchor_addr=0x11E0, anchor_tail=_tail)
+    try:
+        link_node(lying, 0x41, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact holder accepted")
+    assert handler.calls == [] and lying.destroyed == []
+
+    class LyingNode(Node):
+        @property
+        def slot_id(self):
+            return "substitute"
+
+        @slot_id.setter
+        def slot_id(self, value):
+            pass
+
+    chain = _std_chain()
+    lying_node = LyingNode(slot_id="G", slot_fn=_handler("L"),
+                           next_node=chain)
+    holder, _tail = _holder(lying_node)
+    try:
+        link_node(holder, 0x41, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact chain node accepted")
+    assert holder.mutex_calls == [] and holder.count == 0
