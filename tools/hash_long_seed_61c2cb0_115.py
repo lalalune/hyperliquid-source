@@ -172,17 +172,29 @@ def _exact(value, name, mask=(1 << 64) - 1):
 
 
 def _bytes_like(value, name):
-    if isinstance(value, (bytes, bytearray)):
-        return value
-    if isinstance(value, memoryview):
-        try:
-            return value.cast("B")
-        except (TypeError, ValueError):
-            raise ValueError("%s must be a contiguous byte buffer" % name)
-    raise ValueError("%s must be a bytes-like buffer" % name)
+    # Snapshot the buffer to exact bytes: the body reads plain
+    # memory, so the bytes read must be the bytes the bounds
+    # checks measured. A bytearray subclass whose __len__ lies
+    # otherwise passes the range checks against its claimed
+    # length and slices short at read time, silently hashing
+    # zero qwords past the real buffer.
+    try:
+        view = memoryview(value)
+    except TypeError:
+        raise ValueError("%s must be a bytes-like buffer" % name)
+    try:
+        return view.cast("B").tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("%s must be a contiguous byte buffer" % name)
 
 
 def _acc_words(acc):
+    # The accumulator is the 8-qword register file: a list (the
+    # in-place arms) or the tuple handed to the merge contract.
+    # A bytes spelling would iterate as its byte values and
+    # alias eight small qwords the registers never held.
+    if type(acc) not in (list, tuple):
+        raise ValueError("accumulator must hold 8 qwords")
     words = [_exact(w, "accumulator") for w in acc]
     if len(words) != 8:
         raise ValueError("accumulator must hold 8 qwords")
@@ -190,6 +202,11 @@ def _acc_words(acc):
 
 
 def _secret_words(secret):
+    # The secret is the 24-qword list custom_secret builds. A
+    # bytes spelling would iterate as byte values and alias
+    # 24 small qwords; a tuple aliases the list shape.
+    if type(secret) is not list:
+        raise ValueError("secret must hold 24 qwords")
     words = [_exact(w, "secret qword") for w in secret]
     if len(words) != 24:
         raise ValueError("secret must hold 24 qwords")
@@ -342,8 +359,18 @@ def hash_long_seed(mem, data, length, seed, env):
     # length, and the delegate arm sees that wrapped length
     # unchanged (the contract boundary is the qword value).
     length = _exact(length, "length")
+    # The callee hand-offs return the body's rax qword: read the
+    # needed callee exactly and gate its return at qword width,
+    # so a float/bool spelling is never credited as the hash
+    # and a missing callee refuses before any block runs.
     if seed == 0:
-        return env.delegate(data, length)
+        delegate = getattr(env, "delegate", None)
+        if not callable(delegate):
+            raise ValueError("env must provide a delegate callee")
+        return _exact(delegate(data, length), "delegate result")
+    merge = getattr(env, "merge", None)
+    if not callable(merge):
+        raise ValueError("env must provide a merge callee")
     # The accumulate arm reads [data, data+length); refuse a
     # stripe range outside mem before any block runs (a wrapped
     # negative length refuses here instead of looping).
@@ -368,4 +395,5 @@ def hash_long_seed(mem, data, length, seed, env):
         accumulate_512(acc, mem, data + length - 64,
                        secret, LAST_STRIPE_SECRET_OFFSET)
     start = (length * PRIME64_1) & MASK64
-    return env.merge(tuple(acc), secret_bytes(secret), start)
+    return _exact(merge(tuple(acc), secret_bytes(secret), start),
+                  "merge result")

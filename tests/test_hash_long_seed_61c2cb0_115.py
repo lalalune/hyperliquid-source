@@ -255,6 +255,53 @@ def main():
     else:
         check(False, "65-byte secret window refused")
 
+    # Buffer/container/callee spellings read exactly.
+    for make in (lambda: secret_bytes(bytes([1] * 24)),
+                 lambda: secret_bytes(tuple([1] * 24)),
+                 lambda: merge_accs(bytes(8), bytes(64), 0),
+                 lambda: merge_accs("01234567", bytes(64), 0),
+                 lambda: hash_long_seed(bytes(300), DATA, 241, 0,
+                                        Env(result=2.5)),
+                 lambda: hash_long_seed(bytes(300), DATA, 241, 0,
+                                        Env(result=True)),
+                 lambda: hash_long_seed(bytes(300), DATA, 241, 0,
+                                        None),
+                 lambda: hash_long_seed(bytes(300), DATA, 241, 1,
+                                        None)):
+        try:
+            make()
+        except ValueError:
+            check(True, "non-exact spelling refused")
+        else:
+            check(False, "non-exact spelling refused")
+    # The merge contract's tuple accumulator stays valid.
+    check(merge_accs(tuple([0] * 8), bytes(64), 0)
+          == merge_accs([0] * 8, bytes(64), 0),
+          "tuple accumulator merges like the list")
+    # A lying __len__ buffer cannot hash zero qwords past its
+    # real end: the snapshot measures the real buffer.
+    class Lying(bytearray):
+        def __len__(self):
+            return 10 ** 6
+
+    try:
+        hash_long_seed(Lying(bytes(300)), DATA, 241, 1, Env())
+    except ValueError:
+        check(True, "lying-length memory refused out of range")
+    else:
+        check(False, "lying-length memory refused out of range")
+    # A bool merge answer is refused, an exact one passes.
+    class BoolMerge(Env):
+        def merge(self, acc, secret, start):
+            return True
+
+    try:
+        hash_long_seed(counting_mem(241), DATA, 241, 1, BoolMerge())
+    except ValueError:
+        check(True, "bool merge result refused")
+    else:
+        check(False, "bool merge result refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
