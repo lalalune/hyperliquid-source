@@ -137,12 +137,39 @@ def load_image(path=BINARY, expected=SHA256):
     return Image(blob)
 
 
+def _exact_u64(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK[8]
+
+
+def _exact_byte(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & 0xFF
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    return struct.unpack("<d", struct.pack(
+        "<Q", _exact_u64(bits, "bits")))[0]
 
 
 def to_bits(value):
-    return struct.unpack("<Q", struct.pack("<d", value))[0]
+    if type(value) not in (int, float):
+        raise ValueError("value must be an exact number")
+    return struct.unpack("<Q", struct.pack("<d", float(value)))[0]
 
 
 class Insn:
@@ -1049,18 +1076,34 @@ def constant_bits(image):
     return out
 
 
+def _constant(k, name):
+    if type(k) is not dict:
+        raise ValueError("constants must be an exact dict")
+    _exact_text(name, "constant name")
+    value = k[name]
+    if type(value) is not bytes or len(value) < 8:
+        raise ValueError("constant must be exact bytes")
+    return value
+
+
 def scale_of(k, index):
+    if type(index) is not int:
+        raise ValueError("index must be an exact integer")
     if index < 0:
         return 10.0 ** index
-    return to_float(int.from_bytes(k["scale_table"][8 * index:8 * index + 8], "little"))
+    table = _constant(k, "scale_table")
+    if len(table) < 8 * index + 8:
+        raise ValueError("scale table is too short")
+    return to_float(int.from_bytes(
+        table[8 * index:8 * index + 8], "little"))
 
 
 def one(k, name):
-    return to_float(int.from_bytes(k[name][:8], "little"))
+    return to_float(int.from_bytes(_constant(k, name)[:8], "little"))
 
 
 def word(k, name):
-    return int.from_bytes(k[name][:8], "little")
+    return int.from_bytes(_constant(k, name)[:8], "little")
 
 
 # --- written rule list (no instruction decoding) -------------------------------------------------------------------------------
@@ -1071,62 +1114,112 @@ class Case:
 
     def __init__(self, name, asset, oracle, dex, count, decimals, flag, default, overrides, impact, hl_set=(), bad_index=False,
                  height=0, chunks=None, once_word=0, stale=False):
-        self.name, self.asset, self.oracle, self.dex, self.count, self.decimals, self.flag = name, asset, oracle, dex, count, decimals, flag
-        self.default, self.overrides, self.impact, self.hl_set = default, overrides, impact, tuple(sorted(hl_set))
-        self.bad_index, self.height, self.chunks, self.once_word = bad_index, height, chunks, once_word
-        self.stale = stale
+        self.name = _exact_text(name, "name")
+        self.asset = _exact_u64(asset, "asset")
+        self.oracle = _exact_u64(oracle, "oracle")
+        self.dex = _exact_u64(dex, "dex")
+        self.count = _exact_u64(count, "count")
+        self.decimals = _exact_byte(decimals, "decimals")
+        self.flag = _exact_byte(flag, "flag")
+        self.default = _exact_u64(default, "default")
+        if type(overrides) is not list:
+            raise ValueError("overrides must be an exact list")
+        self.overrides = []
+        for pair in overrides:
+            if type(pair) is not tuple or len(pair) != 2:
+                raise ValueError("overrides must be exact pairs")
+            self.overrides.append((_exact_u64(pair[0], "override key"),
+                                   _exact_u64(pair[1], "override value")))
+        if type(impact) is not tuple or len(impact) != 2:
+            raise ValueError("impact must be an exact pair")
+        self.impact = (_exact_u64(impact[0], "impact first"),
+                       _exact_u64(impact[1], "impact second"))
+        if type(hl_set) not in (list, tuple):
+            raise ValueError("hl_set must be an exact list or tuple")
+        self.hl_set = tuple(sorted(
+            _exact_u64(member, "hl member") for member in hl_set))
+        self.bad_index = _exact_bool(bad_index, "bad_index")
+        self.height = _exact_u64(height, "height")
+        if chunks is not None:
+            if type(chunks) is not list:
+                raise ValueError("chunks must be an exact list or None")
+            chunks = [_exact_u64(chunk, "chunk") for chunk in chunks]
+        self.chunks = chunks
+        self.once_word = _exact_u64(once_word, "once_word")
+        self.stale = _exact_bool(stale, "stale")
 
 
 def hash_of(key):
-    return (key * 0x9E3779B97F4A7C15 + 0x1234) & MASK[8]
+    return (_exact_u64(key, "key") * 0x9E3779B97F4A7C15
+            + 0x1234) & MASK[8]
 
 
 def spec_premium(case, k, flags=frozenset()):
     """Return (outcome, log): outcome is ("panic", why) or ("ret", w0, w1, w2) with the three output words after the call."""
+    if type(case) is not Case:
+        raise ValueError("case must be an exact Case")
+    if type(k) is not dict:
+        raise ValueError("constants must be an exact dict")
+    if type(flags) is not frozenset or any(
+            type(flag) is not str or flag not in VARIANTS
+            for flag in flags):
+        raise ValueError("flags must be an exact frozenset of variants")
     log = []
-    dex, local = divmod(case.asset, 10000)
-    limit_ok = local <= case.count if "local_check_le" in flags else local < case.count
+    asset = _exact_u64(case.asset, "asset")
+    count = _exact_u64(case.count, "count")
+    dex, local = divmod(asset, 10000)
+    limit_ok = local <= count if "local_check_le" in flags else local < count
     if "dex_not_checked" in flags:
         belongs = limit_ok
     else:
-        belongs = limit_ok and dex == case.dex
+        belongs = limit_ok and dex == _exact_u64(case.dex, "dex")
     if not belongs:
         return ("panic", "local %#x" % LOC_LOCAL), log
-    decimals = case.decimals
+    decimals = _exact_byte(case.decimals, "decimals")
     if decimals >= (8 if "decimals_limit_8" in flags else 7):
         return ("panic", "decimals %#x" % LOC_DECIMALS), log
     scale = 1e6 if "decimals_unused" in flags else scale_of(k, 6 - decimals)
-    oracle_int = case.oracle
+    oracle_int = _exact_u64(case.oracle, "oracle")
     if "oracle_signed" in flags and oracle_int >> 63:
         oracle_int -= 1 << 64
     oracle = float(oracle_int) / scale
     none = ("ret", OUT_SENTINEL[0], 0, OUT_SENTINEL[2])
     if oracle == 0.0:
-        if case.once_word or "once_always" in flags:
+        if _exact_u64(case.once_word, "once_word") \
+                or "once_always" in flags:
             log.append(("once", ONCE_WORD))
         if "oracle_zero_is_zero_premium" in flags:
             return ("ret", 0, 0, OUT_SENTINEL[2]), log
         return none, log
     # impact notional: per-asset override else default
-    notional = case.default
+    notional = _exact_u64(case.default, "default")
     table = case.overrides
+    if type(table) is not list:
+        raise ValueError("overrides must be an exact list")
+    for pair in table:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("overrides must be exact pairs")
+        _exact_u64(pair[0], "override key")
+        _exact_u64(pair[1], "override value")
     if table and "override_ignored" not in flags:
         if len(table) == 1 or "first_entry_only" in flags:
-            if table[0][0] == case.asset:
+            if table[0][0] == asset:
                 notional = table[0][1]
         else:
-            log.append(("hash", case.asset))
-            log.append(("find", case.asset))
-            if case.bad_index:
+            log.append(("hash", asset))
+            log.append(("find", asset))
+            if _exact_bool(case.bad_index, "bad_index"):
                 return ("panic", "bounds %d of %d" % (len(table), len(table))), log
             for key, value in table:
-                if key == case.asset:
+                if key == asset:
                     notional = value
                     break
     if "override_zero_uses_default" in flags and notional == 0:
-        notional = case.default
-    first = case.impact[0]
-    second = case.impact[1]
+        notional = _exact_u64(case.default, "default")
+    if type(case.impact) is not tuple or len(case.impact) != 2:
+        raise ValueError("impact must be an exact pair")
+    first = _exact_u64(case.impact[0], "impact first")
+    second = _exact_u64(case.impact[1], "impact second")
     if "sides_swapped" in flags:
         first, second = second, first
     log.append(("impact", SIDE_FIRST, notional))
@@ -1137,7 +1230,8 @@ def spec_premium(case, k, flags=frozenset()):
             return ("ret", 0, 0, 0), log
         return none, log
     first_f, second_f = float(first) / scale, float(second) / scale
-    binance = bool(case.flag) != ("flag_inverted" in flags)
+    binance = bool(_exact_byte(case.flag, "flag")) \
+        != ("flag_inverted" in flags)
     if binance:
         up = first_f - oracle
         down = -(second_f - oracle)
@@ -1157,7 +1251,10 @@ def spec_premium(case, k, flags=frozenset()):
             premium = (mid - oracle) / oracle
         else:
             premium = mid / oracle + one(k, "negative_one")
-    member = case.asset in case.hl_set
+    if type(case.hl_set) not in (list, tuple):
+        raise ValueError("hl_set must be an exact list or tuple")
+    member = asset in tuple(
+        _exact_u64(item, "hl member") for item in case.hl_set)
     if "hl_only_ignored_on_binance" in flags and binance:
         member = False
     divisor = 10.0 if "hl_divisor_10" in flags else one(k, "hundred")
@@ -1179,6 +1276,11 @@ def spec_premium(case, k, flags=frozenset()):
 
 
 def clamp_value(value, low, high, off):
+    for label, number in (("value", value), ("low", low),
+                          ("high", high)):
+        if type(number) not in (int, float):
+            raise ValueError("%s must be an exact number" % label)
+    _exact_bool(off, "off")
     if off or value != value or abs(value) == math.inf:
         return value
     if low > value:
@@ -1212,6 +1314,18 @@ class Arena:
 
 def split_tree(sorted_items, height, chunks):
     """Shape of a B-tree set of the given height: (separators, child shapes), or (items, None) for a leaf."""
+    if type(sorted_items) is not list:
+        raise ValueError("sorted_items must be an exact list")
+    for item in sorted_items:
+        _exact_u64(item, "item")
+    if type(height) is not int or height < 0:
+        raise ValueError("height must be an exact count")
+    if chunks is not None and type(chunks) is not list:
+        raise ValueError("chunks must be an exact list or None")
+    if chunks:
+        for chunk in chunks:
+            if type(chunk) is not int or chunk < 0:
+                raise ValueError("chunks must be exact counts")
     if height == 0:
         return sorted_items, None
     parts = max(2, min(len(sorted_items) + 1, chunks.pop(0) if chunks else 3))
@@ -1387,7 +1501,7 @@ class Harness:
 # --- case generation ----------------------------------------------------------------------------------------------------------------
 
 def lcg(seed):
-    state = seed & MASK[8]
+    state = _exact_u64(seed, "seed")
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & MASK[8]
         yield state >> 11
@@ -1398,6 +1512,8 @@ U64_SPECIAL = (0, 1, 2, 3, 999999, 1000000, 1000001, (1 << 53) - 1, 1 << 53, (1 
 
 
 def draw_u64(stream, special_rate=5):
+    if type(special_rate) is not int or special_rate < 0:
+        raise ValueError("special_rate must be an exact count")
     pick = next(stream) % 100
     if pick < special_rate * 5:
         return U64_SPECIAL[next(stream) % len(U64_SPECIAL)]
@@ -1407,6 +1523,9 @@ def draw_u64(stream, special_rate=5):
 
 def near(stream, oracle, scale_digits):
     """An impact price close to the oracle in raw units, above or below, sometimes exactly equal."""
+    oracle = _exact_u64(oracle, "oracle")
+    if type(scale_digits) is not int or scale_digits < 0:
+        raise ValueError("scale_digits must be an exact count")
     base = max(oracle, 1)
     delta = next(stream) % (base // 50 + 3)
     pick = next(stream) % 5
@@ -1443,6 +1562,8 @@ def named_cases():
 
 
 def random_cases(count, seed=0xA11CE5ED):
+    if type(count) is not int or count < 0:
+        raise ValueError("count must be an exact count")
     stream = lcg(seed)
     for index in range(count):
         r = lambda n: next(stream) % n
