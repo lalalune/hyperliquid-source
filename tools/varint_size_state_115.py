@@ -18,6 +18,7 @@ class Machine(cpu.Machine):
 def put(m,a,v,n=8):
  for j,b in enumerate(v.to_bytes(n,'little')):m.mem[a+j]=b
 def evaluate(image,which,value,count,flag=0):
+ if type(which) is not int or type(value) is not int or type(count) is not int or type(flag) is not int or not 0<=which<len(SITES):raise ValueError('domain')
  a,b,width,abi=SITES[which]
  if not 0<=value<1<<width or not 0<=count<=cpu.U64 or not 0<=flag<=255:raise ValueError('domain')
  m=Machine(image);m.counter=RECORD+0x10 if abi=='inline' else COUNTER
@@ -47,6 +48,7 @@ def evaluate(image,which,value,count,flag=0):
    return f'O\t{m.load(m.counter,8)}',m.seen
  raise ValueError('step bound')
 def model(value,count):
+ if type(value) is not int or type(count) is not int or value<0 or not 0<=count<=cpu.U64:raise ValueError('domain')
  length=1 if value<251 else 3 if value<65536 else 5 if value<1<<32 else 9
  if count==cpu.U64:return f'P\t{count}'
  if count>cpu.U64-length:return f'P\t{count+1}'
