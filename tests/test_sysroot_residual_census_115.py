@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
 
+PEERS = PACKET.parent / 'RE-002-node115-sysroot-peer-relocations'
 NODE = ROOT / 'artifacts/node/115/hl-node'
 RUSTC = b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/'
 STD_DEPS = b'/rust/deps/'
@@ -103,6 +104,17 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         self.assertEqual({w['start'] for w in linked}, {0x5cdd0d0, 0x5cdd130, 0x5cdd190, 0x5cef8e0} | same_id)
         for active in linked:
             self.assertEqual(active['source']['body_sha256'], active['target_body_sha256'])
+        # Check the unlinked census against the archived original entries.
+        # The placed bytes and all residual field lists are checked separately.
+        previous = json.loads((PEERS / 'previous.json').read_bytes())
+        self.assertEqual(len(previous), 1870)
+        for i, prior in enumerate(previous):
+            active = rows[prior['start']]
+            self.assertEqual(active['prior_candidate'], {
+                'path': str((PEERS / 'previous.json').relative_to(ROOT)), 'pointer': [i]})
+            for key in ('id', 'label', 'component', 'dependency', 'target', 'start', 'end', 'target_body_sha256'):
+                self.assertEqual(active[key], prior[key])
+            rows[prior['start']] = prior
         self.assertEqual(sorted(rows), [r['start'] for r in records])
         for i, r in enumerate(records):
             w = rows[r['start']]
@@ -127,6 +139,128 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertNotIn('::ptr::drop_in_place::<', r['demangled'], hex(r['start']))
             self.assertNotIn('standin', r['demangled'].split('drop_in_place::<', 1)[-1]
                              if 'drop_in_place::<' in r['demangled'] else '', hex(r['start']))
+
+    def test_sysroot_peer_predictions(self):
+        """Reconstruct the relative operands from separate FDEs and compare the complete output."""
+        report = json.loads((PEERS / 'comparison.json').read_bytes())
+        source = (PEERS / 'placed.bin').read_bytes()
+        rejected = (PEERS / 'rejected.bin').read_bytes()
+        previous = json.loads((PEERS / 'previous.json').read_bytes())
+        self.assertEqual(sha(source), report['placed_sha256'])
+        self.assertEqual(sha(rejected), report['rejected_sha256'])
+        self.assertEqual(sha(self.node), report['target_sha256'])
+        self.assertEqual(sha(self.blob), report['unlinked_sha256'])
+        self.assertEqual(sha((PACKET / 'census.json').read_bytes()), report['census_sha256'])
+        for name in ('previous.json', 'comparison.json', 'placed.bin'):
+            path = str((PEERS / name).relative_to(ROOT))
+            self.assertEqual(sha((PEERS / name).read_bytes()), self.registry['evidence_sha256'][path])
+        originals = {r['start']: r for r in self.census['records']}
+        live = {w['start']: w for w in self.registry['windows'] if w['id'].startswith(PREFIX)}
+        measured = {r['start'] for r in report['records']}
+        self.assertEqual(len(measured), 1889)
+        self.assertEqual(len(report['records']), len(measured))
+        self.assertEqual(report['region_cuts'], [0x2e00000, 0x4700000])
+
+        def region(a):
+            return bisect.bisect_right(report['region_cuts'], a)
+
+        witnesses = {}
+        shapes = {}
+        for a, _fde, digest, refs in report['witnesses']:
+            self.assertNotIn(a, measured)
+            self.assertNotIn(a, witnesses)
+            row = originals[a]
+            target = self.read(a, row['end'] - a)
+            self.assertEqual(sha(target), digest)
+            fields = row['relocations']
+            shape = (row['source_body_sha256'], tuple((f['offset'], f['kind'], f['addend']) for f in fields))
+            shapes.setdefault(shape, []).append(a)
+            witnesses[a] = []
+            for f in fields:
+                i = f['offset']
+                delta = int.from_bytes(target[i:i+4], 'little', signed=True)
+                witnesses[a].append(a + i + delta - f['addend'])
+            self.assertEqual(refs, witnesses[a])
+        self.assertEqual(len(witnesses), 1326)
+
+        # Infer every region mapping independently, including conflicting alternatives.
+        lookup = {}
+        for (_, fields), members in shapes.items():
+            for a in members:
+                for b in members:
+                    if region(a) == region(b):
+                        continue
+                    for (off, kind, _), x, y in zip(fields, witnesses[a], witnesses[b], strict=True):
+                        key = region(a), region(b), kind, x
+                        lookup.setdefault(key, {}).setdefault(y, []).append([a, b, off])
+        self.assertEqual(report['translations'], [
+            [list(k), [[v, sorted(entries)] for v, entries in sorted(row.items())]]
+            for k, row in sorted(lookup.items())])
+
+        offset = rejected_offset = registered = exact = gained = fixed = total_exact = 0
+        for index, record in enumerate(report['records']):
+            a, b = record['start'], record['peer']
+            row = originals[a]
+            n = row['end'] - a
+            fields = row['relocations']
+            shape = (row['source_body_sha256'], tuple((f['offset'], f['kind'], f['addend']) for f in fields))
+            self.assertIn(b, shapes[shape])
+            self.assertEqual(b, min(shapes[shape], key=lambda addr: (region(a) != region(addr), abs(addr-a), addr)))
+            target = self.read(a, n)
+            self.assertEqual(sha(target), record['target_body_sha256'])
+            raw = self.blob[row['source_offset']:row['source_offset'] + n]
+            self.assertEqual(sha(raw), record['unlinked_sha256'])
+            trial, kept, residual = bytearray(raw), bytearray(raw), []
+            for f, x, predicted in zip(fields, witnesses[b], record['destinations'], strict=True):
+                i = f['offset']
+                options = lookup.get((region(b), region(a), f['kind'], x), {})
+                dest = next(iter(options)) if len(options) == 1 else (a if x == b else x)
+                self.assertEqual(predicted, dest)
+                delta = dest - (a+i) + f['addend']
+                trial[i:i+4] = delta.to_bytes(4, 'little', signed=True)
+                if target[i:i+4] == trial[i:i+4]:
+                    kept[i:i+4] = trial[i:i+4]
+                    self.assertNotEqual((delta+8).to_bytes(4, 'little', signed=True), target[i:i+4])
+                    fixed += 1
+                else:
+                    residual.append(f)
+            self.assertEqual(sha(trial), record['trial_sha256'])
+            self.assertEqual(record['relocations'], residual)
+            self.assertEqual(kept, source[offset:offset+n])
+            self.assertEqual(record['source_offset'], offset)
+            self.assertEqual(sha(kept), record['source_body_sha256'])
+            for candidate, key in ((trial, 'trial_difference_offsets'), (kept, 'raw_difference_offsets')):
+                self.assertEqual([i for i in range(n) if target[i] != candidate[i]], record[key])
+            if residual:
+                self.assertEqual(record['rejected_offset'], rejected_offset)
+                self.assertEqual(trial, rejected[rejected_offset:rejected_offset+n])
+                rejected_offset += n
+            else:
+                self.assertIsNone(record['rejected_offset'])
+                self.assertEqual(kept, target)
+                exact += 1
+                total_exact += n
+            before = sum(u == v for u, v in zip(raw, target, strict=True))
+            after = sum(u == v for u, v in zip(kept, target, strict=True))
+            self.assertEqual((before, after), (record['before_raw_equal_bytes'], record['raw_equal_bytes']))
+            gained += after - before
+            w = live[a]
+            if after > before:
+                self.assertEqual(record['prior_index'], registered)
+                self.assertEqual(previous[registered]['start'], a)
+                self.assertEqual(w['source']['offset'], offset)
+                self.assertEqual(w['source']['body_sha256'], sha(kept))
+                self.assertEqual(w['source']['path'], str((PEERS / 'placed.bin').relative_to(ROOT)))
+                self.assertEqual(w['evidence'], str((PEERS / 'comparison.json').relative_to(ROOT)))
+                self.assertEqual(w['relocations'], {'path': w['evidence'], 'pointer': ['records', index, 'relocations']}
+                                 if residual else None)
+                registered += 1
+            else:
+                self.assertIsNone(record['prior_index'])
+                self.assertEqual(w['source']['body_sha256'], sha(raw))
+            offset += n
+        self.assertEqual((offset, rejected_offset), (len(source), len(rejected)))
+        self.assertEqual((registered, exact, total_exact, fixed, gained), (1870, 880, 437858, 14008, 54516))
 
     def test_residual_verdicts_agree_with_census_and_registry(self):
         first = json.loads((PACKET / 'review-verdicts.json').read_text())
