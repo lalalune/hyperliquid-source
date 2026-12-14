@@ -134,3 +134,15 @@ def test_begin_reloaded_only_after_traversal():
         values = iter([0x130, 0x260])
         ops = record_teardown(Range(elements=[[SHORT] * 3 + [last]]))
         assert ops[-1] == ("free_buffer", 0x260)
+
+def test_exact_shapes_refused():
+    class S(str):
+        pass
+
+    _expect_value_error(lambda: record_teardown(_holder((), 0x130)))
+    _expect_value_error(lambda: record_teardown(
+        _holder([tuple([SHORT] * 4)], 0x130)))
+    for field in (["heap", 3], ("short", 3), ("heap", 3, 4),
+                  (S("heap"), 3)):
+        _expect_value_error(lambda field=field: record_teardown(
+            _holder([[field, SHORT, SHORT, SHORT]], 0x130)))

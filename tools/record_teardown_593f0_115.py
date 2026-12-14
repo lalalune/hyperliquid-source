@@ -37,10 +37,16 @@ def _qword(name, value):
 
 def dispose_field(field):
     """field is ("short",) or ("heap", capacity). Returns the op."""
+    if type(field) is not tuple or not field or type(field[0]) is not str:
+        raise ValueError("field is not a (kind, ...) tuple: %r" % (field,))
     if field[0] == "short":
+        if len(field) != 1:
+            raise ValueError("short field carries no capacity: %r" % (field,))
         return "skip_short_field"
     if field[0] != "heap":
         raise ValueError("unknown field kind %r" % (field[0],))
+    if len(field) != 2:
+        raise ValueError("heap field is a (kind, capacity) pair: %r" % (field,))
     capacity = _qword("capacity", field[1])
     return ("free_field", (capacity + 1) & MASK64)
 
@@ -51,12 +57,16 @@ def record_teardown(holder):
     Returns the ordered op list."""
     elements = holder["elements"]
     buffer = holder["buffer"]
+    if type(elements) is not list:
+        raise ValueError("elements is not a list: %r" % (elements,))
     if buffer is None:
         if elements:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
     ops = []
     for index, element in enumerate(elements):
+        if type(element) is not list:
+            raise ValueError("record is not a list: %r" % (element,))
         if len(element) != 4:
             raise ValueError("each record holds exactly four fields")
         for field_index, field in enumerate(element):
