@@ -84,5 +84,25 @@ class FreezeSnapshotTests(unittest.TestCase):
         self._rejects(self._patch(0x54c9b96 + 1, b'\x89'))
 
 
+class FreezeSnapshotExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        data = bytes(64)
+        for make in (lambda: packet.bind(bytearray(data),
+                                         [{"start": 0, "end": 10}]),
+                     lambda: packet.frame(LyingList(
+                         [{"start": 0, "end": 10}]), 5),
+                     lambda: packet.disp32_stores(data, True),
+                     lambda: packet.read_va(data, True, 1),
+                     lambda: packet.render({"x": 1.5})):
+            with self.assertRaises(ValueError):
+                make()
+
 if __name__ == '__main__':
     unittest.main()
