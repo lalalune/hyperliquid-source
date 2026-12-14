@@ -137,6 +137,32 @@ def test_fields_read_exactly_on_the_arm_that_reads_them():
         except ValueError:
             pass
 
+def test_subobjects_are_exact():
+    class Fake(Subobject):
+        @property
+        def is_default(self):
+            return False
+
+        def call(self, arg1, arg2):
+            return (1 << 70) + 5
+
+    class LyingDefault(Subobject):
+        @property
+        def is_default(self):
+            return True
+
+    for first, second in ((Fake(None), Subobject(None)),
+                          (Subobject(None), Fake(None)),
+                          (LyingDefault(OTHER, 99), Subobject(None))):
+        try:
+            pair_total(first, second, 1, 2)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("Subobject subclass accepted")
+    assert pair_total(Subobject(OTHER, 20), Subobject(None), 1, 2) == 20
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
