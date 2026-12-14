@@ -45,6 +45,8 @@ def parse_bool(text):
     other spelling throws in the binary (shared throw block at
     0x61d1437); here it raises ValueError.
     """
+    if type(text) is not str:
+        raise ValueError("bool spelling must be an exact string")
     if text in ("true", "1"):
         return True
     if text in ("false", "0"):
@@ -87,7 +89,14 @@ class EmulatedClockOptions:
         self.sleep_count = 0        # object+0x38
         self.real_sleeps = []       # durations actually slept (for tests)
 
+    def _check_self(self):
+        if type(self) is not EmulatedClockOptions:
+            raise ValueError("clock options object must be exact")
+
     def get_option(self, name):
+        self._check_self()
+        if type(name) is not str:
+            raise ValueError("option name must be an exact string")
         if name == "time_elapse_only_sleep":
             return format_bool(self.time_elapse_only_sleep)
         if name == "mock_sleep":
@@ -95,7 +104,10 @@ class EmulatedClockOptions:
         raise KeyError(name)
 
     def set_option(self, name, value):
+        self._check_self()
         parsed = parse_bool(value)
+        if type(name) is not str:
+            raise ValueError("option name must be an exact string")
         if name == "time_elapse_only_sleep":
             # Setter 0x6026ba0 writes BOTH +0x48 and +0x49.
             self.time_elapse_only_sleep = parsed
@@ -110,6 +122,9 @@ class EmulatedClockOptions:
         """Mirror of slot 23 (0x6025b40)."""
         # Validate every field before the count/offset stores or the
         # real sleep, so a refused spelling changes nothing.
+        self._check_self()
+        if type(self.real_sleeps) is not list:
+            raise ValueError("real_sleeps must be an exact list")
         duration_us = _i64(duration_us, "duration")
         mock = _flag(self.mock_sleep, "mock_sleep")
         elapse = _flag(self.time_elapse_only_sleep,
@@ -133,6 +148,7 @@ class EmulatedClockOptions:
         The model assumes kOk throughout (the wrapped clock never
         fails here).
         """
+        self._check_self()
         if _flag(self.time_elapse_only_sleep, "time_elapse_only_sleep"):
             base = _i64(self.stored_time, "stored time")
         else:
@@ -142,6 +158,7 @@ class EmulatedClockOptions:
 
     def now_micros(self):
         """Mirror of slot 19 (0x60259e0)."""
+        self._check_self()
         base = 0 if _flag(self.time_elapse_only_sleep,
                           "time_elapse_only_sleep") else _i64(
                               self.wrapped.now_micros(), "now micros")
@@ -149,6 +166,7 @@ class EmulatedClockOptions:
 
     def now_nanos(self):
         """Mirror of slot 20 (0x60259a0)."""
+        self._check_self()
         base = 0 if _flag(self.time_elapse_only_sleep,
                           "time_elapse_only_sleep") else _i64(
                               self.wrapped.now_nanos(), "now nanos")
