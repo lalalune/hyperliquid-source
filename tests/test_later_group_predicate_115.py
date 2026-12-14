@@ -193,6 +193,29 @@ def test_unread_fields_stay_unread():
     assert pred(3, entries, 1, True).run() == 0
 
 
+def test_selector_result_must_be_exact_zero_or_one():
+    # Later group 2 is nonempty, so the selector is consulted.
+    # Its result is the native 0/1: "0" must not decide against
+    # the element via truthiness, True/2 must not alias 1, an int
+    # subclass must not flip its own truth value, and float/None
+    # must not silently read as 0.
+    entries = [(0, 0), (0, 0), (0x2000, 0x2008)]
+
+    class Evil(int):
+        def __bool__(self):
+            return False
+
+    for bad in ("0", 2, -1, True, 0.0, None, Evil(1)):
+        try:
+            pred(3, entries, 1, 0, lambda g, r=bad: r).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("selector result %r accepted" % (bad,))
+    assert pred(3, entries, 1, 0, lambda g: 1).run() == 1
+    assert pred(3, entries, 1, 0, lambda g: 0).run() == 0
+
+
 def test_packet_records_match_model_windows():
     here = os.path.dirname(os.path.abspath(__file__))
     rec = json.load(open(os.path.join(
