@@ -118,6 +118,35 @@ def main():
     strings[0x00] = StringField("heap", True)
     expect_raises(lambda: destroy_object(obj(strings=strings)),
                   "bool heap capacity refused")
+    # Exact shapes, validated before any delete is emitted.
+    expect_raises(lambda: destroy_object(obj(inline=Node("N", str_b="oops"))),
+                  "node string shape guard")
+    bad_kind = StringField("heap", 3)
+    bad_kind.kind = "bogus"
+    strings = inline_strings()
+    strings[0x00] = bad_kind
+    expect_raises(lambda: destroy_object(obj(strings=strings)),
+                  "mutated kind guard")
+    strings = inline_strings()
+    strings[0x999] = StringField("heap", 1)
+    expect_raises(lambda: destroy_object(obj(strings=strings)),
+                  "extra string field guard")
+    strings = inline_strings()
+    strings[False] = strings.pop(0x00)
+    expect_raises(lambda: destroy_object(obj(strings=strings)),
+                  "bool offset key guard")
+
+    class MyInt(int):
+        pass
+
+    strings = inline_strings()
+    strings[0x00] = StringField("heap", MyInt(3))
+    expect_raises(lambda: destroy_object(obj(strings=strings)),
+                  "subclass capacity guard")
+    strings = inline_strings()
+    strings[0x00] = StringField("inline", MyInt(3))
+    check(destroy_object(obj(strings=strings)) == [],
+          "inline capacity stays unread")
     print("checks pass: %d" % CHECKS[0])
 
 
