@@ -206,6 +206,23 @@ def main():
           == merge_accs((0,) * 8, CUSTOM_WIN, 0),
           "wide accumulator wraps at qword width")
 
+    class LyingAcc(tuple):
+        def __iter__(self):
+            return iter((9,) * 8)
+        def __len__(self):
+            return 8
+    class LyingSecret(bytes):
+        def __bytes__(self):
+            return bytes([7]) * 64
+    for fn in (lambda: merge_accs(LyingAcc((0,) * 8), CUSTOM_WIN, 0),
+               lambda: merge_accs((0,) * 8, LyingSecret(CUSTOM_WIN), 0)):
+        try:
+            fn()
+        except ValueError:
+            check(True, "inexact acc/secret refused")
+        else:
+            check(False, "inexact acc/secret refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
