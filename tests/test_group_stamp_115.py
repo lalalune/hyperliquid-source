@@ -188,6 +188,35 @@ def test_native_width_exactness():
     assert has_zero_stamp([[1 << 64]], 1) is True
 
 
+
+def test_inexact_groups_refused():
+    class LyingGroups(list):
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                return [[0]]
+            return super().__getitem__(index)
+    class LyingGroup(list):
+        def __iter__(self):
+            return iter([0])
+    calls = [
+        lambda: has_zero_stamp(LyingGroups([[5]]), 1),
+        lambda: max_stamp(LyingGroups([[5]]), 1),
+        lambda: apply_group_stamp(1, LyingGroups([[5]]), 0, 0),
+        lambda: has_zero_stamp([LyingGroup([5])], 1),
+        lambda: max_stamp([(5,)], 1),
+        lambda: apply_group_stamp(1, [[5], LyingGroup([0])], 0, 0),
+    ]
+    for call in calls[:5]:
+        try:
+            call()
+        except ValueError:
+            continue
+        raise AssertionError("inexact groups accepted")
+    out = calls[5]()
+    assert out["groups"][1] is not None
+    assert has_zero_stamp(LyingGroups([[0]]), 0) is False
+    assert max_stamp(LyingGroups([[0]]), 0) == 0
+
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]
 
 if __name__ == "__main__":
