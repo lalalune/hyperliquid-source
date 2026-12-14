@@ -42,11 +42,21 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5205)
+        self.assertEqual(len(fp_rows), 5210)
         self.assertEqual(
             {r['id'] for r in fp_rows if not r['id'].startswith(('node115-fp-', 'node115-w20-fp-'))},
-            {'node115-re006-obfde-' + suffix for suffix in
-             ('25da200', '25da3e0', '2c68a80', '55e9dd0', '55e9f00')},
+            {
+                'node115-re006-obfde-25da200',
+                'node115-re006-obfde-25da3e0',
+                'node115-re006-obfde-2c68a80',
+                'node115-re006-obfde-55e9dd0',
+                'node115-re006-obfde-55e9f00',
+                'node115-evm-scaled-precompile-selector-46a0eb0',
+                'node115-risk-spot-hold-fits-total-3bf4fa0',
+                'node115-risk-spot-available-covering-3bf4950',
+                'node115-evm-rpc-field-identifier-expecting-174c730',
+                'node115-evm-rpc-field-identifier-expecting-17577e0',
+            },
         )
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
@@ -65,7 +75,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
         self.assertEqual(len(dep_rows), 71650)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5205)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5210)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
