@@ -89,8 +89,8 @@ class Ref:
     def release(self, frees):
         """Model the two dword decrements without concurrency."""
         _check_ref(self)
-        if not isinstance(frees, list):
-            raise ValueError("frees must be a list")
+        if type(frees) is not list:
+            raise ValueError("frees must be an exact list")
         packed = self.packed
         self.strong = packed & MASK32
         self.weak = packed >> 32
@@ -115,6 +115,12 @@ def _check_ref(ref):
     """Validate one ref's readable fields without mutating it."""
     if type(ref) is not Ref:
         raise ValueError("ref field must be a Ref or None")
+    if type(ref.__dict__) is not dict or set(ref.__dict__) != {
+            "name", "strong", "weak", "destroyed", "deleted"} or \
+            any(type(k) is not str for k in ref.__dict__):
+        raise ValueError("ref slots are not the exact record")
+    if type(ref.destroyed) is not bool or type(ref.deleted) is not bool:
+        raise ValueError("ref state flags are not exact bools")
     if type(ref.name) is not str or not ref.name:
         raise ValueError("ref name must be a non-empty string")
     # Reading packed validates both halves at dword width.
@@ -142,6 +148,14 @@ def _validate(obj):
     """
     if type(obj) is not Obj:
         raise ValueError("destroy takes an Obj")
+    if type(obj.__dict__) is not dict or set(obj.__dict__) != {
+            "vec", "ptr28", "ptr38", "vptr", "frees", "self_freed"} or \
+            any(type(k) is not str for k in obj.__dict__):
+        raise ValueError("obj slots are not the exact record")
+    if type(obj.self_freed) is not bool:
+        raise ValueError("self_freed is not an exact bool")
+    if obj.vptr is not None and type(obj.vptr) is not int:
+        raise ValueError("vptr is not an exact integer or None")
     if type(obj.frees) is not list:
         raise ValueError("frees must be an exact list")
     for ref in (obj.ptr38, obj.ptr28):
