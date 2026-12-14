@@ -1,0 +1,1256 @@
+{
+  "work_item": "RE-005-i3912-multisig-rmp-serializers",
+  "issue": 3912,
+  "component": "action-wire",
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": "--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps --target x86_64-unknown-linux-gnu",
+  "rebuilt_sha256": "2054221f8612b8e7ae818e9d65582a2ff5ee695b49953cab163a1f1fe5dcdc41",
+  "rebuilt_bytes": 1973,
+  "records": [
+    {
+      "id": "node115-fp-i3912-multisig-rmp-3c27530",
+      "label": "action-wire MultiSig MessagePack Serialize::serialize (0x3c27530)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 63075632,
+      "end": 63075969,
+      "start_va": "0x3c27530",
+      "end_va": "0x3c27681",
+      "length": 337,
+      "lsda": null,
+      "source_offset": 0,
+      "source_body_sha256": "dee6049dc3b0dcfbc7b0937e3237246616c3dd18ff0cc8f88487cdc984751da9",
+      "target_body_sha256": "914b47f1a96791a6cc713d96ef929ddd9c78ca6f3d982b2db7e71459a0305807",
+      "compiled_symbol": "_ZN12multisig_rmp1_74_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$multisig_rmp..MultiSig$GT$9serialize17h3274412b46f9f43bE",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "resolved_relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d4f6d0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d50270",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x455050",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "signatureChainId"
+        },
+        {
+          "offset": 136,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41fa1b0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7b9fb2",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "signatures"
+        },
+        {
+          "offset": 190,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7d39d4",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "UnvalidatedCollection"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x419f340",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d2fb50",
+          "binding_kind": "fde_call"
+        }
+      ],
+      "caller_sites": [
+        {
+          "site_va": "0x3c2683b",
+          "target_va": "0x3c27530"
+        }
+      ],
+      "comparison": {
+        "bytes": 337,
+        "raw_equal_bytes": 304,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 297,
+        "equal_non_relocation_bytes": 297,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          48,
+          49,
+          50,
+          99,
+          100,
+          101,
+          123,
+          124,
+          125,
+          126,
+          136,
+          137,
+          138,
+          157,
+          158,
+          159,
+          177,
+          178,
+          179,
+          180,
+          190,
+          191,
+          192,
+          203,
+          204,
+          205,
+          206,
+          222,
+          223,
+          224,
+          246,
+          247,
+          248
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3912-multisig-payload-field-3d2fb50",
+      "label": "action-wire MultiSigPayload MessagePack serialize_field (0x3d2fb50)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 64158544,
+      "end": 64159013,
+      "start_va": "0x3d2fb50",
+      "end_va": "0x3d2fd25",
+      "length": 469,
+      "lsda": null,
+      "source_offset": 337,
+      "source_body_sha256": "ccb04b0fd7ff6e50a53a0f02c27f260541ded3094359ddc67990cba9cf4ba674",
+      "target_body_sha256": "7625e87b9b4f00b5a085c4b8cedfe69f2a8da8514ac5ae7496e7cfa0903e99f8",
+      "compiled_symbol": "_ZN88_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde..ser..SerializeStruct$GT$15serialize_field17h18194fd816c001a9E.llvm.9473950517561068921",
+      "relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 386,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "resolved_relocations": [
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7b9fbc",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "payload"
+        },
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 85,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d4f6d0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d50270",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7ba180",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "multiSigUser"
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": "0x64e4d08",
+          "binding_kind": "got_relative",
+          "got_target_va": "0x2eabb50"
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7ba18c",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "outerSigner"
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": "0x64e4d08",
+          "binding_kind": "got_relative",
+          "got_target_va": "0x2eabb50"
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7ba197",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "action"
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 386,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x36b1600",
+          "binding_kind": "fde_call"
+        }
+      ],
+      "caller_sites": [
+        {
+          "site_va": "0x3c27625",
+          "target_va": "0x3d2fb50"
+        },
+        {
+          "site_va": "0x3c26d29",
+          "target_va": "0x3d2fb50"
+        }
+      ],
+      "comparison": {
+        "bytes": 469,
+        "raw_equal_bytes": 417,
+        "relocation_bytes": 60,
+        "non_relocation_bytes": 409,
+        "equal_non_relocation_bytes": 409,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          39,
+          40,
+          41,
+          42,
+          52,
+          53,
+          54,
+          85,
+          86,
+          87,
+          132,
+          133,
+          134,
+          156,
+          157,
+          158,
+          159,
+          169,
+          170,
+          171,
+          222,
+          223,
+          224,
+          225,
+          233,
+          234,
+          235,
+          257,
+          258,
+          259,
+          260,
+          270,
+          271,
+          272,
+          319,
+          320,
+          321,
+          322,
+          330,
+          331,
+          332,
+          353,
+          354,
+          355,
+          356,
+          366,
+          367,
+          368,
+          386,
+          387,
+          388,
+          389
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3912-signature-rmp-2dd2be0",
+      "label": "action-wire Signature MessagePack Serialize::serialize CGU-1 (0x2dd2be0)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 48049120,
+      "end": 48049509,
+      "start_va": "0x2dd2be0",
+      "end_va": "0x2dd2d65",
+      "length": 389,
+      "lsda": null,
+      "source_offset": 806,
+      "source_body_sha256": "b1bb75db1bd0e779c133124de9ee8b921dbb6fe130cd5e33d2837a77fdef0bae",
+      "target_body_sha256": "f3898c9e54b061d736a8d505210ae233a64b4a0d8fd9f6e569cf172361de23b1",
+      "compiled_symbol": "_ZN12multisig_rmp1_75_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$multisig_rmp..Signature$GT$9serialize17h6a6253889d20024dE",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "resolved_relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x25e7670",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x25e7940",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x6168d7",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "r"
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x25e8750",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x285f320",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x616834",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "s"
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x25e8750",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x285f320",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x616af3",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "v"
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x25e8750",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x25e9c70",
+          "binding_kind": "fde_call"
+        }
+      ],
+      "caller_sites": [
+        {
+          "site_va": "0x22730b0",
+          "target_va": "0x2dd2be0"
+        }
+      ],
+      "comparison": {
+        "bytes": 389,
+        "raw_equal_bytes": 345,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 345,
+        "equal_non_relocation_bytes": 345,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          52,
+          53,
+          54,
+          55,
+          102,
+          103,
+          104,
+          105,
+          127,
+          128,
+          129,
+          130,
+          140,
+          141,
+          142,
+          143,
+          166,
+          167,
+          168,
+          169,
+          196,
+          197,
+          198,
+          199,
+          209,
+          210,
+          211,
+          212,
+          232,
+          233,
+          234,
+          235,
+          258,
+          259,
+          260,
+          261,
+          271,
+          272,
+          273,
+          274,
+          293,
+          294,
+          295,
+          296
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3912-signature-rmp-46e1500",
+      "label": "action-wire Signature MessagePack Serialize::serialize CGU-2 (0x46e1500)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 74323200,
+      "end": 74323589,
+      "start_va": "0x46e1500",
+      "end_va": "0x46e1685",
+      "length": 389,
+      "lsda": null,
+      "source_offset": 1195,
+      "source_body_sha256": "b1bb75db1bd0e779c133124de9ee8b921dbb6fe130cd5e33d2837a77fdef0bae",
+      "target_body_sha256": "94917817e77dc54bb6849d71834c94975bdbd573f1f8c8c01a8427b460cb2191",
+      "compiled_symbol": "_ZN12multisig_rmp1_75_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$multisig_rmp..Signature$GT$9serialize17h6a6253889d20024dE",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "resolved_relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d4f6d0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d50270",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7da049",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "r"
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41fa1b0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7d9f8c",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "s"
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41fa1b0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7da15f",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "v"
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d517e0",
+          "binding_kind": "fde_call"
+        }
+      ],
+      "caller_sites": [
+        {
+          "site_va": "0x419f430",
+          "target_va": "0x46e1500"
+        }
+      ],
+      "comparison": {
+        "bytes": 389,
+        "raw_equal_bytes": 345,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 345,
+        "equal_non_relocation_bytes": 345,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          52,
+          53,
+          54,
+          55,
+          102,
+          103,
+          104,
+          105,
+          127,
+          128,
+          129,
+          130,
+          140,
+          141,
+          142,
+          143,
+          166,
+          167,
+          168,
+          169,
+          196,
+          197,
+          198,
+          199,
+          209,
+          210,
+          211,
+          212,
+          232,
+          233,
+          234,
+          235,
+          258,
+          259,
+          260,
+          261,
+          271,
+          272,
+          273,
+          274,
+          293,
+          294,
+          295,
+          296
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fp-i3912-signature-rmp-53d7120",
+      "label": "action-wire Signature MessagePack Serialize::serialize CGU-3 (0x53d7120)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 87912736,
+      "end": 87913125,
+      "start_va": "0x53d7120",
+      "end_va": "0x53d72a5",
+      "length": 389,
+      "lsda": null,
+      "source_offset": 1584,
+      "source_body_sha256": "b1bb75db1bd0e779c133124de9ee8b921dbb6fe130cd5e33d2837a77fdef0bae",
+      "target_body_sha256": "f9a9c33ca012a768aec0475212f7c74e6b4aa36f98b9e86560d214bd5c6f8f7e",
+      "compiled_symbol": "_ZN12multisig_rmp1_75_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$multisig_rmp..Signature$GT$9serialize17h6a6253889d20024dE",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "resolved_relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57ce100",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57ceba0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x92469b",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "r"
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57cf860",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57c11a0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x92466c",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "s"
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57cf860",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57c11a0",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x9247d2",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "v"
+        },
+        {
+          "offset": 271,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57cf860",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x57d00b0",
+          "binding_kind": "fde_call"
+        }
+      ],
+      "caller_sites": [
+        {
+          "site_va": "0x527bd28",
+          "target_va": "0x53d7120"
+        }
+      ],
+      "comparison": {
+        "bytes": 389,
+        "raw_equal_bytes": 353,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 345,
+        "equal_non_relocation_bytes": 345,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          52,
+          53,
+          54,
+          102,
+          103,
+          104,
+          127,
+          128,
+          129,
+          130,
+          140,
+          141,
+          142,
+          166,
+          167,
+          168,
+          196,
+          197,
+          198,
+          199,
+          209,
+          210,
+          211,
+          232,
+          233,
+          234,
+          258,
+          259,
+          260,
+          261,
+          271,
+          272,
+          273,
+          293,
+          294,
+          295
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "summary": {
+    "fdes": 5,
+    "total_bytes": 1973,
+    "raw_equal_bytes": 1764,
+    "relocation_bytes": 232,
+    "non_relocation_bytes": 1741,
+    "equal_non_relocation_bytes": 1741,
+    "relocation_qualified_fdes": 5,
+    "total_relocations": 58
+  }
+}

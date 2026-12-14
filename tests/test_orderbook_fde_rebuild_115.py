@@ -1,0 +1,117 @@
+"""RE-006 order-book FDE rebuild: node #115 complete-FDE byte matches of reconstructed book code."""
+import importlib.util
+import json
+import shutil
+import subprocess
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild'
+DIGEST = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
+PREFIX = 'node115-re006-obfde-'
+
+
+def load_census():
+    spec = importlib.util.spec_from_file_location('re006_obfde_census', PACKET / 'census.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def have_toolchain(expected):
+    if shutil.which('rustc') is None:
+        return False
+    r = subprocess.run(['rustc', '+1.95.0', '--version'], capture_output=True, text=True)
+    return r.returncode == 0 and r.stdout.strip() == expected
+
+
+class OrderbookFdeRebuild(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.census = load_census()
+        cls.doc = json.loads((PACKET / 'windows.json').read_text())
+        cls.bodies = (PACKET / 'bodies.bin').read_bytes()
+
+    def test_verifier_passes(self):
+        n, total, raw = self.census.verify(quiet=True)
+        self.assertEqual(n, self.doc['summary']['windows'])
+        self.assertEqual(total, self.doc['summary']['bytes'])
+        self.assertEqual(raw, self.doc['summary']['raw_equal_bytes'])
+        self.assertGreaterEqual(n, 1)
+
+    def test_rebuild_reproduces_every_body(self):
+        if not have_toolchain(self.census.TOOLCHAIN):
+            self.skipTest('pinned rustc 1.95.0 toolchain not installed')
+        n, _, _ = self.census.verify(do_rebuild=True, quiet=True)
+        self.assertEqual(n, len(self.doc['windows']))
+
+    def test_digest_prefix_and_attribution(self):
+        self.assertEqual(self.doc['target']['sha256'], DIGEST)
+        self.assertEqual(self.census.TARGET_SHA256, DIGEST)
+        for w in self.doc['windows']:
+            self.assertTrue(w['id'].startswith(PREFIX))
+            self.assertEqual((w['target'], w['component']), ('node115', 'orderbook'))
+            if 'dependency' in w:
+                self.assertIn(w['dependency'], ('rust-core', 'rust-alloc', 'rust-std'))
+                self.assertEqual(w['source_kind'], 'sysroot-crate rebuild')
+            else:
+                self.assertEqual(w['source_kind'], 'first-party rebuild')
+
+    def test_registry_agrees_with_packet(self):
+        reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        mine = {w['id']: w for w in reg['windows'] if w['id'].startswith(PREFIX)}
+        if not mine:
+            self.skipTest('packet windows not registered in this checkout')
+        self.assertEqual(mine, {w['id']: w for w in self.doc['windows']})
+
+    def test_corrupted_body_fails(self):
+        w = self.doc['windows'][0]
+        rels = self.doc['relocations'][0]
+        masked = {k for r in rels for k in range(r['offset'], r['offset'] + 4)}
+        off = next(k for k in range(w['end'] - w['start']) if k not in masked)
+        bad = bytearray(self.bodies)
+        bad[w['source']['offset'] + off] ^= 0xff
+        doc = json.loads(json.dumps(self.doc))
+        doc['summary']['bodies_bin_sha256'] = self.census.sha(bytes(bad))
+        for x in doc['windows']:
+            if x['source']['offset'] == w['source']['offset']:
+                x['source']['body_sha256'] = self.census.sha(
+                    bytes(bad[x['source']['offset']:x['source']['offset'] + x['end'] - x['start']]))
+        with self.assertRaises(ValueError):
+            self.census.verify(doc=doc, bodies=bytes(bad), quiet=True)
+
+    def test_shifted_window_fails(self):
+        doc = json.loads(json.dumps(self.doc))
+        doc['windows'][0]['start'] += 1
+        with self.assertRaises(ValueError):
+            self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
+
+    def test_unmasked_relocation_fails(self):
+        data, text, _ = self.census.load_target()
+        doc = json.loads(json.dumps(self.doc))
+        for i, w in enumerate(doc['windows']):
+            body = self.bodies[w['source']['offset']:w['source']['offset'] + w['end'] - w['start']]
+            tgt = self.census.tbytes(data, text, w['start'], w['end'])
+            j = next((k for k, r in enumerate(doc['relocations'][i])
+                      if body[r['offset']:r['offset'] + 4] != tgt[r['offset']:r['offset'] + 4]), None)
+            if j is not None:
+                del doc['relocations'][i][j]
+                break
+        else:
+            self.skipTest('no relocation field differs from the target')
+        with self.assertRaises(ValueError):
+            self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
+
+    def test_wrong_target_symbol_fails(self):
+        doc = json.loads(json.dumps(self.doc))
+        if len(doc['records']) < 2:
+            self.skipTest('needs two windows')
+        a, b = doc['records'][0], doc['records'][-1]
+        a['compiled_symbol'], b['compiled_symbol'] = b['compiled_symbol'], a['compiled_symbol']
+        with self.assertRaises(ValueError):
+            self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
+
+
+if __name__ == '__main__':
+    unittest.main()

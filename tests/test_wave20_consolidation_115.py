@@ -39,7 +39,14 @@ class Wave20Consolidation115(unittest.TestCase):
         path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
         for kind, count, size in [('Rust Tokio task methods', 33, 7387),
                                   ('Rust Tokio task cells', 25, 8843),
-                                  ('Rust JSON content methods', 2, 391)]:
+                                  ('Rust JSON content methods', 2, 391),
+                                  ('Rust Tokio task results', 7, 2548),
+                                  ('Rust JSON variant ends', 17, 7031),
+                                  ('Rust JSON parser terminators', 2, 435),
+                                  ('Rust Tokio task bindings', 4, 1356),
+                                  ('Rust Tokio owned tasks', 10, 4010),
+                                  ('Rust Tokio paired tasks', 6, 2370),
+                                  ('Rust JSON position errors', 1, 85)]:
             placed = [r for r in promoted if r['source_kind'] == kind]
             self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
             for w in placed:
@@ -47,15 +54,20 @@ class Wave20Consolidation115(unittest.TestCase):
                 self.assertIsNone(w['relocations'])
         # Recover the intermediate rows before checking the original peer proof.
         promoted = [w['prior_candidate'] if 'prior_candidate' in w['prior_candidate'] else w for w in promoted]
-        peers = [w for w in promoted if w['prior_candidate'].get('path') == path]
-        self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (1245, 299808))
-        archived = json.loads((ROOT / path).read_bytes())
-        for w in peers:
-            i, = w['prior_candidate']['pointer']
-            self.assertEqual(archived[i], original[w['id']])
-            self.assertEqual(w['target_body_sha256'] == w['source']['body_sha256'], w['relocations'] is None)
-        promoted = [w for w in promoted if w['prior_candidate'].get('path') != path]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4008, 1143183))
+        dispatch = 'research/work-items/RE-001-node115-l1map-dispatch-references/previous.json'
+        for archive, count, size in [(path, 1245, 299808), (dispatch, 45, 16688)]:
+            peers = [w for w in promoted if w['prior_candidate'].get('path') == archive]
+            self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (count, size))
+            archived = json.loads((ROOT / archive).read_bytes())
+            for w in peers:
+                i, = w['prior_candidate']['pointer']
+                self.assertEqual(archived[i], original[w['id']])
+                self.assertEqual(w['target_body_sha256'] == w['source']['body_sha256'], w['relocations'] is None)
+                if archive == dispatch:
+                    self.assertNotIn('dependency', w)
+                    self.assertIsNotNone(w['relocations'])
+            promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4055, 1161018))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)
         self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))
@@ -71,7 +83,7 @@ class Wave20Consolidation115(unittest.TestCase):
         nested = [r for r in promoted if r['source_kind'] == 'Rust 1.95.0 nested map drop glue']
         self.assertEqual((len(nested), sum(r['end'] - r['start'] for r in nested)), (45, 7343))
         json_rows = [r for r in promoted if r['id'].startswith('node115-w20-serde-json-')]
-        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (44, 19929))
+        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (64, 27480))
         self.assertTrue(all(r['dependency'] == 'vendored-crates' for r in json_rows))
         entries = [r for r in promoted if r['id'].startswith('node115-w20-fp-base-node-forks-')]
         self.assertEqual((len(entries), sum(r['end'] - r['start'] for r in entries)), (6, 751))

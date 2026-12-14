@@ -1,0 +1,153 @@
+{
+ "packet": "RE-011-node115-evm-scaled-precompile-selector-identity",
+ "task": "RE-011",
+ "component": "evm",
+ "first_party_symbol_tokens": [
+  "node115_evm_scaled_precompile_selector"
+ ],
+ "build": {
+  "toolchain": "+1.95.0",
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+   "--edition=2021",
+   "--crate-type=lib",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=1"
+  ],
+  "sources": [
+   {
+    "path": "src/node115-evm-scaled-precompile-selector/lib.rs",
+    "crate_name": "node115_evm_scaled_precompile_selector"
+   }
+  ]
+ },
+ "windows": [
+  {
+   "id": "node115-evm-scaled-precompile-selector-46a0eb0",
+   "start": "0x46a0eb0",
+   "size": 241,
+   "symbol_token": "17scaled_precompile17h",
+   "label": "evm HyperEVM scaled standard-precompile selector (0x46a0eb0)",
+   "expect": "relocation-qualified",
+   "boundary_basis": "Complete node #115 .eh_frame .text FDE 0x46a0eb0..0x46a0fa1 matched by an independently authored rustc 1.95.0 rebuild; seven PC32 record references masked, record addresses and divisors authenticated in .data.rel.ro",
+   "data_checks": [
+    {
+     "va": "0x6492f30",
+     "hex": "000000000000000000000000000000000000000100000000",
+     "what": "record 0 address 0x..01 and padding"
+    },
+    {
+     "va": "0x6492f50",
+     "hex": "0500000000000000",
+     "what": "record 0 divisor 5"
+    },
+    {
+     "va": "0x6492f58",
+     "hex": "000000000000000000000000000000000000000500000000",
+     "what": "record 1 address 0x..05 and padding"
+    },
+    {
+     "va": "0x6492f78",
+     "hex": "0a00000000000000",
+     "what": "record 1 divisor 10"
+    },
+    {
+     "va": "0x6492f80",
+     "hex": "000000000000000000000000000000000000000600000000",
+     "what": "record 2 address 0x..06 and padding"
+    },
+    {
+     "va": "0x6492fa0",
+     "hex": "0a00000000000000",
+     "what": "record 2 divisor 10"
+    },
+    {
+     "va": "0x6492fa8",
+     "hex": "000000000000000000000000000000000000000700000000",
+     "what": "record 3 address 0x..07 and padding"
+    },
+    {
+     "va": "0x6492fc8",
+     "hex": "0a00000000000000",
+     "what": "record 3 divisor 10"
+    },
+    {
+     "va": "0x6492fd0",
+     "hex": "000000000000000000000000000000000000000800000000",
+     "what": "record 4 address 0x..08 and padding"
+    },
+    {
+     "va": "0x6492ff0",
+     "hex": "0a00000000000000",
+     "what": "record 4 divisor 10"
+    },
+    {
+     "va": "0x6492ff8",
+     "hex": "000000000000000000000000000000000000000900000000",
+     "what": "record 5 address 0x..09 and padding"
+    },
+    {
+     "va": "0x6493018",
+     "hex": "0a00000000000000",
+     "what": "record 5 divisor 10"
+    },
+    {
+     "va": "0x6493020",
+     "hex": "000000000000000000000000000000000000000a00000000",
+     "what": "record 6 address 0x..0a and padding"
+    },
+    {
+     "va": "0x6493040",
+     "hex": "2800000000000000",
+     "what": "record 6 divisor 40"
+    }
+   ],
+   "rip_checks": [
+    {
+     "at": 132,
+     "va": "0x6492f30",
+     "what": "lea rcx for address suffix 0x01 names record 0"
+    },
+    {
+     "at": 148,
+     "va": "0x6492f58",
+     "what": "lea rcx for address suffix 0x05 names record 1"
+    },
+    {
+     "at": 164,
+     "va": "0x6492f80",
+     "what": "lea rcx for address suffix 0x06 names record 2"
+    },
+    {
+     "at": 180,
+     "va": "0x6492fa8",
+     "what": "lea rcx for address suffix 0x07 names record 3"
+    },
+    {
+     "at": 196,
+     "va": "0x6492fd0",
+     "what": "lea rcx for address suffix 0x08 names record 4"
+    },
+    {
+     "at": 212,
+     "va": "0x6492ff8",
+     "what": "lea rcx for address suffix 0x09 names record 5"
+    },
+    {
+     "at": 228,
+     "va": "0x6493020",
+     "what": "lea rcx for address suffix 0x0a names record 6"
+    }
+   ]
+  }
+ ],
+ "implementation_paths": [
+  "src/node115-evm-scaled-precompile-selector"
+ ]
+}

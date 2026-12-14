@@ -160,7 +160,9 @@ def validate_progress(components, progress, root):
     for c in components:
         if (not isinstance(c, dict)
                 or not {'id', 'name', 'scope', 'artifact', 'first_task', 'depends_on'} <= c.keys()
-                or not isinstance(c['scope'], str) or not isinstance(c['depends_on'], list)):
+                or not isinstance(c['scope'], str) or not isinstance(c['depends_on'], list)
+                or any(not isinstance(c[key], str) or not c[key]
+                       for key in ('id', 'name', 'artifact', 'first_task'))):
             raise ValueError('Invalid component record')
     ids = [c['id'] for c in components]
     if len(set(ids)) != len(ids):
@@ -249,7 +251,8 @@ def implementation_inventory(root):
         paths = [os.fsdecode(n).split('/') for n in raw.split(b'\0') if n and (root / os.fsdecode(n)).is_file()]
     else:
         paths = [p.relative_to(root).parts for area in ('src', 'research/work-items') for p in (root / area).rglob('*') if p.is_file()]
-    return {'rust_areas': len({p[1] for p in paths if p[0] == 'src' and len(p) >= 3 and p[-1].endswith('.rs')}),
+    rust_paths = {f'src/{p[1]}' for p in paths if p[0] == 'src' and len(p) >= 3 and p[-1].endswith('.rs')}
+    return {'rust_areas': len(rust_paths), 'rust_paths': rust_paths,
             'cargo_manifests': sum(p[0] == 'src' and len(p) == 3 and p[-1] == 'Cargo.toml' for p in paths),
             'work_items': sum(tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] == 'README.md' for p in paths),
             'work_item_manifests': len({p[2] for p in paths if tuple(p[:2]) == ('research', 'work-items') and len(p) == 4 and p[-1] in ('MANIFEST.sha256', 'manifest.sha256')})}
@@ -306,7 +309,10 @@ def render_readme_progress(components, progress, coverage=None, inventory=None, 
     lines.append(f'| Component work areas with registered Rust paths | {registered}/{len(components)} | {100 * registered / len(components):.2f}% |')
     if inventory:
         if inventory.get('rust_areas'):
-            lines.append(f"| Active `src/` Rust areas registered in `components.json` | {paths}/{inventory['rust_areas']} | {100 * paths / inventory['rust_areas']:.2f}% |")
+            # A manifest can point at another area's lib.rs without owning Rust sources.
+            registered_paths = {p for c in components for p in c.get('implementation_paths', [])}
+            covered = len(registered_paths & inventory['rust_paths'])
+            lines.append(f"| Active `src/` Rust areas registered in `components.json` | {covered}/{inventory['rust_areas']} | {100 * covered / inventory['rust_areas']:.2f}% |")
         if inventory.get('work_items') and 'work_item_manifests' in inventory:
             lines.append(f"| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | {inventory['work_item_manifests']:,}/{inventory['work_items']:,} | {100 * inventory['work_item_manifests'] / inventory['work_items']:.2f}% |")
     if questions:
@@ -340,17 +346,30 @@ def render_readme_progress(components, progress, coverage=None, inventory=None, 
     return '\n'.join(lines)
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'Duplicate key in catalogue input: {key}')
+        result[key] = value
+    return result
+
+
+def _load_json(path):
+    return json.loads(Path(path).read_text(encoding='utf-8'), object_pairs_hook=_unique_object)
+
+
 def generate(root=ROOT):
-    config = json.loads((root / 'research/components.json').read_text())
+    config = _load_json(root / 'research/components.json')
     components = config['components']
-    progress = json.loads((root / 'research/progress.json').read_text())
+    progress = _load_json(root / 'research/progress.json')
     validate_progress(components, progress, root)
     if progress.get('baseline') != 'node115' or any(c['artifact'] != 'node115' for c in components):
         raise ValueError('Only node115 belongs in the active reconstruction scope')
     data = authenticated_binary(root, 'artifacts/node/115/hl-node')
     from elf_index import unwind_index
     _, index = unwind_index(data)
-    inv = json.loads((root / 'research/imported/hl-node-115.inventory.json').read_text())
+    inv = _load_json(root / 'research/imported/hl-node-115.inventory.json')
     if len(index) != inv['fde_count_eh_frame_hdr']:
         raise ValueError('Inventory unwind count differs from the authenticated node115 binary')
     paths = sorted(f'{crate}/{file}' for crate, files in inv['first_party_files'].items()
@@ -368,7 +387,7 @@ def generate(root=ROOT):
               'path_totals': {'node115': len(paths)}, 'components': rows}
     from question_registry import render_question_catalogue
     questions_json, questions_md = render_question_catalogue(root)
-    questions = json.loads(questions_json).get('questions', [])
+    questions = json.loads(questions_json, object_pairs_hook=_unique_object).get('questions', [])
     accepted, total = progress_totals(components, progress)
     result = {'research/catalogue/components.json': json.dumps(output, indent=2)+'\n',
               'research/catalogue/byte-coverage.json': json.dumps(published_coverage(coverage), separators=(',', ':'))+'\n',

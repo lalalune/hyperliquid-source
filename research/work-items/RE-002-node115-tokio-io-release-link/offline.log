@@ -1,0 +1,25 @@
+RE-002 node #115 Tokio IO deregistration and PollEvented cleanup
+First offline replay
+92d80681afd057a13b44ff11c758a6a48dbb36ac6bb7fcffd81a012a07a8be25 linked-code.bin
+d7cf56c877b2a054847ec767610913b99c263004465725ca9bc5047cd3c9df2f linked-comparison.json
+Second offline replay
+92d80681afd057a13b44ff11c758a6a48dbb36ac6bb7fcffd81a012a07a8be25 linked-code.bin
+d7cf56c877b2a054847ec767610913b99c263004465725ca9bc5047cd3c9df2f linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Error helper length 206 named 76 all 77
+Error helper length 209 named 32 all 34
+upgrade 0x14cea00 0x14cea9c 125 to 156 fields 8
+upgrade 0x156ef90 0x156f110 308 to 384 fields 19
+upgrade 0x16fbe00 0x16fbe95 118 to 149 fields 8
+upgrade 0x172cfc0 0x172d140 308 to 384 fields 19
+upgrade 0x26eace0 0x26ead75 118 to 149 fields 8
+upgrade 0x26ead80 0x26eae15 118 to 149 fields 8
+upgrade 0x2a00a30 0x2a00bb0 308 to 384 fields 19
+upgrade 0x2e74160 0x2e742e1 309 to 385 fields 19
+upgrade 0x4ee5320 0x4ee53bc 125 to 156 fields 8
+upgrade 0x4ee53c0 0x4ee545c 125 to 156 fields 8
+upgrade 0x5964710 0x5964891 325 to 385 fields 19
+upgrade 11 unlinked 2287 linked 2837 different 0
+Shifted fields 143 changed bytes 146 alternatives 602 changed bytes 2292
+Single-bit failures 2837

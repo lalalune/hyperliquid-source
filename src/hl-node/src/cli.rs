@@ -252,7 +252,8 @@ where
         if tok == "--version" || tok == "-V" {
             return Ok(subcommand.map_or(CliAction::Version, CliAction::CommandVersion));
         }
-        if tok == "--chain" {
+        // The recursive command parser owns a separate option table (0x1633e56).
+        if subcommand.is_none() && tok == "--chain" {
             idx += 1;
             let raw = items
                 .get(idx)
@@ -261,7 +262,9 @@ where
             idx += 1;
             continue;
         }
-        if let Some(raw) = tok.strip_prefix("--chain=") {
+        if subcommand.is_none()
+            && let Some(raw) = tok.strip_prefix("--chain=")
+        {
             chain = Some(parse_chain(raw).ok_or_else(|| CliError::InvalidChain(raw.to_string()))?);
             idx += 1;
             continue;
@@ -305,7 +308,10 @@ where
             raw_name
         };
 
-        if flags_for(sub).contains(&name) && inline_val.is_none() {
+        // The long flag path at 0x1631e47 records the writer name only.
+        // Even an attached "=false" marks the writer as present.
+        let writer_switch = sub.uses_common_run_options() && name.starts_with("write-");
+        if flags_for(sub).contains(&name) && (inline_val.is_none() || writer_switch) {
             flags.insert(name.to_string());
             idx += 1;
         } else if required_options_for(sub).contains(&name)
@@ -315,8 +321,12 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
+                    // At 0x162ce1d a new long option ends the pending value.
+                    let run_value = sub.uses_common_run_options()
+                        && matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
                     items
                         .get(idx)
+                        .filter(|value| !run_value || !value.starts_with("--"))
                         .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?
                         .clone()
                 }

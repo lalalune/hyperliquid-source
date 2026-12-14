@@ -151,6 +151,14 @@ def main():
           [("delete-string", "0x228", 8), ("delete-string", "0x208", 0)])
     expect_raises("bool-heap-capacity",
                   lambda: destroy_object(obj(strings={0xC8: heap(True)})))
+    expect_raises("node-string-shape",
+                  lambda: destroy_object(obj(t288=Node("n", str_b="oops"))))
+    expect_raises("extra-key",
+                  lambda: destroy_object({**obj(), "bogus": 1}))
+    bad_kind = heap(3)
+    bad_kind.kind = "bogus"
+    expect_raises("mutated-kind",
+                  lambda: destroy_object(obj(strings={0xC8: bad_kind})))
     print("checks pass (%d checks)" % len(CHECKS))
 
 

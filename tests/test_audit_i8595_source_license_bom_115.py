@@ -1,0 +1,55 @@
+import hashlib
+import importlib.util
+from pathlib import Path
+import unittest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PACKET_DIR = REPO_ROOT / 'research/work-items/RE-002-i3929-release-source-license-bom'
+
+
+def _load_audit():
+    spec = importlib.util.spec_from_file_location('i8595_sbom_audit', PACKET_DIR / 'audit.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+audit = _load_audit()
+
+
+class TestAuditI8595SourceLicenseBom115(unittest.TestCase):
+    def test_packet_manifest_matches_committed_files(self):
+        manifest = PACKET_DIR / 'MANIFEST.sha256'
+        self.assertTrue(manifest.is_file())
+        rows = [
+            line.strip().split('  ', 1)
+            for line in manifest.read_text(encoding='utf-8').splitlines()
+            if line.strip()
+        ]
+        self.assertGreaterEqual(len(rows), 4)
+        for want, name in rows:
+            target = PACKET_DIR / name
+            self.assertTrue(target.is_file(), f'missing {name}')
+            got = hashlib.sha256(target.read_bytes()).hexdigest()
+            self.assertEqual(got, want, f'digest mismatch for {name}')
+
+    def test_live_sbom_invariants_and_monotonic_baseline(self):
+        snapshot = audit.load_json(PACKET_DIR / 'bom.json')
+        live = audit.build_bom(REPO_ROOT)
+        audit.assert_bom_invariants(snapshot)
+        audit.assert_bom_invariants(live)
+        audit.assert_monotonic_against_snapshot(live, snapshot)
+        self.assertEqual(live['target']['sha256'], audit.TARGET_SHA256)
+        self.assertEqual(live['ownership_reconciliation']['unlisted_src_dirs'], [])
+        self.assertEqual(live['hl_node_workspace']['lock_external_sources'], [])
+        self.assertEqual(live['proprietary_isolation']['prod_include_bytes_or_str'], [])
+        self.assertEqual(live['proprietary_isolation']['prod_artifact_binary_refs'], [])
+
+    def test_negative_corruption_controls_fail_closed(self):
+        live = audit.build_bom(REPO_ROOT)
+        controls = audit.run_negative_controls(live)
+        self.assertEqual(len(controls), 6)
+
+
+if __name__ == '__main__':
+    unittest.main()

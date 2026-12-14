@@ -98,6 +98,23 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(inventory['work_items'], 4)
             self.assertEqual(inventory['work_item_manifests'], 3)
 
+    def test_manifest_only_adapter_cannot_cover_an_unregistered_rust_area(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ('first/lib.rs', 'second/src/lib.rs', 'adapter/Cargo.toml'):
+                path = root / 'src' / name
+                path.parent.mkdir(parents=True)
+                path.touch()
+            inventory = catalogue.implementation_inventory(root)
+            component = self.components[0]
+            component['implementation_paths'] = ['src/first', 'src/adapter']
+            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            self.assertIn('registered in `components.json` | 1/2 | 50.00%', rendered)
+            component['implementation_paths'].append('src/second')
+            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            self.assertIn('registered in `components.json` | 2/2 | 100.00%', rendered)
+            self.assertIn('**3 implementation paths**', rendered)
+
     def test_index_coverage_counts_coincident_starts_independently_of_the_end(self):
         # A prefix counts once; a window starting inside an indexed extent does not.
         index = [{'start': 100}, {'start': 200}, {'start': 300}, {'start': 500}]
@@ -115,8 +132,8 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(coverage['targets']), {'node115'})
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
-        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (71542, 27976900))
-        self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (5210, 1787370))
+        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (71656, 28019403))
+        self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (5286, 1829978))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
         self.assertEqual(coverage['totals']['node115']['bytes'],
                          sum(r['bytes'] for r in dep_rows) + sum(r['bytes'] for r in fp_rows))

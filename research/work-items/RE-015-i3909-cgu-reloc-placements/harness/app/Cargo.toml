@@ -1,0 +1,9 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+global_constants = { path = "../global_constants" }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+tikv-jemallocator = "=0.6.0"

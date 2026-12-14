@@ -1,0 +1,21 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-spot-balance-guards",
+ "windows": [
+  {
+   "id": "node115-risk-spot-hold-fits-total-3bf4fa0",
+   "function": "spot_hold_fits_total",
+   "start": "0x3bf4fa0",
+   "role": "SpotClearinghouse hold-plus-wei within total guard",
+   "attribution": "Reads the user-state map at self+0x370 through 0x4716cc0 and falls back to the LazyLock static 0x64fd958 (Once 0x64fd9a8), the same map and static as the registered risk window node115-fp-w7-risk-3bf4c30; lies in the l1/src/spot_clearinghouse code range 0x3bf2be0..0x3c027e0."
+  },
+  {
+   "id": "node115-risk-spot-available-covering-3bf4950",
+   "function": "spot_available_covering",
+   "start": "0x3bf4950",
+   "role": "SpotClearinghouse available-wei (total minus hold) covering guard",
+   "attribution": "Same user-state map and LazyLock static as 0x3bf4fa0; its only direct callers are 0x3bf2be0 (carries l1/src/spot_clearinghouse/impl_outcome.rs:555) and 0x3bf4430; underflow reporter Location 0x6487478 is l1/src/qtys/impl_wei.rs:6:1."
+  }
+ ]
+}

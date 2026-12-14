@@ -1,0 +1,29 @@
+before (same integration test)
+$ cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test root_chain_scope
+running 2 tests
+test both_root_spellings_still_select_the_chain ... ok
+test a_child_cannot_set_or_replace_the_root_chain ... FAILED
+
+failures:
+
+---- a_child_cannot_set_or_replace_the_root_chain stdout ----
+
+thread 'a_child_cannot_set_or_replace_the_root_chain' (194397480) panicked at tests/root_chain_scope.rs:13:17:
+["run-validator", "--chain", "Testnet"]: Ok(Command(ParsedCommand { chain: Testnet, subcommand: RunValidator, flags: {}, values: {}, output_settings: Some(OutputSettings { writer_flags: [false, false, false, false, false, false, false], user_clearinghouse_states: None, disable_output_file_buffering: false, batch_by_block: false, stream_with_block_info: false, serve_evm_rpc: false, serve_info: false, replica_style: Actions }), aux_config: Some(AuxStreamConfig { batch_by_block: false, stream_with_block_info: false, enabled_streams: [] }) })), Err(Cli("The chain is required"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_child_cannot_set_or_replace_the_root_chain
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test root_chain_scope`
+
+after (same integration test)
+$ cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test root_chain_scope
+running 2 tests
+test a_child_cannot_set_or_replace_the_root_chain ... ok
+test both_root_spellings_still_select_the_chain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

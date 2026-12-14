@@ -1,0 +1,29 @@
+before (same integration test)
+$ cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test pending_run_values
+running 2 tests
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... FAILED
+
+failures:
+
+---- pending_values_do_not_fall_back_or_consume_the_next_long_switch stdout ----
+
+thread 'pending_values_do_not_fall_back_or_consume_the_next_long_switch' (194441781) panicked at tests/pending_run_values.rs:13:17:
+["--chain", "Testnet", "run-validator", "--replica-cmds-style"]: Err(MissingOptionValue("replica-cmds-style")), Ok(CliArgs { chain: Testnet, command: RunValidator { output: OutputSettings { writer_flags: [false, false, false, false, false, false, false], user_clearinghouse_states: None, disable_output_file_buffering: false, batch_by_block: false, stream_with_block_info: false, serve_evm_rpc: false, serve_info: false, replica_style: Actions } } })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pending_values_do_not_fall_back_or_consume_the_next_long_switch
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test pending_run_values`
+
+after (same integration test)
+$ cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test pending_run_values
+running 2 tests
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -1,0 +1,41 @@
+RE-002 node #115 Tokio multi-thread task and Notified cleanup
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils) 2.47
+Compiler objects
+d26f68de0a01c5a55f3f938b3bb7d796808b43c306242bd637cb4b8f366a9406  work/sf68/canon-a/sizeprobe.sizeprobe.eb713eb65ac12a7a-cgu.05.rcgu.o
+d26f68de0a01c5a55f3f938b3bb7d796808b43c306242bd637cb4b8f366a9406  work/sf68/canon-b/sizeprobe.sizeprobe.eb713eb65ac12a7a-cgu.05.rcgu.o
+Replay output
+First offline replay
+0253b7ef15b33b3b74c438d0726de375d2779e2456ceb31973c84539ad570817 linked-code.bin
+022a593136781a6857a1a28d93e2b39fe86d86d14c0951769210826f132e9d8b linked-comparison.json
+Second offline replay
+0253b7ef15b33b3b74c438d0726de375d2779e2456ceb31973c84539ad570817 linked-code.bin
+022a593136781a6857a1a28d93e2b39fe86d86d14c0951769210826f132e9d8b linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Dispatch pairs 14 constructors 28
+upgrade 0x2aa40e0 0x2aa4122 54 to 66 fields 3
+new 0x2b3e8b0 0x2b3e993 204 to 227 fields 6
+new 0x2b3e9a0 0x2b3ea83 204 to 227 fields 6
+new 0x2b3ea90 0x2b3eb73 204 to 227 fields 6
+new 0x2b3eb80 0x2b3ec63 204 to 227 fields 6
+new 0x2b3ec70 0x2b3ed53 204 to 227 fields 6
+new 0x2b3ed60 0x2b3ee43 204 to 227 fields 6
+new 0x2b3ee50 0x2b3ef33 204 to 227 fields 6
+new 0x2b3ef40 0x2b3f023 204 to 227 fields 6
+new 0x2b3f030 0x2b3f113 204 to 227 fields 6
+new 0x2b3f120 0x2b3f203 204 to 227 fields 6
+new 0x2b3f210 0x2b3f2f3 204 to 227 fields 6
+new 0x2b3f300 0x2b3f3e3 205 to 227 fields 6
+new 0x2b3f3f0 0x2b3f4d3 204 to 227 fields 6
+new 0x2b3f4e0 0x2b3f5c3 204 to 227 fields 6
+new 14 unlinked 2857 linked 3178 different 0
+upgrade 1 unlinked 54 linked 66 different 0
+Shifted fields 87 changed bytes 88 alternatives 378 changed bytes 731
+Single-bit failures 3244
