@@ -353,3 +353,42 @@ def test_middle_walk_refuses_missing_backing_after_first_slot_wrap():
     except ValueError:
         return
     raise AssertionError("wrapped first slot requires backing before equality check")
+
+
+def test_exact_address_maps_and_slots_refused():
+    # A bool/float key aliases the chunk/record address it
+    # compares equal to; it is not that address.
+    h = _full_holder()
+    h.chunks[True] = h.chunks.pop(0x9100)
+    try:
+        destruct(h)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool chunk key accepted")
+    h = Holder(rec_a_begin=0xB000, rec_c_end=0xB040,
+               records={45056.0: Record()})
+    try:
+        destruct(h)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float record key accepted")
+    # Missing/extra slots refuse as ValueError, not AttributeError.
+    h = _full_holder()
+    del h.chunk_count
+    try:
+        destruct(h)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("missing holder slot accepted")
+    h = _full_holder()
+    h.records[0xB000].extra = 1
+    try:
+        destruct(h)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("extra record slot accepted")
+    assert destruct(_full_holder())
