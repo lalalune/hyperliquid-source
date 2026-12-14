@@ -257,6 +257,69 @@ def test_cache_call_sites_and_exception_tables():
         assert read_va(data, va, len(raw)) == raw, hex(va)
 
 
+def test_inexact_holder_out_bytes_and_y_refused():
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"Z" * 64
+
+    holder = _fresh_holder()
+    events = []
+    try:
+        adapter(Out("o"), holder, LyingBytes(bytes(range(64))), [5],
+                None, events)
+        raise AssertionError("inexact X accepted")
+    except ValueError:
+        pass
+    assert holder.cache.key == bytearray(25)
+    assert holder.cache.record is None and holder.cache.present == 0
+    assert ("alloc", 0x30) not in events
+
+    class LyingHolder(Holder):
+        @property
+        def cache(self):
+            return CacheSlot()
+
+        @cache.setter
+        def cache(self, value):
+            pass
+
+    try:
+        adapter(Out("o"), LyingHolder(7), _x(), [5], None, [])
+        raise AssertionError("inexact holder accepted")
+    except ValueError:
+        pass
+
+    class SwallowOut(Out):
+        def write_dword(self, offset, value):
+            pass
+
+        def write_word(self, offset, value):
+            pass
+
+        def write_qword(self, offset, value):
+            pass
+
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    try:
+        adapter(SwallowOut("o"), holder, b"", [], None, [])
+        raise AssertionError("inexact out accepted")
+    except ValueError:
+        pass
+
+    class LyingY(list):
+        def __setitem__(self, index, value):
+            pass
+
+    holder = _fresh_holder()
+    try:
+        adapter(Out("o"), holder, _x(), LyingY([5]), None, [])
+        raise AssertionError("inexact Y accepted")
+    except ValueError:
+        pass
+    assert holder.cache.record is None and holder.cache.present == 0
+
+
 def test_native_width_exactness():
     from array import array
     # A list-of-ints X and a bool [Y] qword refuse on the fresh path
