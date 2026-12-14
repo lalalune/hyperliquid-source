@@ -1,0 +1,3 @@
+$ python3 research/work-items/RE-002-i3929-release-lsda-tdata-audit/lsda_tdata_audit.py --self-test
+Verified target #115 .gcc_except_table (52,682 LSDAs, 400,843 call-sites, 0 OOB) and .tdata (2,848 B, 38 non-zero B across 34/356 qwords).
+Negative controls rejected (6/6): altered_cs_entries, altered_lsda_count, altered_tdata_nz_qwords, altered_tdata_sha256, cs_outside_fde, lp_outside_fde
