@@ -128,6 +128,33 @@ def main():
     expect_raises(lambda: byte_getter(src),
                   "mutated subclass flag raises")
 
+    class LyingVector(bytearray):
+        def __bool__(self):
+            return False
+
+    expect_raises(lambda: ByteSource(0, 0, LyingVector(b"\x41"), 0x99),
+                  "bytearray-subclass vector raises")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.vector = LyingVector(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated lying vector raises")
+
+    class LyingSource(ByteSource):
+        @property
+        def flag(self):
+            return 1
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+    expect_raises(lambda: byte_getter(LyingSource(0, 5, b"\x41", 0x99)),
+                  "ByteSource subclass raises")
+    src = ByteSource(1, 0, b"", 0x99)
+    src.vector = LyingVector(b"\x41")
+    check(byte_getter(src) == 0,
+          "non-negative selector never reads mutated vector")
+
     print("%d checks pass" % CHECKS[0])
 
 
