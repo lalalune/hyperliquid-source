@@ -146,12 +146,20 @@ def file_offset(secs, va, size):
     raise ValueError(f'address {va:#x} outside mapped sections')
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value & MASK64
+
+
 def _bswap64(value):
-    return struct.unpack('<Q', struct.pack('>Q', value & MASK64))[0]
+    value = _exact_int(value, 'value')
+    return struct.unpack('<Q', struct.pack('>Q', value))[0]
 
 
 def _avalanche(h):
     """XXH3_avalanche: xorshift 37, * 0x165667919E3779F9, xorshift 32."""
+    h = _exact_int(h, 'h')
     h ^= h >> 37
     h = (h * AVALANCHE_MULT) & MASK64
     h ^= h >> 32
@@ -164,9 +172,9 @@ def bijective_hash2x64(a, b, c):
     Returns (out1, out2): out1 is stored through rcx, out2 through r8.
     All arithmetic is mod 2**64.
     """
-    a &= MASK64
-    b &= MASK64
-    c &= MASK64
+    a = _exact_int(a, 'a')
+    b = _exact_int(b, 'b')
+    c = _exact_int(c, 'c')
     # 0x61c3e14..0x61c3e31: rax = c; s = (b ^ a) ^ (K_SEED - c).
     s = (b ^ a) ^ ((K_SEED - c) & MASK64)
     # 0x61c3e34..0x61c3e6a: the first 32-bit multiply stage.
@@ -212,9 +220,9 @@ def bijective_hash2x64_structured(a, b, c):
     byte-swap; stage 3 multiplies the packed word's halves again and
     emits two avalanche outputs. Returns (out1, out2) as above.
     """
-    a &= MASK64
-    b &= MASK64
-    c &= MASK64
+    a = _exact_int(a, 'a')
+    b = _exact_int(b, 'b')
+    c = _exact_int(c, 'c')
 
     def mul32(x, y):
         return (x * y) & MASK64
@@ -347,8 +355,13 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the transliteration against the structured model; return rows."""
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be an exact list or tuple')
     rows = []
-    for a, b, c in cases:
+    for case in cases:
+        if type(case) not in (list, tuple) or len(case) != 3:
+            raise ValueError('case must be an exact triple')
+        a, b, c = case
         out1, out2 = bijective_hash2x64(a, b, c)
         ref1, ref2 = bijective_hash2x64_structured(a, b, c)
         if (out1, out2) != (ref1, ref2):
@@ -359,8 +372,15 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('rows must be an exact list or tuple')
     hasher = hashlib.sha256()
-    for a, b, c, out1, out2 in rows:
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 5:
+            raise ValueError('row must be an exact quintuple')
+        a, b, c, out1, out2 = row
+        for value in row:
+            _exact_int(value, 'row value')
         for value in (a, b, c, out1, out2):
             hasher.update(struct.pack('<Q', value))
     return hasher.hexdigest()
