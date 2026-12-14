@@ -35,6 +35,10 @@ pub struct PositionTerms {
 pub struct MarginState {
     /// Current IDs at market +0x18, indexed within this DEX.
     pub table_ids: Vec<u32>,
+    /// Decoded tiers at clearinghouse +0x30. Each table is in ascending lower-bound order.
+    pub trade_tiers: BTreeMap<u32, Vec<crate::perp_trade_limits::TradeTier>>,
+    /// Clearinghouse +0x509, applied to cross positions for an isolated trade.
+    pub max_cross_leverage: u8,
     /// Position +4 and +0x38. Keys use the same global asset IDs as funding.
     pub terms: BTreeMap<(Address, PerpAsset), PositionTerms>,
     /// Clearinghouse +0xa8, maintained on position creation or leverage change.

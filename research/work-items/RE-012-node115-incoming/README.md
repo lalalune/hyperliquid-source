@@ -98,10 +98,12 @@ on the FDE ranges above. The replay reads the bytes directly.
 ```sh
 set -eu
 p=research/work-items/RE-012-node115-incoming
+# The bind reconstruction changed the inlined timer. Use the current
+# comparison below. The listen-bind packet also replays the original inputs.
 for d in work/incoming-115-a work/incoming-115-b; do
   CARGO_TARGET_DIR="$d" RUSTFLAGS=-Csave-temps cargo +1.95.0 build \
     --manifest-path "$p/Cargo.toml" --release --offline --locked
-  python3 -B "$p/check.py" "$d"
+  python3 -B "$p/../RE-012-node115-listen-bind/dependents.py" incoming "$d"
 done
 for options in '' '--all-features' '--release --all-features'; do
   cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml $options
@@ -111,6 +113,10 @@ python3 -B -m unittest discover -s tests -p test_node115_retry_state.py
 python3 -B -m unittest discover -s tests -p 'test_*accept4*115.py'
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+
+See [the listener comparison](../RE-012-node115-listen-bind/README.md#earlier-comparisons)
+for the original inputs, the changed poll and both offline replays.
 
 ## Results
 

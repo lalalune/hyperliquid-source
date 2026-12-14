@@ -1,0 +1,35 @@
++ p=research/work-items/RE-009-node115-abci-maintenance-identity
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ python3 -B research/work-items/RE-009-node115-abci-maintenance-identity/dispatch.py --out work/integration/abci-check
+   Compiling find-msvc-tools v0.1.17
+   Compiling shlex v2.0.1
+   Compiling libc v0.2.191
+   Compiling autocfg v1.5.1
+   Compiling cc v1.13.0
+   Compiling anyhow v1.0.105
+   Compiling iana-time-zone v0.1.65
+   Compiling num-traits v0.2.19
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling chrono v0.4.38
+   Compiling tikv-jemallocator v0.6.0
+   Compiling abci-maintenance-probe v0.1.0 (<repo>/research/work-items/RE-009-node115-abci-maintenance-identity/probe)
+    Finished `release` profile [optimized] target(s) in 5m 46s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x4d98c40 832 d2c382e08d58ae6fa00005ab7e06e2048f4ff83fd5e17981171fa9968f4da36f
+rejected flat scope 826 bytes 37 fields 89480ca12fa4049845c9f0bdaf76b2d1e7bb3d2853f4117442cf45a1293878b8
+_ZN8boundary8dispatch17h08fabdd3ecbba37dE 832 d1df9fb7151a4d33ebc235af212e75d54e8edad1511992e7958420ac5ca7454d {'bytes': 832, 'raw_equal_bytes': 683, 'relocation_bytes': 152, 'non_relocation_bytes': 680, 'equal_non_relocation_bytes': 680, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [46, 47, 48, 49, 62, 63, 64, 65, 85, 86, 87, 88, 109, 110, 111, 112, 177, 178, 179, 180, 189, 190, 191, 192, 221, 222, 223, 233, 234, 235, 236, 240, 241, 242, 243, 254, 255, 256, 257, 283, 284, 285, 286, 342, 343, 344, 345, 354, 355, 356, 357, 386, 387, 388, 398, 399, 400, 401, 405, 406, 407, 408, 419, 420, 421, 422, 459, 460, 461, 462, 493, 494, 495, 496, 566, 567, 568, 569, 575, 576, 577, 578, 589, 590, 591, 592, 611, 612, 613, 614, 635, 636, 637, 638, 647, 648, 649, 650, 656, 657, 658, 659, 668, 669, 670, 671, 674, 675, 676, 677, 683, 684, 685, 686, 705, 706, 707, 708, 712, 713, 714, 715, 719, 720, 721, 722, 735, 736, 737, 738, 751, 752, 753, 789, 790, 791, 792, 814, 815, 816, 817, 822, 823, 824, 825, 828, 829, 830, 831], 'non_relocation_difference_offsets': []}
+185 instructions, 38 operands bound. Rejected opcode and detected destination mutation.
+bodies.bin d1df9fb7151a4d33ebc235af212e75d54e8edad1511992e7958420ac5ca7454d
+compiled.json 4e374927bfffac372d3f02be713737bfdb773df9b55a07ba71603a3fe767009b
++ python3 -B research/work-items/RE-009-node115-abci-maintenance-identity/collector.py --out work/integration/abci-check
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x3d5dca0 784 9a8f424f5ce8ab7e5a285f82cefd3a165429b03d0af75d1af800587c49871f7d
+previous unmatched extent 765 2d73697c3289e6ee31f7cda8203e49dfdd5ec7e970b735ab2723d61b6eecd3b2
+rejected single CGU 781 bytes 19 fields 1267310a5b63c25a31c31959782af556f2aec5e20a56ba9da3bfdadf83cdb579
+_RINvNtNtCslNYArtu3iFV_5alloc3vec16in_place_collect18from_iter_in_placeINtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters6filter6FilterINtNtB4_9into_iter8IntoIterNtNtCshztwTNvPxNs_16checkpoint_probe14evm_checkpoint18EvmCheckpointEntryENCNvB2v_6select0EB2r_EB2v_ 784 679f53c570dd3bac72f0450962e4944fe893b03bd3df900e4fb26376bca30722 {'bytes': 784, 'raw_equal_bytes': 712, 'relocation_bytes': 76, 'non_relocation_bytes': 708, 'equal_non_relocation_bytes': 708, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [215, 216, 217, 218, 232, 233, 234, 235, 243, 244, 245, 246, 262, 263, 264, 265, 291, 292, 293, 294, 321, 322, 323, 324, 375, 376, 377, 378, 419, 420, 421, 441, 442, 443, 458, 459, 460, 461, 470, 471, 472, 473, 476, 477, 478, 479, 557, 558, 559, 560, 605, 606, 607, 608, 719, 720, 721, 722, 753, 754, 755, 756, 764, 765, 766, 767, 772, 773, 780, 781, 782, 783], 'non_relocation_difference_offsets': []}
+180 instructions, 19 operands bound. Rejected opcode and detected destination mutation.
+collector.bin 679f53c570dd3bac72f0450962e4944fe893b03bd3df900e4fb26376bca30722
+collector.json df1e325a0dfe862196b72a575d577761c55cd412e8b26db7b513c58ff7370863

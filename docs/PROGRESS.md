@@ -8,13 +8,13 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 408,119 | 684 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 408,392 | 685 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,373 | 62 |
-| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 22,141 | 68 |
+| [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 20,425 | 72 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 94,166 | 264 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 34,113 | 136 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 35,729 | 138 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 223,559 | 663 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 156,505 | 162 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
@@ -44,8 +44,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 3,201,696/3,294,110 (97.19%) | 2,955/5,780 (51.12%) | 5,780/5,780 (100.00%) |
-| node115 | rust-core | 3,487,783/3,551,424 (98.21%) | 4,662/7,684 (60.67%) | 7,684/7,684 (100.00%) |
+| node115 | rust-alloc | 3,201,886/3,294,324 (97.19%) | 2,955/5,781 (51.12%) | 5,781/5,781 (100.00%) |
+| node115 | rust-core | 3,488,865/3,552,706 (98.20%) | 4,663/7,694 (60.61%) | 7,694/7,694 (100.00%) |
 | node115 | rust-std | 383,196/401,308 (95.49%) | 466/912 (51.10%) | 912/912 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 10,342,235/10,684,648 (96.80%) | 29,830/41,158 (72.48%) | 41,158/41,158 (100.00%) |
@@ -81,11 +81,9 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: IP multiplier refresh (0x57d32a0) | transport | 598 | 421 | Unmatched; no aligned-byte comparison |
 | node115: hashbrown IP usage reserve and rehash (0x4efdc20) | rust-std | 1,341 | 1,707 | Unmatched; no aligned-byte comparison |
 | node115: hashbrown IP first excess set reserve and rehash (0x4ef9b70) | rust-std | 1,306 | 1,677 | Unmatched; no aligned-byte comparison |
-| node115: Listener delay poll A (0x2a90a50) | foundation | 955 | 889 | Unmatched; no aligned-byte comparison |
-| node115: Listener delay poll B (0x2c7f360) | foundation | 955 | 889 | Unmatched; no aligned-byte comparison |
-| node115: Listener retry drop A (0x2ab0370) | transport | 292 | 204 | Unmatched; no aligned-byte comparison |
-| node115: Listener retry drop B (0x2c96930) | transport | 287 | 204 | Unmatched; no aligned-byte comparison |
-| node115: ABCI EVM checkpoint select (0x3d5dca0) | abci | 784 | 765 | Unmatched; no aligned-byte comparison |
+| node115: Listener inline delay poll (0x2a90a50) | foundation | 955 | 953 | Unmatched; no aligned-byte comparison |
+| node115: Listener inline delay poll (0x2c7f360) | foundation | 955 | 953 | Unmatched; no aligned-byte comparison |
+| node115: Listener retry cancellation (0x2ab0370) | rust-core | 292 | 287 | Unmatched; no aligned-byte comparison |
 | node115: Registration drop at connect (0x5a518e0) | rust-core | 145 | 144 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 1,602 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
@@ -103,12 +101,18 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: TCP rejection encode wrapper (0x58619b0) | transport | 383 | 689 | Unmatched; no aligned-byte comparison |
 | node115: Sample TCP codec timing after counter increments (0x47855c0) | transport | 1,098 | 837 | Unmatched; no aligned-byte comparison |
 | node115: LZ4 timing map growth (0x47649a0) | rust-std | 2,811 | 1,614 | Unmatched; no aligned-byte comparison |
+| node115: Listener nonzero delay poll (0x5a2f760) | foundation | 784 | 772 | Unmatched; no aligned-byte comparison |
+| node115: Listener bind poll (0x2a64130) | node-runtime | 2,727 | 2,550 | Unmatched; no aligned-byte comparison |
+| node115: Listener timer entry drop (0x2abc7e0) | rust-core | 136 | 210 | Unmatched; no aligned-byte comparison |
+| node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,550 | Unmatched; no aligned-byte comparison |
+| node115: Listener timer entry drop (0x2ca0790) | rust-core | 136 | 210 | Unmatched; no aligned-byte comparison |
+| node115: Listener timer entry drop (0x5a52490) | rust-core | 136 | 210 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 26,852,966/83,719,936 bytes (32.07476%). Raw-equal positions: 26,192,908/83,719,936 (31.28634%). Whole ELF reproduced: no.
+Compared .text: 26,858,785/83,719,936 bytes (32.08171%). Raw-equal positions: 26,197,784/83,719,936 (31.29217%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 73,094 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 73,109 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -63313,7 +63317,9 @@ Of 135,313 node #115 unwind-index entries, 73,094 start at the address of a comp
 | [foundation cached argument summary (0x1560a40)](../research/work-items/RE-001-node115-foundation-build-mode/records.json) | `0x1560a40..0x1560aab` | first-party clean-room rebuild | 67/107 (62.62%) |
 | [itoa u64 decimal writer (0x2e06970)](../research/work-items/RE-008-node115-consensus-referenced-helpers/integer.json) | `0x2e06970..0x2e06ab2` | itoa 1.0.11 u64 formatter rebuilt using the locked crate archive | 294/322 (91.30%) |
 | [itoa u64 decimal writer (0x54282a0)](../research/work-items/RE-008-node115-consensus-referenced-helpers/integer.json) | `0x54282a0..0x54283e2` | itoa 1.0.11 u64 formatter rebuilt using the locked crate archive | 294/322 (91.30%) |
+| [Listener retry cancellation (0x2c96930)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x2c96930..0x2c96a4f` | sysroot-crate rebuild | 253/287 (88.15%) |
 | [alloc String Display for exhausted listener (0x2a5e310)](../research/work-items/RE-012-node115-listener-retry/records.json) | `0x2a5e310..0x2a5e324` | sysroot-crate rebuild | 16/20 (80.00%) |
+| [ABCI evm checkpoint select (0x3d5dca0)](../research/work-items/RE-009-node115-abci-maintenance-identity/collector.json) | `0x3d5dca0..0x3d5dfb0` | first-party clean-room rebuild | 712/784 (90.82%) |
 | [Rust 1.95.0 ABCI EVM checkpoint drop prefix (0x3d54b40)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x3d54b40..0x3d54b92` | published-artifact | 78/82 (95.12%) |
 | [ABCI EVM checkpoint message (0x41ca900)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x41ca900..0x41ca978` | first-party clean-room rebuild | 100/120 (83.33%) |
 | [ABCI EVM checkpoint directory (0x41ca800)](../research/work-items/RE-009-node115-abci-evm-filter-identity/compiled.json) | `0x41ca800..0x41ca878` | first-party clean-room rebuild | 101/120 (84.17%) |
@@ -64710,7 +64716,20 @@ Of 135,313 node #115 unwind-index entries, 73,094 start at the address of a comp
 | [Consensus JSON votes (0x2ec7bd0)](../research/work-items/RE-008-node115-consensus-bundle-fields/records.json) | `0x2ec7bd0..0x2ec823a` | serde 1.0.229, serde_json 1.0.154, impl-serde 0.4.0 and itoa 1.0.11 with independent Rust bundle, vote and adu callers | 1,571/1,642 (95.68%) |
 | [Consensus JSON vote address hex (0x2ede1b0)](../research/work-items/RE-008-node115-consensus-bundle-fields/records.json) | `0x2ede1b0..0x2ede2b4` | serde 1.0.229, serde_json 1.0.154, impl-serde 0.4.0 and itoa 1.0.11 with independent Rust bundle, vote and adu callers | 235/260 (90.38%) |
 | [Consensus JSON adu (0x282d550)](../research/work-items/RE-008-node115-consensus-bundle-fields/records.json) | `0x282d550..0x282d611` | serde 1.0.229, serde_json 1.0.154, impl-serde 0.4.0 and itoa 1.0.11 with independent Rust bundle, vote and adu callers | 161/193 (83.42%) |
+| [Restore selected EVM checkpoint into a registered home (0x44681e0)](../research/work-items/RE-009-node115-restore-mode-dispatch/records.json) | `0x44681e0..0x4468b62` | first-party clean-room rebuild | 1,981/2,434 (81.39%) |
+| [Release EVM descriptor after restore panic (0x44e4920)](../research/work-items/RE-009-node115-restore-mode-dispatch/records.json) | `0x44e4920..0x44e4948` | sysroot-crate rebuild | 32/40 (80.00%) |
+| [Release EVM directory map on unwind (0x3932230)](../research/work-items/RE-009-node115-restore-mode-dispatch/records.json) | `0x3932230..0x3932306` | sysroot-crate rebuild | 190/214 (88.79%) |
+| [Drop restore error in unwrap diagnostic (0x44e0800)](../research/work-items/RE-009-node115-restore-mode-dispatch/records.json) | `0x44e0800..0x44e0808` | sysroot-crate rebuild | 8/8 (100.00%) |
+| [ABCI evm maintenance dispatch (0x4d98c40)](../research/work-items/RE-009-node115-abci-maintenance-identity/compiled.json) | `0x4d98c40..0x4d98f80` | first-party clean-room rebuild | 683/832 (82.09%) |
 | [GovVote admission, mode guard and staking vote result](../research/work-items/RE-010-node115-governance-vote-wrapper/records.json) | `0x2c19100..0x2c1960a` | first-party clean-room rebuild | 1,238/1,290 (95.97%) |
+| [Listener retry delay poll (0x5a2f550)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x5a2f550..0x5a2f661` | first-party rebuild | 228/273 (83.52%) |
+| [Listener delay cancellation (0x5a52790)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x5a52790..0x5a5280e` | sysroot-crate rebuild | 106/126 (84.13%) |
+| [Tokio Sleep cancellation (0x2a9e950)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x2a9e950..0x2a9e9b0` | sysroot-crate rebuild | 74/96 (77.08%) |
+| [Listener nonzero delay cancellation (0x2ac0e00)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x2ac0e00..0x2ac0e72` | sysroot-crate rebuild | 90/114 (78.95%) |
+| [Tokio Sleep cancellation (0x2c8b730)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x2c8b730..0x2c8b790` | sysroot-crate rebuild | 74/96 (77.08%) |
+| [Listener nonzero delay cancellation (0x2ca4700)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x2ca4700..0x2ca4772` | sysroot-crate rebuild | 90/114 (78.95%) |
+| [Listener retry cancellation (0x5a4b7b0)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x5a4b7b0..0x5a4b8cf` | sysroot-crate rebuild | 261/287 (90.94%) |
+| [Listener nonzero delay cancellation (0x5a55e70)](../research/work-items/RE-012-node115-listen-bind/records.json) | `0x5a55e70..0x5a55ee2` | sysroot-crate rebuild | 94/114 (82.46%) |
 | [TwapCancel admission, ID bound and nested cancellation result](../research/work-items/RE-010-node115-twap-cancel-wrapper/records.json) | `0x2c0a610..0x2c0ab47` | first-party clean-room rebuild | 1,282/1,335 (96.03%) |
 | [serde_json 1.0.152 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0c73b13adcc97328E](../research/work-items/RE-002-node115-json-map-reader-link/linked-comparison.json) | `0x5c55d90..0x5c55da9` | Rust JSON map reader | 25/25 (100.00%) |
 | [rmp-serde 1.3.0 _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17h32387b4118e731a8E](../research/work-items/RE-002-node115-rmp-cleanup-link/linked-comparison.json) | `0x150c670..0x150c6a8` | Rust MessagePack cleanup | 56/56 (100.00%) |

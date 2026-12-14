@@ -50,7 +50,7 @@ impl TradeLimits {
 // 0x4483e69 and 0x4484022 select the larger exposure before and after
 // appending. The opposite side deducts twice the current position. Divide
 // before scaling the remaining quantity to preserve integer truncation.
-fn margin(row: &Row) -> Result<u64, OrderError> {
+pub(crate) fn margin(row: &Row) -> Result<u64, OrderError> {
     let side = usize::from(row.size <= 0);
     let other = 1 - side;
     let amount = row.side_values[other];
@@ -157,7 +157,15 @@ impl Exchange {
                 .markets
                 .get(&asset)
                 .ok_or(OrderError::MissingRisk(asset))?;
-            (0, u32::from(risk.first_tier_leverage.unwrap_or(3).min(20)))
+            let tier = house
+                .margin
+                .table_ids
+                .get(asset.local_index() as usize)
+                .and_then(|id| house.margin.trade_tiers.get(id))
+                .and_then(|tiers| tiers.first())
+                .map(|t| t.margin.max_leverage)
+                .or(risk.first_tier_leverage);
+            (0, u32::from(tier.unwrap_or(3).min(20)))
         };
         if leverage == 0 {
             return Err(OrderError::InvalidLayout);
