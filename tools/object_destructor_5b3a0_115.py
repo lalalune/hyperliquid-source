@@ -47,9 +47,14 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _check_member(name, value):
+    if value is not None and (type(value) is not str or not value):
+        raise ValueError("%s must be a non-empty string or None" % name)
 
 
 class Holder:
@@ -61,6 +66,8 @@ class Holder:
                  sub_buf_count=0):
         self.member_160 = member_160
         self.member_110 = member_110
+        if type(nodes) is not list and type(nodes) is not tuple:
+            raise ValueError("nodes must be a list or tuple")
         self.nodes = list(nodes)
         self.buf_begin = buf_begin
         self.buf_count = buf_count
@@ -78,18 +85,22 @@ def destruct(holder, inline_base=0x1000):
     buffer's inline storage is inline_base + 0x108 and the
     +0x58 sub-holder's inline storage is inline_base + 0x88.
     Effects are tuples; a "call" to a helper records its
-    target and argument kind, not the helper's internals.
+    target and argument kind, not the helper's internals. Shapes
+    are read exactly (no subclass or truthiness aliasing) and the
+    whole holder is validated before any effect is emitted.
     """
-    trace = []
-    if holder.member_160 is not None:
-        trace.append(("release", HELPER_RELEASE, "+0x160"))
-    if holder.member_110:
-        trace.append(("call", MEMBER_CALL, "+0x110"))
-    for node in holder.nodes:
-        trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
-    # The buffer phase always runs: memset even for a null begin
-    # with count 0, then the zeroing, then the free unless the
-    # begin equals the inline storage address.
+    if type(holder) is not Holder:
+        raise ValueError("destruct takes a Holder")
+    inline_base = _qword("inline_base", inline_base)
+    _check_member("member_160", holder.member_160)
+    _check_member("member_d0", holder.member_d0)
+    _check_member("member_c0", holder.member_c0)
+    _check_member("member_b0", holder.member_b0)
+    if type(holder.member_110) is not bool:
+        raise ValueError("member_110 must be an exact bool")
+    if type(holder.nodes) is not list or any(
+            type(node) is not str or not node for node in holder.nodes):
+        raise ValueError("nodes must be exact non-empty strings")
     buf_size = (_qword("buf_count", holder.buf_count) * 8) & MASK64
     buf_begin = holder.buf_begin
     if buf_begin is not None:
@@ -97,6 +108,17 @@ def destruct(holder, inline_base=0x1000):
     sub_buf_begin = holder.sub_buf_begin
     if sub_buf_begin is not None:
         sub_buf_begin = _qword("sub_buf_begin", sub_buf_begin)
+    sub_buf_size = None
+    if sub_buf_begin != (inline_base + 0x88) & MASK64:
+        sub_buf_size = (_qword("sub_buf_count", holder.sub_buf_count)
+                        * 8) & MASK64
+    trace = []
+    if holder.member_160 is not None:
+        trace.append(("release", HELPER_RELEASE, "+0x160"))
+    if holder.member_110:
+        trace.append(("call", MEMBER_CALL, "+0x110"))
+    for node in holder.nodes:
+        trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
     trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
     trace.append(("zero", "+0xf0"))
     trace.append(("zero", "+0xe8"))
@@ -109,9 +131,7 @@ def destruct(holder, inline_base=0x1000):
         if member is not None:
             trace.append(("release", HELPER_RELEASE, field))
     trace.append(("call", SUB_CLEAR, "+0x58"))
-    if sub_buf_begin != (inline_base + 0x88) & MASK64:
+    if sub_buf_size is not None:
         trace.append(("free_buffer_tail", PLT_DELETE,
-                      sub_buf_begin,
-                      (_qword("sub_buf_count", holder.sub_buf_count) * 8)
-                      & MASK64))
+                      sub_buf_begin, sub_buf_size))
     return trace
