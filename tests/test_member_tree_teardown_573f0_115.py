@@ -158,3 +158,35 @@ def test_exact_node_shapes_and_revisits_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_string_text_refused():
+    class S(str):
+        pass
+
+    for text, label in [
+        (S("s"), "str-subclass string text did not raise"),
+        (b"s", "bytes string text did not raise"),
+        (None, "missing string text did not raise"),
+        (7, "non-string text did not raise"),
+    ]:
+        try:
+            teardown("a", {"a": _node(string=(text, None))})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+    # Text shape is checked even where capacity is the callee's
+    # business (m_dispose levels): the pair itself is malformed.
+    nodes = {}
+    for i in range(6):
+        nodes["n%d" % i] = _node(
+            child_id="n%d" % (i + 1) if i < 5 else None,
+            string=(S("s") if i == 5 else "s",
+                    True if i == 5 else None))
+    try:
+        teardown("n0", nodes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass text at m_dispose level accepted")
