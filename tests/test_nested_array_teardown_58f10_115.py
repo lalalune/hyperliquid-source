@@ -188,3 +188,21 @@ def test_exact_element_and_holder_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_holder_stored_keys_refused():
+    class S(str):
+        pass
+
+    for holder, label in [
+        ({"elements": [], "begin_nonnull": True, "buffer_bytes": 8,
+          "x": 1}, "extra holder field did not raise"),
+        ({S("elements"): [], "begin_nonnull": True,
+          "buffer_bytes": 8}, "str-subclass holder key did not raise"),
+    ]:
+        try:
+            nested_array_teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
