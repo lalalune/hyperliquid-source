@@ -53,11 +53,9 @@ OK = 0
 INVALID_ARGUMENT = 4
 
 
-def _qword(value):
-    # Bound/lower/upper are qwords (node +0x08/+0x10/+0x18); a
-    # non-integer is left alone so comparisons behave as before.
-    if isinstance(value, bool) or not isinstance(value, int):
-        return value
+def _qword(value, name="qword"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
     return value & MAX_U64
 
 
@@ -67,7 +65,7 @@ class Status:
     def __init__(self, code=OK, subcode=0, message=None):
         # Code/subcode are the bytes at +0x00/+0x01.
         for value in (code, subcode):
-            if isinstance(value, bool) or not isinstance(value, int):
+            if type(value) is not int:
                 raise ValueError("status code/subcode must be integers")
         self.code = code & 0xFF
         self.subcode = subcode & 0xFF
@@ -97,7 +95,8 @@ def format_seek_bound(node_count, bound):
     """Return the ten characters preceding the seek buffer's NUL."""
     # 0x606eff0 selects the larger unsigned qword. The %010d conversion
     # uses its signed low dword. The 11-byte buffer includes the NUL.
-    chosen = max(_qword(node_count), _qword(bound))
+    chosen = max(_qword(node_count, "node_count"),
+                 _qword(bound, "bound"))
     signed = ((chosen + (1 << 31)) & 0xFFFFFFFF) - (1 << 31)
     return (SEEK_FORMAT % signed).encode("ascii")[:10]
 
@@ -131,8 +130,10 @@ def parse_decimal(text):
     anything after the suffix, is ignored. No digits at all
     raises ValueError (invalid_argument); a strtoull overflow
     raises OverflowError (out_of_range)."""
-    if isinstance(text, bytes):
+    if type(text) is bytes:
         text = text.decode("latin-1")
+    elif type(text) is not str:
+        raise ValueError("decimal text must be exact str or bytes")
     i = 0
     while i < len(text) and text[i] in " \t\n\v\f\r":
         i += 1
@@ -141,7 +142,7 @@ def parse_decimal(text):
         negative = text[i] == "-"
         i += 1
     start = i
-    while i < len(text) and text[i].isdigit():
+    while i < len(text) and "0" <= text[i] <= "9":
         i += 1
     if i == start:
         raise ValueError("invalid_argument: no digits in %r" % text)
@@ -164,13 +165,15 @@ def parse_delimited_key(text, bound):
     bound (unsigned) -> (2**64-1, b''). Otherwise the sequence
     is the parsed value and the key is the suffix after '#'
     (empty when '#' is the last byte)."""
-    if isinstance(text, str):
+    if type(text) is str:
         text = text.encode("latin-1")
+    elif type(text) is not bytes:
+        raise ValueError("delimited key must be exact str or bytes")
     pos = text.find(DELIMITER)
     if pos < 0:
         return MAX_U64, b""
     sequence = parse_decimal(text[:pos])
-    if sequence < _qword(bound):
+    if sequence < _qword(bound, "bound"):
         return MAX_U64, b""
     return sequence, text[pos + 1:]
 
@@ -181,8 +184,10 @@ class MapNode:
     value u64 at +0x40."""
 
     def __init__(self, key, value):
-        self.key = bytes(key)
-        self.value = value & MAX_U64
+        if type(key) is not bytes:
+            raise ValueError("map key must be exact bytes")
+        self.key = key
+        self.value = _qword(value, "map value")
         self.heap = len(self.key) > SSO_LIMIT
 
     def __repr__(self):
@@ -201,8 +206,8 @@ class SnapshotNode:
         self.source = source
         self.fields = {
             "bound": 0,          # +0x08
-            "lower": _qword(lower),   # +0x10
-            "upper": _qword(upper),   # +0x18
+            "lower": _qword(lower, "lower"),   # +0x10
+            "upper": _qword(upper, "upper"),   # +0x18
             "payload": None,     # +0x20 (fresh-allocation contents)
             "header_u32": 0,     # +0x50
             "header_u16": 0,     # +0x54
@@ -271,10 +276,11 @@ def node_init(node, lower, upper, source_tree):
 def locked_lookup(tree, lower, upper):
     """0x5d52660: first tree node with key in [lower, upper).
     Returns (key, map) on a hit, (None, None) on a miss."""
-    lower, upper = _qword(lower), _qword(upper)
+    lower = _qword(lower, "lower")
+    upper = _qword(upper, "upper")
     for key, entries in tree:
         # 0x5d5271d..0x5d52738 reuse the compared qword for the store.
-        key = _qword(key)
+        key = _qword(key, "tree key")
         if lower <= key < upper:
             return key, dict(entries)
     return None, None
@@ -321,7 +327,7 @@ def insert(node, bound, upper, source_bound, entries):
     first_key, _first_value = entries[0]
     first_seq, _first_suffix = parse_delimited_key(first_key, bound)
     node.fields["bound"] = first_seq
-    if first_seq > _qword(upper):
+    if first_seq > _qword(upper, "upper"):
         node.fields["flag"] = 0
         node.released = True
         return node
@@ -345,14 +351,16 @@ def wrapper_refresh(node, source_bound, entries):
     """Type B slot 3 (0x606f920): insert(node, 1+*(node+0x8),
     *(node+0x18))."""
     # 1 + *(node+0x8) wraps at qword width.
-    return insert(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
+    return insert(node,
+                  (1 + _qword(node.fields["bound"], "bound")) & MAX_U64,
                   node.fields["upper"], source_bound, entries)
 
 
 def slot3_a_refresh(node, lower, upper, source_tree):
     """Type A slot 3 (0x606c6b0): node_init(node, 1+*(node+0x8),
     *(node+0x18))."""
-    return node_init(node, (1 + _qword(node.fields["bound"])) & MAX_U64,
+    return node_init(node,
+                     (1 + _qword(node.fields["bound"], "bound")) & MAX_U64,
                      node.fields["upper"], source_tree)
 
 
