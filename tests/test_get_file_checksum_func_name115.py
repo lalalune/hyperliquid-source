@@ -129,3 +129,21 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+def test_exact_shapes_refused():
+    try:
+        tool.get_file_checksum_func_name(
+            {"checksum_generator": {"name": "x"}}, gen_name=123)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact gen_name accepted")
+    try:
+        tool.get_file_checksum_func_name(
+            {"checksum_generator": {"name": "x"}}, gen_throws="false")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact gen_throws accepted")
+    assert tool.get_file_checksum_func_name(
+        {"checksum_generator": None}) == {"func_name": "Unknown"}
