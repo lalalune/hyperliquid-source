@@ -183,8 +183,12 @@ def refill_route(snapshot_remaining, size, gate888, gate8a8,
 
 def fallback_decision(lock_slot_null, lock_flag_set):
     """Fallback throws: 1 for a null slot, 0x23 for a set flag, else None."""
+    if type(lock_slot_null) is not bool:
+        raise ValueError("lock slot null must be an exact bool")
     if lock_slot_null:
         return 1
+    if type(lock_flag_set) is not bool:
+        raise ValueError("lock flag set must be an exact bool")
     if lock_flag_set:
         return 0x23
     return None
@@ -203,8 +207,12 @@ class Allocator:
     """Outer object state plus stub callees, for end-to-end tests."""
 
     def __init__(self, field40=0, shift=0, shards=None):
-        self.field40 = field40
-        self.shift = shift
+        self.field40 = _exact(field40, "field +0x40")
+        self.shift = _exact(shift, "shift byte", 0xFF)
+        if shards is not None and type(shards) is not list:
+            raise ValueError("shards must be an exact list")
+        if shards is not None and any(type(s) is not Shard for s in shards):
+            raise ValueError("shards must be exact Shard objects")
         self.shards = shards if shards is not None else []
         self.cur_end = 0
         self.cur_remaining = 0
@@ -221,20 +229,31 @@ class Allocator:
         self.calls = []
         self.next_block = 0x10000
 
+    def _check_calls(self):
+        if type(self) is not Allocator:
+            raise ValueError("allocator must be exact")
+        if type(self.calls) is not list:
+            raise ValueError("calls must be an exact list")
+
     def arena_allocate(self, size):
         """Stub for AllocateAligned(member, size, 0, 0): fresh block."""
-        block = self.next_block
-        self.next_block += max(size, 8)
+        self._check_calls()
+        size = _exact(size, "size")
+        block = _exact(self.next_block, "next block")
+        self.next_block = (block + max(size, 8)) & MASK64
         self.calls.append(("arena", size))
         return block
 
     def slow_allocate(self, size):
         """Stub for the slow callee 0x605d6c0(member, size, 0)."""
+        self._check_calls()
+        size = _exact(size, "size")
         self.calls.append(("slow", size))
         return self.arena_allocate(size)
 
     def post_direct(self):
         """Stub for the post-direct callee 0x5f07200(this)."""
+        self._check_calls()
         self.calls.append(("post_direct",))
 
     def allocate(self, size, cpuid=0):
@@ -244,6 +263,8 @@ class Allocator:
         callee stubs stand in for the mapped arena pair and the
         by-contract refresh/post-direct callees.
         """
+        if type(self) is not Allocator:
+            raise ValueError("allocator must be exact")
         size = _exact(size, "size")
         cpuid = _exact(cpuid, "cpuid")
         if entry_route(self.field40, size) == "global":
@@ -272,7 +293,11 @@ class Allocator:
                 self.global_locked = False
             return result
         index = shard_index(cpuid, self.shift)
+        if type(self.shards) is not list:
+            raise ValueError("shards must be an exact list")
         shard = self.shards[index]
+        if type(shard) is not Shard:
+            raise ValueError("shard must be exact")
         bumped = shard_bump(shard.cursor, shard.remaining, size)
         if bumped is not None:
             result, shard.cursor, shard.remaining = bumped
@@ -292,6 +317,12 @@ class Allocator:
         return result
 
     def _refill_locked(self, route, size, shard):
+        if type(self) is not Allocator:
+            raise ValueError("allocator must be exact")
+        if type(shard) is not Shard:
+            raise ValueError("shard must be exact")
+        if type(route) is not str:
+            raise ValueError("route must be exact text")
         if route == "direct":
             result, self.cur_end, self.cur_remaining = current_carve(
                 self.cur_end, self.cur_remaining, size)
