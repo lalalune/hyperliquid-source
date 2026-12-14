@@ -38,13 +38,17 @@ def _signed32(value):
 
 def _ptr(value, name):
     # Pointer fields are qwords: a wide-zero integer spelling is
-    # the null that skips the phase; opaque tokens pass through.
-    if isinstance(value, bool):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # the null that skips the phase. The only other spelling is an
+    # exact-string opaque token. Anything else (a float aliasing an
+    # address, an int/str subclass that can lie between reads, an
+    # unhashable container) is not a pointer value the routine
+    # could have loaded, so refuse it instead of passing it through.
+    if value is None or type(value) is str:
+        return value
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    return value
+    raise ValueError("%s is not a pointer value: %r" % (name, value))
 
 
 def teardown(ref_c0, cell_first, cond_code, arr38, arr28, arr18):
