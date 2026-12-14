@@ -77,6 +77,12 @@ class Source:
         self.guard = guard
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ModelError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def move_assign(dest, src, delete_array):
     """The 0x5d49b10 helper, exactly as its body reads.
 
@@ -85,11 +91,15 @@ def move_assign(dest, src, delete_array):
     +0x08 pointer zeroing the source's, and delete the destination's
     old +0x08 pointer with delete[] when it is non-null.
     """
+    _exact_shape(dest, Record, "dest record")
+    _exact_shape(src, Record, "src record")
     if dest is src:
         return
     value = _exact(src.value, "value") & VALUE_MASK
     flags = _exact(src.flags, "flags") & FLAGS_MASK
     old_pointer = dest.pointer
+    if old_pointer is not None and not callable(delete_array):
+        raise ModelError("delete_array must be callable")
     # Six movzbl byte copies: only the dword + word survive.
     dest.value = value
     dest.flags = flags
@@ -106,6 +116,16 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     """Run the take, returning the out record."""
     if out is None or source is None:
         raise ModelError("null out or source")
+    _exact_shape(out, Record, "out record")
+    _exact_shape(source, Source, "source")
+    if not callable(acquire) or not callable(release):
+        raise ModelError("acquire and release must be callable")
+    if source.slot is not None:
+        if not callable(fill) or not callable(destroy) or \
+                not callable(delete_object):
+            raise ModelError("slot hooks must be callable")
+    elif not callable(report) or not callable(delete_array):
+        raise ModelError("report hooks must be callable")
     guard = source.guard
     acquire(guard)
     out.value = 0
