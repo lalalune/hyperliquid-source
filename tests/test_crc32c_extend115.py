@@ -72,5 +72,24 @@ class Crc32cExtendTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+    def test_exact_shapes_refuse_subclass_substitution(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 1
+        class LyingTables(dict):
+            def __getitem__(self, key):
+                return [0] * 256
+        tables = m.generated_tables()
+        for fn in (lambda: m.crc32c_extend(
+                       0, LyingBytes(b"\x01\x02\x03\x04"), tables),
+                   lambda: m.crc32c_bitwise(True, b"123456789"),
+                   lambda: m.crc32c_extend(0, b"123456789",
+                                           LyingTables(tables)),
+                   lambda: m.run_cases([(0, b"x")], LyingTables(tables))):
+            with self.assertRaises(ValueError):
+                fn()
+
+
 if __name__ == '__main__':
     unittest.main()
