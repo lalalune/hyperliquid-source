@@ -85,7 +85,8 @@ pub trait Book {
     /// 0x2a8bc40 (also inlined), with no requested amount and flags 2, 3.
     /// The wrappers discard the result of each individual operation.
     fn adjust_blp(&mut self, accounts: &mut AccountState, user: Address, token: usize, mode: u8);
-    /// 0x2a82ea0. Ordinary rejections are dropped by the wrapper.
+    /// 0x2a82ea0. Preparation drops ordinary rejections. A direct USD
+    /// class transfer returns the rejection to its caller.
     /// Invalid input state remains visible to the reconstruction caller.
     fn transfer(
         &mut self,
@@ -305,7 +306,8 @@ impl Route {
 }
 
 impl Admission<'_> {
-    /// Resume a checked arm 7, 44, 62, 79 or 91 call. The callback completes
+    /// Resume a checked arm 7, 44, 51, 59, 62, 79 or 91 call. USD class
+    /// transfers settle directly on DEX 0. The callback completes
     /// a split or pending withdrawal before the restoration pass. The native
     /// wrapper returns the saved inner result even on ordinary failures.
     pub fn resume_account<'a, R, B: Book>(
@@ -321,6 +323,24 @@ impl Admission<'_> {
         use UserOutcome::SplitWithAccountCheck;
         let user = call.original;
         let (class, token, dex, both_sides) = match (call.arm.index, &call.arguments) {
+            (
+                51 | 59,
+                HandlerArgs::UsdClassTransfer {
+                    account,
+                    amount,
+                    direction,
+                },
+            ) => {
+                // 0x2c037e7 receives the selected account, which may be a child.
+                // Admission has already inverted the toPerp byte at 0x2c037d4.
+                let direction = match direction {
+                    0 => Direction::FromSpot,
+                    1 => Direction::ToSpot,
+                    _ => return Err(DispatchError::InvalidRows),
+                };
+                book.transfer(self, *account, 0, direction, *amount)?;
+                return Ok(HandlerResult::Success);
+            }
             (7 | 44, PrepareVault(plan)) if user == plan.user => {
                 let root = book.dexes().first().ok_or(DispatchError::MissingDexRoot)?;
                 (plan.class, root.token, Some(0), false)
