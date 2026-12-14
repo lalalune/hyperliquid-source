@@ -74,8 +74,27 @@ def _is_null_pointer(value, name):
     if isinstance(value, bool):
         raise ValueError("%s must not be a bool" % name)
     if isinstance(value, int):
+        # An int subclass could spell the qword test through its
+        # own __and__ (a non-null pointer reporting zero, or the
+        # reverse), so only an exact int spells a pointer value.
+        if type(value) is not int:
+            raise ValueError("%s must be an exact integer" % name)
         return value & ((1 << 64) - 1) == 0
     return False
+
+
+def _exact_record(value, keys, name):
+    """Read a model record exactly: a plain dict, exact keys.
+
+    A dict subclass could spell a field through its own
+    __getitem__, and extra/missing keys are not the documented
+    record shape, so both are refused rather than read blind.
+    """
+    if type(value) is not dict or set(value) != keys or any(
+            type(key) is not str for key in value):
+        raise ValueError("%s must be an exact record %r: %r"
+                         % (name, sorted(keys), value))
+    return value
 
 
 class Status:
@@ -89,6 +108,10 @@ class Status:
                 raise ValueError("%s must be an exact integer byte" % name)
         self.code = code & 0xFF
         self.subcode = subcode & 0xFF
+        # The message slot holds a heap string or nothing; a
+        # non-string spelling is not that slot's contents.
+        if msg is not None and type(msg) is not str:
+            raise ValueError("msg must be an exact string or None")
         self.msg = msg
 
     def __eq__(self, other):
@@ -103,6 +126,12 @@ class Status:
 def build_status(view1, view2):
     """The 0x61cf670 builder: code 4, subcode 0, message is view1,
     plus ': ' and view2 only when view2 is non-empty."""
+    # Both views are {ptr, len} string views: read them as exact
+    # strings, so a truthy non-string second view cannot take the
+    # join arm (or crash it) and a bytes first view cannot alias.
+    for view in (view1, view2):
+        if type(view) is not str:
+            raise ValueError("status views must be exact strings")
     if view2:
         msg = view1 + ": " + view2
     else:
@@ -125,32 +154,50 @@ def timestamp_guard(factory, obj, describe, name, events):
     Returns the Status; the event list is what distinguishes
     the paths.
     """
+    # Validate the model's own containers before any call runs, so
+    # a malformed events list or callee cannot fail mid-path after
+    # observable steps have already been recorded.
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
+    if not callable(describe) or not callable(name):
+        raise ValueError("describe and name must be callable")
     if _is_null_pointer(obj, "obj"):
         if _is_null_pointer(factory, "factory"):
             raise ValueError("null object and null factory")
+        _exact_record(factory, {"slot_0x3e8", "field_0x740"},
+                      "factory")
         slot = factory["slot_0x3e8"]
         if isinstance(slot, bool):
             raise ValueError("slot_0x3e8 must not be a bool")
-        if slot == "default" or (type(slot) is int and
-                                 slot & ((1 << 64) - 1)
-                                 == DEFAULT_GETTER):
+        if (type(slot) is str and slot == "default") or (
+                type(slot) is int and slot & ((1 << 64) - 1)
+                == DEFAULT_GETTER):
             obj = factory["field_0x740"]
             events.append("resolve: default getter *(factory+0x740)")
-        else:
+        elif callable(slot):
             obj = slot(factory)
             events.append("resolve: vtable slot 0x3e8 called")
+        else:
+            raise ValueError(
+                "slot_0x3e8 must be 'default', its address, or callable")
         if _is_null_pointer(obj, "resolved obj"):
             raise ValueError("resolve returned null object")
     target = describe(obj)
     events.append("describe called (vtable slot 0x28)")
     if target is None:
         raise ValueError("describe returned null")
+    _exact_record(target, {"field_0x28"}, "describe result")
     if _is_null_pointer(target["field_0x28"], "field_0x28"):
         events.append("gate: +0x28 null, OK status")
         return Status(CODE_OK, SUBCODE, None)
     events.append("gate: +0x28 non-null, building message")
     family = name(obj)
     events.append("name called (vtable slot 0x10)")
+    # The name slot returns a {ptr, len} string view; only an
+    # exact string spells it (bytes would crash the assembly,
+    # a subclass could spell a different text than it holds).
+    if type(family) is not str:
+        raise ValueError("name must return an exact string")
     message = PREFIX + family + SUFFIX
     events.append("message assembled")
     return build_status(message, "")
