@@ -154,7 +154,7 @@ def delegation_target(length):
 
 def hash64(data):
     """Hash `data` (0..128 bytes) with the body at 0x61c38a0."""
-    if not isinstance(data, (bytes, bytearray, memoryview)):
+    if type(data) not in (bytes, bytearray, memoryview):
         raise TypeError("data must be a bytes-like buffer")
     data = bytes(data)
     n = len(data)
