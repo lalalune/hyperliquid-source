@@ -12,9 +12,11 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from double_accumulation_115 import (  # noqa: E402
     double_to_unsigned_bits,
+    group_sum,
     helper,
     index_leaf,
     run,
+    unsigned_to_double,
 )
 
 PACKET = os.path.join(
@@ -185,6 +187,55 @@ def test_packet_records_are_semantic_only():
         "0x5f7e739", "0x5f7e764", "0x5f7e78c", "0x5f7e7a0", "0x5f7e9ad",
         "0x5f7eb12",
     ]
+
+
+def _refused(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected exact-field guard")
+
+
+def test_exact_fields_refuse_bool_and_float():
+    # Stored fields are exact integers: bool must not alias 1/0 in
+    # the byte/dword/qword masks, and float must refuse with
+    # ValueError instead of crashing in the masking.
+    obj = _obj([[5]], [0], 3, 0, cache=123, flag=True)
+    _refused(lambda: run(obj, _arg2()))
+    assert obj["cache"] == 123  # refused before the cache reset
+    _refused(lambda: helper(_obj([], [], 5, 0, flag=1.0)))
+    _refused(lambda: helper(_obj([], [], True, 0)))  # count
+    _refused(lambda: run(_obj([[10, 20]], [0], 2, True), _arg2()))
+    _refused(lambda: run(_obj([[10, 20]], [0], 2, 1),
+                         _arg2(count70=True)))
+    # Group element +0x10 values, checked before entering the sum.
+    obj = _obj([[True]], [0], 2, 1)
+    _refused(lambda: run(obj, _arg2()))
+    assert obj["cache"] == 0  # refused before the baseline store
+    _refused(lambda: run(_obj([[1.0]], [0], 2, 1), _arg2()))
+    # Threshold, on the arm of the arg2 gate that reads it.
+    _refused(lambda: run(_obj([[4], [6]], [9, 100], 3, 0),
+                         _arg2(count70=5, threshold=True)))
+    # Index qword the loop actually probes, and bool levels.
+    _refused(lambda: run(_obj([[10, 20], [5]], [True, 3], 4, 0),
+                         _arg2()))
+    _refused(lambda: index_leaf(_obj([], [11, 22], 0, 0), True))
+    _refused(lambda: group_sum(_obj([[1], [2]], [], 0, 0), True))
+    # Conversion operands: bool is not a qword or a double.
+    _refused(lambda: unsigned_to_double(True))
+    _refused(lambda: double_to_unsigned_bits(True))
+    _refused(lambda: double_to_unsigned_bits("1"))
+    # Unread arms stay unread: a set flag never reads count, the
+    # threshold is untouched when the arg2 gate does not fire, and
+    # an index entry past the loop's return is never probed.
+    assert helper(_obj([], [], True, 0, flag=1)) == 0
+    obj = _obj([[10, 20]], [0], 2, 1, cache=123)
+    run(obj, _arg2(count70=2, threshold=True))
+    assert obj["cache"] == 30
+    obj = _obj([[10, 20]], [True], 2, 1)
+    run(obj, _arg2())
+    assert obj["cache"] == 30
 
 
 def main():
