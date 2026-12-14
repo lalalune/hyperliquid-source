@@ -177,5 +177,61 @@ class NativeWidthTest(unittest.TestCase):
             subject.build_map(snapshot(capacity=True), 2000000000)
 
 
+class ExactShapeTest(unittest.TestCase):
+    def test_exact_qword_and_snapshot_shapes_refused(self):
+        class FakeQword(int):
+            def __and__(self, other):
+                return 999
+
+        class Flip(dict):
+            def __getitem__(self, key):
+                if key == "capacity":
+                    self.reads = getattr(self, "reads", 0) + 1
+                    return 1048576 if self.reads == 1 else 0
+                return super().__getitem__(key)
+
+        class FakeList(list):
+            def __getitem__(self, index):
+                return 777
+
+        class FakeStr(str):
+            pass
+
+        for fn, label in [
+            (lambda: subject.to_string_u64(FakeQword(5)),
+             "int-subclass qword did not raise"),
+            (lambda: subject.elapsed_ns(FakeQword(10), 3),
+             "int-subclass elapsed operand did not raise"),
+            (lambda: subject.build_map(
+                Flip(snapshot(values=[2048] + [0] * 13)), 2000000000),
+             "dict-subclass snapshot did not raise"),
+            (lambda: subject.build_map(
+                snapshot(counts=FakeList()), 2000000000),
+             "list-subclass counts did not raise"),
+            (lambda: subject.build_map(
+                snapshot(values=FakeList()), 2000000000),
+             "list-subclass values did not raise"),
+            (lambda: subject.build_map(
+                snapshot(name=FakeStr("x")), 2000000000),
+             "str-subclass name did not raise"),
+            (lambda: subject.build_map(
+                snapshot(counts=[1, 2]), 2000000000),
+             "short counts did not raise ValueError"),
+            (lambda: subject.build_map(
+                snapshot(values=[0] * 15), 2000000000),
+             "long values did not raise ValueError"),
+        ]:
+            try:
+                fn()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(label)
+        # Exact shapes still render.
+        got = subject.build_map(snapshot(), 2000000000)
+        self.assertEqual(got["capacity"], "1048576")
+        self.assertEqual(len(got), 46)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

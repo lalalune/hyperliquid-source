@@ -22,7 +22,9 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # A qword field is an exact native word: bool and int subclasses
+    # (whose __and__ could alias the mask) never spell it.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -153,6 +155,22 @@ def build_map(snapshot, slot_now):
     entries, then three per slot ("count." / "bytes." / "percent." plus
     the role name) for all 14 slots, including zero counts.
     """
+    # The snapshot is one fixed 312-byte record: read it as an exact
+    # map with exact fields, so a subclass cannot fabricate a field
+    # or flip capacity between the header and entry-loop reads.
+    if type(snapshot) is not dict or set(snapshot) != {
+            "name", "capacity", "prev_value", "last_value",
+            "counts", "values"} or any(
+            type(key) is not str for key in snapshot):
+        raise ValueError("snapshot is not an exact map: %r" % (snapshot,))
+    if type(snapshot["name"]) is not str:
+        raise ValueError("snapshot name is not a string: %r"
+                         % (snapshot["name"],))
+    for field in ("counts", "values"):
+        if type(snapshot[field]) is not list or \
+                len(snapshot[field]) != len(ROLE_NAMES):
+            raise ValueError("snapshot %s is not a %d-slot list: %r"
+                             % (field, len(ROLE_NAMES), snapshot[field]))
     out = {}
     # Header (main.txt 0x5ef83cd..0x5ef84ea).
     out["di"] = snapshot["name"]
