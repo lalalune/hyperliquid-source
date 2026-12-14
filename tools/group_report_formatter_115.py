@@ -99,6 +99,11 @@ def format_group_report(obj, groups):
     # 0x5f6c341; mov/test/jle at 0x5f6c380), so a raw dword with
     # the sign bit set is negative and bits above bit 31 are not
     # part of the count.
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
+    for key in obj:
+        if type(key) is not str:
+            raise ValueError("obj key must be an exact string")
     flag = _exact(obj["flag_a90"], "flag") & 0xFF
     count = _s32(obj["count"])
     if type(obj["af8"]) not in (int, float):
@@ -111,6 +116,8 @@ def format_group_report(obj, groups):
     special = flag == 0 and count > 1 and af8 != 0.0
     out = ""
     if special:
+        if type(obj["arr18"]) not in (list, tuple):
+            raise ValueError("arr18 must be an exact list or tuple")
         level = _s32(obj["af0"])
         # The native index is the sign-extended i32 into the qword
         # array at obj+0x18: a negative level reads before the array,
@@ -128,7 +135,11 @@ def format_group_report(obj, groups):
     # character of the text built so far.
     ebp = len(out)
     if count > 0:
+        if type(groups) is not list:
+            raise ValueError("groups must be an exact list")
         for i in range(count):
+            if type(groups[i]) not in (tuple, list) or len(groups[i]) != 2:
+                raise ValueError("group must be an exact pair")
             begin, end = groups[i]
             cnt64 = _group_element_count(begin, end)
             out += "%d " % _c_percent_d(cnt64)
