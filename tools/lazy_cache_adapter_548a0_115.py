@@ -24,8 +24,8 @@ KEY_SIZE = 25
 def _bytes_like(value, name):
     # A raw byte buffer: list spellings refuse, multi-byte-format
     # memoryviews are measured in underlying bytes, not elements.
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError("%s must be a byte buffer" % name)
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError("%s must be an exact byte buffer" % name)
     return bytes(value)
 
 
@@ -82,6 +82,8 @@ def getter(holder):
     """The getter 0x5d54890: return [H+0x540]."""
     if holder is None:
         raise ValueError("null holder")
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
     return holder.g540
 
 
@@ -92,6 +94,8 @@ def build_record(g, x, y, events):
     x = _bytes_like(x, "X")
     if len(x) < 32:
         raise ValueError("X shorter than 32 bytes")
+    if type(y) is not list or type(events) is not list:
+        raise ValueError("Y and events must be exact lists")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
     moved = _qword(y[0], "[Y]")
@@ -109,8 +113,17 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     builder supplies the record object on success."""
     if slot is None or out is None:
         raise ValueError("null slot or out")
+    if type(out) is not Out or type(out.writes) is not dict:
+        raise ValueError("out must be an exact Out")
+    if not isinstance(slot, CacheSlot):
+        raise ValueError("slot must be a CacheSlot")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
+    slot_fields = slot.__dict__
+    if not {"key", "record", "present"} <= set(slot_fields):
+        raise ValueError("slot is missing its stored fields")
     events.append(("acquire",))
-    if slot.record is not None:
+    if slot_fields["record"] is not None:
         out.write_dword(0x00, 11)
         out.write_word(0x04, 0)
         out.write_qword(0x08, 0)
@@ -119,14 +132,25 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     # Fresh path only: the cached arm above never reads X or Y.
     # Validate both before the key copy or allocation so a refused
     # spelling leaves the slot untouched.
+    if notifier is not None and not callable(notifier):
+        raise ValueError("notifier must be callable")
+    if allocate is not None and not callable(allocate):
+        raise ValueError("allocate must be callable")
+    if type(slot_fields["key"]) is not bytearray or len(
+            slot_fields["key"]) != KEY_SIZE:
+        raise ValueError("slot key must be an exact 25-byte bytearray")
+    if type(slot_fields["present"]) is not int:
+        raise ValueError("slot present must be an exact integer")
     x = _bytes_like(x, "X")
     if len(x) < KEY_SIZE:
         raise ValueError("X shorter than the 25-byte key")
+    if type(y) is not list:
+        raise ValueError("Y must be an exact list")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
     _qword(y[0], "[Y]")
-    slot.key[0:16] = x[0:16]
-    slot.key[9:25] = x[9:25]
+    slot_fields["key"][0:16] = x[0:16]
+    slot_fields["key"][9:25] = x[9:25]
     events.append(("alloc", RECORD_SIZE))
     if allocate is not None:
         try:
@@ -143,8 +167,7 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
         raise
     slot.record = record
     slot.present = 1
-    # 0x61bceb9 reloads the published pointer after writing +0x68.
-    published = slot.record
+    published = slot.__dict__["record"]
     events.append(("notifier", published))
     if notifier is not None:
         try:
@@ -161,6 +184,8 @@ def cleanup(record, events):
     """The cleanup routine 0x61bcda6. An owned, unpublished
     allocation is freed first. Pass None for release only. Either way unwinding
     resumes afterwards."""
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     _unwind(record is not None, events)
 
 
@@ -176,6 +201,8 @@ def adapter(out, holder, x, y, notifier, events, *, allocate=None):
     routine and return out unchanged."""
     if holder is None:
         raise ValueError("null holder")
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
     slot = holder.cache
     g = getter(holder)
     cache_ensure(out, slot, g, x, y, notifier, events, allocate=allocate)
