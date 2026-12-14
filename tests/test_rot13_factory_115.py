@@ -154,6 +154,36 @@ class TestCipherObject(unittest.TestCase):
 
 
 
+class TestSpecAndSlotExactness(unittest.TestCase):
+    def test_spec_read_exactly(self):
+        class Spec(str):
+            pass
+
+        for bad in (b"ROT13:16", None, 16, ["ROT13:16"], Spec("ROT13:16")):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                parse_block_size(bad)
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                create_cipher(bad, [None])
+        self.assertEqual(parse_block_size("ROT13:16"), 16)
+
+    def test_out_slot_read_exactly(self):
+        class Slot(list):
+            pass
+
+        dict_slot = {0: None}
+        for bad in (dict_slot, (None,), [], [None, None], "x",
+                    Slot([None])):
+            with self.assertRaises(ValueError, msg=repr(bad)):
+                create_cipher("ROT13:16", bad)
+        # The dict alias is refused untouched, not replaced via key 0.
+        self.assertEqual(dict_slot, {0: None})
+        slot = [None]
+        new, old = create_cipher("ROT13:16", slot)
+        self.assertIs(slot[0], new)
+        self.assertIsNone(old)
+        self.assertEqual(new.block_size, 16)
+
+
 class TestNativeWidthExactness(unittest.TestCase):
     def test_payload_must_be_bytes_like(self):
         with self.assertRaises(ValueError):
