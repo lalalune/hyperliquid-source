@@ -53,7 +53,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a capacity/length field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 KEY_ADDRESS = 0x93A200
@@ -74,6 +74,9 @@ class Buffer:
     """
 
     def __init__(self, capacity=0, initial=b""):
+        if type(initial) not in (bytes, bytearray, memoryview):
+            raise ValueError("initial must be exact bytes-like")
+        initial = bytes(initial)
         capacity = _qword("capacity", capacity)
         if capacity < len(initial):
             raise ValueError("capacity below initial length")
@@ -92,6 +95,9 @@ class Buffer:
         capacity rises to at least length + 1. The recorded
         arguments are the pinned constants.
         """
+        if type(self) is not Buffer or type(self.data) is not bytearray \
+                or type(self.grow_calls) is not list:
+            raise ValueError("buffer must be an exact Buffer")
         self.grow_calls.append((edx, ecx, r8d))
         self.length = _qword("length", self.length)
         self.capacity = _qword("capacity", self.capacity)
@@ -107,6 +113,11 @@ class Buffer:
         is the callee's own business and is not recorded in
         grow_calls.
         """
+        if type(self) is not Buffer or type(self.data) is not bytearray \
+                or type(self.append_log) is not list:
+            raise ValueError("buffer must be an exact Buffer")
+        if type(chunk) not in (bytes, bytearray, memoryview):
+            raise ValueError("chunk must be exact bytes-like")
         chunk = bytes(chunk)
         self.append_log.append(chunk)
         self.length = _qword("length", self.length)
@@ -119,6 +130,8 @@ class Buffer:
         self.length = end
 
     def bytes(self):
+        if type(self) is not Buffer or type(self.data) is not bytearray:
+            raise ValueError("buffer must be an exact Buffer")
         return bytes(self.data[: _qword("length", self.length)])
 
 
@@ -127,6 +140,10 @@ def _append_inline(buf, byte):
     grow (with the constant arguments) exactly when the buffer is
     full, then write at data[length] without re-testing capacity.
     """
+    if type(buf) is not Buffer or type(buf.data) is not bytearray \
+            or type(buf.grow_calls) is not list \
+            or type(buf.append_log) is not list:
+        raise ValueError("buffer must be an exact Buffer")
     buf.length = _qword("length", buf.length)
     buf.capacity = _qword("capacity", buf.capacity)
     if buf.length == buf.capacity:
@@ -145,13 +162,21 @@ def write_ip_variant(value, ctx, payload_writer):
     payload through ctx[0] and returns a status word; 0 is
     success.
     """
+    if type(ctx) not in (list, tuple) or len(ctx) < 1:
+        raise ValueError("ctx must be an exact list or tuple")
+    if not callable(payload_writer):
+        raise ValueError("payload writer must be callable")
     buf = ctx[0]
+    if type(buf) is not Buffer:
+        raise ValueError("buffer must be an exact Buffer")
     _append_inline(buf, OPEN_BRACE)
     _append_inline(buf, QUOTE)
     buf.append_bytes(KEY)
     _append_inline(buf, QUOTE)
     _append_inline(buf, COLON)
     status = payload_writer(value, ctx)
+    if type(status) is not int:
+        raise ValueError("payload status must be an exact integer")
     if status != 0:
         return status
     _append_inline(buf, 0x7D)  # '}'
