@@ -11,7 +11,7 @@ None currently identified.
 
 ### qcp-checkpoint-replay-root-fixture: Connect checkpoint restore, replay references, and root validation in one bounded fixture
 
-- Component: `storage`; work type: integration; readiness: **recorded**; evidence: **reviewed**.
+- Component: `storage`; work type: integration; readiness: **recorded**; evidence: **partial**.
 - Question: What is the smallest independently checked offline fixture that connects a restored checkpoint, its first replay record, and a provenance-bounded expected root?
 - Remaining gap: RE-009-node115-checkpoint-replay-root-fixture and src/node115-abci-checkpoint-replay-fixture connect all four reviewed prerequisite contracts over SHA-256-hashed, provenance-labeled synthetic offline inputs with positive and negative controls. Captured binary execution, live-chain canonical root authority, unresolved cryptographic/timer/CPUID boundaries, and the full storage/abci component gates remain out of scope.
 - Downstream consumer: A small offline checkpoint-to-replay-to-root-validation fixture, the shared consumer of all five pilot questions.
