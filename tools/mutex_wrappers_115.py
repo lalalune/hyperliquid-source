@@ -33,13 +33,14 @@ def run_wrapper(op, mutex, result, error_text):
     events lists the observable steps in order; on the fatal
     path the final event is "abort", after which nothing runs.
     """
-    if op not in OPS:
+    if type(op) is not str or op not in OPS:
         raise ValueError("unknown op: %r" % (op,))
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
-    if isinstance(mutex, bool):
-        raise ValueError("mutex pointer must not be a bool")
-    if mutex is None or (isinstance(mutex, int)
+    if isinstance(mutex, bool) or (isinstance(mutex, (int, str))
+                                   and type(mutex) not in (int, str)):
+        raise ValueError("mutex pointer must be exact: %r" % (mutex,))
+    if mutex is None or (type(mutex) is int
                          and mutex & ((1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
     # The pthread result is tested at dword width; a bool result
@@ -51,6 +52,9 @@ def run_wrapper(op, mutex, result, error_text):
         result -= 1 << 32
     if result in ACCEPTED_RESULTS:
         return "ok", []
+    if type(error_text) is not str:
+        raise ValueError("error_text is not an exact string: %r"
+                         % (error_text,))
     return "fatal", [
         "build_error_string:%d" % result,
         "fprintf:" + ERROR_FORMAT % (op, error_text),
