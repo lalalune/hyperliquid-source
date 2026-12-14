@@ -135,6 +135,49 @@ def main():
     else:
         check(False, "bool tag refused")
 
+    # Exact shapes only: an int subclass masks its tag through
+    # __and__, a non-string (or str subclass) string field is
+    # not what the builder copies, and a TreeNode subclass can
+    # spell its fields through properties.
+    class Spelling(int):
+        def __and__(self, other):
+            return int.__and__(self, other) + 1
+
+    class SpellingStr(str):
+        pass
+
+    class SpellingNode(TreeNode):
+        @property
+        def tag(self):
+            return 99
+
+        @tag.setter
+        def tag(self, value):
+            pass
+
+    for label, make in [
+        ("subclass tag refused", lambda: clone_tree(TreeNode(Spelling(7)))),
+        ("list string_a refused",
+         lambda: clone_tree(TreeNode(7, string_a=["a"]))),
+        ("subclass string_b refused",
+         lambda: clone_tree(TreeNode(7, string_b=SpellingStr("b")))),
+        ("subclass node refused", lambda: clone_tree(SpellingNode(7))),
+    ]:
+        try:
+            make()
+        except ValueError:
+            check(True, label)
+        else:
+            check(False, label)
+    src = TreeNode(7)
+    src.child = SpellingNode(8)
+    try:
+        clone_tree(src)
+    except ValueError:
+        check(True, "subclass child refused")
+    else:
+        check(False, "subclass child refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
