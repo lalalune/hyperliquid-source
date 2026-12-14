@@ -55,5 +55,30 @@ class StorageKeySuffixEvidenceTests(unittest.TestCase):
             subject.verify_vectors("\n".join(lines) + "\n")
 
 
+class StorageKeySuffixVectorShapeTests(unittest.TestCase):
+    # Row-shape rejection happens before the frozen 258-row count, so
+    # these run without the materialized node115 binary.
+    HEADER = (
+        "case\taddress_hex\tlittle_endian_limbs_hex\tsuffix_hex"
+        "\tconditional_example_key_hex\n"
+    )
+    ROW = "case-a\t" + "00" * 20 + "\t" + ",".join(["00" * 8] * 4) + "\t" + "00" * 52 + "\t4573" + "00" * 52 + "\n"
+
+    def test_surplus_field_is_rejected_not_ignored(self):
+        text = self.HEADER + self.ROW.rstrip("\n") + "\tsurplus\n"
+        with self.assertRaisesRegex(ValueError, "wrong key-vector row shape"):
+            subject.verify_vectors(text)
+
+    def test_missing_field_is_value_error_not_type_error(self):
+        text = self.HEADER + "\t".join(self.ROW.rstrip("\n").split("\t")[:4]) + "\n"
+        with self.assertRaisesRegex(ValueError, "wrong key-vector row shape"):
+            subject.verify_vectors(text)
+
+    def test_duplicated_column_is_rejected(self):
+        header = self.HEADER.replace("suffix_hex", "address_hex", 1)
+        with self.assertRaisesRegex(ValueError, "wrong key-vector columns"):
+            subject.verify_vectors(header + self.ROW)
+
+
 if __name__ == "__main__":
     unittest.main()
