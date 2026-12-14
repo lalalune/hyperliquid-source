@@ -75,7 +75,10 @@ def guard_release(slot, mem):
     # or short slot would otherwise clear the lock byte in ``mem``
     # and only then raise on the owns-byte store, leaving a
     # half-released guard no run of the window can produce.
-    if not isinstance(slot, bytearray) or len(slot) < SLOT_SIZE:
+    # Exact bytearray only: a subclass can spell the owns-byte load
+    # and store through its own __getitem__/__setitem__, so the flag
+    # the window tests and clears would not be the slot's own byte.
+    if type(slot) is not bytearray or len(slot) < SLOT_SIZE:
         raise ValueError(
             "slot must be a bytearray of at least %#x bytes: %r"
             % (SLOT_SIZE, slot))
@@ -86,7 +89,7 @@ def guard_release(slot, mem):
         # ``mem`` is read only on this arm (the throw and
         # null-device arms never touch it), so validate it here,
         # before the lock byte is cleared.
-        if not isinstance(mem, bytearray) or device >= len(mem):
+        if type(mem) is not bytearray or device >= len(mem):
             raise ValueError(
                 "device offset %#x names no byte of mem: %r"
                 % (device, mem))
