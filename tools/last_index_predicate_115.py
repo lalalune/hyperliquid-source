@@ -49,14 +49,16 @@ def last_index_predicate(link_byte, index, flag_byte, count):
 def predicate_from_obj(obj, index, flag_byte):
     """Read the predicate inputs from an obj mapping.
 
-    obj must carry "link_byte" (the byte at [obj+0x10]+0x654),
-    which the routine reads first, and "count" (the signed 32-bit
-    value at obj+0x54), which it reads only for the final
-    last-index comparison. A missing link byte raises KeyError at
-    once; a missing count raises KeyError only when the link byte
-    is nonzero and the index/flag gate passes, because the early
-    returns never read the count.
+    obj must be an exact dict carrying "link_byte" (the byte at
+    [obj+0x10]+0x654), which the routine reads first, and "count"
+    (the signed 32-bit value at obj+0x54), which it reads only for
+    the final last-index comparison. A missing link byte raises
+    KeyError at once; a missing count raises KeyError only when
+    the link byte is nonzero and the index/flag gate passes,
+    because the early returns never read the count.
     """
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     if "link_byte" not in obj:
         raise KeyError("obj is missing link_byte")
     link_byte = obj["link_byte"]
