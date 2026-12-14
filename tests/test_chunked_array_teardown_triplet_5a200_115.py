@@ -97,3 +97,50 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder, ROUTINES[0x5D5A270])
     assert ops == [("free_chunk", 0x1F8), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_chunk_size_and_indices_read_exactly():
+    class LyingInt(int):
+        def __sub__(self, other):
+            return 99
+
+    for bad_size in (512.0, True, LyingInt(0x200), "512", None):
+        try:
+            chunked_array_teardown(
+                {"inner_count": 1, "slots": ["a"]}, bad_size)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact chunk_size accepted")
+    # Null inner returns before the size is read; wide sizes wrap.
+    assert chunked_array_teardown(None, 512.0) == []
+    assert chunked_array_teardown(
+        {"inner_count": 0, "slots": ["a"]}, (1 << 64) + 0x200) == [
+        ("free_chunk", 0x200), ("free_inner", 0)]
+    for bad in ((0.0, 0), (0, True), (LyingInt(0), 5), ("0", 5)):
+        try:
+            visited_slot_count(*bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact slot index accepted")
+    assert visited_slot_count(2, 5) == 4
+
+
+def test_malformed_holder_shapes_refused():
+    for bad_holder in ({"slots": []}, {"inner_count": 1},
+                       {"inner_count": 1, "slots": 7}, {"inner_count": 1, "slots": "ab"},
+                       {"inner_count": 1, "slots": {"a": 1}}, 7, ["x"]):
+        try:
+            chunked_array_teardown(bad_holder, 0x200)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed holder accepted")
+    for bad_holders in ({}, {0x5D5A2E0: None}, 7):
+        try:
+            owner_sequence_teardown(bad_holders)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed holders accepted")
