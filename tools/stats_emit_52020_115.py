@@ -91,11 +91,20 @@ def stats_emit(obj, produce, emit, events):
     """
     if obj is None:
         raise ValueError("null object pointer")
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
+    if type(events) is not list:
+        raise ValueError("events must be an exact list: %r" % (events,))
     field = obj["ptr_0x548"]
     if field is None:
         events.append("early-return: +0x548 slot null")
         return "returned"
+    if not callable(produce) or not callable(emit):
+        raise ValueError("produce and emit must be callable")
     temp = produce("temp-slot", field)
+    if type(temp) is not TempString:
+        raise ValueError("produce must return an exact TempString: %r"
+                         % (temp,))
     events.append("produce called (vtable slot 0xe8)")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
