@@ -142,3 +142,24 @@ def test_live_check():
         capture_output=True, text=True, check=False)
     assert out.returncode == 0, out.stdout + out.stderr
     assert "FAIL" not in out.stdout
+
+def test_exact_shapes_refused():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return {"name": "x"}
+
+    try:
+        tool.get_file_checksum(LyingDict(), gen_checksum="abc")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact writer accepted")
+    try:
+        tool.get_file_checksum({"checksum_generator": None},
+                               canary_ok="false")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact canary accepted")
+    assert tool.get_file_checksum(
+        {"checksum_generator": None}) == {"checksum": ""}
