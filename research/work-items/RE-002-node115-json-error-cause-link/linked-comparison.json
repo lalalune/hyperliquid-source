@@ -1,0 +1,691 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": "node115",
+  "source_sha256": "7c5ce1b8f5beb9d34b31762b51763dc423a022698f695f0af37ea804a94aeeff",
+  "linked_sha256": "184ea902265a877251c6d6a0fde00fe7282cdb429b8adc514459515e7da66044",
+  "bytes": 198,
+  "locks": [
+    [
+      5,
+      "w5_serde_http",
+      "11baa9c755ed377b6f9317947fc3c5c4cc6c20a25037dd7af01aec3eb3b41f59"
+    ]
+  ],
+  "raw_equal_before": 186,
+  "records": [
+    {
+      "id": "node115-json-error-cause-14c5750",
+      "start": 21780304,
+      "length": 13,
+      "end": 21780317,
+      "source_symbol": "_ZN4core5error5Error11description17h27b064b06b2c12f1E",
+      "dependency": "rust-core",
+      "source_sha256": "9afedb5a4e0d56e3362f479a14f5577cd678e43f8b9fd5e82928498af6f7ad83",
+      "sha256": "31e41e03412ffaa8f6349ffdf3e1621f8466b85bfb918ea09da63b11229839ab",
+      "offset": 0,
+      "source_offset": 0,
+      "fields": [
+        [
+          3,
+          2,
+          -4,
+          "anon.fda6782aad91cb0f383716b9bcda6372.0"
+        ]
+      ],
+      "bindings": [
+        4606370
+      ],
+      "references": [
+        {
+          "method": "complete adjacent description",
+          "index": 0,
+          "alternatives": [
+            4557870,
+            4627567,
+            4641923,
+            4699044,
+            4702851,
+            4705591,
+            4706479,
+            4714428,
+            4719320,
+            6218119,
+            6299794,
+            6351817,
+            6385297,
+            6393808,
+            6407250,
+            6408491,
+            6426298,
+            6427504,
+            8164809,
+            8255715,
+            8263134,
+            9531850,
+            9537588,
+            9699590,
+            9703448,
+            9741653,
+            9754916,
+            9755852,
+            9756497,
+            9756552
+          ],
+          "wrong_alias_mismatches": [
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 9,
+      "wrong_per_reference": [
+        1
+      ],
+      "wrong_binding_mismatches": 1,
+      "source_corruptions": 13,
+      "section": 6,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcadfa8",
+        "cie_va": "0xca6ed8",
+        "target_fde": "10000000d4700000a07781000d00000000000000",
+        "source_fde": "100000001c000000000000000d00000000000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": true,
+      "start_evidence": {
+        "method": "complete FDE, compiler section and external Error vtable",
+        "fde_end": 21780317,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-json-error-cause-15ae3f0",
+      "start": 22733808,
+      "length": 53,
+      "end": 22733861,
+      "source_symbol": "_ZN4core5error5Error5cause17hb6b491ebf91d7b40E",
+      "dependency": "rust-core",
+      "source_sha256": "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c",
+      "sha256": "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c",
+      "offset": 13,
+      "source_offset": 13,
+      "fields": [],
+      "bindings": [],
+      "references": [],
+      "before_raw_equal_bytes": 53,
+      "wrong_per_reference": [],
+      "wrong_binding_mismatches": 0,
+      "source_corruptions": 53,
+      "section": 8,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xcb9dc8",
+        "cie_va": "0xca6ed8",
+        "target_fde": "14000000f42e010020468f003500000000650e104f0e0800",
+        "source_fde": "1400000030000000000000003500000000650e104f0e0800",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": true,
+      "start_evidence": {
+        "method": "complete FDE, compiler section and external Error vtable",
+        "fde_end": 22733861,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-json-error-cause-4234530",
+      "start": 69420336,
+      "length": 13,
+      "end": 69420349,
+      "source_symbol": "_ZN4core5error5Error11description17h27b064b06b2c12f1E",
+      "dependency": "rust-core",
+      "source_sha256": "9afedb5a4e0d56e3362f479a14f5577cd678e43f8b9fd5e82928498af6f7ad83",
+      "sha256": "ed1c62197f0cf10f1d131196c54a72af0668c3116a465eef0129728ef96531c9",
+      "offset": 66,
+      "source_offset": 66,
+      "fields": [
+        [
+          3,
+          2,
+          -4,
+          "anon.fda6782aad91cb0f383716b9bcda6372.0"
+        ]
+      ],
+      "bindings": [
+        8164809
+      ],
+      "references": [
+        {
+          "method": "complete adjacent description",
+          "index": 1,
+          "alternatives": [
+            4557870,
+            4606370,
+            4627567,
+            4641923,
+            4699044,
+            4702851,
+            4705591,
+            4706479,
+            4714428,
+            4719320,
+            6218119,
+            6299794,
+            6351817,
+            6385297,
+            6393808,
+            6407250,
+            6408491,
+            6426298,
+            6427504,
+            8255715,
+            8263134,
+            9531850,
+            9537588,
+            9699590,
+            9703448,
+            9741653,
+            9754916,
+            9755852,
+            9756497,
+            9756552
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 9,
+      "wrong_per_reference": [
+        1
+      ],
+      "wrong_binding_mismatches": 1,
+      "source_corruptions": 13,
+      "section": 6,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xe8d750",
+        "cie_va": "0xca6ed8",
+        "target_fde": "100000007c681e00d86d3a030d00000000000000",
+        "source_fde": "100000001c000000000000000d00000000000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": true,
+      "start_evidence": {
+        "method": "complete FDE, compiler section and external Error vtable",
+        "fde_end": 69420349,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-json-error-cause-46ef3e0",
+      "start": 74380256,
+      "length": 53,
+      "end": 74380309,
+      "source_symbol": "_ZN4core5error5Error5cause17hb6b491ebf91d7b40E",
+      "dependency": "rust-core",
+      "source_sha256": "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c",
+      "sha256": "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c",
+      "offset": 79,
+      "source_offset": 79,
+      "fields": [],
+      "bindings": [],
+      "references": [],
+      "before_raw_equal_bytes": 53,
+      "wrong_per_reference": [],
+      "wrong_binding_mismatches": 0,
+      "source_corruptions": 53,
+      "section": 8,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xef8248",
+        "cie_va": "0xca6ed8",
+        "target_fde": "140000007413250090717f033500000000650e104f0e0800",
+        "source_fde": "1400000030000000000000003500000000650e104f0e0800",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": true,
+      "start_evidence": {
+        "method": "complete FDE, compiler section and external Error vtable",
+        "fde_end": 74380309,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-json-error-cause-4e62430",
+      "start": 82191408,
+      "length": 13,
+      "end": 82191421,
+      "source_symbol": "_ZN4core5error5Error11description17h27b064b06b2c12f1E",
+      "dependency": "rust-core",
+      "source_sha256": "9afedb5a4e0d56e3362f479a14f5577cd678e43f8b9fd5e82928498af6f7ad83",
+      "sha256": "fdc7c6cb7c65e111d3e42916866fee6bb2e62c931e92f12cdfff190c1d18216d",
+      "offset": 132,
+      "source_offset": 132,
+      "fields": [
+        [
+          3,
+          2,
+          -4,
+          "anon.fda6782aad91cb0f383716b9bcda6372.0"
+        ]
+      ],
+      "bindings": [
+        9537588
+      ],
+      "references": [
+        {
+          "method": "complete adjacent description",
+          "index": 2,
+          "alternatives": [
+            4557870,
+            4606370,
+            4627567,
+            4641923,
+            4699044,
+            4702851,
+            4705591,
+            4706479,
+            4714428,
+            4719320,
+            6218119,
+            6299794,
+            6351817,
+            6385297,
+            6393808,
+            6407250,
+            6408491,
+            6426298,
+            6427504,
+            8164809,
+            8255715,
+            8263134,
+            9531850,
+            9699590,
+            9703448,
+            9741653,
+            9754916,
+            9755852,
+            9756497,
+            9756552
+          ],
+          "wrong_alias_mismatches": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            2,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ]
+        }
+      ],
+      "before_raw_equal_bytes": 9,
+      "wrong_per_reference": [
+        2
+      ],
+      "wrong_binding_mismatches": 2,
+      "source_corruptions": 13,
+      "section": 6,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xf2c5b4",
+        "cie_va": "0xca6ed8",
+        "target_fde": "10000000e0562800745ef3030d00000000000000",
+        "source_fde": "100000001c000000000000000d00000000000000",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": true,
+      "start_evidence": {
+        "method": "complete FDE, compiler section and external Error vtable",
+        "fde_end": 82191421,
+        "alignment_remainder": 0
+      }
+    },
+    {
+      "id": "node115-json-error-cause-4f36330",
+      "start": 83059504,
+      "length": 53,
+      "end": 83059557,
+      "source_symbol": "_ZN4core5error5Error5cause17hb6b491ebf91d7b40E",
+      "dependency": "rust-core",
+      "source_sha256": "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c",
+      "sha256": "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c",
+      "offset": 145,
+      "source_offset": 145,
+      "fields": [],
+      "bindings": [],
+      "references": [],
+      "before_raw_equal_bytes": 53,
+      "wrong_per_reference": [],
+      "wrong_binding_mismatches": 0,
+      "source_corruptions": 53,
+      "section": 8,
+      "source_candidates": 1,
+      "unwind": {
+        "fde_va": "0xf371a8",
+        "cie_va": "0xca6ed8",
+        "target_fde": "14000000d402290080f1ff033500000000650e104f0e0800",
+        "source_fde": "1400000030000000000000003500000000650e104f0e0800",
+        "source_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "target_cie": "1400000000000000017a5200017810011b0c070890010000",
+        "lsda": null
+      },
+      "new": true,
+      "start_evidence": {
+        "method": "complete FDE, compiler section and external Error vtable",
+        "fde_end": 83059557,
+        "alignment_remainder": 0
+      }
+    }
+  ],
+  "reference_groups": [
+    {
+      "kind": 2,
+      "name": "anon.fda6782aad91cb0f383716b9bcda6372.0",
+      "address": 4606370,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.fda6782aad91cb0f383716b9bcda6372.0",
+      "address": 8164809,
+      "sites": []
+    },
+    {
+      "kind": 2,
+      "name": "anon.fda6782aad91cb0f383716b9bcda6372.0",
+      "address": 9537588,
+      "sites": []
+    }
+  ],
+  "witnesses": [
+    {
+      "start": 96815568,
+      "length": 323,
+      "credited": false,
+      "sha256": "62682616f507738a5e30ca0e93a338fc80b335d9ce75df14742d8b9dbe21abc3"
+    },
+    {
+      "start": 96815968,
+      "length": 102,
+      "credited": false,
+      "sha256": "36054b3a2b794b1b1db53c3c75cc4628f71c150425f2c3716f225662692db3e3"
+    },
+    {
+      "start": 96815904,
+      "length": 53,
+      "credited": false,
+      "sha256": "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c"
+    },
+    {
+      "start": 21780288,
+      "length": 13,
+      "credited": false,
+      "sha256": "f367c4c64285c68ec0d9ce6e77a35b7b685fca2dbe1313f9197c673597840476"
+    },
+    {
+      "start": 21780640,
+      "length": 1,
+      "credited": false,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+    },
+    {
+      "start": 21780720,
+      "length": 14,
+      "credited": false,
+      "sha256": "d4ce3fb46731ac427ae096c5d7a594cf4e5c1dbe0249f02b6db0c9f408bebb66"
+    },
+    {
+      "start": 69420320,
+      "length": 13,
+      "credited": false,
+      "sha256": "8fc0eca0c1697c947d21672a80185c102822f7e85d7421f34f8e976f3abd2c26"
+    },
+    {
+      "start": 69420480,
+      "length": 1,
+      "credited": false,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+    },
+    {
+      "start": 69420576,
+      "length": 14,
+      "credited": false,
+      "sha256": "db475b577f538f3ae9cb4694d0dcd8d1c7bc832296e370388f6c64e4cc0dd307"
+    },
+    {
+      "start": 82191392,
+      "length": 13,
+      "credited": false,
+      "sha256": "09fa5ee8a96edf26836b0ecb90c8fbeeea427713c5e1e689826cf7b6b3c2a5b2"
+    },
+    {
+      "start": 82191536,
+      "length": 1,
+      "credited": false,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e"
+    },
+    {
+      "start": 82191776,
+      "length": 14,
+      "credited": false,
+      "sha256": "9167f422d2eed9542f47d682ca988409ece598d5ae224ddc93a6f45f61acc81d"
+    }
+  ],
+  "aliases": {},
+  "placement_evidence": {
+    "compiler_candidates": {
+      "_ZN4core5error5Error11description17h27b064b06b2c12f1E": [
+        {
+          "unit": "table",
+          "section": 6,
+          "symbol": "_ZN4core5error5Error11description17h27b064b06b2c12f1E",
+          "fields": [
+            [
+              3,
+              2,
+              -4,
+              "anon.fda6782aad91cb0f383716b9bcda6372.0"
+            ]
+          ],
+          "same_fields": true
+        }
+      ],
+      "_ZN4core5error5Error5cause17hb6b491ebf91d7b40E": [
+        {
+          "unit": "table",
+          "section": 8,
+          "symbol": "_ZN4core5error5Error5cause17hb6b491ebf91d7b40E",
+          "fields": [],
+          "same_fields": true
+        }
+      ]
+    },
+    "placements": {
+      "21780304": {
+        "table": 104830104,
+        "offset": 64,
+        "sibling": 21780288,
+        "literal": 4606370
+      },
+      "22733808": {
+        "table": 104830104,
+        "offset": 72,
+        "inlined_source": 96815904
+      },
+      "69420336": {
+        "table": 105401200,
+        "offset": 64,
+        "sibling": 69420320,
+        "literal": 8164809
+      },
+      "74380256": {
+        "table": 105401200,
+        "offset": 72,
+        "inlined_source": 96815904
+      },
+      "82191408": {
+        "table": 105504576,
+        "offset": 64,
+        "sibling": 82191392,
+        "literal": 9537588
+      },
+      "83059504": {
+        "table": 105504576,
+        "offset": 72,
+        "inlined_source": 96815904
+      }
+    },
+    "vtables": {
+      "object_sha256": "8652ea78f923bc0b8767857382950fdc5edb64e68fd50874d1a801166876afb7",
+      "compiler": "00000000000000000800000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "entries": {
+        "56": "_ZN4core5error5Error7type_id17h569ef26a3fa67759E",
+        "64": "_ZN4core5error5Error11description17h27b064b06b2c12f1E",
+        "72": "_ZN4core5error5Error5cause17hb6b491ebf91d7b40E",
+        "80": "_ZN4core5error5Error7provide17h5df69229ae6c70a7E"
+      },
+      "tables": [
+        104830104,
+        105401200,
+        105504576
+      ],
+      "anchors": {
+        "24": [
+          96815568,
+          "62682616f507738a5e30ca0e93a338fc80b335d9ce75df14742d8b9dbe21abc3"
+        ],
+        "32": [
+          96815968,
+          "36054b3a2b794b1b1db53c3c75cc4628f71c150425f2c3716f225662692db3e3"
+        ],
+        "48": [
+          96815904,
+          "53c75456bc8eab74d143fc604d9d586a2801b6567dc6d3ac16466be762344b6c"
+        ]
+      },
+      "description_literal": "6465736372697074696f6e282920697320646570726563617465643b2075736520446973706c6179",
+      "controls": {
+        "104830104": {
+          "credited": false,
+          "provide": 21780640,
+          "type_id": 21780720,
+          "address": 4526544,
+          "compiler": "7cc5dc65b0fc38efecc721121139ecf4",
+          "target": "df4cfa9f6e6571712a4d52ea7e4c7181",
+          "mismatches": 16
+        },
+        "105401200": {
+          "credited": false,
+          "provide": 69420480,
+          "type_id": 69420576,
+          "address": 4526544,
+          "compiler": "7cc5dc65b0fc38efecc721121139ecf4",
+          "target": "df4cfa9f6e6571712a4d52ea7e4c7181",
+          "mismatches": 16
+        },
+        "105504576": {
+          "credited": false,
+          "provide": 82191536,
+          "type_id": 82191776,
+          "address": 4526544,
+          "compiler": "7cc5dc65b0fc38efecc721121139ecf4",
+          "target": "df4cfa9f6e6571712a4d52ea7e4c7181",
+          "mismatches": 16
+        }
+      }
+    }
+  }
+}
