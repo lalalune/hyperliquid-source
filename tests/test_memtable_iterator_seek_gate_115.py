@@ -212,6 +212,53 @@ def test_native_width_exactness():
     assert out[0] == "inner" and out[3] is None
 
 
+def test_chain_gate_and_probe_read_shapes_exactly():
+    # A float spelling of KNOWN_FN must not skip a level, a
+    # non-bool predicate must not decide the gate, and a short
+    # chain that never reaches a calling level refuses cleanly
+    # instead of leaking AssertionError.
+    for levels in ([(float(KNOWN_FN), None), (OTHER, True),
+                    (OTHER, True), (OTHER, True)],
+                   [(OTHER, 1), (OTHER, True),
+                    (OTHER, True), (OTHER, True)],
+                   [(OTHER, "yes"), (OTHER, True),
+                    (OTHER, True), (OTHER, True)],
+                   [(KNOWN_FN, None), (KNOWN_FN, None),
+                    (KNOWN_FN, None)],
+                   [(KNOWN_FN, None)] * 5,
+                   [b"ab", (OTHER, True), (OTHER, True),
+                    (OTHER, True)]):
+        try:
+            chain_gate(levels)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed chain not refused")
+    # Skipped levels keep their predicate unread, and the
+    # fourth level still calls even when it is the known fn.
+    levels = [(KNOWN_FN, None), (KNOWN_FN, "unread"),
+              (KNOWN_FN, 1), (KNOWN_FN, False)]
+    assert chain_gate(levels) == "inner"
+    # A negative probe base is a missing word, not the last
+    # word; a bytes payload does not alias byte values as words.
+    for fn in (lambda: probe([0], -1, 1, 1),
+               lambda: probe(b"\xff", 0, 1, 1)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed probe not refused")
+    # inner_valid is the ready flag: only an exact bool, and
+    # only read on the inner arm.
+    try:
+        seek_gate(None, 0, 100, [], {}, 0, 0, 0, 0, 0, 0, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-bool inner_valid not refused")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
