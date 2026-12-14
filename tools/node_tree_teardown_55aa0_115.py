@@ -62,6 +62,8 @@ def _node_slots(node):
     for slot in ("payload", "down", "next"):
         if slot not in state:
             raise ValueError("node is missing slot %r" % slot)
+    if set(state) != {"payload", "down", "next"}:
+        raise ValueError("node carries extra slots: %r" % (node,))
     return state["payload"], state["down"], state["next"]
 RELEASE_HELPER = 0x5D350C0
 
@@ -90,10 +92,16 @@ def destroy(root, emit):
     Because events are snapshotted, emit mutating the tree cannot
     change the remaining teardown.
     """
+    if not callable(emit):
+        raise TypeError("emit must be callable")
     events = []
+    seen = set()
 
     def collect(node):
         while node is not None:
+            if id(node) in seen:
+                raise ValueError("node revisited: %r" % (node,))
+            seen.add(id(node))
             payload, down, nxt = _node_slots(node)
             payload = _payload(payload)
             if down is not None:
@@ -105,7 +113,5 @@ def destroy(root, emit):
 
     if root is not None:
         collect(root)
-    if events and not callable(emit):
-        raise TypeError("emit must be callable")
     for event in events:
         emit(event)
