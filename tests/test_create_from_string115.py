@@ -490,5 +490,31 @@ class LedgerTests(unittest.TestCase):
                          m.ARTIFACT_SHA256)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 26
+
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return 1
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+        for fn in (lambda: m.match_name("bytewise", LyingBytes(b"junk")),
+                   lambda: m.copy_string(LyingBytes(b"a" * 20)),
+                   lambda: m.Status(True),
+                   lambda: m.caller_id_special_case(
+                       b"id", b"", LyingList([None]))):
+            with self.assertRaises(ValueError):
+                fn()
+        self.assertFalse(m.caller_id_special_case(b"zz", LyingBytes(b"x"), [1]))
+
 if __name__ == "__main__":
     unittest.main()
