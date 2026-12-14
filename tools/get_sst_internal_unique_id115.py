@@ -146,37 +146,118 @@ FUNCTIONS = [
 ]
 KSECRET_VA = 0x97EC80
 
+def _exact_u64(value, label):
+    if type(value) is not int or not 0 <= value <= M64:
+        raise ValueError("%s must be an exact u64" % label)
+    return value
+
+
+def _exact_u32(value, label):
+    if type(value) is not int or not 0 <= value <= M32:
+        raise ValueError("%s must be an exact u32" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_count(value, label, maximum):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_error_tables():
+    for table, keys in ((DECODE_ERRORS, {"empty", "short", "long", "digit"}),
+                        (GET_SST_ERRORS, {"db_id", "file_number", "session"})):
+        if type(table) is not dict or set(table) != keys or any(
+                type(key) is not str or type(value) is not str or not value
+                for key, value in table.items()):
+            raise ValueError("error tables must be exact text dicts")
+
+
+def _exact_functions():
+    if type(FUNCTIONS) is not list or not FUNCTIONS:
+        raise ValueError("functions must be an exact nonempty list")
+    for row in FUNCTIONS:
+        if type(row) is not tuple or len(row) != 4:
+            raise ValueError("function rows must be exact four-tuples")
+        name, start, end, digest = row
+        if type(name) is not str or not name:
+            raise ValueError("function name must be exact text")
+        _exact_u64(start, "function start")
+        _exact_u64(end, "function end")
+        if end <= start or type(digest) is not str or len(digest) != 64:
+            raise ValueError("function extent or digest is inexact")
+        bytes.fromhex(digest)
+    if type(KSECRET) is not bytes or len(KSECRET) != 192:
+        raise ValueError("secret must be exact 192 bytes")
+
+
+def _exact_pair(value, label):
+    if type(value) is not tuple or len(value) != 2:
+        raise ValueError("%s must be an exact pair" % label)
+    return (_exact_u64(value[0], label + " first"),
+            _exact_u64(value[1], label + " second"))
+
+
+def _exact_path(value, label):
+    if type(value) is not str and type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be exact text or an exact Path" % label)
+    if type(value) is str and not value:
+        raise ValueError("%s must not be empty" % label)
+    return value
+
+
+
 
 def _u64(buf, off):
+    _exact_bytes(buf, "buf"); _exact_count(off, "off", len(buf))
     return struct.unpack_from("<Q", buf, off)[0]
 
 
 def _u32(buf, off):
+    _exact_bytes(buf, "buf"); _exact_count(off, "off", len(buf))
     return struct.unpack_from("<I", buf, off)[0]
 
 
 def _bswap64(x):
+    _exact_u64(x, "x")
     return struct.unpack("<Q", struct.pack(">Q", x))[0]
 
 
 def _bswap32(x):
+    _exact_u64(x, "x")
     return struct.unpack("<I", struct.pack(">I", x & M32))[0]
 
 
 def _rotl32(x, r):
+    _exact_u32(x, "x"); _exact_count(r, "r", 31)
     return ((x << r) | (x >> (32 - r))) & M32
 
 
 def _swap32(x):
+    _exact_u64(x, "x")
     return _bswap32(x)
 
 
 def _mul128_fold64(a, b):
+    _exact_u64(a, "a"); _exact_u64(b, "b")
     p = a * b
     return (p & M64) ^ (p >> 64)
 
 
 def _xxh3_avalanche(h):
+    _exact_u64(h, "h")
     h &= M64
     h ^= h >> 37
     h = (h * PRIME64_3) & M64
@@ -185,6 +266,7 @@ def _xxh3_avalanche(h):
 
 
 def _rrmxmx(h):
+    _exact_u64(h, "h")
     h &= M64
     h ^= h >> 33
     h = (h * PRIME_MX1) & M64
@@ -195,6 +277,7 @@ def _rrmxmx(h):
 
 
 def _xorshift(h, r):
+    _exact_u64(h, "h"); _exact_count(r, "r", 63)
     return (h ^ (h >> r)) & M64
 
 
@@ -206,6 +289,7 @@ def _xorshift(h, r):
 # from the published xxh3.h formulas.
 
 def _mix16b(data, data_off, secret, sec_off, seed):
+    _exact_bytes(data, "data"); _exact_count(data_off, "data_off", len(data)); _exact_bytes(secret, "secret"); _exact_count(sec_off, "sec_off", len(secret)); _exact_u64(seed, "seed")
     lo = _u64(data, data_off) ^ ((_u64(secret, sec_off) + seed) & M64)
     hi = _u64(data, data_off + 8) ^ ((_u64(secret, sec_off + 8) - seed) & M64)
     return _mul128_fold64(lo, hi)
@@ -213,6 +297,7 @@ def _mix16b(data, data_off, secret, sec_off, seed):
 
 def _xxh3_128(data, seed, secret=KSECRET):
     """ROCKSDB_XXH3_128bits / _withSeed for len <= 128 (seed 0 / seed)."""
+    _exact_bytes(data, "data"); _exact_u64(seed, "seed"); _exact_bytes(secret, "secret")
     n = len(data)
     seed &= M64
     if n > 128:
@@ -294,21 +379,25 @@ def _xxh3_128(data, seed, secret=KSECRET):
 
 def xxh3_128bits(data):
     """ROCKSDB_XXH3_128bits(data, len), len <= 128. Returns (low64, high64)."""
+    _exact_bytes(data, "data")
     return _xxh3_128(data, 0)
 
 
 def xxh3_128bits_with_seed(data, seed):
     """ROCKSDB_XXH3_128bits_withSeed(data, len, seed), len <= 128."""
+    _exact_bytes(data, "data"); _exact_u64(seed, "seed")
     return _xxh3_128(data, seed)
 
 
 def _ref_mix16b(data, off, secret, sec_off, seed):
+    _exact_bytes(data, "data"); _exact_count(off, "off", len(data)); _exact_bytes(secret, "secret"); _exact_count(sec_off, "sec_off", len(secret)); _exact_u64(seed, "seed")
     lo = _u64(data, off) ^ ((_u64(secret, sec_off) + seed) & M64)
     hi = _u64(data, off + 8) ^ ((_u64(secret, sec_off + 8) - seed) & M64)
     return _mul128_fold64(lo, hi)
 
 
 def _ref_len_17to128_128b(data, secret, seed):
+    _exact_bytes(data, "data"); _exact_bytes(secret, "secret"); _exact_u64(seed, "seed")
     n = len(data)
     acc = (n * PRIME64_1) & M64
     acc2 = 0
@@ -334,6 +423,7 @@ def _ref_len_17to128_128b(data, secret, seed):
 
 def _ref_len_0to128(data, secret, seed):
     """Independent reference for the 128-bit one-shots, from xxh3.h."""
+    _exact_bytes(data, "data"); _exact_bytes(secret, "secret"); _exact_u64(seed, "seed")
     n = len(data)
     seed &= M64
     if n == 0:
@@ -380,10 +470,12 @@ def _ref_len_0to128(data, secret, seed):
 
 
 def ref_128bits(data):
+    _exact_bytes(data, "data")
     return _ref_len_0to128(data, KSECRET, 0)
 
 
 def ref_128bits_with_seed(data, seed):
+    _exact_bytes(data, "data"); _exact_u64(seed, "seed")
     return _ref_len_0to128(data, KSECRET, seed)
 
 # --- DecodeSessionId: transliteration of 0x61af500..0x61affaf. ---
@@ -400,6 +492,7 @@ def ref_128bits_with_seed(data, seed):
 
 def _digit_value(byte):
     """Base-36 digit value, or None for a non-digit byte."""
+    if type(byte) is not int or not 0 <= byte <= 255: raise ValueError("byte must be an exact byte")
     if 0x30 <= byte <= 0x39:  # '0'..'9'
         return byte - 0x30
     if 0x41 <= byte <= 0x5A:  # 'A'..'Z'
@@ -416,6 +509,7 @@ def decode_session_id(data):
     the two words are None and the message is the .rodata text the
     binary builds; the Status code is always 3 (kNotSupported).
     """
+    _exact_bytes(data, "data"); _exact_error_tables()
     n = len(data)
     if n == 0:
         return False, None, None, DECODE_ERRORS["empty"]
@@ -451,6 +545,7 @@ def decode_session_id_model(data):
     int(s, 36) conversion cannot accept anything the binary would
     reject (Python's int() would also take signs and whitespace).
     """
+    _exact_bytes(data, "data"); _exact_error_tables()
     n = len(data)
     if n == 0:
         return False, None, None, DECODE_ERRORS["empty"]
@@ -482,6 +577,7 @@ def hash2x64(data, seed=None):
     Unseeded runs with seed 0. Lengths above 128 are out of scope
     (the one-shot delegates to the len_129to240 / hashLong helpers).
     """
+    _exact_bytes(data, "data"); seed = None if seed is None else _exact_u64(seed, "seed")
     if seed is None:
         low, high = xxh3_128bits(data)
     else:
@@ -491,6 +587,7 @@ def hash2x64(data, seed=None):
 
 def hash2x64_model(data, seed=None):
     """Independent model of the Hash2x64 wrappers."""
+    _exact_bytes(data, "data"); seed = None if seed is None else _exact_u64(seed, "seed")
     if seed is None:
         low, high = ref_128bits(data)
     else:
@@ -531,6 +628,7 @@ def get_sst_internal_unique_id(db_id, db_session_id, file_number,
     third word in that case. out0/out1 are None on error: the binary
     returns before writing anything to the out buffer.
     """
+    _exact_bytes(db_id, "db_id"); _exact_bytes(db_session_id, "db_session_id"); _exact_u64(file_number, "file_number"); _exact_bool(write_third_word, "write_third_word"); _exact_bool(lenient, "lenient"); _exact_error_tables()
     file_number &= M64
     if not lenient:
         if len(db_id) == 0:
@@ -553,12 +651,12 @@ def get_sst_internal_unique_id(db_id, db_session_id, file_number,
     else:
         ok, s1, s2, msg = decode_session_id(db_session_id)
         if not ok:
-            high, low = hash2x64(db_session_id)
+            high, low = _exact_pair(hash2x64(db_session_id), "hash")
             s1, s2 = high, low
             if s2 == 0:
                 s2 = (s1 | 1) & M64
     out0 = s2
-    high, low = hash2x64(db_id, seed=s1)
+    high, low = _exact_pair(hash2x64(db_id, seed=s1), "hash")
     out1 = (file_number ^ high) & M64
     out2 = low if write_third_word else None
     return {"status_code": STATUS_OK, "status_message": "",
@@ -573,6 +671,7 @@ def get_sst_internal_unique_id_model(db_id, db_session_id, file_number,
     Same branch structure, written against the model helpers so a
     misread of one register flow shows up as a mismatch.
     """
+    _exact_bytes(db_id, "db_id"); _exact_bytes(db_session_id, "db_session_id"); _exact_u64(file_number, "file_number"); _exact_bool(write_third_word, "write_third_word"); _exact_bool(lenient, "lenient"); _exact_error_tables()
     file_number &= M64
     if not lenient:
         if len(db_id) == 0:
@@ -595,12 +694,12 @@ def get_sst_internal_unique_id_model(db_id, db_session_id, file_number,
     else:
         ok, s1, s2, msg = decode_session_id_model(db_session_id)
         if not ok:
-            high, low = hash2x64_model(db_session_id)
+            high, low = _exact_pair(hash2x64_model(db_session_id), "hash")
             s1, s2 = high, low
             if s2 == 0:
                 s2 = (s1 | 1) & M64
     out0 = s2
-    high, low = hash2x64_model(db_id, seed=s1)
+    high, low = _exact_pair(hash2x64_model(db_id, seed=s1), "hash")
     out1 = (file_number ^ high) & M64
     out2 = low if write_third_word else None
     return {"status_code": STATUS_OK, "status_message": "",
@@ -610,6 +709,7 @@ def get_sst_internal_unique_id_model(db_id, db_session_id, file_number,
 # --- Binary grounding. ---
 
 def _read_binary(binary_path):
+    _exact_path(binary_path, "binary_path")
     blob = Path(binary_path).read_bytes()
     if hashlib.sha256(blob).hexdigest() != ARTIFACT_SHA256:
         raise ValueError("binary digest mismatch: %s" % binary_path)
@@ -618,6 +718,7 @@ def _read_binary(binary_path):
 
 def verify_binary(binary_path):
     """Hash the bound bodies and byte-compare the default secret."""
+    _exact_path(binary_path, "binary_path"); _exact_functions()
     blob = _read_binary(binary_path)
     for name, start, end, target in FUNCTIONS:
         body = blob[start - 0x1000:end - 0x1000]
@@ -647,10 +748,16 @@ def _rng():
 
 
 def _rand_base36(rng, length):
+    if type(rng) is not random.Random:
+        raise ValueError("rng must be an exact Random"); _exact_count(length, "length", 1000000)
+    _exact_bytes(BASE36, "BASE36")
     return bytes(rng.choice(BASE36) for _ in range(length))
 
 
 def _rand_bytes(rng, length):
+    if type(rng) is not random.Random:
+        raise ValueError("rng must be an exact Random")
+    _exact_count(length, "length", 1000000)
     return bytes(rng.randrange(256) for _ in range(length))
 
 
@@ -800,6 +907,7 @@ def generate_cases():
 
 def verify(binary_path):
     """Ground the binary, then re-run all cases against the models."""
+    _exact_path(binary_path, "binary_path")
     verify_binary(binary_path)
     cases = generate_cases()
     mismatches = 0
