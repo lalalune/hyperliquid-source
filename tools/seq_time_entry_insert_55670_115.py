@@ -76,10 +76,31 @@ def resolve_producer(nodes):
     return index, slot
 
 
+def _exact_holder(holder):
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
+    return holder
+
+
+def _exact_events(events):
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
+    return events
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s must be callable" % name)
+    return value
+
+
 def resolve_value(holder, resolver, events):
     """Return r13 per the resolver phase of the routine."""
+    _exact_holder(holder)
+    _exact_events(events)
     slot = _qword(holder.inner_slot)
     if slot != RESOLVER_SLOT:
+        _callable(resolver, "resolver")
         events.append(("resolver_call", slot))
         return _qword(resolver(holder))
     return _qword(holder.fallback_value)
@@ -96,9 +117,16 @@ def insert(holder, producer, resolver, consumer, events):
     observation. The native routine discards it. The target argument
     is the abstract H+0x18c8 value, passed through as "H+0x18c8".
     """
+    _exact_holder(holder)
+    _exact_events(events)
+    _callable(producer, "producer")
+    _callable(consumer, "consumer")
     index, _, node = _select(_chain(holder.chain_head))
     events.append(("producer", index))
-    heap, length = producer(node)
+    produced = producer(node)
+    if type(produced) is not tuple or len(produced) != 2:
+        raise ValueError("producer result must be an exact pair")
+    heap, length = produced
     # Validate the shared length qword before the free/resolver
     # steps, so a refused spelling leaves both unrun.
     length = _qword(length)
@@ -122,6 +150,8 @@ def insert(holder, producer, resolver, consumer, events):
         raise ValueError("consumer result must be an exact integer")
     result &= 0xFF
     if result == 0:
+        if type(holder.component) is not str:
+            raise ValueError("component must be an exact string")
         events.append(("log", LOG_FILE, LOG_FORMAT,
                        holder.component, r13, length))
     return result
@@ -129,5 +159,7 @@ def insert(holder, producer, resolver, consumer, events):
 
 def wrapper(box, producer, resolver, consumer, events):
     """The entry wrapper 0x5d55820: dereference twice, then run."""
+    if type(box) is not list or type(box[0]) is not list:
+        raise ValueError("box must be an exact nested list")
     holder = box[0][0]
     return insert(holder, producer, resolver, consumer, events)
