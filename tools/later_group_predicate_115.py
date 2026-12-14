@@ -80,7 +80,17 @@ class LaterGroupPredicate:
         while self.count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
-                if self.selector(nxt):
+                # The selector dispatch returns 0 or 1 in eax; the
+                # loop tests that value, not its truthiness. A
+                # result spelling "yes", 2, True or (0,) is not a
+                # dispatch result the binary can produce, and
+                # accepting it as "decides against" skips an
+                # element no later group actually decided against.
+                verdict = self.selector(nxt)
+                if type(verdict) is not int or verdict not in (0, 1):
+                    raise ValueError(
+                        "selector result is not 0 or 1: %r" % (verdict,))
+                if verdict:
                     return 1
             nxt = _s32(nxt + 1)
         return 0

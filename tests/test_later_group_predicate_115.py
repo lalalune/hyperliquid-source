@@ -193,6 +193,24 @@ def test_unread_fields_stay_unread():
     assert pred(3, entries, 1, True).run() == 0
 
 
+def test_selector_result_must_be_exact_zero_or_one():
+    # The dispatch returns 0 or 1; truthy spellings are not
+    # dispatch results and must not skip the element.
+    entries = [(0x1000, 0x1018), (0x2000, 0x2010), (0x3000, 0x3010)]
+    for bad in ("yes", 2, True, None, (0,), 1.0):
+        try:
+            pred(3, entries, 1, 0, lambda g, bad=bad: bad).run()
+            raise AssertionError("selector %r accepted" % (bad,))
+        except ValueError:
+            pass
+    # Exact results still decide, and the selector stays
+    # unconsulted where no later group is nonempty.
+    assert pred(3, entries, 1, 0, lambda g: 1).run() == 1
+    assert pred(3, entries, 1, 0, lambda g: 0).run() == 0
+    empty_later = [(0x1000, 0x1018), (0x2000, 0x2010), (0x3000, 0x3000)]
+    assert pred(3, empty_later, 1, 0, lambda g: "yes").run() == 0
+
+
 def test_packet_records_match_model_windows():
     here = os.path.dirname(os.path.abspath(__file__))
     rec = json.load(open(os.path.join(
