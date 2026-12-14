@@ -90,10 +90,17 @@ def _avalanche(x):
 
 def hash_delegate(data, seed):
     """Hash `data` (129..240 bytes) with the delegate at 0x61c3230."""
-    if not isinstance(data, (bytes, bytearray, memoryview)):
+    if type(data) is memoryview:
+        if data.itemsize != 1:
+            raise TypeError("data must be bytes-like")
+        data = data.tobytes()
+    if type(data) not in (bytes, bytearray):
         raise TypeError("data must be bytes-like")
     data = bytes(data)
     length = len(data)
+    if not 129 <= length <= 240:
+        raise ValueError("data length outside the 129..240 contract: %d"
+                         % length)
     seed = _exact(seed, "seed") & MASK
     acc = (length * PRIME64_1) & MASK
     for i in range(8):
