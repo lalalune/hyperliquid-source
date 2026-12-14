@@ -74,7 +74,8 @@ def string_vector(elements, buffer_size):
         raise ValueError("elements must be an exact list")
     ops = []
     for el in elements:
-        if type(el) is not dict or set(el) != {"inline", "capacity"}:
+        if type(el) is not dict or set(el) != {"inline", "capacity"} \
+                or any(type(key) is not str for key in el):
             raise ValueError("string element must carry exactly "
                              "'inline' and 'capacity'")
         if type(el["inline"]) is not bool:
@@ -116,14 +117,16 @@ def destroy_record(rec):
     phase 13.
     """
     if type(rec) is not dict or set(rec) != {
-            "inlined", "strings", "helpers", "shared", "plain", "last"}:
+            "inlined", "strings", "helpers", "shared", "plain", "last"} \
+            or any(type(key) is not str for key in rec):
         raise ValueError("record must carry exactly its six members")
     for member, fields in (
             ("inlined", {"0x2f8", "0x2e8", "0x298"}),
             ("helpers", {"0x2c0", "0x210", "0x1f8", "0x1d8", "0x130"}),
             ("plain", {"0xb0", "0x70"})):
         if type(rec[member]) is not dict or \
-                not set(rec[member]) <= fields:
+                not set(rec[member]) <= fields or \
+                any(type(key) is not str for key in rec[member]):
             raise ValueError("%s carries an unknown field" % member)
     for member in ("strings", "shared"):
         if type(rec[member]) is not tuple or len(rec[member]) != 2:
