@@ -261,5 +261,27 @@ class CasesTest(unittest.TestCase):
             self.assertEqual(m.run_case(inputs), expected)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return 0
+
+        with self.assertRaises(ValueError):
+            m.check_cf_paths_supported(
+                {"db_paths_count": 9},
+                LyingDict(compaction_style=2, cf_paths_count=9))
+        with self.assertRaises(ValueError):
+            m.check_cf_paths_supported(
+                m.default_db_options(),
+                {"compaction_style": True, "cf_paths_count": 9})
+        db, cf = m.default_db_options(), m.default_cf_options()
+        cf["compaction_style"] = 2
+        cf["cf_paths_count"] = 1
+        db["db_paths_count"] = "junk"
+        self.assertTrue(m.check_cf_paths_supported(db, cf).is_ok())
+
+
 if __name__ == "__main__":
     unittest.main()
