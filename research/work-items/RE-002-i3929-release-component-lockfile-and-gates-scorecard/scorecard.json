@@ -1,0 +1,764 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "component_gates": {
+    "components_count": 23,
+    "total_gates": 92,
+    "passed_gates": 69,
+    "by_gate": {
+      "mapped": 23,
+      "built": 23,
+      "behavior": 23,
+      "identity": 0
+    },
+    "missing_in_progress": [],
+    "extra_in_progress": [],
+    "missing_evidence_files": [],
+    "null_total_function_windows_count": 23,
+    "invalid_identity_gates_without_denominator": [],
+    "per_component": {
+      "foundation": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 9,
+        "total_function_windows": null
+      },
+      "serialization": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 11,
+        "total_function_windows": null
+      },
+      "storage": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 10,
+        "total_function_windows": null
+      },
+      "transport": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 6,
+        "total_function_windows": null
+      },
+      "consensus": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 5,
+        "total_function_windows": null
+      },
+      "node-runtime": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 8,
+        "total_function_windows": null
+      },
+      "abci": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 8,
+        "total_function_windows": null
+      },
+      "action-wire": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "action-dispatch": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 3,
+        "total_function_windows": null
+      },
+      "exchange": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "orderbook": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "risk": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 6,
+        "total_function_windows": null
+      },
+      "assets": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 5,
+        "total_function_windows": null
+      },
+      "fees": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 15,
+        "total_function_windows": null
+      },
+      "vaults": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "bridge": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "evm": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "staking": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 8,
+        "total_function_windows": null
+      },
+      "dex-registry": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "l1-shared": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "info-api": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 5,
+        "total_function_windows": null
+      },
+      "evm-rpc": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 4,
+        "total_function_windows": null
+      },
+      "constants": {
+        "gates": {
+          "mapped": true,
+          "built": true,
+          "behavior": true,
+          "identity": false
+        },
+        "passed_gates": 3,
+        "evidence_count": 10,
+        "total_function_windows": null
+      }
+    }
+  },
+  "core_workspace_locks": {
+    "total_crates": 27,
+    "with_lockfile": 27,
+    "zero_external_sources": 24,
+    "with_external_sources": [
+      {
+        "crate": "src/net-utils",
+        "has_lock": true,
+        "packages": 125,
+        "external_sources": 46,
+        "external_package_names": [
+          "anyhow",
+          "bitflags",
+          "bytes",
+          "cfg-if",
+          "crossbeam-deque",
+          "crossbeam-epoch",
+          "crossbeam-utils",
+          "futures-core",
+          "futures-task",
+          "futures-util",
+          "getrandom",
+          "itoa",
+          "libc",
+          "lock_api",
+          "memchr",
+          "mio",
+          "parking_lot",
+          "parking_lot_core",
+          "pin-project-lite",
+          "pin-utils",
+          "ppv-lite86",
+          "proc-macro2",
+          "quote",
+          "rand",
+          "rand_chacha",
+          "rand_core",
+          "rayon-core",
+          "redox_syscall",
+          "scopeguard",
+          "serde",
+          "serde_core",
+          "serde_derive",
+          "serde_json",
+          "smallvec",
+          "socket2",
+          "syn",
+          "tokio",
+          "tokio-macros",
+          "unicode-ident",
+          "wasi",
+          "windows-link",
+          "windows-sys",
+          "zerocopy",
+          "zerocopy-derive",
+          "zmij"
+        ]
+      },
+      {
+        "crate": "src/action-dispatch",
+        "has_lock": true,
+        "packages": 115,
+        "external_sources": 19,
+        "external_package_names": [
+          "arrayvec",
+          "autocfg",
+          "cc",
+          "find-msvc-tools",
+          "itoa",
+          "memchr",
+          "num-traits",
+          "proc-macro2",
+          "quote",
+          "rust_decimal",
+          "secp256k1-sys",
+          "serde",
+          "serde_core",
+          "serde_derive",
+          "serde_json",
+          "shlex",
+          "syn",
+          "unicode-ident",
+          "zmij"
+        ]
+      },
+      {
+        "crate": "src/exchange",
+        "has_lock": true,
+        "packages": 201,
+        "external_sources": 19,
+        "external_package_names": [
+          "arrayvec",
+          "autocfg",
+          "cc",
+          "find-msvc-tools",
+          "itoa",
+          "memchr",
+          "num-traits",
+          "proc-macro2",
+          "quote",
+          "rust_decimal",
+          "secp256k1-sys",
+          "serde",
+          "serde_core",
+          "serde_derive",
+          "serde_json",
+          "shlex",
+          "syn",
+          "unicode-ident",
+          "zmij"
+        ]
+      }
+    ],
+    "crates": [
+      {
+        "crate": "src/hl-node",
+        "has_lock": true,
+        "packages": 274,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-base",
+        "has_lock": true,
+        "packages": 44,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/global-constants",
+        "has_lock": true,
+        "packages": 3,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/bincode-fork",
+        "has_lock": true,
+        "packages": 10,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-db",
+        "has_lock": true,
+        "packages": 15,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/net-utils",
+        "has_lock": true,
+        "packages": 125,
+        "external_sources": 46,
+        "external_package_names": [
+          "anyhow",
+          "bitflags",
+          "bytes",
+          "cfg-if",
+          "crossbeam-deque",
+          "crossbeam-epoch",
+          "crossbeam-utils",
+          "futures-core",
+          "futures-task",
+          "futures-util",
+          "getrandom",
+          "itoa",
+          "libc",
+          "lock_api",
+          "memchr",
+          "mio",
+          "parking_lot",
+          "parking_lot_core",
+          "pin-project-lite",
+          "pin-utils",
+          "ppv-lite86",
+          "proc-macro2",
+          "quote",
+          "rand",
+          "rand_chacha",
+          "rand_core",
+          "rayon-core",
+          "redox_syscall",
+          "scopeguard",
+          "serde",
+          "serde_core",
+          "serde_derive",
+          "serde_json",
+          "smallvec",
+          "socket2",
+          "syn",
+          "tokio",
+          "tokio-macros",
+          "unicode-ident",
+          "wasi",
+          "windows-link",
+          "windows-sys",
+          "zerocopy",
+          "zerocopy-derive",
+          "zmij"
+        ]
+      },
+      {
+        "crate": "src/node-runtime",
+        "has_lock": true,
+        "packages": 132,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-consensus",
+        "has_lock": true,
+        "packages": 17,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-staking",
+        "has_lock": true,
+        "packages": 11,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-abci",
+        "has_lock": true,
+        "packages": 29,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-abci-checkpoint-replay-fixture",
+        "has_lock": true,
+        "packages": 8,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-assets",
+        "has_lock": true,
+        "packages": 15,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-fees",
+        "has_lock": true,
+        "packages": 24,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-orderbook",
+        "has_lock": true,
+        "packages": 44,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/action-wire",
+        "has_lock": true,
+        "packages": 17,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/action-dispatch",
+        "has_lock": true,
+        "packages": 115,
+        "external_sources": 19,
+        "external_package_names": [
+          "arrayvec",
+          "autocfg",
+          "cc",
+          "find-msvc-tools",
+          "itoa",
+          "memchr",
+          "num-traits",
+          "proc-macro2",
+          "quote",
+          "rust_decimal",
+          "secp256k1-sys",
+          "serde",
+          "serde_core",
+          "serde_derive",
+          "serde_json",
+          "shlex",
+          "syn",
+          "unicode-ident",
+          "zmij"
+        ]
+      },
+      {
+        "crate": "src/clearinghouse",
+        "has_lock": true,
+        "packages": 22,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/exchange",
+        "has_lock": true,
+        "packages": 201,
+        "external_sources": 19,
+        "external_package_names": [
+          "arrayvec",
+          "autocfg",
+          "cc",
+          "find-msvc-tools",
+          "itoa",
+          "memchr",
+          "num-traits",
+          "proc-macro2",
+          "quote",
+          "rust_decimal",
+          "secp256k1-sys",
+          "serde",
+          "serde_core",
+          "serde_derive",
+          "serde_json",
+          "shlex",
+          "syn",
+          "unicode-ident",
+          "zmij"
+        ]
+      },
+      {
+        "crate": "src/vaults",
+        "has_lock": true,
+        "packages": 7,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/dex-registry",
+        "has_lock": true,
+        "packages": 4,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/l1-shared",
+        "has_lock": true,
+        "packages": 3,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/bridge",
+        "has_lock": true,
+        "packages": 12,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/evm",
+        "has_lock": true,
+        "packages": 9,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/evm-rpc",
+        "has_lock": true,
+        "packages": 16,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/info-api",
+        "has_lock": true,
+        "packages": 8,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-cli-validators",
+        "has_lock": true,
+        "packages": 2,
+        "external_sources": 0,
+        "external_package_names": []
+      },
+      {
+        "crate": "src/node115-startup-output",
+        "has_lock": true,
+        "packages": 1,
+        "external_sources": 0,
+        "external_package_names": []
+      }
+    ]
+  },
+  "all_top_level_src_locks": {
+    "top_level_cargo_crates": 277,
+    "with_lockfile": 276,
+    "zero_external_sources": 273,
+    "without_lockfile_count": 1,
+    "with_external_sources_count": 3,
+    "with_external_sources": [
+      [
+        "action-dispatch",
+        19,
+        115
+      ],
+      [
+        "exchange",
+        19,
+        201
+      ],
+      [
+        "net-utils",
+        46,
+        125
+      ]
+    ]
+  },
+  "release_requirements_count": 11,
+  "release_requirements": [
+    {
+      "id": "RR-01",
+      "name": "First-party implementation",
+      "status": "open",
+      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 309/309 src/ dirs owned in research/components.json."
+    },
+    {
+      "id": "RR-02",
+      "name": "Private forks and unassigned code",
+      "status": "open",
+      "summary": "All 8 private z_forks crates in target .rodata enumerated (RE-002-i3929-release-got-rodata-data-audit); bincode-fork reconstructed, remaining 7 forks (hyper-fork, hyper-tls-fork, revm-precompile, reth-*) unclosed."
+    },
+    {
+      "id": "RR-03",
+      "name": "Public dependencies and system libraries",
+      "status": "open",
+      "summary": "src/hl-node/Cargo.lock has 0 external sources (27 vendored crates licensed); 24/27 core component lockfiles offline, 3/27 (net-utils, action-dispatch, exchange) still carry external crates.io lock entries; 4/7 DT_NEEDED libs (libstdc++, libssl, libcrypto, libm) and 104/131 target z_vendor crates remain outside hl-node."
+    },
+    {
+      "id": "RR-04",
+      "name": "Data and executable integration",
+      "status": "open",
+      "summary": "Complete target #115 ELF ground truth captured: 135,313 FDEs across 3 CIEs (C++ __gxx_personality_v0 4,677/4,677 = 100% matched; Rust rust_eh_personality 42.48 MB remaining), 100% .got (7,584/7,584) and .got.plt (281/281) slot closure, 28,236/28,236 .data.rel.ro->.text FDE starts; rebuilt hl-node .text is 0.75% of target."
+    },
+    {
+      "id": "RR-05",
+      "name": "Source and license closure",
+      "status": "partial",
+      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): 27/27 vendored crates carry permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 60/310 first-party Cargo.toml manifests still omit explicit package.license = \"MIT\"."
+    },
+    {
+      "id": "RR-06",
+      "name": "Integrated executable",
+      "status": "partial",
+      "summary": "src/hl-node builds offline with exact Rust 1.95.0 (59807616e) + LLD 22.1.2 stamps and 6/6 loader security policies; 52/52 tests pass across 16 binaries (1 load-sensitive loopback timeout flake observed under parallel load); lacks live async/TLS/RocksDB parity."
+    },
+    {
+      "id": "RR-07",
+      "name": "Docker delivery",
+      "status": "partial",
+      "summary": "src/hl-node/Dockerfile pins both linux/amd64 images by @sha256: digest, runs offline build, unprivileged UID/GID 10000, persistent volume, and HEALTHCHECK; awaits full executable parity."
+    },
+    {
+      "id": "RR-08",
+      "name": "Network compatibility",
+      "status": "open",
+      "summary": "Loopback TCP gossip/ABCI sync verified; live Mainnet/Testnet P2P networking disabled & unauthorized."
+    },
+    {
+      "id": "RR-09",
+      "name": "Synchronization and validation",
+      "status": "partial",
+      "summary": "Offline checkpoint replay and BLAKE3 ABCI state-root verification pass; live chain sync open."
+    },
+    {
+      "id": "RR-10",
+      "name": "APIs and operations",
+      "status": "partial",
+      "summary": "Localhost HTTP /health, /info (55 variants), and /evm (29 methods) verified across restarts; load/production ops open."
+    },
+    {
+      "id": "RR-11",
+      "name": "Supervisor delivery (conditional)",
+      "status": "conditional",
+      "summary": "Direct container startup documented; hl-visor reconstruction not currently required for #115."
+    }
+  ]
+}
