@@ -241,5 +241,39 @@ class TestHinted(unittest.TestCase):
             get_insert_hint_unique_pos(tree, tree.header, 99)
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_inexact_tree_and_nodes_refused(self):
+        class LyingNode(Node):
+            @property
+            def key(self):
+                return 99
+
+            @key.setter
+            def key(self, value):
+                pass
+
+        tree = Tree()
+        tree.root = LyingNode(10)
+        tree.count = 1
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(tree, 99)
+        with self.assertRaises(ValueError):
+            get_insert_hint_unique_pos(tree, tree.root, 99)
+
+        class LyingTree(Tree):
+            @property
+            def root(self):
+                return None
+
+            @root.setter
+            def root(self, value):
+                pass
+
+        with self.assertRaises(ValueError):
+            get_insert_unique_pos(LyingTree(), 10)
+        tree = build(SPEC)
+        self.assertEqual(get_insert_unique_pos(tree, 20)[1], None)
+
+
 if __name__ == "__main__":
     unittest.main()
