@@ -250,3 +250,23 @@ def test_entries_and_fallbacks_are_exact_shapes():
     assert calls == []
     with pytest.raises(ValueError):
         last_slot_scan(2, {1: (0, 0)}, None, _never_count)
+
+
+def test_sparse_table_keys_are_exact_indices():
+    import pytest
+
+    # Dict lookup aliases 1.0/True keys onto table index 1, so a
+    # float/bool key spelling would win the scan as index 1; a str
+    # key crashes with KeyError. Keys must be exact ints, refused
+    # before any entry value is read.
+    for entries in ({1.0: (0, 16)}, {True: (0, 16)}, {"1": (0, 16)}):
+        with pytest.raises(ValueError):
+            last_slot_scan(2, entries, _never, _never_count)
+    # Exact-int sparse tables still scan, unread values stay
+    # unread, and the count<=1 early return still skips the table.
+    result, _events = last_slot_scan(2, {1: (0, 16), 9: b"junk"},
+                                     _never, _never_count)
+    assert result == 2
+    result, _events = last_slot_scan(1, {1.0: (0, 16)},
+                                     _never, _never_count)
+    assert result == 1

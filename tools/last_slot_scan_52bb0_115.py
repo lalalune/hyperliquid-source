@@ -45,6 +45,18 @@ def _exact_entries(entries):
     # the plain table.
     if type(entries) not in (list, tuple, dict):
         raise ValueError("entries is not an exact list/tuple/dict: %r" % (entries,))
+    if type(entries) is dict:
+        # A sparse table is indexed by table index, an exact int:
+        # dict lookup aliases 1.0/True keys onto index 1 (hash and
+        # equality agree), so a float/bool key spelling would win
+        # the scan as if it were index 1, and a str key crashes
+        # with KeyError instead of a clean refusal. Keys only are
+        # read here; entry values stay unread until scanned.
+        for key in entries:
+            if type(key) is not int:
+                raise ValueError(
+                    "sparse table key is not an exact integer index: %r"
+                    % (key,))
     return entries
 
 
