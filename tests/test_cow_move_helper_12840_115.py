@@ -361,6 +361,29 @@ def main():
                     MEM_SIZE - 0x10, alloc)
     check(alloc.next == HEAP, "empty range at end copies nothing")
 
+    class LyingMem(bytearray):
+        def __getitem__(self, item):
+            return bytes(8)
+
+    mem = LyingMem(MEM_SIZE)
+    alloc = BumpAlloc(HEAP)
+    try:
+        cow_move_helper(mem, THIS, REFS, OLD, alloc)
+        check(False, "inexact mem refused")
+    except ValueError:
+        check(True, "inexact mem refused")
+    mem = bytearray(MEM_SIZE)
+    wr64(mem, OLD, OLD)
+    wr64(mem, OLD + 0x18, 0x3000)
+    wr64(mem, 0x3000, OLD + 0x18)
+    wr64(mem, 0x3010, PAYLOAD_ARENA)
+    wr64(mem, PAYLOAD_ARENA, 0)
+    try:
+        cow_move_helper(mem, THIS, REFS, OLD, object())
+        check(False, "non-callable alloc refused")
+    except ValueError:
+        check(True, "non-callable alloc refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
