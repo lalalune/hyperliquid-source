@@ -277,5 +277,31 @@ class LiveCheckTests(unittest.TestCase):
                          [1, 5, 9])
 
 
+
+class LogWriterEmitExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m.crc32c_mask(True)
+        with self.assertRaises(ValueError):
+            m.is_recyclable(True)
+        with self.assertRaises(ValueError):
+            m.build_header(True, True, 0, 0)
+        with self.assertRaises(ValueError):
+            m.Status(code=True)
+        with self.assertRaises(ValueError):
+            m.Writer(recycle='false')
+        with self.assertRaises(ValueError):
+            m.emit_physical_record(m.Writer(), 1, bytearray(b'x'), True, lambda *a: m.Status.ok())
+        self.assertFalse(m.is_recyclable(1))
+        self.assertTrue(m.is_recyclable(5))
+
+
 if __name__ == "__main__":
     unittest.main()
