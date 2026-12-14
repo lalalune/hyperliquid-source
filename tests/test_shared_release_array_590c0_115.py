@@ -10,7 +10,9 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
-from shared_release_array_590c0_115 import Control, release_array
+from shared_release_array_590c0_115 import (Control, dispose_string,
+                                           release_array,
+                                           release_control)
 
 
 def _holder(elements, buffer):
@@ -150,3 +152,46 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool field not refused")
+
+
+def test_exact_holder_element_string_shapes_refused():
+    class S(str):
+        pass
+
+    class LyingControl(Control):
+        pass
+
+    ctrl = Control(2, 2)
+    bad_holders = [
+        {"elements": [], "buffer": 0x40, "x": 1},
+        {S("elements"): [], "buffer": 0x40},
+        {"elements": (), "buffer": 0x40},
+        {"elements": [_elem(None, ("short",))]},
+        [_elem(None, ("short",)), 0x40],
+        # Malformed second element: first control untouched.
+        _holder([_elem(ctrl, ("short",)),
+                 {"control": None, "string": ("bogus", 3)}], 0x40),
+        _holder([{"control": None, "string": ("short",), "x": 1}], 0x40),
+        _holder([_elem(LyingControl(1, 1), ("short",))], 0x40),
+        _holder([_elem(None, ["heap", 3])], 0x40),
+        _holder([_elem(None, ("short", 3))], 0x40),
+        _holder([_elem(None, (S("short"),))], 0x40),
+    ]
+    for holder in bad_holders:
+        try:
+            release_array(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed holder accepted: %r" % (holder,))
+    assert ctrl.use == 2 and not ctrl.disposed
+    for fn in (lambda: release_array(_holder([], 0x40),
+                                     single_threaded=1),
+               lambda: release_control(LyingControl(1, 1)),
+               lambda: dispose_string(("bogus", 3))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
