@@ -114,6 +114,12 @@ def probe_check(words, count, rounds, hash32):
     count = _exact(count, "probe count", MASK32)
     rounds = _exact(rounds, "probe rounds", MASK32)
     hash32 = _exact(hash32, "hash", MASK32)
+    # The probe table is a native word array: only an exact list
+    # spells it. A dict keyed by index would alias the array and
+    # can supply a word past the array's end, turning the
+    # binary's out-of-bounds read into a hit.
+    if type(words) is not list:
+        raise ValueError("probe words must be an exact list")
     base = (count * hash32) >> 32
     prod = (hash32 * MASK_CONST) & MASK64
     k = 0
@@ -165,6 +171,14 @@ def move_record(dst, src):
     """
     if dst is src:
         return None
+    # A record is the fixed {header, pointer} pair: only an
+    # exact two-element list spells it. A tuple source would
+    # fault on the zeroing store after the destination was
+    # already overwritten, leaving a half-moved record.
+    if type(dst) is not list or len(dst) != 2:
+        raise ValueError("record destination must be an exact pair list")
+    if type(src) is not list or len(src) != 2:
+        raise ValueError("record source must be an exact pair list")
     # The header is 6 raw bytes and the pointer a qword (or null):
     # validate both before either record changes.
     header = _bytes_like(src[0], "record header")
@@ -221,18 +235,49 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     r9_first_byte = _exact(r9_first_byte, "r9 first byte", 0xFF)
     if probe_table is not None:
         raw_mode = _exact(raw_mode, "raw-mode byte", 0xFF)
+        if type(probe_table) is not dict:
+            raise ValueError("probe table must be an exact dict")
     out82 = 0
     out81 = 0
     member_resolved = member is not None
     if member_resolved:
-        if transform_result is not None and transform_result > out_max[0]:
-            out_max[0] = transform_result
-            if out_string is not None:
-                idx = pair_index(member90_ptr, table18_base)
-                out_string[0] = pairs[idx]
-                res.events.append("string_replaced")
-        elif transform_result is not None:
-            res.events.append("max_unchanged")
+        if transform_result is not None:
+            # The max-update compares and stores qwords: the
+            # transform result and the stack-arg-0x18 cell are
+            # read exactly, and the cell (like the string cell
+            # and pair array below) must be the exact list the
+            # binary stores through. A float/bool result would
+            # alias the qword compare; a dict cell would alias
+            # the store. Checked only here, where the binary
+            # reads them: a null member or null transform result
+            # leaves both outputs untouched.
+            transform_result = _exact(transform_result,
+                                      "transform result")
+            if type(out_max) is not list or len(out_max) != 1:
+                raise ValueError(
+                    "max output must be an exact one-element list")
+            current_max = _exact(out_max[0], "max output value")
+            if transform_result > current_max:
+                # Validate the string cell and pair array before
+                # the max store, so a refused spelling leaves
+                # both outputs untouched.
+                if out_string is not None:
+                    if type(out_string) is not list \
+                            or len(out_string) != 1:
+                        raise ValueError(
+                            "string output must be an exact "
+                            "one-element list")
+                    if type(pairs) is not list:
+                        raise ValueError(
+                            "pair array must be an exact list")
+                    idx = pair_index(member90_ptr, table18_base)
+                    pair = pairs[idx]
+                out_max[0] = transform_result
+                if out_string is not None:
+                    out_string[0] = pair
+                    res.events.append("string_replaced")
+            else:
+                res.events.append("max_unchanged")
     out81 = 1 if r9_first_byte == 6 else 0
     probe_len = probe_length(range_start, range_end, holder_adj)
     hit = None
@@ -265,6 +310,11 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     if driver_called:
         res.events.append("driver_called")
         out82, out81 = driver()
+        # The driver's out bytes are native bytes: a float/bool
+        # spelling would alias the return value and the status
+        # gate instead of spelling the byte the binary returns.
+        out82 = _exact(out82, "driver out byte -0x82", 0xFF)
+        out81 = _exact(out81, "driver out byte -0x81", 0xFF)
         if out82:
             res.events.append("driver_done")
         elif out81:
@@ -273,7 +323,10 @@ def scan(host_c18, member, range_start, range_end, holder_adj,
     res.return_value = out82
     if member_resolved:
         res.events.append("member_released")
-    if timer_start:
+    # The timer start value is a qword: read at native width, so
+    # a wide spelling wraps (2**64 is the zero start that leaves
+    # the timer standing) and float/bool spellings never alias it.
+    if _exact(timer_start, "timer start value"):
         res.events.append("timer_destroyed")
     return res
 

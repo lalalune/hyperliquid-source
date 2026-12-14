@@ -273,6 +273,81 @@ def test_native_width_exactness():
           dst == [b"oldhdr", True] and src[1] == 0x2222)
 
 
+def test_exact_cells_and_callee_bytes():
+    # The max-update qwords and output cells, the probe word
+    # array, the driver's out bytes and the timer start qword
+    # are read exactly: float/bool spellings and dict/tuple
+    # containers alias the native reads instead of spelling
+    # them, so they are refused with outputs untouched.
+    def scan_with(**kw):
+        args = dict(host_c18=True, member={"member": 1},
+                    range_start=0, range_end=16, holder_adj=0,
+                    out_max=[5], out_string=["old"],
+                    pairs=["p0", "p1", "pair"], table18_base=100,
+                    member90_ptr=116, transform_result=9,
+                    probe_table=None, raw_mode=1, r9_first_byte=0,
+                    predicate_result=False, transform_pair=None,
+                    hash_fn=lambda p, n, s: 0,
+                    driver=lambda: (7, 0), timer_start=0)
+        args.update(kw)
+        return m.scan(**args), args
+
+    for kw in (dict(transform_result=9.5),
+               dict(transform_result=True),
+               dict(out_max={0: 5}),
+               dict(out_max=[5.0]),
+               dict(out_string=("old",)),
+               dict(pairs={2: "pair"}),
+               dict(driver=lambda: (1.5, 0)),
+               dict(driver=lambda: (7, True)),
+               dict(timer_start=0.5)):
+        try:
+            scan_with(**kw)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted malformed spelling %r" % (kw,))
+    out_max, out_string = [5], ["old"]
+    try:
+        m.scan(True, {"member": 1}, 0, 16, 0, out_max, out_string,
+               ["p0", "p1", "pair"], 100, 116, 9.5, None, 1, 0,
+               False, None, lambda p, n, s: 0, lambda: (7, 0), 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float transform result accepted")
+    check("refused transform leaves outputs untouched",
+          out_max == [5] and out_string == ["old"])
+    # Dict probe words alias the word array; tuple record
+    # source half-moves the record. Both are refused cleanly.
+    try:
+        m.probe_check({0: m.MASK64}, 1, 0, 0x12345678)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict probe words accepted")
+    dst = [b"oldhdr", 0x1111]
+    src = (b"\x06\x00\x00\x00\x00\x00", 0x2222)
+    try:
+        m.move_record(dst, src)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple record source accepted")
+    check("tuple source refusal changes nothing",
+          dst == [b"oldhdr", 0x1111])
+    # Timer start reads at qword width: 2**64 wraps to the zero
+    # start, so the timer stands; honest paths are unchanged.
+    res, _ = scan_with(timer_start=1 << 64)
+    check("wide timer start wraps to zero",
+          "timer_destroyed" not in res.events
+          and res.return_value == 7)
+    res, args = scan_with()
+    check("honest scan unchanged",
+          res.return_value == 7 and args["out_max"] == [9]
+          and args["out_string"] == ["pair"])
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
