@@ -105,3 +105,13 @@ python3 -B "$p/rebuild.py" --target-dir "$CARGO_TARGET_DIR" --registry "$d/base.
 python3 -B "$p/verify.py"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Registry reconciliation
+
+The Wave 17 overlap scan rejected the existing 0x5cef5a0..0x5cef6c5
+candidate when its own placement reappeared in this report. The
+comparison helper for reports without IDs could not recognize the
+registered IDs. The scan now requires the existing placement helper's
+pinned file, ID, endpoints and compiler body digest. A changed field
+remains a conflict. The driver, scheduler and builder retain the previous
+candidate and registry ID at each independently catalogued start.

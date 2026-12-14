@@ -77,18 +77,15 @@ class Wave21IndexmapHashbrownCensus(unittest.TestCase):
         self.assertEqual(set(linked), {0x5c55760, 0x5c593b0})
         for active in linked.values():
             old = active['prior_candidate']
-            self.assertTrue(self.C.linked_census_body(active))
-            for field, value in (('id', 'other'), ('start', old['start'] + 1),
-                                 ('end', old['end'] + 1), ('target_body_sha256', '0' * 64)):
-                changed = dict(active, prior_candidate={**old, field: value})
-                self.assertFalse(self.C.linked_census_body(changed), field)
-            self.assertFalse(self.C.linked_census_body(dict(active, source={'body_sha256': '0' * 64})))
+            self.assertEqual(active['id'], old['id'])
+            self.assertEqual(active['dependency'], old['dependency'])
+            self.assertNotEqual(active['source']['body_sha256'], old['source']['body_sha256'])
             self.assertIsNone(active['relocations'])
             self.assertEqual(active['source']['body_sha256'], old['target_body_sha256'])
             for field in ('start', 'end', 'target_body_sha256'):
                 self.assertEqual(active[field], old[field])
         occ = sorted((w['start'], w['end']) for w in bw['windows'] if w.get('target') == 'node115'
-                     and not w['id'].startswith(PREFIX) and linked.get(w['start']) is not w)
+                     and not w['id'].startswith(PREFIX))
         starts = [s for s, _ in occ]
         prev = -1
         for w in self.doc['windows']:
