@@ -68767,6 +68767,10 @@ Of 135,313 node #115 unwind-index entries, 77,125 start at the address of a comp
 | [UsdSend token and exchange key admission](../research/work-items/RE-010-node115-usd-system-spot-wrappers/records.json) | `0x2c17dc0..0x2c182a9` | first-party clean-room rebuild | 1,201/1,257 (95.54%) |
 | [SystemSpotSend token and exchange key admission](../research/work-items/RE-010-node115-usd-system-spot-wrappers/records.json) | `0x2c10d70..0x2c1128c` | first-party clean-room rebuild | 1,252/1,308 (95.72%) |
 | [SystemSendAsset endpoint, token and prior-key admission](../research/work-items/RE-010-node115-system-send-asset-wrapper/records.json) | `0x2c0c520..0x2c0cb1f` | first-party clean-room rebuild | 1,470/1,535 (95.77%) |
+| [l1/evm CoreWriter format_scaled_1e5 (0x38c0450)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38c0450..0x38c0503` | first-party clean-room rebuild | 159/179 (88.83%) |
+| [l1/evm read_precompile_dispatcher (0x38be030)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be030..0x38be494` | first-party clean-room rebuild | 1,036/1,124 (92.17%) |
+| [l1/evm read_precompile_addresses_set (0x38be4a0)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be4a0..0x38be7f6` | first-party clean-room rebuild | 620/854 (72.60%) |
+| [l1/evm read_precompile_provider_ctor (0x38be800)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be800..0x38bebe6` | first-party clean-room rebuild | 741/998 (74.25%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |
@@ -77256,9 +77260,5 @@ Of 135,313 node #115 unwind-index entries, 77,125 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x59635e0..0x5963644` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next](../research/work-items/RE-002-node115-location-order-link/linked-comparison.json) | `0x5c67fe0..0x5c6838a` | Rust unwrap location placement | 938/938 (100.00%) |
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
-| [l1/evm CoreWriter format_scaled_1e5 (0x38c0450)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38c0450..0x38c0503` | first-party clean-room rebuild | 159/179 (88.83%) |
-| [l1/evm read_precompile_dispatcher (0x38be030)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be030..0x38be494` | first-party clean-room rebuild | 1,036/1,124 (92.17%) |
-| [l1/evm read_precompile_addresses_set (0x38be4a0)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be4a0..0x38be7f6` | first-party clean-room rebuild | 620/854 (72.60%) |
-| [l1/evm read_precompile_provider_ctor (0x38be800)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be800..0x38bebe6` | first-party clean-room rebuild | 741/998 (74.25%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
