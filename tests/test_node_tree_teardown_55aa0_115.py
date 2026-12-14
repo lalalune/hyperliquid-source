@@ -167,3 +167,37 @@ def test_exact_shapes_refused_before_any_emit():
     assert [e[0] for e in events] == ["release", "free", "release",
                                       "free", "free"], events
     assert events[0] == ("release", 0x5000), events
+
+
+def test_revisited_nodes_and_extra_slots_refused():
+    shared = Node(payload="s")
+    events = []
+    try:
+        destroy(Node(payload="r", down=shared, next=shared),
+                events.append)
+    except ValueError:
+        assert events == [], events
+    else:
+        raise AssertionError("shared node freed twice did not raise")
+    cyclic = Node(payload="c")
+    cyclic.next = cyclic
+    try:
+        destroy(cyclic, events.append)
+    except ValueError:
+        assert events == [], events
+    else:
+        raise AssertionError("cyclic next chain did not raise")
+    extra = Node(payload="x")
+    extra.extra = 1
+    try:
+        destroy(extra, events.append)
+    except ValueError:
+        assert events == [], events
+    else:
+        raise AssertionError("extra node slot did not raise")
+    try:
+        destroy(None, "junk")
+    except TypeError:
+        pass
+    else:
+        raise AssertionError("non-callable emit did not raise")
