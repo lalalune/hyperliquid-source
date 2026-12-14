@@ -194,6 +194,55 @@ def main():
         check("refused triple applies no store", obj, before)
     count += 1
 
+    # Obj shape is exact: a list holding the offset as an element
+    # used to pass the membership test and take the store at that
+    # index, and a float key hashes equal to the offset, so the
+    # field was read and written through the float spelling. A
+    # dict subclass is refused too; every refusal leaves the
+    # would-be store target untouched.
+    class SubDict(dict):
+        pass
+
+    listed = [0] * 217
+    listed[0] = 0xD8
+    listed[0xD8] = 100
+    try:
+        advance_past(listed, 500)
+        raise AssertionError("list obj did not raise")
+    except ValueError:
+        pass
+    check("list obj untouched", listed[0xD8], 100)
+    listed = [0] * 225
+    listed[0] = 0xE0
+    listed[0xE0] = 100
+    try:
+        max_store(listed, 101)
+        raise AssertionError("list obj did not raise")
+    except ValueError:
+        pass
+    check("list obj max untouched", listed[0xE0], 100)
+    for leaf, obj, value in (
+            (advance_past, {float(0xD8): 100}, 500),
+            (max_store, {float(0xE0): 100}, 101),
+            (advance_past, SubDict({0xD8: 100}), 500),
+            (max_store, SubDict({0xE0: 100}), 101)):
+        before = dict(obj)
+        try:
+            leaf(obj, value)
+            raise AssertionError("aliased obj shape did not raise")
+        except ValueError:
+            pass
+        check("aliased obj shape untouched", dict(obj), before)
+    obj = {float(0xD8): 10, 0xE0: 20}
+    try:
+        shared_caller_sequence(obj, 30, 15, 12)
+        raise AssertionError("float-key triple did not raise")
+    except ValueError:
+        pass
+    check("float-key triple applies no store", obj,
+          {float(0xD8): 10, 0xE0: 20})
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
