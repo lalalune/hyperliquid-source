@@ -205,6 +205,52 @@ def test_native_width_exactness():
           and hooks.events[0][0] == "report")
 
 
+def test_exact_key_slot_and_hooks():
+    class LyingKey(Key):
+        @property
+        def flag_byte(self):
+            return 1
+
+        @flag_byte.setter
+        def flag_byte(self, value):
+            pass
+
+    hooks = RecordingHooks()
+    try:
+        slot_replace("owner", LyingKey(0), "a", "b", [None], hooks)
+        raise AssertionError("inexact key accepted")
+    except ValueError:
+        pass
+    check("inexact key refused before alloc", hooks.events == [])
+
+    class LyingSlot(list):
+        def __getitem__(self, index):
+            return "substitute-old"
+
+        def __setitem__(self, index, value):
+            pass
+
+    hooks = RecordingHooks()
+    try:
+        slot_replace("owner", Key(0), "a", "b", LyingSlot([None]), hooks)
+        raise AssertionError("inexact slot accepted")
+    except ValueError:
+        pass
+    check("inexact slot refused before alloc", hooks.events == [])
+    hooks = RecordingHooks()
+    hooks.notify = 42
+    try:
+        slot_replace("owner", Key(0), "a", "b", [None], hooks)
+        raise AssertionError("non-callable notify accepted")
+    except ValueError:
+        pass
+    check("non-callable notify refused before alloc", hooks.events == [])
+    hooks = RecordingHooks()
+    check("null slot leaves key unread",
+          slot_replace("owner", LyingKey(0), "a", "b", None, hooks)
+          == "owner" and hooks.events[0][0] == "report")
+
+
 def main():
     test_constants()
     test_null_slot_reports_and_returns_owner()
@@ -214,6 +260,7 @@ def main():
     test_flag_read_as_one_byte()
     test_guards()
     test_native_width_exactness()
+    test_exact_key_slot_and_hooks()
     print("%d checks pass" % len(CHECKS))
 
 
