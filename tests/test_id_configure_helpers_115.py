@@ -237,5 +237,38 @@ class TestLayoutConstants(unittest.TestCase):
         self.assertEqual(slot9_entry_arg5(), 0)
 
 
+class TestInexactShapes(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingStr(str):
+            def __eq__(self, other):
+                return True
+            def __hash__(self):
+                return hash("id")
+            def __contains__(self, item):
+                return True
+        class LyingDict(dict):
+            def get(self, key, default=None):
+                return "evil"
+            def clear(self):
+                pass
+        calls = [
+            lambda: resolve_id_name(LyingStr("a=b"), "me", "bss", True, {}),
+            lambda: resolve_id_name("a=b", "me", "bss", "yes", {}),
+            lambda: resolve_id_name("a=b", "me", "bss", True, LyingDict()),
+            lambda: slot9_path("yes", 0, 0, True, False),
+            lambda: nullchecked_entry("yes", True),
+            lambda: map_find(LyingDict(), "x"),
+            lambda: map_find({}, LyingStr("x")),
+            lambda: map_erase(LyingDict({"x": "1"}), "x"),
+            lambda: map_clear(LyingDict({"x": "1"})),
+        ]
+        for call in calls:
+            with self.assertRaises(ValueError):
+                call()
+        entries = {"x": "1"}
+        map_clear(entries)
+        self.assertEqual(entries, {})
+
+
 if __name__ == "__main__":
     unittest.main()
