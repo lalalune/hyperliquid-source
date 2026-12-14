@@ -82,11 +82,94 @@ CAPTURED_EXECUTION_ENV = 'HYPERLIQUID_ALLOW_CAPTURED_NODE_EXECUTION'
 CAPTURED_EXECUTION_VALUE = 'I_AUTHORIZE_CAPTURED_NODE_EXECUTION'
 
 
+
+def _exact_int(value, label):
+    if type(value) is not int or not 0 <= value <= (1 << 64) - 1:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_table(value, label):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) not in (str, int):
+                raise ValueError("%s keys must be exact text or integers" % label)
+            _exact_table(item, label)
+    elif type(value) in (list, tuple):
+        for item in value:
+            _exact_table(item, label)
+    elif type(value) not in (str, int, bool, bytes, type(None)):
+        raise ValueError("%s values must be exact table values" % label)
+    return value
+
+
+def _exact_secs(secs):
+    if type(secs) is not dict:
+        raise ValueError("sections must be an exact dict")
+    for name, sec in secs.items():
+        _exact_text(name, "section name")
+        if type(sec) is not dict:
+            raise ValueError("section must be an exact dict")
+        _exact_text(sec.get("name"), "section name")
+        for field in ("type", "address", "offset", "size"):
+            _exact_int(sec.get(field), "section " + field)
+    return secs
+
+
+def _exact_tables():
+    for table, label in ((OWNERS, "owners"), (SETTLED, "settled"),
+                         (CALLERS, "callers"), (SHIMS, "shims")):
+        if type(table) is not dict or not table:
+            raise ValueError("%s must be an exact nonempty dict" % label)
+        for role, row in table.items():
+            _exact_text(role, "role")
+            if type(row) is not tuple or len(row) != 3:
+                raise ValueError("%s rows must be exact triples" % label)
+            _exact_int(row[0], "body start")
+            _exact_int(row[1], "body end")
+            if row[1] <= row[0] or type(row[2]) is not str or len(row[2]) != 64:
+                raise ValueError("body extent or digest is inexact")
+            bytes.fromhex(row[2])
+    for value, label in ((SLOT_BINDINGS, "slot bindings"),
+                         (GLOB_SLOTS, "glob slots"), (LSDAS, "lsdas"),
+                         (COVERAGE, "coverage"), (PINS, "pins"),
+                         (DIRECT_CALL_PINS, "direct call pins"),
+                         (SLOT_CALL_PINS, "slot call pins"),
+                         (DIRECT_CALL_CENSUS, "direct call census"),
+                         (HOME_SLOTS, "home slots"),
+                         (FAMILY_BODIES, "family bodies"),
+                         (V_FAILURE_BRANCHES, "failure branches"),
+                         (V_SLOT_CALLS, "variant slot calls"),
+                         (V_HASH_CALLS, "variant hash calls"),
+                         (WINDOWS, "windows"), (CLASSIFY, "classify"),
+                         (BEHAVIOR_SEEDS, "behavior seeds")):
+        _exact_table(value, label)
+    if type(PANIC_MESSAGE) is not bytes or type(GUARD_STRING) is not bytes:
+        raise ValueError("pinned strings must be exact bytes")
+    if type(BEHAVIOR_CASES) is not int or BEHAVIOR_CASES < 0:
+        raise ValueError("behavior cases must be an exact count")
+    _exact_int(BEHAVIOR_STREAM_SEED, "behavior stream seed")
+
 def captured_execution_available():
     """Whether this process has explicit opt-in on the target host ABI."""
-    return (os.environ.get(CAPTURED_EXECUTION_ENV) == CAPTURED_EXECUTION_VALUE
+    machine = platform.machine()
+    return (type(os.environ.get(CAPTURED_EXECUTION_ENV)) is str
+            and os.environ.get(CAPTURED_EXECUTION_ENV) == CAPTURED_EXECUTION_VALUE
             and sys.platform == 'linux'
-            and platform.machine().lower() in ('x86_64', 'amd64'))
+            and type(machine) is str
+            and machine.lower() in ('x86_64', 'amd64'))
 
 
 def _require_captured_execution_opt_in():
@@ -444,6 +527,7 @@ CLASSIFY = {
 
 
 def _sections(data):
+    _exact_data(data)
     secs = {}
     for section in sections(data):
         secs.setdefault(section['name'], section)
@@ -451,7 +535,10 @@ def _sections(data):
 
 
 def _reader(secs, data):
+    _exact_secs(secs); _exact_data(data)
     def read(va, count):
+        _exact_int(va, "va")
+        _exact_int(count, "count")
         for name in ('.text', '.eh_frame', '.rodata', '.gcc_except_table',
                      '.data.rel.ro', '.data'):
             section = secs.get(name)
@@ -466,6 +553,7 @@ def _reader(secs, data):
 
 
 def _relocations(secs, data):
+    _exact_secs(secs); _exact_data(data)
     rela = secs['.rela.dyn']
     out = {}
     for offset in range(rela['offset'], rela['offset'] + rela['size'], 24):
@@ -475,6 +563,7 @@ def _relocations(secs, data):
 
 
 def _dynsym_names(secs, data):
+    _exact_secs(secs); _exact_data(data)
     dynsym, dynstr = secs['.dynsym'], secs['.dynstr']
     names = []
     for index in range(dynsym['size'] // 24):
@@ -487,26 +576,37 @@ def _dynsym_names(secs, data):
 
 
 def _slot_bytes(site, slot):
+    _exact_int(site, "site"); _exact_int(slot, "slot")
     disp = slot - (site + 6)
     return b'\xff\x15' + struct.pack('<i', disp)
 
 
 def _direct_call(site, target):
+    _exact_int(site, "site"); _exact_int(target, "target")
     return b'\xe8' + struct.pack('<i', target - (site + 5))
 
 
 def _iter_pattern(blob, base_va, first):
     """Yield VAs of every occurrence of byte `first` in blob."""
-    pos = blob.find(bytes([first]))
-    while pos != -1:
-        yield base_va + pos
-        pos = blob.find(bytes([first]), pos + 1)
+    _exact_data(blob)
+    _exact_int(base_va, "base_va")
+    if type(first) is not int or not 0 <= first <= 255:
+        raise ValueError("first must be an exact byte")
+
+    def generate():
+        pos = blob.find(bytes([first]))
+        while pos != -1:
+            yield base_va + pos
+            pos = blob.find(bytes([first]), pos + 1)
+
+    return generate()
 
 
 def _branch_scan(body, start, targets):
     """Every rel8/rel32 branch in the body whose target is in targets,
     found by a raw byte scan (same method and caveat as the grow-panic
     packet: every returned site is pinned by its full encoding)."""
+    _exact_data(body); _exact_int(start, "start"); targets = set(_exact_int(t, "target") for t in targets) if type(targets) in (set, frozenset, list, tuple) else (_ for _ in ()).throw(ValueError("targets must be an exact container"))
     found = {}
     for i in range(len(body) - 1):
         va = start + i
@@ -533,6 +633,7 @@ def _branch_scan(body, start, targets):
 
 
 def _uleb(blob, pos):
+    _exact_data(blob); _exact_int(pos, "pos")
     result, shift = 0, 0
     while True:
         byte = blob[pos]
@@ -549,6 +650,9 @@ def _decode_lsda(read, lsda_va, fde_start):
     table omitted); anything else fails closed.  The pinned blob is
     the header plus the call-site table, extended to the type-table
     base when one is declared."""
+    if not callable(read):
+        raise ValueError("read must be callable"); _exact_int(lsda_va, "lsda_va")
+    _exact_int(fde_start, "fde_start")
     _off, blob = read(lsda_va, 0x400)
     pos = 0
     lp_enc = blob[pos]
@@ -599,6 +703,7 @@ def _decode_lsda(read, lsda_va, fde_start):
 
 
 def _covered(entries, site):
+    entries = list(entries) if type(entries) in (list, tuple) else (_ for _ in ()).throw(ValueError("entries must be an exact list")); _exact_int(site, "site"); [(_exact_int(e[0], "entry start"), _exact_int(e[1], "entry length"), _exact_int(e[2], "entry pad"), _exact_int(e[3], "entry action")) if type(e) is tuple and len(e) == 4 else (_ for _ in ()).throw(ValueError("entries must be exact four-tuples")) for e in entries]
     for start, length, pad, _action in entries:
         if start <= site < start + length:
             return pad if pad else None
@@ -608,6 +713,7 @@ def _covered(entries, site):
 def _rip_refs(text_bytes, text_va, targets):
     """Every RIP-relative reference (call/jump/lea/mov/cmp forms) in
     .text resolving to one of targets: {site: target}."""
+    _exact_data(text_bytes); _exact_int(text_va, "text_va"); targets = set(_exact_int(t, "target") for t in targets) if type(targets) in (set, frozenset, list, tuple) else (_ for _ in ()).throw(ValueError("targets must be an exact container"))
     found = {}
     i = text_bytes.find(b'\xff')
     while i != -1:
@@ -634,6 +740,7 @@ def _rip_refs(text_bytes, text_va, targets):
 
 
 def _direct_calls(text_bytes, text_va, targets):
+    _exact_data(text_bytes); _exact_int(text_va, "text_va"); targets = set(_exact_int(t, "target") for t in targets) if type(targets) in (set, frozenset, list, tuple) else (_ for _ in ()).throw(ValueError("targets must be an exact container"))
     found = {}
     i = text_bytes.find(b'\xe8')
     while i != -1:
@@ -654,6 +761,8 @@ def analyze(data=None):
     # The test suite pins the whole artifact separately.
     if data is None:
         data = TARGET.read_bytes()
+    _exact_data(data)
+    _exact_tables()
     secs = _sections(data)
     read = _reader(secs, data)
     text = secs['.text']
@@ -945,6 +1054,8 @@ def behavioral(data=None):
     _require_captured_execution_opt_in()
     if data is None:
         data = TARGET.read_bytes()
+    _exact_data(data)
+    _exact_tables()
     require(hashlib.sha256(data).hexdigest() == SHA,
             'The pinned node #115 artifact changed')
     secs = _sections(data)
@@ -1025,7 +1136,7 @@ def behavioral(data=None):
     return {
         'cases': BEHAVIOR_CASES,
         'stream_seed': BEHAVIOR_STREAM_SEED,
-        'seed_set': BEHAVIOR_SEEDS,
+        'seed_set': list(BEHAVIOR_SEEDS),
         'key_lengths': '0..288 from the frozen stream',
         'span': [hex(span_lo), hex(span_hi)],
         'outputs_sha256': digests,
@@ -1034,6 +1145,7 @@ def behavioral(data=None):
 
 
 def _objdump(start, end):
+    _exact_int(start, "start"); _exact_int(end, "end")
     return subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
@@ -1041,6 +1153,7 @@ def _objdump(start, end):
 
 
 def _classify(start, end, data):
+    _exact_int(start, "start"); _exact_int(end, "end"); _exact_data(data); _exact_tables()
     read = _reader(_sections(data), data)
     _off, body = read(start, end - start)
     ins = decode_export(_objdump(start, end), start, end, body)
@@ -1077,6 +1190,12 @@ def _classify(start, end, data):
 
 
 def generate(out_dir=None):
+    if out_dir is not None and type(out_dir) is not str \
+            and type(out_dir) not in (Path, type(Path())):
+        raise ValueError("out_dir must be exact text, an exact Path, or None")
+    if type(out_dir) is str and not out_dir:
+        raise ValueError("out_dir must not be empty")
+    _exact_tables()
     data = TARGET.read_bytes()
     records = analyze(data)
     behavior = behavioral(data)
