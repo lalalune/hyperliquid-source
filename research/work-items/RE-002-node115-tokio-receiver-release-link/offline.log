@@ -1,0 +1,29 @@
+RE-002 node #115 Tokio receiver release
+448f8bfaeca685086f6012d16b9da3b618521d4bc6d0649313de7381461df3f3  work/sf75/canon-a/release/queueprobe.queueprobe.5a5bf92a42020410-cgu.1.rcgu.o
+448f8bfaeca685086f6012d16b9da3b618521d4bc6d0649313de7381461df3f3  work/sf75/canon-b/release/queueprobe.queueprobe.5a5bf92a42020410-cgu.1.rcgu.o
+First offline replay
+5ca8764ba1998ae30579c3e12b266649246af94660c04c84569b751fa6dae608 release-options.bin
+84e04d9cc367a5a4ca07af68e39cd428c8cf2d77d8aac3e1a2d37d5443356957 linked-code.bin
+2d1def40cc6bcfb22a2cd32ee0c73a468c91f65597d0523ef18a7d8cd28e9ef0 linked-comparison.json
+Second offline replay
+5ca8764ba1998ae30579c3e12b266649246af94660c04c84569b751fa6dae608 release-options.bin
+84e04d9cc367a5a4ca07af68e39cd428c8cf2d77d8aac3e1a2d37d5443356957 linked-code.bin
+2d1def40cc6bcfb22a2cd32ee0c73a468c91f65597d0523ef18a7d8cd28e9ef0 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Caller 0x2c8d170 drop 0x2cd9bd0 pops 0x58191c0 0x2cce430 guard 0x2cdaa80
+Caller 0x2c8da50 drop 0x2cda5d0 pops 0x5819b20 0x2ccf070 guard 0x2cdab40
+Caller 0x2c89a60 drop 0x2cda870 pops 0x5819960 0x2ccf230 guard 0x2cda9a0
+Caller 0x2c82360 drop 0x2cd9ec0 pops 0x5819f10 0x2cce7a0 guard 0x2cdac20
+Caller 0x2ca3c80 drop 0x2cda700 pops 0x5819000 0x2cced10 guard 0x2c918c0
+Caller 0x2c85f20 drop 0x2cda0b0 pops 0x5819770 0x2ccf3d0 guard 0x2c92fb0
+upgrade 0x2cd9bd0 0x2cd9cf9 275 to 297 fields 7
+upgrade 0x2cd9ec0 0x2cda0ad 447 to 493 fields 12
+new 0x2cda0b0 0x2cda239 357 to 393 fields 9
+upgrade 0x2cda5d0 0x2cda6f9 275 to 297 fields 7
+upgrade 0x2cda700 0x2cda861 321 to 353 fields 8
+upgrade 0x2cda870 0x2cda999 278 to 297 fields 7
+new 1 unlinked 357 linked 393 different 0
+upgrade 5 unlinked 1596 linked 1737 different 0
+Shifted fields 50 changed bytes 51 alternatives 105 changed bytes 265
+Single-bit failures 2130
