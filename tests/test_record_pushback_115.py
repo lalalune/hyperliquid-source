@@ -175,6 +175,45 @@ def main():
     except ValueError:
         check(True, "list chunk refused")
 
+    class LyingList(list):
+        def __iter__(self):
+            return iter([Record("sub", 9, 9)])
+
+    vec = RecordVector()
+    vec.items = LyingList([Record("real", 1, 1)])
+    vec.capacity = 1
+    try:
+        vec.push_back("new", 2, 2)
+        check(False, "inexact items accepted")
+    except ValueError:
+        check(True, "inexact items refused")
+    check([r.key for r in list.__iter__(vec.items)] == ["real"],
+          "inexact items leave the stored record alone")
+
+    class LyingStr(str):
+        def __len__(self):
+            return 3
+
+        def encode(self, *args, **kwargs):
+            return b"xxx"
+
+    try:
+        string_storage(LyingStr("x" * 20))
+        check(False, "inexact key accepted")
+    except TypeError:
+        check(True, "inexact key refused")
+
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"Z" * 16
+
+    try:
+        key_from_chunks(LyingBytes(b"SkipListFactoryO"),
+                        b"ptions\x00\x00", 16, 22)
+        check(False, "inexact chunk accepted")
+    except ValueError:
+        check(True, "inexact chunk refused")
+
     print("all %d checks passed" % CHECKS[0])
 
 
