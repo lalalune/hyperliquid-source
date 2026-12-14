@@ -360,6 +360,44 @@ def main():
     check(raised and h.alloc_count == 0,
           "bool first endpoint refused before any allocation")
 
+    class LyingMem(dict):
+        def get(self, key, default=None):
+            return 0
+
+    mem = {}
+    store_qword(mem, 0x1000, 0x1000)
+    store_qword(mem, 0x1010, 0xAA)
+    allocs = [0]
+
+    def capped_alloc(size):
+        allocs[0] += 1
+        if allocs[0] > 10:
+            raise RuntimeError("alloc cap")
+        return 0x100000 + allocs[0] * 0x18
+
+    raised = False
+    try:
+        ListCopyInsert(mem, capped_alloc, lambda a, s: None,
+                       lambda n, p: None,
+                       lambda p, f, l: None).run(
+                           0x2000, 0x2000, 0x1000, 0x9999)
+    except Exception:
+        raised = True
+    check(raised and allocs[0] == 0,
+          "cyclic source chain refused before any allocation")
+    lying = LyingMem()
+    store_qword(lying, 0x1000, 0x9999)
+    store_qword(lying, 0x1010, 0xAA)
+    raised = False
+    try:
+        ListCopyInsert(lying, capped_alloc, lambda a, s: None,
+                       lambda n, p: None,
+                       lambda p, f, l: None).run(
+                           0x2000, 0x2000, 0x1000, 0x9999)
+    except Exception:
+        raised = True
+    check(raised, "inexact mem refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
