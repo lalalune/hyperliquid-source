@@ -58,6 +58,39 @@ class LongSignificand(unittest.TestCase):
             ExponentHandoff(coefficient, -7, False, 3),
         )
 
+    def test_entry_state_read_exactly(self):
+        coefficient = 1844674407370955161
+        bad_calls = [
+            # A str crashes in the digit compare and a list of byte
+            # values is walked as the input; neither is exact bytes.
+            lambda: finish_long_fraction("678E0", 0, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction([54, 55], 0, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction(bytearray(b"678E0"), 0, coefficient, -7, True, ENV),
+            # A negative cursor reads from the end of the input, a
+            # bool/float cursor aliases an index, and a cursor past
+            # the end names no digit.
+            lambda: finish_long_fraction(b"7]", -1, coefficient, -7, True, ENV),
+            lambda: finish_long_fraction(b"678E0", True, coefficient, -7, True, ENV),
+            lambda: finish_long_whole(b"6.57e0", 7, coefficient, True, ENV),
+            # The retained coefficient is a u64: bool, negative and
+            # past-u64 spellings must not ride into the handoff.
+            lambda: finish_long_fraction(b"678E0", 0, True, -7, True, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, -1, -7, True, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, 1 << 64, -7, True, ENV),
+            # The sign and scale are a bool and an exact integer.
+            lambda: finish_long_fraction(b"678E0", 0, coefficient, -7, 1, ENV),
+            lambda: finish_long_fraction(b"678E0", 0, coefficient, True, True, ENV),
+            lambda: finish_long_whole(b"6.57e0", 0, coefficient, "yes", ENV),
+        ]
+        for call in bad_calls:
+            with self.assertRaises(ValueError):
+                call()
+        # The documented shapes still hand off exactly as before.
+        self.assertEqual(
+            finish_long_fraction(b"678E0", 0, coefficient, -7, False, ENV),
+            ExponentHandoff(coefficient, -7, False, 3),
+        )
+
     def test_error_cursor(self):
         coefficient = 1844674407370955161
         self.assertEqual(finish_long_whole(b"6.", 0, coefficient, True, ENV), ParseError(5, 2))
