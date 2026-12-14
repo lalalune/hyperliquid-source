@@ -110,7 +110,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,032,339/83,719,936 bytes (35.87239%). Raw-equal positions: 29,517,973/83,719,936 (35.25800%). Whole ELF reproduced: no.
+Compared .text: 30,032,339/83,719,936 bytes (35.87239%). Raw-equal positions: 29,518,860/83,719,936 (35.25906%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 77,463 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -64430,29 +64430,29 @@ Of 135,313 node #115 unwind-index entries, 77,463 start at the address of a comp
 | [foundation observer cleanup (0x26b1800)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x26b1800..0x26b1890` | peer-relocation Rust sysroot placement | 138/144 (95.83%) |
 | [foundation observer lookup (0x26d4660)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x26d4660..0x26d47fb` | sysroot-crate rebuild | 369/411 (89.78%) |
 | [foundation observer insertion (0x26dc960)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x26dc960..0x26dcb5e` | sysroot-crate rebuild | 454/510 (89.02%) |
-| [foundation timed bucket hyperliquidity_ensure_orders (0x2c7e0b0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x2c7e0b0..0x2c7e4cf` | first-party clean-room rebuild | 932/1,055 (88.34%) |
+| [foundation timed bucket hyperliquidity_ensure_orders (0x2c7e0b0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x2c7e0b0..0x2c7e4cf` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,052/1,055 (99.72%) |
 | [foundation observer cleanup (0x34ac9d0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x34ac9d0..0x34aca60` | sysroot-crate rebuild | 118/144 (81.94%) |
 | [foundation observer pair cleanup (0x34aec80)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x34aec80..0x34aeca8` | peer-relocation Rust sysroot placement | 36/40 (90.00%) |
 | [foundation observer node split (0x34ee000)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x34ee000..0x34ef115` | peer-relocation Rust sysroot placement | 4,297/4,373 (98.26%) |
 | [foundation observer cleanup (0x36dc870)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x36dc870..0x36dc900` | peer-relocation Rust sysroot placement | 138/144 (95.83%) |
 | [foundation observer lookup (0x3704070)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3704070..0x370420b` | peer-relocation Rust sysroot placement | 406/411 (98.78%) |
 | [foundation observer insertion (0x370b370)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x370b370..0x370b56e` | peer-relocation Rust sysroot placement | 494/510 (96.86%) |
-| [foundation timed bucket gas_auction_restart (0x422cff0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x422cff0..0x422d41f` | first-party clean-room rebuild | 947/1,071 (88.42%) |
-| [foundation timed bucket validator_l1_vote_tracker_prune_expired (0x422dbb0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x422dbb0..0x422dfbf` | first-party clean-room rebuild | 912/1,039 (87.78%) |
+| [foundation timed bucket gas_auction_restart (0x422cff0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x422cff0..0x422d41f` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,071/1,071 (100.00%) |
+| [foundation timed bucket validator_l1_vote_tracker_prune_expired (0x422dbb0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x422dbb0..0x422dfbf` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,035/1,039 (99.62%) |
 | [foundation observer cleanup (0x475cbf0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x475cbf0..0x475cc80` | sysroot-crate rebuild | 121/144 (84.03%) |
 | [foundation observer pair cleanup (0x475ce50)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x475ce50..0x475ce78` | sysroot-crate rebuild | 32/40 (80.00%) |
 | [foundation observer node split (0x475ce80)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x475ce80..0x475df95` | sysroot-crate rebuild | 4,049/4,373 (92.59%) |
 | [foundation observer cleanup (0x4770650)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x4770650..0x47706e0` | peer-relocation Rust sysroot placement | 138/144 (95.83%) |
 | [foundation observer lookup (0x4770930)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x4770930..0x4770c21` | sysroot-crate rebuild | 673/753 (89.38%) |
-| [foundation timed bucket profiled_rw_lock_increment (0x4780430)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x4780430..0x478083f` | first-party clean-room rebuild | 915/1,039 (88.07%) |
+| [foundation timed bucket profiled_rw_lock_increment (0x4780430)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x4780430..0x478083f` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,039/1,039 (100.00%) |
 | [foundation observer pair cleanup (0x4c351a0)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x4c351a0..0x4c351c8` | peer-relocation Rust sysroot placement | 36/40 (90.00%) |
 | [foundation observer node split (0x4c86690)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x4c86690..0x4c877a5` | peer-relocation Rust sysroot placement | 4,297/4,373 (98.26%) |
 | [foundation observer lookup (0x51eaff0)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x51eaff0..0x51eb18b` | peer-relocation Rust sysroot placement | 406/411 (98.78%) |
 | [foundation observer insertion (0x51ef4f0)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x51ef4f0..0x51ef6ee` | peer-relocation Rust sysroot placement | 498/510 (97.65%) |
-| [foundation timed bucket reset_counters (0x5617370)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617370..0x561777f` | first-party clean-room rebuild | 937/1,039 (90.18%) |
-| [foundation timed bucket hyperliquidity_ensure_orders (0x5617780)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617780..0x5617b9f` | first-party clean-room rebuild | 952/1,055 (90.24%) |
-| [foundation timed bucket hyperliquidity_ensure_orders (0x5617ba0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617ba0..0x5617fbf` | first-party clean-room rebuild | 952/1,055 (90.24%) |
-| [foundation timed bucket reset_counters (0x5617fc0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617fc0..0x56183cf` | first-party clean-room rebuild | 937/1,039 (90.18%) |
+| [foundation timed bucket reset_counters (0x5617370)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617370..0x561777f` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,036/1,039 (99.71%) |
+| [foundation timed bucket hyperliquidity_ensure_orders (0x5617780)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617780..0x5617b9f` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,051/1,055 (99.62%) |
+| [foundation timed bucket hyperliquidity_ensure_orders (0x5617ba0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617ba0..0x5617fbf` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,051/1,055 (99.62%) |
+| [foundation timed bucket reset_counters (0x5617fc0)](../research/work-items/RE-001-node115-foundation-bucket-run/records.json) | `0x5617fc0..0x56183cf` | Rust 1.95.0 timed bucket dispatch with peer and data placements | 1,036/1,039 (99.71%) |
 | [Project EVM RPC tables into three readers (0x232e7d0)](../research/work-items/RE-009-node115-archive-index/records.json) | `0x232e7d0..0x232e9e9` | first-party clean-room rebuild | 485/537 (90.32%) |
 | [EVM RPC reader table drop (0x22fc9b0)](../research/work-items/RE-009-node115-archive-index/records.json) | `0x22fc9b0..0x22fc9e2` | sysroot-crate rebuild | 42/50 (84.00%) |
 | [TCP greeting read poll (0x2b79e30)](../research/work-items/RE-012-node115-async-greeting/records.json) | `0x2b79e30..0x2b7a0a3` | first-party rebuild | 550/627 (87.72%) |

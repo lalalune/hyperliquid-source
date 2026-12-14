@@ -47,6 +47,10 @@ def _ptr(value, name):
     # spelling is null; opaque tokens pass through unchanged.
     if isinstance(value, bool):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if isinstance(value, int) and type(value) is not int:
+        # An int subclass is a qword spelling, not an opaque
+        # token: a subclass 0 must not pass as a non-null slot.
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
@@ -68,14 +72,18 @@ def fallback_lookup(obj, query, index, callee):
     Returns the resolved pointer (or None on the default path
     when the default slot is null).
     """
-    if isinstance(index, bool) or not isinstance(index, int):
+    if type(index) is not int:
+        # Exact int only: an int subclass masks through its own
+        # __and__, so the callee/array would see another index.
         raise ValueError("index must be an integer")
     # The index arrives in rdx: the callee and the array both see
     # its low qword.
     index &= MASK64
     if type(query) is int:
         query &= MASK64
-    elif isinstance(query, bool):
+    elif isinstance(query, int):
+        # Bool and int-subclass spellings never reach the callee
+        # as the qword they claim to be.
         raise ValueError("query is not a pointer value: %r" % (query,))
     result = _ptr(callee(query, index), "callee result")
     if result is not None:
