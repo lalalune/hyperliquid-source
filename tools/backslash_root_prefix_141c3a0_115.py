@@ -67,8 +67,13 @@ def backslash_root_prefix(buf):
     (the routine dereferences ``rdi`` unconditionally once the
     length is nonzero).
     """
-    if not isinstance(buf, (bytes, bytearray, memoryview)):
+    if type(buf) not in (bytes, bytearray, memoryview):
         raise TypeError("buf must be bytes")
+    if type(buf) is memoryview and not buf.c_contiguous:
+        # A strided view is not the pointer/length pair the routine
+        # receives: bytes() would silently compact it into a buffer
+        # whose bytes sit at different offsets than spelled.
+        raise TypeError("buf must be a contiguous buffer")
     # The routine receives a pointer/length pair over raw bytes, so a
     # multi-byte-format memoryview is measured in underlying bytes,
     # not elements.
