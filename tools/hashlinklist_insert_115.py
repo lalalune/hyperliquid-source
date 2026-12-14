@@ -58,9 +58,9 @@ def _exact(value, name, mask=MASK):
 
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias.
-    if isinstance(value, (bytes, bytearray)):
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         return value.tobytes()
     raise ValueError("%s must be a bytes-like buffer" % name)
 
@@ -216,6 +216,8 @@ def hex_encode(data, uppercase=True):
     # The flag is one byte: 0x100 reads as the raw-copy arm.
     if type(uppercase) is bool:
         uppercase = int(uppercase)
+    elif type(uppercase) is not int:
+        raise ValueError("uppercase flag must be an exact integer")
     if _exact(uppercase, "uppercase flag", 0xFF):
         return data.hex().upper().encode("ascii")
     return data
@@ -240,8 +242,12 @@ def run_transform_chain(nodes, key):
     its own.
     """
     key = _bytes_like(key, "key")
+    if type(nodes) not in (list, tuple):
+        raise ValueError("transform nodes must be an exact list or tuple")
     length = len(key)
     for k, node in enumerate(nodes):
+        if node is not None and not callable(node):
+            raise ValueError("transform node must be callable or None")
         if node is None:
             continue
         return node((key, length - 8 * (k + 1)))
@@ -311,6 +317,13 @@ class IndexNode(object):
     def insert(self, record):
         """Insert one record into the sub-index, ordered by the
         comparator (the observable contract of 0x605f340)."""
+        if type(self) is not IndexNode or type(self.index) is not list:
+            raise ValueError("index must be an exact IndexNode")
+        if type(record) is not Record or type(record.key) is not bytes:
+            raise ValueError("record must be an exact Record")
+        if any(type(r) is not Record or type(r.key) is not bytes
+               for r in self.index):
+            raise ValueError("index must hold exact Records")
         keys = [r.key for r in self.index]
         pos = 0
         while pos < len(keys) and compare_records(keys[pos], record.key) < 0:
@@ -344,6 +357,14 @@ class HashLinkListRep(object):
         wrapped = _exact(log_threshold, "log threshold")
         self.log_threshold = (wrapped - (1 << 64)
                               if wrapped >= (1 << 63) else wrapped)
+        if type(transform_nodes) not in (list, tuple) or any(
+                node is not None and not callable(node)
+                for node in transform_nodes):
+            raise ValueError("transform nodes must be callable or None")
+        if terminal is not None and not callable(terminal):
+            raise ValueError("terminal must be callable")
+        if log_sink is not None and not callable(log_sink):
+            raise ValueError("log sink must be callable")
         self.transform_nodes = list(transform_nodes)
         if terminal is not None:
             # The chain ends in its terminal transform; appending it
@@ -355,7 +376,12 @@ class HashLinkListRep(object):
 
     def _bucket_index(self, key):
         """Hash the transformed key, bucket = (count * hash) >> 64."""
-        transformed, tlen = run_transform_chain(self.transform_nodes, key)
+        if type(self.transform_nodes) is not list:
+            raise ValueError("transform nodes must be an exact list")
+        result = run_transform_chain(self.transform_nodes, key)
+        if type(result) is not tuple or len(result) != 2:
+            raise ValueError("transform must return an exact pair")
+        transformed, tlen = result
         transformed = _bytes_like(transformed, "transformed key")
         # tlen is the signed remaining length after canonical
         # hops strip 8 each, so short keys legitimately arrive
@@ -382,22 +408,31 @@ class HashLinkListRep(object):
         The record's .next is set exactly as the binary sets
         *(arg2): the following chain node, or None for a fresh head.
         """
+        if type(self) is not HashLinkListRep:
+            raise ValueError("rep must be an exact HashLinkListRep")
+        if type(record) is not Record or type(record.key) is not bytes:
+            raise ValueError("record must be an exact Record")
         key = record.key
         bucket, _tkey = self._bucket_index(key)
+        if type(self.buckets) is not list or \
+                len(self.buckets) != _exact(self.bucket_count, "bucket count"):
+            raise ValueError("buckets must be an exact list")
         head = self.buckets[bucket]
         if head is None:
             record.next = None
             self.buckets[bucket] = record
             return ("empty-bucket", bucket)
-        if isinstance(head, Record) and head.next is None:
+        if type(head) is Record and head.next is None:
             # Second insert into a bare-head bucket: wrap it in a
             # 0x10-byte count node (count 1), then fall through.
             head = CountNode(head, 1)
             self.buckets[bucket] = head
-        if isinstance(head, IndexNode):
+        if type(head) is IndexNode:
             head.count = (_exact(head.count, "index count") + 1) & MASK
             head.insert(record)
             return ("sub-index-insert", bucket)
+        if type(head) is not CountNode:
+            raise ValueError("bucket head must be an exact CountNode")
         # Plain chain head: a CountNode. Threshold checks run on the
         # pre-insert count, then the count increments. Stored
         # count/thresholds are re-read exactly before comparing.
@@ -414,7 +449,11 @@ class HashLinkListRep(object):
         if head_count == convert_threshold:
             index = IndexNode(head.count + 1)
             node = head.next
+            seen = set()
             while node is not None:
+                if id(node) in seen:
+                    raise ValueError("record chain cycle")
+                seen.add(id(node))
                 index.insert(node)
                 node = node.next
             index.insert(record)
@@ -427,7 +466,13 @@ class HashLinkListRep(object):
         # the end when the chain runs out.
         prev = None
         cur = head.next
+        seen = set()
         while cur is not None:
+            if id(cur) in seen:
+                raise ValueError("record chain cycle")
+            seen.add(id(cur))
+            if type(cur) is not Record or type(cur.key) is not bytes:
+                raise ValueError("chain must hold exact Records")
             if compare_records(cur.key, key) >= 0:
                 break
             prev = cur
