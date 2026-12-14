@@ -86,3 +86,29 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder)
     assert ops == [("free_chunk", 0x200), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+
+def test_holder_slots_and_count_read_exactly():
+    class Qword(int):
+        pass
+
+    bad = [
+        [], True, 5, "holder",
+        {"inner_count": 1},
+        {"slots": []},
+        {"inner_count": 1, "slots": "ab"},
+        {"inner_count": 1, "slots": b"ab"},
+        {"inner_count": 1, "slots": {"a": 1}},
+        {"inner_count": 1, "slots": None},
+        {"inner_count": Qword(1), "slots": []},
+    ]
+    for holder in bad:
+        try:
+            chunked_array_teardown(holder)
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError for %r" % (holder,))
+    # A generator of slots still reads.
+    assert chunked_array_teardown(
+        {"inner_count": 1, "slots": iter(["a", "b"])}) == [
+        ("free_chunk", 0x200), ("free_chunk", 0x200), ("free_inner", 8)]
