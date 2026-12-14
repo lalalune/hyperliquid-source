@@ -208,5 +208,42 @@ class NativeWidthTest(unittest.TestCase):
                                     [{"slot": 1, "value": 2}])
 
 
+class ExactShapesTest(unittest.TestCase):
+    def test_exact_qword_snapshot_and_chain_shapes_refused(self):
+        class EvilInt(int):
+            def __and__(self, other):
+                return 999
+
+        class EvilList(list):
+            def __getitem__(self, i):
+                return 777
+
+        class EvilDict(dict):
+            def __getitem__(self, k):
+                return 42424242 if k == "value" else super().__getitem__(k)
+
+        chain = [{"slot": 0x1111, "value": 1500000000}]
+        with self.assertRaises(ValueError):
+            subject.format_human_size(EvilInt(1024))
+        with self.assertRaises(ValueError):
+            subject.elapsed_ns(EvilInt(1000), 1)
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(_snapshot(capacity=EvilInt(1048576)), chain)
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(_snapshot(counts=EvilList([0] * 14)), chain)
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(EvilDict(_snapshot()), chain)
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(_snapshot(name=123), chain)
+        with self.assertRaises(ValueError):
+            subject.walk_chain(EvilList(chain))
+        with self.assertRaises(ValueError):
+            subject.walk_chain([EvilDict({"slot": 0x1111, "value": 1})])
+        snap = _snapshot()
+        del snap["capacity"]
+        with self.assertRaises(ValueError):
+            subject.render_snapshot(snap, chain)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

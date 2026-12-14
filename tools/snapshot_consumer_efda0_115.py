@@ -70,13 +70,15 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass can fabricate the masked result
+    # through __and__, and bool would alias 1/0.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
 def _dword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & 0xFFFFFFFF
 _DIV_MAGIC = 0x431BDE82D7B634DB  # (x * magic >> 64) >> 18 == x // 1_000_000
@@ -168,19 +170,31 @@ def walk_chain(links):
     the first two links both carry the walker, the third link's slot is
     called unconditionally.  A chain shorter than the walk needs raises.
     """
+    if type(links) is not list:
+        raise ValueError("walk_chain links must be a list")
     if not links:
         raise ValueError("walk_chain needs at least one link")
-    # Slot addresses are qwords, compared at width; links past the
-    # chosen one (and unchosen values) stay unread.
-    if _qword("slot", links[0]["slot"]) != WALKER:
-        return _qword("value", links[0]["value"])
+
+    def link(i):
+        # Only a link the walk actually reaches is shape-checked: links
+        # past the chosen one (and unchosen values) stay unread. A dict
+        # subclass could otherwise fabricate slot/value on read.
+        if type(links[i]) is not dict or "slot" not in links[i] \
+                or "value" not in links[i]:
+            raise ValueError(
+                "walk_chain link must be a dict with slot and value")
+        return links[i]
+
+    # Slot addresses are qwords, compared at width.
+    if _qword("slot", link(0)["slot"]) != WALKER:
+        return _qword("value", link(0)["value"])
     if len(links) < 2:
         raise ValueError("walk ran past the end of the chain at link 2")
-    if _qword("slot", links[1]["slot"]) != WALKER:
-        return _qword("value", links[1]["value"])
+    if _qword("slot", link(1)["slot"]) != WALKER:
+        return _qword("value", link(1)["value"])
     if len(links) < 3:
         raise ValueError("walk ran past the end of the chain at link 3")
-    return _qword("value", links[2]["value"])
+    return _qword("value", link(2)["value"])
 
 
 def render_snapshot(snapshot, chain):
@@ -191,9 +205,22 @@ def render_snapshot(snapshot, chain):
     values (lists of 14 ints each).  chain is the walk input for
     walk_chain.  Returns the full text, including the trailing newline.
     """
+    # Exact shapes only: a dict/list/str subclass can fabricate a field
+    # on read (a flipped capacity, counts that are not the stored ones),
+    # so the published snapshot must be plain data as documented.
+    if type(snapshot) is not dict:
+        raise ValueError("snapshot must be a dict")
+    required = ("name", "capacity", "usage", "table_size", "occupancy",
+                "sequence", "no_progress", "prev_value", "last_value",
+                "counts", "values")
+    if any(k not in snapshot for k in required):
+        raise ValueError("snapshot is missing a field")
+    if type(snapshot["name"]) is not str:
+        raise ValueError("snapshot name must be a string")
     counts = snapshot["counts"]
     values = snapshot["values"]
-    if len(counts) != 14 or len(values) != 14:
+    if type(counts) is not list or type(values) is not list \
+            or len(counts) != 14 or len(values) != 14:
         raise ValueError("counts and values must each hold 14 slots")
     out = []
     out.append("Block cache ")
