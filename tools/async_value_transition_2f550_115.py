@@ -119,6 +119,8 @@ def _drop_slot(env, events, on_drop, *, unwinding):
     # 0x5a2f5b1 inline, or 0x5a55e74 with slot = env + 0x10.
     if _read(env.tag, "tag", 0xFF) != 3:
         return
+    if on_drop is not None and not callable(on_drop):
+        raise ValueError("on_drop must be callable")
     dtor = (ARC_DTOR_FLAG_SET if _read(env.flag, "flag", 0xFF)
             else ARC_DTOR_FLAG_CLEAR)
     env.arc_count = (_read(env.arc_count, "arc_count",
@@ -150,6 +152,8 @@ def _poison(env, events):
 
 
 def _helper_arm(env, helper, arg, events, on_drop):
+    if not callable(helper):
+        raise ValueError("helper must be callable")
     events.append("helper %#x called with env +0x10 and the "
                   "forwarded second argument" % HELPER)
     try:
@@ -190,8 +194,14 @@ def transition(env, helper, arg, events, *, on_drop=None):
     helper unmodified and otherwise unread. Returns
     ("returned", 0|1) or ("unwind", guard message).
     """
+    if type(env) is not Env:
+        raise ValueError("env must be an exact Env")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     state = _read(env.state, "state", 0xFF)
     if state == 0:
+        if type(env.value) is not float:
+            raise ValueError("value must be an exact float")
         env.copy = env.value
         events.append("copy +0x0 -> +0x8")
         if env.value == 0.0:
