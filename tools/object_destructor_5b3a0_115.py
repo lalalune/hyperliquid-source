@@ -58,7 +58,11 @@ def _check_member(name, value):
 
 
 class Holder:
-    """Minimal holder state the model observes."""
+    """Minimal holder state the model observes.
+
+    member_110 retains the existing input convention. It cannot suppress
+    the embedded member call. The callee's internal effects remain opaque.
+    """
 
     def __init__(self, member_160=None, member_110=False, nodes=(),
                  buf_begin=None, buf_count=0, member_d0=None,
@@ -115,8 +119,9 @@ def destruct(holder, inline_base=0x1000):
     trace = []
     if holder.member_160 is not None:
         trace.append(("release", HELPER_RELEASE, "+0x160"))
-    if holder.member_110:
-        trace.append(("call", MEMBER_CALL, "+0x110"))
+    # The null branch for +0x160 rejoins at the address calculation
+    # for this embedded member. Both paths call 0x60d5170 at 0x5d5b3c5.
+    trace.append(("call", MEMBER_CALL, "+0x110"))
     for node in holder.nodes:
         trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
     trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))

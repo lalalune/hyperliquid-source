@@ -30,6 +30,7 @@ def test_empty_holder_buffer_phase_still_runs():
     holder = Holder(sub_buf_begin=0x1088)
     trace = destruct(holder, inline_base=0x1000)
     assert trace == [
+        ("call", MEMBER_CALL, "+0x110"),
         ("memset", PLT_MEMSET, None, 0),
         ("zero", "+0xf0"),
         ("zero", "+0xe8"),
@@ -79,10 +80,11 @@ def test_inline_main_buffer_is_memset_but_not_freed():
     assert not any(t[0] == "free_buffer" for t in trace)
 
 
-def test_null_members_skipped_but_list_still_freed():
+def test_null_releases_skipped_but_member_called_before_list_free():
     holder = Holder(nodes=["n1"], sub_buf_begin=0x1088)
     trace = destruct(holder, inline_base=0x1000)
     assert trace == [
+        ("call", MEMBER_CALL, "+0x110"),
         ("free_node", PLT_DELETE, 0x18, "n1"),
         ("memset", PLT_MEMSET, None, 0),
         ("zero", "+0xf0"),
@@ -169,3 +171,15 @@ def test_exact_shapes_refused_before_trace():
         raise AssertionError("mutated string nodes accepted")
     holder = Holder(sub_buf_begin=0x1088, sub_buf_count=True)
     destruct(holder, inline_base=0x1000)
+
+
+def test_embedded_member_call_on_both_predecessors():
+    call = ("call", MEMBER_CALL, "+0x110")
+    for prior in (None, "owner"):
+        prefix = [] if prior is None else [("release", HELPER_RELEASE, "+0x160")]
+        for present in (False, True):
+            trace = destruct(Holder(member_160=prior, member_110=present,
+                                    nodes=["first"], sub_buf_begin=0x1088))
+            assert trace[:len(prefix) + 2] == prefix + [
+                call, ("free_node", PLT_DELETE, 0x18, "first")]
+            assert trace.count(call) == 1

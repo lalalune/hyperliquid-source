@@ -182,7 +182,9 @@ def main():
     sys.path.insert(0, str(ROOT))
     from tools.object_destructor_5b3a0_115 import Holder, destruct
     empty = destruct(Holder(sub_buf_begin=0x1088), inline_base=0x1000)
-    if [t[0] for t in empty] != ["memset", "zero", "zero",
+    if empty[0] != ("call", 0x60D5170, "+0x110"):
+        fail("model spot check failed: embedded member call")
+    if [t[0] for t in empty] != ["call", "memset", "zero", "zero",
                                  "free_buffer", "call"]:
         fail("model spot check failed: empty holder buffer phase")
     full = destruct(Holder(member_160="m", member_110=True, nodes=["n"],
