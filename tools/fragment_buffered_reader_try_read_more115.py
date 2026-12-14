@@ -242,6 +242,66 @@ FRAGMENT_LAYOUT = [
 READER_SIZE = 0xD9
 
 
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact_int(value, label, mask=MASK64):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & mask
+
+
+def _exact_count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError("%s must be exact bytes" % label)
+    return bytes(value)
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_hex(value, label):
+    _exact_text(value, label)
+    if len(value) % 2 or any(ch not in "0123456789abcdefABCDEF"
+                             for ch in value):
+        raise ValueError("%s must be exact hex text" % label)
+    return bytes.fromhex(value)
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_holder(value, label):
+    if type(value) is not list or len(value) != 1:
+        raise ValueError("%s must be an exact one-element list" % label)
+    return value
+
+
 class FragmentBufferedReader:
     """A FragmentBufferedReader object.
 
@@ -259,16 +319,35 @@ class FragmentBufferedReader:
                  eof=False, read_error=False, log_number=0,
                  recycled=False, reporter=True,
                  vtable_unmark_eof="fragment"):
-        self.buffer = bytes(buffer)
-        self.buffer_offset = buffer_offset
-        self.end_of_buffer_offset = end_of_buffer_offset
-        self.eof_offset = eof_offset
-        self.eof = eof
-        self.read_error = read_error
-        self.log_number = log_number
-        self.recycled = recycled
-        self.reporter = reporter
-        self.vtable_unmark_eof = vtable_unmark_eof
+        self.buffer = _exact_bytes(buffer, "buffer")
+        self.buffer_offset = (None if buffer_offset is None else
+                              _exact_count(buffer_offset, "buffer_offset"))
+        self.end_of_buffer_offset = _exact_int(
+            end_of_buffer_offset, "end_of_buffer_offset")
+        self.eof_offset = _exact_int(eof_offset, "eof_offset")
+        self.eof = _exact_bool(eof, "eof")
+        self.read_error = _exact_bool(read_error, "read_error")
+        self.log_number = _exact_int(log_number, "log_number")
+        self.recycled = _exact_bool(recycled, "recycled")
+        self.reporter = _exact_bool(reporter, "reporter")
+        self.vtable_unmark_eof = _exact_text(
+            vtable_unmark_eof, "vtable_unmark_eof")
+
+    def _validate(self):
+        self.buffer = _exact_bytes(self.buffer, "buffer")
+        if self.buffer_offset is not None:
+            self.buffer_offset = _exact_count(
+                self.buffer_offset, "buffer_offset")
+        self.end_of_buffer_offset = _exact_int(
+            self.end_of_buffer_offset, "end_of_buffer_offset")
+        self.eof_offset = _exact_int(self.eof_offset, "eof_offset")
+        self.eof = _exact_bool(self.eof, "eof")
+        self.read_error = _exact_bool(self.read_error, "read_error")
+        self.log_number = _exact_int(self.log_number, "log_number")
+        self.recycled = _exact_bool(self.recycled, "recycled")
+        self.reporter = _exact_bool(self.reporter, "reporter")
+        self.vtable_unmark_eof = _exact_text(
+            self.vtable_unmark_eof, "vtable_unmark_eof")
 
 
 class Status:
@@ -280,11 +359,18 @@ class Status:
     """
 
     def __init__(self, code=0, state=None):
-        self.code = code
-        self.state = state
+        self.code = _exact_int(code, "code", 0xFF)
+        self.state = (None if state is None
+                      else _exact_int(state, "state"))
+
+    def _validate(self):
+        self.code = _exact_int(self.code, "code", 0xFF)
+        if self.state is not None:
+            self.state = _exact_int(self.state, "state")
 
     @property
     def ok(self):
+        self._validate()
         return self.code == 0
 
 
@@ -300,23 +386,30 @@ def make_file_reader(script):
     offset passed to the read. An exhausted script returns an empty
     ok read (a clean EOF read of 0 bytes).
     """
+    _exact_list(script, "script")
+    for entry in script:
+        _exact_dict(entry, "script entry")
     script = list(script)
     pos = [0]
 
     def file_read(n, scratch_offset):
+        _exact_count(n, "n")
+        _exact_count(scratch_offset, "scratch_offset")
         if pos[0] >= len(script):
             return b"", scratch_offset, Status(0, None)
         entry = script[pos[0]]
         pos[0] += 1
-        data = bytes.fromhex(entry["bytes"])
+        data = _exact_hex(entry["bytes"], "bytes")
         # A real Read returns at most n bytes; a scripted entry that
         # carries more than n is capped, like a longer file.
         data = data[:n]
         data_offset = entry.get("data_offset")
         if data_offset is None:
             data_offset = scratch_offset
+        else:
+            data_offset = _exact_count(data_offset, "data_offset")
         return data, data_offset, Status(
-            0 if entry["ok"] else 1,
+            0 if _exact_bool(entry["ok"], "ok") else 1,
             entry.get("state"))
 
     return file_read
@@ -332,14 +425,24 @@ def make_foreign_unmark(script):
     UnmarkEOFInternal, like the FragmentBufferedReader override).
     An exhausted script is a noop.
     """
+    _exact_list(script, "script")
+    for entry in script:
+        _exact_dict(entry, "script entry")
     script = list(script)
     pos = [0]
 
     def foreign_unmark(reader, file_read, events):
+        if type(reader) is not FragmentBufferedReader:
+            raise ValueError("reader must be exact")
+        reader._validate()
+        if not callable(file_read):
+            raise ValueError("file_read must be callable")
+        _exact_list(events, "events")
         if pos[0] >= len(script):
             mode = "noop"
         else:
-            mode = script[pos[0]].get("mode", "noop")
+            mode = _exact_text(
+                script[pos[0]].get("mode", "noop"), "mode")
             pos[0] += 1
         events.append(["foreign_unmark", {"mode": mode}])
         if mode == "set_read_error":
@@ -359,12 +462,24 @@ def make_foreign_unmark(script):
 # ---------------------------------------------------------------------------
 
 def _free_status(status, events):
+    if type(status) is not Status:
+        raise ValueError("status must be an exact Status")
+    status._validate()
+    _exact_list(events, "events")
     if status.state is not None:
         events.append(["free_status_state", status.state])
         status.state = None
 
 
 def _report_drop(reader, nbytes, status, events):
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be exact")
+    reader._validate()
+    _exact_count(nbytes, "nbytes")
+    if type(status) is not Status:
+        raise ValueError("status must be an exact Status")
+    status._validate()
+    _exact_list(events, "events")
     events.append(["report_drop", {"bytes": nbytes,
                                    "status_code": status.code,
                                    "reported": reader.reporter}])
@@ -376,6 +491,12 @@ def unmark_eof_internal(reader, file_read, events):
     Refills the rest of the current block, preserving the
     unconsumed tail of buffer_.
     """
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be exact")
+    reader._validate()
+    if not callable(file_read):
+        raise ValueError("file_read must be callable")
+    _exact_list(events, "events")
     consumed = reader.eof_offset - len(reader.buffer)
     if consumed < 0:
         raise ValueError(
@@ -386,7 +507,16 @@ def unmark_eof_internal(reader, file_read, events):
     if reader.buffer_offset != consumed:
         events.append(["memmove_tail", {"to": consumed,
                                         "size": len(reader.buffer)}])
-    data, data_offset, status = file_read(remaining, reader.eof_offset)
+    outcome = file_read(remaining, reader.eof_offset)
+    if type(outcome) is not tuple or len(outcome) != 3:
+        raise ValueError("file_read result must be an exact triple")
+    data, data_offset, status = outcome
+    data = _exact_bytes(data, "data")
+    if data_offset is not None:
+        data_offset = _exact_count(data_offset, "data_offset")
+    if type(status) is not Status:
+        raise ValueError("status must be an exact Status")
+    status._validate()
     added = len(data)
     reader.end_of_buffer_offset += added
     events.append(["read_call", {"n": remaining, "returned": added,
@@ -421,6 +551,12 @@ def fragment_unmark_eof(reader, file_read, events):
     else eof_ = false and UnmarkEOFInternal() runs. NOTE: no
     eof_offset_ == 0 early return (unlike Reader::UnmarkEOF).
     """
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be exact")
+    reader._validate()
+    if not callable(file_read):
+        raise ValueError("file_read must be callable")
+    _exact_list(events, "events")
     if reader.read_error:
         events.append(["unmark_eof_early_return", {}])
         return
@@ -438,6 +574,18 @@ def try_read_more(reader, drop_size, error, file_read,
     Returns (ok, events). Events are [kind, value] lists in binary
     order.
     """
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be exact")
+    reader._validate()
+    _exact_holder(drop_size, "drop_size")
+    _exact_holder(error, "error")
+    drop_size[0] = _exact_int(drop_size[0], "drop_size")
+    if error[0] is not None:
+        error[0] = _exact_int(error[0], "error", MASK32)
+    if not callable(file_read):
+        raise ValueError("file_read must be callable")
+    if foreign_unmark is not None and not callable(foreign_unmark):
+        raise ValueError("foreign_unmark must be callable or None")
     events = []
 
     def _drain():
@@ -461,7 +609,10 @@ def try_read_more(reader, drop_size, error, file_read,
             fragment_unmark_eof(reader, file_read, events)
         else:
             events.append(["unmark_eof", {"via": "foreign"}])
+            if foreign_unmark is None:
+                raise ValueError("foreign_unmark must be callable")
             foreign_unmark(reader, file_read, events)
+            reader._validate()
         if not reader.read_error:
             return True, events
         return _drain(), events
@@ -473,7 +624,16 @@ def try_read_more(reader, drop_size, error, file_read,
     reader.buffer = b""
     reader.buffer_offset = None
     events.append(["buffer_cleared", {}])
-    data, _data_offset, status = file_read(K_BLOCK_SIZE, 0)
+    outcome = file_read(K_BLOCK_SIZE, 0)
+    if type(outcome) is not tuple or len(outcome) != 3:
+        raise ValueError("file_read result must be an exact triple")
+    data, _data_offset, status = outcome
+    data = _exact_bytes(data, "data")
+    if _data_offset is not None:
+        _exact_count(_data_offset, "data_offset")
+    if type(status) is not Status:
+        raise ValueError("status must be an exact Status")
+    status._validate()
     reader.buffer = data
     reader.buffer_offset = 0
     reader.end_of_buffer_offset += len(data)
@@ -502,24 +662,35 @@ def try_read_more(reader, drop_size, error, file_read,
 # ---------------------------------------------------------------------------
 
 def _jsonable(v):
-    if isinstance(v, bytes):
+    if type(v) is bytes:
         return v.hex()
-    if isinstance(v, tuple):
+    if type(v) is bytearray:
+        return bytes(v).hex()
+    if type(v) is tuple:
         return [_jsonable(x) for x in v]
-    if isinstance(v, dict):
-        return {k: _jsonable(x) for k, x in v.items()}
-    return v
+    if type(v) is list:
+        return [_jsonable(x) for x in v]
+    if type(v) is dict:
+        return {_exact_text(k, "key"): _jsonable(x)
+                for k, x in v.items()}
+    if type(v) in (str, int, bool) or v is None:
+        return v
+    raise ValueError("value must keep an exact jsonable shape")
 
 
 def _pattern(n, seed=0):
+    _exact_count(n, "n")
+    if type(seed) is not int:
+        raise ValueError("seed must be an exact integer")
     return bytes((i * 7 + 3 + seed) % 256 for i in range(n))
 
 
 def _run_scenario(p):
     """Run the model for a scenario param dict; returns the expected
     output dict (the same shape replay_case recomputes)."""
+    _exact_dict(p, "scenario")
     reader = FragmentBufferedReader(
-        buffer=bytes.fromhex(p["buffer"]),
+        buffer=_exact_hex(p["buffer"], "buffer"),
         buffer_offset=p.get("buffer_offset"),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
         eof_offset=p.get("eof_offset", 0),
@@ -556,6 +727,7 @@ def _run_scenario(p):
 
 
 def generate_cases(seed=115):
+    _exact_count(seed, "seed")
     """2,400 deterministic cases: 600 read_path, 600 eof_unmark,
     600 drain, 600 bindings."""
     rng = random.Random(seed)
@@ -1013,6 +1185,9 @@ def _bindings_rows():
 def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
+    _exact_dict(case, "case")
+    for field in ("group", "param", "expected"):
+        _exact_text(case[field], field)
     group = case["group"]
     param = json.loads(case["param"])
     expected = json.loads(case["expected"])
