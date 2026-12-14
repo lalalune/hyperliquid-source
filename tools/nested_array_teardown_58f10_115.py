@@ -60,6 +60,15 @@ def nested_array_teardown(holder):
         return []
     if not isinstance(holder, dict):
         raise ValueError("holder is not a map: %r" % (holder,))
+    # Stored fields are read exactly: no field beyond the three the
+    # routine reads, and no str-subclass key aliasing one of them.
+    # A dict subclass may still spell a reloaded field through
+    # __getitem__ (begin_nonnull/buffer_bytes), so stored keys need
+    # only be a subset; missing fields refuse below as before.
+    if not set(dict.keys(holder)) <= {
+            "elements", "begin_nonnull", "buffer_bytes"} or any(
+            type(key) is not str for key in dict.keys(holder)):
+        raise ValueError("holder is not an exact map: %r" % (holder,))
     try:
         elements = holder["elements"]
     except KeyError:
