@@ -123,6 +123,25 @@ def main():
           "multi-byte memoryview mem reads as bytes")
     check(ret == 0, "memoryview mem result")
 
+    # Model memory is read exactly: bytes/bytearray subclasses
+    # do not pose as the buffer, and a strided or
+    # multi-dimensional memoryview is not the contiguous
+    # address space the pair offsets index into.
+    class B(bytes):
+        pass
+
+    class BA(bytearray):
+        pass
+
+    for bad_mem in (B(mem), BA(mem), memoryview(mem)[::2],
+                    memoryview(bytearray(16)).cast("B", [2, 8])):
+        try:
+            mem_mapping_release(bad_mem, PAIR, Env(0))
+        except ValueError:
+            check(True, "non-exact/contiguous mem refused")
+        else:
+            check(False, "non-exact/contiguous mem refused")
+
     print("%d checks pass" % CHECKS[0])
     print("ALL TESTS PASSED")
     return 0
