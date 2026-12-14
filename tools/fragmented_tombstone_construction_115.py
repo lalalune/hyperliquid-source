@@ -63,6 +63,30 @@ def _qword(value, label):
     return value & MASK64
 
 
+def _count32(value, label):
+    if type(value) is not int or value < 0 or value > 0xFFFFFFFF:
+        raise ValueError("%s must be an exact u32 count" % label)
+    return value
+
+
+def _slice(value, label):
+    if value is not None and type(value) is not str:
+        raise ValueError("%s must be exact text or None" % label)
+    return value
+
+
+def _shared(value, ptr_type, label):
+    if type(value) is not SharedPtr:
+        raise ValueError("%s must be an exact SharedPtr" % label)
+    if type(value.ptr) is not ptr_type:
+        raise ValueError("%s must hold an exact %s"
+                         % (label, ptr_type.__name__))
+    _qword(value.ctrl, label + " ctrl")
+    _count32(value.use_count, label + " use count")
+    _count32(value.weak_count, label + " weak count")
+    return value
+
+
 class SharedPtr:
     """A std::shared_ptr {ptr, ctrl} with packed use/weak counts.
 
@@ -75,16 +99,28 @@ class SharedPtr:
     """
 
     def __init__(self, ptr, ctrl, use_count=1, weak_count=1):
+        if ctrl is not None:
+            _qword(ctrl, "ctrl")
+        _count32(use_count, "use count")
+        _count32(weak_count, "weak count")
         self.ptr = ptr
         self.ctrl = ctrl
         self.use_count = use_count
         self.weak_count = weak_count
 
+    def _validate(self):
+        if self.ctrl is not None:
+            _qword(self.ctrl, "ctrl")
+        _count32(self.use_count, "use count")
+        _count32(self.weak_count, "weak count")
+
     def packed(self):
+        self._validate()
         return self.use_count | (self.weak_count << 32)
 
     def copy(self):
         """Copy-construct: bump the use count, return the new holder."""
+        self._validate()
         if self.ctrl is None:
             return SharedPtr(None, None, 0, 0)
         return SharedPtr(self.ptr, self.ctrl,
@@ -93,6 +129,7 @@ class SharedPtr:
     def release(self):
         """Returns 'dispose' when this release destroys the object,
         else 'decrement'."""
+        self._validate()
         if self.ctrl is None:
             return "noop"
         if self.packed() == PACKED_COUNTS:
@@ -113,6 +150,12 @@ class FragmentList:
     """
 
     def __init__(self, frag_end, seq_base, seqs):
+        _qword(frag_end, "frag_end")
+        _qword(seq_base, "seq_base")
+        if type(seqs) is not list:
+            raise ValueError("seqs must be an exact list")
+        for seq in seqs:
+            _qword(seq, "seqnum")
         self.frag_end = frag_end
         self.seq_base = seq_base
         self.seqs = list(seqs)
@@ -123,10 +166,19 @@ class FragmentList:
         """Once-initializer 0x5f2eb90: build the deduped sorted seqnum
         set (an _Rb_tree keyed by seqnum, nodes 0x28 bytes, key +0x20)
         from the seq array. Idempotent: pthread_once guards it."""
+        if type(self.seqs) is not list:
+            raise ValueError("seqs must be an exact list")
         if self.index is None:
             self.index = sorted(set(_qword(seq, "seqnum")
                                     for seq in self.seqs))
             self.index_count = len(self.index)
+        if type(self.index) is not list or any(
+                type(seq) is not int or seq < 0 or seq > MASK64
+                for seq in self.index):
+            raise ValueError("index must be an exact list of qwords")
+        if type(self.index_count) is not int \
+                or self.index_count != len(self.index):
+            raise ValueError("index count must match the index")
         return self.index
 
 
@@ -139,6 +191,10 @@ class FragmentCache:
     """
 
     def __init__(self, frag_end, seq_base, list_ptr):
+        _qword(frag_end, "frag_end")
+        _qword(seq_base, "seq_base")
+        if list_ptr is not None and type(list_ptr) is not FragmentList:
+            raise ValueError("list_ptr must be an exact FragmentList")
         self.frag_end = frag_end
         self.seq_base = seq_base
         self.list_ptr = list_ptr
@@ -148,9 +204,14 @@ class Iterator:
     """The 0xc8 FragmentedRangeTombstoneIterator field state."""
 
     def __init__(self, fields):
+        if type(fields) is not dict or any(
+                type(off) is not int for off in fields):
+            raise ValueError("fields must be an exact dict")
         self.fields = fields
 
     def __getitem__(self, off):
+        if type(off) is not int:
+            raise ValueError("offset must be an exact integer")
         return self.fields[off]
 
     @property
@@ -178,6 +239,7 @@ def _base_fields(icmp, seq, upper_bound, arg6, frag_end, seq_base):
     icmp_plus = (icmp + 0x8) & MASK64
     seq = _qword(seq, "seq")
     arg6 = _qword(arg6, "arg6")
+    _slice(upper_bound, "upper_bound")
     frag_end = _qword(frag_end, "frag_end")
     seq_base = _qword(seq_base, "seq_base")
     return {
@@ -202,6 +264,8 @@ def _base_fields(icmp, seq, upper_bound, arg6, frag_end, seq_base):
 def ctor_a(frag_list, icmp, seq, upper_bound, arg6):
     """Ctor A 0x5f31380 (raw list): both holders null, +0x68 = list,
     frag/seq pointers from list+0x08/+0x18."""
+    if type(frag_list) is not FragmentList:
+        raise ValueError("frag_list must be an exact FragmentList")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           frag_list.frag_end, frag_list.seq_base)
     fields[OFF_LIST_HOLDER_PTR] = None
@@ -216,6 +280,7 @@ def ctor_list(shared_list, icmp, seq, upper_bound, arg6):
     """Ctor List 0x5f31470 (shared_ptr<List>): the shared_ptr is copied
     into +0x48/+0x50 with the use-count bump; +0x68 = the list pointer;
     the Cache holder stays null; bounds from list+0x08/+0x18."""
+    _shared(shared_list, FragmentList, "shared_list")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           shared_list.ptr.frag_end, shared_list.ptr.seq_base)
     holder = shared_list.copy()
@@ -233,6 +298,9 @@ def ctor_cache(shared_cache, icmp, seq, upper_bound, arg6):
     """Ctor Cache 0x5f315a0 (shared_ptr<Cache>): the shared_ptr is copied
     into +0x58/+0x60 with the use-count bump; +0x68 = cache+0x28; the
     List holder stays null; bounds from cache+0x08/+0x20."""
+    _shared(shared_cache, FragmentCache, "shared_cache")
+    if type(shared_cache.ptr.list_ptr) is not FragmentList:
+        raise ValueError("cache list_ptr must be an exact FragmentList")
     fields = _base_fields(icmp, seq, upper_bound, arg6,
                           shared_cache.ptr.frag_end, shared_cache.ptr.seq_base)
     holder = shared_cache.copy()
@@ -251,9 +319,11 @@ def probe(frag_list, lower, snapshot):
     list+0x48 builds the index, then lower_bound(lower) over the
     sorted seqnum set; returns True iff a key exists and it is >=
     snapshot, i.e. iff NO indexed seqnum lies in [lower, snapshot)."""
-    index = frag_list.ensure_index()
+    if type(frag_list) is not FragmentList:
+        raise ValueError("frag_list must be an exact FragmentList")
     lower = _qword(lower, "lower")
     snapshot = _qword(snapshot, "snapshot")
+    index = frag_list.ensure_index()
     lo = None
     for key in index:
         if key >= lower:
@@ -272,6 +342,10 @@ def split_by_snapshot(frag_list, icmp, snapshots, upper_bound):
     emplace it into the snapshot -> iterator map (first wins: a
     duplicate snapshot key keeps the first iterator and the new one
     is destroyed via D1). Returns the map, ascending by key."""
+    if type(frag_list) is not FragmentList:
+        raise ValueError("frag_list must be an exact FragmentList")
+    if type(snapshots) is not list:
+        raise ValueError("snapshots must be an exact list")
     result = {}
     lower = 0
     for raw_snapshot in snapshots:
@@ -291,6 +365,12 @@ def truncated_split_by_snapshot(inner_map, truncated_fields):
     by contract) and insert it into the outer snapshot -> truncated
     map. This model records the wrapping and the key order, not the
     wrapper ctor's internals."""
+    if type(inner_map) is not dict or any(
+            type(key) is not int or key < 0 or key > MASK64
+            for key in inner_map):
+        raise ValueError("inner map must be an exact dict of qwords")
+    if type(truncated_fields) is not dict:
+        raise ValueError("truncated fields must be an exact dict")
     result = {}
     for snapshot in sorted(inner_map):
         result[snapshot] = {
@@ -305,7 +385,12 @@ def block_table_new_iterator(shared_list, icmp, snapshot, upper_bound):
     -> null; else ctor List with seq = snapshot (or -1 when the
     ReadOptions snapshot is absent), slice = ReadOptions+0x58,
     arg6 = 0."""
-    if shared_list is None or shared_list.ptr is None:
+    if shared_list is None:
+        return None
+    if type(shared_list) is not SharedPtr:
+        raise ValueError("shared_list must be an exact SharedPtr")
+    shared_list._validate()
+    if shared_list.ptr is None:
         return None
     seq = MAX_SEQNUM if snapshot is None else snapshot
     return ctor_list(shared_list, icmp, seq, upper_bound, 0)
@@ -316,5 +401,7 @@ def compaction_new_iterator(frag_list, icmp):
     make_shared<FragmentedRangeTombstoneList> via the List ctor
     0x5f37410 from a TruncatedRangeDelMergingIter source (by contract),
     then ctor List with seq = -1, slice = null, arg6 = 0."""
+    if type(frag_list) is not FragmentList:
+        raise ValueError("frag_list must be an exact FragmentList")
     shared = SharedPtr(frag_list, ctrl=id(frag_list), use_count=1)
     return ctor_list(shared, icmp, MAX_SEQNUM, None, 0)
