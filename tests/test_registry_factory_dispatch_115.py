@@ -251,5 +251,94 @@ class TestIdentities(unittest.TestCase):
         self.assertEqual(len(TYPE_ENCRYPTION_PROVIDER), 18)
 
 
+class TestExactRecords(unittest.TestCase):
+    def test_status_records(self):
+        with self.assertRaises(ValueError):
+            status_message("x", 5)
+        with self.assertRaises(ValueError):
+            status_message(5, "")
+        with self.assertRaises(ValueError):
+            Status(0.0)
+        with self.assertRaises(ValueError):
+            Status(0, 5)
+        self.assertEqual(Status(0), Status(0, ""))
+
+    def test_factory_record(self):
+        with self.assertRaises(ValueError):
+            FactoryRecord(1, 2, 5)
+        with self.assertRaises(ValueError):
+            FactoryRecord(1.5, 2)
+        with self.assertRaises(ValueError):
+            FactoryRecord(1, 2, b"\x00" * 8)
+        rec = FactoryRecord(0x5FEFA50, 0x5FF6D60)
+        self.assertEqual(rec.clone(), rec)
+
+    def test_manager_op(self):
+        with self.assertRaises(ValueError):
+            manager_op(0x5FEFA50, [None], [None], 0.0)
+        with self.assertRaises(ValueError):
+            manager_op(0x1234, [None], [None], 0)
+        with self.assertRaises(ValueError):
+            manager_op(0x5FEFA50, (None,), [None], 0)
+        dest = [None]
+        self.assertEqual(manager_op(0x5FEFA50, dest, [None], 0), 0)
+
+    def test_pattern_records(self):
+        with self.assertRaises(ValueError):
+            pattern_matches("CTR", [("://test", 2.0)], "CTR://test")
+        with self.assertRaises(ValueError):
+            pattern_matches("CTR", [("://test", "2")], "CTR://test")
+        with self.assertRaises(ValueError):
+            pattern_matches("CTR", [(5, 2)], "CTR")
+        with self.assertRaises(ValueError):
+            pattern_matches("CTR", [], 5)
+        self.assertTrue(pattern_matches("CTR", [("://test", 2)],
+                                        "CTR://test"))
+
+    def test_lookup_records(self):
+        reg = registry_with_encryption()
+        with self.assertRaises(ValueError):
+            lookup(reg, 5)
+        cyc = ObjectRegistry()
+        cyc.parent = cyc
+        with self.assertRaises(ValueError):
+            lookup(cyc, "ROT13")
+        bad = registry_with_encryption()
+        bad.libraries.append("x")
+        with self.assertRaises(ValueError):
+            lookup(bad, "ROT13")
+        self.assertEqual(lookup(reg, "ROT13").invoker, 0x5FF7120)
+
+    def test_dispatch_records(self):
+        reg = registry_with_encryption()
+        slot = SharedSlot()
+        with self.assertRaises(ValueError):
+            dispatch(reg, "ROT13", slot, {})
+        self.assertIsNone(slot.object)
+        class DuckSlot:
+            pass
+        with self.assertRaises(ValueError):
+            dispatch(reg, "ROT13", DuckSlot(), DEFAULT_INVOKERS)
+        def bad42(record, name, raw_slot):
+            raw_slot[0] = 42
+            return 42
+        with self.assertRaises(ValueError):
+            dispatch(reg, "ROT13", SharedSlot(), {0x5FF7120: bad42})
+        status, slot = dispatch(reg, "ROT13", SharedSlot(),
+                                DEFAULT_INVOKERS)
+        self.assertEqual(status, Status(K_OK))
+        self.assertEqual(slot.object, ("ROT13BlockCipher", 32))
+
+    def test_shared_slot_records(self):
+        slot = SharedSlot()
+        with self.assertRaises(ValueError):
+            slot.store(("A", 1), "not-a-control")
+        self.assertIsNone(slot.control)
+        with self.assertRaises(ValueError):
+            ControlBlock(None)
+        old = slot.store(("A", 1), ControlBlock(("A", 1)))
+        self.assertIsNone(old)
+
+
 if __name__ == "__main__":
     unittest.main()
