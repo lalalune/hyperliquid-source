@@ -165,3 +165,54 @@ def test_native_width_exactness_2300():
     assert format_levels(0, ["unread"]) == HEADER_TEXT
     # A wide size_field wraps at qword width.
     assert leaf_sum(group([(1 << 64) + 5])) == 5
+
+
+def test_exact_container_shapes():
+    # Group/elements/element/groups are plain stored data: subclass
+    # __getitem__/__iter__/__len__ spellings must not supply a count
+    # or sum other than the stored one, and a one-shot iterator is
+    # not the element array (level_line reads it twice).
+    class LyingGroup(dict):
+        def __getitem__(self, key):
+            return [{"size_field": 1048576}]
+
+    class LyingElements(list):
+        def __iter__(self):
+            return iter([{"size_field": 1048576}])
+
+        def __len__(self):
+            return 99
+
+    class LyingElement(dict):
+        def __getitem__(self, key):
+            return 1048576
+
+    class LyingGroups(list):
+        def __getitem__(self, index):
+            return group([1048576])
+
+    bad = (
+        lambda: leaf_sum(LyingGroup(elements=[])),
+        lambda: level_line(0, {"elements": LyingElements()}),
+        lambda: leaf_sum({"elements": [LyingElement(size_field=0)]}),
+        lambda: format_levels(1, LyingGroups()),
+        lambda: level_line(0, {"elements": iter([{"size_field": 1}])}),
+        lambda: leaf_sum({"elements": ({"size_field": 1},)}),
+        lambda: format_levels(1, (group([1]),)),
+    )
+    for fn in bad:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted a non-exact container")
+    # Exact controls, incl. the lazy arms: elements after the null
+    # stop, groups past the count, and a non-positive count never
+    # read their containers however malformed.
+    assert level_line(0, group([1048576, None, 5])) == (
+        "%3d %8d %8.0f\n" % (0, 3, 1))
+    assert leaf_sum(group([1048576, None, "unread"])) == 1048576
+    assert format_levels(1, [group([1048576]), "unread"]) == (
+        HEADER_TEXT + "%3d %8d %8.0f\n" % (0, 1, 1))
+    assert format_levels(0, "unread") == HEADER_TEXT
