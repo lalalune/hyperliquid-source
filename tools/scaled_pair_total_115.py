@@ -64,6 +64,8 @@ class Subobject:
 
 def pair_total(first, second, arg1, arg2):
     """The running total of the two gated calls (0x5f09a50 core)."""
+    if type(first) is not Subobject or type(second) is not Subobject:
+        raise ValueError("subobjects must be exact Subobject instances")
     total = 0
     if not first.is_default:
         total = first.call(arg1, arg2)
