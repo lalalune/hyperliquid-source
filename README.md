@@ -49,7 +49,7 @@ show the current measurements and the registry’s recorded gate decisions.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**312 active Rust implementation areas · 277 top-level Cargo manifests · 6717 #115 research work items.**
+**312 active Rust implementation areas · 277 top-level Cargo manifests · 6721 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -63,16 +63,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 30,194,487/83,719,936 | 36.06607% |
-| Target .text bytes raw-equal | 29,714,799/83,719,936 | 35.49310% |
-| Target .text bytes relocation-qualified | 30,194,487/83,719,936 | 36.06607% |
-| Whole-ELF bytes compared | 30,194,487/105,896,032 | 28.51333% |
-| Whole-ELF bytes raw-equal | 29,714,799/105,896,032 | 28.06035% |
+| Target .text bytes compared | 30,196,857/83,719,936 | 36.06890% |
+| Target .text bytes raw-equal | 29,719,172/83,719,936 | 35.49832% |
+| Target .text bytes relocation-qualified | 30,196,857/83,719,936 | 36.06890% |
+| Whole-ELF bytes compared | 30,196,857/105,896,032 | 28.51557% |
+| Whole-ELF bytes raw-equal | 29,719,172/105,896,032 | 28.06448% |
 | First-party .text bytes compared | 1,857,609/83,719,936 | 2.21884% |
-| Indexed unwind starts with a comparison window at the same address | 78,290/135,313 | 57.85845% |
+| Indexed unwind starts with a comparison window at the same address | 78,311/135,313 | 57.87397% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 312/312 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,600/6,717 | 98.26% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,604/6,721 | 98.26% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -128,17 +128,17 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 36.06607% | 29,714,799/30,194,487 (98.41%) | 55,602/78,303 (71.01%) | 78,303/78,303 (100.00%) |
+| **Node #115 total** | 36.06890% | 29,719,172/30,196,857 (98.42%) | 56,055/78,324 (71.57%) | 78,324/78,324 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| rust-alloc | 5.76284% | 4,765,391/4,824,650 (98.77%) | 3,713/7,081 (52.44%) | 7,081/7,081 (100.00%) |
-| rust-core | 5.78838% | 4,800,596/4,846,031 (99.06%) | 6,779/10,406 (65.15%) | 10,406/10,406 (100.00%) |
+| rust-alloc | 5.76284% | 4,767,303/4,824,650 (98.81%) | 4,142/7,081 (58.49%) | 7,081/7,081 (100.00%) |
+| rust-core | 5.79121% | 4,802,993/4,848,401 (99.06%) | 6,801/10,427 (65.22%) | 10,427/10,427 (100.00%) |
 | rust-std | 0.54027% | 439,792/452,313 (97.23%) | 551/1,019 (54.07%) | 1,019/1,019 (100.00%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 13.22917% | 10,824,157/11,075,455 (97.73%) | 31,504/42,103 (74.83%) | 42,103/42,103 (100.00%) |
+| vendored-crates | 13.22917% | 10,824,221/11,075,455 (97.73%) | 31,506/42,103 (74.83%) | 42,103/42,103 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **30,194,487/83,719,936 .text bytes (36.06607%)**.
+Compared code: **30,196,857/83,719,936 .text bytes (36.06890%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).
