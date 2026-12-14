@@ -81,6 +81,11 @@ class GuardedLimbAddTests(unittest.TestCase):
         self.assertEqual(bind.model(0, 5, "x"), (0, 5, 44))
         with self.assertRaises(ValueError):
             bind.model(2, 5, True)
+        class SubInt(int):
+            pass
+        for args in ((SubInt(2), 5, 7), (2, SubInt(5), 7), (2, 5, SubInt(7))):
+            with self.assertRaises(ValueError):
+                bind.model(*args)
 
     def test_wrong_digest_and_window_corruption(self):
         off = self.record['window']['file_offset']
