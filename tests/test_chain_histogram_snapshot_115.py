@@ -110,6 +110,22 @@ check("render bucket row", "[       0,       1 ]        3" in rendered)
 h0 = Histogram()
 check("empty render Count 0", "Count: 0 Average: 0.0000" in h0.render())
 check("empty render Min 0", "Min: 0  Median: 0.0000  Max: 0" in h0.render())
+# Percentile clamp (0x606b260): one recorded 100 sits in the
+# (76, 110] bucket and interpolates to 93 at the median, but the
+# core clamps to [min, max], so every percentile is 100.
+h100 = Histogram()
+h100.record(100)
+check("single-value median clamps to the value", h100.median() == 100.0)
+check("single-value p99 clamps to the value",
+      h100.percentile(99.0) == 100.0)
+# Bar rounding (0x606b6f0): the 100 bucket holds 1 of 8 records
+# (12.5%), and int(12.5 / 5 + 0.5) is 3 hashes, where Python's
+# round(12.5 / 5) banker's-rounds to 2.
+h8 = Histogram()
+for v in (0, 1, 2, 3, 4, 5, 6, 100):
+    h8.record(v)
+check("12.5 percent bucket bar is three hashes",
+      "100.000% ###\n" in h8.render())
 
 # --- log gate (0x5fcef60) ---------------------------------------------------
 def make_gate(level):
