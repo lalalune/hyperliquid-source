@@ -1,0 +1,19 @@
+RE-002 node #115 Tokio and futures-channel guards
+First offline replay
+06c235acb409c273d7bc0395fe54e83debda8eeae351cb77761affac06f244c3 linked-code.bin
+62d2841279c61baa9a0d9cf1ff31e579d0adb10836159acdb1b0228530f6f4bc linked-comparison.json
+Second offline replay
+06c235acb409c273d7bc0395fe54e83debda8eeae351cb77761affac06f244c3 linked-code.bin
+62d2841279c61baa9a0d9cf1ff31e579d0adb10836159acdb1b0228530f6f4bc linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upgrade 0x15d9bc0 0x15d9c94 188 to 212 fields 6
+upgrade 0x2c8ae20 0x2c8aec1 146 to 161 fields 4
+upgrade 0x2c918c0 0x2c918f3 44 to 51 fields 2
+Predecessor 0x2c94570 fields [92, 187, 193] bytes 190 of 197
+upgrade 0x2c94570 0x2c94635 178 to 197 fields 5
+Predecessor 0x2c94d60 fields [134] bytes 128 of 138
+upgrade 0x2c94d60 0x2c94dea 124 to 138 fields 4
+upgrade 5 unlinked 680 linked 759 different 0
+Shifted fields 21 changed bytes 24 alternatives 14 changed bytes 45
+Single-bit failures 759

@@ -1,0 +1,22 @@
+RE-002 node #115 Tokio channel and task cleanup
+First offline replay
+bde35178b592c8960ee5c08816345b499bb83c2d70a32910b2046b97490cef70 linked-code.bin
+204ac7ad10ee82c11c4cbfb30f2bc1b3c6a1e994bf2590cf87c25688770004f8 linked-comparison.json
+Second offline replay
+bde35178b592c8960ee5c08816345b499bb83c2d70a32910b2046b97490cef70 linked-code.bin
+204ac7ad10ee82c11c4cbfb30f2bc1b3c6a1e994bf2590cf87c25688770004f8 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upgrade 0x14d4a80 0x14d4b45 181 to 197 fields 5
+upgrade 0x14d4c20 0x14d4caa 127 to 138 fields 4
+upgrade 0x14e22f0 0x14e2430 288 to 320 fields 8
+upgrade 0x16f3020 0x16f30f7 197 to 215 fields 5
+upgrade 0x16f31d0 0x16f3257 119 to 135 fields 5
+upgrade 0x16f66d0 0x16f6810 288 to 320 fields 8
+upgrade 0x2b171b0 0x2b17230 100 to 128 fields 7
+upgrade 0x2b174b0 0x2b17530 100 to 128 fields 7
+upgrade 0x2cdac20 0x2cdacbb 139 to 155 fields 4
+upgrade 0x5aab990 0x5aaba2b 141 to 155 fields 4
+upgrade 10 unlinked 1680 linked 1891 different 0
+Shifted fields 57 changed bytes 57 alternatives 79 changed bytes 294
+Single-bit failures 1891

@@ -207,6 +207,8 @@ def apply_placements(merged, evidence):
     place_packet(merged, evidence, 'tokio-binding', 4, 7547)
     place_packet(merged, evidence, 'tokio-owned', 10, 8574)
     place_packet(merged, evidence, 'tokio-paired-tasks', 6, 6068)
+    place_packet(merged, evidence, 'tokio-channel-cleanup', 4, 1891)
+    place_packet(merged, evidence, 'tokio-channel-guards', 5, 759)
     place_packet(merged, evidence, 'json-position-errors', 1, 595)
 
 
@@ -483,6 +485,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-json-position-errors-link/'
         kind = 'Rust JSON position errors'
         basis = 'Separate deserialization error helpers constrain source position updates.'
+    if name == 'tokio-channel-cleanup':
+        packet = 'research/work-items/RE-002-node115-tokio-channel-cleanup-link/'
+        kind = 'Rust Tokio channel cleanup'
+        basis = 'Separate channel methods and source locations constrain caller cleanup references.'
+    if name == 'tokio-channel-guards':
+        packet = 'research/work-items/RE-002-node115-tokio-channel-guards-link/'
+        kind = 'Rust Tokio channel guards'
+        basis = 'Separate closure and destructor paths constrain the channel references.'
     if name == 'json-content':
         packet = 'research/work-items/RE-002-node115-json-content-link/'
         kind = 'Rust JSON content methods'
@@ -571,6 +581,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'json-position-errors':
         assert sha(raw) == 'ef75b1097ddcb1921844c77432cca9e1990d64a9c66a5e97b314cd5ca3b286e6'
         assert sha(code) == '6fcfdee9cc8b1f1ae9d34717102f22a49ee4e253da8ef59111318866ce554f56'
+    elif name == 'tokio-channel-cleanup':
+        assert sha(raw) == '204ac7ad10ee82c11c4cbfb30f2bc1b3c6a1e994bf2590cf87c25688770004f8'
+        assert sha(code) == 'bde35178b592c8960ee5c08816345b499bb83c2d70a32910b2046b97490cef70'
+    elif name == 'tokio-channel-guards':
+        assert sha(raw) == '62d2841279c61baa9a0d9cf1ff31e579d0adb10836159acdb1b0228530f6f4bc'
+        assert sha(code) == '06c235acb409c273d7bc0395fe54e83debda8eeae351cb77761affac06f244c3'
     elif name == 'json-content':
         assert sha(raw) == 'b50674e750c1700bf9f1b82248381fec8632675ce77deafebabde98ceb793d26'
         assert sha(code) == '80f25e2e5b0bbeb378b9fb285e2796ba76b06fe91cda13052e93578c60eadecb'
@@ -685,6 +701,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides',
                     'btree-tracking-layouts', 'sysinfo-threadpool', 'tokio-harness',
                     'indexmap-hash-calls', 'tokio-scheduler', 'tokio-peer', 'tokio-cell', 'json-content',
+                    'tokio-channel-cleanup', 'tokio-channel-guards',
                     'tokio-output', 'json-variant-ends', 'json-parser-terminators', 'json-position-errors',
                     'tokio-binding', 'tokio-owned', 'tokio-paired-tasks') and not uid.startswith(W20_PREFIX):
             continue
@@ -714,6 +731,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith(('node115-w20-vendored-deps-', 'node115-w20-unattributed-a-'))
         elif name == 'json-variant-ends':
             assert uid.startswith('node115-w20-serde-json-b-')
+        elif name in ('tokio-channel-cleanup', 'tokio-channel-guards'):
+            assert uid.startswith('node115-w20-unattributed-a-')
         elif name == 'json-position-errors':
             assert uid == 'node115-w20-serde-json-b-2cf8390'
         elif name == 'json-parser-terminators':
@@ -757,7 +776,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['wrong_binding_mismatches'] > 0 and rec['source_corruptions'] == rec['length']
             original = rec['source_sha256']
         elif name in ('tokio-scheduler', 'tokio-peer', 'tokio-cell', 'tokio-output',
-                       'tokio-binding', 'tokio-owned', 'tokio-paired-tasks'):
+                       'tokio-binding', 'tokio-owned', 'tokio-paired-tasks',
+                       'tokio-channel-cleanup', 'tokio-channel-guards'):
             assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
@@ -798,7 +818,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert size == w['end'] - w['start'] and 0 <= offset <= len(code) - size
         assert sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']
         if w['evidence'] == peers + 'comparison.json':
-            assert name in ('tokio-peer', 'tokio-cell', 'json-content')
+            assert name in ('tokio-peer', 'tokio-cell', 'json-content', 'tokio-channel-guards')
+            if name == 'tokio-channel-guards':
+                assert w['source']['body_sha256'] == rec['previous']['sha256']
+                assert w['relocations'] is not None
             if previous is None:
                 previous = json.loads((ROOT / peers / 'previous.json').read_bytes())
             index, = w['prior_candidate']['pointer']
@@ -849,6 +872,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 240
     if name == 'sysroot-shared-bindings':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 350
+    if name == 'tokio-channel-cleanup':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 685
     if name == 'tokio-worker':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 429
     if name == 'tokio-runtime':
