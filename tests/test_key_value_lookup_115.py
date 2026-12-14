@@ -251,6 +251,35 @@ def main():
     check_raises("exact value bucket count bool",
                  lambda: value_lookup(base_map(value_flag=1, value_bucket_count=True, value_buckets=[None, {"next": vfirst}, None, None]), 21))
 
+    # Key/bucket shapes: the key is a byte view memcmp compares, so
+    # a str key must not silently miss (or match the empty node via
+    # the length-zero shortcut), a bytearray must not alias it, and
+    # a dict must not alias the bucket array. Paths that never
+    # dereference the key (null small head, empty hash slot) still
+    # miss without reading it.
+    check_raises("exact key str",
+                 lambda: lookup_id(base_map(small_head=n1), "apple", 0))
+    check_raises("exact key empty str",
+                 lambda: lookup_id(base_map(small_head=key_node(b"", 7, 0)), "", 0))
+    check_raises("exact key bytearray",
+                 lambda: lookup_id(base_map(small_head=n1), bytearray(b"apple"), 0))
+    check_raises("exact key int",
+                 lambda: lookup_id(base_map(small_head=n1), 5, 0))
+    check_raises("exact node key str",
+                 lambda: lookup_id(base_map(small_head=key_node("apple", 42, 0)), b"apple", 0))
+    check_raises("exact key str hash path",
+                 lambda: lookup_id(base_map(count=21, buckets=[None, {"next": hit}, None, None]), "apple", 13))
+    check("key unread on null small head",
+          lookup_id(base_map(), "apple", 0), None)
+    check("key unread on empty hash slot",
+          lookup_id(base_map(count=21), "apple", 13), None)
+    check_raises("exact buckets dict",
+                 lambda: lookup_id(base_map(count=21, buckets={0: None, 1: {"next": hit}}), b"apple", 13))
+    check_raises("exact buckets bytes",
+                 lambda: lookup_id(base_map(count=21, buckets=b"\x00\x00\x00\x00"), b"apple", 13))
+    check_raises("exact value buckets dict",
+                 lambda: value_lookup(base_map(value_flag=1, value_buckets={0: None, 1: {"next": vfirst}}), 21))
+
     print("%d checks pass" % len(CHECKS))
 
 

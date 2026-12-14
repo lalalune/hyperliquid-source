@@ -120,6 +120,35 @@ def _exact(value, name):
     return value
 
 
+def _exact_key(value, name):
+    """Require an exact bytes key; reject aliasing spellings.
+
+    The key is a (pointer, length) byte view and memcmp compares
+    bytes: a str key of the same characters would silently miss
+    every node (and an empty str would even match the empty node
+    through the length-zero shortcut), a bytearray would match
+    as if it were the byte view, and a non-sized key crashes
+    with TypeError instead of a clean refusal.
+    """
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes, got %s"
+                         % (name, type(value).__name__))
+    return value
+
+
+def _exact_buckets(value, name):
+    """Require the bucket array to be an exact list of headers.
+
+    A dict keyed by bucket index answers len() and indexing
+    exactly like the array and would alias it; other indexables
+    crash or answer differently per read.
+    """
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list, got %s"
+                         % (name, type(value).__name__))
+    return value
+
+
 def _bucket_index(hash_value, bucket_count):
     # Both operands are qwords in the binary (div %rbp at
     # 0x5d8d023, div %r9 at 0x5d8ced0), so they are read at
@@ -163,7 +192,7 @@ def lookup_id(map_obj, key, hash_value):
     hash_value = _exact(hash_value, "hash_value") & MASK64
     if count > SMALL_LIMIT:
         bucket_count = _require(map_obj, "bucket_count")
-        buckets = _require(map_obj, "buckets")
+        buckets = _exact_buckets(_require(map_obj, "buckets"), "buckets")
         bucket_index = _bucket_index(hash_value, bucket_count)
         if bucket_index >= len(buckets):
             raise ValueError("bucket index out of range")
@@ -173,10 +202,14 @@ def lookup_id(map_obj, key, hash_value):
         node = header["next"]
         if node is None:
             raise ValueError("bucket header with a null first node")
+        # The key bytes are first dereferenced at the first node
+        # comparison; an empty slot above still misses without
+        # reading them.
+        _exact_key(key, "key")
         while True:
             # The stored hash is the qword at node+0x30
             # (mov 0x30(%rbx),%rcx; cmp %rcx,%r14 at 0x5d8d05f).
-            if _exact(node["hash"], "hash") & MASK64 == hash_value and len(node["key"]) == len(key):
+            if _exact(node["hash"], "hash") & MASK64 == hash_value and len(_exact_key(node["key"], "node key")) == len(key):
                 if len(key) == 0 or node["key"] == key:
                     return _exact(node["id"], "id") & MASK32
             node = _advance_hash_node(node, bucket_index, bucket_count)
@@ -184,8 +217,10 @@ def lookup_id(map_obj, key, hash_value):
                 return None
     head = _require(map_obj, "small_head")
     node = head
+    if node is not None:
+        _exact_key(key, "key")
     while node is not None:
-        if len(node["key"]) == len(key):
+        if len(_exact_key(node["key"], "node key")) == len(key):
             if len(key) == 0 or node["key"] == key:
                 return _exact(node["id"], "id") & MASK32
         node = node["next"]
@@ -208,7 +243,8 @@ def value_lookup(map_obj, wanted_id):
             node = node["next"]
         return 0
     bucket_count = _require(map_obj, "value_bucket_count")
-    buckets = _require(map_obj, "value_buckets")
+    buckets = _exact_buckets(_require(map_obj, "value_buckets"),
+                             "value_buckets")
     bucket_index = _bucket_index(wanted_id, bucket_count)
     if bucket_index >= len(buckets):
         raise ValueError("bucket index out of range")
