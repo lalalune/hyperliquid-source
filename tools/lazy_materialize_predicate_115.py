@@ -78,6 +78,16 @@ def _need(mapping, field):
     return mapping[field]
 
 
+def _exact_int(value, name):
+    # Native fields are exact integers at their width: bool/float/
+    # str spellings refuse instead of aliasing a byte/qword value
+    # (True & 0xFF would spell a set flag, 1.0 would crash).
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r"
+                         % (name, value))
+    return value
+
+
 def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     """Model the predicate 0x5f77190. Returns 1 for a match, 0 else.
 
@@ -91,28 +101,49 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     error_calls: optional list; each error-path report appends a
         dict with code, target, masked_p08 and status.
     """
-    flag = _need(elt, FLAG_FIELD)
+    # The element record is a plain dict; a dict subclass could
+    # fabricate the flag/p78 reads or discard the flag/copy writes.
+    if type(elt) is not dict:
+        raise ValueError("elt is not an exact dict")
+    flag = _exact_int(_need(elt, FLAG_FIELD), "flag")
     if flag & 0xFF != 0:
         return 0
     # cmpq $0x0,0x78(%rsi) at 0x5f771c0: p78 is a qword, so only
     # its low 64 bits decide whether the attempt arm runs.
-    p78 = _need(elt, P78_FIELD) & MASK64
+    p78 = _exact_int(_need(elt, P78_FIELD), "p78") & MASK64
     if p78 != 0:
         return 0
-    status, result = oracle(obj, elt)
-    status &= 0xFF  # status is a byte
+    # The oracle is consulted only on the attempt arm, so its
+    # callability is checked only here, never on the early returns.
+    if not callable(oracle):
+        raise ValueError("oracle is not callable")
+    outcome = oracle(obj, elt)
+    if type(outcome) is not tuple or len(outcome) != 2:
+        raise ValueError("oracle outcome is not an exact "
+                         "(status, result) tuple")
+    status, result = outcome
     elt[FLAG_FIELD] = 1
+    # Flag is set before the status byte is read, as in the
+    # binary: a malformed status still marks the attempt.
+    status = _exact_int(status, "status") & 0xFF
     if status != 0:
         if error_calls is not None:
+            if type(error_calls) is not list:
+                raise ValueError("error_calls is not an exact list")
+            if type(obj) is not dict:
+                raise ValueError("obj is not an exact dict")
             error_calls.append({
                 "code": ERROR_CODE,
                 "target": obj.get("error_target"),
-                "masked_p08": _need(elt, P08_FIELD) & MASK_P08,
+                "masked_p08": _exact_int(
+                    _need(elt, P08_FIELD), "p08") & MASK_P08,
                 "status": status,
             })
         return 0
     if result is None:
         return 0
+    if type(result) is not dict:
+        raise ValueError("result is not an exact dict")
     # Read every copy source before writing any element field: a
     # result missing a later source (the model-only
     # missing-field guard) otherwise left the earlier fields
@@ -121,7 +152,7 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     # stuck and no retry could repair them. Each copy is a qword
     # mov (0x5f7722b..0x5f77260), so the stored value is the
     # source's low 64 bits.
-    copies = [(_need(result, src) & MASK64, dst)
+    copies = [(_exact_int(_need(result, src), src) & MASK64, dst)
               for src, dst in COPY_FIELDS]
     for value, dst in copies:
         elt[dst] = value
