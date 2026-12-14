@@ -1,0 +1,45 @@
+Linux x86-64 node #115. Static replay from 725a13736b03a618c3ad19411367657d82684c84.
+Python 3.14.10
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+85c66545713dc0c661723fcea741b3019fa27a585923747f80d8f6cb389a5998  work/3906-sysroot-remaining/base.json
+Exploratory layout trials with active core and alloc functions. Thresholds for narrow, mid, far are 4096, 65536, 16777216.
+peer direct
+adjacent Counter({'full': 455, 'apply': 13, 'correct': 13, 'gain': 5, 'worse': 0, 'loss': 0})
+narrow Counter({'full': 456, 'apply': 20, 'correct': 20, 'gain': 6, 'worse': 0, 'loss': 0})
+mid Counter({'full': 456, 'apply': 22, 'correct': 20, 'gain': 6, 'worse': 0, 'loss': 0})
+far Counter({'full': 456, 'apply': 23, 'correct': 20, 'gain': 6, 'worse': 0, 'loss': 0})
+First registry trial. Unchanged comparisons initially mixed with new registrations.
+base 91580396 85c66545713dc0c661723fcea741b3019fa27a585923747f80d8f6cb389a5998
+new 91630097 a48a6b952cbb885f71a646a1e8c2f8342712eb31d626c43b5c79e64dfef4e6e5
+    ~~~~^^^^^^^^^^^^^^
+  File "research/work-items/RE-001-node115-wave20-consolidation/consolidate.py", line 698, in main
+    assert registered == merged, 'registered Wave-20 windows differ from the merge plan'
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: registered Wave-20 windows differ from the merge plan
+E   SystemExit: Window node115-coll-w12-1542330 (0x1542330..0x15423bb) overlaps occupied windows
+=========================== short test summary info ============================
+FAILED tests/test_wave20_consolidation_115.py::Wave20Consolidation115::test_placement_keeps_unlinked_evidence_and_rejects_bad_digests
+FAILED tests/test_wave20_consolidation_115.py::Wave20Consolidation115::test_verify_passes
+FAILED tests/test_btree_layout_census_115.py::BTreeLayoutCensus115Tests::test_windows_registered_and_qualified
+FAILED tests/test_sysroot_generics_census_115.py::SysrootGenericsCensus115Tests::test_windows_registered_and_qualified
+FAILED tests/test_collections_monomorph_census_115.py::TestCollectionsMonomorphCensus115::test_verify_packet_end_to_end
+5 failed, 39 passed in 86.51s (0:01:26)
+Replayed outputs with unchanged trials recorded separately.
+442 templates, 591 outside functions, 465 direct peers, 708 region keys, 20 local calls
+2130 plans frozen before comparison
+{"after_equal": 616982, "attempted": 2130, "before_equal": 577495, "cross_region": 91, "full": 456, "full_bytes": 125367, "peer_only_bytes": 109675, "peer_only_full": 445, "registered": 1900, "rejected": 1674, "remaining_differences": 9691, "remaining_fields": 2808, "shifted_changed_bytes": 10881, "shifted_fields": 10520, "trial_bytes": 626673, "trial_equal": 619140}
+{"2": {"accepted": 703, "accepted_translated": 93, "proposed": 837, "translated": 93}, "4": {"accepted": 2128, "accepted_translated": 25, "proposed": 4624, "translated": 25}, "9": {"accepted": 7689, "accepted_translated": 0, "proposed": 7867, "translated": 0}}
+{"RE-001-node115-wave20-unattributed-a-census": {"attempted": 330, "full": 197, "full_bytes": 30361, "gain": 6969, "registered": 330}, "RE-001-node115-wave20-unattributed-b-census": {"attempted": 916, "full": 185, "full_bytes": 49832, "gain": 16140, "registered": 915}, "RE-002-node115-btree-layout-census": {"attempted": 130, "full": 9, "full_bytes": 18773, "gain": 5354, "registered": 130}, "RE-002-node115-collections-monomorph-census": {"attempted": 751, "full": 65, "full_bytes": 26401, "gain": 10991, "registered": 522}, "RE-002-node115-sysroot-generics-census": {"attempted": 3, "full": 0, "full_bytes": 0, "gain": 33, "registered": 3}}
+69e5f4e0dd353b431347154f9c854c753c94b1e9e3584a5c4e167eb1efb369b2 placed.bin
+4f7f7d074c65d771a9d03dd4adc891958194ad6b39ccf6daae5523ca8e85627a rejected.bin
+37a0e04628acaca5f393868161247ef64567569c6c770217932ed1c4f998453b previous.json
+6d9ade9d378fb4931366fb9277ce05154a7aed10bb938474cd2c68cfa0baf626 comparison.json
+base 91543004 49408389ec612a4540545efe68b76af435e548d2ecce1cca67f1a2502a8df358
+new 91592589 1e76e8781457c462ba54fdff89377501246327e4547619a381b2e76a98eb48bc
+Wave 20 priority merge and all six original test modules after fixing the replay.
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+............................................                             [100%]
+44 passed in 86.03s (0:01:26)
+Independent disjoint reconstruction and shifted-reference controls.
+.                                                                        [100%]
+1 passed in 3.14s
