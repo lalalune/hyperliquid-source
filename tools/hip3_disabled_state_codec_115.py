@@ -91,17 +91,134 @@ class Reject(Exception):
     pass
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_text(value, label):
+    if type(value) is not str or not value:
+        raise ValueError("%s must be exact nonempty text" % label)
+    return value
+
+
+def _exact_names(names, label="names"):
+    if type(names) is not tuple or not names:
+        raise ValueError("%s must be an exact nonempty tuple" % label)
+    for name in names:
+        if type(name) is not bytes or not name:
+            raise ValueError("%s must be exact nonempty bytes" % label)
+    if len(set(names)) != len(names):
+        raise ValueError("%s must be unique" % label)
+    return names
+
+
+def _exact_image(image):
+    if type(image) is not Image:
+        raise ValueError("image must be an exact Image")
+    _exact_bytes(image.data, "image data")
+    return image
+
+
+def _exact_key(key):
+    if type(key) is int:
+        return _exact_int(key, "callee address")
+    if type(key) is tuple and len(key) == 2 and key[0] == "slot":
+        return _exact_int(key[1], "slot address")
+    raise ValueError("callee key must be an exact address or slot pair")
+
+
+def _exact_stubs(stubs):
+    if type(stubs) is not dict:
+        raise ValueError("stubs must be an exact dict")
+    for key, fn in stubs.items():
+        _exact_key(key)
+        if not callable(fn):
+            raise ValueError("stub values must be callable")
+    return stubs
+
+
+def _exact_roles(roles, allowed=None):
+    if type(roles) is not dict:
+        raise ValueError("roles must be an exact dict")
+    for key, role in roles.items():
+        _exact_key(key)
+        _exact_text(role, "role name")
+        if allowed is not None and role not in allowed:
+            raise ValueError("role name is not a known role")
+    return roles
+
+
+def _exact_fail_at(fail_at):
+    if fail_at is not None:
+        _exact_int(fail_at, "fail_at", 100000)
+    return fail_at
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_json_like(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_json_like(item, label)
+    elif type(value) in (list, tuple):
+        for item in value:
+            _exact_json_like(item, label)
+    elif type(value) not in (str, int, bool, float, type(None)):
+        raise ValueError("%s values must be exact JSON-like values" % label)
+    return value
+
+
+def _exact_result(result, keys):
+    if type(result) is not dict or set(result) != set(keys):
+        raise ValueError("result must be an exact dict with the result fields")
+    _exact_json_like(result)
+    if type(result["summary"]) is not dict:
+        raise ValueError("result summary must be an exact dict")
+    return result
+
+
+def _exact_rows(rows):
+    if type(rows) is not list:
+        raise ValueError("rows must be an exact list")
+    for row in rows:
+        if type(row) is not Insn:
+            raise ValueError("rows must be exact instructions")
+    return rows
+
+
 def u64(x):
+    if type(x) is not int:
+        raise ValueError("u64 input must be an exact integer")
     return x & MASK
 
 
 def sx(value, bits):
+    if type(bits) is not int or not 1 <= bits <= 64:
+        raise ValueError("bits must be an exact integer in range")
+    if type(value) is not int or not 0 <= value < (1 << bits):
+        raise ValueError("value must be an exact integer fitting the width")
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 class Image:
     def __init__(self, data):
+        _exact_bytes(data, "image data")
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
         rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
@@ -111,12 +228,15 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        _exact_int(va, "va")
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _exact_int(va, "va")
+        _exact_int(n, "read length")
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -124,6 +244,10 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        if type(wanted) not in (set, frozenset, list, tuple):
+            raise ValueError("wanted must be an exact collection of addresses")
+        for va in wanted:
+            _exact_int(va, "wanted address")
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -151,6 +275,8 @@ JCC32 = {0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe'
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    _exact_image(image)
+    _exact_int(va, "va")
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
@@ -354,6 +480,8 @@ class Machine:
     """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
 
     def __init__(self, image, stubs):
+        _exact_image(image)
+        _exact_stubs(stubs)
         self.image = image
         self.stubs = stubs
         self.regs = {n: 0 for n in range(16)}
@@ -422,6 +550,10 @@ class Machine:
         self.of = of
 
     def run(self, entry, limit=600):
+        _exact_int(entry, "entry")
+        _exact_int(limit, "limit", 10000000)
+        if limit == 0:
+            raise ValueError("limit must be positive")
         self.regs[4] = STACK_TOP - 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
         pc = entry
@@ -556,6 +688,11 @@ class Machine:
 
 
 def linear(image, entry, end):
+    _exact_image(image)
+    _exact_int(entry, "entry")
+    _exact_int(end, "end")
+    if end < entry:
+        raise ValueError("end must not precede entry")
     rows = []
     pc = entry
     while pc < end:
@@ -606,12 +743,72 @@ def unknown_fill_stub(machine, args):
 
 # ---------------------------------------------------------------- reconstruction
 
+def _exact_tables():
+    _exact_names(NAMES)
+    if type(VARIANT_POOLS) is not tuple or not VARIANT_POOLS:
+        raise ValueError("variant pools must be an exact nonempty tuple")
+    for pool in VARIANT_POOLS:
+        _exact_int(pool, "variant pool")
+    if type(CODEC_NAMES) is not dict or not CODEC_NAMES:
+        raise ValueError("codec names must be an exact nonempty dict")
+    for codec, names in CODEC_NAMES.items():
+        _exact_text(codec, "codec name")
+        _exact_names(names, "codec names")
+    if type(CODEC_POOLS) is not dict or set(CODEC_POOLS) != set(CODEC_NAMES):
+        raise ValueError("codec pools must match the codecs")
+    for pools in CODEC_POOLS.values():
+        if type(pools) is not tuple or not pools:
+            raise ValueError("codec pools must be exact nonempty tuples")
+        for pool in pools:
+            _exact_int(pool, "codec pool")
+    if type(VISITORS) is not tuple or not VISITORS:
+        raise ValueError("visitors must be an exact nonempty tuple")
+    for visitor in VISITORS:
+        if type(visitor) is not tuple or len(visitor) != 5:
+            raise ValueError("visitor must be an exact five-tuple")
+        _exact_int(visitor[0], "visitor entry")
+        _exact_int(visitor[1], "visitor family", 16)
+        if visitor[2] not in ("bytes", "str") or visitor[3] not in ("result", "tagged"):
+            raise ValueError("visitor kind/form is not known")
+        if visitor[4] not in CODEC_NAMES:
+            raise ValueError("visitor codec is not known")
+    for table, label in ((WRITERS, "writers"), (RECORDS, "records")):
+        if type(table) is not tuple or not table:
+            raise ValueError("%s must be an exact nonempty tuple" % label)
+        for entry, family in table:
+            _exact_int(entry, label + " entry")
+            _exact_int(family, label + " family", 16)
+    if type(FUNCTIONS) is not list or not FUNCTIONS:
+        raise ValueError("functions must be an exact nonempty list")
+    for role, va in FUNCTIONS:
+        _exact_text(role, "function role")
+        _exact_int(va, "function entry")
+    _exact_names(REC_KEYS, "record keys")
+    if type(REC_ROLES) is not tuple or not REC_ROLES or any(
+            type(role) is not str or not role for role in REC_ROLES):
+        raise ValueError("record roles must be exact text")
+    if type(MUTATION_BYTES) is not tuple or not MUTATION_BYTES:
+        raise ValueError("mutation bytes must be an exact nonempty tuple")
+    for byte in MUTATION_BYTES:
+        _exact_int(byte, "mutation byte", 255)
+    for negatives in (WRITER_NEGATIVES, RECORD_NEGATIVES):
+        if type(negatives) is not dict or not negatives:
+            raise ValueError("negatives must be an exact nonempty dict")
+        for name, kwargs in negatives.items():
+            _exact_text(name, "negative name")
+            if type(kwargs) is not dict:
+                raise ValueError("negative kwargs must be an exact dict")
+
+
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    _exact_bytes(text, "text")
+    _exact_names(names)
     return names.index(text) if text in names else None
 
 
 def lossy(text):
+    _exact_bytes(text, "text")
     try:
         text.decode('utf-8')
         return text, False
@@ -621,7 +818,17 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    if kind not in ("bytes", "str"):
+        raise ValueError("visitor kind is not known")
+    if form not in ("result", "tagged"):
+        raise ValueError("visitor form is not known")
+    _exact_bytes(text, "text")
+    if not callable(classify):
+        raise ValueError("classify must be callable")
+    _exact_names(names)
     tag = classify(text, names)
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(names)):
+        raise ValueError("classify must return an exact tag or None")
     if tag is not None:
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
     if kind == 'str':
@@ -632,6 +839,8 @@ def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
 
 # Deliberately wrong reconstructions (negative controls).
 def wrong_prefix(text, names):
+    _exact_bytes(text, "text")
+    _exact_names(names)
     for k, n in enumerate(names):
         if text[:len(n)] == n:
             return k
@@ -639,16 +848,22 @@ def wrong_prefix(text, names):
 
 
 def wrong_casefold(text, names):
+    _exact_bytes(text, "text")
+    _exact_names(names)
     low = [n.lower() for n in names]
     return low.index(text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text, names):
+    _exact_bytes(text, "text")
+    _exact_names(names)
     t = recon_classify(text, names)
     return {0: 1, 1: 0}.get(t, t)
 
 
 def wrong_first4(text, names):
+    _exact_bytes(text, "text")
+    _exact_names(names)
     """Compares only the first dword of each name (drops the trailing word/byte compares)."""
     for k, n in enumerate(names):
         if len(text) == len(n) and text[:4] == n[:4]:
@@ -657,6 +872,8 @@ def wrong_first4(text, names):
 
 
 def wrong_length_only(text, names):
+    _exact_bytes(text, "text")
+    _exact_names(names)
     """Selects a name by the length gate alone (drops every byte compare)."""
     for k, n in enumerate(names):
         if len(text) == len(n):
@@ -665,6 +882,8 @@ def wrong_length_only(text, names):
 
 
 def wrong_first_byte(text, names):
+    _exact_bytes(text, "text")
+    _exact_names(names)
     """Selects a name by its length and first byte alone (drops the remaining compares)."""
     for k, n in enumerate(names):
         if len(text) == len(n) and text[:1] == n[:1]:
@@ -673,6 +892,10 @@ def wrong_first_byte(text, names):
 
 
 def wrong_raw_error(kind, form, text, names):
+    if kind not in ("bytes", "str") or form not in ("result", "tagged"):
+        raise ValueError("visitor kind/form is not known")
+    _exact_bytes(text, "text")
+    _exact_names(names)
     tag = recon_classify(text, names)
     if tag is not None:
         return recon_visitor(kind, form, text, names=names)
@@ -688,6 +911,9 @@ BUF_STRIDE = 0x0100_0000
 
 def grow_cap(cap, length, need):
     """Capacity policy of the reserve/escape stand-ins (amortized doubling)."""
+    _exact_int(cap, "cap")
+    _exact_int(length, "length")
+    _exact_int(need, "need")
     return max(cap * 2, length + need, 8)
 
 
@@ -695,6 +921,10 @@ class VecModel:
     """The output Vec<u8> {cap, ptr, len} the writer reaches through `*rsi`."""
 
     def __init__(self, machine, cap, prefix):
+        _exact_int(cap, "cap")
+        _exact_bytes(prefix, "prefix")
+        if len(prefix) > cap and cap:
+            raise ValueError("prefix must fit the capacity")
         self.m = machine
         self.moves = 0
         machine.store(DE_BASE, VEC, 8)
@@ -708,6 +938,7 @@ class VecModel:
         return self.m.load(VEC, 8), self.m.load(VEC + 8, 8), self.m.load(VEC + 0x10, 8)
 
     def grow(self, need):
+        _exact_int(need, "need")
         cap, ptr, length = self.state()
         new_cap = grow_cap(cap, length, need)
         self.moves += 1
@@ -725,6 +956,9 @@ class VecModel:
 
 
 def writer_stubs(roles, vec, events):
+    _exact_roles(roles, ("escape_str", "reserve"))
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     def escape(machine, args):
         # format_escaped_str_contents stand-in: the four names need no escape
         if args[0] != VEC:
@@ -754,6 +988,12 @@ def writer_stubs(roles, vec, events):
 
 
 def run_writer(image, entry, roles, tag, cap, prefix):
+    _exact_image(image)
+    _exact_int(entry, "entry")
+    _exact_roles(roles, ("escape_str", "reserve"))
+    _exact_int(tag, "tag", len(NAMES) - 1)
+    _exact_int(cap, "cap")
+    _exact_bytes(prefix, "prefix")
     events = []
     m = Machine(image, {})
     vec = VecModel(m, cap, prefix)
@@ -771,6 +1011,15 @@ def run_writer(image, entry, roles, tag, cap, prefix):
 def recon_writer(tag, cap, prefix, names=NAMES, quote=b'"', grow_when_free=0, close=True):
     """Observable effect of one unit-variant writer: (bytes, events, final cap).
     Keyword arguments only exist for the negative controls."""
+    _exact_names(names)
+    _exact_int(tag, "tag", len(names) - 1)
+    _exact_int(cap, "cap")
+    _exact_bytes(prefix, "prefix")
+    if type(quote) is not bytes or len(quote) != 1:
+        raise ValueError("quote must be exact single byte")
+    _exact_int(grow_when_free, "grow_when_free")
+    if type(close) is not bool:
+        raise ValueError("close must be an exact bool")
     buf = bytearray(prefix)
     events = []
 
@@ -814,12 +1063,34 @@ WRITER_NEGATIVES = {
 
 
 def show_writer(got):
+    if type(got) is not tuple or len(got) != 3:
+        raise ValueError("writer result must be an exact three-tuple")
+    _exact_bytes(got[0], "writer data")
+    if type(got[1]) is not tuple:
+        raise ValueError("writer events must be an exact tuple")
+    for event in got[1]:
+        if type(event) is not tuple or len(event) != 2 or type(event[0]) is not str:
+            raise ValueError("writer events must be exact pairs")
+        if type(event[1]) not in (bytes, int) or type(event[1]) is bool:
+            raise ValueError("writer event values must be exact bytes or integers")
+    _exact_int(got[2], "writer cap")
     data, events, cap = got
     ev = ','.join('%s:%s' % (k, v.decode() if isinstance(v, bytes) else v) for k, v in events)
     return '%s|%s|cap=%d' % (data[-20:].decode('ascii'), ev, cap)
 
 
 def run_visitor(image, entry, kind, form, codec, stubs, roles, text, pool):
+    _exact_image(image)
+    _exact_tables()
+    _exact_int(entry, "entry")
+    if kind not in ("bytes", "str") or form not in ("result", "tagged"):
+        raise ValueError("visitor kind/form is not known")
+    if codec not in CODEC_NAMES:
+        raise ValueError("visitor codec is not known")
+    _exact_stubs(stubs)
+    _exact_roles(roles)
+    _exact_bytes(text, "text")
+    _exact_int(pool, "pool")
     m = Machine(image, stubs)
     for k in range(32):
         m.store(OUT_BASE + k, 0xa5, 1)
@@ -912,6 +1183,7 @@ def visitor_inputs():
 
 
 def esc(b):
+    _exact_bytes(b, "bytes")
     return b.hex() if b else '-'
 
 
@@ -933,6 +1205,9 @@ REC_ROLES = ('header_flag_nonzero', 'header_flag_zero', 'str', 'time_field', 'u6
 
 def bind_record_roles(image, rows, va):
     """Name each record-writer callee from its call-site shape."""
+    _exact_image(image)
+    _exact_rows(rows)
+    _exact_int(va, "va")
     roles = {}
 
     def bind(key, role):
@@ -964,10 +1239,15 @@ def bind_record_roles(image, rows, va):
 
 
 def record_err(k):
+    _exact_int(k, "error index", 100000)
     return (0x1000 * (k + 1) + 0x11, 0xe0 + k, 0xf0 + k)
 
 
 def record_stubs(roles, fail_at, log):
+    _exact_roles(roles, REC_ROLES)
+    _exact_fail_at(fail_at)
+    if type(log) is not list:
+        raise ValueError("log must be an exact list")
     def nth():
         return len(log) - 1
 
@@ -1026,6 +1306,14 @@ def record_stubs(roles, fail_at, log):
 
 
 def run_record(image, entry, roles, flag, tag, n_reserve, m_byte, fail_at):
+    _exact_image(image)
+    _exact_int(entry, "entry")
+    _exact_roles(roles, REC_ROLES)
+    _exact_int(flag, "flag", 255)
+    _exact_int(tag, "tag", len(NAMES) - 1)
+    _exact_int(n_reserve, "n_reserve")
+    _exact_int(m_byte, "m_byte", 255)
+    _exact_fail_at(fail_at)
     log = []
     m = Machine(image, record_stubs(roles, fail_at, log))
     for k in range(24):
@@ -1052,6 +1340,18 @@ def recon_record(flag, tag, n_reserve, m_byte, fail_at, keys=REC_KEYS, names=NAM
                  header_rule='nonzero', field_order=('time8', 'time20', 'u64', 'enum', 'u8')):
     """Observable effect of the record writer: (result words, callee log).
     Keyword arguments only exist for the negative controls."""
+    _exact_int(flag, "flag", 255)
+    _exact_names(names)
+    _exact_int(tag, "tag", len(names) - 1)
+    _exact_int(n_reserve, "n_reserve")
+    _exact_int(m_byte, "m_byte", 255)
+    _exact_fail_at(fail_at)
+    _exact_names(keys, "record keys")
+    if enum_key_rule not in ("nonzero", "one") or header_rule not in ("nonzero", "one"):
+        raise ValueError("record rule is not known")
+    if type(field_order) is not tuple or len(field_order) != len(keys) or set(field_order) != {
+            "time8", "time20", "u64", "enum", "u8"}:
+        raise ValueError("field order must be an exact permutation of the fields")
     log = []
 
     def call(entry, kind):
@@ -1109,6 +1409,19 @@ def record_inputs():
 
 
 def show_record(got):
+    if type(got) is not tuple or len(got) != 2:
+        raise ValueError("record result must be an exact pair")
+    if type(got[0]) is not tuple or not got[0]:
+        raise ValueError("record words must be an exact nonempty tuple")
+    for word in got[0]:
+        _exact_int(word, "record word")
+    if type(got[1]) is not tuple:
+        raise ValueError("record log must be an exact tuple")
+    for entry in got[1]:
+        if type(entry) is not tuple or len(entry) != 2 or type(entry[0]) is not str:
+            raise ValueError("record log entries must be exact pairs")
+        if type(entry[1]) not in (bytes, int) or type(entry[1]) is bool:
+            raise ValueError("record log values must be exact bytes or integers")
     words, log = got
     parts = []
     for e in log:
@@ -1118,6 +1431,11 @@ def show_record(got):
 
 
 def build(data):
+    _exact_bytes(data, "data")
+    if type(SHA115) is not str or len(SHA115) != 64:
+        raise ValueError("digest must be exact 64-character hex text")
+    bytes.fromhex(SHA115)
+    _exact_tables()
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1444,10 +1762,25 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (tuple, list) or not header or any(
+            type(cell) is not str for cell in header):
+        raise ValueError("tsv header must be exact text cells")
+    if type(rows) is not list:
+        raise ValueError("tsv rows must be an exact list")
+    for row in rows:
+        if type(row) not in (tuple, list) or len(row) != len(header):
+            raise ValueError("tsv rows must match the header width")
+        for cell in row:
+            if type(cell) not in (str, int, bool, type(None)):
+                raise ValueError("tsv cells must be exact scalar values")
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
 def render(result):
+    _exact_result(result, ("functions", "instructions", "callees", "literals",
+                           "jump_tables", "writer_names", "variant_refs",
+                           "variant_tables", "record", "record_keys", "writer",
+                           "visitor", "paths", "negatives", "summary"))
     f = result['functions']
     keys = list(f[0].keys())
     return {
@@ -1478,6 +1811,7 @@ def render(result):
 
 
 def main(argv=None):
+    _exact_argv(argv)
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--out', required=True)
     ap.add_argument('--binary', default=str(TARGET))
