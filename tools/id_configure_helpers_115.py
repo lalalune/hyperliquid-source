@@ -45,6 +45,26 @@ def _qword(value, name):
     return value & MASK64
 
 
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _flag(value, name):
+    if type(value) not in (bool, int):
+        raise ValueError("%s must be an exact flag" % name)
+    return bool(value)
+
+
+def _exact_entries(entries, name="entries"):
+    if type(entries) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key in entries:
+        _exact_str(key, "entry key")
+    return entries
+
+
 def _byte(value, name):
     if type(value) is not int:
         raise ValueError("%s must be an exact integer" % name)
@@ -55,10 +75,14 @@ class Status:
     """Minimal RocksDB Status: code 0 is kOk."""
 
     def __init__(self, code=0, message=""):
+        if type(code) is not int:
+            raise ValueError("status code must be an exact integer")
         self.code = code
-        self.message = message
+        self.message = _exact_str(message, "status message")
 
     def is_ok(self):
+        if type(self) is not Status or type(self.code) is not int:
+            raise ValueError("status must be read exactly")
         return self.code == 0
 
 
@@ -79,23 +103,25 @@ def resolve_id_name(input_str, id_str, bss_str, parse_ok, parsed):
     None means the map was cleared, a dict means it survives.
     """
     status = Status(0)
+    input_str = _exact_str(input_str, "input string")
     if input_str == "":
-        return id_str, parsed, status
+        return _exact_str(id_str, "id string"), parsed, status
+    bss_str = _exact_str(bss_str, "bss string")
     if input_str == bss_str:
-        return id_str, parsed, status
+        return _exact_str(id_str, "id string"), parsed, status
     if "=" not in input_str:
         return input_str, parsed, status
-    if not parse_ok:
+    if not _flag(parse_ok, "parse ok"):
         # Parse failure is discarded: name falls back to the input, the
         # map is cleared, and out is reset to kOk.
         return input_str, None, status
-    entries = dict(parsed)
+    entries = dict(_exact_entries(parsed, "parsed entries"))
     if "id" in entries:
-        out_name = entries.pop("id")
+        out_name = _exact_str(entries.pop("id"), "id entry")
         if out_name == bss_str:
             out_name = ""
         return out_name, entries, status
-    if id_str != "":
+    if _exact_str(id_str, "id string") != "":
         return id_str, entries, status
     return input_str, None, status
 
@@ -108,14 +134,14 @@ def slot9_path(map_empty, config_byte0, config_byte3, apply_status_ok, s0_nonemp
     'call_apply_609c8c0', 'call_setter_6099e70'.
     """
     actions = []
-    if map_empty:
+    if _flag(map_empty, "map empty"):
         config_byte3 = _byte(config_byte3, "config byte 3")
         if config_byte3 == 0:
             return ["return_kok"]
         actions.append("call_slot5")
-        if apply_status_ok:
+        if _flag(apply_status_ok, "apply status ok"):
             return actions + ["return_kok"]
-        if s0_nonempty:
+        if _flag(s0_nonempty, "s0 nonempty"):
             return actions + ["call_setter_6099e70"]
         return actions + ["return_kok"]
     config_byte0 = _byte(config_byte0, "config byte 0")
@@ -126,9 +152,9 @@ def slot9_path(map_empty, config_byte0, config_byte3, apply_status_ok, s0_nonemp
     config_byte3 = _byte(config_byte3, "config byte 3")
     if config_byte3 != 0:
         return actions + ["call_setter_6099e70"]
-    if apply_status_ok:
+    if _flag(apply_status_ok, "apply status ok"):
         return actions + ["return_kok"]
-    if s0_nonempty:
+    if _flag(s0_nonempty, "s0 nonempty"):
         return actions + ["call_setter_6099e70"]
     return actions + ["return_kok"]
 
@@ -138,8 +164,8 @@ def nullchecked_entry(object_is_null, map_empty):
 
     Returns (status, forwarded_to_slot9).
     """
-    if object_is_null:
-        if map_empty:
+    if _flag(object_is_null, "object is null"):
+        if _flag(map_empty, "map empty"):
             return Status(0), False
         return Status(NULL_OBJECT_CODE, NULL_OBJECT_MESSAGE), False
     return Status(0), True
@@ -147,11 +173,13 @@ def nullchecked_entry(object_is_null, map_empty):
 
 def map_find(entries, key):
     """Model of 0x609a1b0: returns the value for key, or None."""
-    return entries.get(key)
+    return _exact_entries(entries).get(_exact_str(key, "key"))
 
 
 def map_erase(entries, key):
     """Model of 0x609a2f0: remove key; returns True when it was present."""
+    entries = _exact_entries(entries)
+    key = _exact_str(key, "key")
     if key in entries:
         del entries[key]
         return True
@@ -160,7 +188,7 @@ def map_erase(entries, key):
 
 def map_clear(entries):
     """Model of 0x5d5b300: drop every entry."""
-    entries.clear()
+    _exact_entries(entries).clear()
 
 
 def find_uses_linear_scan(element_count):
