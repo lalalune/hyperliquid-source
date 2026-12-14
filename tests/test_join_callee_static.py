@@ -95,5 +95,31 @@ class JoinCalleeStaticTest(unittest.TestCase):
         self.assertEqual(self.records['callee']['sha256'], m.CALLEE['sha256'])
 
 
+
+class JoinCalleeExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m._hx(True)
+        with self.assertRaises(ValueError):
+            m._check_pins({True: ('aa', 'x')}, {1: ('aa', 'x')}, 'w')
+        with self.assertRaises(ValueError):
+            m._check_calls({}, {True: 'call 0x1'})
+        with self.assertRaises(ValueError):
+            m.analyze(bytearray(b''))
+        with self.assertRaises(ValueError):
+            m.generate(b'', type('S', (str,), {})('out'))
+        with self.assertRaises(ValueError):
+            m.main(LyingList(['x', 'generate', 'out']))
+        self.assertEqual(m._hx(1), '0x1')
+        self.assertEqual(m._check_pins({1: ('aa', 'x')}, {1: ('aa', 'x')}, 'w'), {1: ('aa', 'x')})
+
+
 if __name__ == '__main__':
     unittest.main()
