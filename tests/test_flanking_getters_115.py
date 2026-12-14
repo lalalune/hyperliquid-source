@@ -141,6 +141,42 @@ def test_malformed_results_and_field_refused():
         assert out == [None]
 
 
+def test_shapes_validated_before_callee_calls():
+    calls = []
+    slot_obj = {"vptr": {"slot478": lambda o: calls.append("slot") or 7}}
+    for bad_out in ({}, [None, None], (None,)):
+        try:
+            virtual_getter(bad_out, slot_obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad out accepted")
+    assert calls == []
+    try:
+        virtual_getter([None], {"vptr": {"slot478": 7}})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable slot accepted")
+    try:
+        delegating_getter({"field788": {"field28": 1}}, {},
+                          lambda sub: calls.append("target") or 7)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict out accepted")
+    assert calls == []
+    try:
+        refresh_field_getter([None],
+                             {"field700": 1, "field1440": "x"},
+                             lambda arg: calls.append("refresh"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bad field1440 accepted")
+    assert calls == []
+
+
 def test_packet_records_present():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
