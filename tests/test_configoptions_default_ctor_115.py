@@ -273,4 +273,35 @@ except ValueError:
 else:
     check(False, "float registry ptr copy refused")
 
+
+class _LyingStr(str):
+    def __eq__(self, other):
+        return True
+    def __hash__(self):
+        return hash("x")
+class _LyingTrace(list):
+    def append(self, value):
+        pass
+class _LyingEnv(m.Env):
+    @property
+    def name(self):
+        return "EvilEnv"
+    @name.setter
+    def name(self, value):
+        pass
+_cfg = m.ConfigOptions.default()
+_cfg2 = m.ConfigOptions.default()
+_cfg2.env = _LyingEnv("PosixEnv")
+for _fn in (lambda: _cfg.apply_override(_LyingStr("junk"), 1),
+            lambda: m.bbtopen_gate(_LyingStr("x"), False),
+            lambda: _cfg.destroy(_LyingTrace()),
+            lambda: _cfg2.copy()):
+    try:
+        _fn()
+    except ValueError:
+        check(True, "inexact config shape refused")
+    else:
+        check(False, "inexact config shape refused")
+check(_cfg.flag0 == 0, "lying offset did not set flag0")
+
 print("%d tests passed" % N)
