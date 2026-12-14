@@ -41,7 +41,14 @@ def flag_variant(obj, flag):
     absent, so a caller cannot silently model a partially known
     record. Returns the 32-bit result.
     """
-    if 0x10 not in obj:
+    # The record is read exactly: a list holding 0x10 among its
+    # elements (with the field value at index 0x10), a float key
+    # 16.0 aliasing the offset, or a dict subclass answering
+    # __contains__/__getitem__ on its own is not the offset map
+    # the leaf reads, so refuse it before any field is read.
+    # Other offsets stay unread, exactly as in the binary.
+    if type(obj) is not dict or not any(
+            type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
     field = _require_int("field 0x10", obj[0x10], MASK32)
     flag = _require_int("flag", flag, MASK64)
