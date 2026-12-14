@@ -87,3 +87,14 @@ python3 -B "$p/rebuild.py" --target-dir "$CARGO_TARGET_DIR" --registry "$d/base.
 python3 -B "$p/verify.py"
 (cd "$p" && sha256sum -c MANIFEST.sha256)
 ```
+
+## Integrating earlier Wave 20 candidates
+
+The consolidation replay originally stopped at “registered Wave-20
+windows differ from the merge plan”. Its placement list did not yet
+include the scheduler at 0x5ce2260, 0x5cf3350, 0x5cf79d0 and 0x5cf88d0
+or the [IndexMap hash call](../RE-002-node115-indexmap-hash-calls-link/)
+at 0x2b6e540. The replay now verifies the two packet hashes and linked
+images, checks the original compiler hashes and requires the same five
+registered IDs, totaling 998 bytes. The remaining non-Wave 20 rows stay
+outside that replay.

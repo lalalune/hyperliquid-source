@@ -179,6 +179,7 @@ def apply_placements(merged, evidence):
                               ('indexmap-vector-alias', 3, 3112),
                               ('indexmap-recursive', 5, 1310),
                               ('indexmap-sibling', 2, 2052),
+                              ('indexmap-hash-calls', 1, 1823), ('tokio-scheduler', 4, 40846),
                               ('btree-strides', 3, 92873),
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
@@ -380,6 +381,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-btree-tracking-layouts/'
         kind = 'Rust 1.95.0 BTree removal tracking'
         basis = 'Separate panic sites and compiler layouts constrain BTree removal calls.'
+    if name == 'tokio-scheduler':
+        packet = 'research/work-items/RE-002-node115-tokio-scheduler-link/'
+        kind = 'Rust Tokio scheduler'
+        basis = 'Independent runtime, TLS and table witnesses constrain the scheduler references.'
+    if name == 'indexmap-hash-calls':
+        packet = 'research/work-items/RE-002-node115-indexmap-hash-calls-link/'
+        kind = 'Rust IndexMap hash calls'
+        basis = 'Independent SipHash uses identify the hash calls.'
     if name == 'tokio-harness':
         packet = 'research/work-items/RE-002-node115-tokio-harness-link/'
         kind = 'Rust Tokio task harness'
@@ -427,6 +436,12 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'indexmap-insert':
         assert sha(raw) == '6eaaa260a333757a6c7d0b3321dc75c12b754407822e17436ae230d3f9b76034'
         assert sha(code) == '7bc893f1c1a41a107682096122e3a778f1854d1c3e512f71b73e4e6ed8de3279'
+    elif name == 'tokio-scheduler':
+        assert sha(raw) == 'a2a823408e94775c49d0fbbb20fb71c82db4d4c8db6f3914fa95c0e444460736'
+        assert sha(code) == '01db1ae1f8dcaa3fb5c9e85956e15f4a4e6a5407b0eeeaca84dc8755d8e0fa72'
+    elif name == 'indexmap-hash-calls':
+        assert sha(raw) == '3dfbb7f69c1bb23ee3d1e68a77e4ff5a3ea2d5ba9ab67211a2ca5a8a1c632cc3'
+        assert sha(code) == 'a385e719cd70467a4d34b58681405eea6ca45adfd13899642281f7a5bfe73a9d'
     elif name == 'tokio-harness':
         assert sha(raw) == '018811cc87f6ac7f4e1084a13b22f858e734e26096b601756af60fc46f0d3857'
         assert sha(code) == '087cfaf25bcd8f938dd4fc12dfca753d020db1d107a2c7df7456304fb2eeee30'
@@ -530,7 +545,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
                     'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs',
                     'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides',
-                    'btree-tracking-layouts', 'sysinfo-threadpool', 'tokio-harness') and not uid.startswith(W20_PREFIX):
+                    'btree-tracking-layouts', 'sysinfo-threadpool', 'tokio-harness',
+                    'indexmap-hash-calls', 'tokio-scheduler') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -549,6 +565,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         elif name in ('serde-json-callers', 'serde-json-zmij'):
             assert uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))
             assert rec['census_id'] == 'node115-w20-serde-json-b-' + uid.rsplit('-', 1)[1]
+        elif name == 'indexmap-hash-calls':
+            assert uid == rec['census_id'] == 'node115-w20-unattributed-a-2b6e540'
+        elif name == 'tokio-scheduler':
+            assert uid in {'node115-w20-vendored-deps-5ce2260', 'node115-w20-unattributed-b-5cf3350',
+                           'node115-w20-unattributed-b-5cf79d0', 'node115-w20-unattributed-b-5cf88d0'}
         elif name == 'tokio-harness':
             assert uid == 'node115-w20-vendored-deps-5ce13c0' and rec['length'] == 58
         elif not (indexmap or hashbrown):
@@ -570,6 +591,17 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert w['dependency'] == rec['dependency'] == 'vendored-crates'
             assert rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']
             original = rec['unlinked_sha256']
+        elif name == 'indexmap-hash-calls':
+            assert w['dependency'] == rec['dependency'] == 'vendored-crates'
+            assert rec['control_mismatches'] > 0 and rec['target_body_sha256'] == w['target_body_sha256']
+            assert rec['fields'] and all(f['basis'] == 'direct' for f in rec['fields'])
+            assert rec['direct_raw_equal_bytes'] == rec['length'] == 363
+            original = rec['unlinked_sha256']
+        elif name == 'tokio-scheduler':
+            assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
+            assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
+            assert rec['builds'] and all(b['controls'] for b in rec['builds'])
+            original = rec['prior_sha256']
         elif name == 'tokio-harness':
             assert w['dependency'] == rec['dependency'] == 'vendored-crates'
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
