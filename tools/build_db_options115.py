@@ -272,6 +272,77 @@ OUT_BASE = 0x7F0000000000
 HEAP_BASE = 0x7F0001000000
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _check_target(value, name="shared target"):
+    if type(value) is not SharedTarget:
+        raise ValueError("%s must be an exact SharedTarget" % name)
+    _exact_text(value.target_id, "target id")
+    _exact_int(value.use_count, "use count")
+    _exact_int(value.addr, "target addr")
+    _exact_int(value.ctrl, "target ctrl")
+    if type(value.destroyed) is not bool:
+        raise ValueError("destroyed must be an exact bool")
+    return value
+
+
+def _check_input_value(name, kind, value):
+    if kind == "bool":
+        if type(value) not in (bool, int):
+            raise ValueError("%s must be an exact bool" % name)
+    elif kind in ("u8", "i32", "u32", "u64"):
+        _exact_int(value, name)
+    elif kind == "ptr":
+        if value is not None:
+            _exact_int(value, name)
+    elif kind == "shared_ptr":
+        if value is not None:
+            _exact_text(value, name)
+    elif kind == "string":
+        if value is not None:
+            _exact_text(value, name)
+    elif kind == "dbpaths":
+        if value is not None:
+            if type(value) is not list:
+                raise ValueError("%s must be an exact list" % name)
+            for pair in value:
+                if type(pair) not in (list, tuple) or len(pair) != 2:
+                    raise ValueError("%s entry must be an exact pair" % name)
+                _exact_text(pair[0], name)
+                _exact_int(pair[1], name)
+    elif kind == "listeners":
+        if value is not None:
+            if type(value) is not list:
+                raise ValueError("%s must be an exact list" % name)
+            for entry in value:
+                if entry is not None:
+                    _exact_text(entry, name)
+
+
+def _check_inputs(immutable, mutable):
+    for side in (immutable, mutable):
+        if type(side) is not dict:
+            raise ValueError("options side must be an exact dict")
+        for key in side:
+            _exact_text(key, "option key")
+    for name, src, _off, _out, kind in COPY_MAP:
+        side = immutable if src == "imm" else mutable
+        if name in side:
+            _check_input_value(name, kind, side[name])
+        elif kind in ("bool", "u8", "i32", "u32", "u64"):
+            raise ValueError("%s is missing" % name)
+
+
 class SharedTarget:
     """One heap object owned through shared_ptr: a stable identity,
     a use count (set by _collect_targets to the number of input
@@ -279,6 +350,8 @@ class SharedTarget:
     ids for the byte image."""
 
     def __init__(self, target_id, index):
+        _exact_text(target_id, "target id")
+        _exact_int(index, "target index")
         self.target_id = target_id
         self.use_count = 1
         self.addr = OUT_BASE + 0x1000 + index * 0x100
@@ -295,7 +368,16 @@ class SharedPtrSlot:
         self.target = None
 
     def assign(self, new, events, field):
+        if type(self) is not SharedPtrSlot:
+            raise ValueError("slot must be an exact SharedPtrSlot")
+        if new is not None:
+            _check_target(new)
+        if type(events) is not list:
+            raise ValueError("events must be an exact list")
+        _exact_text(field, "field")
         old = self.target
+        if old is not None:
+            _check_target(old)
         if new is old:
             events.append({"op": "shared_ptr_noop", "field": field,
                            "target": None if new is None
@@ -464,6 +546,7 @@ def build_db_options(immutable, mutable):
     shared_ptr acquire/release log in copy order, registry maps
     each target id to its final use count, and image is the
     0x290-byte output image."""
+    _check_inputs(immutable, mutable)
     targets = _collect_targets(immutable, mutable)
     events = []
     slots = {}
@@ -544,6 +627,37 @@ def render_bytes(output, targets, heap_next=None):
     inline; long strings get a heap id with capacity == size (the
     fresh-target _M_assign behaviour, a model choice). Vectors
     render as (heap id, size, capacity == size), same caveat."""
+    if type(output) is not dict:
+        raise ValueError("output must be an exact dict")
+    for key in output:
+        _exact_text(key, "output key")
+    if type(targets) is not dict:
+        raise ValueError("targets must be an exact dict")
+    for key, target in targets.items():
+        _exact_text(key, "target id")
+        _check_target(target)
+    if heap_next is not None:
+        if type(heap_next) is not list or len(heap_next) != 1:
+            raise ValueError("heap_next must be an exact one-element list")
+        _exact_int(heap_next[0], "heap_next")
+    for name, _src, _soff, _ooff, kind in COPY_MAP:
+        value = output[name]
+        if kind in ("bool", "u8", "i32", "u32", "u64"):
+            _exact_int(value, name)
+        elif kind == "ptr":
+            if value is not None:
+                _exact_int(value, name)
+        elif kind == "shared_ptr":
+            if value is not None:
+                if type(value) is not dict:
+                    raise ValueError("%s must be an exact dict" % name)
+                _exact_int(value["addr"], name)
+                _exact_int(value["ctrl"], name)
+        elif kind == "string":
+            _exact_text(value, name)
+        elif kind in ("dbpaths", "listeners"):
+            if type(value) is not list:
+                raise ValueError("%s must be an exact list" % name)
     img = bytearray(SIZE_DBOPTIONS)
     heap = [HEAP_BASE if heap_next is None else heap_next[0]]
     if heap_next is not None:
@@ -609,6 +723,10 @@ def render_bytes(output, targets, heap_next=None):
 def run_case(inputs):
     """Run one case: build from the inputs, return the
     expected-output dict."""
+    if type(inputs) is not dict:
+        raise ValueError("inputs must be an exact dict")
+    for key in inputs:
+        _exact_text(key, "input key")
     immutable = inputs["immutable"]
     mutable = inputs["mutable"]
     output, events, registry, image = build_db_options(
