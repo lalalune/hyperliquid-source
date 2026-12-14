@@ -146,3 +146,16 @@ def test_exact_shapes_refused():
                   (S("heap"), 3)):
         _expect_value_error(lambda field=field: record_teardown(
             _holder([[field, SHORT, SHORT, SHORT]], 0x130)))
+
+
+def test_exact_holder_stored_keys_refused():
+    class S(str):
+        pass
+
+    _expect_value_error(lambda: record_teardown(
+        {"elements": [], "buffer": 0x130, "x": 1}))
+    _expect_value_error(lambda: record_teardown(
+        {S("elements"): [], "buffer": 0x130}))
+    _expect_value_error(lambda: record_teardown([]))
+    _expect_value_error(lambda: record_teardown({"buffer": 0x130}))
+    _expect_value_error(lambda: record_teardown({"elements": []}))
