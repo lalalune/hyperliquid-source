@@ -41,7 +41,7 @@ def set_fixture(questions, **changes):
 
 class ReviewedEvidenceTests(unittest.TestCase):
     def test_reviewed_without_a_review_reference_is_rejected(self):
-        temporary, root = fixture_root(lambda q: set_fixture(q, evidence_review=[]))
+        temporary, root = fixture_root(lambda q: set_fixture(q, evidence_status='reviewed', evidence_review=[]))
         with temporary:
             with self.assertRaisesRegex(ValueError, 'reviewed evidence requires at least one evidence review reference'):
                 question_registry.load_questions(root)

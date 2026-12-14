@@ -90,10 +90,10 @@ for reassessment until an explicit recorded review resolves it.
 ### Blocker resolution
 
 The documented coordination blocker on the #115 checkpoint/replay/root-validation
-path is resolved: all **5/5** pilot questions progressed through the explicit
-dependency graph to `readiness: "recorded"` and `evidence_status: "reviewed"`,
-and their shared downstream consumer was delivered offline without repeating a
-repository-wide history audit:
+path was resolved for the offline consumer. All five questions are recorded.
+The four prerequisites have review references. The checkpoint replay fixture
+has partial evidence and its review is still open. The final pilot check
+reports this missing review after it runs the negative controls.
 
 1. `qcp-first-replay-key` (`RE-017-node115-replay-key-source`, #3988, #4011):
    restored height `[S+0x28]` and round `[S+0x30]` handoff to `+0x9a0`/`+0x9a8`.
