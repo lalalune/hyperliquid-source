@@ -82,6 +82,30 @@ def main():
         except ValueError:
             check("bool result %r refused" % (bad_result,), True)
     check("nonzero pointer spelling ok", lock(0x1000, 0) == ("ok", []))
+    # An int subclass must not control the qword mask: masking a
+    # null mutex to nonzero would bypass the null guard, and
+    # masking a live mutex to zero would fake a null pointer.
+    # A float spelling (0.0) is not a pointer either.
+    class MaskToOne(int):
+        def __and__(self, other):
+            return 1
+
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    for fn in (lock, unlock, lock_via_stub):
+        for bad_mutex in (MaskToOne(0), MaskToOne(1 << 64),
+                          MaskToZero(0x1000), 0.0, 4096.0):
+            try:
+                fn(bad_mutex, 0)
+                check("subclass/float mutex %r refused" % (bad_mutex,),
+                      False)
+            except ValueError:
+                check("subclass/float mutex %r refused" % (bad_mutex,),
+                      True)
+        check("exact nonzero mutex ok", fn(0x1000, 0) == ("ok", []))
+        check("opaque mutex token ok", fn("m", 0) == ("ok", []))
 
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
