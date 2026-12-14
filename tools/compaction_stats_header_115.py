@@ -60,6 +60,23 @@ COLUMN_KEYS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 MAXLEN = 2000
 
 
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _exact_second(second):
+    if second is None:
+        return SECOND
+    if type(second) is not dict:
+        raise ValueError("second strings must be an exact dict")
+    for key in second:
+        if type(key) is not int and key in COLUMN_KEYS:
+            raise ValueError("second-string key must be an exact integer")
+    return second
+
+
 def _c_string(text):
     """The part of `text` a C ``%s`` conversion reads: up to the NUL.
 
@@ -68,7 +85,7 @@ def _c_string(text):
     the bytes after it are not part of the string the binary formats,
     and must not lengthen the row or the dash underline either.
     """
-    return text.split("\x00", 1)[0]
+    return _exact_str(text, "text").split("\x00", 1)[0]
 HEADER_FMT = "\n** Compaction Stats [%s] **\n"
 ROW_FMT = "%s    %s   %s     %s %s  %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n"
 DASH_FMT = "%s\n"
@@ -94,7 +111,7 @@ def _snprintf(buf, offset, maxlen, text):
 
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
-    names = second if second is not None else SECOND
+    names = _exact_second(second)
     cols = [_c_string(label)] + [_c_string(names[k]) for k in COLUMN_KEYS]
     if len(cols) != 21:
         raise AssertionError("header row must have 21 columns")
@@ -112,7 +129,7 @@ def format_header(name, label, second=None):
     Raises MissingKeyError when a looked-up pair-map key is absent,
     mirroring the binary's map::at throw.
     """
-    names = second if second is not None else SECOND
+    names = _exact_second(second)
     for key in COLUMN_KEYS:
         if key not in names:
             raise MissingKeyError(key)
