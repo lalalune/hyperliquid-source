@@ -48,5 +48,38 @@ class PdiRangeEvidenceTests(unittest.TestCase):
             subject.verify_cases("\n".join(lines) + "\n")
 
 
+class PdiRangeEvaluateExactU64Tests(unittest.TestCase):
+    """evaluate() reads its four words as exact u64s, in arm order.
+
+    These need no materialized target, unlike the evidence tests.
+    """
+
+    def test_well_formed_words_unchanged(self):
+        self.assertEqual(subject.evaluate(0, 10, 1, 0), ("ok", "10000"))
+        self.assertEqual(subject.evaluate(5, 5, 1, 0),
+                         ("out_of_range", ""))
+        self.assertEqual(
+            subject.evaluate(0, subject.MAX_COUNT + 1, 1, 0),
+            ("range", ""))
+
+    def test_bool_float_and_negative_spellings_refuse(self):
+        for args in ((True, 10, 1, 0), (0, 10, True, 0),
+                     (0, 10, 1, True), (0, 10, 1.5, 0),
+                     ("0", 10, 1, 0), (0, 10, 1, -1),
+                     (-5, 0, 1, 0), (0, 10, -1, 0),
+                     (0, subject.MAX + 1, 1, 0)):
+            with self.assertRaises(ValueError):
+                subject.evaluate(*args)
+
+    def test_unread_words_stay_unread_on_early_arms(self):
+        # Range arm: index/base are never read.
+        self.assertEqual(
+            subject.evaluate(0, subject.MAX_COUNT + 1, "x", "x"),
+            ("range", ""))
+        # Admission arm: base is never read.
+        self.assertEqual(subject.evaluate(0, 10, "x", 10),
+                         ("out_of_range", ""))
+
+
 if __name__ == "__main__":
     unittest.main()
