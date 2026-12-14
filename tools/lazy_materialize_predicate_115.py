@@ -73,9 +73,17 @@ COPY_FIELDS = (("f58", "f80"), ("f68", "f88"), ("f48", "f98"),
 
 
 def _need(mapping, field):
+    if type(mapping) is not dict:
+        raise ValueError("mapping is not an exact dict: %r" % (mapping,))
     if field not in mapping:
         raise ValueError("missing field: %s" % field)
     return mapping[field]
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
 
 
 def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
@@ -91,23 +99,40 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     error_calls: optional list; each error-path report appends a
         dict with code, target, masked_p08 and status.
     """
-    flag = _need(elt, FLAG_FIELD)
+    flag = _exact_int(_need(elt, FLAG_FIELD), FLAG_FIELD)
     if flag & 0xFF != 0:
         return 0
     # cmpq $0x0,0x78(%rsi) at 0x5f771c0: p78 is a qword, so only
     # its low 64 bits decide whether the attempt arm runs.
-    p78 = _need(elt, P78_FIELD) & MASK64
+    p78 = _exact_int(_need(elt, P78_FIELD), P78_FIELD) & MASK64
     if p78 != 0:
         return 0
-    status, result = oracle(obj, elt)
-    status &= 0xFF  # status is a byte
+    if not callable(oracle):
+        raise ValueError("oracle is not callable: %r" % (oracle,))
+    if error_calls is not None and type(error_calls) is not list:
+        raise ValueError(
+            "error_calls is not an exact list: %r" % (error_calls,))
+    outcome = oracle(obj, elt)
     elt[FLAG_FIELD] = 1
+    if type(outcome) is not tuple or len(outcome) != 2:
+        raise ValueError(
+            "oracle result is not an exact pair: %r" % (outcome,))
+    status, result = outcome
+    status = _exact_int(status, "status") & 0xFF
     if status != 0:
+        masked_p08 = None
+        target = None
+        if error_calls is not None:
+            if type(obj) is not dict:
+                raise ValueError("obj is not an exact dict: %r" % (obj,))
+            target = obj.get("error_target")
+            masked_p08 = _exact_int(
+                _need(elt, P08_FIELD), P08_FIELD) & MASK_P08
         if error_calls is not None:
             error_calls.append({
                 "code": ERROR_CODE,
-                "target": obj.get("error_target"),
-                "masked_p08": _need(elt, P08_FIELD) & MASK_P08,
+                "target": target,
+                "masked_p08": masked_p08,
                 "status": status,
             })
         return 0
@@ -121,7 +146,7 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
     # stuck and no retry could repair them. Each copy is a qword
     # mov (0x5f7722b..0x5f77260), so the stored value is the
     # source's low 64 bits.
-    copies = [(_need(result, src) & MASK64, dst)
+    copies = [(_exact_int(_need(result, src), src) & MASK64, dst)
               for src, dst in COPY_FIELDS]
     for value, dst in copies:
         elt[dst] = value
