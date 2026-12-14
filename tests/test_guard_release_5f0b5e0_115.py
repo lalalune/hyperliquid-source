@@ -194,6 +194,47 @@ def test_mem_unread_on_throw_and_null_device_arms():
     assert slot[OWNS_OFFSET] == 1
 
 
+def test_slot_and_mem_read_exactly():
+    # A bytearray subclass passes isinstance but can spell the
+    # owns/lock byte loads and stores through its own accessors;
+    # the slot and the memory are exact bytearrays or refused,
+    # before any write lands.
+    class Slot(bytearray):
+        pass
+
+    class Mem(bytearray):
+        pass
+
+    mem = _mem(fill=0x77)
+    mem_before = bytes(mem)
+    bad_slot = Slot(_slot(device=0x40, owns=1))
+    try:
+        guard_release(bad_slot, mem)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytearray subclass slot accepted")
+    assert bytes(mem) == mem_before
+    assert bad_slot[OWNS_OFFSET] == 1
+
+    slot = _slot(device=0x40, owns=1)
+    bad_mem = Mem(_mem(fill=0x77))
+    try:
+        guard_release(slot, bad_mem)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytearray subclass mem accepted")
+    assert slot[OWNS_OFFSET] == 1
+    assert bad_mem[0x40] == 0x77
+
+    # The exact shapes still release as before.
+    mem = _mem(fill=0x77)
+    slot = _slot(device=0x40, owns=1)
+    assert guard_release(slot, mem) is None
+    assert mem[0x40] == 0 and slot[OWNS_OFFSET] == 0
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
