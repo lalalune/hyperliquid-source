@@ -160,6 +160,71 @@ def main():
     except ValueError:
         check(True, "bool hook pointer refused")
 
+    # Exact shapes: an int subclass is not a pointer spelling,
+    # even when its __and__ reports qword zero for a dangling
+    # value; bool child/next spellings are refused too.
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    expect_raises(lambda: destroy_chain(EvilAnd(0x1234)),
+                  "subclass head pointer refused")
+    expect_raises(
+        lambda: destroy_chain(Node("a", child=EvilAnd(0x1234))),
+        "subclass child pointer refused")
+    expect_raises(
+        lambda: destroy_chain(Node("a", next_=EvilAnd(0x1234))),
+        "subclass next pointer refused")
+    expect_raises(
+        lambda: destroy_chain(Node("a", hook=EvilAnd(0x1234))),
+        "subclass hook pointer refused")
+    expect_raises(lambda: destroy_chain(Node("a", child=True)),
+                  "bool child pointer refused")
+    expect_raises(lambda: destroy_chain(Node("a", next_=False)),
+                  "bool next pointer refused")
+
+    # Nodes are exact: a Node subclass, a duck-typed object and
+    # a node missing a slot are all refused with ValueError.
+    class SubNode(Node):
+        pass
+
+    expect_raises(lambda: destroy_chain(SubNode("a")),
+                  "node subclass refused")
+
+    class Duck:
+        name = "a"
+        hook = None
+        child = None
+        next = None
+
+    expect_raises(lambda: destroy_chain(Duck()),
+                  "duck-typed node refused")
+    broken = Node("a")
+    del broken.child
+    expect_raises(lambda: destroy_chain(broken),
+                  "missing slot refused")
+
+    # A non-callable or dangling hook slot is refused before any
+    # hook in the tree runs, even a valid child's hook.
+    calls = []
+    tree = Node("a", hook="not-callable",
+                child=Node("b", hook=hook))
+    expect_raises(lambda: destroy_chain(tree),
+                  "non-callable hook refused")
+    check(calls == [], "no hook called before refusal")
+    tree = Node("a", hook=0x1234, child=Node("b", hook=hook))
+    expect_raises(lambda: destroy_chain(tree),
+                  "dangling hook pointer refused")
+    check(calls == [], "no hook called before dangling refusal")
+
+    # A malformed later sibling is refused before the valid
+    # prefix's hooks run.
+    calls = []
+    tree = Node("a", hook=hook, next_=Node("b", child=EvilAnd(1)))
+    expect_raises(lambda: destroy_chain(tree),
+                  "malformed later sibling refused")
+    check(calls == [], "valid prefix hook not called")
+
     print("%d checks pass" % CHECKS[0])
 
 
