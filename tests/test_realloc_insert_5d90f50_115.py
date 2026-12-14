@@ -119,6 +119,30 @@ def test_native_width_exactness():
     check("allocation bytes wrap", allocation_bytes(1 << 61) == 0)
 
 
+def test_inexact_elements_index_and_flag_refused():
+    class LyingList(list):
+        def __iter__(self):
+            return iter([111, 222])
+
+    try:
+        insert_grow(LyingList([1, 2]), 2, 3)
+        check("inexact elements refused", False)
+    except ReallocInsertError:
+        check("inexact elements refused", True)
+
+    class LyingIndex(int):
+        pass
+
+    for bad in (LyingIndex(1), 1):
+        try:
+            insert_grow([1, 2], bad, 3, old_begin_null=1)
+            check("inexact index/flag refused", False)
+        except ReallocInsertError:
+            check("inexact index/flag refused", True)
+    elems, cap, freed = insert_grow([1, 2], 2, 3)
+    check("plain insert still grows", elems == [1, 2, 3] and cap == 4)
+
+
 def main():
     test_empty_insert()
     test_empty_allocated_begin_freed()
@@ -127,6 +151,7 @@ def main():
     test_qword_truncation_and_guards()
     test_packet_records()
     test_native_width_exactness()
+    test_inexact_elements_index_and_flag_refused()
     print("%d checks passed" % len(CHECKS))
 
 if __name__ == "__main__":
