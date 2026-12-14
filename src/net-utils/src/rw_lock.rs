@@ -126,16 +126,24 @@ pub struct WriterDelay {
 }
 
 impl WriterDelay {
-    // The input is an elapsed u64 nanosecond count divided by 1e9.
+    // 0x4771f70..0x4772146: saturating count, positive-infinite cap at u64::MAX
+    // as f64, non-finite/negative sums sanitized to 0.0, and single-instruction
+    // maxsd selection for max_seconds.
     fn add(&mut self, seconds: f64) {
         self.count = self.count.saturating_add(1);
         let sum = self.total_seconds + seconds;
-        self.total_seconds = if sum.is_infinite() {
+        self.total_seconds = if sum.is_infinite() && sum.is_sign_positive() {
             u64::MAX as f64
-        } else {
+        } else if sum.is_finite() && sum >= 0.0 {
             sum
+        } else {
+            0.0
         };
-        self.max_seconds = self.max_seconds.max(seconds);
+        self.max_seconds = if self.max_seconds > seconds {
+            self.max_seconds
+        } else {
+            seconds
+        };
     }
 }
 

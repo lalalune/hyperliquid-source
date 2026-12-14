@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "rwlock-delay-entry-115"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+parking_lot = "=0.12.3"
+rustc-hash = "=2.1.0"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16

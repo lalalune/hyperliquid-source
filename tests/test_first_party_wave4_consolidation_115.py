@@ -44,7 +44,7 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
         deps = [r for r in rows if 'dependency' in r]
         self.assertEqual({r['id'] for r in deps}, {i for i, r in entries.items() if r['dependency']})
         self.assertEqual((len(deps), sum(r['bytes'] for r in deps)), (17, 9123))
-        self.assertEqual(sum(r['raw_equal'] for r in deps), 11)
+        self.assertEqual(sum(r['raw_equal'] for r in deps), 16)
         self.assertEqual(sum(r['dependency'] == 'rust-core' for r in deps), 5)
         self.assertEqual(sum(r['dependency'] == 'vendored-crates' for r in deps), 12)
         for row in rows:

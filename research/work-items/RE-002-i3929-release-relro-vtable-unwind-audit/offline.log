@@ -1,0 +1,3 @@
+$ python3 research/work-items/RE-002-i3929-release-relro-vtable-unwind-audit/relro_unwind_audit.py --self-test
+Verified static ground truth (135,313 FDEs across 3 CIEs, 52,682 unique LSDAs in .gcc_except_table, 28,236/28,236 exact FDE-start .data.rel.ro->.text ptrs, 168 .init_array ctors, 508 .dynsym imports) + live C++ CIE 4,677/4,677 (100.00%) matched.
+Negative controls rejected (6/6): altered_cpp_personality, altered_init_array_count, altered_rust_personality, duplicate_lsda_collision, lsda_outside_gcc_except_table, mid_fde_data_rel_ro_pointer
