@@ -29,9 +29,18 @@ MASK32 = (1 << 32) - 1
 
 def _dword(name, value):
     """Read a field at native dword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass masks through its own
+    # __and__, so its face value is not the dword in the node.
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & MASK32
+
+
+def _string(name, value):
+    """Read a string field as the builder copies it (exact str)."""
+    if type(value) is not str:
+        raise ValueError("%s is not a string: %r" % (name, value))
+    return value
 
 
 class TreeNode:
@@ -66,11 +75,14 @@ def _clone_chain(first_src, first_link, ancestors):
     src = first_src
     seen = set()
     while src is not None:
+        if type(src) is not TreeNode:
+            raise ValueError("clone source is not a TreeNode: %r" % (src,))
         if id(src) in seen or id(src) in ancestors:
             raise ValueError("cyclic tree structure")
         seen.add(id(src))
         new = TreeNode(_dword("tag", src.tag), link=link,
-                       string_a=src.string_a, string_b=src.string_b)
+                       string_a=_string("string_a", src.string_a),
+                       string_b=_string("string_b", src.string_b))
         if prev_new is not None:
             prev_new.next = new
         else:
