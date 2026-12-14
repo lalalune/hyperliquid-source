@@ -197,3 +197,45 @@ if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
     test_clear_container_refusal_is_side_effect_free()
+    test_exact_shapes_refused()
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    for fn, label in [
+        (lambda: release_storage({0x00: Q(0x1000), 0x10: 0x1400}),
+         "int-subclass begin did not raise"),
+        (lambda: release_storage({0x00: 0x1000, 0x10: Q(0x1400)}),
+         "int-subclass capacity_end did not raise"),
+        (lambda: release_storage(D({0x00: 0x1000, 0x10: 0x1400})),
+         "dict-subclass obj did not raise"),
+        (lambda: release_storage({0.0: 0x1000, 0x10: 0x1400}),
+         "float field key did not raise"),
+        (lambda: clear_container(
+            D({0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800})),
+         "dict-subclass clear obj did not raise"),
+        (lambda: cleanup_sequence(
+            {0x00: 0, 0x10: 0}, {0x00: 0, 0x190: 0, 0x198: 0},
+            {0x00: 0, 0x10: 0}, ()),
+         "tuple deletes did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
+    deletes = []
+    try:
+        landing_sequence(
+            {0x00: 0x1000, 0x10: 0x1800},
+            {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}, 1, deletes)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-bool slot8_zero did not raise")
+    assert deletes == []
