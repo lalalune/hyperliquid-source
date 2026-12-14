@@ -51,6 +51,10 @@ class ChainString:
         self.inline = inline
 
     def dispose(self, trace):
+        if type(self) is not ChainString:
+            raise ValueError("string must be an exact ChainString")
+        if type(trace) is not list:
+            raise ModelError("trace must be an exact list")
         if _inline_flag(self.inline):
             return
         capacity = _exact(self.capacity, "string capacity", MASK64)
@@ -109,6 +113,10 @@ def run(first_object, second_object, third_value, fourth_struct,
     """
     if fourth_struct is None or second_object is None:
         raise ModelError("null struct or second object")
+    if type(fourth_struct) is not FourthStruct:
+        raise ModelError("fourth struct must be an exact FourthStruct")
+    if not callable(lookup) or not callable(produce):
+        raise ModelError("lookup and produce must be callable")
     first_object = _exact(first_object, "first object", MASK64)
     # Validate the chain's string capacities before lookup/dispose so
     # a malformed spelling is refused with no callee run and no node
@@ -116,16 +124,31 @@ def run(first_object, second_object, third_value, fourth_struct,
     seen = set()
     node = fourth_struct.head
     while node is not None:
+        if type(node) is not ChainNode:
+            raise ModelError("chain nodes must be exact ChainNodes")
         if id(node) in seen:
             raise ModelError("cycle in chain")
         seen.add(id(node))
         for string in (node.string40, node.string20):
+            if type(string) is not ChainString:
+                raise ModelError("chain strings must be exact ChainStrings")
             if not _inline_flag(string.inline):
                 _exact(string.capacity, "string capacity", MASK64)
         node = node.next_node
+    if seen and not callable(dispose):
+        raise ModelError("dispose must be callable")
     trace = []
     lookup_result = lookup(third_value)
     trace.append(("lookup", third_value))
+    if lookup_result is not None:
+        if type(lookup_result) is not LookupResult:
+            raise ModelError("lookup result must be an exact LookupResult")
+        if _exact(lookup_result.field28, "field28", MASK64) != 0:
+            if not callable(dispatch):
+                raise ModelError("dispatch must be callable")
+            if _exact(lookup_result.first_byte, "first byte", 0xFF) == 0 and (
+                    not callable(acquire) or not callable(release)):
+                raise ModelError("acquire and release must be callable")
 
     node = fourth_struct.head
     while node is not None:
@@ -148,6 +171,10 @@ def run(first_object, second_object, third_value, fourth_struct,
 
     produced = produce(second_object)
     trace.append(("produce", second_object))
+    if lookup_result is not None and _exact(
+            lookup_result.field28, "field28", MASK64) != 0 and type(
+            produced) is not ProduceResult:
+        raise ModelError("produce result must be an exact ProduceResult")
 
     if lookup_result is None:
         return 0, trace
