@@ -38,7 +38,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x10 capacity field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise TypeError("%s must be an integer" % name)
     return value & MASK64
 
@@ -70,8 +70,11 @@ class Record:
     """
 
     def __init__(self, fields):
+        if type(fields) is not dict:
+            raise ValueError("fields must be an exact dict: %r" % (fields,))
         for offset in FIELD_OFFSETS:
-            if offset not in fields:
+            if not any(type(key) is int and key == offset
+                       for key in fields):
                 raise ValueError("missing string field %#x" % offset)
         self.fields = fields
 
@@ -84,11 +87,25 @@ def dispose_record_strings(record):
     The record's own slots are left unchanged, exactly as the
     routine leaves them.
     """
-    freed = []
+    if type(record) is not Record:
+        raise ValueError("record must be an exact Record: %r" % (record,))
+    if type(record.fields) is not dict:
+        raise ValueError("fields must be an exact dict: %r"
+                         % (record.fields,))
+    plan = []
     for offset in FIELD_OFFSETS:
+        if not any(type(key) is int and key == offset
+                   for key in record.fields):
+            raise ValueError("missing string field %#x" % offset)
         field = record.fields[offset]
-        if field.inline:
-            continue
-        freed.append((field.pointer,
-                      (_qword("capacity", field.capacity) + 1) & MASK64))
-    return freed
+        if type(field) is not StringField:
+            raise ValueError("field %#x must be an exact StringField: %r"
+                             % (offset, field))
+        if type(field.inline) is not bool:
+            raise ValueError("inline must be an exact bool: %r"
+                             % (field.inline,))
+        if not field.inline:
+            plan.append((field.pointer,
+                         (_qword("capacity", field.capacity) + 1)
+                         & MASK64))
+    return plan
