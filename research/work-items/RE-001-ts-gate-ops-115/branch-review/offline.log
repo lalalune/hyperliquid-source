@@ -1,0 +1,106 @@
+RE-001 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+put 0x5fbf7d0
+0x5fbf80d e8fe70ffff call   5fb6910
+0x5fbf812 803c2400 cmpb   $0x0,(%rsp)
+0x5fbf820 41c6452201 movb   $0x1,0x22(%r13)
+0x5fbf828 ff5018 call   *0x18(%rax)
+delete 0x5fc04f0
+0x5fc0528 e8e363ffff call   5fb6910
+0x5fc052d 803c2400 cmpb   $0x0,(%rsp)
+0x5fc0537 41c6452201 movb   $0x1,0x22(%r13)
+0x5fc053f ff5018 call   *0x18(%rax)
+singledelete 0x5fc11e0
+0x5fc1218 e8f356ffff call   5fb6910
+0x5fc121d 803c2400 cmpb   $0x0,(%rsp)
+0x5fc1227 41c6452201 movb   $0x1,0x22(%r13)
+0x5fc122f ff5018 call   *0x18(%rax)
+deleterange 0x5fc2080
+0x5fc20c0 e84b48ffff call   5fb6910
+0x5fc20c5 803c2400 cmpb   $0x0,(%rsp)
+0x5fc20d3 41c6452201 movb   $0x1,0x22(%r13)
+0x5fc20db ff5018 call   *0x18(%rax)
+merge 0x5fc4220
+0x5fc425d e8ae26ffff call   5fb6910
+0x5fc4262 803c2400 cmpb   $0x0,(%rsp)
+0x5fc4270 41c6452201 movb   $0x1,0x22(%r13)
+0x5fc4278 ff5018 call   *0x18(%rax)
+
+Base e0d5b5cdac5361d1daf963b8c149658d0077fc66 with final tests
+..........F.FFF                                                          [100%]
+=================================== FAILURES ===================================
+________________________ test_exact_op_slice_and_parts _________________________
+work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py:336: in test_exact_op_slice_and_parts
+    check(False, "shape-blind op/slice/parts refused")
+work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py:37: in check
+    raise AssertionError("check failed: %s" % label)
+E   AssertionError: check failed: shape-blind op/slice/parts refused
+______________ test_disabled_timestamp_skips_slice_and_key_reads _______________
+work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py:382: in test_disabled_timestamp_skips_slice_and_key_reads
+    gate(Factory(Resolved(0)), unread, unread).message,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+work/btree-iter/incoming/ts-review/base/tools/ts_gate_ops_115.py:305: in gate
+    raise ValueError("gate needs a Factory and a timestamp Slice")
+E   ValueError: gate needs a Factory and a timestamp Slice
+_____________________ test_validator_uses_sign_bit_of_eax ______________________
+work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py:400: in test_validator_uses_sign_bit_of_eax
+    check(gate(f, Slice(b"t"), 1).ok() == ok,
+work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py:37: in check
+    raise AssertionError("check failed: %s" % label)
+E   AssertionError: check failed: signed low dword of validator result
+________________________ test_timestamp_size_uses_qword ________________________
+work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py:405: in test_timestamp_size_uses_qword
+    check(gate(Factory(Resolved((1 << 64) + 1)), Slice(b"a"), 0).ok(),
+work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py:37: in check
+    raise AssertionError("check failed: %s" % label)
+E   AssertionError: check failed: gate size comparison uses a qword
+=========================== short test summary info ============================
+FAILED work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py::test_exact_op_slice_and_parts
+FAILED work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py::test_disabled_timestamp_skips_slice_and_key_reads
+FAILED work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py::test_validator_uses_sign_bit_of_eax
+FAILED work/btree-iter/incoming/ts-review/base/tests/test_ts_gate_ops_115.py::test_timestamp_size_uses_qword
+4 failed, 11 passed in 0.46s
+
+PR #8778 b82232f829410c7626b0fa26216fbd99ca247492 with final tests
+...........FFFF                                                          [100%]
+=================================== FAILURES ===================================
+_______________________ test_flag_visible_before_slot_18 _______________________
+work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py:372: in test_flag_visible_before_slot_18
+    check(seen == [("resolve", 0, 0), ("id", 1, 0)],
+work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py:37: in check
+    raise AssertionError("check failed: %s" % label)
+E   AssertionError: check failed: put sets +0x22 between resolver and id slot
+______________ test_disabled_timestamp_skips_slice_and_key_reads _______________
+work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py:382: in test_disabled_timestamp_skips_slice_and_key_reads
+    gate(Factory(Resolved(0)), unread, unread).message,
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+work/btree-iter/incoming/ts-review/tools/ts_gate_ops_115.py:326: in gate
+    ts_data = _slice_data(ts_slice, "timestamp slice")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+work/btree-iter/incoming/ts-review/tools/ts_gate_ops_115.py:190: in _slice_data
+    raise ValueError("%s must be an exact Slice" % name)
+E   ValueError: timestamp slice must be an exact Slice
+_____________________ test_validator_uses_sign_bit_of_eax ______________________
+work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py:400: in test_validator_uses_sign_bit_of_eax
+    check(gate(f, Slice(b"t"), 1).ok() == ok,
+work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py:37: in check
+    raise AssertionError("check failed: %s" % label)
+E   AssertionError: check failed: signed low dword of validator result
+________________________ test_timestamp_size_uses_qword ________________________
+work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py:405: in test_timestamp_size_uses_qword
+    check(gate(Factory(Resolved((1 << 64) + 1)), Slice(b"a"), 0).ok(),
+work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py:37: in check
+    raise AssertionError("check failed: %s" % label)
+E   AssertionError: check failed: gate size comparison uses a qword
+=========================== short test summary info ============================
+FAILED work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py::test_flag_visible_before_slot_18
+FAILED work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py::test_disabled_timestamp_skips_slice_and_key_reads
+FAILED work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py::test_validator_uses_sign_bit_of_eax
+FAILED work/btree-iter/incoming/ts-review/tests/test_ts_gate_ops_115.py::test_timestamp_size_uses_qword
+4 failed, 11 passed in 0.33s
+
+Integrated model, pytest and direct tests
+...............                                                          [100%]
+15 passed in 0.33s
+all 121 checks passed
+python3 -B research/work-items/RE-001-ts-gate-ops-115/verify.py
+ALL CHECKS PASSED

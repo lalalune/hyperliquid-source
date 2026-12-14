@@ -167,7 +167,28 @@ def _ts_size(value):
     # Timestamp size is a size_t count at +0x28.
     if type(value) is not int or value < 0:
         raise ValueError("timestamp size must be an exact count")
-    return value
+    return value & ((1 << 64) - 1)
+
+
+def _exact_op(op):
+    # The operation is one of the five pinned names. Membership
+    # alone is shape-blind: a str subclass spelling "put" aliases
+    # the pinned op (and is recorded as-is in dispatches), and an
+    # unhashable spelling raises TypeError instead of the model's
+    # ValueError.
+    if type(op) is not str or op not in RECORD_TYPES:
+        raise ValueError("unknown operation %r" % (op,))
+    return op
+
+
+def _slice_data(value, name):
+    # A Slice is the {ptr, len} view itself: exact type, read
+    # once into a snapshot. A subclass could override __len__ or
+    # make .data a property, so the gate/resolver length check
+    # and the bytes actually appended could disagree.
+    if type(value) is not Slice:
+        raise ValueError("%s must be an exact Slice" % name)
+    return _bytes(value.data, name)
 
 
 class Status:
@@ -300,22 +321,21 @@ def gate(factory, ts_slice, flag):
     """The gate 0x5e882b0(out, factory, ts_slice, flag)."""
     if factory is None:
         return invalid_argument(NO_CF_HANDLE_MSG)
-    if not isinstance(factory, Factory) \
-            or not isinstance(ts_slice, Slice):
+    if not isinstance(factory, Factory):
         raise ValueError("gate needs a Factory and a timestamp Slice")
-    _bytes(ts_slice.data, "timestamp slice")
-    if type(flag) is bool:
-        flag = int(flag)
-    flag = _exact(flag, "gate flag", 0xFF)
     resolved = factory.describe()
     ts = _ts_size(resolved.ts_size)
     if ts == 0:
         return invalid_argument(
             NO_TIMESTAMP_PREFIX + factory.cf_name() +
             NO_TIMESTAMP_SUFFIX)
-    if ts != len(ts_slice):
+    ts_data = _slice_data(ts_slice, "timestamp slice")
+    if ts != len(ts_data):
         return invalid_argument(
-            "%s%d, %d given" % (TS_MISMATCH_PREFIX, ts, len(ts_slice)))
+            "%s%d, %d given" % (TS_MISMATCH_PREFIX, ts, len(ts_data)))
+    if type(flag) is bool:
+        flag = int(flag)
+    flag = _exact(flag, "gate flag", 0xFF)
     if not flag:
         return Status()
     low = factory.low_string()
@@ -329,10 +349,11 @@ def gate(factory, ts_slice, flag):
     result = slot(resolved, ts_slice, low)
     if type(result) is not int:
         raise ValueError("validator must return an exact integer")
-    if result >= 0:
+    # 0x5e88d43 tests EAX, then jns checks bit 31.
+    if (result & 0x80000000) == 0:
         return Status()
     return invalid_argument(
-        READ_TS_PREFIX + hex_or_copy(ts_slice.data, 1).decode("ascii") +
+        READ_TS_PREFIX + hex_or_copy(ts_data, 1).decode("ascii") +
         READ_TS_SUFFIX + hex_or_copy(low, 1).decode("ascii"))
 
 
@@ -340,14 +361,14 @@ def resolve(cf_obj, ts_slice):
     """The resolver 0x5fb6910(out, cf_obj, ts_slice)."""
     if cf_obj is None:
         return invalid_argument(NO_CF_HANDLE_MSG)
-    if not isinstance(cf_obj, CfObj) or not isinstance(ts_slice, Slice):
+    if not isinstance(cf_obj, CfObj):
         raise ValueError("resolver needs a CfObj and a timestamp Slice")
-    _bytes(ts_slice.data, "timestamp slice")
     resolved = cf_obj.describe()
     ts = _ts_size(resolved.ts_size)
     if ts == 0:
         return invalid_argument(TS_DISABLED_MSG)
-    if ts != len(ts_slice):
+    ts_data = _slice_data(ts_slice, "timestamp slice")
+    if ts != len(ts_data):
         return invalid_argument(TS_SIZE_MISMATCH_MSG)
     return Status()
 
@@ -409,18 +430,17 @@ class WriteBatch:
         inner's internals; the model records the parts)."""
         # Op, cf id and every part validate before rep_ or the
         # record count moves.
-        if op not in RECORD_TYPES:
-            raise ValueError("unknown operation %r" % (op,))
+        op = _exact_op(op)
         cf_id = _cf_id(cf_id)
         def joined(parts, name):
-            if parts is None:
+            # Parts are the pinned Slice-parts array: an exact
+            # list/tuple of exact Slices. A dict/generator/other
+            # iterable would alias the array (consuming a
+            # generator, reading dict keys) instead of refusing.
+            if type(parts) not in (list, tuple):
                 raise ValueError("%s parts are required" % name)
-            out = []
-            for part in parts:
-                if not isinstance(part, Slice):
-                    raise ValueError("%s parts must be Slices" % name)
-                out.append(_bytes(part.data, name + " part"))
-            return b"".join(out)
+            return b"".join(
+                _slice_data(part, name + " part") for part in parts)
         key = joined(key_parts, "key")
         value = joined(value_parts, "value") \
             if op in ("put", "merge") else None
@@ -459,21 +479,27 @@ def middle(op, batch, cf_obj, key1, ts_slice, extra=None):
     append one record to the impl's batch. Returns
     (status, record|None). extra is the value slice
     (put/merge) or the end-key slice (deleterange)."""
-    if op not in RECORD_TYPES:
-        raise ValueError("unknown operation %r" % (op,))
-    if not isinstance(batch, WriteBatch) \
-            or not isinstance(key1, Slice):
+    op = _exact_op(op)
+    if not isinstance(batch, WriteBatch):
         raise ValueError("middle needs a WriteBatch and key Slice")
-    _bytes(key1.data, "key slice")
-    if op in ("put", "merge", "deleterange"):
-        if not isinstance(extra, Slice):
-            raise ValueError("operation needs an extra Slice")
-        _bytes(extra.data, "extra slice")
     status = resolve(cf_obj, ts_slice)
     if not status.ok():
         return status, None
+    _slice_data(key1, "key slice")
+    if op in ("put", "merge", "deleterange"):
+        _slice_data(extra, "extra slice")
+    batch._rep()
+    if type(batch.records) is not list:
+        raise ValueError("records must be the exact record list")
+    # All five middles store +0x22 before the +0x18 id callback.
+    # Restore it only on refusal of a malformed model id.
+    previous = batch.flag_22
     batch.flag_22 = 1
-    cf_id = cf_obj.cf_id_of()
+    try:
+        cf_id = _cf_id(cf_obj.cf_id_of())
+    except ValueError:
+        batch.flag_22 = previous
+        raise
     key_parts = [key1, ts_slice]
     if op in ("put", "merge"):
         record = batch.append_record(op, cf_id, key_parts, [extra])
@@ -494,9 +520,9 @@ class DbStub:
         self.dispatches = []
 
     def write(self, out, batch, op):
+        op = _exact_op(op)
         if not isinstance(out, Status) \
-                or not isinstance(batch, WriteBatch) \
-                or op not in RECORD_TYPES:
+                or not isinstance(batch, WriteBatch):
             raise ValueError("dispatch needs Status/WriteBatch/op")
         if type(self.dispatches) is not list:
             raise ValueError("dispatches must be the exact list")
@@ -509,8 +535,7 @@ def run_operation(op, factory, cf_obj, ts_slice, key1, extra=None,
                   flag=0, db=None):
     """The full wrapper -> gate -> impl -> middle -> dispatch
     pipeline. Returns (out Status, batch|None, db)."""
-    if op not in RECORD_TYPES:
-        raise ValueError("unknown operation %r" % (op,))
+    op = _exact_op(op)
     if db is None:
         db = DbStub()
     if not isinstance(db, DbStub):
