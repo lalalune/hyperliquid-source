@@ -88,7 +88,60 @@ INLINED = {
 SPEC = dict(enum='Action', tag='type', niche_base=0x86, dataful='VoteGlobal')
 
 
+def _exact_text(value, name):
+    if type(value) is not str or not value:
+        raise ValueError('%s must be an exact non-empty string' % name)
+    return value
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value
+
+
+def _check_spec(spec, full=True):
+    if type(spec) is not dict:
+        raise ValueError('spec must be an exact dict')
+    renames = spec['renames']
+    if type(renames) is not dict:
+        raise ValueError('renames must be an exact dict')
+    for key, value in renames.items():
+        _exact_text(key, 'rename key')
+        _exact_text(value, 'rename value')
+    for field in ('suffix_action', 'unit', 'payload_at_zero'):
+        if field == 'suffix_action' or full:
+            values = spec[field]
+            if type(values) is not set:
+                raise ValueError('%s must be an exact set' % field)
+            for value in values:
+                _exact_text(value, field)
+    if not full:
+        return spec
+    _exact_text(spec['enum'], 'enum')
+    _exact_text(spec['tag'], 'tag')
+    _exact_text(spec['dataful'], 'dataful')
+    _exact_int(spec['niche_base'], 'niche_base')
+    variants = spec['variants']
+    if type(variants) is not list:
+        raise ValueError('variants must be an exact list')
+    for value in variants:
+        _exact_text(value, 'variant')
+    inlined = spec['inlined']
+    if type(inlined) is not dict:
+        raise ValueError('inlined must be an exact dict')
+    for key, value in inlined.items():
+        if type(key) is not tuple or len(key) != 2:
+            raise ValueError('inlined key must be an exact pair')
+        _exact_int(key[0], 'inlined copy')
+        _exact_text(key[1], 'inlined variant')
+        _exact_text(value, 'inlined value')
+    return spec
+
+
 def wire_name(spec, rust):
+    _check_spec(spec, full=False)
+    _exact_text(rust, 'rust')
     if rust in spec['renames']:
         return spec['renames'][rust]
     if rust in spec['suffix_action']:
@@ -103,6 +156,10 @@ def default_spec():
 
 def spec_serialize(spec, tag, copy=None):
     """Reconstructed behaviour for one tag word in one copy: which arm runs and what it hands on."""
+    _check_spec(spec)
+    _exact_int(tag, 'tag')
+    if copy is not None:
+        _exact_int(copy, 'copy')
     variants = spec['variants']
     index = tag - spec['niche_base'] if tag >= spec['niche_base'] else variants.index(spec['dataful'])
     if index >= len(variants):
@@ -370,6 +427,10 @@ def byte_serialize(img, copy, tag):
 
 def tags_for(spec_len, base):
     """Every tag word that reaches a table entry: all values below the niche base, then each niche value."""
+    _exact_int(spec_len, 'spec_len')
+    _exact_int(base, 'base')
+    if spec_len < 0 or base < 0:
+        raise ValueError('spec_len and base must be non-negative')
     return list(range(0, base)) + list(range(base, base + spec_len)) + [base + spec_len]
 
 
