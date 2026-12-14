@@ -186,6 +186,380 @@ CODE_INVALID_ARGUMENT = 4
 CODE_IO_ERROR = 5
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_value(value, label):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_value(key, label)
+            _exact_value(item, label)
+    elif type(value) in (list, tuple, set, frozenset):
+        for item in value:
+            _exact_value(item, label)
+    elif type(value) not in (str, bytes, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_data_mutable(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("data must be exact bytes or bytearray")
+    return data
+
+
+def _exact_sections(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        if set(sec) != {"type", "flags", "address", "offset", "size", "name"}:
+            raise ValueError("section keys must be exact")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[field], "section " + field)
+        _exact_str(sec["name"], "section name")
+    return secs
+
+
+def _exact_rows(rows, label="rows"):
+    _exact_dict(rows, label)
+    for va, row in rows.items():
+        _exact_int(va, label + " address")
+        _exact_tuple(row, label + " entry", 2)
+        if type(row[0]) is not str or not row[0] or len(row[0]) % 2:
+            raise ValueError("%s bytes must be exact hex text" % label)
+        bytes.fromhex(row[0])
+        _exact_str(row[1], label + " text")
+    return rows
+
+
+def _exact_range(entry, label):
+    _exact_tuple(entry, label, 2)
+    _exact_int(entry[0], label + " start")
+    _exact_int(entry[1], label + " end")
+    if entry[1] <= entry[0]:
+        raise ValueError("%s end must exceed start" % label)
+    return entry
+
+def _exact_pinned(value, label, allow_bool=False, allow_float=False):
+    if type(value) is dict:
+        if not value:
+            raise ValueError("%s must be nonempty" % label)
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_pinned(key, label, allow_bool, allow_float)
+            _exact_pinned(item, label, allow_bool, allow_float)
+    elif type(value) in (list, tuple, set, frozenset):
+        if not value:
+            raise ValueError("%s must be nonempty" % label)
+        for item in value:
+            _exact_pinned(item, label, allow_bool, allow_float)
+    elif type(value) is bool:
+        if not allow_bool:
+            raise ValueError("%s values must not be bool" % label)
+    elif type(value) is float:
+        if not allow_float:
+            raise ValueError("%s values must not be float" % label)
+    elif type(value) is int:
+        if not -(1 << 63) <= value <= (1 << 64):
+            raise ValueError("%s values must be in range" % label)
+    elif type(value) not in (str, bytes, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_hex_text(value, label):
+    _exact_str(value, label)
+    if not value or len(value) % 2:
+        raise ValueError("%s must be exact hex text" % label)
+    bytes.fromhex(value)
+    return value
+
+
+
+def _exact_tables():
+    _exact_str(ARTIFACT_SHA256, "artifact sha256")
+    _exact_int(BUF_SIZE, "buf size", 1 << 64, -(1 << 63))
+    _exact_path(CASES, "cases")
+    _exact_int(CODE_CORRUPTION, "code corruption", 1 << 64, -(1 << 63))
+    _exact_int(CODE_INVALID_ARGUMENT, "code invalid argument", 1 << 64, -(1 << 63))
+    _exact_int(CODE_IO_ERROR, "code io error", 1 << 64, -(1 << 63))
+    _exact_int(CODE_NOT_FOUND, "code not found", 1 << 64, -(1 << 63))
+    _exact_int(CODE_NOT_SUPPORTED, "code not supported", 1 << 64, -(1 << 63))
+    _exact_int(CODE_OK, "code ok", 1 << 64, -(1 << 63))
+    _exact_int(FDE_END, "fde end", 1 << 64, -(1 << 63))
+    _exact_int(FDE_START, "fde start", 1 << 64, -(1 << 63))
+    _exact_int(IO_TOTAL, "io total", 1 << 64, -(1 << 63))
+    _exact_int(MAX_SIZE, "max size", 1 << 64, -(1 << 63))
+    _exact_path(PACKET, "packet")
+
+
+def _exact_status_fields(status):
+    _exact_int(status.code, "status code", 5)
+    _exact_int(status.subcode, "status subcode", 255)
+    if status.message is not None:
+        _exact_str(status.message, "status message")
+    return status
+
+
+def _exact_script(script):
+    if script is None:
+        return script
+    _exact_dict(script, "script")
+    if not set(script) <= {"fail_at_read", "fail_size", "fail_status"}:
+        raise ValueError("script keys must be exact")
+    for key in script:
+        _exact_str(key, "script key")
+    if "fail_at_read" in script:
+        _exact_int(script["fail_at_read"], "fail at read", 1000000)
+    if "fail_size" in script:
+        _exact_int(script["fail_size"], "fail size")
+    if "fail_status" in script and type(script["fail_status"]) is not IOStatus:
+        raise ValueError("fail status must be an exact IOStatus")
+    return script
+
+
+def _exact_inputs(inputs):
+    _exact_dict(inputs, "inputs")
+    if not set(inputs) <= {"case_id", "group", "file", "fail_at_read",
+                            "fail_size", "fail_message", "priority",
+                            "max_calls", "initial_out"}:
+        raise ValueError("input keys must be exact")
+    for key in inputs:
+        _exact_str(key, "input key")
+    if "file" not in inputs:
+        raise ValueError("inputs must carry exact file hex")
+    _exact_str(inputs["file"], "file hex")
+    if len(inputs["file"]) % 2:
+        raise ValueError("file hex must be exact")
+    bytes.fromhex(inputs["file"])
+    if inputs.get("initial_out") is not None:
+        _exact_str(inputs["initial_out"], "initial out hex")
+        if len(inputs["initial_out"]) % 2:
+            raise ValueError("initial out hex must be exact")
+        bytes.fromhex(inputs["initial_out"])
+    if inputs.get("fail_at_read") is not None:
+        _exact_int(inputs["fail_at_read"], "fail at read", 1000000)
+    if "fail_size" in inputs:
+        _exact_int(inputs["fail_size"], "fail size")
+    if "fail_message" in inputs:
+        _exact_str(inputs["fail_message"], "fail message")
+    if "priority" in inputs:
+        _exact_int(inputs["priority"], "priority", 255)
+    if "max_calls" in inputs:
+        _exact_int(inputs["max_calls"], "max calls", 1000000, 1)
+    for field in ("case_id", "group"):
+        if field in inputs:
+            _exact_str(inputs[field], field)
+    return inputs
+
+
+def _exact_reader_state(reader):
+    if type(reader.seq_file) not in (FakeSequentialFile, RealSequentialFile):
+        raise ValueError("seq file must be an exact sequential file")
+    _exact_bytes(reader.buf, "buffer")
+    _exact_int(reader.buf_begin, "buffer begin")
+    _exact_int(reader.buf_end, "buffer end")
+    if not 0 <= reader.buf_begin <= reader.buf_end <= len(reader.buf):
+        raise ValueError("buffer window must be exact")
+    if type(reader.io_status) is not IOStatus:
+        raise ValueError("io status must be an exact IOStatus")
+    _exact_status_fields(reader.io_status)
+    _exact_int(reader.line_number, "line number")
+    _exact_bool(reader.at_eof, "at eof")
+    _exact_int(reader.iostats_bytes_read, "iostats bytes read")
+    _exact_list(reader.trace, "trace")
+    for entry in reader.trace:
+        _exact_dict(entry, "trace entry")
+        for key, value in entry.items():
+            _exact_str(key, "trace key")
+            if type(value) not in (str, int, bool, type(None)):
+                raise ValueError("trace values must be exact")
+    _exact_tables()
+    return reader
+
+
 class LengthError(ValueError):
     """std::string::_M_append overflow: __throw_length_error
     ("basic_string::append")."""
@@ -195,31 +569,47 @@ class IOStatus:
     """A 16-byte IOStatus: code (byte 0), subcode (byte 1), state_ ptr."""
 
     def __init__(self, code=CODE_OK, subcode=0, message=None):
+        _exact_int(code, "status code", 5)
+        _exact_int(subcode, "status subcode", 255)
+        if message is not None:
+            _exact_str(message, "status message")
+        _exact_tables()
         self.code = code
         self.subcode = subcode
         self.message = message
 
     @classmethod
     def ok(cls):
+        _exact_tables()
         return cls(CODE_OK)
 
     @classmethod
     def io_error(cls, message):
+        _exact_str(message, "status message")
+        _exact_tables()
         return cls(CODE_IO_ERROR, 0, message)
 
     def is_ok(self):
+        _exact_status_fields(self)
+        _exact_tables()
         return self.code == CODE_OK
 
     def summary(self):
+        _exact_status_fields(self)
+        _exact_tables()
         return {"code": self.code, "subcode": self.subcode,
                 "state": 1 if self.message is not None else 0,
                 "message": self.message}
 
     def __eq__(self, other):
+        _exact_status_fields(self)
+        _exact_tables()
         return isinstance(other, IOStatus) and \
             self.summary() == other.summary()
 
     def __repr__(self):
+        _exact_status_fields(self)
+        _exact_tables()
         return "IOStatus(%r)" % (self.summary(),)
 
 
@@ -228,6 +618,8 @@ class OutStr:
     the entry-gate 'out untouched' behaviour is observable."""
 
     def __init__(self, value=b""):
+        _exact_bytes(value, "out value")
+        _exact_tables()
         self.value = value
 
 
@@ -237,6 +629,9 @@ class FakeSequentialFile:
     a chosen status and partial size."""
 
     def __init__(self, data=b"", script=None):
+        _exact_bytes(data, "data")
+        _exact_script(script)
+        _exact_tables()
         self.data = bytes(data)
         self.offset = 0
         self.script = script or {}
@@ -246,6 +641,13 @@ class FakeSequentialFile:
     def read(self, n):
         """SequentialFileReader::Read (oracle): returns
         (IOStatus, bytes)."""
+        _exact_int(n, "read size")
+        _exact_bytes(self.data, "data")
+        _exact_script(self.script)
+        _exact_int(self.offset, "offset")
+        _exact_int(self.reads, "reads")
+        _exact_list(self.calls, "calls")
+        _exact_tables()
         self.calls.append({"op": "read", "n": n})
         idx = self.reads
         self.reads += 1
@@ -266,6 +668,9 @@ class RealSequentialFile:
     """A SequentialFile backed by a real file on disk (for --live)."""
 
     def __init__(self, path, script=None):
+        _exact_path(path, "path")
+        _exact_script(script)
+        _exact_tables()
         self.path = Path(path)
         self.fh = open(self.path, "rb")
         self.script = script or {}
@@ -273,6 +678,12 @@ class RealSequentialFile:
         self.calls = []
 
     def read(self, n):
+        _exact_int(n, "read size")
+        _exact_path(self.path, "path")
+        _exact_script(self.script)
+        _exact_int(self.reads, "reads")
+        _exact_list(self.calls, "calls")
+        _exact_tables()
         self.calls.append({"op": "read", "n": n})
         idx = self.reads
         self.reads += 1
@@ -286,6 +697,8 @@ class RealSequentialFile:
         return IOStatus.ok(), self.fh.read(n)
 
     def close(self):
+        _exact_path(self.path, "path")
+        _exact_tables()
         self.fh.close()
 
 
@@ -295,6 +708,9 @@ class LineFileReader:
     embedded SequentialFileReader is the file oracle."""
 
     def __init__(self, seq_file):
+        if type(seq_file) not in (FakeSequentialFile, RealSequentialFile):
+            raise ValueError("seq file must be an exact sequential file")
+        _exact_tables()
         self.seq_file = seq_file
         self.buf = b""          # buf_ contents (<= 8192 bytes)
         self.buf_begin = 0      # buf_begin_ index
@@ -308,6 +724,11 @@ class LineFileReader:
     def _append(self, out, chunk):
         """std::string::_M_append with the length guard (steps 4/5):
         throws LengthError when out + chunk would exceed max_size."""
+        if type(out) is not OutStr:
+            raise ValueError("out must be an exact OutStr")
+        _exact_bytes(out.value, "out value")
+        _exact_bytes(chunk, "chunk")
+        _exact_reader_state(self)
         if len(chunk) > MAX_SIZE - len(out.value):
             raise LengthError("basic_string::append")
         out.value = out.value + chunk
@@ -316,6 +737,11 @@ class LineFileReader:
         """The ReadLine model. Returns True when a line (without its
         '\\n') was stored in out; False at EOF or on a read error
         (distinguish with get_status(), exactly as Parse does)."""
+        if type(out) is not OutStr:
+            raise ValueError("out must be an exact OutStr")
+        _exact_bytes(out.value, "out value")
+        _exact_int(priority, "priority", 255)
+        _exact_reader_state(self)
         # 1. Entry gate: sticky error -- out untouched.
         if not self.io_status.is_ok():
             self.trace.append({"op": "entry_gate",
@@ -393,14 +819,18 @@ class LineFileReader:
     def get_status(self):
         """GetStatus(): the reader's io_status_ (Parse reads it
         after the loop to tell EOF from an I/O error)."""
+        _exact_reader_state(self)
         return self.io_status
 
     def get_line_number(self):
+        _exact_reader_state(self)
         return self.line_number
 
 
 def make_reader(inputs):
     """Build a LineFileReader from a case inputs dict."""
+    _exact_inputs(inputs)
+    _exact_tables()
     script = {}
     if inputs.get("fail_at_read") is not None:
         script["fail_at_read"] = inputs["fail_at_read"]
@@ -416,6 +846,8 @@ def run_case(inputs):
     """Run one case: loop ReadLine until it returns False (capped),
     reusing one out holder exactly as Parse does. Returns the
     expected-output dict."""
+    _exact_inputs(inputs)
+    _exact_tables()
     reader = make_reader(inputs)
     out = OutStr(bytes.fromhex(inputs.get("initial_out", "")))
     calls = []
@@ -442,6 +874,11 @@ def _rand_lines(rng, n, max_len=60):
     """Random file content: n lines, each a random byte string
     (printable ASCII plus occasional \\r / tab / high bytes),
     joined with \\n; the trailing newline is decided by the caller."""
+    if type(rng) is not random.Random:
+        raise ValueError("rng must be an exact Random")
+    _exact_int(n, "line count", 1000000)
+    _exact_int(max_len, "max length", 1000000)
+    _exact_tables()
     lines = []
     for _ in range(n):
         ln = rng.choice([0, 1, 2, 5, 10, 30, 60, max_len])
@@ -456,6 +893,13 @@ def _rand_lines(rng, n, max_len=60):
 
 
 def _gen_group(rng, group, n):
+    if type(rng) is not random.Random:
+        raise ValueError("rng must be an exact Random")
+    _exact_str(group, "group")
+    if group not in ("gate", "lines", "chunking", "bindings"):
+        raise ValueError("group must be exact")
+    _exact_int(n, "case count", 1000000)
+    _exact_tables()
     rows = []
     for i in range(n):
         case_id = "%s-%03d" % (group, i)
@@ -537,6 +981,7 @@ def _gen_group(rng, group, n):
 
 
 def write_cases():
+    _exact_tables()
     all_rows = []
     for gi, group in enumerate(
             ["gate", "lines", "chunking", "bindings"]):
@@ -553,6 +998,7 @@ def write_cases():
 
 
 def verify_cases():
+    _exact_tables()
     rows = []
     with open(CASES) as fh:
         header = fh.readline().rstrip("\n").split("\t")
@@ -579,6 +1025,7 @@ def live_engine_check():
     """Drive real files through the model in a temp dir; the model
     output must equal the real file bytes split on '\\n' after every
     ReadLine. 9 legs."""
+    _exact_tables()
     report = {"ok": False, "legs": []}
     try:
         # Leg 1: plain file -- lines come back without '\\n', the
@@ -733,6 +1180,8 @@ def live_engine_check():
 
 
 def main(argv=None):
+    _exact_argv(argv)
+    _exact_tables()
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--verify", action="store_true",
