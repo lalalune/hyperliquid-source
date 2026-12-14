@@ -90,7 +90,26 @@ def destroy(wrapper, dispatch_fn):
     on the fallback path; it stands for the indirect tail jump to
     the embedded object's slot-0 function.
     """
+    if type(wrapper) is not Wrapper or type(wrapper.__dict__) is not dict \
+            or set(wrapper.__dict__) != {"sub", "released",
+            "base_called_with", "dispatched_with"} or \
+            any(type(k) is not str for k in wrapper.__dict__):
+        raise ValueError("wrapper slots are not the exact record")
+    if type(wrapper.released) is not list:
+        raise ValueError("released must be an exact list")
     sub = wrapper.sub
+    if type(sub) is not Subobject or type(sub.__dict__) is not dict \
+            or set(sub.__dict__) != {"slot0", "field_48", "field_38",
+            "vptr"} or any(type(k) is not str for k in sub.__dict__):
+        raise ValueError("subobject slots are not the exact record")
+    if sub.vptr is not None and type(sub.vptr) is not int:
+        raise ValueError("vptr is not an exact integer or None")
+    if wrapper.base_called_with is not None and \
+            wrapper.base_called_with is not sub:
+        raise ValueError("base_called_with is not the subobject")
+    if wrapper.dispatched_with is not None and \
+            wrapper.dispatched_with is not wrapper:
+        raise ValueError("dispatched_with is not the wrapper")
     if not _is_derived(sub.slot0):
         if not callable(dispatch_fn):
             raise ValueError("dispatch_fn is not callable: %r"
