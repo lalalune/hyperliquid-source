@@ -191,7 +191,35 @@ def test_int_subclass_flag_and_field_rejected():
         assert calls == ["scan"]
 
 
+def test_exact_obj_and_callees_validated_before_scan():
+    lst = [0] * 17
+    lst[0] = 0x10
+    lst[0x10] = 0x1000
+    for bad_obj in (lst, {16.0: 0x1000}):
+        calls = []
+        try:
+            dispatch(bad_obj, "ARG", 1,
+                     lambda obj: calls.append("scan"), lambda *a: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed obj accepted: %r" % (bad_obj,))
+        assert calls == []
+    calls = []
+    try:
+        dispatch({0x10: 0x1000}, "ARG", 1,
+                 lambda obj: calls.append("scan"), None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable prologue accepted")
+    assert calls == []
+    assert dispatch({0x10: 0x1000}, "ARG", 0, None,
+                    lambda *a: "ok") == "ok"
+
+
 if __name__ == "__main__":
     main()
+    test_exact_obj_and_callees_validated_before_scan()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
