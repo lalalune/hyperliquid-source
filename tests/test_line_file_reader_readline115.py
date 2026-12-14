@@ -319,5 +319,36 @@ class LiveTests(unittest.TestCase):
         self.assertTrue(ok)
 
 
+
+class LineFileReaderExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m.IOStatus(False)
+        with self.assertRaises(ValueError):
+            m.OutStr(bytearray(b'x'))
+        with self.assertRaises(ValueError):
+            m.FakeSequentialFile(b'abc').read(True)
+        with self.assertRaises(ValueError):
+            m.FakeSequentialFile(bytearray(b'abc'))
+        with self.assertRaises(ValueError):
+            m.run_case({'file': b'a\n'.hex(), 'priority': True, 'max_calls': True})
+        with self.assertRaises(ValueError):
+            m.make_reader({'file': '61', 'fail_at_read': True})
+        reader = m.LineFileReader(m.FakeSequentialFile(b'a\nb\n'))
+        out = m.OutStr()
+        with self.assertRaises(ValueError):
+            reader.read_line(out, priority=True)
+        self.assertTrue(reader.read_line(out))
+        self.assertEqual(out.value, b'a')
+        self.assertEqual(m.run_case({'file': b'a\n'.hex()})['line_number'], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
