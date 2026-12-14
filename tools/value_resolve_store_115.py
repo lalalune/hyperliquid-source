@@ -78,12 +78,22 @@ def resolve_and_store(host_width, out, value=None, first=b"",
     width = _exact(host_width, "host width", 0xFFFFFFFF)
     if width == 0:
         return False, None
+    nbytes = WIDTH_BYTES.get(width)
+    if nbytes is not None and (type(out) is not bytearray
+                                or len(out) < nbytes):
+        raise ValueError(
+            "out must be an exact bytearray of at least %d bytes: %r"
+            % (nbytes, out))
     if value is not None:
         # Direct path: the loaded qword only; hash inputs unread.
         resolved = _exact(value, "value", MASK64)
     else:
-        if hash_fn is None:
-            raise ValueError("hash path needs hash_fn")
+        if not callable(hash_fn):
+            raise ValueError("hash path needs a callable hash_fn")
+        if type(first) is not bytes or type(second) is not bytes:
+            raise ValueError("hash slices must be exact bytes")
+        if calls is not None and type(calls) is not list:
+            raise ValueError("calls must be an exact list: %r" % (calls,))
         # Validate the byte/qword hash inputs before the first
         # hash call, so a malformed input refuses with no call run.
         byte_value = _exact(byte_input, "byte input", 0xFF)
@@ -98,7 +108,6 @@ def resolve_and_store(host_width, out, value=None, first=b"",
             ^ call(bytes([byte_value]), SEED_BYTE)
             ^ call(qword_value.to_bytes(8, "little"), SEED_QWORD)
         )
-    nbytes = WIDTH_BYTES.get(width)
     if nbytes is None:
         return False, resolved
     out[0:nbytes] = (resolved & MASK64).to_bytes(8, "little")[:nbytes]
