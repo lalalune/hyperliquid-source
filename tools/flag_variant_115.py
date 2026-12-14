@@ -41,6 +41,8 @@ def flag_variant(obj, flag):
     absent, so a caller cannot silently model a partially known
     record. Returns the 32-bit result.
     """
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     if 0x10 not in obj:
         raise ValueError("obj is missing field 0x10")
     field = _require_int("field 0x10", obj[0x10], MASK32)
