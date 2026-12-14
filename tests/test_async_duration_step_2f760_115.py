@@ -340,6 +340,42 @@ def test_live_bytes_and_landing_pads():
                           "double panic before poison store")
 
 
+def test_int_subclass_spellings_are_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    # Bits: MaskToZero(bits of 2.5) masked to +0.0 and converted
+    # to (0, 0) instead of (2, 500000000).
+    expect_raises(TypeError,
+                  lambda: convert_f64_seconds(MaskToZero(bits_of(2.5))),
+                  "subclass bits refused")
+    expect_raises(TypeError,
+                  lambda: StepObject(0, f64_bits=MaskToZero(bits_of(2.5))),
+                  "subclass f64_bits refused")
+    # Tag: MaskToZero(1) masked to the fresh arm, bypassing the
+    # resumed-after-completion guard.
+    expect_raises(ValueError, lambda: StepObject(MaskToZero(1)),
+                  "subclass tag refused")
+    obj = StepObject(0)
+    obj.tag = MaskToZero(1)
+    expect_raises(ValueError, lambda: step(obj, True),
+                  "subclass live tag refused")
+    # Flags: MaskToZero(1) masked to byte 0, selecting the zero
+    # destructor arm for a nonzero selector byte.
+    expect_raises(ValueError,
+                  lambda: StepObject(3, value_flag=MaskToZero(1)),
+                  "subclass value_flag refused")
+    obj = StepObject(0, f64_bits=bits_of(1.5))
+    expect_raises(ValueError,
+                  lambda: step(obj, False, constructed_flag=MaskToZero(1)),
+                  "subclass constructed_flag refused")
+    # Exact ints still read at native width.
+    check(convert_f64_seconds(bits_of(2.5)) == (2, 500000000),
+          "exact bits still convert")
+    check(StepObject(256).tag == 0, "exact wide tag still masks")
+
+
 def main():
     test_conversion_against_oracle()
     test_conversion_panics()
@@ -352,6 +388,7 @@ def main():
     test_step_value_flag_any_nonzero_byte()
     test_unwind_poisons_tag()
     test_live_bytes_and_landing_pads()
+    test_int_subclass_spellings_are_refused()
     print("%d checks pass" % CHECKS[0])
 
 
