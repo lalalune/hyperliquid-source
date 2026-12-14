@@ -43,7 +43,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the +0x08 size field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -85,8 +85,18 @@ def string_range_fill(dest, source):
     Returns the destination object. ``source`` may contain NUL
     bytes; the copy is by length, not by terminator.
     """
-    if not isinstance(source, (bytes, bytearray)):
-        raise TypeError("source must be bytes")
+    if type(dest) is not StringObject:
+        raise ValueError("dest must be an exact StringObject: %r" % (dest,))
+    if type(source) not in (bytes, bytearray):
+        raise TypeError("source must be exact bytes or bytearray")
+    if type(dest.buffer) is not bytearray:
+        raise ValueError("buffer must be an exact bytearray: %r"
+                         % (dest.buffer,))
+    if type(dest.inline) is not bool:
+        raise ValueError("inline must be an exact bool: %r" % (dest.inline,))
+    if type(dest.abandoned_heap_buffer) is not bool:
+        raise ValueError("abandoned_heap_buffer must be an exact bool")
+    source = bytes(source)
     length = len(source)
     if length <= SSO_LIMIT:
         if length + 1 > len(dest.buffer):
