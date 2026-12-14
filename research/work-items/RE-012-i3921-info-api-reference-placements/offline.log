@@ -1,0 +1,48 @@
+=== target sha256 ===
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+=== tool versions ===
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+=== rebuild + verify + stage-check ===
+{
+  "windows_total": 168,
+  "windows_upgraded": 168,
+  "bytes_total": 45593,
+  "raw_equal_bytes_before": 40238,
+  "raw_equal_bytes_after": 44825,
+  "raw_equal_bytes_gain": 4587,
+  "raw_equal_windows_before": 0,
+  "raw_equal_windows_after": 41,
+  "raw_equal_complete_fde_bytes": 1025,
+  "relocations_placed": 1165,
+  "relocations_remaining": 210,
+  "placed_by_category": {
+    "contiguous_rodata_field_table": 15,
+    "got_runtime_slot": 563,
+    "info_request_variant_table": 1,
+    "nearest_text_helper": 5,
+    "plt_runtime_stub": 208,
+    "unique_location_struct": 220,
+    "unique_rodata_literal": 2,
+    "unique_rodata_switch_table": 50,
+    "unique_text_helper": 60,
+    "visitor_rodata_description": 41
+  },
+  "negative_controls": {
+    "shift_8_rejected": 1165,
+    "bit_flip_rejected": 168,
+    "alt_candidate_rejected": 40
+  }
+}
+VERIFY OK: committed packet matches independent offline derivation
+STAGED byte_progress info-api: {
+  "bytes": 45593,
+  "raw_equal_bytes": 44825,
+  "relocation_bytes": 840,
+  "non_relocation_bytes": 44753,
+  "equal_non_relocation_bytes": 44753,
+  "windows": 168,
+  "raw_equal_windows": 41,
+  "relocation_qualified_windows": 168
+}
