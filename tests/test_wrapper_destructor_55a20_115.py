@@ -139,3 +139,16 @@ def test_exact_shapes_refused():
     assert wide_zero.released == ["b"]
     lazy = Wrapper(Subobject(slot0=0x5D492E0, field_48=False))
     assert destroy(lazy, _dispatched()) == "dispatched"
+    for bad_field in (I(0), I(1 << 64), 0.0):
+        bad = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR,
+                                field_48=bad_field, field_38="b"))
+        refused(bad)
+        assert bad.sub.vptr is None and bad.released == []
+    lazy = Wrapper(Subobject(slot0=0x5D492E0))
+    try:
+        destroy(lazy, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable dispatch accepted")
+    assert lazy.dispatched_with is None and lazy.sub.vptr is None
