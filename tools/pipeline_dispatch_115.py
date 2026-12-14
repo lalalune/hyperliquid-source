@@ -38,13 +38,18 @@ def dispatch(obj, arg, flag_value, scan, prologue):
     arg2 is (obj[0x10] + 0x368) mod 2**64. Its return value is the
     dispatcher's return value.
     """
-    if 0x10 not in obj:
+    if type(obj) is not dict or not any(
+            type(key) is int and key == 0x10 for key in obj):
         raise ValueError("obj is missing field 0x10")
     # The flag register reads before the scan; obj+0x10 reads after
     # it, in the modelled order, so a scan that updates the field is
     # honoured and a malformed field refuses only after the scan.
     flag = _qword("flag_value", flag_value)
+    if not callable(prologue):
+        raise ValueError("prologue is not callable: %r" % (prologue,))
     if flag & 0xFF != 0:
+        if not callable(scan):
+            raise ValueError("scan is not callable: %r" % (scan,))
         scan(obj)
     field = _qword("obj[0x10]", obj[0x10])
     arg2 = (field + 0x368) & MASK64
