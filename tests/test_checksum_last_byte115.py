@@ -88,6 +88,37 @@ class ChecksumLastByteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.case_aggregate([(b'', bad, 0)])
 
+    def test_data_must_be_exact_bytes(self):
+        # The native arm reads n bytes at data; a list of ints is
+        # not that buffer, and the two extends read out-of-byte
+        # ints differently (bitwise XORs the whole int, table
+        # masks the index), so arm and reference disagreed.  A
+        # bytes subclass can also lie through __iter__.
+        class LyingBytes(bytes):
+            def __iter__(self):
+                return iter(b'\x61')
+
+        class LyingBytearray(bytearray):
+            def __iter__(self):
+                return iter(b'\x61')
+
+        for bad in ([0x100], [0x61], [-1], [True], 'a',
+                    LyingBytes(b''), LyingBytearray(b'')):
+            with self.assertRaises(ValueError):
+                m.checksum_crc32c_arm(bad, 0)
+            with self.assertRaises(ValueError):
+                m.checksum_crc32c_arm_reference(bad, 0, self.table)
+            with self.assertRaises(ValueError):
+                m.extend_bitwise(0, bad)
+            with self.assertRaises(ValueError):
+                m.extend_table(0, bad, self.table)
+        # Exact bytes and bytearray are unchanged.
+        self.assertEqual(m.checksum_crc32c_arm(bytearray(b'123456789'), 0),
+                         0xDD227149)
+        self.assertEqual(
+            m.checksum_crc32c_arm_reference(bytearray(b''), 0, self.table),
+            0x49258FD2)
+
     def test_model_matches_reference_on_all_cases(self):
         cases = m.generate_cases()
         self.assertEqual(len(cases), m.CASE_COUNT)
