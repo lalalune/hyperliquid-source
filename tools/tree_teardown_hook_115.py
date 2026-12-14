@@ -31,6 +31,15 @@ per-node callable, and the events record its exact invocation
 arguments. The model raises on a cyclic structure, where the binary
 would loop forever; that guard is a model safety property, not a
 binary claim.
+
+Shapes are read exactly: a pointer spelling is None or an exact
+int at qword width (bool and int subclasses are refused, so a
+subclass ``__and__`` cannot spell a dangling pointer as null),
+every node is an exact Node whose slots are snapshotted once from
+a plain dict, a non-null hook slot must be callable, and the
+whole tree is validated before any hook is invoked, so a
+malformed node after a valid prefix is refused with no hook
+called and nothing emitted.
 """
 
 _DELETED_SIZE = 0x48
@@ -42,16 +51,60 @@ def _is_null_pointer(value, name):
     """True for a null pointer spelling: None or a qword zero.
 
     The next/child/hook fields are qword pointers, so 0 and
-    1 << 64 are the null pointer; a bool is not a pointer
-    spelling and is refused. Node/callable objects are non-null.
+    1 << 64 are the null pointer; a bool or any other int
+    subclass is not a pointer spelling and is refused (its
+    ``__and__`` could report a different qword than it spells).
+    Node/callable objects are non-null.
     """
     if value is None:
         return True
-    if isinstance(value, bool):
-        raise ValueError("%s pointer must not be a bool" % name)
     if isinstance(value, int):
+        if type(value) is not int:
+            raise ValueError(
+                "%s pointer must be an exact integer" % name)
         return value & _MASK64 == 0
     return False
+
+
+def _snapshot(node):
+    """Snapshot one node's slots exactly once, or refuse it."""
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node: %r" % (node,))
+    slots = node.__dict__
+    if type(slots) is not dict:
+        raise ValueError("node slots must be a plain dict")
+    try:
+        name = slots["name"]
+        hook = slots["hook"]
+        child = slots["child"]
+        nxt = slots["next"]
+    except KeyError:
+        raise ValueError("node is missing a slot: %r" % (node,))
+    if type(name) is not str:
+        raise ValueError("node name must be an exact string")
+    return name, hook, child, nxt
+
+
+def _resolve_node(value, name):
+    """Resolve a node pointer spelling to a Node or None."""
+    if _is_null_pointer(value, name):
+        return None
+    if type(value) is int:
+        raise ValueError("dangling node pointer: %r" % (value,))
+    if type(value) is not Node:
+        raise ValueError("node must be an exact Node: %r" % (value,))
+    return value
+
+
+def _resolve_hook(value):
+    """Resolve a +0x38 hook slot to a callable or None."""
+    if _is_null_pointer(value, "hook"):
+        return None
+    if type(value) is int:
+        raise ValueError("dangling hook pointer: %r" % (value,))
+    if not callable(value):
+        raise ValueError("hook must be callable: %r" % (value,))
+    return value
 
 
 class Node:
@@ -80,27 +133,32 @@ def destroy_chain(head):
     per-node sequence. Nodes with a null hook slot produce no hook
     event.
     """
-    events = []
+    # Validate and snapshot the whole tree first: no hook is
+    # invoked and no event is emitted until every node, pointer
+    # spelling and hook slot in the tree is known well-formed.
+    plan = []
     seen = set()
 
-    def destroy(node):
-        while not _is_null_pointer(node, "next"):
-            if isinstance(node, int):
-                raise ValueError("dangling node pointer: %r" % (node,))
+    def walk(value, field):
+        node = _resolve_node(value, field)
+        while node is not None:
             if id(node) in seen:
-                raise ValueError("cyclic tree: node %r revisited" % node.name)
+                raise ValueError(
+                    "cyclic tree: node %r revisited" % (node,))
             seen.add(id(node))
-            nxt = node.next  # loaded before hook call and delete
-            if not _is_null_pointer(node.child, "child"):
-                destroy(node.child)
-            if not _is_null_pointer(node.hook, "hook"):
-                node.hook(node, node, _HOOK_THIRD_ARG)
-                events.append(("hook", node.name, _HOOK_THIRD_ARG))
-            events.append(("node", node.name, _DELETED_SIZE))
-            node = nxt
+            name, hook, child, nxt = _snapshot(node)
+            walk(child, "child")
+            plan.append((node, name, _resolve_hook(hook)))
+            node = _resolve_node(nxt, "next")
 
-    if not _is_null_pointer(head, "head"):
-        destroy(head)
+    walk(head, "head")
+
+    events = []
+    for node, name, hook in plan:
+        if hook is not None:
+            hook(node, node, _HOOK_THIRD_ARG)
+            events.append(("hook", name, _HOOK_THIRD_ARG))
+        events.append(("node", name, _DELETED_SIZE))
     return events
 
 
