@@ -176,5 +176,32 @@ class NativeWidthExactnessTests(unittest.TestCase):
         self.assertIn("observe", out["events"])
         self.assertEqual(out["counter"], 15)
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_exact_obj_hooks_and_lock(self):
+        class LyingObj(dict):
+            def get(self, key, default=None):
+                return {"ctx": None, "flag_nonzero": True}.get(key, default)
+
+            def __getitem__(self, key):
+                return 0x34
+
+        hooks, _calls = make_hooks(tls_byte=5, timer_values=(10, 20))
+        with self.assertRaises(ValueError):
+            mod.acquire(LyingObj(), hooks)
+        hooks, _calls = make_hooks()
+        hooks["lock"] = 42
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(), hooks)
+        hooks, _calls = make_hooks()
+        hooks["counter"] = (0,)
+        with self.assertRaises(ValueError):
+            mod.acquire(obj(), hooks)
+        hooks, calls = make_hooks()
+        out = mod.acquire(obj(), hooks)
+        self.assertIn("lock", out["events"])
+        self.assertIn("lock", calls)
+
+
 if __name__ == "__main__":
     unittest.main()
