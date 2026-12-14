@@ -174,6 +174,16 @@ def next_prime_above(n):
     raise ValueError("growth target %r past the modelled prime prefix" % (n,))
 
 
+def _node(state, addr):
+    node = state["nodes"].get(addr)
+    if type(node) is not dict:
+        raise ValueError("node must be an exact dict")
+    if node.get("next") is not None and type(node.get("next")) is not int:
+        raise ValueError("node next must be an exact integer or None")
+    _u64(node["key"])
+    return node
+
+
 def need_rehash(state, n_bkt, n_elt, n_ins):
     """_Prime_rehash_policy::_M_need_rehash as executed by libstdc++.
 
@@ -182,6 +192,8 @@ def need_rehash(state, n_bkt, n_elt, n_ins):
     ``grow`` is False.
     """
     # Validate every count/factor before next_resize can move.
+    if type(state) is not dict:
+        raise ValueError("state must be an exact dict")
     mlf = _exact_factor(state["max_load_factor"])
     n_bkt = _exact_count(n_bkt, "bucket count")
     n_elt = _exact_count(n_elt, "element count")
@@ -228,14 +240,14 @@ def _alloc(state, size):
 def _slot_next(state, slot):
     if slot == BB:
         return state["head"]
-    return state["nodes"][slot]["next"]
+    return _node(state, slot)["next"]
 
 
 def _set_slot_next(state, slot, value):
     if slot == BB:
         state["head"] = value
     else:
-        state["nodes"][slot]["next"] = value
+        _node(state, slot)["next"] = value
 
 
 def _rehash(state, new_count, saved_state):
@@ -255,9 +267,13 @@ def _rehash(state, new_count, saved_state):
     node = state["head"]
     state["head"] = None
     prev_bkt = 0
+    seen = set()
     while node is not None:
-        nxt = state["nodes"][node]["next"]
-        bkt = _u64(state["nodes"][node]["key"]) % new_count
+        if node in seen:
+            raise ValueError("node list cycle")
+        seen.add(node)
+        nxt = _node(state, node)["next"]
+        bkt = _u64(_node(state, node)["key"]) % new_count
         slot = new_buckets[bkt]
         if slot is not None:
             state["nodes"][node]["next"] = _slot_next(state, slot)
@@ -286,11 +302,25 @@ def insert(state, key):
     # read into locals first, so a refused insert mutates nothing
     # (not even the spelling of element_count).
     key = _u64(key)
+    if type(state) is not dict:
+        raise ValueError("state must be an exact dict")
+    if type(state["nodes"]) is not dict or \
+            any(type(addr) is not int for addr in state["nodes"]):
+        raise ValueError("nodes must be an exact dict with exact int keys")
+    if type(state["buckets"]) is not list or any(
+            slot is not None and type(slot) is not int
+            for slot in state["buckets"]):
+        raise ValueError("buckets must be an exact list of exact int slots")
+    if state["head"] is not None and type(state["head"]) is not int:
+        raise ValueError("head must be an exact integer or None")
+    _exact_count(state["buckets_ptr"], "buckets pointer")
     element_count = _exact_count(state["element_count"],
                                  "element count")
     bucket_count = _exact_count(state["bucket_count"], "bucket count")
     if bucket_count == 0:
         raise ValueError("bucket count must be nonzero")
+    if len(state["buckets"]) != bucket_count:
+        raise ValueError("buckets length must equal bucket count")
     _exact_factor(state["max_load_factor"])
     _exact_count(state["next_resize"], "next_resize")
     _exact_count(state["alloc_next"], "alloc_next")
@@ -302,21 +332,29 @@ def insert(state, key):
         slot = state["buckets"][bkt]
         if slot is not None:
             node = _slot_next(state, slot)
+            seen = set()
             while True:
-                if _u64(nodes[node]["key"]) == key:
+                if node in seen:
+                    raise ValueError("node list cycle")
+                seen.add(node)
+                if _u64(_node(state, node)["key"]) == key:
                     return (node, False)
-                nxt = nodes[node]["next"]
+                nxt = _node(state, node)["next"]
                 if nxt is None:
                     break
-                if _u64(nodes[nxt]["key"]) % state["bucket_count"] != bkt:
+                if _u64(_node(state, nxt)["key"]) % state["bucket_count"] != bkt:
                     break
                 node = nxt
     else:
         node = state["head"]
+        seen = set()
         while node is not None:
-            if _u64(nodes[node]["key"]) == key:
+            if node in seen:
+                raise ValueError("node list cycle")
+            seen.add(node)
+            if _u64(_node(state, node)["key"]) == key:
                 return (node, False)
-            node = nodes[node]["next"]
+            node = _node(state, node)["next"]
         bkt = key % state["bucket_count"]
     # Insert path: allocate and populate the node first.
     new_node = _alloc(state, 0x10)
@@ -336,7 +374,7 @@ def insert(state, key):
         state["head"] = new_node
         nodes[new_node]["next"] = old_head
         if old_head is not None:
-            old_bkt = _u64(nodes[old_head]["key"]) % state["bucket_count"]
+            old_bkt = _u64(_node(state, old_head)["key"]) % state["bucket_count"]
             state["buckets"][old_bkt] = new_node
         state["buckets"][bkt] = BB
     state["element_count"] += 1
