@@ -77,11 +77,20 @@ def copy_active_handle(holder, global_byte=0):
     The caller's destination pair is replaced by the returned pair;
     the old destination pair is not released.
     """
+    if type(holder) is not Holder:
+        raise TypeError("holder is not an exact Holder")
     selector = holder.selector
+    if selector is not None and type(selector) is not Selector:
+        raise TypeError("selector is not an exact Selector")
     if selector is None or _word(selector.flag, 0xFF, "flag") == 0:
-        pointer, control = holder.slot_a
+        slot = holder.slot_a
     else:
-        pointer, control = holder.slot_b
+        slot = holder.slot_b
+    if type(slot) is not tuple or len(slot) != 2:
+        raise TypeError("handle slot is not an exact pair")
+    pointer, control = slot
+    if control is not None and type(control) is not ControlBlock:
+        raise TypeError("control is not an exact ControlBlock")
     if control is None:
         return pointer, control, None
     # Both arms reach 0x5d50426 only after testing the copied control.
