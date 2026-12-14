@@ -260,5 +260,214 @@ class HardcodedCopiesTests(unittest.TestCase):
                                  (cp['copy'], stage))
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed records are refused before any mutation (no capture fixture needed)."""
+
+    def refused(self, fn):
+        with self.assertRaises(tool.Reject):
+            fn()
+
+    def test_exact_uint_and_binhdr_refused(self):
+        for bad_v in (True, 1.0, -1, 1 << 64):
+            vec, log = tool.Vec(64, b''), []
+            self.refused(lambda: tool.m_uint(vec, bad_v, log))
+            self.assertEqual((bytes(vec.buf), log, vec.cap), (b'', [], 64))
+        for bad_n in (True, 2.0, -1, 1 << 32):
+            vec, log = tool.Vec(64, b''), []
+            self.refused(lambda: tool.m_binhdr(vec, bad_n, log))
+            self.assertEqual((bytes(vec.buf), log), (b'', []))
+            vec, log = tool.Vec(64, b''), []
+            self.refused(lambda: tool.m_header(vec, bad_n, log))
+            self.assertEqual((bytes(vec.buf), log), (b'', []))
+        vec, log = tool.Vec(64, b''), []
+        self.assertEqual(tool.m_uint(vec, 0x1234, log), (0xcd, None))
+        self.assertEqual(bytes(vec.buf), b'\xcd\x12\x34')
+        vec, log = tool.Vec(64, b''), []
+        self.assertEqual(tool.m_binhdr(vec, 0x10000, log), 0xc6)
+        self.assertEqual(bytes(vec.buf), b'\xc6\x00\x01\x00\x00')
+
+    def test_exact_sink_records_refused(self):
+        vec, log = tool.Vec(64, b''), []
+        self.refused(lambda: tool.Sink('bogus', vec, None, log, None))
+        self.refused(lambda: tool.Sink('real', vec, ('uint', True), log, None))
+        sink = tool.Sink('real', vec, None, log, None)
+        self.refused(lambda: sink.hdr(1 << 32))
+        self.refused(lambda: sink.binhdr(-1))
+        self.refused(lambda: sink.uint(1.5))
+        self.refused(lambda: sink.role('variant', (1, True)))
+        self.assertEqual((bytes(vec.buf), log, sink.count), (b'', [], {}))
+        self.assertIsNone(sink.uint(5))
+        self.assertEqual(bytes(vec.buf), b'\x05')
+        stub_vec, stub_log = tool.Vec(64, b''), []
+        stub = tool.Sink('stub', stub_vec, ('uint', 0), stub_log, None)
+        self.assertEqual(stub.uint(7), tool.err_words2('uint', 0))
+        self.assertEqual(stub_log, [('uint', 7)])
+        self.refused(lambda: tool.err_words2('bogus', 0))
+        self.refused(lambda: tool.err_words2('uint', -1))
+
+    def test_exact_state_and_flush_refused_before_mutation(self):
+        for bad_st in (dict(cap=8, buf=[97, 300], hint=2), dict(cap=8, buf=b'a', hint=2.0),
+                       dict(cap=8), dict(cap=1, buf=b'ab', hint=2), dict(cap=-1, buf=b'', hint=2),
+                       dict(cap=8, buf=b'a', hint=2, extra=1)):
+            vec, log = tool.Vec(64, b''), []
+            sink = tool.Sink('real', vec, None, log, None)
+            st = dict(bad_st)
+            self.refused(lambda: tool.m_flush(sink, st, log))
+            self.assertEqual((bytes(vec.buf), log, st), (b'', [], bad_st))
+        vec, log = tool.Vec(64, b''), []
+        sink = tool.Sink('real', vec, None, log, None)
+        st = dict(cap=8, buf=b'a', hint=2)
+        self.refused(lambda: tool.m_key(sink, st, 1.5, log))
+        self.assertEqual((bytes(vec.buf), log, st['cap']), (b'', [], 8))
+        self.refused(lambda: tool.m_tup(sink, st, (1, 2), log))
+        self.assertEqual((bytes(vec.buf), log), (b'', []))
+        self.assertIsNone(tool.m_flush(sink, st, log))
+        self.assertEqual(bytes(vec.buf), b'\x92a')
+        self.assertEqual(log, [('dealloc', 8)])
+        self.assertEqual(st['cap'], tool.NICHE)
+        vec, log = tool.Vec(64, b''), []
+        sink = tool.Sink('real', vec, None, log, None)
+        st = dict(cap=4, buf=b'\x01\x80', hint=2)
+        self.assertEqual(tool.m_end(sink, st, log), (tool.OK_WORD, None, None))
+        self.assertEqual(bytes(vec.buf), b'\xc4\x02\x01\x80')
+
+    def test_exact_loop2_and_entry2_refused(self):
+        words = (1, 0, 0, 0, 0, 0, 0, 0, 1)
+        cases = [
+            ('bogus', words, 0, [(1, (2, 3, 4))]),
+            ('seq', (1, 0, 0, 0, 0, 0, 0, 0, 2.0), 0, [(1, (2, 3, 4)), (5, (6, 7, 8))]),
+            ('seq', words, 2.0, [(1, (2, 3, 4))]),
+            ('seq', words, 0, [(256, (2, 3, 4))]),
+            ('seq', words, 0, [(1, (2, 3, True))]),
+            ('map', words, 0, [(5,)]),
+            ('map', words, 0, [(5, 1.5)]),
+            ('map', (2, 0, 17, 0, 0, 0, 0, 0, 0), 0, [(5, 6)]),
+        ]
+        for kind, w, flag, items in cases:
+            vec = tool.Vec(64, b'')
+            self.refused(lambda: tool.m_loop2(kind, w, vec, flag, items, None))
+            self.assertEqual((bytes(vec.buf), vec.cap), (b'', 64), (kind, w, flag, items))
+        vec = tool.Vec(64, b'')
+        out, log, panic = tool.m_loop2('map', (1, 0, 0, 0, 0, 0, 0, 0, 2), vec, 2, [(5, 300), (7, 8)], None)
+        self.assertEqual(out, (tool.OK_WORD, None, None))
+        self.assertEqual(tool.decode_wire(bytes(vec.buf)), [[5, 300], [7, 8]])
+        vec = tool.Vec(64, b'')
+        out, log, panic = tool.m_loop2('seq', words, vec, 0, [(3, (4, 5, 6))], None)
+        self.assertEqual(out, (tool.OK_WORD, None, None))
+        self.assertEqual([r[0] for r in log], ['variant', 'set'])
+        vec, log = tool.Vec(64, b''), []
+        sink = tool.Sink('real', vec, None, log, None)
+        self.refused(lambda: tool.m_entry2(sink, 0, (5,), log))
+        self.assertEqual(bytes(vec.buf), b'')
+        self.refused(lambda: tool.m_elem2(sink, 2.0, 7, (1, 2, 3), log))
+        self.assertEqual(bytes(vec.buf), b'')
+
+    def test_exact_container_records_refused(self):
+        vec = tool.Vec(64, b'')
+        self.refused(lambda: tool.m_loop('bogus', (2, 0, 64, 0, 0, 0, 0, 0, 0), vec, (0, 0, 0), [10, 11], None, None))
+        self.assertEqual(bytes(vec.buf), b'')
+        self.refused(lambda: tool.m_wrapper((4, tool.MASK - 10, 1, 2)))
+        self.refused(lambda: tool.m_wrapper((4, 0x1000, 1, 99)))
+        self.assertEqual(tool.m_wrapper((4, 0x1000, 3, 3))[1], 0x1000 + 3 * 32)
+        self.refused(lambda: tool.err_words('bogus', 0))
+        vec, log = tool.Vec(64, b''), []
+        self.refused(lambda: tool.m_finish_tail(vec, 8, [97], 2, log))
+        self.assertEqual((bytes(vec.buf), log), (b'', []))
+
+    def test_exact_machine_and_compare2_verdicts(self):
+        img = _FakeImage()
+        m = tool.Machine(img, set(), {}, {}, set())
+        self.refused(lambda: m.store(0x20000000, -1, 8))
+        self.refused(lambda: m.load(0x20000000, True))
+        self.refused(lambda: m.poke(0x20000000, 'ab'))
+        self.refused(lambda: m.peek(0x20000000, 2))
+        self.refused(lambda: m.cond(16))
+        self.refused(lambda: m.alu('add', 1, 2, 3))
+        m.store(0x20000000, 0x1122334455667788, 8)
+        self.assertEqual(m.load(0x20000000, 8), 0x1122334455667788)
+        self.refused(lambda: tool.write_writer(m, 8, b'ab', 2.0, 0, 0))
+        self.refused(lambda: tool.setup_state(m, dict(cap=8, buf=b'a', hint=True)))
+        got = dict(out=(1, 0, 0), cap=8, data=b'a', log=[('alloc', 8)], panic=None, ob=b'x', stcap=8, sem=[[5, 6]])
+        exp = dict(out=(True, 0, 0), cap=8, data=bytearray(b'a'), log=[('alloc', True)], panic=None, ob=b'x', stcap=8, sem=[[5, 6]])
+        self.assertIsNotNone(tool.compare2(got, exp))
+        exp2 = dict(out=(1, 0, 0), cap=8, data=b'a', log=[('alloc', 8)], panic=None, ob=b'x', stcap=True, sem=[[5, True]])
+        self.assertIsNotNone(tool.compare2(got, exp2))
+        exp3 = dict(out=(1, None, None), cap=8, data=b'a', log=[('alloc', 8)], panic=None, ob=b'x', stcap=8, sem=[[5, 6]])
+        self.assertIsNone(tool.compare2(got, exp3))
+        with self.assertRaises(ValueError):
+            tool.decode_wire('ab')
+
+    def test_exact_case_records_and_flows(self):
+        img = _FakeImage()
+        case = dict(fam='binhdr', mode='real', seed=1, value=1 << 32, writer=(64, b'', 0, 0, 0))
+        self.refused(lambda: tool.run_case(img, set(), 0, case))
+        case = dict(fam='key', mode='real', seed=1, value=5, writer=(64, b'', 0, 0, 0),
+                    state=dict(cap=8, buf=[97], hint=2))
+        self.refused(lambda: tool.run_case(img, set(), 0, case))
+        case = dict(fam='bogus', mode='real', seed=1, writer=(64, b'', 0, 0, 0))
+        self.refused(lambda: tool.run_case(img, set(), 0, case))
+        flows = 0
+        per_fam = {}
+        for fam, ci, gen_case in tool.gen_cases():
+            if per_fam.get(fam, 0) >= 90:
+                continue
+            per_fam[fam] = per_fam.get(fam, 0) + 1
+            if fam in ('map', 'seq'):
+                tool._loop2_case_snapshot(gen_case)
+                spec = gen_case['iter']
+                elem = tool.MAP_ELEM if fam == 'map' else tool.SEQ_ELEM
+                if spec[0] == 'slices':
+                    words = (2, 0, spec[1] * elem, 0, spec[2] * elem, 0, 0, 0, 0)
+                    n = spec[1] + spec[2]
+                else:
+                    n = 3
+                    words = (1, 0, 0, 0, 1, 0, 0, 0, n)
+                cap, data, flag, w18, w1a = gen_case['writer']
+                vec = tool.Vec(cap, data)
+                vals = [(i + 1, i + 2) for i in range(n)] if fam == 'map' else [(i % 24, (i, i + 1, i + 2)) for i in range(n)]
+                out, log, panic = tool.m_loop2(fam, words, vec, flag, vals, gen_case.get('plan'), gen_case.get('bad'))
+                self.assertTrue(out is None or (type(out) is tuple and len(out) == 3))
+            elif fam == 'wseq':
+                tool._wrap_case_snapshot(gen_case)
+                c = gen_case['container']
+                if c['kind'] == 'ring':
+                    it = tool.m_wrapper((c['cap'], 0x28000000, c['head'], c['len']))
+                    self.assertEqual(len(it), 9)
+            else:
+                tool._stage_case_snapshot(gen_case)
+                cap, data, flag, w18, w1a = gen_case['writer']
+                vec = tool.Vec(cap, data)
+                log = []
+                sink = tool.Sink(gen_case['mode'], vec, gen_case.get('plan'), log, gen_case.get('bad'))
+                st = dict(gen_case['state']) if gen_case.get('state') is not None else None
+                if fam == 'uint':
+                    tool.m_uint(vec, gen_case['value'], log, gen_case.get('bad'))
+                elif fam == 'binhdr':
+                    tool.m_binhdr(vec, gen_case['value'], log, gen_case.get('bad'))
+                elif fam in ('key', 'val'):
+                    tool.m_key(sink, st, gen_case['value'], log, gen_case.get('bad'))
+                elif fam == 'tup':
+                    tool.m_tup(sink, st, gen_case['item3'], log, gen_case.get('bad'))
+                elif fam == 'end':
+                    tool.m_end(sink, st, log, gen_case.get('bad'))
+                else:
+                    tool.m_elem2(sink, flag, gen_case['tag'], gen_case['item3'], log, gen_case.get('bad'))
+            flows += 1
+            if flows >= 900:
+                break
+        self.assertGreaterEqual(flows, 900)
+        self.assertEqual(len(per_fam), 10)
+
+
+class _FakeImage(tool.Image):
+    def __init__(self):
+        self.data = b''
+        self.cache = {}
+        self.reloc = {}
+
+    def read(self, va, n):
+        return bytes([0x90] * n)
+
 if __name__ == '__main__':
     unittest.main()
