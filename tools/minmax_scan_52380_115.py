@@ -28,14 +28,25 @@ def scan_list(nodes, root):
     Returns (mn, mx) over qualifying nodes, or None when no node
     qualifies (empty list, all flagged, or all zero values).
     """
-    start = nodes[root]["next"]
+    if type(nodes) is not dict:
+        raise ValueError("nodes is not an exact dict: %r" % (nodes,))
+    root_node = nodes[root]
+    if type(root_node) is not dict:
+        raise ValueError("root node is not an exact dict: %r" % (root_node,))
+    start = root_node["next"]
     if start == root:
         return None
     mn = None
     mx = None
     cur = start
+    seen = set()
     while True:
+        if cur in seen:
+            raise ValueError("scan chain does not return to root")
+        seen.add(cur)
         node = nodes[cur]
+        if type(node) is not dict:
+            raise ValueError("node is not an exact dict: %r" % (node,))
         # Flag is the single byte at +0x3d; the pair at
         # +0x658/+0x660 are qwords (unsigned minimum).
         if _exact(node["flag"], "flag") & 0xFF == 0:
@@ -81,11 +92,17 @@ def walk_chain(nodes, head, sentinel):
     sentinel: the H+0x1788 id (never a node).
     Returns ("found", node_id); raises OutOfRange on the throw paths.
     """
+    if type(nodes) is not dict:
+        raise ValueError("nodes is not an exact dict: %r" % (nodes,))
     if head is None:
         raise OutOfRange("null walk head")
     rcx = head
     rdx = sentinel
+    seen = set()
     while True:
+        if rcx in seen:
+            raise ValueError("walk chain cycles without an end node")
+        seen.add(rcx)
         # Outer loop head (0x5d524a8).
         kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
         rsi = nodes[rcx]["nxt"]
@@ -102,6 +119,9 @@ def walk_chain(nodes, head, sentinel):
         rcx = rax
         # Inner loop (0x5d524b6).
         while True:
+            if rcx in seen:
+                raise ValueError("walk chain cycles without an end node")
+            seen.add(rcx)
             kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
             rsi = nodes[rcx]["nxt"]
             rax = nodes[rcx]["down"]
