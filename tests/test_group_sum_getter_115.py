@@ -197,6 +197,72 @@ def test_bool_and_float_fields_refuse():
     assert m.getter("x", out, 1 << 64, lambda *a: 1) == 1
     assert out == [0]
 
+
+def test_out_cell_and_shapes_exact():
+    # The documented shapes are plain: out is a one-element list,
+    # the descriptor arrays and item lists are lists, a descriptor
+    # is a (count, items) tuple, and the sum object, field10 and
+    # each item are dicts.  Aliases must refuse with ValueError,
+    # and a malformed out cell must refuse before the callee runs
+    # (the binary stores once, after computing).
+    calls = []
+
+    def callee(*a):
+        calls.append(a)
+        return 4
+
+    good = _obj([(1, [{"field28": 1}])], [], 1)
+    for bad_out in ({}, (None,), [], [None, None], "x"):
+        calls.clear()
+        try:
+            m.getter("x", bad_out, good, callee)
+            raise AssertionError("malformed out accepted: %r" % (bad_out,))
+        except ValueError:
+            pass
+        assert calls == [], bad_out
+    for bad_obj in (False, 1.5, 8, "obj", [(1, [])]):
+        calls.clear()
+        try:
+            m.getter("x", [None], bad_obj, callee)
+            raise AssertionError("malformed obj accepted: %r" % (bad_obj,))
+        except ValueError:
+            pass
+        assert calls == [], bad_obj
+    for bad in (_obj({0: (1, [{"field28": 1}])}, [], 1),
+                _obj([[1, [{"field28": 1}]]], [], 1),
+                _obj([(1, {0: {"field28": 1}})], [], 1),
+                _obj([(1, [[("field28", 1)]])], [], 1)):
+        calls.clear()
+        try:
+            m.getter("x", [None], bad, callee)
+            raise AssertionError("malformed shape accepted: %r" % (bad,))
+        except ValueError:
+            pass
+        assert calls == [], bad
+    # The vec descriptor array is refused at its first read,
+    # after the eight inline groups have legitimately run.
+    calls.clear()
+    bad_vec = _obj([(1, [{"field28": 1}])] * 8, {0: (1, [])}, 1,
+                   vec_span=16 * 8)
+    try:
+        m.getter("x", [None], bad_vec, callee)
+        raise AssertionError("dict vec_descs accepted")
+    except ValueError:
+        pass
+    assert len(calls) == 8
+    # Unread shapes stay unread: a zero total returns 0 without
+    # reading either descriptor array, and a zero-count group
+    # reads no item base.
+    out = [None]
+    assert m.getter("x", out, _obj({0: (1, [])}, [], 0), callee) == 1
+    assert out == [0]
+    assert m.group_sum(_obj([(0, {0: {"field28": 1}})], [], 1),
+                       callee) == 0
+    # The documented shapes still sum.
+    out = [None]
+    assert m.getter("x", out, good, callee) == 1
+    assert out == [4]
+
 def main():
     tests = [(k, v) for k, v in sorted(globals().items())
              if k.startswith("test_") and callable(v)]
