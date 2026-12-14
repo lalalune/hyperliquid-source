@@ -1,0 +1,14 @@
+{
+ "name": "rsc6_l1deque_a",
+ "bin_crate": "hl_l6a_bin",
+ "harness_crates": [
+  "hl_l6a_c2",
+  "hl_l6a_c8",
+  "hl_l6a_c16",
+  "hl_l6a_bin"
+ ],
+ "codegen_units": "2 for hl_l6a_c2, 8 for hl_l6a_c8, default otherwise",
+ "global_allocator": "hl_l6a_bin",
+ "description": "l1deque round 6 (a): flat S88 = (BTreeSet<u64>, VecDeque<u64>, Result<VecDeque<(K, V216)>, BTreeMap<K, V216>>, ()) under BTreeMap<[u8; 20], S88> (map operations, from_iter, clone) and its deque-or-map glue, in three library crates at codegen-units 2, 8 and default.",
+ "build_minutes": 1
+}

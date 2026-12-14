@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_foldctx_a",
+ "bin_crate": "hl_fca_bin",
+ "harness_crates": [
+  "hl_fca_lib",
+  "hl_fca_bin"
+ ],
+ "codegen_units": "2 for hl_fca_lib",
+ "global_allocator": "hl_fca_bin",
+ "description": "Package foldctx round 5 (a): VecDeque<T>::extend(VecDeque<T>::iter().cloned()) with the library at codegen-units 2, the context in which <Cloned<vec_deque::Iter<T>> as Iterator>::try_fold (Take/ByRefSized half of write_iter_wrapping) stays out of line with Iter::try_fold inlined into it; element types are round-4 std tuples ((u64, [u64; 2]), (NonZeroU64, [u32; 3])), (([u8; 32], [u8; 32]), ([u8; 20], [u64; 2])), ([u8; 20], (NonZeroU64, NonZeroU64)), (NonZeroU64, [u64; 2], f64, u64, [u32; 3]), (char, (Option<NonZeroU64>, Option<bool>)), ([u32; 2], (u32, u64)), ((u64, [u64; 2], u64), [u32; 3]).",
+ "build_minutes": 2
+}

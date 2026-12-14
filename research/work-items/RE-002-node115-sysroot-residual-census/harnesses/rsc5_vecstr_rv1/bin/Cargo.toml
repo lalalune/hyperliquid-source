@@ -1,0 +1,9 @@
+[package]
+name = "hl_vsr1_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_vsr1_lib = { path = "../lib" }
+tikv-jemallocator = "=0.6.0"

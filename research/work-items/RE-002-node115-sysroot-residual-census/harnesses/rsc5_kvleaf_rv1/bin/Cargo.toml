@@ -1,0 +1,10 @@
+[package]
+name = "hl_kvr1_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_kvr1_a = { path = "../la" }
+hl_kvr1_b = { path = "../lb" }
+tikv-jemallocator = "=0.6.0"

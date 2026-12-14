@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_enumfold_f",
+ "bin_crate": "hl_eff_bin",
+ "harness_crates": [
+  "hl_eff_lib",
+  "hl_eff_bin"
+ ],
+ "codegen_units": "1 for hl_eff_lib",
+ "global_allocator": "hl_eff_bin",
+ "description": "Package enumfold round 4 (f): VecDeque clone + extend context, single codegen unit (Cloned::fold absorbs Iter::fold)",
+ "build_minutes": 1
+}

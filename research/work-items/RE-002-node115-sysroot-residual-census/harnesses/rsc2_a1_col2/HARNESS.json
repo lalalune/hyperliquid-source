@@ -1,0 +1,13 @@
+{
+ "name": "rsc2_a1_col2",
+ "bin_crate": "hl_rsc2_a1_col2_bin",
+ "harness_crates": [
+  "hl_rsc2_a1_col2_lib",
+  "hl_rsc2_a1_col2_lib2",
+  "hl_rsc2_a1_col2_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc2_a1_col2_lib and hl_rsc2_a1_col2_lib2",
+ "global_allocator": "hl_rsc2_a1_col2_bin",
+ "description": "Partition A1 collect layouts, second round: BTreeMap<K, V>::from_iter (stable sort, DedupSortedIter, bulk_push), iteration and drop through real generic code with fn-pointer generators for ((u64, bool), Vec<[u64; 5]>) and ([u32; 3] | (u32, u32, u32), Vec<[u64; 4]>), the Vec-valued types rsc2_a1_ins2 matched in #115. hl_rsc2_a1_col2_lib: collect profile; hl_rsc2_a1_col2_lib2: collect + first_entry().remove() profile.",
+ "build_minutes": 2
+}

@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_a2_cs2",
+ "bin_crate": "hl_rsc2_a2_cs2_bin",
+ "harness_crates": [
+  "hl_rsc2_a2_cs2_lib",
+  "hl_rsc2_a2_cs2_bin"
+ ],
+ "codegen_units": "2 for hl_rsc2_a2_cs2_lib",
+ "global_allocator": "hl_rsc2_a2_cs2_bin",
+ "description": "Same key/value layouts as rsc2_a2_cs, with codegen-units = 2 for the library and drop_in_place/IntoIter/Iter instantiations next to each BTreeMap clone (the two-CGU context of the rsc_b_h4 drop windows the #115 clone_subtree bodies call). Instantiated through fn pointers; no harness closure in a std generic argument.",
+ "build_minutes": 2
+}

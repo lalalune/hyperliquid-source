@@ -1,0 +1,46 @@
+RE-002 node #115 Tokio Builder, task callbacks and thread-local storage
+First offline replay
+368cafa52b709f64bd9e6f32c7e4dfd9bec2d53957dcfe7cc008625cb4430752 linked-code.bin
+ccb67a63b71d7f281f5b3e25e9c23f33114d3cb4c5386fe303026060554d36f6 linked-text.bin
+7dd28ce599f74b6fb490a9e545a42139f555c53ff3d72ffc2398327317cca689 linked-comparison.json
+Second offline replay
+368cafa52b709f64bd9e6f32c7e4dfd9bec2d53957dcfe7cc008625cb4430752 linked-code.bin
+ccb67a63b71d7f281f5b3e25e9c23f33114d3cb4c5386fe303026060554d36f6 linked-text.bin
+7dd28ce599f74b6fb490a9e545a42139f555c53ff3d72ffc2398327317cca689 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Separate witnesses 9
+Aligned span 0x5ce75b0 0x5ce7c90 5 methods 1760 bytes
+Aligned span 0x5ce8252 0x5ce8384 6 methods 306 bytes
+TLS fields and displaced controls 18
+Wheel trials 12 passing 2 slot 0x64ecbd8
+0x5ce1660 0x5ce1733 upgrade 197 to 211 bytes 4 fields
+0x5ce2150 0x5ce2202 upgrade 156 to 178 bytes 6 fields
+0x5ce75b0 0x5ce7708 new 313 to 344 bytes 9 fields
+0x5ce7710 0x5ce7868 new 314 to 344 bytes 9 fields
+0x5ce7870 0x5ce79c8 new 313 to 344 bytes 9 fields
+0x5ce79d0 0x5ce7b28 new 313 to 344 bytes 9 fields
+0x5ce7b30 0x5ce7c88 new 313 to 344 bytes 9 fields
+0x5ce8252 0x5ce8285 new 45 to 51 bytes 2 fields
+0x5ce8285 0x5ce82b8 new 45 to 51 bytes 2 fields
+0x5ce82b8 0x5ce82eb new 45 to 51 bytes 2 fields
+0x5ce82eb 0x5ce831e new 45 to 51 bytes 2 fields
+0x5ce831e 0x5ce8351 new 45 to 51 bytes 2 fields
+0x5ce8351 0x5ce8384 new 45 to 51 bytes 2 fields
+0x5ce91b0 0x5ce94b1 new 699 to 769 bytes 21 fields
+0x5ce97d0 0x5ce9833 upgrade 81 to 99 bytes 5 fields
+0x5ceed20 0x5ceeff9 upgrade 668 to 729 bytes 20 fields
+0x5cef430 0x5cef59b upgrade 319 to 363 bytes 12 fields
+0x5cf27c0 0x5cf2aab new 639 to 747 bytes 29 fields
+0x5cf4540 0x5cf47ed upgrade 620 to 685 bytes 21 fields
+0x5cf6510 0x5cf6876 upgrade 800 to 870 bytes 22 fields
+0x5cf6880 0x5cf69bf upgrade 286 to 319 bytes 11 fields
+0x5cf7550 0x5cf76ae upgrade 293 to 350 bytes 18 fields
+0x5cf7710 0x5cf78e7 new 429 to 471 bytes 14 fields
+0x5cf9600 0x5cfa8b1 upgrade 4418 to 4785 bytes 106 fields
+0x5cfc3e0 0x5cfc54e new 318 to 366 bytes 14 fields
+new 15 FDEs 4379 bytes
+upgrade 10 FDEs 8589 bytes
+Raw unlinked 11759 linked 12968 different 0
+Field failures 360 different bytes 371 alternate failures 282 different bytes 794
+Single-bit failures 12968

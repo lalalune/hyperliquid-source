@@ -212,6 +212,56 @@ def main():
         ("clear_ptr_count", 0), ("reset_ptr_end",),
     ], "zero qword sum skips the pointer walk and preserves resets")
 
+
+    # Exact shapes: aliases/subclasses/junk names are refused, and
+    # a generator of entries is not silently dropped to no calls.
+    class StrSub(str):
+        pass
+
+    class IntSub(int):
+        pass
+
+    expect_raises(lambda: Element(
+        "g", ("inline", "s", None), (e for e in [("o", 0x5d49000)])),
+        "generator entries refused, not dropped")
+    expect_raises(lambda: Element(
+        "d", ("inline", "s", None), {("o", 0x5d49000): 1}),
+        "dict entries alias refused")
+    expect_raises(lambda: CompositeObject("d", ptr_first={"q": 1}),
+                  "dict pointer chunk alias refused")
+    expect_raises(lambda: CompositeObject(
+        "g", ptr_first=(q for q in ["q"])),
+        "generator pointer chunk refused")
+    expect_raises(lambda: Element("i", ("heap", "p", IntSub(4))),
+                  "int-subclass capacity refused")
+    expect_raises(lambda: Element(
+        "i", ("inline", "s", None), [("o", IntSub(0x5d49000))]),
+        "int-subclass slot refused")
+    expect_raises(lambda: CompositeObject(
+        "i", elem_first_count=IntSub(0)),
+        "int-subclass count refused")
+    expect_raises(lambda: CompositeObject("s", ptr_first=[StrSub("q")]),
+                  "str-subclass pointer token refused")
+    expect_raises(lambda: Element(42, ("inline", "s", None)),
+                  "junk element name refused")
+    expect_raises(lambda: CompositeObject(""),
+                  "empty object name refused")
+    mutated = CompositeObject("m", ptr_first=["q"], ptr_first_count=2)
+    mutated.ptr_first = "ab"
+    expect_raises(lambda: destroy_composite(mutated),
+                  "mutated string pointer chunk refused")
+    mutated = CompositeObject(
+        "m", elem_first=[Element("e", ("heap", "p", 4))],
+        elem_first_count=1)
+    mutated.elem_first[0].string = ["heap", "p", 4]
+    expect_raises(lambda: destroy_composite(mutated),
+                  "mutated list string triple refused")
+    # A slot the walk never reads is not re-validated here.
+    unread = CompositeObject("u", ptr_first=["q"], ptr_first_count=1)
+    unread.ptr_first.append(42)
+    check(("destroy", "q") in destroy_composite(unread),
+          "unread pointer slot junk stays unread")
+
     print("%d checks pass" % CHECKS[0])
 
 

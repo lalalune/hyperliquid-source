@@ -1,0 +1,11 @@
+[package]
+name = "hl_dfr1_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_dfr1a = { path = "../hl_dfr1a" }
+hl_dfr1b = { path = "../hl_dfr1b" }
+hl_dfr1c = { path = "../hl_dfr1c" }
+tikv-jemallocator = "=0.6.0"

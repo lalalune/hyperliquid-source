@@ -21,6 +21,8 @@ exact checks are not yet pinned (see the packet README).
 Type codes follow the #4237 labels; the exact C++ enum names
 for types 4 vs 6 and 3 vs 7 vs 8 are still open. Named-enum
 name lists are the #4239 registries (tools/enum_registries_115).
+The initializer records retain the historical type_name annotations.
+The numeric tag controls dispatch. Kind 3 parses and emits signed i64.
 
 Parse and serialize mirror the binary's shared helpers:
 - lookup (0x60ba0b0): map lookup by key; a miss rejects the key.
@@ -34,6 +36,11 @@ Parse and serialize mirror the binary's shared helpers:
 
 Usage: python3 -m tools.cfoptions_maps_115
 """
+
+if __package__:
+    from . import optiontypeinfo_maps_115 as option
+else:
+    import optiontypeinfo_maps_115 as option
 
 # map name -> .bss global address.
 MAPS = {
@@ -223,10 +230,8 @@ def aliases_for_offset(map_name, offset):
 def _coerce(entry, raw):
     """Parse one raw value string into its stored form."""
     t = entry["type"]
-    if t == 0:
-        if raw not in ("true", "false"):
-            raise ValueError(f"bad bool: {raw!r}")
-        return raw == "true"
+    if t in option.INTEGER_PARSERS:
+        return option.parse_integer(t, raw)
     if t in NAMED_ENUMS:
         registry = NAMED_ENUMS[t]
         if raw not in registry:
@@ -244,8 +249,8 @@ def _coerce(entry, raw):
 def _emit(entry, value):
     """Render one stored value back to its raw form."""
     t = entry["type"]
-    if t == 0:
-        return "true" if value else "false"
+    if t in option.INTEGER_PARSERS:
+        return option.emit_integer(t, value)
     if t in NAMED_ENUMS:
         for name, v in NAMED_ENUMS[t].items():
             if v == value:

@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_enumglue_e",
+ "bin_crate": "hl_eg5e_bin",
+ "harness_crates": [
+  "hl_eg5e_lib",
+  "hl_eg5e_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_eg5e_bin",
+ "description": "enumglue round 5 (e): as rsc5_enumglue_c (BTreeMap<NonZeroU64, V>, V = (Result<VecDeque<([u64; 4], V72)>, BTreeMap<[u64; 4], V72>>, [u64; 2])) plus a second outer key i64 sharing V through VacantEntry::insert_entry and the (K, V) drop only; default CGU",
+ "build_minutes": 2
+}

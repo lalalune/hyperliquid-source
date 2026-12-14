@@ -1,0 +1,30 @@
+RE-002 node #115 Tokio readiness, worker loop and blocking pool
+First offline replay
+e629825c24dbd1f5d6461ba502343a403351cc4c07f4fafab67d92c9eb38abb6 linked-code.bin
+7400f4c2bf1d08c7fda132bba26caad917908f7ef8c63a704f1414720e2a46a8 linked-text.bin
+4583f4072c472cd5a1b66e534f427002a63b6c57621cb87bb79f253bca088e81 linked-comparison.json
+Second offline replay
+e629825c24dbd1f5d6461ba502343a403351cc4c07f4fafab67d92c9eb38abb6 linked-code.bin
+7400f4c2bf1d08c7fda132bba26caad917908f7ef8c63a704f1414720e2a46a8 linked-text.bin
+4583f4072c472cd5a1b66e534f427002a63b6c57621cb87bb79f253bca088e81 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Separate witnesses 9
+Aligned span 0x5cf5db0 0x5cf6120 2 methods 880 bytes
+Aligned span 0x5cf90a0 0x5cf93f0 2 methods 848 bytes
+Held-out predictions 6 separate observations 8
+0x5ce0f50 0x5ce0fe8 upgrade 143 to 152 bytes 3 fields
+0x5ce5fb0 0x5ce6583 upgrade 1401 to 1491 bytes 28 fields
+0x5cecc60 0x5cedd12 upgrade 4001 to 4274 bytes 85 fields
+0x5cf3d00 0x5cf3fd1 upgrade 669 to 721 bytes 15 fields
+0x5cf5db0 0x5cf60af new 704 to 767 bytes 20 fields
+0x5cf60b0 0x5cf6111 upgrade 73 to 97 bytes 7 fields
+0x5cf90a0 0x5cf9227 upgrade 353 to 391 bytes 12 fields
+0x5cf9230 0x5cf93f0 upgrade 423 to 448 bytes 8 fields
+0x5cfc310 0x5cfc3d3 upgrade 180 to 195 bytes 5 fields
+0x5cfe520 0x5cfe862 upgrade 798 to 834 bytes 12 fields
+new 1 FDEs 767 bytes
+upgrade 9 FDEs 8603 bytes
+Raw unlinked 8745 linked 9370 different 0
+Field failures 195 different bytes 200 alternate failures 574 different bytes 2702
+Single-bit failures 9370

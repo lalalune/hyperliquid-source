@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_mapdrop_f",
+ "bin_crate": "hl_rsc4_mdf_bin",
+ "harness_crates": [
+  "hl_rsc4_mdf_lib",
+  "hl_rsc4_mdf_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_mdf_lib, default otherwise",
+ "global_allocator": "hl_rsc4_mdf_bin",
+ "description": "mapdrop round 4 (f): second outer-key (u64 / [u64; 4]) instances of rsc4_mapdrop_a/_d IntoIter drop bodies whose #115 duplicates call another dying_next; same fn-pointer context recipe; codegen-units 2 for the lib.",
+ "build_minutes": 1
+}

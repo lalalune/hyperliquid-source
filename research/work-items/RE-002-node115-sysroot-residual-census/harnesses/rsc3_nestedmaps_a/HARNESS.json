@@ -1,0 +1,13 @@
+{
+ "name": "rsc3_nestedmaps_a",
+ "bin_crate": "hl_rsc3_nestedmaps_a_bin",
+ "harness_crates": [
+  "hl_rsc3_nma_lib",
+  "hl_rsc3_nma_lib2",
+  "hl_rsc3_nestedmaps_a_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc3_nma_lib and hl_rsc3_nma_lib2",
+ "global_allocator": "hl_rsc3_nestedmaps_a_bin",
+ "description": "nestedmaps package round 3: BTreeMap insert/entry/remove/clone/from_iter, BTreeSet insert, VecDeque insert/insert_mut and drop glue over nested std types read from #115 drop glue: pairs of Result<VecDeque<(K, V)>, BTreeMap<K, V>> (or BTreeSet) whose cap niche selects VecDeque dealloc or IntoIter::dying_next, keyed by 32-byte arrays or a unit key; 96-byte VecDeque elements are repr(C) standins with the pair at 0x20. Plus BTreeMap<String, f64>::from_iter, BTreeMap<[u8; 4], ()>::insert and BTreeSet<[u8; 4]> set operations. Insert profile in lib, full profile in lib2; fn pointers only.",
+ "build_minutes": 4
+}

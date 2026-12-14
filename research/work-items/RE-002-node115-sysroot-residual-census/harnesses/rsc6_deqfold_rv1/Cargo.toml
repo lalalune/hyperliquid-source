@@ -1,0 +1,14 @@
+[workspace]
+members = ["hl_dfr1a", "hl_dfr1b", "hl_dfr1c", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_dfr1b]
+codegen-units = 3
+
+[profile.release.package.hl_dfr1c]
+codegen-units = 2

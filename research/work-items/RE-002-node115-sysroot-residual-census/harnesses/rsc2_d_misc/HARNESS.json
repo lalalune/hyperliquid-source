@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_d_misc",
+ "bin_crate": "hl_rsc2_d_misc_bin",
+ "harness_crates": [
+  "hl_rsc2_d_misc_lib",
+  "hl_rsc2_d_misc_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc2_d_misc_bin",
+ "description": "Partition D round-2 std-only probes: Vec<u64> from Chain<option::IntoIter<u64>, Cloned/Copied<btree Keys/Values/set::Iter>>, <&str as Pattern>::is_contained_in via str::contains, [Vec<u8>]::concat/join, [String;N]/[Vec<u8>;2] clone, Vec<u8> from Flatten over [u8;N] arrays, [u8]::repeat/str::repeat. Every probe is a #[inline(never)] wrapper over std types only, called from run_all.",
+ "build_minutes": 2
+}

@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_l1glue_rv1",
+ "bin_crate": "hl_l1grv1_bin",
+ "harness_crates": [
+  "hl_l1grv1_lib",
+  "hl_l1grv1_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_l1grv1_bin",
+ "description": "l1glue reviewer probe: K -> Result<VecDeque<([u8;20],[u64;8])>,BTreeMap<[u8;20],[u64;8]>> (88-byte inner element, the dealloc stride of #115 glue 0x452dce0) for K in u64/i64/NonZeroU64/NonZeroI64, rsc4_l1glue_f fn-pointer context recipe; default CGU",
+ "build_minutes": 1
+}

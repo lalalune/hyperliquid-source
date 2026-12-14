@@ -36,7 +36,29 @@ class Wave20Consolidation115(unittest.TestCase):
         merged = self.mod.plan(self.registry)[1]
         original = {w['id']: w for w in merged}
         promoted = [w for w in self.registry['windows'] if w['id'] in original and 'prior_candidate' in w]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (3905, 1126144))
+        path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
+        for kind, count, size in [('Rust Tokio task methods', 33, 7387),
+                                  ('Rust Tokio task cells', 25, 8843),
+                                  ('Rust JSON content methods', 2, 391)]:
+            placed = [r for r in promoted if r['source_kind'] == kind]
+            self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
+            for w in placed:
+                self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
+                self.assertIsNone(w['relocations'])
+        # Recover the intermediate rows before checking the original peer proof.
+        promoted = [w['prior_candidate'] if 'prior_candidate' in w['prior_candidate'] else w for w in promoted]
+        peers = [w for w in promoted if w['prior_candidate'].get('path') == path]
+        self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (1245, 299808))
+        archived = json.loads((ROOT / path).read_bytes())
+        for w in peers:
+            i, = w['prior_candidate']['pointer']
+            self.assertEqual(archived[i], original[w['id']])
+            self.assertEqual(w['target_body_sha256'] == w['source']['body_sha256'], w['relocations'] is None)
+        promoted = [w for w in promoted if w['prior_candidate'].get('path') != path]
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4008, 1143183))
+        aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
+        self.assertEqual(len(aborts), 51)
+        self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))
         tracking = [r for r in promoted if r['source_kind'] == 'Rust 1.95.0 BTree removal tracking']
         self.assertEqual({(r['start'], r['end'] - r['start']) for r in tracking},
                          {(0x1d5c850, 730), (0x4d2fb90, 730), (0x4d30420, 730)})

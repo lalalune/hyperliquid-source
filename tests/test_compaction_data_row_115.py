@@ -126,6 +126,15 @@ def test_row_truncation():
     assert row.encode("utf-8") == c_row(long_label, metrics)
 
 
+def test_snprintf_counts_label_bytes_and_can_split_a_character():
+    metrics = sample_metrics()
+    for label in ("é", "水", "é\x00tail", "é" * 1000, "x" * 1998 + "水"):
+        expected = c_row(label, metrics)
+        assert m.format_row_bytes(label, metrics) == expected
+        assert m.format_row(label, metrics).encode("utf-8", "surrogateescape") == expected
+    assert len(expected) == 1999 and expected.endswith(b"\xe6")
+
+
 def test_missing_key_raises():
     metrics = sample_metrics()
     for key in (1, 2, 3, 16, 17, 18, 21):

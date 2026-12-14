@@ -1,0 +1,9 @@
+{
+ "name": "rsc_d_split",
+ "bin_crate": "hl_rsc_d_split_bin",
+ "harness_crates": ["hl_rsc_d_split_lib", "hl_rsc_d_split_bin"],
+ "codegen_units": "default (16) for every package; the library is small enough to form a single CGU",
+ "global_allocator": "hl_rsc_d_split_bin",
+ "description": "<core::str::iter::Split<char> as Iterator>::next (CharSearcher::next_match inlined) kept out of line: its only caller is one collect::<Vec<&str>>() of a runtime-char split, alone in the library's single CGU. Larger CGUs (rsc_d_str) inline it into the collect loops instead.",
+ "build_minutes": 3
+}

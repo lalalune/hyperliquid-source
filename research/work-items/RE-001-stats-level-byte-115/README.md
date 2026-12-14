@@ -245,3 +245,37 @@ FAIL: model test count != 21
 Ran 24 tests in 0.001s
 1536 ticker, histogram forwarding and timed code combinations passed
 ```
+
+## RE-001 timed wait review for #3906 and #8250
+
+The qword clock in `906bc72b9` still reported a tick for a zero
+start. In node #115 the wait has already happened when the saved
+start is tested. The mutex at `0x606cbf4` and condition wait at
+`0x606ce64` branch to their epilogues for zero. TimedWait at
+`0x606d04c` branches to the second read only for a nonzero start.
+A wrapped end of zero is a valid reading. The subtractions at
+`0x606cc0a`, `0x606ce7a` and `0x606d0ac` use 64 bits. So do
+the additions to the enabled perf counter at `0x606cc50` and
+the ticker at `0x606fbf1`. The model's plain result represents
+an unreported wait. The synthetic clock advances and the mutex
+is held even when the report is skipped. Actual scheduling and
+the independent TLS perf enablement policy remain outside this model.
+
+The offline verifier failed with `model test count != 24` despite
+the 28 successful cases below. It now checks a minimum of 28 and
+requires the zero-start and counter-wrap tests by name. The fixed
+samples include all three saved-start tests, their branches, the
+subtractions and the two counter updates. The original excerpts
+and census are unchanged.
+
+Linux x86-64, Python 3.14.10, GNU objdump 2.47, same digest as above.
+Offline output from `python3 -B tests/test_stats_level_byte_115.py` and
+the initial `python3 -B research/work-items/RE-001-stats-level-byte-115/verify.py` run follows.
+
+```text
+test_two_timed_waits_wrap_counters (__main__.TestTimedHelpers.test_two_timed_waits_wrap_counters) ... ok
+test_zero_start_skips_report_after_wait (__main__.TestTimedHelpers.test_zero_start_skips_report_after_wait) ... ok
+Ran 28 tests in 0.001s
+OK
+FAIL: model test count != 24
+```

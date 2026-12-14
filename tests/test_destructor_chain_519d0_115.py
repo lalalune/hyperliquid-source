@@ -217,6 +217,84 @@ def test_qword_sum_wraps_before_entry_test():
         ("delete", "second_buffer", 8), ("tail",)]
 
 
+def test_exact_shapes_and_validate_before_mutate():
+    class SubInt(int):
+        pass
+
+    class SubStr(str):
+        pass
+
+    def refused(name, build):
+        try:
+            destroy_chain(build())
+        except ValueError:
+            check(name, True)
+        else:
+            check(name, False)
+
+    # Container aliases are refused at construction.
+    for bad in ({"a": 1}, "ab", {"a", "b"}, (x for x in ["a"])):
+        try:
+            CompositeObject(first_chunk=bad, first_count=1)
+        except ValueError:
+            check("aliased first_chunk refused: %r" % type(bad), True)
+        else:
+            check("aliased first_chunk refused: %r" % type(bad), False)
+    # Exact ints only: subclasses corrupt the qword masks.
+    refused("int-subclass first_count refused",
+            lambda: CompositeObject(first_chunk=["a"],
+                                    first_count=SubInt(1)))
+    refused("int-subclass second_cap_size refused",
+            lambda: CompositeObject(second_begin="buf", second_end="buf",
+                                    second_cap_size=SubInt(8)))
+    # Junk element/buffer identities are refused when read.
+    for junk in (42, "", True, SubStr("a")):
+        refused("junk element refused: %r" % (junk,),
+                lambda junk=junk: CompositeObject(first_chunk=[junk],
+                                                  first_count=1))
+    refused("junk second_begin refused",
+            lambda: CompositeObject(second_begin=42, second_end=42,
+                                    second_cap_size=8))
+    refused("junk second_end refused",
+            lambda: CompositeObject(second_begin=None, second_end=""))
+    # Post-construction mutation is re-read exactly, and the
+    # refusal leaves the object untouched.
+    obj = CompositeObject(first_chunk=["a"], first_count=1,
+                          second_begin="buf", second_end="other",
+                          second_cap_size=8)
+    obj.first_chunk = "ab"
+    try:
+        destroy_chain(obj)
+    except ValueError:
+        check("mutated string first_chunk refused", True)
+    else:
+        check("mutated string first_chunk refused", False)
+    check("refusal leaves first_count", obj.first_count == 1)
+    check("refusal leaves second_end", obj.second_end == "other")
+    obj.first_chunk = ["a"]
+    obj.second_chunk = {"s": 1}
+    refused("mutated dict second_chunk refused", lambda: obj)
+    check("second refusal leaves first_count", obj.first_count == 1)
+    # Slots the walk never reads stay unread, as does
+    # second_cap_size under a null begin pointer.
+    obj = CompositeObject(first_chunk=["a", 42], first_count=1,
+                          second_cap_size=True)
+    check("unread first slot and cap size stay unread",
+          destroy_chain(obj) == [("destructor_call",),
+                                 ("destroy", "a"),
+                                 ("delete", "a", 0xD20),
+                                 ("zero", "first_count"), ("tail",)])
+    obj = CompositeObject(first_chunk=["a", "b"], first_count=0,
+                          second_chunk=[42, 43])
+    check("unvisited second slots stay unread",
+          [e[1] for e in destroy_chain(obj) if e[0] == "destroy"]
+          == ["a", "b"])
+    obj = CompositeObject(first_count=0, second_cap_size=True)
+    obj.first_chunk = "junk"
+    check("first_chunk unread under a zero total",
+          destroy_chain(obj) == [("destructor_call",), ("tail",)])
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -232,6 +310,7 @@ def main():
     test_fields_read_at_qword_width()
     test_bool_second_cap_size_refusal_is_side_effect_free()
     test_qword_sum_wraps_before_entry_test()
+    test_exact_shapes_and_validate_before_mutate()
     print("%d checks pass" % len(CHECKS))
 
 

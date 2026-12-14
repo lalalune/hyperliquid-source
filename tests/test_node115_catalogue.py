@@ -115,7 +115,7 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(coverage['targets']), {'node115'})
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
-        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (67912, 25071415))
+        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (71540, 27976186))
         self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (5210, 1787370))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
         self.assertEqual(coverage['totals']['node115']['bytes'],
@@ -141,7 +141,7 @@ class CatalogueTests(unittest.TestCase):
     def test_rustc_195_std_windows_are_relocation_qualified_dependencies(self):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-std-')]
-        self.assertEqual(len(rows), 306)
+        self.assertEqual(len(rows), 305)
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual({r['dependency'] for r in rows},
                          {'rust-core', 'rust-std', 'rust-alloc', 'compiler-builtins'})

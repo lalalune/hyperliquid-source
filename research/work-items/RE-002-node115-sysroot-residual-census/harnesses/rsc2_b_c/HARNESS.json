@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_b_c",
+ "bin_crate": "hl_rsc2_b_c_bin",
+ "harness_crates": [
+  "hl_rsc2_b_c_lib",
+  "hl_rsc2_b_c_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc2_b_c_bin",
+ "description": "Partition B round 2: std-only VecDeque<T>::clone, Vec<T>::from_iter/extend over Cloned<vec_deque::Iter<T>>, and Result<VecDeque<T>, M>/Result<M, VecDeque<T>> clones, with T a (tag, BTreeSet/BTreeMap) tuple (tag widths 1-8 bytes) or a (Vec<u8>|String, scalar) tuple, and M a BTreeSet/BTreeMap whose layout is solved from the clone_subtree callees of the residual #115 clone FDEs; default codegen-units.",
+ "build_minutes": 4
+}

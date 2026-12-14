@@ -1,0 +1,14 @@
+[workspace]
+members = ["hl_dfbb1", "hl_dfbb2", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_dfbb1]
+codegen-units = 2
+
+[profile.release.package.hl_dfbb2]
+codegen-units = 2

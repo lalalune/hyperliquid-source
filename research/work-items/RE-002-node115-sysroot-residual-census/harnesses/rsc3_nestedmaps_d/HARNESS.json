@@ -1,0 +1,13 @@
+{
+ "name": "rsc3_nestedmaps_d",
+ "bin_crate": "hl_rsc3_nestedmaps_d_bin",
+ "harness_crates": [
+  "hl_rsc3_nmd_lib",
+  "hl_rsc3_nmd_s4",
+  "hl_rsc3_nestedmaps_d_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc3_nmd_lib and hl_rsc3_nmd_s4",
+ "global_allocator": "hl_rsc3_nestedmaps_d_bin",
+ "description": "nestedmaps package round 3, outer containers of the nested Result<VecDeque, BTreeMap> pair types: BTreeMap insert/entry/drop and VecDeque insert_mut/drop over repr(C) stand-ins holding R8 = Result<VecDeque<P96<(R5, R6)>>, BTreeMap<[u8; 32], (R1, R2a)>>, R9 = Result<VecDeque<(R5, R6)>, BTreeMap<(), (R5, R6)>> and R11 = Result<VecDeque<P96<(R5, R6)>>, BTreeMap<(), (R5, R6)>>, with inner-map IntoIter::next instantiated so inner dying_next stays out of line; plus BTreeMap<[u8; 4], ()>::insert and BTreeSet<[u8; 4]> set operations alone in a small crate. Fn pointers only.",
+ "build_minutes": 4
+}

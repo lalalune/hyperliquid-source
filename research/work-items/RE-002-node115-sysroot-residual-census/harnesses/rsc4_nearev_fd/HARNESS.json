@@ -1,0 +1,17 @@
+{
+ "name": "rsc4_nearev_fd",
+ "bin_crate": "hl_r4nfd_bin",
+ "harness_crates": [
+  "hl_r4nfd_c1",
+  "hl_r4nfd_c2",
+  "hl_r4nfd_c3",
+  "hl_r4nfd_c4",
+  "hl_r4nfd_c8",
+  "hl_r4nfd_c16",
+  "hl_r4nfd_bin"
+ ],
+ "codegen_units": "hl_r4nfd_c1 1; hl_r4nfd_c2 2; hl_r4nfd_c3 3; hl_r4nfd_c4 4; hl_r4nfd_c8 8; hl_r4nfd_c16 default (16)",
+ "global_allocator": "hl_r4nfd_bin",
+ "description": "nearev round 4: drop glue of std tuples with the field types, in declaration order, of rsc_f_drop's repr(C) stand-ins (S = (HashMap<[u64; 2], [u64; 2], BuildHasherDefault<DefaultHasher>>, u64, LazyLock<Vec<[u64; 32]>>), [S; 4], T = ((Duration, [u64; 3]), HashMap<u32, [u32; 4], _>, u64, LazyLock<Vec<[u64; 32]>>, [S; 4])); the (Duration, [u64; 3]) niche keeps the 40-byte POD at offset 0 under repr(Rust) reordering. Same source in crates with codegen-units 1, 2, 3, 4, 8 and 16. Fn pointers only.",
+ "build_minutes": 1
+}

@@ -13,6 +13,8 @@ ignore -> serialized value -- not only constants.
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
 import optiontypeinfo_maps_115 as m
@@ -211,3 +213,79 @@ def test_type_widths_match_the_field_offsets():
     assert m.lookup("delayed_write_rate")[1][2] == 7
     assert m.lookup("writable_file_max_buffer_size")[1][2] == 8
     assert m.lookup("max_subcompactions")[1][2] == 6
+
+
+def test_serialize_native_width():
+    opts = {"mutable": {0x0: 2 ** 32 + 5, 0x8: -1, 0x18: 2 ** 64 + 7,
+                        0xc: 256},
+            "dboptions": {}}
+    assert m.serialize(opts, "max_background_jobs") == "5"
+    assert m.serialize(opts, "max_subcompactions") == "4294967295"
+    assert m.serialize(opts, "delayed_write_rate") == "7"
+    assert m.serialize(opts, "avoid_flush_during_shutdown") == "false"
+    opts = _fresh()
+    opts["mutable"][0x0] = "unread"
+    assert m.serialize(opts, "allow_os_buffer") is None
+    assert m.serialize(_fresh(), "max_background_jobs") is None
+
+
+def test_decimal_prefix_and_suffix_routes():
+    opts = _fresh()
+    for name, text, expected in (
+        ("max_background_jobs", "2097152K", "-2147483648"),
+        ("max_background_jobs", "2T", "2"),
+        ("stats_dump_period_sec", "003Mrest", "3145728"),
+        ("max_subcompactions", "0x10", "0"),
+        ("delayed_write_rate", "-1", "18446744073709551615"),
+        ("writable_file_max_buffer_size", "1t", "1099511627776"),
+        ("use_fsync", "0", "false"),
+    ):
+        assert m.apply(opts, name, text)[1]
+        assert m.serialize(opts, name) == expected
+    # Kind 2 goes through stoll and checks i32 *after* shifting.
+    assert m._parse_scalar(2, "-1") == -1
+    assert m._parse_scalar(2, "16777216T") == 0
+    assert m._parse_scalar(3, "8388608T") == -(1 << 63)
+
+
+def test_invalid_scalar_preserves_previous_field():
+    for name, value in (
+        ("max_background_jobs", "2147483648"),
+        ("stats_dump_period_sec", "4G"),
+        ("max_subcompactions", "-1"),
+        ("delayed_write_rate", "18446744073709551616"),
+        ("use_fsync", "True"),
+        ("use_fsync", "true\0x"),
+    ):
+        opts = _fresh()
+        assert m.apply(opts, name, "1")[1]
+        before = {key: fields.copy() for key, fields in opts.items()}
+        status, applied, _ = m.apply(opts, name, value)
+        assert status.startswith("Error parsing") and not applied
+        assert opts == before
+
+
+def test_signed_and_unsigned_dispatch():
+    # Type 2 and 3 are additional jump-table cases, even though
+    # neither is represented by a row in these two DB maps.
+    for code, width in ((1, 32), (2, 32), (3, 64)):
+        sign = 1 << (width - 1)
+        assert m.emit_integer(code, sign) == str(-sign)
+        assert m.emit_integer(code, 2 * sign - 1) == "-1"
+        assert m._parse_scalar(code, str(-sign)) == -sign
+        with pytest.raises(ValueError):
+            m._parse_scalar(code, str(sign))
+        with pytest.raises(ValueError):
+            m._parse_scalar(code, str(-sign - 1))
+    for code, width in ((4, 32), (6, 32), (7, 64), (8, 64)):
+        assert m.emit_integer(code, -1) == str((1 << width) - 1)
+
+
+def test_serialize_refuses_non_integer_storage():
+    opts = _fresh()
+    for bad in (True, 1.5, "123"):
+        opts["mutable"][0] = bad
+        with pytest.raises(ValueError):
+            m.serialize(opts, "max_background_jobs")
+    opts["mutable"][0xc] = 257
+    assert m.serialize(opts, "avoid_flush_during_shutdown") == "true"

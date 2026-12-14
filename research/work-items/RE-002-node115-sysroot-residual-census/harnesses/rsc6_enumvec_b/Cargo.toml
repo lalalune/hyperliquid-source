@@ -1,0 +1,29 @@
+[workspace]
+members = ["l1m", "l2m", "l3m", "l4m", "l8m", "l2n", "l4n", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_ev6b_l1m]
+codegen-units = 1
+
+[profile.release.package.hl_ev6b_l2m]
+codegen-units = 2
+
+[profile.release.package.hl_ev6b_l3m]
+codegen-units = 3
+
+[profile.release.package.hl_ev6b_l4m]
+codegen-units = 4
+
+[profile.release.package.hl_ev6b_l8m]
+codegen-units = 8
+
+[profile.release.package.hl_ev6b_l2n]
+codegen-units = 2
+
+[profile.release.package.hl_ev6b_l4n]
+codegen-units = 4

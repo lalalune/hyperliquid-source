@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_dynbox_b",
+ "bin_crate": "hl_rsc3_dynbox_b_bin",
+ "harness_crates": [
+  "hl_rsc3_dynbox_b_lib",
+  "hl_rsc3_dynbox_b_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_dynbox_b_bin",
+ "description": "Package dynbox round 3 (b): a per-type menu of context functions (BTreeMap drop/IntoIter drop/clone/insert/entry/VacantEntry::insert/remove/OccupiedEntry::remove_entry/from_iter/extend/append/split_off/iterators/pop_first, VecDeque<(K,V)> insert/clone, Vec<(K,V)> clone, V drop/clone) over glue-solved key/value tuples, with every context function's value type built from innermost components nested in a distinct number of 1-tuples so each inner drop and clone has a single caller, as in one node #115 codegen unit; nested maps BTreeMap<u8|u64|[u8;20], BTreeSet<[u8;20]>|(BTreeMap<..>, u64)>, DequeOrMap-shaped Result<VecDeque<(K2,V2)>, BTreeMap<K2,V2>> values, a record with an Option<[u64;5]> wide-tag niche, String/Vec<String> records; default codegen-units.",
+ "build_minutes": 4
+}

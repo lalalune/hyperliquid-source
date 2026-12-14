@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btnode_cg2",
+ "bin_crate": "hl_rsc4_btnode_cg2_bin",
+ "harness_crates": [
+  "hl_rsc4_btnode_cg2_lib",
+  "hl_rsc4_btnode_cg2_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_btnode_cg2_lib",
+ "global_allocator": "hl_rsc4_btnode_cg2_bin",
+ "description": "btnode round 4: BTreeMap<K, V>::insert through fn pointers for eleven std-only layouts with codegen-units = 2 for the library, which keeps the (&str, f64) insert out of line with its key search inlined (memcmp compare, f64 in xmm0) as in the two #115 bodies.",
+ "build_minutes": 1
+}

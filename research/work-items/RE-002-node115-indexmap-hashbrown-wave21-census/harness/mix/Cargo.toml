@@ -1,0 +1,8 @@
+[workspace]
+members = ["lib_mix_x", "bin_mix_x", "lib_mix_w", "bin_mix_w", "lib_mix_s", "bin_mix_s", "lib_mix_u", "bin_mix_u", "lib_mix_t", "bin_mix_t", "lib_mix_v", "bin_mix_v", "lib_mix_h", "bin_mix_h", "lib_mix_l", "bin_mix_l", "lib_mix_m", "bin_mix_m", "lib_mix_o", "bin_mix_o", "lib_mix_p", "bin_mix_p", "lib_mix_q", "bin_mix_q", "lib_mix_r", "bin_mix_r", "lib_mix_f", "bin_mix_f", "lib_mix", "bin_mix", "lib_mix_y", "bin_mix_y", "lib_mix_z", "bin_mix_z", "lib_mix_a", "bin_mix_a", "lib_mix_b", "bin_mix_b", "lib_mix_c", "bin_mix_c", "lib_mix_d", "bin_mix_d", "lib_mix_e", "bin_mix_e", "lib_mix_k", "bin_mix_k"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

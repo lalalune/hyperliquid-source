@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_l1glue_rv3",
+ "bin_crate": "hl_l1grv3_bin",
+ "harness_crates": [
+  "hl_l1grv3_lib",
+  "hl_l1grv3_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_l1grv3_bin",
+ "description": "l1glue reviewer probe: value tuples of Result<VecDeque<(K2,V2)>,BTreeMap<K2,V2>>, BTreeMap, String and POD fields laid out at the offsets of #115 glues g2cb87c4d47, g2ab9a36772, g97fc1a1005, gdcf49a3c32/gee705dadc2, gaf0fd737fd and g4e2bfd25ec, inner K2/V2 from dying_next leaf layouts, rsc4_l1glue_f fn-pointer context recipe; default CGU",
+ "build_minutes": 1
+}

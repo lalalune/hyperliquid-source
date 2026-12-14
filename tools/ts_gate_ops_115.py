@@ -412,6 +412,13 @@ class WriteBatch:
         self.destroyed = False
         self.records = []
 
+    def _live(self):
+        if type(self.destroyed) is not bool:
+            raise ValueError("batch destroyed flag must be exact")
+        if self.destroyed:
+            raise ValueError("batch already destroyed")
+        return self
+
     def _rep(self):
         if type(self.rep) is not bytearray or len(self.rep) < 12:
             raise ValueError("batch rep must hold the 12-byte header")
@@ -446,6 +453,7 @@ class WriteBatch:
             if op in ("put", "merge") else None
         end = joined(end_parts, "end key") \
             if op == "deleterange" else None
+        self._live()
         self._rep()
         if type(self.records) is not list:
             raise ValueError("records must be the exact record list")
@@ -482,6 +490,7 @@ def middle(op, batch, cf_obj, key1, ts_slice, extra=None):
     op = _exact_op(op)
     if not isinstance(batch, WriteBatch):
         raise ValueError("middle needs a WriteBatch and key Slice")
+    batch._live()
     status = resolve(cf_obj, ts_slice)
     if not status.ok():
         return status, None
@@ -524,6 +533,7 @@ class DbStub:
         if not isinstance(out, Status) \
                 or not isinstance(batch, WriteBatch):
             raise ValueError("dispatch needs Status/WriteBatch/op")
+        batch._live()
         if type(self.dispatches) is not list:
             raise ValueError("dispatches must be the exact list")
         self.dispatches.append(

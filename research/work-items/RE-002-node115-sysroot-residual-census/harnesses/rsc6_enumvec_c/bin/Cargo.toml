@@ -1,0 +1,17 @@
+[package]
+name = "hl_ev6c_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_ev6c_c1 = { path = "../c1" }
+hl_ev6c_c2 = { path = "../c2" }
+hl_ev6c_c3 = { path = "../c3" }
+hl_ev6c_c4 = { path = "../c4" }
+hl_ev6c_c6 = { path = "../c6" }
+hl_ev6c_c8 = { path = "../c8" }
+hl_ev6c_c16 = { path = "../c16" }
+hl_ev6c_c2n = { path = "../c2n" }
+hl_ev6c_c4n = { path = "../c4n" }
+tikv-jemallocator = "=0.6.0"

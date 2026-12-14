@@ -1,0 +1,15 @@
+[package]
+name = "hl_ev6b_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_ev6b_l1m = { path = "../l1m" }
+hl_ev6b_l2m = { path = "../l2m" }
+hl_ev6b_l3m = { path = "../l3m" }
+hl_ev6b_l4m = { path = "../l4m" }
+hl_ev6b_l8m = { path = "../l8m" }
+hl_ev6b_l2n = { path = "../l2n" }
+hl_ev6b_l4n = { path = "../l4n" }
+tikv-jemallocator = "=0.6.0"

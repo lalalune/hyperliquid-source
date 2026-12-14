@@ -1,0 +1,17 @@
+{
+ "name": "rsc6_enumvec_h",
+ "bin_crate": "hl_ev6h_bin",
+ "harness_crates": [
+  "hl_ev6h_hs2",
+  "hl_ev6h_hm2",
+  "hl_ev6h_hb2",
+  "hl_ev6h_hs3",
+  "hl_ev6h_hm3",
+  "hl_ev6h_hb3",
+  "hl_ev6h_bin"
+ ],
+ "codegen_units": "2 for hl_ev6h_hs2; 2 for hl_ev6h_hm2; 2 for hl_ev6h_hb2; 3 for hl_ev6h_hs3; 3 for hl_ev6h_hm3; 3 for hl_ev6h_hb3",
+ "global_allocator": "hl_ev6h_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). the rsc4_mapdrop_d btree IntoIter-drop context functions (copied verbatim) plus VecDeque insert paths and VecDeque<_> drop over (u64, (Result<VecDeque<X>, BTreeSet<E> | BTreeMap<(), E>>, u64)) for E = Eb/Ec, where the deque element X is a layout-equal respelling of E (i64 arrays and ((),) for u64 arrays and ()) so the deque and set drops are separate instances; crates hs = set spelling, hm = map spelling, hb = both for Eb; codegen-units 2 and 3.",
+ "build_minutes": 1
+}

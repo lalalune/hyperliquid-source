@@ -1,0 +1,9 @@
+{
+ "name": "rsc_d_str",
+ "bin_crate": "hl_rsc_d_str_bin",
+ "harness_crates": ["hl_rsc_d_str_lib", "hl_rsc_d_str_bin"],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc_d_str_bin",
+ "description": "Partition D std-only probes: str patterns (CharSearcher::next_match, TwoWaySearcher::next, SplitInternal<char>::next_back), char::encode_utf8 panic path, Arc::make_mut (UniqueArcUninit<String> drop glue), [Vec<T>]::concat, plus arrays/slices/VecDeque/to_string context. Every probe is a #[inline(never)] wrapper over std types only, called from run_all so the std generics are instantiated in the library's CGUs; default codegen-units and the allocator in the binary reproduce the CGU and inlining context of the ad-hoc h1 harness.",
+ "build_minutes": 6
+}

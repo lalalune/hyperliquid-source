@@ -408,6 +408,36 @@ def test_timestamp_size_uses_qword():
           "resolver tests low qword for zero")
 
 
+def test_destroyed_batch_refuses_reuse():
+    factory = Factory(Resolved(8))
+    cf = CfObj(8)
+    ts = Slice(b"12345678")
+    _status, batch, db = run_operation(
+        "put", factory, cf, ts, Slice(b"k"), Slice(b"v"))
+    check(batch.destroyed and batch.count() == 1
+          and len(db.dispatches) == 1, "pipeline destroys its batch")
+    for label, reuse in (
+            ("append", lambda: batch.append_record(
+                "delete", 0, [Slice(b"x")])),
+            ("middle", lambda: middle(
+                "put", batch, cf, Slice(b"k2"), ts, Slice(b"v2"))),
+            ("dispatch", lambda: db.write(Status(), batch, "put"))):
+        try:
+            reuse()
+            check(False, "destroyed batch refuses %s" % label)
+        except ValueError:
+            check(True, "destroyed batch refuses %s" % label)
+    check(batch.count() == 1 and len(db.dispatches) == 1
+          and batch.flag_22 == 1,
+          "refused reuse moves neither count, flag nor dispatches")
+    batch.destroyed = 256
+    try:
+        batch.append_record("delete", 0, [Slice(b"x")])
+        check(False, "destroyed flag must be exact")
+    except ValueError:
+        check(True, "destroyed flag must be exact")
+
+
 def main():
     test_status_layout()
     test_nibble_and_hex()
@@ -424,6 +454,7 @@ def main():
     test_disabled_timestamp_skips_slice_and_key_reads()
     test_validator_uses_sign_bit_of_eax()
     test_timestamp_size_uses_qword()
+    test_destroyed_batch_refuses_reuse()
     print("all %d checks passed" % CHECKS[0])
     return 0
 

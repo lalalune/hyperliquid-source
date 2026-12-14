@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_kvnode_rv2",
+ "bin_crate": "hl_r5kvr2_bin",
+ "harness_crates": [
+  "hl_r5kvr2_lib",
+  "hl_r5kvr2_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_r5kvr2_bin",
+ "description": "kvnode round-5 reviewer probe 2: (a) BTreeSet::insert, BTreeMap<(K,), ()>::insert and an out-of-line VacantEntry<((K,),), ()>::insert_entry for 16-byte Aggregate-ABI keys whose u64 tag at +0 uses the values 0..=6 (so Option<K> takes niche 7): four Option/Result nests over Result<Result<u64, u64>, bool> and Result<Option<u64>, bool>; (b) BTreeMap range/range_mut/entry/VacantEntry::insert contexts and a (Bound<K>, Bound<K>)-only range context over (Reverse<u32>, u64) keys with u64 values, plain, in Wrapping or Saturating (whose derived PartialOrd makes `start > end` go through partial_cmp), and Wrapping<(Reverse<u32>, u64, ())>. Fn-pointer instantiation, one #[inline(never)] context per (K, V); default codegen-units.",
+ "build_minutes": 1
+}

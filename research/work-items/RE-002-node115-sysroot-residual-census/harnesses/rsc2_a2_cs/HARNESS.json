@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_a2_cs",
+ "bin_crate": "hl_rsc2_a2_cs_bin",
+ "harness_crates": [
+  "hl_rsc2_a2_cs_lib",
+  "hl_rsc2_a2_cs_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc2_a2_cs_lib",
+ "global_allocator": "hl_rsc2_a2_cs_bin",
+ "description": "Partition A2 clone_subtree layouts: <BTreeMap<K, V> as Clone>::clone and BTreeSet<K>::clone (clone_subtree plus its drop_in_place unwind callee) over std Copy tuples/arrays whose field widths and offsets were read from #115 clone_subtree bodies (leaf size, key/value strides, per-field loads). Instantiated through fn pointers; no harness closure in a std generic argument.",
+ "build_minutes": 2
+}

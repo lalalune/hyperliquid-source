@@ -1,0 +1,38 @@
+[workspace]
+members = ["nx3", "nx4", "nx5", "nx6", "nx8", "nq3", "nq4", "nq5", "nq6", "nq8", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_ev6n_nx3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6n_nx4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6n_nx5]
+codegen-units = 5
+
+[profile.release.package.hl_ev6n_nx6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6n_nx8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6n_nq3]
+codegen-units = 3
+
+[profile.release.package.hl_ev6n_nq4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6n_nq5]
+codegen-units = 5
+
+[profile.release.package.hl_ev6n_nq6]
+codegen-units = 6
+
+[profile.release.package.hl_ev6n_nq8]
+codegen-units = 8

@@ -1,0 +1,21 @@
+{
+ "name": "rsc6_enumvec_n",
+ "bin_crate": "hl_ev6n_bin",
+ "harness_crates": [
+  "hl_ev6n_nx3",
+  "hl_ev6n_nx4",
+  "hl_ev6n_nx5",
+  "hl_ev6n_nx6",
+  "hl_ev6n_nx8",
+  "hl_ev6n_nq3",
+  "hl_ev6n_nq4",
+  "hl_ev6n_nq5",
+  "hl_ev6n_nq6",
+  "hl_ev6n_nq8",
+  "hl_ev6n_bin"
+ ],
+ "codegen_units": "3 for hl_ev6n_nx3; 4 for hl_ev6n_nx4; 5 for hl_ev6n_nx5; 6 for hl_ev6n_nx6; 8 for hl_ev6n_nx8; 3 for hl_ev6n_nq3; 4 for hl_ev6n_nq4; 5 for hl_ev6n_nq5; 6 for hl_ev6n_nq6; 8 for hl_ev6n_nq8",
+ "global_allocator": "hl_ev6n_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). the rsc4_mapdrop_d IntoIter-drop context functions (verbatim) plus an IntoIter<[i64; 4], Ec> drop/next/next_back context, and VecDeque insert paths and VecDeque drop over ([u64; 4], (Result<VecDeque<([i64; 4], X)>, BTreeMap<[i64; 4], Ec>>, [u64; 5])) with X = Ec (crates nq) or its layout-equal respelling Ecx (crates nx); codegen-units 3/4/5/6/8.",
+ "build_minutes": 11
+}

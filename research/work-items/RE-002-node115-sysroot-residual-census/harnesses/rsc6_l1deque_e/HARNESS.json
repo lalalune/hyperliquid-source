@@ -1,0 +1,17 @@
+{
+ "name": "rsc6_l1deque_e",
+ "bin_crate": "hl_l6e_bin",
+ "harness_crates": [
+  "hl_l6e_e1",
+  "hl_l6e_e2",
+  "hl_l6e_e3",
+  "hl_l6e_e4",
+  "hl_l6e_e5",
+  "hl_l6e_e6",
+  "hl_l6e_bin"
+ ],
+ "codegen_units": "2 for hl_l6e_e1, 2 for hl_l6e_e2, 2 for hl_l6e_e3, 2 for hl_l6e_e4, 3 for hl_l6e_e5, 2 for hl_l6e_e6, default otherwise",
+ "global_allocator": "hl_l6e_bin",
+ "description": "l1deque round 6 (e): S88 = (BTreeSet<u64>, VecDeque<u64>, Result<VecDeque<(K, V216)>, BTreeMap<K, V216>>, ()) with separate drop glue fns for S88, the deque-or-map and the inner map, plus BTreeMap<[u8; 20], S88> remove and/or insert operations, in six library crates at codegen-units 2 and 3.",
+ "build_minutes": 1
+}

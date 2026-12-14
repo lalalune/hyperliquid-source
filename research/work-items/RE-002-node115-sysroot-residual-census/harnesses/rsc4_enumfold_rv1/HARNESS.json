@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_enumfold_rv1",
+ "bin_crate": "hl_efr1_bin",
+ "harness_crates": [
+  "hl_efr1_lib",
+  "hl_efr1_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_efr1_bin",
+ "description": "enumfold reviewer probe (clone-only context, copy of rsc4_enumfold_k): <VecDeque<T> as Clone>::clone over element types with a 12-byte align-4 tail ([u32; 3], (u32, u32, u32), [u8; 12]) that the round-4 dictionaries did not contain: 24-byte (Option<NonZeroU64>, [u32; 3])-shaped tuples, plus ((u64, [u64; 2]), (NonZeroU64, [u32; 3])), ((u64, (u64, u64)), u64, (u32, u32, u32)), ((u64, [u64; 2], u64), [u32; 3]), (([u64; 2], u64), u64, bool) and (NonZeroU64, [u64; 2], f64, u64, [u32; 3]).",
+ "build_minutes": 1
+}

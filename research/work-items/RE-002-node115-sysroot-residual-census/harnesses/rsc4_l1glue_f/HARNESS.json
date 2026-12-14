@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_l1glue_f",
+ "bin_crate": "hl_l1gf_bin",
+ "harness_crates": [
+  "hl_l1gf_lib",
+  "hl_l1gf_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_l1gf_bin",
+ "description": "L1Map (Result<VecDeque<(K,V)>,BTreeMap<K,V>>) glue context: per-instantiation fns take insert/VacantEntry::insert_entry/remove/from_iter/VecDeque::insert_mut plus drop_in_place and btree IntoIter::next pointers so BTreeMap::drop inlines around out-of-line dying_next; values V128=(R<u64, [u64; 2]>, VecDeque<[u8; 32]>, Option<[u64; 5]>, [u64; 2]) (inner key spelled as nested 1-tuples of u64) and (R<[u8; 20], u64>, [u64; 2]) plus a bare R<[u8; 20], u64>, under u64, i64, NonZeroU64 and NonZeroI64 outer keys; default CGU",
+ "build_minutes": 1
+}

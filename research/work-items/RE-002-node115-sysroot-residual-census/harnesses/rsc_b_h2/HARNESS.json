@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_h2",
+ "bin_crate": "hl_rsc_b_h2_bin",
+ "harness_crates": [
+  "hl_rsc_b_h2_lib",
+  "hl_rsc_b_h2_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc_b_h2_bin",
+ "description": "Partition B: BTreeMap/BTreeSet PartialEq::eq and Iterator::eq over btree iterators, and BTreeMap::from_iter(Vec) (bulk_push) over a menu of std key/value types (integers, bool, arrays, tuples, String, Vec<u8>); default codegen-units.",
+ "build_minutes": 3
+}

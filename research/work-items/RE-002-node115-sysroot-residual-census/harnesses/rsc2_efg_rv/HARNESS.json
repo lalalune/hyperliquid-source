@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_efg_rv",
+ "bin_crate": "hl_rsc2_efg_rv_bin",
+ "harness_crates": [
+  "hl_rsc2_efg_rv_lib",
+  "hl_rsc2_efg_rv_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc2_efg_rv_bin",
+ "description": "Reviewer probe (partition EFG): drop glue of std-only tuples laid out like a hash set of 32- or 20-byte keys with an 8-byte non-drop parameter plus OnceLock<Vec<[u8;256]>>, an array of four, and an outer tuple, dropped from Vec and Result contexts. Default codegen units; tikv-jemallocator global allocator in the binary.",
+ "build_minutes": 2
+}

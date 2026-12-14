@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_enumfold_rv3",
+ "bin_crate": "hl_efr3_bin",
+ "harness_crates": [
+  "hl_efr3_lib",
+  "hl_efr3_bin"
+ ],
+ "codegen_units": "1 for hl_efr3_lib",
+ "global_allocator": "hl_efr3_bin",
+ "description": "enumfold reviewer probe (clone + extend context, single codegen unit, so Cloned::fold absorbs Iter::fold; copy of rsc4_enumfold_f): nested-tuple element types with a [u32; 3] tail, e.g. ((u64, [u64; 2]), (NonZeroU64, [u32; 3])) and (NonZeroU64, [u64; 2], f64, u64, [u32; 3]).",
+ "build_minutes": 1
+}

@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_mapdrop_d",
+ "bin_crate": "hl_rsc4_mdd_bin",
+ "harness_crates": [
+  "hl_rsc4_mdd_lib",
+  "hl_rsc4_mdd_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_mdd_lib, default otherwise",
+ "global_allocator": "hl_rsc4_mdd_bin",
+ "description": "mapdrop round 4 (d): btree IntoIter drops whose value is a pair of Result<VecDeque<E>, BTreeMap<K2, V2>> (capacity niche) with both inner walks inlined; each type under two layout-equal key spellings with IntoIter and inner-map fn-pointer context; codegen-units 2 for the lib.",
+ "build_minutes": 1
+}

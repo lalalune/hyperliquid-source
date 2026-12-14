@@ -1,0 +1,156 @@
+RE-002 node #115 Tokio scheduler and blocking pool
+First offline replay
+01db1ae1f8dcaa3fb5c9e85956e15f4a4e6a5407b0eeeaca84dc8755d8e0fa72 linked-code.bin
+d3efecde8856d20791ade977b1016b8e9e7eba342b9ff2186e2f3930f0e6db83 linked-text.bin
+a2a823408e94775c49d0fbbb20fb71c82db4d4c8db6f3914fa95c0e444460736 linked-comparison.json
+Second offline replay
+01db1ae1f8dcaa3fb5c9e85956e15f4a4e6a5407b0eeeaca84dc8755d8e0fa72 linked-code.bin
+d3efecde8856d20791ade977b1016b8e9e7eba342b9ff2186e2f3930f0e6db83 linked-text.bin
+a2a823408e94775c49d0fbbb20fb71c82db4d4c8db6f3914fa95c0e444460736 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Separate witnesses 6
+Aligned span 0x5ce1e50 0x5ce2150 3 methods 768 bytes
+Aligned span 0x5ce2210 0x5ce25f0 5 methods 992 bytes
+Aligned span 0x5ce27f0 0x5ce2a80 3 methods 656 bytes
+Aligned span 0x5ce2cc0 0x5ce3670 5 methods 2480 bytes
+Aligned span 0x5ce3d00 0x5ce4d10 9 methods 4112 bytes
+Aligned span 0x5ce57c0 0x5ce5fb0 3 methods 2032 bytes
+Aligned span 0x5cf3630 0x5cf3b30 4 methods 1280 bytes
+Aligned span 0x5cf5ae0 0x5cf5d80 5 methods 672 bytes
+Aligned span 0x5cf69c0 0x5cf6e20 4 methods 1120 bytes
+Aligned span 0x5cf78f0 0x5cf7bf0 6 methods 768 bytes
+Aligned span 0x5cf7c50 0x5cf8100 6 methods 1200 bytes
+Aligned span 0x5cf8250 0x5cf8aa0 10 methods 2128 bytes
+Aligned span 0x5cf8ae0 0x5cf90a0 6 methods 1472 bytes
+Aligned span 0x5cfab90 0x5cfc2a0 10 methods 5904 bytes
+Jump table driver-tokio-04 61 0x94cb10 4 entries
+Jump table driver-tokio-04 78 0x94cb20 4 entries
+Jump table driver-tokio-05 20 0x94cd50 4 entries
+Jump table driver-tokio-05 25 0x94cd60 6 entries
+Jump table driver-tokio-05 30 0x94cd78 4 entries
+Jump table driver-tokio-12 66 0x94d870 4 entries
+0x5ce0c30 0x5ce0cd4 upgrade 144 to 164 bytes 6 fields
+0x5ce0da0 0x5ce0e44 new 144 to 164 bytes 6 fields
+0x5ce1980 0x5ce1b05 upgrade 345 to 389 bytes 13 fields
+0x5ce1b10 0x5ce1c95 upgrade 345 to 389 bytes 13 fields
+0x5ce1e50 0x5ce1f49 upgrade 225 to 249 bytes 8 fields
+0x5ce1f50 0x5ce207c upgrade 249 to 300 bytes 17 fields
+0x5ce2080 0x5ce2148 upgrade 186 to 200 bytes 5 fields
+0x5ce2210 0x5ce2260 new 64 to 80 bytes 5 fields
+0x5ce2260 0x5ce22a5 upgrade 59 to 69 bytes 3 fields
+0x5ce22b0 0x5ce2362 new 158 to 178 bytes 7 fields
+0x5ce2370 0x5ce252f upgrade 410 to 447 bytes 15 fields
+0x5ce2530 0x5ce25ef new 179 to 191 bytes 4 fields
+0x5ce27f0 0x5ce2889 new 123 to 153 bytes 9 fields
+0x5ce2890 0x5ce2993 new 214 to 259 bytes 14 fields
+0x5ce29a0 0x5ce2a76 upgrade 192 to 214 bytes 7 fields
+0x5ce2cc0 0x5ce2fc6 upgrade 665 to 774 bytes 32 fields
+0x5ce2fd0 0x5ce30c7 upgrade 209 to 247 bytes 11 fields
+0x5ce30d0 0x5ce3426 upgrade 761 to 854 bytes 28 fields
+0x5ce3430 0x5ce3578 upgrade 300 to 328 bytes 9 fields
+0x5ce3580 0x5ce3662 upgrade 196 to 226 bytes 9 fields
+0x5ce3d00 0x5ce3fc4 upgrade 644 to 708 bytes 20 fields
+0x5ce3fd0 0x5ce42ec upgrade 747 to 796 bytes 16 fields
+0x5ce42f0 0x5ce442c upgrade 281 to 316 bytes 11 fields
+0x5ce4430 0x5ce45a9 upgrade 358 to 377 bytes 6 fields
+0x5ce45b0 0x5ce4720 upgrade 350 to 368 bytes 6 fields
+0x5ce4720 0x5ce498e upgrade 600 to 622 bytes 7 fields
+0x5ce4990 0x5ce4b29 upgrade 390 to 409 bytes 6 fields
+0x5ce4b30 0x5ce4c3f upgrade 236 to 271 bytes 11 fields
+0x5ce4c40 0x5ce4d08 upgrade 164 to 200 bytes 11 fields
+0x5ce4ef0 0x5ce5042 upgrade 326 to 338 bytes 3 fields
+0x5ce57c0 0x5ce5bfe upgrade 1010 to 1086 bytes 26 fields
+0x5ce5c00 0x5ce5da6 upgrade 370 to 422 bytes 16 fields
+0x5ce5db0 0x5ce5fa1 upgrade 451 to 497 bytes 14 fields
+0x5ce6590 0x5ce668a upgrade 228 to 250 bytes 7 fields
+0x5ce6690 0x5ce6747 upgrade 153 to 183 bytes 9 fields
+0x5ce6860 0x5ce6936 upgrade 190 to 214 bytes 8 fields
+0x5ce7c90 0x5ce7d06 upgrade 100 to 118 bytes 6 fields
+0x5ce7e50 0x5ce7f36 new 203 to 230 bytes 9 fields
+0x5ce8130 0x5ce81a6 new 103 to 118 bytes 5 fields
+0x5ce8390 0x5ce84c4 upgrade 277 to 308 bytes 10 fields
+0x5ce86d0 0x5ce8855 upgrade 337 to 389 bytes 16 fields
+0x5ce8b70 0x5ce8d9f upgrade 487 to 559 bytes 24 fields
+0x5ce8da0 0x5ce90c1 upgrade 709 to 801 bytes 29 fields
+0x5cea7c0 0x5ceaa17 new 565 to 599 bytes 11 fields
+0x5ceafd0 0x5ceb1a4 new 433 to 468 bytes 11 fields
+0x5cef000 0x5cef186 upgrade 347 to 390 bytes 15 fields
+0x5cf1af0 0x5cf1cd2 new 434 to 482 bytes 16 fields
+0x5cf3050 0x5cf3087 upgrade 47 to 55 bytes 2 fields
+0x5cf3090 0x5cf3183 upgrade 217 to 243 bytes 8 fields
+0x5cf3350 0x5cf33a6 upgrade 73 to 86 bytes 4 fields
+0x5cf34b0 0x5cf356e new 178 to 190 bytes 4 fields
+0x5cf3570 0x5cf35e1 new 95 to 113 bytes 6 fields
+0x5cf3630 0x5cf3830 upgrade 442 to 512 bytes 22 fields
+0x5cf3830 0x5cf393a upgrade 260 to 266 bytes 2 fields
+0x5cf3940 0x5cf3a0b upgrade 169 to 203 bytes 9 fields
+0x5cf3a10 0x5cf3b21 upgrade 223 to 273 bytes 14 fields
+0x5cf3c40 0x5cf3cfe upgrade 165 to 190 bytes 8 fields
+0x5cf3fe0 0x5cf4536 upgrade 1272 to 1366 bytes 29 fields
+0x5cf47f0 0x5cf50f2 upgrade 2138 to 2306 bytes 52 fields
+0x5cf5100 0x5cf55d7 upgrade 1123 to 1239 bytes 36 fields
+0x5cf5790 0x5cf57a4 new 17 to 20 bytes 1 fields
+0x5cf5880 0x5cf58d0 new 64 to 80 bytes 5 fields
+0x5cf5ae0 0x5cf5b9e new 178 to 190 bytes 4 fields
+0x5cf5ba0 0x5cf5c38 upgrade 140 to 152 bytes 4 fields
+0x5cf5c40 0x5cf5c5c new 25 to 28 bytes 1 fields
+0x5cf5c60 0x5cf5d63 new 214 to 259 bytes 14 fields
+0x5cf5d70 0x5cf5d7d new 9 to 13 bytes 1 fields
+0x5cf5da0 0x5cf5dae new 10 to 14 bytes 1 fields
+0x5cf6480 0x5cf650b upgrade 116 to 139 bytes 7 fields
+0x5cf69c0 0x5cf6a89 upgrade 172 to 201 bytes 9 fields
+0x5cf6a90 0x5cf6bae upgrade 236 to 286 bytes 13 fields
+0x5cf6bb0 0x5cf6d20 upgrade 350 to 368 bytes 6 fields
+0x5cf6d20 0x5cf6e18 upgrade 228 to 248 bytes 6 fields
+0x5cf6e80 0x5cf7550 upgrade 1620 to 1744 bytes 42 fields
+0x5cf76b0 0x5cf7707 upgrade 81 to 87 bytes 2 fields
+0x5cf78f0 0x5cf796e upgrade 108 to 126 bytes 6 fields
+0x5cf7970 0x5cf79c7 new 81 to 87 bytes 2 fields
+0x5cf79d0 0x5cf7ac0 upgrade 226 to 240 bytes 5 fields
+0x5cf7ac0 0x5cf7b0b upgrade 64 to 75 bytes 4 fields
+0x5cf7b10 0x5cf7b97 new 126 to 135 bytes 3 fields
+0x5cf7ba0 0x5cf7bf0 new 64 to 80 bytes 5 fields
+0x5cf7c50 0x5cf7ca6 upgrade 73 to 86 bytes 4 fields
+0x5cf7cb0 0x5cf7d3f new 134 to 143 bytes 3 fields
+0x5cf7d40 0x5cf7db3 new 95 to 115 bytes 7 fields
+0x5cf7dc0 0x5cf7ea6 new 203 to 230 bytes 9 fields
+0x5cf7eb0 0x5cf7f62 new 156 to 178 bytes 7 fields
+0x5cf7f70 0x5cf80fe new 355 to 398 bytes 14 fields
+0x5cf8130 0x5cf81c9 new 141 to 153 bytes 4 fields
+0x5cf8250 0x5cf843f upgrade 448 to 495 bytes 17 fields
+0x5cf8440 0x5cf84b6 new 103 to 118 bytes 5 fields
+0x5cf84c0 0x5cf8575 new 148 to 181 bytes 11 fields
+0x5cf8580 0x5cf863f new 179 to 191 bytes 4 fields
+0x5cf8640 0x5cf874c new 242 to 268 bytes 9 fields
+0x5cf8750 0x5cf880e new 178 to 190 bytes 4 fields
+0x5cf8810 0x5cf888a new 98 to 122 bytes 7 fields
+0x5cf8890 0x5cf88c5 new 36 to 53 bytes 5 fields
+0x5cf88d0 0x5cf89c0 upgrade 226 to 240 bytes 5 fields
+0x5cf89c0 0x5cf8a93 new 196 to 211 bytes 5 fields
+0x5cf8ae0 0x5cf8b1e upgrade 49 to 62 bytes 4 fields
+0x5cf8b20 0x5cf8bb4 upgrade 133 to 148 bytes 5 fields
+0x5cf8bc0 0x5cf8caf new 212 to 239 bytes 9 fields
+0x5cf8cb0 0x5cf8db3 new 214 to 259 bytes 14 fields
+0x5cf8dc0 0x5cf8f09 new 283 to 329 bytes 14 fields
+0x5cf8f10 0x5cf9099 upgrade 377 to 393 bytes 6 fields
+0x5cf93f0 0x5cf959f upgrade 396 to 431 bytes 11 fields
+0x5cf95a0 0x5cf95f7 upgrade 81 to 87 bytes 2 fields
+0x5cfa8c0 0x5cfa9cc upgrade 219 to 268 bytes 15 fields
+0x5cfab90 0x5cfac5e upgrade 175 to 206 bytes 9 fields
+0x5cfac60 0x5cfadeb upgrade 348 to 395 bytes 14 fields
+0x5cfadf0 0x5cfaeff upgrade 248 to 271 bytes 7 fields
+0x5cfaf00 0x5cfb363 upgrade 940 to 1123 bytes 55 fields
+0x5cfb370 0x5cfb60c upgrade 650 to 668 bytes 6 fields
+0x5cfb610 0x5cfb77a upgrade 323 to 362 bytes 12 fields
+0x5cfb780 0x5cfb919 upgrade 344 to 409 bytes 20 fields
+0x5cfb920 0x5cfbddb upgrade 1072 to 1211 bytes 42 fields
+0x5cfbde0 0x5cfbfd0 upgrade 416 to 496 bytes 23 fields
+0x5cfbfd0 0x5cfc29e upgrade 658 to 718 bytes 18 fields
+0x5cfc550 0x5cfc611 upgrade 164 to 193 bytes 8 fields
+0x5cfc620 0x5cfc6e6 upgrade 162 to 198 bytes 11 fields
+new 40 FDEs 7509 bytes
+upgrade 79 FDEs 33337 bytes
+Raw unlinked 36667 linked 40846 different 0
+Field failures 1312 different bytes 1352 alternate failures 671 different bytes 2315
+Single-bit failures 40846

@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_foldctx_rv2",
+ "bin_crate": "hl_fcr2_bin",
+ "harness_crates": [
+  "hl_fcr2b_lib",
+  "hl_fcr2_bin"
+ ],
+ "codegen_units": "2 for hl_fcr2b_lib, default (16) for hl_fcr2_bin",
+ "global_allocator": "hl_fcr2_bin",
+ "description": "Reviewer probe (round 5, package foldctx): VecDeque<T>::insert_mut taken as a function pointer in one library crate at codegen-units 2, with T a 1-tuple around the element type that node #115's insert bodies drop in their landing pads (registered drop glue 0x24aaef0 and 0x24b6040/0x57e4f20): (T136,) with T136 = (String, (Vec<([u8; 32], (((((String,),),),), [u64; 11]))>, [u64; 11])) and (TS,) with TS = (u64, (String, String, Option<String>, Vec<(((((((String,),),),),),),)>, u64, u64)). In this review's probes insert_mut over the bare element types did not reproduce these bodies.",
+ "build_minutes": 1
+}

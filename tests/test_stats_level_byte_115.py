@@ -156,6 +156,7 @@ class TestTimedHelpers(unittest.TestCase):
         s = m.build_statistics()
         s.set_stats_level(level)
         clock = m.FakeClock()
+        clock.advance(1)  # Nonzero start enables the second clock read.
         return s, clock
 
     def test_mutex_lock_timed(self):
@@ -225,6 +226,69 @@ class TestTimedHelpers(unittest.TestCase):
         mu = m.InstrumentedMutex(stats=s, clock=clock, code=2**32 + 52)
         self.assertEqual(mu.lock(wait_micros=10), ("timed", 10))
         self.assertEqual(s.ticks, {52: 10})
+
+    def test_timed_elapsed_reads_qword_width(self):
+        # Mutex 0x606ca40 / condvar 0x606ccb0: the clock reading is a
+        # qword in %rax (call *0xa0(%rax) at 606cbd7 / 606ce47, stored
+        # at 606cbe0 / 606ce50) and elapsed is a qword subtraction
+        # (sub %rbx,%rax at 606cc0a / 606ce7a). A wait past 2**64, or
+        # a negative wait, wraps instead of reporting the plain
+        # Python difference, and the fake clock itself wraps.
+        s, clock = self._setup()
+        mu = m.InstrumentedMutex(stats=s, clock=clock, code=52)
+        self.assertEqual(mu.lock(wait_micros=2**64 + 250), ("timed", 250))
+        self.assertEqual(clock.now_micros(), 251)
+        self.assertEqual(s.ticks[52], 250)
+        cv = m.InstrumentedCondVar(stats=s, clock=clock, code=52)
+        self.assertEqual(cv.wait(wait_micros=-1), ("timed", 2**64 - 1))
+        self.assertEqual(clock.now_micros(), 250)
+        self.assertEqual(s.ticks[52], 249)
+        # Crossing the wrap boundary: elapsed stays the small wait,
+        # the clock reading wraps to 15.
+        clock.advance(2**64 - 260)
+        self.assertEqual(clock.now_micros(), 2**64 - 10)
+        self.assertEqual(mu.lock(wait_micros=25), ("timed", 25))
+        self.assertEqual(clock.now_micros(), 15)
+        # In-range waits are unchanged.
+        self.assertEqual(cv.wait(wait_micros=80), ("timed", 80))
+        self.assertEqual(clock.now_micros(), 95)
+
+    def test_zero_start_skips_report_after_wait(self):
+        class CountingClock(m.FakeClock):
+            reads = 0
+
+            def now_micros(self):
+                self.reads += 1
+                return super().now_micros()
+
+        for method in ("lock", "wait", "timed_wait"):
+            with self.subTest(method=method):
+                s, _ = self._setup()
+                clock = CountingClock()
+                mu = m.InstrumentedMutex(s, clock, 52)
+                cv = m.InstrumentedCondVar(s, clock, 52)
+                run = {"lock": mu.lock, "wait": cv.wait,
+                       "timed_wait": lambda micros: cv.timed_wait(10, micros)}[method]
+                self.assertEqual(run(7), ("plain", 0))
+                self.assertEqual((clock.reads, clock.now), (1, 7))
+                self.assertEqual(mu.locked, method == "lock")
+                self.assertEqual(mu.wait_micros, 0)
+                self.assertEqual(s.ticks, {})
+                if mu.locked:
+                    mu.unlock()
+                # Ending at zero still records elapsed time.
+                self.assertEqual(run(-7), ("timed", 2**64 - 7))
+                self.assertEqual((clock.reads, clock.now), (3, 0))
+                self.assertEqual(s.ticks, {52: 2**64 - 7})
+
+    def test_two_timed_waits_wrap_counters(self):
+        s, clock = self._setup()
+        mu = m.InstrumentedMutex(s, clock, 52)
+        self.assertEqual(mu.lock(-2), ("timed", 2**64 - 2))
+        mu.unlock()
+        self.assertEqual(mu.lock(4), ("timed", 4))
+        self.assertEqual(mu.wait_micros, 2)
+        self.assertEqual(s.ticks, {52: 2})
 
     def test_split_microseconds(self):
         self.assertEqual(m.split_microseconds(0), (0, 0))

@@ -1,0 +1,23 @@
+[workspace]
+members = ["hl_dfaa1", "hl_dfaa2", "hl_dfaa3", "hl_dfaa4", "hl_dfaa5", "hl_dfaa6", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_dfaa1]
+codegen-units = 3
+
+[profile.release.package.hl_dfaa2]
+codegen-units = 2
+
+[profile.release.package.hl_dfaa3]
+codegen-units = 2
+
+[profile.release.package.hl_dfaa4]
+codegen-units = 3
+
+[profile.release.package.hl_dfaa6]
+codegen-units = 3

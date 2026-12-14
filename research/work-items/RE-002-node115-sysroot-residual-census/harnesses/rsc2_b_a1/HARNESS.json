@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_b_a1",
+ "bin_crate": "hl_rsc2_b_a1_bin",
+ "harness_crates": [
+  "hl_rsc2_b_a1_lib",
+  "hl_rsc2_b_a1_bin"
+ ],
+ "codegen_units": "1 for hl_rsc2_b_a1_lib",
+ "global_allocator": "hl_rsc2_b_a1_bin",
+ "description": "Partition B round 2: std-only BTreeMap iterator and structural (insert/remove/split/append/drop) instantiations over primitive-array keys and values whose LeafNode layouts were solved from residual node #115 FDEs; codegen-units = 1 for the library (single-CGU inlining context).",
+ "build_minutes": 3
+}

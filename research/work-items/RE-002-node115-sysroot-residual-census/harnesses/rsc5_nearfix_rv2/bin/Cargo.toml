@@ -1,0 +1,10 @@
+[package]
+name = "hl_v2_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_v2q4_lib = { path = "../q4" }
+hl_v2q8_lib = { path = "../q8" }
+tikv-jemallocator = "=0.6.0"

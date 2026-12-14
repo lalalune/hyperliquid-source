@@ -1,0 +1,13 @@
+{
+ "name": "rsc5_nearfix_rv2",
+ "bin_crate": "hl_v2_bin",
+ "harness_crates": [
+  "hl_v2q4_lib",
+  "hl_v2q8_lib",
+  "hl_v2_bin"
+ ],
+ "codegen_units": "4 for hl_v2q4_lib, 8 for hl_v2q8_lib (the number in the crate name); bin default",
+ "global_allocator": "hl_v2_bin",
+ "description": "nearfix reviewer probe rv2: two identical library crates at codegen-units 4 and 8, each with <[T]>::sort over [u8; 4] and &u64, BTreeSet::from_iter over [u8; 4] and &u64, BTreeMap<&u64, ()>::from_iter, a BTreeSet<[u8; 4]> difference collect, and eight <[T]>::sort_unstable vehicles (rsc2_c_qs3's pivot-CGU padding), all through fn pointers. At codegen-units 4 the quicksort and drift::sort instances of 0x4e7c400 ([u8; 4]) and 0x4ec44f0 ((&u64, ()) under BTreeMap::from_iter's sort_by closure) land in #115's context; codegen-units 8 adds four windows: two 228-byte bulk_build_from_sorted_iter (0x243c5e0, 0x51d1410) and two 1,496-byte [u8; 4] bulk_push (0x1d394c0, 0x4cd1160). Crates at codegen-units 1, 2, 3, 5 and 16 matched nothing new and were removed. std types only.",
+ "build_minutes": 1
+}

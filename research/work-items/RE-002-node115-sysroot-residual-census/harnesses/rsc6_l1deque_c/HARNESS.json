@@ -1,0 +1,17 @@
+{
+ "name": "rsc6_l1deque_c",
+ "bin_crate": "hl_l6c_bin",
+ "harness_crates": [
+  "hl_l6c_v1",
+  "hl_l6c_v2",
+  "hl_l6c_v3",
+  "hl_l6c_v4",
+  "hl_l6c_v5",
+  "hl_l6c_v6",
+  "hl_l6c_bin"
+ ],
+ "codegen_units": "2 for hl_l6c_v1, 2 for hl_l6c_v2, 2 for hl_l6c_v3, 3 for hl_l6c_v4, 4 for hl_l6c_v5, 2 for hl_l6c_v6, default otherwise",
+ "global_allocator": "hl_l6c_bin",
+ "description": "l1deque round 6 (c): S88 = (BTreeSet<u64>, VecDeque<u64>, Result<VecDeque<(K, V216)>, BTreeMap<K, V216>>, ()) glue and BTreeMap<[u8; 20], S88> operations in six library crates at codegen-units 2, 3 and 4 that add operations or more drop glue callers for the inner BTreeMap<K, V216> or drop its IntoIter context.",
+ "build_minutes": 1
+}

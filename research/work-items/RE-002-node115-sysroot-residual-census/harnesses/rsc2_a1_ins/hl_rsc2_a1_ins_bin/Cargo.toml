@@ -1,0 +1,10 @@
+[package]
+name = "hl_rsc2_a1_ins_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_rsc2_a1_ins_lib = { path = "../hl_rsc2_a1_ins_lib" }
+hl_rsc2_a1_ins_lib2 = { path = "../hl_rsc2_a1_ins_lib2" }
+tikv-jemallocator = "=0.6.0"

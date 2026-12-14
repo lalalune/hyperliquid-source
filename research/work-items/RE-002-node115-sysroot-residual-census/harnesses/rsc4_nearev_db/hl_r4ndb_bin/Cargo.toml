@@ -1,0 +1,10 @@
+[package]
+name = "hl_r4ndb_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_r4ndb_l16 = { path = "../hl_r4ndb_l16" }
+hl_r4ndb_l2 = { path = "../hl_r4ndb_l2" }
+tikv-jemallocator = "=0.6.0"
