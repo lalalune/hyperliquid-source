@@ -35,6 +35,9 @@ Parse and serialize mirror the binary's shared helpers:
 Usage: python3 -m tools.cfoptions_maps_115
 """
 
+import re
+
+
 # map name -> .bss global address.
 MAPS = {
     "CompressionOptions": "0x6506be0",
@@ -231,9 +234,9 @@ def _exact(value, mask, label):
     return value & mask
 
 
-def _signed_dword(value, label):
-    value = _exact(value, MASK32, label)
-    return value - (1 << 32) if value >= (1 << 31) else value
+def _signed(value, bits):
+    sign = 1 << (bits - 1)
+    return (value ^ sign) - sign
 
 
 def _bool_byte(value, label):
@@ -242,13 +245,43 @@ def _bool_byte(value, label):
     return _exact(value, MASK8, label) != 0
 
 
-def _numeric(entry, value):
+def _stored_integer(entry, value):
+    # The historical census labels type 3 "uint64". The serialize
+    # table at 0x978650 dispatches it to 0x60ba8a8, which extracts
+    # bit 63 and formats a signed magnitude. Types 7 and 8 do not.
     t = entry["type"]
-    if t == 1:
-        return _signed_dword(value, entry.get("name", entry["type_name"]))
-    if t in (4, 6):
-        return _exact(value, MASK32, entry.get("name", entry["type_name"]))
-    return _exact(value, MASK64, entry.get("name", entry["type_name"]))
+    bits = 32 if t in (1, 4, 6) else 64
+    raw = _exact(value, MASK32 if bits == 32 else MASK64, entry["type_name"])
+    return _signed(raw, bits) if t in (1, 3) else raw
+
+
+def _parse_integer(entry, raw):
+    # 0x60bedc0 uses decimal strtol/strtoll/strtoull before storing.
+    # 0x61d1c4a checks signed int32 before the K/M/G shift. The
+    # uint32 path at 0x61d1840 checks the high half after uint64
+    # scaling. Both 64-bit helpers test ERANGE before scaling.
+    m = re.match(r"([+-]?)([0-9]+)(.?)", raw)
+    if not m:
+        raise ValueError(f"bad integer: {raw!r}")
+    sign, digits, suffix = m.groups()
+    value = int(digits.lstrip("0") or "0")
+    if sign == "-":
+        value = -value
+    t = entry["type"]
+    if t in (1, 3):
+        limit = 1 << (31 if t == 1 else 63)
+        if not -limit <= value < limit:
+            raise ValueError(f"signed integer out of range: {raw!r}")
+    elif abs(value) > MASK64:
+        raise ValueError(f"unsigned integer out of range: {raw!r}")
+    # Only the first byte following the digits is dispatched.
+    shift = {"K": 10, "M": 20, "G": 30, "T": 40}.get(suffix.upper(), 0)
+    if t == 1 and shift == 40:
+        shift = 0
+    value = (value << shift) & MASK64
+    if t in (4, 6) and value > MASK32:
+        raise ValueError(f"uint32 out of range: {raw!r}")
+    return _stored_integer(entry, value)
 
 
 def _coerce(entry, raw):
@@ -270,7 +303,7 @@ def _coerce(entry, raw):
     if t in (9, 23):
         return raw
     if t in (1, 3, 4, 6, 7, 8):
-        return _numeric(entry, int(raw))
+        return _parse_integer(entry, raw)
     return int(raw)
 
 
@@ -278,7 +311,7 @@ def _emit(entry, value):
     """Render one stored value back to its raw form."""
     t = entry["type"]
     if t == 0:
-        label = entry.get("name", entry["type_name"])
+        label = entry["type_name"]
         return "true" if _bool_byte(value, label) else "false"
     if t in NAMED_ENUMS:
         for name, v in NAMED_ENUMS[t].items():
@@ -288,7 +321,7 @@ def _emit(entry, value):
     if t == 20:
         return ":".join(value)
     if t in (1, 3, 4, 6, 7, 8):
-        return str(_numeric(entry, value))
+        return str(_stored_integer(entry, value))
     return str(value)
 
 

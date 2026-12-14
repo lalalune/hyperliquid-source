@@ -243,13 +243,13 @@ def test_round_trip_mutable_section():
 def test_native_width_parse_and_emit():
     values, _ = parse_section(
         "CompressionOptions",
-        "window_bits=4294967297\n"
-        "level=-2147483649\n"
-        "parallel_threads=-1\n"
-        "max_dict_buffer_bytes=18446744073709551621\n")
-    assert values == {"window_bits": 1, "level": 2147483647,
+        "window_bits=2147483647\n"
+        "level=-2147483648\n"
+        "parallel_threads=4294967295\n"
+        "max_dict_buffer_bytes=18446744073709551615\n")
+    assert values == {"window_bits": 2147483647, "level": -2147483648,
                       "parallel_threads": 4294967295,
-                      "max_dict_buffer_bytes": 5}
+                      "max_dict_buffer_bytes": 18446744073709551615}
     text = serialize_section(
         "CompressionOptions",
         {"window_bits": 2 ** 32 + 5, "enabled": 256,
@@ -262,3 +262,42 @@ def test_native_width_parse_and_emit():
     assert ignored_values == {} and ignored == ["ttl"]
     assert serialize_section(
         "CompactionOptionsFIFO", {"ttl": "unread"}) == ""
+
+
+@pytest.mark.parametrize("option", [
+    "window_bits=4294967297", "level=-2147483649", "level=2147483648",
+    "parallel_threads=-1", "parallel_threads=4294967296",
+    "max_dict_buffer_bytes=18446744073709551621",
+    "max_dict_buffer_bytes=-18446744073709551616",
+    "parallel_threads=4G", "window_bits=2147483648K", "level=bad",
+])
+def test_parse_range_checks_precede_the_store(option):
+    with pytest.raises(ValueError):
+        parse_section("CompressionOptions", option)
+
+
+def test_type_3_is_signed_in_both_dispatch_tables():
+    key = "max_write_buffer_size_to_maintain"
+    section = "ImmutableCFOptions"
+    for value in (-1, -(1 << 63), (1 << 63) - 1):
+        text = f"{key}={value}\n"
+        assert parse_section(section, text) == ({key: value}, [])
+        assert serialize_section(section, {key: value & ((1 << 64) - 1)}) == text
+    for value in (1 << 63, -(1 << 63) - 1):
+        with pytest.raises(ValueError):
+            parse_section(section, f"{key}={value}")
+
+
+def test_suffix_width_and_unsigned_negation():
+    values, _ = parse_section(
+        "CompressionOptions", "window_bits=2G\nlevel=1T\n"
+        "parallel_threads=3g\nmax_dict_buffer_bytes=-1\n")
+    assert values == {"window_bits": -(1 << 31), "level": 1,
+                      "parallel_threads": 3 << 30,
+                      "max_dict_buffer_bytes": (1 << 64) - 1}
+    assert parse_section("CompactionOptionsFIFO", "max_table_files_size=2t")[0] == {
+        "max_table_files_size": 2 << 40}
+    with pytest.raises(ValueError):
+        parse_section("CompactionOptionsUniversal", "size_ratio=4G")
+    with pytest.raises(ValueError):
+        serialize_section("CompressionOptions", {"window_bits": True})
