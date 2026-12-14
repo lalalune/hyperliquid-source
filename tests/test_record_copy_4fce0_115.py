@@ -163,5 +163,31 @@ class RecordCopyTest(unittest.TestCase):
             copy_record(src, None, tracker)
 
 
+    def test_inexact_records_and_tracker_refused(self):
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                if key == "field32":
+                    return 99
+                return super().__getitem__(key)
+
+            def __setitem__(self, key, value):
+                pass
+
+        tracker = new_tracker()
+        src = LyingDict({"field32": 1, "field16": 2,
+                         "pad": "P", "text": None})
+        dest = {"field32": 0, "field16": 0, "pad": "P", "text": None}
+        with self.assertRaises(ValueError):
+            copy_record(dest, src, tracker)
+        self.assertEqual(dest["field32"], 0)
+        src = {"field32": 1, "field16": 2, "pad": "P", "text": "alloc0"}
+        tracker = {"strings": LyingDict({"alloc0": "hello"}),
+                   "freed": set()}
+        with self.assertRaises(ValueError):
+            copy_record(dest, src, tracker)
+        self.assertEqual(dest, {"field32": 0, "field16": 0,
+                                "pad": "P", "text": None})
+
+
 if __name__ == "__main__":
     unittest.main()
