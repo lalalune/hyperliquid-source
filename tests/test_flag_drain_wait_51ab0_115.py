@@ -229,3 +229,53 @@ def test_flag_and_errno_exact_reads():
         pass
     else:
         raise AssertionError("bool errno accepted")
+
+
+def test_exact_holder_trace_and_hook_shapes():
+    class LyingHolder(Holder):
+        @property
+        def flag_drain(self):
+            return False
+
+        @flag_drain.setter
+        def flag_drain(self, value):
+            pass
+
+    class LyingTrace(list):
+        def append(self, item):
+            pass
+
+    routine = DrainWait()
+    try:
+        routine.run(LyingHolder(flag_drain=True))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact holder accepted")
+    assert routine.trace == []
+    routine = DrainWait()
+    routine.trace = LyingTrace()
+    try:
+        routine.run(Holder())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact trace accepted")
+    for fn in (lambda: DrainWait(on_teardown=42),
+               lambda: DrainWait(on_wait=42)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-callable hook accepted")
+    routine = DrainWait()
+    routine.on_teardown = 42
+    try:
+        routine.run(Holder(flag_drain=True))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated non-callable hook accepted")
+    assert routine.trace == [("entry_noop", LOCK_SLOT),
+                             ("unlock", LOCK_SLOT)]
