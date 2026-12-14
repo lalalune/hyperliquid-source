@@ -154,6 +154,10 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     # Read every qword up front, before new_capacity can fail on
     # e.g. a zero element size: which refusal fires must not depend
     # on which other argument is also malformed.
+    if type(buf) is not Buffer:
+        raise ValueError("buf must be an exact Buffer")
+    if not callable(allocator):
+        raise ValueError("allocator must be callable")
     capacity = _exact(buf.capacity, "capacity")
     data_ptr = _exact(buf.data_ptr, "data pointer")
     length = _exact(length, "length")
@@ -177,7 +181,10 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
         except TypeError:
             signature.bind(*args[:-1])
             args = args[:-1]
-    tag, word1, word2 = allocator(*args)
+    result = allocator(*args)
+    if type(result) is not tuple or len(result) != 3:
+        raise ValueError("allocator result must be an exact triple")
+    tag, word1, word2 = result
     # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
     # 32 bits of the allocator result tag participate. The result
     # words are qwords; validate them before storing anything, so
@@ -203,6 +210,11 @@ def grow_with_allocator(buf, length, additional, align, elem_size, allocate, *, 
     allocate(kind, args) supplies a result pointer. initial can seed the
     24-byte result area to test the guard's partial write.
     """
+    if not callable(allocate):
+        raise ValueError("allocate must be callable")
+    if initial is not None and type(initial) not in (
+            bytes, bytearray, memoryview):
+        raise ValueError("initial must be exact bytes-like")
     # The original standalone capacity check loads this file by path.
     from tools.alloc_boundary_63650_115 import alloc_boundary
 
