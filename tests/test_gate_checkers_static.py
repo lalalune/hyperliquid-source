@@ -166,5 +166,27 @@ class GateCheckersPacketTest(unittest.TestCase):
             gc.analyze(bytes(data))
 
 
+
+class GateCheckersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        for call in (
+                lambda: gc.check("false", "boom"),
+                lambda: gc.check(True, True),
+                lambda: gc.sha(bytearray(b"abc")),
+                lambda: gc.analyze(bytearray(b"\x00" * 1024)),
+                lambda: gc.read(True, b"\x00" * 64, 1),
+                lambda: gc.exports(b"\x00", "nope"),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertIsNone(gc.check(True, "ok"))
+
 if __name__ == '__main__':
     unittest.main()
