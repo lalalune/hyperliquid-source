@@ -163,6 +163,31 @@ def main():
     except ValueError:
         check("bool capacity raises", True)
     check("capacity is read after emit", len(calls) == 1)
+    produced = []
+    events = []
+    try:
+        stats_emit({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                   lambda slot, field: produced.append(1) or
+                   TempString("heap-ptr", 7, False), None, events)
+        check("non-callable emit refused", False)
+    except ValueError:
+        check("non-callable emit refused", True)
+    check("produce not run on refused emit", produced == [] and events == [])
+    class LyingTemp(TempString):
+        @property
+        def pointer(self):
+            return "temp+0x10"
+        @pointer.setter
+        def pointer(self, value):
+            pass
+    events = []
+    try:
+        stats_emit({"ptr_0x548": "field-obj", "field_0x360": "sink"},
+                   lambda slot, field: LyingTemp("heap-ptr", 7, False),
+                   lambda *a: None, events)
+        check("TempString subclass refused", False)
+    except ValueError:
+        check("TempString subclass refused", True)
     print("%d checks pass" % len(CHECKS))
 
 
