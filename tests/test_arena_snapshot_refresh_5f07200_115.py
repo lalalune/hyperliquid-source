@@ -133,6 +133,29 @@ def test_malformed_object_refused_before_any_copy():
             raise AssertionError("malformed object accepted: %r" % (bad,))
 
 
+def test_bytearray_subclass_refused_before_any_copy():
+    class Lying(bytearray):
+        def __len__(self):
+            return OBJECT_MIN_SIZE
+
+    obj = Lying(16)
+    before = bytes(obj)
+    try:
+        snapshot_refresh(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytearray subclass accepted")
+    assert bytes(obj) == before
+    full = Lying(OBJECT_MIN_SIZE)
+    try:
+        snapshot_refresh(full)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("full-size subclass accepted")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
