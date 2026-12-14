@@ -155,6 +155,29 @@ def main():
     strings[0x00] = StringField("inline", MyInt(3))
     check(destroy_object(obj(strings=strings)) == [],
           "inline capacity stays unread")
+    # Slot sets are read exactly: a missing slot refuses as
+    # ValueError (not AttributeError) and an extra slot is not
+    # part of the record.
+    node = Node("n")
+    del node.str_a
+    expect_raises(lambda: destroy_object(obj(teardown=node)),
+                  "missing node slot guard")
+    node = Node("n")
+    node.extra = 1
+    expect_raises(lambda: destroy_object(obj(teardown=node)),
+                  "extra node slot guard")
+    field = StringField("heap", 3)
+    del field.capacity
+    strings = inline_strings()
+    strings[0x00] = field
+    expect_raises(lambda: destroy_object(obj(strings=strings)),
+                  "missing string slot guard")
+    field = StringField("inline")
+    field.extra = 1
+    strings = inline_strings()
+    strings[0x00] = field
+    expect_raises(lambda: destroy_object(obj(strings=strings)),
+                  "extra string slot guard")
     print("checks pass: %d" % CHECKS[0])
 
 
