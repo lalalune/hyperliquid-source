@@ -224,3 +224,75 @@ def test_zero_map_address_skips_array_and_count():
     for null in (0, 1 << 64):
         holder = Holder(chunk_ptr=null, chunk_count=None, chunk_begin=0, chunk_end=0)
         assert destruct(holder) == [("return",)]
+
+
+def test_exact_shapes_and_range_bounds():
+    class MyInt(int):
+        pass
+
+    def refused(make):
+        try:
+            make()
+        except ValueError:
+            return
+        raise AssertionError("malformed shape accepted")
+
+    # Constructor shapes: containers must not alias dict keys,
+    # string characters or generator exhaustion.
+    refused(lambda: Record(nodes={"x": 1}))
+    refused(lambda: Record(nodes="ab"))
+    refused(lambda: Record(nodes=(node for node in ["a"])))
+    refused(lambda: Record(nodes=[42]))
+    refused(lambda: Record(buf_count=MyInt(1)))
+    refused(lambda: Holder(chunk_ptrs={"a": 1}))
+    refused(lambda: Holder(chunks=[(0x9100, [])]))
+    refused(lambda: Holder(records=[(0xB000, Record())]))
+
+    # Post-construction mutation is re-read exactly.
+    holder = _full_holder()
+    holder.records[0xB000].nodes = "ab"
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunks[0x9100] = "abcdefgh"
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunk_ptrs[0] = "junk"
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunk_count = MyInt(3)
+    refused(lambda: destruct(holder))
+
+    # Ranges must land exactly on their end within the backing
+    # store, instead of stepping past it.
+    holder = _full_holder()
+    holder.rec_a_end = 0xB020
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.rec_a_begin, holder.rec_a_end = 0xB080, 0xB000
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    holder.chunk_end = 0x8014
+    refused(lambda: destruct(holder))
+    holder = _full_holder()
+    del holder.records[0xB000]
+    refused(lambda: destruct(holder))
+
+    # Fields a phase never reads stay unread: the unused iterator
+    # ends in the single-chunk case, and chunk slots/count under
+    # a null map pointer.
+    holder = Holder(
+        chunk_ptr=0x8000, chunk_count=1,
+        rec_a_begin=0xB000, rec_a_end="junk",
+        chunk_begin=0x8000, chunk_end=0x8000,
+        rec_c_end=0xB040, rec_c_begin="junk",
+        chunk_ptrs=[0x9000], chunks={},
+        records={0xB000: Record()})
+    assert destruct(holder)[-1][0] == "free_chunk_array_tail"
+    holder = Holder(
+        chunk_ptr=None, chunk_count="junk",
+        rec_a_begin=0xB000, rec_a_end=0xB040,
+        chunk_begin=0x8000, chunk_end=0x8008,
+        rec_c_end=0xD040, rec_c_begin=0xD000,
+        chunk_ptrs=["junk", "junk"], chunks={},
+        records={0xB000: Record(), 0xD000: Record()})
+    assert destruct(holder)[-1] == ("return",)
