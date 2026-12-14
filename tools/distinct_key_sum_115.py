@@ -48,11 +48,18 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
+    # A float or int-subclass spelling is neither: 1.0 hashes and
+    # compares equal to node 1 in the address maps, and an int
+    # subclass can answer __eq__ for an address it does not spell,
+    # so both silently alias a node or object. Refuse them like
+    # the bool spelling.
     if isinstance(value, bool):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
+    if isinstance(value, (float, complex, int)):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
     return value
 
 

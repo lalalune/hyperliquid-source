@@ -171,6 +171,36 @@ def test_key_and_field_read_at_qword_width():
     assert value_of({"key": 0, "field10": (1 << 64) + 38}) == 100
 
 
+def test_float_and_subclass_pointers_refused():
+    # Pointer spellings are qwords or opaque tokens: 1.0 aliases
+    # node 1 in the address maps, and an int subclass can answer
+    # __eq__ for an address it does not spell.
+    nodes = {1: {"next": 2, "entries": []},
+             2: {"next": 1, "entries": [{"obj": 9}]}}
+    objects = {9: {"key": 5, "field10": 10}}
+    assert distinct_key_sum(1, nodes, objects) == 72
+    class AnyEq(int):
+        def __eq__(self, other):
+            return True
+        def __hash__(self):
+            return hash(2)
+    bad_walks = (
+        (1.0, nodes, objects),
+        (1, {1: {"next": 2.0, "entries": []},
+             2: {"next": 1, "entries": [{"obj": 9}]}}, objects),
+        (1, {1: {"next": 2, "entries": []},
+             2: {"next": 1, "entries": [{"obj": 9.0}]}}, objects),
+        (1, {1: {"next": AnyEq(999), "entries": []},
+             2: {"next": 1, "entries": [{"obj": 9}]}}, objects),
+    )
+    for head, bad_nodes, bad_objects in bad_walks:
+        try:
+            distinct_key_sum(head, bad_nodes, bad_objects)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased pointer accepted: %r" % (head,))
+
 def test_packet_records_match_model():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
