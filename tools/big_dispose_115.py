@@ -213,6 +213,58 @@ TYPEINFO_NAMES = {
 }
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _pair(value, name="pair"):
+    if type(value) is not tuple or len(value) != 2:
+        raise ValueError(f"{name} must be an exact pair")
+    _int(value[0], name + " first")
+    _int(value[1], name + " second")
+    return value
+
+
+def _pairs(pairs, first=0, last=None):
+    if type(pairs) is not list:
+        raise ValueError("pairs must be an exact list")
+    if last is None:
+        last = len(pairs)
+    for pair in pairs[first:last]:
+        _pair(pair)
+    return pairs
+
+
+def _mem(mem):
+    if type(mem) is not Memory:
+        raise ValueError("memory must be exact")
+    if type(mem._bytes) is not dict or type(mem.live) is not dict:
+        raise ValueError("memory maps must be exact dicts")
+    if type(mem.freed) is not list:
+        raise ValueError("freed must be an exact list")
+    _int(mem._next, "next address")
+    return mem
+
+
+def _fn(fns, addr):
+    if type(fns) is not dict:
+        raise ValueError("fns must be an exact dict")
+    fn = fns[addr]
+    if not callable(fn):
+        raise ValueError("fn must be callable")
+    return fn
+
+
+def _tappend(trace, key, item):
+    if type(trace) is not dict:
+        raise ValueError("trace must be an exact dict")
+    if type(trace[key]) is not list:
+        raise ValueError(f"trace {key} must be an exact list")
+    trace[key].append(item)
+
+
 class Memory:
     """A flat byte-addressable stand-in for the target's memory,
     with allocation/free accounting so the tests can observe
@@ -225,6 +277,10 @@ class Memory:
         self.live = {}           # address -> size for live blocks
 
     def alloc(self, size, addr=None):
+        _mem(self)
+        _int(size, "size")
+        if addr is not None:
+            _int(addr, "addr")
         if addr is None:
             addr = self._next
             self._next += max(size, 0x1000)
@@ -234,41 +290,71 @@ class Memory:
         return addr
 
     def free(self, addr, size):
+        _mem(self)
+        _int(addr, "addr")
+        _int(size, "size")
         self.freed.append((addr, size))
         self.live.pop(addr, None)
 
     def write_qword(self, addr, value):
+        _mem(self)
+        _int(addr, "addr")
+        _int(value, "value")
         for i in range(8):
             self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_u16(self, addr, value):
+        _mem(self)
+        _int(addr, "addr")
+        _int(value, "value")
         self._bytes[addr] = value & 0xFF
         self._bytes[addr + 1] = (value >> 8) & 0xFF
 
     def write_u32(self, addr, value):
+        _mem(self)
+        _int(addr, "addr")
+        _int(value, "value")
         for i in range(4):
             self._bytes[addr + i] = (value >> (8 * i)) & 0xFF
 
     def write_byte(self, addr, value):
+        _mem(self)
+        _int(addr, "addr")
+        _int(value, "value")
         self._bytes[addr] = value & 0xFF
 
     def write_bytes(self, addr, blob):
+        _mem(self)
+        _int(addr, "addr")
+        if type(blob) not in (bytes, bytearray):
+            raise ValueError("blob must be exact bytes-like")
         for i, byte in enumerate(blob):
             self._bytes[addr + i] = byte
 
     def read_qword(self, addr):
+        _mem(self)
+        _int(addr, "addr")
         return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(8))
 
     def read_u16(self, addr):
+        _mem(self)
+        _int(addr, "addr")
         return self._bytes.get(addr, 0) | (self._bytes.get(addr + 1, 0) << 8)
 
     def read_u32(self, addr):
+        _mem(self)
+        _int(addr, "addr")
         return sum(self._bytes.get(addr + i, 0) << (8 * i) for i in range(4))
 
     def read_byte(self, addr):
+        _mem(self)
+        _int(addr, "addr")
         return self._bytes.get(addr, 0)
 
     def read_bytes(self, addr, size):
+        _mem(self)
+        _int(addr, "addr")
+        _int(size, "size")
         return bytes(self._bytes.get(addr + i, 0) for i in range(size))
 
 
@@ -277,6 +363,8 @@ def pair_less(a, b):
     (arg, disposer): first qwords, then second qwords. This is
     the comparison the sort helpers use (insertion sort 0x5f05120,
     introsort 0x5f053d0, adjust-heap 0x5f04f80)."""
+    _pair(a, "a")
+    _pair(b, "b")
     if a[0] != b[0]:
         return a[0] < b[0]
     return a[1] < b[1]
@@ -287,6 +375,7 @@ def depth_limit(count):
     0x5f053d0: 2*floor(log2(count)) for count >= 1, or the literal
     -2 left in the register when the byte count is below 16
     (count == 0)."""
+    _int(count, "count")
     if count == 0:
         return -2
     return 2 * (count.bit_length() - 1)
@@ -297,8 +386,14 @@ def insertion_sort(pairs, first=0, last=None):
     each element is shifted left over larger predecessors until
     its slot is found; an element already >= its predecessor
     does not move. Sorts ascending by pair_less."""
+    _int(first, "first")
+    if last is not None:
+        _int(last, "last")
+    if type(pairs) is not list:
+        raise ValueError("pairs must be an exact list")
     if last is None:
         last = len(pairs)
+    _pairs(pairs, first, last)
     for i in range(first + 1, last):
         value = pairs[i]
         j = i - 1
@@ -317,6 +412,11 @@ def adjust_heap(pairs, first, hole, length, value):
     hole while it is greater than its parent. `hole` and
     `length` are relative to `first`; only indices below
     first+length are touched."""
+    _int(first, "first")
+    _int(hole, "hole")
+    _int(length, "length")
+    _pair(value, "value")
+    _pairs(pairs, first, first + length)
     top = hole
     second_child = 2 * hole + 2
     while second_child < length:
@@ -344,6 +444,9 @@ def adjust_heap(pairs, first, hole, length, value):
 def _make_heap(pairs, first, last):
     """The introsort depth-0 fallback's first half: build a
     max-heap by adjusting every parent from (n-2)/2 down to 0."""
+    _int(first, "first")
+    _int(last, "last")
+    _pairs(pairs, first, last)
     n = last - first
     for start in range((n - 2) // 2, -1, -1):
         adjust_heap(pairs, first, start, n, pairs[first + start])
@@ -353,6 +456,9 @@ def _make_heap(pairs, first, last):
 def _sort_heap(pairs, first, last):
     """The fallback's second half: repeatedly swap the heap top
     with the last element and re-adjust the shrunk heap."""
+    _int(first, "first")
+    _int(last, "last")
+    _pairs(pairs, first, last)
     n = last - first
     for end in range(n - 1, 0, -1):
         pairs[first], pairs[first + end] = pairs[first + end], pairs[first]
@@ -367,6 +473,15 @@ def _median_to_first(pairs, first, mid, last):
     median into the first slot; the other two keep their order
     relative to the median (the exact swap pattern is in the
     excerpt; the observable effect is the median at first)."""
+    _int(first, "first")
+    _int(mid, "mid")
+    _int(last, "last")
+    if type(pairs) is not list:
+        raise ValueError("pairs must be an exact list")
+    _pair(pairs[first])
+    _pair(pairs[first + 1])
+    _pair(pairs[mid])
+    _pair(pairs[last - 1])
     a = pairs[first + 1]
     b = pairs[mid]
     c = pairs[last - 1]
@@ -385,6 +500,10 @@ def _unguarded_partition(pairs, first, last, pivot):
     partition -- scan from the left while < pivot, from the
     right while > pivot, swap the out-of-place pair, repeat
     until the scans meet; returns the cut index."""
+    _int(first, "first")
+    _int(last, "last")
+    _pair(pivot, "pivot")
+    _pairs(pairs, first, last)
     lo = first + 1
     hi = last - 1
     while True:
@@ -406,10 +525,18 @@ def introsort_loop(pairs, first=0, last=None, depth=None):
     the median of (first+1, middle, last-1) is moved to first,
     the range is partitioned around it, the right part is
     recursed on with depth-1 and the left part is looped on."""
+    _int(first, "first")
+    if last is not None:
+        _int(last, "last")
+    if depth is not None:
+        _int(depth, "depth")
+    if type(pairs) is not list:
+        raise ValueError("pairs must be an exact list")
     if last is None:
         last = len(pairs)
     if depth is None:
         depth = depth_limit(last - first)
+    _pairs(pairs, first, last)
     while last - first > 16:
         if depth == 0:
             _make_heap(pairs, first, last)
@@ -435,8 +562,14 @@ def final_insertion_sort(pairs, first=0, last=None):
     having left a sentinel; the observable result is a fully
     sorted array, which this model produces with the bounded
     walk)."""
+    _int(first, "first")
+    if last is not None:
+        _int(last, "last")
+    if type(pairs) is not list:
+        raise ValueError("pairs must be an exact list")
     if last is None:
         last = len(pairs)
+    _pairs(pairs, first, last)
     if (last - first) * PAIR_SIZE <= INSERTION_THRESHOLD_BYTES:
         return insertion_sort(pairs, first, last)
     insertion_sort(pairs, first, first + 16)
@@ -454,6 +587,7 @@ def sort_pairs(pairs):
     """The dispose's whole sort phase for the pair array:
     __introsort_loop with the computed depth limit, then the
     final insertion sort. Returns the sorted list."""
+    _pairs(pairs)
     depth = depth_limit(len(pairs))
     introsort_loop(pairs, 0, len(pairs), depth)
     final_insertion_sort(pairs, 0, len(pairs))
@@ -465,6 +599,7 @@ def unique_pairs(pairs):
     each distinct pair, in order. (The binary compacts the kept
     pairs to the front; the duplicates beyond the new end are
     never disposed.)"""
+    _pairs(pairs)
     kept = []
     for pair in pairs:
         if not kept or kept[-1] != pair:
@@ -475,6 +610,8 @@ def unique_pairs(pairs):
 def cleanable_init(mem, addr):
     """Cleanable init 0x61bd0c0: zeroes the head fn (+0x00) and
     the chain head (+0x18)."""
+    _mem(mem)
+    _int(addr, "addr")
     mem.write_qword(addr, 0)
     mem.write_qword(addr + 0x18, 0)
 
@@ -487,12 +624,19 @@ def cleanable_drain(mem, addr, fns, trace):
     size 0x20. The head storage itself is never freed here.
     `fns` maps function addresses to callables; `trace` records
     calls and frees."""
+    _mem(mem)
+    _int(addr, "addr")
+    if type(fns) is not dict:
+        raise ValueError("fns must be an exact dict")
+    if type(trace) is not dict:
+        raise ValueError("trace must be an exact dict")
     fn = mem.read_qword(addr)
     if fn == 0:
+        _int(trace["cleanable_drain_noop"], "cleanable_drain_noop")
         trace["cleanable_drain_noop"] += 1
         return
-    fns[fn](mem.read_qword(addr + 0x08), mem.read_qword(addr + 0x10))
-    trace["cleanable_calls"].append((fn, mem.read_qword(addr + 0x08),
+    _fn(fns, fn)(mem.read_qword(addr + 0x08), mem.read_qword(addr + 0x10))
+    _tappend(trace, "cleanable_calls", (fn, mem.read_qword(addr + 0x08),
                                      mem.read_qword(addr + 0x10)))
     node = mem.read_qword(addr + 0x18)
     while node != 0:
@@ -500,10 +644,10 @@ def cleanable_drain(mem, addr, fns, trace):
         arg1 = mem.read_qword(node + 0x08)
         arg2 = mem.read_qword(node + 0x10)
         nxt = mem.read_qword(node + 0x18)
-        fns[node_fn](arg1, arg2)
-        trace["cleanable_calls"].append((node_fn, arg1, arg2))
+        _fn(fns, node_fn)(arg1, arg2)
+        _tappend(trace, "cleanable_calls", (node_fn, arg1, arg2))
         mem.free(node, CLEANABLE_NODE_SIZE)
-        trace["freed"].append((node, CLEANABLE_NODE_SIZE))
+        _tappend(trace, "freed", (node, CLEANABLE_NODE_SIZE))
         node = nxt
 
 
@@ -512,24 +656,34 @@ def tree_destroy(mem, node, trace):
     sibling chain, recursively destroy its +0x18 child subtree,
     free the node with size 0x28, and advance to the next
     sibling. A null node destroys nothing."""
+    _mem(mem)
+    _int(node, "node")
+    if type(trace) is not dict:
+        raise ValueError("trace must be an exact dict")
     while node != 0:
         tree_destroy(mem, mem.read_qword(node + 0x18), trace)
         nxt = mem.read_qword(node + 0x10)
         mem.free(node, NODE_SIZE)
-        trace["freed"].append((node, NODE_SIZE))
-        trace["tree_frees"].append(node)
+        _tappend(trace, "freed", (node, NODE_SIZE))
+        _tappend(trace, "tree_frees", node)
         node = nxt
 
 
 def _free_vector(mem, state, begin_off, cap_off, trace):
     """Free one vector triple (begin, end, cap) with
     _ZdlPvm(begin, cap-begin); a null begin frees nothing."""
+    _mem(mem)
+    _int(state, "state")
+    _int(begin_off, "begin_off")
+    _int(cap_off, "cap_off")
+    if type(trace) is not dict:
+        raise ValueError("trace must be an exact dict")
     begin = mem.read_qword(state + begin_off)
     if begin == 0:
         return
     cap = mem.read_qword(state + cap_off)
     mem.free(begin, cap - begin)
-    trace["freed"].append((begin, cap - begin))
+    _tappend(trace, "freed", (begin, cap - begin))
 
 
 def _clear_embedded(mem, state, fns, trace):
@@ -538,6 +692,12 @@ def _clear_embedded(mem, state, fns, trace):
     destroy of the pair array, reset of the array end, and the
     virtual phase (head call + chain walk). Returns the list of
     pairs whose disposers were called, in call order."""
+    _mem(mem)
+    _int(state, "state")
+    if type(fns) is not dict:
+        raise ValueError("fns must be an exact dict")
+    if type(trace) is not dict:
+        raise ValueError("trace must be an exact dict")
     flag = mem.read_byte(state + STATE_FLAG)
     begin = mem.read_qword(state + STATE_PAIRS_BEGIN)
     end = mem.read_qword(state + STATE_PAIRS_END)
@@ -547,7 +707,7 @@ def _clear_embedded(mem, state, fns, trace):
         # drain the Cleanable; head/chain are left untouched.
         if begin != 0:
             mem.free(begin, cap - begin)
-            trace["freed"].append((begin, cap - begin))
+            _tappend(trace, "freed", (begin, cap - begin))
         cleanable_drain(mem, state + STATE_CLEANABLE, fns, trace)
         return []
     mem.write_byte(state + STATE_FLAG, 0)
@@ -563,8 +723,8 @@ def _clear_embedded(mem, state, fns, trace):
         trace["pairs_sorted"] = list(pairs)
         trace["pairs_kept"] = list(kept)
         for arg, fn in kept:
-            fns[fn](arg)
-            trace["disposer_calls"].append((arg, fn))
+            _fn(fns, fn)(arg)
+            _tappend(trace, "disposer_calls", (arg, fn))
     # Reset: the array end is set back to begin.
     mem.write_qword(state + STATE_PAIRS_END, begin)
     # Virtual phase: head call, then the chain walk -- but a
@@ -573,18 +733,18 @@ def _clear_embedded(mem, state, fns, trace):
     if head_fn != 0:
         arg1 = mem.read_qword(state + STATE_CLEANABLE_ARG1)
         arg2 = mem.read_qword(state + STATE_CLEANABLE_ARG2)
-        fns[head_fn](arg1, arg2)
-        trace["cleanable_calls"].append((head_fn, arg1, arg2))
+        _fn(fns, head_fn)(arg1, arg2)
+        _tappend(trace, "cleanable_calls", (head_fn, arg1, arg2))
         node = mem.read_qword(state + STATE_CLEANABLE_NEXT)
         while node != 0:
             node_fn = mem.read_qword(node)
             narg1 = mem.read_qword(node + 0x08)
             narg2 = mem.read_qword(node + 0x10)
             nxt = mem.read_qword(node + 0x18)
-            fns[node_fn](narg1, narg2)
-            trace["cleanable_calls"].append((node_fn, narg1, narg2))
+            _fn(fns, node_fn)(narg1, narg2)
+            _tappend(trace, "cleanable_calls", (node_fn, narg1, narg2))
             mem.free(node, CLEANABLE_NODE_SIZE)
-            trace["freed"].append((node, CLEANABLE_NODE_SIZE))
+            _tappend(trace, "freed", (node, CLEANABLE_NODE_SIZE))
             node = nxt
     else:
         trace["chain_abandoned"] = mem.read_qword(state + STATE_CLEANABLE_NEXT) != 0
@@ -593,7 +753,7 @@ def _clear_embedded(mem, state, fns, trace):
     # The pair-array buffer is freed (begin may be null).
     if begin != 0:
         mem.free(begin, cap - begin)
-        trace["freed"].append((begin, cap - begin))
+        _tappend(trace, "freed", (begin, cap - begin))
     # The later 0x61bd0e0 call finds the zeroed head: no-op.
     cleanable_drain(mem, state + STATE_CLEANABLE, fns, trace)
     return trace["disposer_calls"]
@@ -606,6 +766,10 @@ def big_dispose(mem, control, fns):
     can make (pair disposers, Cleanable fns). Returns a trace
     dict: freed [(address, size)] in order, disposer_calls,
     cleanable_calls, tree_frees, and flags."""
+    _mem(mem)
+    _int(control, "control")
+    if type(fns) is not dict:
+        raise ValueError("fns must be an exact dict")
     trace = {"freed": [], "disposer_calls": [], "cleanable_calls": [],
              "tree_frees": [], "pairs_sorted": [], "pairs_kept": [],
              "cleanable_drain_noop": 0, "chain_abandoned": False,
@@ -625,9 +789,9 @@ def big_dispose(mem, control, fns):
             # Heap string: free (ptr, *(node+0x20)+1).
             size = mem.read_qword(node + 0x20) + 1
             mem.free(ptr, size)
-            trace["freed"].append((ptr, size))
+            _tappend(trace, "freed", (ptr, size))
         mem.free(node, STRING_NODE_SIZE)
-        trace["freed"].append((node, STRING_NODE_SIZE))
+        _tappend(trace, "freed", (node, STRING_NODE_SIZE))
         node = nxt
     # The +0x60 singly-linked list of 0x28-byte nodes.
     node = mem.read_qword(state + STATE_NODE_LIST)
@@ -635,7 +799,7 @@ def big_dispose(mem, control, fns):
         tree_destroy(mem, mem.read_qword(node + 0x18), trace)
         nxt = mem.read_qword(node + 0x10)
         mem.free(node, NODE_SIZE)
-        trace["freed"].append((node, NODE_SIZE))
+        _tappend(trace, "freed", (node, NODE_SIZE))
         node = nxt
     # The three vectors, in +0x30, +0x18, +0x00 order.
     _free_vector(mem, state, STATE_VEC3_BEGIN, STATE_VEC3_CAP, trace)
@@ -643,5 +807,5 @@ def big_dispose(mem, control, fns):
     _free_vector(mem, state, STATE_VEC1_BEGIN, STATE_VEC1_CAP, trace)
     # The state itself, freed with size 0xe8 (tail jump).
     mem.free(state, STATE_SIZE)
-    trace["freed"].append((state, STATE_SIZE))
+    _tappend(trace, "freed", (state, STATE_SIZE))
     return trace
