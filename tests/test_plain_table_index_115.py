@@ -238,7 +238,8 @@ def test_histogram_values_read_exactly():
     # Non-integer values refuse before any histogram state
     # mutates: a NaN/float record on main faults in the sum
     # only after the bucket and count have already moved.
-    for bad in (True, 2.9, float("nan"), float("inf"), "5", None):
+    for bad in (True, 2.9, float("nan"), float("inf"), "5", None,
+                -1, 2 ** 64):
         hist = Histogram(boundaries)
         with pytest.raises(ValueError):
             hist.record(bad)
@@ -249,7 +250,8 @@ def test_histogram_values_read_exactly():
     # The boundary table is an exact nonempty list of exact
     # integers: tuple spellings and non-integer entries refuse
     # at construction / first read.
-    for bad_boundaries in ((1, 2, 10), [1, "x", 10], [1, True, 10], []):
+    for bad_boundaries in ((1, 2, 10), [1, "x", 10], [1, True, 10], [],
+                           [-5, 10], [1, 2 ** 64]):
         with pytest.raises(ValueError):
             Histogram(bad_boundaries)
         with pytest.raises(ValueError):

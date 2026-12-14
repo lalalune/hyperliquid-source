@@ -45,9 +45,15 @@ def _exact_int(value, name):
     # Histogram values and boundaries are u64 quantities: a
     # bool/float/NaN spelling must refuse instead of aliasing a
     # bucket or faulting after the histogram has half-recorded
-    # it (bucket and count already mutated, sum still stale).
+    # it (bucket and count already mutated, sum still stale),
+    # and an exact int outside the u64 range must refuse
+    # instead of bucketing by its signed order while the sum
+    # wraps by its unsigned one (record(-1) bucketed 0 with
+    # sum 2**64 - 1; record(2**64) bucketed last with sum 0).
     if type(value) is not int:
         raise ValueError("%s is not an exact integer: %r" % (name, value))
+    if value < 0 or value > MASK64:
+        raise ValueError("%s is outside the u64 range: %r" % (name, value))
     return value
 
 
