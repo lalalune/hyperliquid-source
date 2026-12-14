@@ -129,5 +129,34 @@ class TestNativeWidth(unittest.TestCase):
             Buffer(capacity=True)
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_inexact_buffer_ctx_and_status_refused(self):
+        class LyingBuffer(Buffer):
+            @property
+            def length(self):
+                return 0
+
+            @length.setter
+            def length(self, value):
+                self.__dict__["length"] = value
+
+        buf = LyingBuffer(capacity=64, initial=b"AB")
+        with self.assertRaises(ValueError):
+            write_ip_variant(None, [buf], lambda v, c: 0)
+
+        class LyingCtx(list):
+            def __getitem__(self, index):
+                return Buffer(capacity=64)
+
+        buf = Buffer(capacity=64)
+        with self.assertRaises(ValueError):
+            write_ip_variant(None, LyingCtx([buf]), lambda v, c: 0)
+        self.assertEqual(buf.bytes(), b"")
+
+        buf = Buffer(capacity=64)
+        with self.assertRaises(ValueError):
+            write_ip_variant(None, [buf], lambda v, c: True)
+
+
 if __name__ == "__main__":
     unittest.main()
