@@ -267,6 +267,33 @@ def test_native_width_exactness():
     insert(state, 7)
     assert state["alloc_next"] < (1 << 64)
 
+def test_exact_state_shapes_and_cycle():
+    class LyingNodes(dict):
+        def __getitem__(self, key):
+            node = dict.__getitem__(self, key)
+            return {"next": node["next"], "key": 999}
+
+    st = new_table(1.0)
+    insert(st, 5)
+    lying = dict(st)
+    lying["nodes"] = LyingNodes(st["nodes"])
+    try:
+        insert(lying, 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact nodes accepted")
+    st["element_count"] = 0
+    node = st["head"]
+    st["nodes"][node]["next"] = node
+    try:
+        insert(st, 44)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("node list cycle accepted")
+
+
 TESTS = [
     test_stored_qword_and_next_node_preserve_duplicate,
     test_stored_key_during_bucket_start_and_rehash,
@@ -284,6 +311,7 @@ TESTS = [
     test_packet_records_match_model,
     test_packet_excerpts_present,
     test_native_width_exactness,
+    test_exact_state_shapes_and_cycle,
 ]
 
 
