@@ -181,5 +181,42 @@ class TestRender(Fixture):
             self.assertIn("\n" + offset + "\t", text)
 
 
+
+class TestExactShape(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        empty = {name: [] for name, _ in fr.MAPS}
+        k = {name: fr.to_bits(1.0) for name in (
+            "sum_start", "default_interest", "default_multiplier",
+            "rate_floor", "rate_ceiling", "output_scale")}
+        case = fr.Case("x", "deque", [(1, [fr.to_bits(0.05)])], 1, empty,
+                       fr.to_bits(0.01))
+        self.assertEqual(fr.spec_rate(case, k)[0][0], "some")
+        for call in (
+                lambda: fr.arith("add", True, fr.to_bits(1.0)),
+                lambda: fr.arith("pow", fr.to_bits(1.0), fr.to_bits(1.0)),
+                lambda: fr.smin(True, fr.to_bits(1.0)),
+                lambda: fr.Case("x", "deque", LyingList([(1, [1])]), 1,
+                                empty, 0),
+                lambda: fr.Case("x", "false", [], 1, empty, 0),
+                lambda: fr.Case("x", "deque", [], True, empty, 0),
+                lambda: fr.spec_rate(case, dict(k, sum_start=True)),
+                lambda: fr.variant_spec(case, k, frozenset(("nope",))),
+                lambda: fr.random_cases(True),
+                lambda: fr.hexbits(True),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        case.items = LyingList([(1, [fr.to_bits(0.05)])])
+        with self.assertRaises(ValueError):
+            fr.spec_rate(case, k)
+
+
 if __name__ == "__main__":
     unittest.main()
