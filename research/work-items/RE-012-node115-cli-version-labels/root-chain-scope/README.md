@@ -2,7 +2,7 @@
 
 Component node-runtime. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Source base `a33014b355f5db34786f6a688399d6d453874853`. Addresses are linked ELF virtual
+Source base `dddf1758cb918c3bdbd05fb854217fa69ada01d7`. Addresses are linked ELF virtual
 addresses before load bias. All analysis is offline.
 
 ## Which application owns the network selection?
@@ -11,8 +11,8 @@ The two Rust parsers used to disagree on
 `--chain Mainnet run-validator --chain Testnet`. The executable parser
 overwrote Mainnet with Testnet. The runtime parser kept Mainnet and ignored
 the later selection. This matters before construction of any chain-specific
-configuration. The earlier [root builder](../RE-012-cli-config-115/CONTRACT.md)
-and [command version](../RE-012-node115-cli-version-labels/README.md)
+configuration. The earlier [root builder](../../RE-012-cli-config-115/CONTRACT.md)
+and [command version](../../RE-012-node115-cli-version-labels/README.md)
 establish the two application levels. This follows their option lookup boundary.
 
 ## Observed
@@ -20,8 +20,8 @@ establish the two application levels. This follows their option lookup boundary.
 * The chain reference at 0x564d9a0 and 0x425 store at 0x564d9d3 precede
   registration through 0x64e1cf0. The required bit is set at the required-name test
   (mask 1 at 0x16389b1). The global-registration test at 0x1638854 uses
-  mask 8, which is clear. The [factory](../RE-012-node115-cli-command-factory/README.md)
-  and [common options](../RE-012-node115-cli-common-settings/README.md)
+  mask 8, which is clear. The [factory](../../RE-012-node115-cli-command-factory/README.md)
+  and [common options](../../RE-012-node115-cli-common-settings/README.md)
   register no child option named chain.
 * 0x1633b05 walks the parent child vector at +0x160 in 0x250-byte
   increments. It checks name length at +0x30 and compares the name at +0x28.
@@ -56,8 +56,8 @@ disassembly formatting. No machine-code similarity metric or masking is used.
 
 ```sh
 mkdir -p work
-python3 -B research/work-items/RE-012-node115-root-chain-scope/replay.py > work/chain-target.log
-diff -u research/work-items/RE-012-node115-root-chain-scope/target.log work/chain-target.log
+python3 -B research/work-items/RE-012-node115-cli-version-labels/root-chain-scope/replay.py > work/chain-target.log
+diff -u research/work-items/RE-012-node115-cli-version-labels/root-chain-scope/target.log work/chain-target.log
 cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test root_chain_scope
 ```
 
