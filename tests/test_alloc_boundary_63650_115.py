@@ -153,6 +153,38 @@ def main():
     except ValueError:
         check("bool count rejected", True)
 
+    # 11. Int-subclass spellings are not qwords either: a subclass
+    # whose __and__ returns 0 would mask count 3 to a zero-size
+    # fresh request, old_size 7 to the fresh arm, alignment 0x20
+    # to the plain form, and a non-null allocator return to the
+    # null arm. Every word read refuses them, like bool above.
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+    for name, args in (
+            ("subclass count rejected",
+             (0, OLD_PTR, EvilAnd(3), 8, 0x40, NEW_PTR)),
+            ("subclass old_size rejected",
+             (EvilAnd(7), OLD_PTR, 3, 8, 0x40, NEW_PTR)),
+            ("subclass align rejected",
+             (0, OLD_PTR, 0x100, EvilAnd(0x20), 0x100, NEW_PTR)),
+            ("subclass width rejected",
+             (0, OLD_PTR, 3, 8, EvilAnd(0x40), NEW_PTR)),
+            ("subclass old_ptr rejected",
+             (7, EvilAnd(OLD_PTR), 3, 8, 0x40, NEW_PTR)),
+            ("subclass allocator return rejected",
+             (0, OLD_PTR, 3, 8, 0x40, EvilAnd(NEW_PTR)))):
+        try:
+            run(*args)
+            check(name, False)
+        except ValueError:
+            check(name, True)
+    # Exact-int arms are unchanged by the refusal.
+    result, calls = run(0, OLD_PTR, 3, 8, 0x40, NEW_PTR)
+    check("exact words unchanged",
+          calls == [(PLAIN_ALLOC, (0xC0,))]
+          and words(result) == (0, NEW_PTR, 0xC0))
+
     print("%d checks pass" % len(CHECKS))
 
 
