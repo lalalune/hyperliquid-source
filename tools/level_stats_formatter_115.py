@@ -69,6 +69,19 @@ def _signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _elements(group):
+    # The group record and its element array are plain data: read them
+    # exactly, so a dict/list subclass cannot supply elements other
+    # than the ones stored (the count in level_line and the leaf walk
+    # must observe the same array). A missing field stays a KeyError.
+    if type(group) is not dict:
+        raise ValueError("group must be an exact dict")
+    elements = group["elements"]
+    if type(elements) is not list:
+        raise ValueError("elements must be an exact list")
+    return elements
+
+
 def leaf_sum(group):
     """The leaf 0x5da4de0: sum [element + 0x10] over the leading run.
 
@@ -79,9 +92,11 @@ def leaf_sum(group):
     bits, exactly like the native add loop.
     """
     total = 0
-    for element in group["elements"]:
+    for element in _elements(group):
         if element is None:
             break
+        if type(element) is not dict:
+            raise ValueError("element must be an exact dict")
         total = _wrap_signed(total + _exact(element["size_field"], 64, "size_field"))
     return total
 
@@ -93,7 +108,7 @@ def group_sum(group):
 
 def level_line(index, group):
     """One "%3d %8d %8.0f\\n" line for level `index`."""
-    count = len(group["elements"])
+    count = len(_elements(group))
     total = group_sum(group)
     size_mb = float(total & _MASK64) * (2.0 ** -20)
     # %3d prints the %ebx loop index and %8d the low 32 bits of the
@@ -116,6 +131,8 @@ def format_levels(count, groups):
     count = _signed32(count)
     if count <= 0:
         return out
+    if type(groups) is not list:
+        raise ValueError("groups must be an exact list")
     for i in range(count):
         out += level_line(i, groups[i])
     return out
