@@ -189,6 +189,13 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             {
                 return Err(NodeError::Cli(format!("--{flag} does not take a value")));
             }
+            // A pending value reaches validation before the settings reader.
+            // An explicit empty value, unlike a bare option, has a map entry.
+            for key in ["replica-cmds-style", "write-user-clearinghouse-states"] {
+                if flags.contains_key(key) && !values.contains_key(key) {
+                    return Err(NodeError::Cli(format!("missing value for --{key}")));
+                }
+            }
             let output = OutputSettings::read(
                 |name| {
                     flags.contains_key(name)

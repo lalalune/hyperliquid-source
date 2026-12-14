@@ -315,8 +315,12 @@ where
                 Some(v) => v,
                 None => {
                     idx += 1;
+                    // At 0x162ce1d a new long option ends the pending value.
+                    let run_value = sub.uses_common_run_options()
+                        && matches!(name, "replica-cmds-style" | "write-user-clearinghouse-states");
                     items
                         .get(idx)
+                        .filter(|value| !run_value || !value.starts_with("--"))
                         .ok_or_else(|| CliError::MissingOptionValue(name.to_string()))?
                         .clone()
                 }
