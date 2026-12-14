@@ -51,6 +51,26 @@ def _exact_int(value, name):
     return value
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _validate_transfer_arm(subtract_target, collection, aggregate):
+    _exact_shape(collection, dict, "collection")
+    _exact_shape(subtract_target, list, "subtract target")
+    if len(subtract_target) != 1:
+        raise ValueError("subtract target must be a one-element list")
+    if not callable(aggregate):
+        raise ValueError("aggregate must be callable")
+    count = _exact_int(collection["count"], "count") & MASK64
+    target = _exact_int(subtract_target[0], "subtract target")
+    bucket_name = "vector" if count > INLINE_CAPACITY else "inline"
+    bucket = _exact_shape(collection[bucket_name], list, bucket_name)
+    return count, target, bucket
+
+
 def transfer(subtract_target, collection, payload, aggregate):
     """Transfer one payload; return True when the transfer happened.
 
@@ -59,6 +79,7 @@ def transfer(subtract_target, collection, payload, aggregate):
     collection (inline while count <= 7, overflow vector above that)
     and subtracts ``aggregate(payload)`` from the subtraction target.
     """
+    _exact_shape(payload, dict, "payload")
     refcount = (_exact_int(payload["refcount"], "refcount") - 1) & MASK32
     if 0 < refcount < (1 << 31):  # signed-positive dword: jle not taken
         payload["refcount"] = refcount
@@ -67,15 +88,13 @@ def transfer(subtract_target, collection, payload, aggregate):
     # aggregate return are unread on the still-positive arm above.
     # Read them all before any store/append so a malformed value
     # cannot leave a half-transferred payload behind.
-    count = _exact_int(collection["count"], "count") & MASK64
-    target = _exact_int(subtract_target[0], "subtract target")
+    count, target, bucket = _validate_transfer_arm(
+        subtract_target, collection, aggregate)
     amount = _exact_int(aggregate(payload), "aggregate return")
     payload["refcount"] = refcount
     collection["count"] = count
-    if count > INLINE_CAPACITY:
-        collection["vector"].append(payload)
-    else:
-        collection["inline"].append(payload)
+    bucket.append(payload)
+    if count <= INLINE_CAPACITY:
         collection["count"] = count + 1
     subtract_target[0] = (target - amount) & MASK64
     return True
@@ -91,13 +110,25 @@ def drain(obj, collection, subtract_target, predicate_arg, predicate,
     (0x18 bytes) after unhooking it; the model drops it from the list,
     which is the same observable effect.
     """
+    _exact_shape(obj, dict, "object")
+    _exact_shape(obj["list2"], list, "list2")
+    if not callable(predicate):
+        raise ValueError("predicate must be callable")
     if _exact_int(obj["size"], "size") != len(obj["list2"]):
         raise ValueError("size field disagrees with list length")
     popped = 0
     while _exact_int(predicate(obj, predicate_arg),
                      "predicate return") & 0xFF:
+        _exact_shape(obj["list2"], list, "list2")
         if not obj["list2"]:
             break
+        payload = obj["list2"][-1]
+        _exact_shape(payload, dict, "payload")
+        refcount = (_exact_int(payload["refcount"], "refcount")
+                    - 1) & MASK32
+        if not 0 < refcount < (1 << 31):
+            _validate_transfer_arm(subtract_target, collection,
+                                   aggregate)
         payload = obj["list2"].pop()
         obj["size"] -= 1
         popped = 1
