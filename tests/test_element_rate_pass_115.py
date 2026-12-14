@@ -236,6 +236,38 @@ def test_packet_records():
     assert records["model"] == "tools/element_rate_pass_115.py"
 
 
+def test_inexact_shapes_refused():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            if key == "e78":
+                return 0
+            return dict.__getitem__(self, key)
+    class LyingGroups(list):
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                return [[make_element()]]
+            return super().__getitem__(index)
+    element = make_element(e10=5)
+    element["e78"] = 7
+    calls = [
+        lambda: apply_element_rate_pass(
+            make_obj(count=1, groups=[[LyingDict(element)]])),
+        lambda: apply_element_rate_pass(
+            {"f88": 0, "f90": 0, "f98": 0, "fa0": 0, "count": 1,
+             "groups": LyingGroups()}),
+        lambda: make_obj(groups=LyingGroups()),
+    ]
+    for call in calls:
+        try:
+            call()
+        except ElementRatePassError:
+            continue
+        raise AssertionError("inexact shape accepted")
+    obj = make_obj(count=0)
+    obj["groups"] = LyingGroups()
+    assert apply_element_rate_pass(obj) == 0
+
+
 TESTS = [
     ("rate_zero_divisor", test_rate_zero_divisor),
     ("rate_dividend_is_f98_alone", test_rate_dividend_is_f98_alone),
@@ -264,6 +296,7 @@ TESTS = [
      test_malformed_element_refused_before_any_write),
     ("skipped_element_other_fields_unread",
      test_skipped_element_other_fields_unread),
+    ("inexact_shapes_refused", test_inexact_shapes_refused),
     ("packet_records", test_packet_records),
 ]
 
