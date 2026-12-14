@@ -191,5 +191,60 @@ class PredicateTests(unittest.TestCase):
         self.assertIn("predicate\t0x5f774ed\tcall", callers)
 
 
+class ExactShapesTests(unittest.TestCase):
+    def test_fields_oracle_and_records_exact(self):
+        class D(dict):
+            pass
+
+        ok = lambda o, x: (0, result())  # noqa: E731
+        for bad_elt in (D(elt()), [], None):
+            with self.assertRaises(ValueError):
+                subject.lazy_materialize_predicate({}, bad_elt, ok)
+        for over in ({"flag": True}, {"flag": 0.0}, {"flag": "0"},
+                     {"p78": True}, {"p78": 1.5}, {"p78": None}):
+            with self.assertRaises(ValueError):
+                subject.lazy_materialize_predicate({}, elt(**over), ok)
+        # Oracle unread on the early returns, checked on attempt.
+        self.assertEqual(subject.lazy_materialize_predicate(
+            {}, elt(flag=1), None), 0)
+        self.assertEqual(subject.lazy_materialize_predicate(
+            {}, elt(p78=7), None), 0)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate({}, elt(), None)
+        for bad_outcome in ([0, result()], "ab", (0,), (0, result(), 1)):
+            with self.assertRaises(ValueError):
+                subject.lazy_materialize_predicate(
+                    {}, elt(), lambda o, x: bad_outcome)
+        # Malformed status still marks the attempt (flag set first).
+        e = elt()
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (True, result()))
+        self.assertEqual(e["flag"], 1)
+        for bad_result in (D(result()), [], "result"):
+            with self.assertRaises(ValueError):
+                subject.lazy_materialize_predicate(
+                    {}, elt(), lambda o, x: (0, bad_result))
+        e = elt()
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, result(f68=True)))
+        self.assertIsNone(e["f80"])
+        # Error arm: p08 exact, obj/error_calls exact when read;
+        # obj stays unread on the success arm.
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, elt(p08="x"), lambda o, x: (9, None),
+                error_calls=[])
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                D(), elt(), lambda o, x: (9, None), error_calls=[])
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, elt(), lambda o, x: (9, None), error_calls=())
+        self.assertEqual(subject.lazy_materialize_predicate(
+            D(), elt(), ok), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
