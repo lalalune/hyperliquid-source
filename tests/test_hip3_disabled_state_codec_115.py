@@ -286,5 +286,50 @@ class Hip3DisabledStateCodec115(unittest.TestCase):
                             codec.recon_record(2, 0, 0, 0, None))
 
 
+
+class Hip3DisabledStateCodecExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            codec.u64(True)
+        with self.assertRaises(ValueError):
+            codec.sx(True, 8)
+        with self.assertRaises(ValueError):
+            codec.recon_classify(bytearray(b"Na"))
+        with self.assertRaises(ValueError):
+            codec.lossy(bytearray(b"Na"))
+        with self.assertRaises(ValueError):
+            codec.recon_visitor("false", "result", b"Na")
+        with self.assertRaises(ValueError):
+            codec.recon_visitor("str", "false", b"Na")
+        with self.assertRaises(ValueError):
+            codec.grow_cap(True, 0, 1)
+        with self.assertRaises(ValueError):
+            codec.recon_writer(0, 0, b"", close="false")
+        with self.assertRaises(ValueError):
+            codec.recon_writer(True, 0, b"")
+        with self.assertRaises(ValueError):
+            codec.recon_record("false", 0, 0, 0, None)
+        with self.assertRaises(ValueError):
+            codec.recon_record(1, 0, 0, 0, True)
+        with self.assertRaises(ValueError):
+            codec.esc(True)
+        with self.assertRaises(ValueError):
+            codec.record_err(True)
+        with self.assertRaises(ValueError):
+            codec.tsv(LyingList(["a"]), [])
+        with self.assertRaises(ValueError):
+            codec.build(bytearray(b""))
+        with self.assertRaises(ValueError):
+            codec.main(("--out", "x"))
+        self.assertEqual(codec.recon_classify(b"Na"), 0)
+        self.assertEqual(codec.recon_writer(0, 64, b"")[0], b'"Na"')
+
+
 if __name__ == '__main__':
     unittest.main()
