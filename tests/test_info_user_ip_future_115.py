@@ -88,5 +88,37 @@ class InfoUserIpFutureTests(unittest.TestCase):
         self._rejects(self._patch(0x616454, struct.pack('<i', 0x2e3f810 - 0x616454)))
 
 
+
+class InfoUserIpFutureExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b""), [])
+        with self.assertRaises(ValueError):
+            packet.bind(b"", LyingList([{"start": 0, "end": 1}]))
+        with self.assertRaises(ValueError):
+            packet.extent(LyingList([{"start": 0, "end": 10}]), 5)
+        with self.assertRaises(ValueError):
+            packet.jump_table(b"", 0, True)
+        with self.assertRaises(ValueError):
+            packet.lea_refs(b"", True, 10, 1)
+        with self.assertRaises(ValueError):
+            packet.flag_byte_census(b"", 0, True)
+        with self.assertRaises(ValueError):
+            packet.rsp10_census(bytearray(b""), 0, 1)
+        with self.assertRaises(ValueError):
+            packet.generate("binary", packet.PACKET)
+        with self.assertRaises(ValueError):
+            packet.main(("--check",))
+
+
 if __name__ == '__main__':
     unittest.main()
