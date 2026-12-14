@@ -92,15 +92,26 @@ def wrap32(value):
 
 
 def _qword(value, name):
-    if not isinstance(value, int) or isinstance(value, bool):
-        raise ValueError("%s must be an integer qword" % name)
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer qword" % name)
+    if type(MASK64) is not int or MASK64 != (1 << 64) - 1:
+        raise ValueError("MASK64 must be the exact 64-bit mask")
     return value & MASK64
 
 
 def _int32(value, name):
-    if not isinstance(value, int) or isinstance(value, bool):
-        raise ValueError("%s must be an integer" % name)
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
     return wrap32(value)
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    for key in value:
+        if type(key) is not str:
+            raise ValueError("%s keys must be exact text" % label)
+    return value
 
 
 def build_status(out, code, byte1, byte2, msg1, msg2):
@@ -112,8 +123,9 @@ def build_status(out, code, byte1, byte2, msg1, msg2):
     code concatenates them with ": " only when the second slice is
     non-empty, and stores a fresh NUL-terminated copy.
     """
-    if not isinstance(msg1, str) or not isinstance(msg2, str):
-        raise ValueError("status messages must be strings")
+    _exact_dict(out, "status")
+    if type(msg1) is not str or type(msg2) is not str:
+        raise ValueError("status messages must be exact strings")
     # Code/bytes are single native bytes: validate all three
     # before writing any, so a refused byte leaves out untouched.
     fields = []
@@ -135,6 +147,7 @@ def clean_status(out):
     Bytes 6-7 are untouched by the native clean path, so they are not
     part of the returned record.
     """
+    _exact_dict(out, "status")
     out["code"] = 0
     out["byte1"] = 0
     out["byte2"] = 0
@@ -154,9 +167,11 @@ def wrapper_value(index, selector_obj, rec1, rec2, selector):
     index = _int32(index, "index")
     if index == 0:
         return 1
+    if not callable(selector):
+        raise ValueError("selector oracle must be callable")
     result = selector(selector_obj, index, rec1, rec2)
-    if not isinstance(result, int) or isinstance(result, bool):
-        raise ValueError("selector oracle must return an integer")
+    if type(result) is not int:
+        raise ValueError("selector oracle must return an exact integer")
     return (result & MASK32) ^ 1
 
 
@@ -171,13 +186,19 @@ def check_ingest_behind(source, third, selector, status):
     "f390": int or None}; the f390 field is set only on the clean
     path. ``selector`` is the oracle callable from wrapper_value.
     """
-    struct = source["struct40"]
+    _exact_dict(source, "source")
+    _exact_dict(third, "third")
+    _exact_dict(status, "status")
+    if type(BOTTOM_MSG) is not str or type(UPPER_MSG) is not str:
+        raise ValueError("status messages must be exact strings")
+    struct = _exact_dict(source["struct40"], "struct40")
     count = _int32(struct["count"], "count")
-    link = struct["link"]
+    link = _exact_dict(struct["link"], "link")
     index = wrap32(count - 1)
     # At zero, 0x5ebd14f returns 1 before reading the selector inputs.
     if index:
-        current = source["struct40"]
+        current = _exact_dict(source["struct40"], "struct40")
+        _exact_dict(current["link"], "link")
         first = _qword(third["f20"], "third+0x20")
         selector_obj = current["link"]["selector"]
         rec1 = (first, (_qword(third["f28"], "third+0x28") - 8) & MASK64)
@@ -190,14 +211,18 @@ def check_ingest_behind(source, third, selector, status):
         return build_status(status, 4, 0, 0, BOTTOM_MSG, "")
     # 0x5ebd210 reloads through source. R14 keeps the original link
     # and R12D keeps the original index until the success store.
-    count2 = _int32(source["struct40"]["count"], "count")
+    count2 = _int32(_exact_dict(source["struct40"], "struct40")["count"], "count")
     if count2 <= 1:
         third["f390"] = index
         return clean_status(status)
     array = link["array"]
+    if type(array) is not list:
+        raise ValueError("record array must be an exact list")
     for pos in range(count2 - 1):
         if pos >= len(array):
             raise ValueError("record array shorter than reloaded count - 1")
+        if type(array[pos]) is not list:
+            raise ValueError("record must be an exact list")
         for element in array[pos]:
             if element is None:
                 raise ValueError("null element pointer")
