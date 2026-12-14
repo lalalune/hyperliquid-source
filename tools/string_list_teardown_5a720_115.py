@@ -38,7 +38,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a capacity/count field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -49,6 +49,8 @@ def dispose_string(string):
     string: {"inline": bool, "capacity": int}. Short form (the
     pointer equals its own capacity slot) frees nothing.
     """
+    if type(string) is not dict:
+        raise ValueError("string is not a map: %r" % (string,))
     if type(string["inline"]) is not bool:
         raise ValueError("inline must be a bool")
     if string["inline"]:
@@ -62,6 +64,8 @@ def destroy_node(node):
     node: {"a": string, "b": string}. String A (node+0x30) is
     disposed before string B (node+0x10); the node free follows.
     """
+    if type(node) is not dict:
+        raise ValueError("node is not a map: %r" % (node,))
     ops = []
     size = dispose_string(node["a"])
     if size is not None:
@@ -82,10 +86,14 @@ def destroy_holder(nodes, begin, count):
     freed). count: the element count at holder+0x08.
     """
     count = _qword("count", count)
+    if begin is not None and type(begin) is not str:
+        raise ValueError("invalid buffer representation")
     if begin not in (None, "inline", "heap"):
         raise ValueError("invalid buffer representation")
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
+    if type(nodes) is not list:
+        raise ValueError("nodes is not a list: %r" % (nodes,))
     ops = []
     for node in nodes:
         ops.extend(destroy_node(node))
