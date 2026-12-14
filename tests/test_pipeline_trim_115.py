@@ -140,6 +140,36 @@ def test_pipeline():
                      1, [(0, 8)], Alias(0, 1), steps=[]))
 
 
+def test_exact_shapes():
+    # The group array and each scanned entry are read exactly:
+    # unpacking alone would accept a bytes entry as its two byte
+    # values (b"\x08\x08" reads as the empty pair (8, 8)), a dict
+    # as its two keys, or a list pair; a dict/tuple/str container
+    # would stand in for the entry array.
+    expect_error("bytes entry refused",
+                 lambda: trim_trailing_empty_groups(1, [b"\x08\x08"]))
+    expect_error("dict entry refused",
+                 lambda: trim_trailing_empty_groups(1, [{8: 0, 9: 0}]))
+    expect_error("list entry refused",
+                 lambda: trim_trailing_empty_groups(1, [[0, 0]]))
+    expect_error("three-tuple entry refused",
+                 lambda: trim_trailing_empty_groups(1, [(0, 0, 0)]))
+    expect_error("tuple groups refused",
+                 lambda: trim_trailing_empty_groups(1, ((0, 8),)))
+    expect_error("dict groups refused",
+                 lambda: trim_trailing_empty_groups(1, {0: (0, 8)}))
+    expect_error("str groups refused",
+                 lambda: trim_trailing_empty_groups(1, "x"))
+    expect_error("tuple steps refused",
+                 lambda: pipeline_prologue(1, [(0, 8)], 0, steps=()))
+    # Entries the scan never reaches stay unread, and a count
+    # that returns before the array read never touches groups.
+    check("unscanned entry unread",
+          trim_trailing_empty_groups(2, [(0, 8), (16, 24), b"xx"]), 2)
+    check("zero count never reads groups",
+          trim_trailing_empty_groups(0, "junk"), 0)
+
+
 def test_packet():
     here = os.path.join(os.path.dirname(__file__), "..",
                          "research", "work-items",
@@ -156,6 +186,7 @@ def test_packet():
 def main():
     test_trim()
     test_pipeline()
+    test_exact_shapes()
     test_packet()
     print("ALL MODEL TESTS PASSED")
 
