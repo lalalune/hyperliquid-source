@@ -318,5 +318,31 @@ class BindingsTests(unittest.TestCase):
         self.assertTrue(round_trip_ok)
 
 
+
+class LogReaderReadMoreExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m.Reader(buffer=bytearray(b'ab'), eof='false')
+        with self.assertRaises(ValueError):
+            m.read_more(m.Reader(eof=True, buffer=b'ab'), [True], [0], lambda *a: (True, b'', None), lambda *a: None)
+        with self.assertRaises(ValueError):
+            m.make_file_read([{'ok': 'false', 'bytes': '61'}])
+        with self.assertRaises(ValueError):
+            m.read_more(m.Reader(), [0], [0], lambda *a: ('false', bytearray(b'a'), None), lambda *a: None)
+        with self.assertRaises(ValueError):
+            m.generate_cases(True)
+        reader = m.Reader(eof=True, buffer=b'ab')
+        drop, error = [0], [0]
+        self.assertFalse(m.read_more(reader, drop, error, lambda *a: (True, b'', None), lambda *a: None)[0])
+        self.assertEqual((drop, error), ([2], [m.K_BAD_HEADER]))
+
+
 if __name__ == "__main__":
     unittest.main()
