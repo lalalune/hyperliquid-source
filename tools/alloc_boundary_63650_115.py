@@ -66,7 +66,10 @@ ALIGNED_REALLOC = "realloc_aligned"      # slot 0x64df580 -> 0x635a790
 
 def _word(name, value):
     """Read an argument word at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass spelling (bool included)
+    # hashes/compares as its raw value but its overridden
+    # arithmetic (e.g. __and__) would corrupt the qword mask.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & M64
 
