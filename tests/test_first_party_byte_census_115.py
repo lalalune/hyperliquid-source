@@ -42,7 +42,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5306)
+        self.assertEqual(len(fp_rows), 5307)
         orderbook = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json'
         rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
         for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
@@ -54,6 +54,16 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         rebuilt_ids.update(w['id'] for w in json.loads(assets.read_text())['windows'])
         staking = ROOT / 'research/work-items/RE-008-node115-staking-state-field-visitors/windows.json'
         rebuilt_ids.update(w['id'] for w in json.loads(staking.read_text())['records'])
+        # The 811-byte method is implemented by the local RegistryKey type.
+        ep, = [r for r in fp_rows if r['id'] == 'node115-tcp-reports-4781f10']
+        self.assertEqual((ep['component'], ep['bytes'], ep['raw_equal']), ('transport', 811, True))
+        self.assertEqual(ep['prior_candidate']['dependency'], 'vendored-crates')
+        self.assertEqual(ep['prior_candidate']['source']['length'], 881)
+        endpoint, = [r for r in json.loads((ROOT / ep['evidence']).read_bytes())['records']
+                     if r['id'] == ep['id']]
+        self.assertIn('net_utils..tcp..asynchronous..RegistryKey', endpoint['symbol'])
+        self.assertEqual(endpoint['sha256'], ep['target_body_sha256'])
+        rebuilt_ids.add(ep['id'])
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))
@@ -75,8 +85,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 72599)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5306)
+        self.assertEqual(len(dep_rows), 72869)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5307)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
