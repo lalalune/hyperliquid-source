@@ -110,7 +110,112 @@ EXPECTED_CALLS = {
 }
 
 
+
+def _exact_int(value, label, maximum=(1 << 64) - 1):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise ValueError("fdes must be an exact list")
+    starts = set()
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise ValueError("fde must be an exact dict")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_hex_table(table, label):
+    if type(table) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    if type(table) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_strings(table):
+    if type(table) is not dict:
+        raise ValueError("strings must be an exact dict")
+    for va, text in table.items():
+        _exact_int(va, "string address")
+        if type(text) is not bytes or not text:
+            raise ValueError("strings must be exact nonempty bytes")
+    return table
+
+
+def _exact_references(references):
+    if type(references) is not tuple:
+        raise ValueError("references must be an exact tuple")
+    for reference in references:
+        if type(reference) is not tuple or len(reference) != 4:
+            raise ValueError("reference must be an exact four-tuple")
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
 def read_va(data, va, size):
+    _exact_data(data)
+    _exact_int(va, "va")
+    _exact_int(size, "size")
     matches = [s for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -120,11 +225,19 @@ def read_va(data, va, size):
 
 
 def fixed(data, va, expect):
+    if type(expect) is not str or not expect or len(expect) % 2:
+        raise ValueError("expect must be exact hex text")
+    bytes.fromhex(expect)
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    if type(prefix) is not bytes or not prefix:
+        raise ValueError("prefix must be exact bytes")
+    _exact_int(length, "length", 64)
+    if length <= len(prefix):
+        raise ValueError("length must exceed prefix")
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -132,11 +245,13 @@ def rip_target(data, va, prefix, length):
 
 
 def text(data):
+    _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.text')
     return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
 
 
 def direct_calls(data, target):
+    _exact_int(target, "target")
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xe8', code):
@@ -147,6 +262,8 @@ def direct_calls(data, target):
 
 
 def frame(fdes, va):
+    _exact_fdes(fdes)
+    _exact_int(va, "va")
     ordered = sorted(fdes, key=lambda f: f['start'])
     i = bisect.bisect_right([f['start'] for f in ordered], va) - 1
     if i < 0 or not ordered[i]['start'] <= va < ordered[i]['end']:
@@ -156,6 +273,10 @@ def frame(fdes, va):
 
 def disp_uses(data, lo, hi, disp):
     """Opcode bytes of [reg+disp32] operands (no SIB) in [lo, hi), by kind."""
+    _exact_int(lo, "lo")
+    _exact_int(hi, "hi")
+    if hi < lo or type(disp) is not int or not -(1 << 31) <= disp < (1 << 31):
+        raise ValueError("disp range must be exact")
     raw = read_va(data, lo, hi - lo)
     pat = struct.pack('<i', disp)
     kinds = {'load': [], 'store': [], 'other': []}
@@ -172,6 +293,19 @@ def disp_uses(data, lo, hi, disp):
 
 
 def bind(data, fdes):
+    _exact_data(data)
+    _exact_fdes(fdes)
+    _exact_hex_table(FIXED, "fixed")
+    _exact_references(REFERENCES)
+    _exact_strings(STRINGS)
+    if type(EXPECTED_CALLS) is not dict:
+        raise ValueError("expected calls must be an exact dict")
+    for target, sites in EXPECTED_CALLS.items():
+        _exact_int(target, "call target")
+        if type(sites) is not list:
+            raise ValueError("call sites must be an exact list")
+        for site in sites:
+            _exact_int(site, "call site")
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -230,13 +364,19 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError("result must be an exact dict")
+    _exact_result(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    _exact_path(binary, "binary")
+    _exact_path(output, "output")
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
-    if identity['sha256'] != SHA256:
+    if type(identity) is not dict or type(identity.get('sha256')) is not str \
+            or identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
     data = binary.read_bytes()
     _, fdes, _ = fde_extents(data)
@@ -247,6 +387,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _exact_argv(argv)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
