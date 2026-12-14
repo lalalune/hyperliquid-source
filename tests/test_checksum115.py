@@ -117,5 +117,26 @@ class ChecksumTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 1
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+        for fn in (lambda: m.compute_checksum(2, LyingBytes(b"abc")),
+                   lambda: m.compute_checksum(True, b"abc"),
+                   lambda: m.extend_table(0, b"a", LyingList(m.build_table())),
+                   lambda: m.mask(True)):
+            with self.assertRaises(ValueError):
+                fn()
+        self.assertEqual(m.compute_checksum(0, LyingBytes(b"abc")), 0)
+        self.assertEqual(m.compute_checksum(2, bytearray(b"abc")),
+                         m.compute_checksum(2, b"abc"))
+
 if __name__ == '__main__':
     unittest.main()
