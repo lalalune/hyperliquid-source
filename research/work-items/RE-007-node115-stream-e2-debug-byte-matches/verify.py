@@ -163,6 +163,19 @@ def extract_interval(w: dict, fdes: dict[int, int]) -> tuple[int, int] | None:
     return (si, fdes[si]) if si in fdes else None
 
 
+def peer_windows(packet):
+    if isinstance(packet, list):
+        return packet
+    windows = packet.get("windows", packet.get("records", []))
+    if isinstance(windows, int):
+        # RE-012 summaries store the count here and the ranges in records.
+        records = packet["records"]
+        if not isinstance(records, list) or len(records) != windows:
+            raise ValueError("peer window count disagrees with records")
+        return records
+    return windows.values() if isinstance(windows, dict) else windows
+
+
 def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
     own: list[tuple[int, int, str]] = []
     for w in windows:
@@ -189,8 +202,7 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
             d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
-        items = d if isinstance(d, list) else d.get("windows", d.get("records", []))
-        for w in items:
+        for w in peer_windows(d):
             if not isinstance(w, dict):
                 continue
             iv = extract_interval(w, fdes)

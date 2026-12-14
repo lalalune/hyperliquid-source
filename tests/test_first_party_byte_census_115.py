@@ -42,33 +42,23 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5287)
-        # These independently registered first-party records use packet-specific IDs.
-        other_ids = {r['id'] for r in fp_rows
-                     if not r['id'].startswith(('node115-fp-', 'node115-w20-fp-'))}
+        self.assertEqual(len(fp_rows), 5294)
+        orderbook = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json'
+        rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
+        for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
+                       'RE-007-node115-risk-spot-balance-guards',
+                       'RE-011-node115-evm-rpc-field-identifier-expecting-identity'):
+            records = ROOT / 'research/work-items' / packet / 'records.json'
+            rebuilt_ids.update(w['id'] for w in json.loads(records.read_text())['records'])
+        assets = ROOT / 'research/work-items/RE-004-i3908-spot-meta-and-px-diff/windows.json'
+        rebuilt_ids.update(w['id'] for w in json.loads(assets.read_text())['windows'])
         staking = ROOT / 'research/work-items/RE-008-node115-staking-state-field-visitors/windows.json'
-        staking_ids = {w['id'] for w in json.loads(staking.read_text())['records']}
-        self.assertEqual(other_ids, staking_ids | {
-            'node115-i3908-b1-assets-2891cb0',
-            'node115-i3908-b1-assets-2891e00',
-            'node115-i3908-b1-assets-3c49220',
-            'node115-i3908-b1-assets-3c49540',
-            'node115-i3908-b1-assets-3c4a040',
-            'node115-i3908-b1-assets-3d4e450',
-            'node115-i3908-b1-assets-5a00e70',
-            'node115-i3908-b1-assets-5a00fc0',
-            'node115-i3917-bridge-state-ser-44d27a0',
-            'node115-re006-obfde-25da200',
-            'node115-re006-obfde-25da3e0',
-            'node115-re006-obfde-2c68a80',
-            'node115-re006-obfde-55e9dd0',
-            'node115-re006-obfde-55e9f00',
-            'node115-evm-scaled-precompile-selector-46a0eb0',
-            'node115-risk-spot-hold-fits-total-3bf4fa0',
-            'node115-risk-spot-available-covering-3bf4950',
-            'node115-evm-rpc-field-identifier-expecting-174c730',
-            'node115-evm-rpc-field-identifier-expecting-17577e0',
-        })
+        rebuilt_ids.update(w['id'] for w in json.loads(staking.read_text())['records'])
+        bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
+        rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
+                           if not w.get('dependency'))
+        self.assertEqual({r['id'] for r in fp_rows
+                          if not r['id'].startswith(('node115-fp-', 'node115-w20-fp-'))}, rebuilt_ids)
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
@@ -86,7 +76,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
         self.assertEqual(len(dep_rows), 71656)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5287)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5294)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),

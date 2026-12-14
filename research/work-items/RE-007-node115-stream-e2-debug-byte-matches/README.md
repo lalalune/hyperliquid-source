@@ -45,3 +45,23 @@ Compiled live from pure-std `#![forbid(unsafe_code)]` Rust (`main.rs`, 0 externa
 - `PYTHONDONTWRITEBYTECODE=1 python3 tools/verify_packets.py research/work-items/RE-007-node115-stream-e2-debug-byte-matches`
 - `PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-007-node115-stream-e2-debug-byte-matches/verify.py --self-test`
 - `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_stream_e2_debug_byte_matches_115 -v`
+
+## Integration with counted peer records
+
+The offline #115 Stream E2 self-test stopped in `check_disjointness`
+before checking the 36 windows. The RE-012 gossip-child-status,
+gossip-child-verified and visor-state-publication packets store counts
+of 3, 2 and 7 in `windows` with their actual ranges in `records`.
+The old verifier tried to iterate the counts. It also iterated only the
+keys of named window maps. The verifier now checks all these ranges and
+rejects inconsistent counts. A regression fixture overlaps the final
+byte of a test interval in each representation.
+
+```text
+$ python3 -B research/work-items/RE-007-node115-stream-e2-debug-byte-matches/verify.py --self-test
+    for w in items:
+             ^^^^^
+TypeError: 'int' object is not iterable
+$ python3 -B research/work-items/RE-007-node115-stream-e2-debug-byte-matches/verify.py --self-test
+PASS: 36/36 relocation-qualified Stream E2 ThinLTO Debug/Display windows, 8901 B (7749/8901 = 87.06% raw-equal), 4/4 negative controls rejected.
+```
