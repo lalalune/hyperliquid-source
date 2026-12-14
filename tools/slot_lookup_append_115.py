@@ -171,9 +171,39 @@ def make_accumulator(groups=None):
 
 
 def _need(mapping, field):
-    if mapping is None or field not in mapping:
+    # Records are native structs read by field offset: only an
+    # exact dict spells one. Any other mapping (or a dict
+    # subclass overriding reads) would alias the struct the
+    # binary dereferences.
+    if type(mapping) is not dict:
+        raise SlotLookupError("record is not an exact dict: %r" % (mapping,))
+    if field not in mapping:
         raise SlotLookupError("missing field: %s" % field)
     return mapping[field]
+
+
+def _exact_list(value, name):
+    # Arrays are native storage the binary indexes or walks:
+    # only an exact list spells one. A dict would iterate its
+    # keys as elements and a tuple would alias the array while
+    # refusing the append store.
+    if type(value) is not list:
+        raise SlotLookupError("%s is not an exact list: %r" % (name, value))
+    return value
+
+
+def _exact_table(value, name):
+    # Hash tables are native arrays indexed by the computed
+    # bucket: the table spells as an exact dict keyed by exact
+    # integer bucket indices. A bool/float bucket key hashes
+    # equal to an integer bucket and would alias that entry.
+    if type(value) is not dict:
+        raise SlotLookupError("%s is not an exact dict: %r" % (name, value))
+    for bucket in value:
+        if type(bucket) is not int:
+            raise SlotLookupError(
+                "%s bucket key is not an exact integer: %r" % (name, bucket))
+    return value
 
 
 def _leaf(acc, element):
@@ -193,11 +223,11 @@ def _leaf(acc, element):
 
 def _append(acc, element, index):
     """The 0x5f78060 group append; returns "append"."""
-    groups = _need(acc, "groups")
+    groups = _exact_list(_need(acc, "groups"), "group array")
     if index >= len(groups):
         raise SlotLookupError("fewer supplied groups than index")
     group = groups[index]
-    items = _need(group, "items")
+    items = _exact_list(_need(group, "items"), "group items")
     cap = _need(group, "cap")
     if type(cap) is not int:
         raise SlotLookupError("group capacity must be an integer")
@@ -233,10 +263,11 @@ def _stage3_or_list(slots, acc, element, index, key):
             raise SlotLookupError(
                 "native divide-by-zero: stage-3 count is zero")
         bucket = key % count2
-        table2 = _need(slot, "table2")
+        table2 = _exact_table(_need(slot, "table2"), "stage-3 table")
         chain = table2.get(bucket)
         if chain is None:
             return _append(acc, element, index)
+        chain = _exact_list(chain, "stage-3 bucket chain")
         if not chain:
             raise SlotLookupError(
                 "stage-3 bucket entry non-null but chain empty")
@@ -249,7 +280,7 @@ def _stage3_or_list(slots, acc, element, index, key):
             if rkey == key:
                 return _owner_test(acc, element, index, record)
         return _append(acc, element, index)
-    for record in _need(slot, "list2"):
+    for record in _exact_list(_need(slot, "list2"), "secondary list"):
         if _u64(_need(record, "key")) == key:
             return _owner_test(acc, element, index, record)
     return _append(acc, element, index)
@@ -262,13 +293,14 @@ def slot_lookup(slots, acc, element, index):
     layouts above; index is the int32 index argument.
     """
     index = _signed32(index)
+    slots = _exact_list(slots, "slot array")
     if index < 0 or index >= len(slots):
         raise SlotLookupError("index out of range: %d" % index)
     slot = slots[index]
     key = _u64(_need(element, "key")) & KEY_MASK
     mode1 = _u64(_need(slot, "mode1"))
     if mode1 == 0:
-        for ckey in _need(slot, "chain1"):
+        for ckey in _exact_list(_need(slot, "chain1"), "stage-1 chain"):
             if _u64(ckey) == key:
                 return _leaf(acc, element)
         return _stage3_or_list(slots, acc, element, index, key)
@@ -276,10 +308,11 @@ def slot_lookup(slots, acc, element, index):
     if count1 == 0:
         raise SlotLookupError("native divide-by-zero: stage-2 count is zero")
     bucket = key % count1
-    table1 = _need(slot, "table1")
+    table1 = _exact_table(_need(slot, "table1"), "stage-2 table")
     chain = table1.get(bucket)
     if chain is None:
         return _stage3_or_list(slots, acc, element, index, key)
+    chain = _exact_list(chain, "stage-2 bucket chain")
     if not chain:
         raise SlotLookupError("stage-2 bucket entry non-null but chain empty")
     if _u64(chain[0]) == key:

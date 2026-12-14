@@ -278,6 +278,48 @@ class TestLazyAndExactFields(unittest.TestCase):
             run_case(slot, element, groups=[group])
         self.assertEqual(group["items"], [])
 
+    def test_container_spellings_refused(self):
+        # Arrays, tables and records are read exactly: a dict
+        # slot array, a bool bucket key, a dict chain (which
+        # iterates its keys as chain keys) and tuple group items
+        # each alias or fault the native storage instead of
+        # spelling it, so they are refused with SlotLookupError
+        # and no accumulator or element state changes.
+        element = make_element(key=5, lo=1, hi=3, flag=1)
+        slot = make_slot(mode1=0, chain1=[5])
+        acc = make_accumulator([make_group(cap=2)])
+        with self.assertRaises(SlotLookupError):
+            slot_lookup({0: slot}, acc, element, 0)
+        self.assertEqual((acc["fb0"], acc["fb8"], acc["fc0"]), (0, 0, 0))
+
+        slot = make_slot(mode1=1, table1={True: [5]}, count1=2)
+        acc = make_accumulator([make_group(cap=2)])
+        with self.assertRaises(SlotLookupError):
+            slot_lookup([slot], acc, element, 0)
+        self.assertEqual((acc["fb0"], acc["fb8"], acc["fc0"]), (0, 0, 0))
+
+        slot = make_slot(mode1=0, chain1=[])
+        slot["chain1"] = {5: "x"}
+        acc = make_accumulator([make_group(cap=2)])
+        with self.assertRaises(SlotLookupError):
+            slot_lookup([slot], acc, element, 0)
+        self.assertEqual((acc["fb0"], acc["fb8"], acc["fc0"]), (0, 0, 0))
+
+        slot = make_slot(mode1=0, chain1=[])
+        element = make_element(key=9, ref=0)
+        group = {"items": (), "cap": 2}
+        acc = make_accumulator([group])
+        with self.assertRaises(SlotLookupError):
+            slot_lookup([slot], acc, element, 0)
+        self.assertEqual(element["ref"], 0)
+
+        # Honest shapes still run the leaf unchanged.
+        element = make_element(key=5, lo=1, hi=3, flag=1)
+        slot = make_slot(mode1=0, chain1=[5])
+        acc = make_accumulator([make_group(cap=2)])
+        self.assertEqual(slot_lookup([slot], acc, element, 0), "leaf")
+        self.assertEqual(acc["fb0"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
