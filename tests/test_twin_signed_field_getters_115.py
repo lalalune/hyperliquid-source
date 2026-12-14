@@ -136,6 +136,45 @@ def test_packet_checks():
         assert "ret" in text
 
 
+def test_shapes_read_exactly():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"field8f0": {"field8": {"field10": 999,
+                                            "field28": 999}}}
+
+    good = outer_for(-5, 7)
+    for bad_out in ({}, (0,), [], [0, 0], "out"):
+        try:
+            getter_a(good, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed out accepted: %r" % (bad_out,))
+    out = {}
+    try:
+        getter_b(good, out)
+    except ValueError:
+        pass
+    assert out == {}
+    for bad_outer in (Lying(field788=good["field788"]), [], "outer"):
+        try:
+            getter_a(bad_outer, [0])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed outer accepted: %r"
+                                 % (bad_outer,))
+    bad_member = {"field788": Lying()}
+    try:
+        getter_a(bad_member, [0])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass member accepted")
+    out = [0]
+    assert getter_a(good, out) == 1 and out == [-5]
+
+
 TESTS = [
     test_leaf_a_reads_field10_only,
     test_leaf_b_reads_field28_only,
@@ -146,6 +185,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_dword_width,
     test_fields_read_as_exact_integers,
+    test_shapes_read_exactly,
     test_packet_checks,
 ]
 
