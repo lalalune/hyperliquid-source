@@ -20,6 +20,25 @@ def _exact_int(value, name):
     return value
 
 
+def _field(record, name):
+    """Read one record field, refusing malformed record shapes.
+
+    A non-mapping record (None/list/str/int) used to crash with a bare
+    TypeError and a missing field with a bare KeyError, while every
+    malformed field value in this model refuses with ValueError. Dict
+    subclasses stay allowed and each field is still loaded through
+    ``record[name]`` exactly once per native load, so the pinned
+    single-link-load / tail-reload behaviour is unchanged; the
+    threshold load likewise stays lazy behind the flag shortcut.
+    """
+    if not isinstance(record, dict):
+        raise ValueError("record is not a dict: %r" % (record,))
+    try:
+        return record[name]
+    except KeyError:
+        raise ValueError("record is missing the %r field" % (name,)) from None
+
+
 def _s32(value):
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
@@ -27,21 +46,21 @@ def _s32(value):
 
 def flag_compare(record):
     """The 0x5f132a0 window. Returns a byte value (0..255)."""
-    flag = _exact_int(record["flag"], "flag") & 0xFF
-    value = _s32(_exact_int(record["value"], "value"))
+    flag = _exact_int(_field(record, "flag"), "flag") & 0xFF
+    value = _s32(_exact_int(_field(record, "value"), "value"))
     if flag != 0 and value > 0:
         return flag
     # The signed jg at 0x5f132b1 skips the +0x04 load.
-    threshold = _s32(_exact_int(record["threshold"], "threshold"))
+    threshold = _s32(_exact_int(_field(record, "threshold"), "threshold"))
     return 1 if threshold <= value else 0
 
 
 def gate(record):
     """The 0x5f132c0 window. Returns a byte value (0..255)."""
-    link_value = record["link_value"]
+    link_value = _field(record, "link_value")
     if link_value is None:
         raise ValueError("gate dereferences record + 0x08 with no guard")
-    own64 = _s32(_exact_int(record["value"], "value")) % (1 << 64)
+    own64 = _s32(_exact_int(_field(record, "value"), "value")) % (1 << 64)
     if own64 != (_exact_int(link_value, "link_value") & MASK64):
         return 1
     return flag_compare(record)
