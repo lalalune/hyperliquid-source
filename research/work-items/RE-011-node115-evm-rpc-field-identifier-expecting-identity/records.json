@@ -1,0 +1,152 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-node115-evm-rpc-field-identifier-expecting-identity",
+ "task": "RE-011",
+ "component": "evm-rpc",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "build": {
+  "toolchain": "+1.95.0",
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+   "--edition=2021",
+   "--crate-type=lib",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=1"
+  ],
+  "sources": [
+   {
+    "path": "src/node115-evm-rpc-field-identifier-expecting/lib.rs",
+    "crate_name": "node115_evm_rpc_field_identifier_expecting"
+   }
+  ],
+  "source_sha256": {
+   "src/node115-evm-rpc-field-identifier-expecting/lib.rs": "ab4db3c8646eed90fe835e2876abdc31836d577ead6874fe7680cd76e4b0c80c"
+  }
+ },
+ "bodies": {
+  "path": "bodies.bin",
+  "sha256": "751699adbc4dca6a48ee989667e13bed897043be24c8bb06c52edd970a7e86f7",
+  "bytes": 50
+ },
+ "summary": {
+  "windows": 2,
+  "target_bytes": 50,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 42,
+  "relocation_bytes": 8
+ },
+ "records": [
+  {
+   "id": "node115-evm-rpc-field-identifier-expecting-174c730",
+   "component": "evm-rpc",
+   "label": "evm-rpc serde field-identifier Visitor::expecting (0x174c730)",
+   "symbol": "_ZN42node115_evm_rpc_field_identifier_expecting12FieldVisitor9expecting17h7c47acefa7088bbfE",
+   "start": 24430384,
+   "end": 24430409,
+   "start_va": "0x174c730",
+   "end_va": "0x174c749",
+   "target_body_sha256": "a93981db2283a1dbf2a21308db583061f9139e7089f39ffcd77d2547e47247f8",
+   "source_offset": 0,
+   "source_length": 25,
+   "source_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+   "status": "relocation-qualified",
+   "bytes": 25,
+   "raw_equal_bytes": 21,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocations": [
+    {
+     "offset": 14,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "data_checks": [
+    {
+     "va": "0x454c20",
+     "bytes": 16,
+     "sha256": "018d779e30cafd764143392ee68cb8d7eeb6810d177f045f8e2c0743da0182ee",
+     "what": "expecting text (16 bytes)"
+    },
+    {
+     "rip_at": 14,
+     "va": "0x454c20",
+     "what": "lea rsi names the expecting text"
+    },
+    {
+     "slot": "0x640bd08",
+     "va": "0x174c730",
+     "what": "Expected vtable 0x640bcf0 method slot"
+    },
+    {
+     "slot": "0x640bd28",
+     "va": "0x174c730",
+     "what": "Expected vtable 0x640bd10 method slot"
+    },
+    {
+     "slot": "0x640bd48",
+     "va": "0x174c730",
+     "what": "Expected vtable 0x640bd30 method slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-evm-rpc-field-identifier-expecting-17577e0",
+   "component": "evm-rpc",
+   "label": "evm-rpc serde field-identifier Visitor::expecting (0x17577e0)",
+   "symbol": "_ZN42node115_evm_rpc_field_identifier_expecting12FieldVisitor9expecting17h7c47acefa7088bbfE",
+   "start": 24475616,
+   "end": 24475641,
+   "start_va": "0x17577e0",
+   "end_va": "0x17577f9",
+   "target_body_sha256": "75e7dd632ca0b21ca0d1eda2a5c4f1063441812f042d0ed588df381dc210c8bb",
+   "source_offset": 25,
+   "source_length": 25,
+   "source_body_sha256": "a8da34e9105da9d033e7f7519ce5585a069c1c5c6d1a0a5b04f385ec745acbaa",
+   "status": "relocation-qualified",
+   "bytes": 25,
+   "raw_equal_bytes": 21,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocations": [
+    {
+     "offset": 14,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "data_checks": [
+    {
+     "va": "0x454c20",
+     "bytes": 16,
+     "sha256": "018d779e30cafd764143392ee68cb8d7eeb6810d177f045f8e2c0743da0182ee",
+     "what": "expecting text (16 bytes)"
+    },
+    {
+     "rip_at": 14,
+     "va": "0x454c20",
+     "what": "lea rsi names the expecting text"
+    },
+    {
+     "slot": "0x640f200",
+     "va": "0x17577e0",
+     "what": "Expected vtable 0x640f1e8 method slot"
+    }
+   ]
+  }
+ ]
+}

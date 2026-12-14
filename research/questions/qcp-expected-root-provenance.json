@@ -34,5 +34,12 @@
     {"url": "https://github.com/lalalune/hyperliquid-source/pull/4117", "decision": "merged evidence; scoped descriptor handoff only"}
   ],
   "linked_issue": {"url": "https://github.com/lalalune/hyperliquid-source/issues/3923", "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"},
-  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+  "binary_ranges": [
+    {"start": "0x5a04e40", "end": "0x5a065f8", "purpose": "replay apply_block single-owner join FDE (&ctx.state = ctx+0x450)"},
+    {"start": "0x5483850", "end": "0x5483f43", "purpose": "block action executor FDE with H->H+1 saturating increment"},
+    {"start": "0x5869400", "end": "0x586960e", "purpose": "slow-engine 0xdd ABCI digest vote handler FDE targeting S+0x3e50"},
+    {"start": "0x54897e0", "end": "0x548c8e0", "purpose": "finalizer FDE draining S+0x3e50 via 0x5afa030"},
+    {"start": "0x5a07ec0", "end": "0x5a0871c", "purpose": "post-comparison end_root_selector FDE writing local root to ctx+0x400"}
+  ]
 }
