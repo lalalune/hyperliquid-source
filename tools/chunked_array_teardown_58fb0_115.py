@@ -30,12 +30,31 @@ def chunked_array_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
+    if not isinstance(holder, dict):
+        raise ValueError("holder must be a map of inner_count and slots")
+    try:
+        slots = holder["slots"]
+    except KeyError:
+        raise ValueError("holder is missing slots") from None
+    # The slot range is a sequence of chunk pointers: a string,
+    # bytes or a map would be walked character/key by character/key
+    # and free a chunk per unit, and a non-iterable faults with
+    # TypeError instead of refusing.
+    if isinstance(slots, (str, bytes, bytearray, dict, set, frozenset)):
+        raise ValueError("slots must be a sequence of chunk pointers")
+    try:
+        iter(slots)
+    except TypeError:
+        raise ValueError("slots must be a sequence of chunk pointers") from None
     ops = []
-    for _slot in holder["slots"]:
+    for _slot in slots:
         ops.append(("free_chunk", CHUNK_SIZE))
     # The tail reads +0x08 only after traversing the slot range.
-    count = holder["inner_count"]
-    if not isinstance(count, int) or isinstance(count, bool):
+    try:
+        count = holder["inner_count"]
+    except KeyError:
+        raise ValueError("holder is missing inner_count") from None
+    if type(count) is not int:
         raise ValueError("inner_count must be a qword integer")
     ops.append(("free_inner", ((count & MASK64) * 8) & MASK64))
     return ops
