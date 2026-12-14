@@ -133,3 +133,15 @@ def test_exact_shapes_refused():
     refused(lambda: destroy_vector((empty_record(),), 0x300))
     assert destroy_vector([{"malformed": True}], None) == []
     assert string_vector([{"inline": True, "capacity": True}], None) == []
+    class S(str):
+        pass
+    refused(lambda: string_vector(
+        [{S("inline"): False, S("capacity"): 7}], None))
+    rec = {S(key): value for key, value in empty_record().items()}
+    refused(lambda: destroy_record(rec))
+    rec = empty_record()
+    rec["plain"] = {S("0xb0"): 8}
+    refused(lambda: destroy_record(rec))
+    rec = empty_record()
+    rec["helpers"] = {S("0x2c0"): 1}
+    refused(lambda: destroy_record(rec))
