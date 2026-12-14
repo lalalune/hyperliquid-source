@@ -127,8 +127,22 @@ def step(state):
     return (state >> 1) ^ POLY if state & 1 else state >> 1
 
 
+def _data_bytes(data):
+    # Exact bytes/bytearray only: the native arm reads n bytes at
+    # data, so any other iterable is not that buffer.  A list of
+    # ints above 0xFF (or below 0) is read differently by the two
+    # extends below -- bitwise XORs the whole int into the state,
+    # table masks the index to a byte -- so arm and reference
+    # disagree; a bytes/bytearray subclass can likewise lie
+    # through __iter__ about the stored bytes.
+    if type(data) not in (bytes, bytearray):
+        raise ValueError('data must be exact bytes or bytearray')
+    return data
+
+
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
+    data = _data_bytes(data)
     crc ^= 0xFFFFFFFF
     for byte in data:
         crc ^= byte
@@ -150,6 +164,7 @@ def build_table():
 
 def extend_table(crc, data, table):
     """Stored-form CRC32C extend, table-driven (independent algorithm)."""
+    data = _data_bytes(data)
     crc ^= 0xFFFFFFFF
     for byte in data:
         crc = table[(crc ^ byte) & 0xFF] ^ (crc >> 8)
