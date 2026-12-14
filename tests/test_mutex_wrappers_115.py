@@ -10,7 +10,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from mutex_wrappers_115 import (  # noqa: E402
-    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, unlock,
+    ACCEPTED_RESULTS, ERROR_FORMAT, lock, lock_via_stub, run_wrapper,
+    unlock,
 )
 
 CHECKS = []
@@ -82,6 +83,28 @@ def main():
         except ValueError:
             check("bool result %r refused" % (bad_result,), True)
     check("nonzero pointer spelling ok", lock(0x1000, 0) == ("ok", []))
+
+    class OpStr(str):
+        pass
+
+    class PtrInt(int):
+        pass
+
+    class ErrStr(str):
+        pass
+
+    for fn in (lambda: run_wrapper(OpStr("lock"), "m", 0, ""),
+               lambda: lock(PtrInt(0x1000), 0),
+               lambda: lock(OpStr("m"), 0),
+               lambda: lock("m", 1, ErrStr("oops")),
+               lambda: lock("m", 1, 42)):
+        try:
+            fn()
+        except ValueError:
+            check("exact shape refused", True)
+        else:
+            check("exact shape refused", False)
+    check("accepted path ignores error_text", lock("m", 0, 42) == ("ok", []))
 
     print("ALL MODEL TESTS PASSED (%d checks)" % len(CHECKS))
 
