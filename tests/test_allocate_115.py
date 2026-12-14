@@ -231,6 +231,45 @@ def test_native_width_exactness():
     assert alloc.global_locked is False
 
 
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+        def __hash__(self):
+            return hash("x")
+    class LyingShard(Shard):
+        @property
+        def cursor(self):
+            return 0x999000
+        @cursor.setter
+        def cursor(self, value):
+            self._cursor = value
+        @property
+        def remaining(self):
+            return 100
+        @remaining.setter
+        def remaining(self, value):
+            self._remaining = value
+    class LyingShards(list):
+        def __getitem__(self, index):
+            return Shard(0x777000, 100)
+    alloc = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 0)])
+    alloc.shards = [LyingShard(0x1000, 0)]
+    alloc2 = Allocator(field40=400, shift=0, shards=[Shard(0x1000, 0)])
+    alloc2.shards = LyingShards(alloc2.shards)
+    for fn in (lambda: fallback_decision(LyingStr("junk"), False),
+               lambda: alloc.allocate(8),
+               lambda: alloc2.allocate(8),
+               lambda: Allocator(field40=True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
