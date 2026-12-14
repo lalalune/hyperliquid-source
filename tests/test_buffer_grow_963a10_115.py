@@ -302,5 +302,32 @@ class TestNativeWidthExactness(unittest.TestCase):
             grow(Buffer(4, True), 0, 1, 8, 0, ok_allocator())
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_inexact_buffer_and_result_refused(self):
+        class LyingBuffer(Buffer):
+            @property
+            def capacity(self):
+                return 0
+
+            @capacity.setter
+            def capacity(self, value):
+                self.__dict__["capacity"] = value
+
+        buf = LyingBuffer(4, 0x1000)
+        with self.assertRaises(ValueError):
+            grow(buf, 0, 1, 1, 1, ok_allocator())
+        self.assertEqual(buf.__dict__["capacity"], 4)
+
+        class LyingTriple(tuple):
+            def __iter__(self):
+                return iter((0, 0x9999, 0))
+
+        buf = Buffer(4, 0x1000)
+        with self.assertRaises(ValueError):
+            grow(buf, 0, 1, 1, 1,
+                 lambda *args: LyingTriple((0, 0x5000, 0)))
+        self.assertEqual((buf.capacity, buf.data_ptr), (4, 0x1000))
+
+
 if __name__ == "__main__":
     unittest.main()
