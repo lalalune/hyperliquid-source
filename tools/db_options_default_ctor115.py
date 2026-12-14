@@ -447,6 +447,12 @@ class BadAlloc(Exception):
     """std::bad_alloc from basic_string::_M_create."""
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _heap_id(host_id):
     digest = hashlib.sha256(host_id).digest()
     return HEAP_BASE + (int.from_bytes(digest[:4], "little") & 0xFFFFF)
@@ -520,6 +526,7 @@ def construct_db_options(host_id=DEFAULT_HOST_ID, env_id=0, fail_alloc=False):
     scalar(0x04, "bool", True)
     scalar(0x05, "bool", False)
     scalar(0x06, "bool", True)
+    _exact_int(env_id, "env_id")
     _put_u64(image, 0x08, env_id)
     fields["env"] = "env:default" if env_id == 0 else env_id
     scalar(0x40, "u8", 1)
@@ -612,6 +619,10 @@ def construct_db_options(host_id=DEFAULT_HOST_ID, env_id=0, fail_alloc=False):
         err = LogicError(LOGIC_ERROR_MSG)
         err.destroyed = list(COLD_DESTROYED)
         raise err
+    if type(host_id) is not bytes:
+        raise ValueError("host_id must be exact bytes")
+    if len(host_id) > 15 and type(fail_alloc) is not bool:
+        raise ValueError("fail_alloc must be an exact bool")
     if len(host_id) > 15 and fail_alloc:
         err = BadAlloc("basic_string::_M_create")
         err.destroyed = list(COLD_DESTROYED)
@@ -678,7 +689,20 @@ def _fields_json(fields):
 
 def run_case(inputs):
     """Run one case: construct (or throw) and return expected outputs."""
+    if type(inputs) is not dict:
+        raise ValueError("inputs must be an exact dict")
+    for key in inputs:
+        if type(key) is not str:
+            raise ValueError("input key must be an exact string")
     group = inputs["group"]
+    if type(group) is not str:
+        raise ValueError("group must be an exact string")
+    for field in ("probe", "field", "caller_site", "host_id_hex",
+                  "fail_at"):
+        if field in inputs and type(inputs[field]) is not str:
+            raise ValueError("%s must be an exact string" % field)
+    if "overrides" in inputs and type(inputs["overrides"]) is not dict:
+        raise ValueError("overrides must be an exact dict")
     if group == "bindings":
         # Caller-independence: the ctor result depends only on
         # (host_id, env_id), never on which of the 11 callers runs it.
