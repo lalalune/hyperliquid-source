@@ -127,12 +127,19 @@ def bucket_index(value, boundaries):
     if type(boundaries) is not list or not boundaries:
         raise ValueError(
             "boundaries is not a nonempty exact list: %r" % (boundaries,))
-    if value >= _exact_int(boundaries[-1], "boundary"):
+    # Validate every boundary entry up front, as the Histogram
+    # constructor does: the binary search only visits some
+    # entries, so an unvisited non-integer boundary would
+    # otherwise pass silently, and a visited one would fault
+    # with TypeError instead of the exact-table ValueError.
+    boundaries = [_exact_int(boundary, "boundary")
+                  for boundary in boundaries]
+    if value >= boundaries[-1]:
         return len(boundaries) - 1
     lo, hi = 0, len(boundaries)
     while lo < hi:
         mid = (lo + hi) // 2
-        if _exact_int(boundaries[mid], "boundary") < value:
+        if boundaries[mid] < value:
             lo = mid + 1
         else:
             hi = mid
