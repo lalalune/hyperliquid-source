@@ -54,14 +54,26 @@ class LengthError(Exception):
 
 
 def _exact(value, name, mask):
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         raise ValueError("%s must be an integer" % name)
     return value & mask
 
 
+def _exact_pair(value, name):
+    """Read a (data, size) pair exactly: a plain 2-tuple whose data
+    is plain bytes (a list/generator pair or a bytes subclass is
+    not the stored slice shape)."""
+    if type(value) is not tuple or len(value) != 2:
+        raise ValueError("%s is not an exact pair: %r" % (name, value))
+    if type(value[0]) is not bytes:
+        raise ValueError("%s data is not exact bytes: %r"
+                         % (name, value[0]))
+    return value
+
+
 def user_slice(key):
     """(data, size) entry key -> compared slice (data, size - 8 wrapping)."""
-    data, size = key
+    data, size = _exact_pair(key, "entry key")
     # Entry key sizes are qwords (+0x38/+0x48).
     return (data, (_exact(size, "entry key size", MASK64) - 8) & MASK64)
 
@@ -69,8 +81,8 @@ def user_slice(key):
 def _slice(value):
     if value is None:
         return None
-    data, length = value
-    if isinstance(length, bool) or not isinstance(length, int):
+    data, length = _exact_pair(value, "slice")
+    if type(length) is not int:
         raise ValueError("slice length must be an integer")
     # Slice lengths are qwords.
     return (data, length & MASK64)
@@ -101,6 +113,9 @@ class SelectorDispatch:
         # keeps construction from validating before the native read.
         self.flag = flag
         self.count = count
+        if type(entries) is not list:
+            raise ValueError("entries is not an exact list: %r"
+                             % (entries,))
         self.entries = list(entries)
         # Slice lengths are read (and masked) only by the arm that
         # actually reads each slice; storing them raw keeps a
@@ -120,7 +135,10 @@ class SelectorDispatch:
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        return self.entries[index]
+        entry = self.entries[index]
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry is not an exact pair: %r" % (entry,))
+        return entry
 
     def _scan_arm(self):
         # sil == 0; count > 0 already established by run().
