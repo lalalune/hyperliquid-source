@@ -62,6 +62,12 @@ def parse_block_size(spec: str) -> int:
 
     Mirrors 0x5ff7120: find(':'); no colon -> 32; otherwise stoul(suffix).
     """
+    # The spec is exact text: a bytes spec crashes in find with a
+    # bare TypeError, None/int specs crash with AttributeError, and
+    # a str subclass can spell the colon search through its own
+    # find. Refuse loose spellings before splitting.
+    if type(spec) is not str:
+        raise ValueError("spec must be exact text")
     idx = spec.find(":")
     if idx < 0:
         return DEFAULT_BLOCK_SIZE
@@ -150,6 +156,13 @@ def create_cipher(spec: str, out_slot):
     via its vtable slot 1 first (modelled as dropping the reference).
     Returns the new cipher.
     """
+    # The out slot is an exact one-element list: a dict aliases it
+    # through key 0 (silently replacing that entry), a tuple/str
+    # crashes on the store after the cipher is built, an empty list
+    # crashes on the load, and extra elements are silently ignored.
+    # Refuse loose spellings before building anything.
+    if type(out_slot) is not list or len(out_slot) != 1:
+        raise ValueError("out_slot must be an exact one-element list")
     cipher = Rot13BlockCipher(parse_block_size(spec))
     old = out_slot[0]
     out_slot[0] = cipher
