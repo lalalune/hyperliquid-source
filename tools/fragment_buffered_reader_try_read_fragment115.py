@@ -274,6 +274,66 @@ FRAGMENT_LAYOUT = [
 READER_SIZE = 0xD9
 
 
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact_int(value, label, mask=MASK64):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & mask
+
+
+def _exact_count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError("%s must be exact bytes" % label)
+    return bytes(value)
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_hex(value, label):
+    _exact_text(value, label)
+    if len(value) % 2 or any(ch not in "0123456789abcdefABCDEF"
+                             for ch in value):
+        raise ValueError("%s must be exact hex text" % label)
+    return bytes.fromhex(value)
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_holder(value, label):
+    if type(value) is not list or len(value) != 1:
+        raise ValueError("%s must be an exact one-element list" % label)
+    return value
+
+
 class LengthError_(Exception):
     """The std::string length check (binary throws length_error
     "basic_string::append", 0x4474d2) when an append would exceed
@@ -300,6 +360,8 @@ _CRC32C_TABLE = _make_crc32c_table()
 
 def crc32c_extend(crc, data):
     """rocksdb::crc32c::Extend(init_crc, data, n)."""
+    crc = _exact_int(crc, "crc", MASK32)
+    data = _exact_bytes(data, "data")
     crc ^= 0xFFFFFFFF
     for b in data:
         crc = _CRC32C_TABLE[(crc ^ b) & 0xFF] ^ (crc >> 8)
@@ -313,12 +375,14 @@ def crc32c_value(data):
 
 def crc32c_mask(crc):
     """Mask: ((crc >> 15) | (crc << 17)) + kMaskDelta."""
+    crc = _exact_int(crc, "crc", MASK32)
     return ((((crc >> 15) | ((crc << 17) & 0xFFFFFFFF)) + K_MASK_DELTA)
             & 0xFFFFFFFF)
 
 
 def crc32c_unmask(masked_crc):
     """Unmask: rot = masked - kMaskDelta; (rot >> 17) | (rot << 15)."""
+    masked_crc = _exact_int(masked_crc, "masked_crc", MASK32)
     rot = (masked_crc - K_MASK_DELTA) & 0xFFFFFFFF
     return ((rot >> 17) | ((rot << 15) & 0xFFFFFFFF)) & 0xFFFFFFFF
 
@@ -336,17 +400,33 @@ class FragmentBufferedReader:
     def __init__(self, buffer=b"", end_of_buffer_offset=0, log_number=0,
                  recycled=False, checksum=False, uncompress=0,
                  uncompressed_buffer=0):
-        self.buffer = bytes(buffer)
-        self.end_of_buffer_offset = end_of_buffer_offset
-        self.log_number = log_number
-        self.recycled = recycled
-        self.checksum = checksum
-        self.uncompress = uncompress
-        self.uncompressed_buffer = uncompressed_buffer
+        self.buffer = _exact_bytes(buffer, "buffer")
+        self.end_of_buffer_offset = _exact_int(
+            end_of_buffer_offset, "end_of_buffer_offset")
+        self.log_number = _exact_int(log_number, "log_number")
+        self.recycled = _exact_bool(recycled, "recycled")
+        self.checksum = _exact_bool(checksum, "checksum")
+        self.uncompress = _exact_int(uncompress, "uncompress")
+        self.uncompressed_buffer = _exact_int(
+            uncompressed_buffer, "uncompressed_buffer")
         self.uncompressed_record = bytearray()
+
+    def _validate(self):
+        self.buffer = _exact_bytes(self.buffer, "buffer")
+        self.end_of_buffer_offset = _exact_int(
+            self.end_of_buffer_offset, "end_of_buffer_offset")
+        self.log_number = _exact_int(self.log_number, "log_number")
+        self.recycled = _exact_bool(self.recycled, "recycled")
+        self.checksum = _exact_bool(self.checksum, "checksum")
+        self.uncompress = _exact_int(self.uncompress, "uncompress")
+        self.uncompressed_buffer = _exact_int(
+            self.uncompressed_buffer, "uncompressed_buffer")
+        if type(self.uncompressed_record) is not bytearray:
+            raise ValueError("uncompressed_record must be exact bytearray")
 
 
 def _signed_type(byte):
+    byte = _exact_int(byte, "byte", 0xFF)
     return byte - 256 if byte >= 0x80 else byte
 
 
@@ -370,11 +450,27 @@ def try_read_fragment(reader, fragment, drop_size, frag_type,
     Returns (ok, events). Events are [kind, value] lists in
     binary order.
     """
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be an exact FragmentBufferedReader")
+    reader._validate()
+    _exact_holder(fragment, "fragment")
+    _exact_holder(drop_size, "drop_size")
+    _exact_holder(frag_type, "frag_type")
+    drop_size[0] = _exact_int(drop_size[0], "drop_size")
+    for label, fn in (("try_read_more", try_read_more),
+                      ("uncompress_fn", uncompress_fn),
+                      ("crc_fn", crc_fn)):
+        if not callable(fn):
+            raise ValueError("%s must be callable" % label)
     events = []
 
     def _try_read_more():
         r = [K_EOF]
         ok = try_read_more(reader, drop_size, r)
+        _exact_bool(ok, "try_read_more result")
+        reader._validate()
+        drop_size[0] = _exact_int(drop_size[0], "drop_size")
+        r[0] = _exact_int(r[0], "error", MASK32)
         events.append(["try_read_more", {"ok": ok, "error": r[0],
                                          "buffer_size": len(reader.buffer)}])
         return ok, r[0]
@@ -449,7 +545,9 @@ def try_read_fragment(reader, fragment, drop_size, frag_type,
     if reader.checksum:
         expected = crc32c_unmask(
             struct.unpack_from("<I", reader.buffer, 0)[0])
-        actual = crc_fn(0, reader.buffer[6:header_size + length])
+        actual = _exact_int(
+            crc_fn(0, reader.buffer[6:header_size + length]),
+            "crc", MASK32)
         events.append(["crc_check", {"expected": expected,
                                      "actual": actual,
                                      "ok": actual == expected}])
@@ -480,7 +578,13 @@ def try_read_fragment(reader, fragment, drop_size, frag_type,
     inp = payload
     inp_len = length
     while True:
-        remaining, produced = uncompress_fn(inp, inp_len)
+        outcome = uncompress_fn(inp, inp_len)
+        if type(outcome) is not tuple or len(outcome) != 2:
+            raise ValueError("uncompress result must be an exact pair")
+        remaining, produced = outcome
+        if type(remaining) is not int:
+            raise ValueError("remaining must be an exact integer")
+        produced = _exact_bytes(produced, "produced")
         events.append(["uncompress_call",
                        {"input_len": inp_len if inp is not None else 0,
                         "input_null": inp is None,
@@ -527,24 +631,33 @@ def make_try_read_more(script):
     true with buffer_ unchanged -- the no-progress arm the binary
     checks for). An exhausted script fails with kEof.
     """
+    _exact_list(script, "script")
+    for entry in script:
+        _exact_dict(entry, "script entry")
     script = list(script)
     pos = [0]
 
     def try_read_more(reader, drop_size, r):
+        if type(reader) is not FragmentBufferedReader:
+            raise ValueError("reader must be exact")
+        _exact_holder(drop_size, "drop_size")
+        _exact_holder(r, "error")
         if pos[0] >= len(script):
             r[0] = K_EOF
             return False
         entry = script[pos[0]]
         pos[0] += 1
         if "refill" in entry:
-            reader.buffer = bytes.fromhex(entry["refill"])
-            reader.end_of_buffer_offset = entry["end_offset"]
+            reader.buffer = _exact_hex(entry["refill"], "refill")
+            reader.end_of_buffer_offset = _exact_int(
+                entry["end_offset"], "end_offset")
             return True
         if "noop" in entry:
+            _exact_bool(entry["noop"], "noop")
             return True
-        r[0] = entry["fail"]
+        r[0] = _exact_int(entry["fail"], "fail", MASK32)
         if entry.get("drop_size") is not None:
-            drop_size[0] = entry["drop_size"]
+            drop_size[0] = _exact_int(entry["drop_size"], "drop_size")
         return False
 
     return try_read_more
@@ -556,15 +669,24 @@ def make_uncompress(script):
     Each entry is {"remaining": int, "produced": hex}; entries are
     consumed in call order. An exhausted script returns (0, b"").
     """
+    _exact_list(script, "script")
+    for entry in script:
+        _exact_dict(entry, "script entry")
     script = list(script)
     pos = [0]
 
     def uncompress(inp, inp_len):
+        if inp is not None:
+            _exact_bytes(inp, "input")
+        _exact_count(inp_len, "input_len")
         if pos[0] >= len(script):
             return 0, b""
         entry = script[pos[0]]
         pos[0] += 1
-        return entry["remaining"], bytes.fromhex(entry["produced"])
+        if type(entry["remaining"]) is not int:
+            raise ValueError("remaining must be an exact integer")
+        return entry["remaining"], _exact_hex(
+            entry["produced"], "produced")
 
     return uncompress
 
@@ -573,13 +695,20 @@ def make_uncompress(script):
 # ---------------------------------------------------------------------------
 
 def _jsonable(v):
-    if isinstance(v, bytes):
+    if type(v) is bytes:
         return v.hex()
-    if isinstance(v, tuple):
+    if type(v) is bytearray:
+        return bytes(v).hex()
+    if type(v) is tuple:
         return [_jsonable(x) for x in v]
-    if isinstance(v, dict):
-        return {k: _jsonable(x) for k, x in v.items()}
-    return v
+    if type(v) is list:
+        return [_jsonable(x) for x in v]
+    if type(v) is dict:
+        return {_exact_text(k, "key"): _jsonable(x)
+                for k, x in v.items()}
+    if type(v) in (str, int, bool) or v is None:
+        return v
+    raise ValueError("value must keep an exact jsonable shape")
 
 
 def _build_header(type_byte, length, payload, log_num=None, crc_ok=True,
@@ -588,7 +717,15 @@ def _build_header(type_byte, length, payload, log_num=None, crc_ok=True,
     real CRC32C when crc_ok; `corrupt` flips one stored-CRC bit, one
     payload byte, the type byte, or the recyclable log_num byte after
     the CRC is computed."""
+    type_byte = _exact_int(type_byte, "type_byte", 0xFF)
+    length = _exact_int(length, "length", 0xFFFF)
+    payload = _exact_bytes(payload, "payload")
+    _exact_bool(crc_ok, "crc_ok")
+    if corrupt is not None:
+        _exact_text(corrupt, "corrupt")
     recyclable = 5 <= type_byte <= 8
+    if recyclable:
+        log_num = _exact_int(log_num, "log_num", MASK32)
     body = bytes([type_byte]) + (struct.pack("<I", log_num)
                                  if recyclable else b"") + payload
     crc = crc32c_value(body)
@@ -614,8 +751,9 @@ def _build_header(type_byte, length, payload, log_num=None, crc_ok=True,
 def _run_scenario(p):
     """Run the model for a scenario param dict; returns the expected
     output dict (the same shape replay_case recomputes)."""
+    _exact_dict(p, "scenario")
     reader = FragmentBufferedReader(
-        buffer=bytes.fromhex(p["buffer"]),
+        buffer=_exact_hex(p["buffer"], "buffer"),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
         log_number=p.get("log_number", 0),
         recycled=p.get("recycled", False),
@@ -648,6 +786,7 @@ def _run_scenario(p):
 
 
 def generate_cases(seed=115):
+    _exact_count(seed, "seed")
     """2,400 deterministic cases: 600 header_parse, 600 crc,
     600 decompress, 600 bindings."""
     rng = random.Random(seed)
@@ -1141,6 +1280,9 @@ def _bindings_rows():
 def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
+    _exact_dict(case, "case")
+    for field in ("group", "param", "expected"):
+        _exact_text(case[field], field)
     group = case["group"]
     param = json.loads(case["param"])
     expected = json.loads(case["expected"])
