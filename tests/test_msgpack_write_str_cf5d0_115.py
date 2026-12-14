@@ -175,5 +175,31 @@ class TestNativeWidthExactness(unittest.TestCase):
         buf, out = run(bytearray(b"ab"))
         self.assertEqual(buf.bytes(), b"\xa2ab")
 
+class TestExactShapes(unittest.TestCase):
+    def test_inexact_buffer_and_payload_refused(self):
+        class LyingBuffer(Buffer):
+            @property
+            def length(self):
+                return 0
+
+            @length.setter
+            def length(self, value):
+                pass
+
+        class LyingBytes(bytes):
+            def __bytes__(self):
+                return b"ZZ"
+
+        lying = LyingBuffer(capacity=8, contents=b"xy")
+        with self.assertRaises(ValueError):
+            write_str(lying, b"a", pinned_growth(lying))
+        buf = Buffer(capacity=8)
+        with self.assertRaises(ValueError):
+            write_str(buf, LyingBytes(b"ab"), pinned_growth(buf))
+        self.assertEqual(buf.bytes(), b"")
+        with self.assertRaises(ValueError):
+            write_str(buf, b"a", None)
+
+
 if __name__ == "__main__":
     unittest.main()
