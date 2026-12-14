@@ -98,5 +98,19 @@ class GetChecksumTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 0
+
+        with self.assertRaises(ValueError):
+            m.copy_string(LyingBytes(b"junkjunk"))
+        with self.assertRaises(ValueError):
+            m.copy_string_reference("abc")
+        self.assertEqual(m.copy_string(bytearray(b"abc")), b"abc")
+
+
 if __name__ == '__main__':
     unittest.main()
