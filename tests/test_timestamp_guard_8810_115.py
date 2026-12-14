@@ -196,6 +196,69 @@ def main():
     check("status bytes masked",
           Status(0x104, 0x100, None) == Status(4, 0, None))
 
+    # Exact-shape reads: records, views, the name result and the
+    # events list are read exactly, and an int-subclass pointer
+    # cannot spell the null test through its own __and__.
+    class Alias(int):
+        def __and__(self, other):
+            return 0
+
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return None
+
+    class Name(str):
+        pass
+
+    def refuses(fn):
+        try:
+            fn()
+        except ValueError:
+            return True
+        return False
+
+    check("int-subclass obj pointer refused", refuses(
+        lambda: timestamp_guard(None, Alias(0x1000),
+                                obj_with(None, []),
+                                name_fn("x", []), [])))
+    check("dict-subclass factory refused", refuses(
+        lambda: timestamp_guard(
+            LyingDict(slot_0x3e8="default", field_0x740="o"),
+            None, obj_with(None, []), name_fn("x", []), [])))
+    check("factory with extra key refused", refuses(
+        lambda: timestamp_guard(
+            {"slot_0x3e8": "default", "field_0x740": "o",
+             "extra": 1},
+            None, obj_with(None, []), name_fn("x", []), [])))
+    check("str-subclass default slot refused", refuses(
+        lambda: timestamp_guard(
+            {"slot_0x3e8": Name("default"), "field_0x740": "o"},
+            None, obj_with(None, []), name_fn("x", []), [])))
+    check("non-callable slot refused", refuses(
+        lambda: timestamp_guard(
+            {"slot_0x3e8": b"default", "field_0x740": "o"},
+            None, obj_with(None, []), name_fn("x", []), [])))
+    check("describe result extra key refused", refuses(
+        lambda: timestamp_guard(
+            None, "obj",
+            lambda o: {"field_0x28": None, "extra": 1},
+            name_fn("x", []), [])))
+    check("bytes name refused", refuses(
+        lambda: timestamp_guard(None, "obj", obj_with("m", []),
+                                name_fn(b"cf", []), [])))
+    check("str-subclass name refused", refuses(
+        lambda: timestamp_guard(None, "obj", obj_with("m", []),
+                                name_fn(Name("cf"), []), [])))
+    check("tuple events refused before any call", refuses(
+        lambda: timestamp_guard(None, "obj", obj_with(None, []),
+                                name_fn("x", []), ())))
+    check("truthy non-string second view refused",
+          refuses(lambda: build_status("first", 1)))
+    check("bytes first view refused",
+          refuses(lambda: build_status(b"first", "")))
+    check("non-string status msg refused",
+          refuses(lambda: Status(4, 0, b"msg")))
+
     print("%d checks pass" % len(CHECKS))
 
 
