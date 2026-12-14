@@ -165,3 +165,57 @@ def test_native_width_exactness_2300():
                 pass
             else:
                 raise AssertionError(f"accepted {args!r}")
+
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingList(list):
+        def __len__(self):
+            return 0
+        def append(self, value):
+            pass
+    class LyingGroup(OptionGroup):
+        @property
+        def name(self):
+            return "x"
+        @name.setter
+        def name(self, value):
+            self._name = value
+    class LyingVector(GroupVector):
+        @property
+        def groups(self):
+            return []
+        @groups.setter
+        def groups(self, value):
+            self._groups = value
+    vec = build_chrootfs()
+    vec.groups = LyingList(vec.groups)
+    for fn in (lambda: vec.size,
+               lambda: vec.byte_size,
+               lambda: vec.register("x" * 20, 0, 0x1234, 3),
+               lambda: LyingGroup("x" * 20, 0, 0, 0).heap_backed,
+               lambda: LyingVector().size):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+
+
+def test_exact_map_entry_refuses_subclass_substitution():
+    import chrootfs_group_115 as _m
+    class LyingEntry(_m.MapEntry):
+        @property
+        def pack(self):
+            return 0x100000009
+        @pack.setter
+        def pack(self, value):
+            pass
+    for fn in (lambda: LyingEntry("k", 9, 0, 0, False).option_type,
+               lambda: LyingEntry("k", 9, 0, 0, False).verification):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
