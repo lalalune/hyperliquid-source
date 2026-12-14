@@ -22,6 +22,7 @@ import byte_progress  # noqa: E402
 
 
 def load_census():
+    sys.dont_write_bytecode = True  # keep the packet free of __pycache__
     spec = importlib.util.spec_from_file_location('w20_sjb_census', PACKET / 'census.py')
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
