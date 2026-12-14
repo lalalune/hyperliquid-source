@@ -238,6 +238,36 @@ def main():
     check_changing_inputs()
     count += 1
 
+    # Exact record shapes: src must be a Mapping and dst a
+    # MutableMapping with exact-int offset keys, and a taken-arm
+    # oracle must be callable -- all refused before any store,
+    # while a zero-arm oracle stays unread.
+    class IntSub(int):
+        pass
+
+    for name, src, dst, gate, oracle in (
+            ("list src", [0] * 0xD9, fresh_dst(0), 0, lambda a, d: 0),
+            ("tuple dst", {0xD8: 1}, (0,), 0, lambda a, d: 0),
+            ("str src key", {0xD8: 1, "x": 2}, fresh_dst(0), 0,
+             lambda a, d: 0),
+            ("bool src key", {0xD8: 1, True: 2}, fresh_dst(0), 0,
+             lambda a, d: 0),
+            ("int-subclass dst key", {0xD8: 1},
+             dict(fresh_dst(0), **{}), 0, lambda a, d: 0),
+            ("non-callable oracle taken", {0xD8: 1, 0x40: 2},
+             fresh_dst(1), 1, None)):
+        if name == "int-subclass dst key":
+            dst[IntSub(0x999)] = 9
+        before = dict(dst) if isinstance(dst, dict) else None
+        expect_raises(name, record_fill, src, dst, 0, oracle)
+        if before is not None:
+            check(name + " leaves dst untouched", dst, before)
+        count += 1
+    dst = fresh_dst(0)
+    record_fill({0xD8: 1}, dst, 0, None)
+    check("zero arm leaves oracle unread", dst[0x58], 1)
+    count += 1
+
     # Packet checks: semantic records only, bound to the digest,
     # with the single census site.
     records = json.loads((PACKET / "records.json").read_text())
