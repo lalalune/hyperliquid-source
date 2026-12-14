@@ -61,7 +61,7 @@ def _exact(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a bytes-like buffer" % name)
     # Convert first: len() on a multi-byte-format memoryview
     # counts elements, not the payload bytes.
@@ -109,6 +109,9 @@ class Buffer:
         self.grow_requests = []
 
     def bytes(self):
+        if type(self) is not Buffer or type(self.data) is not bytearray:
+            raise ValueError("buffer must be an exact Buffer")
+        _exact(self.length, "length")
         return bytes(self.data[:self.length])
 
 
@@ -119,6 +122,9 @@ def pinned_growth(buf):
     callable taking (length, additional)."""
 
     def grow(length, additional):
+        if type(buf) is not Buffer or type(buf.data) is not bytearray \
+                or type(buf.grow_requests) is not list:
+            raise ValueError("buffer must be an exact Buffer")
         _exact(buf.capacity, "capacity")
         _exact(buf.length, "length")
         _exact(length, "length")
@@ -142,6 +148,11 @@ def write_str(buf, payload, grow):
     The payload length drives the header through its low 32
     bits and the payload step at full width, as pinned.
     """
+    if type(buf) is not Buffer or type(buf.data) is not bytearray \
+            or type(buf.grow_requests) is not list:
+        raise ValueError("buffer must be an exact Buffer")
+    if not callable(grow):
+        raise ValueError("grow must be callable")
     payload = _bytes_like(payload, "payload")
     # Capacity/length are descriptor qwords: re-read them exact
     # before any store, in case they were mutated after Buffer().
