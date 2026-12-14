@@ -172,5 +172,30 @@ class LoopTailCalleeTests(unittest.TestCase):
         self.assertNotEqual(bad, self.records)
 
 
+
+class LoopTailExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.check('false', 'boom')
+        with self.assertRaises(ValueError):
+            packet.sha(bytearray(b'a'))
+        with self.assertRaises(ValueError):
+            packet.read(True, bytearray(b''), True)
+        with self.assertRaises(ValueError):
+            packet.generate({True: 1})
+        with self.assertRaises(ValueError):
+            packet.rela_refs(b'', LyingList(['loop_getter']))
+        with self.assertRaises(ValueError):
+            packet.main([type('S', (str,), {})('--generate')])
+        self.assertIsNone(packet.check(True, 'ok'))
+
+
 if __name__ == '__main__':
     unittest.main()
