@@ -87,7 +87,7 @@ def _exact(value, name):
     return value
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
 
@@ -96,6 +96,8 @@ class DelegatedHash(Exception):
     """Raised for lengths the window hands off by tail jump."""
 
     def __init__(self, length, target):
+        length = _exact(length, "length")
+        target = _exact(target, "target")
         super().__init__(
             "length %d delegates to 0x%x" % (length, target))
         self.length = length
