@@ -289,9 +289,33 @@ def bool_str(value):
     return "true" if _byte(value, "bool") != 0 else "false"
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _exact_text(value, name):
+    if value is not None and type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % name)
+    return value
+
+
 def registry_name(table, value):
     """A registry byte, or the unknown_<n> fallback the cold blocks build."""
     value = _byte(value, "registry value")
+    if type(table) is not dict:
+        raise ValueError("registry table must be an exact dict")
+    for key, name in table.items():
+        _exact_int(key, "registry key")
+        if type(name) is not str:
+            raise ValueError("registry name must be an exact string")
     name = table.get(value)
     if name is not None:
         return name
@@ -301,7 +325,8 @@ def registry_name(table, value):
 def should_log(logger_level, message_level):
     """The 0x5fceda0 gate: emit only when the logger level is <= the
     message level.  A HEADER (5) message therefore always emits."""
-    return logger_level <= message_level
+    return (_exact_int(logger_level, "logger level")
+            <= _exact_int(message_level, "message level"))
 
 
 def _py_fmt(fmt):
@@ -318,10 +343,15 @@ def dump_lines(opts):
     blob_cache is None (the dump jumps to the final line).  Returns
     the lines in emission order.
     """
+    if type(opts) is not dict:
+        raise ValueError("options must be an exact dict")
+    for key in opts:
+        if type(key) is not str:
+            raise ValueError("option key must be an exact string")
     out = []
     for line, fmt, _off, kind, key in FIELDS:
         if line == 10:
-            levels = opts.get(key, [])
+            levels = _exact_list(opts.get(key, []), key)
             if levels:
                 for i, value in enumerate(levels):
                     out.append(_py_fmt(fmt) % (i, compression_type_name(value)))
@@ -330,11 +360,16 @@ def dump_lines(opts):
                            compression_type_name(opts.get("compression", 0)))
             continue
         if line == 44:
-            for i, value in enumerate(opts.get(key, [])):
-                out.append(_py_fmt(fmt) % (i, value))
+            for i, value in enumerate(_exact_list(opts.get(key, []), key)):
+                out.append(_py_fmt(fmt) % (i, _exact_int(value, key)))
             continue
         if line == 62:
-            out.append(_py_fmt(fmt) % ", ".join(opts.get(key, [])))
+            names = _exact_list(opts.get(key, []), key)
+            for name in names:
+                _exact_text(name, key)
+                if name is None:
+                    raise ValueError("%s must be an exact string" % key)
+            out.append(_py_fmt(fmt) % ", ".join(names))
             continue
         if line in (87, 88, 89) and opts.get("blob_cache") is None:
             continue
@@ -350,6 +385,8 @@ def dump_lines(opts):
             # the line-10 branch above already emitted.
             continue
         value = opts.get(key)
+        if kind in ("name", "slot"):
+            _exact_text(value, key)
         if kind == "name":
             if value is None:
                 value = NAME_NULL_DEFAULTS.get(key)
@@ -375,12 +412,17 @@ def dump_lines(opts):
             out.append(_py_fmt(fmt) % registry_name(table, byte))
         elif kind == "slot":
             if key == "blob_cache_options":
-                out.append(_py_fmt(fmt) % (opts.get(key) or ""))
+                out.append(_py_fmt(fmt) % (_exact_text(opts.get(key), key)
+                                           or ""))
             elif key == "blob_cache":
                 out.append(_py_fmt(fmt) % value)
             else:
                 out.append(fmt % (value or ""))
         else:  # scalar
+            if value is not None and type(value) not in (int, float):
+                raise ValueError("%s must be an exact number" % key)
+            if type(value) is float and not fmt.endswith("%f"):
+                raise ValueError("%s must be an exact integer" % key)
             if key == "blob_cache_prepopulated":
                 out.append(_py_fmt(fmt) % ("flush only" if (value or 0) == 1
                                   else "disabled"))
