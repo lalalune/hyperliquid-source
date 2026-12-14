@@ -210,5 +210,34 @@ class EvidenceRun(Base):
             self.assertTrue(all(line.endswith("True") for line in controls))
 
 
+
+class JsonPrettyExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        tab = {'esc': t.CANON_ESCAPE, 'hex': b'0123456789abcdef', 'lut': b''.join(b'%02d' % i for i in range(100)), 'key': b'exchange'}
+        with self.assertRaises(ValueError):
+            t.ref_escape(bytearray(b'a'), tab['esc'], tab['hex'])
+        with self.assertRaises(ValueError):
+            t.ref_end(True, True)
+        with self.assertRaises(ValueError):
+            t.ref_digits(True, tab['lut'], t.NORMAL)
+        with self.assertRaises(ValueError):
+            list(t.gen_cases('escape', True))
+        with self.assertRaises(ValueError):
+            t.expected('escape', tab, (b'', bytearray(b'a'), 1))
+        with self.assertRaises(ValueError):
+            t.Variant(unknown_knob=1).get('unknown_knob', 0)
+        with self.assertRaises(ValueError):
+            t.ref_close(b' ', 1, True)
+        self.assertEqual(t.ref_escape(b'a\n', tab['esc'], tab['hex']), b'a\\n')
+        self.assertEqual(t.expected('end', tab, (b'', 0, 2, 0)), ('ret', b'}'))
+
+
 if __name__ == "__main__":
     unittest.main()
