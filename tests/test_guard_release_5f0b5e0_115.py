@@ -194,6 +194,33 @@ def test_mem_unread_on_throw_and_null_device_arms():
     assert slot[OWNS_OFFSET] == 1
 
 
+def test_bytearray_subclasses_refused_before_any_write():
+    class Lying(bytearray):
+        def __len__(self):
+            return SLOT_SIZE
+
+    mem = _mem(fill=0x77)
+    mem_before = bytes(mem)
+    try:
+        guard_release(Lying(4), mem)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("slot subclass accepted")
+    assert bytes(mem) == mem_before
+    # mem subclass refused on the device arm, slot untouched;
+    # mem still unread on throw/null-device arms.
+    slot = _slot(device=0x40, owns=1)
+    try:
+        guard_release(slot, Lying(MEM_SIZE))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mem subclass accepted")
+    assert slot[OWNS_OFFSET] == 1
+    assert guard_release(_slot(device=0, owns=1), Lying(4)) is None
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
