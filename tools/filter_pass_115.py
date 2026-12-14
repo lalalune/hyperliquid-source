@@ -164,8 +164,16 @@ def filter_pass(obj, predicate):
         # The slot's first qword is the limit, compared unsigned.
         # The element base is a qword pointer when given as an int.
         limit = _wrap64(limit)
-        if isinstance(base, int) and not isinstance(base, bool):
+        if type(base) is int:
             base = base & MASK64
+        elif isinstance(base, (bool, float)) or isinstance(base, int):
+            # A bool/float/int-subclass base is not the element-base
+            # qword: it hash-equals the pointer it aliases (True == 1,
+            # 1.0 == 1) in the elements lookup below, so it would
+            # consult that pointer's element. Refuse it like the
+            # other non-qword fields instead. Non-numeric labels
+            # (the string bases the tests use) are unchanged.
+            raise ValueError("element base is not a qword: %r" % (base,))
         r12 = 0
         while r12 < limit:
             element = obj.elements.get((base, r12))
