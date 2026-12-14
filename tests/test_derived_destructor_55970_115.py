@@ -233,3 +233,37 @@ def test_exact_shapes_and_validate_before_destroying():
                          ("buffer", 32), ("self", 0x48)]
     obj = complete_destroy(Obj((False, [], "junk")))
     assert obj.frees == [] and obj.vptr == BASE_VPTR
+
+
+def test_records_read_exactly():
+    class S(str):
+        pass
+    class L(list):
+        pass
+    good = (True, [(True, 7)], 32)
+    extra = Obj(good); extra.bogus = 1
+    missing = Obj(good); del missing.ptr28
+    bad_flag = Obj(good); bad_flag.self_freed = "yes"
+    bad_vptr = Obj(good); bad_vptr.vptr = "derived"
+    bad_frees = Obj(good); bad_frees.frees = L()
+    r_extra = Ref("r", strong=1); r_extra.bogus = 1
+    r_missing = Ref("r", strong=1); del r_missing.weak
+    r_flag = Ref("r", strong=1); r_flag.destroyed = 1
+    r_key = Ref("r", strong=1); r_key.__dict__[S("name")] = r_key.__dict__.pop("name")
+    for bad in (extra, missing, bad_flag, bad_vptr, bad_frees,
+                Obj(good, ptr38=r_extra), Obj(good, ptr38=r_missing),
+                Obj(good, ptr28=r_flag), Obj(good, ptr38=r_key)):
+        try:
+            complete_destroy(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact record accepted")
+        assert bad.vptr in (None, "derived")
+    assert extra.frees == [] and not r_extra.destroyed
+    try:
+        Ref("r", strong=1).release(L())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("list-subclass frees accepted")
