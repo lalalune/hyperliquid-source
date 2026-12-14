@@ -42,8 +42,9 @@ def _exact_qword(value, name):
     Integer spellings wrap mod 2**64 and a bool must not alias
     1; opaque non-integer value tokens pass through unchanged.
     """
-    if isinstance(value, bool):
-        raise ValueError("%s must not be a bool" % name)
+    if isinstance(value, bool) or (isinstance(value, int)
+                                   and type(value) is not int):
+        raise ValueError("%s must not be a bool or int subclass" % name)
     if isinstance(value, int):
         return value & _MASK64
     return value
@@ -53,8 +54,10 @@ def _is_null_pointer(value, name):
     """True for a null pointer spelling: None or a qword zero."""
     if value is None:
         return True
-    if isinstance(value, bool):
-        raise ValueError("%s pointer must not be a bool" % name)
+    if isinstance(value, bool) or (isinstance(value, int)
+                                   and type(value) is not int):
+        raise ValueError("%s pointer must not be a bool or int subclass"
+                         % name)
     if isinstance(value, int):
         return value & _MASK64 == 0
     return False
@@ -110,6 +113,8 @@ def slot_replace(owner, key, a, b, slot, hooks):
         # The binary builds the report block and calls the
         # report callee, then returns the owner unchanged:
         # no allocation, no slot write, no release, no notify.
+        if not callable(getattr(hooks, "report", None)):
+            raise ValueError("report hook must be callable")
         hooks.report(REPORT_BLOCK, REPORT_REGS)
         return owner
     if _is_null_pointer(key, "key"):
@@ -121,7 +126,9 @@ def slot_replace(owner, key, a, b, slot, hooks):
     # allocating, so a malformed operand leaves no node behind:
     # the flag is one byte and a/b are stored as qwords at
     # +0x10/+0x18 (wide spellings wrap, bools do not alias 1).
-    if not isinstance(slot, list) or len(slot) != 1:
+    if type(key) is not Key:
+        raise ValueError("key must be an exact Key")
+    if type(slot) is not list or len(slot) != 1:
         raise ValueError("slot must be a one-element list holding "
                          "the current node or None")
     # The old node slot is read before allocating too, so a
@@ -131,7 +138,16 @@ def slot_replace(owner, key, a, b, slot, hooks):
         raise ValueError("flag byte must be an exact integer")
     a = _exact_qword(a, "value a")
     b = _exact_qword(b, "value b")
+    insert_name = "insert_a" if (key.flag_byte & 0xFF) == 0 else "insert_b"
+    for hook_name in ("alloc", insert_name, "notify"):
+        if not callable(getattr(hooks, hook_name, None)):
+            raise ValueError("%s hook must be callable" % hook_name)
+    if not _is_null_pointer(slot[0], "old node") and not callable(
+            getattr(hooks, "release", None)):
+        raise ValueError("release hook must be callable")
     node = hooks.alloc(NODE_SIZE)
+    if type(node) is not Node or type(node.fields) is not dict:
+        raise ValueError("alloc result must be an exact Node")
     flag_zero = (key.flag_byte & 0xFF) == 0
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
