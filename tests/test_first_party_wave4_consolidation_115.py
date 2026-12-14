@@ -57,6 +57,29 @@ class FirstPartyWave4Consolidation115Tests(unittest.TestCase):
             for a, b in other:
                 self.assertTrue(r['end'] <= a or r['start'] >= b, hex(r['start']))
 
+    def test_io_error_imports_match_the_constants_body(self):
+        packet = PACKET.parent / 'RE-002-node115-rmp-cleanup-link'
+        proof = json.loads((packet / 'linked-comparison.json').read_bytes())
+        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        row, = [r for r in db['windows'] if r['id'] == 'node115-fp-w4-1778770']
+        link = proof['io_by_value'][str(row['start'])]
+        self.assertNotIn('dependency', row)
+        self.assertEqual(row['component'], 'constants')
+        self.assertIsNone(row['relocations'])
+        self.assertEqual(link['source_sha256'], row['prior_candidate']['source']['body_sha256'])
+        self.assertEqual(link['sha256'], row['source']['body_sha256'])
+        self.assertEqual((link['length'], len(link['imports'])), (206, 5))
+        original = row['prior_candidate']['source']
+        off = original['offset']
+        body = bytearray((ROOT / original['path']).read_bytes()[off:off+206])
+        for key, dest in link['imports'].items():
+            j = int(key)
+            self.assertEqual(body[j:j+4], bytes(4))
+            body[j:j+4] = (dest-row['start']-j-4).to_bytes(4, 'little', signed=True)
+        self.assertEqual(hashlib.sha256(body).hexdigest(), row['target_body_sha256'])
+        body[104] ^= 1
+        self.assertNotEqual(hashlib.sha256(body).hexdigest(), row['target_body_sha256'])
+
     def test_negative_control_byte_mutation(self):
         bodies = (PACKET / 'bodies.bin').read_bytes()
         rec = self.census['records'][0]

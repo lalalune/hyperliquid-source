@@ -1,0 +1,44 @@
+RE-002 node #115 signal registration
+First offline replay
+f256f4c1ff819f53e83c789c32678fcc81135b1897f4a6668129ec80314701ba linked-code.bin
+4ccf4810c6aa814c6bfae33d603d8546291efd6bfbf453be8394a641a8583318 linked-text.bin
+fe389c6af4c337e1d7fa801e934c608668ce54044dd7e0018f3d8282d713e78f linked-comparison.json
+Second offline replay
+f256f4c1ff819f53e83c789c32678fcc81135b1897f4a6668129ec80314701ba linked-code.bin
+4ccf4810c6aa814c6bfae33d603d8546291efd6bfbf453be8394a641a8583318 linked-text.bin
+fe389c6af4c337e1d7fa801e934c608668ce54044dd7e0018f3d8282d713e78f linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Aligned span 0x5caca20..0x5cdf1b0 206736 bytes eab81c96f76b1ab2471838323b60f5453f5008a7be38e25b0d6cdb5877b902c2
+0x5c67560 0x5c67a9f upgrade 1282 to 1343 bytes 20 fields
+0x5c67aa0 0x5c67cd3 upgrade 453 to 563 bytes 37 fields
+0x5c67ce0 0x5c67cf2 new 14 to 18 bytes 1 fields
+0x5c67df0 0x5c67ef7 upgrade 249 to 263 bytes 5 fields
+0x5c67f00 0x5c67f50 new 77 to 80 bytes 1 fields
+0x5c67f50 0x5c67fd6 new 129 to 134 bytes 3 fields
+0x5c68390 0x5c68428 upgrade 142 to 152 bytes 3 fields
+0x5c68430 0x5c68510 upgrade 203 to 224 bytes 6 fields
+0x5cdbf20 0x5cdcd94 new 3376 to 3700 bytes 110 fields
+0x5cdce30 0x5cdd008 upgrade 401 to 472 bytes 24 fields
+0x5cdd1f0 0x5cdd276 new 127 to 134 bytes 3 fields
+0x5cdd480 0x5cde1d2 upgrade 3236 to 3410 bytes 58 fields
+0x5cde8b0 0x5cdea0a upgrade 328 to 346 bytes 6 fields
+0x5cdec10 0x5cdf0c6 upgrade 1113 to 1206 bytes 31 fields
+0x5cdf0d0 0x5cdf1b0 upgrade 203 to 224 bytes 6 fields
+0x5cdf410 0x5cdf457 new 59 to 71 bytes 4 fields
+0x5ce5050 0x5ce51a4 upgrade 328 to 340 bytes 3 fields
+0x5ce51b0 0x5ce5306 upgrade 330 to 342 bytes 3 fields
+0x5ce90d0 0x5ce90ee new 27 to 30 bytes 1 fields
+0x5cef770 0x5cef7bc upgrade 72 to 76 bytes 1 fields
+0x5cef8e0 0x5cef951 new 95 to 113 bytes 6 fields
+0x5cef960 0x5cef9d6 upgrade 112 to 118 bytes 2 fields
+0x5ceff70 0x5ceffe6 upgrade 112 to 118 bytes 2 fields
+0x5cefff0 0x5cf003c upgrade 68 to 76 bytes 2 fields
+0x5cf0040 0x5cf0198 upgrade 323 to 344 bytes 7 fields
+0x5cf0290 0x5cf03c2 upgrade 285 to 306 bytes 7 fields
+0x5cf03d0 0x5cf06fa upgrade 752 to 810 bytes 18 fields
+0x5cf0700 0x5cf08da upgrade 453 to 474 bytes 6 fields
+0x5cf08e0 0x5cf0ef0 new 1511 to 1552 bytes 12 fields
+0x5cf0ef0 0x5cf16f3 new 2004 to 2051 bytes 14 fields
+Raw unlinked 17864 linked 19090 different 0
+Field checks 402 alternate failures 265 different bytes 1198 one-bit failures 19090

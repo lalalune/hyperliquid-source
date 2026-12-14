@@ -1,0 +1,14 @@
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -8 +8,4 @@
+ lto = "thin"
++
++[profile.release.package.hl_node115_rmp_anyinner_lib]
++codegen-units = 1
+--- a/lib_rmp/src/lib.rs
++++ b/lib_rmp/src/lib.rs
+@@ -314,2 +314,4 @@
+ pub fn exercise_all(buf: &[u8]) {
++    std::hint::black_box(std::ptr::drop_in_place::<rmp_serde::decode::Error> as unsafe fn(*mut rmp_serde::decode::Error));
++    std::hint::black_box(std::ptr::drop_in_place::<std::io::Error> as unsafe fn(*mut std::io::Error));
+     let _ = core::hint::black_box(rmp_serde::from_slice::<SCopy1>(buf));
