@@ -43,7 +43,7 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 445)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 446)
         bound = {}
         for name in (
             'json-content-link',
@@ -151,8 +151,13 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
                 self.assertNotIn(match['id'], bound)
                 self.assertEqual(match['source_body_sha256'], match['target_body_sha256'])
                 bound[match['id']] = match['source_body_sha256']
+        waker = PACKET.parent / 'RE-002-node115-tokio-mio-waker-link' / 'linked-comparison.json'
+        wake, = [r for r in json.loads(waker.read_bytes())['records'] if r['id'].startswith('node115-thinlto-')]
+        self.assertEqual((wake['id'], wake['length']), ('node115-thinlto-475aea0', 221))
+        self.assertNotIn(wake['id'], bound)
+        bound[wake['id']] = wake['sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 434)
+        self.assertEqual(len(placed), 435)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
