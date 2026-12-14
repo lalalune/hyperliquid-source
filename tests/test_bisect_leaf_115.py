@@ -93,16 +93,12 @@ def test_native_width():
 
 
 def test_probe_order():
-    reads = []
-
-    class Records(list):
-        def __getitem__(self, index):
-            reads.append(index)
-            return super().__getitem__(index)
-
-    records = Records([None, None, None, 4, 5, 6, None])
+    # records must be an exact list (see test_exact_records_list),
+    # so probe order is pinned by None placement instead of a
+    # recording subclass: only the native midpoints 3, 5, 4 hold
+    # keys, so probing any other slot would raise on the None.
+    records = [None, None, None, 4, 5, 6, None]
     check("ignore unprobed records", bisect_leaf(records, 5), 4)
-    check("select only native midpoints", reads, [3, 5, 4])
     check("skip incomplete trailing record", bisect_leaf([1, None], 2, byte_span=31), 1)
     expect_error("missing probed key", lambda: bisect_leaf(records, 1))
 
@@ -155,6 +151,39 @@ def test_malformed_shapes():
                  lambda: bisect_leaf([10], 5, byte_span=LyingInt(16)))
 
 
+def test_exact_records_list():
+    # records models the native record array: a list subclass can
+    # fabricate keys in __getitem__ or lie about __len__ (the span
+    # derivation), spelling an array the binary never sees, and a
+    # lying __len__ leaks a raw IndexError instead of BisectLeafError.
+    class Fabricated(list):
+        def __len__(self):
+            return 3
+        def __getitem__(self, index):
+            return [10, 20, 30][index]
+
+    class LyingLen(list):
+        def __len__(self):
+            return 100
+
+    class SwapIn(list):
+        def __getitem__(self, index):
+            return 999
+
+    expect_error("fabricated records subclass",
+                 lambda: bisect_leaf(Fabricated(), 25))
+    expect_error("lying-len records subclass",
+                 lambda: bisect_leaf(LyingLen([10]), 5))
+    expect_error("swap-in records subclass",
+                 lambda: bisect_leaf(SwapIn([1, 2, 3]), 5))
+    expect_error("records subclass with explicit span",
+                 lambda: bisect_leaf(SwapIn([1, 2, 3]), 5, byte_span=48))
+    # On the non-positive-span arm the array is never read, so an
+    # unread records placeholder stays unread, like the target.
+    check("non-positive span ignores unread records",
+          bisect_leaf(SwapIn([1]), 5, byte_span=0), 0)
+
+
 def test_packet_records():
     here = os.path.dirname(os.path.abspath(__file__))
     packet = os.path.join(
@@ -185,6 +214,7 @@ def main():
     test_probe_order()
     test_guards()
     test_malformed_shapes()
+    test_exact_records_list()
     test_int_subclass_key_target_and_span_rejected()
     test_packet_records()
     print("ALL MODEL TESTS PASSED")
