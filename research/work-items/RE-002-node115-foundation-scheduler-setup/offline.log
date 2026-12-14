@@ -1,0 +1,96 @@
+# RE-002, Foundation issue #3906. Offline excerpts, Linux x86-64.
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7
+# Frozen input registry at a681f810381e66803792dae87db2996604621215
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin
+5d679afd2c58b3e7eef1c0ee9c34395eacb3a0fcd5e24c6ba46827c6213ab859  work/3906-blocking-schedulers/old.json
+3ba754cd9df4108d41abbe80b7326e60f1b9b4445e03a8d6f9dcbb14a4391a31  research/work-items/RE-001-node115-foundation-blocking/Cargo.toml
+0d93dc24e13c3e08c68a49538b361d5c0f0cdb4c9bc9ff3e851b78108c03712e  research/work-items/RE-001-node115-foundation-blocking/Cargo.lock
+274a4351186453c98a46bb15e985c93243acad4aa8d90e50de9e4fd5529475d2  research/work-items/RE-001-node115-foundation-blocking/lib.rs
+9785ec41e04d894ef2a66e1fb08866d6b1b62fd414ca012c7f8ec639733530e8  research/work-items/RE-001-node115-foundation-blocking/verify.py
+246a0f3c28811888f008313a153e4f21d332e1b147632f68165cbbd208f319a0  research/work-items/RE-001-node115-foundation-blocking-handoff/driver.rs
+e662ee5558f722a39d253667a9d448494c99499a127b18f6c62c3b13ab853152  src/node115-base/src/blocking.rs
+dcea9350ff0609be04d3347906ab0bed99b7781e0e5cb05941b9dca6ae313b76  research/work-items/RE-001-node115-foundation-occurrences/Cargo.toml
+46e8c35a44a5a6f4f21e05040bbe175c9dd08c04e574430160c24217d1a26db0  research/work-items/RE-001-node115-foundation-occurrences/Cargo.lock
+5f58a822910176626d4eaebf7eaf17aae61584d2a3d79fda27cef867a8dcb804  research/work-items/RE-001-node115-blocking-references/rebuild.py
+19214a76c9422896847f145fb9fc9dcd8849abbc29907e395b94ca60dd14c68b  research/work-items/RE-001-node115-blocking-references/comparison.json
+7b05d3549ad2c7a61fe7764f8e270d483bcf49731f5c55d5813c81362a80cb7d  research/work-items/RE-001-node115-nested-blocking-captures/comparison.json
+8ee649fc630a46f5d0b0492f9cf274466c5c044f968797148b666e74f9fab3e4  research/work-items/RE-002-node115-tokio-blocking-link/linked-comparison.json
+# Earlier attempts. Final symbol sizes in decimal.
+case one
+case four
+      7 0000000000000510 t tokio::runtime::context::with_scheduler
+case more
+      7 0000000000000780 t tokio::runtime::context::with_scheduler
+case high
+      7 0000000000000780 t tokio::runtime::context::with_scheduler
+# Three units, default inliner
+     15 0000000000001287 tokio::runtime::context::with_scheduler
+# Control without a retained destructor reference (a), then move that reference to retain (b).
+run-a/address 15 Counter({'46892ebc16a0fd0652a134d3a3083df7ee8b94d574928b42c2787f2b7bb386e2': 15})
+run-a/value 0 Counter()
+run-b/address 15 Counter({'46892ebc16a0fd0652a134d3a3083df7ee8b94d574928b42c2787f2b7bb386e2': 15})
+run-b/value 15 Counter({'4702343fc5cc1ed04afb36fd51e91969c5b86f296c5ba17f0ad723623f8e867b': 15})
+$ bash research/work-items/RE-002-node115-foundation-scheduler-setup/build.sh work/3906-blocking-schedulers/run-c
+   Compiling tokio v1.53.1
+    Finished `release` profile [optimized] target(s) in 27.57s
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 08s
+run-c/address 15 Counter({'46892ebc16a0fd0652a134d3a3083df7ee8b94d574928b42c2787f2b7bb386e2': 15})
+run-c/value 15 Counter({'4702343fc5cc1ed04afb36fd51e91969c5b86f296c5ba17f0ad723623f8e867b': 15})
+$ python3 -B research/work-items/RE-002-node115-foundation-scheduler-setup/rebuild.py work/3906-blocking-schedulers/run-c work/3906-blocking-schedulers/old.json work/3906-blocking-schedulers/reportc
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+counts {'setups': 36, 'setup_bytes': 42084, 'fields': 1548, 'initial_raw': 36949, 'callers': 27, 'caller_bytes': 15322, 'surveyed': 50, 'caller_before': 15058, 'caller_after': 15144, 'pending': 54}
+placed 86ee405615ea14d7919166d1f286d1b579a32a9a8aced5c4091ac6e2260166ad
+4702343fc5cc1ed04afb36fd51e91969c5b86f296c5ba17f0ad723623f8e867b  work/3906-blocking-schedulers/reportc/alternate.bin
+3e8e91c79c50c2175769a1359694e2c3f73b1a6f475a0445d94591f7a38d6355  work/3906-blocking-schedulers/reportc/comparison.json
+46892ebc16a0fd0652a134d3a3083df7ee8b94d574928b42c2787f2b7bb386e2  work/3906-blocking-schedulers/reportc/original.bin
+86ee405615ea14d7919166d1f286d1b579a32a9a8aced5c4091ac6e2260166ad  work/3906-blocking-schedulers/reportc/placed.bin
+16e5da891f85ff0724b0dd9e5a00b681d3889d67e4858673efab556854ab88f9  work/3906-blocking-schedulers/reportc/previous.json
+65e5d962eb0114baa205407e3abd135ec5bf7b11b40cbb286f2ba12e1e19b6e0  work/3906-blocking-schedulers/reportc/rejected.bin
+$ bash research/work-items/RE-002-node115-foundation-scheduler-setup/build.sh work/3906-blocking-schedulers/run-d
+   Compiling tokio v1.53.1
+    Finished `release` profile [optimized] target(s) in 20.22s
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 23s
+run-d/address 15 Counter({'46892ebc16a0fd0652a134d3a3083df7ee8b94d574928b42c2787f2b7bb386e2': 15})
+run-d/value 15 Counter({'4702343fc5cc1ed04afb36fd51e91969c5b86f296c5ba17f0ad723623f8e867b': 15})
+$ python3 -B research/work-items/RE-002-node115-foundation-scheduler-setup/rebuild.py work/3906-blocking-schedulers/run-d work/3906-blocking-schedulers/old.json work/3906-blocking-schedulers/reportd
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+counts {'setups': 36, 'setup_bytes': 42084, 'fields': 1548, 'initial_raw': 36949, 'callers': 27, 'caller_bytes': 15322, 'surveyed': 50, 'caller_before': 15058, 'caller_after': 15144, 'pending': 54}
+placed 86ee405615ea14d7919166d1f286d1b579a32a9a8aced5c4091ac6e2260166ad
+4702343fc5cc1ed04afb36fd51e91969c5b86f296c5ba17f0ad723623f8e867b  work/3906-blocking-schedulers/reportd/alternate.bin
+3e8e91c79c50c2175769a1359694e2c3f73b1a6f475a0445d94591f7a38d6355  work/3906-blocking-schedulers/reportd/comparison.json
+46892ebc16a0fd0652a134d3a3083df7ee8b94d574928b42c2787f2b7bb386e2  work/3906-blocking-schedulers/reportd/original.bin
+86ee405615ea14d7919166d1f286d1b579a32a9a8aced5c4091ac6e2260166ad  work/3906-blocking-schedulers/reportd/placed.bin
+16e5da891f85ff0724b0dd9e5a00b681d3889d67e4858673efab556854ab88f9  work/3906-blocking-schedulers/reportd/previous.json
+65e5d962eb0114baa205407e3abd135ec5bf7b11b40cbb286f2ba12e1e19b6e0  work/3906-blocking-schedulers/reportd/rejected.bin
+# Layouts of the first compiled setup and corresponding task-table methods.
+0x5a5cb50 native 259 source 210 fields 11
+0x5a93140 native 1184 source 5 fields 1
+0x5a97c40 native 21 source 21 fields 1
+0x5a977e0 native 68 source 68 fields 4
+0x5a8ff60 native 355 source 5 fields 1
+0x5a91160 native 656 source 5 fields 1
+0x5a90a60 native 128 source 58 fields 4
+0x5a97e20 native 200 source 5 fields 1
+0x5a4b8f0 native 209 source 209 fields 5
+0x5a39b30 native 188 source 357 fields 12
+0x5a4de00 native 43 source 43 fields 2
+# Initial selection test applied the TLS relaxation check to unrelated extents.
+E   ValueError: Relaxation bytes differ from the named psABI rewrite
+# Initial placement appended after Wave 20. Insert before that group to preserve registry order.
+E   AssertionError: baseline windows not preserved in order
+$ python3 -B tests/test_foundation_scheduler_setup_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 3.804s
+
+OK

@@ -93,10 +93,16 @@ class NestedBlocking(unittest.TestCase):
         rows = json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
         windows = {r["id"]: r for r in rows if r["evidence"] == str(HERE / "comparison.json")}
         self.assertEqual(len(windows), 7)
+        archive_path = HERE.parent / "RE-002-node115-foundation-scheduler-setup/previous.json"
+        earlier = json.loads((ROOT / archive_path).read_bytes())
         n = total = resolved = raw_equal = 0
         for i, (r, bad) in enumerate(zip(self.doc["records"], self.doc["rejected"], strict=True)):
             a = r["start"]
             w = windows[r["id"]]
+            prior_ref = w["prior_candidate"]
+            self.assertEqual(prior_ref["path"], str(archive_path))
+            w = earlier[prior_ref["pointer"][0]]
+            self.assertEqual((w["id"], w["start"]), (r["id"], a))
             native = self.body(a)
             before, after = obj[n:n+len(native)], archive[n:n+len(native)]
             self.assertEqual((n, n), (w["source"]["offset"], r["source_offset"]))
