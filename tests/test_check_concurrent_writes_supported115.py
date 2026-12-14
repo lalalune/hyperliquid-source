@@ -226,5 +226,29 @@ class CasesTest(unittest.TestCase):
             self.assertEqual(m.run_case(inputs), expected)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingStr(str):
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return hash("status-ctor:inplace")
+
+        cf = m.default_cf_options()
+        cf["inplace_update_support"] = "false"
+        with self.assertRaises(ValueError):
+            m.check_concurrent_writes_supported(cf)
+        with self.assertRaises(ValueError):
+            m.check_concurrent_writes_supported(
+                m.default_cf_options(), fail_at=LyingStr("junk"))
+        cf = m.default_cf_options()
+        cf["inplace_update_support"] = True
+        cf["memtable_factory_concurrent"] = "junk"
+        self.assertEqual(
+            m.check_concurrent_writes_supported(cf).code, 4)
+
+
 if __name__ == "__main__":
     unittest.main()
