@@ -62,6 +62,14 @@ class PipelineGroupPass:
     def __init__(self, count, f30, inline, heap, groups):
         self.count = count
         self.f30 = f30
+        # The state shapes are plain lists: list() alone would alias
+        # a str/dict as its characters/keys, so an 8-character
+        # string would pose as the eight inline slots and a string
+        # heap/groups would pose as slot/entry lists by length.
+        for name, value in (("inline", inline), ("heap", heap),
+                            ("groups", groups)):
+            if type(value) is not list:
+                raise ValueError("%s must be an exact list" % name)
         self.inline = list(inline)
         self.heap = list(heap)
         self.groups = list(groups)
@@ -72,10 +80,38 @@ class PipelineGroupPass:
             raise ValueError("count must be a non-negative integer")
         if type(self.f30) is not int or self.f30 < 0:
             raise ValueError("f30 cursor must be a non-negative integer")
+        # Re-read the containers exactly before any mutation, so a
+        # post-construction tuple/str/subclass spelling refuses
+        # here instead of truncating the heap and then dying on
+        # the inline zero-fill store.
+        for name in ("inline", "heap", "groups"):
+            if type(getattr(self, name)) is not list:
+                raise ValueError("%s must be an exact list" % name)
         if len(self.inline) != 8:
             raise ValueError("inline must hold exactly 8 slots")
         if len(self.groups) < self.count:
             raise ValueError("group list shorter than count")
+        # Slots passed to the callee are 16-byte records. Validate
+        # the ones this run reads without overwriting first: the
+        # zero-fill overwrites inline[f30:min(count, 8)] (or up to
+        # slot 7 past 8), inline slots at/past count and heap slots
+        # the resize truncates away stay unread, and heap slots the
+        # grow helper created are recorded as None.
+        overwritten = range(self.f30, min(self.count, 8)) \
+            if self.f30 < min(self.count, 8) else range(0)
+        for index in range(min(self.count, 8)):
+            if index in overwritten:
+                continue
+            slot = self.inline[index]
+            if type(slot) is not bytes or len(slot) != 16:
+                raise ValueError(
+                    "inline slot %d is not a 16-byte record" % index)
+        if self.count > 8:
+            for index, slot in enumerate(self.heap[:self.count - 8]):
+                if slot is not None and (type(slot) is not bytes
+                                         or len(slot) != 16):
+                    raise ValueError(
+                        "heap slot %d is not a 16-byte record" % index)
 
     def run(self):
         """Run the step; return the per-group callee call list."""
