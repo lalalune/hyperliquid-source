@@ -150,8 +150,46 @@ def main():
     test_packet_census()
     test_group_append_caller()
     test_native_width_exactness()
+    test_exact_list_and_dict_shapes()
     print("%d checks passed" % len(CHECKS))
 
+
+
+def test_exact_list_and_dict_shapes():
+    class LyingList(list):
+        def __iter__(self):
+            return iter([111, 222])
+
+    try:
+        insert_grow(LyingList([1, 2]), 2, 3)
+        raise AssertionError("inexact elements accepted")
+    except QwordInsertGrowError:
+        pass
+    check("inexact elements refused", True)
+
+    class LyingDict(dict):
+        def get(self, key, default=None):
+            return 100
+
+        def __setitem__(self, key, value):
+            pass
+
+    groups = [[1]]
+    refcounts = LyingDict()
+    try:
+        append_group_element(groups, [4], 0, 7, refcounts)
+        raise AssertionError("inexact refcounts accepted")
+    except QwordInsertGrowError:
+        pass
+    check("inexact refcounts refused before append", groups == [[1]])
+    groups = [LyingList([1])]
+    try:
+        append_group_element(groups, [4], 0, 7, {})
+        raise AssertionError("inexact group accepted")
+    except QwordInsertGrowError:
+        pass
+    check("exact shapes still append",
+          append_group_element([[1]], [4], 0, 7, {}) == ("inplace", 4))
 
 
 def test_native_width_exactness():
