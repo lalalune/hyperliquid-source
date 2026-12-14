@@ -16,7 +16,7 @@ an integrated, runnable node remains in progress.
 
 ![Node #115 progress](docs/assets/research-progress.svg)
 
-**308 active Rust implementation areas · 273 top-level Cargo manifests · 6568 #115 research work items.**
+**308 active Rust implementation areas · 273 top-level Cargo manifests · 6570 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -31,15 +31,15 @@ These inventory counts describe available work, not completed components.
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
 | Target .text bytes compared | 29,796,505/83,719,936 | 35.59069% |
-| Target .text bytes raw-equal | 29,254,067/83,719,936 | 34.94277% |
+| Target .text bytes raw-equal | 29,269,145/83,719,936 | 34.96078% |
 | Target .text bytes relocation-qualified | 29,796,505/83,719,936 | 35.59069% |
 | Whole-ELF bytes compared | 29,796,505/105,896,032 | 28.13751% |
-| Whole-ELF bytes raw-equal | 29,254,067/105,896,032 | 27.62527% |
+| Whole-ELF bytes raw-equal | 29,269,145/105,896,032 | 27.63951% |
 | First-party .text bytes compared | 1,780,062/83,719,936 | 2.12621% |
 | Indexed unwind starts with a comparison window at the same address | 76,835/135,313 | 56.78316% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 309/308 | 100.32% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,451/6,568 | 98.22% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,453/6,570 | 98.22% |
 | Tracked research questions with reviewed evidence | 5/5 | 100.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -95,14 +95,14 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 35.59069% | 29,254,067/29,796,505 (98.18%) | 53,140/76,848 (69.15%) | 76,848/76,848 (100.00%) |
+| **Node #115 total** | 35.59069% | 29,269,145/29,796,505 (98.23%) | 53,243/76,848 (69.28%) | 76,848/76,848 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| rust-alloc | 5.75735% | 4,738,516/4,820,046 (98.31%) | 3,321/7,076 (46.93%) | 7,076/7,076 (100.00%) |
-| rust-core | 5.68470% | 4,709,320/4,759,227 (98.95%) | 5,906/9,694 (60.92%) | 9,694/9,694 (100.00%) |
-| rust-std | 0.52829% | 427,732/442,287 (96.71%) | 501/1,008 (49.70%) | 1,008/1,008 (100.00%) |
+| rust-alloc | 5.75735% | 4,739,205/4,820,046 (98.32%) | 3,340/7,076 (47.20%) | 7,076/7,076 (100.00%) |
+| rust-core | 5.68470% | 4,710,329/4,759,227 (98.97%) | 5,918/9,694 (61.05%) | 9,694/9,694 (100.00%) |
+| rust-std | 0.52829% | 428,072/442,287 (96.79%) | 517/1,008 (51.29%) | 1,008/1,008 (100.00%) |
 | socket2 | 0.00054% | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| vendored-crates | 12.96759% | 10,579,428/10,856,454 (97.45%) | 30,900/41,505 (74.45%) | 41,505/41,505 (100.00%) |
+| vendored-crates | 12.96759% | 10,592,468/10,856,454 (97.57%) | 30,956/41,505 (74.58%) | 41,505/41,505 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 Compared code: **29,796,505/83,719,936 .text bytes (35.59069%)**.

@@ -1,0 +1,136 @@
+"""Independent verification and corruption controls for RE-002-i3929-vendor-peer-relocations."""
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET = ROOT / "research/work-items/RE-002-i3929-vendor-peer-relocations"
+TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import compare  # noqa: E402
+from elf_index import sections  # noqa: E402
+from fde_extents import fde_extents  # noqa: E402
+from verify_packets import parse_manifest  # noqa: E402
+
+
+def digest(data: bytes) -> str:
+    return sha256(data).hexdigest()
+
+
+class VendorPeerRelocations115Tests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.node = (ROOT / "artifacts/node/115/hl-node").read_bytes()
+        cls.report = json.loads((PACKET / "comparison.json").read_text())
+        cls.placed = (PACKET / "placed.bin").read_bytes()
+        cls.rejected = (PACKET / "rejected.bin").read_bytes()
+        cls.secs = {s["name"]: s for s in sections(cls.node)}
+        cls.shift = cls.secs[".text"]["offset"] - cls.secs[".text"]["address"]
+        cls.frames = {f["start"]: f["end"] for f in fde_extents(cls.node)[1] if f["section"] == ".text"}
+
+    def test_manifest_and_digests(self):
+        self.assertEqual(digest(self.node), TARGET_SHA256)
+        self.assertEqual(self.report["target_sha256"], TARGET_SHA256)
+        self.assertEqual(digest(self.placed), self.report["placed_sha256"])
+        self.assertEqual(digest(self.rejected), self.report["rejected_sha256"])
+        entries = parse_manifest(PACKET / "MANIFEST.sha256")
+        self.assertGreaterEqual(len(entries), 5)
+        for expected, rel in entries:
+            self.assertEqual(digest((PACKET / rel).read_bytes()), expected, rel)
+
+    def test_independent_reconstruction_and_negative_controls(self):
+        # Load pinned source census bodies and relocations
+        source_by_start = {}
+        for rel, expected_sha in self.report["sources"].items():
+            raw = (ROOT / rel).read_bytes()
+            self.assertEqual(digest(raw), expected_sha, rel)
+            if rel.endswith(".json"):
+                doc = json.loads(raw)
+                blob = (ROOT / rel).parent.joinpath("bodies.bin").read_bytes()
+                for row in doc.get("windows", doc.get("records", [])):
+                    a, b = row["start"], row["end"]
+                    off = row.get("source_offset", row.get("source_body_offset"))
+                    source_by_start[a] = (row, blob[off:off + (b - a)])
+
+        witness_starts = {w[0] for w in self.report["witnesses"]}
+        records = self.report["records"]
+        unchanged = self.report["unchanged"]
+        self.assertEqual(len(records), 999)
+        self.assertEqual(len(unchanged), 20)
+        self.assertEqual(len(records) + len(unchanged), self.report["stats"]["attempted"])
+
+        full_count = 0
+        placed_fields = 0
+        remaining_fields = 0
+        gain_total = 0
+        by_kind = Counter()
+        for r in records:
+            a, b = r["start"], r["end"]
+            self.assertNotIn(a, witness_starts)
+            self.assertIn(r["peer"], witness_starts)
+            self.assertEqual(self.frames[a], b)
+            self.assertEqual(r["sha256"], r["source_body_sha256"])
+
+            src_row, unlinked = source_by_start[a]
+            self.assertEqual(digest(unlinked), r["unlinked_sha256"])
+            piece = self.placed[r["source_offset"]:r["source_offset"] + (b - a)]
+            self.assertEqual(digest(piece), r["source_body_sha256"])
+            target = self.node[a + self.shift:b + self.shift]
+            self.assertEqual(digest(target), r["target_body_sha256"])
+
+            # Verify trial bytes match destinations and accepted fields match target
+            orig_rels = [
+                dict(offset=f["offset"], width=4, kind=f.get("kind", f.get("type")), addend=f["addend"])
+                for f in src_row["relocations"]
+            ]
+            self.assertEqual(len(orig_rels), len(r["destinations"]))
+            rem_offsets = {f["offset"] for f in r["relocations"]}
+            rebuilt = bytearray(unlinked)
+            placed_offsets = []
+            for f, dest in zip(orig_rels, r["destinations"], strict=True):
+                pos = f["offset"]
+                self.assertEqual(unlinked[pos:pos + 4], bytes(4))
+                if pos in rem_offsets:
+                    self.assertEqual(piece[pos:pos + 4], bytes(4))
+                    remaining_fields += 1
+                    continue
+                struct.pack_into("<i", rebuilt, pos, dest + f["addend"] - (a + pos))
+                self.assertEqual(rebuilt[pos:pos + 4], target[pos:pos + 4])
+                # Negative control: +8 byte destination shift must fail
+                shifted = struct.pack("<i", dest + 8 + f["addend"] - (a + pos))
+                self.assertNotEqual(shifted, target[pos:pos + 4])
+                placed_offsets.append(pos)
+                placed_fields += 1
+                by_kind[f["kind"]] += 1
+
+            self.assertEqual(bytes(rebuilt), piece)
+            self.assertTrue(placed_offsets)
+            res = compare(piece, target, r["relocations"])
+            self.assertTrue(res["relocation_qualified"])
+            self.assertEqual(res["raw_equal"], not r["relocations"])
+            self.assertEqual(res["raw_equal_bytes"], r["raw_equal_bytes"])
+            gain_total += r["raw_equal_bytes"] - r["before_raw_equal_bytes"]
+            if not r["relocations"]:
+                full_count += 1
+                self.assertEqual(piece, target)
+
+            # Corruption control: flipping 1 bit in a placed field must fail compare
+            damaged = bytearray(piece)
+            damaged[placed_offsets[0]] ^= 1
+            self.assertFalse(compare(bytes(damaged), target, r["relocations"])["relocation_qualified"])
+
+        self.assertEqual(full_count, 103)
+        self.assertEqual(placed_fields, 4000)
+        self.assertEqual(remaining_fields, 1910)
+        unchanged_rem = sum(len(u["relocations"]) for u in unchanged)
+        self.assertEqual(remaining_fields + unchanged_rem, self.report["stats"]["remaining_fields"])
+        self.assertEqual(gain_total, 15078)
+        self.assertEqual(by_kind, {2: 1061, 4: 966, 9: 1973})
+
+
+if __name__ == "__main__":
+    unittest.main()
