@@ -37,6 +37,10 @@ class Ref:
 
 
 def _check_ref(ref):
+    if type(ref) is not Ref:
+        raise ValueError("ref must be an exact Ref")
+    if type(ref.destroyed) is not bool:
+        raise ValueError("ref destroyed flag must be an exact bool")
     if type(ref.owners) is not int or ref.owners < 1 or ref.destroyed:
         raise ValueError(f"ref {ref.name!r} has no live owner to release")
 
@@ -74,6 +78,10 @@ class Node:
 
 
 def _check_node(node):
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node")
+    if type(node.disposed) is not bool:
+        raise ValueError("node disposed flag must be an exact bool")
     if node.disposed:
         raise ValueError(f"node {node.name!r} is already disposed")
     if type(node.heap_string) is not bool:
