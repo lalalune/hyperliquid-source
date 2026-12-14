@@ -166,3 +166,36 @@ def test_base_elements_and_map_size_at_qword_width():
     assert [s[3] for s in trace if s[0] == "store"] == [10, 20]
     assert not any(s[0] == "zero_base" for s in trace)
     assert src.base == 1 << 64 and src.heap == []
+
+
+def test_inexact_source_deque_and_element_refused():
+    class LyingSource(Source):
+        @property
+        def base(self):
+            return 0
+
+        @base.setter
+        def base(self, value):
+            self.__dict__["base"] = value
+
+    dq = _deque(4, (1, 0), (1, 0))
+    try:
+        drain(GUARD, dq, LyingSource([10, 20] + [0] * 6, [], 2))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact source accepted")
+    assert dq.finish == (1, 0)
+
+    class Spelling(int):
+        def __and__(self, other):
+            return 0
+
+    dq = _deque(4, (1, 0), (1, 0))
+    try:
+        drain(GUARD, dq, Source([Spelling(10)] + [0] * 7, [], 1))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact element accepted")
+    assert dq.finish == (1, 0)
