@@ -123,5 +123,32 @@ class InsertHelperTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+
+class InsertHelperExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            subject.read(bytearray(b""), True, True)
+        with self.assertRaises(ValueError):
+            subject.read(b"", 0, True)
+        with self.assertRaises(ValueError):
+            subject.direct_call_census(b"", LyingList([1]))
+        with self.assertRaises(ValueError):
+            subject.direct_call_census(b"", [True])
+        with self.assertRaises(ValueError):
+            subject.analyze(bytearray(b""))
+        with self.assertRaises(ValueError):
+            subject.generate(type("S", (str,), {})("binary"), "out")
+        with self.assertRaises(ValueError):
+            subject._pin(b"", 0, bytearray(b"aa"), "x")
+        self.assertEqual(subject.fnv1a_ff_empty(), "0xaf64724c8602eb6e")
+
+
 if __name__ == '__main__':
     unittest.main()
