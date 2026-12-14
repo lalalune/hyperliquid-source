@@ -29,9 +29,9 @@ def _flag(value, name):
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias; no
     # copy of the caller's buffer.
-    if isinstance(value, (bytes, bytearray)):
+    if type(value) in (bytes, bytearray):
         return value
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         try:
             return value.cast("B")
         except (TypeError, ValueError):
@@ -106,7 +106,7 @@ class StepFill:
         # rather than from the inline inner advance; the caller may
         # seed them via initial_valid / initial_status.
         _status = kw.get("initial_status", (0, 0, None))
-        if not isinstance(_status, (tuple, list)) or len(_status) != 3:
+        if type(_status) not in (tuple, list) or len(_status) != 3:
             raise ValueError(
                 "initial_status must be a (code, subcode, detail) triple")
         _code, _sub, _detail = _status
@@ -116,12 +116,28 @@ class StepFill:
         self.valid = _flag(kw.get("initial_valid", False), "initial_valid")
         self.cfg = kw
 
+    def _check_state(self):
+        if type(self) is not StepFill:
+            raise ValueError("step fill object must be exact")
+        if type(self.cfg) is not dict or type(self.events) is not list \
+                or type(self.reported) is not list \
+                or type(self.counters) is not dict:
+            raise ValueError("step fill state must be exact shapes")
+        if type(self.status) is not tuple or len(self.status) != 3:
+            raise ValueError("status must be an exact triple")
+        _exact(self.status[0], "status code", 0xFFFFFFFF)
+        _exact(self.status[1], "status subcode", 0xFFFFFFFF)
+        _flag(self.valid, "valid")
+
     def _call(self, name):
-        self.events.append(name)
         fn = self.cfg.get(name)
+        if fn is not None and not callable(fn):
+            raise ValueError("%s must be callable" % name)
+        self.events.append(name)
         return fn() if fn is not None else None
 
     def run(self):
+        self._check_state()
         cfg = self.cfg
         # Dispatch: unequal +0x38 slot is called and the perf block
         # and inline inner advance are skipped.
@@ -175,8 +191,9 @@ class StepFill:
         return self._provider()
 
     def _reader(self):
+        self._check_state()
         result = self._call("reader")
-        if not isinstance(result, (tuple, list)) or len(result) != 3:
+        if type(result) not in (tuple, list) or len(result) != 3:
             raise ValueError(
                 "reader must return a (code, subcode, detail) triple")
         code, sub, detail = result
@@ -193,13 +210,17 @@ class StepFill:
             self.reported.append(detail)
 
     def _provider(self):
+        self._check_state()
         if _flag(self.cfg.get("provider_default", True), "provider_default"):
-            buf = self.cfg["default_buffer"]()
+            fn = self.cfg["default_buffer"]
+            if not callable(fn):
+                raise ValueError("default_buffer must be callable")
+            buf = fn()
             offset, length = parse_length_prefix(buf)
             out = (offset, length, 0x100)
         else:
             result = self._call("provider")
-            if not isinstance(result, (tuple, list)) or len(result) != 2:
+            if type(result) not in (tuple, list) or len(result) != 2:
                 raise ValueError(
                     "provider must return a (pointer, length) pair")
             pointer, length = result
