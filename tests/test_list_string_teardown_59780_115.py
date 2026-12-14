@@ -165,3 +165,19 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_lying_holder_nodes_refused():
+    class LyingHolder(dict):
+        def __getitem__(self, field):
+            if field == "nodes":
+                return []
+            return super().__getitem__(field)
+
+    holder = LyingHolder(nodes=[_heap(7)], buffer="inline", count=1)
+    try:
+        list_string_teardown(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact holder accepted")
