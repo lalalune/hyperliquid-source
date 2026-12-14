@@ -55,14 +55,18 @@ def table_entry(owner, index):
     if owner is None or (isinstance(owner, int)
                          and owner & ((1 << 64) - 1) == 0):
         raise ValueError("null owner pointer")
+    if type(owner) is not dict:
+        raise ValueError("owner is not an exact dict: %r" % (owner,))
     begin = owner["table_begin_0x988"]
     end = owner["table_end_0x990"]
     if begin is end:
         return None
     if begin is None:
         raise ValueError("null table base with a non-equal end")
-    if isinstance(index, bool) or not isinstance(index, int):
-        raise ValueError("index must be an integer")
+    if type(begin) is not list:
+        raise ValueError("table base is not an exact list: %r" % (begin,))
+    if type(index) is not int:
+        raise ValueError("index must be an exact integer")
     # The index arrives in rsi: read at qword width (-1 is the
     # maximum qword, still out of range for any real table).
     index &= (1 << 64) - 1
@@ -73,8 +77,8 @@ def table_entry(owner, index):
     # The entry load is one qword: an integer entry reads at
     # 64-bit width (wide spellings wrap, a bool must not alias
     # 1); opaque non-integer entry tokens pass through unchanged.
-    if isinstance(entry, bool):
-        raise ValueError("entry qword must not be a bool")
-    if isinstance(entry, int):
+    if isinstance(entry, int) and type(entry) is not int:
+        raise ValueError("entry qword must be an exact integer")
+    if type(entry) is int:
         return entry & ((1 << 64) - 1)
     return entry
