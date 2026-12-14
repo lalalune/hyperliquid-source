@@ -163,6 +163,35 @@ def main():
     check("subclass virtual unread on mismatch",
           site_disposition(9, 8, _Flip(0)), "away")
     count += 1
+    # The obj record is read exactly: a list holding 0x10 among
+    # its elements, a float key aliasing the offset, and a dict
+    # subclass answering contains/getitem itself are not the
+    # documented offset map, even when each would spell field
+    # 0x10 == 10 through duck-typing.
+    class _Lying(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return 10
+
+    for name, obj in (
+            ("list obj", [0x10] + [0] * 15 + [10]),
+            ("tuple obj", tuple([0x10] + [0] * 15 + [10])),
+            ("float key", {16.0: 10}),
+            ("lying dict subclass", _Lying()),
+            ("dict subclass", type("_Sub", (dict,), {})({0x10: 10})),
+            ("none obj", None),
+            ("str obj", "x")):
+        expect_raises(name, flag_variant, obj, 0)
+        count += 1
+    # Other offsets stay unread, and the documented map still
+    # models both arms exactly.
+    check("extra offsets unread",
+          flag_variant({0x10: 10, 0x18: "x", "note": None}, 0), 9)
+    count += 1
+    check("exact obj nonzero arm", flag_variant({0x10: 10}, 1), 8)
+    count += 1
     # Packet checks: digest-bound semantic records, single site.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
