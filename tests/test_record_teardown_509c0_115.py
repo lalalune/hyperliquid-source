@@ -94,5 +94,20 @@ def main():
     print("%d checks pass" % CHECKS[0])
 
 
-if __name__ == "__main__":
-    main()
+    Flag = type("Flag", (int,), {})
+    expect_raises(lambda: Record("l", flag=Flag(1)), "int subclass flag raises")
+    Token = type("Token", (str,), {})
+    expect_raises(lambda: Record("l", buffer_80=Token("x")), "str subclass token raises")
+    Sub = type("Sub", (Record,), {})
+    expect_raises(lambda: teardown_record(Sub("l", flag=1)), "record subclass raises")
+    mut = Record("m", flag=1, buffer_80="x")
+    mut.flag = True
+    expect_raises(lambda: teardown_record(mut), "mutated bool flag raises")
+    mut = Record("m", flag=1, buffer_80="x")
+    mut.buffer_80 = 123
+    expect_raises(lambda: teardown_record(mut), "mutated non-string token raises")
+    mut = Record("m", buffer_80="x")
+    mut.flag = 256
+    check(teardown_record(mut) == [("delete_array", 0x80, "x")],
+          "mutated wide flag reads as zero byte")
+if __name__ == "__main__":    main()
