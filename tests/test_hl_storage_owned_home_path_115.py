@@ -511,5 +511,40 @@ class Loader(unittest.TestCase):
             rig[0].run(tool.CTOR, {tool.RDI: tool.STRUCT})
 
 
+
+class HlStorageOwnedHomePathExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            tool.fmt_bytes(bytearray(b"/home/x"))
+        with self.assertRaises(ValueError):
+            tool.lane_class(True)
+        with self.assertRaises(ValueError):
+            tool.region(True)
+        with self.assertRaises(ValueError):
+            tool.pick(LyingList([("b", 1)]), 1)
+        with self.assertRaises(ValueError):
+            tool.pick([("b", 1)], True)
+        with self.assertRaises(ValueError):
+            tool.verify_model(b"checkpoint", tool.REST, 0, 1, "false")
+        with self.assertRaises(ValueError):
+            tool.verify_model(bytearray(b"checkpoint"), tool.REST, 0, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.ctor_model(b"abc", 0, "false")
+        with self.assertRaises(ValueError):
+            tool.glue_model("false", [0] * 11, 0)
+        with self.assertRaises(ValueError):
+            tool.glue_model("vec", LyingList([0] * 11), 0)
+        with self.assertRaises(ValueError):
+            tool.main(("--out", "x"))
+        self.assertEqual(tool.lane_class(14), "scalar-window")
+        self.assertEqual(tool.verify_model(b"checkpoint", tool.REST, 0, 1, 0), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
