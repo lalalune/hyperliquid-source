@@ -243,6 +243,26 @@ class WrappedKeyProbeTests(unittest.TestCase):
                 with self.subTest(args=args), self.assertRaises(ValueError):
                     model(*args)
 
+    def test_model_reads_only_the_logical_window_exactly(self):
+        class Word(int):
+            pass
+
+        for model in (subject.instruction_relation, subject.rule_model):
+            # Slots outside the logical window are stale storage: the
+            # probe never reads them, whatever placeholder they hold.
+            self.assertEqual(model([None, 2, 4, 'stale'], 1, 2, 4), (0, 1))
+            self.assertEqual(model([-1, 2, 4, True], 1, 2, 3), (1, 1))
+            # The empty arm reads neither storage, head nor sought key.
+            self.assertEqual(model(None, None, 0, None), (1, 0))
+            # Values that are read must be exact u64 words: a bool or
+            # int subclass must not spell one.
+            for args in [([2, 4], 0, True, 4), ([2, 4], False, 2, 4),
+                         ([2, 4], 0, 2, True), ([2, True], 0, 2, 4),
+                         ([2, Word(4)], 0, 2, 4), ([2, 4], 0, 2, Word(4)),
+                         ((key for key in (2, 4)), 0, 2, 4)]:
+                with self.subTest(args=args), self.assertRaises(ValueError):
+                    model(*args)
+
     def test_manifest_whitelist_and_hash_controls(self):
         self.assertEqual(verifier.check_manifest(), len(verifier.WHITELIST))
         with tempfile.TemporaryDirectory(dir=subject.ROOT / 'work') as directory:
