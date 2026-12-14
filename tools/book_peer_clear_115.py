@@ -1178,8 +1178,48 @@ PARENT_TAG, PARENT_ID, PEER_TAG, PEER_ID, KIDS_PTR, KIDS_LEN = 0x10, 0x18, 0x20,
 BODY_BYTES = 0x58
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f"{name} must be exact bytes")
+    return value
+
+
+def _list(value, name):
+    if type(value) is not list:
+        raise ValueError(f"{name} must be an exact list")
+    return value
+
+
+def _dict(value, name):
+    if type(value) is not dict:
+        raise ValueError(f"{name} must be an exact dict")
+    return value
+
+
+def _rng(rng):
+    if type(rng) is not Rng:
+        raise ValueError("rng must be exact")
+    return rng
+
+
+def _plan(plan):
+    if type(plan) is int:
+        return plan
+    if type(plan) is not list:
+        raise ValueError("plan must be an exact int or list")
+    for child in plan:
+        _plan(child)
+    return plan
+
+
 def lcg(seed):
-    state = (seed * 6364136223846793005 + 1442695040888963407) & MASK[8]
+    state = (_int(seed, "seed") * 6364136223846793005 + 1442695040888963407) & MASK[8]
     while True:
         state = (state * 6364136223846793005 + 1442695040888963407) & MASK[8]
         yield state >> 33
@@ -1187,21 +1227,29 @@ def lcg(seed):
 
 class Rng:
     def __init__(self, seed):
+        _int(seed, "seed")
         self.gen = lcg(seed)
 
     def below(self, count):
-        return next(self.gen) % count
+        _rng(self)
+        return next(self.gen) % _int(count, "count")
 
     def between(self, low, high):
+        _int(low, "low")
+        _int(high, "high")
         return low + self.below(high - low + 1)
 
     def chance(self, percent):
-        return self.below(100) < percent
+        return self.below(100) < _int(percent, "percent")
 
     def pick(self, items):
+        if type(items) not in (tuple, list):
+            raise ValueError("items must be an exact sequence")
         return items[self.below(len(items))]
 
     def blob(self, count):
+        _rng(self)
+        _int(count, "count")
         gen = self.gen
         data = b"".join(((next(gen) << 31) ^ next(gen)).to_bytes(8, "little") for _ in range((count + 7) // 8))
         return data[:count]
@@ -1214,6 +1262,16 @@ class Order:
     """One order record: tag dword, then the body (8 bytes on when the tag is the vacant niche)."""
 
     def __init__(self, oid, tag, parent, peer, kids, junk):
+        _int(oid, "oid")
+        _int(tag, "tag")
+        if parent is not None:
+            _int(parent, "parent")
+        if peer is not None:
+            _int(peer, "peer")
+        _list(kids, "kids")
+        for kid in kids:
+            _int(kid, "kid")
+        _int(junk, "junk")
         self.oid, self.tag, self.parent, self.peer, self.kids = oid, tag, parent, peer, list(kids)
         self.junk = junk
         self.body = self.kids_at = self.kids_cap = None
@@ -1221,12 +1279,32 @@ class Order:
 
 class Node:
     def __init__(self, keys, vals, kids):
+        _list(keys, "keys")
+        _list(vals, "vals")
+        _list(kids, "kids")
+        for key in keys:
+            if type(key) not in (bytes, int):
+                raise ValueError("node key must be exact bytes or integer")
+        for val in vals:
+            if type(val) not in (Order, UserRec):
+                raise ValueError("node value must be exact")
+        for kid in kids:
+            if type(kid) is not Node:
+                raise ValueError("node kid must be exact")
         self.keys, self.vals, self.kids = keys, vals, kids
         self.addr = None
 
 
 class UserRec:
     def __init__(self, key, orders, mode, rng):
+        _bytes(key, "key")
+        _list(orders, "orders")
+        for order in orders:
+            if type(order) is not Order:
+                raise ValueError("order must be exact")
+        if type(mode) is not str:
+            raise ValueError("mode must be an exact str")
+        _rng(rng)
         self.key, self.mode = key, mode
         self.orders = orders  # sorted by oid
         self.root = None
@@ -1261,6 +1339,8 @@ class World:
 
 
 def compare_value(left, right):
+    _bytes(left, "left")
+    _bytes(right, "right")
     if left == right:
         return 0
     for a, b in zip(left, right):
@@ -1270,19 +1350,31 @@ def compare_value(left, right):
 
 
 def shape(rng, height):
+    _rng(rng)
+    _int(height, "height")
     if height == 0:
         return rng.between(1, NODE_CAPACITY)
     return [shape(rng, height - 1) for _ in range(rng.between(2, 4))]
 
 
 def count_keys(plan):
-    if isinstance(plan, int):
+    _plan(plan)
+    if type(plan) is int:
         return plan
     return sum(count_keys(child) for child in plan) + len(plan) - 1
 
 
 def assemble(plan, items, at):
-    if isinstance(plan, int):
+    _plan(plan)
+    _list(items, "items")
+    for item in items:
+        if type(item) not in (tuple, list) or len(item) != 2:
+            raise ValueError("item must be an exact pair")
+    _list(at, "at")
+    if len(at) != 1:
+        raise ValueError("at must be an exact one-element list")
+    _int(at[0], "at index")
+    if type(plan) is int:
         take = items[at[0]:at[0] + plan]
         at[0] += plan
         return Node([k for k, _ in take], [v for _, v in take], [])
@@ -1358,6 +1450,12 @@ class Builder:
 
 
 def make_order(rng, oid, ids, tag_percent=20):
+    _rng(rng)
+    _int(oid, "oid")
+    _list(ids, "ids")
+    for value in ids:
+        _int(value, "id")
+    _int(tag_percent, "tag_percent")
     tag = VACANT if rng.chance(tag_percent) else 0
     parent = rng.pick(ids) if ids and rng.chance(55) else None
     peer = rng.pick(ids) if ids and rng.chance(30) else None
@@ -1368,6 +1466,8 @@ def make_order(rng, oid, ids, tag_percent=20):
 
 
 def order_ids(rng, count):
+    _rng(rng)
+    _int(count, "count")
     ids = set()
     boundaries = (0, 1, 2, (1 << 63) - 1, 1 << 63, (1 << 63) + 1,
                   MASK[8] - 1, MASK[8])
@@ -1521,11 +1621,19 @@ def build_world(machine, rng, plan):
 
 
 def tree_height(node):
+    if type(node) is not Node:
+        raise ValueError("node must be exact")
+    _list(node.kids, "kids")
     return 0 if not node.kids else 1 + tree_height(node.kids[0])
 
 
 def split_tree(pairs, rng):
     """A height-1 or height-2 tree over the sorted pairs; every node holds 1..11 keys."""
+    _list(pairs, "pairs")
+    for pair in pairs:
+        if type(pair) not in (tuple, list) or len(pair) != 2:
+            raise ValueError("pair must be an exact pair")
+    _rng(rng)
     count = len(pairs)
     if count <= NODE_CAPACITY and not rng.chance(50):
         return Node([k for k, _ in pairs], [v for _, v in pairs], [])
@@ -1545,6 +1653,8 @@ def split_tree(pairs, rng):
 
 
 def even_plan(count, height):
+    _int(count, "count")
+    _int(height, "height")
     if height == 0:
         return count
     children = 2
@@ -1563,6 +1673,7 @@ def even_plan(count, height):
 
 class SpecPanic(Exception):
     def __init__(self, index):
+        _int(index, "index")
         self.index = index
 
 
@@ -1579,31 +1690,64 @@ class Spec:
         self.last_probe_status = None
 
     def probe_result(self, oid):
+        _int(oid, "oid")
+        _dict(self.world.probe_overrides, "probe_overrides")
+        _dict(self.world.oid_map, "oid_map")
         occurrence = self.probe_calls[oid]
         self.probe_calls[oid] += 1
         response = self.world.probe_overrides.get((oid, occurrence))
         if response is None:
             index = self.world.oid_map.get(oid)
+            if index is not None:
+                _int(index, "probe index")
             response = (0, 0) if index is None else (1, index)
+        if type(response) is not tuple or len(response) != 2:
+            raise ValueError("probe response must be an exact pair")
+        _int(response[0], "probe status")
+        _int(response[1], "probe index")
         return response
 
     def ring_position(self, table, key, default, length):
+        _int(table, "table")
+        if type(key) not in (bytes, int):
+            raise ValueError("ring key must be exact bytes or integer")
+        if default is not None:
+            _int(default, "default position")
+        _int(length, "length")
+        _dict(self.world.ring_overrides, "ring_overrides")
         occurrence = self.ring_calls[(table, key)]
         self.ring_calls[(table, key)] += 1
         response = self.world.ring_overrides.get((table, key, occurrence))
         if response is None:
             response = (1, 0) if default is None else (0, default)
+        if type(response) is not tuple or len(response) != 2:
+            raise ValueError("ring response must be an exact pair")
         status, position = response
+        _int(status, "ring status")
+        _int(position, "ring position")
         if status & 1 or position >= length:
             return None
         return position
 
     def walk(self, root, height, key, user_kind):
+        if root is not None and type(root) is not Node:
+            raise ValueError("root must be exact")
+        _int(height, "height")
+        if type(key) not in (bytes, int):
+            raise ValueError("walk key must be exact bytes or integer")
+        if type(user_kind) is not bool:
+            raise ValueError("user_kind must be an exact bool")
+        _list(self.log, "log")
         node = root
         remaining = height
         if node is None:
             return None
         while True:
+            if type(node) is not Node:
+                raise ValueError("node must be exact")
+            _list(node.keys, "keys")
+            _list(node.vals, "vals")
+            _list(node.kids, "kids")
             at = len(node.keys)
             for number, node_key in enumerate(node.keys):
                 if user_kind:
@@ -1624,20 +1768,35 @@ class Spec:
 
     def locate(self, key, oid):
         """Address of the order body, or None."""
+        _bytes(key, "key")
+        _int(oid, "oid")
+        _list(self.log, "log")
         world = self.world
         self.log.append(("oid", oid))
         status, index = self.probe_result(oid)
         self.last_probe_status = status
         if status == 1:
+            _int(world.index_len, "index_len")
+            _list(world.index_slots, "index_slots")
+            _list(world.slab, "slab")
             if index >= world.index_len:
                 raise SpecPanic(index)
-            slot = world.index_slots[index]
+            slot = _int(world.index_slots[index], "index slot")
             if slot >= len(world.slab):
                 return None
-            entry = world.slab[slot]
+            entry = _dict(world.slab[slot], "slab entry")
+            _int(entry["tag"], "slab tag")
+            _bytes(entry["key"], "slab key")
+            if type(entry["order"]) is not Order:
+                raise ValueError("slab order must be exact")
             if entry["tag"] == VACANT or entry["key"] != key:
                 return None
             return entry["order"]
+        if type(world.users_mode) is not str:
+            raise ValueError("users_mode must be an exact str")
+        _list(world.users, "users")
+        _dict(world.user_pos, "user_pos")
+        _int(world.book, "book")
         if world.users_mode == "tree":
             user = self.walk(world.users_root, world.users_height, key, True)
         else:
@@ -1649,16 +1808,32 @@ class Spec:
             user = world.users[position]
         if user is None:
             return None
+        if type(user) is not UserRec:
+            raise ValueError("user must be exact")
+        if type(user.mode) is not str:
+            raise ValueError("user mode must be an exact str")
+        _list(user.orders, "orders")
+        _dict(user.pos, "user pos")
         if user.mode == "tree":
-            return self.walk(user.root, user.height, oid, False)
+            order = self.walk(user.root, user.height, oid, False)
+            if order is not None and type(order) is not Order:
+                raise ValueError("order must be exact")
+            return order
         self.log.append(("orders", oid))
         position = self.ring_position(user.body + USER_CAP, oid,
                                       user.pos.get(oid), len(user.orders))
         if position is None:
             return None
-        return user.orders[position]
+        order = user.orders[position]
+        if type(order) is not Order:
+            raise ValueError("order must be exact")
+        return order
 
     def store(self, addr, size, value):
+        _list(self.writes, "writes")
+        _int(addr, "addr")
+        _int(size, "size")
+        _int(value, "value")
         self.writes.append((addr, size, value))
 
 
@@ -1746,14 +1921,23 @@ class Harness:
 
 
 def expected_after(before, writes):
+    _bytes(before, "before")
+    _list(writes, "writes")
     out = bytearray(before)
-    for addr, size, value in writes:
+    for write in writes:
+        if type(write) is not tuple or len(write) != 3:
+            raise ValueError("write must be an exact triple")
+        addr, size, value = write
+        _int(addr, "addr")
+        _int(size, "size")
+        _int(value, "value")
         at = addr - HEAP_BASE
         out[at:at + size] = (value & MASK[size]).to_bytes(size, "little")
     return bytes(out)
 
 
 def make_plan(rng):
+    _rng(rng)
     return dict(
         users=rng.pick([0, 1, 1, 1, 2, 3, 5, 8, 12, 20, 40]),
         users_mode=rng.pick(["ring", "tree"]),
@@ -1834,6 +2018,8 @@ SAMPLE_EVERY = 4
 
 def body_seed(body_index, number):
     """Each fixture is reproducible independently of execution order."""
+    _int(body_index, "body_index")
+    _int(number, "number")
     return (number + 1) * 2654435761 + body_index * 40503 + 17
 
 
@@ -1972,6 +2158,10 @@ def pick_world_input(world, rng, number, operation):
 
 def expected_lookup(spec, key, oid):
     """The low return byte identifies slab, user-store, or absent."""
+    _bytes(key, "key")
+    _int(oid, "oid")
+    if not callable(getattr(spec, "locate", None)):
+        raise ValueError("spec locate must be callable")
     try:
         order = spec.locate(key, oid)
     except SpecPanic as error:
@@ -1979,18 +2169,31 @@ def expected_lookup(spec, key, oid):
         return None, None
     if order is None:
         return 2, None
+    _int(spec.last_probe_status, "last_probe_status")
+    _int(order.body, "order body")
     return (0 if spec.last_probe_status == 1 else 1), order.body
 
 
 def expected_clear(spec, key, oid, mutation=None):
     """Clear an option, then resolve its saved target and clear that option."""
+    _bytes(key, "key")
+    _int(oid, "oid")
+    if mutation is not None and type(mutation) is not str:
+        raise ValueError("mutation must be an exact str or None")
     try:
+        if not callable(getattr(spec, "locate", None)):
+            raise ValueError("spec locate must be callable")
+        if not callable(getattr(spec, "store", None)):
+            raise ValueError("spec store must be callable")
         first = spec.locate(key, oid)
         if first is None:
             return
+        _int(first.body, "order body")
         mem = spec.world.builder.memory
-        old = mem.read(first.body + PEER_TAG, 8)
-        other = mem.read(first.body + PEER_ID, 8)
+        if not callable(getattr(mem, "read", None)):
+            raise ValueError("memory read must be callable")
+        old = _int(mem.read(first.body + PEER_TAG, 8), "peer tag")
+        other = _int(mem.read(first.body + PEER_ID, 8), "peer id")
         spec.first_tag, spec.first_peer = old, other
         if mutation != "leave-first":
             spec.store(first.body + PEER_TAG, 8, 0)
@@ -2005,6 +2208,8 @@ def expected_clear(spec, key, oid, mutation=None):
         if mutation == "search-self":
             other = oid
         second = spec.locate(key, other)
+        if second is not None:
+            _int(second.body, "order body")
         if second is not None and mutation != "leave-peer":
             spec.store(second.body + PEER_TAG, 8, 0)
     except SpecPanic as error:
@@ -2013,6 +2218,13 @@ def expected_clear(spec, key, oid, mutation=None):
 
 def render_events(events):
     """Encode the ordered, synthetic hook transcript without platform paths."""
+    _list(events, "events")
+    for event in events:
+        if type(event) is not tuple:
+            raise ValueError("event must be an exact tuple")
+        for item in event:
+            if type(item) not in (str, int, bytes):
+                raise ValueError("event item must have an exact shape")
     def part(value):
         if isinstance(value, bytes):
             return value.hex()
@@ -2023,12 +2235,25 @@ def render_events(events):
 
 
 def render_panic(panic):
+    if panic is not None:
+        if type(panic) is not tuple or len(panic) != 2:
+            raise ValueError("panic must be an exact pair")
+        _int(panic[0], "panic index")
+        _int(panic[1], "panic location")
     return "-" if panic is None else "%#x@%#x" % panic
 
 
 def render_writes(writes, final_heap):
+    _list(writes, "writes")
+    _bytes(final_heap, "final_heap")
     rows = []
-    for address, size, value in writes:
+    for write in writes:
+        if type(write) is not tuple or len(write) != 3:
+            raise ValueError("write must be an exact triple")
+        address, size, value = write
+        _int(address, "address")
+        _int(size, "size")
+        _int(value, "value")
         offset = address - HEAP_BASE
         actual = int.from_bytes(final_heap[offset:offset + size], "little")
         rows.append("%#x:%d:%#x:%#x" % (offset, size, value, actual))
