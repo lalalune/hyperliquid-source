@@ -176,6 +176,22 @@ def test_native_width_exactness():
     assert dispatch_full(0, 0, True, 0, True, False, False)[0] == BLOCK_A
 
 
+def test_exact_bits_and_text_shapes():
+    for fn in (lambda: dispatch_full(0, 0, 1, 1, 0, "false", False),
+               lambda: dispatch_full(0, 0, 21, 1, 0, False, 2),
+               lambda: emit_entry("", b"opt", "v", "; "),
+               lambda: serialize_map({"verification": 0}),
+               lambda: serialize_map([entry(name=b"opt")])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape not refused")
+    assert emit_entry(None, None, "", None) == ""
+    assert dispatch_full(0, 0, 21, 1, 2, False, "unread")[0] == BLOCK_C
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
