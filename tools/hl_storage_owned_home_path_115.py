@@ -41,6 +41,50 @@ STEP_LIMIT = 200000
 MUTANT_STEP_LIMIT = 120000
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_bytes(value, label, size=None):
+    if type(value) is not bytes or (size is not None and len(value) != size):
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_text(value, label):
+    if type(value) is not str or not value:
+        raise ValueError("%s must be exact nonempty text" % label)
+    return value
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_random(rnd):
+    if type(rnd) is not random.Random:
+        raise ValueError("rnd must be an exact random.Random")
+    return rnd
+
+
+def _exact_patch(patch):
+    if type(patch) is not tuple or len(patch) != 5:
+        raise ValueError("patch must be an exact five-tuple")
+    _exact_int(patch[0], "patch address")
+    _exact_int(patch[1], "patch offset", 4096)
+    _exact_int(patch[2], "patch byte", 255)
+    _exact_text(patch[3], "patch kind")
+    if type(patch[4]) is not list or any(
+            type(kind) is not str or not kind for kind in patch[4]):
+        raise ValueError("patch users must be an exact list of exact text")
+    return patch
+
+
 class EvidenceError(Exception):
     pass
 
@@ -57,6 +101,7 @@ class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
     def __init__(self, blob):
+        _exact_bytes(blob, "image blob")
         self.blob = blob
         self.relative_map = None
         self.sections = sections(blob)
@@ -72,18 +117,21 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        _exact_int(va, "va")
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        _exact_int(va, "va")
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
         return self.starts[index], self.fde_ends[self.starts[index]]
 
     def exact_fde(self, va):
+        _exact_int(va, "va")
         start, end = self.fde(va)
         if start != va:
             raise EvidenceError("not an FDE start: %#x" % va)
@@ -106,6 +154,13 @@ class Image:
         return self.relative_map
 
     def location(self, slot, relative):
+        _exact_int(slot, "slot")
+        if type(relative) is not dict:
+            raise ValueError("relative map must be an exact dict")
+        for key, value in relative.items():
+            _exact_int(key, "relative slot")
+            if type(value) is not int or not -(1 << 63) <= value <= (1 << 64) - 1:
+                raise ValueError("relative addend must be an exact integer")
         """Decode one Location record; the path is kept only below the crate or std root."""
         size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
         start = self.offset(relative[slot])
@@ -122,6 +177,14 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    if type(path) is str:
+        if not path:
+            raise ValueError("path must be nonempty text")
+    elif type(path) not in (pathlib.Path, type(pathlib.Path())):
+        raise ValueError("path must be exact text or an exact Path")
+    if type(expected) is not str or len(expected) != 64:
+        raise ValueError("expected digest must be exact 64-character hex text")
+    bytes.fromhex(expected)
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -135,6 +198,8 @@ INDEFINITE = 0xFFF8000000000000
 
 def fdiv(left, right):
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
+    if type(left) is not float or type(right) is not float:
+        raise ValueError("fdiv operands must be exact floats")
     if right == 0:
         if left == 0 or left != left:
             return math.nan
@@ -144,6 +209,10 @@ def fdiv(left, right):
 
 def sse_arith(op, left_bits, right_bits):
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
+    if op not in ("add", "sub", "mul", "div"):
+        raise ValueError("sse operation is not known")
+    _exact_int(left_bits, "left bits")
+    _exact_int(right_bits, "right bits")
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
             return bits | QUIET_BIT
@@ -160,10 +229,13 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
+    _exact_int(bits, "bits")
     return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise ValueError("value must be an exact float")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -171,6 +243,25 @@ class Insn:
     __slots__ = ("va", "size", "op", "a", "b", "width", "cc", "target", "next", "imm_at", "imm_size", "rip_at", "data")
 
     def __init__(self, va, size, op, a=None, b=None, width=8, cc=None, target=None, imm=None, rip_at=None):
+        _exact_int(va, "instruction va")
+        _exact_int(size, "instruction size", 16)
+        if size == 0:
+            raise ValueError("instruction size must be positive")
+        _exact_text(op, "instruction op")
+        _exact_int(width, "instruction width", 8)
+        if width not in MASK:
+            raise ValueError("instruction width is not known")
+        if cc is not None:
+            _exact_int(cc, "instruction condition", 15)
+        if target is not None:
+            _exact_int(target, "instruction target")
+        if imm is not None:
+            if type(imm) is not tuple or len(imm) != 2:
+                raise ValueError("instruction immediate must be an exact pair")
+            _exact_int(imm[0], "immediate offset", 16)
+            _exact_int(imm[1], "immediate size", 8)
+        if rip_at is not None:
+            _exact_int(rip_at, "rip offset", 16)
         self.va, self.size, self.op, self.a, self.b = va, size, op, a, b
         self.width, self.cc, self.target = width, cc, target
         self.next = va + size
@@ -183,6 +274,9 @@ SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
 
 
 def decode(read, va):
+    if not callable(read):
+        raise ValueError("read must be callable")
+    _exact_int(va, "va")
     """Decode one instruction at va; read(va, n) returns n code bytes."""
     window = read(va, 16)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
@@ -562,6 +656,10 @@ def decode(read, va):
 
 def decode_range(image, start, end):
     """Decode [start, end) linearly; the last instruction must end exactly at end."""
+    _exact_int(start, "start")
+    _exact_int(end, "end")
+    if end < start:
+        raise ValueError("end must not precede start")
     base = image.offset(start)
     code = image.blob[base:base + (end - start) + 16]
 
@@ -591,11 +689,14 @@ class Memory:
         self.overlay = None
 
     def reset(self, used=HEAP_SIZE):
+        _exact_int(used, "used", HEAP_SIZE)
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        _exact_int(addr, "address")
+        _exact_int(count, "count")
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -605,21 +706,35 @@ class Memory:
         return None, 0
 
     def read(self, addr, count):
+        _exact_int(addr, "address")
+        _exact_int(count, "count", 8)
+        if count not in MASK:
+            raise ValueError("count is not a known width")
         return int.from_bytes(self.bytes_at(addr, count), "little")
 
     def write(self, addr, count, value):
+        _exact_int(addr, "address")
+        _exact_int(count, "count", 8)
+        if count not in MASK:
+            raise ValueError("count is not a known width")
+        if type(value) is not int or not -(1 << 63) <= value <= (1 << 64) - 1:
+            raise ValueError("value must be an exact integer")
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
+        _exact_int(addr, "address")
+        _exact_bytes(data, "data")
         buffer, at = self.locate(addr, len(data))
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
         buffer[at:at + len(data)] = data
 
     def bytes_at(self, addr, count):
+        _exact_int(addr, "address")
+        _exact_int(count, "count")
         buffer, at = self.locate(addr, count)
         if buffer is not None:
             return bytes(buffer[at:at + count])
@@ -632,10 +747,19 @@ class Memory:
         return bytes(self.image.blob[offset:offset + count])
 
     def copy(self, dst, src, count):
+        _exact_int(dst, "destination")
+        _exact_int(src, "source")
+        _exact_int(count, "count")
         self.put_bytes(dst, self.bytes_at(src, count))
 
 class Machine:
     def __init__(self, image, patches=None):
+        if patches is not None:
+            if type(patches) is not dict:
+                raise ValueError("patches must be an exact dict")
+            for va, byte in patches.items():
+                _exact_int(va, "patch address")
+                _exact_int(byte, "patch byte", 255)
         self.image = image
         self.patches = patches or {}
         self.memory = Memory(image)
@@ -653,6 +777,8 @@ class Machine:
         self.xmm_result = None
 
     def read_code(self, va, count):
+        _exact_int(va, "va")
+        _exact_int(count, "count", 4096)
         offset = self.image.offset(va)
         data = bytearray(self.image.blob[offset:offset + count])
         for index in range(count):
@@ -739,6 +865,16 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
 
     def run(self, entry, args, stack=()):
+        _exact_int(entry, "entry")
+        if type(args) is not dict:
+            raise ValueError("args must be an exact dict")
+        for reg, value in args.items():
+            _exact_int(reg, "register", 15)
+            _exact_int(value, "register value")
+        if type(stack) is not tuple:
+            raise ValueError("stack must be an exact tuple")
+        for value in stack:
+            _exact_int(value, "stack value")
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -1182,6 +1318,68 @@ USED = 0x3000
 FILLS = (bytes([0xA5]), b"checkpoint", b"t", b"c")
 
 
+def _exact_tables():
+    if type(FUNCTIONS) is not tuple or not FUNCTIONS:
+        raise ValueError("functions must be an exact nonempty tuple")
+    seen = set()
+    for start, name in FUNCTIONS:
+        _exact_int(start, "function start")
+        _exact_text(name, "function name")
+        if start in seen:
+            raise ValueError("function starts must be unique")
+        seen.add(start)
+    if type(SLOTS) is not dict or not SLOTS:
+        raise ValueError("slots must be an exact nonempty dict")
+    for address, pair in SLOTS.items():
+        _exact_int(address, "slot address")
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("slot must be an exact pair")
+        _exact_text(pair[0], "slot name")
+        _exact_text(pair[1], "slot meaning")
+    if type(FILLS) is not tuple or not FILLS:
+        raise ValueError("fills must be an exact nonempty tuple")
+    for fill in FILLS:
+        _exact_bytes(fill, "fill")
+        if not fill:
+            raise ValueError("fill must be nonempty")
+    if type(REGIONS) is not tuple or not REGIONS:
+        raise ValueError("regions must be an exact nonempty tuple")
+    for low, high, label in REGIONS:
+        _exact_int(low, "region low")
+        _exact_int(high, "region high")
+        _exact_text(label, "region label")
+        if high < low:
+            raise ValueError("region must not be reversed")
+    if type(EQUIVALENT_SITES) is not dict:
+        raise ValueError("equivalent sites must be an exact dict")
+    for address, reason in EQUIVALENT_SITES.items():
+        _exact_int(address, "equivalent site")
+        _exact_text(reason, "equivalent reason")
+    _exact_bytes(NEEDLE, "needle")
+    _exact_bytes(REST, "rest")
+    _exact_bytes(NAME, "name")
+    if REST != NEEDLE[1:]:
+        raise ValueError("rest must be the needle tail")
+
+
+def _exact_rig(rig):
+    if type(rig) is not tuple or len(rig) != 2:
+        raise ValueError("rig must be an exact pair")
+    if type(rig[0]) is not Machine or type(rig[1]) is not World:
+        raise ValueError("rig must hold an exact Machine and World")
+    return rig
+
+
+def _exact_words(which, words, state):
+    if which not in ("vec", "row"):
+        raise ValueError("which is not known")
+    if type(words) is not list or len(words) < 3 or (which == "row" and len(words) < 7):
+        raise ValueError("words must be an exact list holding the lane words")
+    for word in words:
+        _exact_int(word, "word")
+    _exact_int(state, "state", 0xFFFFFFFF)
+
+
 class World:
     def __init__(self):
         self.events = []
@@ -1192,10 +1390,13 @@ class World:
 
 def fmt_bytes(path):
     """Contract of the opaque formatter: 48 bytes derived from the path text."""
+    _exact_bytes(path, "path")
     return hashlib.sha256(b"a" + path).digest() + hashlib.sha256(b"b" + path).digest()[:16]
 
 
 def hook_panic(world):
+    if type(world) is not World:
+        raise ValueError("world must be an exact World")
     def hook(machine):
         regs = machine.regs
         mem = machine.memory
@@ -1205,6 +1406,8 @@ def hook_panic(world):
 
 
 def hook_alloc(world):
+    if type(world) is not World:
+        raise ValueError("world must be an exact World")
     def hook(machine):
         size = machine.regs[RDI]
         world.events.append(("alloc", size))
@@ -1217,6 +1420,8 @@ def hook_alloc(world):
 
 
 def hook_alloc_error(world):
+    if type(world) is not World:
+        raise ValueError("world must be an exact World")
     def hook(machine):
         world.events.append(("alloc_error", machine.regs[RDI], machine.regs[RSI]))
         raise Panicked("alloc error")
@@ -1224,6 +1429,8 @@ def hook_alloc_error(world):
 
 
 def hook_fmt(world):
+    if type(world) is not World:
+        raise ValueError("world must be an exact World")
     def hook(machine):
         regs = machine.regs
         mem = machine.memory
@@ -1235,6 +1442,8 @@ def hook_fmt(world):
 
 
 def hook_dealloc(world):
+    if type(world) is not World:
+        raise ValueError("world must be an exact World")
     def hook(machine):
         regs = machine.regs
         world.events.append(("dealloc", regs[RDI], regs[RSI], regs[RDX] & 0xFFFFFFFF))
@@ -1242,12 +1451,16 @@ def hook_dealloc(world):
 
 
 def hook_drop_elems(world):
+    if type(world) is not World:
+        raise ValueError("world must be an exact World")
     def hook(machine):
         world.events.append(("drop_elems", machine.regs[RDI]))
     return hook
 
 
 def hook_once(world):
+    if type(world) is not World:
+        raise ValueError("world must be an exact World")
     def hook(machine):
         regs = machine.regs
         closure = machine.memory.read(regs[RDX], 8)
@@ -1257,6 +1470,16 @@ def hook_once(world):
 
 
 def new_rig(image, patches=None, step_limit=60000):
+    _exact_tables()
+    if patches is not None:
+        if type(patches) is not dict:
+            raise ValueError("patches must be an exact dict or None")
+        for address, value in patches.items():
+            _exact_int(address, "patch address")
+            _exact_int(value, "patch byte", 255)
+    _exact_int(step_limit, "step limit")
+    if step_limit == 0:
+        raise ValueError("step limit must be positive")
     machine = Machine(image, patches)
     machine.step_limit = step_limit
     machine.real = frozenset({VERIFY})
@@ -1275,6 +1498,11 @@ def new_rig(image, patches=None, step_limit=60000):
 
 def verify_model(hay, rest, offset, mask, flag):
     """0x1696870: nonzero flag answers false; otherwise any candidate bit i of the 16-bit mask whose hay[offset+i+1:] starts with rest."""
+    _exact_bytes(hay, "hay")
+    _exact_bytes(rest, "rest")
+    _exact_int(offset, "offset")
+    _exact_int(mask, "mask", 0xFFFF)
+    _exact_int(flag, "flag", 0xFFFFFFFF)
     if flag & 0xFFFFFFFF:
         return 0
     for bit in range(16):
@@ -1285,6 +1513,11 @@ def verify_model(hay, rest, offset, mask, flag):
 
 def ctor_model(hay, cap, fail_alloc):
     """0x16961b0: a path containing the ten bytes `checkpoint` panics; otherwise a 0x58-byte box {1, 1, string triple, 48 formatter bytes}."""
+    _exact_bytes(hay, "hay")
+    _exact_int(cap, "cap")
+    if type(fail_alloc) is not bool:
+        raise ValueError("fail_alloc must be an exact bool")
+    _exact_tables()
     if NEEDLE in hay:
         return ("panic", PANIC_PIECES_VA, STRUCT, PANIC_FMT_FN, LOCATION_SLOT)
     events = ["fmt", "alloc"]
@@ -1296,6 +1529,7 @@ def ctor_model(hay, cap, fail_alloc):
 
 def lane_class(n):
     """Which search loop the byte count selects in 0x16961b0 (from the three compare/branch ladders at 0x16961cc, 0x16961d2, 0x169628d)."""
+    _exact_int(n, "n")
     if n <= 9:
         return "short-reject"
     if n == 10:
@@ -1310,6 +1544,12 @@ def lane_class(n):
 # ---- harness runs -----------------------------------------------------------------------------------------------------------------
 
 def place(machine, hay, fill):
+    if type(machine) is not Machine:
+        raise ValueError("machine must be an exact Machine")
+    _exact_bytes(hay, "hay")
+    _exact_bytes(fill, "fill")
+    if not fill:
+        raise ValueError("fill must be nonempty")
     mem = machine.memory
     mem.reset(USED)
     area = len(hay) + 2 * PAD + 64
@@ -1319,6 +1559,12 @@ def place(machine, hay, fill):
 
 
 def run_ctor(rig, hay, cap, fail_alloc, fill):
+    _exact_rig(rig)
+    _exact_bytes(hay, "hay")
+    _exact_int(cap, "cap")
+    if type(fail_alloc) is not bool:
+        raise ValueError("fail_alloc must be an exact bool")
+    _exact_bytes(fill, "fill")
     machine, world = rig
     place(machine, hay, fill)
     world.events = []
@@ -1346,6 +1592,13 @@ def run_ctor(rig, hay, cap, fail_alloc, fill):
 
 
 def run_verify(rig, hay, rest, offset, mask, flag, fill):
+    _exact_rig(rig)
+    _exact_bytes(hay, "hay")
+    _exact_bytes(rest, "rest")
+    _exact_int(offset, "offset")
+    _exact_int(mask, "mask", 0xFFFF)
+    _exact_int(flag, "flag", 0xFFFFFFFF)
+    _exact_bytes(fill, "fill")
     machine, _ = rig
     place(machine, hay, fill)
     mem = machine.memory
@@ -1368,11 +1621,15 @@ ALPHABET = b"chekpointx/_ct"
 
 
 def background(rnd, n):
+    _exact_random(rnd)
+    _exact_int(n, "n")
     return bytes(rnd.choice(ALPHABET) for _ in range(n))
 
 
 def decoy(rnd, text):
     """Insert `c????????t` windows whose middle is a needle with one byte changed, so the pair filter fires and the verifier rejects."""
+    _exact_random(rnd)
+    _exact_bytes(text, "text")
     data = bytearray(text)
     for _ in range(max(1, len(data) // 24)):
         if len(data) < 10:
@@ -1386,6 +1643,7 @@ def decoy(rnd, text):
 
 def ctor_cases():
     """Yield (kind, hay, cap, fail_alloc) in a fixed order."""
+    _exact_tables()
     rnd = random.Random(115)
     for n in range(10, 121):
         for pos in range(n - 9):
@@ -1445,6 +1703,7 @@ REAL_PATHS = tuple(p.encode() for p in (
 
 
 def verify_cases():
+    _exact_tables()
     rnd = random.Random(1696870)
     for _ in range(3200):
         k = rnd.choice((9, 9, 9, 9, 9, 9, 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13))
@@ -1467,6 +1726,7 @@ def verify_cases():
 
 def solid_mask_cases():
     """Every single-bit mask against a haystack that matches at exactly that bit."""
+    _exact_tables()
     rnd = random.Random(7)
     for bit in range(16):
         for k in (0, 1, 3, 4, 5, 9, 12):
@@ -1483,6 +1743,7 @@ def solid_mask_cases():
 
 def glue_cases():
     """Box words {strong, weak, path cap/ptr/len, payload cap/ptr/len, three more} dropped by 0x1696780 and vector triples dropped by 0x1696730."""
+    _exact_tables()
     rnd = random.Random(1696780)
 
     def word():
@@ -1496,6 +1757,7 @@ def glue_cases():
 
 
 def glue_model(which, words, state):
+    _exact_words(which, words, state)
     events = []
     if which == "vec":
         events.append(("drop_elems", BOXA))
@@ -1516,6 +1778,8 @@ BOXA = HEAP_BASE + 0x400
 
 
 def run_glue(rig, which, words, state):
+    _exact_rig(rig)
+    _exact_words(which, words, state)
     machine, world = rig
     machine.memory.reset(USED)
     machine.memory.put_bytes(BOXA, struct.pack("<%dQ" % len(words), *words))
@@ -1530,13 +1794,20 @@ def run_glue(rig, which, words, state):
 
 
 def check_glue(rig, case):
+    _exact_rig(rig)
+    if type(case) is not tuple or len(case) != 3:
+        raise ValueError("case must be an exact three-tuple")
     which, words, state = case
+    _exact_words(which, words, state)
     got, _ = run_glue(rig, which, words, state)
     want = glue_model(which, words, state)
     return "" if got == want else "glue-mismatch got=%s want=%s" % (str(got)[:60], str(want)[:60])
 
 
 def pipeline_cases(rig, ctor_list):
+    _exact_rig(rig)
+    if type(ctor_list) is not list:
+        raise ValueError("ctor list must be an exact list")
     """Boxes produced by the constructor, dropped by the row glue: the payload words are whatever the opaque formatter wrote."""
     for kind, hay, cap, fail in ctor_list:
         if kind == "miss" and len(hay) % 5 == 0 and not fail:
@@ -1548,6 +1819,11 @@ def pipeline_cases(rig, ctor_list):
 # ---- comparisons --------------------------------------------------------------------------------------------------------------------
 
 def check_ctor(rig, hay, cap, fail_alloc):
+    _exact_rig(rig)
+    _exact_bytes(hay, "hay")
+    _exact_int(cap, "cap")
+    if type(fail_alloc) is not bool:
+        raise ValueError("fail_alloc must be an exact bool")
     """Compare both fills against the model; returns (error text or empty, union of executed instructions)."""
     want = ctor_model(hay, cap, fail_alloc)
     seen = set()
@@ -1560,7 +1836,15 @@ def check_ctor(rig, hay, cap, fail_alloc):
 
 
 def check_verify(rig, case):
+    _exact_rig(rig)
+    if type(case) is not tuple or len(case) != 5:
+        raise ValueError("case must be an exact five-tuple")
     hay, rest, offset, mask, flag = case
+    _exact_bytes(hay, "hay")
+    _exact_bytes(rest, "rest")
+    _exact_int(offset, "offset")
+    _exact_int(mask, "mask", 0xFFFF)
+    _exact_int(flag, "flag", 0xFFFFFFFF)
     want = verify_model(hay, rest, offset, mask, flag)
     for fill in FILLS:
         got, _ = run_verify(rig, hay, rest, offset, mask, flag, fill)
@@ -1571,6 +1855,12 @@ def check_verify(rig, case):
 
 def pick(entries, limit=200):
     """All boundary cases first, then an even spread of the rest, in a fixed order."""
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    for entry in entries:
+        if type(entry) is not tuple or not entry or type(entry[0]) is not str:
+            raise ValueError("entry must be an exact tuple with an exact tag")
+    _exact_int(limit, "limit")
     first = [e for e in entries if e[0] == "b"]
     rest = [e for e in entries if e[0] != "b"]
     if len(rest) > limit:
@@ -1579,6 +1869,22 @@ def pick(entries, limit=200):
 
 
 def detect(image, patch, entries, ctor_list, verify_list, glue_list=()):
+    if type(patch) is not tuple or len(patch) != 6:
+        raise ValueError("patch must be an exact six-tuple")
+    _exact_int(patch[0], "patch address")
+    _exact_int(patch[1], "patch offset")
+    _exact_int(patch[2], "patch byte", 255)
+    _exact_text(patch[3], "patch kind")
+    _exact_text(patch[4], "patch function")
+    _exact_int(patch[5], "patch site")
+    if type(entries) is not list or type(ctor_list) is not list or type(verify_list) is not list:
+        raise ValueError("case lists must be exact lists")
+    if type(glue_list) not in (list, tuple):
+        raise ValueError("glue list must be an exact list or tuple")
+    for entry in entries:
+        if type(entry) is not tuple or len(entry) != 2 or entry[0] not in ("b", "c", "v", "g"):
+            raise ValueError("entry must be an exact kind/index pair")
+        _exact_int(entry[1], "entry index")
     rig = new_rig(image, {patch[0] + patch[1]: patch[2]}, step_limit=12000)
     for number, (kind, index) in enumerate(entries):
         try:
@@ -1599,11 +1905,13 @@ def detect(image, patch, entries, ctor_list, verify_list, glue_list=()):
 # ---- evidence ---------------------------------------------------------------------------------------------------------------------
 
 def function_rows(image, start):
+    _exact_int(start, "start")
     return decode_range(image, start, image.exact_fde(start)[1])
 
 
 def mutant_list(image):
     """Single-byte mutations of both bodies: condition flips, retargets to the next instruction boundary, immediates and displacements."""
+    _exact_tables()
     found = []
     for start, name in FUNCTIONS:
         body = function_rows(image, start)
@@ -1631,6 +1939,8 @@ def mutant_list(image):
 
 
 def rip_target(row):
+    if type(row) is not Insn:
+        raise ValueError("row must be an exact instruction")
     if row.rip_at is None:
         return None
     disp = struct.unpack_from("<i", row.data, row.rip_at)[0]
@@ -1639,6 +1949,8 @@ def rip_target(row):
 
 def region(va):
     """Coarse label of a code address in the four bodies (derived from the control-flow reading in the README)."""
+    _exact_int(va, "va")
+    _exact_tables()
     if va < CTOR + 1401:
         for low, high, label in REGIONS:
             if low <= va < high:
@@ -1667,6 +1979,19 @@ REGIONS = (
 
 
 def write_tsv(path, header, rows):
+    if type(path) is not str and not isinstance(path, pathlib.Path):
+        raise ValueError("path must be exact text or an exact Path")
+    if type(header) is not tuple or not header or any(
+            type(cell) is not str or not cell for cell in header):
+        raise ValueError("header must be an exact tuple of exact text")
+    if type(rows) is not list:
+        raise ValueError("rows must be an exact list")
+    for row in rows:
+        if type(row) is not tuple or len(row) != len(header):
+            raise ValueError("row must be an exact tuple matching the header")
+        for cell in row:
+            if type(cell) not in (str, int, float):
+                raise ValueError("cell must be an exact scalar")
     with open(path, "w") as handle:
         handle.write("\t".join(header) + "\n")
         for row in rows:
@@ -1689,6 +2014,17 @@ EQUIVALENT_SITES = {
 
 
 def equivalent_reason(patch, rows_by_va):
+    if type(patch) is not tuple or len(patch) != 6:
+        raise ValueError("patch must be an exact six-tuple")
+    _exact_int(patch[0], "patch address")
+    _exact_text(patch[4], "patch function")
+    if type(rows_by_va) is not dict:
+        raise ValueError("rows by va must be an exact dict")
+    for va_key, row in rows_by_va.items():
+        _exact_int(va_key, "row address")
+        if type(row) is not Insn:
+            raise ValueError("row must be an exact instruction")
+    _exact_tables()
     va, name = patch[0], patch[4]
     where = region(va)
     if where == "landing-pad":
@@ -1701,6 +2037,7 @@ def equivalent_reason(patch, rows_by_va):
 
 
 def main(argv=None):
+    _exact_argv(argv)
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)
