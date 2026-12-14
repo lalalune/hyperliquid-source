@@ -225,6 +225,17 @@ def test_exact_shapes_and_validate_before_destroying():
         else:
             raise AssertionError("malformed ref accepted")
         assert obj.frees == [] and obj.vptr is None
+    shared = Ref("shared", strong=1, weak=1)
+    obj = Obj(good_vec, ptr28=shared, ptr38=shared)
+    try:
+        complete_destroy(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("shared ref accepted")
+    assert obj.frees == [] and obj.vptr is None
+    assert not shared.destroyed and not shared.deleted
+    assert (shared.strong, shared.weak) == (1, 1)
     # Unread arms stay unread; a valid walk is unchanged.
     r38 = Ref("r38", strong=1, weak=1)
     obj = deleting_destroy(Obj(
