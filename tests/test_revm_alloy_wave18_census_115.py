@@ -46,6 +46,35 @@ class RevmAlloyWave18Census115Tests(unittest.TestCase):
             self.assertIn('#![forbid(unsafe_code)]', src)
             self.assertNotIn('unsafe ', src)
 
+    def test_signal_placement_needs_the_same_body_and_pinned_file(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            report = root / 'research/work-items/signal/linked-comparison.json'
+            report.parent.mkdir(parents=True)
+            path = str(report.relative_to(root))
+            digest = '1' * 64
+            record = dict(id=self.mod.WINDOW_PREFIX + '5c68390', start=0x5c68390,
+                          end=0x5c68428, sha256=digest)
+            row = dict(record, evidence=path, source={'body_sha256': digest},
+                       target_body_sha256=digest, prior_candidate={'source': {}})
+
+            def scan(extra, *, pinned=True):
+                report.write_text(json.dumps({'records': [{**record, **extra}]}))
+                sha = hashlib.sha256(report.read_bytes()).hexdigest()
+                db = {'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
+                (root / 'research/byte-windows.json').write_text(json.dumps(db))
+                return self.mod.load_occupied_intervals()
+
+            self.assertEqual(scan({}), [])
+            self.assertTrue(scan({}, pinned=False))
+            for change in [{'id': 'other'}, {'end': record['end'] + 1},
+                           {'start': record['start'] - 1}, {'sha256': '2' * 64}]:
+                with self.subTest(change=change):
+                    self.assertTrue(scan(change))
+
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
         for w in self.census['windows']:
