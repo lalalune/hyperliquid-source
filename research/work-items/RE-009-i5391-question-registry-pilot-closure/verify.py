@@ -75,10 +75,15 @@ def verify_pilot(root: Path = ROOT) -> dict:
     for row in questions:
         if row["target"]["sha256"] != TARGET_SHA256:
             raise AssertionError(f"{row['question_id']}: wrong target digest")
-        if row["readiness"] != "recorded" or row["evidence_status"] != "reviewed":
-            raise AssertionError(f"{row['question_id']}: expected recorded/reviewed")
-        if not row["evidence_review"]:
-            raise AssertionError(f"{row['question_id']}: missing evidence_review")
+        fixture = row["question_id"] == "qcp-checkpoint-replay-root-fixture"
+        if row["readiness"] != "recorded":
+            raise AssertionError(f"{row['question_id']}: expected recorded")
+        # The integration fixture consumes four reviewed contracts. Their
+        # review references cannot establish a review of the fixture itself.
+        if fixture and row["evidence_status"] == "partial" and not row["evidence_review"]:
+            continue
+        if row["evidence_status"] != "reviewed" or not row["evidence_review"]:
+            raise AssertionError(f"{row['question_id']}: expected reviewed evidence and a reference")
     overlaps = reg.find_binary_overlaps(questions)
     cell_overlap = [
         o for o in overlaps
@@ -216,13 +221,16 @@ def main():
     manifests = verify_packet_manifests(ROOT)
     summary = verify_pilot(ROOT)
     controls = run_negative_controls(ROOT) if args.self_test else 0
+    review_complete = summary["reviewed"] == summary["questions"]
     print(
-        f"RE-009-i5391-question-registry-pilot-closure verified: target={TARGET_SHA256[:12]}..., "
+        f"RE-009 checkpoint pilot: target={TARGET_SHA256[:12]}..., "
         f"{summary['reviewed']}/{summary['questions']} reviewed pilot questions, "
         f"{manifests}/{len(PILOT_PACKETS)} prerequisite manifests valid, "
         f"{summary['overlaps']} reviewed binary overlap(s), "
-        f"{controls} negative control(s) rejected."
+        f"{controls} negative control(s) rejected. Full review complete: {review_complete}"
     )
+    if not review_complete:
+        raise AssertionError("checkpoint replay fixture still lacks a recorded evidence review")
 
 
 if __name__ == "__main__":

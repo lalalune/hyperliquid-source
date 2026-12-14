@@ -180,3 +180,9 @@ reset combination against its own [records](delay-records.json) and
 [object bytes](delay-rebuilt.hex). The original and inlined captures stay
 intact. The [offline run](delay-replay.log) records the two current input
 hashes, the original failure and the successful replay with mutation controls.
+
+[Two further clean builds](delay-validation.txt) reproduced the same
+records and code. The log includes debug and release tests for the
+updated lock. The replay selects the three observed pairs of compute and
+reset extents explicitly, so a new layout cannot overwrite an earlier
+capture when saving a report.
