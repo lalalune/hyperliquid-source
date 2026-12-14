@@ -323,5 +323,82 @@ class CensusTests(unittest.TestCase):
         self.assertTrue(clone.disposed)
 
 
+class ExactRecordTests(unittest.TestCase):
+    def _reg(self):
+        mem = m.Memory()
+        reg = m.Registry(mem, 0x1000000)
+        reg.ctor()
+        return mem, reg
+
+    def test_owner_bool_alias_refused(self):
+        _mem, reg = self._reg()
+        reg.library_mutex.lock("AddLibrary")
+        with self.assertRaises(ValueError):
+            reg.library_mutex.unlock(True)
+        self.assertEqual(reg.library_mutex.holder, "AddLibrary")
+        reg.library_mutex.unlock("AddLibrary")
+        with self.assertRaises(ValueError):
+            reg.library_mutex.lock(1)
+
+    def test_ctor_twice_and_zero_locked_refused(self):
+        _mem, reg = self._reg()
+        reg.libraries.append("seed")
+        with self.assertRaises(ValueError):
+            reg.ctor()
+        self.assertEqual(reg.libraries, ["seed"])
+        reg.library_mutex.lock("AddLibrary")
+        with self.assertRaises(ValueError):
+            reg.library_mutex.zero()
+        self.assertEqual(reg.library_mutex.state, "locked")
+        reg.library_mutex.unlock("AddLibrary")
+
+    def test_names_corrupt_no_half_append(self):
+        _mem, reg = self._reg()
+        reg.names = "ab"
+        with self.assertRaises(ValueError):
+            reg.add_library("AddLibrary", "n", "lib")
+        self.assertEqual(reg.libraries, [])
+        self.assertEqual(reg.library_mutex.lock_count, 0)
+
+    def test_exact_name_library_and_record_flag(self):
+        _mem, reg = self._reg()
+        with self.assertRaises(ValueError):
+            reg.add_library("AddLibrary", 5, "lib")
+        with self.assertRaises(ValueError):
+            reg.add_library("AddLibrary", "n", 42)
+        reg.library_mutex.lock("AddLibrary")
+        with self.assertRaises(ValueError):
+            reg._locked_libraries_append("AddLibrary", "n", "lib", record_name="x")
+        reg.library_mutex.unlock("AddLibrary")
+        self.assertEqual(reg.libraries, [])
+
+    def test_clone_parent_and_dispose_exact(self):
+        _mem, reg = self._reg()
+        child = m.Registry(m.Memory(), 0x2000000)
+        with self.assertRaises(ValueError):
+            child.clone(42)
+        child.clone(reg)
+        self.assertIs(child.parent, reg)
+        child.library_mutex.lock("AddLibrary")
+        with self.assertRaises(ValueError):
+            child.dispose()
+        child.library_mutex.unlock("AddLibrary")
+        child.dispose()
+        with self.assertRaises(AssertionError):
+            child.dispose()
+
+    def test_lock_count_and_address_exact(self):
+        _mem, reg = self._reg()
+        reg.library_mutex.lock_count = 1.5
+        with self.assertRaises(ValueError):
+            reg.library_mutex.lock("AddLibrary")
+        bad = m.Registry(m.Memory(), True)
+        with self.assertRaises(ValueError):
+            bad.ctor()
+        mem = m.Memory()
+        with self.assertRaises(ValueError):
+            mem.put(True, 0, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

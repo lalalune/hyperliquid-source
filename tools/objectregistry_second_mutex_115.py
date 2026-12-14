@@ -90,6 +90,47 @@ SOLE_MANAGED_STRING = "Managed iterator is not supported anymore."
 SOLE_MANAGED_STRING_FILE_OFFSET = 0x95F620
 
 
+# --- exact-record gates ----------------------------------------------------
+# The binary's records are plain-memory structs: a spelling the struct
+# cannot hold (bool owner aliasing a holder, float lock count, a
+# second ctor over live vectors) must be refused before any mutation,
+# never credited as a lock-discipline outcome.
+
+def _exact_int(value, what, lo=None, hi=None):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact int" % what)
+    if lo is not None and value < lo:
+        raise ValueError("%s out of range" % what)
+    if hi is not None and value > hi:
+        raise ValueError("%s out of range" % what)
+    return value
+
+
+def _exact_str(value, what):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact str" % what)
+    return value
+
+
+def _exact_bool(value, what):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % what)
+    return value
+
+
+def _exact_list(value, what):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % what)
+    return value
+
+
+def _owner_snapshot(owner):
+    _exact_str(owner, "mutex owner")
+    if not owner:
+        raise ValueError("mutex owner must be nonempty")
+    return owner
+
+
 class MutexError(Exception):
     """A lock-discipline violation (double lock / wrong-owner unlock)."""
 
@@ -105,10 +146,28 @@ class Memory:
         self.fields = {}
         self.ops = []
 
+    def _snapshot(self):
+        if type(self.fields) is not dict:
+            raise ValueError("memory fields must be an exact dict")
+        for key in self.fields:
+            _exact_int(key, "memory field address", 0)
+        _exact_list(self.ops, "ops log")
+        for op in self.ops:
+            if type(op) is not tuple or not op:
+                raise ValueError("ops log entry is not an op record")
+            _exact_str(op[0], "op kind")
+        return self
+
     def put(self, addr, off, value):
+        self._snapshot()
+        _exact_int(addr, "address", 0)
+        _exact_int(off, "field offset", 0)
         self.fields[addr + off] = value
 
     def get(self, addr, off, default=None):
+        self._snapshot()
+        _exact_int(addr, "address", 0)
+        _exact_int(off, "field offset", 0)
         return self.fields.get(addr + off, default)
 
 
@@ -130,8 +189,37 @@ class Mutex:
         self.holder = None
         self.lock_count = 0
 
+    def _snapshot(self):
+        if not isinstance(self.mem, Memory):
+            raise ValueError("mutex memory is not exact")
+        self.mem._snapshot()
+        _exact_int(self.registry_addr, "registry address", 0)
+        _exact_int(self.offset, "mutex offset", 0)
+        if self.offset + MUTEX_SIZE > REGISTRY_SIZE:
+            raise ValueError("mutex offset escapes the registry object")
+        _exact_str(self.name, "mutex name")
+        _exact_str(self.state, "mutex state")
+        if self.state not in ("uninitialised", "zeroed", "unlocked",
+                              "locked"):
+            raise ValueError("mutex state is not a lock state")
+        _exact_int(self.lock_count, "lock count", 0)
+        if self.state == "locked":
+            _owner_snapshot(self.holder)
+            if self.lock_count == 0:
+                raise ValueError("locked mutex holds no lock count")
+        else:
+            if self.holder is not None:
+                raise ValueError("unlocked mutex still holds a holder")
+        if self.state in ("uninitialised", "zeroed") \
+                and self.lock_count != 0:
+            raise ValueError("fresh mutex holds a lock count")
+        return self
+
     def zero(self):
         """The ctor/clone zeroing: two movups + one movq (16+16+8)."""
+        self._snapshot()
+        if self.state != "uninitialised":
+            raise ValueError("mutex zeroed after construction")
         off = self.offset
         for i, chunk in enumerate(ZERO_CHUNKS):
             self.mem.ops.append(("zero", self.registry_addr,
@@ -141,6 +229,8 @@ class Mutex:
         self.holder = None
 
     def lock(self, owner):
+        self._snapshot()
+        _owner_snapshot(owner)
         if self.state == "locked":
             raise MutexError("%s double-locked by %r" % (self.name, owner))
         if self.state != "zeroed" and self.state != "unlocked":
@@ -151,6 +241,8 @@ class Mutex:
         self.mem.ops.append(("lock", self.registry_addr, self.offset, owner))
 
     def unlock(self, owner):
+        self._snapshot()
+        _owner_snapshot(owner)
         if self.state != "locked" or self.holder != owner:
             raise MutexError("%s unlocked by non-holder %r"
                              % (self.name, owner))
@@ -182,6 +274,58 @@ class Registry:
                                    "library_mutex_")
         self.disposed = False
 
+    def _snapshot(self, _seen=None):
+        if _seen is None:
+            _seen = set()
+        if id(self) in _seen:
+            raise ValueError("registry parent chain has a cycle")
+        _seen = _seen | {id(self)}
+        if not isinstance(self.mem, Memory):
+            raise ValueError("registry memory is not exact")
+        self.mem._snapshot()
+        _exact_int(self.addr, "registry address", 0)
+        _exact_list(self.libraries, "libraries vector")
+        for library in self.libraries:
+            _exact_str(library, "library entry")
+        _exact_list(self.names, "names vector")
+        for name in self.names:
+            _exact_str(name, "registered name")
+        if type(self.managed) is not dict:
+            raise ValueError("managed map must be an exact dict")
+        for key in self.managed:
+            _exact_str(key, "managed key")
+        if self.parent is not None:
+            if not isinstance(self.parent, Registry):
+                raise ValueError("parent is not a registry record")
+            self.parent._snapshot(_seen)
+        for mutex, off, name in (
+                (self.objects_mutex, OBJECTS_MUTEX, "objects_mutex_"),
+                (self.library_mutex, LIBRARY_MUTEX, "library_mutex_")):
+            if not isinstance(mutex, Mutex):
+                raise ValueError("registry mutex is not exact")
+            mutex._snapshot()
+            if mutex.mem is not self.mem:
+                raise ValueError("mutex memory does not match registry")
+            if mutex.registry_addr != self.addr:
+                raise ValueError("mutex address does not match registry")
+            if mutex.offset != off or mutex.name != name:
+                raise ValueError("mutex identity does not match registry")
+        _exact_bool(self.disposed, "disposed flag")
+        return self
+
+    def _fresh_snapshot(self):
+        self._snapshot()
+        if self.disposed:
+            raise ValueError("disposed registry constructed again")
+        if self.libraries or self.names or self.managed:
+            raise ValueError("registry constructed over live fields")
+        if self.parent is not None:
+            raise ValueError("registry constructed over a parent")
+        for mutex in (self.objects_mutex, self.library_mutex):
+            if mutex.state != "uninitialised":
+                raise ValueError("registry constructed over live mutexes")
+        return self
+
     def _zero_fields(self):
         mem = self.mem
         for off, size in ((LIBRARIES, 24), (NAMES, 24)):
@@ -208,6 +352,7 @@ class Registry:
         by the caller passing it in afterwards; this method only does
         the zeroing the excerpt shows.
         """
+        self._fresh_snapshot()
         self._zero_fields()
         self.objects_mutex.zero()
         self.library_mutex.zero()
@@ -216,6 +361,15 @@ class Registry:
     def clone(self, singleton):
         """The clone 0x61f9400: a fresh zeroed registry whose parent is
         the singleton shared_ptr returned by the getter."""
+        self._fresh_snapshot()
+        if not isinstance(singleton, Registry):
+            raise ValueError("clone parent is not a registry record")
+        singleton._snapshot()
+        if singleton.disposed:
+            raise ValueError("clone parent is disposed")
+        if singleton.objects_mutex.state == "uninitialised" \
+                or singleton.library_mutex.state == "uninitialised":
+            raise ValueError("clone parent was never constructed")
         self._zero_fields()
         self.objects_mutex.zero()
         self.library_mutex.zero()
@@ -228,6 +382,13 @@ class Registry:
         """The shared shape of the three library-mutex lockers: lock,
         append the library, unlock. Raises unless the caller holds the
         library lock."""
+        self._snapshot()
+        _owner_snapshot(owner)
+        _exact_str(name, "library name")
+        _exact_str(library, "library entry")
+        _exact_bool(record_name, "record-name flag")
+        if self.disposed:
+            raise ValueError("library appended to a disposed registry")
         if (self.library_mutex.state != "locked"
                 or self.library_mutex.holder != owner):
             raise MutexError(
@@ -237,8 +398,20 @@ class Registry:
             self.names.append(name)
         self.mem.ops.append(("libraries-append", self.addr, name))
 
+    def _register_snapshot(self, owner, name, library):
+        self._snapshot()
+        _owner_snapshot(owner)
+        _exact_str(name, "library name")
+        _exact_str(library, "library entry")
+        if self.disposed:
+            raise ValueError("library registered into a disposed registry")
+        if self.objects_mutex.state == "uninitialised" \
+                or self.library_mutex.state == "uninitialised":
+            raise ValueError("library registered before construction")
+
     def add_library(self, owner, name, library):
         """AddLibrary 0x61f8dc0: lock +0x98, append name + library."""
+        self._register_snapshot(owner, name, library)
         self.library_mutex.lock(owner)
         try:
             self._locked_libraries_append(owner, name, library)
@@ -248,6 +421,7 @@ class Registry:
     def ttl_register(self, owner, library):
         """TTL registration 0x62069f0: lock +0x98, append ONLY to the
         libraries vector (not the names vector)."""
+        self._register_snapshot(owner, "TTL", library)
         self.library_mutex.lock(owner)
         try:
             self._locked_libraries_append(owner, "TTL", library,
@@ -257,6 +431,7 @@ class Registry:
 
     def big_method_register(self, owner, name, library):
         """Big registry method 0x5ff88c0: lock +0x98, append library."""
+        self._register_snapshot(owner, name, library)
         self.library_mutex.lock(owner)
         try:
             self._locked_libraries_append(owner, name, library)
@@ -282,8 +457,12 @@ class Registry:
         """Control-block _M_dispose 0x61f8760: destroy parent, map
         tree, names vector, libraries vector -- in that order -- and
         touch neither mutex."""
+        self._snapshot()
         if self.disposed:
             raise AssertionError("double dispose")
+        if self.objects_mutex.state == "locked" \
+                or self.library_mutex.state == "locked":
+            raise ValueError("registry disposed while a mutex is held")
         self.disposed = True
         self.mem.ops.append(("dispose-parent", self.addr))
         self.parent = None
@@ -301,6 +480,9 @@ def lifecycle(mem):
     """A full registry lifecycle through the model, as the binary
     performs it: getter -> ctor -> AddLibrary -> TTL -> big method ->
     clone -> dispose. Returns (singleton, clone)."""
+    if not isinstance(mem, Memory):
+        raise ValueError("lifecycle memory is not exact")
+    mem._snapshot()
     singleton = Registry(mem, 0x1000000)
     singleton.ctor()
     singleton.libraries.append("default-library")
