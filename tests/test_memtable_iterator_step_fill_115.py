@@ -257,6 +257,51 @@ def test_review_exactness_gaps():
     assert m.run()[0] is True
 
 
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"\x05evil"
+        def __getitem__(self, index):
+            return b"\x05evil"[index]
+        def __len__(self):
+            return 5
+    class LyingTuple(tuple):
+        def __iter__(self):
+            return iter((7, 0, None))
+        def __len__(self):
+            return 3
+    class LyingList(list):
+        def append(self, value):
+            pass
+    for fn in (lambda: decode_varint(LyingBytes(b"\x01")),
+               lambda: parse_length_prefix(LyingBytes(b"\x01")),
+               lambda: StepFill(initial_status=LyingTuple((0, 0, None))),
+               lambda: base(width=8, reader=lambda: LyingTuple(
+                   (0, 0, None))).run(),
+               lambda: base(provider_default=False,
+                            provider=lambda: LyingTuple((1, 2))).run(),
+               lambda: base(default_buffer=lambda: LyingBytes(
+                   b"\x01x")).run(),
+               lambda: base(inner_valid=1).run()):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+    model = base()
+    model.events = LyingList()
+    try:
+        model.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact events accepted")
+    assert decode_varint(bytearray(b"\x05")) == (5, 1)
+    assert decode_varint(memoryview(b"\x05")) == (5, 1)
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
