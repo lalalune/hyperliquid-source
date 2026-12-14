@@ -55,8 +55,20 @@ def record_teardown(holder):
     """holder: {"elements": [[field x 4] per record],
     "buffer": None|size}.
     Returns the ordered op list."""
-    elements = holder["elements"]
-    buffer = holder["buffer"]
+    if not isinstance(holder, dict):
+        raise ValueError("holder is not a map: %r" % (holder,))
+    # Stored fields are read exactly: no field beyond the two the
+    # routine reads, and no str-subclass key aliasing one of them.
+    # A dict subclass may still spell the reloaded buffer through
+    # __getitem__, so stored keys need only be a subset.
+    if not set(dict.keys(holder)) <= {"elements", "buffer"} or any(
+            type(key) is not str for key in dict.keys(holder)):
+        raise ValueError("holder is not an exact map: %r" % (holder,))
+    try:
+        elements = holder["elements"]
+        buffer = holder["buffer"]
+    except KeyError as exc:
+        raise ValueError("holder is missing %r" % (exc.args[0],)) from None
     if type(elements) is not list:
         raise ValueError("elements is not a list: %r" % (elements,))
     if buffer is None:
