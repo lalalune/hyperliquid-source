@@ -80,7 +80,10 @@ def _exact(value, name, mask):
 
 def index_leaf(index_array, i):
     """The leaf 0x5f6c740: [[sub + 0x58] + i * 8], i sign-extended."""
-    return _exact(index_array[i], "index value", _MASK64)
+    index = _signed32(_exact(i, "index", 0xFFFFFFFF))
+    if index < 0 or index >= len(index_array):
+        raise IndexError("index entry missing")
+    return _exact(index_array[index], "index value", _MASK64)
 
 
 def leaf_sum(group):
@@ -102,7 +105,10 @@ def leaf_sum(group):
 
 def group_sum(groups, n):
     """The wrapper 0x5f6c300: select entry n, then the leaf."""
-    return leaf_sum(groups[_signed32(_exact(n, "count", 0xFFFFFFFF))])
+    index = _signed32(_exact(n, "count", 0xFFFFFFFF))
+    if index < 0 or index >= len(groups):
+        raise IndexError("group entry missing")
+    return leaf_sum(groups[index])
 
 
 def downward_scan(n, groups, index_array):
