@@ -61,13 +61,19 @@ class OptionGroup:
     @property
     def heap_backed(self) -> bool:
         """libstdc++ SSO: names longer than 15 chars live on the heap."""
+        if type(self) is not OptionGroup:
+            raise ValueError("option group must be exact")
         return len(_name(self.name).encode()) > SSO_LIMIT
 
     @property
     def element_bytes(self) -> int:
+        if type(self) is not OptionGroup:
+            raise ValueError("option group must be exact")
         return ELEMENT_SIZE
 
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
+        if type(self) is not OptionGroup:
+            raise ValueError("option group must be exact")
         return (f"OptionGroup(name={_name(self.name)!r}, "
                 f"base=+{_exact(self.base_offset, 64, 'base_offset'):#x}, "
                 f"map={_exact(self.map_addr, 64, 'map_addr'):#x}, "
@@ -90,11 +96,15 @@ class MapEntry:
     @property
     def option_type(self) -> int:
         """Low dword of the pack is the OptionType."""
+        if type(self) is not MapEntry:
+            raise ValueError("map entry must be exact")
         return _exact(self.pack, 64, 'pack') & 0xFFFFFFFF
 
     @property
     def verification(self) -> int:
         """High dword of the pack is the OptionVerification."""
+        if type(self) is not MapEntry:
+            raise ValueError("map entry must be exact")
         return (_exact(self.pack, 64, 'pack') >> 32) & 0xFFFFFFFF
 
 
@@ -105,8 +115,15 @@ class GroupVector:
         self.groups: list[OptionGroup] = []
         self.capacity = 0
 
+    def _check_vector(self):
+        if type(self) is not GroupVector:
+            raise ValueError("group vector must be exact")
+        if type(self.groups) is not list:
+            raise ValueError("groups must be an exact list")
+
     @property
     def size(self) -> int:
+        self._check_vector()
         return len(self.groups)
 
     @property
@@ -124,6 +141,7 @@ class GroupVector:
         # Validate the record and the capacity qword before any
         # mutation: a refused spelling grows nothing and appends
         # nothing.
+        self._check_vector()
         group = OptionGroup(name, base_offset, map_addr, map_entries)
         capacity = _exact(self.capacity, 64, "capacity")
         if capacity < self.size:
