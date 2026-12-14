@@ -168,3 +168,56 @@ def test_options_base_byte_unread_off_the_unknown_arm():
         "custom_opt=zzz", TYPE_INFO,
         options_base_first_byte=True, overflow=overflow)
     assert st.ok and ov == {"custom_opt": "zzz"}
+
+
+def test_maps_records_and_fields_are_read_exactly():
+    # A float verification must not alias the skip value 4, and a
+    # bool/float status code must not alias kOk.
+    for bad in (4.0, True, "4"):
+        try:
+            parse_then_apply("rate_limiter=x",
+                             {"rate_limiter": {"verification": bad}})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("verification %r accepted" % (bad,))
+    for bad_code in (False, 0.0):
+        try:
+            Status(bad_code)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("status code %r accepted" % (bad_code,))
+    # Non-string text / keys / values and non-dict maps or records
+    # are refused instead of crashing or applying as map strings.
+    for call in (
+            lambda: parse_kv_text(b"a=1"),
+            lambda: apply_loop([("a", "1")], {}, 0, "ctx", None),
+            lambda: apply_loop({1: "v"}, {}, 0, "ctx", None),
+            lambda: apply_loop({"a": 1}, {"a": {}}, 0, "ctx", None),
+            lambda: apply_loop({"a": "1"}, {"a": []}, 0, "ctx", None),
+            lambda: apply_loop({"x": "1"}, {}, 0, "ctx", "nope")):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
+    # A malformed later entry raises with the overflow map untouched,
+    # while a diversion before a Status failure still stays diverted.
+    overflow = {}
+    try:
+        apply_loop({"custom": "1", "rate_limiter": "x"},
+                   {"rate_limiter": {"verification": 4.0}},
+                   0, "ctx", overflow)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float verification accepted")
+    assert overflow == {}
+    overflow = {}
+    st, applied, ov = apply_loop(
+        {"custom": "1", "max_open_files": "2"}, TYPE_INFO,
+        0, None, overflow)
+    assert st.code == NOT_FOUND
+    assert ov == {"custom": "1"} and applied == {}
