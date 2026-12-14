@@ -184,3 +184,36 @@ def test_native_width_exactness():
     opts = EmulatedClockOptions(FakeClock(), mock_sleep=True)
     opts.sleep_for_microseconds((1 << 64) + 250)
     assert opts.offset_us == 250 and opts.now_micros() == 1_000_250
+
+
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+        def __hash__(self):
+            return hash("true")
+    class LyingList(list):
+        def append(self, value):
+            pass
+    class LyingOptions(EmulatedClockOptions):
+        @property
+        def offset_us(self):
+            return 5_000_000
+        @offset_us.setter
+        def offset_us(self, value):
+            self._offset_us = value
+    opts = EmulatedClockOptions(FakeClock())
+    for fn in (lambda: parse_bool(LyingStr("junk")),
+               lambda: opts.get_option(LyingStr("junk")),
+               lambda: opts.set_option(LyingStr("junk"), "true"),
+               lambda: opts.set_option("mock_sleep", LyingStr("junk")),
+               lambda: LyingOptions(FakeClock()).now_micros()):
+        with pytest.raises(ValueError):
+            fn()
+    assert opts.time_elapse_only_sleep is False
+    assert opts.mock_sleep is False
+    opts.real_sleeps = LyingList()
+    with pytest.raises(ValueError):
+        opts.sleep_for_microseconds(5)
+    assert opts.sleep_count == 0 and opts.offset_us == 0
