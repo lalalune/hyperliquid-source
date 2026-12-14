@@ -548,6 +548,124 @@ def test_fallback():
     st = m.fallback_delegate(Obj(m.Status.ok()))
     check("fallback_delegate ok", st.is_ok(), True)
 
+def check_raises(label, fn):
+    global PASSED
+    try:
+        fn()
+    except ValueError:
+        PASSED += 1
+        return
+    raise AssertionError("%s: expected ValueError" % label)
+
+
+def test_find_record_read_exactly():
+    # The hash seed is a u64 word and the data a byte buffer:
+    # bool/oversized seeds and list data refuse, and a
+    # bytearray subclass with a lying __len__ hashes its real
+    # storage (snapshot), not the phantom length.
+    check_raises("hash seed bool", lambda: m.hash_bytes(b"a", True))
+    check_raises("hash seed oversized",
+                 lambda: m.hash_bytes(b"a", 2 ** 64))
+    check_raises("hash seed float", lambda: m.hash_bytes(b"a", 1.5))
+    check_raises("hash data list", lambda: m.hash_bytes([97]))
+    class Lying(bytearray):
+        def __len__(self):
+            return 10 ** 6
+    check("hash lying-len snapshot",
+          m.hash_bytes(Lying(b"0123456789abcdef")),
+          m.hash_bytes(b"0123456789abcdef"))
+    # value_extract reads its cursor exactly: a negative start
+    # refuses instead of wrapping to the string tail, and a
+    # bool/float start refuses instead of aliasing an index.
+    check_raises("extract start negative",
+                 lambda: m.value_extract("abc;def", -1, [None]))
+    check_raises("extract start bool",
+                 lambda: m.value_extract("abc;def", True, [None]))
+    check_raises("extract start float",
+                 lambda: m.value_extract("abc", 1.0, [None]))
+    check_raises("extract cursor tuple",
+                 lambda: m.value_extract("abc", 0, (None,)))
+    # find_norm refuses non-string names/fallbacks instead of
+    # aliasing the empty name or crediting the fallback.
+    check_raises("find_norm name int",
+                 lambda: m.find_norm(0, "", m.OptionsMap()))
+    check_raises("find_norm name bytes",
+                 lambda: m.find_norm(b"a=1", "", m.OptionsMap()))
+    check_raises("find_norm fallback int",
+                 lambda: m.find_norm("", 5, m.OptionsMap()))
+    # find_entry validates the whole record before the map or
+    # out-string mutates: a duck delegate missing its slot
+    # fields refuses with the caller's state untouched.
+    class DuckDelegate:
+        slot_0x78_name = "del"
+    mp = m.OptionsMap()
+    mp.index("x").set("1")
+    out = ["keep"]
+    check_raises("entry duck delegate",
+                 lambda: m.find_entry(m.Value(), DuckDelegate(),
+                                      "a=1;id=foo", out, mp))
+    check("entry duck delegate untouched",
+          (out, mp.items()), (["keep"], [("x", "1")]))
+    check_raises("entry name int",
+                 lambda: m.find_entry(m.Value(), None, 0,
+                                      [""], m.OptionsMap()))
+    d = m.Delegate([], slot_0x78_name="del",
+                   slot_0x80_target=0x1234,
+                   slot_0x80_predicate=lambda s: 5)
+    check_raises("entry predicate non-bool",
+                 lambda: m.find_entry(m.Value(), d, "plain",
+                                      [""], m.OptionsMap()))
+    d = m.Delegate([], slot_0x78_name="del",
+                   slot_0x80_target=0x1234,
+                   slot_0x80_predicate="x")
+    check_raises("entry predicate non-callable",
+                 lambda: m.find_entry(m.Value(), d, "plain",
+                                      [""], m.OptionsMap()))
+    # Delegate slot returns are exact Status structs.
+    class BadSlot:
+        def slot_0x48(self):
+            return 42
+    check_raises("delegate_impl bad return",
+                 lambda: m.delegate_impl(BadSlot()))
+    check_raises("fallback flag float",
+                 lambda: m.fallback(None, None, 0.0))
+    # The worker validates every node before the first append:
+    # a corrupt late node refuses with the accumulator empty.
+    good = m.TableNode("opt",
+                       m.NodeObj(name_object=m.NameObject("k=v")),
+                       kind=0x15)
+    bad = m.TableNode("bad", m.NodeObj(), kind=3, flags="x")
+    d = m.Delegate([m.TableEntry("e", [good, bad])])
+    acc = [""]
+    check_raises("worker corrupt late node",
+                 lambda: m.worker(d, m.Value(), "", acc))
+    check("worker accumulator untouched", acc, [""])
+    # Matcher gates: float state, string has_value and a
+    # non-bool serializer return all refuse.
+    node = m.TableNode("n", m.NodeObj(), kind=3, state=4.0)
+    check_raises("matcher float state",
+                 lambda: m.matcher(node, m.Value(), "n",
+                                   m.TableEntry("e"), [""]))
+    node = m.TableNode("n", m.NodeObj(), kind=3)
+    check_raises("matcher string has_value",
+                 lambda: m.matcher(node, m.Value(has_value="yes"),
+                                   "n", m.TableEntry("e"), [""]))
+    check_raises("matcher serializer non-bool",
+                 lambda: m.matcher(node, m.Value(), "n",
+                                   m.TableEntry("e"), [""],
+                                   serializer=lambda o, k, v: "no"))
+    # The options map reads its record exactly.
+    check_raises("map bucket_count bool", lambda: m.OptionsMap(True))
+    mp = m.OptionsMap()
+    check_raises("map key int", lambda: mp.index(5))
+    check_raises("map value int", lambda: mp.index("k").set(5))
+    # Controls: exact records behave exactly as before.
+    mp = m.OptionsMap()
+    out = [""]
+    st, res = m.find_entry(m.Value(), None, "a=1;id=foo", out, mp)
+    check("entry control", (st.is_ok(), res, mp.find("a")),
+          (True, "foo", "1"))
+
 
 def main():
     test_hash()
@@ -561,6 +679,7 @@ def main():
     test_worker()
     test_find_entry()
     test_fallback()
+    test_find_record_read_exactly()
     print("ALL %d CHECKS PASSED" % PASSED)
 
 

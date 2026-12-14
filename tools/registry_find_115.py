@@ -216,13 +216,200 @@ MSG_CANNOT_CONFIGURE_NULL = "Cannot configure null object "
 
 MASK64 = (1 << 64) - 1
 
+_MISSING = object()
+
+
+def _field(obj, name, owner):
+    value = getattr(obj, name, _MISSING)
+    if value is _MISSING:
+        raise ValueError("%s has no %s field: %r" % (owner, name, obj))
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    # The binary reads fixed-width integer fields: a bool/float
+    # spelling must refuse instead of aliasing a field value or
+    # faulting mid-walk after earlier records were credited.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    if lo is not None and value < lo:
+        raise ValueError("%s is below %d: %r" % (name, lo, value))
+    if hi is not None and value > hi:
+        raise ValueError("%s is above %d: %r" % (name, hi, value))
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool: %r" % (name, value))
+    return value
+
+
+def _exact_str(value, name):
+    # Name/key strings are std::string reads: a bytes/list/int
+    # spelling must refuse instead of aliasing the empty string,
+    # crediting a miss, or faulting on a later string operation.
+    if type(value) is not str:
+        raise ValueError("%s is not an exact string: %r" % (name, value))
+    return value
+
+
+def _exact_status(value, name):
+    # Delegate/serializer slots write the 16-byte Status struct:
+    # any other return is not a status the binary produced.
+    if type(value) is not Status:
+        raise ValueError("%s is not an exact Status: %r" % (name, value))
+    return value
+
+
+def _holder(value, name):
+    if type(value) is not list or len(value) != 1:
+        raise ValueError("%s is not a one-element list: %r" % (name, value))
+    return value
+
+
+def _callable_or_none(value, name):
+    if value is not None and not callable(value):
+        raise ValueError("%s is not callable: %r" % (name, value))
+    return value
+
+
+def _bytes_snapshot(value, name):
+    # Snapshot a bytes-like buffer to exact bytes through a
+    # byte-cast memoryview, so a subclass with a lying __len__
+    # hashes its real storage instead of a phantom length.
+    try:
+        view = memoryview(value)
+    except TypeError:
+        raise ValueError("%s is not a bytes-like buffer: %r" % (name, value))
+    try:
+        return view.cast("B").tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("%s is not a byte buffer: %r" % (name, value))
+
+
+def _options_map(value, name):
+    if type(value) is not OptionsMap:
+        raise ValueError("%s is not an exact OptionsMap: %r" % (name, value))
+    return value
+
+
+def _value_snapshot(value):
+    # Read the 0x50-byte value struct exactly, before any copy
+    # or gate consumes it: u32 code, u8 has_value, string name,
+    # u32 +0x28, u8 +0x2c, u64 +0x30, 16 bytes at +0x38 and the
+    # +0x48 shared control.
+    _exact_int(_field(value, "code", "value"), "value code", 0, 0xFFFFFFFF)
+    has_value = _exact_int(_field(value, "has_value", "value"),
+                           "value has_value", 0, 0xFF)
+    _exact_str(_field(value, "name", "value"), "value name")
+    field28 = _exact_int(_field(value, "field28", "value"),
+                         "value field28", 0, 0xFFFFFFFF)
+    _exact_int(_field(value, "flag2c", "value"), "value flag2c", 0, 0xFF)
+    _exact_int(_field(value, "field30", "value"), "value field30",
+               0, MASK64)
+    field38 = _field(value, "field38", "value")
+    if type(field38) is not bytes or len(field38) != 16:
+        raise ValueError("value field38 is not 16 exact bytes: %r"
+                         % (field38,))
+    shared = _field(value, "shared", "value")
+    if shared is not None and type(shared) is not SharedControl:
+        raise ValueError("value shared is not a SharedControl: %r"
+                         % (shared,))
+    return has_value, field28
+
+
+def _obj_snapshot(obj):
+    _exact_int(_field(obj, "base_offset", "node object"),
+               "node object base_offset", -0x80000000, 0x7FFFFFFF)
+    has_virtual = _exact_bool(_field(obj, "has_virtual", "node object"),
+                              "node object has_virtual")
+    virtual = _callable_or_none(
+        _field(obj, "virtual_serialize", "node object"),
+        "node object virtual_serialize")
+    name_object = _field(obj, "name_object", "node object")
+    return has_virtual, virtual, name_object
+
+
+def _node_snapshot(node):
+    name = _exact_str(_field(node, "name", "table node"), "node name")
+    kind = _exact_int(_field(node, "kind", "table node"), "node kind",
+                      0, 0xFFFFFFFF)
+    state = _exact_int(_field(node, "state", "table node"), "node state",
+                       0, 0xFFFFFFFF)
+    flags = _exact_int(_field(node, "flags", "table node"), "node flags",
+                       0, 0xFFFFFFFF)
+    flag_b1 = _exact_bool(_field(node, "flag_b1", "table node"),
+                          "node flag_b1")
+    obj = _obj_snapshot(_field(node, "obj", "table node"))
+    return name, kind, state, flags, flag_b1, obj
+
+
+def _name_object_slot(name_object, slot):
+    fn = getattr(name_object, slot, _MISSING)
+    if fn is _MISSING or not callable(fn):
+        raise ValueError("name object has no callable %s: %r"
+                         % (slot, name_object))
+    return fn
+
+
+def _delegate_snapshot(delegate):
+    # Snapshot the delegate record Find entry reads, before
+    # Find normal mutates the caller's map: the slot strings,
+    # the slot-0x80 target/predicate and the element vector.
+    elements = _field(delegate, "elements", "delegate")
+    if type(elements) is not list:
+        raise ValueError("delegate elements is not an exact list: %r"
+                         % (elements,))
+    target = _field(delegate, "slot_0x80_target", "delegate")
+    if target is not None:
+        target = _exact_int(target, "delegate slot_0x80_target",
+                            0, MASK64)
+    return {
+        "elements": elements,
+        "slot_0x78_name": _exact_str(
+            _field(delegate, "slot_0x78_name", "delegate"),
+            "delegate slot_0x78_name"),
+        "slot_0x70_name": _exact_str(
+            _field(delegate, "slot_0x70_name", "delegate"),
+            "delegate slot_0x70_name"),
+        "slot_0x90_name": _exact_str(
+            _field(delegate, "slot_0x90_name", "delegate"),
+            "delegate slot_0x90_name"),
+        "slot_0x80_target": target,
+        "slot_0x80_predicate": _callable_or_none(
+            _field(delegate, "slot_0x80_predicate", "delegate"),
+            "delegate slot_0x80_predicate"),
+    }
+
+
+def _elements_snapshot(elements):
+    # Validate every element and node up front: the worker
+    # appends to its accumulator as it walks, so a corrupt
+    # late node must refuse before the first append, not
+    # fault after earlier pairs were already credited.
+    plan = []
+    for element in elements:
+        _exact_str(_field(element, "name", "table entry"),
+                   "element name")
+        nodes = _field(element, "nodes", "table entry")
+        if type(nodes) is not list:
+            raise ValueError("element nodes is not an exact list: %r"
+                             % (nodes,))
+        plan.append((element, [(node, _node_snapshot(node))
+                               for node in nodes]))
+    return plan
+
 
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
     verified there against the system libstdc++."""
-    if isinstance(data, str):
+    seed = _exact_int(seed, "hash seed", 0, MASK64)
+    if type(data) is str:
         data = data.encode()
+    else:
+        data = _bytes_snapshot(data, "hash data")
     m = 0xC6A4A7935BD1E995
     r = 47
     h = (seed ^ ((len(data) * m) & MASK64)) & MASK64
@@ -293,8 +480,8 @@ class MapNode:
     chains (libstdc++ buckets point into the same list)."""
 
     def __init__(self, key, value=""):
-        self.key = key
-        self.value = value
+        self.key = _exact_str(key, "map key")
+        self.value = _exact_str(value, "map value")
         self.hash = hash_bytes(key)
         self.next = None
 
@@ -322,7 +509,7 @@ class OptionsMap:
     SENTINEL = object()
 
     def __init__(self, bucket_count=1):
-        self.bucket_count = bucket_count
+        self.bucket_count = _exact_int(bucket_count, "bucket_count", 1)
         self.buckets = [None] * bucket_count
         self.first = None
         self.element_count = 0
@@ -348,6 +535,7 @@ class OptionsMap:
         """0x609a1b0: a linear before-begin walk while the
         element count is <= 20 (key length, then memcmp), else
         a hash-bucket walk (stored hash, length, memcmp)."""
+        key = _exact_str(key, "map key")
         if self.element_count <= LINEAR_WALK_LIMIT:
             for node in self._nodes():
                 if len(node.key) == len(key) and node.key == key:
@@ -518,7 +706,7 @@ class _ValueRef:
         return self._node.value
 
     def set(self, value):
-        self._node.value = value
+        self._node.value = _exact_str(value, "map value")
 
 
 class SharedControl:
@@ -583,7 +771,7 @@ class Value:
 def trim(text):
     """0x61d11f0: copy ``text`` with leading and trailing
     isspace() removed; empty or all-whitespace becomes ""."""
-    return text.strip(" \t\n\v\f\r")
+    return _exact_str(text, "trim text").strip(" \t\n\v\f\r")
 
 
 def value_extract(text, start, cursor_out):
@@ -593,6 +781,9 @@ def value_extract(text, start, cursor_out):
     value runs to the end of the string. ``cursor_out`` is a
     one-element list receiving the cursor, mirroring the &cursor
     out-parameter."""
+    text = _exact_str(text, "value_extract text")
+    start = _exact_int(start, "value_extract start", 0)
+    _holder(cursor_out, "value_extract cursor_out")
     n = len(text)
     if start >= n:
         # start >= len: the value-out is cleared, *cursor = -1.
@@ -642,6 +833,7 @@ def parse_options(name, ctx_map):
     """0x60c1190: parse ``name`` as key=value pairs separated by
     ';' into ``ctx_map``. Returns the out Status (code 0 on
     success)."""
+    _options_map(ctx_map, "parse_options ctx_map")
     text = trim(name)
     # While longer than 2 and wrapped in '{' ... '}', strip the
     # outer braces and re-trim.
@@ -685,6 +877,10 @@ def parse_options(name, ctx_map):
 def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
     """0x609a410: normalize ``name`` into the out-string.
     Returns (status, out_string)."""
+    name = _exact_str(name, "find_norm name")
+    fallback = _exact_str(fallback, "find_norm fallback")
+    default_name = _exact_str(default_name, "find_norm default_name")
+    _options_map(ctx_map, "find_norm ctx_map")
     if not name or name == default_name:
         return Status.ok(), fallback
     if "=" not in name:
@@ -787,7 +983,8 @@ def resolver(name_object):
     """0x60971c0: the name object's slot-0x60 string is returned
     as-is, unless it contains '=' -- then '{' + the part before
     '=' + '}' is returned."""
-    text = name_object.slot_0x60()
+    text = _exact_str(_name_object_slot(name_object, "slot_0x60")(),
+                      "slot 0x60 string")
     if not text:
         return text
     p = text.find("=")
@@ -811,28 +1008,36 @@ def matcher(node, value, name, prefix, value_out,
     the element's name-string pointer (None = no match);
     ``value_out`` is a one-element list holding the output
     string. Returns the out Status."""
+    name = _exact_str(name, "matcher name")
+    _holder(value_out, "matcher value_out")
     if prefix is None:
         return Status.ok()
-    if node.state == 4:
+    _name, kind, state, flags, _b1, obj = _node_snapshot(node)
+    has_value, _f28 = _value_snapshot(value)
+    if state == 4:
         return Status.ok()
-    if node.flags & 0x2000:
+    if flags & 0x2000:
         return Status.build(NOT_SUPPORTED, 0, name,
                             MSG_CANNOT_SERIALIZE)
-    obj = node.obj
-    if obj.has_virtual:
+    has_virtual, virtual_serialize, _no = obj
+    if has_virtual:
         # Virtual slot 0x40 of node+0x28 fills out directly.
-        if obj.virtual_serialize is not None:
-            return obj.virtual_serialize(value, name, value_out)
+        if virtual_serialize is not None:
+            return _exact_status(
+                virtual_serialize(value, name, value_out),
+                "virtual_serialize return")
         return Status.ok()
-    kind = node.kind
     if kind == 0x16:
         return _matcher_kind_0x16(node, value, name, value_out)
     if kind == 0x15:
         return _matcher_kind_0x15(node, value, name, value_out)
     # Any other kind: the serializer path.
-    if value.has_value and not (node.flags & 0x100):
+    if has_value and not (flags & 0x100):
         return Status.ok()
-    ok = serializer(obj, kind, value_out)
+    if not callable(serializer):
+        raise ValueError("serializer is not callable: %r" % (serializer,))
+    ok = _exact_bool(serializer(node.obj, kind, value_out),
+                     "serializer return")
     if ok:
         return Status.ok()
     return Status.build(INVALID_ARGUMENT, 0, name,
@@ -844,6 +1049,7 @@ def _resolve_into(node, value, value_out, name_object):
     replace the copy's name with ";", run the resolver on the
     given name object and move the result into the value-out.
     Returns the resolver string."""
+    _holder(value_out, "value_out")
     copy = value.copy()
     copy.name = ";"
     result = resolver(name_object)
@@ -858,8 +1064,10 @@ def _matcher_kind_0x15(node, value, name, value_out):
     runs on the linked object; a null link is no match. Then
     the resolver path runs and the result is assigned to the
     value-out unconditionally."""
-    current = node.obj.name_object
-    if node.flags & 0xE00:
+    _n, _k, _s, flags, _b1, obj = _node_snapshot(node)
+    _value_snapshot(value)
+    current = obj[2]
+    if flags & 0xE00:
         nxt = getattr(current, "link", None)
         if nxt is None:
             return Status.ok()
@@ -884,30 +1092,35 @@ def _matcher_kind_0x16(node, value, name, value_out):
     byte; otherwise a non-zero +0x04 byte requires the
     resolved string to contain '=', and a missing '=' clears
     the value-out."""
-    current = node.obj.name_object
+    _n, _k, _s, flags, flag_b1, obj = _node_snapshot(node)
+    has_value, field28 = _value_snapshot(value)
+    _holder(value_out, "value_out")
+    current = obj[2]
     # The binary clears the value-out on every 0x16 entry.
     value_out[0] = ""
-    if node.flags & 0xE00:
+    if flags & 0xE00:
         nxt = getattr(current, "link", None)
         if nxt is None:
             # Chain exhausted: default name, or "" when the
             # 0xb1 flag is clear and +0x04 is set.
-            if not node.flag_b1 and value.has_value:
+            if not flag_b1 and has_value:
                 value_out[0] = ""
             else:
                 value_out[0] = DEFAULT_NAME
             return Status.ok()
         current = nxt
-    if node.flags & 0x8000 and value.field28 != 2:
-        if not value.has_value or (node.flags & 0x100):
+    if flags & 0x8000 and field28 != 2:
+        if not has_value or (flags & 0x100):
             # Delegate-name path: slot 0x78 on the name object.
-            value_out[0] = current.slot_0x78()
+            value_out[0] = _exact_str(
+                _name_object_slot(current, "slot_0x78")(),
+                "slot 0x78 string")
         # Else no match: the value-out stays cleared.
         return Status.ok()
     # Resolver path.
     copy = value.copy()
     copy.name = ";"
-    if node.flag_b1:
+    if flag_b1:
         copy.has_value = 0
     result = resolver(current)
     copy.destroy()
@@ -926,30 +1139,37 @@ def worker(delegate, value, prefix_string="", out_string=None,
     is the worker's 4th argument (the empty string from the
     thunk); ``out_string`` is a one-element list holding the
     accumulator the thunk cleared. Returns the out Status."""
+    snap = _delegate_snapshot(delegate)
+    plan = _elements_snapshot(snap["elements"])
+    has_value, field28 = _value_snapshot(value)
+    prefix_string = _exact_str(prefix_string, "worker prefix_string")
+    if not callable(serializer):
+        raise ValueError("serializer is not callable: %r" % (serializer,))
     if out_string is None:
         out_string = [""]
-    for element in delegate.elements:
-        for node in element.nodes:
-            if node.state in (4, 5):
+    _holder(out_string, "worker out_string")
+    for element, nodes in plan:
+        for node, (_nname, kind, state, flags, _b1, _obj) in nodes:
+            if state in (4, 5):
                 continue
-            if node.flags & 0x2000:
+            if flags & 0x2000:
                 continue
-            if value.has_value and (node.flags & 0x100):
+            if has_value and (flags & 0x100):
                 # Copy path (0x6097bd8): a full 0x50-byte copy
                 # with +0x04 forced to 1.
                 attempt_value = value.copy()
                 attempt_value.has_value = 1
-            elif value.has_value and node.kind in (0x15, 0x16):
+            elif has_value and kind in (0x15, 0x16):
                 # 0x6097ef8 path: skip unless the value's +0x28
                 # field is 2 or +0xd8 & 0x8000 is clear.
-                if value.field28 != 2 and (node.flags & 0x8000):
+                if field28 != 2 and (flags & 0x8000):
                     continue
                 attempt_value = value
             else:
                 attempt_value = value
             value_out = [""]
             status = matcher(node, attempt_value,
-                             prefix_string + node.name,
+                             prefix_string + _nname,
                              element, value_out,
                              serializer=serializer)
             if attempt_value is not value:
@@ -960,7 +1180,7 @@ def worker(delegate, value, prefix_string="", out_string=None,
                 # The attempt left a value-out: append
                 # name + "=" + value-out to the accumulator.
                 # The worker adds no ';' separator.
-                out_string[0] += prefix_string + node.name + \
+                out_string[0] += prefix_string + _nname + \
                     "=" + value_out[0]
     return Status.ok()
 
@@ -982,6 +1202,17 @@ def find_entry(value, delegate, name, out_string, options_map,
     """0x609e510: the Find entry point. ``out_string`` and
     ``options_map`` are mutated in place; the return is
     (status, out_string_after)."""
+    # Read the whole entry record exactly before Find normal
+    # mutates the caller's map or out-string: the value struct,
+    # the name, both out records and the delegate slots.
+    _value_snapshot(value)
+    name = _exact_str(name, "find_entry name")
+    default_name = _exact_str(default_name, "find_entry default_name")
+    _holder(out_string, "find_entry out_string")
+    _options_map(options_map, "find_entry options_map")
+    if not callable(serializer):
+        raise ValueError("serializer is not callable: %r" % (serializer,))
+    snap = None if delegate is None else _delegate_snapshot(delegate)
     if not name or name == default_name:
         out_string[0] = ""
         options_map.clear()
@@ -993,19 +1224,21 @@ def find_entry(value, delegate, name, out_string, options_map,
         return status, out_string[0]
     # Non-null delegate: slot 0x78 name, then Find normal with
     # that string as the fallback.
-    status, result = find_norm(name, delegate.slot_0x78_name,
+    status, result = find_norm(name, snap["slot_0x78_name"],
                                options_map, default_name)
     out_string[0] = result
     if not status.is_ok():
         return status, out_string[0]
     # Delegate-name check.
     matched = False
-    if delegate.slot_0x80_target != CANONICAL_DELEGATE:
-        if delegate.slot_0x80_predicate is not None:
-            matched = bool(delegate.slot_0x80_predicate(result))
+    if snap["slot_0x80_target"] != CANONICAL_DELEGATE:
+        if snap["slot_0x80_predicate"] is not None:
+            matched = _exact_bool(
+                snap["slot_0x80_predicate"](result),
+                "slot_0x80_predicate return")
     else:
-        if result == delegate.slot_0x70_name or \
-                result == delegate.slot_0x90_name:
+        if result == snap["slot_0x70_name"] or \
+                result == snap["slot_0x90_name"]:
             matched = True
     if not matched:
         return Status.ok(), out_string[0]
@@ -1040,7 +1273,7 @@ def fallback(a, b, c_has_0x18):
     c+0x18 is non-zero. Returns the out Status."""
     if b is not None:
         return delegate_impl(b)
-    if not c_has_0x18:
+    if not _exact_bool(c_has_0x18, "c_has_0x18"):
         return Status.ok()
     return Status.build(INVALID_ARGUMENT, 0, "",
                         MSG_CANNOT_CONFIGURE_NULL)
@@ -1057,4 +1290,7 @@ def delegate_impl(obj):
     ``slot_0x48`` callable, or None."""
     if obj is None or getattr(obj, "slot_0x48", None) is None:
         return Status.ok()
-    return obj.slot_0x48()
+    slot = obj.slot_0x48
+    if not callable(slot):
+        raise ValueError("slot_0x48 is not callable: %r" % (slot,))
+    return _exact_status(slot(), "slot_0x48 return")
