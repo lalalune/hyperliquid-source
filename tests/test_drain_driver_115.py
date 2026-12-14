@@ -318,6 +318,39 @@ def test_packet_records_are_semantic_only():
         assert (PACKET / name).exists(), name
 
 
+def test_inexact_outer_inner_and_hooks_refused():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            if key == "inner":
+                return {"refcount": 1, "list": []}
+            return super().__getitem__(key)
+
+        def __setitem__(self, key, value):
+            pass
+
+    outer = LyingDict(make_outer(flag=0, refcount=2, items=[]))
+    calls = []
+    try:
+        prepare(outer, lambda o, i: calls.append("move"),
+                lambda n: calls.append("init"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact outer accepted")
+    assert calls == []
+    outer = make_outer(flag=0, refcount=1, items=[])
+    outer["inner"] = LyingDict(outer["inner"])
+    try:
+        refresh(outer, lambda inner: 42)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact inner accepted")
+    assert outer["agg"] is None
+    outer = make_outer(flag=0, refcount=1, items=["a"])
+    assert prepare(outer, "unread", "unread") is outer["inner"]
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
