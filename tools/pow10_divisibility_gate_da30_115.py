@@ -89,7 +89,7 @@ class BoundPanic(Exception):
 
 def _u64(value, label):
     """Read a raw input at native u64 width (modulo 2**64)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s must be an unsigned 64-bit integer" % label)
     return value & U64_MAX
 
@@ -109,12 +109,12 @@ class GateContext:
     def __init__(self, count, elements, bound, record_area):
         count = _u64(count, "count")
         bound = _u64(bound, "bound")
-        if not isinstance(elements, (list, tuple)):
+        if type(elements) not in (list, tuple):
             raise TypeError("elements must be a list or tuple of u64")
         if count > len(elements):
             raise ValueError("count exceeds supplied elements")
         elements = [_u64(element, "element") for element in elements]
-        if not isinstance(record_area, (bytes, bytearray)):
+        if type(record_area) not in (bytes, bytearray):
             raise TypeError("record_area must be bytes")
         self.count = count
         self.elements = list(elements)
@@ -147,20 +147,27 @@ def pow10_divisibility_gate(out, value, index, context):
     element is >= context.bound; on both raises nothing is
     written to ``out``.
     """
-    if not isinstance(out, bytearray):
+    if type(out) is not bytearray:
         raise TypeError("out must be a bytearray")
     if len(out) < 16:
         raise ValueError("out must hold at least 16 bytes")
     value = _u64(value, "value")
     index = _u64(index, "index")
-    if not isinstance(context, GateContext):
+    if type(context) is not GateContext:
         raise TypeError("context must be a GateContext")
-    if index >= context.count:
+    count = _u64(context.count, "count")
+    bound = _u64(context.bound, "bound")
+    if type(context.elements) is not list or \
+            type(context.record_area) is not bytes:
+        raise ValueError("context fields must be exact list and bytes")
+    if index >= count:
         raise IndexPanic(
             "index %#x >= count %#x (static 0x6476678)"
-            % (index, context.count))
-    element = context.elements[index]
-    if element >= context.bound:
+            % (index, count))
+    if index >= len(context.elements):
+        raise ValueError("count exceeds supplied elements")
+    element = _u64(context.elements[index], "element")
+    if element >= bound:
         raise BoundPanic(
             "element %#x >= bound %#x (static 0x64768d8)"
             % (element, context.bound))
