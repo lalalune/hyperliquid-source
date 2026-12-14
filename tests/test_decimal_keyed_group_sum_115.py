@@ -183,9 +183,43 @@ def test_packet_checks():
     assert (packet / "MANIFEST.sha256").read_text()
 
 
+
+def test_exact_shapes_refused():
+    class BytesSub(bytes):
+        pass
+
+    class L(list):
+        pass
+
+    groups = [[(7, 10)]]
+    bad = [
+        lambda: parse_decimal_u64("42"),
+        lambda: parse_decimal_u64(bytearray(b"42")),
+        lambda: parse_decimal_u64(BytesSub(b"42")),
+        lambda: parse_decimal_u64([52, 50]),
+        lambda: keyed_group_sum(b"7", 1, tuple(groups)),
+        lambda: keyed_group_sum(b"7", 1, L(groups)),
+        lambda: keyed_group_sum(b"7", 1, [((7, 10),)]),
+        lambda: keyed_group_sum(b"7", 1, [[[7, 10]]]),
+        lambda: keyed_group_sum(b"7", 1, [[(7, 10, 1)]]),
+    ]
+    for fn in bad:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exact shape not refused")
+    # Laziness preserved: parse failure leaves groups unread, groups
+    # past count stay unread, a non-matching value stays unread.
+    assert keyed_group_sum(b"7x", 1, None) == (False, None)
+    assert keyed_group_sum(b"7", 1, [[(7, 10)], "junk"]) == (True, 10)
+    assert keyed_group_sum(b"7", 1, [[(8, "junk")]]) == (True, 0)
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
     for test in tests:
         test()
     print("%d model tests pass" % len(tests))
+
