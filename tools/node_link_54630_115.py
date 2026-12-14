@@ -113,14 +113,19 @@ class Holder:
         self.destroyed = []
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def _slot_eq(a, b):
-    # Slot values are qwords at node +0xc0; opaque non-integer
-    # stand-ins compare by identity/equality as before.
-        if isinstance(a, bool) or isinstance(b, bool):
-            raise ValueError("slot value must be an exact integer")
-        if isinstance(a, int) and isinstance(b, int):
-            return a & MASK64 == b & MASK64
-        return a == b
+    if (isinstance(a, int) and type(a) is not int) or \
+            (isinstance(b, int) and type(b) is not int):
+        raise ValueError("slot value must be an exact integer")
+    if type(a) is int and type(b) is int:
+        return a & MASK64 == b & MASK64
+    return a == b
 
 
 def walk_chain(head, global_slot):
@@ -128,6 +133,7 @@ def walk_chain(head, global_slot):
     node = head
     prev = global_slot
     for i in range(5):
+        _exact_shape(node, Node, "chain node")
         if i == 4 or not _slot_eq(node.slot_id, prev):
             return node
         prev = node.slot_id
@@ -137,7 +143,27 @@ def walk_chain(head, global_slot):
 
 def link_node(holder, byte_arg, flag):
     """Run the routine. Returns the new Node, or None on destroy."""
+    _exact_shape(holder, Holder, "holder")
+    _exact_shape(holder.mutex_calls, list, "mutex calls")
+    _exact_shape(holder.freed, list, "freed")
+    _exact_shape(holder.destroyed, list, "destroyed")
+    if type(holder.c98_nonzero) is not bool:
+        raise ValueError("c98 flag must be an exact bool")
+    _qword(holder.count, "holder count")
+    _exact_shape(holder.anchor_tail, Node, "anchor tail")
+    if isinstance(holder.anchor_addr, int) and \
+            type(holder.anchor_addr) is not int:
+        raise ValueError("anchor address must be an exact integer")
+    if holder.c98_nonzero and not _slot_eq(
+            holder.slot480_value, holder.slot480_global):
+        if not callable(holder.slot480_fn):
+            raise ValueError("slot480 function must be callable")
+    elif holder.c98_nonzero and \
+            type(holder.flag_17b2_zero) is not bool:
+        raise ValueError("flag 17b2 must be an exact bool")
     chain_node = walk_chain(holder.chain_head, holder.global_slot)
+    if not callable(chain_node.slot_fn):
+        raise ValueError("chain handler must be callable")
     out_pair = [None, None]
     aux = [None]
     chain_node.slot_fn(out_pair, chain_node, aux)
@@ -164,10 +190,11 @@ def link_node(holder, byte_arg, flag):
         node.f08 = holder.obj68_108
     tail = holder.anchor_tail
     # Anchor address is stored as a qword.
-    if isinstance(holder.anchor_addr, bool):
+    if isinstance(holder.anchor_addr, int) and \
+            type(holder.anchor_addr) is not int:
         raise ValueError("anchor address must be an exact integer")
     anchor = holder.anchor_addr & MASK64 \
-        if isinstance(holder.anchor_addr, int) \
+        if type(holder.anchor_addr) is int \
         else holder.anchor_addr
     node.f18 = anchor
     node.f20 = tail
