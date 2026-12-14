@@ -77,7 +77,16 @@ def probe(words, base, rounds, hash32):
     """
     # rounds is the table +0x4 dword, compared unsigned against the
     # dword round counter (cmp 0x4(%r12),%r10d at 0x5f08e4a).
+    if type(words) not in (dict, list, tuple):
+        # A bytes/str payload would alias its byte/character
+        # values as probe words; the table is a word array (or
+        # the sparse dict the tests model it with).
+        raise ValueError("words must be a word array")
     base = _exact(base, "base")
+    if base < 0:
+        # A negative base is a missing word, not Python's
+        # from-the-end indexing into the table.
+        raise ValueError("base must be a non-negative word index")
     rounds = _exact(rounds, "rounds") & MASK32
     h = ((_exact(hash32, "hash32") & MASK32) * MASK_CONST) & MASK64
     for k in range(max(rounds, 1)):
@@ -100,11 +109,23 @@ def chain_gate(levels):
     inner seek, True goes straight to the probe. The fourth level is
     always called with the same two outcomes.
     """
-    for i, (virtual, predicate) in enumerate(levels):
+    if type(levels) not in (list, tuple) or len(levels) > 4:
+        raise ValueError("levels must be a list of four pairs")
+    for i, pair in enumerate(levels):
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError("level must be a (virtual, predicate) pair")
+        virtual, predicate = pair
+        # The virtual is a qword function pointer: a float
+        # spelling of KNOWN_FN must not alias the known
+        # function and skip the level.
+        virtual = _exact(virtual, "virtual") & MASK64
         if i < 3 and virtual == KNOWN_FN:
+            # Skipped level: the predicate stays unread.
             continue
+        if type(predicate) is not bool:
+            raise ValueError("predicate must be an exact bool")
         return "probe" if predicate else "inner"
-    raise AssertionError("fourth level must call, never skip")
+    raise ValueError("levels must supply a fourth level that calls")
 
 
 def seek_gate(table, holder28, target_len, levels, words, count,
@@ -132,6 +153,8 @@ def seek_gate(table, holder28, target_len, levels, words, count,
                      - _exact(timer_start, "timer_start"))
 
     def inner():
+        if type(inner_valid) is not bool:
+            raise ValueError("inner_valid must be an exact bool")
         return ("inner", inner_valid, counters, timer_add)
 
     if table is None:
