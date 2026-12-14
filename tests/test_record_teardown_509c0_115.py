@@ -91,8 +91,6 @@ def main():
     expect_raises(lambda: Record("k", buffer_80=123),
                   "non-string buffer token raises")
 
-    print("%d checks pass" % CHECKS[0])
-
 
     Flag = type("Flag", (int,), {})
     expect_raises(lambda: Record("l", flag=Flag(1)), "int subclass flag raises")
@@ -110,4 +108,12 @@ def main():
     mut.flag = 256
     check(teardown_record(mut) == [("delete_array", 0x80, "x")],
           "mutated wide flag reads as zero byte")
-if __name__ == "__main__":    main()
+    # The name is only a fixture label. The native body never reads it.
+    del mut.name
+    check(teardown_record(mut) == [("delete_array", 0x80, "x")],
+          "unread name is optional")
+    print("%d checks pass" % CHECKS[0])
+
+
+if __name__ == "__main__":
+    main()

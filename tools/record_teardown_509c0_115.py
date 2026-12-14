@@ -18,9 +18,8 @@ The model is event-based: a record is a Record object holding the
 flag byte and two buffer tokens (a token string, or None for a
 null pointer). teardown_record returns the ordered event list:
 ("condition_variable", "destroy") and/or ("delete_array", offset,
-token). It raises on a flag byte outside 0..255 or on a non-string
-buffer token, as model safety properties, not binary claims (the
-binary's behaviour on dangling pointers is not claimed).
+token). The model truncates integer flags to one byte. It rejects
+non-integer flags and invalid buffer tokens before producing events.
 """
 
 FLAG_OFFSET = 0x50
@@ -36,14 +35,18 @@ def _byte(name, value):
     return value & 0xFF
 
 
+def _check_buffers(buffer_80, buffer_70):
+    for token in (buffer_80, buffer_70):
+        if token is not None and type(token) is not str:
+            raise TypeError("buffer token must be a string or None")
+
+
 class Record:
     """One record as the routine sees it. ``name`` is a test label."""
 
     def __init__(self, name, flag=0, buffer_80=None, buffer_70=None):
         flag = _byte("flag", flag)
-        for token in (buffer_80, buffer_70):
-            if token is not None and type(token) is not str:
-                raise TypeError("buffer token must be a string or None")
+        _check_buffers(buffer_80, buffer_70)
         self.name = name
         self.flag = flag
         self.buffer_80 = buffer_80
@@ -60,7 +63,9 @@ def teardown_record(record):
         raise TypeError("record must be a Record (the binary reads"
                         " +0x50 immediately, so a null record is not"
                         " a defined input)")
-    flag = _validate(record); events = []
+    flag = _byte("flag", record.flag)
+    _check_buffers(record.buffer_80, record.buffer_70)
+    events = []
     if flag != 0:
         events.append(("condition_variable", "destroy"))
     if record.buffer_80 is not None:
@@ -70,11 +75,3 @@ def teardown_record(record):
         events.append(("delete_array", SECOND_BUFFER_OFFSET,
                        record.buffer_70))
     return events
-
-
-def _validate(record):
-    checked = Record(record.name, record.flag, record.buffer_80, record.buffer_70)
-    return checked.flag
-
-
-

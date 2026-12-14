@@ -148,8 +148,6 @@ def main():
         CHECKS[0] += 1
     else:
         raise AssertionError("missing field did not raise")
-    print("%d checks passed" % CHECKS[0])
-
 
 
 def test_unread_arms_and_qword_width():
@@ -182,21 +180,41 @@ def test_unread_arms_and_qword_width():
         pass
 
 
+def test_exact_teardown_inputs():
+    class Addr(int):
+        def __and__(self, other):
+            return 0
+
+    class Bag(dict):
+        pass
+
+    def refused(fn):
+        try:
+            fn()
+        except (TypeError, ValueError):
+            CHECKS[0] += 1
+        else:
+            raise AssertionError("malformed teardown input accepted")
+
+    refused(lambda: destroy_plain_vector({"begin": Addr(0x1000), "cap": 0x1010}))
+    refused(lambda: destroy_plain_vector(Bag(begin=0x1000, cap=0x1010)))
+    refused(lambda: destroy_loop_vector(
+        {"begin": 0x1000, "end": 0x1000, "cap": 0x1000, "elements": ()},
+        0x58, ()))
+    refused(lambda: destroy_list({"head": 0, "nodes": Bag()}))
+    obj = full_object()
+    elems = obj["vector_0xe0"]["elements"]
+    elems[0] = Bag(elems[0])
+    refused(lambda: element_teardown(obj))
+    linked = full_object()["list_0xa8"]
+    linked["nodes"][linked["head"]] = Bag(linked["nodes"][linked["head"]])
+    refused(lambda: destroy_list(linked))
+    check(destroy_plain_vector({"begin": 0, "cap": Addr(5)}) is None,
+          "capacity unread with a null begin")
+
+
 if __name__ == "__main__":
     main()
     test_unread_arms_and_qword_width()
-
-
-Addr = type("Addr", (int,), {})
-expect_raises(lambda: destroy_plain_vector(
-    {"begin": Addr(0x1000), "end": 0x1000, "cap": 0x1000, "elements": []}),
-    "int subclass begin raises")
-Bag = type("Bag", (dict,), {})
-expect_raises(lambda: destroy_plain_vector(
-    Bag(begin=0x1000, end=0x1000, cap=0x1000, elements=[])),
-    "dict subclass vector raises")
-expect_raises(lambda: destroy_plain_vector(
-    {"begin": 0x1000, "end": 0x1000, "cap": 0x1000, "elements": ()}),
-    "tuple elements raises")
-expect_raises(lambda: destroy_list(
-    {"head": 0x5000, "nodes": Bag()}), "dict subclass nodes raises")
+    test_exact_teardown_inputs()
+    print("%d checks passed" % CHECKS[0])
