@@ -51,6 +51,15 @@ def _exact(value, name):
 
 
 
+def _exact_dict(value, name):
+    # State shapes are plain dicts: a subclass can fabricate field
+    # reads and discard the counter/sum/flag stores, so the model
+    # would report effects that never landed in the record spelled.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def _flag_byte(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an integer: %r" % (name, value))
@@ -66,6 +75,7 @@ def pre_call(inner, collection, aggregate, hook):
     into the sum pointed to by [inner + 0x48]. Returns the node.
     The exception-path cold block is not modelled.
     """
+    _exact_dict(inner, "inner object")
     counter = _exact(inner["counter"], "inner counter") & MASK64
     total = _exact(inner["sum"], "inner sum") & MASK64
     # Validate the aggregate before any hook/store, so a refused
@@ -97,11 +107,13 @@ def lazy_init(arg, callback):
     or its +0x20 qword is nonzero, then sets the flag to 1 whether
     or not the callback ran.
     """
+    _exact_dict(arg, "lazy-init argument")
     inner = arg["inner"]
     if inner is None:
         return
     if _flag_byte(arg["flag"], "lazy flag") != 0:
         return
+    _exact_dict(inner, "lazy inner object")
     if inner["first"] is not None or \
             _exact(inner["field20"], "field20") & MASK64 != 0:
         callback(inner, arg["cb_arg"])
@@ -121,17 +133,27 @@ def drive(outer, collection, predicate_arg, prepare, wrapper_fn,
     incremented counter equals 1; refresh; conditional clear of the
     byte at outer + 0x01 iff it is exactly 1.
     """
+    _exact_dict(outer, "outer object")
+    _exact_dict(collection, "collection object")
     prepare(outer, collection, predicate_arg)
     inner = outer["inner"]
     wrapper_fn(inner, collection, predicate_arg)
-    dispatch_object = collection["dispatch_object"]
-    if dispatch_object["slot"] != DEFAULT_SLOT:
+    dispatch_object = _exact_dict(collection["dispatch_object"],
+                                  "dispatch object")
+    slot = dispatch_object["slot"]
+    # The slot spelling is a plain string: an object whose __ne__
+    # always answers False would silently skip the dispatch call
+    # for an override slot.
+    if type(slot) is not str:
+        raise ValueError("dispatch slot must be an exact string")
+    if slot != DEFAULT_SLOT:
         dispatch(dispatch_object)
     lazy_init(collection["lazy"], callback)
-    outer["counter"] = ((_exact(outer["counter"], "outer counter")
-                         & MASK32) + 1) & MASK32
+    counter = ((_exact(outer["counter"], "outer counter")
+                & MASK32) + 1) & MASK32
+    outer["counter"] = counter
     # 0x5f14168 only stores +0. The +1 byte is tested after refresh.
-    if outer["counter"] == 1:
+    if counter == 1:
         outer["first_flag"] = 1
     refresh(outer)
     if _flag_byte(outer["flag"], "outer flag") == 1:

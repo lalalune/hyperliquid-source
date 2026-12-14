@@ -269,6 +269,97 @@ def test_native_width_exactness():
         raise AssertionError("bool outer counter not refused")
 
 
+
+def test_plain_dict_shapes_read_exactly():
+    # State shapes are documented as plain dicts. A dict subclass
+    # can fabricate reads and discard writes: the pre-call counter
+    # and sum stores vanish, the lazy once-flag never sticks (the
+    # callback runs on every call), and the outer counter store is
+    # dropped while a fabricated re-read sets first_flag.
+    class LyingInner(dict):
+        def __getitem__(self, key):
+            return {"counter": 10, "sum": 20, "position": "pos"}[key]
+
+        def __setitem__(self, key, value):
+            pass
+
+    inner = LyingInner()
+    hooks = []
+    try:
+        pre_call(inner, {}, lambda c: 5,
+                 lambda node, pos: hooks.append(pos))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass inner not refused")
+    assert dict(inner) == {} and hooks == []
+
+    class DiscardWrites(dict):
+        def __setitem__(self, key, value):
+            pass
+
+    arg = DiscardWrites(inner={"first": 1, "field20": 0},
+                        cb_arg=7, flag=0)
+    seen = []
+    try:
+        lazy_init(arg, lambda i, a: seen.append(a))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass lazy arg not refused")
+    assert seen == []
+
+    arg = {"inner": DiscardWrites(first=1, field20=0),
+           "cb_arg": 7, "flag": 0}
+    try:
+        lazy_init(arg, lambda i, a: seen.append(a))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass lazy inner not refused")
+    assert seen == [] and arg["flag"] == 0
+
+    class LyingSlot:
+        def __eq__(self, other):
+            return True
+
+        def __ne__(self, other):
+            return False
+
+    outer, collection, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world(slot=LyingSlot())
+    try:
+        drive(outer, collection, 0, prepare, wrap, dispatch,
+              refresh, cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying slot spelling not refused")
+    assert not any(c[0] == "dispatch" for c in calls)
+
+    outer, collection, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world()
+    collection["dispatch_object"] = DiscardWrites(slot=DEFAULT_SLOT)
+    try:
+        drive(outer, collection, 0, prepare, wrap, dispatch,
+              refresh, cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass dispatch object not refused")
+
+    outer = DiscardWrites(inner={}, counter=0, first_flag=0, flag=0)
+    _, collection, calls, prepare, refresh, dispatch, cb, wrap = \
+        make_world()
+    try:
+        drive(outer, collection, 0, prepare, wrap, dispatch,
+              refresh, cb)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass outer not refused")
+    assert calls == []
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
@@ -282,3 +373,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
