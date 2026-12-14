@@ -163,5 +163,31 @@ class KeyConsumersPacketTest(unittest.TestCase):
             kc.analyze(bytes(data))
 
 
+
+class KeyConsumersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            kc.check('false', 'boom')
+        with self.assertRaises(ValueError):
+            kc.sha(bytearray(b'x'))
+        with self.assertRaises(ValueError):
+            kc.classify_accesses(' 401000:\t00\tmov %rax,0x40(%rbx)\n', LyingList(['rbx']))
+        with self.assertRaises(ValueError):
+            kc.read(True, b'', 1)
+        with self.assertRaises(ValueError):
+            kc.analyze(bytearray(b''))
+        with self.assertRaises(ValueError):
+            kc.objdump_text(b'', True)
+        self.assertIsNone(kc.check(True, 'ok'))
+        self.assertEqual(len(kc.sha(b'x')), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
