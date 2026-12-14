@@ -390,5 +390,45 @@ class TransitionTests(unittest.TestCase):
                 path.model_transition(self.c, invalid, self.a, self.b, True, {})
 
 
+
+class LinkStakingPathExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        class LyingDict(dict):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+            def items(self):
+                return {}.items()
+
+        constants = {'request_value_tag': 0, 'final_first_value_tag': 1, 'final_second_value_tag': 2}
+        with self.assertRaises(ValueError):
+            path.format_cell(True)
+        with self.assertRaises(ValueError):
+            path.decode_edge(bytearray(b'\xe8\x00\x00\x00\x00'), True, 'call')
+        with self.assertRaises(ValueError):
+            path.normalized_index(5, True, True)
+        with self.assertRaises(ValueError):
+            path.model_transition({'request_value_tag': False, 'final_first_value_tag': True, 'final_second_value_tag': 2}, 0, b'A' * 20, b'B' * 20, True, {})
+        with self.assertRaises(ValueError):
+            path.model_transition(constants, 0, type('B', (bytes,), {})(b'A' * 20), b'B' * 20, True, {})
+        with self.assertRaises(ValueError):
+            path.model_transition(constants, 0, b'A' * 20, b'B' * 20, True, LyingDict({}))
+        with self.assertRaises(ValueError):
+            path.resolve_slot_records([(True, 8, 0x2000, 0, bytes(24))], {True})
+        self.assertEqual(path.format_cell(16), '0x10')
+        self.assertEqual(path.normalized_index(0x91, 0x86, 20), 11)
+        self.assertEqual(path.model_transition(constants, 0, b'A' * 20, b'B' * 20, True, {})[0], 'success')
+
+
 if __name__ == '__main__':
     unittest.main()
