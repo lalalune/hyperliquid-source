@@ -29,7 +29,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the string capacity field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -40,6 +40,8 @@ def _idiom(depth):
 
 
 def _dispose_string(node_id, string, depth):
+    if type(string) is not tuple or len(string) != 2:
+        raise ValueError("string is not a pair: %r" % (string,))
     text, heap_cap = string
     if _idiom(depth) == "manual":
         if heap_cap is None:
@@ -62,6 +64,8 @@ def _destroy_chain(head_id, nodes, depth, ops, visiting):
         if cur in visiting:
             raise ValueError(f"cyclic graph at node {cur!r}")
         node = nodes[cur]
+        if type(node) is not dict:
+            raise ValueError("node is not a map: %r" % (node,))
         visiting.add(cur)
         if node["child"] is not None:
             _destroy_chain(node["child"], nodes, depth + 1, ops, visiting)
@@ -75,5 +79,7 @@ def teardown(root_id, nodes):
     ops = []
     if root_id is None:
         return ops
+    if type(nodes) is not dict:
+        raise ValueError("nodes is not a map: %r" % (nodes,))
     _destroy_chain(root_id, nodes, 0, ops, set())
     return ops
