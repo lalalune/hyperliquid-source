@@ -160,3 +160,19 @@ def test_exact_pack_address_and_key():
             raise AssertionError("aliased pack/address/key accepted")
     assert decode_pack(0x10000001A) == (26, 1)
     assert lookup(0x6504C60, "target")["key"] == "target"
+
+
+def test_lookup_returns_a_copy_not_the_live_entry():
+    # Mutating the returned entry must not corrupt the shared MAPS
+    # table that later lookup/option_type/all_keys reads consult.
+    e = lookup(0x6504C60, "target")
+    e["key"] = "clock"
+    e["pack"] = 0x100000016
+    e["flags"] = 0x400
+    assert MAPS[0x6504C60]["key"] == "target"
+    assert MAPS[0x6504C60]["pack"] == 0x10000001A
+    assert MAPS[0x6504C60]["flags"] == 0x2000
+    assert lookup(0x6504C60, "target")["key_literal"] == 0x44A390
+    assert lookup(0x6504C60, "clock") is None
+    assert option_type(0x6504C60) == 26
+    assert sorted(all_keys()) == ["clock", "file_system", "target"]
