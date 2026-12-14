@@ -26,7 +26,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(value):
     """Read the record base pointer at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("base is not a qword pointer: %r" % (value,))
     return value & MASK64
 SIZE_BYTES = 342
@@ -93,6 +93,13 @@ class Record:
         # init" apart from "never touched by init".
         self.mem = {}
 
+    def _check(self):
+        if type(self) is not Record:
+            raise ValueError("record must be an exact Record: %r" % (self,))
+        if type(self.mem) is not dict:
+            raise ValueError("mem must be an exact dict: %r" % (self.mem,))
+        self.base = _qword(self.base)
+
     def _resolve(self, value):
         if isinstance(value, tuple):
             return (self.base + value[1]) & MASK64
@@ -100,6 +107,7 @@ class Record:
 
     def init(self):
         """Apply exactly the writes of 0x5d515b0; return nothing."""
+        self._check()
         for offset, width, value in SCALAR_WRITES:
             resolved = self._resolve(value)
             for i in range(width):
@@ -111,6 +119,11 @@ class Record:
 
     def read(self, offset, width):
         """Read a little-endian value from the modeled bytes."""
+        self._check()
+        if type(offset) is not int or type(width) is not int \
+                or offset < 0 or width < 0:
+            raise ValueError("offset and width must be exact "
+                             "non-negative integers")
         value = 0
         for i in range(width):
             value |= self.mem.get(offset + i, 0) << (8 * i)
@@ -118,6 +131,8 @@ class Record:
 
     def is_established(self, offset):
         """True when the routine writes this byte offset."""
+        if type(offset) is not int:
+            raise ValueError("offset must be an exact integer")
         return offset in set(established_offsets())
 
     def short_string(self, at):
@@ -126,5 +141,7 @@ class Record:
         This is the inferred string reading, not an observation: the
         routine itself only writes the three fields.
         """
+        if type(at) is not int or at < 0:
+            raise ValueError("at must be an exact non-negative integer")
         return (self.read(at, 8), self.read(at + 8, 8),
                 self.mem.get((self.read(at, 8) - self.base) & MASK64, None))
