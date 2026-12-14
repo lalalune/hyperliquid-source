@@ -62,8 +62,18 @@ class Rule(Exception):
     """A panic or divide fault named by the rule list."""
 
 
+def _u8(name, value):
+    # The modelled record fields are single bytes: a bool/float/str
+    # spelling, a negative value, or a value past 255 is not a byte
+    # the ladder reads (low=-1, high=0 is a borrow panic in the
+    # bytes, not a difference of 1).
+    if type(value) is not int or not 0 <= value <= 0xFF:
+        raise ValueError(f"{name} outside u8: {value!r}")
+    return value
+
+
 def ladder(low, high):
-    diff = high - low
+    diff = _u8("high", high) - _u8("low", low)
     if diff < 0 or diff > 19:
         raise Rule("ladder")
     return 10 ** diff
