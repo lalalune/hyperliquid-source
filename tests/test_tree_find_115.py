@@ -98,7 +98,59 @@ def native_width_exactness():
         raise AssertionError("bool child id not refused")
 
 
+def exact_shape_checks():
+    class LyingNode(Node):
+        @property
+        def key(self):
+            return b"substitute"
+
+        @key.setter
+        def key(self, value):
+            pass
+
+    tree = Tree(header=0x1000, root=0x2000)
+    try:
+        tree.add(0x2000, LyingNode(b"real"))
+        raise AssertionError("inexact node accepted by add")
+    except ValueError:
+        pass
+    tree.nodes[0x2000] = LyingNode(b"real")
+    try:
+        tree_find(tree, b"substitute")
+        raise AssertionError("inexact node accepted")
+    except ValueError:
+        pass
+
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"substitute"
+
+    tree = build([b"real"])
+    try:
+        tree_find(tree, LyingBytes(b"real"))
+        raise AssertionError("inexact search key accepted")
+    except ValueError:
+        pass
+
+    class LyingTree(Tree):
+        @property
+        def root(self):
+            return None
+
+        @root.setter
+        def root(self, value):
+            pass
+
+    try:
+        tree_find(LyingTree(header=0x1000), b"real")
+        raise AssertionError("inexact tree accepted")
+    except ValueError:
+        pass
+    assert tree_find(tree, b"real") != tree.sentinel
+
+
 def main():
+    exact_shape_checks()
     native_width_exactness()
     count = 0
     # Empty tree: root null returns the sentinel at once.
