@@ -132,6 +132,31 @@ class LoopTests(unittest.TestCase):
         self.assertEqual(calls, [("a", "b", "c", 0xFF, 0),
                                  ("a", "b", "c", 0xFF, 1)])
 
+    def test_obj_must_be_exact_dict_and_count_must_survive(self):
+        # Membership alone let a list/str spelling of "count" pass
+        # the entry check and then crash with TypeError on
+        # obj["count"]; a dict subclass could stand in for the
+        # field through overridden accessors. A callee that
+        # deletes the count made the re-read raise a bare KeyError
+        # instead of the model's ValueError.
+        class Obj(dict):
+            pass
+        for obj in (["count"], "count", Obj(count=1), None):
+            calls = []
+            with self.assertRaises(ValueError):
+                subject.indexed_call_loop(
+                    obj, "a", "b", "c", 0, recorder(calls))
+            self.assertEqual(calls, [])
+        calls = []
+
+        def callee(obj, a, b, c, flag, index):
+            calls.append(index)
+            del obj["count"]
+        with self.assertRaises(ValueError):
+            subject.indexed_call_loop(
+                {"count": 3}, "a", "b", "c", 0, callee)
+        self.assertEqual(calls, [0])
+
     def test_missing_count_raises(self):
         with self.assertRaises(ValueError):
             subject.indexed_call_loop(
