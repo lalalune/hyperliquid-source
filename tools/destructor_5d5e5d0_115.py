@@ -62,6 +62,10 @@ class StringField:
         self.capacity = capacity
 
     def delete_size(self):
+        if type(self) is not StringField or type(self.__dict__) is not dict \
+                or set(self.__dict__) != {"kind", "capacity"} or \
+                any(type(k) is not str for k in self.__dict__):
+            raise ValueError("string field slots are not the exact record")
         if type(self.kind) is not str or self.kind not in ("inline", "heap"):
             raise ValueError("bad string kind %r" % (self.kind,))
         if self.kind != "heap":
@@ -93,6 +97,10 @@ def _check_list(head, seen):
             raise ValueError("dangling node reference")
         if id(node) in seen:
             raise ValueError("cyclic tree at node %r" % (node.label,))
+        if type(node.__dict__) is not dict or set(node.__dict__) != {
+                "label", "child", "next", "str_a", "str_b"} or \
+                any(type(k) is not str for k in node.__dict__):
+            raise ValueError("node slots are not the exact record")
         if type(node.label) is not str:
             raise ValueError("node label must be a string")
         seen.add(id(node))
