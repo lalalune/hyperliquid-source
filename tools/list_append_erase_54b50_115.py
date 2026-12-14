@@ -26,8 +26,14 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    """Read the +0x1270 size field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read the +0x1270 size field at native qword width.
+
+    Exact integers only: an int subclass can spell the size as a
+    different qword through its own __and__ (masking a stored 5 to
+    0, so append stores size 1 and erase wraps to 2**64 - 1), and
+    bool/float spellings alias 1/0 the same way.
+    """
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
