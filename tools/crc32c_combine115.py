@@ -132,13 +132,29 @@ def file_offset(secs, va, size):
     raise ValueError(f'address {va:#x} outside mapped sections')
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError('%s must be an exact integer' % name)
+    return value
+
+
+def _exact_table(table):
+    if type(table) is not list or len(table) != 64:
+        raise ValueError('table must be an exact 64-entry list')
+    for entry in table:
+        _exact_int(entry, 'table entry')
+    return table
+
+
 def step(state):
     """One reflected CRC32C bit step (the R operation)."""
+    state = _exact_int(state, 'state') & 0xFFFFFFFF
     return (state >> 1) ^ POLY if state & 1 else state >> 1
 
 
 def step_inv(state):
     """Inverse of step: multiply the raw state by x in the same arithmetic."""
+    state = _exact_int(state, 'state') & 0xFFFFFFFF
     low = (state >> 31) & 1
     out = low
     for j in range(31):
@@ -149,6 +165,10 @@ def step_inv(state):
 
 def advance(state, nbytes):
     """Raw state after feeding nbytes zero bytes (bit-by-bit reference)."""
+    state = _exact_int(state, 'state') & 0xFFFFFFFF
+    nbytes = _exact_int(nbytes, 'nbytes')
+    if nbytes < 0:
+        raise ValueError('nbytes must be non-negative')
     for _ in range(8 * nbytes):
         state = step(state)
     return state & 0xFFFFFFFF
@@ -160,6 +180,8 @@ def mul_loop(state, multiplier):
     Accumulates the state shifted right with polynomial reduction whenever
     the multiplier's top bit is set, while the multiplier shifts left.
     """
+    state = _exact_int(state, 'state') & 0xFFFFFFFF
+    multiplier = _exact_int(multiplier, 'multiplier') & 0xFFFFFFFF
     result = 0
     for _ in range(32):
         if (multiplier >> 31) & 1:
@@ -186,7 +208,7 @@ def read_table(data, secs):
 
 def table_factors(table):
     """Effective advance factor of each entry: mul_loop(1, entry)."""
-    return [mul_loop(1, entry) for entry in table]
+    return [mul_loop(1, entry) for entry in _exact_table(table)]
 
 
 def check_table(table):
@@ -223,6 +245,8 @@ def crc32c_combine(crc1, crc2, n, table):
     if n & 3:
         state = advance(state, n & 3)
     words = n >> 2
+    if words:
+        _exact_table(table)
     index = 0
     while words:
         shift = (words & -words).bit_length() - 1
@@ -243,8 +267,11 @@ def crc32c_combine_reference(crc1, crc2, n):
 
 def extend_stored_bitwise(crc, data):
     """Independent stored-form CRC32C extend (complement-in/out), bitwise."""
+    crc = _exact_int(crc, 'crc') & 0xFFFFFFFF
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise ValueError('data must be exact bytes-like')
     crc ^= 0xFFFFFFFF
-    for byte in data:
+    for byte in bytes(data):
         crc ^= byte
         for _ in range(8):
             crc = step(crc)
@@ -311,8 +338,13 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases, table):
     """Run the model against the bitwise reference; return result rows."""
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be an exact list or tuple')
     rows = []
-    for crc1, crc2, n in cases:
+    for case in cases:
+        if type(case) not in (list, tuple) or len(case) != 3:
+            raise ValueError('case must be an exact triple')
+        crc1, crc2, n = case
         out = crc32c_combine(crc1, crc2, n, table)
         ref = crc32c_combine_reference(crc1, crc2, n)
         if out != ref:
@@ -322,8 +354,17 @@ def run_cases(cases, table):
 
 
 def case_aggregate(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('rows must be an exact list or tuple')
     hasher = hashlib.sha256()
-    for crc1, crc2, n, out in rows:
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 4:
+            raise ValueError('row must be an exact quadruple')
+        crc1, crc2, n, out = row
+        _exact_int(crc1, 'crc1')
+        _exact_int(crc2, 'crc2')
+        _exact_int(n, 'len')
+        _exact_int(out, 'out')
         hasher.update(struct.pack('<I', crc1))
         hasher.update(struct.pack('<I', crc2))
         hasher.update(struct.pack('<Q', n))
