@@ -173,6 +173,25 @@ def test_exact_integer_reads_refuse_malformed_values():
                                      source=(True, "x", None, 1.0)) == 1)
 
 
+def test_exact_source_and_selector_result():
+    for bad_source in (b"\x01\x02\x03\x04", [1, 2, 3, 4], (1, 2, 3)):
+        try:
+            selector_inversion_wrapper(1, Capture(0), link=0x1000,
+                                       source=bad_source)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed source accepted: %r"
+                                 % (bad_source,))
+    try:
+        selector_inversion_wrapper(1, Capture(2), link=0x1000,
+                                   source=(1, 2, 3, 4))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("selector result 2 accepted")
+
+
 def main():
     test_zero_index_returns_one_without_reading_inputs()
     test_inversion_both_ways()
@@ -182,6 +201,7 @@ def main():
     test_signed_index_passed_to_selector()
     test_nonzero_index_requires_inputs()
     test_exact_integer_reads_refuse_malformed_values()
+    test_exact_source_and_selector_result()
     test_packet_sanity()
     print("%d model checks pass" % len(CHECKS))
     return 0
