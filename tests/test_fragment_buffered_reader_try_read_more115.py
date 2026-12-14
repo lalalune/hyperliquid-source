@@ -383,3 +383,24 @@ class LiveEngineTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        for make in (lambda: m.Status(code=True),
+                     lambda: m.Status(code="false"),
+                     lambda: m.FragmentBufferedReader(eof="false"),
+                     lambda: m.make_file_reader(LyingList(
+                         [{"bytes": "", "ok": True}])),
+                     lambda: m.make_foreign_unmark(
+                         [{"mode": 1}])(m.FragmentBufferedReader(),
+                                        lambda n, o: None, [])):
+            with self.assertRaises(ValueError):
+                make()
