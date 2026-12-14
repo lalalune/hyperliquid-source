@@ -31,6 +31,9 @@ def _ptr(value, name="pointer"):
 
 
 def _masked_map(mapping, name):
+    # Exact dict: a subclass could fabricate node entries.
+    if type(mapping) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
@@ -49,6 +52,8 @@ def _exact_qword(value, name):
 
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
+    if type(record) is not dict:
+        raise ValueError("record is not an exact dict")
     return _exact_qword(record["field_0x18"], "field_0x18")
 
 
@@ -59,6 +64,8 @@ def list_sum(header, nodes, per_element):
     with the node's payload pointer; its return is added into the sum.
     """
     nodes = _masked_map(nodes, "node address")
+    if type(header) is not dict:
+        raise ValueError("header is not an exact dict")
     total = 0
     node = _ptr(header["first"], "first")
     steps = 0
@@ -66,6 +73,12 @@ def list_sum(header, nodes, per_element):
         if node is None or steps > len(nodes):
             raise ValueError("list walk never reaches its header")
         entry = nodes[node]
+        if type(entry) is not dict:
+            raise ValueError("node entry is not an exact dict")
+        # Checked only once a node is reached: an empty list never
+        # reads the callback.
+        if not callable(per_element):
+            raise ValueError("per_element is not callable")
         payload = _ptr(entry["payload"], "payload")
         total = (total + _exact_qword(per_element(payload),
                                       "per-element result")) & MASK64
