@@ -192,5 +192,29 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(reset_ret, 0)
 
 
+
+class LogReaderInitExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m.create_product_token(True)
+        with self.assertRaises(ValueError):
+            m.Reader(compression_type=True, record_read='false')
+        with self.assertRaises(ValueError):
+            m.init_compression(m.Reader(compression_type=7), lambda t, v, n: True)
+        with self.assertRaises(ValueError):
+            m.generate_cases(True)
+        with self.assertRaises(ValueError):
+            m.replay_case({'group': True, 'scenario': 'x', 'param': '{}', 'expected': '{}'})
+        self.assertEqual(m.create_product_token(7), 907)
+        self.assertEqual(m.create_product_token(0), 0)
+
+
 if __name__ == "__main__":
     unittest.main()
