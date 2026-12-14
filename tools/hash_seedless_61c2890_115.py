@@ -65,7 +65,7 @@ that contract range.
 MASK = (1 << 64) - 1
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a bytes-like buffer" % name)
     return bytes(value)
 
@@ -136,6 +136,8 @@ def final_acc(data):
     """The accumulator array after all stripes, before the merge."""
     data = _bytes_like(data, "data")
     n = len(data)
+    if n < 241:
+        raise ValueError("seedless body contract is length 241 and up")
     acc = INIT[:]
     nb = n >> 10
     for b in range(nb):
