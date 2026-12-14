@@ -36,6 +36,31 @@ class CollectionReferences(unittest.TestCase):
         self.assertEqual((digest(placed), digest(failed)), (report["placed_sha256"], report["rejected_sha256"]))
         db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        # Replay the original predictions for the deque and tree candidates,
+        # including failures later resolved by whole-function comparisons.
+        for name, count, peers in (("deque", 159, 132), ("drop", 270, 45)):
+            packet = PACKET.parent / f"RE-002-node115-hashbrown-collections-{name}-link"
+            claim = packet / "linked-comparison.json"
+            rows = json.loads((ROOT / claim).read_bytes())["records"]
+            self.assertEqual(len(rows), count)
+            restored = 0
+            for row in rows:
+                a = int(row["id"].rsplit("-", 1)[1], 16)
+                w = live[a]
+                prior = w["prior_candidate"]
+                self.assertEqual(w["id"], row["id"])
+                self.assertEqual(w["evidence"], str(claim))
+                self.assertEqual(w["source"]["body_sha256"], row["sha256"])
+                self.assertEqual(w["target_body_sha256"], row["sha256"])
+                self.assertIsNone(w["relocations"])
+                for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
+                    self.assertEqual(w[key], prior[key])
+                if prior["evidence"] == str(PACKET / "comparison.json"):
+                    restored += 1
+                else:
+                    self.assertEqual(prior["source"]["body_sha256"], row["unlinked_sha256"])
+                live[a] = prior
+            self.assertEqual(restored, peers)
         superseded = []
         for a, w in live.items():
             prior = w.get("prior_candidate", {})
