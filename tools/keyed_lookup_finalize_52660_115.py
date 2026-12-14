@@ -108,8 +108,17 @@ def lookup_52660(key, value1, value2, node, hooks,
     """
     if key is None:
         raise ValueError("null key")
+    for present, name in ((out1_present, "out1_present"),
+                          (out2_present, "out2_present")):
+        if type(present) is not bool:
+            raise ValueError("%s must be an exact bool" % name)
     if not out1_present or not out2_present:
         return 0
+    if type(node.fields) is not dict:
+        raise ValueError("node fields must be an exact dict")
+    for name in ("aux_lookup", "aux_release", "payload"):
+        if not callable(getattr(hooks, name, None)):
+            raise ValueError("hooks.%s must be callable" % name)
     # value1/value2 arrive in registers and the compared field is a
     # qword, so all three are read at unsigned 64-bit width.
     value1 = _exact(value1, "value1")
@@ -117,7 +126,11 @@ def lookup_52660(key, value1, value2, node, hooks,
     hooks.aux_lookup(key, value1, value2, node)
     current = key.root
     candidate = key.header
+    seen = set()
     while current is not None:
+        if id(current) in seen:
+            raise ValueError("tree walk revisits a node")
+        seen.add(id(current))
         if _exact(current.key, "node key") < value1:
             current = current.right
         else:
