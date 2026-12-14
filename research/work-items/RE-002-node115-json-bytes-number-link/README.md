@@ -3,7 +3,7 @@
 Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
-The [Wave 5 Number candidate](../RE-002-node115-json-bytes-number-link/)
+The [Wave 5 Number candidate](../RE-002-node115-json-value-writers-link/)
 had a 599-byte function and a bytes 1.12.1 source Location at
 1268:9. The node's callee has 522 bytes. Test the earlier
 [itoa 1.0.11 hypothesis](../RE-002-node115-json-number-itoa-link/)
