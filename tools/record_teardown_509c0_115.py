@@ -31,7 +31,7 @@ CONDITION_VARIABLE_OFFSET = 0xC0
 
 def _byte(name, value):
     """Read the +0x50 flag at native byte width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s must be a byte value" % name)
     return value & 0xFF
 
@@ -42,7 +42,7 @@ class Record:
     def __init__(self, name, flag=0, buffer_80=None, buffer_70=None):
         flag = _byte("flag", flag)
         for token in (buffer_80, buffer_70):
-            if token is not None and not isinstance(token, str):
+            if token is not None and type(token) is not str:
                 raise TypeError("buffer token must be a string or None")
         self.name = name
         self.flag = flag
@@ -56,12 +56,12 @@ def teardown_record(record):
     The record object is left unchanged: the routine writes no
     record slot and never frees the record itself.
     """
-    if not isinstance(record, Record):
+    if type(record) is not Record:
         raise TypeError("record must be a Record (the binary reads"
                         " +0x50 immediately, so a null record is not"
                         " a defined input)")
-    events = []
-    if record.flag != 0:
+    flag = _validate(record); events = []
+    if flag != 0:
         events.append(("condition_variable", "destroy"))
     if record.buffer_80 is not None:
         events.append(("delete_array", FIRST_BUFFER_OFFSET,
@@ -70,3 +70,11 @@ def teardown_record(record):
         events.append(("delete_array", SECOND_BUFFER_OFFSET,
                        record.buffer_70))
     return events
+
+
+def _validate(record):
+    checked = Record(record.name, record.flag, record.buffer_80, record.buffer_70)
+    return checked.flag
+
+
+
