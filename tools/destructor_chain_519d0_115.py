@@ -154,7 +154,12 @@ def destroy_chain(obj):
     elements.extend(
         _identity("second_chunk[%d]" % index, second_chunk[index])
         for index in range(second_needed))
+    walked = [element for element in elements if element is not None]
+    if len(set(walked)) != len(walked):
+        raise ValueError("element identity shared between chunk slots")
     second_begin = _identity("second_begin", obj.second_begin)
+    if second_begin is not None and second_begin in walked:
+        raise ValueError("second buffer identity aliases an element")
     second_end = _identity("second_end", obj.second_end)
     second_cap_size = None
     if second_begin is not None:
