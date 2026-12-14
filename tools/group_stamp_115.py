@@ -33,6 +33,15 @@ def _u64(value):
     return _exact(value, "stamp") & MASK
 
 
+def _exact_groups(groups, count):
+    if type(groups) is not list:
+        raise ValueError("groups must be an exact list")
+    for group in groups[:count]:
+        if type(group) is not list:
+            raise ValueError("group must be an exact list")
+    return groups
+
+
 def _s32(value):
     value = _exact(value, "count") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
@@ -45,7 +54,11 @@ def has_zero_stamp(groups, count):
     count = _s32(count)
     if count <= 0:
         return False
+    if type(groups) is not list:
+        raise ValueError("groups must be an exact list")
     for group in groups[:count]:
+        if type(group) is not list:
+            raise ValueError("group must be an exact list")
         for stamp in group:
             if _u64(stamp) == 0:
                 return True
@@ -67,6 +80,7 @@ def max_stamp(groups, count):
     count = _s32(count)
     if count <= 0:
         return 0
+    _exact_groups(groups, count)
     if len(groups) < count:
         # The native maximum reads the first count groups; refusing a
         # short supply matches apply_group_stamp and the sibling
@@ -109,6 +123,7 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     count = _s32(count)
     if count < 0:
         raise ValueError("negative group count")
+    _exact_groups(groups, count)
     if len(groups) < count:
         raise ValueError("fewer groups than count")
     # Only groups[0:count] are read by the predicate, the maximum and
