@@ -66,3 +66,15 @@ complete the getters' walk?
   materialized work/hl-node-115.bin instead); pytest is not installed,
   so the pytest-style file ran under plain python3 via its `__main__`
   runner.
+
+### December 13 integration check
+
+PR #8841 changed the model and tests. The old model accepted the floating
+point offset 112.0 for slot 0x70. The updated model rejects it and the
+integer-subclass fixtures. The packet check first failed at the two changed
+file hashes. After refreshing them it stopped at the absolute checkout path
+in the saved objdump header. Comparing the three regenerated excerpts showed
+that only this directory differed. The verifier now checks the fresh path,
+compares the file format and disassembly verbatim, and still checks the
+original saved file hashes. The three raw instruction checks, census and
+11 model tests passed. See the [offline check](integration.log).
