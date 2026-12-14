@@ -99,7 +99,10 @@ def lookup(map_addr: int, key: str):
     entry = MAPS.get(_map_addr(map_addr))
     if entry is None or entry["key"] != key:
         return None
-    return entry
+    # Hand back a copy: returning the live MAPS entry would let a
+    # caller mutate the shared table (key/pack/flags) and corrupt
+    # every later lookup/option_type/all_keys read.
+    return dict(entry)
 
 
 def all_keys() -> list[str]:
