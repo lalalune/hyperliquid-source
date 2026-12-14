@@ -68,8 +68,16 @@ def list_string_teardown(holder):
     """holder: {"nodes": [string field per node, head to tail],
     "buffer": "heap" | "inline", "count": int}.
     Returns the ordered op list."""
+    if not isinstance(holder, dict):
+        raise ValueError("holder must be a dict")
     ops = []
     nodes = holder["nodes"]
+    try:
+        stored_nodes = dict.__getitem__(holder, "nodes")
+    except KeyError:
+        raise ValueError("holder nodes is not a stored field")
+    if nodes is not stored_nodes:
+        raise ValueError("holder nodes does not read its stored field")
     if type(nodes) is not list:
         raise ValueError("nodes is not a list: %r" % (nodes,))
     for index, field in enumerate(nodes):
