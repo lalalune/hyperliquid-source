@@ -158,6 +158,29 @@ class TestRuleList(unittest.TestCase):
         for height, plan in ((1, [3]), (2, [3, 3, 3, 3]), (2, [2, 4, 2, 2, 2])):
             self.assertEqual(flatten(fp.split_tree(items, height, list(plan))), items)
 
+    def test_exact_shape_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        for make in (lambda: self.case(asset=True),
+                     lambda: self.case(flag="false"),
+                     lambda: self.case(overrides=LyingList([(1, 2)])),
+                     lambda: self.case(hl_set=LyingList([20007])),
+                     lambda: fp.hash_of(True),
+                     lambda: fp.to_bits("1.0")):
+            with self.assertRaises(ValueError):
+                make()
+        case = self.case()
+        case.flag = "false"
+        with self.assertRaises(ValueError):
+            fp.spec_premium(case, self.k)
+        with self.assertRaises(ValueError):
+            fp.spec_premium(self.case(), self.k, frozenset(("junk",)))
+
 
 class TestBytes(Fixture):
     def test_every_case_matches(self):
