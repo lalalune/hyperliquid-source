@@ -21,9 +21,31 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _exact_obj(obj, required):
+    """Read the sparse offset map exactly: a plain dict whose keys
+    are plain int offsets (a bool/str/int-subclass key aliases the
+    offset it compares equal to) and which carries every field the
+    leaf reads. Extra int-offset fields stay unread, as the leaf
+    never touches them."""
+    if type(obj) is not dict or any(type(key) is not int
+                                    for key in obj):
+        raise ValueError("obj is not an exact offset map: %r" % (obj,))
+    if not required.issubset(obj):
+        raise ValueError("obj is missing field %s"
+                         % ", ".join(hex(k) for k in
+                                     sorted(required - set(obj))))
+    return obj
+
+
+def _exact_deletes(deletes):
+    if type(deletes) is not list:
+        raise ValueError("deletes is not an exact list: %r" % (deletes,))
+    return deletes
 
 
 def release_storage(obj):
@@ -35,8 +57,7 @@ def release_storage(obj):
     caller cannot silently model a partially known object. The
     object mapping itself is never mutated: the leaf writes nothing.
     """
-    if 0x00 not in obj or 0x10 not in obj:
-        raise ValueError("obj is missing field 0x00 or 0x10")
+    _exact_obj(obj, {0x00, 0x10})
     begin = _qword("begin", obj[0x00])
     if begin == 0:
         return None
@@ -49,8 +70,7 @@ def clear_container(obj):
     Raises ValueError when a field the leaf reads or writes is
     absent. Returns the object mapping, for chaining.
     """
-    if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
-        raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
+    _exact_obj(obj, {0x00, 0x190, 0x198})
     field_0 = _qword("field_0x00", obj[0x00])
     begin = _qword("begin", obj[0x190])
     end = _qword("end", obj[0x198])
@@ -69,6 +89,7 @@ def cleanup_sequence(first, middle, third, deletes):
     This models only the three leaf calls and their order in that
     function; the function's wider behavior is not claimed.
     """
+    _exact_deletes(deletes)
     result = release_storage(first)
     if result is not None:
         deletes.append(result)
@@ -89,6 +110,9 @@ def landing_sequence(shared, cleared, slot8_zero, deletes):
     __cxa_rethrow) and the nonzero-slot arm are not modelled; only
     the leaf calls and their order are.
     """
+    _exact_deletes(deletes)
+    if type(slot8_zero) is not bool:
+        raise ValueError("slot8_zero is not a bool: %r" % (slot8_zero,))
     result = release_storage(shared)
     if result is not None:
         deletes.append(result)
