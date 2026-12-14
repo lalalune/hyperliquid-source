@@ -270,6 +270,39 @@ def test_packet_records_match_model_windows():
         "0x5f69d9d", "0x5f6a37d", "0x5f6a9a4"]
 
 
+def test_exact_shapes_refused():
+    class IntSub(int):
+        pass
+
+    class BytesSub(bytes):
+        pass
+
+    entries = [(key(b"b"), key(b"d"))]
+    bad = [
+        lambda: disp(IntSub(0), 1, entries, (b"a", 1), (b"z", 1)).run(),
+        lambda: disp(0, IntSub(1), entries, (b"a", 1), (b"z", 1)).run(),
+        lambda: user_slice((b"abcd", IntSub(12))),
+        lambda: disp(0, 1, entries, (b"a", IntSub(1)), (b"z", 1)).run(),
+        lambda: disp(0, 1, tuple(entries), (b"a", 1), (b"z", 1)).run(),
+        lambda: disp(0, 1, [list(entries[0])], (b"a", 1), (b"z", 1)).run(),
+        lambda: disp(0, 1, [(list(key(b"b")), key(b"d"))],
+                     (b"a", 1), (b"z", 1)).run(),
+        lambda: disp(0, 1, entries, [b"a", 1], (b"z", 1)).run(),
+        lambda: disp(0, 1, entries, (BytesSub(b"a"), 1), (b"z", 1)).run(),
+        lambda: disp(0, 1, entries, (bytearray(b"a"), 1), (b"z", 1)).run(),
+        lambda: user_slice((BytesSub(b"abcd"), 12)),
+    ]
+    for fn in bad:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exact shape not refused")
+    assert disp(0, 1, entries + [list(entries[0])],
+                (b"x", 1), (b"z", 1)).run() == 0
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
