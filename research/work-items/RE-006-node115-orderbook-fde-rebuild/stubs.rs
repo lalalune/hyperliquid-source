@@ -1,0 +1,57 @@
+//! Cross-crate call boundary for the node #115 order-book reconstructions in
+//! `lib_pie.rs` / `lib_pic.rs`. Bodies are placeholders: only the call
+//! boundary (signature, exported symbol reached through the GOT) and type
+//! layouts are modelled.
+#![forbid(unsafe_code)]
+
+use core::hint::black_box;
+use core::panic::Location;
+
+/// Quantity-overflow alert sink (`0x64e4ea8` GOT slot in node #115): `(kind, &'static Location)`.
+#[inline(never)]
+pub fn bug_log(kind: u32, loc: &'static Location<'static>) {
+    black_box((kind, loc));
+}
+
+/// Field whose destructor may unwind (keeps enum drop glue out of line and fallible).
+pub struct UnwindDrop(pub u64);
+
+impl Drop for UnwindDrop {
+    #[inline(never)]
+    fn drop(&mut self) {
+        if black_box(self.0) == 0xdead_beef {
+            panic!("drop");
+        }
+    }
+}
+
+macro_rules! diff_types {
+    ($inner:ident, $outer:ident, $pad:expr, $size:expr, $push:ident) => {
+        /// Book diff record payload; `Modify` is discriminant 2.
+        #[repr(C, u64)]
+        pub enum $inner {
+            V0(UnwindDrop) = 0,
+            V1(UnwindDrop) = 1,
+            Modify { old_sz: u64, new_sz: u64, limit_px: i64, asset: usize, oid: u64, user: [u8; 20], side: u8 } = 2,
+            Big([u8; $pad], UnwindDrop) = 3,
+        }
+
+        /// Pending book event; the diff record is discriminant 2.
+        #[repr(C, u64)]
+        pub enum $outer {
+            A(UnwindDrop) = 0,
+            B(UnwindDrop) = 1,
+            Inner($inner) = 2,
+        }
+
+        const _: [(); $size] = [(); core::mem::size_of::<$outer>()];
+
+        /// Instantiates `RawVec::<_>::grow_one` for the event type in this crate.
+        #[inline(never)]
+        pub fn $push(v: &mut Vec<$outer>, x: $outer) {
+            v.push(x);
+        }
+    };
+}
+diff_types!(InnerDiff2c0, OuterDiff2c8, 0x2b0, 0x2c8, force_push_2c8);
+diff_types!(InnerDiff2b0, OuterDiff2b8, 0x2a0, 0x2b8, force_push_2b8);
