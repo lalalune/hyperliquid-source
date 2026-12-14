@@ -119,7 +119,17 @@ SIGN_BIT = 0x8000000000000000
 MASK64 = 0xFFFFFFFFFFFFFFFF
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def _rd64(mem, addr):
+    if type(mem) is not bytearray:
+        raise ValueError("mem must be an exact bytearray")
+    if type(addr) is not int or addr < 0 or addr + 8 > len(mem):
+        raise ValueError("qword read out of range")
     return int.from_bytes(mem[addr:addr + 8], "little")
 
 
@@ -127,6 +137,7 @@ def discriminant(tag):
     """The routine's effective discriminant for a tag word:
     the tag with its sign bit flipped when the tag is
     negative as a signed qword, else the constant 4."""
+    tag = _exact(tag, "tag")
     if tag & SIGN_BIT:
         return tag ^ SIGN_BIT
     return 4
@@ -135,8 +146,8 @@ def discriminant(tag):
 def build_descriptor(out, value):
     """The 32-byte stack descriptor the routine passes to
     the wrap callee, as a tuple of four qwords."""
-    return (out & MASK64, DESCRIPTOR_THUNK, value & MASK64,
-            DESCRIPTOR_FN)
+    return (_exact(out, "out"), DESCRIPTOR_THUNK,
+            _exact(value, "value"), DESCRIPTOR_FN)
 
 
 def error_wrap(mem, out, value, env):
@@ -152,9 +163,13 @@ def error_wrap(mem, out, value, env):
     drop calls. If `env.wrap` throws, `env.cleanup(value)`
     runs and the exception propagates.
     """
+    if not callable(getattr(env, "wrap", None)):
+        raise ValueError("env.wrap must be callable")
     try:
         result = env.wrap(DESCRIPTOR_ID, build_descriptor(out, value))
     except Exception:
+        if not callable(getattr(env, "cleanup", None)):
+            raise ValueError("env.cleanup must be callable")
         env.cleanup(value)
         raise
     tag = _rd64(mem, value)
@@ -162,9 +177,13 @@ def error_wrap(mem, out, value, env):
     if (disc - 1) & MASK64 < 3:
         return result
     if disc == 0:
+        if not callable(getattr(env, "drop_b", None)):
+            raise ValueError("env.drop_b must be callable")
         env.drop_b(_rd64(mem, value + 0x10))
         return result
     if tag == 0:
         return result
+    if not callable(getattr(env, "drop_tagged", None)):
+        raise ValueError("env.drop_tagged must be callable")
     env.drop_tagged(_rd64(mem, value + 0x08), tag, 0)
     return result
