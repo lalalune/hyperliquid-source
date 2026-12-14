@@ -47,13 +47,13 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
 def _require(mapping, key):
-    if not isinstance(mapping, dict) or key not in mapping:
+    if type(mapping) is not dict or key not in mapping:
         raise ValueError("missing field %r" % (key,))
     return mapping[key]
 
@@ -87,7 +87,7 @@ def destroy_loop_vector(vector, step, element_strings):
     end = _qword("end", _require(vector, "end"))
     # Capacity end is read only for the final delete (begin != 0).
     cap = _qword("cap", _require(vector, "cap")) if begin != 0 else None
-    elements = _require(vector, "elements")
+    elements = _exact(_require(vector, "elements"), list, "elements")
     if end < begin or (end - begin) % step != 0:
         raise ValueError("loop vector range is not a multiple of %#x" % step)
     if begin == 0 and end != 0:
@@ -108,7 +108,7 @@ def destroy_loop_vector(vector, step, element_strings):
 def destroy_list(linked):
     """Destroy the linked list; return (deletes, external_calls)."""
     head = _qword("head", _require(linked, "head"))
-    raw_nodes = _require(linked, "nodes")
+    raw_nodes = _exact(_require(linked, "nodes"), dict, "nodes")
     # Node addresses are qwords, however the map keys are spelled;
     # two keys masking to one address are ambiguous, not last-wins.
     nodes = {}
@@ -173,3 +173,13 @@ def element_teardown(obj):
     add(destroy_string(_require(obj, "string_0x28")))
     add(destroy_string(_require(obj, "string_0x08")))
     return {"deletes": deletes, "external_calls": external_calls}
+
+
+def _exact(value, kind, name):
+    if type(value) is not kind:
+        raise TypeError(f"{name} must be a {kind.__name__}, got {type(value).__name__}")
+    return value
+
+
+
+
