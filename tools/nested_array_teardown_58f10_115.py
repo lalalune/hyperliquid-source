@@ -56,6 +56,8 @@ def nested_array_teardown(holder):
     if holder is None:
         return []
     elements = holder["elements"]
+    if type(elements) is not list:
+        raise ValueError("elements is not a list: %r" % (elements,))
     begin = _begin_nonnull(holder)
     ops = []
     walked = False
@@ -65,6 +67,10 @@ def nested_array_teardown(holder):
         walked = True
         if element is None:
             continue
+        if type(element) is not dict:
+            raise ValueError("element is not a map: %r" % (element,))
+        if type(element["string_alloc"]) is not bool:
+            raise ValueError("string_alloc must be a bool")
         if element["string_alloc"]:
             capacity = _qword("capacity", element["capacity"])
             ops.append(("free_string", (capacity + 1) & MASK64))

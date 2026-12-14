@@ -125,3 +125,27 @@ def test_begin_reload_only_after_walk_and_null_skips_capacity():
         reads, values = [], iter(sequence)
         assert nested_array_teardown(Inner(elements=elements)) == [("free_inner", 24)]
         assert reads == ["elements"] + ["begin_nonnull"] * len(sequence)
+
+
+def test_exact_shapes_refused():
+    class D(dict):
+        pass
+
+    def holder(elements):
+        return {"elements": elements, "begin_nonnull": True,
+                "buffer_bytes": 16}
+
+    for elements, label in [
+        ("ab", "string elements did not raise"),
+        ({"a": None}, "dict elements did not raise"),
+        ([D(string_alloc=False)], "dict-subclass element did not raise"),
+        ([{"string_alloc": 1, "capacity": 3}],
+         "int string_alloc did not raise"),
+        ([{"string_alloc": 0}], "zero string_alloc did not raise"),
+    ]:
+        try:
+            nested_array_teardown(holder(elements))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
