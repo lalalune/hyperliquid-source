@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 35,729 | 138 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 223,559 | 663 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 156,505 | 162 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 167,167 | 170 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 111,343 | 508 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,796,505/83,719,936 bytes (35.59069%). Raw-equal positions: 29,254,067/83,719,936 (34.94277%). Whole ELF reproduced: no.
+Compared .text: 29,807,167/83,719,936 bytes (35.60343%). Raw-equal positions: 29,264,215/83,719,936 (34.95489%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,835 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,843 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -68476,6 +68476,19 @@ Of 135,313 node #115 unwind-index entries, 76,835 start at the address of a comp
 | [tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17hebe39ec0779229a7E](../research/work-items/RE-002-node115-tokio-mpsc-layouts-link/linked-comparison.json) | `0x581bc40..0x581bdfb` | Rust Tokio channel layouts | 443/443 (100.00%) |
 | [tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h1cd91c833f11c758E](../research/work-items/RE-002-node115-tokio-mpsc-layouts-link/linked-comparison.json) | `0x581be00..0x581bfbb` | Rust Tokio channel layouts | 443/443 (100.00%) |
 | [tokio 1.53.1 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17hf5a82ca6aab2e7e3E](../research/work-items/RE-002-node115-tokio-mpsc-layouts-link/linked-comparison.json) | `0x581bfc0..0x581c17b` | Rust Tokio channel layouts | 443/443 (100.00%) |
+| [Modify admission, reducing flag and order submission](../research/work-items/RE-010-node115-modify-wrapper/records.json) | `0x2c09ff0..0x2c0a610` | first-party clean-room rebuild | 1,511/1,568 (96.36%) |
+| [CWithdraw admission, amount bound and withdrawal result](../research/work-items/RE-010-node115-cwithdraw-wrapper/records.json) | `0x2c16460..0x2c168db` | first-party clean-room rebuild | 1,096/1,147 (95.55%) |
+| [Action key selector, 92 entries and transfer key collection](../research/work-items/RE-010-node115-key-selector-body/records.json) | `0x2bdb5b0..0x2bdb911` | first-party clean-room rebuild | 747/865 (86.36%) |
+| [SendAsset name checks and dispatch](../research/work-items/RE-010-node115-send-asset-wrappers/records.json) | `0x2c1a930..0x2c1aedb` | first-party clean-room rebuild | 1,396/1,451 (96.21%) |
+| [AgentSendAsset name checks and dispatch](../research/work-items/RE-010-node115-send-asset-wrappers/records.json) | `0x2c0fdb0..0x2c103ab` | first-party clean-room rebuild | 1,475/1,531 (96.34%) |
+| [UsdSend token and exchange key admission](../research/work-items/RE-010-node115-usd-system-spot-wrappers/records.json) | `0x2c17dc0..0x2c182a9` | first-party clean-room rebuild | 1,201/1,257 (95.54%) |
+| [SystemSpotSend token and exchange key admission](../research/work-items/RE-010-node115-usd-system-spot-wrappers/records.json) | `0x2c10d70..0x2c1128c` | first-party clean-room rebuild | 1,252/1,308 (95.72%) |
+| [SystemSendAsset endpoint, token and prior-key admission](../research/work-items/RE-010-node115-system-send-asset-wrapper/records.json) | `0x2c0c520..0x2c0cb1f` | first-party clean-room rebuild | 1,470/1,535 (95.77%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
+| [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |
@@ -76965,10 +76978,5 @@ Of 135,313 node #115 unwind-index entries, 76,835 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x59635e0..0x5963644` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next](../research/work-items/RE-002-node115-location-order-link/linked-comparison.json) | `0x5c67fe0..0x5c6838a` | Rust unwrap location placement | 938/938 (100.00%) |
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
-| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
-| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
-| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
-| [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
-| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

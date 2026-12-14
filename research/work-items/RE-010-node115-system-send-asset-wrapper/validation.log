@@ -1,0 +1,42 @@
+cargo test --offline --locked  --manifest-path src/action-dispatch/Cargo.toml --test transfers
+running 10 tests
+test address_suffix_allows_zero_padding_and_mixed_hex_only ... ok
+test last_header_before_first_then_amount_and_nonce ... ok
+test system_asset_reaches_the_shared_transfer_without_a_nonce ... ok
+test system_asset_distinguishes_selector_tags_from_handler_tags ... ok
+test sub_account_spot_orders_the_class_owner_and_text_checks ... ok
+test sub_account_spot_checks_original_ownership_in_both_directions ... ok
+test system_spot_checks_token_before_class_and_only_blocks_four ... ok
+test spot_class_then_destination_then_tolerant_units ... ok
+test usd_clones_first_text_and_checks_original_class_before_lengths ... ok
+test agent_only_compares_indexed_owners_after_exact_amount_conversion ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo test --offline --locked --release --manifest-path src/action-dispatch/Cargo.toml --test transfers
+running 10 tests
+test address_suffix_allows_zero_padding_and_mixed_hex_only ... ok
+test last_header_before_first_then_amount_and_nonce ... ok
+test sub_account_spot_checks_original_ownership_in_both_directions ... ok
+test agent_only_compares_indexed_owners_after_exact_amount_conversion ... ok
+test spot_class_then_destination_then_tolerant_units ... ok
+test sub_account_spot_orders_the_class_owner_and_text_checks ... ok
+test system_asset_reaches_the_shared_transfer_without_a_nonce ... ok
+test system_asset_distinguishes_selector_tags_from_handler_tags ... ok
+test system_spot_checks_token_before_class_and_only_blocks_four ... ok
+test usd_clones_first_text_and_checks_original_class_before_lengths ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo clippy --offline --locked --manifest-path src/action-dispatch/Cargo.toml --all-targets -- -D warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+python3 -B -m unittest -v tests.test_action_dispatch_closure_115 tests.test_action_dispatch_callsite_graph_115
+test_manifest_sha256_and_no_pycache (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (tests.test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... ok
+test_corrupted_call_displacement_rejected (tests.test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_corrupted_call_displacement_rejected) ... ok
+test_regeneration_is_byte_stable (tests.test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_regeneration_is_byte_stable) ... ok
+test_router_caller_fde_boundary_is_recorded (tests.test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_router_caller_fde_boundary_is_recorded) ... ok
+test_target_bound_direct_call_crosswalk (tests.test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_target_bound_direct_call_crosswalk) ... ok
+test_wrong_target_digest_rejected (tests.test_action_dispatch_callsite_graph_115.ActionDispatchCallsiteGraphTests.test_wrong_target_digest_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 10.885s
+
+OK
