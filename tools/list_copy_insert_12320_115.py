@@ -162,12 +162,30 @@ class ListCopyInsert:
         last = _exact_qword(last, "last")
         if first == last:
             return
+        if type(self) is not ListCopyInsert:
+            raise ListCopyInsertError("machine must be an exact ListCopyInsert")
+        if type(self.mem) is not dict or \
+                any(type(addr) is not int for addr in self.mem):
+            raise ListCopyInsertError("mem must be an exact dict with exact int keys")
+        if type(self.temp_members) is not list:
+            raise ListCopyInsertError("temp members must be an exact list")
+        for hook_name in ("alloc", "hook", "transfer"):
+            if not callable(getattr(self, hook_name)):
+                raise ListCopyInsertError("%s must be callable" % hook_name)
         dest = _exact_qword(dest, "dest")
         position = _exact_qword(position, "position")
+        chain = []
+        seen = set()
+        cur = first
+        while cur != last:
+            if cur in seen:
+                raise ListCopyInsertError("source chain does not reach last")
+            seen.add(cur)
+            chain.append(cur)
+            cur = self._qword(cur)
         temp = []          # temp list nodes, in link order
         copied = 0
-        cur = first
-        while True:
+        for cur in chain:
             try:
                 node = self.alloc(NODE)
             except Exception:
@@ -179,6 +197,8 @@ class ListCopyInsert:
                     self.free(built, NODE)
                 raise
             node = _exact_qword(node, "allocated node")
+            if node in temp or node in seen or node in (dest, position):
+                raise ListCopyInsertError("allocated node aliases a live node")
             # The body's only own store to the new node:
             # the payload qword, copied from the source.
             self._store_qword(node + PAYLOAD_OFFSET,
@@ -186,9 +206,6 @@ class ListCopyInsert:
             self.hook(node, ("temp", 0))
             temp.append(node)
             copied += 1
-            cur = self._qword(cur)
-            if cur == last:
-                break
         # One bulk splice of the whole temp chain before the
         # position node, then -- and only then -- the size add.
         self.transfer(position, ("temp", 0), ("temp", copied))
@@ -197,16 +214,24 @@ class ListCopyInsert:
         # Post-transfer drain: delete every node still linked in
         # the temp list. A contract-faithful transfer leaves
         # none; the loop is live code whenever it does not.
+        if self.temp_members and not callable(self.free):
+            raise ListCopyInsertError("free must be callable")
         for node in list(self.temp_members):
+            if type(node) is not int:
+                raise ListCopyInsertError("temp member must be an exact integer")
             self.free(node, NODE)
 
     # -- temp-list bookkeeping for the supplied primitives ----
     def temp_link(self, node):
+        if type(self.temp_members) is not list or type(node) is not int:
+            raise ListCopyInsertError("temp member must be an exact integer")
         """Called by the supplied hook model when it links a
         fresh node into the temp list."""
         self.temp_members.append(node)
 
     def temp_unlink(self, node):
+        if type(self.temp_members) is not list or type(node) is not int:
+            raise ListCopyInsertError("temp member must be an exact integer")
         """Called by the supplied transfer model when it moves
         a node out of the temp list."""
         self.temp_members.remove(node)
