@@ -227,6 +227,47 @@ def test_native_width_exactness():
         assert calls == [("acquire", "G")], calls
 
 
+def test_inexact_source_and_out_refused():
+    class LyingSource(Source):
+        @property
+        def slot(self):
+            return None
+
+        @slot.setter
+        def slot(self, value):
+            pass
+
+    source, calls, hooks = harness("real-slot")
+    lying = LyingSource(slot="real-slot", guard="G")
+    out = Record()
+    try:
+        run(out, lying, *hooks)
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("inexact source accepted")
+    assert calls == [] and (out.value, out.pointer) == (0, None)
+
+    class LyingRecord(Record):
+        @property
+        def pointer(self):
+            return None
+
+        @pointer.setter
+        def pointer(self, value):
+            pass
+
+    source, calls, hooks = harness(None)
+    try:
+        run(LyingRecord(), source, *hooks)
+    except ModelError:
+        pass
+    else:
+        raise AssertionError("inexact out record accepted")
+    assert calls == []
+    print("ok: inexact source/out refused before acquire")
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -237,6 +278,7 @@ def main():
     test_take_path_reads_temp_at_native_width()
     test_null_inputs_raise()
     test_native_width_exactness()
+    test_inexact_source_and_out_refused()
     print("ALL MODEL TESTS PASSED")
 
 
