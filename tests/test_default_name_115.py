@@ -260,6 +260,40 @@ def test_find_sites():
        "matcher neither flag -> other branch")
 
 
+def test_exact_name_reads():
+    # A float/bool length, a bytearray/list-of-ints byte string, a
+    # negative length, and a non-tuple pair are not (bytes, length)
+    # names: each refuses instead of aliasing a real name.
+    bad_calls = [
+        lambda: m.is_default_name(b"nullptr", 7.0),
+        lambda: m.is_default_name(bytearray(b"nullptr"), 7),
+        lambda: m.is_default_name(list(b"nullptr"), 7),
+        lambda: m.is_default_name(b"nullptr", -1),
+        lambda: m.string_equal([b"nullptr", 7], (b"nullptr", 7)),
+        lambda: m.string_equal((b"nullptr", 7.0), (b"nullptr", 7)),
+        lambda: m.string_equal((b"ab", -1), (b"ab", -1)),
+        lambda: m.create_host_decision(b"", False),
+        lambda: m.release_host_decision(b"", 0.0),
+        lambda: m.find_entry_default_check(False, b""),
+        lambda: m.find_norm_default_check(7.0, b"nullptr"),
+        lambda: m.map_find_name([], [b"nullptr", 7], 8),
+        lambda: m.MapEntry(bytearray(b"alpha"), (b"alpha", 5)),
+        lambda: m.matcher_wrapper_decision(0, 3, [b"nullptr", 7],
+                                           (b"nullptr", 7)),
+    ]
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            CHECKS[0] += 1
+        else:
+            raise AssertionError("loose name read accepted")
+    # Exact names still decide exactly as before.
+    check(m.is_default_name(b"nullptr", 7), "exact nullptr is default")
+    eq(m.create_host_decision(b"", 0), "fresh", "exact empty -> fresh")
+    check(m.string_equal((b"ab", 2), (b"ab", 2)), "exact pair equal")
+
+
 def main():
     test_initializer()
     test_is_default_name()
@@ -271,6 +305,7 @@ def main():
     test_matcher_wrapper()
     test_release_host()
     test_find_sites()
+    test_exact_name_reads()
     print("all %d tests passed" % CHECKS[0])
     return 0
 
