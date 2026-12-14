@@ -193,5 +193,23 @@ class DecimalScaleTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
 
 
+class LadderExactU8Tests(unittest.TestCase):
+    """The ladder's two record bytes are exact u8s (no image needed)."""
+
+    def test_byte_pairs_evaluate_as_before(self):
+        self.assertEqual(tool.ladder(0, 0), 1)
+        self.assertEqual(tool.ladder(10, 29), 10 ** 19)
+        with self.assertRaises(tool.Rule):
+            tool.ladder(10, 30)
+        with self.assertRaises(tool.Rule):
+            tool.ladder(1, 0)
+
+    def test_non_byte_spellings_are_refused(self):
+        for low, high in ((-1, 0), (0, 256), (True, 2), (0, 2.0),
+                          ("0", 1), (0, None)):
+            with self.subTest(low=low, high=high):
+                with self.assertRaises(ValueError):
+                    tool.ladder(low, high)
+
 if __name__ == "__main__":
     unittest.main()
