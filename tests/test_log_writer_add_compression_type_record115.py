@@ -227,5 +227,29 @@ class BindingsTests(unittest.TestCase):
         self.assertEqual(reset_ret, 0)
 
 
+
+class LogWriterAddExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m.put_fixed32(True)
+        with self.assertRaises(ValueError):
+            m.max_output_len('false')
+        with self.assertRaises(ValueError):
+            m.Status(code=True)
+        with self.assertRaises(ValueError):
+            m.Writer(compression_type=True, manual_flush='false')
+        with self.assertRaises(ValueError):
+            m.generate_cases(True)
+        self.assertEqual(m.put_fixed32(7), b'\x07\x00\x00\x00')
+        self.assertEqual(m.max_output_len(False), m.MAX_LEN_LEGACY)
+
+
 if __name__ == "__main__":
     unittest.main()
