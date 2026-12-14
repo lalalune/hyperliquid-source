@@ -141,6 +141,33 @@ def test_getter_refuses_malformed_shapes():
         pass
 
 
+
+def test_exact_node_tokens_refused():
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+
+        def __ne__(self, other):
+            return False
+
+        def __hash__(self):
+            return hash(str(self))
+
+    for make in (
+            lambda: chain_length("head",
+                                 {"head": LyingStr("zzz"), "zzz": "head"}),
+            lambda: chain_length(LyingStr("head"), {"head": "head"}),
+            lambda: chain_length(("head",), {("head",): ("head",)}),
+            lambda: chain_length(True, {1: 1})):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact node token accepted")
+    assert chain_length(b"h", {b"h": b"a", b"a": b"h"}) == 1
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
