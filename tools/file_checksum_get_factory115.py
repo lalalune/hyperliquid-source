@@ -170,8 +170,126 @@ def file_offset(secs, va, size):
 
 # --- Singleton getter: model (transliteration) vs reference ---
 
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(name + " must be an exact bool")
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError(name + " must be an exact int in range")
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError(name + " must be an exact str")
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict or \
+            any(type(key) is not str for key in value):
+        raise ValueError(name + " must be an exact dict of exact str keys")
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError(name + " must be an exact list")
+    return value
+
+
+def _field(opts, name, kind):
+    _exact_dict(opts, "options")
+    value = opts[name]
+    if kind == "bool":
+        return _exact_bool(value, name)
+    if kind == "str":
+        return _exact_str(value, name)
+    if kind == "u8":
+        return _exact_int(value, name, 0, 0xFF)
+    if kind == "u32":
+        return _exact_int(value, name, 0, 0xFFFFFFFF)
+    if kind == "u64":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "i32":
+        return _exact_int(value, name, -0x80000000, 0x7FFFFFFF)
+    if kind == "count":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "float":
+        if type(value) is float or (type(value) is str and value == "nan"):
+            return value
+        raise ValueError(name + " must be an exact float")
+    if kind == "state":
+        if value is None or type(value) is str:
+            return value
+        raise ValueError(name + " must be None or an exact str")
+    if kind == "list_u8":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFF)
+        return value
+    if kind == "list_int":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "list_str":
+        _exact_list(value, name)
+        for item in value:
+            _exact_str(item, name)
+        return value
+    if kind == "list_path":
+        _exact_list(value, name)
+        for item in value:
+            _exact_dict(item, name)
+            _exact_str(item["path"], name + ".path")
+            _exact_int(item["target_size"], name + ".target_size",
+                       0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "opts":
+        _exact_dict(value, name)
+        _exact_int(value["zstd_max_train_bytes"],
+                   name + ".zstd_max_train_bytes", 0, 0xFFFFFFFF)
+        _exact_bool(value["use_zstd_dict_trainer"],
+                    name + ".use_zstd_dict_trainer")
+        _exact_int(value["max_dict_bytes"], name + ".max_dict_bytes",
+                   0, 0xFFFFFFFF)
+        return value
+    raise ValueError("unknown field kind " + kind)
+
+
+def _exact_fail_at(value):
+    if value is not None and type(value) is not str:
+        raise ValueError("fail_at must be None or an exact str")
+    return value
+
+
+def _exact_state(state):
+    _exact_dict(state, "state")
+    _exact_int(state["guard"], "guard", 0, 1)
+    for _key in ("static_ptr", "static_pi"):
+        if state[_key] is not None:
+            _exact_str(state[_key], _key)
+    for _key in ("use_count", "weak_count", "live_copies", "init_runs"):
+        _exact_int(state[_key], _key, 0, 0xFFFFFFFFFFFFFFFF)
+    _exact_bool(state["threaded"], "threaded")
+    return state
+
+
+def _exact_ops(ops):
+    _exact_str(ops, "ops")
+    if any(op not in "GR" for op in ops):
+        raise ValueError("ops must hold only G and R")
+    return ops
+
+
 def fresh_state(threaded=False):
     """The static storage at load: guard 0, both shared_ptr words 0."""
+    _exact_bool(threaded, "threaded")
     return {'guard': 0, 'static_ptr': None, 'static_pi': None,
             'use_count': 0, 'weak_count': 0, 'live_copies': 0,
             'init_runs': 0, 'threaded': threaded}
@@ -179,6 +297,7 @@ def fresh_state(threaded=False):
 
 def initialised_state(live=0, threaded=False):
     """A state as if init already ran, with ``live`` copies outstanding."""
+    _exact_int(live, "live", 0, 0xFFFFFFFFFFFFFFFF)
     state = fresh_state(threaded)
     state['guard'] = 1
     state['static_ptr'] = 'A'
@@ -204,6 +323,7 @@ def defensive_empty_state(threaded=False):
 
 def run_init(state):
     """The init path at 0x61cd670: allocate and wire A and B."""
+    _exact_state(state)
     state['static_ptr'] = 'A'
     state['static_pi'] = 'B'
     state['use_count'] = 1
@@ -220,6 +340,7 @@ def call_getter_model(state):
     (the lock addl at 0x61cd660), 'plain' when it is nonzero (the
     addl at 0x61cd64c), and None when no increment runs.
     """
+    _exact_state(state)
     init_ran = False
     if state['guard'] == 0:
         # __cxa_guard_acquire returns nonzero exactly when this call
@@ -245,6 +366,7 @@ def release_copy_model(state):
     can never be the last use while the static lives; use_count
     bottoms out at 1.
     """
+    _exact_state(state)
     if state['live_copies'] <= 0:
         raise ValueError('release with no live copy')
     state['use_count'] -= 1
@@ -254,6 +376,7 @@ def release_copy_model(state):
 
 def call_getter_reference(state):
     """Independent reference: closed form over (initialised, live)."""
+    _exact_state(state)
     if state['static_pi'] is None:
         if state['guard'] == 0:
             return ('A', 'B', 2, True,
@@ -265,6 +388,8 @@ def call_getter_reference(state):
 
 def run_sequence_model(initial, ops):
     """Run an op sequence ('G' = get, 'R' = release) with the model."""
+    _exact_state(initial)
+    _exact_ops(ops)
     state = dict(initial)
     trace = []
     for op in ops:
@@ -280,6 +405,8 @@ def run_sequence_model(initial, ops):
 
 def run_sequence_reference(initial, ops):
     """Run the same sequence with the closed-form reference."""
+    _exact_state(initial)
+    _exact_ops(ops)
     state = dict(initial)
     trace = []
     for op in ops:
@@ -400,6 +527,8 @@ def structured_cases():
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     """Structured sequences first, then seeded random sequences."""
+    _exact_int(count, "count", 0, 0xFFFFFFFFFFFFFFFF)
+    _exact_int(seed, "seed")
     rng = random.Random(seed)
     cases = structured_cases()
     while len(cases) < count:
@@ -428,8 +557,13 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
+    if type(cases) not in (list, tuple):
+        raise ValueError("cases must be an exact list or tuple")
     rows = []
-    for initial, ops in cases:
+    for _case in cases:
+        if type(_case) not in (list, tuple) or len(_case) != 2:
+            raise ValueError("case must be an exact pair")
+        initial, ops = _case
         model = run_sequence_model(initial, ops)
         reference = run_sequence_reference(initial, ops)
         if model != reference:
@@ -440,8 +574,16 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError("rows must be an exact list or tuple")
     hasher = hashlib.sha256()
-    for initial, ops, result in rows:
+    for _row in rows:
+        if type(_row) not in (list, tuple) or len(_row) != 3:
+            raise ValueError("row must be an exact triple")
+        initial, ops, result = _row
+        _exact_state(initial)
+        _exact_ops(ops)
+        _exact_dict(result, "result")
         hasher.update(struct.pack('<Q', initial['guard']))
         hasher.update(struct.pack('<Q', initial['live_copies']))
         hasher.update(b'\x01' if initial['threaded'] else b'\x00')
