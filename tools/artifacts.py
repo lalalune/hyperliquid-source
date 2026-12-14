@@ -77,7 +77,7 @@ def load_manifest(root=ROOT):
             or ('recovery_url' in item and not isinstance(item['recovery_url'], str))):
             raise ValueError('Invalid artifact record')
     paths = [_relative_artifact_path(item['path']) for item in manifest['files']]
-            if len(set(paths)) != len(paths):
+    if len(set(paths)) != len(paths):
         raise ValueError('Duplicate path in artifact manifest')
     return manifest
 
