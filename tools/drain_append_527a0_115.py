@@ -49,7 +49,7 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -212,7 +212,22 @@ def drain(owner_guard_target, dq, source):
     per drained element.
     """
     guard = _qword("owner_guard_target", owner_guard_target)
+    if type(source) is not Source:
+        raise ValueError("source must be an exact Source")
+    if type(source.inline) is not list or type(source.heap) is not list:
+        raise ValueError("source inline and heap must be exact lists")
     count = source.count()
+    if count:
+        if type(dq) is not Deque:
+            raise ValueError("deque must be an exact Deque")
+        if type(dq.slots) is not list or any(
+                slot is not None and type(slot) is not list
+                for slot in dq.slots):
+            raise ValueError("deque slots must be exact lists or None")
+        for pair in (dq.start, dq.finish):
+            if type(pair) is not tuple or len(pair) != 2 or any(
+                    type(part) is not int for part in pair):
+                raise ValueError("deque iterators must be exact int pairs")
     # Validate (and mask) exactly the elements the drain will store
     # before any guard/store: inline slots past the count and heap
     # elements the count never reaches stay unread.
