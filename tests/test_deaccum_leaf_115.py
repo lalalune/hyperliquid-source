@@ -44,6 +44,46 @@ def test_fields_read_exactly_before_first_store():
     except ValueError:
         pass
 
+
+def test_mapping_shapes_read_exactly():
+    # The mappings are documented plain dicts: a list or string
+    # containing the field name used to pass the membership test
+    # and crash with TypeError on the subscript, and a dict
+    # subclass could override the accessors. All refuse with
+    # ValueError, counters untouched.
+    class SubDict(dict):
+        pass
+
+    taken = {"b5": 1, "80": 10, "88": 30}
+    for bad_element in (["b5"], "b5", SubDict({"b5": 0})):
+        base = {"fb0": 100, "fb8": 50, "fc0": 3}
+        try:
+            deaccumulate(base, bad_element)
+            raise AssertionError("aliased element shape did not raise")
+        except ValueError:
+            pass
+        assert base == {"fb0": 100, "fb8": 50, "fc0": 3}
+    for bad_base in (["fb0", "fb8", "fc0"],
+                     SubDict({"fb0": 100, "fb8": 50, "fc0": 3})):
+        try:
+            deaccumulate(bad_base, dict(taken))
+            raise AssertionError("aliased base shape did not raise")
+        except ValueError:
+            pass
+    for bad_obj in (["ff0", "ff8", "1000"],
+                    SubDict({"ff0": 100, "ff8": 50, "1000": 3})):
+        try:
+            deaccumulate_from_obj(bad_obj, dict(taken))
+            raise AssertionError("aliased obj shape did not raise")
+        except ValueError:
+            pass
+    # The gate still reads nothing on the zero arm: a malformed
+    # base/obj shape there stays unread and returns False, exactly
+    # like the missing-field cases in main().
+    assert deaccumulate([], {"b5": 0}) is False
+    assert deaccumulate_from_obj([], {"b5": 0}) is False
+
+
 def main():
     # Flag byte zero: no mutation at all, returns False.
     base = {"fb0": 100, "fb8": 50, "fc0": 3}
@@ -154,3 +194,4 @@ def main():
 if __name__ == "__main__":
     main()
     test_fields_read_exactly_before_first_store()
+    test_mapping_shapes_read_exactly()
