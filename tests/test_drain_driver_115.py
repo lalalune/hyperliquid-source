@@ -304,6 +304,111 @@ def test_bool_and_subclass_aggregate_and_drain_results_rejected():
                  lambda o: None) == 10
 
 
+def test_plain_dict_shapes_read_exactly():
+    # State shapes are documented as plain dicts (inner list a plain
+    # list). A dict subclass can fabricate field reads and discard
+    # stores, so the model would report effects that never landed:
+    # a lying outer flag/inner, a write-discarding outer (flag clear,
+    # agg/nonempty and inner swap all lost), a lying inner refcount
+    # taking the fast path, a discarded refcount decrement/release,
+    # and a list subclass spelling nonempty for an empty list.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return self.fake[key]
+    class DiscardDict(dict):
+        def __setitem__(self, key, value):
+            pass
+    class LyingList(list):
+        def __bool__(self):
+            return True
+        __len__ = lambda self: 1
+
+    calls = []
+    outer = LyingDict(inner={"refcount": 1, "list": []}, flag=1,
+                      agg=None, nonempty=0)
+    outer.fake = {"inner": {"refcount": 1, "list": []}, "flag": 1,
+                  "agg": None, "nonempty": 0}
+    try:
+        drive(outer, "c", "p", lambda o: calls.append("prepare"),
+              lambda *a: calls.append("drain"),
+              lambda o: calls.append("refresh"))
+        raise AssertionError("dict-subclass outer not refused")
+    except ValueError:
+        pass
+    assert calls == []
+
+    inner = LyingDict(refcount=2, list=[])
+    inner.fake = {"refcount": 1, "list": []}
+    outer = {"inner": inner, "flag": 0, "agg": None, "nonempty": 0}
+    try:
+        prepare(outer, lambda o, i: calls.append("move") or {},
+                lambda n: calls.append("init"))
+        raise AssertionError("dict-subclass inner not refused")
+    except ValueError:
+        pass
+    assert calls == [] and outer["inner"] is inner
+
+    # Swap arm: move/init validated and the fresh inner must be a
+    # plain dict before it is published or init runs.
+    outer = make_outer(flag=0, refcount=2, items=[])
+    old = outer["inner"]
+    try:
+        prepare(outer, lambda o, i: DiscardDict(refcount=1, list=[]),
+                lambda n: calls.append("init"))
+        raise AssertionError("dict-subclass new inner not refused")
+    except ValueError:
+        pass
+    assert calls == [] and outer["inner"] is old
+    assert old["refcount"] == 2 and "released" not in old
+    try:
+        prepare(outer, lambda o, i: {"refcount": 1, "list": []}, None)
+        raise AssertionError("non-callable init not refused")
+    except ValueError:
+        pass
+    assert outer["inner"] is old and old["refcount"] == 2
+
+    # Refresh: lying inner/list refused before aggregate/writes; an
+    # inner swapped in by aggregate is re-checked before agg lands.
+    outer = make_outer(flag=0, refcount=1, items=[])
+    outer["inner"] = {"refcount": 1, "list": LyingList()}
+    try:
+        refresh(outer, lambda i: calls.append("agg") or 7)
+        raise AssertionError("list-subclass inner list not refused")
+    except ValueError:
+        pass
+    assert calls == [] and outer["agg"] is None
+    outer = make_outer(flag=0, refcount=1, items=["x"])
+    def swap(inner):
+        outer["inner"] = DiscardDict(refcount=1, list=[])
+        return 7
+    try:
+        refresh(outer, swap)
+        raise AssertionError("swapped dict-subclass inner not refused")
+    except ValueError:
+        pass
+    assert outer["agg"] is None and outer["nonempty"] is None
+
+    # Drive: callees validated before the flag store; an inner
+    # swapped in by prepare is checked before drain runs.
+    outer = make_outer(flag=257, refcount=1, items=[])
+    try:
+        drive(outer, "c", "p", lambda o: None, None, lambda o: None)
+        raise AssertionError("non-callable drain not refused")
+    except ValueError:
+        pass
+    assert outer["flag"] == 257
+    outer = make_outer(flag=1, refcount=1, items=[])
+    def bad_prepare(o):
+        o["inner"] = DiscardDict(refcount=1, list=[])
+    try:
+        drive(outer, "c", "p", bad_prepare,
+              lambda *a: calls.append("drain"), lambda o: None)
+        raise AssertionError("prepared dict-subclass inner not refused")
+    except ValueError:
+        pass
+    assert calls == []
+
+
 def test_packet_records_are_semantic_only():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
@@ -324,3 +429,4 @@ if __name__ == "__main__":
     for test in tests:
         test()
     print("ALL TESTS PASSED (%d tests)" % len(tests))
+

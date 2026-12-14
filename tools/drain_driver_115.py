@@ -38,6 +38,34 @@ still pass through unchanged.
 """
 
 
+def _exact_dict(value, name):
+    # State shapes are plain dicts: a dict subclass can fabricate
+    # field reads and discard stores (flag clear, agg/nonempty,
+    # inner swap, refcount decrement/release), reporting effects
+    # that never landed in the record that was spelled.
+    if type(value) is not dict:
+        raise ValueError("%s is not a plain dict: %r" % (name, value))
+    return value
+
+
+def _exact_inner(value, name="inner"):
+    _exact_dict(value, name)
+    # The inner list is a plain list; a subclass can spell nonempty
+    # for an empty list through __bool__/__len__. Only checked when
+    # the list field is present: prepare/drive arms that never read
+    # it keep accepting the partial inners the tests pin.
+    if "list" in value and type(value["list"]) is not list:
+        raise ValueError("%s list is not a plain list: %r"
+                         % (name, value["list"]))
+    return value
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable: %r" % (name, value))
+    return value
+
+
 def _signed_count(value):
     if type(value) is not int:
         raise ValueError("refcount must be an integer")
@@ -55,10 +83,17 @@ def prepare(outer, move, init):
     the caller's ``release`` bookkeeping, recorded on the old inner
     as ``released`` when it reaches zero).
     """
-    inner = outer["inner"]
+    _exact_dict(outer, "outer")
+    inner = _exact_inner(outer["inner"])
     if _signed_count(inner["refcount"]) == 1:
         return inner
-    new = move(outer, inner)
+    # Validate both callees before move runs or anything is
+    # published: a non-callable init must not leave the swap (or a
+    # move side effect) behind. The fast path above keeps accepting
+    # placeholder callees it never calls.
+    _callable(move, "move")
+    _callable(init, "init")
+    new = _exact_inner(move(outer, inner), "new inner")
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
     inner["refcount"] = _signed_count(
@@ -70,14 +105,18 @@ def prepare(outer, move, init):
 
 def refresh(outer, aggregate):
     """Aggregate cache + nonempty byte 0x5f13450."""
-    value = aggregate(outer["inner"])
+    _exact_dict(outer, "outer")
+    _callable(aggregate, "aggregate")
+    value = aggregate(_exact_inner(outer["inner"]))
     if isinstance(value, int):
         if type(value) is not int:
             raise ValueError("aggregate result must be an exact integer")
         value &= 0xffffffffffffffff
+    # 0x5f13465 reloads the pointer after calling aggregate; the
+    # reloaded record is checked before either store lands.
+    reloaded = _exact_inner(outer["inner"])
     outer["agg"] = value
-    # 0x5f13465 reloads the pointer after calling aggregate.
-    outer["nonempty"] = 1 if outer["inner"]["list"] else 0
+    outer["nonempty"] = 1 if reloaded["list"] else 0
 
 
 def _flag_byte(value):
@@ -95,9 +134,13 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     any other value is left unchanged (the binary's cmpxchg stack
     byte is dead and is not modelled).
     """
+    _exact_dict(outer, "outer")
+    _callable(prepare_fn, "prepare_fn")
+    _callable(drain_fn, "drain_fn")
+    _callable(refresh_fn, "refresh_fn")
     outer["flag"] = _flag_byte(outer["flag"])
     prepare_fn(outer)
-    inner = outer["inner"]
+    inner = _exact_inner(outer["inner"])
     popped = drain_fn(inner, collection, pred_arg)
     # EBP saves the dword from EAX across the refresh call.
     if isinstance(popped, int):
