@@ -128,6 +128,46 @@ def main():
     expect_raises(lambda: byte_getter(src),
                   "mutated subclass flag raises")
 
+    # The vector and the source are read exactly too: a bytes
+    # subclass whose __bool__ denies its buffer falls through
+    # to the default byte, a bytearray subclass whose
+    # __getitem__ spells 300 returns a non-byte, and a
+    # ByteSource subclass can flip the vector between the
+    # emptiness probe and the byte read.
+    class BoolLie(bytes):
+        def __bool__(self):
+            return False
+
+    class GetLie(bytearray):
+        def __getitem__(self, index):
+            return 300
+
+    class FlipSource(ByteSource):
+        def __getattribute__(self, name):
+            if name == "vector":
+                object.__setattr__(self, "_reads",
+                                   getattr(self, "_reads", 0) + 1)
+                return b"\x41" if self._reads == 1 else b""
+            return super().__getattribute__(name)
+
+    expect_raises(lambda: ByteSource(0, 0, BoolLie(b"\x41"), 0x99),
+                  "subclass vector raises at construction")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.vector = BoolLie(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated bool-lie vector raises")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.vector = GetLie(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated getitem-lie vector raises")
+    flip = FlipSource(0, 0, b"\x41", 0x99)
+    flip._reads = 0
+    expect_raises(lambda: byte_getter(flip),
+                  "subclass source raises")
+    # Exact spellings still compute, bytearray included.
+    src = ByteSource(0, 0, bytearray(b"\x41"), 0x99)
+    check(byte_getter(src) == 0x41, "exact bytearray vector reads")
+
     print("%d checks pass" % CHECKS[0])
 
 

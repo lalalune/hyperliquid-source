@@ -65,7 +65,10 @@ class ByteSource:
     def __init__(self, flag, selector, vector=b"", default=0):
         flag = _byte(flag, "flag")
         selector = _selector(selector)
-        if not isinstance(vector, (bytes, bytearray)):
+        # Exact bytes/bytearray only, like the exact-int fields:
+        # a subclass can answer the length probe and the first
+        # byte read with values its buffer does not hold.
+        if type(vector) not in (bytes, bytearray):
             raise TypeError("vector must be bytes")
         default = _byte(default, "default")
         self.flag = flag
@@ -76,7 +79,10 @@ class ByteSource:
 
 def byte_getter(source):
     """Return the single byte the routine returns for ``source``."""
-    if not isinstance(source, ByteSource):
+    # Exact ByteSource only: a subclass can answer successive
+    # field reads with different values, so the vector probed
+    # for emptiness is not the vector whose byte is returned.
+    if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
     # Re-read each field at native width on the arm that reads
     # it, so post-construction mutation cannot alias a bool
@@ -90,8 +96,15 @@ def byte_getter(source):
 
 
 def _vector_or_default(source):
-    if not isinstance(source.vector, (bytes, bytearray)):
+    # Read the vector once, exactly: begin != end is the only
+    # emptiness test the routine makes, and the byte it returns
+    # is the first byte of that same vector. A bytes subclass
+    # whose __bool__ denies a non-empty buffer falls through to
+    # the default byte, and a bytearray subclass whose
+    # __getitem__ spells 300 returns a value that is not a byte.
+    vector = source.vector
+    if type(vector) not in (bytes, bytearray):
         raise TypeError("vector must be bytes")
-    if source.vector:
-        return source.vector[0]
+    if len(vector):
+        return vector[0]
     return _byte(source.default, "default")
