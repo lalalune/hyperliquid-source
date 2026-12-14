@@ -102,3 +102,37 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_holder_and_events_shapes_refused():
+    class S(str):
+        pass
+
+    class L(list):
+        pass
+
+    for fn, label in [
+        (lambda: destroy(dict(_holder([], 1000, 1), x=1)),
+         "extra holder field did not raise"),
+        (lambda: destroy({"nodes": [], "begin": 1000, "inline": False}),
+         "missing count did not raise"),
+        (lambda: destroy({S("nodes"): [], "begin": 1000, "count": 1,
+                          "inline": False}),
+         "str-subclass holder key did not raise"),
+        (lambda: destroy(_holder([], 1000, 1), events=()),
+         "tuple events did not raise"),
+        (lambda: destroy(_holder([], 1000, 1), events="ab"),
+         "string events did not raise"),
+        (lambda: destroy(_holder([], 1000, 1), events=L()),
+         "list-subclass events did not raise"),
+        (lambda: destroy(_holder([], None, 0, inline=True)),
+         "inline null begin did not raise"),
+        (lambda: destroy(_holder([], 1 << 64, 0, inline=True)),
+         "inline wide-zero begin did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
