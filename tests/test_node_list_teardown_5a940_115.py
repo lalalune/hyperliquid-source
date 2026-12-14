@@ -82,3 +82,13 @@ def test_count_read_at_native_qword_width():
 
 def test_fractional_count_is_rejected():
     _expect_value_error(lambda: destroy_holder([], "heap", 0.5))
+
+
+def test_exact_shapes_refused():
+    class S(str):
+        pass
+
+    _expect_value_error(lambda: destroy_holder("abc", "heap", 0))
+    _expect_value_error(lambda: destroy_holder({"a": 1}, "heap", 0))
+    _expect_value_error(lambda: destroy_holder((None,), "heap", 0))
+    _expect_value_error(lambda: destroy_holder([], S("heap"), 0))
