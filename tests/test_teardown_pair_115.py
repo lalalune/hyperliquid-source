@@ -197,3 +197,49 @@ if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width()
     test_clear_container_refusal_is_side_effect_free()
+    test_exact_shapes_refused()
+
+
+def test_exact_shapes_refused():
+    class SubDict(dict):
+        pass
+
+    class SubInt(int):
+        pass
+
+    class SubList(list):
+        pass
+
+    def refused(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("junk shape accepted")
+
+    # Dict subclass, bool/str/int-subclass offset keys aliasing a
+    # real offset, and int-subclass qwords are not exact shapes.
+    refused(lambda: release_storage(SubDict({0x00: 0x1000,
+                                             0x10: 0x1400})))
+    refused(lambda: release_storage({False: 0x1000, 0x10: 0x1400}))
+    refused(lambda: release_storage({SubInt(0x00): 0x1000,
+                                     0x10: 0x1400}))
+    refused(lambda: release_storage({0x00: SubInt(0x1000),
+                                     0x10: 0x1400}))
+    obj = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800, "0x1a0": 0}
+    refused(lambda: clear_container(obj))
+    assert obj[0x00] == 0x5000 and obj[0x198] == 0x2800
+    # Extra int-offset fields stay unread (sparse object).
+    assert release_storage({0x00: 0x1000, 0x08: "junk",
+                            0x10: 0x1400}) == (0x1000, 0x400)
+    # The deletes sink and the slot flag are read exactly, before
+    # any delete is appended or object cleared.
+    first = {0x00: 0x1000, 0x10: 0x1400}
+    middle = {0x00: 0x5000, 0x190: 0x2000, 0x198: 0x2800}
+    refused(lambda: cleanup_sequence(first, middle, first, ()))
+    refused(lambda: cleanup_sequence(first, middle, first,
+                                     SubList()))
+    assert middle[0x00] == 0x5000
+    deletes = []
+    refused(lambda: landing_sequence(first, middle, 1, deletes))
+    assert deletes == [] and middle[0x00] == 0x5000
