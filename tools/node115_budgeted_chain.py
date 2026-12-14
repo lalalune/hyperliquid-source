@@ -180,6 +180,8 @@ def inspect(data):
 
 def model(nodes, start, budget):
     """Model only valid, nonaliasing node/output memory; nodes map keys to (u16, next)."""
+    if type(nodes) is not dict:
+        raise ValueError('nodes is not an exact dict')
     if type(budget) is not int:
         raise ValueError('budget is not a u64')
     # Budget arrives in rdx and is decremented as a qword
@@ -187,7 +189,25 @@ def model(nodes, start, budget):
     budget &= (1 << 64) - 1
     current = start
     while True:
-        flag, successor = nodes[current]
+        # rsi is a native pointer: bool/float spellings never alias a
+        # node address, and the address itself is a qword.
+        if type(current) is not int:
+            raise ValueError('node pointer is not an exact integer')
+        current &= (1 << 64) - 1
+        # Match the stored key exactly too: a True/1.0 key must not
+        # answer for address 1 the way dict lookup would alias it.
+        entry = None
+        found = False
+        for key, value in nodes.items():
+            if type(key) is int and key & ((1 << 64) - 1) == current:
+                if found:
+                    raise ValueError('two node keys alias one address')
+                entry, found = value, True
+        if not found:
+            raise ValueError('node is missing from the map')
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError('node record is not an exact (u16, next) pair')
+        flag, successor = entry
         if type(flag) is not int:
             raise ValueError('flag is not a u16')
         # cmp word [rsi+0x2ca],0 reads only the low word.
@@ -196,6 +216,8 @@ def model(nodes, start, budget):
             return (0, current, budget, 0)
         if budget == 0:
             return (1, current, 0, 0)
+        # The link at [rsi+0x2d0] is read only on this arm; the next
+        # iteration reads it as the new rsi before any lookup.
         current = successor
         budget -= 1
 
