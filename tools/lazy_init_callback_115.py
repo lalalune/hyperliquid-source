@@ -46,6 +46,8 @@ def callback(inner, amount):
     atomically subtracts ``amount`` from [inner + 0x18] (64-bit
     wrapping, the ``lock sub``). Returns void either way.
     """
+    if type(inner) is not dict:
+        raise ValueError("inner must be an exact dict: %r" % (inner,))
     if inner["first"] is None:
         return
     # field18/amount are read only on the subtract arm.
@@ -64,11 +66,15 @@ def lazy_init(holder):
     [inner] == 0 and [inner + 0x20] != 0 arm: the callback re-reads
     [inner] and returns without storing.
     """
+    if type(holder) is not dict:
+        raise ValueError("holder must be an exact dict: %r" % (holder,))
     inner = holder["inner"]
     if inner is None:
         return
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
+    if type(inner) is not dict:
+        raise ValueError("inner must be an exact dict: %r" % (inner,))
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
     if inner["first"] is not None or _qword(inner["field20"], "field20") != 0:
