@@ -43,6 +43,8 @@ def _dispose_string(node_id, string, depth):
     if type(string) is not tuple or len(string) != 2:
         raise ValueError("string is not a pair: %r" % (string,))
     text, heap_cap = string
+    if type(text) is not str:
+        raise ValueError("string text is not exact: %r" % (text,))
     if _idiom(depth) == "manual":
         if heap_cap is None:
             return ("dispose_string", node_id, "manual", "short")
