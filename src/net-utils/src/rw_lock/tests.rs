@@ -163,6 +163,41 @@ fn empty_tick_consumes_the_deadline_and_accumulators_saturate() {
 }
 
 #[test]
+fn writer_delay_add_matches_node115_saturation_and_sanitization() {
+    let mut pos_inf = WriterDelay {
+        count: 0,
+        total_seconds: f64::MAX,
+        max_seconds: 1.0,
+    };
+    pos_inf.add(f64::MAX);
+    assert_eq!(pos_inf.count, 1);
+    assert_eq!(pos_inf.total_seconds, u64::MAX as f64);
+    assert_eq!(pos_inf.max_seconds, f64::MAX);
+
+    let mut neg = WriterDelay::default();
+    neg.add(-5.0);
+    assert_eq!(neg.count, 1);
+    assert_eq!(neg.total_seconds, 0.0);
+    assert_eq!(neg.max_seconds, 0.0);
+
+    let mut neg_inf = WriterDelay::default();
+    neg_inf.add(f64::NEG_INFINITY);
+    assert_eq!(neg_inf.count, 1);
+    assert_eq!(neg_inf.total_seconds, 0.0);
+    assert_eq!(neg_inf.max_seconds, 0.0);
+
+    let mut nan_case = WriterDelay {
+        count: 0,
+        total_seconds: 1.5,
+        max_seconds: 1.5,
+    };
+    nan_case.add(f64::NAN);
+    assert_eq!(nan_case.count, 1);
+    assert_eq!(nan_case.total_seconds, 0.0);
+    assert!(nan_case.max_seconds.is_nan());
+}
+
+#[test]
 fn check_target_field_widths() {
     assert_eq!(std::mem::size_of::<Rules>(), 0x60);
     assert_eq!(std::mem::offset_of!(Rules, access), 0x58);

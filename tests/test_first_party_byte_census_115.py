@@ -42,7 +42,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5272)
+        self.assertEqual(len(fp_rows), 5273)
         staking_packet = ROOT / 'research/work-items/RE-008-node115-staking-state-field-visitors'
         staking = json.loads((staking_packet / 'windows.json').read_bytes())['records']
         self.assertEqual(
@@ -78,8 +78,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 71654)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5272)
+        self.assertEqual(len(dep_rows), 71656)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5273)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),

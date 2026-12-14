@@ -1,0 +1,61 @@
+import hashlib
+import importlib.util
+from pathlib import Path
+import unittest
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PACKET_DIR = REPO_ROOT / 'research/work-items/RE-002-i3929-release-relro-vtable-unwind-audit'
+
+
+def _load_audit():
+    spec = importlib.util.spec_from_file_location(
+        'i8595_relro_unwind_audit', PACKET_DIR / 'relro_unwind_audit.py'
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+audit = _load_audit()
+
+
+class TestAuditI8595RelroVtableUnwind115(unittest.TestCase):
+    def test_packet_manifest_matches_committed_files(self):
+        manifest = PACKET_DIR / 'MANIFEST.sha256'
+        self.assertTrue(manifest.is_file())
+        rows = [
+            line.strip().split('  ', 1)
+            for line in manifest.read_text(encoding='utf-8').splitlines()
+            if line.strip()
+        ]
+        self.assertGreaterEqual(len(rows), 4)
+        for want, name in rows:
+            target = PACKET_DIR / name
+            self.assertTrue(target.is_file(), f'missing {name}')
+            got = hashlib.sha256(target.read_bytes()).hexdigest()
+            self.assertEqual(got, want, f'digest mismatch for {name}')
+
+    def test_live_static_elf_matches_committed_ground_truth(self):
+        committed = audit.load_json(PACKET_DIR / 'records.json')
+        live_static, fdes, dr_text_fdes = audit.analyze_target_static(
+            REPO_ROOT / audit.TARGET_REL
+        )
+        audit.assert_static_invariants(live_static)
+        self.assertEqual(live_static, committed['static_elf_ground_truth'])
+
+        xref = audit.cross_reference_byte_windows(REPO_ROOT, fdes, dr_text_fdes)
+        snap = committed['byte_windows_cross_reference_snapshot']
+        # C++ personality CIE 0x730230 stays 100% matched; total coverage is monotonic
+        self.assertEqual(xref['per_cie_coverage']['0x730230']['unmatched_fdes'], 0)
+        self.assertGreaterEqual(
+            xref['registered_node115_windows'], snap['registered_node115_windows']
+        )
+
+    def test_negative_corruption_controls_fail_closed(self):
+        committed = audit.load_json(PACKET_DIR / 'records.json')
+        controls = audit.run_negative_controls(committed['static_elf_ground_truth'])
+        self.assertEqual(len(controls), 6)
+
+
+if __name__ == '__main__':
+    unittest.main()
