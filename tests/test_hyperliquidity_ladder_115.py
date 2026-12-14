@@ -149,5 +149,42 @@ class OutputTests(unittest.TestCase):
                 self.assertNotIn(b, text, (path.name, b))
 
 
+
+class HyperliquidityLadderExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        consts = (float("inf"), 1.8446744073709552e19, 9223372036854775808.0, 1.8446744073709552e19)
+        with self.assertRaises(ValueError):
+            T.digits_tick(True)
+        with self.assertRaises(ValueError):
+            T.floor_to(True, True)
+        with self.assertRaises(ValueError):
+            T.libm_round(True)
+        with self.assertRaises(ValueError):
+            T.trunc_signed(True)
+        with self.assertRaises(ValueError):
+            T.saturate(True, consts)
+        with self.assertRaises(ValueError):
+            T.spec_cost({"kind": "cost", "levels": LyingList([(0, 0, 5)]), "take": 1, "size": 2, "cap": 1, "calls": []})
+        with self.assertRaises(ValueError):
+            T.make_case(True)
+        with self.assertRaises(ValueError):
+            T.check_digest(bytearray(b"x"))
+        with self.assertRaises(ValueError):
+            T.spec(T.make_case(0), consts, ("unknown_mutant",))
+        with self.assertRaises(ValueError):
+            T.write_lines("x", ("a",))
+        case = T.make_case(8)
+        self.assertEqual(T.spec(case, consts)[0][0], "ok")
+        for i in range(60):
+            T.spec(T.make_case(i), consts)
+
+
 if __name__ == "__main__":
     unittest.main()
