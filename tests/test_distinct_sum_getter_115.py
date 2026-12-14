@@ -170,6 +170,25 @@ def test_missing_field_raises():
         raise AssertionError("expected KeyError for a missing field")
 
 
+def test_bytes_records_refused():
+    # A bytes element unpacks as a (key, value) pair of bytes:
+    # b"\x01\x64" silently summed as key 1, value 100.
+    assert distinct_sum({"chain": [node(1, [[(1, 100), (2, 50)]])]}) == 150
+    for bad_group in ([b"\x01\x64"], [bytearray(b"\x01\x64")],
+                      [(1, 100, 7)], ["ab"]):
+        try:
+            distinct_sum({"chain": [node(1, [bad_group])]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("record accepted: %r" % (bad_group,))
+    try:
+        distinct_sum({"chain": [node(1, [b"\x01\x64"])]})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytes group accepted")
+
 def test_packet_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"

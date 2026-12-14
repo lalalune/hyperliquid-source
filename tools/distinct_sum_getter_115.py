@@ -91,7 +91,22 @@ def distinct_sum(head):
             # aggregate-sum model guards the same way).
             raise ValueError("fewer groups than count")
         for group in node["groups"][:count]:
-            for key, value in group:
+            # A group is the [begin, end) range of element
+            # pointers: a list of (key, value) element records.
+            # A bytes group iterates as byte values and a bytes
+            # element unpacks as a (key, value) pair of bytes, so
+            # b"\x01\x64" silently summed as key 1, value 100.
+            # Refuse record shapes that are not element pairs,
+            # like the sibling bisect model refuses non-list
+            # records.
+            if type(group) not in (list, tuple):
+                raise ValueError("group is not a list of element records")
+            for element in group:
+                if type(element) not in (list, tuple) or len(element) != 2:
+                    raise ValueError(
+                        "element is not a (key, value) record: %r"
+                        % (element,))
+                key, value = element
                 # The key is the qword at element + 0x08, compared
                 # at full 64-bit width (cmp 0x8(%rax),%rcx at
                 # 0x5f910f4), so keys differing only above bit 63
