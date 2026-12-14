@@ -228,3 +228,30 @@ def test_native_width_exactness():
     assert slot12_emit("", "id", ",", "x", 1) == "id"
     with _pytest.raises(ValueError):
         string_compare("\ud800", b"")
+
+
+def test_resolve_field_store_read_exactly():
+    class Store(dict):
+        pass
+
+    class Addr(int):
+        pass
+
+    # A list aliases the store by index, a dict subclass spells the
+    # load itself, and float/bool/int-subclass keys alias the exact
+    # field address through hash/equality.
+    for bad_store in ([None] * 0x1009, Store({0x1008: "target-obj"}),
+                      {float(0x1008): "target-obj"},
+                      {Addr(0x1008): "target-obj"}):
+        with pytest.raises(ValueError):
+            resolve_field(bad_store, 0x1000, 0x8, 0x200)
+    with pytest.raises(ValueError):
+        resolve_field({True: "target-obj"}, 0x1, 0x0, 0x200)
+    # A missing exact address stays KeyError, and the store stays
+    # unread on the no-deref and null-base arms.
+    with pytest.raises(KeyError):
+        resolve_field({0x1009: "target-obj"}, 0x1000, 0x8, 0x200)
+    assert resolve_field([], 0x1000, 0x8, 0) == 0x1008
+    assert resolve_field([], None, 0x8, 0x200) is None
+    assert resolve_field({0x1008: "target-obj"}, 0x1000, 0x8,
+                         0x200) == "target-obj"
