@@ -48,7 +48,9 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    if isinstance(value, bool):
+    if isinstance(value, bool) or isinstance(value, float):
+        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    if isinstance(value, int) and type(value) is not int:
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
@@ -57,6 +59,8 @@ def _ptr(value, name="pointer"):
 
 
 def _masked_map(mapping, name):
+    if type(mapping) is not dict:
+        raise ValueError("%s is not an exact dict: %r" % (name, mapping))
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
@@ -82,6 +86,8 @@ def _u64(value):
 
 def value_of(obj):
     """Value leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
+    if type(obj) is not dict:
+        raise ValueError("object is not an exact dict: %r" % (obj,))
     return (_u64(obj["field10"]) + LEAF_ADDEND) & MASK64
 
 
@@ -96,18 +102,31 @@ def distinct_key_sum(head, nodes, objects):
     head = _ptr(head, "head")
     seen = set()
     total = 0
-    node = _ptr(nodes[head]["next"], "next")
+    head_node = nodes[head]
+    if type(head_node) is not dict:
+        raise ValueError("head node is not an exact dict: %r" % (head_node,))
+    node = _ptr(head_node["next"], "next")
     visited = set()
     while node != head:
         if node in visited:
             raise ValueError("chain does not return to head")
         visited.add(node)
-        for entry in nodes[node]["entries"]:
+        current = nodes[node]
+        if type(current) is not dict:
+            raise ValueError("node is not an exact dict: %r" % (current,))
+        entries = current["entries"]
+        if type(entries) is not list:
+            raise ValueError("entries is not an exact list: %r" % (entries,))
+        for entry in entries:
+            if type(entry) is not dict:
+                raise ValueError("entry is not an exact dict: %r" % (entry,))
             obj = objects[_ptr(entry["obj"], "entry object")]
+            if type(obj) is not dict:
+                raise ValueError("object is not an exact dict: %r" % (obj,))
             key = _u64(obj["key"])
             if key in seen:
                 continue
             seen.add(key)
             total = (total + value_of(obj)) & MASK64
-        node = _ptr(nodes[node]["next"], "next")
+        node = _ptr(current["next"], "next")
     return total
