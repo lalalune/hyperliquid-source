@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 412,976 | 692 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 417,728 | 712 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,164 | 61 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 21,869 | 74 |
@@ -93,9 +93,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,187,792/83,719,936 bytes (36.05807%). Raw-equal positions: 29,706,507/83,719,936 (35.48319%). Whole ELF reproduced: no.
+Compared .text: 30,192,544/83,719,936 bytes (36.06374%). Raw-equal positions: 29,711,259/83,719,936 (35.48887%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,219 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,239 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -69848,6 +69848,26 @@ Of 135,313 node #115 unwind-index entries, 78,219 start at the address of a comp
 | [rustc 1.95.0 _ZN4core3ptr172drop_in_place$LT$core..result..Result$LT$alloc..collections..btree..map..BTreeMap$LT$alloc..string..String$C$serde_json..value..Value$GT$$C$rmp_serde..decode..Error$GT$$GT$17hb47ccd42141161d5E](../research/work-items/RE-002-node115-json-rmp-result-drops-link/linked-comparison.json) | `0x48622f0..0x4862337` | Rust JSON and MessagePack result cleanup | 71/71 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr172drop_in_place$LT$core..result..Result$LT$alloc..collections..btree..map..BTreeMap$LT$alloc..string..String$C$serde_json..value..Value$GT$$C$rmp_serde..decode..Error$GT$$GT$17hb47ccd42141161d5E](../research/work-items/RE-002-node115-json-rmp-result-drops-link/linked-comparison.json) | `0x4862da0..0x4862de7` | Rust JSON and MessagePack result cleanup | 71/71 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr172drop_in_place$LT$core..result..Result$LT$alloc..collections..btree..map..BTreeMap$LT$alloc..string..String$C$serde_json..value..Value$GT$$C$rmp_serde..decode..Error$GT$$GT$17hb47ccd42141161d5E](../research/work-items/RE-002-node115-json-rmp-result-drops-link/linked-comparison.json) | `0x4864380..0x48643c7` | Rust JSON and MessagePack result cleanup | 71/71 (100.00%) |
+| [Foundation wallet result checks (0x43d0cc0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x43d0cc0..0x43d0dad` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x43d4ed0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x43d4ed0..0x43d4fbd` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x43d65a0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x43d65a0..0x43d668d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x4426720)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x4426720..0x442680d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x442a9b0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x442a9b0..0x442aa9d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x442adf0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x442adf0..0x442aedd` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x442cdc0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x442cdc0..0x442ceb3` | Rust 1.95.0 checked_result with caller layout probes and peer references | 243/243 (100.00%) |
+| [Foundation wallet result checks (0x442d480)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x442d480..0x442d56d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x442d800)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x442d800..0x442d8ed` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x442dd30)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x442dd30..0x442de1d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x4439280)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x4439280..0x443936d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x443d250)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x443d250..0x443d33d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x44f5560)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x44f5560..0x44f564d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x44f58e0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x44f58e0..0x44f59cd` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x44fd230)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x44fd230..0x44fd31d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x44fd670)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x44fd670..0x44fd75d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x44fdda0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x44fdda0..0x44fde8d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x44fe3f0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x44fe3f0..0x44fe4dd` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
+| [Foundation wallet result checks (0x44fe850)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x44fe850..0x44fe943` | Rust 1.95.0 checked_result with caller layout probes and peer references | 243/243 (100.00%) |
+| [Foundation wallet result checks (0x45023b0)](../research/work-items/RE-001-node115-wallet-result/comparison.json) | `0x45023b0..0x450249d` | Rust 1.95.0 checked_result with caller layout probes and peer references | 237/237 (100.00%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |

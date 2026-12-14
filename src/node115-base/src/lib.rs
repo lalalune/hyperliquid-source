@@ -38,6 +38,7 @@ pub mod posix_recurrence;
 pub mod runtime_utils;
 pub mod short_string;
 pub mod time;
+pub mod wallet_result;
 
 pub use node115_billion_remainder as billion_remainder;
 pub use node115_bounded_offset as bounded_offset;
