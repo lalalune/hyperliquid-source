@@ -135,5 +135,59 @@ class TestNativeWidthExactness(unittest.TestCase):
             trim_history(history, True)
         self.assertEqual(len(history.slices), 1)
 
+class TestExactShapes(unittest.TestCase):
+    def test_exact_shapes_refused(self):
+        class L(list):
+            pass
+
+        class EntrySub(Entry):
+            pass
+
+        class SliceSub(Slice):
+            pass
+
+        class HistorySub(History):
+            pass
+
+        for bad_sso in (1, 0, "yes", None):
+            with self.assertRaises(ValueError):
+                Entry(bad_sso)
+        entry = Entry(True)
+        entry.sso = 1
+        with self.assertRaises(ValueError):
+            stats_history_size(hist([entry]))
+        with self.assertRaises(ValueError):
+            stats_history_size(hist([EntrySub(True)]))
+        with self.assertRaises(ValueError):
+            Slice({Entry(True)})
+        with self.assertRaises(ValueError):
+            Slice(L([Entry(True)]))
+        with self.assertRaises(ValueError):
+            History({Slice([])})
+        with self.assertRaises(ValueError):
+            History(L([Slice([])]))
+        with self.assertRaises(ValueError):
+            stats_history_size(HistorySub([Slice([])]))
+        history = hist([Entry(True)])
+        history.slices = tuple(history.slices)
+        with self.assertRaises(ValueError):
+            stats_history_size(history)
+        history = hist([Entry(True)])
+        history.slices[0] = SliceSub([Entry(True)])
+        with self.assertRaises(ValueError):
+            stats_history_size(history)
+        history = hist([Entry(True)])
+        history.slices[0].entries = (Entry(True),)
+        with self.assertRaises(ValueError):
+            stats_history_size(history)
+
+    def test_laziness_preserved(self):
+        # Empty history reads no slice; later slices stay unread
+        # even when malformed; SSO capacity stays unread.
+        self.assertEqual(stats_history_size(History([])), 48)
+        history = History([Slice([Entry(True)]), "junk", None])
+        self.assertEqual(stats_history_size(history), 3 * (56 + 55))
+
+
 if __name__ == "__main__":
     unittest.main()
