@@ -129,6 +129,45 @@ def test_native_width_exactness():
     assert leaf_value((1 << 64) + 38) == 100
     assert sums([{"f10": 38, "e50": (1 << 64) + 25}]) == (100, 25)
 
+def test_exact_container_shapes():
+    class LyingEntry(dict):
+        def __getitem__(self, key):
+            return 38 if key == "f10" else 25
+
+    class LyingList(list):
+        def __len__(self):
+            return 99
+
+    class LyingFloat(float):
+        def __format__(self, spec):
+            return "999"
+
+    class LyingOuter(dict):
+        def __getitem__(self, key):
+            return {"sub30": {"entries": [{"f10": 38, "e50": 25}]}}
+
+    good = [{"f10": 38, "e50": 25}]
+    for fn in (lambda: sums([LyingEntry(f10=0, e50=0)]),
+               lambda: report(LyingList(good)),
+               lambda: sums(tuple(good)),
+               lambda: report(iter(good)),
+               lambda: format_double(LyingFloat(1.5)),
+               lambda: run_reporter(LyingOuter(
+                   member788={"sub30": {"entries": []}})),
+               lambda: run_reporter({"member788": LyingOuter(
+                   sub30={"entries": []})})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact blob container not refused")
+    # Exact shapes unchanged, missing keys still KeyError.
+    assert sums(good) == (100, 25)
+    assert format_double(1.5) == "1.5"
+    assert run_reporter(outer(good))[0] == 1
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_")]
     for name, fn in tests:
