@@ -191,6 +191,33 @@ def main():
     except ValueError:
         check("null head node raises", True)
 
+    class LyingNode(Node):
+        def handler(self):
+            return 0x9999
+
+    class SwallowOwner(Owner):
+        @property
+        def counter(self):
+            return self._counter
+
+        @counter.setter
+        def counter(self, value):
+            pass
+
+    swallow = SwallowOwner(chain([0x2222]))
+    swallow._counter = 5
+    for make in (lambda: chain_dispatch(Owner(LyingNode(0x1111)), []),
+                 lambda: chain_dispatch(swallow, []),
+                 lambda: chain_dispatch(Owner(chain([0x2222])), ())):
+        try:
+            make()
+        except ValueError:
+            check("exact owner/node/events shapes", True)
+        else:
+            check("exact owner/node/events shapes", False)
+    check("plain chain still dispatches",
+          run(chain([0x2222]))[1][1] == 0x2222)
+
     print("%d checks pass" % len(CHECKS))
 
 
