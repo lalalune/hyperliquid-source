@@ -101,8 +101,14 @@ def insert_grow(elements, index, value, old_begin_null=True):
 
     Returns (new_elements, new_capacity_elements, freed_old_buffer).
     """
-    if not isinstance(index, int) or isinstance(index, bool):
+    if type(elements) is not list:
+        raise ReallocInsertError("elements is not an exact list: %r"
+                                 % (elements,))
+    if type(index) is not int:
         raise ReallocInsertError("index must be an integer")
+    if type(old_begin_null) is not bool:
+        raise ReallocInsertError("old_begin_null must be a bool: %r"
+                                 % (old_begin_null,))
     if index < 0 or index > len(elements):
         raise ReallocInsertError("insert position outside [begin, end]")
     # The inserted value and every copied element are qword loads:
