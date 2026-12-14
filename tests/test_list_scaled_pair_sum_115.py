@@ -133,6 +133,19 @@ def test_bool_and_float_callee_components_refuse():
             except ValueError:
                 pass
 
+
+def test_dict_and_set_callee_pairs_refuse():
+    # A dict pair would unpack to its keys and a set pair to its
+    # members in arbitrary order; neither is the (rax, rdx) pair.
+    for pair in ({7: 100, 9: 200}, {7, 9}):
+        header = _chain(["a"])
+        try:
+            list_scaled_pair_sum(header, lambda *a: pair, 0, 0)
+            raise AssertionError("aliased callee pair did not raise")
+        except ValueError:
+            pass
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
