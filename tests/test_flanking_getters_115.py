@@ -141,6 +141,27 @@ def test_malformed_results_and_field_refused():
         assert out == [None]
 
 
+def test_malformed_out_refused_before_callees_run():
+    calls = []
+    obj = {"vptr": {"slot478": lambda o: calls.append("slot") or 1},
+           "field700": 1, "field1440": 3}
+    outer = {"field788": {"field28": 5}}
+    for bad_out in ({}, {0: None}, [None, None], (None,)):
+        for call in (lambda: virtual_getter(bad_out, obj),
+                     lambda: delegating_getter(
+                         outer, bad_out,
+                         lambda s: calls.append("target") or 7),
+                     lambda: refresh_field_getter(
+                         bad_out, obj,
+                         lambda a: calls.append("refresh"))):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("out=%r accepted" % (bad_out,))
+    assert calls == []
+
 def test_packet_records_present():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"

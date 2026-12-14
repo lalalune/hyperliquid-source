@@ -63,8 +63,18 @@ def _signed32(value, name="field1440"):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _check_out(out):
+    # `out` models the rsi pointer to one qword cell: only a
+    # one-element list is that cell. A dict or a longer list
+    # silently absorbed the store at key/index 0, so refuse
+    # the shape before any callee runs.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out is not a one-element list: %r" % (out,))
+
+
 def virtual_getter(out, obj):
     """Getter 0x5eeb220: *out = low_byte(virtual_slot_0x478(obj))."""
+    _check_out(out)
     slot = obj["vptr"]["slot478"]
     out[0] = _exact_int(slot(obj), "slot478 result") & 0xFF
     return 1
@@ -72,6 +82,7 @@ def virtual_getter(out, obj):
 
 def delegating_getter(outer, out, target):
     """Getter 0x5eeb3a0 via stub 0x5d8c9c0: *out = target([member + 0x28])."""
+    _check_out(out)
     member = outer["field788"]
     out[0] = _u64(target(member["field28"]))
     return 1
@@ -79,6 +90,7 @@ def delegating_getter(outer, out, target):
 
 def refresh_field_getter(out, obj, refresh):
     """Getter 0x5eeb3c0: refresh(obj + 0x700); *out = sign_extend32([obj + 0x1440])."""
+    _check_out(out)
     refresh(obj["field700"])
     out[0] = _signed32(obj["field1440"])
     return 1
