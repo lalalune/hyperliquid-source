@@ -268,5 +268,34 @@ class TestEvidence(unittest.TestCase):
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class HashExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        body = tool.RMP[0]
+        for call in (
+                lambda: tool.u64(True),
+                lambda: tool.sx(1, True),
+                lambda: tool.Script(fail_at=True),
+                lambda: tool.Script(fail_at=0, mode="false"),
+                lambda: tool.err_words(True),
+                lambda: tool.recon_rmp(body, "false", None, 0),
+                lambda: tool.recon_rmp(body, 1, None, 0, {"tail_key": "false"}),
+                lambda: tool.recon_json(tool.JSON[0], True, 8, 0, None, "rax"),
+                lambda: tool.check_digest(bytearray(b"")),
+                lambda: tool.fmt_log(LyingList([])),
+                lambda: tool.render(LyingList([])),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        log, result = tool.recon_rmp(body, 1, None, 0)
+        self.assertEqual(result[0], tool.OK_WORD)
+
 if __name__ == '__main__':
     unittest.main()
