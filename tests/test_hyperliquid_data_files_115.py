@@ -83,5 +83,33 @@ class HyperliquidDataFilesTests(unittest.TestCase):
         self._rejects(self._patch(0x4e4b6e8 + 3, b'\x18'))
 
 
+
+class HyperliquidDataFilesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.render({"x": bytearray(b"y")})
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b""), [])
+        with self.assertRaises(ValueError):
+            packet.bind(b"", LyingList([{"start": 0, "end": 1}]))
+        with self.assertRaises(ValueError):
+            packet.str_record(b"", {True: 1}, 1)
+        with self.assertRaises(ValueError):
+            packet.call_target(b"", True)
+        with self.assertRaises(ValueError):
+            packet.generate("binary", packet.PACKET)
+        with self.assertRaises(ValueError):
+            packet.main(("--check",))
+
+
 if __name__ == '__main__':
     unittest.main()
