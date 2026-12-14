@@ -115,6 +115,12 @@ def compute_rate(f88, f90, f98, fa0):
     return (((f98 // fa0) * f88) & MASK64) // total
 
 
+def _exact_groups(groups):
+    if type(groups) not in (list, tuple):
+        raise ElementRatePassError("groups must be an exact list or tuple")
+    return list(groups)
+
+
 def make_element(e10=0, e80=0, e88=0, ea0=0, ea8=0, e78=0):
     """Build an element dict in the layout above."""
     return {
@@ -135,18 +141,18 @@ def make_obj(f88=0, f90=0, f98=0, fa0=0, count=0, groups=None):
         "f98": _u64(f98, "+0xf98"),
         "fa0": _u64(fa0, "+0xfa0"),
         "count": _exact_int(count, "count"),
-        "groups": list(groups) if groups is not None else [],
+        "groups": _exact_groups(groups) if groups is not None else [],
     }
 
 
 def _element_value(element, field):
-    if not isinstance(element, dict) or field not in element:
+    if type(element) is not dict or field not in element:
         raise ElementRatePassError("missing element field: %s" % field)
     return _u64(element[field], field)
 
 
 def _obj_field(obj, field):
-    if not isinstance(obj, dict) or field not in obj:
+    if type(obj) is not dict or field not in obj:
         raise ElementRatePassError("missing object field: %s" % field)
     return obj[field]
 
@@ -171,7 +177,7 @@ def apply_element_rate_pass(obj):
         # so the groups field is not required on this arm.
         return rate
     groups = _obj_field(obj, "groups")
-    if not isinstance(groups, (list, tuple)):
+    if type(groups) not in (list, tuple):
         raise ElementRatePassError("groups is not a sequence of groups")
     if len(groups) < count:
         raise ElementRatePassError(
@@ -183,7 +189,7 @@ def apply_element_rate_pass(obj):
     # native loop, so its other fields stay unread here too.
     pending = []
     for group in groups[:count]:
-        if not isinstance(group, (list, tuple)):
+        if type(group) not in (list, tuple):
             raise ElementRatePassError(
                 "group is not an element sequence")
         for element in group:
