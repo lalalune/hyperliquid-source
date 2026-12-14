@@ -123,3 +123,26 @@ def test_flag_byte_and_count_exactness():
             pass
         else:
             raise AssertionError("non-exact field not refused")
+
+
+def test_exact_controls_list_shapes():
+    class LyingList(list):
+        def __getitem__(self, index):
+            return 1
+
+        def __iter__(self):
+            return iter([1, 1])
+
+    for fn in (lambda: release_counted_array(2, LyingList([5, 5]), True),
+               lambda: release_vector(LyingList([5, 5]), True),
+               lambda: release_holder(1, [1], LyingList([5]), True),
+               lambda: release_vector((5, 5), True),
+               lambda: release_counted_array(1, [True], True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact controls list accepted")
+    ops, final = release_counted_array(1, [5, True], True)
+    assert (ops, final) == ([("decrement_plain", 5)], 0)
