@@ -1,0 +1,91 @@
+RE-001 #3906 L1Map entry references
+Linux x86_64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+$ python3 -B research/work-items/RE-001-node115-l1map-pairs/rebuild.py work/3906-map-entry-fields/replay
+error: cannot update the lock file  research/work-items/RE-001-node115-lock-name/Cargo.lock because --locked was passed to prevent this
+Initial isolated setup omitted one replay module
+FileNotFoundError: [Errno 2] No such file or directory: 'work/3906-map-entry-fields/legacy/research/work-items/RE-001-node115-reserve-growth/rebuild.py'
+First isolated offline build with pinned dependency graph
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 2m 04s
+107 input FDEs, 101 distinct source shapes, 118 helper symbols
+68 exact pairs, 39 excluded, 134 distinct callees
+One candidate 6 roots, 1744 bytes
+Multiple candidates 62 roots, 17459 bytes
+Helper bytes 40139, qualified with their own relocation masks
+All four compiler archives and the complete comparison reproduced
+$ python3 -B "$p/rebuild.py" "$out/legacy/work/output" "$out/base.json" --output "$p"
+{'wrong': 11, 'before': 30520, 'after': 31733, 'bytes': 32353, 'placed': 312, 'remaining': 193, 'rejected': 10} {'message': 101, 'Location': 101, 'expect': 101, '12insert_entry': 8, '10insert_mut': 1}
+853c44fb3d9de783cd8fc16f288805f12b9ee5514032aec975744578303f3d46 comparison.json
+a98783457cb53dd89cb1a3847e969d1451fe7430105181bb00bc4e5ab7f6e9d1 previous.json
+0619d12f145c7c545bb09079084265b62c07fa1f76931ad89d54a2b337359ffb placed.bin
+$ bash "$p/build.sh" "$out/build-b"
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling cc v1.13.0
+   Compiling libc v0.2.191
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 37s
+107 input FDEs, 101 distinct source shapes, 118 helper symbols
+68 exact pairs, 39 excluded, 134 distinct callees
+One candidate 6 roots, 1744 bytes
+Multiple candidates 62 roots, 17459 bytes
+Helper bytes 40139, qualified with their own relocation masks
+All four compiler archives and the complete comparison reproduced
+$ python3 -B "$p/rebuild.py" "$out/build-b/work/output" "$out/base.json"
+{'wrong': 11, 'before': 30520, 'after': 31733, 'bytes': 32353, 'placed': 312, 'remaining': 193, 'rejected': 10} {'message': 101, 'Location': 101, 'expect': 101, '12insert_entry': 8, '10insert_mut': 1}
+853c44fb3d9de783cd8fc16f288805f12b9ee5514032aec975744578303f3d46 comparison.json
+a98783457cb53dd89cb1a3847e969d1451fe7430105181bb00bc4e5ab7f6e9d1 previous.json
+0619d12f145c7c545bb09079084265b62c07fa1f76931ad89d54a2b337359ffb placed.bin
+Controls, showing parent / compiler operation / rejected prediction / target
+0x2422cd0 10insert_mut 0x24bf1e0 0x24b9af0
+0x2423360 10insert_mut 0x24bf1e0 0x24b9f40
+0x3f15160 10insert_mut 0x4549d80 0x454da20
+0x3f154c0 12insert_entry 0x370a290 0x3707410
+0x3f154c0 10insert_mut 0x454da20 0x4547d00
+0x3f195e0 12insert_entry 0x370b060 0x3707170
+0x3f19760 12insert_entry 0x370b060 0x37075a0
+0x4da4290 10insert_mut 0x57e9e00 0x57ebd20
+0x4da48b0 10insert_mut 0x57e9e00 0x57e95c0
+0x4da7880 10insert_mut 0x57e9e00 0x57e95c0
+0x4da81b0 10insert_mut 0x57e9e00 0x57ebd20
+$ python3 -B research/work-items/RE-001-node115-wave20-consolidation/consolidate.py --verify
+AssertionError: registered Wave-20 windows differ from the merge plan
+After applying the 45 archived entry rows
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+Cargo tests as listed in README.md
+test wrapped_ring_moves_out_the_old_value_and_keeps_the_entry ... ok
+test failed_bounds_check_drops_only_the_incoming_value_once ... ok
+test tree_replacement_returns_every_byte_and_preserves_neighbors ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_index - should panic ... ok
+test recovered_pair_layouts ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
+test replacement_transfers_old_owners_and_keeps_new_ones_in_map ... ok
+test invalid_index_unwinds_only_the_incoming_owners ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Initial checks before using matching ELF readers and accounting for the separate 45 rows
+E   KeyError: 'entsize'
+1 failed, 1 passed in 2.05s
+E   AssertionError: Tuples differ: (4099, 1177621) != (4054, 1160933)
+1 failed, 49 passed in 97.66s (0:01:37)
+$ python3 -B -m pytest -q --tb=short tests/test_l1map_dispatch_references_115.py tests/test_wave20_consolidation_115.py
+........                                                                 [100%]
+8 passed in 33.17s
+Ten Python suites listed in README.md
+..................................................                       [100%]
+50 passed in 96.06s (0:01:36)
