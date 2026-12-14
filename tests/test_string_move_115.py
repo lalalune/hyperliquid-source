@@ -185,5 +185,90 @@ check("self move leaves capacity unread", _self.size == 0
       and _self.capacity is True)
 
 
+# Exact shapes: operands are read exactly at their read points, and
+# every refusal below leaves both strings untouched.
+def _refuses(name, func, *args, **kwargs):
+    try:
+        func(*args, **kwargs)
+    except ValueError:
+        check(name, True)
+        return
+    except Exception as exc:  # wrong refusal type is a failure
+        check(name + " (leaked %r)" % (exc,), False)
+        return
+    check(name, False)
+
+
+class _Qword(int):
+    pass
+
+
+_refuses("heap data past capacity refuses", HeapBuffer,
+         b"12345678901", capacity=10)
+_refuses("list data refuses", HeapBuffer, [97, 98], capacity=10)
+_refuses("str data refuses", StringObj, "abc")
+_refuses("non-bool heap flag refuses", StringObj, b"abc", heap=1)
+_refuses("non-bool null flag refuses", StringObj, b"",
+         null_pointer="yes")
+_refuses("int-subclass capacity refuses", HeapBuffer, b"abc",
+         capacity=_Qword(10))
+
+# An inline size past 15 used to copy the 16 inline bytes and
+# claim stale destination bytes inside the size.
+_dst = heap(b"previous heap contents here", capacity=32)
+_src = inline(b"abc")
+_src.size = 20
+_refuses("inline size past 15 refuses", move_assign, _dst, _src)
+check("inline size refusal leaves dst untouched",
+      _dst.content() == b"previous heap contents here"
+      and _src.size == 20)
+_refuses("inline content size past 15 refuses", _src.content)
+
+# A null source is neither arm; it used to copy inline-buffer
+# bytes the null pointer does not name.
+_dst = inline(b"old")
+_refuses("null source refuses", move_assign, _dst,
+         StringObj(b"abc", null_pointer=True))
+check("null source refusal leaves dst untouched",
+      _dst.content() == b"old")
+
+# A malformed pointer refuses before the exchange, not halfway.
+_dst = heap(b"old-destination-data", capacity=32)
+_src = heap(b"hello", capacity=20)
+_src.ptr = 0x1234
+_refuses("int src pointer refuses", move_assign, _dst, _src)
+check("int pointer refusal leaves dst untouched",
+      _dst.content() == b"old-destination-data")
+_dst = inline(b"old")
+_src = inline(b"new")
+_src.ptr = "heap"
+_refuses("unknown src pointer refuses", move_assign, _dst, _src)
+check("unknown pointer refusal leaves dst untouched",
+      _dst.content() == b"old" and _src.size == 3)
+
+# Heap size/capacity must name the buffer they travel with.
+_dst = inline(b"hi")
+_src = heap(b"hello", capacity=20)
+_src.size = 21
+_refuses("heap size past capacity refuses", move_assign, _dst, _src)
+check("heap size refusal leaves dst untouched",
+      _dst.content() == b"hi")
+_src = heap(b"hello", capacity=20)
+_src.capacity = 21
+_refuses("src capacity mismatch refuses", move_assign, _dst, _src)
+_src = heap(b"hello", capacity=20)
+_src.size = _Qword(5)
+_refuses("int-subclass size refuses", move_assign, _dst, _src)
+check("heap refusals leave dst untouched", _dst.content() == b"hi")
+
+# Unread operands stay unread: an inline destination's capacity
+# slot is never read on the heap-source arm.
+_dst = inline(b"tiny")
+_dst.capacity = True
+_src = heap(b"takeover", capacity=20)
+move_assign(_dst, _src)
+check("inline dst capacity unread", _dst.content() == b"takeover")
+
+
 if __name__ == "__main__":
     sys.exit(main())
