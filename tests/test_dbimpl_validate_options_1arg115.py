@@ -269,5 +269,32 @@ class BindingsTest(unittest.TestCase):
         self.assertEqual(a["result_sha256"], b["result_sha256"])
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+            def __bool__(self):
+                return False
+
+        db = m.default_db_options()
+        db["db_paths"] = LyingList([{"path": "/p", "target_size": 1}] * 9)
+        with self.assertRaises(ValueError):
+            m.validate_options(db)
+        db = m.default_db_options()
+        db["keep_log_file_num"] = False
+        with self.assertRaises(ValueError):
+            m.validate_options(db)
+        with self.assertRaises(ValueError):
+            m.validate_options(m.default_db_options(), fail_ctor_at=True)
+        self.assertTrue(m.validate_options(
+            m.default_db_options()).is_ok())
+
+
 if __name__ == "__main__":
     unittest.main()
