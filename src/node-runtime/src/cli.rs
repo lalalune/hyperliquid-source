@@ -179,6 +179,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
     let (flags, values) = parse_flags(&rest)?;
+    // The root chain is required, but is not a global child option.
+    if flags.contains_key("chain") {
+        return Err(NodeError::Cli("--chain must precede the subcommand".into()));
+    }
 
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
@@ -188,6 +192,13 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
                 .find(|flag| values.contains_key(*flag))
             {
                 return Err(NodeError::Cli(format!("--{flag} does not take a value")));
+            }
+            // A pending value reaches validation before the settings reader.
+            // An explicit empty value, unlike a bare option, has a map entry.
+            for key in ["replica-cmds-style", "write-user-clearinghouse-states"] {
+                if flags.contains_key(key) && !values.contains_key(key) {
+                    return Err(NodeError::Cli(format!("missing value for --{key}")));
+                }
             }
             let output = OutputSettings::read(
                 |name| {
