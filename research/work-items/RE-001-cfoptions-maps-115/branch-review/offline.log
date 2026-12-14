@@ -1,0 +1,192 @@
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+Python 3.14.10
+pytest 8.4.1
+GNU objdump (GNU Binutils) 2.47
+ldd (GNU libc) 2.44
+x86_64
+Incoming pull request heads on bba92fb740b869ba92a44be713214d188bd68fdb
+8781 5e0af238cb961881d3314a59e8a2997f11f62484
+8782 c32d58647b5e0e203c5687de9ce173ab40deec67
+8783 115b874ba6e9b0ef7340cc57fa976f3472d35be5
+8784 c4bd2c4969d87be4e01323abe1fd92427466374c
+8785 ed0b299643932c54354c8e63a4acf937cdeb9c92
+8786 5cb5e2a59f3c841007fffbde2a44bb041e53eb94
+8789 cde5264e719486394eb29f2e661f25a9e7dd8708
+Offline control at bba92fb740b869ba92a44be713214d188bd68fdb with the revised tests (pytest failure summary)
+=========================== short test summary info ============================
+FAILED tests/test_cfoptions_maps_115.py::test_native_width_parse_and_emit - V...
+FAILED tests/test_cfoptions_maps_115.py::test_bad_text_never_reaches_the_width_limited_store[window_bits=4294967297]
+FAILED tests/test_cfoptions_maps_115.py::test_bad_text_never_reaches_the_width_limited_store[level=-2147483649]
+FAILED tests/test_cfoptions_maps_115.py::test_bad_text_never_reaches_the_width_limited_store[parallel_threads=-1]
+FAILED tests/test_cfoptions_maps_115.py::test_bad_text_never_reaches_the_width_limited_store[max_dict_buffer_bytes=18446744073709551621]
+FAILED tests/test_cfoptions_maps_115.py::test_kind_three_uses_signed_qword_in_both_directions
+FAILED tests/test_optiontypeinfo_maps_115.py::test_decimal_prefix_and_suffix_routes
+FAILED tests/test_optiontypeinfo_maps_115.py::test_invalid_scalar_preserves_previous_field
+FAILED tests/test_compaction_data_row_115.py::test_snprintf_counts_label_bytes_and_can_split_a_character
+FAILED tests/test_find_family_merge_115.py::test_stoull_suffixes - ValueError...
+FAILED tests/test_find_family_merge_115.py::test_embedded_nul_truncates_parsers
+11 failed, 171 passed in 0.63s
+Revised models and tests
+........................................................................ [ 39%]
+........................................................................ [ 79%]
+......................................                                   [100%]
+182 passed in 1.62s
+python3 -B tests/test_composite_destructor_50de0_115.py
+38 checks pass
+python3 -B tests/test_ts_gate_ops_115.py
+all 127 checks passed
+python3 -B tests/test_compaction_data_row_115.py
+PASS test_column_metadata
+PASS test_cvttsd2si32
+PASS test_human_size
+PASS test_human_size_matches_c
+PASS test_int_format
+PASS test_int_format_division_matches_magic
+PASS test_missing_key_raises
+PASS test_native_width_exactness
+PASS test_row_matches_c
+PASS test_row_matches_c_random
+PASS test_row_nan_inf
+PASS test_row_truncation
+PASS test_snprintf_counts_label_bytes_and_can_split_a_character
+PASS test_spot_row
+PASS test_u64_of_double
+15 tests, 0 failed
+python3 -B tests/test_find_family_merge_115.py
+ok test_addresses_pinned
+ok test_block_ctor_boundary
+ok test_block_destroy_defaults_noop_and_active
+ok test_block_factory_defaults_install
+ok test_block_nonfactory_branches
+ok test_bool_parser
+ok test_clone_options_map_first_wins
+ok test_counted_release_decrements
+ok test_counted_release_fast_path
+ok test_counted_release_last_use_disposes
+ok test_cstr_ctor_null_raises
+ok test_cstr_ctor_values
+ok test_cstr_dup_and_clear_string
+ok test_embedded_nul_truncates_parsers
+ok test_enum_lookup_linear_and_hash_paths
+ok test_escape_assign
+ok test_hexval_and_decode
+ok test_host_a_empty_map_slot28
+ok test_host_a_semicolon_worker_driver_and_tail
+ok test_host_a_tail_skipped_when_accumulator_empty
+ok test_host_addresses_pinned
+ok test_host_b_code3_code4_and_catch
+ok test_host_b_delegate_path
+ok test_host_b_enum_and_hex_arms
+ok test_host_b_kind_arms
+ok test_host_b_selector4_and_escape_gate
+ok test_map_find_name_and_erase_next
+ok test_merge_driver_arg7_merge_fixes_error
+ok test_merge_driver_arg7_null_zeroes_on_value_code
+ok test_merge_driver_clone_first_wins_and_no_arg7_report
+ok test_merge_driver_skips_null_table_entries
+ok test_name_set_linear_and_hash_paths
+ok test_node_clone_and_rehash
+ok test_options_list_destroy_none_and_single
+ok test_options_list_destroy_order
+ok test_options_record_append
+ok test_plain_ctor_and_creator
+ok test_plain_factory_resolved_null_uses_defaults
+ok test_plain_factory_resolved_uses_resolved
+ok test_plain_find_e70_failure_calls_slot08_no_install
+ok test_plain_find_e70_with_equals_arg7
+ok test_plain_install_releases_old_control
+ok test_plain_nonfactory_resolved_null_is_error
+ok test_plain_nonfactory_resolved_runs_no_equals
+ok test_plain_null_delegate_factory_builds_defaults
+ok test_plain_null_delegate_nonfactory
+ok test_release_none_is_noop
+ok test_scan_exact_match_runs_matcher
+ok test_scan_kind_0x13_matcher_on_dotted_key
+ok test_scan_kind_0x15_exact_match_resolver_path
+ok test_scan_kind_0x15_slot10_path
+ok test_scan_kind_0x16_slot10_deref_and_no_deref
+ok test_scan_kind_0x16_slot10_null_target_is_error
+ok test_scan_matcher_serialize_flag_is_code3
+ok test_scan_miss
+ok test_scan_other_kind_is_error
+ok test_scan_value_copy_control_released
+ok test_shared_release_weak_count
+ok test_stod_parser
+ok test_stoi_t_no_shift_and_wrap
+ok test_stoll_suffixes_and_range
+ok test_stoull_errors
+ok test_stoull_suffixes
+ok test_u8_u32_i32_range_throws_carry_input
+ok test_walker_code0_erases
+ok test_walker_code1_advances_without_erase
+ok test_walker_code2_accumulates_status_a
+ok test_walker_code3_accumulates_and_sweeps
+ok test_walker_empty_map
+ok test_walker_lookup_miss_advances
+ok test_walker_outer_loop_repeats_on_erase
+ok test_walker_phase2_sweep_erases_by_name
+ok test_walker_status_b_cleared_when_list_empty
+ok test_walker_value_byte0_wins_over_status_a
+ok test_walker_value_byte1_blocks_status_b
+ok test_walker_value_byte1_keeps_status_a
+ok test_worker_wrapper_and_worker
+all 77 tests passed
+python3 -B tests/test_serializer_115.py
+all 241 tests passed
+python3 -B research/work-items/RE-001-cfoptions-maps-115/verify.py
+  ok  model MAPS match records.json
+== 9. model tests ==
+23 passed in 0.18s
+  ok  model tests pass
+
+ALL CHECKS PASSED
+python3 -B research/work-items/RE-001-optiontypeinfo-maps-115/verify.py
+  ok  16 enum-name pairs
+  ok  24 consumer reference sites
+== 9. model tests ==
+  ok  pytest tests/test_optiontypeinfo_maps_115.py: 19 passed in 0.20s
+
+ALL CHECKS PASSED
+python3 -B research/work-items/RE-001-compaction-data-row-115/verify.py
+PASS artifact digest a6e2897cd051
+PASS manifest bad=[] extra=[]
+PASS excerpt regeneration []
+PASS excerpt bytes vs binary 1440 lines, 0 bad
+PASS FDE lines []
+PASS census reproduction tsv=True rel=True
+PASS records + spot check rebuild=True model=True cols=True names=True
+PASS model tests 15 tests, 0 failed
+PASS literals
+PASS column order at=14 finds=7 pushes=13 xmm=8 order=['label', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+ALL CHECKS PASSED
+python3 -B research/work-items/RE-001-find-family-merge-115/verify.py
+PASS digest provenance + binary == a6e2897cd051213d...
+PASS manifest files=82 missing=[] extra=[] mismatched=[]
+FAIL excerpts-regenerate bad=['block_table.txt']
+PASS raw-bytes checked=8672 bad=[]
+PASS random-spots spots=[('host_b.txt', 101446993), ('merge_driver.txt', 101306421), ('stoi_parser.txt', 102570958)]
+PASS fdes windows=73 missing=[]
+PASS relocations libc_single_threaded at 0x64ed290
+PASS literals checked=16 bad=[]
+PASS census rows=3870 bad-counts={}
+PASS model-constants verified=61 mismatches=[]
+PASS model-tests all 77 tests passed
+FAILED: excerpts-regenerate
+python3 -B research/work-items/RE-001-serializer-115/verify.py
+PASS digest provenance + binary == a6e2897cd051213d...
+PASS manifest files=19 missing=[] extra=[] mismatched=[]
+PASS excerpts-regenerate bad=[]
+PASS raw-bytes checked=1494 bad=[]
+PASS random-spots spots=[('hex_encode.txt', 102530632), ('serializer.txt', 101427146), ('serializer.txt', 101427559)]
+PASS fdes windows=10 missing=[]
+PASS relocations vsnprintf at 0x64ed730
+PASS literals checked=3 bad=[]
+PASS census rows=156 bad-counts={}
+PASS model-constants verified=10 mismatches=[]
+FAIL model-tests all 241 tests passed
+FAILED: model-tests
+python3 -B research/work-items/RE-001-ts-gate-ops-115/verify.py
+ALL CHECKS PASSED
+block_table.txt vs GNU objdump 2.47
+- 6081b05:	f3 48 ab             	rep stos %rax,%es:(%rdi)
++ 6081b05:	f3 48 ab             	rep stos %rax,(%rdi)

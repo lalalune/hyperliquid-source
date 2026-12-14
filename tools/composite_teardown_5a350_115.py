@@ -66,16 +66,46 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _address(name, value):
+    """Read a pointer field: None is the null pointer, else a qword."""
+    if value is None:
+        return 0
+    return _qword(name, value)
+
+
+def _nodes(value):
+    """Snapshot a record's node list exactly, tokens included."""
+    if type(value) not in (list, tuple):
+        raise ValueError("nodes is not a list/tuple: %r" % (value,))
+    nodes = list(value)
+    for node in nodes:
+        if type(node) is not str or not node:
+            raise ValueError("node is not a non-empty string: %r"
+                             % (node,))
+    return nodes
+
+
+def _snapshot_dict(name, value):
+    if value is None:
+        return {}
+    if type(value) is not dict:
+        raise ValueError("%s is not a dict: %r" % (name, value))
+    return dict(value)
 
 
 class Record:
     """One 0x40-byte record: a node list plus a counted buffer."""
 
     def __init__(self, nodes=(), buf_begin=None, buf_count=0):
-        self.nodes = list(nodes)
+        self.nodes = _nodes(nodes)
+        if buf_begin is not None:
+            _qword("buf_begin", buf_begin)
+        _qword("buf_count", buf_count)
         self.buf_begin = buf_begin
         self.buf_count = buf_count
 
@@ -111,78 +141,144 @@ class Holder:
         self.chunk_end = chunk_end
         self.rec_c_end = rec_c_end
         self.rec_c_begin = rec_c_begin
+        if type(chunk_ptrs) not in (list, tuple):
+            raise ValueError("chunk_ptrs is not a list/tuple: %r"
+                             % (chunk_ptrs,))
         self.chunk_ptrs = list(chunk_ptrs)
-        self.chunks = dict(chunks or {})
-        self.records = dict(records or {})
+        self.chunks = _snapshot_dict("chunks", chunks)
+        self.records = _snapshot_dict("records", records)
 
 
-def _teardown_record(trace, record, record_addr):
-    """Append the observable effects of tearing down one record."""
-    for node in record.nodes:
-        trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
+def _steps(name, begin, end, step, limit):
+    """Count whole steps from begin to end at qword width.
+
+    A range that is not a whole number of steps, or that needs
+    more steps than the backing store can supply, is refused
+    arithmetically instead of being walked.
+    """
+    diff = (end - begin) & MASK64
+    if diff % step:
+        raise ValueError("%s range is not a whole number of steps"
+                         % name)
+    count = diff // step
+    if count > limit:
+        raise ValueError("%s range exceeds its backing store" % name)
+    return count
+
+
+def _plan_record(record, record_addr):
+    """Validate one record exactly as read; return its plan."""
+    if type(record) is not Record:
+        raise ValueError("record is not a Record: %r" % (record,))
+    nodes = _nodes(record.nodes)
     buf_size = (_qword("buf_count", record.buf_count) * 8) & MASK64
     buf_begin = record.buf_begin
     if buf_begin is not None:
         buf_begin = _qword("buf_begin", buf_begin)
-    trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
-    trace.append(("zero", "+0x20"))
-    trace.append(("zero", "+0x18"))
-    if buf_begin != (record_addr + INLINE_DELTA) & MASK64:
-        trace.append(("free_buffer", PLT_DELETE, buf_begin,
-                      buf_size))
+    return (nodes, buf_begin, buf_size, record_addr)
 
 
 def destruct(holder):
     """Return the ordered observable-effect trace for `holder`.
 
     Effects are tuples; a sized delete records its PLT target,
-    the freed address and the size, not the freed bytes.
+    the freed address and the size, not the freed bytes. Every
+    field the walk reads is read once, shape-checked exactly and
+    validated before the first effect is emitted; fields a phase
+    never reads (the unread iterator ends in the single-chunk
+    case, `chunk_count` under a null map) stay unread.
     """
-    trace = []
-    chunk_begin = holder.chunk_begin
-    chunk_end = holder.chunk_end
-    # Phase 1: middle chunks, skipping the first chunk.
-    cursor = chunk_begin + 8
-    while cursor < chunk_end:
-        chunk_addr = holder.chunk_ptrs[(cursor - chunk_begin) // 8]
-        chunk = holder.chunks[chunk_addr]
-        if len(chunk) != RECORDS_PER_CHUNK:
+    if type(holder) is not Holder:
+        raise ValueError("holder is not a Holder: %r" % (holder,))
+    chunk_begin = _address("chunk_begin", holder.chunk_begin)
+    chunk_end = _address("chunk_end", holder.chunk_end)
+    chunk_ptr = _address("chunk_ptr", holder.chunk_ptr)
+    if type(holder.chunk_ptrs) not in (list, tuple):
+        raise ValueError("chunk_ptrs is not a list/tuple: %r"
+                         % (holder.chunk_ptrs,))
+    chunk_ptrs = list(holder.chunk_ptrs)
+    chunks = _snapshot_dict("chunks", holder.chunks)
+    records = _snapshot_dict("records", holder.records)
+
+    # Chunk slots from chunk_begin to chunk_end inclusive. Phase 1
+    # reads the middle slots; phase 4 reads every slot, but only
+    # under a non-null map pointer.
+    slots = _steps("chunk", chunk_begin, chunk_end, 8,
+                   len(chunk_ptrs) + 1) + 1
+    needed = slots if chunk_ptr else (slots - 1 if slots >= 3 else 0)
+    if len(chunk_ptrs) < needed:
+        raise ValueError("chunk range exceeds chunk_ptrs")
+    chunk_addrs = [_qword("chunk_ptrs[%d]" % index,
+                          chunk_ptrs[index])
+                   for index in range(1, slots - 1)]
+    free_addrs = []
+    if chunk_ptr:
+        free_addrs = [_qword("chunk_ptrs[%d]" % index,
+                             chunk_ptrs[index])
+                      for index in range(slots)]
+
+    # Plan every record teardown, in phase order, before emitting.
+    plan = []
+    for chunk_addr in chunk_addrs:
+        if chunk_addr not in chunks:
+            raise ValueError("no chunk at %#x" % chunk_addr)
+        chunk = chunks[chunk_addr]
+        if type(chunk) not in (list, tuple) \
+                or len(chunk) != RECORDS_PER_CHUNK:
             raise ValueError("a chunk holds exactly eight records")
-        for index, record in enumerate(chunk):
-            _teardown_record(trace, record,
-                             chunk_addr + index * RECORD_SIZE)
-        cursor += 8
+        for index, record in enumerate(list(chunk)):
+            plan.append(_plan_record(
+                record,
+                (chunk_addr + index * RECORD_SIZE) & MASK64))
+
+    def plan_range(name, begin, end):
+        count = _steps(name, begin, end, RECORD_SIZE, len(records))
+        cursor = begin
+        for _ in range(count):
+            if cursor not in records:
+                raise ValueError("no record at %#x" % cursor)
+            plan.append(_plan_record(records[cursor], cursor))
+            cursor = (cursor + RECORD_SIZE) & MASK64
+
     if chunk_begin != chunk_end:
         # Phase 2: the first chunk's live records.
-        cursor = holder.rec_a_begin
-        while cursor != holder.rec_a_end:
-            _teardown_record(trace, holder.records[cursor], cursor)
-            cursor += RECORD_SIZE
+        plan_range("rec_a",
+                   _address("rec_a_begin", holder.rec_a_begin),
+                   _address("rec_a_end", holder.rec_a_end))
         # Phase 3: the last chunk's live records.
-        cursor = holder.rec_c_begin
-        while cursor != holder.rec_c_end:
-            _teardown_record(trace, holder.records[cursor], cursor)
-            cursor += RECORD_SIZE
+        plan_range("rec_c",
+                   _address("rec_c_begin", holder.rec_c_begin),
+                   _address("rec_c_end", holder.rec_c_end))
     else:
         # Start and finish share one chunk: phases 1 and 2 are
         # skipped and phase 3 walks the single combined range.
-        cursor = holder.rec_a_begin
-        while cursor != holder.rec_c_end:
-            _teardown_record(trace, holder.records[cursor], cursor)
-            cursor += RECORD_SIZE
+        # rec_a_end and rec_c_begin are never read here.
+        plan_range("rec",
+                   _address("rec_a_begin", holder.rec_a_begin),
+                   _address("rec_c_end", holder.rec_c_end))
+
+    tail_size = None
+    if chunk_ptr:
+        tail_size = (_qword("chunk_count", holder.chunk_count)
+                     * 8) & MASK64
+
+    trace = []
+    for nodes, buf_begin, buf_size, record_addr in plan:
+        for node in nodes:
+            trace.append(("free_node", PLT_DELETE, NODE_SIZE, node))
+        trace.append(("memset", PLT_MEMSET, buf_begin, buf_size))
+        trace.append(("zero", "+0x20"))
+        trace.append(("zero", "+0x18"))
+        if buf_begin != (record_addr + INLINE_DELTA) & MASK64:
+            trace.append(("free_buffer", PLT_DELETE, buf_begin,
+                          buf_size))
     # Phase 4: chunk blocks, then the pointer array (tail delete).
-    chunk_ptr = holder.chunk_ptr
-    if chunk_ptr is not None:
-        chunk_ptr = _qword("chunk_ptr", chunk_ptr)
     if not chunk_ptr:
         trace.append(("return",))
         return trace
-    cursor = chunk_begin
-    while cursor < chunk_end + 8:
-        chunk_addr = holder.chunk_ptrs[(cursor - chunk_begin) // 8]
-        trace.append(("free_chunk", PLT_DELETE, chunk_addr, CHUNK_SIZE))
-        cursor += 8
+    for chunk_addr in free_addrs:
+        trace.append(("free_chunk", PLT_DELETE, chunk_addr,
+                      CHUNK_SIZE))
     trace.append(("free_chunk_array_tail", PLT_DELETE,
-                  chunk_ptr,
-                  (_qword("chunk_count", holder.chunk_count) * 8) & MASK64))
+                  chunk_ptr, tail_size))
     return trace

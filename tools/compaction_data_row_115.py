@@ -294,14 +294,13 @@ def format_double(value, width, prec):
     return "%*.*f" % (width, prec, value)
 
 
-def format_row(label, metrics):
+def format_row_bytes(label, metrics):
     """Format one data row for the given label and metric map.
 
     metrics maps keys 1..21 to doubles (the map<int, double> the
     formatter reads).  A missing key raises KeyError, matching the
-    binary's __throw_out_of_range("map::at").  The return is the row
-    string as the formatter's __snprintf_chk call writes it, including
-    the 2000-byte budget (a row longer than 1999 characters is cut).
+    binary's __throw_out_of_range("map::at"). The formatter measures
+    both field widths and the 1999-byte payload limit in bytes.
     """
     def at(key):
         # map<int, double> keys are exact ints: a bool/float key
@@ -330,20 +329,22 @@ def format_row(label, metrics):
     vi = 0
     for conv, lit in parts:
         if lit:
-            out.append(lit)
+            out.append(lit.encode("ascii"))
             continue
         spec = "%" + conv
         value = values[vi]
         vi += 1
         if conv.endswith("f"):
             width, prec = conv[:-1].split(".")
-            out.append(format_double(value, int(width), int(prec)))
+            out.append(format_double(value, int(width), int(prec)).encode("ascii"))
+        elif conv.endswith("s"):
+            out.append(spec.encode("ascii") % value.encode("utf-8"))
         else:
-            out.append(spec % value)
+            out.append(spec.encode("ascii") % value)
     assert vi == len(values), (vi, len(values))
-    return "".join(out)[:MAXLEN - 1]
+    return b"".join(out)[:MAXLEN - 1]
 
 
-def format_row_bytes(label, metrics):
-    """format_row as UTF-8 bytes, as written into the caller's buffer."""
-    return format_row(label, metrics).encode("utf-8")
+def format_row(label, metrics):
+    """Text view. Use surrogateescape to preserve a split final UTF-8 sequence."""
+    return format_row_bytes(label, metrics).decode("utf-8", "surrogateescape")
