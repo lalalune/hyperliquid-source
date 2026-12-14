@@ -188,3 +188,32 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool native field not refused")
+
+
+
+def test_cyclic_scan_and_walk_refused():
+    scan = {"root": {"next": "n1"},
+            "n1": {"next": "n2", "flag": 1, "a": 1, "b": 2},
+            "n2": {"next": "n1", "flag": 1, "a": 1, "b": 2}}
+    try:
+        scan_list(scan, "root")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic scan accepted")
+    walk = {"h": {"kind": 3, "nxt": "d", "down": None},
+            "d": {"kind": 3, "nxt": "h", "down": None}}
+    try:
+        walk_chain(walk, "h", "sentinel")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic walk accepted")
+    inner = {"h": {"kind": 0, "nxt": None, "down": "d"},
+             "d": {"kind": 0, "nxt": None, "down": "h"}}
+    try:
+        walk_chain(inner, "h", "sentinel")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic inner walk accepted")
