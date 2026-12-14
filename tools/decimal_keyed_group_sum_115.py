@@ -62,6 +62,9 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    if not isinstance(text, (bytes, bytearray, memoryview)):
+        raise TypeError("text must be bytes-like")
+    text = bytes(text)
     if not text:
         return False, 0, text
     value = 0

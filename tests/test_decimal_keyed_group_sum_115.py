@@ -6,6 +6,7 @@ test_decimal_index_group_count_115.py.
 """
 
 import sys
+from array import array
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -182,6 +183,24 @@ def test_packet_checks():
     assert (packet / "verify.py").read_text()
     assert (packet / "MANIFEST.sha256").read_text()
 
+
+
+def test_parse_bytes_like_views_and_exact_fields():
+    # The binary parses a byte view (ptr, len): a memoryview over u16
+    # storage whose bytes spell "12" parses as 12, not as the u16
+    # element value Python iteration would yield.
+    view = memoryview(array("H", [0x3231]))
+    assert parse_decimal_u64(view) == (True, 12, b"")
+    assert keyed_group_sum(view, 1, [[(12, 5)]]) == (True, 5)
+    # count and element fields are exact ints: bool/float spellings
+    # refuse instead of aliasing 1.
+    for bad_count in (True, 1.0):
+        try:
+            keyed_group_sum(b"12", bad_count, [[(12, 5)]])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("count spelling accepted: %r" % (bad_count,))
 
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
