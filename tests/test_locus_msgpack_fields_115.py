@@ -127,5 +127,30 @@ class LocusMsgpackFieldsTests(unittest.TestCase):
             packet.HOLDERS = saved
 
 
+
+class LocusMsgpackExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.table_entry(b'', 0, True)
+        with self.assertRaises(ValueError):
+            packet.branch(b'', True, 'e8', 5, 0)
+        with self.assertRaises(ValueError):
+            packet.arms(b'', LyingList(['ctx']))
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b''))
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
