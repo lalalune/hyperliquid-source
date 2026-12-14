@@ -53,8 +53,24 @@ def leaf_value(f10):
     return (_exact(f10, "f10") + 62) & MASK
 
 
+def _exact_entries(entries):
+    # The entry range is plain data: an exact list of exact dicts.
+    # A list subclass can lie through __len__/__iter__ (report count
+    # disagreeing with the summed range), a dict subclass through
+    # __getitem__ (fields other than the stored f10/e50), and a
+    # one-shot iterable is consumed by sums() before report() reads
+    # its length. Missing keys still raise KeyError below.
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    for entry in entries:
+        if type(entry) is not dict:
+            raise ValueError("entry must be an exact dict")
+    return entries
+
+
 def sums(entries):
     """(leaf_sum, other_sum) over the entry range, both wrapping."""
+    entries = _exact_entries(entries)
     leaf_sum = 0
     other_sum = 0
     for entry in entries:
@@ -75,8 +91,10 @@ def amplification(leaf_sum, other_sum):
 
 def format_double(value):
     """Default ostream double format: 6 significant digits, %g style."""
-    if type(value) is bool or not isinstance(value, (int, float)):
-        raise ValueError("value must be a number")
+    if type(value) not in (int, float):
+        # An int/float subclass can lie through __format__ and print
+        # a ratio the ostream conversion never produced.
+        raise ValueError("value must be an exact number")
     return format(value, ".6g")
 
 
@@ -95,7 +113,17 @@ def report(entries):
 def run_reporter(outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns
     (1, report_string)."""
-    entries = outer["member788"]["sub30"]["entries"]
+    # outer/member/sub are documented plain dicts; a subclass could
+    # spell the entry range through __getitem__ instead of storage.
+    if type(outer) is not dict:
+        raise ValueError("outer must be an exact dict")
+    member = outer["member788"]
+    if type(member) is not dict:
+        raise ValueError("member788 must be an exact dict")
+    sub = member["sub30"]
+    if type(sub) is not dict:
+        raise ValueError("sub30 must be an exact dict")
+    entries = sub["entries"]
     return 1, report(entries)
 
 
