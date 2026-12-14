@@ -136,14 +136,122 @@ def file_offset(secs, va, size):
 
 # --- Big-endian word encoding ---
 
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(name + " must be an exact bool")
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError(name + " must be an exact int in range")
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError(name + " must be an exact str")
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict or \
+            any(type(key) is not str for key in value):
+        raise ValueError(name + " must be an exact dict of exact str keys")
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError(name + " must be an exact list")
+    return value
+
+
+def _field(opts, name, kind):
+    _exact_dict(opts, "options")
+    value = opts[name]
+    if kind == "bool":
+        return _exact_bool(value, name)
+    if kind == "str":
+        return _exact_str(value, name)
+    if kind == "u8":
+        return _exact_int(value, name, 0, 0xFF)
+    if kind == "u32":
+        return _exact_int(value, name, 0, 0xFFFFFFFF)
+    if kind == "u64":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "i32":
+        return _exact_int(value, name, -0x80000000, 0x7FFFFFFF)
+    if kind == "count":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "float":
+        if type(value) is float or (type(value) is str and value == "nan"):
+            return value
+        raise ValueError(name + " must be an exact float")
+    if kind == "state":
+        if value is None or type(value) is str:
+            return value
+        raise ValueError(name + " must be None or an exact str")
+    if kind == "list_u8":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFF)
+        return value
+    if kind == "list_int":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "list_str":
+        _exact_list(value, name)
+        for item in value:
+            _exact_str(item, name)
+        return value
+    if kind == "list_path":
+        _exact_list(value, name)
+        for item in value:
+            _exact_dict(item, name)
+            _exact_str(item["path"], name + ".path")
+            _exact_int(item["target_size"], name + ".target_size",
+                       0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "opts":
+        _exact_dict(value, name)
+        _exact_int(value["zstd_max_train_bytes"],
+                   name + ".zstd_max_train_bytes", 0, 0xFFFFFFFF)
+        _exact_bool(value["use_zstd_dict_trainer"],
+                    name + ".use_zstd_dict_trainer")
+        _exact_int(value["max_dict_bytes"], name + ".max_dict_bytes",
+                   0, 0xFFFFFFFF)
+        return value
+    raise ValueError("unknown field kind " + kind)
+
+
+def _exact_fail_at(value):
+    if value is not None and type(value) is not str:
+        raise ValueError("fail_at must be None or an exact str")
+    return value
+
+
+def _exact_crc(value):
+    return _exact_int(value, "crc", 0, 0xFFFFFFFF)
+
+
+def _exact_bytes(value, name):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError(name + " must be exact bytes")
+    return bytes(value)
+
+
 def be32_pack(crc):
     """The appended bytes, via struct (big-endian u32)."""
-    return struct.pack('>I', crc & 0xFFFFFFFF)
+    return struct.pack('>I', _exact_crc(crc))
 
 
 def be32_bswap(crc):
     """The same bytes, via the manual byte-swap the binary performs."""
-    crc &= 0xFFFFFFFF
+    crc = _exact_crc(crc)
     return bytes(((crc >> 24) & 0xFF, (crc >> 16) & 0xFF,
                   (crc >> 8) & 0xFF, crc & 0xFF))
 
@@ -154,11 +262,12 @@ def guard_allows(length):
     The binary throws when (max_size - length) <= 3, i.e. the append
     runs exactly when length <= max_size - 4.
     """
-    return length <= MAX_SIZE - 4
+    return _exact_int(length, "length", 0, 0xFFFFFFFFFFFFFFFF) <= MAX_SIZE - 4
 
 
 def finalize(crc, prior):
     """Model of Finalize: prior checksum bytes + BE32(crc)."""
+    prior = _exact_bytes(prior, "prior")
     if not guard_allows(len(prior)):
         raise LengthError('string length would exceed max_size')
     return prior + be32_pack(crc)
@@ -166,6 +275,7 @@ def finalize(crc, prior):
 
 def finalize_reference(crc, prior):
     """Independent reference: manual bswap + bytearray extend."""
+    prior = _exact_bytes(prior, "prior")
     if (MAX_SIZE - len(prior)) <= 3:
         raise LengthError('string length would exceed max_size')
     out = bytearray(prior)
@@ -186,8 +296,8 @@ def _step(state):
 
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
-    crc ^= 0xFFFFFFFF
-    for byte in data:
+    crc = _exact_crc(crc) ^ 0xFFFFFFFF
+    for byte in _exact_bytes(data, "data"):
         crc ^= byte
         for _ in range(8):
             crc = _step(crc)
@@ -257,6 +367,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     0xe3069283 and the Mask constant 0xa282ead8. Prior bytes are capped
     at 1024 so every sampled case fits in cases.tsv in full.
     """
+    _exact_int(count, "count", 0, 0xFFFFFFFFFFFFFFFF)
+    _exact_int(seed, "seed")
     rng = random.Random(seed)
     cases = []
     for length in BOUNDARY_LENGTHS:
@@ -274,8 +386,13 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
+    if type(cases) not in (list, tuple):
+        raise ValueError("cases must be an exact list or tuple")
     rows = []
-    for crc, prior in cases:
+    for _case in cases:
+        if type(_case) not in (list, tuple) or len(_case) != 2:
+            raise ValueError("case must be an exact pair")
+        crc, prior = _case
         out = finalize(crc, prior)
         ref = finalize_reference(crc, prior)
         if out != ref:
@@ -287,8 +404,16 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError("rows must be an exact list or tuple")
     hasher = hashlib.sha256()
-    for crc, prior, out in rows:
+    for _row in rows:
+        if type(_row) not in (list, tuple) or len(_row) != 3:
+            raise ValueError("row must be an exact triple")
+        crc, prior, out = _row
+        crc = _exact_crc(crc)
+        prior = _exact_bytes(prior, "prior")
+        out = _exact_bytes(out, "out")
         hasher.update(struct.pack('<I', crc))
         hasher.update(struct.pack('<Q', len(prior)))
         hasher.update(prior)
