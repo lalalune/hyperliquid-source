@@ -45,7 +45,7 @@ MASK64 = (1 << 64) - 1
 def _ptr(value, name):
     # Pointer slots/returns are qwords: a wide-zero integer
     # spelling is null; opaque tokens pass through unchanged.
-    if isinstance(value, bool):
+    if isinstance(value, bool) or isinstance(value, float):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if isinstance(value, int) and type(value) is not int:
         # An int subclass is a qword spelling, not an opaque
@@ -81,18 +81,24 @@ def fallback_lookup(obj, query, index, callee):
     index &= MASK64
     if type(query) is int:
         query &= MASK64
-    elif isinstance(query, int):
+    elif isinstance(query, (int, float)):
         # Bool and int-subclass spellings never reach the callee
         # as the qword they claim to be.
         raise ValueError("query is not a pointer value: %r" % (query,))
+    if not callable(callee):
+        raise ValueError("callee is not callable: %r" % (callee,))
     result = _ptr(callee(query, index), "callee result")
     if result is not None:
         return result
     if obj is None:
         raise ValueError("null object pointer")
+    if type(obj) is not dict:
+        raise ValueError("obj is not an exact dict: %r" % (obj,))
     array = _ptr(obj["array_0xd10"], "array")
     if array is None:
         raise ValueError("null array pointer at +0xd10")
+    if type(array) is not list:
+        raise ValueError("array is not an exact list: %r" % (array,))
     # A masked -1 is the maximum qword: out of range, raising
     # IndexError from the list rather than wrapping to the end.
     entry = _ptr(array[index], "array entry")
