@@ -58,10 +58,14 @@ class ReleaseObject:
 
     def __init__(self, name, head=None, single=None, elements=(),
                  buffer=None, capacity_slots=0):
+        if type(name) is not str:
+            raise TypeError("name must be an exact string")
+        if type(elements) not in (list, tuple):
+            raise TypeError("elements must be an exact list or tuple")
         for token in [head, single] + list(elements):
-            if token is not None and not isinstance(token, str):
+            if token is not None and type(token) is not str:
                 raise TypeError("member/element token must be a string or None")
-        if buffer is not None and not isinstance(buffer, str):
+        if buffer is not None and type(buffer) is not str:
             raise TypeError("buffer token must be a string or None")
         capacity_slots = _qword("capacity_slots", capacity_slots)
         elements = list(elements)
@@ -85,10 +89,25 @@ def release_object(obj):
     The object is left unchanged: the routine writes no object
     slot; its only effects are the releases and the buffer delete.
     """
-    if not isinstance(obj, ReleaseObject):
-        raise TypeError("obj must be a ReleaseObject (the binary reads"
-                        " +0x20 immediately, so a null object is not"
-                        " a defined input)")
+    if type(obj) is not ReleaseObject:
+        raise TypeError("obj must be an exact ReleaseObject (the binary"
+                        " reads +0x20 immediately, so a null object is"
+                        " not a defined input)")
+    if type(obj.name) is not str:
+        raise TypeError("name must be an exact string")
+    if type(obj.elements) is not list:
+        raise TypeError("elements must be an exact list")
+    for token in [obj.head, obj.single] + obj.elements:
+        if token is not None and type(token) is not str:
+            raise TypeError("member/element token must be an exact string")
+    if obj.buffer is not None and type(obj.buffer) is not str:
+        raise TypeError("buffer token must be an exact string")
+    capacity_slots = _qword("capacity_slots", obj.capacity_slots)
+    if len(obj.elements) > capacity_slots:
+        raise ValueError("vector length exceeds capacity_slots")
+    if obj.buffer is None and (obj.elements or capacity_slots):
+        raise ValueError("a null begin pointer cannot carry elements"
+                         " or capacity")
     events = []
     if obj.single is not None:
         events.append(("release", SINGLE_OFFSET, obj.single))
@@ -97,8 +116,7 @@ def release_object(obj):
             events.append(("release", VECTOR_BEGIN_OFFSET, token))
     if obj.buffer is not None:
         events.append(("delete_buffer", obj.buffer,
-                       (_qword("capacity_slots", obj.capacity_slots)
-                        * ELEMENT_SIZE) & MASK64))
+                       (capacity_slots * ELEMENT_SIZE) & MASK64))
     if obj.head is not None:
         events.append(("release_tail", HEAD_OFFSET, obj.head))
     return events
