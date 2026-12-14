@@ -303,6 +303,66 @@ def test_native_width_exactness():
         raise AssertionError("bool dispatch return accepted")
 
 
+def test_exact_chain_shapes_and_hooks():
+    class LyingString(ChainString):
+        @property
+        def inline(self):
+            return True
+
+        @inline.setter
+        def inline(self, value):
+            pass
+
+    node = ChainNode(None, "f18", LyingString("heap-ptr", 40, False),
+                     ChainString("p2", 3, True))
+    calls = []
+    try:
+        run(0x1000, "second", "third", FourthStruct(node),
+            lambda third: calls.append("lookup") or None,
+            lambda arg: calls.append("dispose"),
+            lambda second: ProduceResult(1),
+            lambda arg: None, lambda *args: 0, lambda arg: None)
+        raise AssertionError("inexact chain string accepted")
+    except ModelError:
+        pass
+    assert calls == []
+
+    class LyingStruct(FourthStruct):
+        @property
+        def head(self):
+            return None
+
+        @head.setter
+        def head(self, value):
+            pass
+
+    try:
+        run(0x1000, "second", "third", LyingStruct(node),
+            lambda third: None, lambda arg: None,
+            lambda second: ProduceResult(1),
+            lambda arg: None, lambda *args: 0, lambda arg: None)
+        raise AssertionError("inexact fourth struct accepted")
+    except ModelError:
+        pass
+    node = ChainNode(None, "f18", ChainString("p", 3, True),
+                     ChainString("p2", 3, True))
+    fourth = FourthStruct(node)
+    try:
+        run(0x1000, "second", "third", fourth,
+            lambda third: LookupResult(0, 1), lambda arg: None,
+            lambda second: ProduceResult(1), 42,
+            lambda *args: 0, lambda arg: None)
+        raise AssertionError("non-callable acquire accepted")
+    except ModelError:
+        pass
+    assert fourth.head is node
+    result, _trace = run(
+        0x1000, "second", "third", FourthStruct(None),
+        lambda third: None, 42, lambda second: ProduceResult(1),
+        42, 42, 42)
+    assert result == 0
+
+
 def main():
     test_empty_chain_flag_zero()
     test_chain_teardown_order_and_sso()
@@ -315,6 +375,7 @@ def main():
     test_teardown_reloads_link_and_clears_head_before_produce()
     test_saved_address_and_return_register_widths()
     test_native_width_exactness()
+    test_exact_chain_shapes_and_hooks()
     print("ALL MODEL TESTS PASSED")
 
 
