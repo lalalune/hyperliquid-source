@@ -269,5 +269,24 @@ class EvidenceFiles(unittest.TestCase):
         self.assertIn('reserve_rehash_b:0x3ee2256:tag shift +1\tdetected', controls)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+        shape = t.SHAPE[t.S_PA]
+        case = dict(table=t.RawTable(8), growth=7, items=0, rows=[],
+                    cap=0, fail=(), hash=5, key=bytes(20),
+                    value=bytes(shape["vsize"]))
+        lying = dict(case, rows=LyingList([]))
+        for fn in (lambda: t.full_cap(True),
+                   lambda: t.model_push(shape, lying, [(0, shape["vsize"])]),
+                   lambda: t.model_push(
+                       shape, dict(case, hash=True), [(0, shape["vsize"])])):
+            with self.assertRaises(ValueError):
+                fn()
+
 if __name__ == '__main__':
     unittest.main()
