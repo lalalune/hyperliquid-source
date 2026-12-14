@@ -24,6 +24,17 @@ def _flag(value):
     return value & 0xFF
 
 
+def _exact_dict(value, label):
+    # The mappings are documented plain dicts. A bare ``field in
+    # mapping`` membership test aliases other shapes: a list or
+    # string containing the field name passes and then crashes
+    # with TypeError on the subscript, and a dict subclass can
+    # override the accessors the model reads and stores through.
+    # Require the exact dict shape instead.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+
+
 def deaccumulate(base, element):
     """Apply the leaf to base counters for one element.
 
@@ -36,13 +47,17 @@ def deaccumulate(base, element):
     Raises KeyError when a required field is absent, so a caller
     cannot silently model a partially known object.
     """
+    _exact_dict(element, "element")
     if "b5" not in element:
         raise KeyError("element is missing b5")
     # The flag byte gates the whole update: a zero byte returns
     # without reading the counter or element qwords, so their
-    # presence is only required on the taken arm below.
+    # presence is only required on the taken arm below. The base
+    # shape is likewise only checked on the taken arm, where the
+    # counters are actually read.
     if _flag(element["b5"]) == 0:
         return False
+    _exact_dict(base, "base")
     for field in ("fb0", "fb8", "fc0"):
         if field not in base:
             raise KeyError("base is missing %s" % field)
@@ -70,12 +85,15 @@ def deaccumulate_from_obj(obj, element):
     convention). The element mapping is the same as deaccumulate's.
     Returns True when the update applied, False on a zero flag byte.
     """
+    _exact_dict(element, "element")
     if "b5" not in element:
         raise KeyError("element is missing b5")
     # Same gate as deaccumulate: a zero flag byte reads no obj
-    # counter fields either.
+    # counter fields either, so the obj shape is only checked on
+    # the taken arm.
     if _flag(element["b5"]) == 0:
         return False
+    _exact_dict(obj, "obj")
     for field in ("ff0", "ff8", "1000"):
         if field not in obj:
             raise KeyError("obj is missing %s" % field)
