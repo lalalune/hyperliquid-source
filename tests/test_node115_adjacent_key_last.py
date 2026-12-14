@@ -154,6 +154,33 @@ class AdjacentKeyLastTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind.compact_model([bytes(31)])
 
+    def test_records_are_read_exactly_once_as_exact_bytes(self):
+        a, b, c = self.row(1, 1), self.row(1, 2), self.row(2, 3)
+
+        class Record(bytes):
+            pass
+
+        # A tuple backing store is read exactly like a list.
+        self.assertEqual(bind.compact_model((a, b, c)), [b, c])
+        self.assertEqual(bind.byte_walk_model((a, b, c)), ([b, c, c], 2))
+        # A one-shot iterator must not be validated, consumed and
+        # then read back as an empty backing store.
+        for model in (bind.compact_model, bind.byte_walk_model):
+            with self.assertRaises(ValueError):
+                model(row for row in (a, b, c))
+            with self.assertRaises(ValueError):
+                model([Record(a), b, c])
+            with self.assertRaises(ValueError):
+                model([bytearray(a), b, c])
+        # The mask compares complete exact records, not any
+        # 32-element sequence that happens to slice like one.
+        self.assertEqual(bind.equality_mask(a, b), 65535)
+        for left, right in [(list(a), b), (a, bytearray(b)),
+                            ('x' * 32, b), (Record(a), b)]:
+            with self.subTest(left=type(left), right=type(right)):
+                with self.assertRaises(ValueError):
+                    bind.equality_mask(left, right)
+
     def test_wrong_digest_and_truncation_fail_before_output(self):
         with self.changed(self.offset(bind.START), b'\x49'):
             with self.assertRaisesRegex(ValueError, 'digest mismatch'):
