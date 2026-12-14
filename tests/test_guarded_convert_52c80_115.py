@@ -239,6 +239,39 @@ def test_native_width_exactness():
         raise AssertionError("bool element pointer not refused")
 
 
+def test_lying_owner_and_memory_reads_refused():
+    class LyingOwner(dict):
+        def __getitem__(self, key):
+            if key == "slot_0xb50":
+                return 0x2000
+            return super().__getitem__(key)
+
+    memory = {0x1000 - 0x18: 0x42, 0x42: 0x5000, 0x5000 + 0x58: 0,
+              0x3000 - 8: 0x5000, 0x51E8: 0x99, 0x99: 0x6000,
+              0x6000 + 0x58: 0}
+    owner = LyingOwner(make_owner(0x1000, 0x2000, 0x3000))
+    try:
+        guarded_convert(owner, memory, [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact owner accepted")
+
+    class LyingMemory(dict):
+        def __getitem__(self, key):
+            if key == 0x42:
+                return 0x6000
+            return super().__getitem__(key)
+
+    try:
+        guarded_convert(make_owner(0x1000, 0x2000, 0x3000),
+                        LyingMemory(memory), [])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact memory accepted")
+
+
 if __name__ == "__main__":
     tests = [
         test_first_branch_predicate_set,
@@ -256,6 +289,7 @@ if __name__ == "__main__":
         test_converter_exception_ranges_in_node_115,
         test_release_is_last_even_when_flag_clear,
         test_native_width_exactness,
+        test_lying_owner_and_memory_reads_refused,
     ]
     for test in tests:
         test()
