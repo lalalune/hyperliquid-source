@@ -173,6 +173,28 @@ _STRUCT_TYPES = {21, 22}
 _CUSTOM_TYPES = {20, 26}
 
 
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+MASK8 = (1 << 8) - 1
+
+
+def _exact(value, mask, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & mask
+
+
+def _signed_dword(value, label):
+    value = _exact(value, MASK32, label)
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _bool_byte(value, label):
+    if type(value) is bool:
+        return value
+    return _exact(value, MASK8, label) != 0
+
+
 def entries(map_name):
     """All entries of one map, in initializer order."""
     if map_name == "mutable":
@@ -298,7 +320,7 @@ def serialize(options, name):
     if value is None:
         return None
     if type_ == 0:
-        return "true" if value else "false"
+        return "true" if _bool_byte(value, name) else "false"
     if type_ == 9:
         return value
     if type_ == 10:
@@ -308,4 +330,12 @@ def serialize(options, name):
         return names.get(value, str(value))
     if type_ in _STRUCT_TYPES or type_ in _CUSTOM_TYPES or type_ == 13:
         return str(value)
+    if type_ == 1:
+        return str(_signed_dword(value, name))
+    if type_ in (2, 4, 6):
+        return str(_exact(value, MASK32, name))
+    if type_ in (3, 7, 8):
+        return str(_exact(value, MASK64, name))
     return str(value)
+
+    
