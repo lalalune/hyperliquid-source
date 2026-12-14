@@ -79,3 +79,26 @@ def test_bool_begin_refused_like_bool_count():
             pass
         else:
             raise AssertionError("malformed begin accepted: %r" % (bad,))
+
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    for fn, label in [
+        (lambda: destroy(_holder("abc", 1000, 1)),
+         "string nodes did not raise"),
+        (lambda: destroy(_holder([], 1000, Q(1))),
+         "int-subclass count did not raise"),
+        (lambda: destroy(D(nodes=[], begin=1000, count=1, inline=False)),
+         "dict-subclass holder did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
