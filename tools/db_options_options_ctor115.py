@@ -472,6 +472,60 @@ class BadArrayNewLength(Exception):
     """std::bad_array_new_length from a vector byte-size overflow."""
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _check_shared(value, name):
+    if value is None:
+        return value
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    _exact_int(value["obj"], name)
+    _exact_int(value["ctrl"], name)
+    _exact_int(value["refcount"], name)
+    return value
+
+
+def _check_fields(fields):
+    if type(fields) is not dict:
+        raise ValueError("fields must be an exact dict")
+    for key in fields:
+        if type(key) is not str:
+            raise ValueError("field key must be an exact string")
+    for _off, name, kind, _default in FIELDS:
+        value = fields[name]
+        if kind == "bool":
+            if type(value) is not bool:
+                raise ValueError("%s must be an exact bool" % name)
+        elif kind in ("u8", "i32", "u32", "u64"):
+            _exact_int(value, name)
+        elif kind == "ptr":
+            if value is not None:
+                _exact_int(value, name)
+        elif kind == "shared_ptr":
+            _check_shared(value, name)
+        elif kind == "string":
+            if type(value) is not bytes:
+                raise ValueError("%s must be exact bytes" % name)
+        elif kind == "vector":
+            if type(value) is not list:
+                raise ValueError("%s must be an exact list" % name)
+            if name == "db_paths":
+                for elem in value:
+                    if type(elem) is not dict:
+                        raise ValueError("db_paths entry must be an exact dict")
+                    if type(elem["path"]) is not bytes:
+                        raise ValueError("db_paths path must be exact bytes")
+                    _exact_int(elem["target_size"], "target_size")
+            else:
+                for elem in value:
+                    _check_shared(elem, name)
+    return fields
+
+
 def _heap_id(role, kind, content):
     digest = hashlib.sha256(
         b"options-ctor:" + role.encode() + b":" + kind.encode() + b":" +
@@ -572,6 +626,9 @@ def build_image(fields, role):
     (image_bytes, heap_dict) where heap_dict maps heap ids to the
     bytes stored there (heap strings, vector element buffers).
     """
+    _check_fields(fields)
+    if type(role) is not str:
+        raise ValueError("role must be an exact string")
     image = bytearray(DBOPTIONS_SIZE)
     heap = {}
     for off, name, kind, _default in FIELDS:
@@ -654,6 +711,9 @@ def copy_db_options(src_fields, fail_at=None, fail_index=None):
     allocations (new heap ids); shared_ptrs share their control
     blocks with refcount +1.
     """
+    _check_fields(src_fields)
+    if fail_at is not None and type(fail_at) is not str:
+        raise ValueError("fail_at must be an exact string")
     src_image, _src_heap = build_image(src_fields, "src")
     dst_fields = {}
     # Binary order: scalars + shared ptr words first (the plain mov
@@ -693,6 +753,10 @@ def copy_db_options(src_fields, fail_at=None, fail_index=None):
         raise err
     if fail_at == "db_paths_copy":
         n = len(src_fields["db_paths"])
+        if fail_index is not None:
+            _exact_int(fail_index, "fail_index")
+            if fail_index < 0 or fail_index > n:
+                raise ValueError("fail_index out of range")
         k = n // 2 if fail_index is None else fail_index
         err = BadAlloc("basic_string::_M_create (db_paths element %d)" % k)
         # The .cold catch pad disposes the constructed prefix walking
@@ -807,7 +871,20 @@ def _source_with_overrides(overrides):
 
 def run_case(inputs):
     """Run one case: copy (or throw) and return expected outputs."""
+    if type(inputs) is not dict:
+        raise ValueError("inputs must be an exact dict")
+    for key in inputs:
+        if type(key) is not str:
+            raise ValueError("input key must be an exact string")
     group = inputs["group"]
+    if type(group) is not str:
+        raise ValueError("group must be an exact string")
+    for field in ("probe", "field", "caller_site", "host_id_hex",
+                  "fail_at"):
+        if field in inputs and type(inputs[field]) is not str:
+            raise ValueError("%s must be an exact string" % field)
+    if "overrides" in inputs and type(inputs["overrides"]) is not dict:
+        raise ValueError("overrides must be an exact dict")
     if group == "fields":
         name = inputs["field"]
         off, kind, default = FIELD_BY_NAME[name]
