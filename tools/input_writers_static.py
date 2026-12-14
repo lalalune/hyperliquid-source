@@ -455,7 +455,253 @@ LIMITS = (
     'are recorded mechanically; no field types are guessed.')
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_tables():
+    _exact_dict(OWNERS, "owners")
+    if not OWNERS:
+        raise ValueError("owners must be nonempty")
+    for role, entry in OWNERS.items():
+        _exact_str(role, "owner role")
+        _exact_tuple(entry, "owner", 3)
+        for part in entry:
+            _exact_str(part, "owner field")
+        int(entry[0], 16)
+        int(entry[1], 16)
+    _exact_set(EXPORTED, "exported")
+    for role in EXPORTED:
+        _exact_str(role, "exported role")
+        if role not in OWNERS:
+            raise ValueError("exported roles must name owners")
+    _exact_dict(CALL_TARGETS, "call targets")
+    for role, mapping in CALL_TARGETS.items():
+        _exact_str(role, "call target role")
+        _exact_int_table(mapping, "call targets")
+    _exact_dict(CENSUS_SUBJECTS, "census subjects")
+    for va, label in CENSUS_SUBJECTS.items():
+        _exact_int(va, "census subject address")
+        _exact_str(label, "census subject name")
+    _exact_result(EXPECTED_CALLERS, "expected callers")
+    _exact_dict(ZERO_PATTERNS, "zero patterns")
+    for role, patterns in ZERO_PATTERNS.items():
+        _exact_str(role, "zero pattern role")
+        _exact_list(patterns, "zero patterns")
+        for pattern in patterns:
+            _exact_str(pattern, "zero pattern")
+    _exact_dict(EXACT_COUNTS, "exact counts")
+    for role, counts in EXACT_COUNTS.items():
+        _exact_str(role, "exact count role")
+        _exact_dict(counts, "exact counts")
+        for pattern, count in counts.items():
+            _exact_str(pattern, "exact count pattern")
+            _exact_int(count, "exact count", 1000000)
+    for label, value in (("dispatchers", DISPATCHERS), ("image builders", IMAGE_BUILDERS),
+                         ("twin a result", TWIN_A_RESULT_0X28), ("frames", FRAMES)):
+        _exact_result(value, label)
+    _exact_dict(PINS, "pins")
+    for role, rows in PINS.items():
+        _exact_str(role, "pin role")
+        _exact_list(rows, "pin rows")
+        for entry in rows:
+            _exact_tuple(entry, "pin", 3)
+            _exact_int(entry[0], "pin offset", 10000000)
+            if type(entry[1]) is not str or len(entry[1]) % 2:
+                raise ValueError("pin bytes must be exact hex text")
+            bytes.fromhex(entry[1])
+            _exact_str(entry[2], "pin meaning")
+    _exact_int(TARGET_SIZE, "target size")
+    _exact_int(COPY_SLOT, "copy slot")
+    _exact_str(TARGET_SHA256, "target sha256")
+    _exact_str(WORK_ITEM, "work item")
+    _exact_str(SNAPSHOT, "snapshot")
+    _exact_str(LIMITS, "limits")
+    _exact_path(TARGET, "target")
+    _exact_path(OUT, "out")
+
+
 def read(va, data, size=None):
+    _exact_int(va, "address")
+    _exact_data(data)
+    if size is not None:
+        _exact_int(size, "size")
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -469,15 +715,20 @@ def read(va, data, size=None):
 
 
 def check(condition, message):
+    _exact_bool(condition, "condition")
+    _exact_str(message, "message")
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    _exact_data(raw)
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    _exact_data(data)
+    _exact_tables()
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -503,6 +754,8 @@ def owners(data):
 
 
 def check_pins(data):
+    _exact_data(data)
+    _exact_tables()
     records = {}
     for role, rows in PINS.items():
         _, body = read(int(OWNERS[role][0], 16), data,
@@ -518,18 +771,25 @@ def check_pins(data):
 
 
 def check_call(data, va, target):
+    _exact_data(data)
+    _exact_int(va, "address")
+    _exact_int(target, "target")
     disp = struct.unpack('<i', read(va + 1, data, 4)[1])[0]
     check(read(va, data, 1)[1] == b'\xe8' and va + 5 + disp == target,
           f'call target mismatch at {va:#x}')
 
 
 def check_call_targets(data):
+    _exact_data(data)
+    _exact_tables()
     for role, mapping in CALL_TARGETS.items():
         for va, target in mapping.items():
             check_call(data, va, target)
 
 
 def frame_lines(data):
+    _exact_data(data)
+    _exact_tables()
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -550,6 +810,11 @@ def frame_lines(data):
 
 
 def objdump_text(data, role):
+    _exact_data(data)
+    _exact_str(role, "role")
+    _exact_tables()
+    if role not in OWNERS:
+        raise ValueError("role must name an owner")
     start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
@@ -566,6 +831,8 @@ def objdump_text(data, role):
 
 
 def access_census(data):
+    _exact_data(data)
+    _exact_tables()
     records = {}
     for role in OWNERS:
         text = objdump_text(data, role)
@@ -585,6 +852,11 @@ def access_census(data):
 
 
 def exports(data, role):
+    _exact_data(data)
+    _exact_str(role, "role")
+    _exact_tables()
+    if role not in OWNERS:
+        raise ValueError("role must name an owner")
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -594,6 +866,8 @@ def exports(data, role):
 
 
 def caller_census(data):
+    _exact_data(data)
+    _exact_tables()
     _, fdes, _ = fde_extents(data)
     ordered = sorted((f['start'], f['end']) for f in fdes)
     starts = [s for s, _ in ordered]
@@ -636,6 +910,9 @@ def caller_census(data):
 
 
 def analyze(data=None):
+    if data is not None:
+        _exact_data(data)
+    _exact_tables()
     data = TARGET.read_bytes() if data is None else data
     owner_records = owners(data)
     pin_records = check_pins(data)
@@ -669,6 +946,7 @@ def analyze(data=None):
 
 
 def generate():
+    _exact_tables()
     data = TARGET.read_bytes()
     OUT.mkdir(parents=True, exist_ok=True)
     payload = analyze(data)
