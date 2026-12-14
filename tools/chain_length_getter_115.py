@@ -44,14 +44,11 @@ def _ptr(value, name="pointer"):
     # A float or int-subclass spelling is neither: 1.0 hashes and
     # compares equal to node 1, so it would alias that node in the
     # chain map instead of naming a distinct (missing) pointer.
-    if isinstance(value, bool) or isinstance(value, float):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
-        masked = value & MASK64
-        return masked
-    if isinstance(value, int):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
-    return value
+        return value & MASK64
+    if type(value) in (str, bytes):
+        return value
+    raise ValueError("%s is not a pointer value: %r" % (name, value))
 
 
 def _exact_shape(value, kind, name):
