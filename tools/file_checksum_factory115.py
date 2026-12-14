@@ -148,6 +148,12 @@ def file_offset(secs, va, size):
 
 # --- Name gate: model (transliteration) vs reference (plain) ---
 
+def _exact_name(name):
+    if type(name) not in (bytes, bytearray):
+        raise ValueError('name must be exact bytes')
+    return bytes(name)
+
+
 def name_matches_model(name):
     """The binary's gate, transliterated: two u64 xor/or steps + u16.
 
@@ -155,6 +161,7 @@ def name_matches_model(name):
     18 creates only when both 8-byte words and the trailing 2 bytes
     equal the immediates; any other length returns null.
     """
+    name = _exact_name(name)
     if len(name) == 0:
         return True
     if len(name) != NAME_LENGTH:
@@ -169,6 +176,7 @@ def name_matches_model(name):
 
 def name_matches_reference(name):
     """Independent reference: plain length + equality check."""
+    name = _exact_name(name)
     if len(name) == 0:
         return True
     return name == EXPECTED_NAME
@@ -281,6 +289,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
+    if type(cases) not in (list, tuple):
+        raise ValueError('cases must be an exact list or tuple')
     rows = []
     for name in cases:
         out = create(name)
@@ -300,8 +310,16 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError('rows must be an exact list or tuple')
     hasher = hashlib.sha256()
-    for name, created in rows:
+    for row in rows:
+        if type(row) not in (list, tuple) or len(row) != 2:
+            raise ValueError('row must be an exact pair')
+        name, created = row
+        name = _exact_name(name)
+        if type(created) is not bool:
+            raise ValueError('created must be an exact bool')
         hasher.update(struct.pack('<Q', len(name)))
         hasher.update(name)
         hasher.update(b'\x01' if created else b'\x00')
