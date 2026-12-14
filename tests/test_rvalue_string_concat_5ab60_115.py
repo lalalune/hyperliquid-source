@@ -116,3 +116,30 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool/list native field not refused")
+
+
+def test_exact_dict_bytes_and_sso_shapes():
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"Z" * 20
+
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            if key == "sso":
+                return True
+            return super().__getitem__(key)
+
+    heap = {"bytes": b"a" * 20, "capacity": 20, "sso": False}
+    roomy = {"bytes": b"b" * 10, "capacity": 64, "sso": False}
+    for fn in (lambda: concat({"bytes": LyingBytes(b"ab"),
+                               "capacity": 0, "sso": True}, empty_sso()),
+               lambda: concat(LyingDict(heap), roomy),
+               lambda: concat(dict(heap, sso=1), roomy),
+               lambda: make_string(b"ab", sso="yes"),
+               lambda: make_string(LyingBytes(b"ab"))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact dict/bytes/sso shape accepted")
