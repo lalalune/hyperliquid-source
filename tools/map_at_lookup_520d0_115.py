@@ -70,8 +70,23 @@ class Out:
 
 def _delete_temp(temp, delete, events):
     if temp.qword is not None:
-        delete(temp.qword)
-        events.append(("delete", temp.qword))
+        # The temp qword is a native 64-bit pointer field: the
+        # phase-2 copy already refuses bool/float spellings and
+        # wraps wide ints, so the delete[] call on the phase A/1
+        # paths must not receive True/1.5 raw either.
+        qword = _exact(temp.qword, "temp qword") & 0xFFFFFFFFFFFFFFFF
+        delete(qword)
+        events.append(("delete", qword))
+
+
+def _field(node):
+    """The node field at +0x28 handed to a builder.
+
+    The binary passes the field qword to the builder call; a
+    bool/float spelling must not alias 1 in the builder input
+    or the recorded build event.
+    """
+    return _exact(node.field, "field")
 
 
 def _zero_path(out, temp, assign, delete, events):
@@ -112,8 +127,9 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
             raise OutOfRangeError("map::at")
         if _kind(last) != 0:
             raise OutOfRangeError("map::at")
-        temp = builder(0, last.field)
-        events.append(("build", 0, last.field))
+        field = _field(last)
+        temp = builder(0, field)
+        events.append(("build", 0, field))
         if _exact(temp.flag, "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
@@ -144,8 +160,9 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
             raise OutOfRangeError("map::at")
         if _kind(cand) > 1:
             raise OutOfRangeError("map::at")
-        temp = builder(1, cand.field)
-        events.append(("build", 1, cand.field))
+        field = _field(cand)
+        temp = builder(1, field)
+        events.append(("build", 1, field))
         if _exact(temp.flag, "temp flag") & 0xFF != 0:
             _zero_path(out, temp, assign, delete, events)
             return out, events
@@ -175,8 +192,9 @@ def map_at_lookup(flag0, flag1, head, builder, assign, delete):
         raise OutOfRangeError("map::at")
     if _kind(cand) > 2:
         raise OutOfRangeError("map::at")
-    temp = builder(2, cand.field)
-    events.append(("build", 2, cand.field))
+    field = _field(cand)
+    temp = builder(2, field)
+    events.append(("build", 2, field))
     dword = _exact(temp.dword, "temp dword") & 0xFFFFFFFF
     word = _exact(temp.word, "temp word") & 65535
     # The copied qword is a native 64-bit field too: a bool/float

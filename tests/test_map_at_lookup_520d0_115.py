@@ -259,3 +259,51 @@ def test_native_width_exactness():
     out, _ = map_at_lookup(0, 0, Node(kind=2),
                            hs.builder, hs.assign, hs.delete)
     assert out.qword is None
+
+
+def test_temp_qword_and_field_exact_on_delete_paths():
+    # The phase-2 copy refuses bool/float temp qwords; the delete[]
+    # call on the phase A/1 paths must refuse the same spellings
+    # instead of handing True/1.5 to delete, and the node field
+    # handed to a builder must be an exact int. No delete or build
+    # side effect may happen for a refused spelling.
+    for bad in (True, 1.5):
+        hs = Harness({0: Temp(1, 7, 8, bad)})
+        try:
+            map_at_lookup(1, 0, _full_graph(),
+                          hs.builder, hs.assign, hs.delete)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("phase-A zero-path qword not refused")
+        assert hs.deletes == [], hs.deletes
+
+        hs = Harness({0: Temp(0, 7, 8, bad), 2: Temp(0, 7, 8, 0xC2)})
+        try:
+            map_at_lookup(1, 0, _full_graph(),
+                          hs.builder, hs.assign, hs.delete)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("phase-A delete-path qword not refused")
+        assert hs.deletes == [], hs.deletes
+
+    # A wide exact qword wraps to its low 64 bits for delete, as
+    # the phase-2 copy already pins; a null qword deletes nothing.
+    hs = Harness({0: Temp(1, 7, 8, (1 << 64) + 0xD0)})
+    map_at_lookup(1, 0, _full_graph(), hs.builder, hs.assign, hs.delete)
+    assert hs.deletes == [0xD0], hs.deletes
+    hs = Harness({0: Temp(1, 7, 8, None)})
+    map_at_lookup(1, 0, _full_graph(), hs.builder, hs.assign, hs.delete)
+    assert hs.deletes == [], hs.deletes
+
+    for bad_field in (True, 1.0):
+        hs = Harness({2: Temp(0, 7, 8, 0xC2)})
+        try:
+            map_at_lookup(0, 0, Node(kind=2, field=bad_field),
+                          hs.builder, hs.assign, hs.delete)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool/float field not refused")
+        assert hs.calls == [], hs.calls
