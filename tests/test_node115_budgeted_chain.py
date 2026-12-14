@@ -90,6 +90,46 @@ class BudgetedChainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.model({10: (SubInt(1), 20), 20: (1, 20)}, 10, 5)
 
+    def test_model_reads_map_records_and_pointers_exactly(self):
+        nodes = {10: (0, 20), 20: (1, 20)}
+        self.assertEqual(m.model(nodes, 10, 5), (0, 20, 4, 0))
+
+        class LyingMap(dict):
+            def __getitem__(self, key):
+                return (1, key)
+
+        # A dict subclass must not fabricate the flag word the binary
+        # reads at [rsi+0x2ca]; other containers refuse cleanly too.
+        with self.assertRaises(ValueError):
+            m.model(LyingMap(nodes), 10, 5)
+        for bad_nodes in ([(0, 20)], 'nodes', None):
+            with self.assertRaises(ValueError):
+                m.model(bad_nodes, 10, 5)
+        # The node record is the documented exact (u16, next) pair.
+        for bad_entry in ([0, 20], (0,), (0, 20, 30), None):
+            with self.assertRaises(ValueError):
+                m.model({10: bad_entry, 20: (1, 20)}, 10, 5)
+        # rsi and the [rsi+0x2d0] link are native pointers: bool and
+        # float spellings never alias address 1, as start, as a stored
+        # key, or as a successor.
+        with self.assertRaises(ValueError):
+            m.model({1: (1, 1)}, True, 5)
+        with self.assertRaises(ValueError):
+            m.model({1: (1, 1)}, 1.0, 5)
+        with self.assertRaises(ValueError):
+            m.model({True: (1, 1)}, 1, 5)
+        with self.assertRaises(ValueError):
+            m.model({10: (0, True), 1: (1, 1)}, 10, 5)
+        with self.assertRaises(ValueError):
+            m.model({10: (0, 20.0), 20: (1, 20)}, 10, 5)
+        # A missing node refuses cleanly instead of a bare KeyError.
+        with self.assertRaises(ValueError):
+            m.model(nodes, 99, 5)
+        # The link is read only past the flag-set and budget-empty
+        # returns, so a malformed successor stays unread there.
+        self.assertEqual(m.model({10: (1, 'x')}, 10, 5), (0, 10, 5, 0))
+        self.assertEqual(m.model({10: (0, 'x')}, 10, 0), (1, 10, 0, 0))
+
     def test_readme_counts_match_json(self):
         r = self.record
         text = (PACKET/'README.md').read_text()
