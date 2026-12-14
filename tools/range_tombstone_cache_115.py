@@ -25,6 +25,45 @@ fresh from the binary in this packet.
 
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
+
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(f"{name} must be an exact bool")
+    return value
+
+
+def _bytes(value, name):
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError(f"{name} must be exact bytes-like")
+    if type(value) is memoryview and (value.ndim != 1
+                                      or value.format not in (None, "B", "b")):
+        raise ValueError(f"{name} must be a byte memoryview")
+    return bytes(value)
+
+
+def _dict(value, name):
+    if type(value) is not dict:
+        raise ValueError(f"{name} must be an exact dict")
+    return value
+
+
+def _list(value, name):
+    if type(value) is not list:
+        raise ValueError(f"{name} must be an exact list")
+    return value
+
+
+def _obj(value, cls, name):
+    if type(value) is not cls:
+        raise ValueError(f"{name} must be exact")
+    return value
+
 # ---------------------------------------------------------------------------
 # 0x60d5cd0: CPUID logical-processor picker (catalogue
 # rocksdb::port::PhysicalCoreID, 32/32)
@@ -39,14 +78,15 @@ def cpuid_logical_count(max_leaf, leaf1_ebx):
     EBX >> 24 (the maximum number of addressable logical-processor
     IDs). max_leaf / leaf1_ebx are the injected cpuid results.
     """
+    _int(max_leaf, "max_leaf")
     if max_leaf == 0:
         return -1
-    return (leaf1_ebx >> 24) & 0xFF
+    return (_int(leaf1_ebx, "leaf1_ebx") >> 24) & 0xFF
 
 
 def pick_shard(source_value, exponent):
     """Shard index: source & ((1 << exponent) - 1)."""
-    return source_value & ((1 << exponent) - 1)
+    return _int(source_value, "source_value") & ((1 << _int(exponent, "exponent")) - 1)
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +101,8 @@ _MASK64 = (1 << 64) - 1
 
 def _hash_bytes(data, seed):
     """libstdc++ _Hash_bytes (MurmurHash64A) over data with the given seed."""
-    h = (seed ^ ((len(data) * _MURMUR_M) & _MASK64)) & _MASK64
+    data = _bytes(data, "data")
+    h = (_int(seed, "seed") ^ ((len(data) * _MURMUR_M) & _MASK64)) & _MASK64
     nblocks = len(data) // 8
     for i in range(nblocks):
         k = int.from_bytes(data[i * 8:(i + 1) * 8], "little")
@@ -91,18 +132,24 @@ class ThreadSeed:
     SEED_CONSTANT = 0xC70F6907
 
     def __init__(self, tid_bytes):
-        self._tid_bytes = bytes(tid_bytes)
+        self._tid_bytes = _bytes(tid_bytes, "tid_bytes")
         self._cached = None
 
     def pointer(self):
         """Return the cached seed value, computing it on first use."""
+        _obj(self, ThreadSeed, "thread seed")
+        if type(self._tid_bytes) is not bytes:
+            raise ValueError("tid_bytes must be exact bytes")
+        if self._cached is not None:
+            _int(self._cached, "cached seed")
         if self._cached is None:
             v = _hash_bytes(self._tid_bytes, self.SEED_CONSTANT) & 0x7FFFFFFF
             self._cached = v if v != 0 else 1
         return self._cached
 
     def store(self, value):
-        self._cached = value & 0xFFFFFFFF
+        _obj(self, ThreadSeed, "thread seed")
+        self._cached = _int(value, "value") & 0xFFFFFFFF
 
 
 def mersenne_step(seed):
@@ -114,7 +161,7 @@ def mersenne_step(seed):
     kept as 0x7fffffff by the fold (bit 31 of 0x7fffffff is 0, so no
     subtract fires for it).
     """
-    x = (seed * 0x41A7) & 0xFFFFFFFFFFFFFFFF
+    x = (_int(seed, "seed") * 0x41A7) & 0xFFFFFFFFFFFFFFFF
     folded = (x & 0x7FFFFFFF) + (x >> 31)
     if folded & 0x80000000:
         folded -= 0x7FFFFFFF
@@ -132,7 +179,7 @@ ATOMIC_FLAG_ADDR = 0x64ED290
 
 def atomic_rmw(global_flag):
     """True iff the global flag byte selects the locked RMW (flag == 0)."""
-    return global_flag == 0
+    return _int(global_flag, "global_flag") == 0
 
 
 # ---------------------------------------------------------------------------
@@ -148,16 +195,18 @@ class CountedBase:
     (use=1, weak=1), i.e. the qword 0x100000001."""
 
     def __init__(self, use=1, weak=1):
-        self.use = use
-        self.weak = weak
+        self.use = _int(use, "use")
+        self.weak = _int(weak, "weak")
 
     def packed(self):
-        return (self.weak << 32) | (self.use & 0xFFFFFFFF)
+        _obj(self, CountedBase, "counted base")
+        return (_int(self.weak, "weak") << 32) | (_int(self.use, "use") & 0xFFFFFFFF)
 
     def add_ref(self):
         """The host/ctor-B increment: plain or locked by the global
         flag; the count effect is the same either way."""
-        self.use += 1
+        _obj(self, CountedBase, "counted base")
+        self.use = _int(self.use, "use") + 1
 
     def release(self):
         """_M_release. Returns True when the object must be disposed
@@ -168,6 +217,9 @@ class CountedBase:
         use count is decremented (locked iff the global flag is 0)
         and disposal follows iff the old count was 1.
         """
+        _obj(self, CountedBase, "counted base")
+        _int(self.use, "use")
+        _int(self.weak, "weak")
         if self.packed() == 0x100000001:
             self.use = 0
             return True
@@ -194,6 +246,9 @@ class Cleanable:
         self.next = None
 
     def add(self, fn, arg1, arg2):
+        _obj(self, Cleanable, "cleanable")
+        if self.head is not None:
+            _dict(self.head, "cleanup node")
         node = {"fn": fn, "arg1": arg1, "arg2": arg2, "next": self.head}
         self.head = node
         return node
@@ -201,13 +256,17 @@ class Cleanable:
     def do_cleanup(self):
         """Returns the list of (fn, arg1, arg2) calls made, in order,
         and empties the chain."""
+        _obj(self, Cleanable, "cleanable")
         calls = []
         node = self.head
+        if node is not None:
+            _dict(node, "cleanup node")
         if node is None:
             return calls
         calls.append((node["fn"], node["arg1"], node["arg2"]))
         node = node["next"]
         while node is not None:
+            _dict(node, "cleanup node")
             calls.append((node["fn"], node["arg1"], node["arg2"]))
             node = node["next"]
         self.head = None
@@ -225,6 +284,10 @@ class TreeNode:
     +0x18 (released recursively first), sibling at +0x10."""
 
     def __init__(self, name, child=None, sibling=None):
+        if child is not None:
+            _obj(child, TreeNode, "child")
+        if sibling is not None:
+            _obj(sibling, TreeNode, "sibling")
         self.name = name
         self.child = child
         self.sibling = sibling
@@ -238,8 +301,14 @@ def release_tree(node, freed=None):
     release order."""
     if freed is None:
         freed = []
+    _list(freed, "freed")
     if node is None:
         return freed
+    _obj(node, TreeNode, "node")
+    if node.child is not None:
+        _obj(node.child, TreeNode, "child")
+    if node.sibling is not None:
+        _obj(node.sibling, TreeNode, "sibling")
     if node.child is not None:
         release_tree(node.child, freed)
     freed.append(node.name)
@@ -269,6 +338,10 @@ class TombstoneList:
     SIZE = 0x80
 
     def __init__(self, owner):
+        _dict(owner, "owner fields")
+        _int(owner["field_31"], "field_31")
+        if not callable(owner["vtable_slot_90"]):
+            raise ValueError("vtable_slot_90 must be callable")
         self.vtable = LIST_VTABLE
         self.cleanable = Cleanable()
         self.field_28 = 0
@@ -288,7 +361,9 @@ class TombstoneList:
 
     def destroy_via_slot1(self):
         """The host destroys the temporary list through its vtable
-        slot 1 after the cache is built."""
+        the cache is built."""
+        _obj(self, TombstoneList, "tombstone list")
+        _bool(self.destroyed, "destroyed")
         self.destroyed = True
 
 
@@ -312,6 +387,11 @@ class TombstoneCache:
         """entries: the list's (key, size) pairs, in iteration order.
         The cache ctor's iteration counts them at +0xd8 and sums
         their sizes at +0xe0."""
+        _list(entries, "entries")
+        for entry in entries:
+            if type(entry) not in (tuple, list) or len(entry) != 2:
+                raise ValueError("entry must be an exact pair")
+            _int(entry[1], "entry size")
         self.field_68 = "self+0x58"
         self.field_70 = "self+0x58"
         self.field_80_head = "self+0x80"
@@ -319,7 +399,7 @@ class TombstoneCache:
         self.flag_b8 = 0
         self.index = []  # the +0xc0/+0xc8/+0xd0 vector (entry layout open)
         self.count_d8 = len(entries)
-        self.total_size_e0 = sum(size for _key, size in entries)
+        self.total_size_e0 = sum(_int(size, "entry size") for _key, size in entries)
         self.bound_08 = None  # populated by the iteration/finalize (open)
         self.bound_20 = None
         self.finalized = False
@@ -329,6 +409,8 @@ class TombstoneCache:
 
     def finalize(self):
         """The 0x5f36c70 finalize step at the end of the cache ctor."""
+        _obj(self, TombstoneCache, "tombstone cache")
+        _bool(self.finalized, "finalized")
         self.finalized = True
 
 
@@ -344,6 +426,14 @@ def teardown_cache(cache):
     (5) walk the +0x60 list releasing each 0x28-byte node through
     0x5f059b0; (6) free the +0x30, +0x18 and +0x0 buffers;
     (7) operator delete of the 0xe8 cache."""
+    _obj(cache, TombstoneCache, "cache")
+    if type(cache.flag_b8) not in (int, bool):
+        raise ValueError("flag_b8 must be an exact integer")
+    _list(cache.index, "index")
+    _list(cache.list80, "list80")
+    _list(cache.list60, "list60")
+    _dict(cache.buffers, "buffers")
+    _obj(cache.cleanable, Cleanable, "cleanable")
     steps = []
     if cache.flag_b8:
         steps.append("array_fixup")
@@ -387,6 +477,10 @@ def iterator_from_list(lst, comparator, seq, slice_arg, arg6):
     +0x88/+0x98 = list+0x8 and +0x90/+0xa0 = list+0x18; +0xa8 =
     &this+0xb8, +0xb0 = 0, +0xb8 = 0; the shared_ptr at +0x58 is
     null (raw-list iterator)."""
+    _dict(lst, "list")
+    _dict(comparator, "comparator")
+    _int(seq, "seq")
+    _int(arg6, "arg6")
     it = {
         "vtable": ITER_VTABLE,
         "comparator": comparator,
@@ -419,7 +513,20 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
     treated as null; the bounds pairs are +0x88/+0x98 = cache+0x8
     and +0x90/+0xa0 = cache+0x20 (the cache's bound pair, populated
     by its iteration/finalize)."""
+    if type(shared) is not tuple or len(shared) != 2:
+        raise ValueError("shared must be an exact pair")
+    _dict(comparator, "comparator")
+    _int(seq, "seq")
+    _int(arg6, "arg6")
+    if slice_arg is not None:
+        _dict(slice_arg, "slice")
+        if "plus8" in slice_arg:
+            _int(slice_arg["plus8"], "slice plus8")
     ptr, ctrl = shared
+    _obj(ptr, SlotObject, "slot object")
+    if ctrl is not None:
+        _obj(ctrl, CountedBase, "control block")
+    _obj(ptr.cache, TombstoneCache, "cache")
     if ctrl is not None:
         ctrl.add_ref()
     if slice_arg is not None and slice_arg.get("plus8", 1) == 0:
@@ -465,6 +572,10 @@ class Owner:
     field_60, field_6c, field_c58, vtable_slot_90)."""
 
     def __init__(self, shift, slot_count, fields=None):
+        _int(shift, "shift")
+        _int(slot_count, "slot_count")
+        if fields is not None:
+            _dict(fields, "fields")
         self.shift = shift
         self.slots = [None] * slot_count  # (SlotObject, CountedBase) or None
         self.fields = fields or {
@@ -477,11 +588,13 @@ class Owner:
     def source_value(self, max_leaf, leaf1_ebx, tid_bytes):
         """Shard source: the CPUID picker, or the advanced per-thread
         seed when the picker returns -1."""
+        _obj(self, Owner, "owner")
         src = cpuid_logical_count(max_leaf, leaf1_ebx)
         if src >= 0:
             return src
         if self.thread_seed is None:
             self.thread_seed = ThreadSeed(tid_bytes)
+        _obj(self.thread_seed, ThreadSeed, "thread seed")
         v = mersenne_step(self.thread_seed.pointer())
         self.thread_seed.store(v)
         return v
@@ -494,6 +607,14 @@ class Owner:
         the mutex/locker steps are modelled as state, not real
         locking). Returns (iterator, trace) where trace is the
         ordered list of steps taken."""
+        _obj(self, Owner, "owner")
+        _bool(flag, "flag")
+        _dict(comparator, "comparator")
+        _int(seq, "seq")
+        _int(arg6, "arg6")
+        _int(self.shift, "shift")
+        _list(self.slots, "slots")
+        _dict(self.fields, "fields")
         trace = []
         if flag:
             # Fast path: fresh list iterator, no slot involved.
@@ -508,7 +629,16 @@ class Owner:
         if slot is None:
             slot = (SlotObject(), CountedBase())
             self.slots[idx] = slot
+        if type(slot) is not tuple or len(slot) != 2:
+            raise ValueError("slot must be an exact pair")
         obj, ctrl = slot
+        _obj(obj, SlotObject, "slot object")
+        if ctrl is not None:
+            _obj(ctrl, CountedBase, "control block")
+        _bool(obj.ready, "ready")
+        _bool(obj.mutex_locked, "mutex_locked")
+        if obj.cache is not None:
+            _obj(obj.cache, TombstoneCache, "cache")
         # _Sp_locker + 16-byte copy + claim-time add_ref.
         trace.append("locker_claim")
         if ctrl is not None:
@@ -564,6 +694,8 @@ class ShardTable40:
     and records idx | (1 << shift) in TLS at fs:0-0x408."""
 
     def __init__(self, shift, slot_count):
+        _int(shift, "shift")
+        _int(slot_count, "slot_count")
         self.shift = shift
         self.slots = ["slot%d" % i for i in range(slot_count)]
         self.tls_record = None
@@ -572,10 +704,17 @@ class ShardTable40:
         """0x605e170: picker, or the advanced seed on -1; mask to the
         shard; bts the exponent bit into the index; record it in TLS;
         return the slot pointer."""
-        src = source_value
+        _obj(self, ShardTable40, "shard table")
+        _int(self.shift, "shift")
+        _list(self.slots, "slots")
+        for slot in self.slots:
+            if type(slot) is not str:
+                raise ValueError("slot must be an exact str")
+        src = _int(source_value, "source_value")
         if src < 0:
             if thread_seed is None:
                 thread_seed = ThreadSeed(tid_bytes)
+            _obj(thread_seed, ThreadSeed, "thread seed")
             v = mersenne_step(thread_seed.pointer())
             thread_seed.store(v)
             src = v
