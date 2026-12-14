@@ -29,6 +29,51 @@ def _exact(value, name, mask):
         raise ValueError("%s must be an exact integer" % name)
     return value & mask
 
+def _exact_map(value, name, fields):
+    # Holder/element records are plain dicts with exactly the
+    # documented fields: a dict subclass can spell a field it
+    # does not hold, an extra/str-subclass key is a field the
+    # routine never reads, and a missing field used to fault
+    # with KeyError mid-validation.
+    if type(value) is not dict or set(value) != set(fields) or any(
+            type(key) is not str for key in value):
+        raise ValueError("%s is not an exact map: %r" % (name, value))
+    return value
+
+
+def _exact_control(ctrl):
+    # Only a plain Control (or None) is a control block: a
+    # subclass/duck type can spell use/weak with properties
+    # that change between validation and release, and extra
+    # slots are state the routine never reads.
+    if ctrl is None:
+        return None
+    if type(ctrl) is not Control:
+        raise ValueError("control is not an exact Control: %r" % (ctrl,))
+    state = object.__getattribute__(ctrl, "__dict__")
+    if type(state) is not dict or set(state) != {
+            "use", "weak", "disposed", "destroyed",
+            "destroyer_called"} or any(
+            type(key) is not str for key in state):
+        raise ValueError("control slots are not exact: %r" % (ctrl,))
+    _exact(state["use"], "use count", MASK32)
+    _exact(state["weak"], "weak count", MASK32)
+    return ctrl
+
+
+def _exact_string(string):
+    # A string field is exactly ("short",) or ("heap", cap):
+    # any other tag used to fall into the heap arm, and a
+    # list/str-subclass spelling aliased the tuple form.
+    if type(string) is not tuple or not string or type(string[0]) is not str:
+        raise ValueError("string is not an exact form: %r" % (string,))
+    if string[0] == "short" and len(string) == 1:
+        return string
+    if string[0] == "heap" and len(string) == 2:
+        _exact(string[1], "capacity", MASK64)
+        return string
+    raise ValueError("string is not an exact form: %r" % (string,))
+
 
 class Control:
     """A shared control block: low 32 bits use count, high 32 weak."""
@@ -50,6 +95,11 @@ class Control:
 
 def release_control(ctrl, single_threaded=True):
     """Release one control block; returns the path taken as op names."""
+    if type(single_threaded) is not bool:
+        raise ValueError("single_threaded must be an exact bool")
+    _exact_control(ctrl)
+    if ctrl is None:
+        raise ValueError("control is not an exact Control: None")
     ops = []
     # Normalise the halves before any mutation: a malformed
     # (bool) half refuses with the block untouched.
@@ -87,6 +137,7 @@ def release_control(ctrl, single_threaded=True):
 
 def dispose_string(string):
     """string is ("short",) or ("heap", capacity). Returns the op."""
+    _exact_string(string)
     if string[0] == "short":
         return "skip_short_string"
     # Heap capacity is a qword; the sized delete is capacity + 1
@@ -99,31 +150,34 @@ def release_array(holder, single_threaded=True):
     """holder: {"elements": [{"control": Control|None,
     "string": ("short",)|("heap", cap)}], "buffer": None|size}.
     Returns the ordered op list; mutates the control blocks."""
+    if type(single_threaded) is not bool:
+        raise ValueError("single_threaded must be an exact bool")
+    _exact_map(holder, "holder", ("elements", "buffer"))
     elements = holder["elements"]
+    if type(elements) is not list:
+        raise ValueError("elements is not an exact list: %r" % (elements,))
+    # Snapshot and validate every element shape (exact element
+    # map, exact Control/None, exact string form, control
+    # halves, heap capacities) before releasing anything, so a
+    # malformed element leaves earlier controls untouched.
+    snapshot = []
+    for element in elements:
+        _exact_map(element, "element", ("control", "string"))
+        snapshot.append((_exact_control(element["control"]),
+                         _exact_string(element["string"])))
     if holder["buffer"] is None:
-        if elements:
+        if snapshot:
             raise ValueError("null buffer with a non-empty range")
         return ["return_null_buffer"]
-    # Validate every field that can refuse (buffer size qword,
-    # control halves, heap capacities) before releasing anything,
-    # so a malformed element leaves earlier controls untouched.
     buffer_size = _exact(holder["buffer"], "buffer size", MASK64)
-    for element in elements:
-        ctrl = element["control"]
-        if ctrl is not None:
-            _exact(ctrl.use, "use count", MASK32)
-            _exact(ctrl.weak, "weak count", MASK32)
-        if element["string"][0] != "short":
-            _exact(element["string"][1], "capacity", MASK64)
     ops = []
-    for index, element in enumerate(elements):
-        ctrl = element["control"]
+    for index, (ctrl, string) in enumerate(snapshot):
         if ctrl is None:
             ops.append((index, "skip_null_control"))
         else:
             for op in release_control(ctrl, single_threaded):
                 ops.append((index, op))
-        string_op = dispose_string(element["string"])
+        string_op = dispose_string(string)
         if isinstance(string_op, tuple):
             ops.append((index, string_op[0], string_op[1]))
         else:
