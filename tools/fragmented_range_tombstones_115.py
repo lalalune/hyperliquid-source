@@ -56,8 +56,34 @@ def _flag_byte(value, label):
 
 
 def _entry(entry):
+    if type(entry) is not tuple or len(entry) != 2:
+        raise ValueError("entry must be an exact pair")
     return (_qword(entry[0], "entry first qword"),
             _qword(entry[1], "entry second qword"))
+
+
+def _entries(entries):
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
+    return [_entry(entry) for entry in entries]
+
+
+def _count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _trace(trace):
+    if type(trace) is not list:
+        raise ValueError("trace must be an exact list")
+    return trace
+
+
+def _text_or_none(value, label):
+    if value is not None and type(value) is not str:
+        raise ValueError("%s must be exact text or None" % label)
+    return value
 
 
 def default_readopts():
@@ -67,8 +93,17 @@ def default_readopts():
     (little-endian); +0x2c is 0x101 (bytes 01 01), +0x78 is -1
     (all-bits-one), +0x88 is 0x0100.
     """
+    if type(READOPTS_INIT) is not list:
+        raise ValueError("readopts init must be an exact list")
     out = {}
-    for off, _size, value in READOPTS_INIT:
+    for row in READOPTS_INIT:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("readopts init rows must be exact triples")
+        off, _size, value = (_count(row[0], "readopts offset"),
+                             _count(row[1], "readopts size"),
+                             row[2])
+        if type(value) is not int:
+            raise ValueError("readopts value must be an exact integer")
         out[off] = value
     return out
 
@@ -79,6 +114,8 @@ def readopts_slot_48_callable(opts):
     The ctor zeroes +0x48 and no store in the host flow rewrites it,
     so the slot is always null here and the call never fires.
     """
+    if type(opts) is not dict:
+        raise ValueError("readopts must be an exact dict")
     return _qword(opts.get(0x48, 0), "readopts +0x48 slot") != 0
 
 
@@ -88,6 +125,9 @@ def readopts_slot_48_callable(opts):
 
 def compare_entry(a, b):
     """Lexicographic unsigned order on (first, second); -1/0/1."""
+    for entry in (a, b):
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry must be an exact pair")
     a_first = _qword(a[0], "entry first qword")
     b_first = _qword(b[0], "entry first qword")
     if a_first != b_first:
@@ -107,7 +147,7 @@ def _less(a, b):
 
 def insertion_sort(entries):
     """Faithful insertion sort over 16-byte entries (in place)."""
-    entries = list(entries)
+    entries = _entries(entries)
     for i in range(1, len(entries)):
         value = entries[i]
         j = i - 1
@@ -124,7 +164,12 @@ def insertion_sort(entries):
 
 def adjust_heap(entries, hole, length, value):
     """Faithful __adjust_heap over 16-byte entries (in place)."""
-    entries = list(entries)
+    entries = _entries(entries)
+    hole = _count(hole, "hole")
+    length = _count(length, "length")
+    value = _entry(value)
+    if hole >= max(length, 1) or length > len(entries):
+        raise ValueError("adjust_heap range out of bounds")
     top = hole
     child = hole
     # Sift down while the hole has two children: (len-1)/2 bound.
@@ -152,7 +197,7 @@ def adjust_heap(entries, hole, length, value):
 
 def make_heap(entries):
     """__make_heap: adjust_heap from parent (n-2)/2 down to 0."""
-    entries = list(entries)
+    entries = _entries(entries)
     n = len(entries)
     if n <= 1:
         return entries
@@ -167,7 +212,7 @@ def make_heap(entries):
 
 def sort_heap(entries):
     """__sort_heap: move the max to the end, re-heap the rest."""
-    entries = list(entries)
+    entries = _entries(entries)
     n = len(entries)
     while n > 1:
         entries[0], entries[n - 1] = entries[n - 1], entries[0]
@@ -182,6 +227,7 @@ def sort_heap(entries):
 
 def depth_limit(n):
     """The host's depth computation: -2 when n == 0, else 2*bsr(n)."""
+    n = _count(n, "n")
     if n == 0:
         return -2
     return 2 * (n.bit_length() - 1)
@@ -189,6 +235,10 @@ def depth_limit(n):
 
 def _median_of_three(entries, a, b, c):
     """Median of entries[a], entries[b], entries[c] by the order."""
+    entries = _entries(entries)
+    a = _count(a, "index")
+    b = _count(b, "index")
+    c = _count(c, "index")
     x, y, z = entries[a], entries[b], entries[c]
     if _less(x, y):
         if _less(y, z):
@@ -205,7 +255,12 @@ def _median_of_three(entries, a, b, c):
 
 def _unguarded_partition(entries, first, last, pivot):
     """libstdc++ __unguarded_partition over [first, last)."""
-    entries = list(entries)
+    entries = _entries(entries)
+    first = _count(first, "first")
+    last = _count(last, "last")
+    pivot = _entry(pivot)
+    if last > len(entries) or first > last:
+        raise ValueError("partition range out of bounds")
     i, j = first, last
     while True:
         while _less(entries[i], pivot):
@@ -222,7 +277,9 @@ def _unguarded_partition(entries, first, last, pivot):
 
 def introsort_loop(entries, depth):
     """Faithful __introsort_loop over 16-byte entries (in place)."""
-    entries = list(entries)
+    entries = _entries(entries)
+    if type(depth) is not int or depth < -2:
+        raise ValueError("depth must be an exact integer")
     first, last = 0, len(entries)
     while last - first > 16:
         if depth == 0:
@@ -240,6 +297,11 @@ def introsort_loop(entries, depth):
 
 def introsort_loop_range(entries, first, last, depth):
     """__introsort_loop restricted to [first, last) (recursion)."""
+    entries = _entries(entries)
+    first = _count(first, "first")
+    last = _count(last, "last")
+    if last > len(entries) or first > last:
+        raise ValueError("introsort range out of bounds")
     sub = introsort_loop(entries[first:last], depth)
     return entries[:first] + sub + entries[last:]
 
@@ -251,7 +313,7 @@ def final_insertion_sort(entries):
     unguarded insertion loop for the rest; otherwise insertion-sort
     the whole range.
     """
-    entries = list(entries)
+    entries = _entries(entries)
     if len(entries) > 16:
         head = insertion_sort(entries[:16])
         rest = head + entries[16:]
@@ -272,7 +334,7 @@ def final_insertion_sort(entries):
 
 def sort_index(entries):
     """The host's sort sequence: __introsort_loop, then final insertion sort."""
-    entries = [_entry(entry) for entry in entries]
+    entries = _entries(entries)
     return final_insertion_sort(
         introsort_loop(entries, depth_limit(len(entries))))
 
@@ -282,7 +344,7 @@ def sort_index(entries):
 def dedup_sorted(entries):
     """Compact adjacent duplicates in a sorted list (keep the first)."""
     out = []
-    for e in [_entry(entry) for entry in entries]:
+    for e in _entries(entries):
         if not out or compare_entry(out[-1], e) != 0:
             out.append(e)
     return out
@@ -301,6 +363,15 @@ class Cleanable:
 
     def do_cleanup(self, trace):
         """DoCleanup: run the head fn, then each chain node's fn."""
+        _trace(trace)
+        if type(self.chain) is not list:
+            raise ValueError("chain must be an exact list")
+        for node in self.chain:
+            if type(node) is not tuple or len(node) != 3 \
+                    or not callable(node[0]):
+                raise ValueError("chain nodes must be exact triples")
+        if self.fn is not None and not callable(self.fn):
+            raise ValueError("head fn must be callable or None")
         if self.fn is not None:
             trace.append(("head", self.fn, self.arg1, self.arg2))
             self.fn(self.arg1, self.arg2)
@@ -321,8 +392,12 @@ def release_tree(node, trace):
     node is None or {"child": ..., "sibling": ...}; the order is
     child first, then the node, then the sibling.
     """
+    _trace(trace)
     if node is None:
         return
+    if type(node) is not dict:
+        raise ValueError("tree node must be an exact dict or None")
+    _text_or_none(node.get("name"), "tree node name")
     release_tree(node.get("child"), trace)
     trace.append(("node", node.get("name")))
     release_tree(node.get("sibling"), trace)
@@ -334,7 +409,9 @@ class TombstoneCache:
     """The cache object: index vector, ready flag, Cleanable, node lists."""
 
     def __init__(self, index_entries=None, ready=False):
-        self.index = list(index_entries or [])  # (arg, fn-id) pairs
+        self.index = ([] if index_entries is None
+                      else _entries(index_entries))
+        _flag_byte(ready, "ready flag byte")
         self.ready = ready  # +0xb8 flag byte
         self.cleanable = Cleanable()  # +0x98
         self.nodes_80 = []  # +0x80 list of 0x30-byte nodes (names)
@@ -347,12 +424,28 @@ class TombstoneCache:
         fn_registry maps fn-id -> callable. trace records each
         observable step in order.
         """
+        _trace(trace)
+        if type(fn_registry) is not dict:
+            raise ValueError("fn registry must be an exact dict")
+        if type(self.cleanable) is not Cleanable:
+            raise ValueError("cleanable must be an exact Cleanable")
+        if type(self.nodes_80) is not list or any(
+                type(name) is not str for name in self.nodes_80):
+            raise ValueError("nodes must be an exact list of names")
+        if type(self.buffers) is not dict or any(
+                slot not in self.buffers
+                for slot in ("+0x30", "+0x18", "+0x00")):
+            raise ValueError("buffers must be an exact dict")
+        if self.index is not None:
+            self.index = _entries(self.index)
         if _flag_byte(self.ready, "ready flag byte") != 0:
             trace.append("ready_sort")
             self.index = dedup_sorted(sort_index(self.index))
             trace.append("ready_dedup")
             for arg, fn_id in self.index:
                 fn = fn_registry[fn_id]
+                if not callable(fn):
+                    raise ValueError("registry fn must be callable")
                 trace.append(("entry_dtor", arg, fn_id))
                 fn(arg)
             # Head cleanup, then the +0xb0 chain, then zero both.
@@ -390,6 +483,11 @@ def build_iterator(owner, rep_iterator):
     (+0x10, +0x31, +0x60, +0x6c, +0xa58, +0xc58). rep_iterator is
     the (owner+0xa58)->vtable slot 0x90 result, by contract.
     """
+    if type(owner) is not dict:
+        raise ValueError("owner fields must be an exact dict")
+    for field in ("+0xc58", "+0x10", "+0x31", "+0x6c", "+0x60"):
+        if field not in owner:
+            raise ValueError("owner field %s is missing" % field)
     return {
         "+0x00": "vtable 0x64cc648 (rocksdb::MemTableIterator)",
         "+0x08": Cleanable(),
@@ -415,6 +513,11 @@ class Owner:
     """A MemTable owner: the flag, the cache slot, and the copied fields."""
 
     def __init__(self, fields, already_built=False, old_cache=None):
+        if fields is not None and type(fields) is not dict:
+            raise ValueError("owner fields must be an exact dict or None")
+        _flag_byte(already_built, "already-built flag byte")
+        if old_cache is not None and type(old_cache) is not TombstoneCache:
+            raise ValueError("old cache must be an exact TombstoneCache")
         self.fields = fields  # owner field map for build_iterator
         self.already_built = already_built  # +0xa60 flag byte
         self.cache = old_cache  # owner+0xce0 slot
@@ -427,6 +530,8 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     fresh TombstoneCache built from the temp iterator. fn_registry
     maps fn-ids to callables for the teardown.
     """
+    if type(owner) is not Owner:
+        raise ValueError("owner must be an exact Owner")
     trace = []
     if _flag_byte(owner.already_built, "already-built flag byte") != 0:
         trace.append("early_return")
@@ -434,6 +539,8 @@ def construct_fragmented_range_tombstones(owner, build_cache, fn_registry):
     opts = default_readopts()
     if readopts_slot_48_callable(opts):
         trace.append("readopts_callback")
+    if not callable(build_cache):
+        raise ValueError("build_cache must be callable")
     iterator = build_iterator(owner.fields, rep_iterator="rep_iter")
     trace.append("build_iterator")
     new_cache = build_cache(iterator)
