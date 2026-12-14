@@ -233,6 +233,26 @@ def main():
     except ValueError:
         check("bool seq raises before the holder copy",
               spw.use_count == 2)
+
+    class LyingList(list):
+        def __len__(self):
+            return 0
+
+        def __iter__(self):
+            return iter([])
+
+    for make in (lambda: m.FragmentList(1, 2, LyingList([10, 20])),
+                 lambda: m.SharedPtr(fl, 1, True, 1).release(),
+                 lambda: m.split_by_snapshot(fl4, ICMP,
+                                             LyingList([5]), "ub"),
+                 lambda: m.ctor_a(fl, ICMP, 1, 123, 0),
+                 lambda: m.probe(fl3, True, 5)):
+        try:
+            make()
+        except ValueError:
+            check(True, "inexact construction input refused")
+        else:
+            check(False, "inexact construction input refused")
     print("%d tests passed" % CHECKS[0])
     return 0
 
