@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 112,145 | 510 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 50,479 | 241 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 44,529 | 137 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,842,157/83,719,936 bytes (35.64522%). Raw-equal positions: 29,341,468/83,719,936 (35.04717%). Whole ELF reproduced: no.
+Compared .text: 29,844,797/83,719,936 bytes (35.64838%). Raw-equal positions: 29,343,909/83,719,936 (35.05009%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,914 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,922 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77049,5 +77049,13 @@ Of 135,313 node #115 unwind-index entries, 76,914 start at the address of a comp
 | [action-wire Signature MessagePack Serialize::serialize CGU-1 (0x2dd2be0)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x2dd2be0..0x2dd2d65` | first-party clean-room rebuild | 345/389 (88.69%) |
 | [action-wire Signature MessagePack Serialize::serialize CGU-2 (0x46e1500)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x46e1500..0x46e1685` | first-party clean-room rebuild | 345/389 (88.69%) |
 | [action-wire Signature MessagePack Serialize::serialize CGU-3 (0x53d7120)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x53d7120..0x53d72a5` | first-party clean-room rebuild | 353/389 (90.75%) |
+| [qtys::apply_relative_diff_checked (SpotMeta CGU; RE-004 i3908-b1 reconstruction)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x2891cb0..0x2891df6` | first-party clean-room rebuild | 288/326 (88.34%) |
+| [qtys::apply_relative_diff_checked (PerpMeta CGU; RE-004 i3908-b1 reconstruction)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x2891e00..0x2891f46` | first-party clean-room rebuild | 289/326 (88.65%) |
+| [spot_meta::SpotMeta::token_scale_clamped (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x3c49220..0x3c49351` | first-party clean-room rebuild | 295/305 (96.72%) |
+| [spot_meta::SpotMeta::token_id_to_token (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x3c49540..0x3c496fe` | first-party clean-room rebuild | 440/446 (98.65%) |
+| [spot_meta::SpotMeta::quote_token_scale (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x3c4a040..0x3c4a18b` | first-party clean-room rebuild | 312/331 (94.26%) |
+| [spot_meta::SpotMeta::base_token_class (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x3d4e450..0x3d4e558` | first-party clean-room rebuild | 249/264 (94.32%) |
+| [qtys::apply_relative_diff_saturating (PerpMeta CGU; RE-004 i3908-b1 reconstruction)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x5a00e70..0x5a00fb1` | first-party clean-room rebuild | 284/321 (88.47%) |
+| [qtys::apply_relative_diff_saturating (SpotMeta CGU; RE-004 i3908-b1 reconstruction)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x5a00fc0..0x5a01101` | first-party clean-room rebuild | 284/321 (88.47%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
