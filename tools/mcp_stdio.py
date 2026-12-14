@@ -5,6 +5,18 @@ import threading
 import time
 
 
+def _unique_object(pairs):
+    # json.loads keeps only the last duplicate key, so a frame carrying
+    # two "id" (or "result"/"error") members would be silently read as
+    # whichever came last instead of being refused as ambiguous.
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError(f'duplicate key in REA stdio frame: {key}')
+        value[key] = item
+    return value
+
+
 class JsonLineReader:
     """Use a blocking pipe reader, since Windows select only accepts sockets.
 
@@ -42,7 +54,16 @@ class JsonLineReader:
                 raise RuntimeError('REA stdio server closed; inspect work/rea-smoke/mcp-stderr.log')
             if isinstance(line, OSError):
                 raise RuntimeError('REA stdio pipe read failed') from line
-            value = json.loads(line)
+            try:
+                value = json.loads(line, object_pairs_hook=_unique_object)
+            except ValueError as error:
+                # Malformed JSON, invalid UTF-8 and duplicate keys are
+                # transport failures like a closed pipe, not caller bugs:
+                # report them as RuntimeError instead of leaking the raw
+                # JSONDecodeError/UnicodeDecodeError.
+                raise RuntimeError(
+                    f'REA stdio server sent a malformed JSON frame: {error}'
+                ) from error
             if not isinstance(value, dict):
                 raise RuntimeError('REA stdio server sent a non-object JSON frame')
             # JSON true and 1.0 both compare equal to request id 1 in
