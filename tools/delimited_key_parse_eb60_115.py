@@ -43,7 +43,7 @@ def _parse_prefix_number(prefix):
     (out_of_range). The input is treated as a C string for the
     strtoull step: parsing stops at the first NUL byte.
     """
-    if not isinstance(prefix, str):
+    if type(prefix) is not str:
         raise TypeError("prefix must be a string")
     # strtoull reads a NUL-terminated copy; bytes after a NUL do not
     # affect the digit scan, but the suffix check below reads the
@@ -103,11 +103,9 @@ def parse_delimited_key(input_string, bound):
     sequence is a u64; 0xffffffffffffffff is the reject sentinel used
     for both the no-separator path and the below-bound path.
     """
-    if input_string is None:
-        raise TypeError("input_string must be a string, got None")
-    if not isinstance(input_string, str):
+    if type(input_string) is not str:
         raise TypeError("input_string must be a string")
-    if not isinstance(bound, int) or isinstance(bound, bool):
+    if type(bound) is not int:
         raise TypeError("bound must be an integer")
     # Bound is compared unsigned against the parsed u64, so it is
     # read at qword width: bits above bit 63 never participate.
