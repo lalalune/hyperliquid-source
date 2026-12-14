@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 34,113 | 136 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 223,559 | 663 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 153,747 | 159 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 156,505 | 162 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 110,015 | 416 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 111,343 | 508 |
@@ -70,7 +70,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Traffic insertion sort (0x4768f00) | rust-core | 265 | 200 | Unmatched; no aligned-byte comparison |
 | node115: action-dispatch two-hop override resolver | action-dispatch | 741 | 728 | Unmatched; no aligned-byte comparison |
 | node115: action-dispatch token and pair freeze check | action-dispatch | 1,019 | 953 | Unmatched; no aligned-byte comparison |
-| node115: action-dispatch typed reduction flag | action-dispatch | 133 | 138 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing tree_size (0x5200190) | consensus | 761 | 743 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing set_size (0x542d860) | consensus | 676 | 658 | Unmatched; no aligned-byte comparison |
 | node115: IpSemaphore constructor (0x47710e0) | transport | 1,402 | 902 | Unmatched; no aligned-byte comparison |
@@ -107,9 +106,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 26,850,208/83,719,936 bytes (32.07146%). Raw-equal positions: 26,190,263/83,719,936 (31.28319%). Whole ELF reproduced: no.
+Compared .text: 26,852,966/83,719,936 bytes (32.07476%). Raw-equal positions: 26,192,908/83,719,936 (31.28634%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 73,091 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 73,094 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -63073,6 +63072,7 @@ Of 135,313 node #115 unwind-index entries, 73,091 start at the address of a comp
 | [ABCI hash writer bridge (0x548d8c0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548d8c0..0x548dac3` | first-party clean-room rebuild | 438/515 (85.05%) |
 | [ABCI hash writer bridge (0x548dad0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548dad0..0x548dcd3` | first-party clean-room rebuild | 439/515 (85.24%) |
 | [action-dispatch VecDeque keyed binary search](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x24cd450..0x24cd62d` | published-crate rebuild | 457/477 (95.81%) |
+| [action-dispatch typed reduction flag](../research/work-items/RE-010-node115-classifier-body/records.json) | `0x36c30f0..0x36c3175` | first-party clean-room rebuild | 125/133 (93.98%) |
 | [action-dispatch indexmap 2.5.0 IndexMapCore::get_index_of](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x3ed25b0..0x3ed26d2` | published-crate rebuild | 258/290 (88.97%) |
 | [action-dispatch RandomState / DefaultHasher address hash](../research/work-items/RE-010-node115-dispatch-admission/records.json) | `0x4717440..0x47175ab` | published-crate rebuild | 359/363 (98.90%) |
 | [Non-validator gossip configuration failure (0x2af6530)](../research/work-items/RE-012-node115-gossip-startup-roots/records.json) | `0x2af6530..0x2af6579` | first-party clean-room rebuild | 49/73 (67.12%) |
@@ -64710,6 +64710,8 @@ Of 135,313 node #115 unwind-index entries, 73,091 start at the address of a comp
 | [Consensus JSON votes (0x2ec7bd0)](../research/work-items/RE-008-node115-consensus-bundle-fields/records.json) | `0x2ec7bd0..0x2ec823a` | serde 1.0.229, serde_json 1.0.154, impl-serde 0.4.0 and itoa 1.0.11 with independent Rust bundle, vote and adu callers | 1,571/1,642 (95.68%) |
 | [Consensus JSON vote address hex (0x2ede1b0)](../research/work-items/RE-008-node115-consensus-bundle-fields/records.json) | `0x2ede1b0..0x2ede2b4` | serde 1.0.229, serde_json 1.0.154, impl-serde 0.4.0 and itoa 1.0.11 with independent Rust bundle, vote and adu callers | 235/260 (90.38%) |
 | [Consensus JSON adu (0x282d550)](../research/work-items/RE-008-node115-consensus-bundle-fields/records.json) | `0x282d550..0x282d611` | serde 1.0.229, serde_json 1.0.154, impl-serde 0.4.0 and itoa 1.0.11 with independent Rust bundle, vote and adu callers | 161/193 (83.42%) |
+| [GovVote admission, mode guard and staking vote result](../research/work-items/RE-010-node115-governance-vote-wrapper/records.json) | `0x2c19100..0x2c1960a` | first-party clean-room rebuild | 1,238/1,290 (95.97%) |
+| [TwapCancel admission, ID bound and nested cancellation result](../research/work-items/RE-010-node115-twap-cancel-wrapper/records.json) | `0x2c0a610..0x2c0ab47` | first-party clean-room rebuild | 1,282/1,335 (96.03%) |
 | [serde_json 1.0.152 _ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h0c73b13adcc97328E](../research/work-items/RE-002-node115-json-map-reader-link/linked-comparison.json) | `0x5c55d90..0x5c55da9` | Rust JSON map reader | 25/25 (100.00%) |
 | [rmp-serde 1.3.0 _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17h32387b4118e731a8E](../research/work-items/RE-002-node115-rmp-cleanup-link/linked-comparison.json) | `0x150c670..0x150c6a8` | Rust MessagePack cleanup | 56/56 (100.00%) |
 | [rmp-serde 1.3.0 _ZN4core3ptr45drop_in_place$LT$rmp_serde..decode..Error$GT$17h32387b4118e731a8E](../research/work-items/RE-002-node115-rmp-cleanup-link/linked-comparison.json) | `0x17410c0..0x17410f8` | Rust MessagePack cleanup | 56/56 (100.00%) |

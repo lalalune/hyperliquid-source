@@ -219,6 +219,15 @@ def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    # The publication probe independently rebuilt one serializer in this
+    # census. Require the pinned report and both complete body hashes.
+    publication = 'research/work-items/RE-012-node115-visor-state-publication/records.json'
+    shared = set()
+    if publication in bw['evidence_sha256']:
+        raw = (ROOT / publication).read_bytes()
+        if hashlib.sha256(raw).hexdigest() == bw['evidence_sha256'][publication]:
+            shared = {(w['start'], w['end'], w['source']['body_sha256'], w['target_body_sha256'])
+                      for w in bw['windows'] if w['id'].startswith(WINDOW_PREFIX)}
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -259,6 +268,9 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
                 if (p, w.get('id'), s, e, digest) in placements:
+                    continue
+                if (p == ROOT / publication and 'id' not in w
+                        and (s, e, w.get('source_body_sha256'), w.get('target_body_sha256')) in shared):
                     continue
                 intervals.append((s, e))
     intervals.sort()

@@ -20,6 +20,7 @@ struct Snapshot {
     tokens: BTreeMap<usize, u64>,
     halves: Option<[u64; 2]>,
     fail: bool,
+    reject_leg: Option<(usize, Direction)>,
     fund_spot: bool,
     trace: RefCell<Vec<String>>,
 }
@@ -86,7 +87,7 @@ impl Book for Snapshot {
                 );
             self.risks[dex].value -= amount as i64;
         }
-        if self.fail {
+        if self.fail || self.reject_leg == Some((dex, direction)) {
             Err(Rejected(0x34))
         } else {
             Ok(())
@@ -337,5 +338,60 @@ fn restore_after_all_five_arms_without_reentering_admission() {
             _ => "b0.2,b0.1,b0.3,b0.2,b0.1",
         };
         assert_eq!(trace, expected, "arm {arm}");
+    }
+}
+
+#[test]
+fn class_two_order_compensates_only_a_failed_second_leg() {
+    for (reject_leg, expected) in [
+        (Some((0, Direction::ToSpot)), vec!["r0", "t0.1.11"]),
+        (
+            Some((1, Direction::FromSpot)),
+            vec!["r0", "t0.1.11", "t1.0.11", "t0.0.11"],
+        ),
+        (None, vec!["r0", "t0.1.11", "t1.0.11"]),
+    ] {
+        let mut gate = Admission {
+            overrides: Overrides::Tree(&BTreeMap::new()),
+            aliases: AliasTable {
+                rows: &[],
+                buckets: &[],
+                controls: &[],
+                seeds: [0; 2],
+            },
+            restricted: &BTreeSet::new(),
+            selector: &SelectorState::default(),
+            state: &mut TradingState::default(),
+            accounts: &mut AccountState::default(),
+        };
+        let ctx = HandlerContext {
+            transfer_classes: [(USER, 2)].into(),
+            ..Default::default()
+        };
+        let mut book = Snapshot {
+            dexes: vec![Dex { index: 0, token: 0 }, Dex { index: 1, token: 0 }],
+            reject_leg,
+            ..Default::default()
+        };
+        book.risks[0].value = 11;
+        let status = gate
+            .with_order_account(
+                USER,
+                &ctx,
+                &mut book,
+                OrderLocation::Perpetual(1),
+                true,
+                |gate, book| {
+                    assert_eq!(gate.accounts.outcomes.split_count, 1);
+                    assert_eq!(*book.trace.borrow(), expected);
+                    (0xc8, false)
+                },
+            )
+            .unwrap();
+        assert_eq!(status, 0xc8);
+        assert_eq!(gate.accounts.outcomes.split_count, 0);
+        assert_eq!(gate.accounts.windows.moves, 1);
+        assert_eq!(gate.accounts.windows.users[&USER].moves, 1);
+        assert_eq!(*book.trace.borrow(), expected);
     }
 }

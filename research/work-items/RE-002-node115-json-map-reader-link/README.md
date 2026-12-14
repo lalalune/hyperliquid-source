@@ -89,3 +89,17 @@ python3 -B "$p/rebuild.py" --objects "$out/target/x86_64-unknown-linux-gnu/relea
 The [offline log](offline.log) records comparison hashes. Agreement of
 these bodies does not establish original package identity or a complete
 serde_json build.
+
+## Shared serializer check
+
+The MessagePack and JSON census verification and disjointness checks
+stopped at 0x520a2f0 after integration of the publication probe. The
+probe records an independent rebuild without a registry ID. Its final
+330-byte record ends at 0x520a43a. Both builds have compiler SHA-256
+`201831e32a1ed85eb183b0351dbdb38f3c2935569a5863d688cd1336882d1981`
+and #115 SHA-256
+`af307d0d03ba0191392b992008963d98f0648d11c3aa15ddae7ad30d9d4b1047`.
+The earlier check required a placement ID. The probe has none, so it
+appeared to claim a second range. The census now checks the publication
+report pin, both hashes, both endpoints and absence of another ID.
+This leaves one incomplete registration with 309 equal bytes.

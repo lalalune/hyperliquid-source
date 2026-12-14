@@ -43,7 +43,8 @@ pub struct Vault {
     pub closed: bool,
     pub allow_deposits: bool,
     pub always_close_on_withdraw: bool,
-    /// Byte +0xb7, tested for token-zero supply and withdrawal at 0x2c75154.
+    /// Byte +0xb7, tested for token-zero supply and withdrawal at 0x2c75154
+    /// and for direct class transfers at 0x2a830b5.
     pub borrow_lend_enabled: bool,
 }
 
