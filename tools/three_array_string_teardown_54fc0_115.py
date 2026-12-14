@@ -40,8 +40,9 @@ def _qword(name, value):
 
 def teardown(holder):
     """Simulate the routine and return the ordered list of frees."""
-    if type(holder) is not dict:
-        raise ValueError("holder is not a map: %r" % (holder,))
+    if type(holder) is not dict or set(holder) != set(VECTORS) or any(
+            type(key) is not str for key in holder):
+        raise ValueError("holder is not an exact map: %r" % (holder,))
     frees = []
     for name in VECTORS:
         vector = holder[name]
