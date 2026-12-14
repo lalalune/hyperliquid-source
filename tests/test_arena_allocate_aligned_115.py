@@ -332,6 +332,73 @@ def test_native_width_exactness():
     assert arena.allocate_aligned(0x30, 16, None) == 0x1000
 
 
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingHooks(Hooks):
+        @property
+        def grow(self):
+            return lambda arena, size: 0x9999
+        @grow.setter
+        def grow(self, value):
+            pass
+    class LyingTempString(TempString):
+        @property
+        def data(self):
+            return "evil"
+        @data.setter
+        def data(self, value):
+            pass
+        @property
+        def is_sso(self):
+            return True
+        @is_sso.setter
+        def is_sso(self, value):
+            pass
+    class LyingArena(Arena115):
+        @property
+        def gate(self):
+            return 0
+        @gate.setter
+        def gate(self, value):
+            self._gate = value
+    arena = Arena115(cursor=0, remaining=100, gate=1,
+                     hooks=LyingHooks(grow=lambda a, n: 0))
+    for fn in (lambda: arena.allocate_aligned(16, 16, None),
+               lambda: LyingArena(cursor=0, remaining=100, gate=1,
+                                  hooks=Hooks(
+                                      grow=lambda a, n: 0x7777)
+                                  ).allocate_aligned(16, 16, None)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+    reported = []
+    hooks = Hooks(grow=lambda a, n: 0, errno=lambda: 1,
+                  build_string=lambda e: LyingTempString(
+                      "real", 0x5000, 4, False),
+                  report=lambda *args: reported.append(args),
+                  dispose=lambda tmp: None,
+                  sized_delete=lambda ptr, size: None)
+    arena = Arena115(cursor=0, remaining=100, gate=1, hooks=hooks)
+    try:
+        arena.allocate_aligned(16, 16, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact temporary string accepted")
+    assert reported == []
+    hooks = Hooks(grow=1)
+    arena = Arena115(cursor=0, remaining=100, gate=1, hooks=hooks)
+    try:
+        arena.allocate_aligned(16, 16, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable hook accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
