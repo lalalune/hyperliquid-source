@@ -207,6 +207,50 @@ def test_packet_records_match_model_windows():
         "0x5df1739", "0x5df186a", "0x5ebd196", "0x5f6d67e"]
 
 
+def test_entries_entry_and_selector_exact_shapes():
+    entries = [(0, 0), (0, 0), (0x2000, 0x2010)]
+    for bad_entries in ({0: (0, 0)}, "entries", b"entries",
+                        iter(entries), None):
+        try:
+            pred(3, bad_entries, 1, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("entries shape accepted: %r"
+                                 % (bad_entries,))
+    # A reached entry must be an exact (begin, end) tuple: a list,
+    # bytes or dict spelling unpacks silently otherwise. An
+    # unreached malformed entry stays unread (group-0 non-last).
+    for bad_entry in ([0x2000, 0x2010], b"ab", {0x2000: 0x2010},
+                      (0x2000,), (0x2000, 0x2010, 0)):
+        try:
+            pred(3, [(0, 0), (0, 0), bad_entry], 1, 0).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("entry shape accepted: %r"
+                                 % (bad_entry,))
+    assert pred(3, [(0x1000, 0x1018), [1, 2], "junk"], 0, 0).run() == 1
+    # Selector: callable, returning exactly 0/1, consulted only
+    # for a nonempty later group.
+    for bad_sel in (1, "sel", []):
+        try:
+            pred(3, entries, 1, 0, bad_sel).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("selector accepted: %r" % (bad_sel,))
+    for bad_verdict in (True, 2, "yes", None, 1.0):
+        try:
+            pred(3, entries, 1, 0, lambda g: bad_verdict).run()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("verdict accepted: %r"
+                                 % (bad_verdict,))
+    assert pred(3, [(0, 0)] * 3, 1, 0, 1).run() == 0
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
