@@ -52,8 +52,8 @@ def _exact(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError("%s must be a bytes-like buffer" % name)
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError("%s must be an exact bytes-like buffer" % name)
     return bytes(value)
 
 
@@ -131,13 +131,21 @@ class Tree:
         self.nodes = {}
 
     def add(self, node_id, node):
+        if type(self) is not Tree or type(self.nodes) is not dict:
+            raise ValueError("tree and nodes must be exact")
+        if type(node) is not Node:
+            raise ValueError("node must be an exact Node")
         self.nodes[_exact(node_id, "node id") & ((1 << 64) - 1)] = node
 
 
 def tree_find(tree, key):
     """Return the node id whose key equals key, else the sentinel."""
     key = _bytes_like(key, "search key")
-    sentinel = tree.sentinel
+    if type(tree) is not Tree or type(tree.nodes) is not dict:
+        raise ValueError("tree and nodes must be exact")
+    sentinel = _exact(tree.sentinel, "sentinel") & ((1 << 64) - 1)
+    if tree.root is not None:
+        _exact(tree.root, "root")
     candidate = sentinel
     node_id = tree.root
     if node_id is None:
@@ -151,6 +159,8 @@ def tree_find(tree, key):
         node = tree.nodes.get(node_id)
         if node is None:
             raise ValueError("dangling node %#x" % node_id)
+        if type(node) is not Node:
+            raise ValueError("tree nodes must be exact Nodes")
         cmp = string_compare(node.key, len(node.key), key, len(key))
         if cmp < 0:
             node_id = node.right
@@ -164,6 +174,8 @@ def tree_find(tree, key):
     if candidate == sentinel:
         return sentinel
     cand = tree.nodes[candidate]
+    if type(cand) is not Node:
+        raise ValueError("tree nodes must be exact Nodes")
     check = string_compare(key, len(key), cand.key, len(cand.key))
     if check < 0:
         return sentinel
