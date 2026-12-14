@@ -210,5 +210,32 @@ class InsertReturnPacketTests(unittest.TestCase):
             TOOL_MOD.analyze(bytes(bad_pin))
 
 
+
+class InsertReturnExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        tool = TOOL_MOD
+        with self.assertRaises(ValueError):
+            tool.check("false", "boom")
+        with self.assertRaises(ValueError):
+            tool.sha(bytearray(b"x"))
+        with self.assertRaises(ValueError):
+            tool.read(True, b"", 1)
+        with self.assertRaises(ValueError):
+            tool.expect(LyingList([{"site": "0x1", "base": "r", "disp": 0}]), [], "x")
+        with self.assertRaises(ValueError):
+            tool.analyze(bytearray(b""))
+        with self.assertRaises(ValueError):
+            tool.store_census(b"", 0, 1, bases=["r14"])
+        self.assertIsNone(tool.check(True, "ok"))
+        self.assertEqual(tool.expect([], [], "x"), [])
+
+
 if __name__ == '__main__':
     unittest.main()
