@@ -132,8 +132,8 @@ def _addr(mem, addr, width, label="address"):
     # spellings never alias, negative spellings never wrap from
     # the end, and a truncated field at the end refuses instead
     # of zero-padding.
-    if not isinstance(mem, (bytearray, memoryview)) or \
-            (isinstance(mem, memoryview) and mem.readonly):
+    if type(mem) not in (bytearray, memoryview) or \
+            (type(mem) is memoryview and (mem.readonly or mem.itemsize != 1)):
         raise ValueError("memory must be a writable bytes-like buffer")
     if type(addr) is not int or addr < 0 or addr + width > len(mem):
         raise ValueError("%s out of range: %r" % (label, addr))
@@ -219,10 +219,15 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
         node = _rd64(mem, node)
     tail = _rd64(mem, dest_header + 8)
     _addr(mem, tail, 8, "dest tail next")
+    if not callable(getattr(alloc, "alloc", None)):
+        raise ValueError("alloc.alloc must be callable")
     fresh_nodes = []
     for node in src_nodes:
         fresh = _addr(mem, alloc.alloc(NODE_SIZE), NODE_SIZE,
                       "allocated node")
+        if fresh in fresh_nodes or fresh in src_nodes or \
+                fresh in (dest_base, dest_header, src_header, tail):
+            raise ValueError("allocated node aliases a live node")
         _wr64(mem, fresh + 0x10, _rd64(mem, node + 0x10))
         fresh_nodes.append(fresh)
     for i in range(len(fresh_nodes) - 1):
@@ -238,7 +243,11 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
 
 def _bump_list(mem, header):
     node = _rd64(mem, header)
+    seen = set()
     while node != header:
+        if node in seen:
+            raise ValueError("list cycle")
+        seen.add(node)
         payload = _rd64(mem, node + 0x10)
         node = _rd64(mem, node)
         _bump_payload(mem, payload)
@@ -291,7 +300,13 @@ def cow_move_helper(mem, this, refs, old, alloc):
     dst_node = cursor_this
     if src_node != src_header and cursor_this != header2:
         # Lockstep payload overwrite (step 4a).
+        seen_src = set()
+        seen_dst = set()
         while True:
+            if src_node in seen_src or dst_node in seen_dst:
+                raise ValueError("list cycle")
+            seen_src.add(src_node)
+            seen_dst.add(dst_node)
             payload = _rd64(mem, src_node + 0x10)
             src_node = _rd64(mem, src_node)
             _wr64(mem, dst_node + 0x10, payload)
@@ -302,8 +317,15 @@ def cow_move_helper(mem, this, refs, old, alloc):
                 break
     if src_node == src_header:
         # Step 4b: destroy the destination's surplus tail.
+        if dst_node != header2 and \
+                not callable(getattr(alloc, "free", None)):
+            raise ValueError("alloc.free must be callable")
         node = dst_node
+        seen = set()
         while node != header2:
+            if node in seen:
+                raise ValueError("list cycle")
+            seen.add(node)
             nxt = _rd64(mem, node)
             _wr64(mem, this + LIST2_COUNT,
                   (_rd64(mem, this + LIST2_COUNT) - 1)
