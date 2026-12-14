@@ -173,6 +173,7 @@ def apply_placements(merged, evidence):
                               ('indexmap-unique', 4, 4248), ('indexmap-insert', 6, 6178),
                               ('serde-json-callers', 36, 16327), ('serde-json-zmij', 8, 3602),
                               ('sysinfo-threadpool', 1, 27481), ('tokio-harness', 1, 5289),
+                              ('tokio-abort', 51, 2958),
                               ('indexmap-insert-cleanup', 6, 7362), ('indexmap-insert-twins', 5, 5348),
                               ('indexmap-unique-payload', 4, 4432),
                               ('indexmap-unique-return', 3, 2865),
@@ -427,6 +428,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-indexmap-hash-calls-link/'
         kind = 'Rust IndexMap hash calls'
         basis = 'Independent SipHash uses identify the hash calls.'
+    if name == 'tokio-abort':
+        packet = 'research/work-items/RE-002-node115-tokio-abort-link/'
+        kind = 'Rust Tokio abort callback'
+        basis = 'Other task vtable entries and their common callee constrain each abort path.'
     if name == 'tokio-harness':
         packet = 'research/work-items/RE-002-node115-tokio-harness-link/'
         kind = 'Rust Tokio task harness'
@@ -480,6 +485,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'indexmap-hash-calls':
         assert sha(raw) == '3dfbb7f69c1bb23ee3d1e68a77e4ff5a3ea2d5ba9ab67211a2ca5a8a1c632cc3'
         assert sha(code) == 'a385e719cd70467a4d34b58681405eea6ca45adfd13899642281f7a5bfe73a9d'
+    elif name == 'tokio-abort':
+        assert sha(raw) == 'cbb6f2ec632095273201ce2875f24d192a1cdbe25c04425db63802c8625c284d'
+        assert sha(code) == 'e3639993a7172563ac3f5616dc01978625b7d783c884d101ea0557a7df218cf0'
     elif name == 'tokio-harness':
         assert sha(raw) == '018811cc87f6ac7f4e1084a13b22f858e734e26096b601756af60fc46f0d3857'
         assert sha(code) == '087cfaf25bcd8f938dd4fc12dfca753d020db1d107a2c7df7456304fb2eeee30'
@@ -608,6 +616,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         elif name == 'tokio-scheduler':
             assert uid in {'node115-w20-vendored-deps-5ce2260', 'node115-w20-unattributed-b-5cf3350',
                            'node115-w20-unattributed-b-5cf79d0', 'node115-w20-unattributed-b-5cf88d0'}
+        elif name == 'tokio-abort':
+            assert uid.startswith('node115-w20-vendored-deps-') and rec['length'] == 58
         elif name == 'tokio-harness':
             assert uid == 'node115-w20-vendored-deps-5ce13c0' and rec['length'] == 58
         elif not (indexmap or hashbrown):
@@ -640,7 +650,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
             original = rec['prior_sha256']
-        elif name == 'tokio-harness':
+        elif name in ('tokio-harness', 'tokio-abort'):
             assert w['dependency'] == rec['dependency'] == 'vendored-crates'
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all('drop_abort_handle' in b['symbol'] and b['controls'] for b in rec['builds'])
