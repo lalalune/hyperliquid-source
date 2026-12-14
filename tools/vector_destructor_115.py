@@ -111,7 +111,8 @@ def _check_list(head, seen):
 
 
 def _check_element(element, seen):
-    if type(element) is not dict or set(element) != {"trees", "strings"}:
+    if (type(element) is not dict or any(type(k) is not str for k in element)
+            or set(element) != {"trees", "strings"}):
         raise ValueError("element must carry 'trees' and 'strings'")
     if type(element["trees"]) is not dict or \
             set(element["trees"]) != set(TREE_OFFSETS) or \
@@ -168,8 +169,8 @@ def destroy_vector(vector):
     capacity_end - begin byte count; required when begin is
     present, ignored when it is not). The input is not mutated.
     """
-    if type(vector) is not dict or set(vector) != {
-            "begin_present", "elements", "capacity_bytes"}:
+    if (type(vector) is not dict or any(type(k) is not str for k in vector)
+            or set(vector) != {"begin_present", "elements", "capacity_bytes"}):
         raise ValueError("vector must carry 'begin_present', "
                          "'elements' and 'capacity_bytes'")
     elements = vector["elements"]
