@@ -109,3 +109,27 @@ def test_none_outer_skips_record_walk_and_bool_outer_refused_first():
         pass
     else:
         raise AssertionError("bool outer_buffer_size not refused")
+
+
+def test_exact_shapes_refused():
+    class I(int):
+        pass
+
+    def refused(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("malformed shape accepted")
+
+    refused(lambda: release(I(1)))
+    refused(lambda: string_vector(
+        [{"inline": "false", "capacity": 7}], None))
+    refused(lambda: string_vector([{"inline": False}], None))
+    rec = empty_record()
+    rec["inlined"] = {"0x2f9": 1}
+    refused(lambda: destroy_record(rec))
+    refused(lambda: destroy_record({**empty_record(), "bogus": 1}))
+    refused(lambda: destroy_vector((empty_record(),), 0x300))
+    assert destroy_vector([{"malformed": True}], None) == []
+    assert string_vector([{"inline": True, "capacity": True}], None) == []
