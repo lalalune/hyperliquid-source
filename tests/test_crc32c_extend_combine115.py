@@ -169,3 +169,25 @@ def test_bodies_match_census():
     for start, path in packet_hexes.items():
         assert hashlib.sha256(path.read_bytes()).hexdigest() == \
             records[start]["target_body_sha256"]
+
+
+
+def test_exact_buffer_shapes_refused():
+    class LyingBytearray(bytearray):
+        def __buffer__(self, flags):
+            return memoryview(b"zzz")
+
+    class LyingBytes(bytes):
+        pass
+
+    for make in (lambda: m.extend(0, LyingBytearray(b"a")),
+                 lambda: m.extend_bitref(0, LyingBytes(b"a"))):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact buffer accepted")
+    assert m.extend(0, bytearray(b"abc")) == m.extend(0, b"abc")
+    assert m.extend(0, memoryview(b"abc")) == m.extend(0, b"abc")
+
