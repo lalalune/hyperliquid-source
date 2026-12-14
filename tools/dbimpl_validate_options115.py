@@ -244,6 +244,10 @@ class Status:
 
     @classmethod
     def error(cls, code_name, message, subcode=0):
+        _exact_str(code_name, "code_name")
+        _exact_int(subcode, "subcode", 0, 0xFFFF)
+        if message is not None:
+            _exact_str(message, "message")
         return cls(CODE[code_name], subcode, message)
 
     def is_ok(self):
@@ -275,11 +279,112 @@ class Status:
             CODE_NAME.get(self.code, self.code), self.subcode, self.state)
 
 
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(name + " must be an exact bool")
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError(name + " must be an exact int in range")
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError(name + " must be an exact str")
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict or \
+            any(type(key) is not str for key in value):
+        raise ValueError(name + " must be an exact dict of exact str keys")
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError(name + " must be an exact list")
+    return value
+
+
+def _field(opts, name, kind):
+    _exact_dict(opts, "options")
+    value = opts[name]
+    if kind == "bool":
+        return _exact_bool(value, name)
+    if kind == "str":
+        return _exact_str(value, name)
+    if kind == "u8":
+        return _exact_int(value, name, 0, 0xFF)
+    if kind == "u32":
+        return _exact_int(value, name, 0, 0xFFFFFFFF)
+    if kind == "u64":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "i32":
+        return _exact_int(value, name, -0x80000000, 0x7FFFFFFF)
+    if kind == "count":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "float":
+        if type(value) is float or (type(value) is str and value == "nan"):
+            return value
+        raise ValueError(name + " must be an exact float")
+    if kind == "state":
+        if value is None or type(value) is str:
+            return value
+        raise ValueError(name + " must be None or an exact str")
+    if kind == "list_u8":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFF)
+        return value
+    if kind == "list_int":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "list_str":
+        _exact_list(value, name)
+        for item in value:
+            _exact_str(item, name)
+        return value
+    if kind == "list_path":
+        _exact_list(value, name)
+        for item in value:
+            _exact_dict(item, name)
+            _exact_str(item["path"], name + ".path")
+            _exact_int(item["target_size"], name + ".target_size",
+                       0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "opts":
+        _exact_dict(value, name)
+        _exact_int(_field(value, "zstd_max_train_bytes", "u32"),
+                   name + ".zstd_max_train_bytes", 0, 0xFFFFFFFF)
+        _exact_bool(_field(value, "use_zstd_dict_trainer", "bool"),
+                    name + ".use_zstd_dict_trainer")
+        _exact_int(_field(value, "max_dict_bytes", "u32"), name + ".max_dict_bytes",
+                   0, 0xFFFFFFFF)
+        return value
+    raise ValueError("unknown field kind " + kind)
+
+
+def _exact_fail_at(value):
+    if value is not None and type(value) is not str:
+        raise ValueError("fail_at must be None or an exact str")
+    return value
+
+
 def move_status(dst, src, freed):
     """The binary Status move (0x5e5a06f..0x5e5a0b9 and
     0x5e5a0f3..0x5e5a139): copy code u32 + subcode u16 + state_ ptr
     from src into dst, zero src, then delete[] dst's OLD state_ if
     it was non-null (recorded in `freed`)."""
+    if type(dst) is not Status or type(src) is not Status:
+        raise ValueError("dst and src must be exact Status")
+    _exact_list(freed, "freed")
     old_state = dst.state
     dst.code, dst.subcode, dst.state = src.code, src.subcode, src.state
     src.code, src.subcode, src.state = 0, 0, None
@@ -340,47 +445,47 @@ def validate_db_options_reference(db_options):
     db/db_impl/db_impl_open.cc:392-484 (meta/rocksdb v8.1.1, read
     live this cycle), in order, with the upstream messages quoted
     verbatim. Returns a Status; never raises."""
-    if len(db_options["db_paths"]) > 4:
+    if len(_field(db_options, "db_paths", "list_path")) > 4:
         return Status.error(
             "kNotSupported",
             "More than four DB paths are not supported yet. ")
-    if db_options["allow_mmap_reads"] and db_options["use_direct_reads"]:
+    if _field(db_options, "allow_mmap_reads", "bool") and _field(db_options, "use_direct_reads", "bool"):
         return Status.error(
             "kNotSupported",
             "If memory mapped reads (allow_mmap_reads) are enabled "
             "then direct I/O reads (use_direct_reads) must be disabled. ")
-    if db_options["allow_mmap_writes"] and \
-            db_options["use_direct_io_for_flush_and_compaction"]:
+    if _field(db_options, "allow_mmap_writes", "bool") and \
+            _field(db_options, "use_direct_io_for_flush_and_compaction", "bool"):
         return Status.error(
             "kNotSupported",
             "If memory mapped writes (allow_mmap_writes) are enabled "
             "then direct I/O writes "
             "(use_direct_io_for_flush_and_compaction) must be disabled. ")
-    if db_options["keep_log_file_num"] == 0:
+    if _field(db_options, "keep_log_file_num", "u64") == 0:
         return Status.error(
             "kInvalidArgument", "keep_log_file_num must be greater than 0")
-    if db_options["unordered_write"] and \
-            not db_options["allow_concurrent_memtable_write"]:
+    if _field(db_options, "unordered_write", "bool") and \
+            not _field(db_options, "allow_concurrent_memtable_write", "bool"):
         return Status.error(
             "kInvalidArgument",
             "unordered_write is incompatible with "
             "!allow_concurrent_memtable_write")
-    if db_options["unordered_write"] and \
-            db_options["enable_pipelined_write"]:
+    if _field(db_options, "unordered_write", "bool") and \
+            _field(db_options, "enable_pipelined_write", "bool"):
         return Status.error(
             "kInvalidArgument",
             "unordered_write is incompatible with enable_pipelined_write")
-    if db_options["atomic_flush"] and db_options["enable_pipelined_write"]:
+    if _field(db_options, "atomic_flush", "bool") and _field(db_options, "enable_pipelined_write", "bool"):
         return Status.error(
             "kInvalidArgument",
             "atomic_flush is incompatible with enable_pipelined_write")
-    if db_options["atomic_flush"] and db_options["best_efforts_recovery"]:
+    if _field(db_options, "atomic_flush", "bool") and _field(db_options, "best_efforts_recovery", "bool"):
         return Status.error(
             "kInvalidArgument",
             "atomic_flush is currently incompatible with "
             "best-efforts recovery")
-    if db_options["use_direct_io_for_flush_and_compaction"] and \
-            db_options["writable_file_max_buffer_size"] == 0:
+    if _field(db_options, "use_direct_io_for_flush_and_compaction", "bool") and \
+            _field(db_options, "writable_file_max_buffer_size", "u64") == 0:
         return Status.error(
             "kInvalidArgument",
             "writes in direct IO require writable_file_max_buffer_size > 0")
@@ -394,42 +499,44 @@ def _check_compression_supported(cf_options, supported,
     `supported` is the set of linked compression types -- an
     explicit model input, not a binary claim. Messages quoted
     verbatim from the upstream read."""
-    if cf_options["compression_per_level"]:
-        for level in cf_options["compression_per_level"]:
+    if type(supported) is not set or any(type(x) is not str for x in supported):
+        raise ValueError("supported must be an exact set of exact str")
+    if _field(cf_options, "compression_per_level", "list_str"):
+        for level in _field(cf_options, "compression_per_level", "list_str"):
             if level not in supported:
                 return Status.error(
                     "kInvalidArgument",
                     "Compression type %s is not linked with the binary."
                     % level)
-    elif cf_options["compression"] not in supported:
+    elif _field(cf_options, "compression", "str") not in supported:
         return Status.error(
             "kInvalidArgument",
             "Compression type %s is not linked with the binary."
-            % cf_options["compression"])
-    opts = cf_options["compression_opts"]
-    if opts["zstd_max_train_bytes"] > 0:
-        if opts["use_zstd_dict_trainer"]:
-            if not zstd_train_supported:
+            % _field(cf_options, "compression", "str"))
+    opts = _field(cf_options, "compression_opts", "opts")
+    if _field(opts, "zstd_max_train_bytes", "u32") > 0:
+        if _field(opts, "use_zstd_dict_trainer", "bool"):
+            if not _exact_bool(zstd_train_supported, "zstd_train_supported"):
                 return Status.error(
                     "kInvalidArgument",
                     "zstd dictionary trainer cannot be used because "
                     "ZSTD 1.1.3+ is not linked with the binary.")
-        elif not zstd_finalize_supported:
+        elif not _exact_bool(zstd_finalize_supported, "zstd_finalize_supported"):
             return Status.error(
                 "kInvalidArgument",
                 "zstd finalizeDictionary cannot be used because "
                 "ZSTD 1.4.5+ is not linked with the binary.")
-        if opts["max_dict_bytes"] == 0:
+        if _field(opts, "max_dict_bytes", "u32") == 0:
             return Status.error(
                 "kInvalidArgument",
                 "The dictionary size limit "
                 "(`CompressionOptions::max_dict_bytes`) should be "
                 "nonzero if we're using zstd's dictionary generator.")
-    if cf_options["blob_compression_type"] not in supported:
+    if _field(cf_options, "blob_compression_type", "str") not in supported:
         return Status.error(
             "kInvalidArgument",
             "The specified blob compression type %s is not available."
-            % cf_options["blob_compression_type"])
+            % _field(cf_options, "blob_compression_type", "str"))
     return Status.ok()
 
 
@@ -438,13 +545,13 @@ def _check_concurrent_writes_supported(cf_options):
     The inplace-update message is quoted verbatim; the memtable
     message is model wording (the upstream read's rendering drops
     a word there)."""
-    if cf_options["inplace_update_support"]:
+    if _field(cf_options, "inplace_update_support", "bool"):
         return Status.error(
             "kInvalidArgument",
             "In-place memtable updates (inplace_update_support) is "
             "not compatible with concurrent writes "
             "(allow_concurrent_memtable_write)")
-    if not cf_options["memtable_concurrent"]:
+    if not _field(cf_options, "memtable_concurrent", "bool"):
         return Status.error(
             "kInvalidArgument",
             "Memtable does not support concurrent writes "
@@ -455,14 +562,14 @@ def _check_concurrent_writes_supported(cf_options):
 def _check_cf_paths_supported(db_options, cf_options):
     """Upstream CheckCFPathsSupported (db/column_family.cc); messages
     quoted verbatim."""
-    style = cf_options["compaction_style"]
+    style = _field(cf_options, "compaction_style", "str")
     if style not in ("kCompactionStyleUniversal", "kCompactionStyleLevel"):
-        if len(cf_options["cf_paths"]) > 1:
+        if len(_field(cf_options, "cf_paths", "list_path")) > 1:
             return Status.error(
                 "kNotSupported",
                 "More than one CF paths are only supported in "
                 "universal and level compaction styles. ")
-        if not cf_options["cf_paths"] and len(db_options["db_paths"]) > 1:
+        if not _field(cf_options, "cf_paths", "list_path") and len(_field(db_options, "db_paths", "list_path")) > 1:
             return Status.error(
                 "kNotSupported",
                 "More than one DB paths are only supported in "
@@ -487,24 +594,24 @@ def validate_cf_options_reference(db_options, cf_options, supported=None,
         supported = set(COMPRESSION_TYPES)
     s = _check_compression_supported(
         cf_options, supported, zstd_train_supported, zstd_finalize_supported)
-    if s.is_ok() and db_options["allow_concurrent_memtable_write"]:
+    if s.is_ok() and _field(db_options, "allow_concurrent_memtable_write", "bool"):
         s = _check_concurrent_writes_supported(cf_options)
-    if s.is_ok() and db_options["unordered_write"] and \
-            cf_options["max_successive_merges"] != 0:
+    if s.is_ok() and _field(db_options, "unordered_write", "bool") and \
+            _field(cf_options, "max_successive_merges", "u64") != 0:
         s = Status.error(
             "kInvalidArgument",
             "unordered_write is incompatible with max_successive_merges")
     if s.is_ok():
         s = _check_cf_paths_supported(db_options, cf_options)
-    if s.is_ok() and cf_options["ttl"] > 0 and \
-            cf_options["ttl"] != K_DEFAULT_TTL:
-        if cf_options["table_factory"] != "BlockBasedTableFactory":
+    if s.is_ok() and _field(cf_options, "ttl", "u64") > 0 and \
+            _field(cf_options, "ttl", "u64") != K_DEFAULT_TTL:
+        if _field(cf_options, "table_factory", "str") != "BlockBasedTableFactory":
             s = Status.error(
                 "kNotSupported",
                 "TTL is only supported in Block-Based Table format. ")
-    if s.is_ok() and cf_options["periodic_compaction_seconds"] > 0 and \
-            cf_options["periodic_compaction_seconds"] < K_MAX_UINT64:
-        if cf_options["table_factory"] != "BlockBasedTableFactory":
+    if s.is_ok() and _field(cf_options, "periodic_compaction_seconds", "u64") > 0 and \
+            _field(cf_options, "periodic_compaction_seconds", "u64") < K_MAX_UINT64:
+        if _field(cf_options, "table_factory", "str") != "BlockBasedTableFactory":
             s = Status.error(
                 "kNotSupported",
                 "Periodic compaction is only supported in "
@@ -533,6 +640,7 @@ class ColumnFamilyDescriptor:
     __slots__ = ("name", "options")
 
     def __init__(self, name, options):
+        _exact_dict(options, "options")
         self.name = name
         self.options = options
 
@@ -558,7 +666,11 @@ def validate_options(db_options, descriptors,
         cf_validate = validate_cf_options_reference
     if db_validate is None:
         db_validate = validate_db_options_reference
-    freed = [] if trace is None else trace
+    _exact_list(descriptors, "descriptors")
+    for _desc in descriptors:
+        if type(_desc) is not ColumnFamilyDescriptor:
+            raise ValueError("descriptors must hold exact ColumnFamilyDescriptor")
+    freed = [] if trace is None else _exact_list(trace, "trace")
     out = Status.ok()
     temp = Status()
     try:
@@ -569,7 +681,7 @@ def validate_options(db_options, descriptors,
                 result.code, result.subcode, result.state
             move_status(out, temp, freed)
             if out.code != 0:
-                if not canary_ok:
+                if not _exact_bool(canary_ok, "canary_ok"):
                     raise StackCheckFailed("stack canary mismatch")
                 return out
         # call 0x5e59cd0: sret temp, db_options
@@ -586,10 +698,10 @@ def validate_options(db_options, descriptors,
         if out.state is not None:
             cleanup.append(_state_id(out.state))
             out.state = None
-        if not canary_ok:
+        if not _exact_bool(canary_ok, "canary_ok"):
             raise StackCheckFailed("stack canary mismatch in .cold")
         raise ValidateOptionsThrow(err, cleanup)
-    if not canary_ok:
+    if not _exact_bool(canary_ok, "canary_ok"):
         raise StackCheckFailed("stack canary mismatch")
     return out
 
@@ -669,13 +781,13 @@ _DB_FAIL_VARIANTS = [
 
 def _db_options_with(overrides):
     opts = default_db_options()
-    opts.update(overrides)
+    opts.update(_exact_dict(overrides, "overrides"))
     return opts
 
 
 def _cf_options_with(overrides):
     opts = default_cf_options()
-    opts.update(overrides)
+    opts.update(_exact_dict(overrides, "overrides"))
     return opts
 
 
