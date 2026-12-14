@@ -112,5 +112,33 @@ class InputWritersPacketTests(unittest.TestCase):
                     packet.analyze(bytes(raw))
 
 
+
+class InputWritersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.check("false", "boom")
+        with self.assertRaises(ValueError):
+            packet.sha(bytearray(b"x"))
+        with self.assertRaises(ValueError):
+            packet.read(True, b"", 1)
+        with self.assertRaises(ValueError):
+            packet.read(0, bytearray(b""), 1)
+        with self.assertRaises(ValueError):
+            packet.analyze(bytearray(b""))
+        with self.assertRaises(ValueError):
+            packet.objdump_text(b"", True)
+        with self.assertRaises(ValueError):
+            packet.check_call(b"", True, 1)
+        self.assertIsNone(packet.check(True, "ok"))
+        self.assertEqual(len(packet.sha(b"x")), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
