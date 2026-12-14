@@ -152,3 +152,39 @@ def test_exact_shapes_refused():
     else:
         raise AssertionError("non-callable dispatch accepted")
     assert lazy.dispatched_with is None and lazy.sub.vptr is None
+
+
+def test_records_read_exactly():
+    class S(str):
+        pass
+    class L(list):
+        pass
+    class SubW(Wrapper):
+        pass
+    class SubS(Subobject):
+        pass
+    class Duck:
+        pass
+    def mk():
+        return Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR, field_48="a"))
+    extra = mk(); extra.bogus = 1
+    missing = mk(); del missing.released
+    bad_rel = mk(); bad_rel.released = L()
+    bad_key = mk(); bad_key.__dict__[S("sub")] = bad_key.__dict__.pop("sub")
+    sub_extra = mk(); sub_extra.sub.bogus = 1
+    sub_missing = mk(); del sub_missing.sub.field_38
+    bad_vptr = mk(); bad_vptr.sub.vptr = "derived"
+    duck = Duck(); duck.sub = Subobject(slot0=DERIVED_DESTRUCTOR)
+    for bad in (extra, missing, bad_rel, bad_key, sub_extra,
+                sub_missing, bad_vptr, duck, None, {},
+                SubW(Subobject(slot0=DERIVED_DESTRUCTOR)),
+                Wrapper(SubS(slot0=DERIVED_DESTRUCTOR))):
+        fn = _dispatched()
+        try:
+            destroy(bad, fn)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact record accepted")
+        assert fn.calls == []
+    assert extra.released == [] and extra.sub.vptr is None
