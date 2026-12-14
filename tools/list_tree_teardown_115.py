@@ -52,6 +52,16 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         _active = set()
         _deleted = set()
         _deletes = []
+        if type(nodes) is not dict:
+            raise ValueError("nodes is not a map: %r" % (nodes,))
+        normalized = {}
+        for addr, node in nodes.items():
+            masked = _qword("node address", addr)
+            if masked in normalized:
+                raise ValueError(
+                    "node addresses collide at qword %#x" % masked)
+            normalized[masked] = node
+        nodes = normalized
     head = _qword("head", head)
     node_addr = head
     while node_addr != 0:
@@ -60,6 +70,9 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         if node_addr in _deleted:
             raise ValueError("list-tree revisits deleted %#x" % node_addr)
         node = _require(nodes, node_addr)
+        if set(node) != {"next", "child"} or any(
+                type(key) is not str for key in node):
+            raise ValueError("node is not an exact map: %r" % (node,))
         nxt = _qword("next", _require(node, "next"))
         child = _qword("child", _require(node, "child"))
         _active.add(node_addr)
