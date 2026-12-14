@@ -89,8 +89,10 @@ def mem_mapping_release(mem, pair, env):
     """
     if type(pair) is not int:
         raise ValueError("pair address must be an exact integer")
-    if not isinstance(mem, (bytes, bytearray, memoryview)):
-        raise ValueError("mem must be a bytes-like buffer")
+    if type(mem) not in (bytes, bytearray, memoryview) or (
+            type(mem) is memoryview
+            and (mem.ndim != 1 or not mem.c_contiguous)):
+        raise ValueError("mem must be a contiguous bytes-like buffer")
     # Normalize so a multi-byte-format memoryview reads as its
     # underlying bytes; the length word stays unread when the
     # pointer word is null.
