@@ -125,5 +125,23 @@ class DelimitedKeyParseTests(unittest.TestCase):
             _parse_prefix_number(b"12")
 
 
+class DelimitedKeyParseExactSpellingTests(unittest.TestCase):
+    def test_bound_and_input_read_exactly(self):
+        class LyingBound(int):
+            def __and__(self, other):
+                return 0
+
+        class LyingInput(str):
+            def find(self, needle):
+                return 1
+
+        with self.assertRaises(TypeError):
+            parse_delimited_key("5#k", LyingBound(10))
+        with self.assertRaises(TypeError):
+            parse_delimited_key(LyingInput("99#k"), 0)
+        self.assertEqual(parse_delimited_key("5#k", 10),
+                         (SENTINEL, ""))
+
+
 if __name__ == "__main__":
     unittest.main()
