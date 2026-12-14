@@ -152,3 +152,77 @@ def test_null_qword_skips_capacity_end_at_all_four_tests():
         rec = _rec(empty, empty, empty)
         assert destroy({"records": [rec], "begin": 1, "cap": 0}) == [
             ("free_span", (1 << 64) - 1)]
+
+
+def test_exact_shapes_and_validate_before_events():
+    class DictSub(dict):
+        pass
+
+    class ListSub(list):
+        pass
+
+    good_rec = _rec(_vec([(False, 1)], 1000, 1100),
+                    _empty_vec(), _empty_vec())
+    bad_holders = [
+        DictSub(records=[], begin=None, cap=None),
+        {"records": (good_rec,), "begin": 100, "cap": 300},
+        {"records": {id(good_rec): good_rec}, "begin": 100, "cap": 300},
+        {"records": {}, "begin": None},
+        {"records": ListSub(), "begin": None},
+        {"begin": None},
+        {"records": [_rec(_vec({(False, 1): 1}, 1000, 1100),
+                           _empty_vec(), _empty_vec())],
+         "begin": 100, "cap": 300},
+        {"records": [_rec(_vec(iter([(False, 1)]), 1000, 1100),
+                           _empty_vec(), _empty_vec())],
+         "begin": 100, "cap": 300},
+        {"records": [_rec(_vec([[False, 1]], 1000, 1100),
+                           _empty_vec(), _empty_vec())],
+         "begin": 100, "cap": 300},
+        {"records": [_rec(_vec([(1, 1)], 1000, 1100),
+                           _empty_vec(), _empty_vec())],
+         "begin": 100, "cap": 300},
+        {"records": [_rec(_vec([(0, 1)], 1000, 1100),
+                           _empty_vec(), _empty_vec())],
+         "begin": 100, "cap": 300},
+        {"records": [_rec({"elems": {}, "begin": None},
+                           _empty_vec(), _empty_vec())],
+         "begin": 100, "cap": 300},
+    ]
+    for bad in bad_holders:
+        events = [("sentinel",)]
+        try:
+            destroy(bad, events)
+        except ValueError:
+            assert events == [("sentinel",)]
+            continue
+        raise AssertionError("accepted %r" % (bad,))
+    # A malformed later record (or a missing holder cap) leaves a
+    # caller-supplied event list untouched.
+    late_bad = _rec(_vec([(False, True)], 1000, 1100),
+                    _empty_vec(), _empty_vec())
+    for bad in ({"records": [good_rec, late_bad], "begin": 100, "cap": 300},
+                {"records": [good_rec], "begin": 100}):
+        events = [("sentinel",)]
+        try:
+            destroy(bad, events)
+        except ValueError:
+            assert events == [("sentinel",)]
+        else:
+            raise AssertionError("accepted %r" % (bad,))
+    try:
+        destroy({"records": [], "begin": None}, events=())
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple events accepted")
+    # Valid walk still extends the caller's list in place, and the
+    # pinned unread arms stay unread.
+    events = [("sentinel",)]
+    holder = {"records": [_rec(_vec([(True, "bogus")], 1000, 1100),
+                                {"elems": [], "begin": 1 << 64},
+                                _empty_vec())],
+              "begin": 100, "cap": 300, "unmodelled": object()}
+    assert destroy(holder, events) is events
+    assert events == [("sentinel",), ("free_span", 100),
+                      ("free_span", 200)]
