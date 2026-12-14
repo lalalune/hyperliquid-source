@@ -389,3 +389,27 @@ def test_cases_tsv_matches():
                 assert row["out1_hex"] == "%016x" % want["out1"]
             if want["out2"] is not None:
                 assert row["out2_hex"] == "%016x" % want["out2"]
+
+
+def test_exact_shape_inputs_refused():
+    class LyingBytes(bytes):
+        def __len__(self):
+            return 0
+    for call in (
+            lambda: m.get_sst_internal_unique_id(b"", b"bad", 0, lenient="false"),
+            lambda: m.get_sst_internal_unique_id(b"db", b"A" * 13, True),
+            lambda: m.get_sst_internal_unique_id(
+                b"db", b"A" * 13, 1, write_third_word="false"),
+            lambda: m.get_sst_internal_unique_id(bytearray(b"db"), b"A" * 13, 1),
+            lambda: m.xxh3_128bits(LyingBytes(b"hello")),
+            lambda: m.hash2x64(b"db", seed=True),
+            lambda: m.decode_session_id("A" * 13),
+            lambda: m._digit_value(48.0),
+    ):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact input accepted")
+    assert m.get_sst_internal_unique_id(b"db", b"A" * 13, 1)["status_code"] == 0
