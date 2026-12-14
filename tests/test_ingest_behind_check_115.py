@@ -258,5 +258,47 @@ class PacketTests(unittest.TestCase):
         self.assertEqual(len(subject.UPPER_MSG), 0x76)
 
 
+
+class IngestBehindExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        class SubInt(int):
+            pass
+
+        class SubStr(str):
+            pass
+
+        def source(records):
+            return {"struct40": {"count": 3, "link": {"selector": "s", "array": records}}}
+
+        def third():
+            return {"f20": 0, "f28": 8, "f40": 0, "f48": 8, "f390": None}
+
+        with self.assertRaises(ValueError):
+            subject.check_ingest_behind(source([LyingList([0]), [1]]), third(), lambda *a: 0, {})
+        with self.assertRaises(ValueError):
+            subject.check_ingest_behind(source(LyingList([[0], [1]])), third(), lambda *a: 0, {})
+        with self.assertRaises(ValueError):
+            subject.check_ingest_behind(source([[SubInt(5)], [7]]), third(), lambda *a: 0, {})
+        with self.assertRaises(ValueError):
+            subject.build_status({}, 4, 0, 0, SubStr("x"), "")
+        with self.assertRaises(ValueError):
+            subject.build_status(type("D", (dict,), {})(), 4, 0, 0, "x", "")
+        with self.assertRaises(ValueError):
+            subject.clean_status(type("D", (dict,), {})())
+        with self.assertRaises(ValueError):
+            subject.wrapper_value(1, "s", (), (), lambda *a: SubInt(0))
+        with self.assertRaises(ValueError):
+            subject.wrapper_value(SubInt(1), "s", (), (), lambda *a: 0)
+        out = subject.check_ingest_behind(source([[5], [7]]), third(), lambda *a: 0, {})
+        self.assertEqual(out["code"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()
