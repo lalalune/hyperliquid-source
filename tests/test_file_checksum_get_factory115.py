@@ -118,5 +118,20 @@ class GetFactoryTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        state = m.fresh_state()
+        state["guard"] = False
+        with self.assertRaises(ValueError):
+            m.call_getter_model(state)
+        with self.assertRaises(ValueError):
+            m.run_sequence_model(m.initialised_state(1), "X")
+        with self.assertRaises(ValueError):
+            m.fresh_state(threaded="false")
+        self.assertEqual(m.call_getter_model(m.fresh_state()),
+                         ("A", "B", 2, True, "lock"))
+
+
 if __name__ == '__main__':
     unittest.main()
