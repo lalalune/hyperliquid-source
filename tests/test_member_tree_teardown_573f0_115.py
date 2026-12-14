@@ -126,3 +126,35 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_node_shapes_and_revisits_refused():
+    class S(str):
+        pass
+
+    for fn, label in [
+        (lambda: teardown("a", {"a": dict(_node(), extra=1)}),
+         "extra node field did not raise"),
+        (lambda: teardown("a", {"a": {"next": None, "child": None}}),
+         "missing string field did not raise"),
+        (lambda: teardown("a", {"a": {S("next"): None, "child": None,
+                                      "string": ("s", None)}}),
+         "str-subclass node key did not raise"),
+        (lambda: teardown("zzz", {"a": _node()}),
+         "missing root node did not raise"),
+        (lambda: teardown("a", {"a": _node(next_id=[])}),
+         "unhashable next id did not raise"),
+        (lambda: teardown(None, "junk"),
+         "non-map nodes with null root did not raise"),
+        (lambda: teardown("a", {
+            "a": _node(next_id="d", child_id="b"),
+            "b": _node(),
+            "d": _node(child_id="b")}),
+         "shared node freed twice did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
