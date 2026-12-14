@@ -32,9 +32,11 @@ a6e2897c...5301):
     mutable object.
 
 Assumptions recorded explicitly:
-  * The object is a dict carrying "count" (the signed 32-bit field
-    at +0x54); a missing field raises ValueError instead of
-    faulting, which is model-only.
+  * The object is an exact dict carrying "count" (the signed 32-bit
+    field at +0x54); a missing field raises ValueError instead of
+    faulting, which is model-only. The count is re-read after every
+    call, so a callee that deletes it refuses the same way on the
+    re-read instead of raising a bare KeyError.
   * The callee callable stands in for 0x5f6b000; its own
     semantics are not claimed here, and neither are the meanings
     of a, b, c, the flag byte, or the count field beyond the loop
@@ -60,8 +62,9 @@ def _signed32(value):
 
 def indexed_call_loop(obj, a, b, c, flag, callee):
     """Run the driver. Returns None; the callee records the calls."""
-    if "count" not in obj:
-        raise ValueError("obj must carry 'count' (field at +0x54)")
+    if type(obj) is not dict or "count" not in obj:
+        raise ValueError("obj must be an exact dict carrying 'count' "
+                         "(field at +0x54)")
     # movzbl %r8b at entry: the flag byte is read before the count
     # check, so a malformed flag refuses even on the no-call arm.
     flag = _exact_int(flag, "flag") & 0xFF
@@ -71,5 +74,7 @@ def indexed_call_loop(obj, a, b, c, flag, callee):
     while True:
         callee(obj, a, b, c, flag, index)
         index += 1
+        if "count" not in obj:
+            raise ValueError("obj must carry 'count' (field at +0x54)")
         if not (_signed32(obj["count"]) > index):
             return None
