@@ -62,6 +62,61 @@ class TokioRayonVtableCensus115Tests(unittest.TestCase):
             self.assertNotIn("drop_in_place", r["source_symbol"])
             self.assertNotIn("hl_i3929_tr_", r["source_symbol"])
 
+    def test_tokio_placements_cover_the_census(self):
+        original = {r["id"]: r for r in self.doc["records"] if r["crate"] == "tokio"}
+        registered = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
+                      if w["id"] in original}
+        covered = set()
+        counts = {"deallocation": 36, "harness": 56, "polls": 21, "raw-shutdown": 5, "cell": 3}
+        fields = total = unlinked = 0
+        for tag, expected in counts.items():
+            packet = PACKET.parent / f"RE-002-node115-tokio-task-{tag}-link"
+            doc = json.loads((packet / "linked-comparison.json").read_bytes())
+            code = (packet / "linked-code.bin").read_bytes()
+            self.assertEqual(doc["target_sha256"], TARGET_SHA256)
+            self.assertEqual(hashlib.sha256(code).hexdigest(), doc["code_sha256"])
+            self.assertEqual(len(doc["records"]), expected)
+            for result in doc["records"]:
+                uid = result["id"]
+                self.assertNotIn(uid, covered)
+                covered.add(uid)
+                orig, window = original[uid], registered[uid]
+                self.assertEqual(window["dependency"], "vendored-crates")
+                self.assertEqual(window["prior_candidate"]["source"]["body_sha256"], orig["source_body_sha256"])
+                self.assertEqual(window["source"]["path"], str((packet / "linked-code.bin").relative_to(ROOT)))
+                self.assertEqual(window["source"]["offset"], result["offset"])
+                self.assertIsNone(window["relocations"])
+                start, n = orig["start"], orig["source_body_len"]
+                offset = self.text["offset"] + start - self.text["address"]
+                actual = self.target[offset:offset+n]
+                src = orig["source_offset"]
+                body = bytearray(self.bodies[src:src+n])
+                self.assertEqual(hashlib.sha256(body).hexdigest(), orig["source_body_sha256"])
+                unlinked += sum(a == b for a, b in zip(body, actual, strict=True))
+                build, = result["builds"]
+                for field, rel in zip(build["fields"], orig["relocations"], strict=True):
+                    p, kind, _, dest, add = field
+                    self.assertEqual((p, kind, add), (rel["offset"], rel["kind"], rel["addend"]))
+                    self.assertEqual(body[p:p+4], bytes(4))
+                    if kind == 22:  # GOTTPOFF relaxed to an immediate in r12
+                        self.assertEqual((body[p-3:p].hex(), dest, add), ("4c8b25", -4400, -4))
+                        body[p-3:p] = bytes.fromhex("49c7c4")
+                        value = dest
+                    elif kind == 23:  # TPOFF32
+                        self.assertEqual(dest, -1120)
+                        value = dest + add
+                    else:
+                        self.assertIn(kind, (2, 4, 9))
+                        value = dest + add - start - p
+                    struct.pack_into("<i", body, p, value)
+                    fields += 1
+                self.assertEqual(body, code[result["offset"]:result["offset"]+n])
+                self.assertEqual(body, actual)
+                self.assertEqual(hashlib.sha256(body).hexdigest(), window["target_body_sha256"])
+                total += n
+        self.assertEqual(covered, set(original))
+        self.assertEqual((len(covered), fields, unlinked, total), (121, 2264, 43906, 52666))
+
     def test_negative_controls_rejected(self):
         self.assertIsNone(self.mod.classify_symbol("_ZN4core3ptr13drop_in_place17h0000000000000000E"))
         self.assertIsNone(self.mod.classify_symbol("_ZN15hl_i3929_tr_lib12exercise_all17h0000000000000000E"))
