@@ -205,6 +205,37 @@ def test_perf_events():
     check("perf timer destroyed", "timer-destroy" in res.calls)
 
 
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingBytes(bytes):
+        def __getitem__(self, index):
+            return b"\x05evil123"[index]
+        def __len__(self):
+            return 9
+    class LyingWords(list):
+        def __getitem__(self, index):
+            return (1 << 64) - 1
+    class LyingEntries(list):
+        def __len__(self):
+            return 0
+    entries = [entry(b"aaa", 1)]
+    loop = MemtableIteratorSeekLoop(entries, target(b"aaa", 1))
+    loop.entries = LyingEntries(entries)
+    for fn in (lambda: parse_length_prefix(LyingBytes(b"\x01")),
+               lambda: probe_passes(LyingWords([0]), 1, 1, 12345),
+               lambda: MemtableIteratorSeekLoop(
+                   entries, LyingBytes(target(b"aaa", 1))),
+               lambda: loop.run(),
+               lambda: ror12(True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+    check("exact shapes refused", True)
+
+
 def test_packet_checks():
     here = os.path.join(os.path.dirname(__file__), "..", "research",
                         "work-items", "RE-014-memtable-iterator-seek-loop-115")
@@ -237,6 +268,7 @@ def main():
     test_reader_report_and_initial_quirk()
     test_unknown_predicate_polarity()
     test_perf_events()
+    test_exact_shapes_refuse_subclass_substitution()
     test_packet_checks()
     print("ALL MODEL TESTS PASSED")
     return 0
