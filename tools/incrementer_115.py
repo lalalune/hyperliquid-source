@@ -65,6 +65,13 @@ def _field70(obj):
     # under a key that is not the offset.
     if type(obj) is not dict:
         raise ValueError("obj must be an exact dict: %r" % (obj,))
+    if type(MASK32) is not int or MASK32 != (1 << 32) - 1:
+        raise ValueError("MASK32 must be the exact 32-bit mask")
+    if type(MASK64) is not int or MASK64 != (1 << 64) - 1:
+        raise ValueError("MASK64 must be the exact 64-bit mask")
+    for key, value in obj.items():
+        if type(key) is not int or type(value) is not int:
+            raise ValueError("obj fields must be exact integer offsets and values")
     if not any(type(key) is int and key == 0x70 for key in obj):
         raise ValueError("missing +0x70 field")
     return _native(obj[0x70], MASK32, "field +0x70")
