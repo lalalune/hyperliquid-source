@@ -118,6 +118,22 @@ def main():
     check(backslash_root_prefix(memoryview(array("H", [0x5C5C])))
           is True, "memoryview leading backslash")
 
+    class BytesSub(bytes):
+        pass
+
+    class BytearraySub(bytearray):
+        pass
+
+    expect_raises(lambda: backslash_root_prefix(BytesSub(b"C:\\")),
+                  "bytes-subclass buf raises")
+    expect_raises(lambda: backslash_root_prefix(BytearraySub(b"C:\\")),
+                  "bytearray-subclass buf raises")
+    expect_raises(
+        lambda: backslash_root_prefix(memoryview(b"Cx:\\x")[::2]),
+        "strided memoryview raises")
+    check(backslash_root_prefix(bytearray(b"C:\\")) is True,
+          "plain bytearray still reads")
+
     print("%d checks pass" % CHECKS[0])
 
 
