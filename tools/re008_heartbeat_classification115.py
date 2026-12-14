@@ -55,11 +55,33 @@ def _sha256(data: bytes) -> str:
 
 
 def value(raw: int) -> float:
+    # A raw slot is an exact qword: bool must not alias 1, and a
+    # negative or past-qword spelling is refused here instead of
+    # surfacing as a bare struct.error from the pack.
+    if type(raw) is not int or not 0 <= raw <= (1 << 64) - 1:
+        raise ValueError("raw value must be an exact qword")
     return struct.unpack("<d", struct.pack("<Q", raw))[0]
 
 
 def bits(number: float) -> int:
+    if type(number) is not float:
+        raise ValueError("number must be an exact float")
     return struct.unpack("<Q", struct.pack("<d", number))[0]
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
+def _exact_float(value, name):
+    # The classified fields are f64 slots: an int/bool spelling
+    # must not alias the float, and a str must not crash in the
+    # comparisons below.
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % name)
+    return value
 
 
 def classify(
@@ -70,21 +92,29 @@ def classify(
     flag: bool,
     age: float,
 ) -> tuple[str, str]:
-    if not found:
+    # Each field is read exactly at the point the relation reads
+    # it: a missing heartbeat never reads the numeric fields, the
+    # numerator is unread when the denominator already decides,
+    # and the flag is unread when the ratio does not clear the
+    # threshold.  Truthiness is not the pinned shape: found="false"
+    # or flag="false" would otherwise alias True.
+    if not _exact_bool(found, "found"):
         return "missing", "0"
+    denominator = _exact_float(denominator, "denominator")
     if denominator == 0.0:
         ratio = 0.0
     elif denominator <= 0.0 or math.isnan(denominator):
         return "error", "-"
     else:
-        ratio = numerator / denominator
+        ratio = _exact_float(numerator, "numerator") / denominator
     if ratio == 0.0 or (ratio > 0.0 and math.isfinite(ratio)):
         cleaned = ratio
     else:
         cleaned = 0.0
-    if cleaned > threshold and not flag:
+    if cleaned > _exact_float(threshold, "threshold") \
+            and not _exact_bool(flag, "flag"):
         return "ratio", str(bits(cleaned))
-    if age > 180.0:
+    if _exact_float(age, "age") > 180.0:
         return "age", str(bits(age))
     return "skip", "3"
 
