@@ -90,15 +90,39 @@ BOUNDARY_LENGTHS = (0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33,
                     63, 64, 65, 127, 128, 256, 1024, 4096)
 
 
+def _exact_u32(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value & 0xFFFFFFFF
+
+
+def _data(value, name="data"):
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError(f"{name} must be exact bytes")
+    return bytes(value)
+
+
+def _tables(tables):
+    if type(tables) is not dict:
+        raise ValueError("tables must be an exact dict")
+    out = []
+    for name in ("T0", "T1", "T2", "T3"):
+        table = tables[name]
+        if type(table) is not list or len(table) != 256:
+            raise ValueError("crc table must be an exact 256-entry list")
+        out.append([_exact_u32(v, "table entry") for v in table])
+    return out
+
+
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
-    if hashlib.sha256(data).hexdigest() != DIGEST:
+    if hashlib.sha256(_data(data)).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
 
 
 def unique_sections(data):
-    secs = sections(data)
+    secs = sections(_data(data))
     seen = {}
     for sec in secs:
         if sec['name'] in seen:
@@ -108,7 +132,16 @@ def unique_sections(data):
 
 
 def file_offset(secs, va, size):
+    if type(secs) is not dict:
+        raise ValueError("sections must be an exact dict")
+    if type(va) is not int or type(size) is not int:
+        raise ValueError("va/size must be exact integers")
     for sec in secs.values():
+        if type(sec) is not dict:
+            raise ValueError("section must be an exact dict")
+        for field in ("address", "size", "type", "offset"):
+            if type(sec[field]) is not int:
+                raise ValueError("section fields must be exact integers")
         start, end = sec['address'], sec['address'] + sec['size']
         if start <= va and va + size <= end:
             if sec['type'] == 8:  # SHT_NOBITS has no bytes to read.
@@ -119,6 +152,7 @@ def file_offset(secs, va, size):
 
 def read_tables(data, secs):
     """Return the four slicing tables as read from the binary."""
+    data = _data(data)
     tables = {}
     for name, va in TABLES:
         off = file_offset(secs, va, 1024)
@@ -152,8 +186,9 @@ def crc32c_extend(crc, data, tables):
     the single-byte T0 step. The complement-in/out convention makes the
     empty input the identity.
     """
-    t0, t1, t2, t3 = tables['T0'], tables['T1'], tables['T2'], tables['T3']
-    crc ^= 0xFFFFFFFF
+    t0, t1, t2, t3 = _tables(tables)
+    data = _data(data)
+    crc = _exact_u32(crc, "crc") ^ 0xFFFFFFFF
     n = len(data)
     i = 0
     while n - i >= 4:
@@ -170,8 +205,8 @@ def crc32c_extend(crc, data, tables):
 
 def crc32c_bitwise(crc, data):
     """Independent bit-by-bit reference for the same update."""
-    crc ^= 0xFFFFFFFF
-    for byte in data:
+    crc = _exact_u32(crc, "crc") ^ 0xFFFFFFFF
+    for byte in _data(data):
         crc ^= byte
         for _ in range(8):
             crc = (crc >> 1) ^ POLY if crc & 1 else crc >> 1
@@ -179,12 +214,14 @@ def crc32c_bitwise(crc, data):
 
 
 def table_hashes(data, secs):
+    data = _data(data)
     return {name: hashlib.sha256(
         data[file_offset(secs, va, 1024):file_offset(secs, va, 1024) + 1024]
     ).hexdigest() for name, va in TABLES}
 
 
 def window_hashes(data, secs):
+    data = _data(data)
     out = {}
     for label, start, end in WINDOWS:
         off = file_offset(secs, start, end - start)
@@ -193,6 +230,7 @@ def window_hashes(data, secs):
 
 
 def body_hash(data, secs):
+    data = _data(data)
     off = file_offset(secs, FUNCTION_START, FUNCTION_END - FUNCTION_START)
     return hashlib.sha256(
         data[off:off + (FUNCTION_END - FUNCTION_START)]).hexdigest()
@@ -225,6 +263,8 @@ def verify(data):
 
 
 def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
+    if type(count) is not int or type(seed) is not int:
+        raise ValueError("count/seed must be exact integers")
     """Deterministic (crc_in, data) cases: boundary lengths, then random."""
     rng = random.Random(seed)
     cases = []
@@ -241,8 +281,13 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases, tables):
     """Run the model against the bitwise reference; return result rows."""
+    if type(cases) is not list:
+        raise ValueError("cases must be an exact list")
     rows = []
-    for crc_in, data in cases:
+    for case in cases:
+        if type(case) is not tuple or len(case) != 2:
+            raise ValueError("case must be an exact pair")
+        crc_in, data = case
         out = crc32c_extend(crc_in, data, tables)
         ref = crc32c_bitwise(crc_in, data)
         if out != ref:
@@ -252,11 +297,16 @@ def run_cases(cases, tables):
 
 
 def case_aggregate(rows):
+    if type(rows) is not list:
+        raise ValueError("rows must be an exact list")
     hasher = hashlib.sha256()
-    for crc_in, data, out in rows:
-        hasher.update(struct.pack('<I', crc_in))
-        hasher.update(hashlib.sha256(data).digest())
-        hasher.update(struct.pack('<I', out))
+    for row in rows:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("row must be an exact triple")
+        crc_in, data, out = row
+        hasher.update(struct.pack('<I', _exact_u32(crc_in, "crc")))
+        hasher.update(hashlib.sha256(_data(data)).digest())
+        hasher.update(struct.pack('<I', _exact_u32(out, "crc out")))
     return hasher.hexdigest()
 
 
