@@ -29,7 +29,7 @@ MASK32 = (1 << 32) - 1
 
 def _dword(name, value):
     """Read a field at native dword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & MASK32
 
@@ -66,6 +66,10 @@ def _clone_chain(first_src, first_link, ancestors):
     src = first_src
     seen = set()
     while src is not None:
+        if type(src) is not TreeNode:
+            raise ValueError("node must be an exact TreeNode: %r" % (src,))
+        if type(src.string_a) is not str or type(src.string_b) is not str:
+            raise ValueError("node strings must be exact strings")
         if id(src) in seen or id(src) in ancestors:
             raise ValueError("cyclic tree structure")
         seen.add(id(src))
@@ -99,6 +103,8 @@ def node_count(root):
     """Count nodes in a tree (child subtrees plus sibling chains)."""
     if root is None:
         return 0
+    if type(root) is not TreeNode:
+        raise ValueError("root must be an exact TreeNode: %r" % (root,))
     total = 1
     if root.child is not None:
         total += node_count(root.child)
@@ -111,7 +117,9 @@ def preorder_tags(root):
     """Tags in pre-order: node, child subtree, then next siblings."""
     if root is None:
         return []
-    tags = [root.tag]
+    if type(root) is not TreeNode:
+        raise ValueError("root must be an exact TreeNode: %r" % (root,))
+    tags = [_dword("tag", root.tag)]
     if root.child is not None:
         tags.extend(preorder_tags(root.child))
     if root.next is not None:
