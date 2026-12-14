@@ -1,0 +1,49 @@
+RE-002 node #115 Tokio task deallocation and abort-handle release
+First offline replay
+5244ea9070a1e83e0796710e860fb751273bfb0939a6ae02e2973e80c3fda66d linked-code.bin
+666f0e33513fc0873655fad308d7d778f973b47c5fbaff905422eb1be6363c1b linked-comparison.json
+Second offline replay
+5244ea9070a1e83e0796710e860fb751273bfb0939a6ae02e2973e80c3fda66d linked-code.bin
+666f0e33513fc0873655fad308d7d778f973b47c5fbaff905422eb1be6363c1b linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Dispatch tables 53 unique cleanup sites 18
+upgrade 0x2b170b0 0x2b17130 100 to 128 fields 7
+upgrade 0x2b17130 0x2b171b0 100 to 128 fields 7
+upgrade 0x2b17230 0x2b172b0 100 to 128 fields 7
+upgrade 0x2b17330 0x2b173b0 100 to 128 fields 7
+upgrade 0x2b173b0 0x2b17430 100 to 128 fields 7
+upgrade 0x2b175b0 0x2b17630 100 to 128 fields 7
+upgrade 0x2b177b0 0x2b17830 100 to 128 fields 7
+upgrade 0x2b178b0 0x2b17930 100 to 128 fields 7
+upgrade 0x2b17a30 0x2b17ab0 100 to 128 fields 7
+upgrade 0x2b17ab0 0x2b17b30 100 to 128 fields 7
+upgrade 0x2b17d30 0x2b17db0 100 to 128 fields 7
+upgrade 0x2b17f30 0x2b17fb0 100 to 128 fields 7
+upgrade 0x2b17fb0 0x2b18030 100 to 128 fields 7
+upgrade 0x2b18130 0x2b181b0 100 to 128 fields 7
+upgrade 0x2b18230 0x2b182b0 100 to 128 fields 7
+upgrade 0x2b2cb30 0x2b2cb74 52 to 68 fields 4
+upgrade 0x2b2cbd0 0x2b2cc14 52 to 68 fields 4
+upgrade 0x2b2cc70 0x2b2ccb4 52 to 68 fields 4
+upgrade 0x2b2ccc0 0x2b2cd04 52 to 68 fields 4
+upgrade 0x2b2cd60 0x2b2cda4 52 to 68 fields 4
+upgrade 0x2b2cea0 0x2b2cee4 52 to 68 fields 4
+upgrade 0x2b2cfe0 0x2b2d024 52 to 68 fields 4
+upgrade 0x2b2d120 0x2b2d164 52 to 68 fields 4
+upgrade 0x2b2d210 0x2b2d254 52 to 68 fields 4
+upgrade 0x2b2d260 0x2b2d2a4 52 to 68 fields 4
+upgrade 0x2b2d350 0x2b2d394 52 to 68 fields 4
+upgrade 0x2b2d3a0 0x2b2d3e4 52 to 68 fields 4
+upgrade 0x2b2d530 0x2b2d574 52 to 68 fields 4
+upgrade 0x2b2d580 0x2b2d5c4 52 to 68 fields 4
+upgrade 0x2b2d5d0 0x2b2d614 52 to 68 fields 4
+upgrade 0x3d16d60 0x3d16de0 100 to 128 fields 7
+upgrade 0x3d175d0 0x3d17614 52 to 68 fields 4
+upgrade 0x5a90a60 0x5a90ae0 105 to 128 fields 7
+upgrade 0x5a91060 0x5a910e0 105 to 128 fields 7
+upgrade 0x5a977e0 0x5a97824 55 to 68 fields 4
+upgrade 0x5a97bf0 0x5a97c34 55 to 68 fields 4
+upgrade 36 unlinked 2752 linked 3528 different 0
+Shifted fields 198 changed bytes 208 alternatives 612 changed bytes 1733
+Single-bit failures 3528
