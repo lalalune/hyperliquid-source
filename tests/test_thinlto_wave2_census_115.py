@@ -37,11 +37,11 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-w2-thinlto-')]
         self.assertEqual((len(rows), sum(r['bytes'] for r in rows)), (869, 583475))
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 436)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 437)
         bound = {}
         for stem, expected in (('hashbrown-thinlto-capacity', 7), ('hashbrown-thinlto-foldhash', 1),
                                ('hashbrown-thinlto-inserts', 6), ('hashbrown-rate-hashes', 1),
-                               ('json-slice-lookahead', 1)):
+                               ('hashbrown-siphash-callers', 1), ('json-slice-lookahead', 1)):
             link = PACKET.parent / f'RE-002-node115-{stem}-link/linked-comparison.json'
             matched = [r for r in json.loads(link.read_bytes())['records']
                        if r['id'].startswith('node115-w2-thinlto-')]
@@ -134,7 +134,7 @@ class ThinLtoWave2Census115Tests(unittest.TestCase):
                 self.assertEqual(match['source_body_sha256'], match['target_body_sha256'])
                 bound[match['id']] = match['source_body_sha256']
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 405)
+        self.assertEqual(len(placed), 406)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])
