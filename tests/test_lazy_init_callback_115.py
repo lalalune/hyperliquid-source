@@ -178,6 +178,28 @@ def test_packet_checks():
         assert (PACKET_DIR / name).exists(), name
 
 
+def test_exact_dict_shapes_refused_before_stores():
+    class Swallow(dict):
+        def __setitem__(self, key, value):
+            pass
+    inner = Swallow(first="obj", field20=0, field18=100)
+    holder = {"inner": inner, "cb_arg": 5, "flag10": 0}
+    try:
+        lazy_init(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass inner accepted")
+    assert dict(inner)["field18"] == 100
+    assert holder["flag10"] == 0
+    try:
+        callback(Swallow(first="obj", field20=0, field18=100), 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass callback inner accepted")
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
