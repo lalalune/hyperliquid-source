@@ -115,6 +115,12 @@ def reset_control_block(block):
     after the decrement."""
     if block is None or block.target is None:
         raise ValueError("null block or target")
+    if getattr(block, "freed", False):
+        # delete_control_block already ran reset and freed the
+        # 16-byte block: a second reset (directly, or through a
+        # second delete) must not decrement the use count again
+        # or rewrite the vptr of freed storage.
+        raise ValueError("control block already freed")
     target = block.target
     count = _count(target.use_count)
     block.vptr = VTABLE_ADDRESS
