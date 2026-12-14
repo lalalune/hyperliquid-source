@@ -159,6 +159,26 @@ def main():
         check(len(blob) <= 20, "encoded length cap")
         expect_decode(blob, True, off, size, len(blob))
 
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"\x05\x06"
+    class LyingBytearray(bytearray):
+        def __bytes__(self):
+            return b"\x05\x06"
+    for bad in (LyingBytes(b"\x00\x00"), LyingBytearray(b"\x00\x00")):
+        for fn in (lambda bad=bad: get_varint64(bad),
+                   lambda bad=bad: block_handle_decode(bad)):
+            try:
+                fn()
+            except TypeError:
+                check(True, "exact subclass substitution refused")
+            else:
+                check(False, "exact subclass substitution refused")
+    check(block_handle_decode(bytearray(b"\x05\x06"))["offset"] == 5,
+          "exact bytearray still decodes")
+    check(block_handle_decode(memoryview(b"\x05\x06"))["size"] == 6,
+          "exact memoryview still decodes")
+
     print("%d checks pass" % CHECKS)
 
 
