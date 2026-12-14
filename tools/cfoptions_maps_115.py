@@ -194,9 +194,16 @@ NAMED_ENUMS = {
 VERIFICATION_IGNORED = 4
 
 
+def _name(value, label="name"):
+    if type(value) is not str:
+        raise ValueError(f"{label} must be exact text")
+    return value
+
+
 def map_entries(map_name):
     """All entries of one map, in offset order (name order
     breaks ties at offset 0)."""
+    _name(map_name, "map name")
     return sorted(
         (dict(name=name, **entry)
          for (m, name), entry in ENTRIES.items() if m == map_name),
@@ -205,12 +212,13 @@ def map_entries(map_name):
 
 def lookup(map_name, key):
     """Map lookup by key (mirrors 0x60ba0b0); None on a miss."""
-    return ENTRIES.get((map_name, key))
+    return ENTRIES.get((_name(map_name, "map name"), _name(key, "key")))
 
 
 def ignored_entries(map_name):
     """The verification-4 entries of one map: accepted and
     ignored by the apply path, never dereferenced."""
+    _name(map_name, "map name")
     return [e for e in map_entries(map_name)
             if e["verification"] == VERIFICATION_IGNORED]
 
@@ -223,12 +231,16 @@ def aliases_for_offset(map_name, offset):
     are aliases of one field with different parse/verify
     behaviour (table_factory x3 at 0x78, memtable_factory /
     memtable at 0x68)."""
+    _name(map_name, "map name")
+    if type(offset) is not int:
+        raise ValueError("offset must be an exact integer")
     return [e["name"] for e in map_entries(map_name)
             if e["offset"] == offset]
 
 
 def _coerce(entry, raw):
     """Parse one raw value string into its stored form."""
+    _name(raw, "raw value")
     t = entry["type"]
     if t in option.INTEGER_PARSERS:
         return option.parse_integer(t, raw)
@@ -250,14 +262,27 @@ def _emit(entry, value):
     """Render one stored value back to its raw form."""
     t = entry["type"]
     if t in option.INTEGER_PARSERS:
+        if type(value) is not int and not (t == 0 and type(value) is bool):
+            raise ValueError("stored value must be an exact integer")
         return option.emit_integer(t, value)
     if t in NAMED_ENUMS:
+        if type(value) is not int:
+            raise ValueError("enum value must be an exact integer")
         for name, v in NAMED_ENUMS[t].items():
             if v == value:
                 return name
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
+        if type(value) not in (list, tuple) or \
+                any(type(v) is not str for v in value):
+            raise ValueError("vector value must be exact text list")
         return ":".join(value)
+    if t == 10:
+        if type(value) not in (int, float):
+            raise ValueError("double value must be an exact number")
+        return str(value)
+    if type(value) not in (int, str):
+        raise ValueError("stored value must be exact int or text")
     return str(value)
 
 
@@ -308,6 +333,8 @@ def parse_section(map_name, text):
     nested values land under the entry name. Unknown keys raise
     KeyError (lookup miss rejects the key).
     """
+    _name(map_name, "map name")
+    _name(text, "section text")
     values, ignored = {}, []
     lines = text.splitlines()
     end = _parse_lines(map_name, lines, 0, values, ignored)
@@ -326,6 +353,11 @@ def serialize_section(map_name, values):
     lexicographic key order: the maps are std::map<std::string,
     OptionTypeInfo> and the serializer (0x6099ce0) iterates the map.
     """
+    _name(map_name, "map name")
+    if type(values) is not dict:
+        raise ValueError("values must be an exact dict")
+    for key in values:
+        _name(key, "value key")
     lines = []
     for entry in sorted(map_entries(map_name), key=lambda e: e["name"]):
         name = entry["name"]
@@ -333,8 +365,12 @@ def serialize_section(map_name, values):
             continue
         if "sub_map" in entry:
             nested = values.get(name)
+            if nested is not None and type(nested) is not dict:
+                raise ValueError("nested values must be an exact dict")
             if not nested:
                 continue
+            for key in nested:
+                _name(key, "nested value key")
             lines.append(f"[{name}]")
             for sub in sorted(map_entries(entry["sub_map"]),
                               key=lambda e: e["name"]):
