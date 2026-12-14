@@ -70,9 +70,26 @@ class _UnmappedAddress(ValueError):
     """A missing input qword stops the trace at that read."""
 
 
+def _stored(mapping, key, name):
+    if not isinstance(mapping, dict):
+        raise ValueError("%s must be a dict" % name)
+    try:
+        read = mapping[key]
+    except KeyError:
+        raise
+    try:
+        stored = dict.__getitem__(mapping, key)
+    except KeyError:
+        raise ValueError("%s %r is not a stored field" % (name, key))
+    if type(read) is not type(stored) or read != stored:
+        raise ValueError("%s %r does not read its stored field" % (name, key))
+    return stored
+
+
 def _load(memory, address):
     try:
-        return _exact(memory[address], "memory qword") & MASK64
+        return _exact(_stored(memory, address, "memory"),
+                      "memory qword") & MASK64
     except KeyError:
         raise _UnmappedAddress("dereference of an unmapped address %#x" % address)
 
@@ -106,16 +123,21 @@ def guarded_convert(owner, memory, events=None):
     """
     if owner is None:
         raise ValueError("null owner pointer")
-    mutex = owner["mutex_0x9c8"]
+    if events is not None and type(events) is not list:
+        raise ValueError("events must be an exact list")
+    mutex = _stored(owner, "mutex_0x9c8", "owner")
     if events is not None:
         events.append(("acquire", mutex))
     # The +0xb50/+0xb58/+0xb68 slots hold qwords, so compare
     # and do the address arithmetic at 64-bit width: slot
     # values that differ only above bit 63 are the same qword
     # and take the equal branch.
-    first = _exact(owner["slot_0xb50"], "slot 0xb50") & MASK64
-    end = _exact(owner["slot_0xb68"], "slot 0xb68") & MASK64
-    second = _exact(owner["slot_0xb58"], "slot 0xb58") & MASK64
+    first = _exact(_stored(owner, "slot_0xb50", "owner"),
+                   "slot 0xb50") & MASK64
+    end = _exact(_stored(owner, "slot_0xb68", "owner"),
+                 "slot 0xb68") & MASK64
+    second = _exact(_stored(owner, "slot_0xb58", "owner"),
+                    "slot 0xb58") & MASK64
     if first == second:
         first = (_load(memory, (end - 8) & MASK64) + 0x200) & MASK64
     element_pointer = _load(memory, first - 24 & MASK64) & MASK64
