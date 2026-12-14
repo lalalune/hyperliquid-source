@@ -91,3 +91,17 @@ class PipeTests(unittest.TestCase):
         _, reader = self.start("print('{\"id\":1,\"error\":{\"code\":-1}}')")
         with self.assertRaisesRegex(RuntimeError, 'code'):
             reader.receive(1, 5)
+
+    def test_duplicate_keys_are_not_silently_last_wins(self):
+        # Two "id" members: plain json.loads would keep the last (1) and
+        # accept this as the response to request 1.
+        _, reader = self.start(
+            "import sys;sys.stdout.buffer.write("
+            "b'{\"id\":9,\"id\":1,\"result\":\"ready\"}\\n')")
+        with self.assertRaisesRegex(RuntimeError, 'duplicate key'):
+            reader.receive(1, 5)
+
+    def test_malformed_json_frame_is_a_runtime_error(self):
+        _, reader = self.start("print('not json')")
+        with self.assertRaisesRegex(RuntimeError, 'malformed JSON frame'):
+            reader.receive(1, 5)
