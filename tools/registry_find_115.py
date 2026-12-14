@@ -1213,6 +1213,12 @@ def find_entry(value, delegate, name, out_string, options_map,
     if not callable(serializer):
         raise ValueError("serializer is not callable: %r" % (serializer,))
     snap = None if delegate is None else _delegate_snapshot(delegate)
+    if snap is not None:
+        # Validate the delegate's element/node records too, so
+        # a corrupt late node refuses here instead of inside
+        # the worker, after Find normal already mutated the
+        # caller's map and out-string.
+        _elements_snapshot(snap["elements"])
     if not name or name == default_name:
         out_string[0] = ""
         options_map.clear()

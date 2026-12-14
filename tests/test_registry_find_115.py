@@ -606,6 +606,25 @@ def test_find_record_read_exactly():
                                       "a=1;id=foo", out, mp))
     check("entry duck delegate untouched",
           (out, mp.items()), (["keep"], [("x", "1")]))
+    # The same corrupt-late-node delegate through find_entry:
+    # the element records validate before Find normal runs,
+    # so the caller's map and out-string stay untouched.
+    good = m.TableNode("opt",
+                       m.NodeObj(name_object=m.NameObject("k=v")),
+                       kind=0x15)
+    bad = m.TableNode("late", m.NodeObj(), kind=3, flags="x")
+    d = m.Delegate([m.TableEntry("elem", [good, bad])],
+                   slot_0x78_name="del",
+                   slot_0x80_target=m.CANONICAL_DELEGATE,
+                   slot_0x70_name="plain")
+    mp = m.OptionsMap()
+    mp.index("keep").set("1")
+    out = ["keep-out"]
+    check_raises("entry corrupt late node",
+                 lambda: m.find_entry(m.Value(), d,
+                                      "a=1;id=plain", out, mp))
+    check("entry corrupt late node untouched",
+          (out, mp.items()), (["keep-out"], [("keep", "1")]))
     check_raises("entry name int",
                  lambda: m.find_entry(m.Value(), None, 0,
                                       [""], m.OptionsMap()))
