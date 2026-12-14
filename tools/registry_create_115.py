@@ -107,12 +107,63 @@ MSG_UNGUARDED = "Cannot make a shared Statistics from unguarded one "
 MASK64 = (1 << 64) - 1
 
 
+def _exact_int(value, name, lo, hi):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    if value < lo or value > hi:
+        raise ValueError("%s is outside [%d, %d]: %r" % (name, lo, hi, value))
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact string: %r" % (name, value))
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool: %r" % (name, value))
+    return value
+
+
+def _field(obj, name, what):
+    value = getattr(obj, name, None)
+    if value is None and not hasattr(obj, name):
+        raise ValueError("%s has no %s field: %r" % (what, name, obj))
+    return value
+
+
+def _bytes_snapshot(data, name):
+    # Snapshot a byte record through the buffer protocol: a
+    # list of ints is not a byte record, and a bytearray
+    # subclass with a lying __len__ must hash its real
+    # storage, not phantom words past its end.
+    try:
+        view = memoryview(data)
+    except TypeError:
+        raise ValueError("%s is not a byte record: %r" % (name, data))
+    if view.format not in ("B", "b", None) or view.ndim != 1:
+        raise ValueError("%s is not a byte record: %r" % (name, data))
+    return view.tobytes()
+
+
+def _holder(value, name):
+    if type(value) is not list or len(value) != 1:
+        raise ValueError("%s is not a one-element list holder: %r"
+                         % (name, value))
+    return value
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Verified byte-for-byte against the system libstdc++ for
     21 inputs (empty, 1..12 bytes, the registry type names)."""
-    if isinstance(data, str):
+    seed = _exact_int(seed, "hash seed", 0, MASK64)
+    if type(data) is str:
         data = data.encode()
+    else:
+        data = _bytes_snapshot(data, "hash data")
     m = 0xC6A4A7935BD1E995
     r = 47
     h = (seed ^ ((len(data) * m) & MASK64)) & MASK64
@@ -143,9 +194,11 @@ class Status:
     The message is msg1, or msg1 + ": " + msg2."""
 
     def __init__(self, code=0, subcode=0, msg=None, severity=0):
-        self.code = code
-        self.subcode = subcode
-        self.severity = severity
+        self.code = _exact_int(code, "status code", 0, 0xFF)
+        self.subcode = _exact_int(subcode, "status subcode", 0, 0xFF)
+        self.severity = _exact_int(severity, "status severity", 0, 0xFF)
+        if msg is not None:
+            msg = _exact_str(msg, "status msg")
         self.msg = msg
 
     @classmethod
@@ -155,6 +208,9 @@ class Status:
     @classmethod
     def build(cls, code, subcode, msg1, msg2=None, severity=0):
         """0x61cf670: msg1 + ": " + msg2 when msg2 is non-empty."""
+        msg1 = _exact_str(msg1, "status msg1")
+        if msg2 is not None:
+            msg2 = _exact_str(msg2, "status msg2")
         if msg2:
             msg = msg1 + ": " + msg2
         else:
@@ -162,7 +218,7 @@ class Status:
         return cls(code, subcode, msg, severity)
 
     def is_ok(self):
-        return self.code == 0
+        return _exact_int(self.code, "status code", 0, 0xFF) == 0
 
     def __eq__(self, other):
         return (isinstance(other, Status)
@@ -185,6 +241,10 @@ def submatch(mode, pattern, query, pos):
     field: 2 = literal substring, 3 = integer, 4 = float, any
     other value = find the pattern text first.
     """
+    mode = _exact_int(mode, "submatch mode", 0, 0xFFFFFFFF)
+    pattern = _exact_str(pattern, "submatch pattern")
+    query = _exact_str(query, "submatch query")
+    pos = _exact_int(pos, "submatch pos", 0, MASK64)
     if pos > len(query):
         return -1
     if mode == 2:
@@ -229,6 +289,28 @@ def submatch(mode, pattern, query, pos):
     return submatch(3, pattern, query, found + len(pattern))
 
 
+def _pattern_pairs(pairs, kind):
+    # Snapshot a pattern vector: every entry a (text, number)
+    # pair read exactly, before any of it is consumed.
+    if type(pairs) not in (list, tuple):
+        raise ValueError("%s patterns is not an exact sequence: %r"
+                         % (kind, pairs))
+    out = []
+    for pair in pairs:
+        if type(pair) not in (list, tuple) or len(pair) != 2:
+            raise ValueError("%s pattern is not a pair: %r"
+                             % (kind, pair))
+        if kind == "extra":
+            out.append((_exact_str(pair[0], "extra pattern text"),
+                        _exact_int(pair[1], "extra pattern "
+                                   "prefix_len", 0, MASK64)))
+        else:
+            out.append((_exact_int(pair[0], "sub pattern mode",
+                                   0, 0xFFFFFFFF),
+                        _exact_str(pair[1], "sub pattern text")))
+    return out
+
+
 class PatternEntry:
     """A 0x70-byte PatternEntry (vptr 0x64d8ed0).
 
@@ -242,16 +324,42 @@ class PatternEntry:
     def __init__(self, name, flag=1, offset=0, extra_patterns=(),
                  sub_patterns=()):
         self.vptr = PATTERN_ENTRY_VPTR
-        self.name = name
+        self.name = _exact_str(name, "pattern name")
         self.name_length = len(name)
-        self.flag = flag
-        self.offset = offset
-        self.extra_patterns = list(extra_patterns)
-        self.sub_patterns = list(sub_patterns)
+        self.flag = _exact_int(flag, "pattern flag", 0, 0xFF)
+        self.offset = _exact_int(offset, "pattern offset", 0, MASK64)
+        self.extra_patterns = _pattern_pairs(extra_patterns, "extra")
+        self.sub_patterns = _pattern_pairs(sub_patterns, "sub")
 
-    def _helper(self, pattern, prefix_len, query):
+    def _snapshot(self):
+        # Read the whole pattern record exactly before the
+        # first helper call: a corrupt late extra pattern or
+        # a name_length that disagrees with the name must
+        # refuse here, not fault or credit mid-match.
+        name = _exact_str(_field(self, "name", "pattern entry"),
+                          "pattern name")
+        name_length = _exact_int(
+            _field(self, "name_length", "pattern entry"),
+            "pattern name_length", 0, MASK64)
+        if name_length != len(name):
+            raise ValueError("pattern name_length %r disagrees "
+                             "with name %r" % (name_length, name))
+        return (name, name_length,
+                _exact_int(_field(self, "flag", "pattern entry"),
+                           "pattern flag", 0, 0xFF),
+                _exact_int(_field(self, "offset", "pattern entry"),
+                           "pattern offset", 0, MASK64),
+                _pattern_pairs(_field(self, "extra_patterns",
+                                      "pattern entry"), "extra"),
+                _pattern_pairs(_field(self, "sub_patterns",
+                                      "pattern entry"), "sub"))
+
+    def _helper(self, pattern, prefix_len, query, snap=None):
         """Helper 0x61f8430 for one (pattern, prefix_len) pair."""
-        if not self.sub_patterns:
+        if snap is None:
+            snap = self._snapshot()
+        _n, _nl, flag, offset, _e, sub_patterns = snap
+        if not sub_patterns:
             # Empty sub-pattern vector: the stored length must equal
             # the query length and the bytes must match exactly
             # (0x61f8580; the flag is not consulted on this path).
@@ -259,13 +367,13 @@ class PatternEntry:
         if prefix_len == len(query):
             # Whole query equals the pattern: the flag gates it
             # (0x61f8550); the sub-patterns are not consulted.
-            return bool(self.flag) and pattern == query
-        if self.offset + prefix_len > len(query):
+            return bool(flag) and pattern == query
+        if offset + prefix_len > len(query):
             return False
         if len(pattern) > prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
-        for mode, text in self.sub_patterns:
+        for mode, text in sub_patterns:
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
@@ -273,22 +381,29 @@ class PatternEntry:
 
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""
-        if self._helper(self.name, self.name_length, query):
+        query = _exact_str(query, "pattern query")
+        snap = self._snapshot()
+        name, name_length, _f, _o, extra_patterns, _s = snap
+        if self._helper(name, name_length, query, snap):
             return True
-        for pattern, prefix_len in self.extra_patterns:
-            if self._helper(pattern, prefix_len, query):
+        for pattern, prefix_len in extra_patterns:
+            if self._helper(pattern, prefix_len, query, snap):
                 return True
         return False
 
     def entry_name(self):
         """Slot 3 (0x61f8120): the name string's data pointer."""
-        return self.name
+        return _exact_str(_field(self, "name", "pattern entry"),
+                          "pattern name")
 
 
 class StatisticsImpl:
     """The 0x70-byte object built by ctor 0x6071a00 (from #3386)."""
 
     def __init__(self, hardware_concurrency=8, name=""):
+        hardware_concurrency = _exact_int(
+            hardware_concurrency, "hardware_concurrency", 0, 0xFFFFFFFF)
+        name = _exact_str(name, "statistics name")
         self.vptr = STATISTICS_IMPL_VPTR
         self.size = STATISTICS_IMPL_SIZE
         self.options_records = []
@@ -319,12 +434,25 @@ def delete_object(obj):
     is destroyed; the size is recorded for the fast path."""
     if obj is None:
         return
+    _object_snapshot(obj)
     if obj.vptr == STATISTICS_IMPL_VPTR:
         obj.destroy()
         obj.deleted_size = STATISTICS_IMPL_SIZE
     else:
         obj.destroy()
         obj.deleted_size = None
+
+
+def _object_snapshot(obj):
+    # A Statistics object record: an exact vptr word and a
+    # callable deleting destructor. A duck missing either
+    # refuses instead of faulting mid-disposal.
+    _exact_int(_field(obj, "vptr", "statistics object"),
+               "object vptr", 0, MASK64)
+    destroy = _field(obj, "destroy", "statistics object")
+    if not callable(destroy):
+        raise ValueError("object destroy is not callable: %r" % (obj,))
+    return obj
 
 
 class CountedPtr:
@@ -339,14 +467,30 @@ class CountedPtr:
     """
 
     def __init__(self, obj, vptr):
-        self.vptr = vptr
+        if obj is not None:
+            _object_snapshot(obj)
+        self.vptr = _exact_int(vptr, "control vptr", 0, MASK64)
         self.obj = obj
         self.use_count = 1
         self.weak_count = 1
         self.disposed = False
         self.destroyed = False
 
+    def _counts(self):
+        use = _exact_int(_field(self, "use_count", "control"),
+                         "control use_count", 0, 0xFFFFFFFF)
+        _exact_int(_field(self, "weak_count", "control"),
+                   "control weak_count", 0, 0xFFFFFFFF)
+        _exact_bool(_field(self, "disposed", "control"),
+                    "control disposed")
+        _exact_bool(_field(self, "destroyed", "control"),
+                    "control destroyed")
+        return use
+
     def release(self):
+        if self._counts() < 1:
+            raise ValueError("control released at zero use count: %r"
+                             % (self,))
         self.use_count -= 1
         if self.use_count == 0:
             self.dispose()
@@ -370,8 +514,39 @@ class SharedPtrSlot:
         self.control = None
 
     def install(self, obj, control):
+        if obj is not None:
+            _object_snapshot(obj)
+        if control is not None:
+            _control_snapshot(control)
         self.obj = obj
         self.control = control
+
+
+def _control_snapshot(control):
+    if type(control) is not CountedPtr:
+        raise ValueError("control is not an exact CountedPtr: %r"
+                         % (control,))
+    control._counts()
+    _exact_int(_field(control, "vptr", "control"),
+               "control vptr", 0, MASK64)
+    return control
+
+
+def _shared_slot_snapshot(slot):
+    # Read the caller's shared_ptr slot exactly before the
+    # creator runs: a duck slot must refuse here, not fault
+    # after the creator installed an object nobody wraps.
+    obj = _field(slot, "obj", "shared slot")
+    control = _field(slot, "control", "shared slot")
+    if obj is not None:
+        _object_snapshot(obj)
+    if control is not None:
+        _control_snapshot(control)
+    install = _field(slot, "install", "shared slot")
+    if not callable(install):
+        raise ValueError("shared slot install is not callable: %r"
+                         % (slot,))
+    return obj, control
 
 
 class PtrSlot:
@@ -397,20 +572,49 @@ class FactoryEntry:
 
     def __init__(self, pattern, creator=None):
         self.vptr = FACTORY_ENTRY_VPTR
+        if type(pattern) is not PatternEntry:
+            raise ValueError("factory pattern is not an exact "
+                             "PatternEntry: %r" % (pattern,))
+        pattern._snapshot()
         self.pattern = pattern
         self.manager = MANAGER
         # The functor slot is all zeros: the creator lambda
         # captures nothing (manager ops 2/3 are no-ops).
         self.functor = bytes(16)
+        if creator is not None and not callable(creator):
+            raise ValueError("factory creator is not callable: %r"
+                             % (creator,))
         self.creator = creator if creator is not None else self._basic_creator
+
+    def _snapshot(self):
+        pattern = _field(self, "pattern", "factory entry")
+        if type(pattern) is not PatternEntry:
+            raise ValueError("factory pattern is not an exact "
+                             "PatternEntry: %r" % (pattern,))
+        pattern._snapshot()
+        manager = _exact_int(_field(self, "manager", "factory entry"),
+                             "factory manager", 0, MASK64)
+        creator = _field(self, "creator", "factory entry")
+        if not callable(creator):
+            raise ValueError("factory creator is not callable: %r"
+                             % (creator,))
+        functor = _bytes_snapshot(
+            _field(self, "functor", "factory entry"), "factory functor")
+        if len(functor) != 16:
+            raise ValueError("factory functor is not 16 bytes: %r"
+                             % (functor,))
+        return pattern, manager, creator, functor
 
     def matches(self, query):
         """Slot 2 (0x606fb40): forward to the pattern's Matches."""
-        return self.pattern.matches(query)
+        pattern, _m, _c, _f = self._snapshot()
+        return _exact_bool(pattern.matches(query),
+                           "pattern matches return")
 
     def entry_name(self):
         """Slot 3 (0x606fb50): forward to the pattern's Name."""
-        return self.pattern.entry_name()
+        pattern, _m, _c, _f = self._snapshot()
+        return pattern.entry_name()
 
     def _basic_creator(self, functor, name, slot, err_string):
         """Creator 0x6071ba0: build a fresh StatisticsImpl, install
@@ -431,6 +635,8 @@ def manager_call(op, dest, src=None):
     op 0 returns the functor typeinfo 0x64d2d28; op 1 stores the
     functor pointer into dest; ops 2 (clone) and 3 (destroy) are
     no-ops returning 0. Returns (value, dest_after)."""
+    op = _exact_int(op, "manager op", 0, 0xFFFFFFFF)
+    _holder(dest, "manager dest")
     if op == 0:
         dest[0] = FUNCTOR_TYPEINFO
         return 0, dest
@@ -448,18 +654,87 @@ class RegistryMap:
     +0x28 (begin/end/cap), hash +0x40}, 0x48 bytes."""
 
     def __init__(self, bucket_count=1):
-        self.bucket_count = bucket_count
+        self.bucket_count = _exact_int(bucket_count, "bucket_count",
+                                       1, MASK64)
         self.buckets = [None] * bucket_count
         self.before_begin = None
         self.element_count = 0
         self.max_load_factor = 1.0
         self.next_resize = 0
 
+    def _snapshot(self):
+        # Read the whole map record exactly before any walk:
+        # bucket array shape, element count, and every node's
+        # key/length/hash (recomputed) plus bucket-chain
+        # placement. A corrupt node hash must refuse instead
+        # of crediting a silent miss on the hash walk.
+        bucket_count = _exact_int(
+            _field(self, "bucket_count", "registry map"),
+            "bucket_count", 1, MASK64)
+        buckets = _field(self, "buckets", "registry map")
+        if type(buckets) is not list or len(buckets) != bucket_count:
+            raise ValueError("registry map buckets do not match "
+                             "bucket_count: %r" % (buckets,))
+        element_count = _exact_int(
+            _field(self, "element_count", "registry map"),
+            "element_count", 0, MASK64)
+        mlf = _field(self, "max_load_factor", "registry map")
+        if type(mlf) not in (int, float) or not mlf > 0:
+            raise ValueError("max_load_factor is not an exact "
+                             "positive number: %r" % (mlf,))
+        nodes = []
+        node = _field(self, "before_begin", "registry map")
+        seen = set()
+        while node is not None:
+            if type(node) is not dict or id(node) in seen:
+                raise ValueError("registry map node chain is "
+                                 "corrupt: %r" % (node,))
+            seen.add(id(node))
+            for field in ("key", "key_len", "value", "hash",
+                          "next_list", "next_bucket"):
+                if field not in node:
+                    raise ValueError("registry map node has no %s: %r"
+                                     % (field, node))
+            key = _exact_str(node["key"], "map node key")
+            if _exact_int(node["key_len"], "map node key_len",
+                          0, MASK64) != len(key):
+                raise ValueError("map node key_len disagrees with "
+                                 "key %r" % (key,))
+            if _exact_int(node["hash"], "map node hash",
+                          0, MASK64) != hash_bytes(key):
+                raise ValueError("map node hash disagrees with "
+                                 "key %r" % (key,))
+            if type(node["value"]) is not list:
+                raise ValueError("map node value is not an exact "
+                                 "list: %r" % (node["value"],))
+            nodes.append(node)
+            node = node["next_list"]
+        if len(nodes) != element_count:
+            raise ValueError("element_count %r disagrees with %d "
+                             "nodes" % (element_count, len(nodes)))
+        for index in range(bucket_count):
+            want = {id(n) for n in nodes
+                    if n["hash"] % bucket_count == index}
+            chain = []
+            node = buckets[index]
+            while node is not None:
+                if id(node) in chain:
+                    raise ValueError("registry map bucket %d chain "
+                                     "cycles" % index)
+                chain.append(id(node))
+                node = node["next_bucket"]
+            if set(chain) != want or len(chain) != len(want):
+                raise ValueError("registry map bucket %d chain is "
+                                 "corrupt" % index)
+        return nodes
+
     def _find_node(self, key):
         """0x6076620's map search: a linear before-begin walk
         while the element count is <= 20 (comparing the stored
         length, then the key bytes in 8+2 chunks), else a
         hash-bucket walk (hash, length, memcmp)."""
+        key = _exact_str(key, "map key")
+        self._snapshot()
         if self.element_count <= LINEAR_WALK_LIMIT:
             node = self.before_begin
             while node is not None:
@@ -486,13 +761,18 @@ class RegistryMap:
         node linked at the head of its bucket chain and at the
         head of the before-begin list; rehash when the load
         factor would exceed 1.0 (prime growth, libstdc++ list)."""
+        key = _exact_str(key, "map key")
+        if type(value) is not list:
+            raise ValueError("map value is not an exact list: %r"
+                             % (value,))
+        value = list(value)
         if self._find_node(key) is not None:
             raise KeyError("duplicate key %r" % key)
         if (self.element_count + 1) > self.bucket_count * self.max_load_factor:
             self._rehash()
         h = hash_bytes(key)
         bucket = h % self.bucket_count
-        node = {"key": key, "key_len": len(key), "value": list(value),
+        node = {"key": key, "key_len": len(key), "value": value,
                 "hash": h, "next_list": self.before_begin,
                 "next_bucket": self.buckets[bucket]}
         self.before_begin = node
@@ -530,6 +810,9 @@ class RegistryEntry:
     vector word is not read by 0x6076620."""
 
     def __init__(self, registry_map=None):
+        if registry_map is not None and type(registry_map) is not RegistryMap:
+            raise ValueError("entry map is not an exact RegistryMap: %r"
+                             % (registry_map,))
         self.map = registry_map if registry_map is not None else RegistryMap()
         self.mutex_locked = False
 
@@ -540,11 +823,18 @@ class Registry:
     and a mutex at +0x98. Locks are modelled as no-ops."""
 
     def __init__(self, parent=None):
+        if parent is not None and type(parent) is not Registry:
+            raise ValueError("registry parent is not an exact "
+                             "Registry: %r" % (parent,))
         self.entries = []
         self.parent = parent
         self.mutex_locked = False
 
     def add_entry(self, entry):
+        if type(entry) is not RegistryEntry:
+            raise ValueError("registry entry is not an exact "
+                             "RegistryEntry: %r" % (entry,))
+        entry.map._snapshot()
         self.entries.append(entry)
 
 
@@ -553,8 +843,17 @@ class FoundFactory:
     +0x10, creator +0x18}. manager None means not found."""
 
     def __init__(self, manager=None, creator=None, functor=None):
-        self.functor = functor if functor is not None else bytes(16)
-        self.manager = manager
+        functor = bytes(16) if functor is None else _bytes_snapshot(
+            functor, "found functor")
+        if len(functor) != 16:
+            raise ValueError("found functor is not 16 bytes: %r"
+                             % (functor,))
+        self.functor = functor
+        self.manager = None if manager is None else _exact_int(
+            manager, "found manager", 0, MASK64)
+        if creator is not None and not callable(creator):
+            raise ValueError("found creator is not callable: %r"
+                             % (creator,))
         self.creator = creator
 
     @property
@@ -570,8 +869,11 @@ def find_factory(registry, name, type_key=TYPE_KEY):
     (manager op 2, a no-op for the stateless lambda) into the
     result. No match recurses into the parent; no parent at all
     returns a zeroed result (manager None)."""
+    name = _exact_str(name, "find name")
+    type_key = _exact_str(type_key, "find type_key")
     if registry is None:
         return FoundFactory()
+    _registry_snapshot(registry)
     registry.mutex_locked = True
     try:
         for entry in reversed(registry.entries):
@@ -581,7 +883,8 @@ def find_factory(registry, name, type_key=TYPE_KEY):
                 if factories is None:
                     continue
                 for factory in factories:
-                    if factory.matches(name):
+                    if _exact_bool(factory.matches(name),
+                                   "factory matches return"):
                         # Clone the functor (op 2, no-op) into a
                         # fresh 16-byte slot; copy manager+creator.
                         manager_call(2, [None], factory.functor)
@@ -597,6 +900,41 @@ def find_factory(registry, name, type_key=TYPE_KEY):
         registry.mutex_locked = False
 
 
+def _registry_snapshot(registry):
+    # Read the whole registry chain exactly before the walk:
+    # every entry's map and every factory record in it, so a
+    # corrupt late entry refuses instead of faulting after
+    # earlier entries were already searched. A parent cycle
+    # refuses instead of recursing forever.
+    seen = set()
+    node = registry
+    while node is not None:
+        if type(node) is not Registry or id(node) in seen:
+            raise ValueError("registry chain is corrupt: %r" % (node,))
+        seen.add(id(node))
+        entries = _field(node, "entries", "registry")
+        if type(entries) is not list:
+            raise ValueError("registry entries is not an exact "
+                             "list: %r" % (entries,))
+        for entry in entries:
+            if type(entry) is not RegistryEntry:
+                raise ValueError("registry entry is not an exact "
+                                 "RegistryEntry: %r" % (entry,))
+            registry_map = _field(entry, "map", "registry entry")
+            if type(registry_map) is not RegistryMap:
+                raise ValueError("entry map is not an exact "
+                                 "RegistryMap: %r" % (registry_map,))
+            for map_node in registry_map._snapshot():
+                for factory in map_node["value"]:
+                    if type(factory) is not FactoryEntry:
+                        raise ValueError("map factory is not an "
+                                         "exact FactoryEntry: %r"
+                                         % (factory,))
+                    factory._snapshot()
+        node = _field(node, "parent", "registry")
+    return registry
+
+
 def create_by_name(registry, name, shared_slot):
     """Translator 0x6076b20: create a Statistics object from a
     registered factory by name, wrapping it in a
@@ -607,6 +945,8 @@ def create_by_name(registry, name, shared_slot):
     that raises after installing an object in the slot has that
     object disposed the same way as on the error paths, and the
     exception propagates."""
+    name = _exact_str(name, "create name")
+    _shared_slot_snapshot(shared_slot)
     found = find_factory(registry, name)
     if not found.found:
         # No factory: code 3, "Could not load to Statistics".
@@ -624,16 +964,27 @@ def create_by_name(registry, name, shared_slot):
     # The translator destroys the cloned functor (manager op 3)
     # once the creator has run; a no-op for this manager.
     manager_call(3, [found.functor], found.functor)
+    if returned is not None:
+        _object_snapshot(returned)
     if returned is None:
         # Creator failed. An object left in the slot is disposed
         # (translator tail 0x6076cfb); the message is the creator's
         # error string when it wrote one, else the generic text.
         left = slot.get()
         if left is not None:
+            _object_snapshot(left)
+        try:
+            err_text = _exact_str(err_string[0], "creator err_string")
+        except ValueError:
+            if left is not None:
+                delete_object(left)
+                slot.set(None)
+            raise
+        if left is not None:
             delete_object(left)
             slot.set(None)
-        if err_string[0]:
-            return Status.build(INVALID_ARGUMENT, 0, err_string[0], name)
+        if err_text:
+            return Status.build(INVALID_ARGUMENT, 0, err_text, name)
         return Status.build(INVALID_ARGUMENT, 0, MSG_COULD_NOT_LOAD, name)
     # Creator returned non-null. The translator wraps *slot*, not
     # the return value: a creator that returns an object without
@@ -641,6 +992,7 @@ def create_by_name(registry, name, shared_slot):
     # is NOT deleted on this path.
     if slot.get() is None:
         return Status.build(INVALID_ARGUMENT, 0, MSG_UNGUARDED, name)
+    _object_snapshot(slot.get())
     # Success: fresh control block, install the pair, then release
     # the caller's old control (0x5d35070 protocol).
     obj = slot.get()

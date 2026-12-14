@@ -373,6 +373,131 @@ check("delete fast destroyed", victim.destroyed, True)
 check("delete fast size", victim.deleted_size, STATISTICS_IMPL_SIZE)
 check("delete none ok", delete_object(None), None)
 
+# --- exact-record reads -------------------------------------------------
+def check_raises(label, fn):
+    global CHECKS
+    CHECKS += 1
+    try:
+        fn()
+    except ValueError:
+        return
+    except Exception as exc:
+        FAILED.append("%s: expected ValueError, got %s: %s"
+                      % (label, type(exc).__name__, exc))
+        return
+    FAILED.append("%s: expected ValueError" % label)
+
+
+def reg_with(creator):
+    reg = Registry()
+    entry = RegistryEntry()
+    entry.map.insert(TYPE_KEY, [FactoryEntry(
+        PatternEntry("BasicStatistics"), creator=creator)])
+    reg.add_entry(entry)
+    return reg
+
+
+# Hash seed/data read exactly; a lying __len__ hashes real storage.
+for bad_seed in (True, 1.0, "x", -1, 2 ** 64 + 5):
+    check_raises("hash seed %r" % (bad_seed,),
+                 lambda s=bad_seed: hash_bytes(b"abcd", s))
+check_raises("hash data list", lambda: hash_bytes([97]))
+class Lying(bytearray):
+    def __len__(self):
+        return 16
+check("hash lying len", hash_bytes(Lying(b"abcd")), hash_bytes(b"abcd"))
+
+# Sub-matcher mode/pos and pattern records read exactly.
+check_raises("submatch mode float", lambda: submatch(2.0, "B", "FB", 1))
+check_raises("submatch pos bool", lambda: submatch(3, "", "12x", True))
+check_raises("submatch pos neg", lambda: submatch(2, "r", "Bar", -1))
+check_raises("submatch query list", lambda: submatch(2, ["B"], ["F"], 0))
+check_raises("pattern flag str",
+             lambda: PatternEntry("Foo", flag="x"))
+check_raises("pattern name int", lambda: PatternEntry(5))
+check_raises("pattern offset float",
+             lambda: PatternEntry("N", offset=1.5))
+late = PatternEntry("One", extra_patterns=[("Two", 3)])
+late.extra_patterns.append(("Bad", "x"))
+check_raises("pattern corrupt late extra", lambda: late.matches("Nope"))
+check("pattern extra still matches",
+      PatternEntry("One", extra_patterns=[("Two", 3)]).matches("Two"),
+      True)
+
+# Status and manager records read exactly.
+check_raises("status code float", lambda: Status(0.0))
+check_raises("status build msg int", lambda: Status.build(4, 0, 5))
+st = Status.ok()
+st.code = 0.0
+check_raises("status is_ok float code", lambda: st.is_ok())
+check_raises("manager op bool", lambda: manager_call(True, [None], "F"))
+check_raises("manager dest tuple", lambda: manager_call(0, (None,)))
+check_raises("impl concurrency str", lambda: StatisticsImpl("x"))
+check_raises("impl concurrency float", lambda: StatisticsImpl(8.5))
+
+# Map records read exactly; a corrupt node hash refuses
+# instead of crediting a silent miss.
+check_raises("map bucket bool", lambda: RegistryMap(True))
+check_raises("map bucket zero", lambda: RegistryMap(0))
+m = RegistryMap()
+check_raises("map insert value str", lambda: m.insert("K", "ab"))
+check_raises("map insert key bytes", lambda: m.insert(b"K", [1]))
+check("map untouched after refusals", (m.element_count, m.bucket_count),
+      (0, 1))
+for i in range(25):
+    m.insert("K%02d" % i, [i])
+node = m._find_node("K03")
+node["hash"] = "x"
+check_raises("map corrupt node hash", lambda: m.find("K03"))
+node["hash"] = hash_bytes("K03")
+check("map restored find", m.find("K03"), [3])
+
+# Translator: the shared slot and creator channels read
+# exactly before anything is wrapped or disposed.
+class DuckSlot:
+    pass
+check_raises("create duck shared slot",
+             lambda: create_by_name(reg_with(lambda *a: None),
+                                    "BasicStatistics", DuckSlot()))
+check_raises("create name int",
+             lambda: create_by_name(reg_with(lambda *a: None), 5,
+                                    SharedPtrSlot()))
+installed_bad = []
+def bad_err(functor, name, slot, err):
+    obj = StatisticsImpl()
+    installed_bad.append(obj)
+    slot.set(obj)
+    err[0] = 5
+    return None
+slot_bad = SharedPtrSlot()
+check_raises("create err int",
+             lambda: create_by_name(reg_with(bad_err),
+                                    "BasicStatistics", slot_bad))
+check("create err int disposed", installed_bad[0].destroyed, True)
+check("create err int slot empty", slot_bad.obj, None)
+def ret42(functor, name, slot, err):
+    obj = StatisticsImpl()
+    slot.set(obj)
+    return 42
+check_raises("create returns 42",
+             lambda: create_by_name(reg_with(ret42),
+                                    "BasicStatistics", SharedPtrSlot()))
+# A corrupt late registry entry refuses before the walk.
+reg = reg_with(lambda *a: None)
+bad_entry = RegistryEntry()
+bad_entry.map = "x"
+reg.entries.append(bad_entry)
+check_raises("find corrupt late entry",
+             lambda: find_factory(reg, "BasicStatistics"))
+cyc = Registry()
+cyc.parent = cyc
+check_raises("find parent cycle", lambda: find_factory(cyc, "X"))
+# Control release at zero refuses instead of going negative.
+cp = CountedPtr(StatisticsImpl(), COUNTED_STATS_VPTR)
+cp.use_count = 0
+check_raises("release at zero", lambda: cp.release())
+check("release at zero unchanged", (cp.use_count, cp.disposed), (0, False))
+
 print("%d checks, %d failed" % (CHECKS, len(FAILED)))
 for line in FAILED:
     print("FAIL: " + line)
