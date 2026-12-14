@@ -135,5 +135,32 @@ class Crc32cCombineTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __getitem__(self, index):
+                return 0
+
+        class LyingBytes(bytes):
+            def __iter__(self):
+                return iter(b"zzz")
+
+        table = [0xFFFFFFFF] + [0] * 63
+        with self.assertRaises(ValueError):
+            m.crc32c_combine(0x12345678, 0, 4, LyingList(table))
+        with self.assertRaises(ValueError):
+            m.crc32c_combine(0x12345678, 0, 4, [True] + [0] * 63)
+        with self.assertRaises(ValueError):
+            m.step(True)
+        with self.assertRaises(ValueError):
+            m.extend_stored_bitwise(0, LyingBytes(b"a"))
+        with self.assertRaises(ValueError):
+            m.extend_stored_bitwise(True, b"a")
+        self.assertEqual(m.crc32c_combine(1, 2, 0, LyingList(table)), 3)
+        self.assertEqual(m.extend_stored_bitwise(0, bytearray(b"a")),
+                         m.extend_stored_bitwise(0, b"a"))
+
+
 if __name__ == '__main__':
     unittest.main()
