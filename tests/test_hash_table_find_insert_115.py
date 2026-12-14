@@ -354,5 +354,79 @@ def test_hash_and_size_read_at_qword_width():
     assert table.size == 0
 
 
+class _SpellingInt(int):
+    """An int subclass whose mask spells a different qword."""
+
+    def __and__(self, other):
+        return int.__and__(self, other) + 1
+
+
+def test_exact_key_hash_and_bucket_reads():
+    # The hash code, bucket count and element count are plain
+    # qwords: an int subclass masks through its own operators,
+    # so its spelling must refuse instead of bucketing as a
+    # different hash.  The key record is exact bytes (a str or
+    # list key would insert a second node for the same byte
+    # key; a bytearray aliases the bytes it equals).  The
+    # bucket array is an exact list, refused before the policy
+    # callee runs so a malformed table is never half-spliced.
+    for bad_hash in (_SpellingInt(5), True, 5.0):
+        table = Table(4)
+        try:
+            find_or_insert(table, b"a", bad_hash, no_rehash)
+            raise AssertionError("bad hash accepted: %r" % (bad_hash,))
+        except ValueError:
+            pass
+        assert table.nodes_in_order() == []
+    for bad_key in ("ab", [97, 98], bytearray(b"ab"), None):
+        table = Table(4)
+        try:
+            find_or_insert(table, bad_key, 5, no_rehash)
+            raise AssertionError("bad key accepted: %r" % (bad_key,))
+        except ValueError:
+            pass
+        assert table.nodes_in_order() == []
+    table = Table(4)
+    insert(table, b"ab", 5)
+    try:
+        find_or_insert(table, bytearray(b"ab"), 5, no_rehash)
+        raise AssertionError("bytearray key hit the bytes node")
+    except ValueError:
+        pass
+    calls = []
+
+    def need(buckets, size, add):
+        calls.append((buckets, size, add))
+        return False, buckets
+
+    table = Table(4)
+    table.buckets = tuple(table.buckets)
+    try:
+        find_or_insert(table, b"a", 5, need)
+        raise AssertionError("tuple buckets accepted")
+    except ValueError:
+        pass
+    assert calls == []
+    assert table.head is None and table.size == 0
+    # The policy pair is (bool, size_t): a truthy non-bool
+    # needed, a non-pair result and a subclass new count refuse
+    # before the rehash callee and before any splice.
+    for bad_need in (lambda b, s, a: ("yes", b),
+                     lambda b, s, a: "ab",
+                     lambda b, s, a: (True, _SpellingInt(8))):
+        table = Table(4)
+        try:
+            find_or_insert(table, b"a", 5, bad_need,
+                           rehash=lambda t, n, s: None)
+            raise AssertionError("bad policy result accepted")
+        except ValueError:
+            pass
+        assert table.nodes_in_order() == []
+    # A not-needed arm leaves the new count unread.
+    node = insert(Table(4), b"a", 5,
+                  need=lambda b, s, a: (False, _SpellingInt(8)))
+    assert node.key == b"a"
+
+
 if __name__ == "__main__":
     _run_all()

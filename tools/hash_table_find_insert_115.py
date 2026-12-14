@@ -80,9 +80,36 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: an int subclass masks and divides through
+    # its own operators, so a spelling of one hash code can
+    # bucket and compare as another (the reference rehash model
+    # refuses the same spelling for the bucket count).  Bool is
+    # a subclass spelling and is refused by the same check.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _exact_key(key):
+    # The key record at node +0x08/+0x10 is a byte string: the
+    # walk compares its length, then memcmp.  A str or list key
+    # never memcmp-matches the stored bytes and would insert a
+    # second node for the same byte key, and a bytearray key
+    # aliases the bytes it equals while staying mutable.
+    if type(key) is not bytes:
+        raise ValueError("key is not exact bytes: %r" % (key,))
+    return key
+
+
+def _exact_buckets(table):
+    # The bucket array at +0x00 is a list of slots: a tuple
+    # answers len() and indexing for the walk but faults on the
+    # insert store, after _M_need_rehash has run and the head
+    # has already been rewritten -- a half-spliced table.
+    if type(table.buckets) is not list:
+        raise ValueError("bucket array is not an exact list: %r"
+                         % (table.buckets,))
+    return table.buckets
 
 
 class Node(object):
@@ -143,6 +170,8 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
         rehash = _reference_rehash
     # The hash code is compared and divided as a full qword.
     hash_code = _qword("hash_code", hash_code)
+    _exact_key(key)
+    _exact_buckets(table)
     count = len(table.buckets)
     bucket = hash_code % count  # no zero guard in-window
     marker = table.buckets[bucket]
@@ -153,7 +182,7 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
                 break
             if _qword("node hash_code", cur.hash_code) != hash_code:
                 pass  # advance below
-            elif len(cur.key) != len(key) or cur.key != key:
+            elif len(_exact_key(cur.key)) != len(key) or cur.key != key:
                 pass  # advance below (length check, then memcmp)
             else:
                 return cur, False
@@ -173,9 +202,22 @@ def find_or_insert(table, key, hash_code, need_rehash, rehash=None):
     size = _qword("element_count", table.size)
     node = Node(key, hash_code)
     saved = table.field_0x28  # copied to a stack slot before the call
-    needed, new_count = need_rehash(len(table.buckets), size, 1)
+    policy = need_rehash(len(table.buckets), size, 1)
+    # _M_need_rehash returns a (bool, size_t) pair: a truthy
+    # non-bool "needed" or a non-qword new count is a spelling
+    # the policy object cannot produce.  The new count is read
+    # only on the needed arm, as in-window.
+    if type(policy) is not tuple or len(policy) != 2:
+        raise ValueError("need_rehash result is not a pair: %r"
+                         % (policy,))
+    needed, new_count = policy
+    if type(needed) is not bool:
+        raise ValueError("need_rehash needed is not a bool: %r"
+                         % (needed,))
     if needed:
+        new_count = _qword("new bucket count", new_count)
         rehash(table, new_count, saved)
+        _exact_buckets(table)
         bucket = hash_code % len(table.buckets)  # recomputed, as in-window
         marker = table.buckets[bucket]
     if marker is None:
