@@ -238,3 +238,27 @@ def test_round_trip_mutable_section():
     values, ignored = parse_section("MutableCFOptions", text)
     assert ignored == []
     assert serialize_section("MutableCFOptions", values) == text
+
+
+def test_native_width_parse_and_emit():
+    values, _ = parse_section(
+        "CompressionOptions",
+        "window_bits=4294967297\n"
+        "level=-2147483649\n"
+        "parallel_threads=-1\n"
+        "max_dict_buffer_bytes=18446744073709551621\n")
+    assert values == {"window_bits": 1, "level": 2147483647,
+                      "parallel_threads": 4294967295,
+                      "max_dict_buffer_bytes": 5}
+    text = serialize_section(
+        "CompressionOptions",
+        {"window_bits": 2 ** 32 + 5, "enabled": 256,
+         "max_dict_buffer_bytes": -1})
+    assert text == ("enabled=false\n"
+                    "max_dict_buffer_bytes=18446744073709551615\n"
+                    "window_bits=5\n")
+    ignored_values, ignored = parse_section(
+        "CompactionOptionsFIFO", "ttl=not-a-number\n")
+    assert ignored_values == {} and ignored == ["ttl"]
+    assert serialize_section(
+        "CompactionOptionsFIFO", {"ttl": "unread"}) == ""
