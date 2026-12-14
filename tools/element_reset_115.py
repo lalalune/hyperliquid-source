@@ -48,9 +48,41 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Only an exact int is a qword spelling: bool, float and int
+    # subclasses (whose __and__/__eq__ could alias the field)
+    # refuse, while wide exact ints still wrap to qword width.
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _exact_dict(name, value):
+    # A dict subclass may answer a second read differently from
+    # the validated first read; only an exact dict is the shape
+    # the reset validates and then stores into.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict: %r" % (name, value))
+    return value
+
+
+def _field(mapping, key, what):
+    try:
+        return mapping[key]
+    except KeyError:
+        raise ValueError("%s is missing field %r" % (what, key)) from None
+
+
+# Every top-level field the documented object shape carries.
+# Values the reset only overwrites (or carries through untouched,
+# like field_0x20) stay unread; only their presence is shape.
+_OBJECT_KEYS = (
+    "dword_0x00", "buf_0x08", "qword_0x10", "field_0x20",
+    "buf_0x28", "qword_0x30", "block_0x48", "array_0x80",
+    "list_0xa8", "array_0xc8", "array_0xe0", "field_0xf8",
+    "field_0x100", "field_0x110", "field_0x118", "field_0x128",
+    "field_0x130", "field_0x134", "buf_0x138", "field_0x140",
+    "field_0x158", "field_0x15c", "buf_0x160", "field_0x168",
+)
 
 
 class _Embedded:
@@ -63,6 +95,19 @@ EMBEDDED = _Embedded()
 def string_field(ptr, other):
     """One string-like field: ptr is EMBEDDED, None, or a token."""
     return {"ptr": ptr, "other": other}
+
+
+def _check_field(field, what):
+    """Validate one live string field's shape; return its ptr.
+
+    The capacity qword is read only on the heap arm, exactly as
+    _dispose reads it, so embedded/null capacities stay unread.
+    """
+    _exact_dict(what, field)
+    ptr = _field(field, "ptr", what)
+    if ptr is not EMBEDDED and ptr is not None:
+        _qword("other", _field(field, "other", what))
+    return ptr
 
 
 def _dispose(field, deletes):
@@ -78,21 +123,43 @@ def _dispose(field, deletes):
 
 
 def _live(array, keys, what):
-    """Validate one array's live count and its heap capacities."""
-    live = _qword(what + " live", array["live"])
-    if live > len(array["elements"]):
+    """Validate one array's live count and its heap capacities.
+
+    The array is an exact dict holding an exact elements list;
+    only live elements are read, so elements past the live count
+    keep whatever shape they had, unread.
+    """
+    _exact_dict(what, array)
+    elements = _field(array, "elements", what)
+    if type(elements) is not list:
+        raise ValueError("%s elements is not an exact list: %r"
+                         % (what, elements))
+    live = _qword(what + " live", _field(array, "live", what))
+    if live > len(elements):
         raise ValueError("%s live count past the modelled elements" % what)
-    for element in array["elements"][:live]:
+    for element in elements[:live]:
+        _exact_dict(what + " element", element)
         for key in keys:
-            field = element[key] if key else element["field"]
-            if field["ptr"] is not EMBEDDED and field["ptr"] is not None:
-                _qword("other", field["other"])
+            field = _field(element, key if key else "field",
+                           what + " element")
+            _check_field(field, what + " field")
     return live
 
 
+def _check_buffer(buf, what):
+    """A cleared buffer is a nonempty exact bytearray.
+
+    Bytes, str and list spellings used to pass the truthiness
+    guard and then fault (or alias) at the byte store, after
+    earlier stores had already landed.
+    """
+    if type(buf) is not bytearray or not buf:
+        raise ValueError("null/empty buffer at %s would fault" % what)
+    return buf
+
+
 def _clear_buffer(buf, what):
-    if buf is None:
-        raise ValueError("null buffer at %s would fault" % what)
+    _check_buffer(buf, what)
     buf[0] = 0
 
 
@@ -103,6 +170,9 @@ def element_reset(obj, node_callback):
     # capacity, tail qword or buffer leaves the object untouched.
     # Elements past the live count and embedded/null capacities
     # stay unread.
+    _exact_dict("object", obj)
+    for key in _OBJECT_KEYS:
+        _field(obj, key, "object")
     live80 = _live(obj["array_0x80"], (None,), "array_0x80")
     livec8 = _live(obj["array_0xc8"],
                    ("f_0x100", "f_0xe0", "f_0x50", "f_0x30"), "array_0xc8")
@@ -110,17 +180,32 @@ def element_reset(obj, node_callback):
     tail100 = _qword("field_0xf8", obj["field_0xf8"])
     tail118 = _qword("field_0x110", obj["field_0x110"])
     for buf_key in ("buf_0x08", "buf_0x28", "buf_0x138", "buf_0x160"):
-        if not obj[buf_key]:
-            raise ValueError("null/empty buffer at %s would fault" % buf_key)
-    if len(obj["block_0x48"]) < 0x38:
-        raise ValueError("block_0x48 shorter than 0x38 bytes")
+        _check_buffer(obj[buf_key], buf_key)
+    block = obj["block_0x48"]
+    if type(block) is not bytearray or len(block) != 0x38:
+        # The block covers +0x48..+0x7f exactly; a longer buffer
+        # used to be zeroed past the block, and an immutable
+        # spelling faulted at the first block store.
+        raise ValueError("block_0x48 is not exactly 0x38 exact bytes")
+    header = _exact_dict("list_0xa8", obj["list_0xa8"])
+    for key in ("head", "field_0xb0", "field_0xb8", "field_0xc0"):
+        _field(header, key, "list_0xa8")
     seen = set()
-    node = obj["list_0xa8"]["head"]
+    node = header["head"]
     while node is not None:
+        _exact_dict("list node", node)
+        for key in ("id", "next", "callee_arg"):
+            _field(node, key, "list node")
         if id(node) in seen:
             raise ValueError("cyclic list")
         seen.add(id(node))
         node = node["next"]
+    if header["head"] is not None and not callable(node_callback):
+        # The callback runs per node, after the head stores and
+        # the first array's disposes; a non-callable used to
+        # fault there, halfway through the reset. With an empty
+        # list the callback is never read.
+        raise ValueError("node_callback is not callable")
     deletes = []
     node_calls = []
 
@@ -135,7 +220,7 @@ def element_reset(obj, node_callback):
 
     # Block + 0x48..+ 0x7f: everything zeroed except + 0x64..+ 0x67.
     block = obj["block_0x48"]
-    for index in range(len(block)):
+    for index in range(0x38):
         if 0x1C <= index <= 0x1F:
             continue
         block[index] = 0
