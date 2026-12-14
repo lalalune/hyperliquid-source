@@ -72,8 +72,125 @@ CTRL_VTABLE_SLOTS = [0x60B1DA0, 0x60B1E60, 0x60B1DD0, 0x60B1E70, 0x60B1DF0]
 CTRL_SIZE = 0x18
 
 
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(name + " must be an exact bool")
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError(name + " must be an exact int in range")
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError(name + " must be an exact str")
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict or \
+            any(type(key) is not str for key in value):
+        raise ValueError(name + " must be an exact dict of exact str keys")
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError(name + " must be an exact list")
+    return value
+
+
+def _field(opts, name, kind):
+    _exact_dict(opts, "options")
+    value = opts[name]
+    if kind == "bool":
+        return _exact_bool(value, name)
+    if kind == "str":
+        return _exact_str(value, name)
+    if kind == "u8":
+        return _exact_int(value, name, 0, 0xFF)
+    if kind == "u32":
+        return _exact_int(value, name, 0, 0xFFFFFFFF)
+    if kind == "u64":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "i32":
+        return _exact_int(value, name, -0x80000000, 0x7FFFFFFF)
+    if kind == "count":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "float":
+        if type(value) is float or (type(value) is str and value == "nan"):
+            return value
+        raise ValueError(name + " must be an exact float")
+    if kind == "state":
+        if value is None or type(value) is str:
+            return value
+        raise ValueError(name + " must be None or an exact str")
+    if kind == "list_u8":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFF)
+        return value
+    if kind == "list_int":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "list_str":
+        _exact_list(value, name)
+        for item in value:
+            _exact_str(item, name)
+        return value
+    if kind == "list_path":
+        _exact_list(value, name)
+        for item in value:
+            _exact_dict(item, name)
+            _exact_str(item["path"], name + ".path")
+            _exact_int(item["target_size"], name + ".target_size",
+                       0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "opts":
+        _exact_dict(value, name)
+        _exact_int(value["zstd_max_train_bytes"],
+                   name + ".zstd_max_train_bytes", 0, 0xFFFFFFFF)
+        _exact_bool(value["use_zstd_dict_trainer"],
+                    name + ".use_zstd_dict_trainer")
+        _exact_int(value["max_dict_bytes"], name + ".max_dict_bytes",
+                   0, 0xFFFFFFFF)
+        return value
+    raise ValueError("unknown field kind " + kind)
+
+
+def _exact_fail_at(value):
+    if value is not None and type(value) is not str:
+        raise ValueError("fail_at must be None or an exact str")
+    return value
+
+
+def _exact_elements(elements):
+    _exact_list(elements, "elements")
+    for _item in elements:
+        if type(_item) not in (list, tuple) or len(_item) != 2:
+            raise ValueError("element must be an exact pair")
+        _exact_str(_item[0], "element")
+        _exact_int(_item[1], "mode", 0, 0xFF)
+    return elements
+
+
+def _exact_slot(slot, name):
+    _exact_list(slot, name)
+    if len(slot) != 1:
+        raise ValueError(name + " must hold exactly one value")
+    return slot
+
+
 def status_message(msg1, msg2):
     """The 0x61cf670 message rule: msg1, or msg1 + ': ' + msg2."""
+    _exact_str(msg1, "msg1")
+    _exact_str(msg2, "msg2")
     if not msg2:
         return msg1
     return msg1 + ": " + msg2
@@ -83,6 +200,8 @@ class Status:
     """A rocksdb Status: code byte + optional message (state_ at +0x08)."""
 
     def __init__(self, code, message=""):
+        _exact_int(code, "code", 0, 0xFF)
+        _exact_str(message, "message")
         self.code = code
         self.message = message
 
@@ -105,6 +224,10 @@ class FactoryRecord:
     SIZE = 0x20
 
     def __init__(self, manager, invoker, functor=b"\x00" * 16):
+        _exact_int(manager, "manager", 0, 0xFFFFFFFFFFFFFFFF)
+        _exact_int(invoker, "invoker", 0, 0xFFFFFFFFFFFFFFFF)
+        if type(functor) not in (bytes, bytearray) or len(functor) != 16:
+            raise ValueError("functor must be exact 16-byte storage")
         self.functor = bytes(functor)
         self.manager = manager
         self.invoker = invoker
@@ -178,6 +301,9 @@ def pattern_matches(pattern, elements, name):
     mode 2 (``://test``) requires an empty tail, mode 3 (``:``) requires
     an all-digit non-empty tail.
     """
+    _exact_str(pattern, "pattern")
+    _exact_elements(elements)
+    _exact_str(name, "name")
     if not name.startswith(pattern):
         return False
     rest = name[len(pattern):]
@@ -211,6 +337,8 @@ class FactoryEntry:
     """
 
     def __init__(self, pattern, elements, invoker, manager):
+        _exact_str(pattern, "pattern")
+        _exact_elements(elements)
         self.pattern = pattern
         self.elements = list(elements)
         self.record = FactoryRecord(manager, invoker)
@@ -227,11 +355,20 @@ class ObjectLibrary:
     """
 
     def __init__(self, name):
+        _exact_str(name, "name")
         self.name = name
         self.entries = {}  # type name -> [FactoryEntry]
 
     def map_get(self, type_name):
-        return self.entries.get(type_name)
+        _exact_str(type_name, "type_name")
+        _exact_dict(self.entries, "entries")
+        candidates = self.entries.get(type_name)
+        if candidates is not None:
+            _exact_list(candidates, "candidates")
+            for _candidate in candidates:
+                if type(_candidate) is not FactoryEntry:
+                    raise ValueError("candidates must hold exact FactoryEntry")
+        return candidates
 
 
 class ObjectRegistry:
@@ -243,10 +380,15 @@ class ObjectRegistry:
     """
 
     def __init__(self, parent=None):
+        if parent is not None and type(parent) is not ObjectRegistry:
+            raise ValueError("parent must be an exact ObjectRegistry")
         self.libraries = []  # vector of ObjectLibrary, +0x00/+0x08
         self.parent = parent  # +0x60
 
     def add_library(self, library):
+        if type(library) is not ObjectLibrary:
+            raise ValueError("library must be an exact ObjectLibrary")
+        _exact_list(self.libraries, "libraries")
         self.libraries.append(library)
 
 
@@ -283,8 +425,16 @@ def lookup(registry, name, type_name=TYPE_FILTER_POLICY):
     Matches(name) holds wins. On exhaustion recurses into the parent
     registry (+0x60); with no parent the out record is zeroed (None).
     """
+    _exact_str(name, "name")
+    _exact_str(type_name, "type_name")
     reg = registry
     while reg is not None:
+        if type(reg) is not ObjectRegistry:
+            raise ValueError("registry must be an exact ObjectRegistry")
+        _exact_list(reg.libraries, "libraries")
+        for _lib in reg.libraries:
+            if type(_lib) is not ObjectLibrary:
+                raise ValueError("libraries must hold exact ObjectLibrary")
         for lib in reversed(reg.libraries):
             candidates = lib.map_get(type_name)
             if not candidates:
@@ -311,6 +461,8 @@ def dispatch(registry, name, out_slot, invokers,
 
     Returns (Status, out_slot).
     """
+    if type(out_slot) is not SharedSlot:
+        raise ValueError("out_slot must be an exact SharedSlot")
     record = lookup(registry, name, type_name)
     if record is None:
         return (Status(K_NOT_SUPPORTED,
@@ -318,12 +470,16 @@ def dispatch(registry, name, out_slot, invokers,
                 out_slot)
     raw_slot = [None]
     message_slot = [None]
+    if type(invokers) is not dict or any(type(_key) is not int for _key in invokers):
+        raise ValueError("invokers must key exact int addresses")
     raw = invokers[record.invoker](record, name, raw_slot, message_slot)
     if raw is None:
         # 0x6136e50: the factory's string arg decides the message. Empty
         # (0x88(%rsp) == 0) -> "Could not load FilterPolicy: <name>";
         # filled -> "<factory message>: <name>". Both are built into the
         # 0x30(%rsp) temp and copied into *out by the shared tail.
+        if message_slot[0] is not None:
+            _exact_str(message_slot[0], "message")
         if message_slot[0] is None:
             message = status_message("Could not load " + type_name, name)
         else:
@@ -343,6 +499,9 @@ def dispatch(registry, name, out_slot, invokers,
 
 def policy_creator(record, name, raw_slot, message_slot):
     """Fixture creator: stores the new policy, returns it."""
+    _exact_str(name, "name")
+    _exact_slot(raw_slot, "raw_slot")
+    _exact_slot(message_slot, "message_slot")
     obj = ("FilterPolicy", name)
     raw_slot[0] = obj
     return obj
@@ -350,17 +509,26 @@ def policy_creator(record, name, raw_slot, message_slot):
 
 def null_creator(record, name, raw_slot, message_slot):
     """A creator that fails: returns null without storing anything."""
+    _exact_str(name, "name")
+    _exact_slot(raw_slot, "raw_slot")
+    _exact_slot(message_slot, "message_slot")
     return None
 
 
 def null_creator_with_message(record, name, raw_slot, message_slot):
     """A creator that fails and fills the string arg with a message."""
+    _exact_str(name, "name")
+    _exact_slot(raw_slot, "raw_slot")
+    _exact_slot(message_slot, "message_slot")
     message_slot[0] = "factory refused the name"
     return None
 
 
 def unguarded_creator(record, name, raw_slot, message_slot):
     """A creator that returns a raw pointer without storing it in the slot."""
+    _exact_str(name, "name")
+    _exact_slot(raw_slot, "raw_slot")
+    _exact_slot(message_slot, "message_slot")
     return ("OrphanPolicy", name)
 
 
