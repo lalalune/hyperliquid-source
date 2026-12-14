@@ -199,7 +199,289 @@ class Recorder(Machine):
             raise cpu.ToolError("unexpected call target %#x" % target)
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_mut(mut):
+    _exact_tuple(mut, "mutants")
+    known = {entry[0] for entry in SPEC_MUTANTS}
+    for entry in mut:
+        if type(entry) is not str or entry not in known:
+            raise ValueError("mutants must be exact known names")
+    if len(set(mut)) != len(mut):
+        raise ValueError("mutants must be unique")
+    return mut
+
+
+def _exact_consts(consts):
+    _exact_tuple(consts, "consts", 4)
+    for value in consts:
+        _exact_float(value, "const")
+    return consts
+
+
+def _exact_rng(rng):
+    if type(rng) is not random.Random:
+        raise ValueError("rng must be an exact Random")
+    return rng
+
+
+def _exact_pairs(value, label, maximum=(1 << 64) - 1):
+    _exact_list(value, label)
+    for entry in value:
+        _exact_tuple(entry, label + " entry", 2)
+        _exact_int(entry[0], label + " first", maximum)
+        _exact_int(entry[1], label + " second", maximum)
+    return value
+
+
+def _exact_calls_list(calls):
+    _exact_list(calls, "calls")
+    for entry in calls:
+        _exact_tuple(entry, "call", 3)
+        for value in entry:
+            _exact_int(value, "call field")
+    return calls
+
+
+def _exact_case(case):
+    _exact_dict(case, "case")
+    kind = case.get("kind")
+    if kind not in ("tick", "ladder", "cost") or type(kind) is not str:
+        raise ValueError("case kind must be an exact known kind")
+    if kind == "cost":
+        if set(case) != {"kind", "levels", "take", "size", "cap", "calls"}:
+            raise ValueError("cost case keys must be exact")
+        _exact_list(case["levels"], "levels")
+        for entry in case["levels"]:
+            _exact_tuple(entry, "level", 3)
+            for value in entry:
+                _exact_int(value, "level field")
+        _exact_int(case["take"], "take")
+        _exact_int(case["size"], "size")
+        _exact_int(case["cap"], "cap")
+        _exact_calls_list(case["calls"])
+        return case
+    keys = {"kind", "rows", "toks", "entries", "k0", "k1", "tok", "price", "calls"}
+    if kind == "ladder":
+        keys |= {"n", "size"}
+    if set(case) != keys:
+        raise ValueError("case keys must be exact")
+    _exact_pairs(case["rows"], "rows")
+    _exact_pairs(case["toks"], "toks", 255)
+    _exact_list(case["entries"], "entries")
+    for value in case["entries"]:
+        _exact_int(value, "entry")
+    _exact_int(case["k0"], "k0")
+    _exact_int(case["k1"], "k1")
+    _exact_int(case["tok"], "tok")
+    _exact_int(case["price"], "price")
+    _exact_calls_list(case["calls"])
+    if kind == "ladder":
+        _exact_int(case["n"], "n")
+        _exact_int(case["size"], "size")
+    return case
+
+
+def _exact_tables():
+    _exact_int_table(SIZES, "sizes")
+    _exact_dict(PANIC_TARGETS, "panic targets")
+    for va, reg in PANIC_TARGETS.items():
+        _exact_int(va, "panic address")
+        _exact_int(reg, "panic register", 255)
+    _exact_dict(LOCATIONS, "locations")
+    for va, label in LOCATIONS.items():
+        _exact_int(va, "location address")
+        _exact_str(label, "location name")
+    for label, value in (("tick", TICK), ("ladder", LADDER), ("cost", COST), ("round", ROUND),
+                         ("round window", ROUND_WINDOW), ("special tick", SPECIAL_TICK),
+                         ("cost limit", COST_LIMIT), ("hash", HASH), ("probe", PROBE), ("grow", GROW)):
+        _exact_int(value, label)
+    _exact_float(GROWTH, "growth")
+    _exact_str(SHA, "sha")
+
+
 def build_context(m, case):
+    _exact_case(case)
+    if case["kind"] == "cost":
+        raise ValueError("cost case has no tick context")
     m.mem.update({a: 0xa5 for a in range(STACK_TOP - 0x200, STACK_TOP - 8)})
     rows, toks, ents = case["rows"], case["toks"], case["entries"]
     m.put_mem(CTX + 0x08, ROWS)
@@ -223,6 +505,10 @@ def build_context(m, case):
 
 
 def run(m, entry, steps=60000):
+    _exact_int(entry, "entry")
+    _exact_int(steps, "steps", 10000000)
+    if steps == 0:
+        raise ValueError("steps must be positive")
     m.pc = entry
     try:
         for _ in range(steps):
@@ -233,6 +519,8 @@ def run(m, entry, steps=60000):
 
 
 def panic_name(image, va):
+    _exact_int(va, "panic address")
+    _exact_tables()
     if va not in LOCATIONS:
         raise cpu.ToolError("panic location %#x is not in the table" % va)
     decode_location(image, va)
@@ -240,6 +528,8 @@ def panic_name(image, va):
 
 
 def execute(image, case):
+    _exact_case(case)
+    _exact_tables()
     case = copy.deepcopy(case)
     m = Recorder(image)
     m.setup(case)
@@ -291,6 +581,7 @@ def execute(image, case):
 
 
 def decode_location(image, va):
+    _exact_int(va, "location address")
     file_ptr = image.slots.get(va)
     if file_ptr is None:
         raise cpu.ToolError("%#x is not a relocated Location" % va)
@@ -307,12 +598,16 @@ def decode_location(image, va):
 # Independent specification, written from the listing
 # ---------------------------------------------------------------------------
 def trunc_signed(v):
+    _exact_float(v, "value")
     if v != v or not -(2.0 ** 63) <= v < 2.0 ** 63:
         return 1 << 63
     return int(v) & U64
 
 
 def saturate(x, consts, mut=()):
+    _exact_float(x, "x")
+    _exact_consts(consts)
+    _exact_mut(mut)
     """max(x, 0) with NaN -> 0, +inf -> 0, clamp to 2^64, then the double-to-u64 sequence."""
     cinf, cmax, c63, csat = consts
     v = x if x > 0.0 else 0.0
@@ -329,6 +624,8 @@ def saturate(x, consts, mut=()):
 
 
 def libm_round(x, mut=()):
+    _exact_float(x, "x")
+    _exact_mut(mut)
     """Round half away from zero; values at or above 2^52 and non-finite values pass through."""
     if x != x or x in (math.inf, -math.inf) or abs(x) >= 2.0 ** 52:
         return x
@@ -340,12 +637,23 @@ def libm_round(x, mut=()):
 
 
 def digits_tick(price, mut=()):
+    _exact_int(price, "price")
+    _exact_mut(mut)
     """Five significant digits: 10 ** (digits - 5), at least 1 and at most 10 ** 15."""
     drop = 6 if "dig6" in mut else 5
     return 10 ** min(max(len(str(price)) - drop, 0), 15)
 
 
 def spec_tick(case, price, tok, calls, t, mut=()):
+    _exact_case(case)
+    if case["kind"] == "cost":
+        raise ValueError("cost case has no tick")
+    _exact_int(price, "price")
+    _exact_int(tok, "tok")
+    _exact_calls_list(calls)
+    _exact_list(t, "trace")
+    _exact_mut(mut)
+    _exact_tables()
     m = lambda name: name in mut  # noqa: E731
     rows, toks, ents = case["rows"], case["toks"], case["entries"]
     if tok > len(rows) if m("rows_gt") else tok >= len(rows):
@@ -384,11 +692,21 @@ def spec_tick(case, price, tok, calls, t, mut=()):
 
 
 def floor_to(price, tick, mut=()):
+    _exact_int(price, "price")
+    _exact_int(tick, "tick")
+    if tick == 0:
+        raise ValueError("tick must be positive")
+    _exact_mut(mut)
     out = (price // tick) * tick
     return max(out, 1) if "min1_off" not in mut else out
 
 
 def spec_ladder(case, consts, mut=()):
+    _exact_case(case)
+    if case["kind"] != "ladder":
+        raise ValueError("ladder case required")
+    _exact_consts(consts)
+    _exact_mut(mut)
     t, calls = [], list(case["calls"])
     tok, price, n = case["tok"], case["price"], case["n"]
     prices, cap = [], 0
@@ -411,6 +729,11 @@ def spec_ladder(case, consts, mut=()):
 
 
 def spec_cost(case, mut=()):
+    _exact_case(case)
+    if case["kind"] != "cost":
+        raise ValueError("cost case required")
+    _exact_mut(mut)
+    _exact_tables()
     acc = 0
     take = case["take"] + (1 if "take_plus1" in mut else 0)
     for a, b, price in case["levels"][:take]:
@@ -425,6 +748,9 @@ def spec_cost(case, mut=()):
 
 
 def spec(case, consts, mut=()):
+    _exact_case(case)
+    _exact_consts(consts)
+    _exact_mut(mut)
     if case["kind"] == "cost":
         return spec_cost(case, mut)
     if case["kind"] == "tick":
@@ -446,11 +772,13 @@ SWEEP = sorted({min(max(10 ** k + d, 0), U64) for k in range(21) for d in (-1, 0
 
 
 def boundary_price(rng):
+    _exact_rng(rng)
     k = rng.randint(0, 20)
     return min(max(10 ** k + rng.choice((-1, 0, 0, 1)), 0), U64)
 
 
 def log_price(rng):
+    _exact_rng(rng)
     r = rng.random()
     if r < 0.45:
         return boundary_price(rng)
@@ -460,6 +788,10 @@ def log_price(rng):
 
 
 def make_context(rng, tok_count_hint=None, valid=True):
+    _exact_rng(rng)
+    if tok_count_hint is not None:
+        _exact_int(tok_count_hint, "tok count hint", 1000000)
+    _exact_bool(valid, "valid")
     ntoks = rng.randint(1, 6)
     nrows = rng.randint(1, 6)
     toks = []
@@ -480,6 +812,9 @@ def make_context(rng, tok_count_hint=None, valid=True):
 
 
 def make_calls(rng, count, nents):
+    _exact_rng(rng)
+    _exact_int(count, "count", 1000000)
+    _exact_int(nents, "nents", 1000000)
     out = []
     for _ in range(count):
         found = rng.random() < 0.3
@@ -491,6 +826,7 @@ def make_calls(rng, count, nents):
 
 
 def make_case(i):
+    _exact_int(i, "case index", 1000000000)
     rng = random.Random("ladder-%d" % i)
     slot = i % 10
     if slot >= 8:
@@ -528,12 +864,19 @@ def make_case(i):
 # Verification driver
 # ---------------------------------------------------------------------------
 def compare(image, case, consts, mut=()):
+    _exact_case(case)
+    _exact_consts(consts)
+    _exact_mut(mut)
     got, trace, targets = execute(image, case)
     want, want_trace = spec(case, consts, mut)
     return got == want and trace == want_trace, got, targets
 
 
 def run_cases(image, consts, count, mut=(), start=0):
+    _exact_consts(consts)
+    _exact_int(count, "count", 1000000)
+    _exact_int(start, "start", 1000000000)
+    _exact_mut(mut)
     for i in range(start, start + count):
         try:
             ok, _, _ = compare(image, make_case(i), consts, mut)
@@ -545,6 +888,10 @@ def run_cases(image, consts, count, mut=(), start=0):
 
 
 def cases_by_kind(image, consts, count, want):
+    _exact_consts(consts)
+    _exact_int(count, "count", 1000000)
+    if type(want) is not str or want not in ("tick", "ladder", "cost"):
+        raise ValueError("want must be an exact known kind")
     """First `count` case indices whose kind is `want` (used by byte controls so every body is exercised)."""
     out, i = [], 0
     while len(out) < count:
@@ -588,6 +935,17 @@ BYTE_PATCHES = (
 
 
 def patched_image(image, patch):
+    _exact_tuple(patch, "patch", 6)
+    _exact_str(patch[0], "patch name")
+    _exact_int(patch[1], "patch function")
+    if type(patch[2]) is not bytes or not patch[2]:
+        raise ValueError("patch pattern must be exact nonempty bytes")
+    _exact_int(patch[3], "patch index", 1000000)
+    _exact_int(patch[4], "patch value", 255)
+    _exact_str(patch[5], "patch meaning")
+    _exact_tables()
+    if patch[1] not in SIZES:
+        raise ValueError("patch function must be a pinned body")
     name, fn, pattern, index, value, _ = patch
     data = bytearray(image.data)
     off = image.file_offset(fn)
@@ -603,10 +961,13 @@ def patched_image(image, patch):
 
 
 def check_digest(data):
+    _exact_data(data)
+    _exact_str(SHA, "sha")
     return hashlib.sha256(data).hexdigest() == SHA
 
 
 def body_extent(image, start):
+    _exact_int(start, "start")
     lo, hi = image.fde_of(start)
     if lo != start:
         raise cpu.ToolError("%#x is not an FDE start" % start)
@@ -614,6 +975,7 @@ def body_extent(image, start):
 
 
 def constants(image):
+    _exact_tables()
     vals = tuple(struct.unpack_from("<d", image.data, image.file_offset(v))[0] for v in (0x459010, 0x459090, 0x459360, 0x458d58))
     mul = struct.unpack_from("<d", image.data, image.file_offset(0x459390))[0]
     if mul != GROWTH:
@@ -635,6 +997,14 @@ SPEC_MUTANTS = (
 
 
 def raises(fn, kinds):
+    if not callable(fn):
+        raise ValueError("fn must be callable")
+    if type(kinds) is type:
+        kinds = (kinds,)
+    _exact_tuple(kinds, "kinds")
+    for kind in kinds:
+        if not (type(kind) is type and issubclass(kind, BaseException)):
+            raise ValueError("kinds must be exact exception types")
     try:
         fn()
     except kinds:
@@ -643,6 +1013,7 @@ def raises(fn, kinds):
 
 
 def misc_controls(image):
+    _exact_tables()
     out = []
     damaged = bytearray(image.data)
     damaged[100] ^= 1
@@ -666,6 +1037,10 @@ ROUND_SHA = "dd46dae4d1f2461cfc75bdecf58b1d395710f64ea9c824a6b8e77f98b72d565f"
 
 
 def write_lines(path, lines):
+    _exact_path_or_text(path, "path")
+    _exact_list(lines, "lines")
+    for line in lines:
+        _exact_str(line, "line")
     with open(path, "w", newline="\n") as f:
         for line in lines:
             f.write(line + "\n")
@@ -677,6 +1052,7 @@ SAMPLE_EVERY = 10
 
 
 def tick_table(image):
+    _exact_tables()
     """Real tick for prices around every power of ten, one fixed context (decimals 0/0 clamp -> raised to 8/8)."""
     base = dict(kind="tick", rows=[(0, 1)], toks=[(0, 20), (0, 20)], entries=[], k0=0, k1=0, tok=0, calls=[])
     lines = ["price\ttick"]
