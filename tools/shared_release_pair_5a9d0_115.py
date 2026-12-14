@@ -56,6 +56,16 @@ def _flag_byte(flag_nonzero):
     return _exact(flag_nonzero, "flag byte", 0xFF) != 0
 
 
+def _exact_controls(controls, limit=None):
+    if type(controls) is not list:
+        raise ValueError("controls must be an exact list")
+    visited = controls if limit is None else controls[:limit]
+    for control in visited:
+        if control is not None:
+            _exact(control, "count", MASK64)
+    return controls
+
+
 def release_control(count, flag_nonzero):
     """Ordered ops for one control release.
 
@@ -93,6 +103,7 @@ def release_counted_array(count, controls, flag_nonzero):
     Returns (ops, final_count).
     """
     ops = []
+    _exact_controls(controls, _exact(count, "holder count", MASK64))
     # holder+0x00 is a qword count (mov (%rdi),%rax;
     # sub $0x1,%rax), so read it at 64-bit width.
     remaining = _exact(count, "holder count", MASK64)
@@ -110,6 +121,7 @@ def release_vector(controls, flag_nonzero):
     leaves end unchanged, so no reset marker is emitted.
     """
     ops = []
+    _exact_controls(controls)
     for control in controls:
         ops.extend(release_control(control, flag_nonzero))
     if controls:
@@ -119,6 +131,9 @@ def release_vector(controls, flag_nonzero):
 
 def release_holder(count, array_controls, vector_controls, flag_nonzero):
     """Ordered ops for one holder: both phases, end to end."""
+    _exact_controls(array_controls,
+                    _exact(count, "holder count", MASK64))
+    _exact_controls(vector_controls)
     ops, final_count = release_counted_array(count, array_controls,
                                              flag_nonzero)
     ops.extend(release_vector(vector_controls, flag_nonzero))
