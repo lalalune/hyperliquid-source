@@ -174,6 +174,7 @@ def main():
                  UNWRAP_MESSAGE, 163, 38)
 
     test_native_width_exactness_2300()
+    test_exact_object_shape()
     print("pow10_scale_01110_115: %d checks pass" % len(CHECKS))
 
 
@@ -220,6 +221,31 @@ def test_native_width_exactness_2300():
               panic.message == UNWRAP_MESSAGE)
     else:
         raise AssertionError("mismatch with bool reference did not panic")
+
+
+def test_exact_object_shape():
+    class LyingObject(ScaleObject):
+        @property
+        def quotient(self):
+            return 7
+
+        @quotient.setter
+        def quotient(self, value):
+            self.__dict__["_stored_quotient"] = value
+
+    try:
+        pow10_scale_select(LyingObject(999, 10000, lambda r: 6),
+                           71234, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact object accepted")
+    try:
+        pow10_scale_select(ScaleObject(7, 10000, None), 71234, 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable table lookup accepted")
 
 
 if __name__ == "__main__":
