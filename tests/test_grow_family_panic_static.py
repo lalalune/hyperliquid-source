@@ -180,5 +180,28 @@ class GrowFamilyPanicStaticTests(unittest.TestCase):
                                  f'{path.name} did not regenerate')
 
 
+
+class GrowExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        for call in (
+                lambda: grow._slot_bytes(True, 0x1000),
+                lambda: grow._iter_pattern(b"\x01", 0x1000, True),
+                lambda: list(grow._iter_pattern(bytearray(b"\x01"), 0x1000, 1)),
+                lambda: grow._covered([(0, 10, "false", 0)], 5),
+                lambda: grow._branch_scan(b"\xeb\x00", 0, LyingList([2])),
+                lambda: analyze(bytearray(b"\x00" * 64)),
+                lambda: generate(True),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(grow._covered([(0, 10, 0x20, 0)], 5), 0x20)
+
 if __name__ == '__main__':
     unittest.main()
