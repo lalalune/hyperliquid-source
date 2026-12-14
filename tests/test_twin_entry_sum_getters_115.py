@@ -128,3 +128,20 @@ if __name__ == "__main__":
         fn()
         print(f"PASS {name}")
     print(f"{len(tests)} tests passed")
+
+
+def test_entries_read_as_exact_list_of_objects():
+    for bad in ({"f10": 1}, "ab", ({"f10": 1, "e50": 2},)):
+        for getter in (getter_a, getter_b):
+            try:
+                getter(bad)
+                raise AssertionError("non-list entries accepted")
+            except ValueError:
+                pass
+    for bad_entry in ([1, 2], "f10", None):
+        try:
+            getter_a([bad_entry])
+            raise AssertionError("non-object entry accepted")
+        except ValueError:
+            pass
+    assert getter_a([{"f10": 8, "e50": True}]) == 70
