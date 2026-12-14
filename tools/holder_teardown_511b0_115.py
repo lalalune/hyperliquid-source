@@ -28,8 +28,9 @@ Events recorded, in order: ("notify", slot, item_index) for virtual
 calls, ("call", callee, ptr) for destructor calls, and
 ("delete", ptr, size) for sized deletes.
 
-Shapes are read exactly: holder/record/item must be plain dicts,
-arrays plain lists or tuples, and every qword a plain int. The whole
+Shapes are read exactly: holder/record/item must be plain dicts
+carrying exactly their modelled keys, arrays plain lists or
+tuples, and every qword a plain int. The whole
 holder is read once into a validated plan before the first event or
 mutation, so a malformed shape is refused side-effect-free and no
 slot can change meaning between validation and teardown. Slots the
@@ -52,10 +53,19 @@ def _qword(name, value):
     return value & MASK64
 
 
-def _exact_dict(name, value):
-    if type(value) is not dict or any(type(key) is not str
-                                      for key in value):
-        raise ValueError("%s is not a plain dict: %r" % (name, value))
+HOLDER_KEYS = {"records", "phase2_inline", "phase2_heap",
+               "phase2_count", "phase3_inline", "phase3_heap",
+               "phase3_count", "tail_scalar"}
+RECORD_KEYS = {"inline_items", "heap_items", "inline_count",
+               "ptrs_inline", "ptrs_heap", "ptr_count"}
+ITEM_KEYS = {"ptr", "field10", "addr", "target_pairs"}
+
+
+def _exact_dict(name, value, keys):
+    if (type(value) is not dict or set(value) != keys
+            or any(type(key) is not str for key in value)):
+        raise ValueError("%s is not an exact record: %r"
+                         % (name, value))
     return value
 
 
@@ -104,7 +114,7 @@ def _pointer(name, value):
 def _dispose_plan(item):
     """(ptr, size) for one disposed item, size None when its pointer
     is its inline slot. field10 is read only on the heap arm."""
-    _exact_dict("item", item)
+    _exact_dict("item", item, ITEM_KEYS)
     ptr = _qword("ptr", _field(item, "ptr"))
     addr = _qword("addr", _field(item, "addr"))
     if ptr == (addr + 0x10) & MASK64:
@@ -114,7 +124,7 @@ def _dispose_plan(item):
 
 
 def _record_plan(record):
-    _exact_dict("record", record)
+    _exact_dict("record", record, RECORD_KEYS)
     inline_items = _snapshot("inline_items",
                              _field(record, "inline_items"))
     heap_items = _snapshot("heap_items", _field(record, "heap_items"))
@@ -130,7 +140,7 @@ def _record_plan(record):
     visited = _list_elements("inline_items", inline_items, heap_items,
                              inline_count)
     for idx, item in enumerate(visited):
-        _exact_dict("item", item)
+        _exact_dict("item", item, ITEM_KEYS)
         pairs = _snapshot("target_pairs", _field(item, "target_pairs"))
         notify.append((idx, [_qword("slot", slot) for slot in pairs]))
     # 2. Pop plan: inline items in reverse index order. The pop loop
@@ -162,7 +172,7 @@ def _holder_plan(holder):
     traversal order, before the first event or mutation. Unread arms
     (inline-skipped field10, unvisited items/pointers, null tail)
     stay unread."""
-    _exact_dict("holder", holder)
+    _exact_dict("holder", holder, HOLDER_KEYS)
     records = [_record_plan(record)
                for record in _snapshot("records",
                                        _field(holder, "records"))]
