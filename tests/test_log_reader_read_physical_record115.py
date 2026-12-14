@@ -356,5 +356,31 @@ class BindingsTests(unittest.TestCase):
         self.assertTrue(round_trip_ok)
 
 
+
+class LogReaderPhysicalExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m.crc32c_extend(True, bytearray(b'a'))
+        with self.assertRaises(ValueError):
+            m.crc32c_mask(True)
+        with self.assertRaises(ValueError):
+            m.Reader(buffer=bytearray(b'ab'), recycled='false')
+        with self.assertRaises(ValueError):
+            m._signed_type(True)
+        with self.assertRaises(ValueError):
+            m.make_uncompress([{'remaining': True, 'produced': '61'}])
+        with self.assertRaises(ValueError):
+            m.generate_cases(True)
+        self.assertEqual(m.crc32c_unmask(m.crc32c_mask(12345)), 12345)
+        self.assertEqual(m._signed_type(0x80), -128)
+
+
 if __name__ == "__main__":
     unittest.main()
