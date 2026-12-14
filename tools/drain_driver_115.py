@@ -27,12 +27,14 @@ refresh) and a flag of 0x100 is the byte 0 (left as 0). A
 non-integer flag raises ValueError. Bool is rejected for both the
 flag byte and the refcount: it is not a modelled byte/count, and
 reading ``True`` as 1 would take the flag-clear / refcount fast
-path on a value the object never held.
+path on a value the object never held. Int subclasses are rejected
+for the same reason: a subclass ``__and__`` could spell one
+byte/count and report another at the masking read.
 """
 
 
 def _signed_count(value):
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         raise ValueError("refcount must be an integer")
     bits = value & 0xffffffff
     return bits - (1 << 32) if bits >= (1 << 31) else bits
@@ -54,7 +56,8 @@ def prepare(outer, move, init):
     new = move(outer, inner)
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
-    inner["refcount"] = _signed_count(inner["refcount"] - 1)
+    inner["refcount"] = _signed_count(
+        _signed_count(inner["refcount"]) - 1)
     if inner["refcount"] == 0:
         inner["released"] = True
     return new
@@ -69,7 +72,7 @@ def refresh(outer, aggregate):
 
 
 def _flag_byte(value):
-    if isinstance(value, bool) or not isinstance(value, int):
+    if type(value) is not int:
         raise ValueError("flag byte must be an integer")
     return value & 0xFF
 

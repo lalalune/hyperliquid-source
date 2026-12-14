@@ -234,6 +234,35 @@ def test_packet():
           and records["census"]["relative_slots"] == [])
 
 
+def test_native_width_exactness():
+    # Byte fields, skip/pair/max qwords and probe words: bool must
+    # not alias 1; host_a60/flag_byte/host30 stay unread on the
+    # arms that never read them.
+    for fn in (lambda: batch_flag(True, 0),
+               lambda: batch_flag(0, True),
+               lambda: collect_direct(True, True),
+               lambda: driver_outcome(True, 0),
+               lambda: driver_outcome(0, True),
+               lambda: skip_word(True, 0, 0),
+               lambda: pair_index(True, 0x1000),
+               lambda: pair_address(0x1000, True),
+               lambda: max_update(10, True),
+               lambda: probe_base(True, 1),
+               lambda: ror12(True),
+               lambda: probe_mask(True),
+               lambda: sweep_aftermath(True, 100, [])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    check("host_a60 unread when options35 set", batch_flag(5, True) == 5)
+    check("flag byte unread on sweep", driver_outcome(1, True) == "sweep")
+    check("host30 unread when c58 null",
+          collect_direct(False, True) is True)
+
+
 def main():
     test_flag()
     test_collect_direct()
@@ -249,6 +278,7 @@ def main():
     test_end_to_end()
     test_end_to_end_no_probe()
     test_end_to_end_sweep_limit()
+    test_native_width_exactness()
     test_packet()
     if FAILURES:
         print("FAILURES:", len(FAILURES))

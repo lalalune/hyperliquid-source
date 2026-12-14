@@ -24,7 +24,10 @@ KNOWN_HANDLER = 0x5D48960
 
 
 def _exact(value, name):
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Native byte/qword reads: refuse bool and int subclasses alike,
+    # so a subclass cannot alias a selector flag, a vtable-slot
+    # identity, or a stored qword through its own __and__/__eq__.
+    if type(value) is not int:
         raise ValueError("%s must be an integer" % name)
     return value
 

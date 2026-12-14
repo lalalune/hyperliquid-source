@@ -63,12 +63,22 @@ def test_owner_sequence_order_and_sizes():
     ]
 
 
-def test_negative_inner_count_is_rejected():
+def test_inner_count_read_at_native_qword_width():
+    # +0x08 is a qword: wide/negative values wrap, they are not rejected.
+    assert chunked_array_teardown(
+        {"inner_count": (1 << 64) + 3, "slots": [object()]}, 0x200) == [
+        ("free_chunk", 0x200), ("free_inner", 24)]
+    assert chunked_array_teardown(
+        {"inner_count": -1, "slots": []}, 0x1F8) == [
+        ("free_inner", 0xFFFFFFFFFFFFFFF8)]
+    assert chunked_array_teardown(
+        {"inner_count": 1 << 64, "slots": []}, 0x200) == [("free_inner", 0)]
     try:
-        chunked_array_teardown({"inner_count": -1, "slots": []}, 0x200)
+        chunked_array_teardown({"inner_count": True, "slots": []}, 0x200)
     except ValueError:
-        return
-    raise AssertionError("expected ValueError")
+        pass
+    else:
+        raise AssertionError("bool inner_count accepted")
 
 
 def test_count_read_once_after_all_chunks():

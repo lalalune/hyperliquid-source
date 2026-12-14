@@ -69,18 +69,18 @@ def test_counted_release():
                        dispose=lambda c: disposed.append(1),
                        destroy=lambda c: destroyed.append(1))
     check("packed last", cb.packed() == 0x100000001)
-    check("fast release disposes", cb.release(True, lambda c: None) is True)
+    check("fast release disposes", cb.release(1, lambda c: None) is True)
     check("fast release zeroes counts", cb.use == 0 and cb.weak == 0)
     check("fast release ran dispose", disposed == [1])
     check("fast release ran destroy", destroyed == [1])
     # Non-last: use 3 -> 2, no dispose.
     cb2 = m.CountedBase(use=3, weak=1)
-    check("shared release keeps object", cb2.release(False, lambda c: None) is False)
+    check("shared release keeps object", cb2.release(0, lambda c: None) is False)
     check("use decremented", cb2.use == 2 and cb2.weak == 1)
     # Old use 1 (weak 2): dispose helper runs, object not destroyed.
     ran = []
     cb3 = m.CountedBase(use=1, weak=2)
-    check("last-use release disposes", cb3.release(True, lambda c: ran.append(1)) is True)
+    check("last-use release disposes", cb3.release(1, lambda c: ran.append(1)) is True)
     check("dispose helper ran", ran == [1])
     check("not destroyed", cb3.destroyed is False)
 
@@ -152,6 +152,45 @@ def test_create_host_contract():
     check("other name is parse path", branch3 == "parse_path")
 
 
+def test_native_width_exactness():
+    for make in (lambda: m.build_record(True, 3, 1),
+                 lambda: m.build_record(0, 3.0, 1),
+                 lambda: m.manager(True),
+                 lambda: m.manager(0.0),
+                 lambda: m.Status(code=True),
+                 lambda: m.Status(subcode=1.0),
+                 lambda: m.CountedBase(use=True),
+                 lambda: m.invoker(m.Status(), None, "id", b"",
+                                   [None], lambda *a: None),
+                 lambda: m.create_host_contract(
+                     m.Status(), None, "BasicStatistics",
+                     m.SharedPtr())):
+        try:
+            make()
+        except ValueError:
+            check("exactness refusal", True)
+        else:
+            check("exactness refusal", False)
+    check("wide record fields wrap",
+          m.build_record(1 << 32, (1 << 32) + 3, 1)["+0xac"] == 3)
+    for make in (lambda: m.manager(1, functor_ptr=True),
+                 lambda: m.manager(1, functor_ptr=1.0),
+                 lambda: m.CountedBase(use=3, weak=1).release(
+                     1.0, lambda c: None),
+                 lambda: m.CountedBase(use=3, weak=1).release(
+                     "x", lambda c: None)):
+        try:
+            make()
+        except ValueError:
+            check("stored-pointer/selector refusal", True)
+        else:
+            check("stored-pointer/selector refusal", False)
+    check("wide functor pointer wraps",
+          m.manager(1, functor_ptr=(1 << 64) | 0xDEAD)[0] == 0xDEAD)
+    check("functor unread on no-op arms",
+          m.manager(2, functor_ptr=True) == (None, 0))
+
+
 def main():
     test_builder_layout()
     test_builder_manager_call_noop()
@@ -160,6 +199,7 @@ def main():
     test_invoker_id_fast_path()
     test_invoker_forward_to_host()
     test_create_host_contract()
+    test_native_width_exactness()
     failed = [n for n, ok in CHECKS if not ok]
     print("%d tests passed, %d failed" % (len(CHECKS) - len(failed), len(failed)))
     return 1 if failed else 0

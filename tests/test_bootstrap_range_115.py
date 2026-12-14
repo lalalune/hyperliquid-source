@@ -42,6 +42,21 @@ class RangeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'qword'):
                 subject.model(bad, 0)
 
+    def test_model_refuses_int_subclass_qwords(self):
+        class Alias(int):
+            def __new__(cls, spelled, reported):
+                obj = int.__new__(cls, spelled)
+                obj.reported = reported
+                return obj
+            def __and__(self, other):
+                return self.reported
+        # A lower spelled 0 reporting 40000 would flip W to R/S, and a
+        # target spelled 0 reporting 40000 would flip W to S.
+        for lower, target in [(Alias(0, 40000), 0), (0, Alias(0, 40000)),
+                              (Alias(0, 0), 0), (0, Alias(0, 0))]:
+            with self.assertRaisesRegex(ValueError, 'qword'):
+                subject.model(lower, target)
+
     def test_unqualified_memory_and_helpers_fail_closed(self):
         m = subject.Machine(self.image)
         for address, write in [(subject.STATE, False), (subject.LOW, True),

@@ -63,6 +63,15 @@ ELEMENT_STRIDE = 0x3F0
 NODE_SIZE = 0x60
 
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 class StringField:
     """A std::string-shaped field: 'inline' or 'heap' with capacity."""
 
@@ -75,7 +84,7 @@ class StringField:
     def delete_size(self):
         if self.kind != "heap":
             return None
-        return self.capacity + 1
+        return (_qword(self.capacity, "string capacity") + 1) & MASK64
 
 
 class Node:
@@ -154,8 +163,7 @@ def destroy_counted_and_range(obj):
     count = obj["count"]
     counted = obj["counted_elements"]
     ranged = obj["range_elements"]
-    if not isinstance(count, int) or count < 0:
-        raise ValueError("bad count %r" % (count,))
+    count = _qword(count, "count")
     if not isinstance(counted, list) or len(counted) != count:
         raise ValueError("counted element list length must equal count")
     if not isinstance(ranged, list):

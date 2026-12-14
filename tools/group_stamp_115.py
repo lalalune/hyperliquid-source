@@ -23,12 +23,18 @@ it does not change the groups, the slot, or the flag.
 MASK = (1 << 64) - 1
 
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def _u64(value):
-    return value & MASK
+    return _exact(value, "stamp") & MASK
 
 
 def _s32(value):
-    value &= 0xFFFFFFFF
+    value = _exact(value, "count") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -112,7 +118,7 @@ def apply_group_stamp(count, groups, slot, flag_byte):
     stamps = ([[_u64(s) for s in group] for group in groups[:count]]
               + list(groups[count:]))
     slot = 1  # entry xchg writes 1 to the slot
-    if flag_byte & 0xFF:
+    if _exact(flag_byte, "flag byte") & 0xFF:
         slot = _u64(slot + 1)  # lock xadd before the first log call
     if has_zero_stamp(stamps, count):
         for gi in range(count - 1, 0, -1):

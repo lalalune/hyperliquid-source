@@ -260,5 +260,50 @@ class CensusTests(unittest.TestCase):
         self.assertEqual(m.ctor_replay(reg, lambda n, c: None), [])
 
 
+class NativeWidthExactnessTests(unittest.TestCase):
+    def test_exact_reads(self):
+        mem = m.Memory()
+        for make in (lambda: mem.alloc(True),
+                     lambda: mem.free(1.0, 8),
+                     lambda: mem.put(True, 0, 1),
+                     lambda: m.string_assign(mem, 0x1000, b"name"),
+                     lambda: m.string_assign(mem, True, "name"),
+                     lambda: m.RegistrarMap(mem, addr=1.0)):
+            with self.assertRaises(ValueError):
+                make()
+        reg, _strings, _atexit = m.static_init(mem)
+        reg._set(m.MAP_BUCKET_COUNT, True)
+        self.assertFalse(reg.is_empty_state())
+        with self.assertRaises(ValueError):
+            m.map_destroy(mem, reg)
+
+    def test_wide_address_and_atomic_destroy(self):
+        mem = m.Memory()
+        # Address arithmetic wraps: 2^64-8 + 8 is the field at 0.
+        mem.put((1 << 64) - 8, 8, "wrapped")
+        self.assertEqual(mem.get(0, 0), "wrapped")
+        # A wide node address stores under its normalized form.
+        addr = mem.alloc(m.NODE_SIZE)
+        node = m.RegistrarNode(mem, addr + (1 << 64), "TTL", None)
+        self.assertEqual(node.addr, addr)
+        self.assertEqual(mem.get(addr, m.NODE_NXT), None)
+        # Unset string fields read as None, like ptr.
+        fresh = m.StdString(mem, 0x2000)
+        self.assertIsNone(fresh.length)
+        self.assertIsNone(fresh.capacity)
+        # A cyclic chain refuses before any manager runs.
+        reg, _s, _a = m.static_init(mem)
+        calls = []
+        a1 = mem.alloc(m.NODE_SIZE)
+        m.RegistrarNode(mem, a1, "one",
+                        lambda *args: calls.append(args))
+        reg._set(m.MAP_BEFORE_BEGIN, a1)
+        mem.put(a1, m.NODE_NXT, a1)
+        with self.assertRaises(ValueError):
+            m.map_destroy(mem, reg)
+        self.assertEqual(calls, [])
+        self.assertIn(a1, mem.cells)
+
+
 if __name__ == "__main__":
     unittest.main()

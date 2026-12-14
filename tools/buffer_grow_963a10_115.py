@@ -67,6 +67,13 @@ ALLOCATOR_CALLEE = 0x5963650
 FAILURE_SLOT = 0x64DF498
 FAILURE_ENTRY = 0x141E264
 
+def _exact(value, name, mask=MASK64):
+    # A native field read exactly: bool/float spellings never alias,
+    # wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
 
 class GrowthFailure(Exception):
     """The zero first word at 0x141e264 selects capacity overflow."""
@@ -87,7 +94,7 @@ def min_capacity(elem_size):
     bytes. Only defined for nonzero sizes: size 0 never reaches
     the table (it takes the failure transfer first)."""
     # r8 is a qword argument: only its low 64 bits reach the table.
-    elem_size &= MASK64
+    elem_size = _exact(elem_size, "element size")
     if elem_size == 1:
         return 8
     if elem_size < 0x401:
@@ -109,10 +116,10 @@ def new_capacity(capacity, length, additional, elem_size):
     # (descriptor +0x00, rsi, rdx, r8): read each at 64-bit width
     # before any test, so e.g. an element size of 2**64 is the
     # zero size that takes the failure transfer.
-    capacity &= MASK64
-    length &= MASK64
-    additional &= MASK64
-    elem_size &= MASK64
+    capacity = _exact(capacity, "capacity")
+    length = _exact(length, "length")
+    additional = _exact(additional, "additional")
+    elem_size = _exact(elem_size, "element size")
     if elem_size == 0:
         raise GrowthFailure("element size 0")
     needed = length + additional
@@ -144,12 +151,19 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
     and r9 element width. The descriptor only changes on success.
     Legacy fixed-width test callbacks may omit the last parameter.
     """
-    cap = new_capacity(buf.capacity, length, additional, elem_size)
+    # Read every qword up front, before new_capacity can fail on
+    # e.g. a zero element size: which refusal fires must not depend
+    # on which other argument is also malformed.
+    capacity = _exact(buf.capacity, "capacity")
+    data_ptr = _exact(buf.data_ptr, "data pointer")
+    length = _exact(length, "length")
+    additional = _exact(additional, "additional")
+    forwarded = _exact(forwarded, "alignment")
+    elem_size = _exact(elem_size, "element size")
+    cap = new_capacity(capacity, length, additional, elem_size)
     # The callee takes six arguments: forwarded rcx becomes its
-    # r8 alignment and this routine's r8 element size its r9
-    # element width; both are qwords at the call.
-    args = (buf.capacity & MASK64, buf.data_ptr & MASK64, cap,
-            forwarded & MASK64, elem_size & MASK64)
+    # r8 alignment and this routine's r8 element width.
+    args = (capacity, data_ptr, cap, forwarded, elem_size)
     # The original reserve evidence supplies four-argument callbacks.
     # Select their shape before calling so a callback error cannot cause
     # a second allocation attempt.
@@ -165,15 +179,20 @@ def grow(buf, length, additional, forwarded, elem_size, allocator):
             args = args[:-1]
     tag, word1, word2 = allocator(*args)
     # 0x5963a74 compares the dword at (%rsp) with 1. Only the low
-    # 32 bits of the allocator result tag participate.
-    if tag & 0xFFFFFFFF == 1:
+    # 32 bits of the allocator result tag participate. The result
+    # words are qwords; validate them before storing anything, so
+    # a refused spelling leaves the descriptor unchanged. word2 is
+    # read only on the error arm (handle_error's rsi).
+    tag = _exact(tag, "result tag", 0xFFFFFFFF)
+    word1 = _exact(word1, "result word +0x08")
+    if tag == 1:
         # handle_error tests rdi before using rsi. The byte-size guard
         # writes zero to word1 but leaves the old stack data in word2.
-        if (word1 & MASK64) == 0:
+        if word1 == 0:
             raise GrowthFailure("capacity overflow")
-        raise AllocFailure(word1 & MASK64, word2 & MASK64)
+        raise AllocFailure(word1, _exact(word2, "result word +0x10"))
     # The result word is stored to descriptor +0x08 as one qword.
-    buf.data_ptr = word1 & MASK64
+    buf.data_ptr = word1
     buf.capacity = cap
     return cap
 

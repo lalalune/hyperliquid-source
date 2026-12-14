@@ -26,6 +26,14 @@ the accessor call (output as input) followed by the assignment.
 """
 
 MAX_SHORT = 15
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
 def _check(value, name):
@@ -33,7 +41,8 @@ def _check(value, name):
     if heap:
         assert capacity is not None, f"{name}: heap value needs capacity"
         if data is not None:
-            assert len(data) <= capacity, f"{name}: size over capacity"
+            assert len(data) <= _qword("capacity", capacity), \
+                f"{name}: size over capacity"
     else:
         assert capacity is None, f"{name}: short value needs no capacity"
         assert data is not None, f"{name}: short value needs a buffer"
@@ -48,20 +57,25 @@ def assign_produced(dest, produced):
         # Move path (routine: destination short-form + heap produced,
         # or destination heap + heap produced).
         if dest["heap"] and dest["data"] is not None:
-            frees.append(("old", dest["capacity"] + 1))
+            frees.append(("old",
+                          (_qword("capacity", dest["capacity"]) + 1)
+                          & MASK64))
         new_dest = {"data": produced["data"], "heap": True,
-                    "capacity": produced["capacity"]}
+                    "capacity": _qword("capacity",
+                                       produced["capacity"])}
     else:
         # Copy path (routine: either destination form + short
         # produced). The destination buffer must exist: a null-pointer
         # destination cannot receive a copy, matching the binary,
         # which stores through the destination pointer unconditionally.
         assert dest["data"] is not None, "copy into null-pointer dest"
+        capacity = dest["capacity"]
         if dest["heap"]:
-            assert dest["capacity"] >= len(produced["data"]), \
+            capacity = _qword("capacity", capacity)
+            assert capacity >= len(produced["data"]), \
                 "copy overflows heap destination"
         new_dest = {"data": produced["data"], "heap": dest["heap"],
-                    "capacity": dest["capacity"]}
+                    "capacity": capacity}
     return new_dest, frees
 
 

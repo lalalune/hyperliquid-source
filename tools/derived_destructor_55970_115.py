@@ -36,7 +36,10 @@ object carries its count at +0x08 as one 64-bit field. Releasing
 decrements the strong count; when the strong count reaches zero the
 managed object is destroyed through its vtable. The packed value
 0x100000001 (strong 1, weak 1) takes the same destroy path after
-zeroing the field. Whether the decrement is plain or atomic (chosen
+zeroing the field. For the other last-strong cases, 0x5d35070
+decrements the weak dword after the destroy callback. Ref.deleted
+tracks dispatch to the +0x18 slot separately from destruction.
+Whether the decrement is plain or atomic (chosen
 by a global flag byte) does not change the observable outcome and is
 not modelled.
 
@@ -53,6 +56,15 @@ MIDDLE_VPTR = 0x64CF200
 BASE_VPTR = 0x64D3430
 OBJECT_SIZE = 0x48
 SPECIAL_PACKED = 0x100000001
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact(name, value, mask):
+    """Read a field at native width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not an integer field: %r" % (name, value))
+    return value & mask
 
 
 class Ref:
@@ -60,23 +72,36 @@ class Ref:
 
     def __init__(self, name, strong, weak=0):
         self.name = name
-        self.packed = (weak << 32) | strong
+        self.strong = strong
+        self.weak = weak
         self.destroyed = False
+        self.deleted = False
+
+    @property
+    def packed(self):
+        return ((_exact("weak", self.weak, MASK32) << 32)
+                | _exact("strong", self.strong, MASK32))
 
     def release(self, frees):
-        """Release one strong reference; destroy at zero."""
-        if self.packed == SPECIAL_PACKED:
-            self.packed = 0
+        """Model the two dword decrements without concurrency."""
+        packed = self.packed
+        self.strong = packed & MASK32
+        self.weak = packed >> 32
+        if packed == SPECIAL_PACKED:
+            # 0x5d35117 clears both halves before calling vtable +0x10.
+            self.strong = self.weak = 0
             self.destroyed = True
             frees.append(("destroy", self.name))
+            self.deleted = True
             return
-        strong = self.packed & 0xFFFFFFFF
-        weak = self.packed >> 32
-        strong -= 1
-        self.packed = (weak << 32) | strong
-        if strong == 0:
+        self.strong = (self.strong - 1) & MASK32
+        if self.strong == 0:
             self.destroyed = True
             frees.append(("destroy", self.name))
+            # 0x5d3507b precedes the +0xc load or lock xadd.
+            self.weak = (self.weak - 1) & MASK32
+            if self.weak == 0:
+                self.deleted = True
 
 
 class Obj:
@@ -98,9 +123,15 @@ def _base_destroy(obj):
         if elements:
             raise ValueError("null vector begin with elements")
         return
-    for index, (is_heap, capacity) in enumerate(elements):
-        if is_heap:
-            obj.frees.append(("elem", index, capacity + 1))
+    # Validate before appending any free, so a refusal is
+    # side-effect free; short capacities stay unread.
+    sizes = [(_exact("capacity", capacity, MASK64) + 1) & MASK64
+             if is_heap else None
+             for is_heap, capacity in elements]
+    buffer_size = _exact("buffer_size", buffer_size, MASK64)
+    for index, size in enumerate(sizes):
+        if size is not None:
+            obj.frees.append(("elem", index, size))
     obj.frees.append(("buffer", buffer_size))
 
 

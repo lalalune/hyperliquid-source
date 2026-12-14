@@ -135,3 +135,14 @@ def run(blob):
                                ",".join(str(mapping[i]) for i in keys), str(query),
                                "-" if result is None else str(result), str(events), str(calls)]))
     return seen, "\n".join(rows)+"\n"
+
+
+if __name__ == "__main__":
+    import hashlib
+
+    blob = c.TARGET.read_bytes()
+    check(hashlib.sha256(blob).hexdigest() == c.SHA256, "wrong Linux #115 digest")
+    seen, content = run(blob)
+    check(content == Path(__file__).with_name("vectors.tsv").read_text(), "changed vectors")
+    print(f"node #115 {c.SHA256}")
+    print(f"{len(content.splitlines())-1} lookup vectors agree, {len(seen)} instruction addresses")

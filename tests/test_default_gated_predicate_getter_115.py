@@ -130,6 +130,38 @@ def test_default_slot_compared_by_value_not_identity():
     assert out[0] == 0
 
 
+def test_field30_and_return_are_exact_integers():
+    # field30 is the qword at member+0x30 and the override return
+    # is masked by movzbl: bool must not alias 1/0 and
+    # float/str/None must be refused, not crash in the add/mask.
+    for bad in (True, False, 1.0, "0x1000", None):
+        try:
+            predicate_getter(
+                {"field788": member(lambda o, a: 1, field30=bad)},
+                [None])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("field30=%r not refused" % (bad,))
+        try:
+            predicate_getter(
+                {"field788": member(lambda o, a, bad=bad: bad)},
+                [None])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("return=%r not refused" % (bad,))
+
+
+def test_malformed_field30_unread_on_default_arm():
+    # [member + 0x30] is read only on the override arm.
+    out = [None]
+    outer = {"field788": {"field950": {"slot": DEFAULT_SLOT},
+                          "field30": "bad"}}
+    assert predicate_getter(outer, out) == 1
+    assert out[0] == 0
+
+
 def test_packet_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"

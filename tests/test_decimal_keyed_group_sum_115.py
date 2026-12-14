@@ -111,6 +111,22 @@ def test_missing_groups_guard():
         raise AssertionError("expected ValueError")
 
 
+def test_parse_failure_before_missing_groups_guard():
+    # Parse failure / trailing garbage returns False before the
+    # binary reads the group array, so groups=None must not raise
+    # on that arm (the count guard already sits after the parse).
+    assert keyed_group_sum(b"7x", 1, None) == (False, None)
+    assert keyed_group_sum(b"", 1, None) == (False, None)
+    assert format_result(b"7x", 1, None) is None
+    # A successful parse still requires the groups.
+    try:
+        keyed_group_sum(b"7", 1, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("expected ValueError")
+
+
 def test_count_beyond_modelled_groups_guard():
     # The native loop reads the first count groups; a model that
     # supplies fewer groups is missing required values, so it must

@@ -24,6 +24,15 @@ claim about the binary's behaviour there.
 
 __all__ = ["TreeNode", "clone_tree", "node_count", "preorder_tags"]
 
+MASK32 = (1 << 32) - 1
+
+
+def _dword(name, value):
+    """Read a field at native dword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a dword: %r" % (name, value))
+    return value & MASK32
+
 
 class TreeNode:
     """One 0x60-byte two-string tree node."""
@@ -60,7 +69,7 @@ def _clone_chain(first_src, first_link, ancestors):
         if id(src) in seen or id(src) in ancestors:
             raise ValueError("cyclic tree structure")
         seen.add(id(src))
-        new = TreeNode(src.tag, link=link,
+        new = TreeNode(_dword("tag", src.tag), link=link,
                        string_a=src.string_a, string_b=src.string_b)
         if prev_new is not None:
             prev_new.next = new

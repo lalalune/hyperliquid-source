@@ -23,6 +23,17 @@ def check(name, actual, expected):
         raise AssertionError("%s: got %r, want %r" % (name, actual, expected))
 
 
+def check_raises(name, fn):
+    try:
+        got = fn()
+    except ValueError:
+        return
+    except Exception as exc:
+        raise AssertionError("%s: got %s, want ValueError"
+                             % (name, type(exc).__name__))
+    raise AssertionError("%s: got %r, want ValueError" % (name, got))
+
+
 def main():
     # Link byte zero: returns 0 at once, count never read.
     check("zero link byte", last_index_predicate(0, 5, 1, 6), 0)
@@ -68,6 +79,35 @@ def main():
           predicate_from_obj({"link_byte": 0}, 5, 1), 0)
     check("gate fails, count absent",
           predicate_from_obj({"link_byte": 1}, 0, 0), 0)
+    # Exact-integer reads: bool/float/str/None must be refused
+    # with ValueError, not alias a byte/dword (True -> link/index/
+    # flag/count 1) or crash TypeError.
+    for bad in (True, 1.0, "1", None):
+        check_raises("link %r refused" % (bad,),
+                     lambda bad=bad: last_index_predicate(bad, 5, 0, 6))
+        check_raises("index %r refused" % (bad,),
+                     lambda bad=bad: last_index_predicate(1, bad, 0, 6))
+        check_raises("flag %r refused" % (bad,),
+                     lambda bad=bad: last_index_predicate(1, 0, bad, 1))
+        check_raises("count %r refused" % (bad,),
+                     lambda bad=bad: last_index_predicate(1, 5, 0, bad))
+        check_raises("obj link %r refused" % (bad,),
+                     lambda bad=bad: predicate_from_obj(
+                         {"link_byte": bad, "count": 6}, 5, 0))
+        check_raises("obj count %r refused" % (bad,),
+                     lambda bad=bad: predicate_from_obj(
+                         {"link_byte": 1, "count": bad}, 5, 0))
+    # Unread arms stay unread: zero link never reads index/flag/
+    # count, a positive index never reads the flag, and a failed
+    # gate never reads the count.
+    check("zero link ignores bad fields",
+          last_index_predicate(0, "x", "x", "x"), 0)
+    check("positive index ignores bad flag",
+          last_index_predicate(1, 5, "x", 6), 1)
+    check("failed gate ignores bad count",
+          last_index_predicate(1, 0, 0, "x"), 0)
+    check("obj zero link ignores bad fields",
+          predicate_from_obj({"link_byte": 0, "count": "x"}, "x", "x"), 0)
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
@@ -77,7 +117,7 @@ def main():
     check("records call sites", len(records["call_sites"]), 4)
     if "endbr64" in json.dumps(records):
         raise AssertionError("records carry instruction-level detail")
-    print("OK: 22 checks passed")
+    print("OK: checks passed")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,27 @@ def check(name, actual, expected):
         raise AssertionError("%s: got %r, want %r" % (name, actual, expected))
 
 
+
+def test_fields_read_exactly_before_first_store():
+    base = {"fb0": 100, "fb8": 50, "fc0": True}
+    try:
+        deaccumulate(base, {"b5": 1, "80": 10, "88": 30})
+        raise AssertionError("bool counter did not raise")
+    except ValueError:
+        pass
+    assert base == {"fb0": 100, "fb8": 50, "fc0": True}
+    # Zero flag byte: counter/element fields stay unread.
+    base = {"fb0": True, "fb8": True, "fc0": True}
+    assert deaccumulate(base, {"b5": 256, "80": True,
+                               "88": True}) is False
+    assert base == {"fb0": True, "fb8": True, "fc0": True}
+    try:
+        deaccumulate({"fb0": 1, "fb8": 1, "fc0": 1},
+                     {"b5": True, "80": 0, "88": 0})
+        raise AssertionError("bool flag did not raise")
+    except ValueError:
+        pass
+
 def main():
     # Flag byte zero: no mutation at all, returns False.
     base = {"fb0": 100, "fb8": 50, "fc0": 3}
@@ -132,3 +153,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    test_fields_read_exactly_before_first_store()

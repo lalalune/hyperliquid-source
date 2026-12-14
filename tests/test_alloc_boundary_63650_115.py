@@ -132,6 +132,27 @@ def main():
     result, calls = run(0, OLD_PTR, 0x40, 8, 3, NEW_PTR)
     check("product symmetric", calls == [(PLAIN_ALLOC, (0xC0,))])
 
+    # 10. Native width with deferred reads: old_ptr is unread on
+    # the guard and fresh arms, masked on the realloc arm, and a
+    # bool count is not a qword.
+    result, calls = run(0, 1.5, 1 << 32, 8, 1 << 32, NEW_PTR)
+    check("guard arm ignores unread old_ptr",
+          calls == [] and words(result)[:2] == (1, 0))
+    result, calls = run(0, "unread", 3, 8, 0x40, NEW_PTR)
+    check("fresh arm ignores unread old_ptr",
+          calls == [(PLAIN_ALLOC, (0xC0,))])
+    result, calls = run(7, (1 << 64) + OLD_PTR, 3, 8, 0x40, NEW_PTR)
+    check("realloc old_ptr masked to qword",
+          calls == [(PLAIN_REALLOC, (OLD_PTR, 0xC0))])
+    result, calls = run(1 << 64, OLD_PTR, 0, 8, 0x40, NEW_PTR)
+    check("old_size 2**64 reads as zero (fresh)",
+          calls == [] and words(result) == (0, 8, 0))
+    try:
+        run(0, OLD_PTR, True, 8, 0x40, NEW_PTR)
+        check("bool count rejected", False)
+    except ValueError:
+        check("bool count rejected", True)
+
     print("%d checks pass" % len(CHECKS))
 
 

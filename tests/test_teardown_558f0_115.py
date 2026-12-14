@@ -108,3 +108,23 @@ def test_cell_and_cond_code_read_at_native_width():
     assert teardown(None, None, 2 ** 32 + 22, None, None, "a18") == [
         ("cond_destroy_abort", 22),
     ]
+
+
+def test_pointer_fields_read_at_qword_width():
+    # Wide-zero pointer spellings are null and skip their phase.
+    assert teardown(1 << 64, None, 0, 1 << 64, (1 << 64) + 0x9000,
+                    1 << 64) == [("cond_destroy", 0),
+                                  ("delete_array", "28")]
+    assert teardown((1 << 64) + 0x7000, None, 0, None, None,
+                    None)[0] == ("release", 0x7000)
+    # Bool cell/cond values refuse; arrays stay unread on the
+    # cond-abort arm.
+    for args in ((None, True, 0, None, None, None),
+                 (None, None, True, None, None, None)):
+        try:
+            teardown(*args)
+            raise AssertionError("bool field did not raise")
+        except ValueError:
+            pass
+    assert teardown(None, None, 22, True, True, True) == [
+        ("cond_destroy_abort", 22)]

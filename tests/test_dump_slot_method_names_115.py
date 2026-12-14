@@ -270,5 +270,33 @@ class TestGetOptionId(unittest.TestCase):
         self.assertEqual(get_option_route("idx"), "generic")
 
 
+class TestNativeWidthExactness(unittest.TestCase):
+    def test_exact_reads(self):
+        for make in (lambda: logger_gate(True, 0),
+                     lambda: logger_gate(1, 1.0),
+                     lambda: helper_levelled("5", 0),
+                     lambda: logger_close(1.0),
+                     lambda: vtable_slot("LRUCache", True),
+                     lambda: vtable_slot("LRUCache", -1),
+                     lambda: blob_cache_options(True),
+                     lambda: collector_to_string(1.0),
+                     lambda: host_dump_gate(True),
+                     lambda: get_option_route(b"id")):
+            with self.assertRaises(ValueError):
+                make()
+        # Wide byte/count spellings wrap at native width.
+        self.assertTrue(logger_gate(0x100, 0))
+        self.assertEqual(logger_close(0x100), ("close_impl", True))
+        self.assertEqual(host_dump_gate(1 << 64), "dump")
+        # The returned slot-20 address is the normalized qword,
+        # and an oversized vtable slot is a ValueError.
+        self.assertEqual(collector_to_string((1 << 64) + 0x1234),
+                         ("call_slot20", 0x1234))
+        self.assertEqual(collector_to_string(-1),
+                         ("call_slot20", (1 << 64) - 1))
+        with self.assertRaises(ValueError):
+            vtable_slot("LRUCache", 10 ** 6)
+
+
 if __name__ == "__main__":
     unittest.main()

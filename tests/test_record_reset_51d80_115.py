@@ -202,6 +202,48 @@ def main():
         check(record == {"byte_0x00": 1, "ptr_0x08": "old-ptr"},
               "throwing emit leaves the record untouched")
 
+    _r, _c, events = run(make_obj(0), make_record(1, None),
+                         TempString("h", 2 ** 64 + 5, False))
+    check("delete temp pointer size 6" in events,
+          "wide temp capacity reads as qword 5")
+    _r, _c, events = run(make_obj(0), make_record(1, None),
+                         TempString("h", 0xFFFFFFFFFFFFFFFF, False))
+    check("delete temp pointer size 0" in events,
+          "max temp capacity wraps delete size to zero")
+    _r, _c, events = run(make_obj(0), make_record(1, None),
+                         TempString("temp+0x10", "bogus", True))
+    check("temp inline: no free" in events,
+          "inline temp capacity stays unread")
+    expect_raises(
+        lambda: run(make_obj(0), make_record(1, None),
+                    TempString("h", True, False)),
+        "bool heap temp capacity accepted")
+    expect_raises(
+        lambda: run(make_obj(0), make_record(True, None),
+                    TempString("t", 0, True)),
+        "bool record gate byte accepted")
+    expect_raises(
+        lambda: run(make_obj(True), make_record(1, None),
+                    TempString("t", 0, True)),
+        "bool object flag byte accepted")
+    _r, calls, events = run(make_obj(True), make_record(0, "old"),
+                            TempString("t", 0, True))
+    check(calls == [] and
+          events == ["early-return: record gate byte zero"],
+          "object flag stays unread behind a zero gate")
+    record = make_record(1, "old-ptr")
+    events = []
+    try:
+        record_reset(
+            make_obj(0), record,
+            lambda slot, rec: TempString("h", 2 ** 64 + 41, False),
+            lambda *args: (_ for _ in ()).throw(
+                RuntimeError("emit failed")),
+            events)
+    except RuntimeError:
+        pass
+    check(events[-1] == "delete temp pointer size 42",
+          "throwing emit disposes at qword width")
     print("%d checks pass" % CHECKS[0])
 
 

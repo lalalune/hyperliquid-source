@@ -46,13 +46,19 @@ The stack canary (fs:0x28, checked at the epilogue) is not modelled.
 
 MASK = (1 << 64) - 1
 
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 
 def u64(x):
-    return x & MASK
+    return _exact(x, "qword field") & MASK
 
 
 def s64(x):
-    x &= MASK
+    x = _exact(x, "qword field") & MASK
     return x - (1 << 64) if x >> 63 else x
 
 
@@ -71,12 +77,14 @@ class FakeLock:
     """
 
     def __init__(self, initial=0):
-        self.byte = initial
+        self.byte = _exact(initial, "lock byte") & 0xFF
 
     def read(self):
         return self.byte
 
     def cmpxchg(self, expected, new):
+        expected = _exact(expected, "lock byte") & 0xFF
+        new = _exact(new, "lock byte") & 0xFF
         if self.byte == expected:
             self.byte = new
             return True, expected
@@ -94,7 +102,7 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
     pauses = yields = 0
     counter = 0
     while True:
-        observed = lock.read()
+        observed = _exact(lock.read(), "lock byte") & 0xFF
         if observed != 0:
             if on_pause is not None:
                 on_pause(counter)
@@ -127,24 +135,25 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
     ``query_a58`` are the +0x78 virtual results (callables taking no
     arguments). Returns a dict with the outcome and intermediates.
     """
-    capacity = 1 << (host["f0_shift"] & 0x3F)
+    capacity = 1 << ((_exact(host["f0_shift"], "shift byte") & 0xFF) & 0x3F)
     if len(entry_fields) < capacity:
         raise ValueError("table holds fewer entries than capacity")
     total38 = 0
     for i in range(capacity):
-        total38 = u64(total38 + entry_fields[i])
+        total38 = u64(total38 + u64(entry_fields[i]))
     # Lock release happens here, before the rest (step 3).
-    n960 = sar_diff(host["f960"], host["f940"])
-    rax = n960 - 1 + (1 if host["f960"] < 1 else 0)
+    f960 = u64(host["f960"])
+    n960 = sar_diff(f960, u64(host["f940"]))
+    rax = n960 - 1 + (1 if f960 < 1 else 0)
     value0 = u64(
-        u64(host["f9e0"] - host["f9d0"])
+        u64(u64(host["f9e0"]) - u64(host["f9d0"]))
         + u64(8 * u64(u64(rax << 6)
-                      + sar_diff(host["f948"], host["f950"])
-                      + sar_diff(host["f938"], host["f928"])))
+                      + sar_diff(u64(host["f948"]), u64(host["f950"]))
+                      + sar_diff(u64(host["f938"]), u64(host["f928"]))))
         - total38)
     q1 = u64(query_a50())
     q2 = u64(query_a58())
-    bufsize = u64(8 * u64(host["c88"] + 4 * host["c98"] + 7))
+    bufsize = u64(8 * u64(u64(host["c88"]) + 4 * u64(host["c98"]) + 7))
     values = [value0, q1, q2, bufsize]
     running = 0
     for v in values:
@@ -154,7 +163,7 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
             return {"result": -1, "stored_cd0": None, "value0": value0,
                     "q_a50": q1, "q_a58": q2, "bufsize": bufsize,
                     "cleanup": None, "cleanup_skipped": True}
-    ptr, stored, end = triple
+    ptr, stored, end = (u64(v) for v in triple)
     cleanup = None
     if ptr != stored:
         stored = ptr

@@ -50,6 +50,20 @@ INLINE_LEVELS = 4
 CANONICAL_LEVELS = 8
 
 
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & SENTINEL
+
+
+def _flag_byte(value, name):
+    if type(value) is bool:
+        return value
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return (value & 0xFF) != 0
+
+
 def fresh_owner(chain_head=None):
     """An owner as the tail init leaves it: cb8 unresolved."""
     return {"cb8": SENTINEL, "c70": chain_head,
@@ -105,7 +119,7 @@ def resolve(owner, chain, invoked=None, lock=None):
     both run the slot call, but exactly one installs."""
     if invoked is None:
         invoked = []
-    if owner["cb8"] != SENTINEL:
+    if _qword(owner["cb8"], "cb8") != SENTINEL:
         return (False, [])
     head = owner["c70"]
     if head is None:
@@ -128,13 +142,13 @@ def resolve(owner, chain, invoked=None, lock=None):
             canonical_walk(chain, node, out, invoked)
     freed = []
     installed = False
-    if not out["skip_cache"]:
+    if not _flag_byte(out["skip_cache"], "skip-cache flag"):
         if lock is not None:
             with lock:
-                if owner["cb8"] == SENTINEL:
+                if _qword(owner["cb8"], "cb8") == SENTINEL:
                     owner["cb8"] = out["value"] & SENTINEL
                     installed = True
-        elif owner["cb8"] == SENTINEL:
+        elif _qword(owner["cb8"], "cb8") == SENTINEL:
             owner["cb8"] = out["value"] & SENTINEL
             installed = True
     if out["owned"] is not None:

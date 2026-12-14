@@ -73,6 +73,24 @@ SHARD_ALLOC_LIMIT = 0x9EE009EE009E
 OPTIONS_RECORD_OPAQUE = 0x6506200
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
 def shard_bits_for(hardware_concurrency):
     """Shard-bit count chosen by 0x60716d0.
 
@@ -81,6 +99,10 @@ def shard_bits_for(hardware_concurrency):
     2**bits >= hardware_concurrency. A count above the
     0x9ee009ee009e sanity bound throws bad_array_new_length.
     """
+    # hardware_concurrency is an exact unsigned count.
+    if type(hardware_concurrency) is not int \
+            or hardware_concurrency < 0:
+        raise ValueError("hardware concurrency must be an exact count")
     if hardware_concurrency <= 8:
         return 3
     bits = 4
@@ -93,6 +115,8 @@ def shard_bits_for(hardware_concurrency):
 
 def shard_block_size(shard_bits):
     """Allocation size for a shard store: count * 0xce40 + 0x40."""
+    if type(shard_bits) is not int or not 0 <= shard_bits <= 63:
+        raise ValueError("shard bits must be an exact count 0..63")
     return (1 << shard_bits) * SHARD_SIZE + SHARD_BLOCK_HEAD
 
 
@@ -108,7 +132,7 @@ class StatisticsImpl:
         self.flags_byte = 3
         # +0x28: std::string member; the creator passes a zeroed
         # 16-byte slot, i.e. the empty string.
-        self.name = name
+        self.name = _text(name, "statistics name")
         # +0x30: shared_ptr slot (control block or None).
         self.shared_slot = None
         # +0x38: mutex (unlocked after construction).
@@ -123,8 +147,11 @@ class StatisticsImpl:
 
     def append_options_record(self):
         """0x6099ce0: append {"StatisticsOptions", obj+0x28, opaque}."""
+        if type(self.options_records) is not list:
+            raise ValueError("options records must be the exact vector")
         self.options_records.append(
-            ("StatisticsOptions", self.name, OPTIONS_RECORD_OPAQUE))
+            ("StatisticsOptions", _text(self.name, "statistics name"),
+             OPTIONS_RECORD_OPAQUE))
 
     def destroy(self):
         """Destructor 0x6070ea0: destroy shards, mutex, shared slot."""
@@ -145,7 +172,7 @@ class CountedPtr:
     """
 
     def __init__(self, obj, vptr):
-        self.vptr = vptr
+        self.vptr = _exact(vptr, "vtable")
         self.obj = obj
         self.use_count = 1
         self.weak_count = 1
@@ -154,7 +181,19 @@ class CountedPtr:
 
     def release(self):
         """0x5d35070: drop one use; at zero, dispose then destroy."""
-        self.use_count -= 1
+        # Counts are signed dwords, validated before decrement;
+        # releasing at zero refuses instead of going negative.
+        use = _exact(self.use_count, "use count", 0xFFFFFFFF)
+        if use >= (1 << 31):
+            use -= 1 << 32
+        weak = _exact(self.weak_count, "weak count", 0xFFFFFFFF)
+        if weak >= (1 << 31):
+            weak -= 1 << 32
+        if use <= 0:
+            raise ValueError("release of a zero use count")
+        if weak <= 0:
+            raise ValueError("release with a non-positive weak count")
+        self.use_count = use - 1
         if self.use_count == 0:
             self.dispose()
             self.destroy()
@@ -180,6 +219,11 @@ def submatch(mode, pattern, query, pos):
     field: 2 = literal substring, 3 = integer, 4 = float, any
     other value = find the pattern text first.
     """
+    mode = _exact(mode, "sub-pattern mode", 0xFFFFFFFF)
+    pattern = _text(pattern, "pattern")
+    query = _text(query, "query")
+    if type(pos) is not int or pos < 0:
+        raise ValueError("pos must be an exact count")
     if pos > len(query):
         return -1
     if mode == 2:
@@ -197,7 +241,8 @@ def submatch(mode, pattern, query, pos):
         if i < len(query) and query[i] == "-":
             i += 1
         start = i
-        while i < len(query) and query[i].isdigit():
+        while i < len(query) and query[i].isascii() \
+                and query[i].isdigit():
             i += 1
         if i == start:
             return -1
@@ -212,7 +257,7 @@ def submatch(mode, pattern, query, pos):
         seen_dot = False
         while i < len(query):
             ch = query[i]
-            if ch.isdigit():
+            if ch.isascii() and ch.isdigit():
                 digits += 1
                 i += 1
             elif ch == "." and not seen_dot:
@@ -244,14 +289,24 @@ class PatternEntry:
     def __init__(self, name, flag=1, offset=0, extra_patterns=(),
                  sub_patterns=()):
         self.vptr = PATTERN_ENTRY_VPTR
-        self.name = name
-        self.name_length = len(name)
-        self.flag = flag
-        self.offset = offset
-        self.extra_patterns = list(extra_patterns)
-        self.sub_patterns = list(sub_patterns)
+        self.name = _text(name, "pattern name")
+        self.name_length = len(self.name)
+        self.flag = _exact(flag, "exact-match flag")
+        self.offset = _exact(offset, "prefix offset")
+        # Snapshot and validate both pattern vectors.
+        self.extra_patterns = [
+            (_text(pattern, "extra pattern"),
+             _exact(prefix_len, "prefix length"))
+            for pattern, prefix_len in extra_patterns]
+        self.sub_patterns = [
+            (_exact(mode, "sub-pattern mode", 0xFFFFFFFF),
+             _text(text, "sub-pattern text"))
+            for mode, text in sub_patterns]
 
     def _helper(self, pattern, prefix_len, query):
+        pattern = _text(pattern, "pattern")
+        prefix_len = _exact(prefix_len, "prefix length")
+        query = _text(query, "query")
         """Helper 0x61f8430 for one (pattern, prefix_len) pair."""
         if not self.sub_patterns:
             # Empty sub-pattern vector: the stored length must equal
@@ -261,8 +316,9 @@ class PatternEntry:
         if prefix_len == len(query):
             # Whole query equals the pattern: the flag gates it
             # (0x61f8550); the sub-patterns are not consulted.
-            return bool(self.flag) and pattern == query
-        if self.offset + prefix_len > len(query):
+            return _exact(self.flag, "exact-match flag") != 0 \
+                and pattern == query
+        if _exact(self.offset, "prefix offset") + prefix_len > len(query):
             return False
         if len(pattern) > prefix_len or not query.startswith(pattern):
             return False
@@ -275,16 +331,17 @@ class PatternEntry:
 
     def matches(self, query):
         """Slot 2 (0x61f8670): own name, then each extra pattern."""
+        query = _text(query, "query")
         if self._helper(self.name, self.name_length, query):
             return True
-        for pattern, prefix_len in self.extra_patterns:
+        for pattern, prefix_len in list(self.extra_patterns):
             if self._helper(pattern, prefix_len, query):
                 return True
         return False
 
     def entry_name(self):
         """Slot 3 (0x61f8120): the name string's data pointer."""
-        return self.name
+        return _text(self.name, "pattern name")
 
 
 class FactoryEntry:
@@ -295,6 +352,8 @@ class FactoryEntry:
     """
 
     def __init__(self, pattern):
+        if not isinstance(pattern, PatternEntry):
+            raise ValueError("pattern must be a PatternEntry")
         self.vptr = FACTORY_ENTRY_VPTR
         self.pattern = pattern
         self.manager = MANAGER
@@ -306,8 +365,13 @@ class FactoryEntry:
         it into the caller's Statistics* slot, deleting any old
         occupant through 0x6070ea0. The name/unique_ptr arguments
         are ignored."""
-        obj = StatisticsImpl()
+        # Slot and old occupant validate before building/installing.
+        if not isinstance(slot, _Slot):
+            raise ValueError("slot must be a Statistics slot")
         old = slot.get()
+        if old is not None and not callable(getattr(old, "destroy", None)):
+            raise ValueError("old occupant has no destructor")
+        obj = StatisticsImpl()
         slot.set(obj)
         if old is not None:
             old.destroy()
@@ -339,15 +403,22 @@ class ObjectLibrary:
         creates) the vector for type_name; 0x5fd17c0 grows it
         when full; the entry is appended (replacing any entry
         already present for that key)."""
+        type_name = _text(type_name, "type name")
+        if not isinstance(entry, FactoryEntry):
+            raise ValueError("entry must be a FactoryEntry")
+        if type(self.map) is not dict:
+            raise ValueError("registry map must be the exact map")
         self.locked = True
         try:
             vec = self.map.setdefault(type_name, [])
+            if type(vec) is not list:
+                raise ValueError("factory vector is malformed")
             vec.append(entry)
         finally:
             self.locked = False
 
     def factories_for(self, type_name):
-        return list(self.map.get(type_name, []))
+        return list(self.map.get(_text(type_name, "type name"), []))
 
 
 class _DefaultLibrary:
@@ -400,6 +471,9 @@ def create_by_name(name, hardware_concurrency=8):
     creator. Returns (status, counted_ptr_or_None): status is
     "ok" or "not_found".
     """
+    # Name and concurrency validate before the once-init side effect.
+    name = _text(name, "statistics name")
+    shard_bits_for(hardware_concurrency)
     register_builtin_statistics()
     library = _default_library.get()
     if name == "" or name == "BasicStatistics":

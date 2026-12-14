@@ -31,18 +31,33 @@ SSO_LIMIT = 15
 NODE_SIZE = 0x60
 
 
+def _exact_dword(value, name):
+    # The +0x00 tag is a dword: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFF
+
+
+def _bytes_like(value, name):
+    # A raw byte string: list spellings refuse, multi-byte-format
+    # memoryviews are measured in underlying bytes, not elements.
+    if not isinstance(value, (bytes, bytearray, memoryview)):
+        raise ValueError("%s must be a byte buffer" % name)
+    return bytes(value)
+
+
 class Node:
     """One 0x60-byte tree node: tag, link, next, child, strings."""
 
     def __init__(self, name, tag=0, link=None, next_node=None,
                  child=None, s20=b"", s40=b""):
         self.name = name
-        self.tag = tag & 0xFFFFFFFF
+        self.tag = _exact_dword(tag, "tag")
         self.link = link
         self.next = next_node
         self.child = child
-        self.s20 = bytes(s20)
-        self.s40 = bytes(s40)
+        self.s20 = _bytes_like(s20, "string A")
+        self.s40 = _bytes_like(s40, "string B")
 
     def __repr__(self):
         return "Node(%r)" % self.name
@@ -62,9 +77,7 @@ def construct_string(data):
     length, which does not change any observable byte, size, or
     NUL-terminator behaviour.
     """
-    if not isinstance(data, (bytes, bytearray)):
-        raise ValueError("string input must be bytes")
-    data = bytes(data)
+    data = _bytes_like(data, "string input")
     size = len(data)
     if size <= SSO_LIMIT:
         return (data, size, True, None)

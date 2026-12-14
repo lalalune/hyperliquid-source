@@ -17,7 +17,7 @@ from table_factory_role9_115 import (  # noqa: E402
     VTABLE_IMPL, VTABLE_CTRL_INPLACE_IMPL, VTABLE_CTRL_MANAGER,
     VTABLE_SLOTS, BlockBasedTableFactory, CacheReservationManagerImpl,
     ConcurrentCacheReservationManager, ControlBlock, OutOfRangeError,
-    RoleMap, SharedPtr, WeakPtr, copy_factory, release,
+    RoleMap, SharedPtr, WeakPtr, _build_holder, copy_factory, release,
 )
 
 CHECKS = [0]
@@ -238,6 +238,88 @@ def main():
     check((ctrl.use, ctrl.weak) == (1, 2),
           "weak_ptr creation bumps weak only")
     check(wp.ptr is not None, "weak_ptr keeps the pointer")
+
+    # Native-width exactness.
+    for make in (lambda: ControlBlock(True),
+                 lambda: RoleMap({True: 0}),
+                 lambda: RoleMap({9: 1.0}),
+                 lambda: RoleMap({9: 0}).at(True),
+                 lambda: SharedPtr(object(), None),
+                 lambda: WeakPtr(None, ControlBlock(
+                     VTABLE_CTRL_MANAGER))):
+        try:
+            make()
+        except ValueError:
+            check(True, "non-exact spelling refused")
+        else:
+            check(False, "non-exact spelling refused")
+    check(RoleMap({(1 << 32) + 9: (1 << 32)}).at(9) == 0,
+          "map key/value wrap at signed-dword width")
+    ctrl = ControlBlock(VTABLE_CTRL_MANAGER)
+    ctrl.use = True
+    try:
+        release(ctrl)
+    except ValueError:
+        check(not ctrl.destroyed and not ctrl.deleted,
+              "bool use count refused before dispose")
+    else:
+        check(False, "bool use count refused")
+    # Impossible pair use>0/weak==0 refuses untouched; copy
+    # validates the pair before addref; zero-use old holder
+    # refuses the build before counts move.
+    ctrl = ControlBlock(VTABLE_CTRL_MANAGER)
+    ctrl.use, ctrl.weak = 1, 0
+    try:
+        release(ctrl)
+    except ValueError:
+        check((ctrl.use, ctrl.weak) == (1, 0)
+              and not ctrl.destroyed and not ctrl.deleted,
+              "use=1/weak=0 refused untouched")
+    else:
+        check(False, "use=1/weak=0 refused untouched")
+    sp_bad = make_cache()
+    use_before = sp_bad.control.use
+    sp_bad.ptr = None
+    try:
+        sp_bad.copy()
+    except ValueError:
+        check(sp_bad.control.use == use_before,
+              "copy validates pair before addref")
+    else:
+        check(False, "copy validates pair before addref")
+    dst = BlockBasedTableFactory()
+    dst.cache_shared = make_cache()
+    dst.holder = make_cache()
+    dst.holder.control.use = 0
+    cache_use = dst.cache_shared.control.use
+    try:
+        _build_holder(dst)
+    except ValueError:
+        check(dst.cache_shared.control.use == cache_use,
+              "zero-use old holder refused before addref")
+    else:
+        check(False, "zero-use old holder refused before addref")
+    sp = make_cache()
+    sp.release()
+    check(sp.is_null() and sp.control is None,
+          "release resets the shared_ptr slot")
+    sp.release()
+    check(True, "second release is a no-op")
+
+    try:
+        RoleMap({9: 1, (1 << 32) + 9: 2})
+    except ValueError:
+        check(True, "map keys colliding at native width refused")
+    else:
+        check(False, "map keys colliding at native width refused")
+    mutated = RoleMap({9: 1})
+    mutated.entries[(1 << 32) + 9] = 2
+    try:
+        mutated.clone()
+    except ValueError:
+        check(True, "mutated map collision refused on snapshot")
+    else:
+        check(False, "mutated map collision refused on snapshot")
 
     print("all %d checks passed" % CHECKS[0])
 

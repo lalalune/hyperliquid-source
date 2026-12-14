@@ -33,6 +33,14 @@ NODE_SIZE = 0x38
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def destroy_node():
     """Ordered ops for one 0x38-byte list node: just the node free."""
     return [("free_node", NODE_SIZE)]
@@ -48,12 +56,8 @@ def destroy_holder(nodes, begin, count):
     """
     if begin not in (None, "inline", "heap"):
         raise ValueError("begin must be None, \"inline\" or \"heap\"")
-    # count is the qword at holder+0x08: reject negative, fractional
-    # or wider-than-qword values instead of emitting negative or
-    # fractional memset/free sizes the binary cannot produce.
-    if not isinstance(count, int) or isinstance(count, bool) \
-            or not 0 <= count <= MASK64:
-        raise ValueError("count must be an unsigned 64-bit integer")
+    # count is the qword at holder+0x08, read at native width.
+    count = _qword("count", count)
     if begin is None and count != 0:
         raise ValueError("null begin with nonzero count is not modelled")
     ops = []

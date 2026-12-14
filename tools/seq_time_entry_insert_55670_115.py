@@ -47,7 +47,7 @@ class Holder:
 
 
 def _qword(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("expected a qword integer")
     return value & ((1 << 64) - 1)
 
@@ -99,13 +99,15 @@ def insert(holder, producer, resolver, consumer, events):
     index, _, node = _select(_chain(holder.chain_head))
     events.append(("producer", index))
     heap, length = producer(node)
+    # Validate the shared length qword before the free/resolver
+    # steps, so a refused spelling leaves both unrun.
+    length = _qword(length)
     # Opaque non-integer tokens also represent non-null test allocations.
     if isinstance(heap, int):
         heap = _qword(heap) or None
     if heap is not None:
         events.append(("free", heap))
     r13 = resolve_value(holder, resolver, events)
-    length = _qword(length)
     events.append(("acquire",))
     try:
         result = consumer("H+0x18c8", r13, length)
@@ -116,6 +118,8 @@ def insert(holder, producer, resolver, consumer, events):
     events.append(("release",))
     # mov %eax,%ebp (0x5d5576b); test %bpl,%bpl (0x5d55775): only
     # the low byte decides the log, bits above it never reach it.
+    if type(result) is not int:
+        raise ValueError("consumer result must be an exact integer")
     result &= 0xFF
     if result == 0:
         events.append(("log", LOG_FILE, LOG_FORMAT,

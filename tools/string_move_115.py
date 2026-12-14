@@ -38,6 +38,14 @@ least 16 bytes and an inline source holds at most 15.
 """
 
 INLINE_CAPACITY = 15
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a size/capacity field at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
 
 
 class HeapBuffer:
@@ -46,6 +54,7 @@ class HeapBuffer:
     def __init__(self, data=b"", capacity=None):
         if capacity is None:
             capacity = max(INLINE_CAPACITY, len(data))
+        capacity = _qword("capacity", capacity)
         self.capacity = capacity
         self.data = bytearray(capacity + 1)
         self.data[:len(data)] = data
@@ -96,7 +105,7 @@ class StringObj:
         buf = self.buffer()
         if buf is None:
             return b""
-        return bytes(buf[:self.size])
+        return bytes(buf[:_qword("size", self.size)])
 
 
 def move_assign(dst, src):
@@ -111,11 +120,15 @@ def move_assign(dst, src):
     src_heap = src.ptr is not None and src.ptr != "inline"
     if src_heap:
         old_ptr = dst.ptr
-        old_cap = dst.capacity
+        # Capacity is read only when the old buffer is heap (it is
+        # handed to src); inline/null destinations never read it.
+        old_cap = (_qword("capacity", dst.capacity)
+                   if old_ptr is not None and old_ptr != "inline"
+                   else None)
         old_buf = dst.buffer()
         new_buf = src.ptr
-        new_size = src.size
-        new_cap = src.capacity
+        new_size = _qword("size", src.size)
+        new_cap = _qword("capacity", src.capacity)
         dst.ptr = new_buf
         dst.size = new_size
         dst.capacity = new_cap
@@ -134,10 +147,11 @@ def move_assign(dst, src):
     dst_buf = dst.buffer()
     if dst_buf is None:
         raise ValueError("null destination pointer on copy path")
-    if src.size > len(dst_buf) - 1:
+    size = _qword("size", src.size)
+    if size > len(dst_buf) - 1:
         raise ValueError("destination buffer too small for copy")
-    dst_buf[:src.size] = src.inline_buf[:src.size]
-    dst.size = src.size
+    dst_buf[:size] = src.inline_buf[:size]
+    dst.size = size
     dst_buf[dst.size] = 0
     src.size = 0
     src.inline_buf[0] = 0

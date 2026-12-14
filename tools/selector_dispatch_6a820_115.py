@@ -53,10 +53,17 @@ class LengthError(Exception):
     """The key builder's length guard tripped (native: length_error)."""
 
 
+def _exact(value, name, mask):
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("%s must be an integer" % name)
+    return value & mask
+
+
 def user_slice(key):
     """(data, size) entry key -> compared slice (data, size - 8 wrapping)."""
     data, size = key
-    return (data, (size - 8) & MASK64)
+    # Entry key sizes are qwords (+0x38/+0x48).
+    return (data, (_exact(size, "entry key size", MASK64) - 8) & MASK64)
 
 
 def _slice(value):
@@ -89,10 +96,11 @@ class SelectorDispatch:
         of ((a_data, a_size), (b_data, b_size)); smallest/largest:
         (data, length) slice values or None; compare: oracle(a, b)->int;
         find: oracle(built_bytes)->int."""
-        self.flag = flag & MASK32
-        # count is the qword at brief+0: read it at qword width, as
-        # the native loop-bound checks do.
-        self.count = count & MASK64
+        # flag (esi) and count (the qword at brief+0) are read in
+        # run(), at dword/qword width respectively; storing them raw
+        # keeps construction from validating before the native read.
+        self.flag = flag
+        self.count = count
         self.entries = list(entries)
         # Slice lengths are read (and masked) only by the arm that
         # actually reads each slice; storing them raw keeps a
@@ -106,7 +114,7 @@ class SelectorDispatch:
     def _compare(self, left, right):
         # test eax and the sign-bit extraction at 0x5f6aa1d use
         # the signed low dword of the comparator result.
-        result = self.compare(left, right) & MASK32
+        result = _exact(self.compare(left, right), "compare result", MASK32)
         return result - (1 << 32) if result & (1 << 31) else result
 
     def _entry(self, index):
@@ -151,7 +159,8 @@ class SelectorDispatch:
             index = 0
         else:
             built = _build(self.smallest)
-            index = self.find(built) & MASK32
+            index = _exact(self.find(built), "find result", MASK32)
+        self.count = _exact(self.count, "count", MASK64)
         if index >= self.count:
             return 0
         if self.largest is None:
@@ -161,8 +170,10 @@ class SelectorDispatch:
         return 1 if result >= 0 else 0
 
     def run(self):
+        self.flag = _exact(self.flag, "flag", MASK32)
         if self.flag & 0xff:
             return self._find_arm()
+        self.count = _exact(self.count, "count", MASK64)
         if self.count == 0:
             return 0
         return self._scan_arm()

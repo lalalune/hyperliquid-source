@@ -164,6 +164,40 @@ def test_missing_score_after_admitted_index_raises():
         raise AssertionError("expected missing score array guard")
 
 
+def test_fields_must_be_exact_integers():
+    # Need qwords, the flag byte and the count dword are raw integer
+    # fields: bool must not alias 1/0, and float/string/None must be
+    # refused with ValueError, not crash in a mask or alias a value.
+    bads = (True, False, 1.0, "1", None)
+    for bad in bads:
+        for args in ((bad, 0, 0), (0, bad, 0), (0, 0, bad)):
+            try:
+                need_sum(*args)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-exact need field accepted: %r" % (args,))
+        for gate_obj in ({"flag": bad, "count": 5}, {"flag": 0, "count": bad}):
+            try:
+                level_gate(gate_obj)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("non-exact gate field accepted: %r" % (gate_obj,))
+    for bad in (True, False, "1", None):
+        try:
+            predicate(obj(flag=1, scores=[bad]))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-numeric score accepted: %r" % (bad,))
+    # Wide/negative exact integers still wrap at native width, a set
+    # flag still never reads count, and int scores still compare.
+    assert need_sum((1 << 64) + 16, 0, 0) == 1
+    assert level_gate({"flag": 0x101}) == 0
+    assert predicate(obj(flag=1, scores=[1])) == 1
+
+
 def test_packet_files_present():
     for name in ("README.md", "records.json", "MANIFEST.sha256",
                  "verify.py", "export_excerpts.py", "census.py",

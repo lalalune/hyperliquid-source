@@ -457,9 +457,8 @@ def selected_conversion_path(lengths, parser_words, float_ok):
     """Synthetic converter control flow with helper results as explicit inputs."""
     require(len(lengths) == len(parser_words) == len(float_ok) == 4, 'need four inputs')
     for field in (1, 0, 3, 2):
-        require(isinstance(lengths[field], int) and 0 <= lengths[field] < 1 << 64,
-                'invalid field length')
-        if lengths[field] >= 101:
+        require(type(lengths[field]) is int, 'invalid field length')
+        if lengths[field] & 0xFFFFFFFFFFFFFFFF >= 101:
             return ('length', field, 0x158)
         if parser_words[field] != 0x1a2:
             return ('parser', field, parser_words[field])
@@ -469,7 +468,8 @@ def selected_conversion_path(lengths, parser_words, float_ok):
 
 
 def signed32(n):
-    require(isinstance(n, int) and 0 <= n < 1 << 32, 'not a u32')
+    require(type(n) is int, 'not a u32')
+    n &= 0xFFFFFFFF  # one dword read as signed; high bits never participate
     return n if n < (1 << 31) else n - (1 << 32)
 
 
@@ -500,8 +500,10 @@ def date_fast_path(packed, delta):
     This is an algebraic model of the retained fast-path bytes, not an
     implementation of the full date function or validation of a date input.
     """
-    require(isinstance(packed, int) and 0 <= packed < (1 << 32), 'not a packed u32')
-    require(isinstance(delta, int) and -(1 << 31) <= delta < (1 << 31), 'not an i32 delta')
+    require(type(packed) is int, 'not a packed u32')
+    require(type(delta) is int, 'not an i32 delta')
+    packed &= 0xFFFFFFFF  # packed date dword
+    delta = signed32(delta)  # i32 delta dword
     ordinal = (packed >> 4) & 0x1ff
     total = ordinal + delta
     limit = 366 - ((packed >> 3) & 1)
@@ -513,7 +515,8 @@ def date_fast_path(packed, delta):
 def selected_precedence(flag, active, conversion_word, accepted, prior_date,
                         adjusted_90, now_date, adjusted_14, improves):
     """Synthetic normal-control model; date helper results are explicit inputs."""
-    require(0 <= flag <= 255, 'flag is not a byte')
+    require(type(flag) is int, 'flag is not a byte')
+    flag &= 255  # flag byte; high bits never participate
     if flag or active:
         return ('word', 0x149 + 4 * flag)
     if conversion_word != 0x1a2:

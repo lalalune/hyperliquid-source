@@ -18,9 +18,11 @@ previous value: 0x0b, 0x11..0x17, 0x52..0x57, 0x6e..0x6f,
 At ret, rax still holds 0x00ffffffffffffff; whether any caller
 reads that register value is not claimed.
 
-The model is data-only: the record is a mutable bytearray of at
-least 0x100 bytes. It raises on a short buffer as a model safety
-property, not a binary claim (the binary's behaviour for a null
+The model is data-only: the record is an exact mutable bytearray of
+at least 0x100 bytes (a subclass could alias __len__/__setitem__,
+so the length gate and the 16-byte slice writes would not read or
+write the record that was spelled). It raises on a short buffer
+as a model safety property, not a binary claim (the binary's behaviour for a null
 or short destination is not claimed).
 """
 
@@ -70,8 +72,8 @@ def initialize_record(record):
     Returns RETURN_RAX, the value left in rax at ret. Untouched
     bytes are preserved exactly.
     """
-    if not isinstance(record, bytearray):
-        raise TypeError("record must be a bytearray")
+    if type(record) is not bytearray:
+        raise TypeError("record must be an exact bytearray")
     if len(record) < RECORD_SIZE:
         raise ValueError("record must be at least 0x100 bytes")
     for offset, width, value in WRITES:

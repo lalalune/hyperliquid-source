@@ -21,6 +21,14 @@ themselves are observations.
 """
 
 ADDRESS = 0x5D515B0
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value):
+    """Read the record base pointer at native qword width."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("base is not a qword pointer: %r" % (value,))
+    return value & MASK64
 SIZE_BYTES = 342
 MIN_SIZE = 0x171
 
@@ -80,14 +88,14 @@ class Record:
     """A byte-addressable record; only established fields are modeled."""
 
     def __init__(self, base=0x100000):
-        self.base = base
+        self.base = _qword(base)
         # Pre-fill with a sentinel so a test can tell "written by
         # init" apart from "never touched by init".
         self.mem = {}
 
     def _resolve(self, value):
         if isinstance(value, tuple):
-            return self.base + value[1]
+            return (self.base + value[1]) & MASK64
         return value
 
     def init(self):
@@ -119,4 +127,4 @@ class Record:
         routine itself only writes the three fields.
         """
         return (self.read(at, 8), self.read(at + 8, 8),
-                self.mem.get(self.read(at, 8) - self.base, None))
+                self.mem.get((self.read(at, 8) - self.base) & MASK64, None))

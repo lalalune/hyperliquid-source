@@ -185,3 +185,42 @@ def test_chunk_free_size_and_tail_count():
     assert all(t[3] == 0x200 for t in chunk_frees)
     assert len(chunk_frees) == 3
     assert trace[-1] == ("free_chunk_array_tail", PLT_DELETE, 0x8000, 24)
+
+
+def test_counts_read_at_qword_width():
+    holder = _full_holder()
+    holder.chunk_count = (1 << 61) + 3
+    holder.chunks[0x9100][0] = Record(buf_begin=0xA000,
+                                      buf_count=(1 << 61) + 2)
+    trace = destruct(holder)
+    # count * 8 wraps at qword width in memset/free and tail delete.
+    assert ("memset", PLT_MEMSET, 0xA000, 16) in trace
+    assert ("free_buffer", PLT_DELETE, 0xA000, 16) in trace
+    assert trace[-1] == ("free_chunk_array_tail", PLT_DELETE, 0x8000, 24)
+    holder = _full_holder()
+    holder.chunk_count = True
+    try:
+        destruct(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool chunk_count accepted")
+
+
+def test_wide_inline_buf_begin_is_inline():
+    holder = _full_holder()
+    holder.chunk_ptr = (1 << 64) + 0x8000
+    # Middle chunk first record sits at 0x9100; inline is +0x38.
+    holder.chunks[0x9100][0] = Record(
+        buf_begin=(1 << 64) + 0x9138, buf_count=2)
+    trace = destruct(holder)
+    assert ("memset", PLT_MEMSET, 0x9138, 16) in trace
+    assert not [t for t in trace
+                if t[0] == "free_buffer" and t[2] == 0x9138]
+    assert trace[-1][2] == 0x8000
+
+
+def test_zero_map_address_skips_array_and_count():
+    for null in (0, 1 << 64):
+        holder = Holder(chunk_ptr=null, chunk_count=None, chunk_begin=0, chunk_end=0)
+        assert destruct(holder) == [("return",)]

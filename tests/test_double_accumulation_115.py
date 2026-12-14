@@ -143,6 +143,26 @@ def test_double_conversion_arms():
     assert double_to_unsigned_bits(0.9) == 0  # truncate toward zero
 
 
+
+def test_flag_set_leaves_gated_fields_unread():
+    # A set flag resets the cache and returns; no other obj or
+    # arg2 field is read on that path.
+    obj = {"flag": 1, "cache": 123}
+    assert run(obj, {}) is None
+    assert obj["cache"] == 0
+    # The helper likewise returns 0 for a set flag (byte width:
+    # 0x101 reads as set) without reading count.
+    assert helper({"flag": 1}) == 0
+    assert helper({"flag": 0x101}) == 0
+
+
+def test_threshold_unread_when_arg2_gate_does_not_fire():
+    # count70 == N is not >, so the threshold is never compared;
+    # the pass proceeds with the group-0 baseline as the cache.
+    obj = _obj([[10, 20]], [0], 2, 1, cache=123)
+    run(obj, {"count70": 2})
+    assert obj["cache"] == 30
+
 def test_missing_field_guards():
     try:
         run({"groups": []}, _arg2())

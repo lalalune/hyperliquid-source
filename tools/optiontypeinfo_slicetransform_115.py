@@ -36,6 +36,25 @@ HASH_THRESHOLD = 0x14
 TYPE_NAME = b"SliceTransform"
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _bytes(value, name):
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value)
+    if isinstance(value, memoryview):
+        try:
+            return value.cast("B").tobytes()
+        except (TypeError, ValueError):
+            raise ValueError("%s must be a contiguous byte buffer" % name)
+    raise ValueError("%s must be a bytes-like buffer" % name)
+
+
 def build_record(offset, verification, flags):
     """The 0xb8-byte record the builder 0x6083a90 writes.
 
@@ -43,7 +62,7 @@ def build_record(offset, verification, flags):
     the copy helper, so it is absent from the model.
     """
     return {
-        "+0x00": offset,
+        "+0x00": _exact(offset, "record offset", 0xFFFFFFFF),
         "+0x08": 0,
         "+0x10": 0,
         "+0x18": MANAGER,
@@ -65,8 +84,8 @@ def build_record(offset, verification, flags):
         "+0x98": 0,
         "+0xa0": 0,
         "+0xa8": 22,
-        "+0xac": verification,
-        "+0xb0": flags,
+        "+0xac": _exact(verification, "verification", 0xFFFFFFFF),
+        "+0xb0": _exact(flags, "flags", 0xFFFFFFFF),
     }
 
 
@@ -91,10 +110,12 @@ def manager(op, functor_ptr=None):
     functor pointer; ops 2 (clone), 3 (destroy) and anything else
     return 0 without touching memory.
     """
+    op = _exact(op, "manager op", 0xFFFFFFFF)
     if op == 0:
         return TYPEINFO, 0
     if op == 1:
-        return functor_ptr, 0
+        return (None if functor_ptr is None
+                else _exact(functor_ptr, "functor pointer")), 0
     return None, 0
 
 
@@ -109,23 +130,37 @@ def copy_record(out, src):
     +0xa8) and flags (4 bytes at +0xb0). The +0x04 padding is never
     written.
     """
-    out["+0x00"] = src["+0x00"]
+    if type(out) is not dict or type(src) is not dict:
+        raise ValueError("record copy needs exact record dicts")
+    # Validate the whole source record into a plan before
+    # writing any destination field.
+    plan = {"+0x00": _exact(src["+0x00"], "record offset", 0xFFFFFFFF)}
     for member in ("+0x08", "+0x28", "+0x48", "+0x68", "+0x88"):
         src_member = src.get(member, 0)
-        if isinstance(src_member, dict) and src_member.get("manager") is not None:
-            manager(2)
-            out[member] = {"functor": src_member.get("functor"),
-                           "manager": src_member["manager"],
-                           "invoker": src_member["invoker"]}
+        if isinstance(src_member, dict) \
+                and src_member.get("manager") is not None:
+            plan[member] = {
+                "functor": (None if src_member.get("functor") is None
+                            else _exact(src_member["functor"], "functor")),
+                "manager": _exact(src_member["manager"], "manager"),
+                "invoker": _exact(src_member["invoker"], "invoker")}
+        elif src_member is None or type(src_member) is int \
+                and src_member == 0 or isinstance(src_member, dict):
+            plan[member] = {"functor": None, "manager": None,
+                            "invoker": None}
         else:
-            out[member] = {"functor": None, "manager": None, "invoker": None}
+            raise ValueError("record member must be a function record")
     for field in ("+0x10", "+0x30", "+0x38", "+0x40", "+0x50", "+0x58",
                   "+0x60", "+0x70", "+0x78", "+0x80", "+0x90", "+0x98",
                   "+0xa0"):
-        out[field] = src.get(field, 0)
-    out["+0xa8"] = src["+0xa8"]
-    out["+0xac"] = src["+0xac"]
-    out["+0xb0"] = src["+0xb0"]
+        plan[field] = _exact(src.get(field, 0), "record field")
+    plan["+0xa8"] = _exact(src["+0xa8"], "record type", 0xFFFFFFFF)
+    plan["+0xac"] = _exact(src["+0xac"], "verification", 0xFFFFFFFF)
+    plan["+0xb0"] = _exact(src["+0xb0"], "flags", 0xFFFFFFFF)
+    for member in ("+0x08", "+0x28", "+0x48", "+0x68", "+0x88"):
+        if plan[member]["manager"] is not None:
+            manager(2)
+    out.update(plan)
     return out
 
 
@@ -133,12 +168,16 @@ class Status:
     """A RocksDB Status: (code, subcode, state-string-or-None)."""
 
     def __init__(self, code=0, subcode=0, state=None):
-        self.code = code
-        self.subcode = subcode
+        self.code = _exact(code, "status code", 0xFF)
+        self.subcode = _exact(subcode, "status subcode", 0xFF)
+        if state is not None and type(state) not in (str, bytes):
+            raise ValueError("status state must be exact text/bytes")
         self.state = state
 
     def is_empty(self):
-        return self.code == 0 and self.subcode == 0 and self.state is None
+        return (_exact(self.code, "status code", 0xFF) == 0
+                and _exact(self.subcode, "status subcode", 0xFF) == 0
+                and self.state is None)
 
     def __repr__(self):
         return "Status(%d, %d, %r)" % (self.code, self.subcode, self.state)
@@ -151,10 +190,16 @@ def status_move(dst, src):
     source's subcode and state (its code byte is left alone).
     A self-move is a no-op.
     """
+    if not isinstance(dst, Status) or not isinstance(src, Status):
+        raise ValueError("status move needs Status values")
     if dst is src:
         return dst
-    dst.code = src.code
-    dst.subcode = src.subcode
+    code = _exact(src.code, "status code", 0xFF)
+    subcode = _exact(src.subcode, "status subcode", 0xFF)
+    if src.state is not None and type(src.state) not in (str, bytes):
+        raise ValueError("status state must be exact text/bytes")
+    dst.code = code
+    dst.subcode = subcode
     dst.state = src.state
     src.subcode = 0
     src.state = None
@@ -169,6 +214,8 @@ def status_from_message(code, msg1, msg2):
     exact separator is the builder's business and is not pinned
     here; the model joins with a single space.
     """
+    msg1 = _bytes(msg1, "first message slice")
+    msg2 = _bytes(msg2, "second message slice")
     if msg1 and msg2:
         state = msg1 + b" " + msg2
     elif msg1:
@@ -184,16 +231,20 @@ class CountedBase:
 
     def __init__(self, use=1, weak=1, dispose=None, destroy=None,
                  table=CONTROL_TABLE):
-        self.use = use
-        self.weak = weak
-        self.table = table
+        self.use = _exact(use, "use count", 0xFFFFFFFF)
+        self.weak = _exact(weak, "weak count", 0xFFFFFFFF)
+        self.table = _exact(table, "control table")
+        for hook in (dispose, destroy):
+            if hook is not None and not callable(hook):
+                raise ValueError("control hooks must be callable or None")
         self.dispose = dispose
         self.destroy = destroy
         self.disposed = False
         self.destroyed = False
 
     def packed(self):
-        return (self.use & 0xFFFFFFFF) | ((self.weak & 0xFFFFFFFF) << 32)
+        return (_exact(self.use, "use count", 0xFFFFFFFF)
+                | (_exact(self.weak, "weak count", 0xFFFFFFFF) << 32))
 
     def release(self, selector_zero, dispose_helper):
         """_M_release 0x5d350c0, as pinned by open PR #3674.
@@ -206,13 +257,25 @@ class CountedBase:
         (0x5d35070). Returns True when the object was disposed,
         else False.
         """
-        if self.packed() == PACKED_COUNTS:
+        if type(selector_zero) is not bool:
+            _exact(selector_zero, "selector", 0xFF)
+        use = _exact(self.use, "use count", 0xFFFFFFFF)
+        weak = _exact(self.weak, "weak count", 0xFFFFFFFF)
+        if use == 0:
+            raise ValueError("release of a zero use count")
+        if (use, weak) == (1, 1):
+            # Hooks validate before the counts are zeroed.
+            for hook in (self.dispose, self.destroy):
+                if hook is not None and not callable(hook):
+                    raise ValueError("control hooks must be callable")
             self.use = 0
             self.weak = 0
             self._dispose()
             self._destroy()
             return True
-        old_use = self.use
+        if use == 1 and not callable(dispose_helper):
+            raise ValueError("dispose helper must be callable")
+        old_use = use
         # selector_zero only chooses the atomic vs plain decrement;
         # the resulting count is the same either way.
         self.use = old_use - 1
@@ -237,6 +300,10 @@ class SharedPtr:
     """A 16-byte shared_ptr slot: (object, control block)."""
 
     def __init__(self, obj=None, control=None):
+        if (obj is None) != (control is None):
+            raise ValueError("shared_ptr pair must be both set or empty")
+        if control is not None and not isinstance(control, CountedBase):
+            raise ValueError("control must be a CountedBase")
         self.obj = obj
         self.control = control
 
@@ -245,6 +312,8 @@ class SharedPtr:
         host's empty-name path do: zero the slot, then _M_release
         the old control block when non-null."""
         control = self.control
+        if control is not None and not isinstance(control, CountedBase):
+            raise ValueError("control must be a CountedBase")
         self.obj = None
         self.control = None
         if control is not None:
@@ -260,11 +329,36 @@ def invoker(out, config_options, id_string, name_string, dest, host):
     (out, config_options, name_string, *dest_slot) and return out.
     The functor argument is discarded: the lambda is empty.
     """
-    if len(id_string) == 2 and id_string[:2] == b"id" and len(name_string) == 0:
+    id_string = _bytes(id_string, "id string")
+    name_string = _bytes(name_string, "name string")
+    if not isinstance(out, Status):
+        raise ValueError("out must be a Status")
+    if type(dest) is not list or len(dest) != 1 \
+            or not isinstance(dest[0], SharedPtr):
+        raise ValueError("dest must hold one SharedPtr slot")
+    if id_string == b"id" and len(name_string) == 0:
         dest[0].release()
         out.code, out.subcode, out.state = 0, 0, None
         return out
+    if not callable(host):
+        raise ValueError("host must be callable")
     host(out, config_options, name_string, dest[0])
+    return out
+
+
+def _validate_buckets(buckets):
+    if type(buckets) is not list:
+        raise ValueError("buckets must be the exact bucket list")
+    out = []
+    for type_name, entries in buckets:
+        if type(entries) is not list:
+            raise ValueError("registry entries must be the exact list")
+        checked = []
+        for predicate, functor in entries:
+            if not callable(predicate):
+                raise ValueError("registry predicate must be callable")
+            checked.append((predicate, functor))
+        out.append((_bytes(type_name, "type name"), checked))
     return out
 
 
@@ -278,7 +372,9 @@ class Registry:
     """
 
     def __init__(self, buckets=None, parent=None):
-        self.buckets = list(buckets or [])
+        if parent is not None and not isinstance(parent, Registry):
+            raise ValueError("parent must be a Registry or None")
+        self.buckets = _validate_buckets([] if buckets is None else buckets)
         self.parent = parent
 
 
@@ -294,15 +390,21 @@ def find_registry(registry, key):
     observable result (first predicate match in the matched type
     node) is the same, so the model uses one scan.
     """
-    for type_name, entries in reversed(registry.buckets):
-        if type_name != TYPE_NAME:
-            continue
-        for predicate, functor in entries:
-            if predicate(key):
-                return functor
-        return None
-    if registry.parent is not None:
-        return find_registry(registry.parent, key)
+    key = _bytes(key, "registry key")
+    reg = registry
+    seen = set()
+    while reg is not None:
+        if not isinstance(reg, Registry) or id(reg) in seen:
+            raise ValueError("cyclic or malformed registry chain")
+        seen.add(id(reg))
+        for type_name, entries in reversed(_validate_buckets(reg.buckets)):
+            if type_name != TYPE_NAME:
+                continue
+            for predicate, functor in entries:
+                if predicate(key):
+                    return functor
+            return None
+        reg = reg.parent
     return None
 
 
@@ -325,9 +427,24 @@ def create_host(out, config_options, name, dest, translator, registry,
     # pthread_once over 0x6508928 runs the initializer 0x61ccfa0
     # before anything else; the model takes the registry as already
     # initialized.
+    # Every slot/callback validates before the translator runs.
+    if not isinstance(out, Status) or not isinstance(dest, SharedPtr):
+        raise ValueError("out/dest must be Status/SharedPtr slots")
+    if type(config_options) is not dict:
+        raise ValueError("config_options must be the exact config dict")
+    name = _bytes(name, "name")
+    for callback in (translator, second_translator,
+                     error_status_builder):
+        if not callable(callback):
+            raise ValueError("host callbacks must be callable")
+    if not isinstance(registry, Registry):
+        raise ValueError("registry must be a Registry")
     trans_status, translated = translator(config_options, name, dest.obj)
-    if trans_status.code != 0:
+    if not isinstance(trans_status, Status):
+        raise ValueError("translator must return a Status")
+    if _exact(trans_status.code, "status code", 0xFF) != 0:
         return status_move(out, trans_status)
+    translated = _bytes(translated, "translated name")
     if not translated:
         # Empty translated name: release the destination and return
         # an empty Status.
@@ -342,10 +459,16 @@ def create_host(out, config_options, name, dest, translator, registry,
             3, b"Could not load SliceTransform", translated)
         return _normalize(out, intermediate, config_options, dest,
                           second_translator)
+    if not callable(functor):
+        raise ValueError("registered factory must be callable")
     obj_slot = {"obj": None}
     detail = {"text": None}
     created = functor(translated, obj_slot, detail)
+    if type(created) is not bool:
+        raise ValueError("factory must return an exact bool")
     if not created:
+        if detail["text"] is not None:
+            detail["text"] = _bytes(detail["text"], "detail text")
         if detail["text"]:
             intermediate = error_status_builder(4, detail["text"], translated)
         else:
@@ -380,10 +503,20 @@ def _normalize(out, intermediate, config_options, dest, second_translator):
     call the second translator, then move the result out. Any other
     code: move the intermediate Status out unchanged.
     """
-    if intermediate.code == 3 and config_options.get("byte_1"):
-        out.code, out.subcode, out.state = 0, 0, None
-        return out
-    if intermediate.code == 0:
+    if not isinstance(intermediate, Status):
+        raise ValueError("intermediate must be a Status")
+    code = _exact(intermediate.code, "status code", 0xFF)
+    if code == 3:
+        # Config byte +1 is read only on the code-3 arm.
+        byte_1 = config_options.get("byte_1", 0)
+        if type(byte_1) is bool:
+            byte_1 = int(byte_1)
+        if _exact(byte_1, "config byte +1", 0xFF):
+            out.code, out.subcode, out.state = 0, 0, None
+            return out
+    if code == 0:
+        if not callable(second_translator):
+            raise ValueError("second translator must be callable")
         result = second_translator(intermediate, config_options, dest.obj,
                                    dest.obj)
         return status_move(out, result)
@@ -404,6 +537,9 @@ def default_init(registry):
         obj_slot["obj"] = "default-slice-transform"
         return True
 
+    if not isinstance(registry, Registry):
+        raise ValueError("registry must be a Registry")
+    _validate_buckets(registry.buckets)
     node = None
     for type_name, entries in registry.buckets:
         if type_name == TYPE_NAME:

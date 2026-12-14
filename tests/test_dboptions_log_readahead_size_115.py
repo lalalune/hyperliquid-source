@@ -249,4 +249,50 @@ conf.db_options.log_readahead_size = 0
 check(src.log_readahead_size == 0x12345678,
       "Configurable embed is independent of the input")
 
+# --- native-width tail fields --------------------------------------------
+wide = m.DBOptions()
+wide.log_readahead_size = 2 ** 64 + 5
+wide.wal_compression = 257
+wide.atomic_flush = 256
+wide.max_bgerror_resume_count = 2 ** 32 + 7
+wide.bgerror_resume_retry_interval = 2 ** 64 + 9
+wide.lowest_used_cache_tier = 257
+wide.enforce_single_del_contracts = 256
+wide.write_dbid_to_manifest = "unread"
+imm_wide = m.ImmutableDBOptions(wide)
+check(imm_wide.log_readahead_size == 5, "immutable log size_t qword")
+check(imm_wide.pack_197 == (1, False, False, False),
+      "immutable pack reads wal/atomic bytes")
+check(imm_wide.max_bgerror_resume_count == 7,
+      "immutable max_bgerror signed dword")
+check(imm_wide.bgerror_resume_retry_interval == 9,
+      "immutable retry interval u64")
+check(imm_wide.lowest_used_cache_tier == 1, "immutable tier u8")
+check(imm_wide.enforce_single_del_contracts is False,
+      "immutable enforce byte 256 is false")
+check(wide.copy().log_readahead_size == 5, "copy log size_t qword")
+check(wide.copy().write_dbid_to_manifest == "unread",
+      "copy leaves unread +0x21b slot untouched")
+neg = m.DBOptions()
+neg.log_readahead_size = -1
+check(m.persist_outer(neg).file_readahead_size == 2 ** 64 - 1,
+      "persist outer reads log size as unsigned qword")
+check("  log_readahead_size=5" in m.persist_inner(
+    m.ConfigOptions(), wide)[0], "persist inner prints qword")
+parsed_wide = m.parse_options_file(
+    m.ConfigOptions(),
+    ["[DBOptions]", "  log_readahead_size=%d" % (2 ** 64 + 5)])
+check(parsed_wide.log_readahead_size == 5, "parse stores size_t qword")
+cfg_wide = m.ConfigOptions()
+m.parse_options_file(cfg_wide, [], file_readahead_size=2 ** 64)
+check(cfg_wide.file_readahead_size == 0x80000,
+      "parse file_readahead qword zero keeps +0x30")
+try:
+    wide.log_readahead_size = True
+    m.ImmutableDBOptions(wide)
+except ValueError:
+    check(True, "bool log_readahead_size refused")
+else:
+    check(False, "bool log_readahead_size refused")
+
 print("%d tests passed" % N)

@@ -51,12 +51,15 @@ def test_holder_itself_never_freed():
     assert not any(op[0] == "free_holder" for op in ops)
 
 
-def test_negative_inner_count_is_rejected():
-    try:
-        chunked_array_teardown({"inner_count": -1, "slots": []})
-    except ValueError:
-        return
-    raise AssertionError("expected ValueError")
+def test_negative_inner_count_wraps_at_qword_width():
+    # inner_count is a qword: -1 reads as 2**64 - 1, and the
+    # tail size count * 8 wraps modulo 2**64.
+    assert chunked_array_teardown({"inner_count": -1, "slots": []}) == [
+        ("free_inner", (1 << 64) - 8)]
+    assert chunked_array_teardown(
+        {"inner_count": (1 << 64) + 3, "slots": []}) == [
+        ("free_inner", 24)]
+    assert chunked_array_teardown(1 << 64) == []
 
 
 def test_fractional_inner_count_is_rejected():

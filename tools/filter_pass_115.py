@@ -73,6 +73,8 @@ class LengthError_(Exception):
 
 
 def _wrap64(value):
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("field is not a qword: %r" % (value,))
     return value & MASK64
 
 
@@ -129,7 +131,7 @@ def _append_scan(obj, record):
     if obj.scan_count <= 7:
         obj.scan_inline.append(record)
         return
-    if len(obj.scan_heap) >= obj.scan_heap_capacity:
+    if len(obj.scan_heap) >= _wrap64(obj.scan_heap_capacity):
         _grow_scan_heap(obj)
     obj.scan_heap.append(record)
 
@@ -146,7 +148,8 @@ def filter_pass(obj, predicate):
         # Total recomputed at every outer advance, as the native code
         # re-reads the heap vector and the cursor at 0x5f6d850; the
         # loop ends when the next index reaches the total (unsigned).
-        total = obj.cursor + len(obj.heap_slots)
+        # Cursor is the qword at obj+0x30; the total wraps at width.
+        total = (_wrap64(obj.cursor) + len(obj.heap_slots)) & MASK64
         if total == 0 or i >= total:
             return
         if i <= 7:
@@ -159,19 +162,27 @@ def filter_pass(obj, predicate):
                 raise ValueError("group index beyond heap slots")
             limit, base = obj.heap_slots[slot_index]
         # The slot's first qword is the limit, compared unsigned.
+        # The element base is a qword pointer when given as an int.
         limit = _wrap64(limit)
+        if isinstance(base, int) and not isinstance(base, bool):
+            base = base & MASK64
         r12 = 0
         while r12 < limit:
             element = obj.elements.get((base, r12))
             if element is None:
                 raise ValueError("missing element for group %d "
                                  "index %d" % (i, r12))
-            rsi = (element.f30, _wrap64(element.f38 - 8))
-            rdx = (element.f40, _wrap64(element.f48 - 8))
-            r8 = r12 if i == 0 else -1
+            # Re-read every raw qword at width before the predicate
+            # runs, so a field mutated to a bool/non-integer after
+            # construction is refused with no consultation or append.
+            f28 = _wrap64(element.f28)
+            rsi = (_wrap64(element.f30), _wrap64(_wrap64(element.f38) - 8))
+            rdx = (_wrap64(element.f40), _wrap64(_wrap64(element.f48) - 8))
+            # r12d moves into r8d on the i == 0 arm: dword width.
+            r8 = (r12 & 0xFFFFFFFF) if i == 0 else -1
             if predicate(obj, rsi, rdx, i, r8):
                 pass
             else:
-                _append_scan(obj, (i, element.f28))
+                _append_scan(obj, (i & 0xFFFFFFFF, f28))
             r12 += 1
         i += 1

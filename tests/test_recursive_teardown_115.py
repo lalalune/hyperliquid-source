@@ -111,6 +111,25 @@ def test_packet_records():
     assert "5f53fe1" in excerpt and "5f54118" in excerpt
 
 
+
+def test_node_pointers_read_at_qword_width():
+    # Wide spellings of the head/child/next pointers match the
+    # masked node addresses; a wide-zero child/next is null.
+    nodes = {
+        0x1000: {"next": (1 << 64) + 0x2000, "child": (1 << 64) + 0x3000},
+        0x2000: {"next": 1 << 64, "child": None},
+        0x3000: {"next": None, "child": 1 << 64},
+    }
+    assert teardown((1 << 64) + 0x1000, nodes) == [0x3000, 0x1000, 0x2000]
+    assert teardown(1 << 64, {}) == []
+    try:
+        teardown(0x1000, {0x1000: {"next": None, "child": None},
+                          (1 << 64) + 0x1000: {"next": None,
+                                               "child": None}})
+        raise AssertionError("masked node collision did not raise")
+    except ValueError:
+        pass
+
 TESTS = [
     test_null_head_deletes_nothing,
     test_single_node_no_child_no_next,
@@ -122,6 +141,7 @@ TESTS = [
     test_cycle_raises,
     test_unknown_node_raises,
     test_packet_records,
+    test_node_pointers_read_at_qword_width,
 ]
 
 

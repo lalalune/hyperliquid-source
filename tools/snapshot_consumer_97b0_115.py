@@ -75,12 +75,19 @@ PAIR_TABLE = [
 DIGIT_TABLE = b"".join(("%02d" % i).encode("ascii") for i in range(100))
 
 
+def _exact_qword(value, name="value"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value & MASK64
+
+
 def div100(v):
     """Literal emulation of the binary's divide-by-100 step.
 
     hi = ((v >> 2) * MAGIC100) >> 64; q = hi >> 2;
     rem = v - 20 * ((hi & ~3) + (hi >> 2)).  Returns (q, rem).
     """
+    v = _exact_qword(v)
     hi = (((v >> 2) * MAGIC100) & ((1 << 128) - 1)) >> 64
     q = hi >> 2
     rem = v - 20 * ((hi & ~3) + (hi >> 2))
@@ -94,6 +101,7 @@ def digit_count(v):
     (magic 0x346dc5d63886594b, >> 75) adding 4 per step, with the
     999999/9999999/99999999 cut-offs adding 5/6/7 to the running count.
     """
+    v = _exact_qword(v)
     if v <= 9:
         return 1
     if v <= 99:
@@ -128,7 +136,7 @@ def to_decimal(v):
     writing digit pairs from the end of the buffer backwards, then the
     leading one or two digits.
     """
-    v &= MASK64
+    v = _exact_qword(v)
     if v <= 9:
         return chr(ord("0") + v)
     if v <= 99:
@@ -164,7 +172,7 @@ def u64_to_double(v):
     sign bit (js at 0x5ef9b6a).  Both paths equal float(v) on their own
     domain; see the tests.
     """
-    v &= MASK64
+    v = _exact_qword(v)
     if v < (1 << 63):
         return float(v)
     t = (v >> 1) | (v & 1)
@@ -197,9 +205,11 @@ def select_slot_now(links):
     if len(links) != 5:
         raise ValueError("the walk reads exactly five links")
     for slot, value in links[:4]:
-        if slot != WALKER:
-            return value
-    return links[4][1]
+        # Slot addresses are qwords: a wide spelling of the
+        # walker address is the walker slot.
+        if _exact_qword(slot, "slot") != WALKER:
+            return _exact_qword(value, "slot return")
+    return _exact_qword(links[4][1], "slot return")
 
 
 def map_at(registry, i):
@@ -222,6 +232,10 @@ def build_map(counters, slot_now, last):
     is owner+0x790.  Returns the out map (dict of str -> str)."""
     if len(counters) != 9:
         raise ValueError("nine counters")
+    # Validate every u64 input before writing any entry.
+    counters = [_exact_qword(c, "counter") for c in counters]
+    slot_now = _exact_qword(slot_now, "slot_now")
+    last = _exact_qword(last, "last")
     out = {}
     for i in range(9):
         name = map_at({k: REGISTRY[k] for k in range(9)}, i)

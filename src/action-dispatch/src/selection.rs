@@ -220,6 +220,12 @@ pub enum HandlerArgs<'a> {
     },
     /// Inputs at the transfer-specific exchange call, after local guards.
     Transfer(crate::transfers::Transfer<'a>),
+    /// DEX 0 call at 0x2c037e7. The direction is the inverted toPerp byte.
+    UsdClassTransfer {
+        account: Address,
+        amount: u64,
+        direction: u8,
+    },
     /// Arm 53 passes an optional decoded signer set to 0x2c77bb0.
     ConvertToMultiSigUser(Option<crate::multisig_signers::MultiSigSigners>),
     /// The shared argument at 0x2c74e40 for arms 56 and 74. An absent amount leaves
@@ -1110,6 +1116,7 @@ impl Admission<'_> {
                     payload,
                 }
             }
+            51 | 59 => self.class_transfer(arm.index, &action, original, context)?,
             53 => HandlerArgs::ConvertToMultiSigUser(crate::multisig_signers::decode(&action)?),
             82 => {
                 // 0x285e370 clones the DEX name. The amount guards run at

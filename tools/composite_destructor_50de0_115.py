@@ -73,6 +73,15 @@ POINTER_DELETE_SIZE = 0x290
 ELEMENT_SIZE = 0x30
 FIRST_CHUNK_SLOTS = 8
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
 
 class DestructorError(ValueError):
     """Raised for inputs the binary could not walk as given."""
@@ -90,9 +99,9 @@ def _check_string(string, label):
         raise DestructorError("%s pointer token must be a non-empty string"
                               % label)
     if kind == "heap":
-        if not isinstance(capacity, int) or capacity < 0:
+        if not isinstance(capacity, int) or isinstance(capacity, bool):
             raise DestructorError(
-                "%s heap capacity must be a non-negative integer" % label)
+                "%s heap capacity must be an exact integer" % label)
     elif capacity is not None:
         raise DestructorError("%s inline string carries no capacity" % label)
 
@@ -107,8 +116,8 @@ def _check_entries(entries, label):
         obj, slot = entry
         if not isinstance(obj, str) or not obj:
             raise DestructorError("%s object token must be a string" % label)
-        if not isinstance(slot, int):
-            raise DestructorError("%s slot must be an integer" % label)
+        if not isinstance(slot, int) or isinstance(slot, bool):
+            raise DestructorError("%s slot must be an exact integer" % label)
 
 
 class Element:
@@ -148,9 +157,9 @@ class CompositeObject:
             ptr_first_count = len(self.ptr_first)
         for value, label in ((elem_first_count, "elem_first_count"),
                              (ptr_first_count, "ptr_first_count")):
-            if not isinstance(value, int) or value < 0:
+            if not isinstance(value, int) or isinstance(value, bool):
                 raise DestructorError(
-                    "%s must be a non-negative integer" % label)
+                    "%s must be an exact integer" % label)
         self.elem_first_count = elem_first_count
         self.ptr_first_count = ptr_first_count
         for token in self.ptr_first + self.ptr_second:
@@ -171,7 +180,7 @@ def _walk(first, second, first_count, label):
     Inputs that would read past a provided chunk raise, since
     the binary would read out of bounds there.
     """
-    total = len(second) + first_count
+    total = (len(second) + first_count) & MASK64
     for i in range(total):
         if i <= 7:
             if i >= len(first):
@@ -200,30 +209,34 @@ def destroy_composite(obj):
     if not isinstance(obj, CompositeObject):
         raise TypeError("destroy_composite takes a CompositeObject")
     events = []
+    elem_first_count = _qword("elem_first_count", obj.elem_first_count)
+    ptr_first_count = _qword("ptr_first_count", obj.ptr_first_count)
     # Phase 1: virtual-call walk, forwards, both chunks.
     for element in _walk(obj.elem_first, obj.elem_second,
-                         obj.elem_first_count, "element vector"):
+                         elem_first_count, "element vector"):
         for entry_obj, slot in element.entries:
-            if slot != SENTINEL_SLOT:
+            if _qword("slot", slot) != SENTINEL_SLOT:
                 events.append(("virtual_call", element.name, entry_obj))
     # Phase 2: first-chunk strings, backwards, count drained.
-    for index in range(obj.elem_first_count - 1, -1, -1):
+    for index in range(elem_first_count - 1, -1, -1):
         if index >= len(obj.elem_first):
             raise DestructorError(
                 "phase 2 index %d past first chunk" % index)
         kind, pointer, capacity = obj.elem_first[index].string
         if kind == "heap":
-            events.append(("delete_string", pointer, capacity + 1))
+            events.append(("delete_string", pointer,
+                           (_qword("capacity", capacity) + 1) & MASK64))
     events.append(("reset_elem_count", 0))
     # Phase 3: second-chunk strings, forwards, end reset.
     for element in obj.elem_second:
         kind, pointer, capacity = element.string
         if kind == "heap":
-            events.append(("delete_string", pointer, capacity + 1))
+            events.append(("delete_string", pointer,
+                           (_qword("capacity", capacity) + 1) & MASK64))
     events.append(("reset_elem_end",))
     # Phase 4: pointer teardown, forwards, both chunks.
     for pointer in _walk(obj.ptr_first, obj.ptr_second,
-                         obj.ptr_first_count, "pointer vector"):
+                         ptr_first_count, "pointer vector"):
         if pointer is not None:
             events.append(("destroy", pointer))
             events.append(("delete_pointer", pointer, POINTER_DELETE_SIZE))

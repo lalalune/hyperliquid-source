@@ -226,6 +226,34 @@ def test_packet_records():
     assert records["collection"]["count_rule"].startswith("total = ")
 
 
+
+def test_bool_and_float_field_and_counter_refuse():
+    for bad in (True, 1.5):
+        try:
+            count_total({"field_0x00": bad, "first": [],
+                         "second": []})
+            raise AssertionError("malformed field did not raise")
+        except ValueError:
+            pass
+    # Callback mutating the counter to a bool refuses at the
+    # increment store; guard is still released.
+    holder = make_holder()
+    log = []
+
+    def prepare(element):
+        holder["counter"] = True
+
+    try:
+        element_prepare(
+            holder,
+            {"field_0x00": 1, "first": [make_element("a")],
+             "second": []},
+            prepare, guard_log=log)
+        raise AssertionError("mutated counter did not raise")
+    except ValueError:
+        pass
+    assert log == [("acquire", 9), ("release",)]
+
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]

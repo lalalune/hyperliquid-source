@@ -105,6 +105,19 @@ def main():
     expect_raises(lambda: destroy_object(bad), "missing field guard")
     expect_raises(lambda: destroy_object({"teardown_list": None}),
                   "missing keys guard")
+
+    # Native width: heap capacity is a qword; inline capacity unread.
+    strings = inline_strings()
+    strings[0x290] = StringField("heap", (1 << 64) + 7)
+    strings[0x270] = StringField("heap", -1)
+    strings[0x250] = StringField("inline", True)
+    check(destroy_object(obj(strings=strings)) ==
+          [("delete-string", "0x290", 8), ("delete-string", "0x270", 0)],
+          "capacity reads at qword width, inline unread")
+    strings = inline_strings()
+    strings[0x00] = StringField("heap", True)
+    expect_raises(lambda: destroy_object(obj(strings=strings)),
+                  "bool heap capacity refused")
     print("checks pass: %d" % CHECKS[0])
 
 

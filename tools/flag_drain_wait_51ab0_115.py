@@ -36,12 +36,22 @@ WATCHED_OFFSET = 0x1508
 
 
 def _flag_byte(value):
-    """The single byte the binary's cmpb reads; bools are 0/1."""
+    """The single byte the binary's cmpb reads; bools are 0/1.
+
+    A float/str spelling never aliases the byte, and a wide
+    spelling reads at byte width (0x100 is the clear byte).
+    """
+    if type(value) is bool:
+        return int(value)
+    if type(value) is not int:
+        raise ValueError("flag must be an exact byte")
     return value & 0xFF
 
 
 def _signed32(value):
     """The signed 32-bit value held in %eax / passed in %edi."""
+    if type(value) is not int:
+        raise ValueError("errno must be an exact dword")
     value &= 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 

@@ -135,3 +135,37 @@ def test_erase_leaves_other_values_untouched():
     erase(holder, slot)
     assert holder.values() == [10, 30]
     holder.check_links()
+
+
+def test_size_wraps_at_qword_width():
+    holder = Holder("v")
+    holder.size = (1 << 64) - 1
+    append(holder)
+    assert holder.size == 0
+    holder = Holder("v")
+    holder.size = (1 << 64) + 5
+    append(holder)
+    assert holder.size == 6
+    holder = Holder("v")
+    node = append(holder)
+    holder.size = 0
+    slot = Slot()
+    install_handle(slot, node)
+    assert erase(holder, slot) == [("node", NODE_SIZE), ("cell", CELL_SIZE)]
+    assert holder.size == (1 << 64) - 1
+
+
+def test_bool_size_refused_but_unread_on_null_erase():
+    holder = Holder("v")
+    holder.size = True
+    try:
+        append(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool size accepted")
+    assert holder.values() == []
+    assert holder.sentinel.next is holder.sentinel
+    assert holder.sentinel.prev is holder.sentinel
+    # A null slot is a no-op: the size field is never read.
+    assert erase(holder, Slot()) == []

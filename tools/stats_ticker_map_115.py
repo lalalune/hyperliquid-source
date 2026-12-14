@@ -113,13 +113,32 @@ class LogicError(Exception):
     pass
 
 
+def _exact(value, name):
+    # A native qword field: bool/float spellings never alias.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFFFFFFFFFFFFFFFF
+
+
 def ticker_sum(shards, shard_bits, ticker):
     """0x6070430: sum over 2**shard_bits shards of the u64 at
     shard_base + shard*0xce40 + ticker*8. `shards` is a list of
     dicts {ticker: count}; missing entries count as 0."""
+    if type(shard_bits) is not int or shard_bits < 0:
+        raise ValueError("shard_bits must be an exact non-negative integer")
+    if (1 << shard_bits) > len(shards):
+        raise ValueError("shard_bits exceeds the shard list")
+    ticker = _exact(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
-        total += shards[shard].get(ticker, 0)
+        # Shard keys are ticker ids (u64 slot indices): a bool/float
+        # key hashes and compares equal to the exact ticker, so
+        # scan keys exactly instead of using dict membership.
+        for key, count in shards[shard].items():
+            if type(key) is not int:
+                raise ValueError("ticker key must be an exact integer")
+            if key & 0xFFFFFFFFFFFFFFFF == ticker:
+                total += _exact(count, "ticker count")
     return total & 0xFFFFFFFFFFFFFFFF
 
 
@@ -140,13 +159,18 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
         trace = []
     if out is None:
         return False
+    # Sum (and thereby validate) every ticker before clearing the
+    # caller's map, so a malformed count spelling leaves it intact;
+    # the null-name logic_error keeps its native clear/lock order.
+    sums = [ticker_sum(shards, shard_bits, ticker_id)
+            for ticker_id, _name in tickers]
     out.clear()
     trace.append("lock:+0x38")
     try:
-        for ticker_id, name in tickers:
+        for (_ticker_id, name), total in zip(tickers, sums):
             if name is None:
                 raise LogicError(LOGIC_ERROR_MESSAGE)
-            out[name] = ticker_sum(shards, shard_bits, ticker_id)
+            out[name] = total
     except LogicError:
         trace.append("unlock:+0x38 (exception path)")
         raise
@@ -162,7 +186,14 @@ def ticker_map_items(mapping):
 def rebuild_slot_target(vtable_slots):
     """Slot 0x2d0 of a DB-family vtable: the rebuild routine.
     `vtable_slots` is a {slot offset: target} dict."""
-    return vtable_slots[REBUILD_SLOT]
+    # Slot offsets are native addresses: a float key such as
+    # 720.0 hashes and compares equal to 0x2d0, so scan exactly.
+    for key, target in vtable_slots.items():
+        if type(key) is not int:
+            raise ValueError("slot key must be an exact integer")
+        if key == REBUILD_SLOT:
+            return target
+    raise KeyError(REBUILD_SLOT)
 
 
 def override_slots(class_name):

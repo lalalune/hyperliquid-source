@@ -43,7 +43,38 @@ def run(head_node, counter=0, previous=GLOBAL_VALUE):
     return owner, result, events
 
 
+
+def test_native_width_exactness():
+    for fn in (lambda: Node(True), lambda: Owner(None, True),
+               lambda: Owner(None, 0, True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool native field not refused")
+    owner, _, _ = run(chain([0x6000000]))
+    owner.counter = True
+    events = []
+    try:
+        chain_dispatch(owner, events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool counter not refused")
+    assert events == []
+    node = chain([0x6000000])
+    node.head = True
+    try:
+        run(node)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated bool handler not refused")
+
+
 def main():
+    test_native_width_exactness()
     check("acquire callee", ACQUIRE_CALLEE == 0x60D5390)
     check("acquire offset", ACQUIRE_OFFSET == 0x700)
     check("head offset", HEAD_OFFSET == 0x318)

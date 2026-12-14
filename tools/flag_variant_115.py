@@ -21,7 +21,10 @@ MASK64 = (1 << 64) - 1
 
 
 def _require_int(name, value, mask):
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Exact native word: an int subclass is not a dword/qword
+    # spelling -- its __and__ could flip the flag low byte or the
+    # leaf/ebx comparison -- so refuse it like bool/non-int.
+    if type(value) is not int:
         raise ValueError("%s must be an integer" % name)
     # Native-width read: the field/leaf/ebx/virtual values are
     # dwords and the flag arrives in rsi (only its low byte is

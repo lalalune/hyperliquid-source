@@ -55,6 +55,19 @@ OBJECT_FLAG_OFFSET = 0x333
 OBJECT_EMIT_FIELD_OFFSET = 0x360
 RECORD_GATE_OFFSET = 0x00
 RECORD_POINTER_OFFSET = 0x08
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _byte(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
 
 
 class TempString:
@@ -74,7 +87,9 @@ class TempString:
 
 def _dispose_temp(temp, events):
     if not temp.inline:
-        events.append("delete temp pointer size %d" % (temp.capacity + 1))
+        events.append("delete temp pointer size %d"
+                      % ((_qword(temp.capacity, "temp capacity") + 1)
+                         & MASK64))
     else:
         events.append("temp inline: no free")
 
@@ -93,11 +108,11 @@ def record_reset(obj, record, build, emit, events):
     """
     if obj is None or record is None:
         raise ValueError("null object or record pointer")
-    if record["byte_0x00"] & 0xFF == 0:
+    if _byte(record["byte_0x00"], "record gate byte") == 0:
         events.append("early-return: record gate byte zero")
         return "returned"
     events.append("read object flag 0x333")
-    if obj["flag_0x333"] & 0xFF != 0:
+    if _byte(obj["flag_0x333"], "object flag byte") != 0:
         events.append("early-return: object flag non-zero")
         return "returned"
     temp = build("temp-slot", record)

@@ -70,25 +70,59 @@ MANAGER_OP_CLONE = 2
 MANAGER_OP_DESTROY = 3
 
 
+def _exact(value, name, mask=(1 << 64) - 1):
+    # A native field read exactly: bool/float spellings never
+    # alias, wide values wrap to the field width.
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
+def _signed(value, name, bits=32):
+    value = _exact(value, name, (1 << bits) - 1)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
+def _text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % name)
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("%s must be exact text" % name)
+    return value
+
+
 class FactoryEntry:
     """One registered FilterPolicy factory (a row of the table)."""
 
     def __init__(self, index, entry_name, pattern_parts, option_elements,
                  manager, invoker, call_site, policy_class, size,
                  vtable, typeinfo, ctor):
+        if type(index) is not int or index < 0:
+            raise ValueError("index must be an exact count")
         self.index = index
-        self.entry_name = entry_name
-        self.pattern_parts = list(pattern_parts)
+        self.entry_name = _text(entry_name, "entry name")
+        # Snapshot and validate both vectors element by element;
+        # a bare string is not a vector of one-character parts.
+        if type(pattern_parts) is not list \
+                or type(option_elements) is not list:
+            raise ValueError("pattern/option fields must be exact lists")
+        self.pattern_parts = [_text(part, "pattern part")
+                              for part in pattern_parts]
         # option_elements: list of (text, tag) pairs, e.g. (":false", 2).
-        self.option_elements = list(option_elements)
-        self.manager = manager
-        self.invoker = invoker
-        self.call_site = call_site
-        self.policy_class = policy_class
-        self.size = size
-        self.vtable = vtable
-        self.typeinfo = typeinfo
-        self.ctor = ctor
+        self.option_elements = [
+            (_text(text, "option element"),
+             _exact(tag, "option tag", 0xFF))
+            for text, tag in option_elements]
+        self.manager = _exact(manager, "manager")
+        self.invoker = _exact(invoker, "invoker")
+        self.call_site = _text(call_site, "call site")
+        self.policy_class = _text(policy_class, "policy class")
+        self.size = _exact(size, "size")
+        self.vtable = _exact(vtable, "vtable")
+        self.typeinfo = _text(typeinfo, "typeinfo")
+        self.ctor = None if ctor is None else _text(ctor, "ctor")
 
     def __repr__(self):
         return (f"FactoryEntry({self.index}, {self.entry_name!r}, "
@@ -155,11 +189,20 @@ class Policy:
     """A policy object built by a creator invoker."""
 
     def __init__(self, policy_class, size, vtable, bits=None, int_param=None):
-        self.policy_class = policy_class
-        self.size = size
-        self.vtable = vtable
+        self.policy_class = _text(policy_class, "policy class")
+        self.size = _exact(size, "size")
+        self.vtable = _exact(vtable, "vtable")
+        if bits is not None:
+            if type(bits) not in (int, float) or bits != bits \
+                    or bits in (float("inf"), float("-inf")):
+                raise ValueError("bits must be a finite double")
+            try:
+                bits = float(bits)
+            except OverflowError:
+                raise ValueError("bits must be a finite double")
         self.bits = bits            # the parsed double (second ':' part)
-        self.int_param = int_param  # the parsed int (third ':' part, ribbon ':')
+        self.int_param = (None if int_param is None
+                          else _signed(int_param, "int param"))
 
     def __repr__(self):
         return (f"Policy({self.policy_class}, size={self.size:#x}, "
@@ -169,17 +212,47 @@ class Policy:
 
 def split_name(name):
     """The observed ':'-split contract of 0x61d2380 (cited, not pinned)."""
-    return name.split(":")
+    return _text(name, "name").split(":")
 
 
 def parse_double(text):
-    """The observed double-parse contract of 0x61d1e30 (cited, not pinned)."""
-    return float(text)
+    """The observed double-parse contract of 0x61d1e30 (cited, not pinned).
+
+    Only a plain decimal spelling parses: Python's float() would
+    also accept nan/inf, underscores and surrounding whitespace,
+    none of which the native parse produces a finite bits value
+    from; an overflowing exponent refuses instead of yielding inf.
+    """
+    text = _text(text, "double text")
+    body = text[1:] if text[:1] in ("+", "-") else text
+    mantissa, sep, exponent = body.lower().partition("e")
+    if sep and (not exponent or exponent in ("+", "-")
+                or not exponent.lstrip("+-").isascii()
+                or not exponent.lstrip("+-").isdigit()):
+        raise ValueError("bad double %r" % text)
+    whole, dot, frac = mantissa.partition(".")
+    if (not whole and not frac) or (whole and not whole.isascii()) \
+            or (whole and not whole.isdigit()) \
+            or (frac and not frac.isascii()) \
+            or (frac and not frac.isdigit()) or "." in frac:
+        raise ValueError("bad double %r" % text)
+    value = float(text)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError("bad double %r" % text)
+    return value
 
 
 def parse_int(text):
-    """The observed int-parse contract of 0x61d1b90 (cited, not pinned)."""
-    return int(text)
+    """The observed int-parse contract of 0x61d1b90 (cited, not pinned).
+
+    ASCII decimal only (no underscores/whitespace/unicode digits),
+    read at signed-dword width like the native int.
+    """
+    text = _text(text, "int text")
+    body = text[1:] if text[:1] in ("+", "-") else text
+    if not body or not body.isascii() or not body.isdigit():
+        raise ValueError("bad int %r" % text)
+    return _signed(int(text), "int param")
 
 
 def _option_matches(entry, parts):
@@ -190,9 +263,12 @@ def _option_matches(entry, parts):
     carries a third ':'-separated part. Entries without option elements
     match any suffix.
     """
-    if not entry.option_elements:
+    elements = [(_text(text, "option element"),
+                 _exact(tag, "option tag", 0xFF))
+                for text, tag in entry.option_elements]
+    if not elements:
         return True
-    for text, tag in entry.option_elements:
+    for text, tag in elements:
         if tag == 2:
             if not ":".join(parts).endswith(text):
                 return False
@@ -215,7 +291,7 @@ def find_factory(requested_name):
     parts = split_name(requested_name)
     best = None
     for entry in REGISTRATIONS:
-        if parts[0] != entry.entry_name:
+        if parts[0] != _text(entry.entry_name, "entry name"):
             continue
         if not _option_matches(entry, parts):
             continue
@@ -232,19 +308,22 @@ def create(requested_name, slot=None):
     dropping the reference, as the invokers do through vtable slot 1).
     Raises LookupError when no factory matches.
     """
+    if slot is not None and type(slot) is not dict:
+        raise ValueError("slot must be a dict or None")
     entry = find_factory(requested_name)
     if entry is None:
         raise LookupError(f"no FilterPolicy factory for {requested_name!r}")
     parts = split_name(requested_name)
     # The builtin creator 0x612de10 does no parsing at all: it ignores
     # the requested name, so bits stays None even for a suffixed name.
+    invoker = _exact(entry.invoker, "invoker")
     bits = None
-    if entry.invoker != 0x612DE10 and len(parts) > 1 and parts[1]:
+    if invoker != 0x612DE10 and len(parts) > 1 and parts[1]:
         bits = parse_double(parts[1])
     int_param = None
-    if entry.invoker == 0x6133DC0 and len(parts) > 2 and parts[2]:
+    if invoker == 0x6133DC0 and len(parts) > 2 and parts[2]:
         int_param = parse_int(parts[2])
-    if entry.invoker == 0x6133EF0:
+    if invoker == 0x6133EF0:
         int_param = 0
     policy = Policy(entry.policy_class, entry.size, entry.vtable,
                     bits=bits, int_param=int_param)
@@ -259,10 +338,15 @@ def manager_op(manager, op, functor=None):
     Op 0 returns the lambda typeinfo, op 1 returns the functor pointer,
     op 2 (clone) and op 3 (destroy) are no-ops returning None.
     """
+    manager = _exact(manager, "manager")
+    if manager not in {entry.manager for entry in REGISTRATIONS}:
+        raise ValueError("unknown manager %#x" % manager)
+    op = _exact(op, "manager op", 0xFFFFFFFF)
     if op == MANAGER_OP_TYPEINFO:
         return "RegisterBuiltinFilterPolicies lambda"
     if op == MANAGER_OP_FUNCTOR_PTR:
-        return functor
+        # The functor pointer is read only on this arm.
+        return _exact(functor, "functor pointer")
     if op in (MANAGER_OP_CLONE, MANAGER_OP_DESTROY):
         return None
     raise ValueError(f"unknown manager op {op}")

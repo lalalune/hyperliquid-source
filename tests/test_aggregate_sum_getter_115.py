@@ -151,6 +151,48 @@ def test_packet_records():
         assert (PACKET_DIR / name).exists()
 
 
+def test_non_list_group_rejected_not_summed_as_bytes_or_keys():
+    # A bytes group would sum as byte values and a dict group as its
+    # keys; neither is the documented list of +0x10 values.
+    for bad in (b"\x05\x07", bytearray(b"\x05\x07"), {5: "a", 7: "b"},
+                (5, 7), "57"):
+        try:
+            aggregate_sum({"count": 1, "groups": [bad]})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for group %r" % (bad,))
+
+
+def test_non_plain_shapes_rejected():
+    class DictSubclass(dict):
+        pass
+
+    class ListSubclass(list):
+        pass
+
+    for bad_obj in (DictSubclass(count=1, groups=[[5]]),
+                    {"count": 1, "groups": ListSubclass([[5]])},
+                    {"count": 1, "groups": [[5]]}):
+        if type(bad_obj) is dict and type(bad_obj["groups"]) is list:
+            continue
+        try:
+            aggregate_sum(bad_obj)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for %r" % (bad_obj,))
+    outer = {"field788": {"field30": {"count": 1, "groups": [[9]]}}}
+    for bad_out in ({0: None}, [None, None], [], (None,)):
+        try:
+            aggregate_sum_getter(outer, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for out %r" % (bad_out,))
+
+
+
 def main():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

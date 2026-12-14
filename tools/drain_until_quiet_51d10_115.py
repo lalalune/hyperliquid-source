@@ -97,12 +97,18 @@ def drain_until_quiet(obj, worker):
     dword_reads = 0
     while True:
         qword_reads += 1
-        if obj.pending_qword & UINT64_MAX != 0:
+        # Re-read at native width each iteration: a worker that
+        # mutates a pending field to a bool/float refuses
+        # instead of aliasing 1; the dword stays unread while
+        # the qword is non-zero.
+        if _pending(obj.pending_qword, UINT64_MAX,
+                    "pending_qword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue
         dword_reads += 1
-        if obj.pending_dword & UINT32_MAX != 0:
+        if _pending(obj.pending_dword, UINT32_MAX,
+                    "pending_dword") != 0:
             worker(CALLEE_ARG_OFFSET)
             calls += 1
             continue

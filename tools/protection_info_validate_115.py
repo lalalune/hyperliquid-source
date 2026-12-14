@@ -67,6 +67,13 @@ MSG_VALUE_PARSE = "Unable to parse value length"
 MSG_VALUE_SHORT = "Value length too short"
 MSG_VALUE_LONG = "Value length too long"
 MSG_PROTECTION = "ProtectionInfo mismatch"
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK64
 
 
 def parse_length_prefix(buf, pos):
@@ -77,7 +84,7 @@ def parse_length_prefix(buf, pos):
     multi-byte path delegates to the unsigned-LEB128 decoding the
     neighbouring packets establish for callee 0x61bd4f0.
     """
-    if pos >= len(buf):
+    if type(pos) is not int or pos < 0 or pos >= len(buf):
         return None
     first = buf[pos]
     if first < 0x80:
@@ -85,12 +92,13 @@ def parse_length_prefix(buf, pos):
     result = 0
     shift = 0
     i = pos
-    while i < len(buf) and shift < 70:
+    # 0x61bd50b..0x61bd52e uses dword shifts and stops after shift 28.
+    while i < len(buf) and shift <= 28:
         byte = buf[i]
         i += 1
         result |= (byte & 0x7F) << shift
         if byte < 0x80:
-            return (result, i)
+            return (result & 0xffffffff, i)
         shift += 7
     return None
 
@@ -108,10 +116,14 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     if parsed is None:
         return (False, MSG_KEY_PARSE)
     key_len, key_start = parsed
-    if key_len < key_capacity + 8:
+    if type(key_capacity) is not int or key_capacity < 0:
+        raise ValueError("key_capacity must be an exact unsigned integer")
+    if key_len < ((key_capacity + 8) & MASK64):
         return (False, MSG_KEY_SHORT)
     if len(buffer) - key_start < key_len:
         return (False, MSG_KEY_LONG)
+    if key_len < 8:
+        raise ValueError("wrapped capacity leaves no complete trailer")
     trailer_pos = key_start + (key_len - 8)
     trailer = struct.unpack_from("<Q", buffer, trailer_pos)[0]
     parsed = parse_length_prefix(buffer, trailer_pos + 8)
@@ -128,12 +140,12 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     shifted = struct.pack("<Q", trailer >> 8)
     tag = bytes([trailer & 0xFF])
     fold = (
-        hash_fn(shifted, SEED_SHIFTED_TRAILER)
-        ^ hash_fn(key_payload, SEED_KEY)
-        ^ protection_qword
-        ^ hash_fn(value_payload, SEED_VALUE)
+        _qword(hash_fn(shifted, SEED_SHIFTED_TRAILER), "hash result")
+        ^ _qword(hash_fn(key_payload, SEED_KEY), "hash result")
+        ^ _qword(protection_qword, "protection_qword")
+        ^ _qword(hash_fn(value_payload, SEED_VALUE), "hash result")
     )
-    if fold != hash_fn(tag, SEED_TAG_BYTE):
+    if fold != _qword(hash_fn(tag, SEED_TAG_BYTE), "hash result"):
         return (False, MSG_PROTECTION)
     return (True, None)
 

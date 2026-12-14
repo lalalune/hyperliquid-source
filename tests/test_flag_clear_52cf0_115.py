@@ -198,6 +198,38 @@ def main():
     check("stop leaves the flag byte untouched",
           c0.entries[0].flag == 0)
 
+    # 10. Fields are exact integers at native width: bool must
+    # not alias 1, float/str/None are refused with ValueError,
+    # and wide/negative values wrap (key/threshold/cursor/slot
+    # qwords, flag byte).
+    check("wide key wraps", Entry((1 << 64) + 5).key == 5)
+    check("negative key wraps", Entry(-1).key == 0xFFFFFFFFFFFFFFFF)
+    for make in (lambda: Entry(True), lambda: Entry(5, flag=True),
+                 lambda: Entry(1.5), lambda: Entry("5"),
+                 lambda: Chunk(True, []), lambda: Chunk(0x1000, []).entry_at(True)):
+        try:
+            make()
+            check("non-exact field raises", False)
+        except ValueError:
+            check("non-exact field raises", True)
+    c0 = chunk(0x1000, [5] * 16)
+    own = owner((1 << 64) + 0x1000, (1 << 64) + 0x1200,
+                (1 << 64) + 0x1200, [(1 << 64) + 0x1000, 0x1200],
+                {0x1000: c0})
+    run(own, (1 << 64) + 7)
+    check("wide cursor/threshold/slot wrap and clear",
+          all(e.flag == 0 for e in c0.entries))
+    for bad_owner, bad_threshold in (
+            (owner(0x1000, 0x1200, 0x1200, [0x1000], {0x1000: c0}), True),
+            (owner(True, 0x1200, 0x1200, [0x1000], {0x1000: c0}), 7),
+            (owner(0x1000, 0x1200, 0x1200, [True], {0x1000: c0}), 7),
+            (owner(0x1000, 0x1200, 0x1200, [0x1000], {0x1000: c0}), "7")):
+        try:
+            run(bad_owner, bad_threshold)
+            check("non-exact walk field raises", False)
+        except ValueError:
+            check("non-exact walk field raises", True)
+
     print("%d checks pass" % len(CHECKS))
 
 

@@ -368,9 +368,12 @@ class ByteDecoderControls(unittest.TestCase):
         self.assertEqual(subject.signed32(0x7fffffff), 2147483647)
         self.assertEqual(subject.signed32(0x80000000), -2147483648)
         self.assertEqual(subject.signed32(0xffffffff), -1)
-        for v in (-1, 1 << 32):
+        for v in (True, 1.0):
             with self.assertRaises(ValueError):
                 subject.signed32(v)
+        # Native dword read.
+        self.assertEqual(subject.signed32(1 << 32), 0)
+        self.assertEqual(subject.signed32(-1), -1)
 
 
 class SyntheticTemplateControls(unittest.TestCase):
@@ -451,9 +454,12 @@ class SyntheticDateFastPathControls(unittest.TestCase):
         self.assertIsNone(subject.date_fast_path(first, 0x7fffffff))
         self.assertIsNone(subject.date_fast_path(first, -(1 << 31)))
         self.assertEqual(subject.date_fast_path(self.packed(2024, 2, 0), -1), first)
+        # Native dword reads of packed date and i32 delta.
+        self.assertEqual(subject.date_fast_path(first + (1 << 32), 14 + (1 << 32)),
+                         self.packed(2024, 15, 0))
 
     def test_invalid_input_range_is_rejected(self):
-        for packed, delta in ((-1, 0), (1 << 32, 0), (0, 1 << 31), (0, -(1 << 31) - 1)):
+        for packed, delta in ((True, 0), (0, 1.0)):
             with self.subTest(packed=packed, delta=delta), self.assertRaises(ValueError):
                 subject.date_fast_path(packed, delta)
 
@@ -469,6 +475,8 @@ class SyntheticPrecedenceControls(unittest.TestCase):
         self.assertEqual(self.gate(active=True, conversion_word=0x158), ('word', 0x149))
         self.assertEqual(self.gate(flag=1, active=True, conversion_word=0x158), ('word', 0x14d))
         self.assertEqual(self.gate(flag=3), ('word', 0x155))
+        self.assertEqual(self.gate(flag=256), ('word', 0x1a2))
+        self.assertEqual(self.gate(flag=257), ('word', 0x14d))
 
     def test_conversion_precedes_template_and_dates(self):
         self.assertEqual(self.gate(conversion_word=0xaf, accepted=False, prior_date=1), ('word', 0xaf))
@@ -493,7 +501,7 @@ class SyntheticPrecedenceControls(unittest.TestCase):
         self.assertEqual(self.gate(improves=True), ('word', 0x1a2))
 
     def test_invalid_flag_is_rejected(self):
-        for flag in (-1, 256):
+        for flag in (True, 1.0):
             with self.assertRaises(ValueError):
                 self.gate(flag=flag)
 
@@ -515,9 +523,12 @@ class SyntheticPrecedenceControls(unittest.TestCase):
         self.assertEqual(subject.selected_conversion_path([0, 0, 0, 0], ok, [True, True, False, True]), ('success', None, 0x1a2))
 
     def test_invalid_converter_lengths_rejected(self):
-        for n in (-1, 1 << 64):
+        for n in (True, 1.0):
             with self.assertRaises(ValueError):
                 subject.selected_conversion_path([0, n, 0, 0], [0x1a2] * 4, [True] * 4)
+        # Native qword read of each field length.
+        self.assertEqual(subject.selected_conversion_path(
+            [0, (1 << 64) + 100, 0, 0], [0x1a2] * 4, [True] * 4), ('success', None, 0x1a2))
 
 
 if __name__ == '__main__':

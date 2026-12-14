@@ -45,7 +45,12 @@ def _native(value, mask, label):
     # Register/memory operands are exact-width integers: mask genuine
     # ints to the native width, but refuse bool/non-integer inputs
     # instead of letting True/False/0.0 alias a dword/qword value.
-    if not isinstance(value, int) or isinstance(value, bool):
+    # An int subclass is refused for the same reason: its __and__
+    # could spell the +0x70 dword as a different value (so the leaf
+    # writes back a wrong increment) or spell the lookup qword as
+    # zero/nonzero against its face value (so the site increments
+    # on the taken arm, or skips the null arm's increment).
+    if type(value) is not int:
         raise ValueError("%s is not an integer value: %r" % (label, value))
     return value & mask
 

@@ -55,6 +55,21 @@ MUTEX_OFFSET = 0x700
 COUNT_OFFSET = 0x1228
 GLOBAL_SLOT_ADDR = 0x64ED3E8
 GLOBAL_SLOT480_ADDR = 0x64ED550
+MASK64 = (1 << 64) - 1
+
+
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _byte(value, name):
+    return _exact(value, name) & 0xFF
+
+
+def _qword(value, name):
+    return _exact(value, name) & MASK64
 
 
 class Node:
@@ -101,10 +116,11 @@ class Holder:
 def _slot_eq(a, b):
     # Slot values are qwords at node +0xc0; opaque non-integer
     # stand-ins compare by identity/equality as before.
-    if isinstance(a, int) and isinstance(b, int) \
-            and not isinstance(a, bool) and not isinstance(b, bool):
-        return a & ((1 << 64) - 1) == b & ((1 << 64) - 1)
-    return a == b
+        if isinstance(a, bool) or isinstance(b, bool):
+            raise ValueError("slot value must be an exact integer")
+        if isinstance(a, int) and isinstance(b, int):
+            return a & MASK64 == b & MASK64
+        return a == b
 
 
 def walk_chain(head, global_slot):
@@ -121,7 +137,6 @@ def walk_chain(head, global_slot):
 
 def link_node(holder, byte_arg, flag):
     """Run the routine. Returns the new Node, or None on destroy."""
-    flag &= 0xFF
     chain_node = walk_chain(holder.chain_head, holder.global_slot)
     out_pair = [None, None]
     aux = [None]
@@ -131,6 +146,7 @@ def link_node(holder, byte_arg, flag):
     node = Node()
     node.vptr = VPTR
     node.f10 = 1
+    flag = _byte(flag, "flag byte")
     if flag != 0:
         holder.mutex_calls.append(("acquire_606ca40", MUTEX_OFFSET))
     else:
@@ -148,19 +164,20 @@ def link_node(holder, byte_arg, flag):
         node.f08 = holder.obj68_108
     tail = holder.anchor_tail
     # Anchor address is stored as a qword.
-    anchor = holder.anchor_addr & ((1 << 64) - 1) \
+    if isinstance(holder.anchor_addr, bool):
+        raise ValueError("anchor address must be an exact integer")
+    anchor = holder.anchor_addr & MASK64 \
         if isinstance(holder.anchor_addr, int) \
-        and not isinstance(holder.anchor_addr, bool) \
         else holder.anchor_addr
     node.f18 = anchor
     node.f20 = tail
     node.f28 = anchor
     node.f30 = aux[0]
     node.f38 = -1
-    node.f40 = byte_arg & 0xFF
+    node.f40 = _byte(byte_arg, "byte argument")
     tail.f20 = node
     tail.f18 = node
-    holder.count = (holder.count + 1) & ((1 << 64) - 1)
+    holder.count = (_qword(holder.count, "holder count") + 1) & MASK64
     if flag != 0:
         holder.mutex_calls.append(("release_60d52f0", MUTEX_OFFSET))
     return node

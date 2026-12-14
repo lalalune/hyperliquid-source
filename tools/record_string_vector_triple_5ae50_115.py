@@ -39,21 +39,41 @@ records) raises ValueError, mirroring that the routine would
 walk a range it cannot bound.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
+def _begin(container):
+    ptr = container["begin"]
+    return 0 if ptr is None else _qword("begin", ptr)
+
+
+def _span(begin, cap):
+    return (_qword("cap", cap) - begin) & MASK64
+
 
 def _dispose_string(elem, events):
     short_form, capacity = elem
     if not short_form:
-        events.append(("free", capacity + 1))
+        events.append(("free", (_qword("capacity", capacity) + 1) & MASK64))
 
 
 def _teardown_string_vector(vec, events):
-    if vec["begin"] is None:
+    begin = _begin(vec)
+    if not begin:
         if vec["elems"]:
             raise ValueError("null vector begin with elements")
         return
     for elem in vec["elems"]:
         _dispose_string(elem, events)
-    events.append(("free_span", vec["cap"] - vec["begin"]))
+    events.append(("free_span", _span(begin, vec["cap"])))
 
 
 def _teardown_record(rec, events):
@@ -65,12 +85,12 @@ def destroy(holder, events=None):
     """Return the ordered free events for destroying ``holder``."""
     if events is None:
         events = []
-    if holder["begin"] is None:
+    begin = _begin(holder)
+    if not begin:
         if holder["records"]:
             raise ValueError("null holder begin with records")
-    else:
-        for rec in holder["records"]:
-            _teardown_record(rec, events)
-    if holder["begin"] is not None:
-        events.append(("free_span", holder["cap"] - holder["begin"]))
+        return events
+    for rec in holder["records"]:
+        _teardown_record(rec, events)
+    events.append(("free_span", _span(begin, holder["cap"])))
     return events

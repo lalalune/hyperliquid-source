@@ -127,20 +127,45 @@ STORED_POINTER = 0x48
 OBJECT_SIZE = 0x50
 
 
+def _addr(mem, addr, width, label="address"):
+    # Addresses are qwords into the model memory: bool/float/wide
+    # spellings never alias, negative spellings never wrap from
+    # the end, and a truncated field at the end refuses instead
+    # of zero-padding.
+    if not isinstance(mem, (bytearray, memoryview)) or \
+            (isinstance(mem, memoryview) and mem.readonly):
+        raise ValueError("memory must be a writable bytes-like buffer")
+    if type(addr) is not int or addr < 0 or addr + width > len(mem):
+        raise ValueError("%s out of range: %r" % (label, addr))
+    return addr
+
+
+def _exact(value, name, mask=0xFFFFFFFFFFFFFFFF):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & mask
+
+
 def _rd64(mem, addr):
+    addr = _addr(mem, addr, 8)
     return int.from_bytes(mem[addr:addr + 8], "little")
 
 
 def _wr64(mem, addr, value):
-    mem[addr:addr + 8] = (value & 0xFFFFFFFFFFFFFFFF).to_bytes(8, "little")
+    addr = _addr(mem, addr, 8)
+    mem[addr:addr + 8] = _exact(value, "stored qword").to_bytes(
+        8, "little")
 
 
 def _rd32(mem, addr):
+    addr = _addr(mem, addr, 4)
     return int.from_bytes(mem[addr:addr + 4], "little")
 
 
 def _wr32(mem, addr, value):
-    mem[addr:addr + 4] = (value & 0xFFFFFFFF).to_bytes(4, "little")
+    addr = _addr(mem, addr, 4)
+    mem[addr:addr + 4] = _exact(value, "stored dword",
+                                0xFFFFFFFF).to_bytes(4, "little")
 
 
 def _bump_payload(mem, payload):
@@ -152,8 +177,13 @@ def list_unhook(mem, node):
     """The _List_node_base::_M_unhook contract: splice the node
     out of its circular list by joining its neighbours. The
     node's own +0x00/+0x08 fields are left as they were."""
+    node = _addr(mem, node, 0x10, "node")
     nxt = _rd64(mem, node)
     prv = _rd64(mem, node + 8)
+    # Validate both splice endpoints before the first write, so a
+    # corrupt neighbour cannot leave a half-spliced list.
+    _addr(mem, prv, 8, "prev next")
+    _addr(mem, nxt + 8, 8, "next prev")
     _wr64(mem, prv, nxt)
     _wr64(mem, nxt + 8, prv)
 
@@ -164,19 +194,40 @@ def list_copy_range(mem, dest_base, dest_header, src_first, src_header,
     deep-copy the source range [src_first, src_header) onto the
     tail of the destination list headed at dest_header, and add
     the copied count to the qword at dest_base + 0x10."""
-    fresh_nodes = []
+    dest_base = _addr(mem, dest_base, 0x18, "dest base")
+    dest_header = _addr(mem, dest_header, 0x10, "dest header")
+    src_header = _addr(mem, src_header, 0x10, "source header")
+    # src_first exact-checks before the empty-range comparison,
+    # so True/1.0 cannot alias the header and no-op the copy.
+    if type(src_first) is not int:
+        raise ValueError("source first must be an exact address")
+    if src_first == src_header:
+        return  # empty range: no source field is read
+    src_first = _addr(mem, src_first, 0x18, "source first")
+    # Pre-validate the whole source chain and the dest tail before
+    # allocating, so a corrupt mid-list node refuses with no
+    # allocator side effects.
+    src_nodes = []
+    seen = set()
     node = src_first
     while node != src_header:
-        fresh = alloc.alloc(NODE_SIZE)
+        node = _addr(mem, node, 0x18, "source node")
+        if node in seen:
+            raise ValueError("source list cycle")
+        seen.add(node)
+        src_nodes.append(node)
+        node = _rd64(mem, node)
+    tail = _rd64(mem, dest_header + 8)
+    _addr(mem, tail, 8, "dest tail next")
+    fresh_nodes = []
+    for node in src_nodes:
+        fresh = _addr(mem, alloc.alloc(NODE_SIZE), NODE_SIZE,
+                      "allocated node")
         _wr64(mem, fresh + 0x10, _rd64(mem, node + 0x10))
         fresh_nodes.append(fresh)
-        node = _rd64(mem, node)
-    if not fresh_nodes:
-        return
     for i in range(len(fresh_nodes) - 1):
         _wr64(mem, fresh_nodes[i], fresh_nodes[i + 1])
         _wr64(mem, fresh_nodes[i + 1] + 8, fresh_nodes[i])
-    tail = _rd64(mem, dest_header + 8)
     _wr64(mem, fresh_nodes[0] + 8, tail)
     _wr64(mem, tail, fresh_nodes[0])
     _wr64(mem, fresh_nodes[-1], dest_header)
@@ -201,6 +252,11 @@ def cow_move_helper(mem, this, refs, old, alloc):
     Effects are written into `mem`; allocations and frees go
     through `alloc`. Only non-throwing runs are modelled.
     """
+    # Pointer arguments are qwords, validated before the first
+    # prologue store so a refused spelling writes nothing.
+    this = _addr(mem, this, OBJECT_SIZE, "this")
+    old = _addr(mem, old, OBJECT_SIZE, "old")
+    refs = _exact(refs, "stored pointer")
     # Step 1: prologue field writes, in instruction order.
     _wr64(mem, this + 0x00, this)
     _wr64(mem, this + 0x08, this)

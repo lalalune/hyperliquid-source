@@ -76,9 +76,12 @@ class CheckpointPolicyTests(unittest.TestCase):
         self.assertEqual(self.params['name_diagnostic_bound'],79)
 
     def test_name_gate_rejects_nonbyte_and_boolean_inputs(self):
-        for bad in (-1,256,True,1.0,'19',None):
+        for bad in (True,1.0,'19',None):
             with self.subTest(value=bad), self.assertRaises(ValueError):
                 subject.name_suppressed(bad,self.params)
+        # Native byte read: bits above bit 7 never participate.
+        self.assertTrue(subject.name_suppressed(256+19,self.params))
+        self.assertFalse(subject.name_suppressed(-1,self.params))
 
     def test_name_descriptors_and_shift_neighbors(self):
         expected={18:'Ee',19:'SoloTestnet',20:'SoloMainnet',21:'LockerTestnet',33:'NvTestnet',34:'NvTestnet2'}
@@ -150,9 +153,13 @@ class CheckpointPolicyTests(unittest.TestCase):
             self.assertEqual(subject.selection_count(length,100),max(length-100,0))
 
     def test_skip_rejects_out_of_range_values(self):
-        for n,k in [(-1,0),(0,-1),(1<<64,1),(1,1<<64),(True,1),(1,False)]:
+        for n,k in [(True,1),(1,False),(1.0,1)]:
             with self.subTest(n=n,k=k), self.assertRaises(ValueError):
                 subject.selection_count(n,k)
+        # Native qword reads of length and keep.
+        self.assertEqual(subject.selection_count(-1,0),(1<<64)-1)
+        self.assertEqual(subject.selection_count(1<<64,1),0)
+        self.assertEqual(subject.selection_count(5,(1<<64)+2),3)
 
     def test_sort_dispatch_and_count_model_boundaries(self):
         table={int(x['record_count']):x for x in rows(PACKET/'retention-cases.tsv')}
@@ -173,9 +180,12 @@ class CheckpointPolicyTests(unittest.TestCase):
         self.assertFalse(subject.archive_selected(False,20,10,20,20))
         self.assertTrue(subject.archive_selected(False,15,10,20,15))
         self.assertFalse(subject.archive_selected(False,16,10,20,15))
+        # Native qword reads of height and bounds.
+        self.assertTrue(subject.archive_selected(False,1<<64,0,1,0))
+        self.assertFalse(subject.archive_selected(False,1,0,2,1<<64))
 
     def test_archive_filter_rejects_invalid_inputs(self):
-        for args in [(1,1,1,2,1),(False,-1,0,1,1),(False,1,0,1,1<<64)]:
+        for args in [(1,1,1,2,1),(False,True,0,1,1)]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 subject.archive_selected(*args)
 
@@ -190,9 +200,13 @@ class CheckpointPolicyTests(unittest.TestCase):
         self.assertEqual(subject.merge_choice(5,5,True),'right')
         self.assertEqual(subject.merge_choice(0,(1<<64)-1),'right')
         self.assertEqual(subject.merge_choice(0,(1<<64)-1,True),'left')
+        # Native qword reads of both merge operands.
+        self.assertEqual(subject.merge_choice((1<<64)+5,3),'left')
+        self.assertEqual(subject.merge_choice(-1,0),'left')
+        self.assertEqual(subject.merge_choice(-1,0,True),'right')
 
     def test_merge_model_rejects_invalid_operands_and_corrupted_opcodes(self):
-        for args in [(-1,0),(1<<64,0),(True,0),(0,1,1)]:
+        for args in [(True,0),(0,1,1),(0.0,0)]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 subject.merge_choice(*args)
         for va in [0x3e3fc80,0x3e3fc10]:
@@ -223,10 +237,12 @@ class CheckpointPolicyTests(unittest.TestCase):
             self.assertTrue(archive['second_helper_called'])
             self.assertFalse(archive['second_error_log_boundary'])
             self.assertTrue(archive['second_error_drop'])
+        self.assertEqual(subject.maintenance_flow(1,False,True,256,self.params),
+                         subject.maintenance_flow(1,False,True,0,self.params))
         for tag in (18,21,33):
             self.assertTrue(subject.maintenance_flow(1,False,True,tag,self.params)['second_error_log_boundary'])
         for args in [(0,False,False,19),(1,False,None,19),(2,False,None,19),
-                     (True,False,False,19),(1,0,False,19),(1,False,True,256)]:
+                     (True,False,False,19),(1,0,False,19),(1,False,True,1.5)]:
             with self.subTest(args=args), self.assertRaises(ValueError):
                 subject.maintenance_flow(*args,self.params)
 

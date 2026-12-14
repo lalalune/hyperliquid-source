@@ -12,6 +12,7 @@ pub mod admission;
 pub mod aliases;
 pub mod batches;
 pub mod checks;
+mod class_transfer;
 pub mod classifier;
 pub mod digest_vote;
 pub mod dispatch;

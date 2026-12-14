@@ -33,8 +33,14 @@ MASK64 = (1 << 64) - 1
 MASK32 = (1 << 32) - 1
 
 
+def _exact(value, name="field"):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _to_signed32(value):
-    value &= MASK32
+    value = _exact(value) & MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -44,7 +50,7 @@ def leaf550(obj):
     The load at 0x5e4b558 is a qword ``mov 0xe0(%rax),%rax``, so the
     returned value is read at qword width.
     """
-    return obj["slot68"]["field_e0"] & MASK64
+    return _exact(obj["slot68"]["field_e0"], "field_e0") & MASK64
 
 
 def leaf560(obj, refresh):
@@ -59,7 +65,7 @@ def leaf560(obj, refresh):
     if first is None:
         return MASK64
     # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
-    return first["payload"] & MASK64
+    return _exact(first["payload"], "payload") & MASK64
 
 
 def leaf610_raw(value32):
@@ -90,7 +96,8 @@ def getter_e(outer, out, obj):
     """Getter 0x5eeb700: *out = ptr if count > 0 else 0; return 1."""
     count = _to_signed32(obj["count"])
     # mov 0x1128(%rdx),%rax / mov %rax,(%rsi): ptr moves as a qword.
-    out[0] = (obj["ptr"] & MASK64) if count > 0 else 0
+    # ptr is only read on the positive arm.
+    out[0] = (_exact(obj["ptr"], "ptr") & MASK64) if count > 0 else 0
     return 1
 
 

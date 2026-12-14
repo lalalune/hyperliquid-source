@@ -279,6 +279,54 @@ def test_negative_pair_length_rejected():
             raise AssertionError("negative pair length accepted")
 
 
+
+def test_native_width_exactness():
+    from array import array
+    # A float tag 5.0 used to match TAG_MASK[5] by equality; bool /
+    # float limit, flag and counter spellings refuse, with the
+    # throttle counter untouched on refusal.
+    for make in (lambda: gate(_obj(), 5.0),
+                 lambda: gate(_obj(limit8=True), 5),
+                 lambda: gate(_obj(flags18=1.0), 5),
+                 lambda: gate(_obj(limit10=True), 5),
+                 lambda: uleb128(True),
+                 lambda: build_message(True, (b"AB", 2)),
+                 lambda: build_message(0, (b"AB", True)),
+                 lambda: build_message(0, ([65, 66], 2)),
+                 lambda: frame(True, 5, b"m"),
+                 lambda: frame(0, 5.0, b"m"),
+                 lambda: frame(0, 5, [109]),
+                 lambda: caller_out_copy({"u32": True, "u16": 0})):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed spelling accepted")
+    obj = _obj(limit10=3)
+    obj.counter30 = True
+    try:
+        gate(obj, 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bool counter accepted")
+    assert obj.counter30 is True
+    # Wide values wrap at native width; memoryview pair data and
+    # message bytes are measured in underlying bytes.
+    assert gate(_obj(flags18=0, limit10=1), 0x100 + 5) is True
+    words = array("H")
+    words.frombytes(b"ABCD")
+    msg = build_message((1 << 32) + 7, (memoryview(words), 4))
+    assert msg[8:12] == struct.pack("<I", 7) and msg.endswith(b"ABCD")
+    framed = frame((1 << 64) + 3, 0x100 + 5, memoryview(words))
+    assert framed[:8] == struct.pack("<Q", 3) and framed[8] == 5
+    assert framed.endswith(b"ABCD")
+    # An absent pair's data stays unread.
+    assert build_message(0, (b"A", 1), ([1, 2], 0)) == \
+        build_message(0, (b"A", 1))
+
+
 if __name__ == "__main__":
     passed = 0
     for name in sorted(dir()):

@@ -86,6 +86,23 @@ class PairInsertionSortTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 insertion_sort([pair])
 
+    def test_non_tuple_element_shapes_refused(self):
+        # Unpacking alone accepted each of these as a (first, second)
+        # pair: bytes/bytearray as byte values, a dict as its keys.
+        for pairs in ([b"\x02\x01"], [bytearray(b"\x02\x01")],
+                      [{2: "a", 1: "b"}], [[2, 1]], ["ab"],
+                      [(1, 2, 3)], [(1,)]):
+            with self.assertRaises(ValueError):
+                insertion_sort(pairs)
+
+    def test_non_list_range_refused_and_tuple_range_ok(self):
+        for pairs in ({(2, 1): None}, ((2, 1), (1, 2)).__iter__(),
+                      "pairs", None):
+            with self.assertRaises(ValueError):
+                insertion_sort(pairs)
+        self.assertEqual(insertion_sort(((2, 20), (1, 10))),
+                         [(1, 10), (2, 20)])
+
 
 if __name__ == "__main__":
     unittest.main()

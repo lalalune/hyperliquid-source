@@ -72,25 +72,35 @@ MEMBER_CALL = 0x5D35C30
 ELEM_CALL = 0x5D350C0
 RECORD_STRIDE = 0x218
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(name, value):
+    """Read a field at native qword width (exact integers only)."""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise ValueError("%s is not a qword: %r" % (name, value))
+    return value & MASK64
+
 
 def _dispose_string(owner, string, ops):
     text, heap_cap = string
     if heap_cap is None:
         ops.append(("dispose_string", owner, "short"))
     else:
-        ops.append(("dispose_string", owner, "sized", heap_cap + 1))
+        ops.append(("dispose_string", owner, "sized",
+                    (_qword("capacity", heap_cap) + 1) & MASK64))
 
 
 def _reset_buffer(field, buf, ops):
     if buf["end_differs"]:
         ops.append(("reset_end", field))
     if buf["begin"]:
-        ops.append(("free_buffer", field, buf["size"]))
+        ops.append(("free_buffer", field, _qword("size", buf["size"])))
 
 
 def _free_buffer(field, buf, ops):
     if buf["begin"]:
-        ops.append(("free_buffer", field, buf["size"]))
+        ops.append(("free_buffer", field, _qword("size", buf["size"])))
 
 
 def _teardown_record(record, index, ops):
@@ -144,7 +154,8 @@ def teardown(obj):
         _dispose_string(f"obj+0x08[{i}]+0x20", string_b, ops)
         _dispose_string(f"obj+0x08[{i}]+0x00", string_a, ops)
     if obj["buf_08"]["begin"]:
-        ops.append(("tail_free_buffer", "obj+0x08", obj["buf_08"]["size"]))
+        ops.append(("tail_free_buffer", "obj+0x08",
+                    _qword("size", obj["buf_08"]["size"])))
     else:
         ops.append(("plain_return",))
     return ops

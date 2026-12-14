@@ -54,6 +54,13 @@ LIST_INDEX_HEADER = 0x58  # _Rb_tree header (sentinel); root at +0x60
 LIST_INDEX_COUNT = 0x78
 
 MAX_SEQNUM = 0xFFFFFFFFFFFFFFFF  # kMaxSequenceNumber: -1 as u64
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK64
 
 
 class SharedPtr:
@@ -117,7 +124,8 @@ class FragmentList:
         set (an _Rb_tree keyed by seqnum, nodes 0x28 bytes, key +0x20)
         from the seq array. Idempotent: pthread_once guards it."""
         if self.index is None:
-            self.index = sorted(set(self.seqs))
+            self.index = sorted(set(_qword(seq, "seqnum")
+                                    for seq in self.seqs))
             self.index_count = len(self.index)
         return self.index
 
@@ -166,12 +174,18 @@ def _base_fields(icmp, seq, upper_bound, arg6, frag_end, seq_base):
     """Fields shared by all three ctors: vtable, comparator quad,
     read seq, arg6, upper bound, frag/seq pointers and their shadows,
     and the empty inline cached-key string."""
+    icmp = _qword(icmp, "icmp")
+    icmp_plus = (icmp + 0x8) & MASK64
+    seq = _qword(seq, "seq")
+    arg6 = _qword(arg6, "arg6")
+    frag_end = _qword(frag_end, "frag_end")
+    seq_base = _qword(seq_base, "seq_base")
     return {
         OFF_VTABLE: VTABLE,
-        0x28: icmp + 0x8,
-        0x30: icmp + 0x8,
+        0x28: icmp_plus,
+        0x30: icmp_plus,
         0x38: icmp,
-        0x40: icmp + 0x8,
+        0x40: icmp_plus,
         OFF_READ_SEQ: seq,
         OFF_ARG6: arg6,
         OFF_UPPER_BOUND: upper_bound,
@@ -238,6 +252,8 @@ def probe(frag_list, lower, snapshot):
     sorted seqnum set; returns True iff a key exists and it is >=
     snapshot, i.e. iff NO indexed seqnum lies in [lower, snapshot)."""
     index = frag_list.ensure_index()
+    lower = _qword(lower, "lower")
+    snapshot = _qword(snapshot, "snapshot")
     lo = None
     for key in index:
         if key >= lower:
@@ -258,12 +274,13 @@ def split_by_snapshot(frag_list, icmp, snapshots, upper_bound):
     is destroyed via D1). Returns the map, ascending by key."""
     result = {}
     lower = 0
-    for snapshot in snapshots:
+    for raw_snapshot in snapshots:
+        snapshot = _qword(raw_snapshot, "snapshot")
         if probe(frag_list, lower, snapshot):
             if snapshot not in result:
                 result[snapshot] = ctor_a(
                     frag_list, icmp, snapshot, upper_bound, lower)
-        lower = snapshot + 1
+        lower = (snapshot + 1) & MASK64
     return result
 
 

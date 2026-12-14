@@ -255,3 +255,38 @@ def test_cache_call_sites_and_exception_tables():
             (0x61bcda6, "488b7c2408 be30000000 e8cb3f2300 4c89f7 e83385f1ff")):
         raw = bytes.fromhex(expected)
         assert read_va(data, va, len(raw)) == raw, hex(va)
+
+
+def test_native_width_exactness():
+    from array import array
+    # A list-of-ints X and a bool [Y] qword refuse on the fresh path
+    # with the slot key/record/present untouched and nothing built.
+    for x, y in ((list(range(64)), [7]), (bytes(64), [True]),
+                 (bytes(64), [1.0])):
+        holder = _fresh_holder()
+        events = []
+        try:
+            adapter(Out("o"), holder, x, y, None, events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed fresh-path input accepted")
+        assert holder.cache.key == bytearray(25)
+        assert holder.cache.record is None and holder.cache.present == 0
+        assert ("alloc", 0x30) not in events
+    # A multi-byte-format memoryview X copies its underlying bytes.
+    holder = _fresh_holder()
+    raw = bytes(range(64))
+    words = array("H")
+    words.frombytes(raw)
+    y = [(1 << 64) + 9]
+    adapter(Out("o"), holder, memoryview(words), y, None, [])
+    assert bytes(holder.cache.key) == raw[:25]
+    assert holder.cache.record.blob == raw[:32]
+    assert holder.cache.record.moved == 9 and y[0] == 0
+    # The cached arm never reads X or Y.
+    holder = _fresh_holder()
+    holder.cache.record = "already-cached"
+    out = Out("o")
+    adapter(out, holder, [1, 2, 3], [True], None, [])
+    assert out.writes[0x00] == ("dword", 11)

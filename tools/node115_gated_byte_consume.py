@@ -148,7 +148,11 @@ def extract(data, authenticate=True):
 
 def model(mode, count, limit, remaining, byte=None):
     """Return (tag, counter, consumed, output byte, qword-at-output+8)."""
-    require(0 <= mode < 2**32 and all(0 <= x < 2**64 for x in (count, limit, remaining)), 'input width')
+    require(all(type(x) is int for x in (mode, count, limit, remaining)), 'input width')
+    # Native widths: mode is the dword at [rsi] (cmp dword [rsi],1); count,
+    # limit and remaining are the qwords at [rsi+0x20], [rsi+8] and [rsi+0x18].
+    mode &= 0xFFFFFFFF
+    count, limit, remaining = (x & 0xFFFFFFFFFFFFFFFF for x in (count, limit, remaining))
     if mode == 1:
         if count == 2**64-1:
             return (2, count, 0, None, None)
@@ -158,8 +162,9 @@ def model(mode, count, limit, remaining, byte=None):
             return (2, count, 0, None, None)
     if not remaining:
         return (0, count, 0, None, 1)
-    require(byte is not None and 0 <= byte < 256, 'byte required')
-    return (0x12, count, 1, byte, None)
+    require(type(byte) is int, 'byte required')
+    # movzx edi,byte [rdx]: only the low byte participates.
+    return (0x12, count, 1, byte & 0xFF, None)
 
 
 def manifest(out):

@@ -99,6 +99,30 @@ def main():
     expect_raises(TypeError, lambda: format_uint(4.0), "float rejected")
     expect_raises(TypeError, lambda: format_uint(True), "bool rejected")
 
+    # The rsi qword is an exact native word: int subclasses are
+    # refused, including ones whose __and__ would alias the mask
+    # operation (12345 read as 0, 7 read as 999).
+    class PlainSubInt(int):
+        pass
+
+    class AndZeroSubInt(int):
+        def __and__(self, other):
+            return 0
+
+    class And999SubInt(int):
+        def __and__(self, other):
+            return 999
+
+    expect_raises(TypeError, lambda: format_uint(PlainSubInt(42)),
+                  "int subclass rejected")
+    expect_raises(TypeError, lambda: format_uint(PlainSubInt(-1)),
+                  "negative int subclass rejected")
+    expect_raises(TypeError, lambda: format_uint(AndZeroSubInt(12345)),
+                  "__and__-zero subclass rejected")
+    expect_raises(TypeError, lambda: format_uint(And999SubInt(7)),
+                  "__and__-999 subclass rejected")
+    expect_raises(TypeError, lambda: format_uint(False),
+                  "False rejected")
     print("%d checks pass" % CHECKS[0])
 
 

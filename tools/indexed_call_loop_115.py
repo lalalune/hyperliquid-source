@@ -47,8 +47,14 @@ Assumptions recorded explicitly:
 MASK32 = 0xFFFFFFFF
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
 def _signed32(value):
-    value &= MASK32
+    value = _exact_int(value, "count") & MASK32
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -56,7 +62,9 @@ def indexed_call_loop(obj, a, b, c, flag, callee):
     """Run the driver. Returns None; the callee records the calls."""
     if "count" not in obj:
         raise ValueError("obj must carry 'count' (field at +0x54)")
-    flag = flag & 0xFF
+    # movzbl %r8b at entry: the flag byte is read before the count
+    # check, so a malformed flag refuses even on the no-call arm.
+    flag = _exact_int(flag, "flag") & 0xFF
     if _signed32(obj["count"]) <= 0:
         return None
     index = 0
