@@ -120,12 +120,82 @@ MSG_OPTION_NOT_CHANGEABLE = "Option not changeable: "
 MASK64 = (1 << 64) - 1
 
 
+def _exact_int(value, label, mask=MASK64):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & mask
+
+
+def _exact_signed(value, label, bits=64):
+    value = _exact_int(value, label, (1 << bits) - 1)
+    return value - (1 << bits) if value >= (1 << (bits - 1)) else value
+
+
+def _exact_count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_holder(value, label):
+    if type(value) is not list or len(value) != 1:
+        raise ValueError("%s must be an exact one-element list" % label)
+    return value
+
+
+def _exact_callable(value, label, optional=True):
+    if value is None and optional:
+        return value
+    if not callable(value):
+        raise ValueError("%s must be callable" % label)
+    return value
+
+
+def _exact_status(value, label="status"):
+    if type(value) is not Status:
+        raise ValueError("%s must be an exact Status" % label)
+    value._validate()
+    return value
+
+
+def _exact_value(value, label="value"):
+    if type(value) is not Value:
+        raise ValueError("%s must be an exact Value" % label)
+    value._validate()
+    return value
+
+
+def _exact_node(value, label="node"):
+    if type(value) not in (ConfigNode, TableOptions) \
+            and type(value).__name__ != "FindDesc":
+        raise ValueError("%s must be an exact config node" % label)
+    value._validate()
+    return value
+
+
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
     verified there against the system libstdc++."""
-    if isinstance(data, str):
+    if type(data) is str:
         data = data.encode()
+    elif type(data) is bytes:
+        pass
+    else:
+        raise ValueError("data must be exact text or bytes")
+    seed = _exact_int(seed, "seed")
     m = 0xC6A4A7935BD1E995
     r = 47
     h = (seed ^ ((len(data) * m) & MASK64)) & MASK64
@@ -156,10 +226,17 @@ class Status:
     msg1 + ": " + msg2 when the second string is non-empty."""
 
     def __init__(self, code=0, subcode=0, msg=None, severity=0):
-        self.code = code
-        self.subcode = subcode
-        self.severity = severity
-        self.msg = msg
+        self.code = _exact_int(code, "code", 0xFF)
+        self.subcode = _exact_int(subcode, "subcode", 0xFF)
+        self.severity = _exact_int(severity, "severity", 0xFF)
+        self.msg = None if msg is None else _exact_text(msg, "msg")
+
+    def _validate(self):
+        self.code = _exact_int(self.code, "code", 0xFF)
+        self.subcode = _exact_int(self.subcode, "subcode", 0xFF)
+        self.severity = _exact_int(self.severity, "severity", 0xFF)
+        if self.msg is not None:
+            _exact_text(self.msg, "msg")
 
     @classmethod
     def ok(cls):
@@ -168,6 +245,9 @@ class Status:
     @classmethod
     def build(cls, code, subcode, msg1, msg2=None, severity=0):
         """0x61cf670: msg1 + ": " + msg2 when msg2 is non-empty."""
+        _exact_text(msg1, "msg1")
+        if msg2 is not None:
+            _exact_text(msg2, "msg2")
         if msg2:
             msg = msg1 + ": " + msg2
         else:
@@ -175,10 +255,14 @@ class Status:
         return cls(code, subcode, msg, severity)
 
     def is_ok(self):
+        self._validate()
         return self.code == 0
 
     def __eq__(self, other):
-        return (isinstance(other, Status)
+        self._validate()
+        if type(other) is Status:
+            other._validate()
+        return (type(other) is Status
                 and self.code == other.code
                 and self.subcode == other.subcode
                 and self.severity == other.severity
@@ -196,10 +280,20 @@ class MapNode:
     chains (libstdc++ buckets point into the same list)."""
 
     def __init__(self, key, value=""):
-        self.key = key
-        self.value = value
+        self.key = _exact_text(key, "key")
+        self.value = _exact_text(value, "value")
         self.hash = hash_bytes(key)
         self.next = None
+
+    def _validate(self):
+        if self.key is not None:
+            _exact_text(self.key, "key")
+        if self.value is not None:
+            _exact_text(self.value, "value")
+        if self.hash is not None:
+            self.hash = _exact_int(self.hash, "hash")
+        if self.next is not None and type(self.next) is not MapNode:
+            raise ValueError("next must be an exact MapNode or None")
 
 
 class OptionsMap:
@@ -225,12 +319,43 @@ class OptionsMap:
     SENTINEL = object()
 
     def __init__(self, bucket_count=1):
-        self.bucket_count = bucket_count
+        self.bucket_count = _exact_count(bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
         self.buckets = [None] * bucket_count
         self.first = None
         self.element_count = 0
         self.max_load_factor = 1.0
         self.next_resize = 0
+
+    def _validate(self):
+        self.bucket_count = _exact_count(
+            self.bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
+        if type(self.buckets) is not list \
+                or len(self.buckets) != self.bucket_count:
+            raise ValueError("buckets must be an exact list")
+        for bucket in self.buckets:
+            if bucket is not None and bucket is not self.SENTINEL \
+                    and type(bucket) is not MapNode:
+                raise ValueError("bucket must hold an exact MapNode")
+        if self.first is not None and type(self.first) is not MapNode:
+            raise ValueError("first must be an exact MapNode or None")
+        self.element_count = _exact_count(
+            self.element_count, "element_count")
+        if type(self.max_load_factor) not in (int, float) \
+                or self.max_load_factor != self.max_load_factor:
+            raise ValueError("max_load_factor must be an exact number")
+        self.next_resize = _exact_count(self.next_resize, "next_resize")
+        seen = set()
+        node = self.first
+        while node is not None:
+            if id(node) in seen:
+                raise ValueError("map list must not cycle")
+            seen.add(id(node))
+            node._validate()
+            node = node.next
 
     def _nodes(self):
         node = self.first
@@ -239,6 +364,9 @@ class OptionsMap:
             node = node.next
 
     def _bucket_first(self, bucket):
+        bucket = _exact_count(bucket, "bucket")
+        if bucket >= self.bucket_count:
+            raise ValueError("bucket out of bounds")
         """The first node of ``bucket`` in list order, or None."""
         before = self.buckets[bucket]
         if before is None:
@@ -251,6 +379,8 @@ class OptionsMap:
         """0x609a1b0: a linear before-begin walk while the
         element count is <= 20 (key length, then memcmp), else
         a hash-bucket walk (stored hash, length, memcmp)."""
+        self._validate()
+        _exact_text(key, "key")
         if self.element_count <= LINEAR_WALK_LIMIT:
             for node in self._nodes():
                 if len(node.key) == len(key) and node.key == key:
@@ -320,6 +450,7 @@ class OptionsMap:
         return prev
 
     def index(self, key):
+        _exact_text(key, "key")
         """0x60c0e90 (operator[]): the node's value string,
         inserting a 0x50-byte node (key copied, value "", hash
         stored, count incremented) when the key is absent.
@@ -358,6 +489,7 @@ class OptionsMap:
         return _ValueRef(self, node)
 
     def erase(self, key):
+        _exact_text(key, "key")
         """0x609a2f0: unlink the node for ``key``, destroy both
         strings and sized-delete the 0x50-byte node, fixing any
         bucket pointer that pointed at it (as its before-begin)
@@ -391,6 +523,10 @@ class OptionsMap:
         return nxt
 
     def erase_node(self, node):
+        self._validate()
+        if type(node) is not MapNode:
+            raise ValueError("node must be an exact MapNode")
+        node._validate()
         """0x609a2f0 (map_erase_next): unlink the given node
         object (not by key), destroy both strings and
         sized-delete the 0x50-byte node, fixing any bucket
@@ -416,6 +552,7 @@ class OptionsMap:
         return nxt
 
     def clear(self):
+        self._validate()
         """0x5d5b300: destroy both strings of every node,
         sized-delete each 0x50-byte node, zero the buckets,
         the first node and the element count."""
@@ -428,9 +565,11 @@ class OptionsMap:
         self.element_count = 0
 
     def items(self):
+        self._validate()
         return [(node.key, node.value) for node in self._nodes()]
 
     def __len__(self):
+        self._validate()
         return self.element_count
 
 
@@ -443,10 +582,14 @@ class _ValueRef:
         self._node = node
 
     def get(self):
+        if type(self._node) is not MapNode:
+            raise ValueError("node must be an exact MapNode")
         return self._node.value
 
     def set(self, value):
-        self._node.value = value
+        if type(self._node) is not MapNode:
+            raise ValueError("node must be an exact MapNode")
+        self._node.value = _exact_text(value, "value")
 
 
 class SharedControl:
@@ -461,14 +604,24 @@ class SharedControl:
         self.disposed = False
         self.destroyed = False
 
+    def _validate(self):
+        self.use_count = _exact_int(
+            self.use_count, "use_count", 0xFFFFFFFF)
+        self.weak_count = _exact_int(
+            self.weak_count, "weak_count", 0xFFFFFFFF)
+        _exact_bool(self.disposed, "disposed")
+        _exact_bool(self.destroyed, "destroyed")
+
     @property
     def counts(self):
         """The packed u64 at control+0x08: the use count in
         the low 32 bits, the weak count in the high 32 bits
         (0x100000001 for a fresh 1/1 control)."""
+        self._validate()
         return self.use_count | (self.weak_count << 32)
 
     def dispose(self):
+        self._validate()
         """The control vtable slot 0x10: destroy the managed
         object. (The model records the dispose; the object
         reference is dropped.)"""
@@ -476,14 +629,17 @@ class SharedControl:
         self.obj = None
 
     def destroy_control(self):
+        self._validate()
         """The control vtable slot 0x18: destroy the control
         block itself."""
         self.destroyed = True
 
     def acquire(self):
+        self._validate()
         self.use_count += 1
 
     def release(self):
+        self._validate()
         self.use_count -= 1
         if self.use_count == 0:
             self.disposed = True
@@ -499,19 +655,39 @@ class Value:
     def __init__(self, code=0, has_value=0, name="", field28=0,
                  flag2c=0, field30=0, field38=b"\x00" * 16,
                  shared=None):
-        self.code = code
-        self.has_value = has_value
-        self.name = name
-        self.field28 = field28
-        self.flag2c = flag2c
-        self.field30 = field30
+        self.code = _exact_int(code, "code", 0xFFFFFFFF)
+        self.has_value = _exact_int(has_value, "has_value", 0xFF)
+        self.name = None if name is None else _exact_text(name, "name")
+        self.field28 = _exact_int(field28, "field28", 0xFFFFFFFF)
+        self.flag2c = _exact_int(flag2c, "flag2c", 0xFF)
+        self.field30 = _exact_int(field30, "field30")
+        if type(field38) is not bytes or len(field38) != 16:
+            raise ValueError("field38 must be exact 16 bytes")
         self.field38 = field38
+        if shared is not None and type(shared) is not SharedControl:
+            raise ValueError("shared must be an exact SharedControl")
         self.shared = shared
+
+    def _validate(self):
+        self.code = _exact_int(self.code, "code", 0xFFFFFFFF)
+        self.has_value = _exact_int(self.has_value, "has_value", 0xFF)
+        if self.name is not None:
+            _exact_text(self.name, "name")
+        self.field28 = _exact_int(self.field28, "field28", 0xFFFFFFFF)
+        self.flag2c = _exact_int(self.flag2c, "flag2c", 0xFF)
+        self.field30 = _exact_int(self.field30, "field30")
+        if type(self.field38) is not bytes or len(self.field38) != 16:
+            raise ValueError("field38 must be exact 16 bytes")
+        if self.shared is not None:
+            if type(self.shared) is not SharedControl:
+                raise ValueError("shared must be an exact SharedControl")
+            self.shared._validate()
 
     def copy(self):
         """0x60b9d70: deep-copy the 0x50 bytes (the name string
         via 0x60b7cd0, the 16 bytes at +0x38, the +0x48 control
         with its use-count incremented)."""
+        self._validate()
         shared = self.shared
         if shared is not None:
             shared.acquire()
@@ -522,6 +698,7 @@ class Value:
     def destroy(self):
         """0x5e33fb0: release the +0x48 control and free the
         name string's heap buffer."""
+        self._validate()
         if self.shared is not None:
             self.shared.release()
             self.shared = None
@@ -531,7 +708,7 @@ class Value:
 def trim(text):
     """0x61d11f0: copy ``text`` with leading and trailing
     isspace() removed; empty or all-whitespace becomes ""."""
-    return text.strip(" \t\n\v\f\r")
+    return _exact_text(text, "text").strip(" \t\n\v\f\r")
 
 
 def value_extract(text, start, cursor_out):
@@ -541,6 +718,10 @@ def value_extract(text, start, cursor_out):
     value runs to the end of the string. ``cursor_out`` is a
     one-element list receiving the cursor, mirroring the &cursor
     out-parameter."""
+    _exact_text(text, "text")
+    if type(start) is not int:
+        raise ValueError("start must be an exact integer")
+    _exact_holder(cursor_out, "cursor_out")
     n = len(text)
     if start >= n:
         # start >= len: the value-out is cleared, *cursor = -1.
@@ -590,6 +771,10 @@ def parse_options(name, ctx_map):
     """0x60c1190: parse ``name`` as key=value pairs separated by
     ';' into ``ctx_map``. Returns the out Status (code 0 on
     success)."""
+    _exact_text(name, "name")
+    if type(ctx_map) is not OptionsMap:
+        raise ValueError("ctx_map must be an exact OptionsMap")
+    ctx_map._validate()
     text = trim(name)
     # While longer than 2 and wrapped in '{' ... '}', strip the
     # outer braces and re-trim.
@@ -633,6 +818,11 @@ def parse_options(name, ctx_map):
 def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
     """0x609a410: normalize ``name`` into the out-string.
     Returns (status, out_string)."""
+    _exact_text(name, "name")
+    _exact_text(fallback, "fallback")
+    _exact_text(default_name, "default_name")
+    if type(ctx_map) is not OptionsMap:
+        raise ValueError("ctx_map must be an exact OptionsMap")
     if not name or name == default_name:
         return Status.ok(), fallback
     if "=" not in name:
@@ -659,6 +849,7 @@ def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
 
 
 def value_byte03(value):
+    _exact_value(value)
     """The byte at value+0x03: the top byte of the +0x00 u32,
     which gates find_e70's slot-0x28 call."""
     return (value.code >> 24) & 0xFF
@@ -676,10 +867,13 @@ class TableNode:
     def __init__(self, name, kind=0, state=0, flags=0,
                  flag_b1=False, sub_first=0, obj=None,
                  flag_byte=None, slot_0x10_target=None):
-        self.name = name
-        self.kind = kind
-        self.state = state
-        self.flags = flags
+        self.name = _exact_text(name, "name")
+        self.kind = _exact_int(kind, "kind", 0xFFFFFFFF)
+        self.state = _exact_int(state, "state", 0xFFFFFFFF)
+        self.flags = _exact_int(flags, "flags", 0xFFFFFFFF)
+        _exact_bool(flag_b1, "flag_b1")
+        if flag_byte is not None:
+            flag_byte = _exact_int(flag_byte, "flag_byte", 0xFF)
         self.flag_b1 = flag_b1 or (bool(flag_byte & 1)
                                   if flag_byte is not None
                                   else False)
@@ -690,19 +884,43 @@ class TableNode:
             else (1 if self.flag_b1 else 0)
         # The u64 at node+0x28+0x00: the recursive kind-0x16
         # call reads it as the descriptor's +0x00 offset.
-        self.sub_first = sub_first
+        self.sub_first = _exact_int(sub_first, "sub_first")
         # The object at node+0x28 that the matcher consults
         # (a NodeObj): its +0x60 field selects the virtual
         # slot-0x40 path and its name object feeds the
         # resolver. None when the node carries no object.
+        if obj is not None and type(obj) is not NodeObj:
+            raise ValueError("obj must be an exact NodeObj or None")
         self.obj = obj
         # The object the element-scan host's slot-0x10 path
         # calls (resolved from found-out + the int32 at
         # node+0x28); its ``deref`` attribute, when present,
         # is the object *target resolves to when the +0xd9
         # byte has any of bits 0x8/0x4/0x2 set.
+        if slot_0x10_target is not None \
+                and type(slot_0x10_target) is not Slot10Target:
+            raise ValueError("slot_0x10_target must be exact or None")
         self.slot_0x10_target = slot_0x10_target
         self.next = None
+
+    def _validate(self):
+        _exact_text(self.name, "name")
+        self.kind = _exact_int(self.kind, "kind", 0xFFFFFFFF)
+        self.state = _exact_int(self.state, "state", 0xFFFFFFFF)
+        self.flags = _exact_int(self.flags, "flags", 0xFFFFFFFF)
+        _exact_bool(self.flag_b1, "flag_b1")
+        self.flag_byte = _exact_int(self.flag_byte, "flag_byte", 0xFF)
+        self.sub_first = _exact_int(self.sub_first, "sub_first")
+        if self.obj is not None:
+            if type(self.obj) is not NodeObj:
+                raise ValueError("obj must be an exact NodeObj or None")
+            self.obj._validate()
+        if self.slot_0x10_target is not None:
+            if type(self.slot_0x10_target) is not Slot10Target:
+                raise ValueError("slot_0x10_target must be exact or None")
+            self.slot_0x10_target._validate()
+        if self.next is not None and type(self.next) is not TableNode:
+            raise ValueError("next must be an exact TableNode or None")
 
 
 class NameTable:
@@ -712,14 +930,34 @@ class NameTable:
     walk does (bucket = hash % bucket_count)."""
 
     def __init__(self, nodes=(), bucket_count=1):
+        if type(nodes) not in (list, tuple):
+            raise ValueError("nodes must be an exact list or tuple")
         self.nodes = list(nodes)
-        self.bucket_count = bucket_count
+        self.bucket_count = _exact_count(bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
+        self._validate()
+
+    def _validate(self):
+        if type(self.nodes) is not list:
+            raise ValueError("nodes must be an exact list")
+        for node in self.nodes:
+            if type(node) is not TableNode:
+                raise ValueError("nodes must hold exact TableNodes")
+            node._validate()
+        self.bucket_count = _exact_count(
+            self.bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
 
     @property
     def count(self):
+        self._validate()
         return len(self.nodes)
 
     def _bucket_nodes(self, bucket):
+        self._validate()
+        bucket = _exact_count(bucket, "bucket")
         return [n for n in self.nodes
                 if hash_bytes(n.name) % self.bucket_count == bucket]
 
@@ -731,9 +969,19 @@ class TableEntry:
     at +0x20 that the scan stores into found_out."""
 
     def __init__(self, name, table=None, field20=0):
-        self.name = name
+        self.name = _exact_text(name, "name")
+        if table is not None and type(table) is not NameTable:
+            raise ValueError("table must be an exact NameTable or None")
         self.table = table
-        self.field20 = field20
+        self.field20 = _exact_int(field20, "field20")
+
+    def _validate(self):
+        _exact_text(self.name, "name")
+        if self.table is not None:
+            if type(self.table) is not NameTable:
+                raise ValueError("table must be exact or None")
+            self.table._validate()
+        self.field20 = _exact_int(self.field20, "field20")
 
 
 class Desc:
@@ -741,9 +989,14 @@ class Desc:
     +0x00, u32 flags +0xb0, u8 flag +0xb1}."""
 
     def __init__(self, offset=0, flags=0, flag_b1=False):
-        self.offset = offset
-        self.flags = flags
-        self.flag_b1 = flag_b1
+        self.offset = _exact_signed(offset, "offset")
+        self.flags = _exact_int(flags, "flags", 0xFFFFFFFF)
+        self.flag_b1 = _exact_bool(flag_b1, "flag_b1")
+
+    def _validate(self):
+        self.offset = _exact_signed(self.offset, "offset")
+        self.flags = _exact_int(self.flags, "flags", 0xFFFFFFFF)
+        _exact_bool(self.flag_b1, "flag_b1")
 
 
 class ConfigNode:
@@ -764,27 +1017,41 @@ class ConfigNode:
                  slot_0x68=None, slot_0x78=None,
                  slot_0x38=None, slot_0x08=None,
                  slot_0x10=None):
+        if type(elements) not in (list, tuple):
+            raise ValueError("elements must be an exact list or tuple")
         self.elements = list(elements)
-        self.slot_0x28 = slot_0x28
-        self.slot_0x40 = slot_0x40
-        self.is_zero_stub_0x40 = is_zero_stub_0x40
-        self.slot_0x48 = slot_0x48
-        self.slot_0x50 = slot_0x50
-        self.slot_0x68 = slot_0x68
-        self.slot_0x78 = slot_0x78
+        self.slot_0x28 = _exact_callable(slot_0x28, "slot_0x28")
+        self.slot_0x40 = _exact_callable(slot_0x40, "slot_0x40")
+        self.is_zero_stub_0x40 = _exact_bool(
+            is_zero_stub_0x40, "is_zero_stub_0x40")
+        self.slot_0x48 = _exact_callable(slot_0x48, "slot_0x48")
+        self.slot_0x50 = _exact_callable(slot_0x50, "slot_0x50")
+        self.slot_0x68 = _exact_callable(slot_0x68, "slot_0x68")
+        self.slot_0x78 = _exact_callable(slot_0x78, "slot_0x78")
         # slot_0x38 resolves the options struct for the
         # Plain/BlockTableOptions hosts; slot_0x08 is the
         # created object's post-install call; slot_0x10 is
         # the element-scan host's delegate virtual.
-        self.slot_0x38 = slot_0x38
-        self.slot_0x08 = slot_0x08
-        self.slot_0x10 = slot_0x10
+        self.slot_0x38 = _exact_callable(slot_0x38, "slot_0x38")
+        self.slot_0x08 = _exact_callable(slot_0x08, "slot_0x08")
+        self.slot_0x10 = _exact_callable(slot_0x10, "slot_0x10")
+
+    def _validate(self):
+        if type(self.elements) is not list:
+            raise ValueError("elements must be an exact list")
+        for label in ("slot_0x28", "slot_0x40", "slot_0x48",
+                      "slot_0x50", "slot_0x68", "slot_0x78",
+                      "slot_0x38", "slot_0x08", "slot_0x10"):
+            _exact_callable(getattr(self, label), label)
+        _exact_bool(self.is_zero_stub_0x40, "is_zero_stub_0x40")
 
 
 def ends_with(haystack, suffix):
     """0x61d1390: 1 when the suffix fits and the haystack's
     last len(suffix) bytes equal it, else 0. An empty suffix
     returns 1."""
+    _exact_text(haystack, "haystack")
+    _exact_text(suffix, "suffix")
     if len(suffix) > len(haystack):
         return 0
     if not suffix:
@@ -797,6 +1064,8 @@ def str_compare(a, b):
     shorter length, else the signed length difference
     (clamped to the int32 range, as the 0x7fffffff tail
     comparison does)."""
+    _exact_text(a, "a")
+    _exact_text(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         d = ord(a[i]) - ord(b[i])
@@ -815,6 +1084,8 @@ def move_assign(dst_holder, src):
     is a one-element list receiving the moved value; the
     source is reset to empty by the caller when it models
     the source string object."""
+    _exact_holder(dst_holder, "dst_holder")
+    _exact_text(src, "src")
     dst_holder[0] = src
     return src
 
@@ -826,6 +1097,10 @@ def hash_name_find(key, table):
     stored hash, then the name length, then memcmp. A node
     whose hash falls in a different bucket ends the walk.
     Returns the matched node or None."""
+    _exact_text(key, "key")
+    if type(table) is not NameTable:
+        raise ValueError("table must be an exact NameTable")
+    table._validate()
     h = hash_bytes(key)
     bucket = h % table.bucket_count
     for node in table._bucket_nodes(bucket):
@@ -842,6 +1117,9 @@ def hash_name_find(key, table):
 def _lookup_walk(key, table):
     """One name search in ``table``: the linear walk while
     the count is <= 20, else the hash-bucket find."""
+    _exact_text(key, "key")
+    if type(table) is not NameTable:
+        raise ValueError("table must be an exact NameTable")
     if table.count <= LINEAR_WALK_LIMIT:
         for node in table.nodes:
             if len(node.name) == len(key) and node.name == key:
@@ -859,6 +1137,7 @@ def name_lookup(key, table, out_holder):
     0x15 or 0x16 the suffix is move-assigned into out and
     that node is returned. Otherwise None is returned and
     out is left untouched."""
+    _exact_holder(out_holder, "out_holder")
     node = _lookup_walk(key, table)
     if node is not None:
         move_assign(out_holder, key)
@@ -883,7 +1162,14 @@ def element_scan(elements, key, out_holder):
     table pointer is non-null, the name lookup runs with
     (key, table, out). Returns (node, field20) on the first
     match, else (None, None)."""
+    if type(elements) is not list:
+        raise ValueError("elements must be an exact list")
+    _exact_text(key, "key")
+    _exact_holder(out_holder, "out_holder")
     for element in elements:
+        if type(element) is not TableEntry:
+            raise ValueError("elements must hold exact TableEntries")
+        element._validate()
         if element.table is None:
             continue
         node = name_lookup(key, element.table, out_holder)
@@ -896,9 +1182,15 @@ def delegate_impl(out, node, value, ctx_map, flag):
     """0x6097110: calls the object's vtable slot 0x48 with
     (out, obj, value, ctx_map, flag). Returns the Status
     the slot writes into out."""
+    _exact_node(node)
+    _exact_value(value)
+    if type(ctx_map) is not OptionsMap:
+        raise ValueError("ctx_map must be an exact OptionsMap")
+    if type(flag) is not int:
+        raise ValueError("flag must be an exact integer")
     if node.slot_0x48 is None:
         return Status.ok()
-    return node.slot_0x48(out, node, value, ctx_map, flag)
+    return _exact_status(node.slot_0x48(out, node, value, ctx_map, flag))
 
 
 def fallback_delegate(out, node, value, ctx_map):
@@ -907,6 +1199,8 @@ def fallback_delegate(out, node, value, ctx_map):
 
 
 def zero_stub(out):
+    if out is not None:
+        _exact_status(out)
     """0x60956f0: the default vtable slot-0x40
     implementation; zeroes the 16-byte Status."""
     return Status.ok()
@@ -917,6 +1211,10 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
     Status. ``node`` supplies slot_0x28 / slot_0x40 (or
     is_zero_stub_0x40); the parser runs into a fresh empty
     options map on the ';' / '=' path."""
+    _exact_node(node)
+    _exact_value(value)
+    _exact_text(arg7, "arg7")
+    _exact_text(default_name, "default_name")
     out = Status.ok()
     if arg7:
         if ";" in arg7 or "=" in arg7:
@@ -933,14 +1231,14 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
             if node.slot_0x40 is None:
                 out = Status.ok()
             else:
-                out = node.slot_0x40(node, value)
+                out = _exact_status(node.slot_0x40(node, value))
             if not out.is_ok():
                 return out
     if value_byte03(value) == 0:
         return out
     if node.slot_0x28 is None:
         return out
-    return node.slot_0x28(node, value)
+    return _exact_status(node.slot_0x28(node, value))
 
 
 def kind_dispatch(out, value, node, found, str_a, str_b,
@@ -950,6 +1248,14 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
     0x13/0x15 take the node's slot-0x50; any other kind
     reports Status code 1 'Could not find option: ' +
     str_b. Returns the out Status."""
+    _exact_value(value)
+    _exact_node(node)
+    if type(found) is not TableNode:
+        raise ValueError("found must be an exact TableNode")
+    found._validate()
+    _exact_text(str_a, "str_a")
+    _exact_text(str_b, "str_b")
+    _exact_text(arg7, "arg7")
     kind = found.kind
     if kind == 0x16:
         # The recursive call passes the matched record as the
@@ -961,11 +1267,15 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
         return entry(out, value, node, desc, str_b, str_b,
                      arg7, extra)
     if str_a == str_b:
-        return node.slot_0x50(out, node, value, found, str_b,
-                              arg7, extra)
+        if node.slot_0x50 is None:
+            raise ValueError("slot_0x50 must be callable")
+        return _exact_status(node.slot_0x50(
+            out, node, value, found, str_b, arg7, extra))
     if kind in (0x13, 0x15):
-        return node.slot_0x50(out, node, value, found, str_b,
-                              arg7, extra)
+        if node.slot_0x50 is None:
+            raise ValueError("slot_0x50 must be callable")
+        return _exact_status(node.slot_0x50(
+            out, node, value, found, str_b, arg7, extra))
     return Status.build(OPTION_NOT_FOUND, 0,
                         MSG_COULD_NOT_FIND, str_b)
 
@@ -976,7 +1286,13 @@ def resolve_no_equals(out, value, node, key6, arg7):
     over the node's +0x08 vector; a null scan result builds
     Status code 1 'Could not find option: ' + key6, else
     kind_dispatch runs. Returns the out Status."""
-    name2 = node.slot_0x68(node, key6)
+    _exact_value(value)
+    _exact_node(node)
+    _exact_text(key6, "key6")
+    _exact_text(arg7, "arg7")
+    if node.slot_0x68 is None:
+        raise ValueError("slot_0x68 must be callable")
+    name2 = _exact_text(node.slot_0x68(node, key6), "name2")
     out_holder = [""]
     found, field20 = element_scan(node.elements, name2,
                                   out_holder)
@@ -999,15 +1315,29 @@ def _resolve_node(desc, base, memory):
     address is followed through one pointer load (the
     memory entry's 'link'). ``memory`` maps synthetic
     addresses to nodes (or to {'link': addr} records)."""
+    if type(desc) is not Desc and type(desc).__name__ != "FindDesc":
+        raise ValueError("desc must be an exact Desc")
+    desc._validate()
+    if type(memory) is not dict:
+        raise ValueError("memory must be an exact dict")
     if base is None:
         return None
+    if type(base) is not int:
+        raise ValueError("base must be an exact integer or None")
     addr = base + desc.offset
     if desc.flags & 0xE00:
         target = memory.get(addr)
         if target is None:
             return None
-        addr = target.get("link") if isinstance(target, dict) \
-            else getattr(target, "link", None)
+        if type(target) is dict:
+            addr = target.get("link")
+        elif type(target) in (ConfigNode, TableOptions) \
+                or type(target).__name__ == "FindDesc":
+            addr = getattr(target, "link", None)
+        else:
+            raise ValueError("memory target must keep an exact shape")
+        if addr is not None and type(addr) is not int:
+            raise ValueError("link must be an exact integer or None")
         if addr is None:
             return None
     return memory.get(addr)
@@ -1021,9 +1351,17 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
     is the base8 argument (None, or an int address). The
     slot-0x50 call is slot(out, delegate, value-copy, desc,
     key6, arg7, base). Returns the out Status."""
+    _exact_value(value)
+    _exact_node(delegate, "delegate")
+    _exact_text(name5, "name5")
+    _exact_text(key6, "key6")
+    _exact_text(arg7, "arg7")
+    _exact_text(default_name, "default_name")
     if memory is None:
         memory = {}
     node = _resolve_node(desc, base, memory)
+    if node is not None:
+        _exact_node(node)
     local = value.copy()
     if desc.flag_b1:
         local.has_value = 0
@@ -1055,19 +1393,20 @@ def _name_dispatch(out, local, node, delegate, desc, name5,
     key6 == 'id' -> the delegate's slot-0x50; otherwise the
     '.id' variant-1 path."""
     if name5 == key6:
-        return delegate.slot_0x50(out, delegate, local, desc,
-                                  key6, arg7, base)
+        return _slot50(out, delegate, local, desc, key6, arg7, base)
     if len(key6) == 2 and key6 == "id":
-        return delegate.slot_0x50(out, delegate, local, desc,
-                                  key6, arg7, base)
+        return _slot50(out, delegate, local, desc, key6, arg7, base)
     return _dot_id_variant1(out, local, node, delegate, desc,
                             name5, key6, arg7, base, memory,
                             default_name)
 
 
 def _slot50(out, delegate, local, desc, key6, arg7, base):
-    return delegate.slot_0x50(out, delegate, local, desc,
-                              key6, arg7, base)
+    _exact_node(delegate, "delegate")
+    if delegate.slot_0x50 is None:
+        raise ValueError("slot_0x50 must be callable")
+    return _exact_status(delegate.slot_0x50(
+        out, delegate, local, desc, key6, arg7, base))
 
 
 def _dot_id_variant1(out, local, node, delegate, desc,
@@ -1087,7 +1426,9 @@ def _dot_id_variant1(out, local, node, delegate, desc,
     if node is None:
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
-    node_name = node.slot_0x78(node)
+    if node.slot_0x78 is None:
+        raise ValueError("slot_0x78 must be callable")
+    node_name = _exact_text(node.slot_0x78(node), "node_name")
     if str_compare(key6, node_name + ".") != 0:
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
@@ -1121,7 +1462,9 @@ def _node_name_compare(out, local, node, name5, key6, arg7,
     unequal -> Status code 4 'Option not changeable: ' +
     name5. (The map-empty check at 0x609b4f0 belongs to the
     find_norm path only, not to this compare.)"""
-    node_name = node.slot_0x78(node)
+    if node.slot_0x78 is None:
+        raise ValueError("slot_0x78 must be callable")
+    node_name = _exact_text(node.slot_0x78(node), "node_name")
     if arg7 == node_name:
         return Status.ok()
     return Status.build(INVALID_ARGUMENT, 0,
@@ -1138,12 +1481,14 @@ def _find_norm_path(out, local, node, name5, key6, arg7,
     with find_norm's out-string: equal -> the map-empty
     check, unequal -> the code-4 error."""
     ctx_map = OptionsMap()
-    node_name = node.slot_0x78(node)
+    if node.slot_0x78 is None:
+        raise ValueError("slot_0x78 must be callable")
+    node_name = _exact_text(node.slot_0x78(node), "node_name")
     status, out_string = find_norm(arg7, node_name, ctx_map,
                                    default_name)
     if not status.is_ok():
         return status
-    node_name2 = node.slot_0x78(node)
+    node_name2 = _exact_text(node.slot_0x78(node), "node_name")
     if node_name2 == out_string:
         if len(ctx_map) == 0:
             return Status.ok()
@@ -1163,16 +1508,26 @@ class NameObject:
     node+0x28; here the object is held directly."""
 
     def __init__(self, slot_0x60="", slot_0x78="", link=None):
-        self._slot_0x60 = slot_0x60
-        self._slot_0x78 = slot_0x78
+        self._slot_0x60 = _exact_text(slot_0x60, "slot_0x60")
+        self._slot_0x78 = _exact_text(slot_0x78, "slot_0x78")
+        if link is not None and type(link) is not NameObject:
+            raise ValueError("link must be an exact NameObject or None")
         # The one-link follow the 0x15/0x16 flag chain takes
         # when +0xd8 & 0x800/0x400/0x200 is set.
         self.link = link
 
+    def _validate(self):
+        _exact_text(self._slot_0x60, "slot_0x60")
+        _exact_text(self._slot_0x78, "slot_0x78")
+        if self.link is not None and type(self.link) is not NameObject:
+            raise ValueError("link must be an exact NameObject or None")
+
     def slot_0x60(self):
+        self._validate()
         return self._slot_0x60
 
     def slot_0x78(self):
+        self._validate()
         return self._slot_0x78
 
 
@@ -1184,17 +1539,32 @@ class NodeObj:
 
     def __init__(self, base_offset=0, has_virtual=False,
                  virtual_serialize=None, name_object=None):
-        self.base_offset = base_offset
-        self.has_virtual = has_virtual
-        self.virtual_serialize = virtual_serialize
+        self.base_offset = _exact_signed(base_offset, "base_offset", 32)
+        self.has_virtual = _exact_bool(has_virtual, "has_virtual")
+        self.virtual_serialize = _exact_callable(
+            virtual_serialize, "virtual_serialize")
+        if name_object is not None and type(name_object) is not NameObject:
+            raise ValueError("name_object must be exact or None")
         self.name_object = name_object
+
+    def _validate(self):
+        self.base_offset = _exact_signed(
+            self.base_offset, "base_offset", 32)
+        _exact_bool(self.has_virtual, "has_virtual")
+        _exact_callable(self.virtual_serialize, "virtual_serialize")
+        if self.name_object is not None:
+            if type(self.name_object) is not NameObject:
+                raise ValueError("name_object must be exact or None")
+            self.name_object._validate()
 
 
 def resolver(name_object):
     """0x60971c0: the name object's slot-0x60 string is returned
     as-is, unless it contains '=' -- then '{' + the part before
     '=' + '}' is returned."""
-    text = name_object.slot_0x60()
+    if type(name_object) is not NameObject:
+        raise ValueError("name_object must be an exact NameObject")
+    text = _exact_text(name_object.slot_0x60(), "slot_0x60")
     if not text:
         return text
     p = text.find("=")
@@ -1209,6 +1579,8 @@ def default_serializer(obj, kind, value_out):
     for this item, so the default model reports every kind as
     serialized (True) and leaves the value-out untouched. Pass
     a real callable to model a kind that fails."""
+    _exact_int(kind, "kind", 0xFFFFFFFF)
+    _exact_holder(value_out, "value_out")
     return True
 
 
@@ -1218,8 +1590,19 @@ def matcher(node, value, name, prefix, value_out,
     the element's name-string pointer (None = no match);
     ``value_out`` is a one-element list holding the output
     string. Returns the out Status."""
+    if type(node) is not TableNode:
+        raise ValueError("node must be an exact TableNode")
+    node._validate()
+    _exact_value(value)
+    _exact_text(name, "name")
+    _exact_holder(value_out, "value_out")
+    _exact_callable(serializer, "serializer", optional=False)
     if prefix is None:
         return Status.ok()
+    if type(prefix) not in (str, list):
+        raise ValueError("prefix must be exact text or a holder")
+    if type(prefix) is str:
+        _exact_text(prefix, "prefix")
     if node.state == 4:
         return Status.ok()
     if node.flags & 0x2000:
@@ -1229,7 +1612,8 @@ def matcher(node, value, name, prefix, value_out,
     if obj is not None and obj.has_virtual:
         # Virtual slot 0x40 of node+0x28 fills out directly.
         if obj.virtual_serialize is not None:
-            return obj.virtual_serialize(value, name, value_out)
+            return _exact_status(
+                obj.virtual_serialize(value, name, value_out))
         return Status.ok()
     kind = node.kind
     if kind == 0x16:
@@ -1239,7 +1623,7 @@ def matcher(node, value, name, prefix, value_out,
     # Any other kind: the serializer path.
     if value.has_value and not (node.flags & 0x100):
         return Status.ok()
-    ok = serializer(obj, kind, value_out)
+    ok = _exact_bool(serializer(obj, kind, value_out), "serializer")
     if ok:
         return Status.ok()
     return Status.build(INVALID_ARGUMENT, 0, name,
@@ -1251,6 +1635,8 @@ def _resolve_into(node, value, value_out, name_object):
     replace the copy's name with ";", run the resolver on the
     given name object and move the result into the value-out.
     Returns the resolver string."""
+    _exact_value(value)
+    _exact_holder(value_out, "value_out")
     copy = value.copy()
     copy.name = ";"
     result = resolver(name_object)
@@ -1265,9 +1651,11 @@ def _matcher_kind_0x15(node, value, name, value_out):
     runs on the linked object; a null link is no match. Then
     the resolver path runs and the result is assigned to the
     value-out unconditionally."""
+    if node.obj is None or node.obj.name_object is None:
+        raise ValueError("kind 0x15 node must carry a name object")
     current = node.obj.name_object
     if node.flags & 0xE00:
-        nxt = getattr(current, "link", None)
+        nxt = current.link
         if nxt is None:
             return Status.ok()
         current = nxt
@@ -1291,11 +1679,13 @@ def _matcher_kind_0x16(node, value, name, value_out):
     byte; otherwise a non-zero +0x04 byte requires the
     resolved string to contain '=', and a missing '=' clears
     the value-out."""
+    if node.obj is None or node.obj.name_object is None:
+        raise ValueError("kind 0x16 node must carry a name object")
     current = node.obj.name_object
     # The binary clears the value-out on every 0x16 entry.
     value_out[0] = ""
     if node.flags & 0xE00:
-        nxt = getattr(current, "link", None)
+        nxt = current.link
         if nxt is None:
             # Chain exhausted: default name, or "" when the
             # 0xb1 flag is clear and +0x04 is set.
@@ -1308,7 +1698,7 @@ def _matcher_kind_0x16(node, value, name, value_out):
     if node.flags & 0x8000 and value.field28 != 2:
         if not value.has_value or (node.flags & 0x100):
             # Delegate-name path: slot 0x78 on the name object.
-            value_out[0] = current.slot_0x78()
+            value_out[0] = _exact_text(current.slot_0x78(), "slot_0x78")
         # Else no match: the value-out stays cleared.
         return Status.ok()
     # Resolver path.
@@ -1342,6 +1732,7 @@ def cstr_ctor(cstr):
     if cstr is None:
         raise ValueError(
             "logic_error: basic_string::_M_construct null not valid")
+    _exact_text(cstr, "cstr")
     if len(cstr) > MAX_STRING_LEN:
         raise ValueError("length_error: basic_string::_M_create")
     return cstr
@@ -1351,6 +1742,8 @@ def cstr_dup(out_holder, cstr):
     """0x61cf610: strdup-like: strlen+1, new char[],
     __strncpy_chk, the pointer stored into *(out). Returns
     out (the one-element holder receives the fresh copy)."""
+    _exact_holder(out_holder, "out_holder")
+    _exact_text(cstr, "cstr")
     out_holder[0] = cstr
     return out_holder[0]
 
@@ -1359,6 +1752,8 @@ def clear_string(string_holder, cstr):
     """0x60b79b0: the string's _M_replace(0, size, cstr,
     strlen(cstr)) -- the string is assigned the C string.
     The holder receives the new value."""
+    _exact_holder(string_holder, "string_holder")
+    _exact_text(cstr, "cstr")
     string_holder[0] = cstr
     return string_holder[0]
 
@@ -1373,6 +1768,9 @@ def shared_release(control):
     control through vtable slot 0x18."""
     if control is None:
         return
+    if type(control) is not SharedControl:
+        raise ValueError("control must be an exact SharedControl")
+    control._validate()
     control.dispose()
     old_weak = control.weak_count
     control.weak_count -= 1
@@ -1390,6 +1788,9 @@ def counted_release(control):
     was 1 the 0x5d35070 tail runs."""
     if control is None:
         return
+    if type(control) is not SharedControl:
+        raise ValueError("control must be an exact SharedControl")
+    control._validate()
     if control.counts == PLAIN_CONTROL_COUNTS:
         control.use_count = 0
         control.weak_count = 0
@@ -1407,6 +1808,11 @@ def options_record_append(obj, name, options, global_ptr):
     options pointer, global} to the vector at obj+0x08
     (begin/end/capacity), growing it when end == capacity.
     The model appends to the object's records list."""
+    if type(obj) is not TableOptions:
+        raise ValueError("obj must be an exact TableOptions")
+    obj._validate()
+    _exact_text(name, "name")
+    _exact_int(global_ptr, "global_ptr")
     obj.records.append((name, options, global_ptr))
     return len(obj.records)
 
@@ -1426,17 +1832,33 @@ class TableOptions:
     def __init__(self, size, vtable, slot_0x28=None,
                  slot_0x40=None, is_zero_stub_0x40=False,
                  slot_0x08=None, slot_0x48=None):
-        self.size = size
-        self.vtable = vtable
+        self.size = _exact_count(size, "size")
+        self.vtable = _exact_int(vtable, "vtable")
         self.options = None
         self.records = []
-        self.slot_0x28 = slot_0x28
-        self.slot_0x40 = slot_0x40
-        self.is_zero_stub_0x40 = is_zero_stub_0x40
-        self.slot_0x08 = slot_0x08
+        self.slot_0x28 = _exact_callable(slot_0x28, "slot_0x28")
+        self.slot_0x40 = _exact_callable(slot_0x40, "slot_0x40")
+        self.is_zero_stub_0x40 = _exact_bool(
+            is_zero_stub_0x40, "is_zero_stub_0x40")
+        self.slot_0x08 = _exact_callable(slot_0x08, "slot_0x08")
         # find_e70's ';' / '=' parse path runs delegate_impl,
         # which consults slot 0x48 (None = the ok default).
-        self.slot_0x48 = slot_0x48
+        self.slot_0x48 = _exact_callable(slot_0x48, "slot_0x48")
+
+    def _validate(self):
+        self.size = _exact_count(self.size, "size")
+        self.vtable = _exact_int(self.vtable, "vtable")
+        if type(self.records) is not list:
+            raise ValueError("records must be an exact list")
+        for record in self.records:
+            if type(record) is not tuple or len(record) != 3:
+                raise ValueError("records must be exact triples")
+            _exact_text(record[0], "record name")
+            _exact_int(record[2], "record global")
+        for label in ("slot_0x28", "slot_0x40", "slot_0x08",
+                      "slot_0x48"):
+            _exact_callable(getattr(self, label), label)
+        _exact_bool(self.is_zero_stub_0x40, "is_zero_stub_0x40")
 
     # find_e70 consults these two attributes on its node.
     @property
@@ -1485,6 +1907,11 @@ def plain_ctor(obj, options):
     0x451120 plus 's'), and appends the record {name,
     obj+0x20, global 0x6508260} through
     options_record_append 0x6099ce0."""
+    if type(obj) is not TableOptions:
+        raise ValueError("obj must be an exact TableOptions")
+    obj._validate()
+    if options is not None and type(options) is not dict:
+        raise ValueError("options must be an exact dict or None")
     obj.vtable = PLAIN_VTABLE
     obj.options = options
     options_record_append(obj, "PlainTableOptions", options,
@@ -1526,9 +1953,14 @@ def block_ctor(obj, options):
     global 0x6507540) and the pinned call/vtable/literal
     references; the sub-constructors' field effects are an
     open unknown."""
+    if type(obj) is not TableOptions:
+        raise ValueError("obj must be an exact TableOptions")
+    obj._validate()
+    if options is not None and type(options) is not dict:
+        raise ValueError("options must be an exact dict or None")
     obj.options = options
-    name = options.get("name", "") if isinstance(options, dict) \
-        else ""
+    name = options.get("name", "") if type(options) is dict else ""
+    _exact_text(name, "name")
     options_record_append(obj, name, options, BLOCK_CTOR_BSS)
     obj.boundary_calls = BLOCK_CTOR_CALLS
     obj.boundary_vtables = BLOCK_CTOR_VTABLES
@@ -1553,9 +1985,21 @@ class OptionsListNode:
     fields are not read by the destroyer)."""
 
     def __init__(self, child=None, next=None):
+        for label, node in (("child", child), ("next", next)):
+            if node is not None and type(node) is not OptionsListNode:
+                raise ValueError(
+                    "%s must be an exact OptionsListNode or None" % label)
         self.child = child
         self.next = next
         self.freed = False
+
+    def _validate(self, seen=None):
+        _exact_bool(self.freed, "freed")
+        for label, node in (("child", self.child),
+                            ("next", self.next)):
+            if node is not None and type(node) is not OptionsListNode:
+                raise ValueError(
+                    "%s must be an exact OptionsListNode or None" % label)
 
 
 def options_list_destroy(head):
@@ -1567,6 +2011,9 @@ def options_list_destroy(head):
     child subtree. Returns the freed nodes in free order."""
     if head is None:
         return []
+    if type(head) is not OptionsListNode:
+        raise ValueError("head must be an exact OptionsListNode")
+    head._validate()
     freed = options_list_destroy(head.next)
     head.freed = True
     freed.append(head)
@@ -1579,9 +2026,15 @@ class NameSetNode:
     {next +0x00, key string +0x08, hash +0x28}."""
 
     def __init__(self, key):
-        self.key = key
+        self.key = _exact_text(key, "key")
         self.hash = hash_bytes(key)
         self.next = None
+
+    def _validate(self):
+        _exact_text(self.key, "key")
+        self.hash = _exact_int(self.hash, "hash")
+        if self.next is not None and type(self.next) is not NameSetNode:
+            raise ValueError("next must be an exact NameSetNode or None")
 
 
 class NameSet:
@@ -1596,11 +2049,40 @@ class NameSet:
     SENTINEL = OptionsMap.SENTINEL
 
     def __init__(self, bucket_count=1):
-        self.bucket_count = bucket_count
+        self.bucket_count = _exact_count(bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
         self.buckets = [None] * bucket_count
         self.first = None
         self.element_count = 0
         self.max_load_factor = 1.0
+
+    def _validate(self):
+        self.bucket_count = _exact_count(
+            self.bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
+        if type(self.buckets) is not list \
+                or len(self.buckets) != self.bucket_count:
+            raise ValueError("buckets must be an exact list")
+        for bucket in self.buckets:
+            if bucket is not None and bucket is not self.SENTINEL \
+                    and type(bucket) is not NameSetNode:
+                raise ValueError("bucket must hold an exact NameSetNode")
+        if self.first is not None and type(self.first) is not NameSetNode:
+            raise ValueError("first must be an exact NameSetNode or None")
+        self.element_count = _exact_count(
+            self.element_count, "element_count")
+        if type(self.max_load_factor) not in (int, float):
+            raise ValueError("max_load_factor must be an exact number")
+        seen = set()
+        node = self.first
+        while node is not None:
+            if id(node) in seen:
+                raise ValueError("set list must not cycle")
+            seen.add(id(node))
+            node._validate()
+            node = node.next
 
     def _nodes(self):
         node = self.first
@@ -1621,6 +2103,8 @@ class NameSet:
         element count <= 0x14 walks the list (length, then
         memcmp), otherwise the hash-bucket walk (_Hash_bytes
         seed 0xc70f6907, the stored hash at node+0x28)."""
+        self._validate()
+        _exact_text(key, "key")
         if self.element_count <= LINEAR_WALK_LIMIT:
             for node in self._nodes():
                 if len(node.key) == len(key) \
@@ -1677,9 +2161,17 @@ class NameSet:
         the bucket's before-begin node (at the list head for
         an empty bucket, the sentinel = &map.first), the
         count incremented."""
+        self._validate()
+        bucket = _exact_count(bucket, "bucket")
+        h = _exact_int(h, "hash")
+        if type(node) is not NameSetNode:
+            raise ValueError("node must be an exact NameSetNode")
+        node._validate()
         if self._need_rehash():
             self._rehash()
             bucket = h % self.bucket_count
+        if bucket >= self.bucket_count:
+            raise ValueError("bucket out of bounds")
         node.hash = h
         before = self.buckets[bucket]
         if before is None:
@@ -1702,6 +2194,8 @@ class NameSet:
 
 
 def map_insert(name_set, bucket, h, node):
+    if type(name_set) is not NameSet:
+        raise ValueError("name_set must be an exact NameSet")
     """0x609bad0: insert ``node`` into the walker's local
     name set. Called only from the walker."""
     return name_set.insert(bucket, h, node)
@@ -1713,6 +2207,8 @@ def map_find_name(table, key):
     hash-bucket walk (_Hash_bytes seed 0xc70f6907, the
     stored hash at node+0x48, the name at +0x08/+0x10).
     Returns the node or None."""
+    if type(table) is not OptionsMap:
+        raise ValueError("table must be an exact OptionsMap")
     return table._find_node(key)
 
 
@@ -1721,6 +2217,8 @@ def map_erase_next(table, node):
     unlink it from its hash bucket, free its two strings
     (+0x38, +0x18, SSO-checked) and the 0x50-byte node,
     decrement the element count. Returns the next node."""
+    if type(table) is not OptionsMap:
+        raise ValueError("table must be an exact OptionsMap")
     return table.erase_node(node)
 
 
@@ -1738,6 +2236,15 @@ class SharedHolder:
     def __init__(self, obj=None, control=None):
         self.obj = obj
         self.control = control
+        self._validate()
+
+    def _validate(self):
+        if self.obj is not None:
+            _exact_node(self.obj, "holder obj")
+        if self.control is not None:
+            if type(self.control) is not SharedControl:
+                raise ValueError("control must be exact or None")
+            self.control._validate()
 
 
 class Slot10Target:
@@ -1749,8 +2256,17 @@ class Slot10Target:
     0x8/0x4/0x2 set (None = the target itself is used)."""
 
     def __init__(self, slot_0x10=None, deref=None):
-        self.slot_0x10 = slot_0x10
+        self.slot_0x10 = _exact_callable(slot_0x10, "slot_0x10")
+        if deref is not None and type(deref) is not Slot10Target:
+            raise ValueError("deref must be an exact Slot10Target or None")
         self.deref = deref
+
+    def _validate(self):
+        _exact_callable(self.slot_0x10, "slot_0x10")
+        if self.deref is not None:
+            if type(self.deref) is not Slot10Target:
+                raise ValueError("deref must be exact or None")
+            self.deref._validate()
 
 
 def _create_and_find(created, value, arg7, holder):
@@ -1764,6 +2280,14 @@ def _create_and_find(created, value, arg7, holder):
     path -- on success the register holding the object has
     been overwritten with the old control, which is null
     after the release) and return the temp Status."""
+    if type(created) is not TableOptions:
+        raise ValueError("created must be an exact TableOptions")
+    created._validate()
+    _exact_value(value)
+    _exact_text(arg7, "arg7")
+    if type(holder) is not SharedHolder:
+        raise ValueError("holder must be an exact SharedHolder")
+    holder._validate()
     temp = find_e70(created, value, arg7)
     if temp.is_ok():
         new_control = SharedControl(created)
@@ -1793,11 +2317,24 @@ def _table_options_host(value, name, arg7, holder, table_name,
     is Status code 1 "Mismatched table option: " + name, and
     with a non-null one runs no_equals. Returns the out
     Status."""
+    _exact_value(value)
+    _exact_text(name, "name")
+    _exact_text(arg7, "arg7")
+    _exact_text(table_name, "table_name")
+    _exact_text(factory_name, "factory_name")
+    _exact_callable(default_options, "default_options", optional=False)
+    _exact_callable(creator, "creator", optional=False)
+    _exact_callable(destroy_defaults, "destroy_defaults")
+    if type(holder) is not SharedHolder:
+        raise ValueError("holder must be an exact SharedHolder")
+    holder._validate()
     delegate = holder.obj
     if delegate is None:
         if name == factory_name:
             defaults = default_options()
             created = creator(defaults)
+            if type(created) is not TableOptions:
+                raise ValueError("creator must return exact TableOptions")
             if destroy_defaults is not None:
                 destroy_defaults(defaults)
             return _create_and_find(created, value, arg7, holder)
@@ -1811,10 +2348,14 @@ def _table_options_host(value, name, arg7, holder, table_name,
         if resolved is None:
             defaults = default_options()
             created = creator(defaults)
+            if type(created) is not TableOptions:
+                raise ValueError("creator must return exact TableOptions")
             if destroy_defaults is not None:
                 destroy_defaults(defaults)
         else:
             created = creator(resolved)
+            if type(created) is not TableOptions:
+                raise ValueError("creator must return exact TableOptions")
         return _create_and_find(created, value, arg7, holder)
     if resolved is None:
         return Status.build(OPTION_NOT_FOUND, 0,
@@ -1830,10 +2371,10 @@ def destroy_block_defaults(defaults):
     through options_list_destroy. The pinned defaults carry
     no owned sub-objects (all zero in the defaults path),
     so this is a no-op for them."""
-    if not isinstance(defaults, dict):
-        return
+    if type(defaults) is not dict:
+        raise ValueError("defaults must be an exact dict")
     for val in defaults.values():
-        if isinstance(val, SharedControl):
+        if type(val) is SharedControl:
             counted_release(val)
     head = defaults.get("options_list")
     if head is not None:
@@ -1899,6 +2440,12 @@ def find_by_element_scan(value, table, name, arg5_holder,
     the code-1 error. The value copy's +0x48 control is
     released on exit through counted_release. Returns the
     out Status; arg5_holder receives the value-out string."""
+    _exact_value(value)
+    if type(table) is not list:
+        raise ValueError("table must be an exact list")
+    _exact_text(name, "name")
+    _exact_holder(arg5_holder, "arg5_holder")
+    _exact_callable(serializer, "serializer", optional=False)
     out_holder = [""]
     found, field20 = element_scan(table, name, out_holder)
     if found is None:
@@ -1920,8 +2467,8 @@ def find_by_element_scan(value, table, name, arg5_holder,
                                     MSG_CANNOT_FIND, name)
             if target.slot_0x10 is None:
                 return Status.ok()
-            return target.slot_0x10(target, copy, out_holder,
-                                    arg5_holder)
+            return _exact_status(target.slot_0x10(
+                target, copy, out_holder, arg5_holder))
         return Status.build(OPTION_NOT_FOUND, 0,
                             MSG_CANNOT_FIND, name)
     finally:
@@ -1963,6 +2510,14 @@ def resolve_all_elements(value, node, table, registry_map,
     transferred to the caller; on the success paths they
     are freed (the model drops them). Returns the out
     Status."""
+    _exact_value(value)
+    _exact_node(node)
+    if type(table) is not NameTable:
+        raise ValueError("table must be an exact NameTable")
+    table._validate()
+    if type(registry_map) is not OptionsMap:
+        raise ValueError("registry_map must be an exact OptionsMap")
+    registry_map._validate()
     local = NameSet(1)
     status_a = None
     status_b = None
@@ -1980,7 +2535,9 @@ def resolve_all_elements(value, node, table, registry_map,
             break
         erased = 0
         while element is not None:
-            key = node.slot_0x68(node, element.key)
+            if node.slot_0x68 is None:
+                raise ValueError("slot_0x68 must be callable")
+            key = _exact_text(node.slot_0x68(node, element.key), "key")
             out_holder = [""]
             found = name_lookup(key, table, out_holder)
             if found is None:
@@ -2125,6 +2682,7 @@ class ParseError(Exception):
     after "Error parsing <name>:"."""
 
     def __init__(self, message):
+        _exact_text(message, "message")
         super().__init__(message)
         self.message = message
 
@@ -2141,12 +2699,15 @@ class OutOfRange(ParseError):
 
 
 def value_byte02(value):
+    _exact_value(value)
     """The value record's +0x02 byte (the third byte of the
     code word): host B's escape-assign gate."""
     return (value.code >> 16) & 0xFF
 
 
 def _i32(x):
+    if type(x) is not int:
+        raise ValueError("x must be an exact integer")
     """Sign-extend the low 32 bits, as the binary does when it
     adds (i32)desc+0x00 to the base pointer."""
     x &= 0xFFFFFFFF
@@ -2154,6 +2715,7 @@ def _i32(x):
 
 
 def _c_strlen(text):
+    _exact_text(text, "text")
     """The parsers read the string through its data pointer
     with strlen, so an embedded NUL truncates the input."""
     return text.split("\x00", 1)[0]
@@ -2186,6 +2748,7 @@ def _c_strtoull_digits(text):
 
 
 def _suffix_char(text, consumed):
+    _exact_count(consumed, "consumed")
     """The character after the consumed digits, or None when
     the digits run to the end of the string."""
     s = _c_strlen(text)
@@ -2325,6 +2888,8 @@ def bool_parse(text, message=""):
     pointer in rdi is saved but never stored to."""
     # 0x61d148d loads the string length at +8. An embedded NUL
     # counts towards the length and cannot terminate a valid token.
+    _exact_text(text, "text")
+    _exact_text(message, "message")
     if text in ("true", "1"):
         return 1
     if text in ("false", "0"):
@@ -2335,6 +2900,8 @@ def bool_parse(text, message=""):
 def hexval(ch):
     """0x61c7dc0: '0'-'9' -> 0-9, 'A'-'F'/'a'-'f' -> 10-15,
     anything else -> -1."""
+    if type(ch) is not str or len(ch) != 1:
+        raise ValueError("ch must be exact single text")
     if "0" <= ch <= "9":
         return ord(ch) - ord("0")
     if "A" <= ch <= "F":
@@ -2365,6 +2932,8 @@ def hex_decode(text):
 def escape_decoder(ch):
     """0x61d0ee0: 'r' -> 13, 'n' -> 10, anything else -> the
     character itself."""
+    if type(ch) is not str or len(ch) != 1:
+        raise ValueError("ch must be exact single text")
     if ch == "r":
         return "\r"
     if ch == "n":
@@ -2406,10 +2975,17 @@ class EnumNode:
     hash +0x30}."""
 
     def __init__(self, key, value):
-        self.key = key
-        self.value = value
+        self.key = _exact_text(key, "key")
+        self.value = _exact_int(value, "value", 0xFFFFFFFF)
         self.hash = hash_bytes(key)
         self.next = None
+
+    def _validate(self):
+        _exact_text(self.key, "key")
+        self.value = _exact_int(self.value, "value", 0xFFFFFFFF)
+        self.hash = _exact_int(self.hash, "hash")
+        if self.next is not None and type(self.next) is not EnumNode:
+            raise ValueError("next must be an exact EnumNode or None")
 
 
 class EnumMap:
@@ -2422,12 +2998,38 @@ class EnumMap:
     live in .bss, so the model takes them as harness data."""
 
     def __init__(self, bucket_count=1):
-        self.bucket_count = bucket_count
+        self.bucket_count = _exact_count(bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
         self.buckets = [None] * bucket_count
         self.head = None
         self.size = 0
 
+    def _validate(self):
+        self.bucket_count = _exact_count(
+            self.bucket_count, "bucket_count")
+        if self.bucket_count == 0:
+            raise ValueError("bucket_count must be positive")
+        if type(self.buckets) is not list \
+                or len(self.buckets) != self.bucket_count:
+            raise ValueError("buckets must be an exact list")
+        for bucket in self.buckets:
+            if bucket is not None and type(bucket) is not EnumNode:
+                raise ValueError("bucket must hold an exact EnumNode")
+        if self.head is not None and type(self.head) is not EnumNode:
+            raise ValueError("head must be an exact EnumNode or None")
+        self.size = _exact_count(self.size, "size")
+        seen = set()
+        node = self.head
+        while node is not None:
+            if id(node) in seen:
+                raise ValueError("enum list must not cycle")
+            seen.add(id(node))
+            node._validate()
+            node = node.next
+
     def insert(self, key, value):
+        self._validate()
         node = EnumNode(key, value)
         node.next = self.head
         self.head = node
@@ -2439,6 +3041,8 @@ class EnumMap:
     def lookup(self, name):
         """Return the stored value, or None on a miss (the
         binary returns 0 and leaves out untouched)."""
+        self._validate()
+        _exact_text(name, "name")
         if self.size <= LINEAR_WALK_LIMIT:
             node = self.head
             while node is not None:
@@ -2465,19 +3069,23 @@ def enum_lookup_u8(enum_map, name):
     """One of the six byte-identical u8 enum lookups
     (0x60be160, 0x60be2b0, 0x60be400, 0x60be550,
     0x60be6a0, 0x60be940): (found, value-byte)."""
+    if type(enum_map) is not EnumMap:
+        raise ValueError("enum_map must be an exact EnumMap")
     value = enum_map.lookup(name)
     if value is None:
         return False, None
-    return True, value & 0xFF
+    return True, _exact_int(value, "value", 0xFF)
 
 
 def enum_lookup_u32(enum_map, name):
     """0x60be7f0: the one u32 enum lookup -- reads and
     writes a full u32 at +0x28 instead of one byte."""
+    if type(enum_map) is not EnumMap:
+        raise ValueError("enum_map must be an exact EnumMap")
     value = enum_map.lookup(name)
     if value is None:
         return False, None
-    return True, value & 0xFFFFFFFF
+    return True, _exact_int(value, "value", 0xFFFFFFFF)
 
 
 def node_clone(node):
@@ -2487,6 +3095,9 @@ def node_clone(node):
     copied -- the caller (the merge driver) writes the
     hash into +0x48 afterwards, so the clone's hash starts
     unwritten (None here)."""
+    if type(node) is not MapNode:
+        raise ValueError("node must be an exact MapNode")
+    node._validate()
     clone = MapNode(node.key, node.value)
     clone.next = None
     clone.hash = None
@@ -2502,6 +3113,9 @@ def clone_options_map(source):
     clone. FIRST-WINS on collision: a later clone whose
     bucket is already occupied is dropped outright (it is
     not linked and does not count)."""
+    if type(source) is not OptionsMap:
+        raise ValueError("source must be an exact OptionsMap")
+    source._validate()
     new = OptionsMap(source.bucket_count)
     tail = None
     for node in source._nodes():
@@ -2530,6 +3144,12 @@ def rehash_map(options_map, new_count):
     in old-list order; bucket slots point at the node-next
     slots; the old bucket array is freed unless it is the
     inline slot. map+0x08 becomes the new count."""
+    if type(options_map) is not OptionsMap:
+        raise ValueError("options_map must be an exact OptionsMap")
+    options_map._validate()
+    new_count = _exact_count(new_count, "new_count")
+    if new_count == 0:
+        raise ValueError("new_count must be positive")
     if new_count >> 60:
         raise ValueError("bad_array_new_length")
     nodes = list(options_map._nodes())
@@ -2562,8 +3182,22 @@ class WorkerElement:
     string directly and the nodes as a list."""
 
     def __init__(self, prefix, nodes=()):
-        self.prefix = prefix
+        self.prefix = None if prefix is None else _exact_text(
+            prefix, "prefix")
+        if type(nodes) not in (list, tuple):
+            raise ValueError("nodes must be an exact list or tuple")
         self.nodes = list(nodes)
+        self._validate()
+
+    def _validate(self):
+        if self.prefix is not None:
+            _exact_text(self.prefix, "prefix")
+        if type(self.nodes) is not list:
+            raise ValueError("nodes must be an exact list")
+        for node in self.nodes:
+            if type(node) is not TableNode:
+                raise ValueError("nodes must hold exact TableNodes")
+            node._validate()
 
 
 def worker(delegate, value, prefix_string="", out_string=None,
@@ -2586,8 +3220,20 @@ def worker(delegate, value, prefix_string="", out_string=None,
     name + "=" + value-out to the out-string (the worker
     adds no ';' separator between pairs) and the search
     continues. No match at all zeroes out."""
+    _exact_node(delegate, "delegate")
+    _exact_value(value)
+    _exact_text(prefix_string, "prefix_string")
+    _exact_callable(serializer, "serializer", optional=False)
     if out_string is None:
         out_string = [""]
+    _exact_holder(out_string, "out_string")
+    _exact_text(out_string[0], "out_string")
+    if type(delegate.elements) is not list:
+        raise ValueError("elements must be an exact list")
+    for element in delegate.elements:
+        if type(element) is not WorkerElement:
+            raise ValueError("elements must hold exact WorkerElements")
+        element._validate()
     for element in delegate.elements:
         for node in element.nodes:
             if node.state in (4, 5):
@@ -2633,6 +3279,8 @@ def worker_wrapper(delegate, value, serializer=default_serializer):
     accumulator. Returns (status, accumulator). The
     wrapper's own 5th argument (host A's arg7) is
     overwritten with the accumulator and never read."""
+    _exact_node(delegate, "delegate")
+    _exact_value(value)
     out_string = [""]
     status = worker(delegate, value, "", out_string,
                     serializer=serializer)
@@ -2651,13 +3299,32 @@ class FindDesc(ConfigNode):
                  delegate_present=False, slot_0x20=None,
                  entries=(), **kwargs):
         super().__init__(**kwargs)
-        self.offset = offset
-        self.kind = kind
-        self.ac = ac
-        self.flags_b0 = flags_b0
-        self.delegate_present = delegate_present
-        self.slot_0x20 = slot_0x20
+        self.offset = _exact_signed(offset, "offset")
+        self.kind = _exact_int(kind, "kind", 0xFFFFFFFF)
+        self.ac = _exact_int(ac, "ac", 0xFFFFFFFF)
+        self.flags_b0 = _exact_int(flags_b0, "flags_b0", 0xFFFFFFFF)
+        self.delegate_present = _exact_bool(
+            delegate_present, "delegate_present")
+        self.slot_0x20 = _exact_callable(slot_0x20, "slot_0x20")
+        if type(entries) not in (list, tuple):
+            raise ValueError("entries must be an exact list or tuple")
         self.entries = list(entries)
+        self._validate()
+
+    def _validate(self):
+        super()._validate()
+        self.offset = _exact_signed(self.offset, "offset")
+        self.kind = _exact_int(self.kind, "kind", 0xFFFFFFFF)
+        self.ac = _exact_int(self.ac, "ac", 0xFFFFFFFF)
+        self.flags_b0 = _exact_int(self.flags_b0, "flags_b0", 0xFFFFFFFF)
+        _exact_bool(self.delegate_present, "delegate_present")
+        _exact_callable(self.slot_0x20, "slot_0x20")
+        if type(self.entries) is not list:
+            raise ValueError("entries must be an exact list")
+        for entry in self.entries:
+            if type(entry) is not TableEntry:
+                raise ValueError("entries must hold exact TableEntries")
+            entry._validate()
 
 
 def _merge_driver_finish_no_arg7(value, out, new_table):
@@ -2666,6 +3333,10 @@ def _merge_driver_finish_no_arg7(value, out, new_table):
     or the table empty -> keep out; else Status code 1,
     "Could not find option: " + the head clone's key. The
     new table is cleared either way."""
+    _exact_value(value)
+    _exact_status(out)
+    if type(new_table) is not OptionsMap:
+        raise ValueError("new_table must be an exact OptionsMap")
     if (value.code & 0xFF) != 0:
         new_table.clear()
         return Status.ok()
@@ -2683,6 +3354,10 @@ def _merge_driver_value_check(value, out, new_table):
     """The merge driver's value-code check (0x609caf9):
     value code byte != 0 -> zero out; else keep out. The
     new table is cleared either way."""
+    _exact_value(value)
+    _exact_status(out)
+    if type(new_table) is not OptionsMap:
+        raise ValueError("new_table must be an exact OptionsMap")
     new_table.clear()
     if (value.code & 0xFF) != 0:
         return Status.ok()
@@ -2698,6 +3373,12 @@ def _merge_driver_merge_and_finish(value, out, new_table,
     libstdc++ rules. Then the value-code check: code byte
     == 0 -> keep out; else zero out. The new table is
     cleared either way."""
+    _exact_value(value)
+    _exact_status(out)
+    if type(new_table) is not OptionsMap:
+        raise ValueError("new_table must be an exact OptionsMap")
+    if type(arg7_map) is not OptionsMap:
+        raise ValueError("arg7_map must be an exact OptionsMap")
     for clone in list(new_table._nodes()):
         if arg7_map.find(clone.key) is None:
             arg7_map.index(clone.key).set(clone.value)
@@ -2722,6 +3403,15 @@ def merge_driver(value, desc, source_map, arg7_map,
     is 0 and no walker error was kept. ``walker`` is the
     callable the driver calls per entry; it defaults to
     resolve_all_elements."""
+    _exact_value(value)
+    if type(desc) is not FindDesc:
+        raise ValueError("desc must be an exact FindDesc")
+    desc._validate()
+    if type(source_map) is not OptionsMap:
+        raise ValueError("source_map must be an exact OptionsMap")
+    if arg7_map is not None and type(arg7_map) is not OptionsMap:
+        raise ValueError("arg7_map must be exact or None")
+    _exact_callable(walker, "walker")
     if walker is None:
         def walker(v, d, table, registry, extra):
             return resolve_all_elements(v, d, table, registry,
@@ -2731,8 +3421,8 @@ def merge_driver(value, desc, source_map, arg7_map,
     for entry in desc.entries:
         if entry.table is None:
             continue
-        out = walker(value, desc, entry.table, new_table,
-                     entry.field20)
+        out = _exact_status(walker(
+            value, desc, entry.table, new_table, entry.field20))
         if new_table.element_count == 0:
             if arg7_map is None:
                 return _merge_driver_finish_no_arg7(
@@ -2763,6 +3453,10 @@ def _host_a_find_e70(desc, value, accumulator):
     then discards (only the message is freed), so the call
     survives only through its side effects -- the model
     returns None and the caller keeps its own out."""
+    if type(desc) is not FindDesc:
+        raise ValueError("desc must be an exact FindDesc")
+    _exact_value(value)
+    _exact_text(accumulator, "accumulator")
     rebuilt = value.copy()
     rebuilt.code = (value.code & 0x00FF0000) | 0x01000000 | 0x0101
     find_e70(desc, rebuilt, accumulator)
@@ -2783,12 +3477,23 @@ def host_a(desc, value, options_map, arg7,
     byte is set and out is ok, the slot-0x28 path runs;
     when out is an error and the accumulator is non-empty,
     the find_e70 tail runs (its Status discarded)."""
+    if type(desc) is not FindDesc:
+        raise ValueError("desc must be an exact FindDesc")
+    desc._validate()
+    _exact_value(value)
+    if type(options_map) is not OptionsMap:
+        raise ValueError("options_map must be an exact OptionsMap")
+    options_map._validate()
+    if arg7 is not None and type(arg7) is not OptionsMap:
+        raise ValueError("arg7 must be an exact OptionsMap or None")
+    _exact_callable(serializer, "serializer", optional=False)
+    _exact_callable(walker, "walker")
     out = Status.ok()
     if options_map.element_count == 0:
         if value_byte03(value) == 0:
             return out
         if desc.slot_0x28 is not None:
-            return desc.slot_0x28(desc, value)
+            return _exact_status(desc.slot_0x28(desc, value))
         return out
     local = value.copy()
     accumulator = [""]
@@ -2802,7 +3507,7 @@ def host_a(desc, value, options_map, arg7,
         counted_release(local.shared)
     if value_byte03(value) != 0 and out.code == 0:
         if desc.slot_0x28 is not None:
-            out = desc.slot_0x28(desc, value)
+            out = _exact_status(desc.slot_0x28(desc, value))
     if out.code != 0 and accumulator[0] != "":
         _host_a_find_e70(desc, value, accumulator[0])
     return out
@@ -2818,6 +3523,10 @@ class ValueSlot:
         self.kind = None
         self.value = None
 
+    def _validate(self):
+        if self.kind is not None:
+            self.kind = _exact_int(self.kind, "kind", 0xFFFFFFFF)
+
 
 def _host_b_kind_0x15_0x16(desc, value, name, options,
                           element):
@@ -2830,9 +3539,19 @@ def _host_b_kind_0x15_0x16(desc, value, name, options,
     string succeeds; else the value is copied and "=" in
     the options selects find_e70, its absence selects
     no_equals."""
+    if type(desc) is not FindDesc:
+        raise ValueError("desc must be an exact FindDesc")
+    desc._validate()
+    _exact_value(value)
+    _exact_text(name, "name")
+    _exact_text(options, "options")
+    if element is not None:
+        _exact_node(element, "element")
     flags = desc.flags_b0
     if flags & 0xE00:
         element = getattr(element, "link", None)
+        if element is not None:
+            _exact_node(element, "element")
         if options == "":
             return Status.ok()
         if element is None:
@@ -2874,6 +3593,20 @@ def host_b(desc, value, name, options, base, enum_maps=None,
     1..3, else code 4 "Error parsing:<name>". A parser
     throw is caught and reported as code 4 "Error parsing
     <name>:<what>"."""
+    if type(desc) is not FindDesc:
+        raise ValueError("desc must be an exact FindDesc")
+    desc._validate()
+    _exact_value(value)
+    _exact_text(name, "name")
+    _exact_text(options, "options")
+    if type(base) is not int:
+        raise ValueError("base must be an exact integer")
+    if enum_maps is not None and type(enum_maps) is not dict:
+        raise ValueError("enum_maps must be an exact dict or None")
+    if slot is not None and type(slot) is not ValueSlot:
+        raise ValueError("slot must be an exact ValueSlot or None")
+    if element is not None:
+        _exact_node(element, "element")
     if desc.ac == 4:
         return Status.ok()
     opts = range_ctor(options)
@@ -2887,8 +3620,8 @@ def host_b(desc, value, name, options, base, enum_maps=None,
         local = value.copy()
         value_ptr = base + _i32(desc.offset)
         if desc.slot_0x20 is not None:
-            status = desc.slot_0x20(desc, local, name, opts,
-                                    value_ptr)
+            status = _exact_status(desc.slot_0x20(
+                desc, local, name, opts, value_ptr))
         else:
             status = Status.ok()
         if local.shared is not None:
@@ -2897,7 +3630,7 @@ def host_b(desc, value, name, options, base, enum_maps=None,
     value_ptr = base + _i32(desc.offset)
     if slot is None:
         slot = ValueSlot()
-    enum_maps = enum_maps or {}
+    enum_maps = {} if enum_maps is None else enum_maps
     try:
         kind = desc.kind
         if kind == 0x00:
