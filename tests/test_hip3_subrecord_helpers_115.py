@@ -159,5 +159,56 @@ class Hip3SubrecordHelpersTest(unittest.TestCase):
             self.assertLessEqual(row[6], row[4])
 
 
+
+class Hip3SubrecordHelpersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        helper = tool.HELPERS[0]
+        inp = {"flag": 1, "cap": 4101, "len": 5, "words": (8, tool.BUF, 3, 4)}
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.on_stack(True)
+        with self.assertRaises(ValueError):
+            tool.norm(True)
+        with self.assertRaises(ValueError):
+            tool.oi_iterator(LyingList([1, 2, 3, 4]), {})
+        with self.assertRaises(ValueError):
+            tool.oi_iterator((True, 0, 0, 0), {})
+        with self.assertRaises(ValueError):
+            tool.recon(helper, dict(inp, flag="false"), None)
+        with self.assertRaises(ValueError):
+            tool.recon(helper, inp, True)
+        with self.assertRaises(ValueError):
+            tool.recon(helper, inp, None, variant={"reserve_inclusive": "false"})
+        with self.assertRaises(ValueError):
+            tool.recon("false", inp, None)
+        with self.assertRaises(ValueError):
+            tool.name_is_ext(bytearray(b"_ExtStruct"), {})
+        with self.assertRaises(ValueError):
+            tool.fmt_arg(True)
+        with self.assertRaises(ValueError):
+            tool.fmt_log(LyingList([]))
+        with self.assertRaises(ValueError):
+            tool.Script(True)
+        with self.assertRaises(ValueError):
+            tool.Writer(8, 5, [], inclusive="false")
+        with self.assertRaises(ValueError):
+            tool.tsv(LyingList(["a"]), [])
+        with self.assertRaises(ValueError):
+            tool.build(bytearray(b""))
+        with self.assertRaises(ValueError):
+            tool.main(("--out", "x"))
+        self.assertTrue(tool.name_is_ext(b"_ExtStruct", {}))
+        self.assertEqual(len(tool.oi_iterator((8, tool.BUF, 3, 4), {})), 9)
+
+
 if __name__ == '__main__':
     unittest.main()
