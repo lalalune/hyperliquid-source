@@ -294,3 +294,40 @@ def test_native_width_exactness():
                     _producer(length=(1 << 64) + 42),
                     lambda h: 9, _consumer(0x101), events)
     assert result == 1
+
+
+def test_exact_holder_events_hook_and_box_shapes():
+    class LyingHolder(Holder):
+        @property
+        def inner_slot(self):
+            return 7
+
+        @inner_slot.setter
+        def inner_slot(self, value):
+            pass
+
+    class LyingEvents(list):
+        def append(self, item):
+            pass
+
+    class LyingBox(list):
+        def __getitem__(self, index):
+            return [[_holder([9])]][index]
+
+    events = []
+    for fn in (lambda: insert(LyingHolder(Node(9), 0x5D48710, 77),
+                              _producer(), lambda h: 999,
+                              _consumer(1), events),
+               lambda: insert(_holder([9]), _producer(), None,
+                              _consumer(1), LyingEvents()),
+               lambda: insert(_holder([9]), 42, None,
+                              _consumer(1), events),
+               lambda: wrapper(LyingBox([[_holder([9])]]), _producer(),
+                               None, _consumer(1), events)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact holder/events/hook/box accepted")
+    assert events == []
