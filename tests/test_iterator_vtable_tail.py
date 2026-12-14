@@ -9,6 +9,7 @@ research/work-items/RE-001-iterator-vtable-tail-115/ (78 whole-function
 excerpts, records.json, vtables.tsv).
 """
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -316,3 +317,33 @@ def test_dispatch_routes_by_slot_index():
         pass
     else:
         raise AssertionError("slot 99 should not dispatch")
+
+
+
+class IteratorVtableExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        import iterator_vtable_tail as subject
+        with self.assertRaises(ValueError):
+            subject.call_slot(subject.InternalIteratorBase(), 11.0)
+        with self.assertRaises(ValueError):
+            subject.Status(False)
+        with self.assertRaises(ValueError):
+            subject.BlockIter(value_pinned='false', key_pinned=True)
+        with self.assertRaises(ValueError):
+            subject.InternalIteratorBase(key=bytearray(b'123456789'))
+        with self.assertRaises(ValueError):
+            subject.PinnedIteratorsManager(pinning_enabled='false')
+        with self.assertRaises(ValueError):
+            subject.MergingIterator(LyingList([]))
+        with self.assertRaises(ValueError):
+            subject.call_slot(subject.ForwardIterator(super_version_number=1), 20, subject.ForwardIterator.PROPERTY, LyingList([]))
+        self.assertEqual(subject.call_slot(subject.InternalIteratorBase(key=b'k' + b'\x00' * 8), 11), b'k')
+        with self.assertRaises(KeyError):
+            subject.call_slot(subject.InternalIteratorBase(), 99)
