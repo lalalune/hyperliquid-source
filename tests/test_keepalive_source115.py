@@ -206,5 +206,29 @@ class PacketAdmission(unittest.TestCase):
             self.assertEqual(n==0,server);self.assertEqual(n<=3,client)
 
 
+
+class KeepaliveExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            k.need('false', 'boom')
+        with self.assertRaises(ValueError):
+            k.sha(bytearray(b'x'))
+        with self.assertRaises(ValueError):
+            k.inspect(b'', 'false', True)
+        with self.assertRaises(ValueError):
+            k.direct_calls(None, LyingList([1]))
+        with self.assertRaises(ValueError):
+            k.Image(bytearray(b''))
+        self.assertIsNone(k.need(True, 'ok'))
+        self.assertEqual(len(k.sha(b'x')), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
