@@ -235,9 +235,33 @@ VALUE_KIND_BYTE_OFFSET = 0x04  # u8 kind byte (slot 0x50 dispatch)
 MASK64 = (1 << 64) - 1
 
 
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
+def _byte(value, name):
+    if type(value) not in (int, bool):
+        raise ValueError("%s must be an exact integer" % name)
+    return value & 0xFF
+
+
+def _flag(value, name):
+    if type(value) not in (int, bool):
+        raise ValueError("%s must be an exact flag" % name)
+    return bool(value)
+
+
 def vtable_base(cls):
     """The vtable base address for a delegate-family class."""
-    return VTABLES[cls]
+    return VTABLES[_exact_str(cls, "class")]
 
 
 def name(cls):
@@ -247,6 +271,7 @@ def name(cls):
     (pure virtual); raises ValueError for classes whose table has
     no slot 0x70 at all (Configurable/Logger families).
     """
+    cls = _exact_str(cls, "class")
     if cls in NULL_NAME_SLOT:
         return None
     if cls in NO_NAME_SLOT:
@@ -256,6 +281,7 @@ def name(cls):
 
 def nickname(cls):
     """NickName() (slot 0x90): "" except PosixClock/PosixEnv."""
+    cls = _exact_str(cls, "class")
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x90 for %s" % cls)
     return NICKNAME.get(cls, "")
@@ -270,6 +296,8 @@ def is_instance_of(cls, candidate):
     to the canonical. SystemClockWrapper has a NULL Name(), so only
     its NickName "" can match.
     """
+    cls = _exact_str(cls, "class")
+    candidate = _exact_str(candidate, "candidate")
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x80 for %s" % cls)
     if cls in ("MockEnv", "CompositeEnvWrapper") \
@@ -290,6 +318,7 @@ def is_instance_of_canonical(cls):
     against the canonical 0x5d2e770 (GOT 0x64eceb8). MockEnv and
     CompositeEnvWrapper override it (0x5fd6240), so both fail the
     check."""
+    cls = _exact_str(cls, "class")
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x80 for %s" % cls)
     return cls not in ("MockEnv", "CompositeEnvWrapper")
@@ -301,11 +330,17 @@ def wrapped_object(cls, fields):
     fields maps object offsets to values. Env returns 0 (no wrapped
     object); the wrappers read their wrapped-object offset.
     """
+    cls = _exact_str(cls, "class")
     if cls in NO_NAME_SLOT:
         raise ValueError("no slot 0x88 for %s" % cls)
     off = WRAPPED_OFFSET.get(cls)
     if off is None:
         return 0
+    if type(fields) is not dict:
+        raise ValueError("fields must be an exact dict")
+    for key in fields:
+        if type(key) is not int and key == off:
+            raise ValueError("field offset must be an exact integer")
     return fields.get(off, 0)
 
 
@@ -322,7 +357,16 @@ def resolve_name(records, candidate):
     record's +0x20 field whose name matches candidate by length
     then memcmp, or None when no record matches.
     """
-    for rec_name, field in records:
+    if type(candidate) is not bytes:
+        raise ValueError("candidate must be exact bytes")
+    if type(records) is not list:
+        raise ValueError("records must be an exact list")
+    for record in records:
+        if type(record) not in (tuple, list) or len(record) != 2:
+            raise ValueError("record must be an exact pair")
+        rec_name, field = record
+        if type(rec_name) is not bytes:
+            raise ValueError("record name must be exact bytes")
         if len(rec_name) == len(candidate) and rec_name == candidate:
             return field
     return None
@@ -336,6 +380,7 @@ def dotted_name(cls, candidate):
     Raises when Name() is NULL (SystemClockWrapper: the binary
     throws std::logic_error)."""
     n = name(cls)
+    candidate = _exact_str(candidate, "candidate")
     if n is None:
         raise ValueError("Name() is NULL for %s" % cls)
     prefix = n + "."
@@ -349,8 +394,8 @@ def get_option_id(option_name, delegate_name):
     exactly "id", return (delegate_name, zero_status()); otherwise
     return None, meaning the binary forwards to Configurable's
     slot 0x10 (0x6099030)."""
-    if option_name == "id":
-        return delegate_name, zero_status()
+    if _exact_str(option_name, "option name") == "id":
+        return _exact_str(delegate_name, "delegate name"), zero_status()
     return None
 
 
@@ -373,12 +418,13 @@ def configure_option(value_flags, delegate, this_name, delegate_name):
     """
     # cmpb $0x1,0x2c(%rsi) / jbe and cmpb $0x2,0x2c(%r12) / ja:
     # only the low byte of the +0x2c flags is ever compared.
-    value_flags &= 0xFF
+    value_flags = _byte(value_flags, "value flags")
     if value_flags <= 1:
         return ("return", 1, None)
     if delegate is None:
         return ("return", 0, None)
-    if this_name == delegate_name:
+    if _exact_str(this_name, "this name") == _exact_str(
+            delegate_name, "delegate name"):
         return ("return", 1, None)
     if value_flags > 2:
         return ("forward", None, "id")
@@ -398,17 +444,19 @@ def set_option(kind_byte, changeable, option_name):
     # testb $0x1,0xb1(%r12) for the changeable flag: bits above the
     # low byte of the kind, and bits other than bit 0 of the
     # changeable byte, are invisible to the binary.
-    if kind_byte & 0xFF == 0 or changeable & 1:
+    if _byte(kind_byte, "kind byte") == 0 or _byte(
+            changeable, "changeable") & 1:
         return ("forward",)
-    return ("error", "Option not changeable: " + option_name)
+    return ("error", "Option not changeable: "
+            + _exact_str(option_name, "option name"))
 
 
 def validate(kind_ok, fallback_ok, target_name):
     """Validate (slot 0x58): calls the kind validator 0x60bf980,
     then 0x60bf7c0. Returns (1, name): always 1; the target name is
     blanked (replaced with "") only when both validators reject."""
-    if kind_ok or fallback_ok:
-        return 1, target_name
+    if _flag(kind_ok, "kind ok") or _flag(fallback_ok, "fallback ok"):
+        return 1, _exact_str(target_name, "target name")
     return 1, ""
 
 
@@ -419,8 +467,11 @@ def serialize_id(options_name, delegate_name, value_name, kind):
     otherwise return None, meaning the binary forwards to
     Configurable 0x60985e0."""
     # cmpl $0x1,0x28(%r12): the +0x28 kind is compared as a dword.
-    if kind & 0xFFFFFFFF == 1 or delegate_name == "":
-        return options_name + "id" + "=" + delegate_name + value_name
+    delegate_name = _exact_str(delegate_name, "delegate name")
+    if _exact_int(kind, "kind") & 0xFFFFFFFF == 1 or delegate_name == "":
+        return (_exact_str(options_name, "options name") + "id" + "="
+                + delegate_name
+                + _exact_str(value_name, "value name"))
     return None
 
 
@@ -433,13 +484,14 @@ def parse_gate_28(kind_qword, flag_40_clear, sub_a0_nonnull):
     <= 1 unsigned). The binary has two identical gate sites: when
     +0xc0 is null it skips materializing that sub-value and jumps
     to the second site, which runs the same predicate."""
+    kind_qword = _exact_int(kind_qword, "kind qword") & MASK64
     hi = (kind_qword >> 32) & 0xFFFFFFFF
     lo = kind_qword & 0xFFFFFFFF
     if (hi - 4) & 0xFFFFFFFF <= 1:
         return False
-    if not flag_40_clear:
+    if not _flag(flag_40_clear, "flag 0x40 clear"):
         return False
-    if sub_a0_nonnull:
+    if _flag(sub_a0_nonnull, "sub-value nonnull"):
         return True
     return (lo - 0x15) & 0xFFFFFFFF <= 1
 
@@ -452,11 +504,12 @@ def parse_gate_30(kind_qword, sub_c0_nonnull):
     null the binary skips materializing it and jumps to a second
     gate site that runs the same predicate without the +0xc0
     branch."""
+    kind_qword = _exact_int(kind_qword, "kind qword") & MASK64
     hi = (kind_qword >> 32) & 0xFFFFFFFF
     lo = kind_qword & 0xFFFFFFFF
     if (hi - 4) & 0xFFFFFFFF <= 1:
         return False
-    if sub_c0_nonnull:
+    if _flag(sub_c0_nonnull, "sub-value nonnull"):
         return True
     return (lo - 0x15) & 0xFFFFFFFF <= 1
 
@@ -464,7 +517,8 @@ def parse_gate_30(kind_qword, sub_c0_nonnull):
 def posix_clock_now(tv_sec, tv_usec):
     """PosixClock slot 0x98 (0x5fe1540): gettimeofday, returned as
     tv_sec * 1,000,000 + tv_usec (microseconds since the epoch)."""
-    return (tv_sec & MASK64) * 1000000 + tv_usec
+    return (_exact_int(tv_sec, "tv_sec") & MASK64) * 1000000 \
+        + _exact_int(tv_usec, "tv_usec")
 
 
 def emulated_clock_now(flag_set, wrapped_now, offset):
@@ -474,8 +528,9 @@ def emulated_clock_now(flag_set, wrapped_now, offset):
     flag is set)."""
     # movzbl 0x48(%rdi),%edx / test %dl,%dl: only the low byte of
     # the +0x48 flag decides (a bool still works).
-    base = 0 if flag_set & 0xFF else wrapped_now
-    return (base + offset) & MASK64
+    base = 0 if _byte(flag_set, "flag") else _exact_int(
+        wrapped_now, "wrapped now")
+    return (base + _exact_int(offset, "offset")) & MASK64
 
 
 def unwrap_chain(slot98_chain):
@@ -490,8 +545,10 @@ def unwrap_chain(slot98_chain):
     unwrap itself, or the innermost level's slot-0x98 when every
     level in the chain is the unwrap (None for an empty chain).
     """
+    if type(slot98_chain) is not list:
+        raise ValueError("slot98 chain must be an exact list")
     for fn in slot98_chain[:10]:
-        if fn != SLOT98_UNWRAP_SCW:
+        if _exact_int(fn, "slot98") != SLOT98_UNWRAP_SCW:
             return fn
     if not slot98_chain:
         return None
