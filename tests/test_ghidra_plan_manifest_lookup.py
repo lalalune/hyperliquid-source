@@ -54,7 +54,7 @@ class GhidraPlanManifestLookupTests(unittest.TestCase):
     def test_missing_entry_fails_closed(self):
         self.assert_fails_closed(
             {'files': [{'path': 'artifacts/node/other/hl-node',
-                        'size': 1, 'sha256': 'x'}]},
+                        'size': 1, 'sha256': '0' * 64}]},
             'No provenance/artifacts.json entry for artifacts/node/115/hl-node')
 
     def test_manifest_without_files_list_fails_closed(self):
@@ -64,18 +64,18 @@ class GhidraPlanManifestLookupTests(unittest.TestCase):
 
     def test_non_object_manifest_fails_closed(self):
         self.assert_fails_closed(
-            [{'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': 'x'}],
+            [{'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': '0' * 64}],
             'Invalid artifact manifest')
 
     def test_entry_without_path_fails_closed(self):
         self.assert_fails_closed(
-            {'files': [{'size': 1, 'sha256': 'x'}]},
+            {'files': [{'size': 1, 'sha256': '0' * 64}]},
             'Invalid artifact record')
 
     def test_present_entry_passes_lookup_to_artifact_check(self):
         tmp, ghidra = stage(
             {'files': [{'path': 'artifacts/node/115/hl-node',
-                        'size': 1, 'sha256': 'x'}]})
+                        'size': 1, 'sha256': '0' * 64}]})
         result = run_plan(tmp, ghidra)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('Missing artifact', result.stderr)

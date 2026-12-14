@@ -165,25 +165,24 @@ independent projection. The shared observer types, dependencies, lookup
 tables, caller code and complete net_utils code and data identity remain
 unproved. This work leaves the identity gate open.
 
-## Replay after the delay recorder change
+### Delay recorder replay on December 13
 
-The [delay recorder](../RE-012-i3911-rwlock-delay-entry/README.md) in
-`e34d78474831a30962a4aa87478592144976f861` changed the production lock and
-its tests. The previous packet checksums failed for both paths. Their
-original hashes and sources are preserved under [inputs](inputs/).
-The current build also failed comparison with the earlier records even
-though all four qualified functions still matched.
+The [delay recorder change](../RE-012-i3911-rwlock-delay-entry/README.md)
+at `e34d78474` changed the emitted reset body. The clean offline build at
+`d27d6fa9f` failed the historical record comparison. Its first six object
+bodies and the four qualified comparisons are unchanged. At `0x4780430`,
+the reset body grew from 1,056 to 1,080 bytes against a 1,039-byte target.
+Only the source digest, source size and relocation offsets of that last
+record changed. All three extent mismatches remain open.
 
-Two clean, locked offline builds of the current implementation produced
-identical [records](delay-records.json) and [object bytes](delay-rebuilt.hex).
-The fourth function still calls the reset helper at 0x4780430. Only that
-helper's rebuilt size, digest and relocation list changed relative to
-`records.json`. It now measures 1,080 bytes against the same 1,039-byte
-target FDE. The previous 1,056-byte candidate remains in both older
-reports. None of the three unequal extents in this link earns credit.
+The command above now checks this observed 725-byte compute and 1,080-byte
+reset combination against its own [records](delay-records.json) and
+[object bytes](delay-rebuilt.hex). The original and inlined captures stay
+intact. The [offline run](delay-replay.log) records the two current input
+hashes, the original failure and the successful replay with mutation controls.
 
-[The offline log](delay-validation.txt) records the inputs, original
-failure, both replays, 27 call checks, 1,037 native mutations and lock
-tests in debug and release. The reproduction commands above select the
-report by the two unmatched body sizes, then compare the complete report
-and object bytes. Any unseen layout requires a new comparison.
+[Two further clean builds](delay-validation.txt) reproduced the same
+records and code. The log includes debug and release tests for the
+updated lock. The replay selects the three observed pairs of compute and
+reset extents explicitly, so a new layout cannot overwrite an earlier
+capture when saving a report.
