@@ -254,6 +254,36 @@ def test_bool_and_float_field_and_counter_refuse():
         pass
     assert log == [("acquire", 9), ("release",)]
 
+def test_malformed_shapes_refuse_before_prepare():
+    class Spelling(int):
+        pass
+
+    for holder, prepare in (({"counter": Spelling(0), "ready": 0},
+                             lambda element: seen.append(element)),
+                            (make_holder(), None)):
+        seen = []
+        element = make_element("a")
+        try:
+            element_prepare(
+                holder,
+                {"field_0x00": 1, "first": [element], "second": []},
+                prepare, guard_log=[])
+            raise AssertionError("malformed shape did not raise")
+        except ValueError:
+            pass
+        assert seen == [] and "zeroed_0xa88" not in element
+    holder = make_holder()
+    try:
+        element_prepare(
+            holder,
+            {"field_0x00": 1, "first": ["not-a-dict"], "second": []},
+            lambda element: None, guard_log=[])
+        raise AssertionError("non-dict element did not raise")
+    except ValueError:
+        pass
+    assert holder == {"counter": 0, "ready": 0}
+
+
 def _main():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
