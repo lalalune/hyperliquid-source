@@ -252,6 +252,47 @@ def test_native_width_exactness():
     assert lock.byte == 1
 
 
+def test_inexact_host_entries_and_triple_refused():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            if key == "f0_shift":
+                return 2
+            return super().__getitem__(key)
+
+    calls = []
+    try:
+        aggregate_total(LyingDict(base_host()), [10, 20, 30, 40],
+                        lambda: calls.append(1), lambda: 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact host accepted")
+    assert calls == []
+
+    class LyingList(list):
+        def __getitem__(self, index):
+            return 1000
+
+    try:
+        aggregate_total(base_host(), LyingList([10]),
+                        lambda: 0, lambda: 0)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact entry fields accepted")
+    out = aggregate_total(base_host(), [10], lambda: 0, lambda: 0)
+    assert out["value0"] == (1 << 64) - 10
+    try:
+        aggregate_total(base_host(), [0], lambda: 0, lambda: 0,
+                        triple=[0, 0, 0])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact triple accepted")
+    lock = FakeLock(0)
+    assert spin_acquire(lock) == (0, 0) and lock.byte == 1
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
