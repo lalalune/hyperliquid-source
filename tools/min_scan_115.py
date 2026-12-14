@@ -25,6 +25,16 @@ uses object identity, as the window compares pointers.
 MASK = (1 << 64) - 1
 
 
+def _qword(value, label):
+    # Native qword reads: mask genuine ints at the read site, but
+    # refuse bool/other int subclasses and non-ints instead of
+    # letting True alias 1, a subclass __and__ corrupt the mask,
+    # or float/str crash with TypeError.
+    if type(value) is not int:
+        raise ValueError("%s is not an integer" % label)
+    return value & MASK
+
+
 class KeyRecord:
     """One outer-list node's key record (the pointer at node + 0x10).
 
@@ -37,8 +47,8 @@ class KeyRecord:
         # `mov 0xc38(%rdi),%rax` and key_id stands in for the
         # 64-bit pointer the hash mode divides, so neither can
         # carry bits above bit 63.
-        self.value_c38 = value_c38 & MASK
-        self.key_id = key_id & MASK
+        self.value_c38 = _qword(value_c38, "value_c38")
+        self.key_id = _qword(key_id, "key_id")
 
 
 class ChainEntry:
@@ -68,7 +78,7 @@ class HashQuery:
         # The bucket count is `mov 0x8(%rbp),%r8` feeding the
         # 64-bit `div %r8`, so it is a native qword too: 2**64
         # reads back as 0 and faults like any zero divisor.
-        self.divisor = divisor & MASK
+        self.divisor = _qword(divisor, "divisor")
         self.buckets = buckets
 
 
@@ -166,12 +176,12 @@ def caller_min(flag_nonzero, field948, scan_nodes, record8e8_value):
     # after the scan on the nonzero arm; masking it eagerly crashed
     # the zero-flag arm on a placeholder for a field the caller
     # never reads there.
-    field948 &= MASK
+    field948 = _qword(field948, "field948")
     if not flag_nonzero:
         return field948
     s = scan(scan_nodes, None)
     candidate = s if (s != 0 and s < field948) else field948
-    v = record8e8_value & MASK
+    v = _qword(record8e8_value, "record8e8_value")
     if v != 0 and v < candidate:
         return v
     return candidate
