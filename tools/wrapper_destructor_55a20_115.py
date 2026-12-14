@@ -90,7 +90,18 @@ def destroy(wrapper, dispatch_fn):
     on the fallback path; it stands for the indirect tail jump to
     the embedded object's slot-0 function.
     """
+    # Exact shapes only: a Wrapper/Subobject subclass can spell
+    # slot0/field_48/field_38 through properties that reload
+    # between reads, swallow the vptr/dispatched_with writes, or
+    # drop releases through a lying ``released`` list, none of
+    # which is the modelled object.
+    if type(wrapper) is not Wrapper:
+        raise ValueError("wrapper must be an exact Wrapper")
     sub = wrapper.sub
+    if type(sub) is not Subobject:
+        raise ValueError("sub must be an exact Subobject")
+    if type(wrapper.released) is not list:
+        raise ValueError("released must be an exact list")
     if not _is_derived(sub.slot0):
         if not callable(dispatch_fn):
             raise ValueError("dispatch_fn is not callable: %r"
