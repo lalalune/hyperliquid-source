@@ -125,6 +125,67 @@ def main():
     except ValueError:
         check("bool nested pointer refused", True)
 
+    # Exact shapes: pointer spellings are None or exact ints.
+    # An int subclass must not spell a dangling pointer as null
+    # (or a null as dangling) through __and__, and nodes are
+    # exact Node58 objects with all slots present. Every refusal
+    # appends nothing, even after a valid prefix.
+    class EvilAnd(int):
+        def __new__(cls, value):
+            return super().__new__(cls, value)
+
+        def __and__(self, mask):
+            return 0
+
+    class NodeSub(Node58):
+        pass
+
+    class Duck:
+        name = "duck"
+        child = None
+        next = None
+        nested = None
+
+    def refused(label, head):
+        events = [("prior",)]
+        try:
+            destroy(head, events)
+        except ValueError:
+            check(label, events == [("prior",)])
+        else:
+            check(label, False)
+
+    refused("subclass head pointer refused", EvilAnd(0x1234))
+    refused("bool head pointer refused", True)
+    refused("subclass child pointer refused",
+            Node58("a", child=EvilAnd(0x1234)))
+    refused("subclass next pointer after valid prefix refused",
+            Node58("a", next=EvilAnd(0x1234)))
+    refused("subclass nested pointer refused",
+            Node58("a", nested=EvilAnd(1 << 64)))
+    refused("node subclass refused", NodeSub("a"))
+    refused("duck-typed node refused", Duck())
+    refused("duck-typed child after valid prefix refused",
+            Node58("a", child=Duck(), next=Node58("b")))
+    missing = Node58("a")
+    del missing.next
+    refused("missing slot refused", missing)
+    class EventsSub(list):
+        pass
+
+    try:
+        destroy(Node58("a"), EventsSub())
+        check("events subclass refused", False)
+    except ValueError:
+        check("events subclass refused", True)
+
+    # Valid spellings unchanged: exact wide-zero pointers are
+    # null, a nonzero exact nested pointer still tears down,
+    # and a nested identity object still counts as non-null.
+    check("exact nested pointer",
+          destroy(Node58("a", nested=0x1234)) ==
+          [("nested", "a"), ("delete", "a", 0x58)])
+
     print("%d checks pass" % len(CHECKS))
 
 
