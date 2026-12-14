@@ -55,7 +55,7 @@ def _sha256(data: bytes) -> str:
 
 
 def _hex_bytes(name: str, value: str, expected_length: int | None = None) -> bytes:
-    if not value or len(value) % 2 or not HEX_FIELD.fullmatch(value):
+    if type(value) is not str or not value or len(value) % 2 or not HEX_FIELD.fullmatch(value):
         raise ValueError(f"malformed {name}")
     decoded = bytes.fromhex(value)
     if expected_length is not None and len(decoded) != expected_length:
@@ -93,19 +93,29 @@ def verify_windows(data: bytes) -> None:
 
 def verify_vectors(text: str) -> int:
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
-    required = {
+    required = [
         "case",
         "address_hex",
         "little_endian_limbs_hex",
         "suffix_hex",
         "conditional_example_key_hex",
-    }
-    if reader.fieldnames is None or set(reader.fieldnames) != required:
+    ]
+    # Exact list, not a set: a duplicated column name would otherwise
+    # pass the set check while DictReader silently kept only the last
+    # occurrence, leaving the earlier column completely unchecked.
+    if reader.fieldnames != required:
         raise ValueError("wrong key-vector columns")
 
     names: set[str] = set()
     rows = 0
     for row in reader:
+        # DictReader parks surplus fields under the None key and fills
+        # missing fields with None. Either shape is malformed evidence:
+        # surplus fields were silently ignored, and a missing field
+        # crashed with TypeError/AttributeError instead of the
+        # ValueError main() reports.
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"wrong key-vector row shape: {row.get('case')!r}")
         case = row["case"]
         if not case or case in names:
             raise ValueError("empty or duplicate key-vector case")
