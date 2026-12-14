@@ -182,6 +182,7 @@ def apply_placements(merged, evidence):
                               ('indexmap-sibling', 2, 2052),
                               ('indexmap-hash-calls', 1, 1823), ('tokio-scheduler', 4, 40846),
                               ('btree-strides', 3, 92873),
+                              ('btree-splits', 2, 42077),
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
     place_references(merged, evidence, 'RE-002-node115-collections-peer-relocations',
@@ -436,6 +437,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         else:
             kind = 'Rust hashbrown lookup and cleanup'
             basis = 'Disjoint caller and descriptor references constrain lookup and cleanup.'
+    if name == 'btree-splits':
+        packet = 'research/work-items/RE-002-node115-hashbrown-collection-splits-link/'
+        kind = 'Rust BTreeMap recursive insertions'
+        basis = 'Distinct compiler members and full-body trials constrain each split helper.'
     if name == 'btree-strides':
         packet = 'research/work-items/RE-002-node115-btree-strides/'
         kind = 'Rust 1.95.0 BTree removal and drop layouts'
@@ -544,7 +549,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
-    if name == 'hashbrown-reserve':
+    if name == 'btree-splits':
+        assert sha(raw) == '186ec13fe5543ce12f3f25ecef69bbab8c1f2dd8c304e3c60a4a83be7615f090'
+        assert sha(code) == '11b74b76691fdfbed42cab7ef07a62b6284e9f37d6b98d2a7d182df5e264e354'
+    elif name == 'hashbrown-reserve':
         assert sha(code) == '0fe148c76519cd722aae1bc6860321edbc6dca6666716c87e4dfe403469ec2b2'
     elif name == 'hashbrown-raw':
         assert sha(code) == '5d2a7d7f353f57ce3b51ce200286f15fcbdd31b865f61e6ca95f95e631b04e08'
@@ -722,7 +730,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'l1map-entries', 'tokio-worker', 'rmp-visitor-peer', 'rmp-visitor-runs',
                     'tokio-timer', 'sysroot-shared-bindings', 'demangle-layout',
                     'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs',
-                    'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides',
+                    'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides', 'btree-splits',
                     'btree-tracking-layouts', 'sysinfo-threadpool', 'tokio-harness',
                     'indexmap-hash-calls', 'tokio-scheduler', 'tokio-peer', 'tokio-cell', 'json-content',
                     'tokio-channel-cleanup', 'tokio-channel-guards',
@@ -735,7 +743,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         elif name == 'l1map-entries':
             assert uid.startswith('node115-w20-fp-base-node-forks-foundation-')
         elif name in ('mono', 'deque', 'location-order', 'l1map-recursion-users',
-                       'l1map-queue-users', 'l1map-queue-aliases', 'btree-strides',
+                       'l1map-queue-users', 'l1map-queue-aliases', 'btree-strides', 'btree-splits',
                        'btree-tracking-layouts'):
             assert uid.startswith('node115-w20-sysroot-mono-')
         elif name in ('enum', 'enum-pair', 'vec-cleanup', 'drop-loop', 'deque-cleanup',
@@ -788,6 +796,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                 assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
+            original = rec['unlinked_sha256']
+        elif name == 'btree-splits':
+            assert w['dependency'] == rec['dependency'] == 'rust-alloc'
+            assert 'insert_recursing' in w['label'] and rec['control_mismatches'] > 0
+            assert rec['target_body_sha256'] == w['target_body_sha256']
             original = rec['unlinked_sha256']
         elif name in ('serde-json-callers', 'serde-json-zmij'):
             assert w['dependency'] == rec['dependency'] == 'vendored-crates'
@@ -869,6 +882,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     assert len(seen) == count
     if name == 'btree-tracking-layouts':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 2190
+    if name == 'btree-splits':
+        assert sum(by_id[uid]['source']['length'] for uid in seen) == 5684
     if name == 'btree-strides':
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 2469
     if name == 'clap-error-methods':
