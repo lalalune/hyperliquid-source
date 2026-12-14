@@ -161,6 +161,30 @@ def test_bool_and_float_fields_refuse():
         pass
     assert obj == {0x70: 5}
 
+def test_exact_dict_and_offset_key():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return 4242
+    for bad in (Lying({0x70: 1}), {112.0: 5}):
+        try:
+            get_field70(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed obj accepted: %r" % (bad,))
+    class Swallow(dict):
+        def __setitem__(self, key, value):
+            pass
+    obj = Swallow({0x70: 1})
+    try:
+        raise_field70(obj, 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass obj accepted")
+    assert dict(obj)[0x70] == 1
+
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -181,6 +205,7 @@ def main():
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
+        ("exact dict and offset key", test_exact_dict_and_offset_key),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
