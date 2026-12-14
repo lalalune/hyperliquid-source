@@ -422,3 +422,27 @@ class BindingsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 0
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        for make in (lambda: m.crc32c_mask(True),
+                     lambda: m.crc32c_value(LyingBytes(b"junk")),
+                     lambda: m.FragmentBufferedReader(checksum="false"),
+                     lambda: m.make_try_read_more(LyingList(
+                         [{"noop": True}])),
+                     lambda: m.make_uncompress(
+                         [{"remaining": True, "produced": ""}])(None, 0)):
+            with self.assertRaises(ValueError):
+                make()
