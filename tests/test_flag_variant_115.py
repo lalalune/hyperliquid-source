@@ -163,6 +163,22 @@ def main():
     check("subclass virtual unread on mismatch",
           site_disposition(9, 8, _Flip(0)), "away")
     count += 1
+    seq = [0] * 17
+    seq[0] = 0x10
+    seq[0x10] = 10
+    expect_raises("list obj alias", flag_variant, seq, 0)
+    count += 1
+    expect_raises("bytes obj alias", flag_variant,
+                  bytes([0x10] + [0] * 15 + [10]), 0)
+    count += 1
+
+    class _Lying(dict):
+        def __getitem__(self, key):
+            return 999
+
+    expect_raises("dict-subclass obj", flag_variant,
+                  _Lying({0x10: 10}), 0)
+    count += 1
     # Packet checks: digest-bound semantic records, single site.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
