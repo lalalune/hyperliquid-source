@@ -178,6 +178,33 @@ def main():
         else:
             check(label, False)
 
+    for label, thunk in [
+        ("float callee result raises", lambda: fallback_lookup(
+            {"array_0xd10": [9], "default_0xd08": 7},
+            "query", 0, lambda q, i: 0.0)),
+        ("float query raises", lambda: fallback_lookup(
+            {"array_0xd10": [9], "default_0xd08": 7},
+            1.5, 0, callee_miss)),
+        ("string array raises", lambda: fallback_lookup(
+            {"array_0xd10": "ab", "default_0xd08": 7},
+            "query", 0, callee_miss)),
+        ("float array entry raises", lambda: fallback_lookup(
+            {"array_0xd10": [1.0], "default_0xd08": 7},
+            "query", 0, callee_miss)),
+        ("float default raises", lambda: fallback_lookup(
+            {"array_0xd10": [None], "default_0xd08": 0.0},
+            "query", 0, callee_miss)),
+        ("non-callable callee raises", lambda: fallback_lookup(
+            {"array_0xd10": [9], "default_0xd08": 7},
+            "query", 0, 7)),
+    ]:
+        try:
+            thunk()
+        except ValueError:
+            check(label, True)
+        else:
+            check(label, False)
+
     print("%d checks pass" % len(CHECKS))
 
 
