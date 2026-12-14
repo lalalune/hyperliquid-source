@@ -11,9 +11,28 @@ def owned_bodies(root, prefix, registry=None):
         if not path.is_file():
             return {}
         registry = json.loads(path.read_bytes())
-    return {(w["start"], w["end"]): w for w in registry["windows"]
-            if w["target"] == "node115" and w["id"].startswith(prefix)
-            and w.get("comparison_mode") != "extent-mismatch"}
+    if type(prefix) is not str:
+        raise ValueError("owned-body prefix must be a string")
+    owned = {}
+    for w in registry["windows"]:
+        if not isinstance(w, dict) or w.get("target") != "node115":
+            continue
+        if type(w.get("id")) is not str or not w["id"].startswith(prefix):
+            continue
+        if w.get("comparison_mode") == "extent-mismatch":
+            continue
+        start, end = w.get("start"), w.get("end")
+        if type(start) is not int or type(end) is not int:
+            raise ValueError(f"owned window {w['id']}: start/end must be exact ints")
+        # Two matching windows on one interval are ambiguous ownership:
+        # the old dict comprehension silently kept whichever came last
+        # and dropped the other owner from every later comparison.
+        if (start, end) in owned:
+            raise ValueError(
+                f"duplicate owned window interval {(start, end)}: "
+                f"{owned[(start, end)]['id']} and {w['id']}")
+        owned[(start, end)] = w
+    return owned
 
 
 def same_source(owner, digest):
