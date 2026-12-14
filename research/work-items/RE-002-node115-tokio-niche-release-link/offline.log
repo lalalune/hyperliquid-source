@@ -1,0 +1,29 @@
+RE-002 node #115 Tokio receiver niche layouts
+8198331b75e9b5acbc71e51884e333461f40efca6309664a570f1f9d3eb29bd0  work/sf81/canon-a/queueprobe.queueprobe.5a5bf92a42020410-cgu.2.rcgu.o
+8198331b75e9b5acbc71e51884e333461f40efca6309664a570f1f9d3eb29bd0  work/sf81/canon-b/queueprobe.queueprobe.5a5bf92a42020410-cgu.2.rcgu.o
+First offline replay
+fdfe116dd8309f53e1cbc7f4f31618ffd4f0ffbe099211b4b57fc59c909d22cf guard-options.bin
+ad704a1c1cfc362edd0ccb74a991377ea34c0f4a9589a5d6c77aa463b7383929 linked-code.bin
+082275b585b12bd2d4630d7ed7dc8a49ba5cb4271724603741484389286e8b05 linked-comparison.json
+Second offline replay
+fdfe116dd8309f53e1cbc7f4f31618ffd4f0ffbe099211b4b57fc59c909d22cf guard-options.bin
+ad704a1c1cfc362edd0ccb74a991377ea34c0f4a9589a5d6c77aa463b7383929 linked-code.bin
+082275b585b12bd2d4630d7ed7dc8a49ba5cb4271724603741484389286e8b05 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Unresolved 0x2c8e400 length 196 mismatches [2, 45]
+Unresolved 0x2c90380 length 199 mismatches [2, 45]
+Unresolved 0x2c8e830 length 199 mismatches [2, 45]
+new 0x2c91b60 0x2c91c46 211 to 230 fields 6
+new 0x2c91df0 0x2c91ee7 224 to 247 fields 6
+new 0x2c92830 0x2c928b2 118 to 130 fields 4
+new 0x2c929d0 0x2c92a64 136 to 148 fields 4
+new 0x2c936b0 0x2c93732 118 to 130 fields 4
+new 0x2cd9850 0x2cd9a04 392 to 436 fields 11
+new 0x2cd9d00 0x2cd9eb2 391 to 434 fields 11
+new 0x2cda410 0x2cda5c4 392 to 436 fields 11
+new 0x2cdaa80 0x2cdab3d 169 to 189 fields 5
+new 0x2cdab40 0x2cdac18 196 to 216 fields 5
+new 10 unlinked 2347 linked 2596 different 0
+Shifted fields 67 changed bytes 68 alternatives 21 changed bytes 42
+Single-bit failures 2596

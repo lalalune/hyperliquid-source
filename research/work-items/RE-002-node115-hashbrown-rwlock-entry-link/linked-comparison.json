@@ -1,0 +1,367 @@
+{
+  "baseline_sha256": "b664c6c5b8d1750d428b979a43bc944dc346e13917915574980f23d9be204bd9",
+  "controls": [
+    {
+      "encoded": "ddffffff",
+      "offset": 31,
+      "other": 74904160,
+      "va": 74904160
+    },
+    {
+      "encoded": "bc01d701",
+      "offset": 96,
+      "other": 105772160,
+      "va": 74904160
+    },
+    {
+      "encoded": "820dd701",
+      "offset": 530,
+      "other": 105775608,
+      "va": 74904160
+    },
+    {
+      "encoded": "c21ad701",
+      "offset": 530,
+      "other": 105779000,
+      "va": 74904160
+    },
+    {
+      "encoded": "0fc30000",
+      "offset": 45,
+      "other": 74965680,
+      "va": 74915696
+    },
+    {
+      "encoded": "c202cefb",
+      "offset": 410,
+      "other": 4531152,
+      "va": 74915696
+    },
+    {
+      "encoded": "ca02cefb",
+      "offset": 410,
+      "other": 4531160,
+      "va": 74915696
+    },
+    {
+      "encoded": "cfedd601",
+      "offset": 501,
+      "other": 105779000,
+      "va": 74915696
+    },
+    {
+      "encoded": "cf8fd701",
+      "offset": 501,
+      "other": 105820472,
+      "va": 74915696
+    },
+    {
+      "encoded": "75e0d601",
+      "offset": 527,
+      "other": 105775608,
+      "va": 74915696
+    },
+    {
+      "encoded": "b58fd701",
+      "offset": 527,
+      "other": 105820472,
+      "va": 74915696
+    },
+    {
+      "encoded": "aad2d601",
+      "offset": 610,
+      "other": 105772160,
+      "va": 74915696
+    },
+    {
+      "encoded": "17e0d601",
+      "offset": 621,
+      "other": 105775608,
+      "va": 74915696
+    },
+    {
+      "encoded": "578fd701",
+      "offset": 621,
+      "other": 105820472,
+      "va": 74915696
+    },
+    {
+      "encoded": "4fedd601",
+      "offset": 629,
+      "other": 105779000,
+      "va": 74915696
+    }
+  ],
+  "excluded": [
+    74965680
+  ],
+  "growth": {
+    "hash": 74965680,
+    "sites": [
+      [
+        74859800,
+        74859216,
+        74965680
+      ],
+      [
+        74860221,
+        74859216,
+        74965680
+      ]
+    ],
+    "slot": 105820472
+  },
+  "inputs": {
+    "Cargo.lock": "1a87e5177a54db427779180f42dce73f4fa8b2ab0a8f56f1bfaac67e2d2b1167",
+    "Cargo.toml": "f0c8f3195f0c475f33a35d3168028c6392c975fa414f7f91328a8ccbcf2d2b21",
+    "bodies.bin": "367b9c910f5531a38fc2abeca2962e16f066e04db544225d0451b4067fc83222",
+    "records.json": "c6738c738cc3b0d450a7c8c3183a6f3be292f0987bc45655d518e71724a7e958",
+    "src/lib.rs": "05b9abfb76492cc32a5b19642833d062579fdeb7b10698833f500393e153bac0"
+  },
+  "mutex": {
+    "lock": 96164304,
+    "unlock": 96163408,
+    "uses": [
+      {
+        "calls": [
+          [
+            572,
+            105779000
+          ],
+          [
+            622,
+            105775608
+          ],
+          [
+            661,
+            105779000
+          ]
+        ],
+        "va": 74910864
+      },
+      {
+        "calls": [
+          [
+            378,
+            105775608
+          ],
+          [
+            976,
+            105779000
+          ],
+          [
+            1025,
+            105779000
+          ]
+        ],
+        "va": 74974256
+      },
+      {
+        "calls": [
+          [
+            398,
+            105775608
+          ],
+          [
+            415,
+            105779000
+          ],
+          [
+            432,
+            105779000
+          ],
+          [
+            485,
+            105779000
+          ]
+        ],
+        "va": 74977408
+      }
+    ]
+  },
+  "prior_substitutions": [],
+  "records": [
+    {
+      "after_raw_equal_bytes": 536,
+      "before_raw_equal_bytes": 526,
+      "census_id": "node115-i3911-rwlock-readsite-rustc-entry-476f260",
+      "control_mismatches": 3,
+      "dependency": "rust-std",
+      "direct_raw_equal_bytes": 532,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 74965680,
+          "kind": 4,
+          "name": "_ZN4core4hash11BuildHasher8hash_one17hbe6e279b4e8526d5E",
+          "offset": 31,
+          "role": "callee",
+          "support": "2bc5fd3f03e6e844260e5409e50a2e4f3d59318959e42e7576bb4c3265690373"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105773560,
+          "kind": 9,
+          "name": "bcmp",
+          "offset": 96,
+          "role": "import",
+          "support": "bcmp"
+        },
+        {
+          "addend": -4,
+          "basis": "outside",
+          "destination": 105820472,
+          "kind": 9,
+          "name": "_ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$14reserve_rehash17h18dcb27291c454edE",
+          "offset": 530,
+          "role": "GOT",
+          "support": {
+            "compiler": "25d025694c28a43787c3ce4d87bc3a16008b5d73a972b8cc634712c39c533d6d",
+            "length": 1713,
+            "observed": 1731,
+            "resolved": 74859216
+          }
+        }
+      ],
+      "id": "node115-i3911-rwlock-readsite-rustc-entry-476f260",
+      "length": 536,
+      "linked_sha256": "e744c078c335c55883645509e9839665201372bd5f72968a1223d4e7f2bfb421",
+      "member": "rwlock_delay_entry_115-6835322958885694.rwlock_delay_entry_115.f8ac204ca32870cd-cgu.2.rcgu.o",
+      "offset": 0,
+      "sha256": "e744c078c335c55883645509e9839665201372bd5f72968a1223d4e7f2bfb421",
+      "symbol": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry17h97e8138a2c0ac55fE",
+      "target_body_sha256": "e744c078c335c55883645509e9839665201372bd5f72968a1223d4e7f2bfb421",
+      "unlinked_sha256": "fa8c3f23071af291bd5a9a4d58b8925d6cd471437ff0288b20f6e3b81bd00bc9"
+    },
+    {
+      "after_raw_equal_bytes": 633,
+      "before_raw_equal_bytes": 605,
+      "census_id": "node115-fp-i3911-rwlock-record-delay-4771f70",
+      "control_mismatches": 7,
+      "dependency": null,
+      "direct_raw_equal_bytes": 621,
+      "fields": [
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 74904160,
+          "kind": 4,
+          "name": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry17h97e8138a2c0ac55fE",
+          "offset": 45,
+          "role": "callee",
+          "support": "fa8c3f23071af291bd5a9a4d58b8925d6cd471437ff0288b20f6e3b81bd00bc9"
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 4558992,
+          "kind": 2,
+          "name": ".LCPI0_0",
+          "offset": 410,
+          "role": "isolated f64",
+          "support": "000000000000f043"
+        },
+        {
+          "addend": -4,
+          "basis": "outside",
+          "destination": 105775608,
+          "kind": 9,
+          "name": "_ZN11parking_lot9raw_mutex8RawMutex9lock_slow17h085b0bfe845c7dedE",
+          "offset": 501,
+          "role": "GOT",
+          "support": {
+            "compiler": "81976051f6cc3b6935474bd8ce955cc9ee766e7a4c11cf93294bbb327d1cc684",
+            "length": 1641,
+            "observed": 1693,
+            "resolved": 96164304
+          }
+        },
+        {
+          "addend": -4,
+          "basis": "outside",
+          "destination": 105779000,
+          "kind": 9,
+          "name": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h60dede3268e311d0E",
+          "offset": 527,
+          "role": "GOT",
+          "support": {
+            "compiler": "1a729fc86241398609b6b65dbe61e00953c74b4aba8531ecde53998fd9c93d88",
+            "length": 840,
+            "observed": 885,
+            "resolved": 96163408
+          }
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 104794704,
+          "kind": 4,
+          "name": "_Unwind_Resume",
+          "offset": 610,
+          "role": "import",
+          "support": "_Unwind_Resume"
+        },
+        {
+          "addend": -4,
+          "basis": "outside",
+          "destination": 105779000,
+          "kind": 9,
+          "name": "_ZN11parking_lot9raw_mutex8RawMutex11unlock_slow17h60dede3268e311d0E",
+          "offset": 621,
+          "role": "GOT",
+          "support": {
+            "compiler": "1a729fc86241398609b6b65dbe61e00953c74b4aba8531ecde53998fd9c93d88",
+            "length": 840,
+            "observed": 885,
+            "resolved": 96163408
+          }
+        },
+        {
+          "addend": -4,
+          "basis": "direct",
+          "destination": 105772224,
+          "kind": 9,
+          "name": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "offset": 629,
+          "role": "panic",
+          "support": 23596203
+        }
+      ],
+      "id": "node115-fp-i3911-rwlock-record-delay-4771f70",
+      "length": 633,
+      "linked_sha256": "c81db3b4bb2aa99031e3f8c19e1adfa0f270021285b5440c4487b24ef6fa4c1b",
+      "member": "rwlock_delay_entry_115-6835322958885694.rwlock_delay_entry_115.f8ac204ca32870cd-cgu.3.rcgu.o",
+      "offset": 536,
+      "sha256": "c81db3b4bb2aa99031e3f8c19e1adfa0f270021285b5440c4487b24ef6fa4c1b",
+      "symbol": "_ZN22rwlock_delay_entry_11512record_delay17hc732ca563f07e660E",
+      "target_body_sha256": "c81db3b4bb2aa99031e3f8c19e1adfa0f270021285b5440c4487b24ef6fa4c1b",
+      "unlinked_sha256": "e4758dc61b8aa78e609c5e64d069a49e92674e0a51c67259ed5501e3cf40d714"
+    }
+  ],
+  "sources": {
+    "74904160": {
+      "before": 526,
+      "member": "rwlock_delay_entry_115-6835322958885694.rwlock_delay_entry_115.f8ac204ca32870cd-cgu.2.rcgu.o",
+      "name": "_ZN9hashbrown11rustc_entry62_$LT$impl$u20$hashbrown..map..HashMap$LT$K$C$V$C$S$C$A$GT$$GT$11rustc_entry17h97e8138a2c0ac55fE",
+      "offset": 1403,
+      "sha256": "fa8c3f23071af291bd5a9a4d58b8925d6cd471437ff0288b20f6e3b81bd00bc9"
+    },
+    "74915696": {
+      "before": 605,
+      "member": "rwlock_delay_entry_115-6835322958885694.rwlock_delay_entry_115.f8ac204ca32870cd-cgu.3.rcgu.o",
+      "name": "_ZN22rwlock_delay_entry_11512record_delay17hc732ca563f07e660E",
+      "offset": 0,
+      "sha256": "e4758dc61b8aa78e609c5e64d069a49e92674e0a51c67259ed5501e3cf40d714"
+    },
+    "74965680": {
+      "before": 770,
+      "member": "rwlock_delay_entry_115-6835322958885694.rwlock_delay_entry_115.f8ac204ca32870cd-cgu.1.rcgu.o",
+      "name": "_ZN4core4hash11BuildHasher8hash_one17hbe6e279b4e8526d5E",
+      "offset": 633,
+      "sha256": "2bc5fd3f03e6e844260e5409e50a2e4f3d59318959e42e7576bb4c3265690373"
+    }
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

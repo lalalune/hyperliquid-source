@@ -1,0 +1,14 @@
+RE-002 node #115 TCP read timeout and thread-local cleanup
+First offline replay
+ce77e3cd3fe3d301bacb9d4c6e47438f145a1234256e710d3e45ae187277a6a3 linked-code.bin
+acf44137a71e04e4604f0c7325e3ec29aa2d70fe0de9db63953805b88d6d25e5 linked-comparison.json
+Second offline replay
+ce77e3cd3fe3d301bacb9d4c6e47438f145a1234256e710d3e45ae187277a6a3 linked-code.bin
+acf44137a71e04e4604f0c7325e3ec29aa2d70fe0de9db63953805b88d6d25e5 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upgrade 0x26a05f0 0x26a0637 55 to 71 fields 4
+upgrade 0x2b698f0 0x2b69ae1 422 to 497 fields 18
+upgrade 2 unlinked 477 linked 568 different 0
+Shifted fields 22 changed bytes 22 alternatives 11 changed bytes 35
+Single-bit failures 568
