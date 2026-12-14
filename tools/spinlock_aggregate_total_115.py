@@ -53,6 +53,12 @@ def _exact(value, name):
 
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def u64(x):
     return _exact(x, "qword field") & MASK
 
@@ -99,6 +105,10 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
     pause counter at each PAUSE / sched_yield, so tests can script
     a contender (e.g. clearing the byte after N observations).
     """
+    if on_pause is not None and not callable(on_pause):
+        raise ValueError("pause hook must be callable")
+    if on_yield is not None and not callable(on_yield):
+        raise ValueError("yield hook must be callable")
     pauses = yields = 0
     counter = 0
     while True:
@@ -113,7 +123,11 @@ def spin_acquire(lock, on_pause=None, on_yield=None):
                 yields += 1
             counter += 1
             continue
-        ok, _actual = lock.cmpxchg(observed, 1)
+        result = lock.cmpxchg(observed, 1)
+        if type(result) is not tuple or len(result) != 2 or \
+                type(result[0]) is not bool:
+            raise ValueError("cmpxchg result must be an exact pair")
+        ok, _actual = result
         if ok:
             return pauses, yields
         # Lost the race between the read and the cmpxchg: pause and
@@ -135,6 +149,10 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
     ``query_a58`` are the +0x78 virtual results (callables taking no
     arguments). Returns a dict with the outcome and intermediates.
     """
+    _exact_shape(host, dict, "host")
+    _exact_shape(entry_fields, list, "entry fields")
+    if not callable(query_a50) or not callable(query_a58):
+        raise ValueError("query functions must be callable")
     capacity = 1 << ((_exact(host["f0_shift"], "shift byte") & 0xFF) & 0x3F)
     if len(entry_fields) < capacity:
         raise ValueError("table holds fewer entries than capacity")
@@ -163,6 +181,9 @@ def aggregate_total(host, entry_fields, query_a50, query_a58,
             return {"result": -1, "stored_cd0": None, "value0": value0,
                     "q_a50": q1, "q_a58": q2, "bufsize": bufsize,
                     "cleanup": None, "cleanup_skipped": True}
+    _exact_shape(triple, tuple, "triple")
+    if len(triple) != 3:
+        raise ValueError("triple must hold exactly three values")
     ptr, stored, end = (u64(v) for v in triple)
     cleanup = None
     if ptr != stored:
