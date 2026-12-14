@@ -1289,3 +1289,32 @@ def _run_all():
 
 if __name__ == "__main__":
     _run_all()
+
+
+def test_exact_shape_inputs_refused():
+    class LyingStr(str):
+        def split(self, *args):
+            return ["123"]
+
+    class LyingList(list):
+        def __len__(self):
+            return 0
+
+        def __iter__(self):
+            return iter([])
+
+    for make in (lambda: stoull_parse(LyingStr("junk")),
+                 lambda: bool_parse(True),
+                 lambda: hex_decode(LyingStr("zz")),
+                 lambda: EnumMap().insert("k", True),
+                 lambda: worker(FindDesc(elements=LyingList(
+                     [WorkerElement("x", [])])), Value()),
+                 lambda: host_b(FindDesc(kind=0), Value(), "n",
+                                "true", True)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact merge input accepted")
+    assert stoull_parse("123") == 123
