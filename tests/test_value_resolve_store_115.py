@@ -210,6 +210,28 @@ def test_native_width_exactness():
         raise AssertionError("bool hash result not refused")
 
 
+def test_exact_out_and_hash_shapes_refused_before_calls():
+    out = bytearray(2)
+    try:
+        resolve_and_store(8, out, value=0x1122334455667788)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("short out accepted")
+    assert len(out) == 2
+    calls = []
+    for kwargs in ({"first": "ab", "second": b"cd",
+                    "hash_fn": lambda d, s: 0},
+                   {"first": b"ab", "second": b"cd", "hash_fn": 42}):
+        try:
+            resolve_and_store(8, fresh_out(), calls=calls, **kwargs)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed hash shape accepted")
+    assert calls == []
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
