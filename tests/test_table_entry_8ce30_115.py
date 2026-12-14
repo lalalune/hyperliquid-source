@@ -104,6 +104,38 @@ def main():
         except ValueError:
             check("null owner / bool entry refused", True)
 
+    class LyingOwner(dict):
+        def __getitem__(self, key):
+            return [4242] if "begin" in key else [1]
+
+    class SneakyIndex(int):
+        def __and__(self, other):
+            return 1
+
+    class SneakyEntry(int):
+        def __and__(self, other):
+            return 4242
+
+    for bad_owner, bad_index in (
+            (LyingOwner(table_begin_0x988=[7],
+                        table_end_0x990=[8]), 0),
+            ({"table_begin_0x988": "abc",
+              "table_end_0x990": "x"}, 1),
+            ({"table_begin_0x988": {0: 99},
+              "table_end_0x990": {}}, 0),
+            ({"table_begin_0x988": [7, 8],
+              "table_end_0x990": [9]}, SneakyIndex(0)),
+            ({"table_begin_0x988": [SneakyEntry(7)],
+              "table_end_0x990": [9]}, 0)):
+        try:
+            table_entry(bad_owner, bad_index)
+            check("exact owner/base/index/entry shapes", False)
+        except ValueError:
+            check("exact owner/base/index/entry shapes", True)
+    check("empty arm index unread",
+          table_entry({"table_begin_0x988": shared,
+                       "table_end_0x990": shared}, "bad") is None)
+
     print("%d checks pass" % len(CHECKS))
 
 
