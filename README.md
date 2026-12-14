@@ -40,7 +40,7 @@ These inventory counts describe available work, not completed components.
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 309/308 | 100.32% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 6,394/6,511 | 98.20% |
-| Tracked research questions with reviewed evidence | 5/5 | 100.00% |
+| Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
 Byte percentages cover the authenticated comparison registry, including dependencies;
