@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,706,358/4,757,881 (98.92%) | 5,897/9,685 (60.89%) | 9,685/9,685 (100.00%) |
 | node115 | rust-std | 426,490/442,287 (96.43%) | 500/1,008 (49.60%) | 1,008/1,008 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,496,500/10,817,543 (97.03%) | 30,297/41,404 (73.17%) | 41,404/41,404 (100.00%) |
+| node115 | vendored-crates | 10,497,174/10,818,257 (97.03%) | 30,297/41,406 (73.17%) | 41,406/41,406 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,763,556/83,719,936 bytes (35.55134%). Raw-equal positions: 29,148,627/83,719,936 (34.81683%). Whole ELF reproduced: no.
+Compared .text: 29,764,270/83,719,936 bytes (35.55219%). Raw-equal positions: 29,149,301/83,719,936 (34.81763%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,737 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,739 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -62732,6 +62732,8 @@ Of 135,313 node #115 unwind-index entries, 76,737 start at the address of a comp
 | [action-wire SendMultiSig recursive ParamType drop (0x3d91810)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x3d91810..0x3d9191c` | sysroot-crate rebuild | 232/268 (86.57%) |
 | [action-wire SendMultiSig field name conversion (0x41c5490)](../research/work-items/RE-010-node115-action-signer-entry/records.json) | `0x41c5490..0x41c57e4` | first-party clean-room rebuild | 838/852 (98.36%) |
 | [action-wire inner payload write_named (0x41d4870)](../research/work-items/RE-010-node115-action-inner-writer/records.json) | `0x41d4870..0x41d4b2e` | published-artifact | 651/702 (92.74%) |
+| [action-wire multisig user address element (0x41d3a50)](../research/work-items/RE-010-node115-action-address-elements/records.json) | `0x41d3a50..0x41d3bb5` | published-artifact | 337/357 (94.40%) |
+| [action-wire outer signer address element (0x41d1a60)](../research/work-items/RE-010-node115-action-address-elements/records.json) | `0x41d1a60..0x41d1bc5` | published-artifact | 337/357 (94.40%) |
 | [action-wire SendMultiSig struct hash (0x3bc9b20)](../research/work-items/RE-010-node115-action-struct-hash/records.json) | `0x3bc9b20..0x3bca04e` | first-party clean-room rebuild | 1,196/1,326 (90.20%) |
 | [action-wire Agent temporary Token drop (0x14c5020)](../research/work-items/RE-010-node115-action-struct-hash/records.json) | `0x14c5020..0x14c51b1` | sysroot-crate rebuild | 355/401 (88.53%) |
 | [action-wire Agent recursive Token drop (0x1538a50)](../research/work-items/RE-010-node115-action-struct-hash/records.json) | `0x1538a50..0x1538be1` | sysroot-crate rebuild | 349/401 (87.03%) |
