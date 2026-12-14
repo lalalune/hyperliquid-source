@@ -76,7 +76,9 @@ def _chunk(name, value):
     """
     if value is None:
         return []
-    if type(value) not in (list, tuple):
+    # Identity, not membership: a subclass metaclass can lie in
+    # __eq__ and pass a `type(value) in (list, tuple)` check.
+    if type(value) is not list and type(value) is not tuple:
         raise ValueError("%s is not a list/tuple: %r" % (name, value))
     return list(value)
 
@@ -127,23 +129,34 @@ def destroy_chain(obj):
         raise ValueError("null object")
     if type(obj) is not CompositeObject:
         raise ValueError("object is not a CompositeObject: %r" % (obj,))
+    # The record itself is read exactly: a plain slot dict carrying
+    # exactly the six modelled slots, read once. An extra slot, a
+    # missing slot (which used to raise AttributeError), or a
+    # str-subclass slot key is refused before any phase runs.
+    state = object.__getattribute__(obj, "__dict__")
+    if (type(state) is not dict
+            or set(state) != {"first_chunk", "first_count",
+                              "second_chunk", "second_begin",
+                              "second_end", "second_cap_size"}
+            or any(type(key) is not str for key in state)):
+        raise ValueError("object is not an exact record: %r" % (obj,))
     # Read each field once and validate everything the phases
     # read before the first event or mutation, so a malformed
     # later phase cannot leave a half-torn-down object. Fields
     # a phase never reads stay unread: first_chunk under a zero
     # total, chunk slots past the walk, and second_cap_size
     # under a null begin pointer.
-    first_count = _qword("first_count", obj.first_count)
+    first_count = _qword("first_count", state["first_count"])
     # The second chunk's length is always read: it is the
     # (end - begin) / 8 term of the total, even when no
     # second-chunk slot is visited.
-    second_chunk = _chunk("second_chunk", obj.second_chunk)
+    second_chunk = _chunk("second_chunk", state["second_chunk"])
     total = (first_count + len(second_chunk)) & MASK64
     first_needed = min(total, FIRST_CHUNK_LIMIT)
     second_needed = total - FIRST_CHUNK_LIMIT if total > FIRST_CHUNK_LIMIT else 0
     elements = []
     if first_needed:
-        first_chunk = _chunk("first_chunk", obj.first_chunk)
+        first_chunk = _chunk("first_chunk", state["first_chunk"])
         if first_needed > len(first_chunk):
             raise ValueError("first-chunk walk past the chunk")
         elements.extend(
@@ -154,11 +167,12 @@ def destroy_chain(obj):
     elements.extend(
         _identity("second_chunk[%d]" % index, second_chunk[index])
         for index in range(second_needed))
-    second_begin = _identity("second_begin", obj.second_begin)
-    second_end = _identity("second_end", obj.second_end)
+    second_begin = _identity("second_begin", state["second_begin"])
+    second_end = _identity("second_end", state["second_end"])
     second_cap_size = None
     if second_begin is not None:
-        second_cap_size = _qword("second_cap_size", obj.second_cap_size)
+        second_cap_size = _qword("second_cap_size",
+                                 state["second_cap_size"])
     events = []
     # Phase 1: composite destructor.
     events.append(("destructor_call",))
