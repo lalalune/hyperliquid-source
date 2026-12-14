@@ -221,6 +221,27 @@ def test_packet_records_match_census():
     assert records["census"]["predicate"]["direct_calls"] == [
         "0x5da51be", "0x5f6d7e1"]
 
+def test_bool_float_base_refused():
+    # A bool/float/int-subclass element base hash-equals the qword
+    # pointer it aliases (True == 1, 1.0 == 1) in the elements
+    # lookup; it must refuse before any predicate consultation or
+    # append, like the other non-qword fields.
+    class Base(int):
+        pass
+
+    for base, key in [(True, 1), (False, 0), (1.0, 1), (0.0, 0),
+                      (Base(0x1000), 0x1000)]:
+        seen = []
+        obj = _obj(1, [(1, base)] + [(0, "x")] * 7, [],
+                   {(key, 0): Element(5, 1, 2, 3, 4)})
+        try:
+            filter_pass(obj, lambda *a: seen.append(1) or False)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed base %r did not raise" % (base,))
+        assert seen == [] and obj.scan_records == []
+
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
