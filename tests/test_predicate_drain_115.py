@@ -246,6 +246,58 @@ def test_fields_and_returns_are_exact_integers():
     assert len(obj["list2"]) == 1 and obj["size"] == 1
 
 
+def test_malformed_shapes_refuse_before_side_effects():
+    payload = make_payload()
+    coll = make_collection()
+    target = {0: 100}
+    try:
+        transfer(target, coll, payload, lambda p: 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict subtract target accepted")
+    assert target == {0: 100} and payload == {"refcount": 1}
+    assert coll == {"count": 0, "inline": [], "vector": []}
+
+    payload = make_payload()
+    coll = {"count": 0, "inline": (), "vector": []}
+    target = [100]
+    try:
+        transfer(target, coll, payload, lambda p: 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple inline accepted")
+    assert payload == {"refcount": 1} and target == [100]
+    assert coll["count"] == 0
+
+    payload = make_payload(refcount=3)
+    assert transfer({0: 100}, {"count": "bad"}, payload,
+                    None) is False
+    assert payload == {"refcount": 2}
+
+    obj = {"list2": (make_payload(),), "size": 1}
+    try:
+        drain(obj, make_collection(), [100], 0, lambda o, a: 1,
+              lambda p: 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple list2 accepted")
+    assert obj["size"] == 1 and len(obj["list2"]) == 1
+
+    obj = {"list2": [make_payload()], "size": 1}
+    coll = {"count": 0, "inline": (), "vector": []}
+    try:
+        drain(obj, coll, [100], 0, lambda o, a: 1, lambda p: 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple inline accepted by drain")
+    assert obj["size"] == 1 and len(obj["list2"]) == 1
+    assert obj["list2"][0] == {"refcount": 1}
+
+
 def test_packet_records_match_windows():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
