@@ -41,11 +41,12 @@ def _byte_sign(a, b):
 
 
 def _effective(record):
-    try:
-        buffer, length = record
-    except (TypeError, ValueError):
-        raise ValueError(
-            "record must be a (buffer, length) pair") from None
+    # Only an exact (buffer, length) pair models the record: unpacking
+    # any two-element iterable would alias a dict's keys (or a set's
+    # members, in arbitrary order) into the buffer/length slots.
+    if type(record) not in (tuple, list) or len(record) != 2:
+        raise ValueError("record must be a (buffer, length) pair")
+    buffer, length = record
     # The buffer is the record's data pointer target: only a
     # bytes-like buffer models it. bytes() alone would alias an
     # int buffer to that many NUL bytes (bytes(2) == b"\x00\x00",
@@ -54,7 +55,13 @@ def _effective(record):
     if not isinstance(buffer, (bytes, bytearray, memoryview)) or (
             isinstance(buffer, memoryview) and buffer.itemsize != 1):
         raise ValueError("record buffer must be bytes-like")
-    data = bytes(buffer)
+    try:
+        data = bytes(buffer)
+    except (TypeError, ValueError):
+        # A multi-dimensional view passes the itemsize check above but
+        # bytes() refuses it with TypeError; refuse it the same way as
+        # every other malformed buffer.
+        raise ValueError("record buffer must be bytes-like") from None
     if type(length) is not int:
         raise ValueError("record length outside buffer")
     # The length at +0x08 is a qword.
@@ -93,6 +100,9 @@ def key_less_candidate(key, cand):
 def lower_bound(records, key):
     """Index of the first record not less than key (len if none)."""
     # 0x5d5ad4f skips the key loads for an empty interval.
+    if type(records) is not list:
+        # A dict would alias its integer keys into record slots.
+        raise ValueError("records must be a list of records")
     first, count = 0, len(records)
     while count > 0:
         step = count // 2
