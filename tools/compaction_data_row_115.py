@@ -138,6 +138,20 @@ INT64_MIN = -(1 << 63)
 INT64_MAX = (1 << 63) - 1
 
 
+def _c_string(text):
+    """The part of `text` a C ``%s`` conversion reads: up to the NUL.
+
+    The formatter passes the label as a char* to __snprintf_chk, so a
+    label containing an embedded NUL ends there; the bytes after it are
+    not part of the string the binary formats, and must not lengthen
+    the row either. (The header formatter model already reads its
+    name/label/display strings this way.)
+    """
+    if type(text) is not str:
+        raise ValueError("label must be a string")
+    return text.split("\x00", 1)[0]
+
+
 def _double(value, name="value"):
     # A native double field: bool never aliases 1.0.
     if type(value) not in (int, float):
@@ -299,7 +313,7 @@ def format_row(label, metrics):
 
     # Values in format order: label, ints 1-2, size string 3,
     # doubles 4..15, int 16, double 17, int strings 18-19, doubles 20-21.
-    values = [label,
+    values = [_c_string(label),
               cvttsd2si32(at(1)), cvttsd2si32(at(2)),
               human_size(u64_of_double(at(3)))]
     for key, _w, _p in DOUBLE_COLUMNS[:12]:
