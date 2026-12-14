@@ -152,28 +152,6 @@ both layouts. The computation factory remains shorter than 1,203 bytes.
 Three independent target directories reproduced the new capture. See
 the [admission replay log](../RE-012-node115-admission-diagnostics/validation.txt).
 
-### Writer delay and reset replay after e34d78474
-
-RE-002 verification of the channel and map comparisons stopped at
-`Packet file digest mismatch: ../../../src/net-utils/src/rw_lock.rs`.
-The [original source](inputs/rw_lock.rs) digest was
-`ef1c0044b8e91bb7a92a0cf1a7621beaee186b7a626042c0eacd1d76c4352b1d`.
-The [writer-delay change](../RE-012-i3911-rwlock-delay-entry/) also made
-the original replay fail with `records.json differs`. The first six
-archived inputs, the native checks and all earlier comparisons reproduce.
-Only the reset candidate changed. It grew from 1,056 to 1,080 bytes
-against a 1,039-byte target at 0x4780430. Neither candidate earns credit.
-The replay above selects the [new record](writer-delay-records.json) and
-[compiler output](writer-delay-rebuilt.hex) for the 725-byte computation
-factory paired with this new reset. It retains the two earlier captures.
-The accompanying writer-delay tests replaced the earlier test source
-with digest `7b91108e90851b27ceaa8ae8330fa7e588f355a842a31f6e1b353b866228747d`.
-The offline all-feature net-utils test run passed all 140 tests.
-The tested writer implementation and tests had SHA-256 digests
-`9045a5b697e7972d4d46b32baa90bc5daad836c595cc628ba067123300d707ef`
-and `9a076baf22ea3d1744388a001b13d7a275d949ceaff1eac3441bff7ed93d83a5`
-respectively.
-
 ## Inferences and remaining gaps
 
 The API names, Cell inside the guard and NonZeroU64 for the divisor are
@@ -186,3 +164,19 @@ reporting backend remain open. The name and threshold factory is an
 independent projection. The shared observer types, dependencies, lookup
 tables, caller code and complete net_utils code and data identity remain
 unproved. This work leaves the identity gate open.
+
+### Delay recorder replay on December 13
+
+The [delay recorder change](../RE-012-i3911-rwlock-delay-entry/README.md)
+at `e34d78474` changed the emitted reset body. The clean offline build at
+`d27d6fa9f` failed the historical record comparison. Its first six object
+bodies and the four qualified comparisons are unchanged. At `0x4780430`,
+the reset body grew from 1,056 to 1,080 bytes against a 1,039-byte target.
+Only the source digest, source size and relocation offsets of that last
+record changed. All three extent mismatches remain open.
+
+The command above now checks this observed 725-byte compute and 1,080-byte
+reset combination against its own [records](delay-records.json) and
+[object bytes](delay-rebuilt.hex). The original and inlined captures stay
+intact. The [offline run](delay-replay.log) records the two current input
+hashes, the original failure and the successful replay with mutation controls.
