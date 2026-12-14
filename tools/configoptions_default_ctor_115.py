@@ -78,12 +78,19 @@ class Env:
     _default = None
 
     def __init__(self, name="PosixEnv"):
+        if type(name) is not str:
+            raise ValueError("env name must be exact text")
         self.name = name
 
     @classmethod
     def Default(cls):
+        if cls is not Env:
+            raise ValueError("env class must be exact")
         if cls._default is None:
             cls._default = cls()
+        if type(cls._default) is not Env or \
+                type(cls._default.name) is not str:
+            raise ValueError("default env must be exact")
         return cls._default
 
 
@@ -106,6 +113,10 @@ class ControlBlock:
         self.destroyed = False
 
     def dispose(self, trace):
+        if type(self) is not ControlBlock:
+            raise ValueError("control block must be exact")
+        if type(trace) is not list:
+            raise ValueError("trace must be an exact list")
         # _M_dispose order (NewInstance block): parent release, map tree,
         # names, libraries. The model records the order, not the contents.
         trace.append("dispose: release parent, destroy map, destroy names, "
@@ -113,6 +124,10 @@ class ControlBlock:
         self.disposed = True
 
     def destroy(self, trace):
+        if type(self) is not ControlBlock:
+            raise ValueError("control block must be exact")
+        if type(trace) is not list:
+            raise ValueError("trace must be an exact list")
         trace.append("destroy: operator delete 0xd0")
         self.destroyed = True
 
@@ -131,6 +146,10 @@ class SharedPtr:
         0); False models the plain-addl path. The (1,1) fast path calls
         the vtable dispose slot then the destroy slot.
         """
+        if type(self) is not SharedPtr:
+            raise ValueError("shared ptr must be exact")
+        if type(trace) is not list:
+            raise ValueError("trace must be an exact list")
         # A null control block returns without reading the
         # selector byte at all (unread on that arm).
         if self.cb is None:
@@ -138,6 +157,8 @@ class SharedPtr:
             return
         # Selector is one byte (bool is its 0/1 spelling); counts
         # are dwords, validated before any decrement.
+        if type(self.cb) is not ControlBlock:
+            raise ValueError("control block must be exact")
         if type(selector_zero) is not bool:
             selector_zero = _byte(selector_zero, "selector") == 0
         use_count = _dword(self.cb.use_count, "use count")
@@ -179,6 +200,8 @@ class ObjectRegistry:
     _default = None
 
     def __init__(self, parent=None):
+        if parent is not None and type(parent) is not ObjectRegistry:
+            raise ValueError("parent registry must be exact")
         self.parent = parent
         self.libraries = []
         self.names = []
@@ -187,12 +210,18 @@ class ObjectRegistry:
 
     @classmethod
     def Default(cls):
+        if cls is not ObjectRegistry:
+            raise ValueError("registry class must be exact")
         if cls._default is None:
             cls._default = cls()
+        if type(cls._default) is not ObjectRegistry:
+            raise ValueError("default registry must be exact")
         return cls._default
 
     @classmethod
     def NewInstance(cls):
+        if cls is not ObjectRegistry:
+            raise ValueError("registry class must be exact")
         """ObjectRegistry::NewInstance() 0x61f9400.
 
         Fresh 0xd0 control block + fresh registry whose parent is the
@@ -229,19 +258,30 @@ class ConfigOptions:
 
     @classmethod
     def default(cls):
+        if cls is not ConfigOptions:
+            raise ValueError("config options class must be exact")
         return cls()
 
+    def _check_self(self):
+        if type(self) is not ConfigOptions:
+            raise ValueError("config options must be exact")
+
     def flags(self):
+        self._check_self()
         return tuple(_byte(getattr(self, "flag%d" % i), "flag byte")
                      for i in range(5))
 
     def set_flag(self, index, value):
+        self._check_self()
         if type(index) is not int or not 0 <= index <= 4:
             raise ValueError("flag index must be an exact index 0..4")
         setattr(self, "flag%d" % index, _byte(value, "flag byte"))
 
     def apply_override(self, offset, value):
         """Apply one post-ctor site override, by field offset."""
+        self._check_self()
+        if type(offset) is not str:
+            raise ValueError("offset must be exact text")
         if offset == "+0x00":
             self.set_flag(0, value)
         elif offset == "+0x01":
@@ -270,7 +310,14 @@ class ConfigOptions:
         """ConfigOptions::~ConfigOptions() 0x5e33fb0: release the registry
         shared_ptr (+0x48 control block), then dispose the delimiter
         string (+0x08). The raw env pointer is not released."""
+        self._check_self()
         trace = [] if trace is None else trace
+        if type(trace) is not list:
+            raise ValueError("trace must be an exact list")
+        if type(self.registry) is not SharedPtr:
+            raise ValueError("registry must be an exact shared ptr")
+        if type(self.delimiter) is not str:
+            raise ValueError("delimiter must be exact text")
         self.registry.release(trace)
         if len(self.delimiter) > 15:
             trace.append("dispose delimiter: heap buffer freed")
@@ -283,7 +330,10 @@ class ConfigOptions:
         (0x60d2820..0x60d290f): flags dword + flag byte, delimiter via the
         string copy helper, u32/u8/qword scalars, env pointer, registry
         shared_ptr with the use-count bump."""
+        self._check_self()
         trace = [] if trace is None else trace
+        if type(trace) is not list:
+            raise ValueError("trace must be an exact list")
         # Validate every copied field before the use-count bump.
         flags = self.flags()
         if type(self.delimiter) is not str:
@@ -295,10 +345,14 @@ class ConfigOptions:
         # tokens; a non-object spelling (bool/float/text) in
         # either slot refuses before the bump, like every other
         # copied field.
-        if not isinstance(self.env, Env):
+        if type(self.env) is not Env or type(self.env.name) is not str:
             raise ValueError("env must be an Env pointer token")
-        if not isinstance(self.registry.ptr, ObjectRegistry):
+        if type(self.registry) is not SharedPtr:
+            raise ValueError("registry must be an exact shared ptr")
+        if type(self.registry.ptr) is not ObjectRegistry:
             raise ValueError("registry ptr must be a registry token")
+        if type(self.registry.cb) is not ControlBlock:
+            raise ValueError("registry control block must be exact")
         use_count = _dword(self.registry.cb.use_count, "use count")
         other = ConfigOptions.__new__(ConfigOptions)
         other.flag0, other.flag1, other.flag2, other.flag3, other.flag4 = \
@@ -332,7 +386,10 @@ def site_config(call_site):
 def bbtopen_gate(name_present, transform_present):
     """BlockBasedTable::Open constructs only when a stored prefix-extractor
     name exists and no transform is instantiated yet."""
-    return bool(name_present) and not bool(transform_present)
+    if type(name_present) is not bool or \
+            type(transform_present) is not bool:
+        raise ValueError("gate inputs must be exact bools")
+    return name_present and not transform_present
 
 
 def persist_scalar30(db_options_220):
