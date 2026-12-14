@@ -135,6 +135,46 @@ def test_missing_fields_raise():
         raise AssertionError("run_getter should raise KeyError")
 
 
+def test_float_slot_offset_refused():
+    # 112.0 hashes and compares equal to 0x70, so the sentinel
+    # table silently selected slot 0x70 for a float spelling.
+    try:
+        run_getter(outer(node(1, 5)), 112.0, [None])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float slot_offset accepted")
+
+
+def test_malformed_out_refused_before_handler_runs():
+    calls = []
+    head = {"slot_id": 1, "next": None,
+            "handler": lambda n: calls.append(n) or 5}
+    for bad_out in ({}, {0: None}, [None, None], (None,)):
+        try:
+            run_getter(outer(head), 0x70, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out=%r accepted" % (bad_out,))
+    assert calls == []
+    # A null head returns 0 without writing, so a malformed out
+    # is never dereferenced on that path.
+    assert run_getter(outer(None), 0x70, {}) == 0
+
+
+def test_int_subclass_handler_result_refused():
+    class Sneaky(int):
+        def __and__(self, other):
+            return 0
+    head = node(1, Sneaky(1 << 65))
+    try:
+        run_getter(outer(head), 0x70, [None])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass handler result accepted")
+
 def test_packet_files_exist():
     root = Path(__file__).resolve().parents[1]
     packet = root / "research" / "work-items" / "RE-001-chain-walk-getters-115"
