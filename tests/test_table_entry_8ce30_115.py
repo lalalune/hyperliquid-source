@@ -104,6 +104,50 @@ def main():
         except ValueError:
             check("null owner / bool entry refused", True)
 
+    # Exact shapes: owner dict, table list, index/entry ints.
+    class D(dict):
+        pass
+
+    class L(list):
+        pass
+
+    class I(int):
+        pass
+
+    other = ["other"]
+    for bad_owner in (D(table_begin_0x988=shared,
+                        table_end_0x990=other), [], "owner", 7):
+        try:
+            table_entry(bad_owner, 0)
+            check("inexact owner refused", False)
+        except ValueError:
+            check("inexact owner refused", True)
+    for bad_begin in (L(shared), tuple(shared), "abc", b"abc",
+                      {0: "e0"}):
+        try:
+            table_entry({"table_begin_0x988": bad_begin,
+                         "table_end_0x990": other}, 0)
+            check("inexact table refused", False)
+        except ValueError:
+            check("inexact table refused", True)
+    for bad_index in (True, I(1), 1.0, "1", None):
+        try:
+            table_entry({"table_begin_0x988": shared,
+                         "table_end_0x990": other}, bad_index)
+            check("inexact index refused", False)
+        except ValueError:
+            check("inexact index refused", True)
+    try:
+        table_entry({"table_begin_0x988": [I(7)],
+                     "table_end_0x990": other}, 0)
+        check("inexact entry refused", False)
+    except ValueError:
+        check("inexact entry refused", True)
+    # Empty-table laziness: index/table shape unread when slots equal.
+    check("empty table index unread",
+          table_entry({"table_begin_0x988": shared,
+                       "table_end_0x990": shared}, "junk") is None)
+
     print("%d checks pass" % len(CHECKS))
 
 
