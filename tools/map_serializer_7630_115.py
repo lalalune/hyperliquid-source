@@ -25,6 +25,29 @@ def _exact(value, name):
     return value
 
 
+def _exact_bit(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
+def _exact_text(value, name):
+    if type(value) is not str:
+        raise ValueError("%s must be an exact string" % name)
+    return value
+
+
+def _field(entry, name, default=None, required=True):
+    if type(entry) is not dict:
+        raise ValueError("entry must be an exact dict")
+    for key in entry:
+        if key == name and type(key) is not str:
+            raise ValueError("%s key must be an exact string" % name)
+    if required:
+        return entry[name]
+    return entry.get(name, default)
+
+
 def _dword(value, name="dword field"):
     # The node holds type/verification/flags at +0xd0/+0xd4/+0xd8.
     # ConfigOptions+0x28 is also a dword (0x6097ef8).
@@ -43,11 +66,11 @@ def dispatch_full(verification, flags, type_, opts_plus04, opts_plus28,
     # 0x6097747 compares only the byte at ConfigOptions+0x04.
     if _exact(opts_plus04, "ConfigOptions+0x04") & 0xFF == 0:
         return BLOCK_A, "ConfigOptions+0x04 == 0"
-    if rec_d9_bit0:
+    if _exact_bit(rec_d9_bit0, "record+0xd9 bit 0"):
         return BLOCK_B, "record+0xd9 bit 0 set (ConfigOptions copy)"
     if _dword(type_, "type") in (TYPE_21, TYPE_22):
         if _dword(opts_plus28, "ConfigOptions+0x28") == 2 \
-                or not rec_d9_bit7:
+                or not _exact_bit(rec_d9_bit7, "record+0xd9 bit 7"):
             return BLOCK_C, "type in {21, 22}"
         return SKIP, "type in {21, 22} but +0x28 != 2 and +0xd9 bit 7 set"
     return SKIP, "type not in {21, 22}"
@@ -59,9 +82,11 @@ def emit_entry(prefix, name, value, delimiter):
     Returns '' when the serialized value is empty: such an entry emits
     nothing into S0.
     """
+    _exact_text(value, "value")
     if value == "":
         return ""
-    return prefix + name + "=" + value + delimiter
+    return (_exact_text(prefix, "prefix") + _exact_text(name, "name")
+            + "=" + value + _exact_text(delimiter, "delimiter"))
 
 
 def serialize_map(entries, prefix="", delimiter="; ",
@@ -76,19 +101,24 @@ def serialize_map(entries, prefix="", delimiter="; ",
     propagates and iteration stops immediately; an empty entry list
     yields (0, '').
     """
+    if type(entries) is not list:
+        raise ValueError("entries must be an exact list")
     out = ""
     for entry in entries:
         outcome, _reason = dispatch_full(
-            entry["verification"], entry["flags"], entry["type"],
+            _field(entry, "verification"), _field(entry, "flags"),
+            _field(entry, "type"),
             opts_plus04, opts_plus28,
-            entry.get("rec_d9_bit0", False),
-            entry.get("rec_d9_bit7", False))
+            _field(entry, "rec_d9_bit0", False, required=False),
+            _field(entry, "rec_d9_bit7", False, required=False))
         if outcome == SKIP:
             continue
         # The serializer Status code is one byte: 256 reads as OK.
-        error = _exact(entry.get("serialize_error", 0),
+        error = _exact(_field(entry, "serialize_error", 0,
+                              required=False),
                        "serialize status") & 0xFF
         if error != 0:
             return error, out
-        out += emit_entry(prefix, entry["name"], entry["value"], delimiter)
+        out += emit_entry(prefix, _field(entry, "name"),
+                          _field(entry, "value"), delimiter)
     return OK, out
