@@ -85,6 +85,10 @@ def collect_direct(c58_present, host30):
     predicate/transform path."""
     # movzbl 0x30(%rax) at 0x5f0d906 stores %al at -0x578,
     # later read with cmpb $0x0,-0x578(%rbp) at 0x5f0d9d0.
+    if type(c58_present) is not bool:
+        # Presence is a null/non-null read: 0, "" or [] must not alias
+        # a null c58, nor 2 a present one.
+        raise ValueError("c58 presence must be a boolean")
     if not c58_present:
         return True
     return _exact(host30, "host byte") & 0xFF != 0
@@ -158,13 +162,23 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
     n = _exact(n, "range size")
     if n < 0:
         raise ValueError("range size must be non-negative")
+    if type(skip) not in (set, frozenset) or \
+            any(type(i) is not int for i in skip):
+        # Membership aliases True/1.0 onto index 1: a bool or float in
+        # the skip set silently skipped that entry.
+        raise ValueError("skip must be a set of exact integer indices")
     clear = [i for i in range(n) if i not in skip]
     done = set()
     counters = {"hit": 0, "miss": 0}
     # The driver flag is the -0x561 byte, read with
     # cmpb $0x0,-0x561(%rbp) (e.g. 0x5f0d8da).
-    if _exact(flag, "flag byte") & 0xFF and probe_present and clear:
-        for i in clear:
+    if _exact(flag, "flag byte") & 0xFF and clear:
+        if type(probe_present) is not bool:
+            # Same presence read as collect_direct: a falsy non-bool
+            # must not alias a null probe pointer. It stays unread
+            # when the flag byte is zero or nothing is clear.
+            raise ValueError("probe presence must be a boolean")
+        for i in (clear if probe_present else []):
             if probe_pass.get(i):
                 counters["hit"] += 1
             else:
