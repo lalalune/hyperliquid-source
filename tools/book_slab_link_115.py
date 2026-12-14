@@ -1181,14 +1181,46 @@ COPIES = (
 )
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _buf(value, name="buf"):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError(f"{name} must be exact bytes-like")
+    return value
+
+
+def _spec_args(buf, ev, info, flaw):
+    if type(buf) is not bytearray:
+        raise ValueError("buf must be an exact bytearray")
+    if type(ev) is not list:
+        raise ValueError("ev must be an exact list")
+    for event in ev:
+        if type(event) is not str:
+            raise ValueError("event must be an exact str")
+    if type(info) is not dict:
+        raise ValueError("info must be an exact dict")
+    if type(info["copy"]) is not str:
+        raise ValueError("info copy must be an exact str")
+    if type(info["mask"]) is not list:
+        raise ValueError("info mask must be an exact list")
+    if type(flaw) is not str:
+        raise ValueError("flaw must be an exact str")
+
+
 class Rng:
     """xorshift64* so that case lists never depend on the interpreter's random module."""
 
     def __init__(self, start):
-        self.s = (start * 0x9E3779B97F4A7C15 + 1) & M64 or 1
+        self.s = (_int(start, "start") * 0x9E3779B97F4A7C15 + 1) & M64 or 1
 
     def next(self):
-        x = self.s
+        if type(self) is not Rng:
+            raise ValueError("rng must be exact")
+        x = _int(self.s, "rng state")
         x ^= x >> 12
         x ^= (x << 25) & M64
         x ^= x >> 27
@@ -1196,12 +1228,15 @@ class Rng:
         return (x * 0x2545F4914F6CDD1D) & M64
 
     def below(self, n):
-        return (self.next() >> 11) % n
+        return (self.next() >> 11) % _int(n, "n")
 
     def pick(self, items):
+        if type(items) not in (tuple, list):
+            raise ValueError("items must be an exact sequence")
         return items[self.below(len(items))]
 
     def raw(self, n):
+        _int(n, "n")
         out = bytearray()
         while len(out) < n:
             out += self.next().to_bytes(8, "little")
@@ -1209,14 +1244,22 @@ class Rng:
 
 
 def q(buf, at):
+    _buf(buf)
+    _int(at, "offset")
     return int.from_bytes(buf[at:at + 8], "little")
 
 
 def d(buf, at):
+    _buf(buf)
+    _int(at, "offset")
     return int.from_bytes(buf[at:at + 4], "little")
 
 
 def setq(buf, at, value):
+    if type(buf) is not bytearray:
+        raise ValueError("buf must be an exact bytearray")
+    _int(at, "offset")
+    _int(value, "value")
     buf[at:at + 8] = (value & M64).to_bytes(8, "little")
 
 
@@ -1225,14 +1268,18 @@ class SpecPanic(Exception):
 
 
 def sat_inc(v):
+    _int(v, "value")
     return M64 if v == M64 else v + 1
 
 
 def sat_dec0(v):
+    _int(v, "value")
     return 0 if v == 0 else v - 1
 
 
 def entry_at(buf, i):
+    _buf(buf)
+    _int(i, "index")
     return q(buf, OFF_S + 8) - H + i * ENT
 
 
@@ -1250,6 +1297,10 @@ UNLINK_FLAWS = (
 
 def spec_insert(buf, ev, info, a, tag, idx, flaw=""):
     """Put the order record at OFF_O into the slab, link it before slot `idx` (tag 1) or at the tail of the level, journal the event."""
+    _spec_args(buf, ev, info, flaw)
+    _int(a, "a")
+    _int(tag, "tag")
+    _int(idx, "idx")
     size = q(buf, OFF_O + 0xE0)
     total = q(buf, OFF_T) + size
     if total > M64:
@@ -1347,6 +1398,21 @@ def spec_insert(buf, ev, info, a, tag, idx, flaw=""):
 
 
 def push_journal(buf, ev, info, rec, elem, note_grow=True):
+    if type(buf) is not bytearray:
+        raise ValueError("buf must be an exact bytearray")
+    if type(ev) is not list:
+        raise ValueError("ev must be an exact list")
+    if type(info) is not dict:
+        raise ValueError("info must be an exact dict")
+    if type(rec) is not dict:
+        raise ValueError("rec must be an exact dict")
+    for off, value in rec.items():
+        _int(off, "record offset")
+        if type(value) not in (int, bytes):
+            raise ValueError("record value must be exact integer or bytes")
+    _int(elem, "elem")
+    if type(note_grow) is not bool:
+        raise ValueError("note_grow must be an exact bool")
     length = q(buf, OFF_J + 0x10)
     if length == q(buf, OFF_J):
         if note_grow:
@@ -1354,7 +1420,7 @@ def push_journal(buf, ev, info, rec, elem, note_grow=True):
         setq(buf, OFF_J, max(2 * length, 4))
     at = q(buf, OFF_J + 8) - H + length * elem
     for off, v in rec.items():
-        if isinstance(v, bytes):
+        if type(v) is bytes:
             buf[at + off:at + off + len(v)] = v
         elif off == 0x48:
             buf[at + off:at + off + 4] = v.to_bytes(4, "little")
@@ -1368,6 +1434,11 @@ def push_journal(buf, ev, info, rec, elem, note_grow=True):
 
 def spec_unlink(buf, ev, info, a, idx, level, flaw=""):
     """Take slot idx out of the slab, journal it, settle the totals and unlink it from its level list; returns the emptied-level flag."""
+    _spec_args(buf, ev, info, flaw)
+    _int(a, "a")
+    _int(idx, "idx")
+    if type(level) not in (int, bool):
+        raise ValueError("level must be an exact integer")
     length = q(buf, OFF_S + 0x10)
     outo = OFF_OUT
     absent = idx >= length
