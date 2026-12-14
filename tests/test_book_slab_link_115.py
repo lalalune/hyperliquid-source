@@ -380,5 +380,24 @@ class FullRun(unittest.TestCase):
         self.assertIsNone(T.equivalence_reason(image, va, "imm-bit0", live.va))
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __getitem__(self, key):
+                return b"\x05" + bytes(7)
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+        for fn in (lambda: T.q(LyingBytes(bytes(8)), 0),
+                   lambda: T.sat_inc(True),
+                   lambda: T.spec_unlink(
+                       bytearray(1024), LyingList([]),
+                       {"copy": "x", "mask": []}, 0, 0, 0)):
+            with self.assertRaises(ValueError):
+                fn()
+
 if __name__ == "__main__":
     unittest.main()
