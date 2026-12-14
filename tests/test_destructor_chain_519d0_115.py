@@ -293,6 +293,17 @@ def test_exact_shapes_and_validate_before_mutate():
     obj.first_chunk = "junk"
     check("first_chunk unread under a zero total",
           destroy_chain(obj) == [("destructor_call",), ("tail",)])
+    refused("duplicate element identity refused",
+            lambda: CompositeObject(first_chunk=["a", "a"],
+                                    first_count=2))
+    refused("second buffer aliasing an element refused",
+            lambda: CompositeObject(first_chunk=["buf"], first_count=1,
+                                    second_begin="buf", second_end="buf",
+                                    second_cap_size=8))
+    check("null slots may repeat",
+          [e[1] for e in destroy_chain(CompositeObject(
+              first_chunk=[None, "a", None], first_count=3))
+           if e[0] == "destroy"] == ["a"])
 
 
 def main():
