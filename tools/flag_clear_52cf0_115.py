@@ -86,6 +86,12 @@ class Chunk:
         self.entries = entries
 
     def entry_at(self, address):
+        if type(self) is not Chunk:
+            raise ValueError("chunk must be an exact Chunk: %r" % (self,))
+        if type(self.entries) is not list:
+            raise ValueError("entries must be an exact list: %r"
+                             % (self.entries,))
+        self.base = _exact("base", self.base, MASK64)
         address = _exact("address", address, MASK64)
         index = (address - self.base) // ENTRY_SIZE
         if address < self.base or (address - self.base) % ENTRY_SIZE:
@@ -109,15 +115,23 @@ def flag_clear(owner, threshold, events):
     """
     if owner is None:
         raise ValueError("null owner pointer")
+    if type(owner) is not dict:
+        raise ValueError("owner must be an exact dict: %r" % (owner,))
+    if type(events) is not list:
+        raise ValueError("events must be an exact list: %r" % (events,))
     threshold = _exact("threshold", threshold, MASK64)
-    events.append("acquire stub called (0x60d5390, owner +0x9c8, no-op)")
     cursor = _exact("cursor", owner["cursor"], MASK64)
     chunk_end = _exact("chunk_end", owner["chunk_end"], MASK64)
     end = _exact("end", owner["end"], MASK64)
     slots = owner["slots"]
     chunks = owner["chunks"]
+    if type(slots) is not list:
+        raise ValueError("slots must be an exact list: %r" % (slots,))
+    if type(chunks) is not dict:
+        raise ValueError("chunks must be an exact dict: %r" % (chunks,))
     if not slots:
         raise ValueError("empty map slot list")
+    events.append("acquire stub called (0x60d5390, owner +0x9c8, no-op)")
     slot_index = 0
     while True:
         if cursor == end:
@@ -126,7 +140,11 @@ def flag_clear(owner, threshold, events):
         chunk = chunks.get(slot)
         if chunk is None:
             raise ValueError("no chunk for slot %#x" % slot)
+        if type(chunk) is not Chunk:
+            raise ValueError("chunk must be an exact Chunk: %r" % (chunk,))
         entry = chunk.entry_at(cursor)
+        if type(entry) is not Entry:
+            raise ValueError("entry must be an exact Entry: %r" % (entry,))
         key = _exact("key", entry.key, MASK64)
         if key > threshold:
             events.append("stop: key %#x above threshold %#x"
