@@ -126,6 +126,21 @@ def main():
     count += 1
     expect_raises("loop steps inverted", loop_steps, 0x2000, 0x1000)
     count += 1
+    # Begin/end are qwords: a wide spelling reads at 64-bit width,
+    # exactly as site_disposition already masks them, so the
+    # helper must not call the same range inverted or unaligned.
+    check("loop steps wide begin wraps to qword",
+          loop_steps(0x1000 + (1 << 64), 0x1000 + 0x180), 1)
+    count += 1
+    check("loop steps wide end wraps to qword",
+          loop_steps(0x1000, 0x1000 + 0x180 + (1 << 64)), 1)
+    count += 1
+    expect_raises("loop steps wide begin is empty after wrap",
+                  loop_steps, 0x1000 + (1 << 64), 0x1000)
+    count += 1
+    expect_raises("loop steps negative begin wraps above end",
+                  loop_steps, -0x180, 0)
+    count += 1
     # Native widths at the site: the predicate result is tested
     # as %al (test %al,%al at 0x5fa15a2) and the stack flag as a
     # byte (cmpb $0,0x70(%rsp) at 0x5fa1786), so only the low
