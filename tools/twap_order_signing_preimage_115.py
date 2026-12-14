@@ -51,25 +51,52 @@ def require(condition: bool, message: str) -> None:
         raise VerificationError(message)
 
 
+def _exact_int(row: dict, field: str, bits: int) -> int:
+    value = row[field]
+    if type(value) is not int or not 0 <= value < (1 << bits):
+        raise ValueError(f"{row.get('name')}: {field} must be an exact u{bits}, got {value!r}")
+    return value
+
+
+def _exact_bool(row: dict, field: str) -> int:
+    value = row[field]
+    if type(value) is not bool:
+        raise ValueError(f"{row.get('name')}: {field} must be a boolean, got {value!r}")
+    return int(value)
+
+
+def _exact_expiry(row: dict) -> int | None:
+    return None if row["expiry"] is None else _exact_int(row, "expiry", 64)
+
+
+def _exact_vault(row: dict) -> bytes | None:
+    address = row["vaultAddress"]
+    if address is None:
+        return None
+    if (not isinstance(address, str) or len(address) != 40
+            or any(c not in "0123456789abcdefABCDEF" for c in address)):
+        raise ValueError(f"{row.get('name')}: vault address width")
+    return bytes.fromhex(address)
+
+
 def encode_input(row: dict) -> tuple[bytes, bytes]:
     """Build only the tagged action record and wrapper suffix used by this packet."""
     action = bytearray(0x200)
     struct.pack_into("<Q", action, 0, 0xAA)  # dispatcher tag `twapOrder`
     struct.pack_into("<Q", action, 8, 0x8000000000000001)  # details absent
-    struct.pack_into("<Q", action, 8 + 0x38, row["quantity"])
-    struct.pack_into("<Q", action, 8 + 0x40, row["m"])
-    struct.pack_into("<I", action, 8 + 0x48, row["asset"])
-    action[8 + 0x4C:8 + 0x4F] = bytes((int(row["b"]), int(row["r"]), int(row["t"])))
+    struct.pack_into("<Q", action, 8 + 0x38, _exact_int(row, "quantity", 64))
+    struct.pack_into("<Q", action, 8 + 0x40, _exact_int(row, "m", 64))
+    struct.pack_into("<I", action, 8 + 0x48, _exact_int(row, "asset", 32))
+    action[8 + 0x4C:8 + 0x4F] = bytes(
+        (_exact_bool(row, "b"), _exact_bool(row, "r"), _exact_bool(row, "t")))
 
     suffix = bytearray(0x30)
-    expiry = row["expiry"]
+    expiry = _exact_expiry(row)
     struct.pack_into("<I", suffix, 0, int(expiry is not None))
     struct.pack_into("<Q", suffix, 8, expiry or 0)
-    struct.pack_into("<Q", suffix, 0x10, row["nonce"])
-    address = row["vaultAddress"]
-    if address is not None:
-        address_bytes = bytes.fromhex(address)
-        require(len(address_bytes) == 20, f"{row['name']}: vault address width")
+    struct.pack_into("<Q", suffix, 0x10, _exact_int(row, "nonce", 64))
+    address_bytes = _exact_vault(row)
+    if address_bytes is not None:
         suffix[0x18] = 1
         suffix[0x19:0x19 + 20] = address_bytes
     return bytes(action), bytes(suffix)
@@ -77,11 +104,11 @@ def encode_input(row: dict) -> tuple[bytes, bytes]:
 
 def expected_suffix(row: dict) -> bytes:
     """Independently encode the observed nonce, vault and optional expiry suffix."""
-    address = row["vaultAddress"]
-    vault = b"\x00" if address is None else b"\x01" + bytes.fromhex(address)
-    expiry = row["expiry"]
+    address_bytes = _exact_vault(row)
+    vault = b"\x00" if address_bytes is None else b"\x01" + address_bytes
+    expiry = _exact_expiry(row)
     expiry_part = b"" if expiry is None else b"\x00" + expiry.to_bytes(8, "big")
-    return row["nonce"].to_bytes(8, "big") + vault + expiry_part
+    return _exact_int(row, "nonce", 64).to_bytes(8, "big") + vault + expiry_part
 
 
 def run_case(rig: emu.Rig, row: dict) -> dict:
