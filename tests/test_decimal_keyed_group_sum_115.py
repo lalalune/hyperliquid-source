@@ -142,6 +142,34 @@ def test_count_beyond_modelled_groups_guard():
     assert keyed_group_sum(b"7x", 2, [[(7, 10)]]) == (False, None)
 
 
+def test_exact_int_fields_refuse_bool_and_float():
+    # count is the signed 32-bit value at [sub + 0x50], the element
+    # key is the +0xb7 byte and the summed value is the +0x10 field:
+    # all are exact integers in the binary. bool would alias 1/0
+    # (True as count sums one group, True as key_byte matches key 1,
+    # True as value adds 1) and float crashes with TypeError in the
+    # masking/arithmetic, so both must refuse with ValueError.
+    groups = [[(1, 10)]]
+    for bad_count in (True, 1.0):
+        try:
+            keyed_group_sum(b"1", bad_count, groups)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for count")
+    for bad_element in ((True, 10), (1.0, 10), (1, True), (1, 10.0)):
+        try:
+            keyed_group_sum(b"1", 1, [[bad_element]])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for element")
+    # Parse failure still returns False before count is read, and a
+    # non-matching element's value is never read, so neither arm
+    # refuses on a malformed value it does not consult.
+    assert keyed_group_sum(b"1x", True, groups) == (False, None)
+    assert keyed_group_sum(b"7", 1, [[(8, True)]]) == (True, 0)
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / \
         "work-items" / "RE-001-decimal-keyed-group-sum-115"
