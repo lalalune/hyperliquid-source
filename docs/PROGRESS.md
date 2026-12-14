@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,753,177/4,823,870 (98.53%) | 3,464/7,080 (48.93%) | 7,080/7,080 (100.00%) |
-| node115 | rust-core | 4,736,022/4,782,407 (99.03%) | 6,178/9,896 (62.43%) | 9,896/9,896 (100.00%) |
+| node115 | rust-core | 4,737,203/4,783,548 (99.03%) | 6,184/9,901 (62.46%) | 9,901/9,901 (100.00%) |
 | node115 | rust-std | 436,021/448,542 (97.21%) | 545/1,013 (53.80%) | 1,013/1,013 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,812,688/11,064,194 (97.73%) | 31,476/42,084 (74.79%) | 42,084/42,084 (100.00%) |
+| node115 | vendored-crates | 10,821,400/11,072,826 (97.73%) | 31,494/42,098 (74.81%) | 42,098/42,098 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -99,9 +99,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,109,488/83,719,936 bytes (35.96454%). Raw-equal positions: 29,616,507/83,719,936 (35.37569%). Whole ELF reproduced: no.
+Compared .text: 30,119,261/83,719,936 bytes (35.97621%). Raw-equal positions: 29,626,400/83,719,936 (35.38751%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 77,733 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 77,752 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -64360,11 +64360,11 @@ Of 135,313 node #115 unwind-index entries, 77,733 start at the address of a comp
 | [foundation Tokio runtime reset (0x5cfeb40)](../research/work-items/RE-002-node115-tokio-semaphore-link/linked-comparison.json) | `0x5cfeb40..0x5cfebb8` | Rust Tokio semaphore and metrics | 120/120 (100.00%) |
 | [foundation setup core drop (0x243ae40)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x243ae40..0x243af43` | sysroot-crate rebuild | 204/259 (78.76%) |
 | [foundation runtime handle drop (0x2ab55b0)](../research/work-items/RE-002-node115-tokio-runtime-drops-link/linked-comparison.json) | `0x2ab55b0..0x2ab55db` | Rust runtime resource drops | 43/43 (100.00%) |
-| [foundation worker task cell drop (0x2aba1d0)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2aba1d0..0x2aba28c` | sysroot-crate rebuild | 148/188 (78.72%) |
-| [foundation Tokio raw task drop_abort_handle (0x2b172b0)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b172b0..0x2b17330` | published-crate rebuild | 100/128 (78.12%) |
-| [foundation Tokio raw task dealloc (0x2b2ca90)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b2ca90..0x2b2cad4` | published-crate rebuild | 52/68 (76.47%) |
-| [foundation Tokio raw task schedule (0x2b2d620)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b2d620..0x2b2d635` | published-crate rebuild | 17/21 (80.95%) |
-| [foundation Tokio raw task shutdown (0x2b2da00)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b2da00..0x2b2dac8` | published-crate rebuild | 168/200 (84.00%) |
+| [foundation worker task cell drop (0x2aba1d0)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2aba1d0..0x2aba28c` | Rust 1.95.0 Tokio blocking task links | 188/188 (100.00%) |
+| [foundation Tokio raw task drop_abort_handle (0x2b172b0)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b172b0..0x2b17330` | Rust 1.95.0 Tokio blocking task links | 128/128 (100.00%) |
+| [foundation Tokio raw task dealloc (0x2b2ca90)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b2ca90..0x2b2cad4` | Rust 1.95.0 Tokio blocking task links | 68/68 (100.00%) |
+| [foundation Tokio raw task schedule (0x2b2d620)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b2d620..0x2b2d635` | Rust 1.95.0 Tokio blocking task links | 21/21 (100.00%) |
+| [foundation Tokio raw task shutdown (0x2b2da00)](../research/work-items/RE-001-node115-foundation-blocking-handoff/records.json) | `0x2b2da00..0x2b2dac8` | Rust 1.95.0 Tokio blocking task links | 200/200 (100.00%) |
 | [foundation Tokio worker spawn_blocking (0x2b3ae80)](../research/work-items/RE-002-node115-tokio-blocking-link/linked-comparison.json) | `0x2b3ae80..0x2b3b12d` | Rust Tokio scheduling and handoff | 685/685 (100.00%) |
 | [foundation Tokio worker spawn_blocking (0x2b3b130)](../research/work-items/RE-002-node115-tokio-blocking-link/linked-comparison.json) | `0x2b3b130..0x2b3b3dd` | Rust Tokio scheduling and handoff | 685/685 (100.00%) |
 | [foundation Tokio worker spawn_blocking (0x2b3b6d0)](../research/work-items/RE-002-node115-tokio-blocking-link/linked-comparison.json) | `0x2b3b6d0..0x2b3b97d` | Rust Tokio scheduling and handoff | 685/685 (100.00%) |
@@ -69368,6 +69368,25 @@ Of 135,313 node #115 unwind-index entries, 77,733 start at the address of a comp
 | [rustc 1.95.0 _ZN4core3ptr54drop_in_place$LT$tokio..runtime..scheduler..Handle$GT$17h92c633a8de8a8001E](../research/work-items/RE-002-node115-tokio-runtime-drops-link/linked-comparison.json) | `0x5b1f940..0x5b1f96b` | Rust runtime resource drops | 43/43 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr67drop_in_place$LT$tokio..runtime..io..registration..Registration$GT$17hf6e7e775452382e0E](../research/work-items/RE-002-node115-tokio-runtime-drops-link/linked-comparison.json) | `0x5b23530..0x5b235c1` | Rust runtime resource drops | 145/145 (100.00%) |
 | [rustc 1.95.0 _ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$17h10b58aa9df2f8ef6E](../research/work-items/RE-002-node115-tokio-runtime-drops-link/linked-comparison.json) | `0x5b245b0..0x5b24638` | Rust runtime resource drops | 136/136 (100.00%) |
+| [Tokio 1.53.1 task harness guard destructor (0x2abb690)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x2abb690..0x2abb78f` | Rust 1.95.0 Tokio blocking task links | 255/255 (100.00%) |
+| [Tokio 1.53.1 slow join handle release (0x2b18580)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x2b18580..0x2b18810` | Rust 1.95.0 Tokio blocking task links | 656/656 (100.00%) |
+| [Tokio 1.53.1 raw poll (0x2b1f600)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x2b1f600..0x2b1faa0` | Rust 1.95.0 Tokio blocking task links | 1,184/1,184 (100.00%) |
+| [Tokio 1.53.1 harness cancellation (0x2b319b0)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x2b319b0..0x2b31bba` | Rust 1.95.0 Tokio blocking task links | 522/522 (100.00%) |
+| [Tokio 1.53.1 harness completion (0x2b33e90)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x2b33e90..0x2b34209` | Rust 1.95.0 Tokio blocking task links | 889/889 (100.00%) |
+| [Tokio 1.53.1 raw schedule (0x2e8e440)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x2e8e440..0x2e8e455` | Rust 1.95.0 Tokio blocking task links | 21/21 (100.00%) |
+| [Tokio 1.53.1 task cell destructor (0x3d0d830)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x3d0d830..0x3d0d8ec` | Rust 1.95.0 Tokio blocking task links | 188/188 (100.00%) |
+| [Tokio 1.53.1 task harness guard destructor (0x3d0ec30)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x3d0ec30..0x3d0ed2f` | Rust 1.95.0 Tokio blocking task links | 255/255 (100.00%) |
+| [Tokio 1.53.1 slow join handle release (0x3d16de0)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x3d16de0..0x3d17070` | Rust 1.95.0 Tokio blocking task links | 656/656 (100.00%) |
+| [Tokio 1.53.1 raw schedule (0x3d17620)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x3d17620..0x3d17635` | Rust 1.95.0 Tokio blocking task links | 21/21 (100.00%) |
+| [Tokio 1.53.1 harness cancellation (0x3d17710)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x3d17710..0x3d1791a` | Rust 1.95.0 Tokio blocking task links | 522/522 (100.00%) |
+| [Tokio 1.53.1 harness completion (0x3d17920)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x3d17920..0x3d17c99` | Rust 1.95.0 Tokio blocking task links | 889/889 (100.00%) |
+| [Tokio 1.53.1 task harness guard destructor (0x5a39a30)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x5a39a30..0x5a39b2f` | Rust 1.95.0 Tokio blocking task links | 255/255 (100.00%) |
+| [Tokio 1.53.1 task cell destructor (0x5a39b30)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x5a39b30..0x5a39bec` | Rust 1.95.0 Tokio blocking task links | 188/188 (100.00%) |
+| [Tokio 1.53.1 slow join handle release (0x5a91160)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x5a91160..0x5a913f0` | Rust 1.95.0 Tokio blocking task links | 656/656 (100.00%) |
+| [Tokio 1.53.1 raw poll (0x5a93140)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x5a93140..0x5a935e0` | Rust 1.95.0 Tokio blocking task links | 1,184/1,184 (100.00%) |
+| [Tokio 1.53.1 raw schedule (0x5a97c40)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x5a97c40..0x5a97c55` | Rust 1.95.0 Tokio blocking task links | 21/21 (100.00%) |
+| [Tokio 1.53.1 harness cancellation (0x5a99990)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x5a99990..0x5a99b9a` | Rust 1.95.0 Tokio blocking task links | 522/522 (100.00%) |
+| [Tokio 1.53.1 harness completion (0x5a99ba0)](../research/work-items/RE-002-node115-blocking-task-callbacks/comparison.json) | `0x5a99ba0..0x5a99f19` | Rust 1.95.0 Tokio blocking task links | 889/889 (100.00%) |
 | [rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$16deserialize_enum17he66c4218dd34b8f1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x149ec40..0x149edd4` | published-crate rebuild | 374/404 (92.57%) |
 | [rmp-serde (1.3.0) _ZN9rmp_serde6decode25Deserializer$LT$R$C$C$GT$9any_inner17h832a031a2f9d61d1E](../research/work-items/RE-005-node115-wave20-rmp-serde-a-census/windows.json) | `0x14b1920..0x14b1f23` | published-crate rebuild | 1,471/1,539 (95.58%) |
 | [rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E](../research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json) | `0x159f520..0x159f9c0` | Rust rmp 0.8.14 encoding | 1,184/1,184 (100.00%) |
