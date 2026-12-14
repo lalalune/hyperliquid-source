@@ -50,7 +50,8 @@ def _non_null(field):
     # The release arms test the field qword against null; a field
     # spelled 0 (or wrapping to 0 at qword width) is null, exactly
     # like the None token, and must skip the release helper.
-    if isinstance(field, bool):
+    if isinstance(field, bool) or isinstance(field, float) or (
+            isinstance(field, int) and type(field) is not int):
         raise ValueError("field is not a pointer value: %r" % (field,))
     if field is None:
         return False
@@ -91,6 +92,9 @@ def destroy(wrapper, dispatch_fn):
     """
     sub = wrapper.sub
     if not _is_derived(sub.slot0):
+        if not callable(dispatch_fn):
+            raise ValueError("dispatch_fn is not callable: %r"
+                             % (dispatch_fn,))
         dispatch_fn(wrapper)
         wrapper.dispatched_with = wrapper
         return "dispatched"
