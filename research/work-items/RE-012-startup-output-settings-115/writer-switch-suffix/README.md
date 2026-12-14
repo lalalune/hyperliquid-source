@@ -2,24 +2,24 @@
 
 Component node-runtime. Linux x86-64 node #115, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-Source base `a33014b355f5db34786f6a688399d6d453874853`. Addresses are linked ELF virtual
+Source base `dddf1758cb918c3bdbd05fb854217fa69ada01d7`. Addresses are linked ELF virtual
 addresses before load bias. All analysis is offline.
 
 ## Is the text after an equals sign interpreted as a boolean?
 
-The [common declarations](../RE-012-node115-cli-common-settings/README.md)
+The [common declarations](../../RE-012-node115-cli-common-settings/README.md)
 separate seven writer switches from the clearinghouse value option. The
 runtime recorded `--write-trades=false` as present while the executable
 rejected the token outright. This follows the long-name split through the
 writer occurrence call, a step between those declarations and the
-[output settings reader](../RE-012-startup-output-settings-115/README.md).
+[output settings reader](../../RE-012-startup-output-settings-115/README.md).
 
 ## Direct observations
 
 * Six consecutive registrations, and the one following the 0x424
   clearinghouse declaration, have flag words 0x404. The registration
   branch at 0x1638d2d uses mask 0x20. See the existing
-  [lowering analysis](../RE-012-node115-cli-option-registration/README.md)
+  [lowering analysis](../../RE-012-node115-cli-option-registration/README.md)
   for record ownership and layout.
 * On finding 0x3d at 0x16318c5, the parser strips leading hyphens.
   At 0x1631b16 it splits on the first equals sign. R14:R15 is the
@@ -59,8 +59,8 @@ disassembly formatting. No machine-code similarity metric or masking is used.
 
 ```sh
 mkdir -p work
-python3 -B research/work-items/RE-012-node115-writer-switch-suffix/replay.py > work/writers-target.log
-diff -u research/work-items/RE-012-node115-writer-switch-suffix/target.log work/writers-target.log
+python3 -B research/work-items/RE-012-startup-output-settings-115/writer-switch-suffix/replay.py > work/writers-target.log
+diff -u research/work-items/RE-012-startup-output-settings-115/writer-switch-suffix/target.log work/writers-target.log
 cargo +1.95.0 test --manifest-path src/hl-node/Cargo.toml --offline --locked --test writer_switch_suffix
 ```
 
