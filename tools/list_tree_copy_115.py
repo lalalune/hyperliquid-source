@@ -63,7 +63,7 @@ class _AllocFailed(Exception):
 
 
 def _require(mapping, key):
-    if not isinstance(mapping, dict) or key not in mapping:
+    if type(mapping) is not dict or key not in mapping:
         raise ValueError("missing field %r" % (key,))
     return mapping[key]
 
@@ -83,7 +83,7 @@ def _check_source(nodes, address):
     entry = _require(nodes, address)
     word = _exact(_require(entry, "w0"), "w0 dword") & 0xFFFFFFFF
     tail = _require(entry, "tail")
-    if not isinstance(tail, (bytes, bytearray, memoryview)):
+    if type(tail) not in (bytes, bytearray, memoryview):
         raise ValueError("tail of %#x must be 16 bytes" % address)
     # Convert before measuring: len() on a multi-byte-format
     # memoryview counts elements, not the raw tail bytes.
@@ -109,6 +109,10 @@ def copy_list(head, nodes, link, alloc):
     """
     head = _exact(head, "head address") & MASK64
     link = _exact(link, "link qword") & MASK64
+    if type(nodes) is not dict:
+        raise ValueError("nodes must be an exact dict")
+    if not callable(alloc):
+        raise ValueError("alloc must be callable")
     if head == 0:
         raise ValueError("null source head: the routine dereferences it")
     copies = {}
@@ -170,15 +174,25 @@ def site_tails(copies, head_copy):
     head_copy = _exact(head_copy, "head copy address") & MASK64
     if head_copy == 0:
         raise ValueError("null head copy")
+    if type(copies) is not dict:
+        raise ValueError("copies must be an exact dict")
     node = head_copy
+    seen = set()
     while _exact(_require(copies, node)["next"],
                  "next address") & MASK64 != 0:
+        if node in seen:
+            raise ValueError("copy next chain does not terminate")
+        seen.add(node)
         node = _exact(_require(copies, node)["next"],
                       "next address") & MASK64
     last_next = node
     node = head_copy
+    seen = set()
     while _exact(_require(copies, node)["child"],
                  "child address") & MASK64 != 0:
+        if node in seen:
+            raise ValueError("copy child chain does not terminate")
+        seen.add(node)
         node = _exact(_require(copies, node)["child"],
                       "child address") & MASK64
     return last_next, node
