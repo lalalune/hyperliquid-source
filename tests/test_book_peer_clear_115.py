@@ -415,5 +415,25 @@ class BinaryEvidenceTests(unittest.TestCase):
         self.assertTrue(tally[(subject.LOOKUP, "miss", 1)])
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return 1
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+        for fn in (lambda: subject.compare_value(LyingBytes(b"\x02"), b"\x01"),
+                   lambda: subject.count_keys(LyingList([1, 2])),
+                   lambda: subject.body_seed(True, 1)):
+            with self.assertRaises(ValueError):
+                fn()
+
 if __name__ == "__main__":
     unittest.main()
