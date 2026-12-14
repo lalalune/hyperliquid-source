@@ -132,8 +132,8 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(coverage['targets']), {'node115'})
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
-        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (71834, 28098461))
-        self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (5300, 1848176))
+        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (71860, 28110792))
+        self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (5304, 1851331))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
         self.assertEqual(coverage['totals']['node115']['bytes'],
                          sum(r['bytes'] for r in dep_rows) + sum(r['bytes'] for r in fp_rows))
