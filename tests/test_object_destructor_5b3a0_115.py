@@ -213,3 +213,19 @@ def test_mutex_result_is_an_exact_integer():
         except ValueError:
             continue
         raise AssertionError("invalid pthread result accepted")
+
+
+def test_duplicate_identities_refused():
+    for holder in (
+            Holder(nodes=["n", "n"], sub_buf_begin=0x1088),
+            Holder(member_160="m", member_d0="m", sub_buf_begin=0x1088),
+            Holder(member_c0="m", member_b0="m", sub_buf_begin=0x1088)):
+        try:
+            destruct(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("duplicate identity accepted")
+    trace = destruct(Holder(nodes=["n1", "n2"], member_160="a",
+                            member_d0="b", sub_buf_begin=0x1088))
+    assert [e[3] for e in trace if e[0] == "free_node"] == ["n1", "n2"]
