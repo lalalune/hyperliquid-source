@@ -230,6 +230,30 @@ def test_records():
         assert entry["relative_addend_hits"] == []
 
 
+def test_exact_dict_shapes_refused_before_exchange():
+    class Swallow(dict):
+        def __setitem__(self, key, value):
+            pass
+    state = make_state()
+    slot = Swallow(value=0)
+    try:
+        acquire(state, slot, 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass slot accepted")
+    assert state["object"]["field30"] == 0xAAAA
+    state = make_state()
+    state["object"] = Swallow(state["object"])
+    try:
+        acquire(state, {"value": 0}, 9)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass object accepted")
+    assert dict(state["object"])["field30"] == 0xAAAA
+
+
 TESTS = [
     test_round_trip_open_gates,
     test_gate_qword_closed,
@@ -242,6 +266,7 @@ TESTS = [
     test_unread_value_and_exact_ints,
     test_int_subclass_fields_refused,
     test_records,
+    test_exact_dict_shapes_refused_before_exchange,
 ]
 
 
