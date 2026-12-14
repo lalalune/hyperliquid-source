@@ -227,6 +227,41 @@ def test_native_width_exactness():
         assert calls == [("acquire", "G")], calls
 
 
+
+def test_exact_source_record_and_hook_shapes():
+    class LyingSource(Source):
+        @property
+        def slot(self):
+            return "substitute"
+
+        @slot.setter
+        def slot(self, value):
+            pass
+
+    class SwallowRecord(Record):
+        def __setattr__(self, name, value):
+            pass
+
+    calls = []
+    hooks = (lambda g: calls.append("acquire"),
+             lambda g: calls.append("release"),
+             lambda t, s: None, lambda s: calls.append("destroy"),
+             lambda s, z: calls.append("delete"), lambda *a: None,
+             lambda p: None)
+    for fn in (lambda: run(Record(), LyingSource(slot=None), *hooks),
+               lambda: run(SwallowRecord(), Source(slot=None), *hooks),
+               lambda: run(Record(), Source(slot=object()),
+                           hooks[0], 42, *hooks[2:]),
+               lambda: move_assign(SwallowRecord(), Record(),
+                                   lambda p: None)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact source/record/hook accepted")
+    assert calls == []
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -237,8 +272,10 @@ def main():
     test_take_path_reads_temp_at_native_width()
     test_null_inputs_raise()
     test_native_width_exactness()
+    test_exact_source_record_and_hook_shapes()
     print("ALL MODEL TESTS PASSED")
 
 
 if __name__ == "__main__":
     main()
+
