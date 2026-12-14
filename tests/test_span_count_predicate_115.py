@@ -214,6 +214,21 @@ def main():
           "loop:1:followup")
     count += 1
 
+    seq = [0] * 17
+    seq[1] = 0x08
+    seq[2] = 0x10
+    expect_raises("list obj alias", span_count_predicate, seq)
+    count += 1
+    expect_raises("tuple obj alias", span_count_predicate, tuple(seq))
+    count += 1
+
+    class _Lying(dict):
+        def __getitem__(self, key):
+            return 0
+
+    expect_raises("dict-subclass obj", span_count_predicate,
+                  _Lying({0x00: 1, 0x08: 0, 0x10: 0}))
+    count += 1
     # Packet checks: the semantic records name the predicate, its
     # sole site and the digest-bound artifact.
     records = json.loads((PACKET / "records.json").read_text())
