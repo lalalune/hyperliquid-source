@@ -244,6 +244,41 @@ def test_release_helper_wide_weak_count_destroys():
     assert ptr.weak_count == 0
 
 
+def test_exact_shapes():
+    class LyingDict(dict):
+        def items(self):
+            return [("evil", "1")]
+
+    class LyingObj(dict):
+        def __getitem__(self, key):
+            if key == "name":
+                return "MyOptions"
+            return dict.__getitem__(self, key)
+
+    class LyingTuple(tuple):
+        def __iter__(self):
+            return iter((OK, "evil=1"))
+
+    for make in (
+            lambda: merge_maps({"a": "0"}, LyingDict(b="2")),
+            lambda: configure_host(
+                "MyOptions", OPTS,
+                LyingObj(id="x", name="Other", nickname=None,
+                         slot16_override=None),
+                {}, DEFAULT, serialize_ok, parse_kv_text),
+            lambda: configure_host(
+                "MyOptions", OPTS, obj(), {}, DEFAULT,
+                lambda o: LyingTuple((OK, "a=1")), parse_kv_text),
+            lambda: name_gate("Other", "MyOptions", None, 1),
+            lambda: SharedPtr(1, 1).release_after_copy(0)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+
+
 def test_bool_counts_raise_and_decrement_wraps():
     for bad in ((True, 1), (1, True)):
         try:
