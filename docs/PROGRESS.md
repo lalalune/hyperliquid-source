@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 94,166 | 264 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 223,559 | 663 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 225,532 | 668 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 156,505 | 162 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,840,184/83,719,936 bytes (35.64287%). Raw-equal positions: 29,339,704/83,719,936 (35.04506%). Whole ELF reproduced: no.
+Compared .text: 29,842,157/83,719,936 bytes (35.64522%). Raw-equal positions: 29,341,468/83,719,936 (35.04717%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,909 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,914 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77044,5 +77044,10 @@ Of 135,313 node #115 unwind-index entries, 76,909 start at the address of a comp
 | [net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x4771f70..0x47721e9` | first-party clean-room rebuild | 605/633 (95.58%) |
 | [core::hash::BuildHasher::hash_one<ReadSite> with rustc-hash 2.1.0 (0x477e2b0)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x477e2b0..0x477e5b2` | licensed Rust sysroot + rustc-hash 2.1.0 rebuild | 770/770 (100.00%) |
 | [hashbrown::rustc_entry::HashMap<ReadSite, WriterDelay, FxBuildHasher>::rustc_entry (0x476f260)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x476f260..0x476f478` | licensed Rust std/hashbrown + rustc-hash 2.1.0 rebuild | 526/536 (98.13%) |
+| [action-wire MultiSig MessagePack Serialize::serialize (0x3c27530)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x3c27530..0x3c27681` | first-party clean-room rebuild | 304/337 (90.21%) |
+| [action-wire MultiSigPayload MessagePack serialize_field (0x3d2fb50)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x3d2fb50..0x3d2fd25` | first-party clean-room rebuild | 417/469 (88.91%) |
+| [action-wire Signature MessagePack Serialize::serialize CGU-1 (0x2dd2be0)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x2dd2be0..0x2dd2d65` | first-party clean-room rebuild | 345/389 (88.69%) |
+| [action-wire Signature MessagePack Serialize::serialize CGU-2 (0x46e1500)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x46e1500..0x46e1685` | first-party clean-room rebuild | 345/389 (88.69%) |
+| [action-wire Signature MessagePack Serialize::serialize CGU-3 (0x53d7120)](../research/work-items/RE-005-i3912-multisig-rmp-serializers/records.json) | `0x53d7120..0x53d72a5` | first-party clean-room rebuild | 353/389 (90.75%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
