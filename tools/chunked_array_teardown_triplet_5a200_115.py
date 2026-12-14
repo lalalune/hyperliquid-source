@@ -46,6 +46,10 @@ def _qword(name, value):
 def visited_slot_count(slot_start_index, slot_bound_index):
     """Slots visited when the cursor runs from slot_start_index while
     below slot_bound_index + 1 (the bound slot itself is included)."""
+    if type(slot_start_index) is not int:
+        raise ValueError("slot_start_index must be an exact integer")
+    if type(slot_bound_index) is not int:
+        raise ValueError("slot_bound_index must be an exact integer")
     return max(0, slot_bound_index - slot_start_index + 1)
 
 
@@ -55,11 +59,30 @@ def chunked_array_teardown(holder, chunk_size):
     Returns the ordered op list."""
     if holder is None:
         return []
+    # The chunk size is an immediate in each routine (0x200/0x1f8),
+    # read at qword width; a float/bool/subclass spelling is not a
+    # size. It is only read once the inner object is known non-null.
+    size = _qword("chunk_size", chunk_size)
+    try:
+        slots = holder["slots"]
+    except (KeyError, TypeError):
+        raise ValueError("holder must carry a slots field") from None
+    if type(slots) in (str, bytes, bytearray, dict, set, frozenset):
+        # A slot range is a sequence of pointers, not text or a
+        # mapping/set whose iteration invents slots from keys.
+        raise ValueError("slots must be a sequence of chunk pointers")
     ops = []
-    for _slot in holder["slots"]:
-        ops.append(("free_chunk", chunk_size))
+    try:
+        for _slot in slots:
+            ops.append(("free_chunk", size))
+    except TypeError:
+        raise ValueError("slots must be iterable") from None
     # The tail reads +0x08 only after traversing the slot range.
-    count = _qword("inner_count", holder["inner_count"])
+    try:
+        raw_count = holder["inner_count"]
+    except (KeyError, TypeError):
+        raise ValueError("holder must carry an inner_count field") from None
+    count = _qword("inner_count", raw_count)
     ops.append(("free_inner", (count * 8) & MASK64))
     return ops
 
@@ -70,6 +93,10 @@ def owner_sequence_teardown(holders):
     0x5d5a2e0, 0x5d5a270, 0x5d5a200."""
     ops = []
     for routine in OWNER_SEQUENCE:
-        ops.extend(chunked_array_teardown(holders[routine],
-                                           ROUTINES[routine]))
+        try:
+            holder = holders[routine]
+        except (KeyError, TypeError):
+            raise ValueError(
+                "holders must carry routine %#x" % routine) from None
+        ops.extend(chunked_array_teardown(holder, ROUTINES[routine]))
     return ops
