@@ -214,6 +214,35 @@ def main():
           "loop:1:followup")
     count += 1
 
+    # Exact record: a non-dict obj, a dict subclass spelling a
+    # field it does not hold, and bool/float offset keys
+    # aliasing 0x00 through hash equality all refuse with
+    # ValueError before any field read.
+    class LyingObj(dict):
+        def __getitem__(self, key):
+            return 0 if key == 0x00 else super().__getitem__(key)
+
+    match_first = (3 * 0xAAAAAAAAAAAAAAAB) & ((1 << 64) - 1)
+    check("exact record match control",
+          span_count_predicate({0x00: match_first, 0x08: 0, 0x10: 384}), 1)
+    count += 1
+    expect_raises("lying obj record", span_count_predicate,
+                  LyingObj({0x00: match_first, 0x08: 0, 0x10: 384}))
+    count += 1
+    expect_raises("list obj record", span_count_predicate, [0x00, 0x08, 0x10])
+    count += 1
+    expect_raises("str obj record", span_count_predicate, "abc")
+    count += 1
+    expect_raises("bool offset key", span_count_predicate,
+                  {False: match_first, 0x08: 0, 0x10: 384})
+    count += 1
+    expect_raises("float offset key", span_count_predicate,
+                  {0.0: match_first, 0x08: 0, 0x10: 384})
+    count += 1
+    expect_raises("missing field still missing", span_count_predicate,
+                  {0x08: 0, 0x10: 384})
+    count += 1
+
     # Packet checks: the semantic records name the predicate, its
     # sole site and the digest-bound artifact.
     records = json.loads((PACKET / "records.json").read_text())

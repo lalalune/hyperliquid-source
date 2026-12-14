@@ -45,8 +45,22 @@ def span_count_predicate(obj):
     so a caller cannot silently model a partially known record.
     Returns 1 for a match, 0 otherwise.
     """
+    # The object is a plain record keyed by exact integer field
+    # offsets: a list/str spelling faults on the probe or the
+    # subscript, a dict subclass can answer a field read with a
+    # value the record does not hold, and a bool/float key
+    # (False, 0.0) aliases offset 0x00 through hash equality, so
+    # refuse a non-exact record and non-exact offset keys before
+    # any field read. A genuinely absent offset on an exact
+    # record still raises the missing-field ValueError below.
+    if type(obj) is not dict:
+        raise ValueError("obj is not an exact record: %r" % (obj,))
+    exact_keys = {key for key in obj if type(key) is int}
     for offset in (0x00, 0x08, 0x10):
-        if offset not in obj:
+        if offset not in exact_keys:
+            if offset in obj:
+                raise ValueError(
+                    "obj field %#x key is not an exact integer" % offset)
             raise ValueError("obj is missing field %#x" % offset)
     first = _exact_int(obj[0x00], "field 0x00") & MASK64
     begin = _exact_int(obj[0x08], "field 0x08") & MASK64
