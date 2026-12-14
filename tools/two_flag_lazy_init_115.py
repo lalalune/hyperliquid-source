@@ -32,7 +32,8 @@ MASK64 = (1 << 64) - 1
 def _is_null_ptr(value, name):
     # Pointer slots are qwords: a wide-zero integer spelling is
     # the null arm; dict/object tokens are non-null.
-    if isinstance(value, bool):
+    if isinstance(value, (bool, float)) or (
+            isinstance(value, int) and type(value) is not int):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     return value is None or (type(value) is int
                              and value & MASK64 == 0)
@@ -59,7 +60,13 @@ def callback(obj, amount, on_170, delegate):
     Every path ends by calling ``delegate`` with the object, mirroring
     the tail jump to 0x606a650.
     """
+    if type(obj) is not dict:
+        raise ValueError("obj is not an object: %r" % (obj,))
+    if not callable(delegate):
+        raise ValueError("delegate is not callable: %r" % (delegate,))
     if _qword(obj["field20"], "field20") != 0:  # cmpq $0,0x20(%rdi) @0x606a895
+        if not callable(on_170):
+            raise ValueError("on_170 is not callable: %r" % (on_170,))
         on_170(obj)
     elif not _is_null_ptr(obj["first"], "first"):
         # field10/amount are read only on the subtract arm.
@@ -76,8 +83,13 @@ def variant_init(holder, lazy_init, callback_fn):
     stand-in with the same signature in tests). The inner pointer is
     re-read after the lazy-init call, exactly as in the binary.
     """
+    if type(holder) is not dict:
+        raise ValueError("holder is not an object: %r" % (holder,))
     flag10 = _flag_byte(holder["flag10"], "flag10")
     if flag10 == 0:
+        if not callable(lazy_init):
+            raise ValueError(
+                "lazy_init is not callable: %r" % (lazy_init,))
         lazy_init(holder)
     # Both loads follow the first initializer (0x605e8e5 -> 0x605e8ae).
     inner = holder["inner"]
@@ -87,7 +99,12 @@ def variant_init(holder, lazy_init, callback_fn):
         return
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
+    if type(inner) is not dict:
+        raise ValueError("inner is not an object: %r" % (inner,))
     if not _is_null_ptr(inner["first"], "first") or _qword(inner["field20"], "field20") != 0:  # cmpq @0x605e8c8
+        if not callable(callback_fn):
+            raise ValueError(
+                "callback_fn is not callable: %r" % (callback_fn,))
         callback_fn(inner, _qword(holder["cb_arg"], "cb_arg"))
     holder["flag11"] = 1
 
