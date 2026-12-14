@@ -252,7 +252,8 @@ where
         if tok == "--version" || tok == "-V" {
             return Ok(subcommand.map_or(CliAction::Version, CliAction::CommandVersion));
         }
-        if tok == "--chain" {
+        // The recursive command parser owns a separate option table (0x1633e56).
+        if subcommand.is_none() && tok == "--chain" {
             idx += 1;
             let raw = items
                 .get(idx)
@@ -261,7 +262,9 @@ where
             idx += 1;
             continue;
         }
-        if let Some(raw) = tok.strip_prefix("--chain=") {
+        if subcommand.is_none()
+            && let Some(raw) = tok.strip_prefix("--chain=")
+        {
             chain = Some(parse_chain(raw).ok_or_else(|| CliError::InvalidChain(raw.to_string()))?);
             idx += 1;
             continue;
