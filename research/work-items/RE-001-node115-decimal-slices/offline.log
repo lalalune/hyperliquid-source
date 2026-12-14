@@ -1,0 +1,43 @@
+Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+Capstone 5.0.7
+g++ (GCC) 16.2.1 20260810
+Input package verified against the original lock
+d3386f101bcb4bd252d8e9d2fb41ec3b0862a15a62b478c355b2982efa469e3e  librocksdb-sys-0.11.0+8.1.1.crate
+Initial fixture used kLogFile. The public enum has kWalFile. Value-initialize the output.
+612b89e5f6b45f7c6f7d96267126790039692d322fefedcc23d1f727cf4bb9b2  work/3906-scan-review/offline-c/twobytes.bin
+b9616d16c02d2b2e3cb24531125d5f767860149ba929553f322be436c060bdc0  work/3906-scan-review/offline-c/filenames.log
+00000000000019c0 0000000000000954 T _ZN7rocksdb13ParseFileNameERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPmRKNS_5SliceEPNS_8FileTypeEPNS_11WalFileTypeE
+0000000000001900 0000000000000087 T _ZN7rocksdb20ConsumeDecimalNumberEPNS_5SliceEPm
+612b89e5f6b45f7c6f7d96267126790039692d322fefedcc23d1f727cf4bb9b2  work/3906-scan-review/offline-d/twobytes.bin
+b9616d16c02d2b2e3cb24531125d5f767860149ba929553f322be436c060bdc0  work/3906-scan-review/offline-d/filenames.log
+00000000000019c0 0000000000000954 T _ZN7rocksdb13ParseFileNameERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEEPmRKNS_5SliceEPNS_8FileTypeEPNS_11WalFileTypeE
+0000000000001900 0000000000000087 T _ZN7rocksdb20ConsumeDecimalNumberEPNS_5SliceEPm
+Prior model 84a7b6b61. Merged candidate comparing all 65536 pairs.
+619ae3ebd244c2bc537190f1a1cd40185793dae816fcf08d5b8fc1c0e8addc42  work/3906-scan-review/orig_dgs.py
+bc92d7cbe9e576b799991269e3b427848e26f9fb514bc1dd43b480a42ea62113  tools/decimal_keyed_group_sum_115.py
+prior mismatches 2560 parser, 110 getter
+65536 byte pairs match the public parser and the caller rule
+Original RE-001 caller packet and combined tests
+digest ok
+manifest ok
+excerpts ok
+sampled bytes ok
+frames ok
+census ok
+20 model tests pass
+ALL CHECKS PASSED
+.....................................................                    [100%]
+53 passed in 0.62s
+RE-001 full test run on acdb29fbf, reproduced at 581a91db1 before fixture repair
+E   AssertionError: "Duplicate path in artifact manifest" does not match "Invalid artifact record"
+E   AssertionError: "No provenance/artifacts.json entry" does not match "Invalid artifact record"
+E   AssertionError: "Missing artifact" does not match "Invalid artifact record"
+FAILED tests/test_fde_gap_classes.py::ManifestLookupTests::test_duplicate_release_entries_fail_closed
+FAILED tests/test_fde_gap_classes.py::ManifestLookupTests::test_missing_release_entry_fails_closed
+FAILED tests/test_fde_gap_classes.py::ManifestLookupTests::test_valid_entry_reaches_artifact_check
+3 failed, 29 passed in 28.57s
+After changing only three placeholder digests
+................................                                         [100%]
+32 passed in 31.26s
