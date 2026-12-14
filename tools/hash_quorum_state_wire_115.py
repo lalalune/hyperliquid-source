@@ -40,17 +40,183 @@ class Reject(Exception):
     pass
 
 
+
+def _exact_u64(value, label):
+    if type(value) is not int or not 0 <= value <= MASK:
+        raise ValueError("%s must be an exact u64" % label)
+    return value
+
+
+def _exact_count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_fail_at(value):
+    if value is not None:
+        _exact_count(value, "fail_at")
+    return value
+
+
+def _exact_mode(value):
+    if type(value) is not str or value not in ("rax", "state", "closed"):
+        raise ValueError("mode must be exact rax/state/closed text")
+    return value
+
+
+def _exact_body(body, full=True):
+    if type(body) is not dict:
+        raise ValueError("body must be an exact dict")
+    _exact_u64(body.get("entry"), "body entry")
+    if not full:
+        return body
+    _exact_text(body.get("name"), "body name")
+    if body.get("style") not in ("rmp", "json", "jsonc") \
+            or type(body.get("style")) is not str:
+        raise ValueError("body style must be exact rmp/json/jsonc text")
+    roles = body.get("roles")
+    if type(roles) is not dict or not roles:
+        raise ValueError("body roles must be an exact nonempty dict")
+    for role, target in roles.items():
+        _exact_text(role, "role")
+        _exact_u64(target, "role target")
+    if body["style"] == "rmp":
+        if body.get("f64") not in ("ret", "out") or type(body.get("f64")) is not str:
+            raise ValueError("body f64 form must be exact ret/out text")
+    else:
+        _exact_u64(body.get("grow"), "body grow")
+    return body
+
+
+def _exact_bodies():
+    if type(BODIES) is not tuple or not BODIES:
+        raise ValueError("bodies must be an exact nonempty tuple")
+    for body in BODIES:
+        _exact_body(body)
+    if type(FIELDS) is not tuple:
+        raise ValueError("fields must be an exact tuple")
+    for row in FIELDS:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("field rows must be exact triples")
+        _exact_text(row[0], "field role")
+        _exact_bytes(row[1], "field key")
+        _exact_text(row[2], "field description")
+
+
+_BOOL_VARIANTS = frozenset((
+    "tail_key", "f64_rec_error", "depth_not_stored", "flag_kept",
+    "no_overflow_check", "end_missing", "first_key_state_ignored",
+    "qrs_state_ignored", "htm_state_checked", "adu_state_checked",
+    "end_always", "end_never", "end_ignores_closed"))
+
+
+def _exact_variant(v):
+    if v is None:
+        return {}
+    if type(v) is not dict:
+        raise ValueError("variant must be an exact dict or None")
+    for key, value in v.items():
+        _exact_text(key, "variant key")
+        if key in _BOOL_VARIANTS and type(value) is not bool:
+            raise ValueError("variant %s must be an exact bool" % key)
+        if key in ("keys_when", "use_map") and not callable(value):
+            raise ValueError("variant %s must be callable" % key)
+        if key in ("count", "open_byte", "reserve_slack"):
+            _exact_count(value, key)
+        if key == "separator":
+            _exact_bytes(value, key)
+        if key == "tail_desc":
+            _exact_text(value, key)
+        if key in ("err_u64", "ok"):
+            if type(value) is not tuple or len(value) != 3:
+                raise ValueError("variant %s must be an exact triple" % key)
+            for word in value:
+                _exact_u64(word, key)
+        if key == "fields":
+            if type(value) not in (list, tuple):
+                raise ValueError("variant fields must be an exact container")
+            for row in value:
+                if type(row) is not tuple or len(row) != 3:
+                    raise ValueError("variant field rows must be exact triples")
+                _exact_text(row[0], "field role")
+                _exact_bytes(row[1], "field key")
+                _exact_text(row[2], "field description")
+    return v
+
+
+def _exact_script(script):
+    if type(script) is not Script:
+        raise ValueError("script must be an exact Script")
+    _exact_fail_at(script.fail_at)
+    _exact_mode(script.mode)
+    _exact_count(script.counted, "counted")
+    return script
+
+
+def _exact_site(site):
+    if type(site) is not tuple or len(site) != 4:
+        raise ValueError("site must be an exact four-tuple")
+    _exact_text(site[0], "site kind")
+    _exact_u64(site[1], "site address")
+    _exact_count(site[2], "site offset")
+    if type(site[3]) is not int or not 0 <= site[3] <= 255:
+        raise ValueError("site byte must be an exact byte")
+    return site
+
+
+def _exact_image(image):
+    if type(image) not in (Image, PImage):
+        raise ValueError("image must be an exact Image")
+    _exact_bytes(image.data, "image data")
+    return image
+
+
+def _exact_rows(rows):
+    if type(rows) is not list:
+        raise ValueError("rows must be an exact list")
+    for row in rows:
+        if type(row) is not Insn:
+            raise ValueError("rows must hold exact Insn values")
+    return rows
+
+
+def _exact_by_start(by_start):
+    if type(by_start) is not dict:
+        raise ValueError("by_start must be an exact dict")
+    for start, row in by_start.items():
+        _exact_u64(start, "fde start")
+        if type(row) is not dict:
+            raise ValueError("fde rows must be exact dicts")
+        _exact_u64(row.get("end"), "fde end")
+    return by_start
+
 def u64(x):
-    return x & MASK
+    return _exact_u64(x, "x")
 
 
 def sx(value, bits):
-    value &= (1 << bits) - 1
+    if type(bits) is not int or not 1 <= bits <= 64:
+        raise ValueError("bits must be an exact width")
+    value = _exact_u64(value, "value") & ((1 << bits) - 1)
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 class Image:
     def __init__(self, data):
+        _exact_bytes(data, "data")
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
         rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
@@ -60,12 +226,15 @@ class Image:
         self.cache = {}
 
     def section_of(self, va):
+        _exact_u64(va, "va")
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _exact_u64(va, "va")
+        _exact_count(n, "n")
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -73,6 +242,9 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        wanted = set(_exact_u64(w, "wanted") for w in wanted) \
+            if type(wanted) in (set, frozenset, list, tuple) else \
+            (_ for _ in ()).throw(ValueError("wanted must be an exact container"))
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -88,6 +260,9 @@ class Insn:
     __slots__ = ('va', 'length', 'raw', 'op', 'w', 'size', 'reg', 'rm', 'mem', 'imm', 'target', 'ext')
 
     def __init__(self, **kw):
+        for key in kw:
+            if key not in self.__slots__:
+                raise ValueError("unknown instruction field %s" % key)
         for k in self.__slots__:
             setattr(self, k, kw.get(k))
 
@@ -97,6 +272,7 @@ GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    _exact_image(image); _exact_u64(va, "va")
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
@@ -288,8 +464,15 @@ class Machine:
     """Interpreter for the decoded subset.  Flags kept: ZF and CF."""
 
     def __init__(self, image, stubs):
+        _exact_image(image)
+        if type(stubs) is not dict:
+            raise ValueError("stubs must be an exact dict")
+        for target, stub in stubs.items():
+            _exact_u64(target, "stub target")
+            if not callable(stub):
+                raise ValueError("stubs must be callable")
         self.image = image
-        self.stubs = stubs
+        self.stubs = dict(stubs)
         self.regs = {n: 0 for n in range(16)}
         self.xmm = {n: 0 for n in range(16)}
         self.mem = {}
@@ -300,6 +483,9 @@ class Machine:
         self.steps = 0
 
     def load(self, addr, n):
+        _exact_u64(addr, "addr")
+        if type(n) is not int or not 1 <= n <= 16:
+            raise ValueError("n must be an exact width")
         out = bytearray()
         for k in range(n):
             a = addr + k
@@ -312,6 +498,11 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        _exact_u64(addr, "addr")
+        if type(value) is not int or value < 0:
+            raise ValueError("value must be an exact integer")
+        if type(n) is not int or not 1 <= n <= 16:
+            raise ValueError("n must be an exact width")
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
@@ -351,6 +542,8 @@ class Machine:
         self.cf = cf
 
     def run(self, entry, limit=2000):
+        _exact_u64(entry, "entry")
+        _exact_count(limit, "limit")
         self.regs[4] = STACK_TOP
         self.regs[4] -= 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
@@ -472,6 +665,7 @@ class Machine:
 
 
 def linear(image, entry, end):
+    _exact_image(image); _exact_u64(entry, "entry"); _exact_u64(end, "end")
     rows = []
     pc = entry
     while pc < end:
@@ -513,6 +707,7 @@ class Halt(Exception):
     """A stubbed panic slot was reached; the run stops there."""
 
     def __init__(self, slot):
+        _exact_u64(slot, "slot")
         super().__init__(slot)
         self.slot = slot
 
@@ -522,9 +717,18 @@ class PImage(Image):
 
     def __init__(self, data, overlay=None):
         super().__init__(data)
-        self.overlay = dict(overlay or {})
+        if overlay is not None and type(overlay) is not dict:
+            raise ValueError("overlay must be an exact dict or None")
+        self.overlay = {}
+        for va, byte in (overlay or {}).items():
+            _exact_u64(va, "overlay address")
+            if type(byte) is not int or not 0 <= byte <= 255:
+                raise ValueError("overlay values must be exact bytes")
+            self.overlay[va] = byte
 
     def read(self, va, n):
+        _exact_u64(va, "va")
+        _exact_count(n, "n")
         raw = bytearray(super().read(va, n))
         for k in range(n):
             if va + k in self.overlay:
@@ -533,11 +737,13 @@ class PImage(Image):
 
 
 def check_digest(data):
+    _exact_bytes(data, "data")
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
 
 def err_words(seed):
+    _exact_count(seed, "seed")
     base = 0x0e10_0000_0000_0000 + (seed << 16)
     return (base + 0xa1, base + 0xa2, base + 0xa3), (base + 0xb1, base + 0xb2)
 
@@ -596,6 +802,7 @@ JSON_KEYS = dict(tracker=b'tracker', qrs=b'qrs', u64=b'highest_quorum_height', h
 
 
 def on_stack(x):
+    _exact_u64(x, "x")
     return STACK_TOP - 0x1000 <= x < STACK_TOP
 
 
@@ -603,21 +810,28 @@ class Script:
     """Which counted helper call (0-based) fails, and how."""
 
     def __init__(self, fail_at=None, mode='rax'):
-        self.fail_at, self.mode, self.counted = fail_at, mode, 0
+        self.fail_at = _exact_fail_at(fail_at)
+        self.mode = _exact_mode(mode)
+        self.counted = 0
 
     def next(self):
+        _exact_fail_at(self.fail_at)
+        _exact_mode(self.mode)
+        _exact_count(self.counted, "counted")
         k = self.counted
         self.counted += 1
         return self.mode if k == self.fail_at else None
 
 
 def desc_value(p):
+    _exact_u64(p, "p")
     if not IN_BASE <= p < IN_BASE + 0x200:
         raise Reject('value pointer 0x%x is outside the input block' % p)
     return 'v+0x%x' % (p - IN_BASE)
 
 
 def desc_word(x):
+    _exact_u64(x, "x")
     if x >> 48 != WORD_TAG >> 48:
         raise Reject('word 0x%x is not a tagged input word' % x)
     return 'w+0x%x' % (x & 0xffff)
@@ -625,6 +839,7 @@ def desc_word(x):
 
 # ---------------------------------------------------------------- stubs: MessagePack bodies
 def rmp_stubs(body, script, seed):
+    _exact_body(body); _exact_script(script); _exact_count(seed, "seed")
     err3, err2 = err_words(seed)
     f64form = body['f64']
 
@@ -694,11 +909,13 @@ def rmp_stubs(body, script, seed):
 
 
 def image_of(m):
+    if type(m) is not Machine: raise ValueError("m must be an exact Machine")
     return m.image
 
 
 # ---------------------------------------------------------------- stubs: JSON bodies
 def json_stubs(body, script):
+    _exact_body(body); _exact_script(script)
     k_key = [0]
 
     def grow(m, args):
@@ -787,6 +1004,7 @@ def json_stubs(body, script):
 # ---------------------------------------------------------------- reconstruction
 def recon_rmp(body, flag, fail_at, seed, v=None):
     """Pure model of one MessagePack struct body: (call log, three result words)."""
+    _exact_body(body); _exact_count(flag, "flag") if type(flag) is int and 0 <= flag <= 255 else (_ for _ in ()).throw(ValueError("flag must be an exact byte")); _exact_fail_at(fail_at); _exact_count(seed, "seed"); v = _exact_variant(v)
     v = v or {}
     err3, err2 = err_words(seed)
     log, counter = [], [0]
@@ -838,6 +1056,7 @@ def recon_json(body, depth, cap, length, fail_at, mode, v=None):
     """Pure model of one JSON struct body.
 
     Returns (result tag, call log, appended bytes, end length, depth word, flag byte)."""
+    _exact_body(body); _exact_u64(depth, "depth"); _exact_count(cap, "cap"); _exact_count(length, "length"); _exact_fail_at(fail_at); _exact_mode(mode); v = _exact_variant(v)
     v = v or {}
     log = []
     counter = [0]
@@ -899,6 +1118,7 @@ def recon_json(body, depth, cap, length, fail_at, mode, v=None):
 
 def recon_jsonc(body, depth, cap, length, fail_at, mode, v=None):
     """Pure model of the third-family JSON body (keyed adu helper, state bytes, conditional end call)."""
+    _exact_body(body); _exact_u64(depth, "depth"); _exact_count(cap, "cap"); _exact_count(length, "length"); _exact_fail_at(fail_at); _exact_mode(mode); v = _exact_variant(v)
     v = v or {}
     log = []
     counter = [0]
@@ -965,12 +1185,14 @@ def recon_jsonc(body, depth, cap, length, fail_at, mode, v=None):
 
 
 def recon_j(body, depth, cap, length, fail_at, mode, v=None):
+    _exact_body(body)
     if body['style'] == 'jsonc':
         return recon_jsonc(body, depth, cap, length, fail_at, mode, v)
     return recon_json(body, depth, cap, length, fail_at, mode, v)
 
 
 def run_j(image, body, depth, cap, length, fail_at, mode):
+    _exact_image(image); _exact_body(body)
     return run_json(image, body, depth, cap, length, fail_at, mode)
 
 
@@ -1030,6 +1252,12 @@ JSONC_FAILS = ((None, 'rax'), (0, 'state')) + tuple((k, 'rax') for k in range(1,
 
 
 def rmp_inputs(seeds=SEEDS):
+    _exact_count(seeds, "seeds")
+    _exact_bodies()
+    return _rmp_inputs(seeds)
+
+
+def _rmp_inputs(seeds):
     for seed in range(seeds):
         for flag in RMP_FLAGS:
             n = len(recon_rmp(RMP[0], flag, None, seed)[0])
@@ -1038,6 +1266,12 @@ def rmp_inputs(seeds=SEEDS):
 
 
 def json_inputs(style='json'):
+    if type(style) is not str or style not in ("json", "jsonc"):
+        raise ValueError("style must be exact json/jsonc text")
+    return _json_inputs(style)
+
+
+def _json_inputs(style):
     fails = JSONC_FAILS if style == 'jsonc' else JSON_FAILS
     for depth in JSON_DEPTHS:
         for length in JSON_LENGTHS:
@@ -1047,6 +1281,7 @@ def json_inputs(style='json'):
 
 
 def run_rmp(image, body, flag, fail_at, seed):
+    _exact_image(image); _exact_body(body); _exact_count(flag, "flag") if type(flag) is int and 0 <= flag <= 255 else (_ for _ in ()).throw(ValueError("flag must be an exact byte")); _exact_fail_at(fail_at); _exact_count(seed, "seed")
     script = Script(fail_at)
     m = Machine(image, rmp_stubs(body, script, seed))
     for k in range(3):
@@ -1063,6 +1298,7 @@ def run_rmp(image, body, flag, fail_at, seed):
 
 
 def run_json(image, body, depth, cap, length, fail_at, mode):
+    _exact_image(image); _exact_body(body); _exact_u64(depth, "depth"); _exact_count(cap, "cap"); _exact_count(length, "length"); _exact_fail_at(fail_at); _exact_mode(mode)
     script = Script(fail_at, mode)
     m = Machine(image, json_stubs(body, script))
     m.store(VEC_BASE, cap, 8)
@@ -1094,6 +1330,7 @@ def run_json(image, body, depth, cap, length, fail_at, mode):
 
 
 def fmt_log(log):
+    if type(log) is not list: raise ValueError("log must be an exact list")
     parts = []
     for e in log:
         if e[0] == 'grow':
@@ -1104,11 +1341,13 @@ def fmt_log(log):
 
 
 def fmt_tag(tag):
+    if type(tag) is not tuple or not tag: raise ValueError("tag must be an exact nonempty tuple")
     return ':'.join(str(x) if not isinstance(x, int) else '0x%x' % x for x in tag)
 
 
 # ---------------------------------------------------------------- static facts from the bytes
 def body_rows(image, by_start, body):
+    _exact_image(image); _exact_by_start(by_start); _exact_body(body, full=False)
     va = body['entry']
     if va not in by_start:
         raise Reject('0x%x is not an FDE start' % va)
@@ -1117,6 +1356,7 @@ def body_rows(image, by_start, body):
 
 def static_checks(image, body, rows):
     """Cross-check the declared role table and constants against the decoded body."""
+    _exact_image(image); _exact_body(body); _exact_rows(rows)
     r = body['roles']
     declared = set(r.values())
     if body['style'] in ('json', 'jsonc'):
@@ -1140,6 +1380,7 @@ def static_checks(image, body, rows):
 
 
 def key_rows(image, body, rows):
+    _exact_image(image); _exact_body(body); _exact_rows(rows)
     out = []
     for k, ins in enumerate(rows):
         if ins.op == 'lea' and ins.rm[5] and ins.reg == 6:
@@ -1159,6 +1400,7 @@ HELPER_KEYS = (
 
 def first_key(image, by_start, entry):
     """First `lea rsi,[rip+disp]` followed by `mov edx,imm32` in the body of a helper, found by byte pattern."""
+    _exact_image(image); _exact_by_start(by_start); _exact_u64(entry, "entry")
     if entry not in by_start:
         raise Reject('0x%x is not an FDE start' % entry)
     end = by_start[entry]['end']
@@ -1182,6 +1424,7 @@ def first_key(image, by_start, entry):
 # ---------------------------------------------------------------- byte-corruption controls
 def corruption_sites(rows, style):
     """Fixed-pattern sites: (kind, va, offset in instruction, new byte)."""
+    _exact_rows(rows); _exact_text(style, "style")
     sites = []
     for ins in rows:
         raw = ins.raw
@@ -1207,6 +1450,7 @@ def corruption_sites(rows, style):
 
 
 def pick_sites(rows, style, per_kind=1):
+    _exact_rows(rows); _exact_text(style, "style"); _exact_count(per_kind, "per_kind")
     seen, out = {}, []
     for s in corruption_sites(rows, style):
         if seen.get(s[0], 0) < per_kind:
@@ -1216,12 +1460,14 @@ def pick_sites(rows, style, per_kind=1):
 
 
 def control_inputs(style):
+    if type(style) is not str or style not in ("rmp", "json", "jsonc"): raise ValueError("style must be exact rmp/json/jsonc text")
     if style == 'rmp':
         return [(f, k, s) for f, k, s in rmp_inputs(3)]
     return [x for i, x in enumerate(json_inputs(style)) if i % 7 == 0]
 
 
 def corrupted_detected(data, body, site):
+    _exact_bytes(data, "data"); _exact_body(body); site = _exact_site(site)
     kind, va, off, new = site
     image = PImage(data, {va + off: new})
     try:
@@ -1243,6 +1489,7 @@ def corrupted_detected(data, body, site):
 
 def range_controls(data, image, by_start):
     """Inputs outside the claimed range must be refused."""
+    _exact_bytes(data, "data"); _exact_image(image); _exact_by_start(by_start)
     rows = []
 
     def refuses(fn):
@@ -1278,6 +1525,7 @@ def range_controls(data, image, by_start):
 
 # ---------------------------------------------------------------- build
 def build(data, seeds=SEEDS):
+    _exact_bytes(data, "data"); _exact_count(seeds, "seeds"); _exact_bodies()
     check_digest(data)
     image = PImage(data)
     _, recs, _ = fde_extents.fde_extents(data)
@@ -1378,6 +1626,13 @@ SAMPLE = 3
 
 def collect(image, seeds):
     """The full case stream, one row at a time."""
+    _exact_image(image)
+    _exact_count(seeds, "seeds")
+    _exact_bodies()
+    return _collect(image, seeds)
+
+
+def _collect(image, seeds):
     for body in BODIES:
         if body['style'] == 'rmp':
             for flag, fail_at, seed in rmp_inputs(seeds):
@@ -1396,10 +1651,12 @@ def collect(image, seeds):
 
 
 def tsv(header, rows):
+    header = tuple(_exact_text(h, "header") for h in header) if type(header) is tuple else (_ for _ in ()).throw(ValueError("header must be an exact tuple")); rows = list(rows) if type(rows) is list else (_ for _ in ()).throw(ValueError("rows must be an exact list"))
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(x) for x in r) + '\n' for r in rows)
 
 
 def render(result):
+    if type(result) is not dict: raise ValueError("result must be an exact dict")
     s = result['summary']
     measure = dict(cases=s['cases'], negative_controls=s['negative_controls'],
                    negative_detected=s['negative_detected'], mismatches=s['mismatches'])
@@ -1420,6 +1677,7 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) is not list or any(type(arg) is not str for arg in argv)): raise ValueError("argv must be an exact list of exact text")
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True, help='output folder for the generated evidence')
     ap.add_argument('--binary', default=str(TARGET))
