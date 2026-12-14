@@ -102,15 +102,31 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
         raise ValueError("null source pointer")
     if dest is None:
         raise ValueError("null destination pointer")
+    if type(dest) is not bytearray:
+        raise ValueError("dest must be an exact bytearray")
+    if type(source) is not dict:
+        raise ValueError("source must be an exact dict")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     if _exact(source["field_0x418"], "field_0x418") & MASK64 == 0 \
             and _exact(source["field_0x420"], "field_0x420") & MASK64 == 0:
         for index in list(range(0, 6)) + list(range(8, 16)):
             dest[index] = 0
         events.append("zero path: destination bytes 0-5, 8-15 zeroed")
         return "returned"
+    for hook, hook_name in ((setup1, "setup1"), (setup2, "setup2"),
+                            (virtual, "virtual")):
+        if not callable(hook):
+            raise ValueError("%s must be callable" % hook_name)
+    previous_slot = _exact(sentinel, "sentinel slot") & MASK64
     value = setup1(source["field_0x330"], source)
     events.append("setup1 called (0x60a1500)")
     temp = setup2("temp-slot", value)
+    if type(temp) is not TempString:
+        raise ValueError("temp must be an exact TempString")
+    if type(temp.inline) is not bool:
+        raise ValueError("temp inline must be an exact bool")
+    _exact(temp.capacity, "capacity")
     events.append("setup2 called (0x603d410)")
 
     def dispose_temp():
@@ -122,10 +138,13 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
             events.append("temp inline: no free")
 
     node = source["head"]
-    previous_slot = _exact(sentinel, "sentinel slot") & MASK64
     for index in range(MAX_NODES):
         if node is None:
             raise ValueError("null chain node at position %d" % index)
+        if type(node) is not Node:
+            raise ValueError("chain node must be an exact Node")
+        if type(node.name) is not str:
+            raise ValueError("node name must be an exact string")
         slot = _exact(node.slot, "vtable slot") & MASK64
         if index < MAX_NODES - 1 and slot == previous_slot:
             previous_slot = slot
