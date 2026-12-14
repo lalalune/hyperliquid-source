@@ -70,5 +70,38 @@ class HourlyLineFramingTests(unittest.TestCase):
         self._rejects(self._patch(0x4e3ff5c + 1, b'\x50'))      # retarget call
 
 
+
+class HourlyLineFramingExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b""), [])
+        with self.assertRaises(ValueError):
+            packet.bind(b"", LyingList([{"start": 0, "end": 10}]))
+        with self.assertRaises(ValueError):
+            packet.fixed(b"", True, "00")
+        with self.assertRaises(ValueError):
+            packet.direct_call_sites(bytearray(b"\xe8\x00\x00\x00\x00"), 0x1000, 0x2000)
+        with self.assertRaises(ValueError):
+            packet.direct_call_sites(b"\xe8\x00\x00\x00\x00", 0x1000, True)
+        with self.assertRaises(ValueError):
+            packet.callees(bytearray(b"\xe8\x00\x00\x00\x00"), 0x1000, 0x1000, 0x1005)
+        with self.assertRaises(ValueError):
+            packet.extents(LyingList([{"start": 0, "end": 10}]))
+        with self.assertRaises(ValueError):
+            packet.extents([{"start": 0, "end": 10}])(True)
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.generate("hl-node", packet.PACKET)
+        with self.assertRaises(ValueError):
+            packet.main(("--check",))
+
+
 if __name__ == '__main__':
     unittest.main()
