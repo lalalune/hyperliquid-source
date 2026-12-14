@@ -31,6 +31,12 @@ class NullRecordError(ValueError):
     """Raised when the model is given a null record pointer."""
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def clone_string(text, tracker):
     """The 0x61cf610 clone: strlen + new[] + strncpy_chk of len + 1.
 
@@ -41,6 +47,8 @@ def clone_string(text, tracker):
     # would alias the clone to a live string and overwrite its entry.
     if type(text) is not str:
         raise ValueError("cloned text must be a string")
+    _exact_shape(tracker, dict, "tracker")
+    _exact_shape(tracker["strings"], dict, "tracker strings")
     suffix = len(tracker["strings"])
     new_id = f"alloc{suffix}"
     while new_id in tracker["strings"]:
@@ -59,6 +67,8 @@ def copy_record(dest, src, tracker):
     """
     if dest is None or src is None:
         raise NullRecordError("record copy on a null record pointer")
+    _exact_shape(dest, dict, "dest record")
+    _exact_shape(src, dict, "src record")
     # Native widths: mov (%rsi),%eax / mov %eax,(%rdi) for the u32
     # and movzwl 0x4(%rsi),%eax / mov %ax,0x4(%rdi) for the u16, so
     # bits above the field width never reach the destination. Both
@@ -75,6 +85,8 @@ def copy_record(dest, src, tracker):
     src_text = None if dest is src else src.get("text")
     cloned_text = None
     if src_text is not None:
+        _exact_shape(tracker, dict, "tracker")
+        _exact_shape(tracker["strings"], dict, "tracker strings")
         if type(src_text) is not str \
                 or src_text not in tracker["strings"]:
             raise ValueError("source text is not a tracked string")
