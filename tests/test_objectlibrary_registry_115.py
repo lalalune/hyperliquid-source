@@ -305,3 +305,112 @@ def test_node_forwarders():
     assert node.matches("MockEnv") is True
     assert node.matches("CompositeEnv") is False
     assert node.pattern() == MOCK_ENV_PATTERN
+
+
+def _expect_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_exact_hash_and_prime_inputs():
+    from objectlibrary_registry_115 import _hash_bytes, _next_prime
+    _expect_value_error(lambda: _hash_bytes(b"a", True))
+    _expect_value_error(lambda: _hash_bytes(b"a", 2 ** 64))
+    _expect_value_error(lambda: _hash_bytes([97]))
+    _expect_value_error(lambda: _next_prime(True))
+    _expect_value_error(lambda: _next_prime(2.0))
+    assert _hash_bytes(bytearray(b"a")) == _hash_bytes(b"a")
+
+
+def test_map_snapshot_recomputes_hash_and_counts():
+    mp = UnorderedMap()
+    mp.find_or_insert("Environment")
+    node = [h for h in mp.buckets if h is not None][0]
+    node.hash = "x"
+    _expect_value_error(lambda: mp.find("Environment"))
+    node.hash = 12345
+    _expect_value_error(lambda: mp.find("Environment"))
+    mp2 = UnorderedMap()
+    mp2.find_or_insert("Environment")
+    mp2.element_count = 99
+    _expect_value_error(lambda: mp2.find("Environment"))
+    mp3 = UnorderedMap()
+    mp3.bucket_count = True
+    _expect_value_error(lambda: mp3.find("x"))
+    mp4 = UnorderedMap()
+    mp4.find_or_insert("Environment")
+    mp4.buckets = "ab"
+    _expect_value_error(lambda: mp4.find_or_insert("Other"))
+
+
+def test_pattern_entry_whole_record_snapshot():
+    e = PatternEntry("Env")
+    e.flag = "x"
+    e.elements.append(SubPattern("", 0))
+    _expect_value_error(lambda: e.matches("Env"))
+    e = PatternEntry("Env")
+    e.pattern_len = 999
+    _expect_value_error(lambda: e.matches("Env"))
+    e = PatternEntry("Env")
+    e.offset = 0.5
+    e.elements.append(SubPattern("X", 2))
+    _expect_value_error(lambda: e.matches("EnvX"))
+    e = PatternEntry("Env")
+    e.subpatterns = ["Env", 5]
+    _expect_value_error(lambda: e.matches("Env"))
+    e = PatternEntry("Env")
+    e.elements.append(SubPattern("X", 2))
+    e.elements[0].mode = 2.0
+    _expect_value_error(lambda: e.matches("EnvX"))
+
+
+def test_elem_match_exact_mode_and_pos():
+    e = PatternEntry("ab")
+    _expect_value_error(lambda: _elem_match(e, 0, "ab", 2.0, SubPattern("a", 0)))
+    _expect_value_error(lambda: _elem_match(e, True, "ab", 2, SubPattern("a", 0)))
+    _expect_value_error(lambda: _elem_match(e, 0, "ab", 5, SubPattern("a", 0)))
+    _expect_value_error(lambda: SubPattern("a", True))
+    assert _elem_match(e, 0, "ab", 2, SubPattern("a", 0)) == 1
+
+
+def test_insert_exact_kind_factory_and_lock():
+    reg = _fresh_registry()
+    _expect_value_error(lambda: reg.insert("P", "Bogus", "F"))
+    _expect_value_error(lambda: reg.insert("P", "Env", 42))
+    _expect_value_error(lambda: reg.insert(5, "Env", "F"))
+    assert reg.count() == (0, 0)
+    reg.locked = True
+    _expect_value_error(lambda: reg.count())
+    assert reg.locked is True
+    _expect_value_error(lambda: reg.insert("P", "Env", "F"))
+    reg.locked = False
+    reg.insert("P", "Env", "F")
+    assert reg.count() == (1, 1)
+
+
+def test_register_guard_not_burned_by_corrupt_map():
+    reg = _fresh_registry()
+    reg.map.buckets = "ab"
+    _expect_value_error(lambda: reg.register())
+    assert reg._register_done is False
+    reg2 = _fresh_registry()
+    reg2._register_done = "x"
+    _expect_value_error(lambda: reg2.register())
+
+
+def test_dispose_and_deleter_exact():
+    reg = _fresh_registry()
+    reg.register()
+    reg.dispose()
+    _expect_value_error(lambda: reg.dispose())
+    _expect_value_error(lambda: reg.insert("P", "Env", "F"))
+    assert reg.count() == (0, 0)
+    reg2 = _fresh_registry()
+    _expect_value_error(lambda: reg2.get_deleter(5))
+    _expect_value_error(lambda: vector_insert(["a"], True, "X"))
+    _expect_value_error(lambda: vector_insert("ab", 0, "X"))
+    vec = ["a"]
+    assert vector_insert(vec, 1, "X") == "X" and vec == ["a", "X"]
