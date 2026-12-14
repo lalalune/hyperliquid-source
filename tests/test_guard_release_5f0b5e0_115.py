@@ -194,6 +194,30 @@ def test_mem_unread_on_throw_and_null_device_arms():
     assert slot[OWNS_OFFSET] == 1
 
 
+def test_bytearray_subclass_refused_before_any_write():
+    class Swallow(bytearray):
+        def __setitem__(self, index, value):
+            pass
+    slot = Swallow(_slot(device=0x40, owns=1))
+    mem = _mem(fill=0x77)
+    mem_before = bytes(mem)
+    try:
+        guard_release(slot, mem)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytearray-subclass slot accepted")
+    assert bytes(mem) == mem_before
+    slot = _slot(device=0x40, owns=1)
+    try:
+        guard_release(slot, Swallow(_mem(fill=0x77)))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("bytearray-subclass mem accepted")
+    assert slot[OWNS_OFFSET] == 1
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
