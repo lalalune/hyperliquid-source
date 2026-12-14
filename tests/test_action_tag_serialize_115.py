@@ -120,5 +120,38 @@ class ActionTagSerializeTest(unittest.TestCase):
                 tool.build(tmp)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 1
+
+            def __getitem__(self, index):
+                return "Noop"
+
+        class LyingStr(str):
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return hash(str(self))
+
+        spec = tool.default_spec()
+        with self.assertRaises(ValueError):
+            tool.spec_serialize(spec, True)
+        bad = tool.default_spec()
+        bad['variants'] = LyingList(bad['variants'])
+        with self.assertRaises(ValueError):
+            tool.spec_serialize(bad, 0x86 + 5)
+        bad = tool.default_spec()
+        bad['renames'] = {LyingStr("junk"): "x"}
+        with self.assertRaises(ValueError):
+            tool.wire_name(bad, "Order")
+        with self.assertRaises(ValueError):
+            tool.tags_for(True, 0x86)
+        self.assertEqual(tool.spec_serialize(spec, 0x86)[2], "Noop")
+
+
 if __name__ == '__main__':
     unittest.main()
