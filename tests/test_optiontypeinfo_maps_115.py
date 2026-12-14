@@ -211,3 +211,17 @@ def test_type_widths_match_the_field_offsets():
     assert m.lookup("delayed_write_rate")[1][2] == 7
     assert m.lookup("writable_file_max_buffer_size")[1][2] == 8
     assert m.lookup("max_subcompactions")[1][2] == 6
+
+
+def test_serialize_native_width():
+    opts = {"mutable": {0x0: 2 ** 32 + 5, 0x8: -1, 0x18: 2 ** 64 + 7,
+                        0xc: 256},
+            "dboptions": {}}
+    assert m.serialize(opts, "max_background_jobs") == "5"
+    assert m.serialize(opts, "max_subcompactions") == "4294967295"
+    assert m.serialize(opts, "delayed_write_rate") == "7"
+    assert m.serialize(opts, "avoid_flush_during_shutdown") == "false"
+    opts = _fresh()
+    opts["mutable"][0x0] = "unread"
+    assert m.serialize(opts, "allow_os_buffer") is None
+    assert m.serialize(_fresh(), "max_background_jobs") is None

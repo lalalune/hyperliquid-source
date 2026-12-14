@@ -220,6 +220,37 @@ def aliases_for_offset(map_name, offset):
             if e["offset"] == offset]
 
 
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+MASK8 = (1 << 8) - 1
+
+
+def _exact(value, mask, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & mask
+
+
+def _signed_dword(value, label):
+    value = _exact(value, MASK32, label)
+    return value - (1 << 32) if value >= (1 << 31) else value
+
+
+def _bool_byte(value, label):
+    if type(value) is bool:
+        return value
+    return _exact(value, MASK8, label) != 0
+
+
+def _numeric(entry, value):
+    t = entry["type"]
+    if t == 1:
+        return _signed_dword(value, entry.get("name", entry["type_name"]))
+    if t in (4, 6):
+        return _exact(value, MASK32, entry.get("name", entry["type_name"]))
+    return _exact(value, MASK64, entry.get("name", entry["type_name"]))
+
+
 def _coerce(entry, raw):
     """Parse one raw value string into its stored form."""
     t = entry["type"]
@@ -238,6 +269,8 @@ def _coerce(entry, raw):
         return float(raw)
     if t in (9, 23):
         return raw
+    if t in (1, 3, 4, 6, 7, 8):
+        return _numeric(entry, int(raw))
     return int(raw)
 
 
@@ -245,7 +278,8 @@ def _emit(entry, value):
     """Render one stored value back to its raw form."""
     t = entry["type"]
     if t == 0:
-        return "true" if value else "false"
+        label = entry.get("name", entry["type_name"])
+        return "true" if _bool_byte(value, label) else "false"
     if t in NAMED_ENUMS:
         for name, v in NAMED_ENUMS[t].items():
             if v == value:
@@ -253,6 +287,8 @@ def _emit(entry, value):
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
         return ":".join(value)
+    if t in (1, 3, 4, 6, 7, 8):
+        return str(_numeric(entry, value))
     return str(value)
 
 
