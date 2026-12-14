@@ -128,6 +128,25 @@ def test_native_width_exactness():
             raise AssertionError("bool/list native field not refused")
 
 
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"\x05evil"
+    class LyingBytearray(bytearray):
+        def __bytes__(self):
+            return b"\x05evil"
+    for bad in (LyingBytes(b"\x01"), LyingBytearray(b"\x01")):
+        try:
+            hash_callee(bad, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact data accepted")
+    assert hash_callee(bytearray(b"abc"), 0) == hash_callee(b"abc", 0)
+    assert hash_callee(memoryview(b"abc"), 0) == hash_callee(b"abc", 0)
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
