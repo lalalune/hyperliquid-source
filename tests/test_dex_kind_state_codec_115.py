@@ -139,5 +139,28 @@ class DexKindStateCodecTest(unittest.TestCase):
         self.assertEqual(struct.calcsize('<Q'), 8)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return 1
+
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return 0
+
+        main = {0: tool.NICHE_MAIN, 0x30: 0, 0x78: 0, 0x90: tool.NONE_90}
+        for fn in (lambda: tool.recon_visitor(LyingBytes(b"junk")),
+                   lambda: tool.recon_serialize(
+                       tool.SERIALIZERS[0], True, main, 64, 0, None),
+                   lambda: tool.recon_serialize(
+                       tool.SERIALIZERS[0], 0, LyingDict(main), 64, 0, None)):
+            with self.assertRaises(ValueError):
+                fn()
+
 if __name__ == '__main__':
     unittest.main()
