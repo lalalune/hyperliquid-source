@@ -172,6 +172,53 @@ def test_bool_count_and_cursor_raise():
             raise AssertionError("bool count/cursor accepted")
 
 
+
+def test_containers_and_read_slots_are_exact():
+    # list() alone aliases a str/dict as its characters/keys: an
+    # 8-character string posed as the eight inline slots, string
+    # heap/groups posed by length, and int/short slots were passed
+    # to the callee as 16-byte records.
+    for make in (
+            lambda: PipelineGroupPass(3, 1, "ABCDEFGH", [],
+                                      list(range(20))),
+            lambda: PipelineGroupPass(3, 3, {i: MARK for i in range(8)},
+                                      [], list(range(20))),
+            lambda: PipelineGroupPass(10, 8, [ZERO] * 8, "AB",
+                                      list(range(20))),
+            lambda: PipelineGroupPass(3, 3, [MARK] * 8, [],
+                                      "abcdefghij"),
+            lambda: fresh(2, 2, inline=[123] * 8).run(),
+            lambda: fresh(2, 2, inline=[b"x"] * 8).run(),
+            lambda: fresh(10, 8, inline=[ZERO] * 8,
+                          heap=[b"x", MARK]).run()):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact container/slot accepted")
+    # A post-construction tuple inline refuses before the heap is
+    # truncated, not after it with a TypeError on the zero-fill.
+    obj = fresh(3, 1, heap=[MARK, MARK])
+    obj.inline = tuple([MARK] * 8)
+    try:
+        obj.run()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("tuple inline accepted")
+    assert obj.heap == [MARK, MARK]
+    # Lazy arms stay unread: slots the zero-fill overwrites, inline
+    # slots at/past count, and heap slots truncated away may hold
+    # anything; grown heap slots (None) re-run cleanly.
+    obj = fresh(3, 1, inline=[MARK, 123, 123, 123, 123, 123, 123, 123],
+                heap=[123])
+    assert [c[1] for c in obj.run()] == [MARK, ZERO, ZERO]
+    obj = fresh(12, 8, inline=[ZERO] * 8, heap=[MARK])
+    obj.run()
+    assert obj.heap == [MARK, None, None, None]
+    assert len(obj.run()) == 12
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
