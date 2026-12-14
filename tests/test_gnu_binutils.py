@@ -42,5 +42,29 @@ class GnuToolVersionDecodingTests(unittest.TestCase):
         self.assertIn("GNU objdump (GNU Binutils) 2.44", reason)
 
 
+class GnuToolExactShapeTests(unittest.TestCase):
+    def test_inexact_tool_names_refused(self) -> None:
+        for name in (True, b"objdump", "", "a/objdump", "./objdump"):
+            with self.assertRaises(ValueError):
+                gnu_tool(name)
+        with self.assertRaises(ValueError):
+            _MODULE.requires_gnu()
+        with self.assertRaises(ValueError):
+            _MODULE.requires_gnu("objdump", True)
+        with self.assertRaises(ValueError):
+            _MODULE.requires_gnu("objdump", "objdump")
+
+    def test_gnu_substring_alone_is_not_gnu_binutils(self) -> None:
+        proc = mock.Mock(returncode=0, stdout="notGNUfake objdump 1.0\n",
+                         stderr="")
+        with mock.patch.object(_MODULE.shutil, "which",
+                               return_value="/usr/bin/objdump"), \
+                mock.patch.object(_MODULE.subprocess, "run",
+                                  return_value=proc):
+            path, reason = gnu_tool("objdump")
+        self.assertIsNone(path)
+        self.assertIn("not GNU binutils", reason)
+
+
 if __name__ == "__main__":
     unittest.main()
