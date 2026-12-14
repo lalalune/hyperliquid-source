@@ -161,6 +161,26 @@ def test_bool_and_float_fields_refuse():
         pass
     assert obj == {0x70: 5}
 
+def test_dict_subclass_refused_before_any_store():
+    class Fabricating(dict):
+        def __contains__(self, key):
+            return True
+
+        def __getitem__(self, key):
+            return 5
+
+    obj = Fabricating({0x70: 5, 0x18: 9})
+    for make in (lambda: get_field70(obj), lambda: get_field18(obj),
+                 lambda: raise_field70(obj, 9)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("dict subclass accepted")
+    assert dict(obj) == {0x70: 5, 0x18: 9}
+
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -181,6 +201,7 @@ def main():
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
+        ("dict subclass refused", test_dict_subclass_refused_before_any_store),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
