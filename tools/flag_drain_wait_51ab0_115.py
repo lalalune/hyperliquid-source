@@ -78,6 +78,10 @@ class DrainWait:
 
     def __init__(self, on_teardown=None, on_wait=None, on_mutex_lock=None,
                  on_mutex_unlock=None, on_lock_700=None, on_unlock_700=None):
+        for hook in (on_teardown, on_wait, on_mutex_lock,
+                     on_mutex_unlock, on_lock_700, on_unlock_700):
+            if hook is not None and not callable(hook):
+                raise ValueError("hooks must be callable or None")
         self.on_teardown = on_teardown or (lambda: None)
         self.on_wait = on_wait or (lambda: None)
         self.on_mutex_lock = on_mutex_lock or (lambda: 0)
@@ -86,9 +90,20 @@ class DrainWait:
         self.on_unlock_700 = on_unlock_700 or (lambda: None)
         self.trace = []
 
+    def _emit(self, entry, hook, name):
+        if not callable(hook):
+            raise ValueError("%s must be callable" % name)
+        self.trace.append(entry)
+        return hook()
+
     def run(self, holder):
         """Run the routine to its normal return; returns None."""
-        # Entry: call the five-byte no-op stub 0x60d5390 on H+0x700.
+        if type(self) is not DrainWait:
+            raise ValueError("routine must be an exact DrainWait")
+        if type(holder) is not Holder:
+            raise ValueError("holder must be an exact Holder")
+        if type(self.trace) is not list:
+            raise ValueError("trace must be an exact list")
         self.trace.append(("entry_noop", LOCK_SLOT))
         # Drain path: if the drain flag byte reads nonzero, release
         # the H+0x700 lock, run the teardown on H+0xd40, re-acquire
@@ -96,17 +111,19 @@ class DrainWait:
         # 0x5d51aeb): the cycle runs at most once, even when the
         # drain flag stays set.
         if _flag_byte(holder.flag_drain):
-            self.trace.append(("unlock", LOCK_SLOT))
-            self.on_unlock_700()
-            self.trace.append(("teardown", TEARDOWN_ARG))
-            self.on_teardown()
-            self.trace.append(("lock", LOCK_SLOT))
-            self.on_lock_700()
+            self._emit(("unlock", LOCK_SLOT), self.on_unlock_700,
+                       "on_unlock_700")
+            self._emit(("teardown", TEARDOWN_ARG), self.on_teardown,
+                       "on_teardown")
+            self._emit(("lock", LOCK_SLOT), self.on_lock_700,
+                       "on_lock_700")
         # Wait path: tested whether or not the drain cycle ran.
         if not _flag_byte(holder.flag_wait):
             return None
         if holder.watched is None:
             return None
+        if not callable(self.on_mutex_lock):
+            raise ValueError("on_mutex_lock must be callable")
         errno = _signed32(self.on_mutex_lock())
         self.trace.append(("mutex_lock", MUTEX_OFFSET, errno))
         if errno != 0:
@@ -116,12 +133,12 @@ class DrainWait:
             raise SystemError(errno)
         try:
             while holder.watched is not None:
-                self.trace.append(("condvar_wait", CONDVAR_OFFSET))
-                self.on_wait()
+                self._emit(("condvar_wait", CONDVAR_OFFSET),
+                           self.on_wait, "on_wait")
         except Exception:
-            self.trace.append(("mutex_unlock", MUTEX_OFFSET))
-            self.on_mutex_unlock()
+            self._emit(("mutex_unlock", MUTEX_OFFSET),
+                       self.on_mutex_unlock, "on_mutex_unlock")
             raise
-        self.trace.append(("mutex_unlock", MUTEX_OFFSET))
-        self.on_mutex_unlock()
+        self._emit(("mutex_unlock", MUTEX_OFFSET),
+                   self.on_mutex_unlock, "on_mutex_unlock")
         return None
