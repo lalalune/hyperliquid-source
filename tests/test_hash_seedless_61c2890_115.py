@@ -156,6 +156,28 @@ def test_native_width_exactness():
             raise AssertionError("list data not refused")
 
 
+def test_inexact_and_short_data_refused():
+    class LyingData(bytes):
+        def __bytes__(self):
+            return bytes([1]) * 241
+    calls = [
+        lambda: hash_seedless(LyingData(bytes(241))),
+        lambda: final_acc(LyingData(bytes(241))),
+        lambda: hash_seedless(bytes(240)),
+        lambda: hash_seedless(bytes(10)),
+        lambda: final_acc(bytes(0)),
+    ]
+    for call in calls:
+        try:
+            call()
+        except ValueError:
+            continue
+        raise AssertionError("inexact or short data accepted")
+    assert hash_seedless(bytearray(241)) == hash_seedless(bytes(241))
+    assert hash_seedless(memoryview(bytes(241))) == hash_seedless(bytes(241))
+    return len(calls) + 2
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
