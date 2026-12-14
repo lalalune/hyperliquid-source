@@ -284,6 +284,9 @@ if __name__ == '__main__':
     report, source = replay(args.directory)
     compute, = (r for r in report['records'] if r['start'] == COMPUTE)
     prefix = 'inlined-' if compute['source_size'] == 1194 else ''
+    reset, = (r for r in report['records'] if r['start'] == RESET)
+    if (compute['source_size'], reset['source_size']) == (725, 1080):
+        prefix = 'delay-'
     for filename, data in [('records.json', json.dumps(report, indent=2)+'\n'), ('rebuilt.hex', source)]:
         filename = prefix + filename
         if args.write:

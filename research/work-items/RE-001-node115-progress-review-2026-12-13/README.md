@@ -245,3 +245,16 @@ Full discovery exposed another interaction with #8834. Missing fields need
 a specific diagnostic before shape checks. The missing-file test also needs
 a well-formed digest to reach its intended check. With both corrected, all
 39 artifact tests and 32 build-provenance tests passed on rerun.
+
+### Integration checks
+
+The repository-wide run reached file 422 of 1,854 before we stopped it
+under disk pressure. It crossed multiple checkouts. The provenance and
+snapshot failures were checked again in isolation. The ELF lookup failure
+led to a broader check of manifest consumers. Fourteen of 51 checks failed
+because the stricter reader rejected one-character digest placeholders or
+changed a missing-field diagnostic. The fixtures now provide well-formed
+digests where they need to reach lookup. The reader preserves the existing
+missing-field message. All 51 passed on rerun, with no change to artifact
+validation. These checks overlap the artifact and build-provenance groups.
+See the [log](offline.log) and the [transport replay](../RE-012-node115-lock-profiles/README.md#delay-recorder-replay-on-december-13).

@@ -266,3 +266,34 @@ $ python3 -B -m unittest tests.test_byte_progress_snapshot
 Ran 4 tests in 65.658s
 
 OK
+
+[422/1854] test_family_callers_static.py
+test_counters_and_verdict (test_family_callers_static.FamilyCallersPacketTests.test_counters_and_verdict) ...
+Interrupted; unittest inventory is incomplete.
+make: *** [Makefile:16: test] Error 130
+$ python3 -B -m unittest discover -s tests -p "test_*manifest*.py"
+FAIL: test_missing_release_entry_fails_closed (test_elf_index_manifest_lookup.ManifestLookupTests.test_missing_release_entry_fails_closed)
+FAIL: test_valid_entry_reaches_artifact_check (test_elf_index_manifest_lookup.ManifestLookupTests.test_valid_entry_reaches_artifact_check)
+FAIL: test_missing_release_entry_fails_closed (test_fde_extents_manifest_lookup.ManifestLookupTests.test_missing_release_entry_fails_closed)
+FAIL: test_valid_entry_reaches_artifact_check (test_fde_extents_manifest_lookup.ManifestLookupTests.test_valid_entry_reaches_artifact_check)
+FAIL: test_missing_both_names_both_fields (test_ghidra_plan_manifest_fields.GhidraPlanManifestFieldsTests.test_missing_both_names_both_fields)
+FAIL: test_missing_sha256_fails_closed (test_ghidra_plan_manifest_fields.GhidraPlanManifestFieldsTests.test_missing_sha256_fails_closed)
+FAIL: test_missing_size_fails_closed (test_ghidra_plan_manifest_fields.GhidraPlanManifestFieldsTests.test_missing_size_fails_closed)
+FAIL: test_missing_entry_fails_closed (test_ghidra_plan_manifest_lookup.GhidraPlanManifestLookupTests.test_missing_entry_fails_closed)
+FAIL: test_present_entry_passes_lookup_to_artifact_check (test_ghidra_plan_manifest_lookup.GhidraPlanManifestLookupTests.test_present_entry_passes_lookup_to_artifact_check)
+FAIL: test_missing_both_names_both_fields (test_rea_smoke_manifest_fields.ReaSmokeManifestFieldsTests.test_missing_both_names_both_fields)
+FAIL: test_missing_sha256_fails_closed (test_rea_smoke_manifest_fields.ReaSmokeManifestFieldsTests.test_missing_sha256_fails_closed)
+FAIL: test_missing_size_fails_closed (test_rea_smoke_manifest_fields.ReaSmokeManifestFieldsTests.test_missing_size_fails_closed)
+FAIL: test_missing_entry_fails_closed (test_rea_smoke_manifest_lookup.ReaSmokeManifestLookupTests.test_missing_entry_fails_closed)
+FAIL: test_present_entry_passes_lookup_to_artifact_check (test_rea_smoke_manifest_lookup.ReaSmokeManifestLookupTests.test_present_entry_passes_lookup_to_artifact_check)
+Ran 51 tests in 6.023s
+FAILED (failures=14)
+Same command after correcting the fixtures and missing-field diagnostic
+Ran 51 tests in 1.619s
+OK
+$ python3 -B -m unittest discover -s tests -p "test_artifact*.py"
+Ran 39 tests in 0.633s
+OK
+$ python3 -B -m unittest discover -s tests -p "test_build_provenance*.py"
+Ran 32 tests in 2.064s
+OK

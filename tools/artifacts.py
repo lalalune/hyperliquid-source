@@ -72,7 +72,7 @@ def load_manifest(root=ROOT):
     for item in manifest['files']:
         missing = [key for key in ('size', 'sha256') if key not in item]
         if missing:
-            raise ValueError(f"Invalid artifact record: {item['path']} is missing {', '.join(missing)}")
+            raise ValueError(f"provenance/artifacts.json entry for {item['path']} is missing {', '.join(missing)}")
         # A null URL identifies a pinned input recoverable only from Git or LFS.
         if (type(item['size']) is not int or item['size'] < 0
                 or not isinstance(item['sha256'], str)
