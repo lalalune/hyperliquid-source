@@ -58,17 +58,134 @@ class Reject(Exception):
     pass
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_text(value, label):
+    if type(value) is not str or not value:
+        raise ValueError("%s must be exact nonempty text" % label)
+    return value
+
+
+def _exact_names(names, label="names"):
+    if type(names) is not tuple or not names:
+        raise ValueError("%s must be an exact nonempty tuple" % label)
+    for name in names:
+        if type(name) is not bytes or not name:
+            raise ValueError("%s must be exact nonempty bytes" % label)
+    if len(set(names)) != len(names):
+        raise ValueError("%s must be unique" % label)
+    return names
+
+
+def _exact_image(image):
+    if type(image) is not Image:
+        raise ValueError("image must be an exact Image")
+    _exact_bytes(image.data, "image data")
+    return image
+
+
+def _exact_key(key):
+    if type(key) is int:
+        return _exact_int(key, "callee address")
+    if type(key) is tuple and len(key) == 2 and key[0] == "slot":
+        return _exact_int(key[1], "slot address")
+    raise ValueError("callee key must be an exact address or slot pair")
+
+
+def _exact_stubs(stubs):
+    if type(stubs) is not dict:
+        raise ValueError("stubs must be an exact dict")
+    for key, fn in stubs.items():
+        _exact_key(key)
+        if not callable(fn):
+            raise ValueError("stub values must be callable")
+    return stubs
+
+
+def _exact_roles(roles, allowed=None):
+    if type(roles) is not dict:
+        raise ValueError("roles must be an exact dict")
+    for key, role in roles.items():
+        _exact_key(key)
+        _exact_text(role, "role name")
+        if allowed is not None and role not in allowed:
+            raise ValueError("role name is not a known role")
+    return roles
+
+
+def _exact_fail_at(fail_at):
+    if fail_at is not None:
+        _exact_int(fail_at, "fail_at", 100000)
+    return fail_at
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_json_like(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_json_like(item, label)
+    elif type(value) in (list, tuple):
+        for item in value:
+            _exact_json_like(item, label)
+    elif type(value) not in (str, int, bool, float, type(None)):
+        raise ValueError("%s values must be exact JSON-like values" % label)
+    return value
+
+
+def _exact_result(result, keys):
+    if type(result) is not dict or set(result) != set(keys):
+        raise ValueError("result must be an exact dict with the result fields")
+    _exact_json_like(result)
+    if type(result["summary"]) is not dict:
+        raise ValueError("result summary must be an exact dict")
+    return result
+
+
+def _exact_rows(rows):
+    if type(rows) is not list:
+        raise ValueError("rows must be an exact list")
+    for row in rows:
+        if type(row) is not Insn:
+            raise ValueError("rows must be exact instructions")
+    return rows
+
+
 def u64(x):
+    if type(x) is not int:
+        raise ValueError("u64 input must be an exact integer")
     return x & MASK
 
 
 def sx(value, bits):
+    if type(bits) is not int or not 1 <= bits <= 64:
+        raise ValueError("bits must be an exact integer in range")
+    if type(value) is not int or not 0 <= value < (1 << bits):
+        raise ValueError("value must be an exact integer fitting the width")
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 class Image:
     def __init__(self, data):
+        _exact_bytes(data, "image data")
         self.data = data
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
         rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
@@ -79,12 +196,15 @@ class Image:
         self.reloc = {}  # slot VA -> R_X86_64_RELATIVE addend, for loads of relocated words
 
     def section_of(self, va):
+        _exact_int(va, "va")
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _exact_int(va, "va")
+        _exact_int(n, "read length")
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
@@ -92,6 +212,10 @@ class Image:
         return self.data[off:off + n]
 
     def relative_addends(self, wanted):
+        if type(wanted) not in (set, frozenset, list, tuple):
+            raise ValueError("wanted must be an exact collection of addresses")
+        for va in wanted:
+            _exact_int(va, "wanted address")
         out = {}
         base, size = self.rela['offset'], self.rela['size']
         for pos in range(base, base + size - size % 24, 24):
@@ -116,6 +240,8 @@ GROUP1 = {0: 'add', 1: 'or', 3: 'sbb', 4: 'and', 5: 'sub', 6: 'xor', 7: 'cmp'}
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    _exact_image(image)
+    _exact_int(va, "va")
     if va in image.cache:
         return image.cache[va]
     raw = image.read(va, 16)
@@ -322,6 +448,8 @@ class Machine:
     """Interpreter for the decoded subset.  Flags kept: ZF and CF."""
 
     def __init__(self, image, stubs):
+        _exact_image(image)
+        _exact_stubs(stubs)
         self.image = image
         self.stubs = stubs
         self.regs = {n: 0 for n in range(16)}
@@ -389,6 +517,10 @@ class Machine:
         self.of = None  # only `neg` defines OF in this model; `jno` elsewhere is rejected
 
     def run(self, entry, limit=2000):
+        _exact_int(entry, "entry")
+        _exact_int(limit, "limit", 10000000)
+        if limit == 0:
+            raise ValueError("limit must be positive")
         self.regs[4] = STACK_TOP
         self.regs[4] -= 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
@@ -554,6 +686,11 @@ class Machine:
 
 
 def linear(image, entry, end):
+    _exact_image(image)
+    _exact_int(entry, "entry")
+    _exact_int(end, "end")
+    if end < entry:
+        raise ValueError("end must not precede entry")
     rows = []
     pc = entry
     while pc < end:
@@ -655,10 +792,199 @@ HEX_LEN, HEX_SRC_LEN = 42, 20
 STK = 'S'
 
 
+def _exact_helper(helper):
+    if type(helper) is not dict:
+        raise ValueError("helper must be an exact dict")
+    if not {"kind", "copy", "entry", "grow", "roles"} <= set(helper) <= {
+            "kind", "copy", "entry", "grow", "roles", "end"}:
+        raise ValueError("helper must carry exactly the helper fields")
+    if helper["kind"] not in ("oi_map", "sub_deployers", "users_cap",
+                              "users_cap_keyed", "bool", "nil", "some_hex",
+                              "address_newtype", "time_newtype", "time_text"):
+        raise ValueError("helper kind is not known")
+    _exact_int(helper["copy"], "helper copy", 16)
+    _exact_int(helper["entry"], "helper entry")
+    if helper["grow"] is not None:
+        _exact_int(helper["grow"], "helper grow")
+    if "end" in helper:
+        _exact_int(helper["end"], "helper end")
+        if helper["end"] <= helper["entry"]:
+            raise ValueError("helper end must follow its entry")
+    if type(helper["roles"]) is not dict:
+        raise ValueError("helper roles must be an exact dict")
+    for role, target in helper["roles"].items():
+        if role not in ROLE_KIND:
+            raise ValueError("helper role is not known")
+        if target is not None:
+            _exact_int(target, "helper role target")
+    return helper
+
+
+def _exact_input(inp):
+    if type(inp) is not dict:
+        raise ValueError("input must be an exact dict")
+    if not {"flag", "cap", "len"} <= set(inp) <= {"flag", "cap", "len", "words", "b", "name", "r8"}:
+        raise ValueError("input must carry exactly the input fields")
+    _exact_int(inp["flag"], "input flag", 255)
+    _exact_int(inp["cap"], "input cap")
+    _exact_int(inp["len"], "input length")
+    if inp["len"] > inp["cap"]:
+        raise ValueError("input length must not exceed capacity")
+    if "words" in inp:
+        if type(inp["words"]) is not tuple or len(inp["words"]) != 4:
+            raise ValueError("input words must be an exact four-tuple")
+        for word in inp["words"]:
+            _exact_int(word, "input word")
+    if "b" in inp:
+        _exact_int(inp["b"], "input byte", 255)
+    if "name" in inp:
+        _exact_bytes(inp["name"], "input name")
+        if not inp["name"]:
+            raise ValueError("input name must be nonempty")
+    if "r8" in inp:
+        _exact_int(inp["r8"], "input r8")
+    return inp
+
+
+def _exact_variant(variant):
+    if variant is None:
+        return {}
+    if type(variant) is not dict:
+        raise ValueError("variant must be an exact dict")
+    bool_keys = {"reserve_inclusive", "ring_wrap_inclusive", "ring_last_word_is_length",
+                 "niche_ignored", "niche_present_inverted", "marker_before_grow",
+                 "ext_ok_passes", "ext_prefix9", "u64_err_three", "copy3_inline",
+                 "time_before_date", "fmt_errors_return", "string_leaked",
+                 "wrap_inclusive", "last_is_length", "present_inverted"}
+    gate_keys = {"oi_gate", "sub_gate", "tail_gate"}
+    if not set(variant) <= bool_keys | gate_keys | {"gates", "bool_base", "separator"}:
+        raise ValueError("variant carries an unknown override")
+    for key in bool_keys & set(variant):
+        if type(variant[key]) is not bool:
+            raise ValueError("variant %s must be an exact bool" % key)
+    for key in gate_keys & set(variant):
+        if variant[key] not in ("ne0", "eq1"):
+            raise ValueError("variant gate is not known")
+    if "gates" in variant:
+        if type(variant["gates"]) is not dict or not variant["gates"] or not set(variant["gates"]) <= {"eq1", "ne0"}:
+            raise ValueError("variant gates must be exact known gates")
+        for gate in variant["gates"].values():
+            if not callable(gate):
+                raise ValueError("variant gates must be callable")
+    for key in ("bool_base", "separator"):
+        if key in variant:
+            _exact_int(variant[key], "variant " + key, 255)
+    return variant
+
+
+def _exact_log(log):
+    if type(log) is not list:
+        raise ValueError("log must be an exact list")
+    for entry in log:
+        if type(entry) is not tuple or not entry:
+            raise ValueError("log entries must be exact tuples")
+        if entry[0] == "grow":
+            if len(entry) != 3:
+                raise ValueError("grow log entry must have three fields")
+            _exact_int(entry[1], "grow length")
+            _exact_int(entry[2], "grow need")
+        elif entry[0] == "call":
+            if len(entry) != 3 or entry[1] not in ROLE_KIND or type(entry[2]) is not tuple:
+                raise ValueError("call log entry must carry a known role and exact arguments")
+            for arg in entry[2]:
+                _exact_arg(arg)
+        else:
+            raise ValueError("log entry kind is not known")
+    return log
+
+
+def _exact_arg(arg):
+    if type(arg) is str:
+        if arg != STK:
+            raise ValueError("text argument must be the stack marker")
+        return arg
+    if type(arg) is tuple:
+        if not arg:
+            raise ValueError("tuple argument must be nonempty")
+        if arg[0] == "ref2":
+            if len(arg) != 2:
+                raise ValueError("ref2 argument must have two fields")
+            _exact_int(arg[1], "ref2 target")
+        else:
+            for item in arg:
+                _exact_int(item, "tuple argument word")
+        return arg
+    return _exact_int(arg, "argument")
+
+
+def _exact_tables():
+    if type(ROLE_KIND) is not dict or not ROLE_KIND:
+        raise ValueError("role kinds must be an exact nonempty dict")
+    for role, kind in ROLE_KIND.items():
+        _exact_text(role, "role name")
+        if kind not in ("str", "u64", "rec", "hex", "marker", "fmt",
+                        "dealloc", "panic", "unreached"):
+            raise ValueError("role kind is not known")
+    if type(ROLE_ARGS) is not dict or not ROLE_ARGS:
+        raise ValueError("role args must be an exact nonempty dict")
+    for role, count in ROLE_ARGS.items():
+        if role not in ROLE_KIND:
+            raise ValueError("role args name is not known")
+        _exact_int(count, "role arg count", 16)
+    if type(FMT_TEXT) is not dict or not FMT_TEXT:
+        raise ValueError("format text must be an exact nonempty dict")
+    for role, text in FMT_TEXT.items():
+        if role not in ROLE_KIND:
+            raise ValueError("format role is not known")
+        _exact_bytes(text, "format text")
+        if not text:
+            raise ValueError("format text must be nonempty")
+    for key in (KEY_OI, KEY_SUB, KEY_TAIL, EXT_NAME):
+        _exact_bytes(key, "pinned key")
+        if not key:
+            raise ValueError("pinned key must be nonempty")
+    _exact_names(NEWTYPE_NAMES, "newtype names")
+    if type(HELPERS) is not tuple or not HELPERS:
+        raise ValueError("helpers must be an exact nonempty tuple")
+    for helper in HELPERS:
+        _exact_helper(helper)
+    for table, label in ((FLAGS, "flags"), (SLACKS, "slacks"), (RING_CAPS, "ring caps")):
+        if type(table) is not tuple or not table:
+            raise ValueError("%s must be an exact nonempty tuple" % label)
+        for value in table:
+            _exact_int(value, label + " value", 4096)
+    if type(BIG) is not tuple or not BIG:
+        raise ValueError("big words must be an exact nonempty tuple")
+    for value in BIG:
+        _exact_int(value, "big word")
+    _exact_int(START_LEN, "start length", 4096)
+    if type(WRONG) is not dict or not WRONG:
+        raise ValueError("wrong reconstructions must be an exact nonempty dict")
+    for name, variant in WRONG.items():
+        _exact_text(name, "wrong reconstruction name")
+        _exact_variant(variant)
+    if type(ADDRESS_EXT_TEXT) is not list or len(ADDRESS_EXT_TEXT) != 2:
+        raise ValueError("address ext text must be an exact pair list")
+    for value in ADDRESS_EXT_TEXT:
+        _exact_int(value, "address ext text field")
+    if type(TIME_EXT_TEXT) is not dict:
+        raise ValueError("time ext text must be an exact dict")
+    for copy, text in TIME_EXT_TEXT.items():
+        _exact_int(copy, "time ext copy", 16)
+        if type(text) is not tuple or len(text) != 2:
+            raise ValueError("time ext text must be an exact pair")
+        _exact_int(text[0], "time ext text address")
+        _exact_int(text[1], "time ext text length", 4096)
+    if type(PANIC_TEXT) is not list or len(PANIC_TEXT) != 1:
+        raise ValueError("panic text must be an exact single list")
+    _exact_int(PANIC_TEXT[0], "panic text address")
+
+
 class Script:
     """Which counted helper call (0-based) fails."""
 
     def __init__(self, fail_at):
+        _exact_fail_at(fail_at)
         self.fail_at = fail_at
         self.counted = 0
 
@@ -669,14 +995,22 @@ class Script:
 
 
 def on_stack(x):
+    _exact_int(x, "address")
     return STACK_TOP - 0x1000 <= x < STACK_TOP
 
 
 def norm(x):
+    _exact_int(x, "address")
     return STK if on_stack(x) else x
 
 
 def record_args(m, role, args):
+    if role not in ROLE_ARGS:
+        raise ValueError("role is not known")
+    if type(args) is not tuple or len(args) < ROLE_ARGS[role]:
+        raise ValueError("args must be an exact tuple covering the role")
+    for arg in args:
+        _exact_int(arg, "argument")
     out = [norm(a) for a in args[:ROLE_ARGS[role]]]
     if role == 'marker':
         out = [args[0] & 0xff]
@@ -698,6 +1032,9 @@ def record_args(m, role, args):
 
 
 def make_stubs(helper, script):
+    _exact_helper(helper)
+    if type(script) is not Script:
+        raise ValueError("script must be an exact Script")
     def grow(m, args):
         vec, length, additional, align, elem = args
         if vec != VEC_BASE or (align, elem) != (1, 1):
@@ -775,21 +1112,34 @@ class Writer:
     """Vec<u8> append model: one reserve check per inline store."""
 
     def __init__(self, cap, length, log, inclusive=False):
+        _exact_int(cap, "cap")
+        _exact_int(length, "length")
+        if length > cap:
+            raise ValueError("length must not exceed capacity")
+        if type(log) is not list:
+            raise ValueError("log must be an exact list")
+        if type(inclusive) is not bool:
+            raise ValueError("inclusive must be an exact bool")
         self.cap, self.len, self.log, self.data = cap, length, log, bytearray()
         self.inclusive = inclusive
 
     def reserve(self, n):
+        _exact_int(n, "reserve need")
         short = self.cap - self.len <= n if self.inclusive else self.cap - self.len < n
         if (n == 1 and self.cap == self.len) or (n > 1 and short):
             self.log.append(('grow', self.len, n))
             self.cap = max(self.cap * 2, self.len + n, 8)
 
     def put(self, raw):
+        _exact_bytes(raw, "writer bytes")
         self.reserve(len(raw))
         self.len += len(raw)
         self.data += raw
 
     def fixstr(self, text):
+        _exact_bytes(text, "fixstr text")
+        if len(text) > 31:
+            raise ValueError("fixstr text must fit the marker")
         self.put(bytes([0xa0 | len(text)]))
         self.put(text)
 
@@ -802,6 +1152,11 @@ def oi_iterator(words, v):
     length); otherwise the words are a ring buffer (capacity, buffer, head,
     length) of 16-byte entries split into its two contiguous slices.
     """
+    if type(words) is not tuple or len(words) != 4:
+        raise ValueError("words must be an exact four-tuple")
+    for word in words:
+        _exact_int(word, "iterator word")
+    v = _exact_variant(v)
     w0, w1, w2, w3 = words
     if w0 == NICHE and not v.get('niche_ignored'):
         root = w1
@@ -830,7 +1185,11 @@ def recon(helper, inp, fail_at, variant=None):
 
     Returns (appended bytes, call log, final length, three result words).
     """
-    v = variant or {}
+    _exact_tables()
+    _exact_helper(helper)
+    _exact_input(inp)
+    _exact_fail_at(fail_at)
+    v = _exact_variant(variant)
     log = []
     w = Writer(inp['cap'], inp['len'], log, v.get('reserve_inclusive', False))
     counter = [0]
@@ -947,6 +1306,8 @@ def recon(helper, inp, fail_at, variant=None):
 
 
 def name_is_ext(name, v):
+    _exact_bytes(name, "name")
+    v = _exact_variant(v)
     if v.get('ext_prefix9'):
         return len(name) == len(EXT_NAME) and name[:9] == EXT_NAME[:9]
     return name == EXT_NAME
@@ -989,6 +1350,7 @@ BIG = (0x7fff_ffff_ffff_ffff, NICHE - 1, NICHE + 1, MASK)
 
 
 def ring_words():
+    _exact_tables()
     rows = []
     for cap in RING_CAPS:
         for head in range(0, 2 * cap + 2):
@@ -1005,6 +1367,8 @@ def ring_words():
 
 def case_inputs(helper):
     """(input dict, fail_at) pairs for one helper."""
+    _exact_helper(helper)
+    _exact_tables()
     kind = helper['kind']
     rows = []
     base = dict(flag=1, cap=START_LEN + 4096, len=START_LEN)
@@ -1054,6 +1418,10 @@ def case_inputs(helper):
 
 
 def run_helper(image, helper, stubs, inp):
+    _exact_image(image)
+    _exact_helper(helper)
+    _exact_stubs(stubs)
+    _exact_input(inp)
     m = Machine(image, stubs)
     for k in range(3):
         m.store(OUT_BASE + 8 * k, PATTERN, 8)
@@ -1100,6 +1468,7 @@ def run_helper(image, helper, stubs, inp):
 
 
 def fmt_arg(a):
+    _exact_arg(a)
     if isinstance(a, tuple):
         if a and a[0] == 'ref2':
             return '**%s' % fmt_arg(a[1])
@@ -1117,6 +1486,7 @@ def fmt_arg(a):
 
 
 def fmt_log(log):
+    _exact_log(log)
     parts = []
     for e in log:
         if e[0] == 'grow':
@@ -1127,6 +1497,8 @@ def fmt_log(log):
 
 
 def fmt_input(helper, inp):
+    _exact_helper(helper)
+    _exact_input(inp)
     parts = ['flag=%d' % inp['flag'], 'cap=%d' % inp['cap']]
     if 'words' in inp:
         parts.append('words=' + ','.join(fmt_arg(x) for x in inp['words']))
@@ -1138,6 +1510,8 @@ def fmt_input(helper, inp):
 
 
 def literal_rows(image, body):
+    _exact_image(image)
+    _exact_rows(body)
     rows = []
     for ins in body:
         if ins.op == 'movimm' and ins.size == 8:
@@ -1158,6 +1532,12 @@ def literal_rows(image, body):
 
 def resolve_roles(image, helper, rows, slot_target):
     """Fill unknown role targets from the body's call order; check the rest."""
+    _exact_image(image)
+    _exact_helper(helper)
+    if "end" not in helper:
+        raise ValueError("helper must carry its end")
+    _exact_rows(rows)
+    _exact_int(slot_target, "slot target")
     calls = []
     for r in rows:
         if r.op in ('call', 'call_ind') or (r.op == 'jmp' and not helper['entry'] <= r.target < helper['end']):
@@ -1186,6 +1566,11 @@ def resolve_roles(image, helper, rows, slot_target):
 
 
 def build(data):
+    _exact_bytes(data, "data")
+    if type(SHA115) is not str or len(SHA115) != 64:
+        raise ValueError("digest must be exact 64-character hex text")
+    bytes.fromhex(SHA115)
+    _exact_tables()
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
@@ -1306,10 +1691,23 @@ def build(data):
 
 
 def tsv(header, rows):
+    if type(header) not in (tuple, list) or not header or any(
+            type(cell) is not str for cell in header):
+        raise ValueError("tsv header must be exact text cells")
+    if type(rows) is not list:
+        raise ValueError("tsv rows must be an exact list")
+    for row in rows:
+        if type(row) not in (tuple, list) or len(row) != len(header):
+            raise ValueError("tsv rows must match the header width")
+        for cell in row:
+            if type(cell) not in (str, int, bool, type(None)):
+                raise ValueError("tsv cells must be exact scalar values")
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(x) for x in r) + '\n' for r in rows)
 
 
 def render(result):
+    _exact_result(result, ("summary", "functions", "instructions", "literals",
+                           "roles", "texts", "cases", "negatives", "paths", "slots"))
     return {
         'summary.json': json.dumps(result['summary'], indent=2, sort_keys=True) + '\n',
         'functions.tsv': tsv(('kind', 'copy', 'entry', 'fde_end', 'fde_bytes', 'decoded_instructions',
@@ -1329,6 +1727,7 @@ def render(result):
 
 
 def main(argv=None):
+    _exact_argv(argv)
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--out', required=True, help='output folder for the generated evidence')
     ap.add_argument('--binary', default=str(TARGET))
