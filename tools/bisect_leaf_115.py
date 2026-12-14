@@ -72,7 +72,10 @@ class BisectLeafError(Exception):
 
 
 def _u64(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # Exact int only: bool and int subclasses are refused, since a
+    # subclass can override __and__ and corrupt the qword mask below
+    # (e.g. mask a target/key to 0), which no native qword can do.
+    if type(value) is not int:
         raise BisectLeafError("value is not an integer: %r" % (value,))
     # Key ([[record]]) and target are qwords compared unsigned:
     # read them at 64-bit width, as the byte span already is.
@@ -95,7 +98,7 @@ def bisect_leaf(records, target, byte_span=None):
     if byte_span is None:
         span = 16 * len(records)
     else:
-        if not isinstance(byte_span, int) or isinstance(byte_span, bool):
+        if type(byte_span) is not int:
             raise BisectLeafError("byte_span is not an integer: %r"
                                   % (byte_span,))
         span = byte_span & MASK64
