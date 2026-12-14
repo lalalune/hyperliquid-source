@@ -40,6 +40,8 @@ class Triple:
         self.ptr = ptr
 
     def zero(self):
+        if type(self) is not Triple:
+            raise ValueError("record must be an exact Triple")
         self.code = 0
         self.tag = 0
         self.ptr = None
@@ -49,20 +51,22 @@ _UNSET = object()
 
 
 def _is_null(value):
-    # A pointer slot holding the qword 0 is null, however spelled.
+    if isinstance(value, bool) or (isinstance(value, int)
+                                   and type(value) is not int):
+        raise ValueError("flag slot must not be a bool or int subclass")
     return value is None or (type(value) is int
                              and value & ((1 << 64) - 1) == 0)
 
 
 def _code(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("code is not an int32: %r" % (value,))
     value &= (1 << 32) - 1
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
 def _tag(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("tag is not a uint16: %r" % (value,))
     return value & ((1 << 16) - 1)
 
@@ -91,9 +95,19 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
     ``inner`` receives (flag_value, key_struct, caller_arg, key16,
     pair16) and returns a Triple. Returns ``out``.
     """
-    out.zero()  # step 1: unconditional entry zeroing
-    if _is_null(holder.flag):  # step 2
+    if type(holder) is not Holder:
+        raise ValueError("holder must be an exact Holder")
+    if type(out) is not Triple:
+        raise ValueError("out must be an exact Triple")
+    if type(holder.ops) is not list or type(holder.freed) is not list:
+        raise ValueError("holder ops/freed must be exact lists")
+    if type(holder.locked) is not bool:
+        raise ValueError("holder locked must be an exact bool")
+    out.zero()
+    if _is_null(holder.flag):
         return out
+    if not callable(inner):
+        raise ValueError("inner query must be callable")
     holder.locked = True
     holder.ops.append("acquire")  # step 3
     try:
@@ -101,7 +115,9 @@ def guarded_query(holder, out, inner, key_struct, caller_arg, key16, pair16):
         if _is_null(flag):  # step 4: re-read null
             return out
         temp = inner(flag, key_struct, caller_arg, key16, pair16)
-        holder.ops.append("inner")  # step 5
+        if type(temp) is not Triple:
+            raise ValueError("inner result must be an exact Triple")
+        holder.ops.append("inner")
         old_ptr = out.ptr  # always None after step 1: the conditional
         # delete[] in the binary never fires on this path.
         # The record copy reads code as int32 and tag as uint16;
