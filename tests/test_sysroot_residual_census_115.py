@@ -80,7 +80,8 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         # in one peer result. Still replay both historical candidates.
         splits = {}
         for name, count in [('residual-splits', 42), ('residual-cleanup-splits', 36),
-                            ('residual-entries', 48), ('residual-bulk', 36)]:
+                            ('residual-entries', 48), ('residual-bulk', 36),
+                            ('residual-navigation', 35), ('residual-sequences', 79)]:
             packet = PACKET.parent / ('RE-002-node115-hashbrown-' + name + '-link')
             rows = json.loads((packet / 'linked-comparison.json').read_bytes())['records']
             self.assertEqual(len(rows), count)
