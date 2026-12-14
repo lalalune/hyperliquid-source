@@ -42,7 +42,9 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust JSON content methods', 2, 391),
                                   ('Rust Tokio task results', 7, 2548),
                                   ('Rust JSON variant ends', 17, 7031),
-                                  ('Rust JSON parser terminators', 2, 435)]:
+                                  ('Rust JSON parser terminators', 2, 435),
+                                  ('Rust Tokio task bindings', 4, 1356),
+                                  ('Rust Tokio owned tasks', 10, 4010)]:
             placed = [r for r in promoted if r['source_kind'] == kind]
             self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
             for w in placed:
@@ -58,7 +60,7 @@ class Wave20Consolidation115(unittest.TestCase):
             self.assertEqual(archived[i], original[w['id']])
             self.assertEqual(w['target_body_sha256'] == w['source']['body_sha256'], w['relocations'] is None)
         promoted = [w for w in promoted if w['prior_candidate'].get('path') != path]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4034, 1153197))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4048, 1158563))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)
         self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))
