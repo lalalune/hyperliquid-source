@@ -255,6 +255,25 @@ def test_native_width_exactness():
           and hooks.events == [])
 
 
+def test_cycle_and_present_shapes_refuse():
+    node = TreeNode(10)
+    node.left = node
+    key = Key(node)
+    hooks = RecordingHooks()
+    try:
+        lookup_52660(key, 0, 100, Node(key), hooks)
+        check("cyclic tree refused", False)
+    except ValueError:
+        check("cyclic tree refused", True)
+    hooks = RecordingHooks()
+    try:
+        lookup_52660(Key(None), 0, 1, Node(), hooks,
+                     out1_present="false")
+        check("string out-present refused", False)
+    except ValueError:
+        check("string out-present refused", hooks.events == [])
+
+
 def main():
     test_constants()
     test_wrapper_null_node_raises()
@@ -271,6 +290,7 @@ def main():
     test_unsigned_max_boundaries()
     test_comparisons_at_qword_width()
     test_native_width_exactness()
+    test_cycle_and_present_shapes_refuse()
     print("%d checks pass" % len(CHECKS))
 
 
