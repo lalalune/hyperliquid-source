@@ -14,14 +14,16 @@ zero over count * 8 bytes (count at +0x10) via the memset PLT
 begin equals the record's own inline storage at record + 0x38, the
 buffer is freed by a sized delete of (begin, count * 8). The buffer
 phase runs for every record, even for a null begin with count 0.
-Record bytes at +0x00 are never read, so no role is claimed for them.
+This destructor skips the flush reason at +0x00. SchedulePendingFlush
+copies its dword at 0x5ddaeab and 0x5ddaecf. The record's remaining
+0x38 bytes hold the column family to memtable ID map.
 
 The four phases run in this fixed order:
 
 1. Middle chunks: for each chunk pointer in [holder+0x28 + 8,
    holder+0x48), each pointed-to 0x200-byte chunk holds eight
    0x40-byte records, torn down in order. This phase runs only
-   when holder+0x28 + 8 < holder+0x48.
+   when the incremented qword is unsigned below the end slot.
 2. First chunk's live records: records in [holder+0x10,
    holder+0x20), stepping 0x40. Runs only when the start and
    finish chunk pointers differ (holder+0x28 != holder+0x48);
@@ -29,8 +31,8 @@ The four phases run in this fixed order:
 3. Last chunk's live records: records in [holder+0x38,
    holder+0x30), stepping 0x40, when the start and finish chunk
    pointers differ. When they are the same chunk
-   (holder+0x28 == holder+0x48), phases 1 and 2 are skipped and
-   this phase instead walks records from holder+0x10 while not
+   (holder+0x28 == holder+0x48), phase 2 is skipped and this
+   phase instead walks records from holder+0x10 while not
    equal to holder+0x30, stepping 0x40.
 4. Chunk blocks and pointer array: if holder+0x00 is null the
    routine returns plainly. Otherwise every 0x200-byte chunk
@@ -38,18 +40,19 @@ The four phases run in this fixed order:
    sized delete of exactly 0x200, and the routine tail-jumps to
    a sized delete of (holder+0x00, holder+0x08 * 8).
 
-The chunk array's end slot at +0x48 is read as the address of the
-last chunk pointer: phase 1 stops before it, phase 4 includes it.
+For an ordinary deque phase 1 stops before the last pointer and
+phase 4 includes it. Both slot loops compare unsigned addresses
+after the respective qword addition. The record loops test equality.
 
-Inference, not observation: the layout matches a std::deque's
+The source link and three caller sites identify the holder as
+DBImpl::flush_queue_ at DBImpl + 0x1278. The deque layout matches
 _M_map (+0x00, with size at +0x08), _M_start iterator
 (_M_cur +0x10, _M_first +0x18, _M_last +0x20, _M_node +0x28)
 and _M_finish iterator (_M_cur +0x30, _M_first +0x38,
 _M_last +0x40, _M_node +0x48), with 0x200-byte buffers holding
 eight 0x40-byte records — the libstdc++ deque buffer size for a
-0x40-byte value type. The value type's name is not in the binary,
-so the model pins only the iteration bounds above, not the
-container's identity.
+0x40-byte DBImpl::FlushRequest. See the flush-queue evidence
+in RE-001-node115-teardown-widths.
 """
 
 PLT_DELETE = 0x63F0D80
@@ -183,10 +186,9 @@ def destruct(holder):
 
     Effects are tuples; a sized delete records its PLT target,
     the freed address and the size, not the freed bytes. Every
-    field the walk reads is read once, shape-checked exactly and
-    validated before the first effect is emitted; fields a phase
-    never reads (the unread iterator ends in the single-chunk
-    case, `chunk_count` under a null map) stay unread.
+    input consumed by the trace is validated before the first effect.
+    The native prologue loads both iterators. Only the bounds used by
+    the selected record walk need backing in this model.
     """
     if type(holder) is not Holder:
         raise ValueError("holder is not a Holder: %r" % (holder,))
@@ -200,22 +202,21 @@ def destruct(holder):
     chunks = _snapshot_dict("chunks", holder.chunks)
     records = _snapshot_dict("records", holder.records)
 
-    # Chunk slots from chunk_begin to chunk_end inclusive. Phase 1
-    # reads the middle slots; phase 4 reads every slot, but only
-    # under a non-null map pointer.
-    slots = _steps("chunk", chunk_begin, chunk_end, 8,
-                   len(chunk_ptrs) + 1) + 1
-    needed = slots if chunk_ptr else (slots - 1 if slots >= 3 else 0)
-    if len(chunk_ptrs) < needed:
+    # 0x5d5a397 compares begin + 8 with end. 0x5d5a56e compares
+    # begin with end + 8. Only the additions wrap before JAE.
+    if (chunk_end - chunk_begin) % 8:
+        raise ValueError("chunk range is not a whole number of steps")
+    first_middle = (chunk_begin + 8) & MASK64
+    after_last = (chunk_end + 8) & MASK64
+    middle_count = max(0, chunk_end - first_middle) // 8
+    free_count = max(0, after_last - chunk_begin) // 8 if chunk_ptr else 0
+    needed = max(free_count, middle_count + 1 if middle_count else 0)
+    if needed > len(chunk_ptrs):
         raise ValueError("chunk range exceeds chunk_ptrs")
-    chunk_addrs = [_qword("chunk_ptrs[%d]" % index,
-                          chunk_ptrs[index])
-                   for index in range(1, slots - 1)]
-    free_addrs = []
-    if chunk_ptr:
-        free_addrs = [_qword("chunk_ptrs[%d]" % index,
-                             chunk_ptrs[index])
-                      for index in range(slots)]
+    chunk_addrs = [_qword("chunk_ptrs[%d]" % index, chunk_ptrs[index])
+                   for index in range(1, middle_count + 1)]
+    free_addrs = [_qword("chunk_ptrs[%d]" % index, chunk_ptrs[index])
+                  for index in range(free_count)]
 
     # Plan every record teardown, in phase order, before emitting.
     plan = []
@@ -250,9 +251,8 @@ def destruct(holder):
                    _address("rec_c_begin", holder.rec_c_begin),
                    _address("rec_c_end", holder.rec_c_end))
     else:
-        # Start and finish share one chunk: phases 1 and 2 are
-        # skipped and phase 3 walks the single combined range.
-        # rec_a_end and rec_c_begin are never read here.
+        # 0x5d5a43f selects the combined range after the middle walk.
+        # rec_a_end and rec_c_begin do not control this loop.
         plan_range("rec",
                    _address("rec_a_begin", holder.rec_a_begin),
                    _address("rec_c_end", holder.rec_c_end))
