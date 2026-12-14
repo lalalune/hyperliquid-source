@@ -210,6 +210,9 @@ def apply_placements(merged, evidence):
     place_packet(merged, evidence, 'tokio-channel-cleanup', 4, 1891)
     place_packet(merged, evidence, 'tokio-channel-guards', 5, 759)
     place_packet(merged, evidence, 'json-position-errors', 1, 595)
+    place_packet(merged, evidence, 'json-container-lookahead', 2, 3948)
+    place_packet(merged, evidence, 'json-primitive-visitors', 5, 1884)
+    place_packet(merged, evidence, 'json-string-visitors', 1, 1408)
 
 
 def place_references(merged, evidence, name, kind, basis, expected, digests):
@@ -493,6 +496,18 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-tokio-channel-guards-link/'
         kind = 'Rust Tokio channel guards'
         basis = 'Separate closure and destructor paths constrain the channel references.'
+    if name == 'json-container-lookahead':
+        packet = 'research/work-items/RE-002-node115-json-container-lookahead-link/'
+        kind = 'Rust JSON container lookahead'
+        basis = 'Independent readers constrain the map and sequence lookahead fields.'
+    if name == 'json-primitive-visitors':
+        packet = 'research/work-items/RE-002-node115-json-primitive-visitors-link/'
+        kind = 'Rust JSON primitive visitors'
+        basis = 'Out-of-group parser references constrain float and integer visitor operands.'
+    if name == 'json-string-visitors':
+        packet = 'research/work-items/RE-002-node115-json-string-visitors-link/'
+        kind = 'Rust JSON string visitors'
+        basis = 'Independent reader witnesses identify string error and cleanup references.'
     if name == 'json-content':
         packet = 'research/work-items/RE-002-node115-json-content-link/'
         kind = 'Rust JSON content methods'
@@ -587,6 +602,15 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'tokio-channel-guards':
         assert sha(raw) == '62d2841279c61baa9a0d9cf1ff31e579d0adb10836159acdb1b0228530f6f4bc'
         assert sha(code) == '06c235acb409c273d7bc0395fe54e83debda8eeae351cb77761affac06f244c3'
+    elif name == 'json-container-lookahead':
+        assert sha(raw) == '0d8f266ba029c76226f4b3bd1187ebf9ca10766ceaa65084ad68715caffafb1a'
+        assert sha(code) == 'd2a5d679294f00f4748a92ac309ccdc90f904149a92c8924af7c2899b19b4a0c'
+    elif name == 'json-primitive-visitors':
+        assert sha(raw) == '5f9040c2726f1515ebb5638fb9c0340ba319bb2fe62d8184a44f71fd5d287ac9'
+        assert sha(code) == '0e4f2b21ab448ca77d422ba4131850fef8086e1a09f7baeda640511f46149340'
+    elif name == 'json-string-visitors':
+        assert sha(raw) == '8b4a896a956986ed08cf4cf5b82370f7a326050f88cac11a3e87c4e5af83233a'
+        assert sha(code) == '9a58bd3b6911aca2720cb1790028a30b9fd15fa67f0bca3becd62835b5df5be3'
     elif name == 'json-content':
         assert sha(raw) == 'b50674e750c1700bf9f1b82248381fec8632675ce77deafebabde98ceb793d26'
         assert sha(code) == '80f25e2e5b0bbeb378b9fb285e2796ba76b06fe91cda13052e93578c60eadecb'
@@ -702,6 +726,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'btree-tracking-layouts', 'sysinfo-threadpool', 'tokio-harness',
                     'indexmap-hash-calls', 'tokio-scheduler', 'tokio-peer', 'tokio-cell', 'json-content',
                     'tokio-channel-cleanup', 'tokio-channel-guards',
+                    'json-container-lookahead', 'json-primitive-visitors', 'json-string-visitors',
                     'tokio-output', 'json-variant-ends', 'json-parser-terminators', 'json-position-errors',
                     'tokio-binding', 'tokio-owned', 'tokio-paired-tasks') and not uid.startswith(W20_PREFIX):
             continue
@@ -733,6 +758,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith('node115-w20-serde-json-b-')
         elif name in ('tokio-channel-cleanup', 'tokio-channel-guards'):
             assert uid.startswith('node115-w20-unattributed-a-')
+        elif name in ('json-container-lookahead', 'json-string-visitors'):
+            assert uid.startswith('node115-w20-serde-json-a-')
+        elif name == 'json-primitive-visitors':
+            assert uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))
         elif name == 'json-position-errors':
             assert uid == 'node115-w20-serde-json-b-2cf8390'
         elif name == 'json-parser-terminators':
@@ -770,7 +799,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['fields'] and all(f['basis'] == 'direct' for f in rec['fields'])
             assert rec['direct_raw_equal_bytes'] == rec['length'] == 363
             original = rec['unlinked_sha256']
-        elif name in ('json-variant-ends', 'json-parser-terminators', 'json-position-errors'):
+        elif name in ('json-variant-ends', 'json-parser-terminators', 'json-position-errors',
+                       'json-container-lookahead', 'json-primitive-visitors', 'json-string-visitors'):
             assert w['dependency'] == rec['dependency'] == 'vendored-crates'
             assert w['start'] == rec['start'] and w['end'] == rec['end']
             assert rec['wrong_binding_mismatches'] > 0 and rec['source_corruptions'] == rec['length']

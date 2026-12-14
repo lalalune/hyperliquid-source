@@ -48,7 +48,10 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust Tokio paired tasks', 6, 2370),
                                   ('Rust JSON position errors', 1, 85),
                                   ('Rust Tokio channel cleanup', 4, 685),
-                                  ('Rust Tokio channel guards', 5, 759)]:
+                                  ('Rust Tokio channel guards', 5, 759),
+                                  ('Rust JSON container lookahead', 2, 658),
+                                  ('Rust JSON primitive visitors', 5, 1884),
+                                  ('Rust JSON string visitors', 1, 352)]:
             placed = [r for r in promoted if r['source_kind'] == kind]
             self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
             for w in placed:
@@ -69,7 +72,7 @@ class Wave20Consolidation115(unittest.TestCase):
                     self.assertNotIn('dependency', w)
                     self.assertIsNotNone(w['relocations'])
             promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4062, 1162127))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4070, 1165021))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)
         self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))
@@ -85,7 +88,7 @@ class Wave20Consolidation115(unittest.TestCase):
         nested = [r for r in promoted if r['source_kind'] == 'Rust 1.95.0 nested map drop glue']
         self.assertEqual((len(nested), sum(r['end'] - r['start'] for r in nested)), (45, 7343))
         json_rows = [r for r in promoted if r['id'].startswith('node115-w20-serde-json-')]
-        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (64, 27480))
+        self.assertEqual((len(json_rows), sum(r['end'] - r['start'] for r in json_rows)), (72, 30374))
         self.assertTrue(all(r['dependency'] == 'vendored-crates' for r in json_rows))
         entries = [r for r in promoted if r['id'].startswith('node115-w20-fp-base-node-forks-')]
         self.assertEqual((len(entries), sum(r['end'] - r['start'] for r in entries)), (6, 751))
