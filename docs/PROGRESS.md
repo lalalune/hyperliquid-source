@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 223,559 | 663 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 156,505 | 162 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 110,015 | 416 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 111,343 | 508 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 50,479 | 241 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,799,274/83,719,936 bytes (35.59400%). Raw-equal positions: 29,257,035/83,719,936 (34.94632%). Whole ELF reproduced: no.
+Compared .text: 29,801,089/83,719,936 bytes (35.59617%). Raw-equal positions: 29,258,590/83,719,936 (34.94818%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,837 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,842 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -76965,6 +76965,11 @@ Of 135,313 node #115 unwind-index entries, 76,837 start at the address of a comp
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x59635e0..0x5963644` | Rust RawVec and VecDeque | 100/100 (100.00%) |
 | [rustc 1.95.0 alloc::collections::btree::map::IntoIter<K,V,A>::dying_next](../research/work-items/RE-002-node115-location-order-link/linked-comparison.json) | `0x5c67fe0..0x5c6838a` | Rust unwrap location placement | 938/938 (100.00%) |
 | [rustc 1.95.0 alloc::raw_vec::RawVec<T,A>::grow_one](../research/work-items/RE-002-node115-wave20-deque-link/linked-comparison.json) | `0x5cc7250..0x5cc72b4` | Rust RawVec and VecDeque | 100/100 (100.00%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
+| [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
+| [cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9dd0..0x55e9ef3` | first-party rebuild | 252/291 (86.60%) |
+| [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x55e9f00..0x55ea023` | first-party rebuild | 252/291 (86.60%) |
 | [Foundation nested blocking extra capture (0x269ab70)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ab70..0x269ae1e` | Rust 1.95.0 blocking capture with runtime references | 678/686 (98.83%) |
 | [Foundation nested blocking slice capture (0x269ae20)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ae20..0x269b095` | Rust 1.95.0 blocking capture with runtime references | 621/629 (98.73%) |
 | [Foundation nested blocking slice capture (0x4e35990)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35990..0x4e35c05` | Rust 1.95.0 blocking capture with runtime references | 620/629 (98.57%) |

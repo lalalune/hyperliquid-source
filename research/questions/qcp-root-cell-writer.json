@@ -33,5 +33,9 @@
     {"url": "https://github.com/lalalune/hyperliquid-source/pull/5591", "decision": "Merged in 791e0ffceea75d14b15d82e6bc19294a6ea2e659. The reproduced writer entry and destination match the selector packet, with stores at offsets 0, 8, and 16."}
   ],
   "linked_issue": {"url": "https://github.com/lalalune/hyperliquid-source/issues/3923", "purpose": "active checkpoint and state validation work area; issue is an epic, not a task reservation"},
-  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391"
+  "pilot_issue": "https://github.com/lalalune/hyperliquid-source/issues/5391",
+  "binary_ranges": [
+    {"start": "0x5cadd50", "end": "0x5cae3da", "purpose": "selected fallback writer FDE storing three qwords to 0x6500098"},
+    {"start": "0x6500098", "end": "0x65000b0", "purpose": ".bss root digest cell destination (offsets 0x0, 0x8, 0x10)"}
+  ]
 }

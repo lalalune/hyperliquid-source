@@ -160,7 +160,9 @@ def validate_progress(components, progress, root):
     for c in components:
         if (not isinstance(c, dict)
                 or not {'id', 'name', 'scope', 'artifact', 'first_task', 'depends_on'} <= c.keys()
-                or not isinstance(c['scope'], str) or not isinstance(c['depends_on'], list)):
+                or not isinstance(c['scope'], str) or not isinstance(c['depends_on'], list)
+                or any(not isinstance(c[key], str) or not c[key]
+                       for key in ('id', 'name', 'artifact', 'first_task'))):
             raise ValueError('Invalid component record')
     ids = [c['id'] for c in components]
     if len(set(ids)) != len(ids):
