@@ -247,3 +247,26 @@ class TestNativeWidthExactness(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestExactShape(unittest.TestCase):
+    def test_lying_option_elements_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        entry = REGISTRATIONS[2]
+        saved = entry.option_elements
+        entry.option_elements = LyingList([(":false", 2)])
+        try:
+            with self.assertRaises(ValueError):
+                find_factory("bloomfilter:10:false")
+        finally:
+            entry.option_elements = saved
+        self.assertEqual(find_factory("bloomfilter:10:false").index, 3)
+        with self.assertRaises(ValueError):
+            FactoryEntry(1, "x", ["x"], [[":false", 2]], 1, 2, "s",
+                         "P", 1, 2, "T", None)
