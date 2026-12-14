@@ -111,10 +111,13 @@ class FactoryEntry:
         self.pattern_parts = [_text(part, "pattern part")
                               for part in pattern_parts]
         # option_elements: list of (text, tag) pairs, e.g. (":false", 2).
-        self.option_elements = [
-            (_text(text, "option element"),
-             _exact(tag, "option tag", 0xFF))
-            for text, tag in option_elements]
+        self.option_elements = []
+        for pair in option_elements:
+            if type(pair) is not tuple or len(pair) != 2:
+                raise ValueError("option elements must be exact pairs")
+            self.option_elements.append(
+                (_text(pair[0], "option element"),
+                 _exact(pair[1], "option tag", 0xFF)))
         self.manager = _exact(manager, "manager")
         self.invoker = _exact(invoker, "invoker")
         self.call_site = _text(call_site, "call site")
@@ -255,6 +258,32 @@ def parse_int(text):
     return _signed(int(text), "int param")
 
 
+def _option_elements(entry):
+    if type(entry) is not FactoryEntry:
+        raise ValueError("entry must be an exact FactoryEntry")
+    elements = entry.option_elements
+    if type(elements) is not list:
+        raise ValueError("option elements must be an exact list")
+    out = []
+    for pair in elements:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("option elements must be exact pairs")
+        out.append((_text(pair[0], "option element"),
+                    _exact(pair[1], "option tag", 0xFF)))
+    return out
+
+
+def _registrations():
+    if type(REGISTRATIONS) is not list:
+        raise ValueError("registrations must be an exact list")
+    for entry in REGISTRATIONS:
+        if type(entry) is not FactoryEntry:
+            raise ValueError("registrations must hold exact entries")
+        _text(entry.entry_name, "entry name")
+        _option_elements(entry)
+    return REGISTRATIONS
+
+
 def _option_matches(entry, parts):
     """Do the entry's option elements match the requested name's tail?
 
@@ -263,9 +292,7 @@ def _option_matches(entry, parts):
     carries a third ':'-separated part. Entries without option elements
     match any suffix.
     """
-    elements = [(_text(text, "option element"),
-                 _exact(tag, "option tag", 0xFF))
-                for text, tag in entry.option_elements]
+    elements = _option_elements(entry)
     if not elements:
         return True
     for text, tag in elements:
@@ -290,12 +317,12 @@ def find_factory(requested_name):
     """
     parts = split_name(requested_name)
     best = None
-    for entry in REGISTRATIONS:
+    for entry in _registrations():
         if parts[0] != _text(entry.entry_name, "entry name"):
             continue
         if not _option_matches(entry, parts):
             continue
-        if best is None or len(entry.option_elements) > len(best.option_elements):
+        if best is None or len(_option_elements(entry)) > len(_option_elements(best)):
             best = entry
     return best
 
@@ -339,7 +366,8 @@ def manager_op(manager, op, functor=None):
     op 2 (clone) and op 3 (destroy) are no-ops returning None.
     """
     manager = _exact(manager, "manager")
-    if manager not in {entry.manager for entry in REGISTRATIONS}:
+    if manager not in {_exact(entry.manager, "manager")
+                       for entry in _registrations()}:
         raise ValueError("unknown manager %#x" % manager)
     op = _exact(op, "manager op", 0xFFFFFFFF)
     if op == MANAGER_OP_TYPEINFO:
