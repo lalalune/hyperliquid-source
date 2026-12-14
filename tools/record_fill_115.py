@@ -7,6 +7,8 @@ GetMaxColumnFamily call with the pointer loaded from src+0x40.
 The second argument passes the edit to the observer for testing.
 """
 
+from collections.abc import Mapping, MutableMapping
+
 MASK8 = (1 << 8) - 1
 MASK32 = (1 << 32) - 1
 MASK64 = (1 << 64) - 1
@@ -25,6 +27,23 @@ def _read_field(mapping, offset, name):
     except KeyError:
         raise ValueError("%s is missing field %#x" % (name, offset)) from None
     return _exact_int(value, "%s field %#x" % (name, offset))
+
+
+def _exact_record(mapping, name, mutable):
+    # src is read through the Mapping protocol and dst is written
+    # through MutableMapping (the changing-inputs model relies on
+    # both); anything else, and any non-exact-int offset key (a
+    # bool/int-subclass key aliases a native offset), is refused
+    # before a field value is read.
+    kind = MutableMapping if mutable else Mapping
+    if not isinstance(mapping, kind):
+        raise ValueError("%s is not a %s record: %r"
+                         % (name, kind.__name__, mapping))
+    for key in mapping:
+        if type(key) is not int:
+            raise ValueError("%s key is not an exact offset: %r"
+                             % (name, key))
+    return mapping
 
 
 def record_fill(src, dst, ptr_qword, oracle):
@@ -50,6 +69,8 @@ def record_fill(src, dst, ptr_qword, oracle):
     """
     # Read operands once in load order. Validate before committing
     # stores so malformed mappings still leave the edit untouched.
+    _exact_record(src, "src", mutable=False)
+    _exact_record(dst, "dst", mutable=True)
     next_file = _read_field(src, 0xD8, "src") & MASK64
     sequence = _exact_int(ptr_qword, "ptr_qword") & MASK64
     gate = _read_field(dst, 0x134, "dst") & MASK8
@@ -60,6 +81,10 @@ def record_fill(src, dst, ptr_qword, oracle):
     for offset in required:
         if offset not in dst:
             raise ValueError("dst is missing field %#x" % offset)
+    if gate and not callable(oracle):
+        # Refuse a non-callable callee before any store, instead of
+        # discovering it mid-fill; on the zero arm oracle is unread.
+        raise ValueError("oracle is not callable: %r" % (oracle,))
     # The callee return can only be validated after the call, and
     # the call must observe the unconditional stores, so snapshot
     # every field this routine writes and roll them back if the
