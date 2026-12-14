@@ -295,6 +295,53 @@ def test_exact_shapes_and_validate_before_mutate():
           destroy_chain(obj) == [("destructor_call",), ("tail",)])
 
 
+
+def test_exact_record_slots_refused():
+    class SubStr(str):
+        pass
+
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+    class SneakyList(list, metaclass=LyingMeta):
+        pass
+
+    def refused(obj):
+        try:
+            destroy_chain(obj)
+        except ValueError:
+            return
+        raise AssertionError("junk record accepted: %r" % (obj,))
+
+    obj = CompositeObject(first_count=1, first_chunk=["a"])
+    obj.bogus = 1
+    refused(obj)
+    assert obj.first_count == 1
+    obj = CompositeObject(first_count=1, first_chunk=["a"])
+    del obj.second_end
+    refused(obj)
+    obj = CompositeObject(first_count=1, first_chunk=["a"])
+    obj.__dict__[SubStr("bogus")] = 1
+    refused(obj)
+    # A chunk subclass with a lying metaclass is not an exact chunk.
+    for make in (lambda: CompositeObject(
+                     first_count=1, first_chunk=SneakyList(["a"])),
+                 lambda: CompositeObject(
+                     second_chunk=SneakyList(["a"]))):
+        try:
+            obj = make()
+        except ValueError:
+            continue
+        refused(obj)
+    # The exact record still destroys.
+    obj = CompositeObject(first_count=1, first_chunk=["a"])
+    check("exact record destroys",
+          destroy_chain(obj) == [("destructor_call",),
+                                 ("destroy", "a"),
+                                 ("delete", "a", 0xd20),
+                                 ("zero", "first_count"), ("tail",)])
+
 def main():
     test_constants()
     test_empty_object()
@@ -311,6 +358,7 @@ def main():
     test_bool_second_cap_size_refusal_is_side_effect_free()
     test_qword_sum_wraps_before_entry_test()
     test_exact_shapes_and_validate_before_mutate()
+    test_exact_record_slots_refused()
     print("%d checks pass" % len(CHECKS))
 
 
