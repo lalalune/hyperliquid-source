@@ -214,3 +214,39 @@ def test_flush_saves_callback_fields_before_unlink_and_disposal():
             assert name in str(exc)
         else:
             raise AssertionError("invalid callback field accepted")
+
+
+def test_inexact_chunks_records_and_build_refused():
+    class LyingChunks(list):
+        def __iter__(self):
+            return iter([["fake"]])
+
+    ops = drain(LyingChunks([["real"]]), "A", 0x58)
+    assert ("destroy", "A", 0x58, "real") in ops
+    assert ("destroy", "A", 0x58, "fake") not in ops
+
+    class LyingRecords(dict):
+        def items(self):
+            record = dict(super().__getitem__("r"))
+            record["f58"] = 99
+            return [("r", record)]
+
+    try:
+        flush([], [], LyingRecords({"r": _rec(None, 12)}),
+              {2: HEAD}, MOD, "r", 1, 1)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact records accepted")
+
+    class LyingPair(tuple):
+        def __iter__(self):
+            return iter(("fake", None))
+
+    try:
+        flush([], [], {"r": _rec(None, 12)}, {2: HEAD}, MOD, "r", 1, 1,
+              build=lambda text: LyingPair((text, None)))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact build output accepted")
