@@ -37,25 +37,42 @@ def leaf_value(f10):
     return (_exact_qword(f10, "f10") + 62) & MASK
 
 
+def _entries(entries, fields):
+    if type(entries) is not list:
+        raise ValueError("entries is not a list: %r" % (entries,))
+    values = []
+    for entry in entries:
+        if type(entry) is not dict:
+            raise ValueError("entry is not an object: %r" % (entry,))
+        values.append(tuple(
+            _exact_qword(entry[field], field) for field in fields))
+    return values
+
+
 def getter_a(entries):
     """Getter 0x5eec290: sum of leaf results over the entry range."""
     total = 0
-    for entry in entries:
-        total = (total + leaf_value(entry["f10"])) & MASK
+    for (f10,) in _entries(entries, ("f10",)):
+        total = (total + leaf_value(f10)) & MASK
     return total
 
 
 def getter_b(entries):
     """Getter 0x5eec300: sum of [E + 0x50]; the leaf call's result is discarded."""
     total = 0
-    for entry in entries:
-        leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
-        total = (total + _exact_qword(entry["e50"], "e50")) & MASK
+    for f10, e50 in _entries(entries, ("f10", "e50")):
+        leaf_value(f10)  # called, return discarded, exactly as in the binary
+        total = (total + e50) & MASK
     return total
 
 
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
+    if not callable(getter):
+        raise ValueError("getter is not callable: %r" % (getter,))
+    if type(outer) is not dict or type(outer["member788"]) is not dict \
+            or type(outer["member788"]["sub30"]) is not dict:
+        raise ValueError("outer is not an object: %r" % (outer,))
     entries = outer["member788"]["sub30"]["entries"]
     return 1, getter(entries)
 
