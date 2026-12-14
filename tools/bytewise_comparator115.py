@@ -217,6 +217,12 @@ VTABLE_SLOTS = {
 }
 
 
+def _slice(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f"{name} must be exact bytes")
+    return value
+
+
 def compare(a, b):
     """Transliteration of `BytewiseComparatorImpl::Compare` (0x61bdbf0,
     and its second copy 0x61bdd50).
@@ -225,6 +231,8 @@ def compare(a, b):
     (first differing byte's difference, not normalised); equal
     prefixes fall through to the -1/0/+1 length tiebreak.
     """
+    _slice(a, "a")
+    _slice(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         if a[i] != b[i]:
@@ -238,6 +246,8 @@ def compare(a, b):
 
 def compare_model(a, b):
     """Independent model: memcmp value, else length tiebreak."""
+    _slice(a, "a")
+    _slice(b, "b")
     n = min(len(a), len(b))
     if a[:n] != b[:n]:
         for i in range(n):
@@ -251,6 +261,8 @@ def reverse_compare(a, b):
     (0x61bdcf0, and its second copy 0x61bdda0): exact negation of
     `compare` (negated memcmp value, inverted length tiebreak).
     """
+    _slice(a, "a")
+    _slice(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         if a[i] != b[i]:
@@ -297,6 +309,8 @@ def equal_without_timestamp(a, b):
     """Transliteration of `EqualWithoutTimestamp` (0x61bd950):
     false when the lengths differ, else memcmp == 0.
     """
+    _slice(a, "a")
+    _slice(b, "b")
     if len(a) != len(b):
         return False
     return a == b
@@ -304,6 +318,8 @@ def equal_without_timestamp(a, b):
 
 def equal_without_timestamp_model(a, b):
     """Independent model: plain byte equality."""
+    _slice(a, "a")
+    _slice(b, "b")
     return a == b
 
 
@@ -313,6 +329,7 @@ def find_short_successor(key):
     First byte != 0xff is incremented and the string is truncated
     to that position + 1; unchanged when empty or all 0xff.
     """
+    _slice(key, "key")
     buf = bytearray(key)
     for i, byte in enumerate(buf):
         if byte != 0xFF:
@@ -325,6 +342,7 @@ def find_short_successor_model(key):
     """Independent model: increment-then-truncate at the first
     increasable byte, else unchanged.
     """
+    _slice(key, "key")
     for i, byte in enumerate(key):
         if byte < 0xFF:
             return key[:i] + bytes([byte + 1])
@@ -333,6 +351,8 @@ def find_short_successor_model(key):
 
 def find_shortest_separator(start, limit):
     """Transliteration of `FindShortestSeparator` (0x61bd9e0)."""
+    _slice(start, "start")
+    _slice(limit, "limit")
     buf = bytearray(start)
     n = min(len(buf), len(limit))
     i = 0
@@ -359,6 +379,8 @@ def find_shortest_separator(start, limit):
 
 def find_shortest_separator_model(start, limit):
     """Independent model: the documented RocksDB separator rule."""
+    _slice(start, "start")
+    _slice(limit, "limit")
     i = 0
     n = min(len(start), len(limit))
     while i < n and start[i] == limit[i]:
@@ -379,6 +401,8 @@ def reverse_find_shortest_separator(start, limit):
     limit[i], truncate to i+1 with no byte change; otherwise
     unchanged.
     """
+    _slice(start, "start")
+    _slice(limit, "limit")
     buf = bytearray(start)
     n = min(len(buf), len(limit))
     if n == 0:
@@ -399,6 +423,8 @@ def reverse_find_shortest_separator_model(start, limit):
     """Independent model: truncate at the first byte where start
     exceeds limit, when the truncation shortens the string.
     """
+    _slice(start, "start")
+    _slice(limit, "limit")
     i = 0
     n = min(len(start), len(limit))
     while i < n and start[i] == limit[i]:
@@ -413,6 +439,8 @@ def is_same_length_immediate_successor(a, b):
     (0x61bd730): same nonzero length, first differing byte has
     b[i] == a[i]+1, and every later byte is 0xff in a and 0x00 in b.
     """
+    _slice(a, "a")
+    _slice(b, "b")
     if len(a) == 0 or len(a) != len(b):
         return False
     n = len(a)
@@ -435,6 +463,8 @@ def is_same_length_immediate_successor_model(a, b):
     """Independent model: b is a + 1 as a big-endian number, at the
     same length.
     """
+    _slice(a, "a")
+    _slice(b, "b")
     if len(a) == 0 or len(a) != len(b):
         return False
     return int.from_bytes(b, "big") == int.from_bytes(a, "big") + 1
@@ -442,6 +472,8 @@ def is_same_length_immediate_successor_model(a, b):
 
 def _successor_pair(rng):
     """A random (a, b) with b == a + 1 as a big-endian number."""
+    if type(rng) is not random.Random:
+        raise ValueError("rng must be exact")
     n = rng.choice([1, 2, 3, 4, 5, 8, 16])
     value = rng.randrange((1 << (8 * n)) - 1)
     a = value.to_bytes(n, "big")
