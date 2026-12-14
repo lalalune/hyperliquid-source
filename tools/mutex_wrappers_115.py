@@ -37,9 +37,17 @@ def run_wrapper(op, mutex, result, error_text):
         raise ValueError("unknown op: %r" % (op,))
     # The mutex argument is a pointer: None and any qword-zero
     # spelling are the null pointer; opaque tokens pass through.
+    # An integer spelling must be an exact int: a subclass could
+    # override __and__ to mask a null pointer to nonzero (or a
+    # live pointer to zero), and a float is not a pointer spelling
+    # (0.0 would alias the null pointer and pass as a token).
     if isinstance(mutex, bool):
         raise ValueError("mutex pointer must not be a bool")
-    if mutex is None or (isinstance(mutex, int)
+    if isinstance(mutex, float):
+        raise ValueError("mutex pointer must not be a float")
+    if isinstance(mutex, int) and type(mutex) is not int:
+        raise ValueError("mutex pointer must be an exact integer")
+    if mutex is None or (type(mutex) is int
                          and mutex & ((1 << 64) - 1) == 0):
         raise ValueError("null mutex pointer")
     # The pthread result is tested at dword width; a bool result
