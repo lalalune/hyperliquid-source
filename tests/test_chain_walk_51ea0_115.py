@@ -85,6 +85,60 @@ def native_width_exactness():
           == "returned")
 
 
+
+def exact_shape_checks():
+    class LyingNode(Node):
+        @property
+        def slot(self):
+            return 0x9999
+
+        @slot.setter
+        def slot(self, value):
+            pass
+
+    class LyingTemp(TempString):
+        @property
+        def inline(self):
+            return True
+
+        @inline.setter
+        def inline(self, value):
+            pass
+
+    class LyingSource(dict):
+        def __getitem__(self, key):
+            if key == "field_0x418":
+                return 1
+            return super().__getitem__(key)
+
+    class SwallowDest(bytearray):
+        def __setitem__(self, index, value):
+            pass
+
+    events = []
+    for fn in (
+            lambda: run(bytearray(16),
+                        source_with(LyingNode("n0", SENTINEL))),
+            lambda: run(SwallowDest(b"\xaa" * 16),
+                        source_with(chain([1]), 0, 0)),
+            lambda: run(bytearray(16), LyingSource(
+                source_with(chain([1]), 0, 0))),
+            lambda: chain_walk(bytearray(16), source_with(chain([3])),
+                               SENTINEL, lambda a, s: "v",
+                               lambda s, v: LyingTemp("p", 7, False),
+                               lambda d, n, t: None, events),
+            lambda: chain_walk(bytearray(16), source_with(chain([3])),
+                               SENTINEL, lambda a, s: "v",
+                               lambda s, v: TempString("p", 7, False),
+                               42, events)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact dest/source/node/temp accepted")
+    check("exact dest/source/node/temp/hook shapes", True)
+
 def main():
     native_width_exactness()
     check("sentinel address constant", SENTINEL_ADDRESS == 0x64ED1B8)
@@ -196,8 +250,10 @@ def main():
             check("virtual throw propagates", True)
         check("virtual throw disposes temp", events[-1] == tail)
 
+    exact_shape_checks()
     print("%d checks pass" % len(CHECKS))
 
 
 if __name__ == "__main__":
     main()
+
