@@ -157,6 +157,28 @@ def test_bool_and_float_fields_refuse():
             pass
         assert out == ["untouched"]
 
+
+def test_out_cell_must_be_one_element_list():
+    # ``out`` is the documented one-element list: a dict silently
+    # took the store at key 0, and a longer list is not the single
+    # cell the getter writes. Both refuse, untouched, for every
+    # getter; the exact one-element list still stores and returns 1.
+    for getter in (getter_a, getter_b, getter_c, getter_d,
+                   getter_e, getter_f):
+        for bad in ({0: "untouched"}, ["untouched", "extra"], []):
+            try:
+                getter(_outer(), bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("aliased out cell not refused")
+            assert bad == {0: "untouched"} or \
+                bad == ["untouched", "extra"] or bad == []
+        out = [None]
+        assert getter(_outer(), out) == 1
+        assert out[0] is not None
+
+
 TESTS = [
     test_getter_a_signed_field,
     test_getter_a_boundary_values,
@@ -167,6 +189,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_native_width,
     test_bool_and_float_fields_refuse,
+    test_out_cell_must_be_one_element_list,
     test_packet_checks,
 ]
 
