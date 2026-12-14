@@ -147,3 +147,24 @@ def test_exact_holder_keys_refused():
             pass
         else:
             raise AssertionError(label)
+
+def test_exact_pinned_constants_refused():
+    import list_teardown_596f0_115 as subject
+    saved = subject.NODE_SIZE
+    subject.NODE_SIZE = True
+    try:
+        try:
+            list_teardown({"nodes": 1, "count": 0, "buffer_inline": True})
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bool NODE_SIZE did not raise")
+    finally:
+        subject.NODE_SIZE = saved
+    try:
+        subject._qword(type("S", (str,), {})("count"), 5)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass qword name did not raise")
+    assert list_teardown({"nodes": 1, "count": 0, "buffer_inline": True})[0] == ("free_node", 24)
