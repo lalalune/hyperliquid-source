@@ -133,6 +133,42 @@ def test_bool_and_float_callee_components_refuse():
             except ValueError:
                 pass
 
+
+def test_exact_header_node_and_callee_shapes_refuse():
+    class Header(ListHeader):
+        pass
+
+    class Node(ListNode):
+        pass
+
+    class Pair(tuple):
+        pass
+
+    good = _chain(["a"])
+    cases = [
+        # Duck-typed / subclass header, and a non-callable callee that
+        # an empty list previously never touched.
+        (object(), lambda *a: (1, 1)),
+        (Header(), lambda *a: (1, 1)),
+        (ListHeader(), None),
+        (good, "not-callable"),
+    ]
+    # A subclass node in an otherwise genuine chain.
+    header = ListHeader()
+    header.first = Node("a", header)
+    cases.append((header, lambda *a: (1, 1)))
+    # Callee results that are not an exact pair: a two-character
+    # string previously unpacked into characters, a list/generator
+    # unpacked by iteration, and wrong lengths crashed on unpack.
+    for result in ("ab", [1, 2], Pair((1, 2)), (1,), (1, 2, 3), None):
+        cases.append((_chain(["a"]), lambda *a, r=result: r))
+    for header, callee in cases:
+        try:
+            list_scaled_pair_sum(header, callee, 0, 0)
+        except ValueError:
+            continue
+        raise AssertionError("accepted %r / %r" % (header, callee))
+
 def _run():
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]

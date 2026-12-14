@@ -62,6 +62,18 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     clamped) pair, the contract of 0x5f09a50. Returns
     (scaled_sum, clamped_sum) in 64-bit wrapping arithmetic.
     """
+    # Exact shapes only, as in the sibling models: a duck-typed header
+    # or node crashed with AttributeError (or spelled payload/next
+    # through properties that reload between reads), a non-callable
+    # callee crashed with TypeError only once the list was non-empty,
+    # and a callee result that was not an exact pair crashed on
+    # unpacking -- or, for a two-character string, silently unpacked
+    # into its characters. Genuine ListHeader/ListNode chains and an
+    # exact (scaled, clamped) tuple behave exactly as before.
+    if type(header) is not ListHeader:
+        raise ValueError("header is not a ListHeader: %r" % (header,))
+    if not callable(pair_total):
+        raise ValueError("pair_total is not callable: %r" % (pair_total,))
     scaled_sum = 0
     clamped_sum = 0
     node = header.first
@@ -69,10 +81,16 @@ def list_scaled_pair_sum(header, pair_total, arg1, arg2):
     while node is not header:
         if node is None:
             raise ValueError("list chain does not terminate at the header")
+        if type(node) is not ListNode:
+            raise ValueError("list node is not a ListNode: %r" % (node,))
         guard += 1
         if guard > 1 << 20:
             raise ValueError("list chain does not terminate at the header")
-        scaled, clamped = pair_total(node.payload, arg1, arg2)
+        result = pair_total(node.payload, arg1, arg2)
+        if type(result) is not tuple or len(result) != 2:
+            raise ValueError(
+                "pair_total result is not an exact pair: %r" % (result,))
+        scaled, clamped = result
         # Both callee components are qword registers.
         scaled_sum = (scaled_sum
                       + _exact_qword(scaled, "scaled")) & MASK
