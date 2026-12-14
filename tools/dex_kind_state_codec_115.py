@@ -586,14 +586,43 @@ def error_stub(machine, args):
 
 # ---------------------------------------------------------------- reconstruction
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f"{name} must be exact bytes")
+    return value
+
+
 class Writer:
     """Vec<u8> append model: one reserve check per inline store."""
 
     def __init__(self, cap, length, log, inclusive=False):
+        _int(cap, "cap")
+        _int(length, "length")
+        if type(log) is not list:
+            raise ValueError("log must be an exact list")
+        if type(inclusive) is not bool:
+            raise ValueError("inclusive must be an exact bool")
         self.cap, self.len, self.log, self.data = cap, length, log, bytearray()
         self.inclusive = inclusive
 
     def put(self, raw):
+        if type(self) is not Writer:
+            raise ValueError("writer must be exact")
+        _int(self.cap, "cap")
+        _int(self.len, "length")
+        if type(self.log) is not list:
+            raise ValueError("log must be an exact list")
+        if type(self.data) is not bytearray:
+            raise ValueError("data must be an exact bytearray")
+        if type(self.inclusive) is not bool:
+            raise ValueError("inclusive must be an exact bool")
+        _bytes(raw, "raw")
         n = len(raw)
         short = self.cap - self.len <= n if self.inclusive else self.cap - self.len < n
         if (n == 1 and self.cap == self.len) or (n > 1 and short):
@@ -603,6 +632,7 @@ class Writer:
         self.data += raw
 
     def fixstr(self, text):
+        _bytes(text, "text")
         self.put(bytes([0xa0 | len(text)]))
         self.put(text)
 
@@ -614,6 +644,39 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
     (appended bytes, call log, final length, three result words).
     `variant` overrides the decision rules for negative controls.
     """
+    if type(copy) is not dict:
+        raise ValueError("copy must be an exact dict")
+    if type(copy["prefix"]) is not bool:
+        raise ValueError("copy prefix must be an exact bool")
+    if copy["drop"] is not None:
+        _int(copy["drop"], "copy drop")
+    _int(flag, "flag")
+    if type(value) is not dict:
+        raise ValueError("value must be an exact dict")
+    for off, word in value.items():
+        _int(off, "value offset")
+        _int(word, "value word")
+    _int(cap, "cap")
+    _int(length, "length")
+    if fail_at is not None:
+        _int(fail_at, "fail_at")
+    if variant is not None:
+        if type(variant) is not dict:
+            raise ValueError("variant must be an exact dict")
+        for key, rule in variant.items():
+            if type(key) is not str:
+                raise ValueError("variant key must be an exact str")
+            if key == "main_order":
+                if type(rule) not in (tuple, list):
+                    raise ValueError("main_order must be an exact sequence")
+                for role in rule:
+                    if type(role) is not str:
+                        raise ValueError("main_order role must be an exact str")
+            elif key in ("reserve_inclusive", "no_drop"):
+                if type(rule) is not bool:
+                    raise ValueError("variant flag must be an exact bool")
+            elif not callable(rule):
+                raise ValueError("variant rule must be callable")
     v = variant or {}
     log = []
     w = Writer(cap, length, log, v.get('reserve_inclusive', False))
@@ -629,13 +692,19 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
 
     err3 = ERR
     keys_on = v.get('keys_on', lambda f: f == 1)(flag)
+    if type(keys_on) is not bool:
+        raise ValueError("keys_on result must be an exact bool")
     if copy['prefix'] and flag != 0:
         w.fixstr(PREFIX_KEY)
     is_main = v.get('is_main', lambda head: head == NICHE_MAIN)(value[0])
+    if type(is_main) is not bool:
+        raise ValueError("is_main result must be an exact bool")
     if is_main:
         w.put(b'\x81')
         w.fixstr(b'Main')
-        w.put(bytes([v.get('main_header', lambda f: (((f ^ 1) << 4) | 0x84) & 0xff)(flag)]))
+        header = v.get('main_header', lambda f: (((f ^ 1) << 4) | 0x84) & 0xff)(flag)
+        _int(header, "main_header result")
+        w.put(bytes([header & 0xff]))
         order = v.get('main_order', ('f1', 'f2'))
         offs = dict(f1=0x8, f2=0x28)
         for role in order:
@@ -664,7 +733,10 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
     w.put(b'\x81')
     w.fixstr(b'Hip3')
     count = v.get('count', lambda a, b, c: 3 + a + b + c)(present30, present90, present78)
+    _int(count, "count result")
     as_map = v.get('as_map', lambda f: f != 0)(flag)
+    if type(as_map) is not bool:
+        raise ValueError("as_map result must be an exact bool")
     log.append(('map_header' if as_map else 'array_header', count))
     if fails():
         return done((NICHE_MAIN,) + ERR[:2])
@@ -692,6 +764,7 @@ def recon_serialize(copy, flag, value, cap, length, fail_at, variant=None):
 
 
 def recon_classify(text):
+    _bytes(text, "text")
     return NAMES.index(text) if text in NAMES else None
 
 
@@ -715,6 +788,7 @@ WRONG_SERIALIZERS = {
 
 
 def wrong_prefix(text):
+    _bytes(text, "text")
     for k, n in enumerate(NAMES):
         if text[:len(n)] == n:
             return k
@@ -722,16 +796,19 @@ def wrong_prefix(text):
 
 
 def wrong_casefold(text):
+    _bytes(text, "text")
     low = [n.lower() for n in NAMES]
     return low.index(text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text):
+    _bytes(text, "text")
     t = recon_classify(text)
     return {0: 1, 1: 0}.get(t, t)
 
 
 def wrong_three_bytes(text):
+    _bytes(text, "text")
     for k, n in enumerate(NAMES):
         if len(text) == 4 and text[:3] == n[:3]:
             return k
@@ -829,10 +906,19 @@ def visitor_inputs():
 
 
 def esc(b):
+    _bytes(b, "bytes")
     return b.hex() if b else '-'
 
 
 def fmt_log(log):
+    if type(log) is not list:
+        raise ValueError("log must be an exact list")
+    for event in log:
+        if type(event) is not tuple:
+            raise ValueError("log event must be an exact tuple")
+        for item in event:
+            if type(item) not in (str, int, bytes):
+                raise ValueError("log item must have an exact shape")
     parts = []
     for e in log:
         if e[0] == 'grow':
