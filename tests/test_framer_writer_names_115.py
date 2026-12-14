@@ -83,5 +83,26 @@ class FramerWriterNamesTests(unittest.TestCase):
         self._rejects(self._patch(0x25ebe19, bytes([(raw[0] + 1) & 0xff])))
 
 
+class FramerWriterNamesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        data = bytes(64)
+        for make in (lambda: packet.bind(bytearray(data),
+                                         [{"start": 0, "end": 10}]),
+                     lambda: packet.frames(LyingList(
+                         [{"start": 0, "end": 10}]))(5),
+                     lambda: packet.field_at(
+                         b"\xe8\x00\x00\x00\x00", True),
+                     lambda: packet.printable(data, True),
+                     lambda: packet.render({"x": 1.5})):
+            with self.assertRaises(ValueError):
+                make()
+
 if __name__ == '__main__':
     unittest.main()
