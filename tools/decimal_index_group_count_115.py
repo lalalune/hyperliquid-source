@@ -96,9 +96,26 @@ def decimal_index_group_count(bound, groups, text):
         return False, None
     if index < 0:
         raise ValueError("negative 32-bit index: binary reads out of bounds")
+    # The group array is the list of 24-byte entries at
+    # [sub + 0xad8]: a dict keyed by index answers len() and
+    # indexing like the array and would alias it. The check sits
+    # after the parse/bound failures above, which return without
+    # reading the array, exactly as the binary leaves the output
+    # unchanged on those paths.
+    if type(groups) is not list:
+        raise ValueError("groups must be an exact list, got %s"
+                         % type(groups).__name__)
     if index >= len(groups):
         raise ValueError("index names no group: binary reads past the array")
-    begin, end = groups[index]
+    # An entry is a (begin, end) qword pair. Unpacking alone is
+    # shape-blind: a two-byte bytes entry would be read as its
+    # byte values, a two-key dict as its keys, and a list would
+    # alias the pair -- all silently formatting a count.
+    entry = groups[index]
+    if type(entry) is not tuple or len(entry) != 2:
+        raise ValueError("group entry is not an exact (begin, end) tuple: %r"
+                         % (entry,))
+    begin, end = entry
     begin = _exact(begin, "group begin") & U64_MAX
     end = _exact(end, "group end") & U64_MAX
     diff = (end - begin) & U64_MAX

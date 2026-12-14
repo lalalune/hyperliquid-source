@@ -141,6 +141,37 @@ def test_native_width_exactness():
     assert decimal_index_group_count(True, GROUPS, b"x") == (False, None)
 
 
+def test_group_array_and_entry_shapes_exact():
+    # The group array is a list of (begin, end) pairs: a dict
+    # keyed by index must not alias the array, and a bytes/list/
+    # dict entry must not alias the pair (unpacking a two-byte
+    # bytes entry reads its byte values as begin/end). Parse and
+    # bound failures still return before the array is read, and
+    # unread entries stay unread.
+    for bad_groups in ({0: (1000, 1024)}, ((1000, 1024),), "abc"):
+        try:
+            decimal_index_group_count(10, bad_groups, b"0")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("group array shape accepted: %r"
+                                 % (bad_groups,))
+    for bad_entry in (b"\x00\x08", bytearray(b"\x00\x08"),
+                      [1000, 1024], {1000: 1, 1024: 2},
+                      (1000, 1024, 7)):
+        try:
+            decimal_index_group_count(10, [bad_entry], b"0")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("group entry shape accepted: %r"
+                                 % (bad_entry,))
+    assert decimal_index_group_count(10, {0: (1000, 1024)},
+                                     b"x") == (False, None)
+    assert decimal_index_group_count(10, [(1000, 1024), b"\x00\x08"],
+                                     b"0") == (True, "3")
+
+
 TESTS = [
     test_parse_plain_index,
     test_parse_leading_zeros,
@@ -159,6 +190,7 @@ TESTS = [
     test_packet_records_match_model,
     test_packet_excerpts_present,
     test_native_width_exactness,
+    test_group_array_and_entry_shapes_exact,
 ]
 
 
