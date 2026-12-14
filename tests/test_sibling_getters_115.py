@@ -185,3 +185,37 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def test_float_pointers_and_late_malformed_nodes_refuse_first():
+    nodes = {1: {"payload": 10, "next": "HEADER"}}
+    for header, bad_nodes in (
+            ({"first": 1.0}, nodes),
+            ({"first": 1},
+             {1: {"payload": 10, "next": 2.0},
+              2: {"payload": 20, "next": "HEADER"}}),
+            ({"first": 1},
+             {1: {"payload": 1.0, "next": "HEADER"}})):
+        try:
+            list_sum(header, bad_nodes, lambda p: p)
+            raise AssertionError("float pointer accepted")
+        except ValueError:
+            pass
+    calls = []
+    bad_nodes = {1: {"payload": 10, "next": 2},
+                 2: {"payload": True, "next": "HEADER"}}
+    try:
+        list_sum({"first": 1}, bad_nodes,
+                 lambda p: calls.append(p) or p)
+        raise AssertionError("malformed second payload accepted")
+    except ValueError:
+        pass
+    assert calls == []
+    calls = []
+    try:
+        getter_list_sum(True, {"first": 1}, nodes,
+                        lambda p: calls.append(p) or p)
+        raise AssertionError("bool base accepted")
+    except ValueError:
+        pass
+    assert calls == []
