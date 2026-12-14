@@ -184,6 +184,45 @@ def test_site_taken_arm_leaves_obj_unread():
     expect_equal(site_disposition({0x70: "x"}, -1), None)
 
 
+def test_increment_rejects_non_dict_obj():
+    # A list holding the value 0x70 passes ``0x70 in obj`` and would
+    # take the read/store at index 0x70; it is not the documented
+    # offset dict and must be refused untouched.
+    obj = [0] * 0x71
+    obj[0] = 0x70
+    obj[0x70] = 5
+    try:
+        increment_field70(obj)
+    except ValueError:
+        expect_equal(obj[0x70], 5)
+    else:
+        raise AssertionError("accepted list obj")
+
+    class SpellingDict(dict):
+        def __getitem__(self, key):
+            return 41
+
+    try:
+        increment_field70(SpellingDict({0x70: 5}))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("accepted dict subclass obj")
+
+    # A float key hashes and compares equal to the offset; the field
+    # must be stored under the exact int offset, not 112.0.
+    obj = {112.0: 5}
+    try:
+        increment_field70(obj)
+    except ValueError:
+        expect_equal(obj, {112.0: 5})
+    else:
+        raise AssertionError("accepted float offset key")
+
+    # The taken arm still never reads obj, malformed or not.
+    expect_equal(site_disposition([0x70], 5), None)
+
+
 def main():
     tests = [
         ("increment_zero", test_increment_zero),
@@ -209,6 +248,8 @@ def main():
          test_rejects_int_subclass_field_and_lookup),
         ("site_taken_arm_leaves_obj_unread",
          test_site_taken_arm_leaves_obj_unread),
+        ("increment_rejects_non_dict_obj",
+         test_increment_rejects_non_dict_obj),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
