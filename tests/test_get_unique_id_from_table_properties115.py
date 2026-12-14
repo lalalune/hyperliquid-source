@@ -241,3 +241,22 @@ def test_cases_tsv_matches():
                 int(row["w0_hex"], 16), int(row["w1_hex"], 16), 0, False)
             out = m.encode_unique_id_bytes(m0, m1, 0, False)
             assert out.hex() == row["out_hex"]
+
+
+def test_exact_shape_inputs_refused():
+    for call in (
+            lambda: m.encode_unique_id_bytes(1, 2, 3, "false"),
+            lambda: m.to_external(1, 2, 3, "false"),
+            lambda: m.bijective_hash2x64(True, 2, 3),
+            lambda: m.get_unique_id_from_table_properties(b"db", b"A" * 13, True),
+            lambda: m.get_unique_id_from_table_properties(
+                bytearray(b"db"), b"A" * 13, 1),
+    ):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact input accepted")
+    assert len(m.encode_unique_id_bytes(1, 2, 3, False)) == 16
+    assert len(m.encode_unique_id_bytes(1, 2, 3, True)) == 24
