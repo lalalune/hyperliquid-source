@@ -158,6 +158,34 @@ def test_pointers_and_fields_at_qword_width():
     except ValueError:
         pass
 
+def test_dict_subclasses_and_bad_callback_refused():
+    class Fabricating(dict):
+        pass
+
+    header, nodes = make_list([7])
+    for make in (
+            lambda: list_sum(Fabricating(header), nodes, lambda p: p),
+            lambda: list_sum(header, Fabricating(nodes), lambda p: p),
+            lambda: field_load(Fabricating({"field_0x18": 3})),
+            lambda: list_sum(header, nodes, None)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
+    entry_sub = {k: Fabricating(v) for k, v in nodes.items()}
+    try:
+        list_sum(header, entry_sub, lambda p: p)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("entry subclass accepted")
+    # Empty list never reads the callback.
+    empty_header, empty_nodes = make_list([])
+    assert list_sum(empty_header, empty_nodes, None) == 0
+
+
 TESTS = [
     test_empty_list_returns_zero,
     test_single_and_multiple_nodes_sum_in_order,
@@ -172,6 +200,7 @@ TESTS = [
     test_field_getter_addition_wraps,
     test_packet_records,
     test_pointers_and_fields_at_qword_width,
+    test_dict_subclasses_and_bad_callback_refused,
 ]
 
 
