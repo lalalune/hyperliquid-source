@@ -437,6 +437,24 @@ def main():
     check(m.pack_sequence_and_type(0x1234, 0x0F) == bytes.fromhex("0f34120000000000"),
           "PackSequenceAndType is (seq<<8|type) little-endian")
 
+
+    class LyingBytes(bytes):
+        def __len__(self):
+            return 0
+
+    for make in (lambda: m.memcmp(LyingBytes(b"junk"), b""),
+                 lambda: m.pack_sequence_and_type(True, 0x0F),
+                 lambda: m.FragmentedRangeTombstoneIterator(
+                     fl6, bw, read_seq=True),
+                 lambda: m.FragmentedRangeTombstoneIterator(
+                     fl6, bw, 100, arg6="false"),
+                 lambda: m.FragmentList([], [True], [b"k"])):
+        try:
+            make()
+        except ValueError:
+            check(True, "inexact iterator input refused")
+        else:
+            check(False, "inexact iterator input refused")
     print("%d tests passed" % CHECKS[0])
     return 0
 
