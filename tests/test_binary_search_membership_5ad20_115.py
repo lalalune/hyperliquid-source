@@ -125,3 +125,21 @@ def test_bytes_like_buffers_and_exact_length():
         pass
     else:
         raise AssertionError("int-subclass length was accepted")
+
+def test_dict_set_and_multidim_shapes_are_rejected():
+    # Unpacking aliases a dict's keys into (buffer, length):
+    # {b"ab": 0, 2: 0} read as the record (b"ab", 2) and reported a
+    # false exact match. A set pair is the same alias in arbitrary
+    # order, a dict range aliases its integer keys into record slots,
+    # and a multi-dimensional buffer view crashed bytes() with
+    # TypeError instead of refusing like other malformed buffers.
+    multidim = memoryview(bytearray(b"ab")).cast("B", shape=[2, 1])
+    for records in ([{b"ab": 0, 2: 0}], [{b"ab", 2}],
+                    {0: _rec(b"ab")}, [(multidim, 2)]):
+        try:
+            present(records, _rec(b"ab"))
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted aliased shape: {records!r}")
+    # The empty range still leaves the key unread.
+    assert present([], None) is False
