@@ -164,3 +164,26 @@ reporting backend remain open. The name and threshold factory is an
 independent projection. The shared observer types, dependencies, lookup
 tables, caller code and complete net_utils code and data identity remain
 unproved. This work leaves the identity gate open.
+
+## Replay after the delay recorder change
+
+The [delay recorder](../RE-012-i3911-rwlock-delay-entry/README.md) in
+`e34d78474831a30962a4aa87478592144976f861` changed the production lock and
+its tests. The previous packet checksums failed for both paths. Their
+original hashes and sources are preserved under [inputs](inputs/).
+The current build also failed comparison with the earlier records even
+though all four qualified functions still matched.
+
+Two clean, locked offline builds of the current implementation produced
+identical [records](delay-records.json) and [object bytes](delay-rebuilt.hex).
+The fourth function still calls the reset helper at 0x4780430. Only that
+helper's rebuilt size, digest and relocation list changed relative to
+`records.json`. It now measures 1,080 bytes against the same 1,039-byte
+target FDE. The previous 1,056-byte candidate remains in both older
+reports. None of the three unequal extents in this link earns credit.
+
+[The offline log](delay-validation.txt) records the inputs, original
+failure, both replays, 27 call checks, 1,037 native mutations and lock
+tests in debug and release. The reproduction commands above select the
+report by the two unmatched body sizes, then compare the complete report
+and object bytes. Any unseen layout requires a new comparison.
