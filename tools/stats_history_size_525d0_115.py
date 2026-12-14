@@ -66,7 +66,9 @@ class Entry:
     """One entry of a slice's embedded map: a key string."""
 
     def __init__(self, sso, capacity=0):
-        self.sso = bool(sso)
+        if type(sso) is not bool:
+            raise ValueError("sso must be an exact bool")
+        self.sso = sso
         if not self.sso:
             if type(capacity) is not int or capacity < 0:
                 raise ValueError("heap capacity must be a non-negative int")
@@ -77,6 +79,10 @@ class Entry:
             self.capacity = None
 
     def contribution(self):
+        if type(self) is not Entry:
+            raise ValueError("entry is not an exact Entry")
+        if type(self.sso) is not bool:
+            raise ValueError("sso must be an exact bool")
         if self.sso:
             return SSO_ENTRY
         # mov 0x30(%rdi),%rax / lea 0x28(%rbx,%rax,1),%rbx at
@@ -93,6 +99,8 @@ class Slice:
     """One outer node: an ordered list of inner entries."""
 
     def __init__(self, entries=()):
+        if type(entries) not in (list, tuple):
+            raise ValueError("entries is not an exact list/tuple")
         self.entries = list(entries)
 
 
@@ -100,19 +108,31 @@ class History:
     """The history object: outer nodes in key order, oldest first."""
 
     def __init__(self, slices=()):
+        if type(slices) not in (list, tuple):
+            raise ValueError("slices is not an exact list/tuple")
         self.slices = list(slices)
 
     @property
     def slice_count(self):
+        if type(self) is not History or type(self.slices) is not list:
+            raise ValueError("history is not an exact History/list")
         return len(self.slices)
 
 
 def oldest_slice_sum(history):
     """56 plus the per-entry sum over the oldest slice's entries."""
-    if not history.slices:
+    if type(history) is not History:
+        raise ValueError("history is not an exact History")
+    # slice_count validates the exact History and slices list; an
+    # empty history reads no slice, and only the oldest slice's
+    # entries are walked (later slices stay unread).
+    if history.slice_count == 0:
         return BASE_PER_SLICE
+    oldest = history.slices[0]
+    if type(oldest) is not Slice or type(oldest.entries) is not list:
+        raise ValueError("oldest slice is not an exact Slice/list")
     total = BASE_PER_SLICE
-    for entry in history.slices[0].entries:
+    for entry in oldest.entries:
         # add $0x37,%rbx (0x5d5263d) and the heap lea above both
         # accumulate in the qword %rbx, wrapping mod 2**64.
         total = (total + entry.contribution()) & MASK64
@@ -121,6 +141,8 @@ def oldest_slice_sum(history):
 
 def stats_history_size(history):
     """The routine's return value, exactly as the binary computes it."""
+    if type(history) is not History:
+        raise ValueError("history is not an exact History")
     count = history.slice_count
     if count == 0:
         return EMPTY_RESULT
