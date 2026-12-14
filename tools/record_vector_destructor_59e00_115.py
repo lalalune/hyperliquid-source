@@ -43,7 +43,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -72,6 +72,11 @@ def string_vector(elements, buffer_size):
     """
     ops = []
     for el in elements:
+        if type(el) is not dict or set(el) != {"inline", "capacity"}:
+            raise ValueError("string element must carry exactly "
+                             "'inline' and 'capacity'")
+        if type(el["inline"]) is not bool:
+            raise ValueError("inline must be an exact bool")
         if not el["inline"]:
             ops.append(("free_string",
                         (_qword("capacity", el["capacity"]) + 1) & MASK64))
