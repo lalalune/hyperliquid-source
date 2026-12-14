@@ -254,6 +254,81 @@ def test_live_counts_and_tail_at_qword_width():
     assert obj["dword_0x00"] == before
 
 
+def test_shapes_read_exactly_before_any_store():
+    # Every malformed shape below refuses with ValueError and
+    # leaves the object untouched, instead of faulting or
+    # aliasing halfway through the reset.
+    def refuses(mutate, callback=None):
+        obj = make_object()
+        mutate(obj)
+        before = (obj.get("dword_0x00"), bytes(obj["buf_0x08"])
+                  if type(obj.get("buf_0x08")) is bytearray else None,
+                  obj["array_0x80"].get("live")
+                  if type(obj.get("array_0x80")) is dict else None)
+        try:
+            element_reset(obj, callback if callback is not None
+                          else lambda arg: None)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape did not raise")
+        after = (obj.get("dword_0x00"), bytes(obj["buf_0x08"])
+                 if type(obj.get("buf_0x08")) is bytearray else None,
+                 obj["array_0x80"].get("live")
+                 if type(obj.get("array_0x80")) is dict else None)
+        assert after == before, "refusal left the object touched"
+
+    class Qword(int):
+        pass
+
+    # Immutable/aliasing buffer spellings passed the truthiness
+    # guard and faulted at the byte store, after earlier stores.
+    refuses(lambda o: o.__setitem__("buf_0x28", b"world\x00"))
+    refuses(lambda o: o.__setitem__("buf_0x138", "tail1"))
+    refuses(lambda o: o.__setitem__("buf_0x160", [116, 0]))
+    # A longer block was zeroed past +0x7f; bytes faulted mid-way.
+    refuses(lambda o: o.__setitem__(
+        "block_0x48", bytearray(range(0x40))))
+    refuses(lambda o: o.__setitem__(
+        "block_0x48", bytes(range(0x38))))
+    # Missing documented fields leaked KeyError or were created
+    # silently by the overwriting stores.
+    refuses(lambda o: o.pop("field_0x20"))
+    refuses(lambda o: o.pop("dword_0x00"))
+    refuses(lambda o: o["list_0xa8"].pop("field_0xb0"))
+    # Container spellings: tuple elements, dict-subclass array,
+    # live element/field/node shapes, int-subclass qwords.
+    refuses(lambda o: o.__setitem__(
+        "array_0x80", {"elements": (), "live": 0}))
+    refuses(lambda o: o.__setitem__("array_0xc8", {
+        "elements": [{"f_0x100": string_field("h", Qword(1)),
+                      "f_0xe0": string_field(EMBEDDED, 0),
+                      "f_0x50": string_field(EMBEDDED, 0),
+                      "f_0x30": string_field(EMBEDDED, 0)}],
+        "live": 1}))
+    refuses(lambda o: o.__setitem__("array_0xe0", {
+        "elements": [{"f_0x38": {"ptr": "heap"},
+                      "f_0x18": string_field(EMBEDDED, 0)}],
+        "live": 1}))
+    refuses(lambda o: o["list_0xa8"].__setitem__(
+        "head", {"id": "n", "next": None}))
+    refuses(lambda o: o.__setitem__("field_0xf8", Qword(1)))
+    # A non-callable callback faulted after the head stores and
+    # the first array's disposes; with nodes it refuses upfront.
+    refuses(lambda o: o["list_0xa8"].__setitem__(
+        "head", {"id": "n", "next": None, "callee_arg": "a"}),
+        callback=42)
+    # With an empty list the callback stays unread, elements past
+    # the live count stay unread, and overwritten values stay
+    # unread: all three still reset cleanly.
+    obj = make_object()
+    obj["array_0x80"] = {"elements": ["not-a-dict"], "live": 0}
+    obj["dword_0x00"] = "overwritten-unread"
+    log = element_reset(obj, 42)
+    assert log == {"deletes": [], "node_calls": []}
+    assert obj["dword_0x00"] == 0
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
