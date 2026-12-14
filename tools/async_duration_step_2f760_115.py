@@ -93,7 +93,10 @@ class GuardPanic(Exception):
 
 
 def _check_bits(bits):
-    if isinstance(bits, bool) or not isinstance(bits, int):
+    # Exact int only: an int subclass can override __and__ so the
+    # mask below reads a different qword than the value carries
+    # (e.g. bits of 2.5 masking to +0.0), and bool aliases 0/1.
+    if type(bits) is not int:
         raise TypeError("bits must be an int")
     # The f64 at +0x00 is one qword: read its bit pattern at
     # native 64-bit width.
@@ -172,7 +175,10 @@ def convert_f64_seconds(bits):
 
 
 def _byte(value, field):
-    if isinstance(value, bool) or not isinstance(value, int):
+    # Exact int only, as in _check_bits: a subclass __and__ could
+    # mask a guard tag (1/2) to the fresh arm or a nonzero value
+    # flag to the zero destructor arm.
+    if type(value) is not int:
         raise ValueError(f"{field} must be an integer byte")
     return value & 0xFF
 
