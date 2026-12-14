@@ -218,5 +218,27 @@ def main():
     print("all %d checks passed" % CHECKS[0])
 
 
+
+def test_exact_shapes():
+    class LyingDict(dict):
+        def update(self, other):
+            pass
+
+        def __iter__(self):
+            return iter([])
+
+    for make in (lambda: model.main_init(LyingDict()),
+                 lambda: model.apply_preset(LyingDict()),
+                 lambda: model.table_copy(temp={0: (1, 8)})):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+    check("exact shapes refused", True)
+
+
 if __name__ == "__main__":
     main()
+    test_exact_shapes()
