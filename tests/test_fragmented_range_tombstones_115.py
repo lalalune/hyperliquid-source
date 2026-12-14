@@ -318,6 +318,31 @@ def test_native_width():
         check(False, "bool entry qword refused")
 
 
+def test_exact_shape():
+    class LyingList(list):
+        def __len__(self):
+            return 0
+
+        def __iter__(self):
+            return iter([])
+
+    for make in (lambda: m.sort_index(LyingList([(2, 0), (1, 0)])),
+                 lambda: m.depth_limit(True),
+                 lambda: m.compare_entry([1, 2, 3], (1, 2)),
+                 lambda: m.readopts_slot_48_callable({0x48: True}),
+                 lambda: m.TombstoneCache(index_entries=[(1, True)]),
+                 lambda: m.release_tree({"name": 1, "child": None,
+                                         "sibling": None}, [])):
+        try:
+            make()
+        except ValueError:
+            check(True, "inexact fragmented-range input refused")
+        else:
+            check(False, "inexact fragmented-range input refused")
+    check(m.sort_index([(2, 0), (1, 0)]) == [(1, 0), (2, 0)],
+          "exact entries still sort")
+
+
 def main():
     test_readopts()
     test_compare()
@@ -334,6 +359,7 @@ def main():
     test_build_iterator()
     test_host()
     test_native_width()
+    test_exact_shape()
     print("%d tests passed" % CHECKS[0])
     return 0
 
