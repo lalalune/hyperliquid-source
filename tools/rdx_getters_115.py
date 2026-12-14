@@ -44,12 +44,20 @@ def _to_signed32(value):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _out_cell(out):
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out is not a one-element list: %r" % (out,))
+    return out
+
+
 def leaf550(obj):
     """Leaf 0x5e4b550: return [[obj + 0x68] + 0xe0], no null check.
 
     The load at 0x5e4b558 is a qword ``mov 0xe0(%rax),%rax``, so the
     returned value is read at qword width.
     """
+    if type(obj) is not dict or type(obj["slot68"]) is not dict:
+        raise ValueError("obj is not an object: %r" % (obj,))
     return _exact(obj["slot68"]["field_e0"], "field_e0") & MASK64
 
 
@@ -60,10 +68,16 @@ def leaf560(obj, refresh):
     by contract, return ignored), then returns MASK64 (signed -1)
     for the empty list or the first node's payload otherwise.
     """
+    if not callable(refresh):
+        raise ValueError("refresh is not callable: %r" % (refresh,))
+    if type(obj) is not dict:
+        raise ValueError("obj is not an object: %r" % (obj,))
     refresh(obj)
     first = obj["head_first"]
     if first is None:
         return MASK64
+    if type(first) is not dict:
+        raise ValueError("head node is not an object: %r" % (first,))
     # mov 0x10(%rax),%rax at 0x5e4b583: payload is a qword load.
     return _exact(first["payload"], "payload") & MASK64
 
@@ -82,18 +96,23 @@ def leaf610_raw(value32):
 
 def getter_c(outer, out, obj):
     """Getter 0x5eeb6c0: *out = leaf550(obj); return 1. Outer ignored."""
+    _out_cell(out)
     out[0] = leaf550(obj)
     return 1
 
 
 def getter_d(outer, out, obj, refresh):
     """Getter 0x5eeb6e0: *out = leaf560(obj); return 1. Outer ignored."""
+    _out_cell(out)
     out[0] = leaf560(obj, refresh)
     return 1
 
 
 def getter_e(outer, out, obj):
     """Getter 0x5eeb700: *out = ptr if count > 0 else 0; return 1."""
+    _out_cell(out)
+    if type(obj) is not dict:
+        raise ValueError("obj is not an object: %r" % (obj,))
     count = _to_signed32(obj["count"])
     # mov 0x1128(%rdx),%rax / mov %rax,(%rsi): ptr moves as a qword.
     # ptr is only read on the positive arm.
@@ -108,5 +127,6 @@ def getter_f(outer, out, value32):
     is exactly 1 iff the signed 32-bit value is positive, else 0.
     Outer ignored; ``value32`` mirrors [obj + 0x1100].
     """
+    _out_cell(out)
     out[0] = leaf610_raw(value32) & 0xFF
     return 1
