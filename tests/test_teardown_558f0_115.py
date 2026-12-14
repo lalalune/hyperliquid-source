@@ -128,3 +128,39 @@ def test_pointer_fields_read_at_qword_width():
             pass
     assert teardown(None, None, 22, True, True, True) == [
         ("cond_destroy_abort", 22)]
+
+
+def test_pointer_fields_read_exactly():
+    # A float spelling is not a pointer: 0.0 must not release as a
+    # non-null ref, and 4096.0 must not alias address 0x1000.
+    # Int/str subclasses can lie between reads, and unhashable
+    # containers are not opaque tokens. Every pointer field
+    # (ref_c0 and the three arrays) refuses them with ValueError.
+    class LyingInt(int):
+        def __and__(self, other):
+            return 0
+
+    class Token(str):
+        pass
+
+    bad = (0.0, 4096.0, True, LyingInt(0x1000), Token("r"), [], {},
+           b"r", bytearray(b"r"))
+    for value in bad:
+        for args in ((value, None, 0, None, None, None),
+                     (None, None, 0, value, None, None),
+                     (None, None, 0, None, value, None),
+                     (None, None, 0, None, None, value)):
+            try:
+                teardown(*args)
+                raise AssertionError("malformed pointer did not raise: %r"
+                                     % (value,))
+            except ValueError:
+                pass
+    # Exact spellings still work, and fields past a terminating /
+    # aborting phase stay unread (lazy arms).
+    assert teardown("r", None, 0, "a38", 0x9000, None) == [
+        ("release", "r"), ("cond_destroy", 0),
+        ("delete_array", "38"), ("delete_array", "28")]
+    assert teardown(None, 7, 0, 4096.0, [], {}) == [("terminate",)]
+    assert teardown(None, None, 22, 4096.0, [], {}) == [
+        ("cond_destroy_abort", 22)]
