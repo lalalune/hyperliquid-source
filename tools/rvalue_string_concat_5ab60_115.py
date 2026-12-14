@@ -42,21 +42,35 @@ def _exact(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise ValueError("%s must be a bytes-like buffer" % name)
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError("%s must be an exact bytes-like buffer" % name)
     return bytes(value)
+
+
+def _exact_string(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
+def _exact_sso(value):
+    if type(value) is not bool:
+        raise ValueError("sso must be an exact bool")
+    return value
 
 
 
 def capacity(string):
-    # Capacity is the qword at +0x10 (heap form).
-    if string["sso"]:
+    _exact_string(string, "string")
+    if _exact_sso(string["sso"]):
         return SSO_CAPACITY
     return _exact(string["capacity"], "capacity") & ((1 << 64) - 1)
 
 
 def make_string(data, capacity=None, sso=None):
     data = _bytes_like(data, "string data")
+    if sso is not None:
+        _exact_sso(sso)
     if sso is None:
         sso = len(data) <= SSO_CAPACITY
     if capacity is not None:
@@ -76,6 +90,8 @@ def concat(lhs, rhs):
     insert path, where the routine move-constructs the result out of
     rhs and leaves rhs's fields unpinned.
     """
+    _exact_string(lhs, "lhs")
+    _exact_string(rhs, "rhs")
     lhs_bytes = _bytes_like(lhs["bytes"], "lhs bytes")
     rhs_bytes = _bytes_like(rhs["bytes"], "rhs bytes")
     total = len(lhs_bytes) + len(rhs_bytes)
@@ -87,7 +103,7 @@ def concat(lhs, rhs):
         return result, "insert", dict(lhs), "moved_from"
     if total > MAX_SIZE:
         raise LengthError("basic_string::append")
-    if lhs["sso"] and total <= SSO_CAPACITY:
+    if _exact_sso(lhs["sso"]) and total <= SSO_CAPACITY:
         lhs_after = {"bytes": result_bytes, "capacity": 0, "sso": True}
     elif lhs["sso"]:
         lhs_after = empty_sso()
