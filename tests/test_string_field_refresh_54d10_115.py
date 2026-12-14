@@ -97,3 +97,31 @@ def test_capacities_read_at_qword_width():
     dest, frees = refresh_string_field(
         heap(b"old", -1), heap(b"v", 16))
     assert frees == [("old", 0)]
+
+
+def test_heap_flag_and_data_read_exactly():
+    for bad in ("false", 1, 0, None):
+        try:
+            refresh_string_field(sso(b"hi"),
+                                 {"data": b"x", "heap": bad,
+                                  "capacity": None})
+            raise AssertionError("non-bool heap flag accepted")
+        except ValueError:
+            pass
+    for bad_data in ("abc", [97, 98], bytearray(b"ab")):
+        try:
+            refresh_string_field(sso(b"hi"), sso(bad_data))
+            raise AssertionError("non-bytes data accepted")
+        except ValueError:
+            pass
+
+    class LyingCapacity(int):
+        def __and__(self, other):
+            return 10 ** 6
+
+    try:
+        refresh_string_field(heap(b"old", LyingCapacity(1)),
+                             heap(b"v" * 50, 100))
+        raise AssertionError("capacity subclass accepted")
+    except ValueError:
+        pass
