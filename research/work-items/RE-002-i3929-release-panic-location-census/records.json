@@ -1,0 +1,1297 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "target_115": {
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "data_rel_ro_bytes": 964136,
+    "data_rel_ro_to_rodata_ptrs": 20328,
+    "total_location_structs": 8475,
+    "total_location_bytes": 203400,
+    "pct_of_data_rel_ro_bytes": 21.0966,
+    "pct_of_dr_to_rodata_ptrs": 41.6913,
+    "unique_rs_files": 808,
+    "buckets": {
+      "first_party": {
+        "files": 180,
+        "sites": 1359,
+        "min_total_loc": 47998
+      },
+      "z_forks": {
+        "files": 47,
+        "sites": 712,
+        "min_total_loc": 14861
+      },
+      "z_vendor": {
+        "files": 459,
+        "sites": 5101,
+        "min_total_loc": 210240
+      },
+      "rustc_sysroot_and_deps": {
+        "files": 122,
+        "sites": 1303
+      },
+      "other": {
+        "files": 0,
+        "sites": 0
+      }
+    },
+    "first_party_by_crate": {
+      "base": {
+        "files": 33,
+        "sites": 247,
+        "min_total_loc": 4933
+      },
+      "db": {
+        "files": 5,
+        "sites": 28,
+        "min_total_loc": 560
+      },
+      "evm_rpc": {
+        "files": 6,
+        "sites": 57,
+        "min_total_loc": 1676
+      },
+      "global_constants": {
+        "files": 2,
+        "sites": 5,
+        "min_total_loc": 356
+      },
+      "info_server": {
+        "files": 7,
+        "sites": 43,
+        "min_total_loc": 1186
+      },
+      "l1": {
+        "files": 77,
+        "sites": 454,
+        "min_total_loc": 28437
+      },
+      "net_utils": {
+        "files": 12,
+        "sites": 68,
+        "min_total_loc": 865
+      },
+      "node": {
+        "files": 38,
+        "sites": 457,
+        "min_total_loc": 9985
+      }
+    },
+    "first_party_files": {
+      "base/src/api_secrets.rs": {
+        "sites": 2,
+        "min_line": 37,
+        "max_line": 37
+      },
+      "base/src/api_url.rs": {
+        "sites": 1,
+        "min_line": 90,
+        "max_line": 90
+      },
+      "base/src/bucket_guard.rs": {
+        "sites": 5,
+        "min_line": 66,
+        "max_line": 118
+      },
+      "base/src/build_mode.rs": {
+        "sites": 3,
+        "min_line": 28,
+        "max_line": 175
+      },
+      "base/src/c_guard.rs": {
+        "sites": 4,
+        "min_line": 25,
+        "max_line": 32
+      },
+      "base/src/chain_ext.rs": {
+        "sites": 1,
+        "min_line": 39,
+        "max_line": 39
+      },
+      "base/src/cid.rs": {
+        "sites": 3,
+        "min_line": 28,
+        "max_line": 39
+      },
+      "base/src/crit_msg.rs": {
+        "sites": 6,
+        "min_line": 356,
+        "max_line": 767
+      },
+      "base/src/curl.rs": {
+        "sites": 2,
+        "min_line": 55,
+        "max_line": 55
+      },
+      "base/src/daily_liner.rs": {
+        "sites": 2,
+        "min_line": 27,
+        "max_line": 58
+      },
+      "base/src/data_cache.rs": {
+        "sites": 1,
+        "min_line": 97,
+        "max_line": 97
+      },
+      "base/src/ema_tracker.rs": {
+        "sites": 2,
+        "min_line": 41,
+        "max_line": 58
+      },
+      "base/src/file_mod_time_tracker.rs": {
+        "sites": 9,
+        "min_line": 62,
+        "max_line": 119
+      },
+      "base/src/fodname.rs": {
+        "sites": 1,
+        "min_line": 29,
+        "max_line": 29
+      },
+      "base/src/fu.rs": {
+        "sites": 7,
+        "min_line": 193,
+        "max_line": 529
+      },
+      "base/src/http_client.rs": {
+        "sites": 7,
+        "min_line": 29,
+        "max_line": 101
+      },
+      "base/src/l1_map/entry.rs": {
+        "sites": 11,
+        "min_line": 60,
+        "max_line": 210
+      },
+      "base/src/lazy_mutex.rs": {
+        "sites": 2,
+        "min_line": 35,
+        "max_line": 46
+      },
+      "base/src/liner.rs": {
+        "sites": 4,
+        "min_line": 17,
+        "max_line": 75
+      },
+      "base/src/lock_id.rs": {
+        "sites": 21,
+        "min_line": 52,
+        "max_line": 115
+      },
+      "base/src/log/handle.rs": {
+        "sites": 8,
+        "min_line": 41,
+        "max_line": 167
+      },
+      "base/src/log/state.rs": {
+        "sites": 1,
+        "min_line": 35,
+        "max_line": 35
+      },
+      "base/src/lu.rs": {
+        "sites": 84,
+        "min_line": 16,
+        "max_line": 386
+      },
+      "base/src/production.rs": {
+        "sites": 7,
+        "min_line": 20,
+        "max_line": 156
+      },
+      "base/src/quorum_policy.rs": {
+        "sites": 1,
+        "min_line": 72,
+        "max_line": 72
+      },
+      "base/src/ren.rs": {
+        "sites": 5,
+        "min_line": 51,
+        "max_line": 262
+      },
+      "base/src/shell.rs": {
+        "sites": 6,
+        "min_line": 48,
+        "max_line": 129
+      },
+      "base/src/short_string.rs": {
+        "sites": 3,
+        "min_line": 29,
+        "max_line": 52
+      },
+      "base/src/singleton_set.rs": {
+        "sites": 3,
+        "min_line": 12,
+        "max_line": 46
+      },
+      "base/src/slack_alert.rs": {
+        "sites": 12,
+        "min_line": 15,
+        "max_line": 65
+      },
+      "base/src/time.rs": {
+        "sites": 3,
+        "min_line": 57,
+        "max_line": 71
+      },
+      "base/src/u.rs": {
+        "sites": 18,
+        "min_line": 104,
+        "max_line": 665
+      },
+      "base/src/wallet.rs": {
+        "sites": 2,
+        "min_line": 31,
+        "max_line": 38
+      },
+      "db/src/block_reader.rs": {
+        "sites": 3,
+        "min_line": 27,
+        "max_line": 45
+      },
+      "db/src/db_home.rs": {
+        "sites": 13,
+        "min_line": 21,
+        "max_line": 317
+      },
+      "db/src/db_hub.rs": {
+        "sites": 7,
+        "min_line": 25,
+        "max_line": 68
+      },
+      "db/src/owned_db_home.rs": {
+        "sites": 3,
+        "min_line": 21,
+        "max_line": 72
+      },
+      "db/src/rocks_db.rs": {
+        "sites": 2,
+        "min_line": 58,
+        "max_line": 58
+      },
+      "evm_rpc/src/evm_rpc.rs": {
+        "sites": 19,
+        "min_line": 94,
+        "max_line": 514
+      },
+      "evm_rpc/src/evm_store.rs": {
+        "sites": 20,
+        "min_line": 113,
+        "max_line": 627
+      },
+      "evm_rpc/src/evm_write_forwarder.rs": {
+        "sites": 2,
+        "min_line": 15,
+        "max_line": 85
+      },
+      "evm_rpc/src/expensive_call_limiter.rs": {
+        "sites": 5,
+        "min_line": 46,
+        "max_line": 107
+      },
+      "evm_rpc/src/method_router.rs": {
+        "sites": 9,
+        "min_line": 58,
+        "max_line": 198
+      },
+      "evm_rpc/src/reth_rpc_helpers_copied.rs": {
+        "sites": 2,
+        "min_line": 36,
+        "max_line": 145
+      },
+      "global_constants/src/aws_name.rs": {
+        "sites": 3,
+        "min_line": 213,
+        "max_line": 295
+      },
+      "global_constants/src/static_config.rs": {
+        "sites": 2,
+        "min_line": 24,
+        "max_line": 61
+      },
+      "info_server/src/abci_state_info_handler.rs": {
+        "sites": 33,
+        "min_line": 53,
+        "max_line": 838
+      },
+      "info_server/src/f_types/position.rs": {
+        "sites": 2,
+        "min_line": 63,
+        "max_line": 63
+      },
+      "info_server/src/handle_request.rs": {
+        "sites": 3,
+        "min_line": 30,
+        "max_line": 120
+      },
+      "info_server/src/handler.rs": {
+        "sites": 1,
+        "min_line": 41,
+        "max_line": 41
+      },
+      "info_server/src/router.rs": {
+        "sites": 1,
+        "min_line": 45,
+        "max_line": 45
+      },
+      "info_server/src/save_l4_snapshots.rs": {
+        "sites": 2,
+        "min_line": 51,
+        "max_line": 51
+      },
+      "info_server/src/user_ip.rs": {
+        "sites": 1,
+        "min_line": 28,
+        "max_line": 28
+      },
+      "l1/src/abci/abci_hash.rs": {
+        "sites": 2,
+        "min_line": 28,
+        "max_line": 28
+      },
+      "l1/src/abci/engine.rs": {
+        "sites": 22,
+        "min_line": 168,
+        "max_line": 557
+      },
+      "l1/src/abci/hash_signature_tracker.rs": {
+        "sites": 8,
+        "min_line": 107,
+        "max_line": 184
+      },
+      "l1/src/abci/state.rs": {
+        "sites": 25,
+        "min_line": 76,
+        "max_line": 460
+      },
+      "l1/src/action/rmp_signable.rs": {
+        "sites": 3,
+        "min_line": 14,
+        "max_line": 14
+      },
+      "l1/src/action/user_outcome.rs": {
+        "sites": 4,
+        "min_line": 55,
+        "max_line": 59
+      },
+      "l1/src/action/vault_transfer.rs": {
+        "sites": 2,
+        "min_line": 27,
+        "max_line": 27
+      },
+      "l1/src/action/vote_global.rs": {
+        "sites": 2,
+        "min_line": 1504,
+        "max_line": 1504
+      },
+      "l1/src/action/withdraw3.rs": {
+        "sites": 2,
+        "min_line": 17,
+        "max_line": 17
+      },
+      "l1/src/agent_tracker.rs": {
+        "sites": 1,
+        "min_line": 137,
+        "max_line": 137
+      },
+      "l1/src/asset/pdi.rs": {
+        "sites": 10,
+        "min_line": 32,
+        "max_line": 32
+      },
+      "l1/src/bole/user_state.rs": {
+        "sites": 2,
+        "min_line": 239,
+        "max_line": 239
+      },
+      "l1/src/book/book/impl_insert_order.rs": {
+        "sites": 10,
+        "min_line": 197,
+        "max_line": 744
+      },
+      "l1/src/book/book/mod.rs": {
+        "sites": 8,
+        "min_line": 1148,
+        "max_line": 1153
+      },
+      "l1/src/book/book_orders.rs": {
+        "sites": 8,
+        "min_line": 81,
+        "max_line": 145
+      },
+      "l1/src/book/level.rs": {
+        "sites": 2,
+        "min_line": 32,
+        "max_line": 32
+      },
+      "l1/src/books.rs": {
+        "sites": 5,
+        "min_line": 14,
+        "max_line": 19
+      },
+      "l1/src/bridge2.rs": {
+        "sites": 6,
+        "min_line": 145,
+        "max_line": 477
+      },
+      "l1/src/bridge_request.rs": {
+        "sites": 1,
+        "min_line": 83,
+        "max_line": 83
+      },
+      "l1/src/c_staking/jailing.rs": {
+        "sites": 2,
+        "min_line": 38,
+        "max_line": 199
+      },
+      "l1/src/chain_ext.rs": {
+        "sites": 1,
+        "min_line": 109,
+        "max_line": 109
+      },
+      "l1/src/clearinghouse/cl_trait.rs": {
+        "sites": 3,
+        "min_line": 287,
+        "max_line": 720
+      },
+      "l1/src/clearinghouse/clearinghouse.rs": {
+        "sites": 18,
+        "min_line": 179,
+        "max_line": 2383
+      },
+      "l1/src/clearinghouse/impl_first_dex.rs": {
+        "sites": 2,
+        "min_line": 57,
+        "max_line": 69
+      },
+      "l1/src/clearinghouse/margin_table.rs": {
+        "sites": 2,
+        "min_line": 139,
+        "max_line": 145
+      },
+      "l1/src/clearinghouse/oracle/oracle.rs": {
+        "sites": 33,
+        "min_line": 110,
+        "max_line": 438
+      },
+      "l1/src/clearinghouse/oracle/oracle_kind.rs": {
+        "sites": 2,
+        "min_line": 3,
+        "max_line": 3
+      },
+      "l1/src/clearinghouse/oracle/reference_oracle.rs": {
+        "sites": 1,
+        "min_line": 211,
+        "max_line": 211
+      },
+      "l1/src/clearinghouse/position.rs": {
+        "sites": 1,
+        "min_line": 204,
+        "max_line": 204
+      },
+      "l1/src/clearinghouse/position_map.rs": {
+        "sites": 1,
+        "min_line": 274,
+        "max_line": 274
+      },
+      "l1/src/clearinghouse/user_state.rs": {
+        "sites": 1,
+        "min_line": 89,
+        "max_line": 89
+      },
+      "l1/src/dex_registry/clearinghouses.rs": {
+        "sites": 2,
+        "min_line": 11,
+        "max_line": 17
+      },
+      "l1/src/dex_registry/dex_registry.rs": {
+        "sites": 1,
+        "min_line": 37,
+        "max_line": 37
+      },
+      "l1/src/dex_registry/perp_dex.rs": {
+        "sites": 2,
+        "min_line": 29,
+        "max_line": 34
+      },
+      "l1/src/evm/evm_db.rs": {
+        "sites": 3,
+        "min_line": 91,
+        "max_line": 189
+      },
+      "l1/src/evm/evm_state.rs": {
+        "sites": 1,
+        "min_line": 183,
+        "max_line": 183
+      },
+      "l1/src/evm/hash.rs": {
+        "sites": 1,
+        "min_line": 68,
+        "max_line": 68
+      },
+      "l1/src/evm/hyper_evm.rs": {
+        "sites": 4,
+        "min_line": 120,
+        "max_line": 182
+      },
+      "l1/src/exchange/begin_block.rs": {
+        "sites": 10,
+        "min_line": 266,
+        "max_line": 1423
+      },
+      "l1/src/exchange/end_block.rs": {
+        "sites": 2,
+        "min_line": 194,
+        "max_line": 194
+      },
+      "l1/src/exchange/exchange.rs": {
+        "sites": 3,
+        "min_line": 607,
+        "max_line": 607
+      },
+      "l1/src/exchange/impl_abstraction.rs": {
+        "sites": 3,
+        "min_line": 276,
+        "max_line": 407
+      },
+      "l1/src/exchange/impl_bole.rs": {
+        "sites": 4,
+        "min_line": 384,
+        "max_line": 547
+      },
+      "l1/src/exchange/impl_global.rs": {
+        "sites": 7,
+        "min_line": 662,
+        "max_line": 974
+      },
+      "l1/src/exchange/impl_ledger.rs": {
+        "sites": 1,
+        "min_line": 1812,
+        "max_line": 1812
+      },
+      "l1/src/exchange/impl_outcome.rs": {
+        "sites": 2,
+        "min_line": 355,
+        "max_line": 355
+      },
+      "l1/src/exchange/impl_outcome_deploy.rs": {
+        "sites": 4,
+        "min_line": 221,
+        "max_line": 303
+      },
+      "l1/src/exchange/impl_spot_deploy.rs": {
+        "sites": 6,
+        "min_line": 471,
+        "max_line": 484
+      },
+      "l1/src/exchange/impl_trading.rs": {
+        "sites": 6,
+        "min_line": 401,
+        "max_line": 903
+      },
+      "l1/src/exchange/impl_user.rs": {
+        "sites": 2,
+        "min_line": 195,
+        "max_line": 195
+      },
+      "l1/src/exchange/impl_vault.rs": {
+        "sites": 6,
+        "min_line": 154,
+        "max_line": 349
+      },
+      "l1/src/exchange/simulate_portfolio_margin.rs": {
+        "sites": 10,
+        "min_line": 66,
+        "max_line": 130
+      },
+      "l1/src/exchange/stake_requirement.rs": {
+        "sites": 4,
+        "min_line": 5,
+        "max_line": 64
+      },
+      "l1/src/fees/compute.rs": {
+        "sites": 1,
+        "min_line": 45,
+        "max_line": 45
+      },
+      "l1/src/fees/fees.rs": {
+        "sites": 1,
+        "min_line": 259,
+        "max_line": 259
+      },
+      "l1/src/hyperliquidity.rs": {
+        "sites": 1,
+        "min_line": 360,
+        "max_line": 360
+      },
+      "l1/src/nonce_set.rs": {
+        "sites": 1,
+        "min_line": 141,
+        "max_line": 141
+      },
+      "l1/src/perp_meta.rs": {
+        "sites": 3,
+        "min_line": 163,
+        "max_line": 287
+      },
+      "l1/src/qtys/impl_ntl.rs": {
+        "sites": 28,
+        "min_line": 6,
+        "max_line": 683
+      },
+      "l1/src/qtys/impl_sz.rs": {
+        "sites": 13,
+        "min_line": 9,
+        "max_line": 39
+      },
+      "l1/src/qtys/impl_wei.rs": {
+        "sites": 1,
+        "min_line": 6,
+        "max_line": 6
+      },
+      "l1/src/qtys/mod.rs": {
+        "sites": 66,
+        "min_line": 831,
+        "max_line": 848
+      },
+      "l1/src/raw_signature_tracker.rs": {
+        "sites": 2,
+        "min_line": 231,
+        "max_line": 231
+      },
+      "l1/src/raw_vlm.rs": {
+        "sites": 1,
+        "min_line": 17,
+        "max_line": 17
+      },
+      "l1/src/scaled_vlm.rs": {
+        "sites": 1,
+        "min_line": 16,
+        "max_line": 16
+      },
+      "l1/src/simulate_panic.rs": {
+        "sites": 1,
+        "min_line": 10,
+        "max_line": 10
+      },
+      "l1/src/slab/slab.rs": {
+        "sites": 2,
+        "min_line": 78,
+        "max_line": 78
+      },
+      "l1/src/spot_clearinghouse/cl_trait.rs": {
+        "sites": 15,
+        "min_line": 376,
+        "max_line": 1031
+      },
+      "l1/src/spot_clearinghouse/impl_outcome.rs": {
+        "sites": 1,
+        "min_line": 555,
+        "max_line": 555
+      },
+      "l1/src/spot_clearinghouse/spot_clearinghouse.rs": {
+        "sites": 1,
+        "min_line": 959,
+        "max_line": 959
+      },
+      "l1/src/spot_clearinghouse/types.rs": {
+        "sites": 1,
+        "min_line": 159,
+        "max_line": 159
+      },
+      "l1/src/spot_meta.rs": {
+        "sites": 22,
+        "min_line": 119,
+        "max_line": 1206
+      },
+      "l1/src/staking.rs": {
+        "sites": 4,
+        "min_line": 185,
+        "max_line": 325
+      },
+      "l1/src/sub_account.rs": {
+        "sites": 1,
+        "min_line": 75,
+        "max_line": 75
+      },
+      "l1/src/utils.rs": {
+        "sites": 4,
+        "min_line": 19,
+        "max_line": 121
+      },
+      "l1/src/vault/mod.rs": {
+        "sites": 8,
+        "min_line": 382,
+        "max_line": 745
+      },
+      "l1/src/wire_qty.rs": {
+        "sites": 1,
+        "min_line": 29,
+        "max_line": 29
+      },
+      "net_utils/src/async_sleep_retry.rs": {
+        "sites": 9,
+        "min_line": 30,
+        "max_line": 41
+      },
+      "net_utils/src/channel.rs": {
+        "sites": 6,
+        "min_line": 97,
+        "max_line": 117
+      },
+      "net_utils/src/ip_semaphore.rs": {
+        "sites": 2,
+        "min_line": 28,
+        "max_line": 37
+      },
+      "net_utils/src/rate_limiter.rs": {
+        "sites": 1,
+        "min_line": 131,
+        "max_line": 131
+      },
+      "net_utils/src/rw_lock.rs": {
+        "sites": 3,
+        "min_line": 110,
+        "max_line": 130
+      },
+      "net_utils/src/tcp/lz4_stats.rs": {
+        "sites": 2,
+        "min_line": 68,
+        "max_line": 80
+      },
+      "net_utils/src/tcp/read.rs": {
+        "sites": 12,
+        "min_line": 19,
+        "max_line": 51
+      },
+      "net_utils/src/tcp/tcp_client.rs": {
+        "sites": 7,
+        "min_line": 25,
+        "max_line": 83
+      },
+      "net_utils/src/tcp/tcp_listener.rs": {
+        "sites": 6,
+        "min_line": 11,
+        "max_line": 17
+      },
+      "net_utils/src/tcp/tcp_stream.rs": {
+        "sites": 10,
+        "min_line": 33,
+        "max_line": 60
+      },
+      "net_utils/src/tcp/traffic_recorder.rs": {
+        "sites": 1,
+        "min_line": 64,
+        "max_line": 64
+      },
+      "net_utils/src/tcp/write.rs": {
+        "sites": 9,
+        "min_line": 11,
+        "max_line": 54
+      },
+      "node/src/abci_latency_sampler.rs": {
+        "sites": 3,
+        "min_line": 60,
+        "max_line": 73
+      },
+      "node/src/abci_stream.rs": {
+        "sites": 2,
+        "min_line": 53,
+        "max_line": 53
+      },
+      "node/src/artifact.rs": {
+        "sites": 6,
+        "min_line": 26,
+        "max_line": 77
+      },
+      "node/src/aux.rs": {
+        "sites": 1,
+        "min_line": 262,
+        "max_line": 262
+      },
+      "node/src/channel.rs": {
+        "sites": 3,
+        "min_line": 16,
+        "max_line": 20
+      },
+      "node/src/connections.rs": {
+        "sites": 17,
+        "min_line": 164,
+        "max_line": 571
+      },
+      "node/src/consensus/config.rs": {
+        "sites": 5,
+        "min_line": 29,
+        "max_line": 68
+      },
+      "node/src/consensus/execution_state.rs": {
+        "sites": 11,
+        "min_line": 128,
+        "max_line": 155
+      },
+      "node/src/consensus/heartbeat_tracker.rs": {
+        "sites": 2,
+        "min_line": 59,
+        "max_line": 208
+      },
+      "node/src/consensus/latency_samplers.rs": {
+        "sites": 1,
+        "min_line": 38,
+        "max_line": 38
+      },
+      "node/src/consensus/liner.rs": {
+        "sites": 2,
+        "min_line": 269,
+        "max_line": 269
+      },
+      "node/src/consensus/mempool.rs": {
+        "sites": 8,
+        "min_line": 338,
+        "max_line": 909
+      },
+      "node/src/consensus/network.rs": {
+        "sites": 5,
+        "min_line": 191,
+        "max_line": 242
+      },
+      "node/src/consensus/node_ips.rs": {
+        "sites": 3,
+        "min_line": 58,
+        "max_line": 79
+      },
+      "node/src/consensus/rpc.rs": {
+        "sites": 17,
+        "min_line": 101,
+        "max_line": 263
+      },
+      "node/src/consensus/server.rs": {
+        "sites": 43,
+        "min_line": 46,
+        "max_line": 737
+      },
+      "node/src/consensus/signature_tracker.rs": {
+        "sites": 1,
+        "min_line": 58,
+        "max_line": 58
+      },
+      "node/src/consensus/signed.rs": {
+        "sites": 1,
+        "min_line": 194,
+        "max_line": 194
+      },
+      "node/src/consensus/state.rs": {
+        "sites": 9,
+        "min_line": 123,
+        "max_line": 1193
+      },
+      "node/src/consensus/timer.rs": {
+        "sites": 2,
+        "min_line": 17,
+        "max_line": 23
+      },
+      "node/src/consensus/types.rs": {
+        "sites": 1,
+        "min_line": 119,
+        "max_line": 119
+      },
+      "node/src/consensus/validator_set.rs": {
+        "sites": 2,
+        "min_line": 164,
+        "max_line": 263
+      },
+      "node/src/consensus/validator_stakes.rs": {
+        "sites": 2,
+        "min_line": 26,
+        "max_line": 30
+      },
+      "node/src/evm_kvs.rs": {
+        "sites": 19,
+        "min_line": 17,
+        "max_line": 170
+      },
+      "node/src/firewall_ips.rs": {
+        "sites": 1,
+        "min_line": 63,
+        "max_line": 63
+      },
+      "node/src/gossip_config.rs": {
+        "sites": 31,
+        "min_line": 60,
+        "max_line": 439
+      },
+      "node/src/gossip_rpc.rs": {
+        "sites": 7,
+        "min_line": 62,
+        "max_line": 245
+      },
+      "node/src/gossip_rpc_client.rs": {
+        "sites": 13,
+        "min_line": 19,
+        "max_line": 75
+      },
+      "node/src/group_and_seq_sampler.rs": {
+        "sites": 1,
+        "min_line": 169,
+        "max_line": 169
+      },
+      "node/src/hl_node.rs": {
+        "sites": 81,
+        "min_line": 21,
+        "max_line": 494
+      },
+      "node/src/local_abci_state.rs": {
+        "sites": 8,
+        "min_line": 21,
+        "max_line": 125
+      },
+      "node/src/node.rs": {
+        "sites": 57,
+        "min_line": 102,
+        "max_line": 1030
+      },
+      "node/src/node_port.rs": {
+        "sites": 6,
+        "min_line": 32,
+        "max_line": 45
+      },
+      "node/src/nv_stream.rs": {
+        "sites": 27,
+        "min_line": 97,
+        "max_line": 500
+      },
+      "node/src/startup.rs": {
+        "sites": 39,
+        "min_line": 43,
+        "max_line": 384
+      },
+      "node/src/stream_msg.rs": {
+        "sites": 1,
+        "min_line": 43,
+        "max_line": 43
+      },
+      "node/src/utils.rs": {
+        "sites": 2,
+        "min_line": 66,
+        "max_line": 66
+      },
+      "node/src/visor_time_lock.rs": {
+        "sites": 17,
+        "min_line": 46,
+        "max_line": 233
+      }
+    },
+    "z_forks_files": {
+      "z_forks/bincode-fork/src/de/decoder.rs": {
+        "sites": 3,
+        "min_line": 93,
+        "max_line": 93
+      },
+      "z_forks/bincode-fork/src/de/impls.rs": {
+        "sites": 2,
+        "min_line": 499,
+        "max_line": 499
+      },
+      "z_forks/bincode-fork/src/enc/write.rs": {
+        "sites": 6,
+        "min_line": 78,
+        "max_line": 78
+      },
+      "z_forks/bincode-fork/src/lib.rs": {
+        "sites": 2,
+        "min_line": 171,
+        "max_line": 171
+      },
+      "z_forks/hyper-fork/src/body/body.rs": {
+        "sites": 2,
+        "min_line": 511,
+        "max_line": 547
+      },
+      "z_forks/hyper-fork/src/body/length.rs": {
+        "sites": 2,
+        "min_line": 58,
+        "max_line": 67
+      },
+      "z_forks/hyper-fork/src/body/to_bytes.rs": {
+        "sites": 4,
+        "min_line": 50,
+        "max_line": 67
+      },
+      "z_forks/hyper-fork/src/client/client.rs": {
+        "sites": 48,
+        "min_line": 171,
+        "max_line": 857
+      },
+      "z_forks/hyper-fork/src/client/conn.rs": {
+        "sites": 32,
+        "min_line": 230,
+        "max_line": 873
+      },
+      "z_forks/hyper-fork/src/client/connect/dns.rs": {
+        "sites": 6,
+        "min_line": 121,
+        "max_line": 358
+      },
+      "z_forks/hyper-fork/src/client/connect/http.rs": {
+        "sites": 40,
+        "min_line": 280,
+        "max_line": 712
+      },
+      "z_forks/hyper-fork/src/client/dispatch.rs": {
+        "sites": 22,
+        "min_line": 91,
+        "max_line": 256
+      },
+      "z_forks/hyper-fork/src/client/pool.rs": {
+        "sites": 84,
+        "min_line": 158,
+        "max_line": 764
+      },
+      "z_forks/hyper-fork/src/common/buf.rs": {
+        "sites": 9,
+        "min_line": 42,
+        "max_line": 63
+      },
+      "z_forks/hyper-fork/src/common/exec.rs": {
+        "sites": 3,
+        "min_line": 46,
+        "max_line": 46
+      },
+      "z_forks/hyper-fork/src/common/lazy.rs": {
+        "sites": 6,
+        "min_line": 69,
+        "max_line": 71
+      },
+      "z_forks/hyper-fork/src/error.rs": {
+        "sites": 1,
+        "min_line": 385,
+        "max_line": 385
+      },
+      "z_forks/hyper-fork/src/headers.rs": {
+        "sites": 2,
+        "min_line": 142,
+        "max_line": 149
+      },
+      "z_forks/hyper-fork/src/proto/h1/conn.rs": {
+        "sites": 85,
+        "min_line": 188,
+        "max_line": 975
+      },
+      "z_forks/hyper-fork/src/proto/h1/decode.rs": {
+        "sites": 30,
+        "min_line": 106,
+        "max_line": 372
+      },
+      "z_forks/hyper-fork/src/proto/h1/dispatch.rs": {
+        "sites": 39,
+        "min_line": 178,
+        "max_line": 638
+      },
+      "z_forks/hyper-fork/src/proto/h1/encode.rs": {
+        "sites": 36,
+        "min_line": 114,
+        "max_line": 325
+      },
+      "z_forks/hyper-fork/src/proto/h1/io.rs": {
+        "sites": 62,
+        "min_line": 92,
+        "max_line": 657
+      },
+      "z_forks/hyper-fork/src/proto/h1/role.rs": {
+        "sites": 34,
+        "min_line": 84,
+        "max_line": 1339
+      },
+      "z_forks/hyper-fork/src/proto/h2/client.rs": {
+        "sites": 49,
+        "min_line": 116,
+        "max_line": 367
+      },
+      "z_forks/hyper-fork/src/proto/h2/mod.rs": {
+        "sites": 28,
+        "min_line": 39,
+        "max_line": 356
+      },
+      "z_forks/hyper-fork/src/proto/h2/ping.rs": {
+        "sites": 20,
+        "min_line": 70,
+        "max_line": 526
+      },
+      "z_forks/hyper-fork/src/service/oneshot.rs": {
+        "sites": 6,
+        "min_line": 60,
+        "max_line": 67
+      },
+      "z_forks/hyper-fork/src/upgrade.rs": {
+        "sites": 1,
+        "min_line": 217,
+        "max_line": 217
+      },
+      "z_forks/hyper-tls-fork/src/client.rs": {
+        "sites": 6,
+        "min_line": 127,
+        "max_line": 142
+      },
+      "z_forks/reth-chainspec/src/spec.rs": {
+        "sites": 2,
+        "min_line": 1220,
+        "max_line": 1222
+      },
+      "z_forks/reth-ethereum-forks/src/hardforks/mod.rs": {
+        "sites": 1,
+        "min_line": 150,
+        "max_line": 150
+      },
+      "z_forks/reth-rpc-eth-types/src/fee_history.rs": {
+        "sites": 3,
+        "min_line": 34,
+        "max_line": 70
+      },
+      "z_forks/reth-rpc-eth-types/src/utils.rs": {
+        "sites": 1,
+        "min_line": 19,
+        "max_line": 19
+      },
+      "z_forks/reth-rpc-server-types/src/result.rs": {
+        "sites": 1,
+        "min_line": 143,
+        "max_line": 143
+      },
+      "z_forks/revm-precompile/src/bls12_381/blst.rs": {
+        "sites": 2,
+        "min_line": 163,
+        "max_line": 203
+      },
+      "z_forks/revm-precompile/src/bls12_381/g1_msm.rs": {
+        "sites": 5,
+        "min_line": 43,
+        "max_line": 45
+      },
+      "z_forks/revm-precompile/src/bls12_381/g2_msm.rs": {
+        "sites": 5,
+        "min_line": 40,
+        "max_line": 42
+      },
+      "z_forks/revm-precompile/src/bls12_381/pairing.rs": {
+        "sites": 3,
+        "min_line": 45,
+        "max_line": 55
+      },
+      "z_forks/revm-precompile/src/bls12_381_utils.rs": {
+        "sites": 2,
+        "min_line": 15,
+        "max_line": 15
+      },
+      "z_forks/revm-precompile/src/bn254.rs": {
+        "sites": 3,
+        "min_line": 186,
+        "max_line": 209
+      },
+      "z_forks/revm-precompile/src/bn254/arkworks.rs": {
+        "sites": 7,
+        "min_line": 111,
+        "max_line": 173
+      },
+      "z_forks/revm-precompile/src/kzg_point_evaluation/blst.rs": {
+        "sites": 1,
+        "min_line": 80,
+        "max_line": 80
+      },
+      "z_forks/revm-precompile/src/lib.rs": {
+        "sites": 1,
+        "min_line": 80,
+        "max_line": 80
+      },
+      "z_forks/revm-precompile/src/modexp.rs": {
+        "sites": 3,
+        "min_line": 175,
+        "max_line": 253
+      },
+      "z_forks/revm-precompile/src/secp256k1.rs": {
+        "sites": 1,
+        "min_line": 50,
+        "max_line": 50
+      },
+      "z_forks/revm-precompile/src/secp256k1/bitcoin_secp256k1.rs": {
+        "sites": 1,
+        "min_line": 15,
+        "max_line": 15
+      }
+    }
+  },
+  "rebuilt_hl_node_snapshot": {
+    "sha256": "41cca3bc49ad4860f05b5353d20d73d50eb9076ad2c48d84b189dfe08d7a9248",
+    "data_rel_ro_bytes": 20040,
+    "data_rel_ro_to_rodata_ptrs": 689,
+    "total_location_structs": 483,
+    "total_location_bytes": 11592,
+    "pct_of_data_rel_ro_bytes": 57.8443,
+    "pct_of_dr_to_rodata_ptrs": 70.1016,
+    "unique_rs_files": 86,
+    "buckets": {
+      "first_party": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "z_forks": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "z_vendor": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "rustc_sysroot_and_deps": {
+        "files": 62,
+        "sites": 331
+      },
+      "other": {
+        "files": 24,
+        "sites": 152
+      }
+    },
+    "first_party_by_crate": {
+      "base": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "db": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "evm_rpc": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "global_constants": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "info_server": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "l1": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "net_utils": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      },
+      "node": {
+        "files": 0,
+        "sites": 0,
+        "min_total_loc": 0
+      }
+    }
+  }
+}
