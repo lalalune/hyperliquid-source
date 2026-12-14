@@ -290,3 +290,127 @@ def test_globals():
     assert m.TTL_CREATOR == 0x6208290
     assert m.PACKED_COUNTS == 0x459B20
     assert m.SELECTOR == 0x64ED290
+
+
+def _expect_value_error(fn):
+    try:
+        fn()
+    except ValueError:
+        return
+    raise AssertionError("expected ValueError")
+
+
+def test_exact_selector_and_counts_refused():
+    m.selector = 0.0
+    _expect_value_error(lambda: m.ControlBlock(1)._update(1))
+    m.selector = "x"
+    _expect_value_error(lambda: m.ControlBlock(1)._update(1))
+    m.selector = 0
+    _expect_value_error(lambda: m.ControlBlock(1, use=True))
+    _expect_value_error(lambda: m.ControlBlock(1, use=1.0))
+    cb = m.ControlBlock(1)
+    cb.use = 2.5
+    _expect_value_error(lambda: cb.release_use(None))
+    assert cb.use == 2.5 and not cb.disposed
+
+
+def test_double_release_and_weak_below_zero_refused():
+    cb = m.ControlBlock(m.CONTROL_BLOCK_VTABLE)
+    shared = m.SharedPtr(object(), cb)
+    assert shared.release() is True
+    _expect_value_error(lambda: cb.release_use(None))
+    _expect_value_error(lambda: cb.release_weak())
+    assert cb.use == 1 and cb.weak == 1
+    cb2 = m.ControlBlock(m.CONTROL_BLOCK_VTABLE, use=2, weak=1)
+    weak = m.WeakPtr(object(), cb2)
+    weak.release()
+    assert cb2.weak == 0 and cb2.destroyed
+    _expect_value_error(lambda: cb2.release_weak())
+    assert cb2.weak == 0
+
+
+def test_get_deleter_exact_typeinfo():
+    cb = m.ControlBlock(1)
+    _expect_value_error(lambda: cb.get_deleter(5))
+    _expect_value_error(lambda: cb.get_deleter(b"St19_Sp_make_shared_tag"))
+    assert cb.get_deleter(m.MAKE_SHARED_TAG) is cb
+
+
+def test_add_library_exact_name_and_creator():
+    registry = fresh_registry()
+    _expect_value_error(lambda: registry.add_library(5, lambda lib, name: None))
+    _expect_value_error(lambda: registry.add_library("x", 5))
+    assert registry.names == [] and registry.libraries.items == []
+    registry.mutex_locked = True
+    _expect_value_error(lambda: registry.add_library("x", lambda lib, name: None))
+    assert registry.names == [] and registry.mutex_locked is True
+    registry.mutex_locked = False
+    assert registry.add_library("x", lambda lib, name: None) == 0
+
+
+def test_add_library_creator_raise_releases_temp():
+    registry = fresh_registry()
+
+    def boom(lib, name):
+        raise RuntimeError("boom")
+
+    try:
+        registry.add_library("x", boom)
+        raise AssertionError("expected RuntimeError")
+    except RuntimeError:
+        pass
+    assert registry.libraries.items[0].cb.use == 1
+
+
+def test_map_insert_exact_key_duplicate_and_corrupt_tree():
+    mp = m.RegistryMap()
+    mp.insert("a", m.WeakPtr(object(), m.ControlBlock(0)))
+    _expect_value_error(lambda: mp.insert(5, m.WeakPtr(object(), m.ControlBlock(0))))
+    assert list(mp.nodes) == ["a"] and mp.count == 1
+    again = mp.insert("a", m.WeakPtr(object(), m.ControlBlock(0)))
+    assert again is mp.nodes["a"] and mp.count == 1
+    mp.root.right = mp.root
+    _expect_value_error(lambda: mp.insert("b", m.WeakPtr(object(), m.ControlBlock(0))))
+    _expect_value_error(lambda: mp.destroy([]))
+
+
+def test_vector_capacity_and_items_exact():
+    vec = m.SharedPtrVector()
+    vec.capacity = 2.5
+    _expect_value_error(lambda: vec.append(m.SharedPtr(object(), m.ControlBlock(0))))
+    vec = m.SharedPtrVector()
+    cb = m.ControlBlock(0)
+    vec.items = "ab"
+    _expect_value_error(lambda: vec.append(m.SharedPtr(object(), cb)))
+    assert cb.use == 1
+    vec = m.SharedPtrVector()
+    vec.append(m.SharedPtr(object(), m.ControlBlock(0)))
+    vec.items.append(42)
+    events = []
+    _expect_value_error(lambda: vec.destroy(events))
+    assert events == []
+
+
+def test_registry_double_dispose_and_parent_cycle_refused():
+    registry = fresh_registry()
+    registry.dispose()
+    _expect_value_error(lambda: registry.dispose())
+    _expect_value_error(lambda: registry.add_library("x", lambda lib, name: None))
+    registry2 = fresh_registry()
+    registry2.parent = m.SharedPtr(registry2, m.ControlBlock(0))
+    _expect_value_error(lambda: registry2.dispose())
+    assert registry2.disposed is False
+
+
+def test_construct_snapshots_registrar_nodes_first():
+    seen = []
+    _expect_value_error(lambda: m.construct(m.ObjectLibrary("d"), [
+        ("ok", lambda lib, name: seen.append(name)),
+        (5,),
+    ]))
+    assert seen == []
+    _expect_value_error(lambda: m.construct(42, []))
+
+
+def test_ttl_creator_exact():
+    _expect_value_error(lambda: m.register_ttl(5))
