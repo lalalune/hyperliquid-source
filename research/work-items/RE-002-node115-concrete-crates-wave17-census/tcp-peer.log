@@ -1,0 +1,22 @@
+RE-002 and RE-012 peer comparison on Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+The Wave 17 verifier stopped on the TCP reports packet. Its scan treated
+every record with start and end as a separate claim, even for the same
+authenticated source and target bytes. Initial failure from make test
+SystemExit: Window node115-conc-w17-4778320 (0x4778320..0x4778548) overlaps occupied windows
+
+The 552-byte record in RE-012-node115-tcp-reports/records.json has the
+same extent and both body hashes as the Wave 17 record. Only one
+registered interval counts. The scan now uses the shared peer check.
+The source digest includes the original relocation fields.
+Target  413f467e5385e87fc88c1388731ac84ce6d9516343291232a3b2e0a3e3744b23
+Source  a57ecbc865d022fe6c959b7695a3eb58a9b089c2c179d2eba9e5fecde2cc562b
+
+python3 -m unittest discover -s tests -p test_concrete_crates_wave17_census_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 7.821s
+
+OK
+PASS: 295/295 relocation-qualified & Location-audited, 111,547 B (101,110/111,547 = 90.64% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False
