@@ -168,6 +168,25 @@ def main():
     check(trace.calls == 1 and trace.dword_reads == 1,
           "bool dword unread while qword pending")
 
+    class LyingObject(DrainObject):
+        @property
+        def pending_qword(self):
+            return 0
+        @pending_qword.setter
+        def pending_qword(self, value):
+            self._pending_qword = value
+        @property
+        def pending_dword(self):
+            return 0
+        @pending_dword.setter
+        def pending_dword(self, value):
+            self._pending_dword = value
+    expect_raises(
+        lambda: drain_until_quiet(
+            LyingObject(pending_qword=5, pending_dword=5),
+            lambda arg: None),
+        "exact subclass substitution refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
