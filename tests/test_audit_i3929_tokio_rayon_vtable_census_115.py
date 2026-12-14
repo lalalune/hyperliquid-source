@@ -62,15 +62,20 @@ class TokioRayonVtableCensus115Tests(unittest.TestCase):
             self.assertNotIn("drop_in_place", r["source_symbol"])
             self.assertNotIn("hl_i3929_tr_", r["source_symbol"])
 
-    def test_tokio_placements_cover_the_census(self):
-        original = {r["id"]: r for r in self.doc["records"] if r["crate"] == "tokio"}
+    def test_placements_cover_the_census(self):
+        original = {r["id"]: r for r in self.doc["records"]}
         registered = {w["id"]: w for w in json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
                       if w["id"] in original}
         covered = set()
-        counts = {"deallocation": 36, "harness": 56, "polls": 21, "raw-shutdown": 5, "cell": 3}
+        counts = {"task-deallocation": 36, "task-harness": 56, "task-polls": 21,
+                  "task-raw-shutdown": 5, "task-cell": 3, "rayon-crossbeam": 7,
+                  "rayon-jobs": 8, "rayon-left": 10, "rayon-right": 10,
+                  "rayon-workers": 15, "rayon-joins": 7}
+        relaxations = {"4c8b25": "49c7c4", "488b05": "48c7c0",
+                       "48033d": "488dbf", "4c8b3d": "49c7c7"}
         fields = total = unlinked = 0
         for tag, expected in counts.items():
-            packet = PACKET.parent / f"RE-002-node115-tokio-task-{tag}-link"
+            packet = PACKET.parent / f"RE-002-node115-tokio-{tag}-link"
             doc = json.loads((packet / "linked-comparison.json").read_bytes())
             code = (packet / "linked-code.bin").read_bytes()
             self.assertEqual(doc["target_sha256"], TARGET_SHA256)
@@ -98,9 +103,15 @@ class TokioRayonVtableCensus115Tests(unittest.TestCase):
                     p, kind, _, dest, add = field
                     self.assertEqual((p, kind, add), (rel["offset"], rel["kind"], rel["addend"]))
                     self.assertEqual(body[p:p+4], bytes(4))
-                    if kind == 22:  # GOTTPOFF relaxed to an immediate in r12
-                        self.assertEqual((body[p-3:p].hex(), dest, add), ("4c8b25", -4400, -4))
-                        body[p-3:p] = bytes.fromhex("49c7c4")
+                    if kind == 22:  # GOTTPOFF relaxation
+                        before = body[p-3:p].hex()
+                        if orig["crate"] == "tokio":
+                            self.assertEqual((before, dest), ("4c8b25", -4400))
+                        else:
+                            self.assertIn(dest, (-1160, -1416))
+                            self.assertNotEqual(before, "4c8b25")
+                        self.assertEqual(add, -4)
+                        body[p-3:p] = bytes.fromhex(relaxations[before])
                         value = dest
                     elif kind == 23:  # TPOFF32
                         self.assertEqual(dest, -1120)
@@ -115,7 +126,7 @@ class TokioRayonVtableCensus115Tests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256(body).hexdigest(), window["target_body_sha256"])
                 total += n
         self.assertEqual(covered, set(original))
-        self.assertEqual((len(covered), fields, unlinked, total), (121, 2264, 43906, 52666))
+        self.assertEqual((len(covered), fields, unlinked, total), (178, 3081, 67165, 79058))
 
     def test_negative_controls_rejected(self):
         self.assertIsNone(self.mod.classify_symbol("_ZN4core3ptr13drop_in_place17h0000000000000000E"))

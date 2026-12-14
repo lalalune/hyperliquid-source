@@ -54,9 +54,32 @@ class TcpErrorPayloadDrop115Tests(unittest.TestCase):
             self.assertNotEqual(hashlib.sha256(changed).hexdigest(), w['target_body_sha256'])
 
         other = rows[0x4ecdcc0]
-        self.assertEqual(other['comparison_mode'], 'extent-mismatch')
-        self.assertEqual(other['source']['length'], 95)
+        self.assertEqual(other['prior_candidate']['comparison_mode'], 'extent-mismatch')
+        self.assertEqual(other['prior_candidate']['source']['length'], 95)
+        self.assertNotIn('comparison_mode', other)
+        self.assertIsNone(other['relocations'])
         candidate = bytes.fromhex(report['proof']['rejected']['image'])
         target = node[other['start'] + shift:other['end'] + shift]
         self.assertEqual(len(candidate), 101)
         self.assertEqual([i for i, (a, b) in enumerate(zip(candidate, target, strict=True)) if a != b], [23, 58])
+
+        packet = (ROOT / other['evidence']).parent
+        replay = json.loads((packet / 'linked-comparison.json').read_bytes())
+        self.assertEqual(replay['rejected'], report['proof']['rejected'])
+        self.assertEqual(replay['prior']['source'], other['prior_candidate']['source'])
+        record, = replay['records']
+        body = bytearray((packet / 'compiler-code.bin').read_bytes())
+        self.assertEqual(hashlib.sha256(body).hexdigest(), record['unlinked_sha256'])
+        self.assertEqual(record['predictions'], replay['rejected']['fields'])
+        for pos, kind, _, addr, addend in record['predictions']:
+            self.assertEqual(body[pos:pos+4], bytes(4))
+            self.assertIn(kind, (4, 9))
+            struct.pack_into('<i', body, pos, addr + addend - other['start'] - pos)
+        self.assertEqual(body, target)
+        self.assertEqual(body, (ROOT / other['source']['path']).read_bytes())
+        self.assertEqual(hashlib.sha256(body).hexdigest(), other['target_body_sha256'])
+        for pos in (23, 58):
+            self.assertEqual((candidate[pos], body[pos]), (0x8b, 0x8d))
+            changed = body.copy()
+            changed[pos] = candidate[pos]
+            self.assertNotEqual(changed, target)
