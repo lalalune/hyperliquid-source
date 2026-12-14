@@ -317,5 +317,33 @@ class TestNativeWidth(unittest.TestCase):
                 bad()
 
 
+
+class LoggerVtableExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m.roll_needed(0, 0, 'false')
+        with self.assertRaises(ValueError):
+            m.writer_append('false')
+        with self.assertRaises(ValueError):
+            m.close_impl('false')
+        with self.assertRaises(ValueError):
+            m.autoroll_set_log_level('false')
+        with self.assertRaises(ValueError):
+            m.ensure_trailing_newline(type('S', (str,), {})('x'))
+        with self.assertRaises(ValueError):
+            m.timestamp_prefix(True, 1, 1, 0, 0, 0, 0, 1)
+        with self.assertRaises(ValueError):
+            m.close_error_message(type('S', (str,), {})('x'))
+        self.assertEqual(m.ensure_trailing_newline('x'), 'x\n')
+        self.assertEqual(m.close_impl(False), (True, True))
+
+
 if __name__ == "__main__":
     unittest.main()
