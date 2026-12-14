@@ -388,3 +388,49 @@ def test_native_width_exactness():
     bucket, prefix = rep._bucket_index(b"1234567")
     assert prefix == b""
     assert bucket == ((4 * hash64(b"")) >> 64) & MASK
+
+
+def test_exact_shapes_and_cycle():
+    class LyingRecord(Record):
+        @property
+        def key(self):
+            return b"zzz"
+
+        @key.setter
+        def key(self, value):
+            self.__dict__["_stored_key"] = value
+
+    class LyingBuckets(list):
+        def __getitem__(self, index):
+            return None
+
+    rep = HashLinkListRep(4, terminal=identity_transform)
+    try:
+        rep.insert(LyingRecord(b"abc"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact record accepted")
+    rep.insert(Record(b"abc"))
+    rep.buckets = LyingBuckets(rep.buckets)
+    try:
+        rep.insert(Record(b"abc"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact buckets accepted")
+    rep = HashLinkListRep(1, convert_threshold=3,
+                          terminal=identity_transform)
+    for key in (b"a", b"b", b"c"):
+        rep.insert(Record(key))
+    head = rep.buckets[0]
+    node = head.next
+    while node.next is not None:
+        node = node.next
+    node.next = head.next
+    try:
+        rep.insert(Record(b"d"))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("record chain cycle accepted")
