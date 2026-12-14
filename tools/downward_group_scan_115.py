@@ -78,8 +78,27 @@ def _exact(value, name, mask):
     return value & mask
 
 
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list: %r" % (name, value))
+    return value
+
+
+def _pointers(group):
+    """Read a group's pointer range exactly: a plain dict (a subclass
+    could fabricate the range) with plain str keys and a plain list
+    range. A missing 'pointers' field still raises KeyError."""
+    if type(group) is not dict or any(
+            type(key) is not str for key in group):
+        raise ValueError("group is not an exact map: %r" % (group,))
+    return _exact_list(group["pointers"], "pointers")
+
+
 def index_leaf(index_array, i):
     """The leaf 0x5f6c740: [[sub + 0x58] + i * 8], i sign-extended."""
+    _exact_list(index_array, "index_array")
+    if type(i) is not int:
+        raise ValueError("index must be an exact integer")
     return _exact(index_array[i], "index value", _MASK64)
 
 
@@ -92,9 +111,13 @@ def leaf_sum(group):
     and stops at the first null. The result wraps at 64 bits.
     """
     total = 0
-    for element in group["pointers"]:
+    for element in _pointers(group):
         if element is None:
             break
+        if type(element) is not dict or any(
+                type(key) is not str for key in element):
+            raise ValueError("element is not an exact map: %r"
+                             % (element,))
         total = _wrap_signed(
             total + _exact(element["size_field"], "size_field", _MASK64))
     return total
@@ -102,6 +125,7 @@ def leaf_sum(group):
 
 def group_sum(groups, n):
     """The wrapper 0x5f6c300: select entry n, then the leaf."""
+    _exact_list(groups, "groups")
     return leaf_sum(groups[_signed32(_exact(n, "count", 0xFFFFFFFF))])
 
 
@@ -116,12 +140,14 @@ def downward_scan(n, groups, index_array):
     n = _signed32(_exact(n, "count", 0xFFFFFFFF))
     if _signed32(n - 1) <= 0:
         return n
+    _exact_list(groups, "groups")
+    _exact_list(index_array, "index_array")
     i = _signed32(n - 1)
     while True:
         group = groups[i]
         # Native: sar $0x3 then `test %eax,%eax; jle` — the fall-through
         # (count > 0) goes straight to the epilogue returning i + 1.
-        if _signed32(len(group["pointers"])) > 0:
+        if _signed32(len(_pointers(group))) > 0:
             return _signed32(i + 1)
         a = index_leaf(index_array, i)
         b = group_sum(groups, n)
