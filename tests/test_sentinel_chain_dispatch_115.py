@@ -155,6 +155,35 @@ def test_slot_offset_and_slot_id_are_exact_integers():
     assert run_sentinel(recv, 0x70) == "r0"
 
 
+def test_nodes_are_exact_dicts_and_handler_callable():
+    class Lying(dict):
+        def __getitem__(self, key):
+            if key == "slot_id":
+                return 0x1111
+            if key == "handler":
+                return lambda n: "lied"
+            return super().__getitem__(key)
+
+    lying = Lying(slot_id=SENT70, handler=lambda n: "real", next=None)
+    recv = {"slot_id": 0, "handler": lambda n: "recv", "next": lying}
+    try:
+        run_sentinel(recv, 0x70)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass node accepted")
+    recv = chain([0x1111])
+    recv["next"]["handler"] = 42
+    try:
+        run_sentinel(recv, 0x70)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable handler accepted")
+    recv = chain([0x1111])
+    assert run_sentinel(recv, 0x70) == "r0"
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-sentinel-chain-dispatch-115"
     assert (packet / "records.json").exists()
