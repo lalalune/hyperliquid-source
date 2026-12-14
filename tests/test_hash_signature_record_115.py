@@ -124,5 +124,45 @@ class HashSignatureRecordTest(unittest.TestCase):
             tool.HASH = saved
 
 
+class HashSignatureRecordExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        case = tool.cases()[0]
+        with self.assertRaises(ValueError):
+            tool.address(True)
+        with self.assertRaises(ValueError):
+            tool.build_tree(None, LyingList([tool.address(1)]), 11)
+        with self.assertRaises(ValueError):
+            tool.record(dict(case, pred="false"), 10, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.record(dict(case, members=LyingList([3])), 10, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.record(dict(case, signer=bytearray(20)), 10, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.record(case, True, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.record(case, 10, 1, 2, variant="false")
+        with self.assertRaises(ValueError):
+            tool.describe(dict(case, sealed="false"))
+        with self.assertRaises(ValueError):
+            tool.normalize(("ret", True, 0, tuple(range(0x22)), ()))
+        with self.assertRaises(ValueError):
+            tool.outcome(("false",))
+        with self.assertRaises(ValueError):
+            tool.select_cases(LyingList([case]), [])
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.main(("--out", "x"))
+        exact = tool.record(case, 10, 1, 2)
+        self.assertEqual(tool.normalize(exact), exact)
+
+
 if __name__ == "__main__":
     unittest.main()
