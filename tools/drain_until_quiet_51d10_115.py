@@ -72,6 +72,11 @@ class DrainTrace:
     """What one drain run observed: call count and read counts."""
 
     def __init__(self, calls, qword_reads, dword_reads):
+        for value, label in ((calls, "calls"),
+                             (qword_reads, "qword_reads"),
+                             (dword_reads, "dword_reads")):
+            if type(value) is not int:
+                raise ValueError("%s must be an integer" % label)
         self.calls = calls
         self.qword_reads = qword_reads
         self.dword_reads = dword_reads
@@ -88,7 +93,7 @@ def drain_until_quiet(obj, worker):
     pending fields never returns, so callers must use a worker
     that clears them (the tests do).
     """
-    if not isinstance(obj, DrainObject):
+    if type(obj) is not DrainObject:
         raise TypeError("obj must be a DrainObject")
     if not callable(worker):
         raise TypeError("worker must be callable")
@@ -96,6 +101,8 @@ def drain_until_quiet(obj, worker):
     qword_reads = 0
     dword_reads = 0
     while True:
+        if type(obj) is not DrainObject:
+            raise TypeError("obj must be a DrainObject")
         qword_reads += 1
         # Re-read at native width each iteration: a worker that
         # mutates a pending field to a bool/float refuses
