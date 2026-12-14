@@ -60,11 +60,22 @@ def acquire(obj, hooks):
     """
     if obj is None:
         raise NullObjectError("instrumented acquire on a null object")
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
+    if type(hooks) is not dict:
+        raise ValueError("hooks must be an exact dict: %r" % (hooks,))
+    if "global_nonzero" in hooks \
+            and type(hooks["global_nonzero"]) is not bool:
+        raise ValueError("global_nonzero must be an exact bool")
+    if "flag_nonzero" in obj and type(obj["flag_nonzero"]) is not bool:
+        raise ValueError("flag_nonzero must be an exact bool")
     events = []
 
     def emit(name, *args):
-        events.append(name)
         fn = hooks.get(name)
+        if name in hooks and not callable(fn):
+            raise ValueError("hook %s must be callable" % name)
+        events.append(name)
         if callable(fn):
             return fn(*args)
         return None
@@ -75,7 +86,9 @@ def acquire(obj, hooks):
     if hooks.get("global_nonzero"):
         emit("tls_getter")
     ctx = obj.get("ctx")
-    gated = bool(obj.get("flag_nonzero")) and ctx is not None
+    gated = obj.get("flag_nonzero", False) and ctx is not None
+    if gated and type(ctx) is not dict:
+        raise ValueError("ctx must be an exact dict: %r" % (ctx,))
     # Both perf fields are single bytes and the type code lives in
     # r15d, so read each at its native width: 0x100 is the byte 0
     # (not above the limit) and 0x34 + 2**32 is the dword 0x34.
@@ -101,11 +114,23 @@ def acquire(obj, hooks):
     guard_dispose = False
     if begin_called and type_code == TIMER_TYPE:
         first = emit("now")
+        if type(first) is not int:
+            raise ValueError("now must return an exact integer: %r"
+                             % (first,))
         emit("lock")
         if first:
             second = emit("now")
+            if type(second) is not int:
+                raise ValueError("now must return an exact integer: %r"
+                                 % (second,))
             elapsed = second - first
             if tls_flag:
+                if type(hooks["counter"]) is not list \
+                        or len(hooks["counter"]) != 1:
+                    raise ValueError("counter must be an exact "
+                                     "one-element list")
+                if type(hooks["counter"][0]) is not int:
+                    raise ValueError("counter must hold an exact integer")
                 hooks["counter"][0] += elapsed
             if observe_allowed:
                 emit("observe", ctx, type_code, elapsed)
@@ -115,6 +140,11 @@ def acquire(obj, hooks):
         # slot zero, so the cleanup guard would not dispose it.
     else:
         emit("lock")
+    if type(hooks.get("counter")) is not list \
+            or len(hooks["counter"]) != 1 \
+            or type(hooks["counter"][0]) is not int:
+        raise ValueError("counter must be an exact one-element list "
+                         "holding an exact integer")
     return {
         "events": events,
         "record_flag": tls_flag,
