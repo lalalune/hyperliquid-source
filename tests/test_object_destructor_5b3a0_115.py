@@ -213,3 +213,22 @@ def test_mutex_result_is_an_exact_integer():
         except ValueError:
             continue
         raise AssertionError("invalid pthread result accepted")
+
+
+def test_holder_record_read_exactly():
+    class S(str):
+        pass
+    class Sub(Holder):
+        pass
+    extra = Holder(sub_buf_begin=0x1088); extra.bogus = 1
+    missing = Holder(sub_buf_begin=0x1088); del missing.member_b0
+    bad_key = Holder(sub_buf_begin=0x1088)
+    bad_key.__dict__[S("nodes")] = bad_key.__dict__.pop("nodes")
+    for bad in (extra, missing, bad_key, Sub(sub_buf_begin=0x1088),
+                None, {}):
+        try:
+            destruct(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact holder record accepted")
