@@ -737,3 +737,32 @@ def _run_all():
 
 if __name__ == "__main__":
     _run_all()
+
+
+def test_exact_shape_inputs_refused():
+    class LyingList(list):
+        def __len__(self):
+            return 0
+
+        def __iter__(self):
+            return iter([])
+
+    class LyingBytes(bytes):
+        def __len__(self):
+            return 0
+
+    for make in (lambda: Value(code=True),
+                 lambda: Status(code=True),
+                 lambda: hash_bytes(LyingBytes(b"junk")),
+                 lambda: element_scan(
+                     LyingList([TableEntry(
+                         "x", NameTable([TableNode("x")]))]),
+                     "x", [""]),
+                 lambda: find_plain_table(Value(), True, "",
+                                          SharedHolder(obj=None))):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact find-family input accepted")
