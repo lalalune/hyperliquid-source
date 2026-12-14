@@ -149,3 +149,35 @@ VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
 python3 -B -m unittest discover -s tests -p "test_action*.py"
 Ran 375 tests in 309.402s
 OK
+
+Merged revision 5e3e0caadf04d363673177a1f2de0f76bb791fe3
+Serial run on the default temporary filesystem
+cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml -- --test-threads=1
+test loopback_reconnect_preserves_caught_up_and_newer_state ... FAILED
+loopback reconnect did not finish after the peer status reply
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 927.32s
+Serial run using tmpfs
+TMPDIR=$(mktemp -d /dev/shm/dispatch115.XXXXXXXXXX) cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml -- --test-threads=1
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.43s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-010-node115-exchange-placement-accounts/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6696 matches, 36 changes detected
+make verify catalogue-check
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Verified 39 imported files and all pinned source repositories.
+Verified 6371 evidence-packet manifests and 43948 entries (0 grandfathered rows reference no committed file).
+Catalogue and progress tables match pinned inputs.
