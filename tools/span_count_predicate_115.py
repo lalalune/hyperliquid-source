@@ -45,6 +45,8 @@ def span_count_predicate(obj):
     so a caller cannot silently model a partially known record.
     Returns 1 for a match, 0 otherwise.
     """
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict")
     for offset in (0x00, 0x08, 0x10):
         if offset not in obj:
             raise ValueError("obj is missing field %#x" % offset)
