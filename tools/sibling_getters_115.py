@@ -22,7 +22,8 @@ HEADER = "HEADER"
 def _ptr(value, name="pointer"):
     # Pointer slots are qwords: an integer spelling reads masked
     # (a wide zero is null); opaque tokens pass through unchanged.
-    if isinstance(value, bool):
+    if isinstance(value, (bool, float)) or (
+            isinstance(value, int) and type(value) is not int):
         raise ValueError("%s is not a pointer value: %r" % (name, value))
     if type(value) is int:
         masked = value & MASK64
@@ -31,6 +32,8 @@ def _ptr(value, name="pointer"):
 
 
 def _masked_map(mapping, name):
+    if type(mapping) is not dict:
+        raise ValueError("%s is not a map: %r" % (name, mapping))
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
@@ -49,6 +52,8 @@ def _exact_qword(value, name):
 
 def field_load(record):
     """The 0x5f13420 window: the qword at argument + 0x18."""
+    if type(record) is not dict:
+        raise ValueError("record is not an object: %r" % (record,))
     return _exact_qword(record["field_0x18"], "field_0x18")
 
 
@@ -59,27 +64,37 @@ def list_sum(header, nodes, per_element):
     with the node's payload pointer; its return is added into the sum.
     """
     nodes = _masked_map(nodes, "node address")
-    total = 0
+    if type(header) is not dict:
+        raise ValueError("header is not an object: %r" % (header,))
+    payloads = []
     node = _ptr(header["first"], "first")
     steps = 0
     while node != HEADER:
         if node is None or steps > len(nodes):
             raise ValueError("list walk never reaches its header")
         entry = nodes[node]
-        payload = _ptr(entry["payload"], "payload")
-        total = (total + _exact_qword(per_element(payload),
-                                      "per-element result")) & MASK64
+        if type(entry) is not dict:
+            raise ValueError("node entry is not an object: %r" % (entry,))
+        payloads.append(_ptr(entry["payload"], "payload"))
         node = _ptr(entry["next"], "next")
         steps += 1
+    if payloads and not callable(per_element):
+        raise ValueError(
+            "per_element is not callable: %r" % (per_element,))
+    total = 0
+    for payload in payloads:
+        total = (total + _exact_qword(per_element(payload),
+                                      "per-element result")) & MASK64
     return total
 
 
 def getter_list_sum(base, header, nodes, per_element):
     """The 0x5eeb490 getter: (stored_value, return_value)."""
-    return (list_sum(header, nodes, per_element)
-            + _exact_qword(base, "base")) & MASK64, 1
+    base = _exact_qword(base, "base")
+    return (list_sum(header, nodes, per_element) + base) & MASK64, 1
 
 
 def getter_field(base, record):
     """The 0x5eeb4d0 getter: (stored_value, return_value)."""
-    return (field_load(record) + _exact_qword(base, "base")) & MASK64, 1
+    base = _exact_qword(base, "base")
+    return (field_load(record) + base) & MASK64, 1
