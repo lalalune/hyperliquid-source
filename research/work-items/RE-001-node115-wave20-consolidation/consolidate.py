@@ -184,6 +184,44 @@ def apply_placements(merged, evidence):
                               ('btree-strides', 3, 92873),
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
+    place_collection_peers(merged, evidence)
+
+
+def place_collection_peers(merged, evidence):
+    """Replay the Wave-20 subset, including references still open after placement."""
+    packet = 'research/work-items/RE-002-node115-collections-peer-relocations/'
+    report, previous, source = (packet + name for name in ('comparison.json', 'previous.json', 'placed.bin'))
+    for path, digest in (
+        (report, '6d9ade9d378fb4931366fb9277ce05154a7aed10bb938474cd2c68cfa0baf626'),
+        (previous, '37a0e04628acaca5f393868161247ef64567569c6c770217932ed1c4f998453b'),
+        (source, '69e5f4e0dd353b431347154f9c854c753c94b1e9e3584a5c4e167eb1efb369b2'),
+    ):
+        assert sha((ROOT / path).read_bytes()) == digest
+        evidence[path] = digest
+    by_id = {w['id']: w for w in merged}
+    prior = json.loads((ROOT / previous).read_bytes())
+    code = (ROOT / source).read_bytes()
+    count = size = full = 0
+    for i, r in enumerate(json.loads((ROOT / report).read_bytes())['records']):
+        if not r['id'].startswith(W20_PREFIX):
+            continue
+        row = by_id[r['id']]
+        assert row == prior[i] and r['prior_index'] == i
+        assert all(row[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
+        assert row['source']['body_sha256'] == r['unlinked_sha256']
+        off, n = r['source_offset'], r['end'] - r['start']
+        assert sha(code[off:off+n]) == r['source_body_sha256']
+        assert (r['source_body_sha256'] == row['target_body_sha256']) == (not r['relocations'])
+        row.update(source=dict(path=source, encoding='binary', offset=off, length=n,
+                               body_sha256=r['source_body_sha256']),
+                   source_kind='Rust 1.95.0 core and alloc references',
+                   boundary_basis='Complete .text FDE. Disjoint Rust compiler matches predict the placed references.',
+                   evidence=report, prior_candidate=dict(path=previous, pointer=[i]),
+                   relocations=dict(path=report, pointer=['records', i, 'relocations']) if r['relocations'] else None)
+        count += 1
+        size += n
+        full += not r['relocations']
+    assert (count, size, full) == (1245, 299808, 382)
 
 
 def place_packet(merged, evidence, name, count, expected_bytes):

@@ -59,6 +59,17 @@ class SysrootGenericsCensus115Tests(unittest.TestCase):
         self.assertEqual(sha(self.blob), self.census['bodies']['sha256'])
         self.assertEqual(self.census['summary']['windows'], len(records))
         rows = {w['start']: w for w in self.registry['windows'] if w['id'].startswith('node115-sg-')}
+        # Check the input census mask separately from the residual mask.
+        path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
+        previous = json.loads((ROOT / path).read_bytes())
+        placed = [w for w in rows.values() if w.get('prior_candidate', {}).get('path') == path]
+        self.assertEqual(len(placed), 3)
+        for w in placed:
+            index, = w['prior_candidate']['pointer']
+            prior = previous[index]
+            for key in ('id', 'start', 'end', 'target_body_sha256', 'dependency'):
+                self.assertEqual(prior[key], w[key])
+            rows[w['start']] = prior
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
         shared = [w for w in self.registry['windows']
