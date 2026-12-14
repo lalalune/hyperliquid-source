@@ -113,5 +113,31 @@ class JoinHelperElementStaticTest(unittest.TestCase):
                              ['stores_at_eight_displacements']), 76)
 
 
+
+class JoinHelperExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            m._hx(True)
+        with self.assertRaises(ValueError):
+            m._split_ops(type('S', (str,), {})('mov %rax,%rbx'))
+        with self.assertRaises(ValueError):
+            m._stores(type('D', (dict,), {'__len__': lambda self: 0, '__iter__': lambda self: iter(())})({1: ('aa', 'mov %rax,0x40(%rbx)')}))
+        with self.assertRaises(ValueError):
+            m._check_pins({True: ('aa', 'x')}, {1: ('aa', 'x')}, 'w')
+        with self.assertRaises(ValueError):
+            m.analyze(bytearray(b''))
+        with self.assertRaises(ValueError):
+            m.generate(b'', type('S', (str,), {})('out'))
+        self.assertEqual(m._hx(1), '0x1')
+        self.assertEqual(m._split_ops('mov %rax,%rbx'), ('mov', ['%rax', '%rbx']))
+
+
 if __name__ == '__main__':
     unittest.main()
