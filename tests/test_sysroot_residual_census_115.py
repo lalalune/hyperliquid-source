@@ -115,6 +115,17 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
             for key in ('id', 'label', 'component', 'dependency', 'target', 'start', 'end', 'target_body_sha256'):
                 self.assertEqual(active[key], prior[key])
             rows[prior['start']] = prior
+        # External bindings place a separate set of compiler sections.
+        imports = PACKET.parent / 'RE-002-node115-sysroot-imports-link' / 'previous.json'
+        unlinked = json.loads(imports.read_bytes())
+        self.assertEqual(len(unlinked), 1070)
+        for i, prior in enumerate(unlinked):
+            active = rows[prior['start']]
+            self.assertEqual(active['prior_candidate'], {
+                'path': str(imports.relative_to(ROOT)), 'pointer': [i]})
+            for key in ('id', 'label', 'component', 'dependency', 'target', 'start', 'end', 'target_body_sha256'):
+                self.assertEqual(active[key], prior[key])
+            rows[prior['start']] = prior
         self.assertEqual(sorted(rows), [r['start'] for r in records])
         for i, r in enumerate(records):
             w = rows[r['start']]
