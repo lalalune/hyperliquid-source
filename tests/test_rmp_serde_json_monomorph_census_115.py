@@ -47,6 +47,35 @@ class RmpSerdeJsonMonomorphCensus115Tests(unittest.TestCase):
             self.assertIn('#![forbid(unsafe_code)]', src)
             self.assertNotIn('unsafe ', src)
 
+    def test_shared_publication_requires_both_digests_and_bounds(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            path = 'research/work-items/RE-012-node115-visor-state-publication/records.json'
+            peer = root / path
+            peer.parent.mkdir(parents=True)
+            record = dict(start=0x520a2f0, end=0x520a43a, source_body_sha256='1' * 64,
+                          target_body_sha256='2' * 64)
+            row = dict(record, id=self.mod.WINDOW_PREFIX + '520a2f0',
+                       source={'body_sha256': record['source_body_sha256']})
+
+            def scan(extra, *, pinned=True):
+                peer.write_text(json.dumps({'records': [{**record, **extra}]}))
+                sha = hashlib.sha256(peer.read_bytes()).hexdigest()
+                db = {'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
+                (root / 'research/byte-windows.json').write_text(json.dumps(db))
+                return self.mod.load_occupied_intervals()
+
+            self.assertEqual(scan({}), [])
+            self.assertTrue(scan({}, pinned=False))
+            for change in [{'start': record['start'] - 1}, {'end': record['end'] + 1},
+                           {'source_body_sha256': '3' * 64}, {'target_body_sha256': '4' * 64},
+                           {'id': 'another-window'}]:
+                with self.subTest(change=change):
+                    self.assertTrue(scan(change))
+
     def test_disjoint_from_registry_and_peers(self):
         occupied = self.mod.load_occupied_intervals()
         for w in self.census['windows']:
