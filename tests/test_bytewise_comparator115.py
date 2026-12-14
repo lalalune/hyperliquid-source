@@ -299,3 +299,22 @@ def test_cases_tsv_matches():
         case = generated[int(row["index"])]
         assert _row(case) == row, row
         assert _expected(case) == case["out"], row
+
+
+def test_exact_slice_shapes():
+    class LyingBytes(bytes):
+        def __len__(self):
+            return 1
+
+    for fn in (lambda: m.compare(LyingBytes(b"ab"), b"a"),
+               lambda: m.find_short_successor(LyingBytes(b"\xff\x01")),
+               lambda: m.equal_without_timestamp(LyingBytes(b"ab"), b"ab"),
+               lambda: m.is_same_length_immediate_successor(
+                   LyingBytes(b"\x01"), b"\x02")):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact slice accepted")
+    assert m.compare_without_timestamp(b"a", True, b"b", False) == -1
