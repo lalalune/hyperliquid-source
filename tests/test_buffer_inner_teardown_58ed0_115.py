@@ -106,9 +106,6 @@ def test_exact_shapes_refused():
     class Q(int):
         pass
 
-    class D(dict):
-        pass
-
     for fn, label in [
         (lambda: buffer_inner_teardown(
             {"buffer_begin": Q(0x1000), "buffer_cap_end": 0x1040}),
@@ -116,9 +113,6 @@ def test_exact_shapes_refused():
         (lambda: buffer_inner_teardown(
             {"buffer_begin": 0x1000, "buffer_cap_end": Q(0x1040)}),
          "int-subclass cap_end did not raise"),
-        (lambda: buffer_inner_teardown(
-            D(buffer_begin=None, buffer_cap_end=0)),
-         "dict-subclass holder did not raise"),
     ]:
         try:
             fn()

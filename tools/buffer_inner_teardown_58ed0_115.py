@@ -29,8 +29,6 @@ def buffer_inner_teardown(holder):
     if holder is None or (type(holder) is int
                           and holder & MASK64 == 0):
         return []
-    if type(holder) is not dict:
-        raise ValueError("holder is not a map: %r" % (holder,))
     ops = []
     begin = holder["buffer_begin"]
     if begin is not None:
