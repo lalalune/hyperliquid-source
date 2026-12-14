@@ -92,10 +92,17 @@ done
 
 ## Registration proof
 
-The Wave 20 replay at b9483a4f3 failed with `registered Wave-20 windows
-differ from the merge plan` after the new placements. Its fixed packet
-list could not reproduce the updated candidate bytes. The replay now
-checks the two additional reports and code hashes, filtering to the
-53 Wave 20 Tokio entries (10,775 bytes) and the two
-[JSON content](../RE-002-node115-json-content-link/) entries (391 bytes).
-All 8,489 original registrations and their 839 excluded peers are preserved.
+Wave 20's fixed packet list rejected the new placements at b9483a4f3
+with `registered Wave-20 windows differ from the merge plan`. Its
+replay now checks the report, original source and linked hash before
+substituting any body. At 6e54a0c4e the collection experiment already
+reproduces 20 of the 53 Wave 20 methods here (3,388 bytes). All 20
+agree with our predictions and retain the existing entry. The other
+33 add 7,387 exact bytes.
+
+The same replay covers 25 [task cells](../RE-002-node115-tokio-cell-link/)
+and two [content methods](../RE-002-node115-json-content-link/). Eleven
+cells and both content methods have a partial collection result. Keep
+that candidate in full so the unlinked, intermediate and final placements
+can each be verified against the same FDE. The original 8,489 Wave 20
+registrations and 839 exclusions are unchanged.
