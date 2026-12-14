@@ -63,7 +63,10 @@ def snapshot_refresh(obj):
     # bytearray would otherwise take the first copies and then
     # raise struct.error part-way, leaving a half-refreshed
     # snapshot no run of the window can produce.
-    if not isinstance(obj, bytearray) or len(obj) < OBJECT_MIN_SIZE:
+    # Exact bytearray: a subclass could report a lying len() past
+    # the destination triple while struct still sees the short
+    # buffer, or intercept the stores.
+    if type(obj) is not bytearray or len(obj) < OBJECT_MIN_SIZE:
         raise ValueError(
             "object must be a bytearray of at least %#x bytes: %r"
             % (OBJECT_MIN_SIZE, obj))
