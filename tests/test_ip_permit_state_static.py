@@ -100,3 +100,30 @@ class IPPermitStateTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class IpPermitExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        params = {'capacity_shift': 61, 'state_read_offset': 48, 'state_init_offset': 48, 'cas_offset': 48, 'closed_mask': 1, 'threshold': 2, 'delta': -2}
+        with self.assertRaises(ValueError):
+            subject.guard_passes(params, True)
+        with self.assertRaises(ValueError):
+            subject.attempt_projection(params, True)
+        with self.assertRaises(ValueError):
+            subject.guard_passes(dict(params, capacity_shift=True), 1)
+        with self.assertRaises(ValueError):
+            subject.read(b'', True, 1)
+        with self.assertRaises(ValueError):
+            subject.analyze('data')
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), subject.PACKET)
+        self.assertTrue(subject.guard_passes(params, 1))
+        self.assertEqual(subject.attempt_projection(params, 2), ('eligible', 0))
