@@ -73,10 +73,24 @@ def destroy(obj, events, member_destroy):
     is the caller's hook for the 0x605cc30 step (it receives the member
     token and the event list). Returns None, as the window does.
     """
-    # Validate the +0x48 slot before the first side effect: a
-    # bool array refuses with the object untouched, not after
-    # the member is destroyed and the vptr replaced.
-    null_array = _is_null_array(obj.array)
+    # Validate the object record and the +0x48 slot before the
+    # first side effect: a duck/subclass record, a missing or
+    # extra slot, a non-bool state flag, or a bool array refuses
+    # with the object untouched, not after the member is
+    # destroyed and the vptr replaced. The member token is
+    # snapshotted so the hook receives the validated slot.
+    if type(obj) is not Object:
+        raise ValueError("obj is not an exact Object: %r" % (obj,))
+    slots = obj.__dict__
+    if type(slots) is not dict or set(slots) != {
+            "vptr", "array", "member", "array_deleted", "freed",
+            "freed_size"} or any(type(k) is not str for k in slots):
+        raise ValueError("obj slots are not the exact record")
+    if type(slots["array_deleted"]) is not bool or \
+            type(slots["freed"]) is not bool:
+        raise ValueError("obj state flags are not exact bools")
+    null_array = _is_null_array(slots["array"])
+    member = slots["member"]
     if type(events) is not list:
         raise ValueError("events is not an exact list: %r" % (events,))
     if not callable(member_destroy):
@@ -84,7 +98,7 @@ def destroy(obj, events, member_destroy):
                          % (member_destroy,))
     obj.vptr = VPTR
     events.append(("member_destroy", MEMBER_DESTROY, MEMBER_OFFSET))
-    member_destroy(obj.member, events)
+    member_destroy(member, events)
     if not null_array:
         events.append(("delete_array", ARRAY_OFFSET))
         obj.array_deleted = True
