@@ -101,7 +101,11 @@ def verify_vectors(text: str) -> int:
         raise ValueError("wrong branch-vector columns")
     rows = 0
     for row in reader:
+        if None in row or any(value is None for value in row.values()):
+            raise ValueError(f"wrong branch-vector row shape: {row}")
         length = int(row["length"])
+        if row["length"] != str(length):
+            raise ValueError(f"non-canonical length: {row['length']!r}")
         if not 0 <= length < 1 << 64:
             raise ValueError(f"length outside u64: {length}")
         if row["duplicate"] not in ("0", "1") or row["prior_rejection"] not in ("0", "1"):
