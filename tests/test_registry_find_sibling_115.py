@@ -480,4 +480,84 @@ ctx = m.OptionsMap()
 st = m.parse_options("a;1", ctx)
 eq(st.code, 4, "parse_options bad pair")
 
+
+# --- exact-record gates -------------------------------------------------
+def raises(label, fn):
+    global CHECKS
+    try:
+        fn()
+    except ValueError:
+        CHECKS += 1
+        return
+    raise AssertionError("%s: expected ValueError" % label)
+
+
+# String helpers read exact strings: list/bytes spellings
+# refuse instead of crediting a match or a miss.
+raises("ends_with list", lambda: m.ends_with(["a", "b"], ["b"]))
+raises("ends_with bytes suffix", lambda: m.ends_with("ab", b"b"))
+raises("str_compare list", lambda: m.str_compare("ab", ["a", "b"]))
+raises("str_compare bytes", lambda: m.str_compare(b"a", "a"))
+raises("move_assign dict holder", lambda: m.move_assign({0: ""}, "hi"))
+raises("hash seed bool", lambda: m.hash_bytes(b"a", True))
+# The lookup reads the key, table and node kinds exactly: a
+# float kind refuses instead of aliasing 0x13, a zero bucket
+# count refuses instead of faulting on the modulo, and a
+# corrupt node name refuses before the hash walk.
+raises("lookup kind float",
+       lambda: m.name_lookup("pre.suf",
+                             m.NameTable([m.TableNode("pre",
+                                                      kind=19.0)]),
+                             [""]))
+raises("lookup list key",
+       lambda: m.name_lookup(["a", "b"],
+                             m.NameTable([m.TableNode("ab")]), [""]))
+raises("lookup bucket_count zero",
+       lambda: m.name_lookup("n3",
+                             m.NameTable([m.TableNode("n%d" % i)
+                                          for i in range(25)],
+                                         bucket_count=0),
+                             [""]))
+raises("lookup corrupt node name",
+       lambda: m.name_lookup("n3",
+                             m.NameTable([m.TableNode("n%d" % i)
+                                          for i in range(25)]
+                                         + [m.TableNode(123)],
+                                         bucket_count=7),
+                             [""]))
+raises("scan field20 string",
+       lambda: m.element_scan(
+           [m.TableEntry("e", m.NameTable([m.TableNode("ab")]),
+                         field20="x")], "ab", [""]))
+# Slot returns are exact Status structs and slot-0x78/0x68
+# returns exact strings.
+raises("delegate_impl bad return",
+       lambda: m.delegate_impl(m.Status.ok(),
+                               make_node(slot_0x48=lambda *a: 42),
+                               None, None, 0))
+raises("find_e70 arg7 int",
+       lambda: m.find_e70(make_node(), make_value()[0], 0))
+raises("kind_dispatch kind float",
+       lambda: m.kind_dispatch(m.Status.ok(), None,
+                               make_node(slot_0x50=lambda *a:
+                                         m.Status.ok()),
+                               m.TableNode("x", kind=22.0),
+                               "a", "b", "", 0))
+raises("value_byte03 code float",
+       lambda: m.value_byte03(m.Value(code=1.5)))
+raises("entry desc flag_b1 float",
+       lambda: m.entry(m.Status.ok(), make_value()[0],
+                       make_node(slot_0x50=slot50_recorder([])),
+                       m.Desc(offset=0, flags=0, flag_b1=0.0),
+                       "n", "n", "a7", None, {}))
+raises("resolve slot68 non-string",
+       lambda: m.resolve_no_equals(
+           m.Status.ok(), None,
+           make_node(slot_0x68=lambda o, k: 5), "key6", "a7"))
+# Controls: exact records behave exactly as before.
+out = [""]
+node = m.name_lookup("pre.suf",
+                     m.NameTable([m.TableNode("pre", kind=0x13)]), out)
+check(node is not None and out == ["suf"], "lookup control")
+
 print("ALL %d CHECKS PASSED" % CHECKS)

@@ -226,13 +226,182 @@ MSG_OPTION_NOT_CHANGEABLE = "Option not changeable: "
 
 MASK64 = (1 << 64) - 1
 
+_MISSING = object()
+
+
+def _field(obj, name, owner):
+    value = getattr(obj, name, _MISSING)
+    if value is _MISSING:
+        raise ValueError("%s has no %s field: %r" % (owner, name, obj))
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    # The binary reads fixed-width integer fields: a bool/float
+    # spelling must refuse instead of aliasing a field value
+    # (kind 19.0 credited as 0x13) or faulting mid-walk.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    if lo is not None and value < lo:
+        raise ValueError("%s is below %d: %r" % (name, lo, value))
+    if hi is not None and value > hi:
+        raise ValueError("%s is above %d: %r" % (name, hi, value))
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool: %r" % (name, value))
+    return value
+
+
+def _exact_str(value, name):
+    # Keys and names are std::string reads: a bytes/list/int
+    # spelling must refuse instead of crediting a miss or
+    # faulting on a later string operation.
+    if type(value) is not str:
+        raise ValueError("%s is not an exact string: %r" % (name, value))
+    return value
+
+
+def _exact_status(value, name):
+    # Vtable slots write the 16-byte Status struct: any other
+    # return is not a status the binary produced.
+    if type(value) is not Status:
+        raise ValueError("%s is not an exact Status: %r" % (name, value))
+    return value
+
+
+def _holder(value, name):
+    if type(value) is not list or len(value) != 1:
+        raise ValueError("%s is not a one-element list: %r" % (name, value))
+    return value
+
+
+def _callable_or_none(value, name):
+    if value is not None and not callable(value):
+        raise ValueError("%s is not callable: %r" % (name, value))
+    return value
+
+
+def _bytes_snapshot(value, name):
+    # Snapshot a bytes-like buffer to exact bytes through a
+    # byte-cast memoryview, so a subclass with a lying __len__
+    # hashes its real storage instead of a phantom length.
+    try:
+        view = memoryview(value)
+    except TypeError:
+        raise ValueError("%s is not a bytes-like buffer: %r" % (name, value))
+    try:
+        return view.cast("B").tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("%s is not a byte buffer: %r" % (name, value))
+
+
+def _options_map(value, name):
+    if type(value) is not OptionsMap:
+        raise ValueError("%s is not an exact OptionsMap: %r" % (name, value))
+    return value
+
+
+def _value_snapshot(value):
+    # Read the 0x50-byte value struct exactly, before any copy
+    # or gate consumes it.
+    _exact_int(_field(value, "code", "value"), "value code", 0, 0xFFFFFFFF)
+    has_value = _exact_int(_field(value, "has_value", "value"),
+                           "value has_value", 0, 0xFF)
+    _exact_str(_field(value, "name", "value"), "value name")
+    _exact_int(_field(value, "field28", "value"), "value field28",
+               0, 0xFFFFFFFF)
+    _exact_int(_field(value, "flag2c", "value"), "value flag2c", 0, 0xFF)
+    _exact_int(_field(value, "field30", "value"), "value field30",
+               0, MASK64)
+    field38 = _field(value, "field38", "value")
+    if type(field38) is not bytes or len(field38) != 16:
+        raise ValueError("value field38 is not 16 exact bytes: %r"
+                         % (field38,))
+    shared = _field(value, "shared", "value")
+    if shared is not None and type(shared) is not SharedControl:
+        raise ValueError("value shared is not a SharedControl: %r"
+                         % (shared,))
+    return has_value
+
+
+def _table_node_snapshot(node):
+    name = _exact_str(_field(node, "name", "table node"), "node name")
+    kind = _exact_int(_field(node, "kind", "table node"), "node kind",
+                      0, 0xFFFFFFFF)
+    _exact_int(_field(node, "state", "table node"), "node state",
+               0, 0xFFFFFFFF)
+    flags = _exact_int(_field(node, "flags", "table node"), "node flags",
+                       0, 0xFFFFFFFF)
+    flag_b1 = _exact_bool(_field(node, "flag_b1", "table node"),
+                          "node flag_b1")
+    sub_first = _exact_int(_field(node, "sub_first", "table node"),
+                           "node sub_first", 0, MASK64)
+    return name, kind, flags, flag_b1, sub_first
+
+
+def _table_snapshot(table):
+    # Validate the whole name table up front: the hash-bucket
+    # walk hashes every node's name to select its bucket, so a
+    # corrupt node anywhere must refuse before the walk, and
+    # the bucket count is the table's +0x18-adjacent divisor.
+    nodes = _field(table, "nodes", "name table")
+    if type(nodes) is not list:
+        raise ValueError("name table nodes is not an exact list: %r"
+                         % (nodes,))
+    bucket_count = _exact_int(_field(table, "bucket_count", "name table"),
+                              "bucket_count", 1)
+    return bucket_count, [(node,) + _table_node_snapshot(node)
+                          for node in nodes]
+
+
+def _config_snapshot(node):
+    elements = _field(node, "elements", "config node")
+    if type(elements) is not list:
+        raise ValueError("config node elements is not an exact list: %r"
+                         % (elements,))
+    snap = {"elements": elements}
+    for slot in ("slot_0x28", "slot_0x40", "slot_0x48", "slot_0x50",
+                 "slot_0x68", "slot_0x78"):
+        snap[slot] = _callable_or_none(_field(node, slot, "config node"),
+                                       "config node " + slot)
+    snap["is_zero_stub_0x40"] = _exact_bool(
+        _field(node, "is_zero_stub_0x40", "config node"),
+        "config node is_zero_stub_0x40")
+    return snap
+
+
+def _desc_snapshot(desc):
+    return {
+        "offset": _exact_int(_field(desc, "offset", "descriptor"),
+                             "descriptor offset",
+                             -(1 << 63), (1 << 63) - 1),
+        "flags": _exact_int(_field(desc, "flags", "descriptor"),
+                            "descriptor flags", 0, 0xFFFFFFFF),
+        "flag_b1": _exact_bool(_field(desc, "flag_b1", "descriptor"),
+                               "descriptor flag_b1"),
+    }
+
+
+def _slot78(node):
+    slot = _config_snapshot(node)["slot_0x78"]
+    if slot is None:
+        raise ValueError("config node slot_0x78 is not callable: %r"
+                         % (node,))
+    return _exact_str(slot(node), "slot_0x78 return")
+
 
 def hash_bytes(data, seed=HASH_SEED):
     """libstdc++ _Hash_bytes (MurmurHash64A, m 0xc6a4a7935bd1e995,
     r 47). Same implementation as tools/registry_create_115.py,
     verified there against the system libstdc++."""
-    if isinstance(data, str):
+    seed = _exact_int(seed, "hash seed", 0, MASK64)
+    if type(data) is str:
         data = data.encode()
+    else:
+        data = _bytes_snapshot(data, "hash data")
     m = 0xC6A4A7935BD1E995
     r = 47
     h = (seed ^ ((len(data) * m) & MASK64)) & MASK64
@@ -303,8 +472,8 @@ class MapNode:
     chains (libstdc++ buckets point into the same list)."""
 
     def __init__(self, key, value=""):
-        self.key = key
-        self.value = value
+        self.key = _exact_str(key, "map key")
+        self.value = _exact_str(value, "map value")
         self.hash = hash_bytes(key)
         self.next = None
 
@@ -332,7 +501,7 @@ class OptionsMap:
     SENTINEL = object()
 
     def __init__(self, bucket_count=1):
-        self.bucket_count = bucket_count
+        self.bucket_count = _exact_int(bucket_count, "bucket_count", 1)
         self.buckets = [None] * bucket_count
         self.first = None
         self.element_count = 0
@@ -358,6 +527,7 @@ class OptionsMap:
         """0x609a1b0: a linear before-begin walk while the
         element count is <= 20 (key length, then memcmp), else
         a hash-bucket walk (stored hash, length, memcmp)."""
+        key = _exact_str(key, "map key")
         if self.element_count <= LINEAR_WALK_LIMIT:
             for node in self._nodes():
                 if len(node.key) == len(key) and node.key == key:
@@ -528,7 +698,7 @@ class _ValueRef:
         return self._node.value
 
     def set(self, value):
-        self._node.value = value
+        self._node.value = _exact_str(value, "map value")
 
 
 class SharedControl:
@@ -593,7 +763,7 @@ class Value:
 def trim(text):
     """0x61d11f0: copy ``text`` with leading and trailing
     isspace() removed; empty or all-whitespace becomes ""."""
-    return text.strip(" \t\n\v\f\r")
+    return _exact_str(text, "trim text").strip(" \t\n\v\f\r")
 
 
 def value_extract(text, start, cursor_out):
@@ -603,6 +773,9 @@ def value_extract(text, start, cursor_out):
     value runs to the end of the string. ``cursor_out`` is a
     one-element list receiving the cursor, mirroring the &cursor
     out-parameter."""
+    text = _exact_str(text, "value_extract text")
+    start = _exact_int(start, "value_extract start", 0)
+    _holder(cursor_out, "value_extract cursor_out")
     n = len(text)
     if start >= n:
         # start >= len: the value-out is cleared, *cursor = -1.
@@ -652,6 +825,7 @@ def parse_options(name, ctx_map):
     """0x60c1190: parse ``name`` as key=value pairs separated by
     ';' into ``ctx_map``. Returns the out Status (code 0 on
     success)."""
+    _options_map(ctx_map, "parse_options ctx_map")
     text = trim(name)
     # While longer than 2 and wrapped in '{' ... '}', strip the
     # outer braces and re-trim.
@@ -695,6 +869,10 @@ def parse_options(name, ctx_map):
 def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
     """0x609a410: normalize ``name`` into the out-string.
     Returns (status, out_string)."""
+    name = _exact_str(name, "find_norm name")
+    fallback = _exact_str(fallback, "find_norm fallback")
+    default_name = _exact_str(default_name, "find_norm default_name")
+    _options_map(ctx_map, "find_norm ctx_map")
     if not name or name == default_name:
         return Status.ok(), fallback
     if "=" not in name:
@@ -723,7 +901,9 @@ def find_norm(name, fallback, ctx_map, default_name=DEFAULT_NAME):
 def value_byte03(value):
     """The byte at value+0x03: the top byte of the +0x00 u32,
     which gates find_e70's slot-0x28 call."""
-    return (value.code >> 24) & 0xFF
+    code = _exact_int(_field(value, "code", "value"), "value code",
+                      0, 0xFFFFFFFF)
+    return (code >> 24) & 0xFF
 
 
 class TableNode:
@@ -819,6 +999,8 @@ def ends_with(haystack, suffix):
     """0x61d1390: 1 when the suffix fits and the haystack's
     last len(suffix) bytes equal it, else 0. An empty suffix
     returns 1."""
+    haystack = _exact_str(haystack, "ends_with haystack")
+    suffix = _exact_str(suffix, "ends_with suffix")
     if len(suffix) > len(haystack):
         return 0
     if not suffix:
@@ -831,6 +1013,8 @@ def str_compare(a, b):
     shorter length, else the signed length difference
     (clamped to the int32 range, as the 0x7fffffff tail
     comparison does)."""
+    a = _exact_str(a, "str_compare a")
+    b = _exact_str(b, "str_compare b")
     n = min(len(a), len(b))
     for i in range(n):
         d = ord(a[i]) - ord(b[i])
@@ -849,6 +1033,8 @@ def move_assign(dst_holder, src):
     is a one-element list receiving the moved value; the
     source is reset to empty by the caller when it models
     the source string object."""
+    _holder(dst_holder, "move_assign dst_holder")
+    src = _exact_str(src, "move_assign src")
     dst_holder[0] = src
     return src
 
@@ -860,14 +1046,18 @@ def hash_name_find(key, table):
     stored hash, then the name length, then memcmp. A node
     whose hash falls in a different bucket ends the walk.
     Returns the matched node or None."""
+    key = _exact_str(key, "lookup key")
+    bucket_count, nodes = _table_snapshot(table)
     h = hash_bytes(key)
-    bucket = h % table.bucket_count
-    for node in table._bucket_nodes(bucket):
-        if hash_bytes(node.name) != h:
+    bucket = h % bucket_count
+    for node, name, _kind, _flags, _b1, _sub in nodes:
+        if hash_bytes(name) % bucket_count != bucket:
             continue
-        if len(node.name) != len(key):
+        if hash_bytes(name) != h:
             continue
-        if node.name != key:
+        if len(name) != len(key):
+            continue
+        if name != key:
             continue
         return node
     return None
@@ -876,9 +1066,11 @@ def hash_name_find(key, table):
 def _lookup_walk(key, table):
     """One name search in ``table``: the linear walk while
     the count is <= 20, else the hash-bucket find."""
-    if table.count <= LINEAR_WALK_LIMIT:
-        for node in table.nodes:
-            if len(node.name) == len(key) and node.name == key:
+    key = _exact_str(key, "lookup key")
+    _bc, nodes = _table_snapshot(table)
+    if len(nodes) <= LINEAR_WALK_LIMIT:
+        for node, name, _kind, _flags, _b1, _sub in nodes:
+            if len(name) == len(key) and name == key:
                 return node
         return None
     return hash_name_find(key, table)
@@ -893,6 +1085,8 @@ def name_lookup(key, table, out_holder):
     0x15 or 0x16 the suffix is move-assigned into out and
     that node is returned. Otherwise None is returned and
     out is left untouched."""
+    key = _exact_str(key, "lookup key")
+    _holder(out_holder, "name_lookup out_holder")
     node = _lookup_walk(key, table)
     if node is not None:
         move_assign(out_holder, key)
@@ -904,7 +1098,9 @@ def name_lookup(key, table, out_holder):
     node = _lookup_walk(prefix, table)
     if node is None:
         return None
-    if node.kind not in (0x13, 0x15, 0x16):
+    kind = _exact_int(_field(node, "kind", "table node"), "node kind",
+                      0, 0xFFFFFFFF)
+    if kind not in (0x13, 0x15, 0x16):
         return None
     suffix = key[pos + 1:]
     move_assign(out_holder, suffix)
@@ -917,12 +1113,28 @@ def element_scan(elements, key, out_holder):
     table pointer is non-null, the name lookup runs with
     (key, table, out). Returns (node, field20) on the first
     match, else (None, None)."""
+    key = _exact_str(key, "scan key")
+    _holder(out_holder, "element_scan out_holder")
+    if type(elements) is not list:
+        raise ValueError("elements is not an exact list: %r" % (elements,))
+    # Validate every element record up front, including each
+    # element's table, before the first lookup runs.
+    plan = []
     for element in elements:
-        if element.table is None:
+        _exact_str(_field(element, "name", "table entry"),
+                   "element name")
+        field20 = _exact_int(_field(element, "field20", "table entry"),
+                             "element field20", 0, MASK64)
+        table = _field(element, "table", "table entry")
+        if table is not None:
+            _table_snapshot(table)
+        plan.append((table, field20))
+    for table, field20 in plan:
+        if table is None:
             continue
-        node = name_lookup(key, element.table, out_holder)
+        node = name_lookup(key, table, out_holder)
         if node is not None:
-            return node, element.field20
+            return node, field20
     return None, None
 
 
@@ -930,9 +1142,12 @@ def delegate_impl(out, node, value, ctx_map, flag):
     """0x6097110: calls the object's vtable slot 0x48 with
     (out, obj, value, ctx_map, flag). Returns the Status
     the slot writes into out."""
-    if node.slot_0x48 is None:
+    _exact_status(out, "delegate_impl out")
+    slot = _config_snapshot(node)["slot_0x48"]
+    if slot is None:
         return Status.ok()
-    return node.slot_0x48(out, node, value, ctx_map, flag)
+    return _exact_status(slot(out, node, value, ctx_map, flag),
+                         "slot_0x48 return")
 
 
 def fallback_delegate(out, node, value, ctx_map):
@@ -951,6 +1166,9 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
     Status. ``node`` supplies slot_0x28 / slot_0x40 (or
     is_zero_stub_0x40); the parser runs into a fresh empty
     options map on the ';' / '=' path."""
+    arg7 = _exact_str(arg7, "find_e70 arg7")
+    _exact_str(default_name, "find_e70 default_name")
+    snap = _config_snapshot(node)
     out = Status.ok()
     if arg7:
         if ";" in arg7 or "=" in arg7:
@@ -961,20 +1179,22 @@ def find_e70(node, value, arg7, default_name=DEFAULT_NAME):
                 out = delegate_impl(out, node, value, ctx_map, 0)
             ctx_map.clear()
             return out
-        if node.is_zero_stub_0x40:
+        if snap["is_zero_stub_0x40"]:
             out = Status.ok()
         else:
-            if node.slot_0x40 is None:
+            if snap["slot_0x40"] is None:
                 out = Status.ok()
             else:
-                out = node.slot_0x40(node, value)
+                out = _exact_status(snap["slot_0x40"](node, value),
+                                    "slot_0x40 return")
             if not out.is_ok():
                 return out
     if value_byte03(value) == 0:
         return out
-    if node.slot_0x28 is None:
+    if snap["slot_0x28"] is None:
         return out
-    return node.slot_0x28(node, value)
+    return _exact_status(snap["slot_0x28"](node, value),
+                         "slot_0x28 return")
 
 
 def kind_dispatch(out, value, node, found, str_a, str_b,
@@ -984,22 +1204,25 @@ def kind_dispatch(out, value, node, found, str_a, str_b,
     0x13/0x15 take the node's slot-0x50; any other kind
     reports Status code 1 'Could not find option: ' +
     str_b. Returns the out Status."""
-    kind = found.kind
+    _exact_status(out, "kind_dispatch out")
+    str_a = _exact_str(str_a, "kind_dispatch str_a")
+    str_b = _exact_str(str_b, "kind_dispatch str_b")
+    arg7 = _exact_str(arg7, "kind_dispatch arg7")
+    _n, kind, flags, flag_b1, sub_first = _table_node_snapshot(found)
     if kind == 0x16:
         # The recursive call passes the matched record as the
         # descriptor: its +0x00 offset is the u64 at node+0x28
         # (sub_first), its +0xb0 flags are the node's +0xd8
         # flags and its +0xb1 flag is the node's +0xd9 byte.
-        desc = Desc(found.sub_first, found.flags,
-                    found.flag_b1)
+        desc = Desc(sub_first, flags, flag_b1)
         return entry(out, value, node, desc, str_b, str_b,
                      arg7, extra)
     if str_a == str_b:
-        return node.slot_0x50(out, node, value, found, str_b,
-                              arg7, extra)
+        return _slot50(out, node, value, found, str_b,
+                       arg7, extra)
     if kind in (0x13, 0x15):
-        return node.slot_0x50(out, node, value, found, str_b,
-                              arg7, extra)
+        return _slot50(out, node, value, found, str_b,
+                       arg7, extra)
     return Status.build(OPTION_NOT_FOUND, 0,
                         MSG_COULD_NOT_FIND, str_b)
 
@@ -1010,7 +1233,14 @@ def resolve_no_equals(out, value, node, key6, arg7):
     over the node's +0x08 vector; a null scan result builds
     Status code 1 'Could not find option: ' + key6, else
     kind_dispatch runs. Returns the out Status."""
-    name2 = node.slot_0x68(node, key6)
+    _exact_status(out, "resolve_no_equals out")
+    key6 = _exact_str(key6, "resolve_no_equals key6")
+    arg7 = _exact_str(arg7, "resolve_no_equals arg7")
+    slot = _config_snapshot(node)["slot_0x68"]
+    if slot is None:
+        raise ValueError("config node slot_0x68 is not callable: %r"
+                         % (node,))
+    name2 = _exact_str(slot(node, key6), "slot_0x68 return")
     out_holder = [""]
     found, field20 = element_scan(node.elements, name2,
                                   out_holder)
@@ -1033,10 +1263,14 @@ def _resolve_node(desc, base, memory):
     address is followed through one pointer load (the
     memory entry's 'link'). ``memory`` maps synthetic
     addresses to nodes (or to {'link': addr} records)."""
+    snap = _desc_snapshot(desc)
+    if type(memory) is not dict:
+        raise ValueError("memory is not an exact dict: %r" % (memory,))
     if base is None:
         return None
-    addr = base + desc.offset
-    if desc.flags & 0xE00:
+    base = _exact_int(base, "base", 0, MASK64)
+    addr = base + snap["offset"]
+    if snap["flags"] & 0xE00:
         target = memory.get(addr)
         if target is None:
             return None
@@ -1044,6 +1278,7 @@ def _resolve_node(desc, base, memory):
             else getattr(target, "link", None)
         if addr is None:
             return None
+        addr = _exact_int(addr, "link address", 0, MASK64)
     return memory.get(addr)
 
 
@@ -1055,13 +1290,28 @@ def entry(out, value, delegate, desc, name5, key6, arg7,
     is the base8 argument (None, or an int address). The
     slot-0x50 call is slot(out, delegate, value-copy, desc,
     key6, arg7, base). Returns the out Status."""
+    _exact_status(out, "entry out")
+    has_value = _value_snapshot(value)
+    snap = _desc_snapshot(desc)
+    _config_snapshot(delegate)
+    name5 = _exact_str(name5, "entry name5")
+    key6 = _exact_str(key6, "entry key6")
+    arg7 = _exact_str(arg7, "entry arg7")
+    default_name = _exact_str(default_name, "entry default_name")
+    if base is not None:
+        _exact_int(base, "entry base", 0, MASK64)
     if memory is None:
         memory = {}
+    if type(memory) is not dict:
+        raise ValueError("memory is not an exact dict: %r" % (memory,))
     node = _resolve_node(desc, base, memory)
+    # The resolved node is snapshotted at the sites that read
+    # it (slot-0x78, find_e70, the no-'=' scan): on the
+    # name5 == key6 arm the binary never reads it.
     local = value.copy()
-    if desc.flag_b1:
+    if snap["flag_b1"]:
         local.has_value = 0
-    if not desc.flag_b1 and value.has_value:
+    if not snap["flag_b1"] and has_value:
         if node is not None:
             result = _dot_id_variant2(out, local, node, name5,
                                       key6, arg7, base, memory,
@@ -1100,8 +1350,13 @@ def _name_dispatch(out, local, node, delegate, desc, name5,
 
 
 def _slot50(out, delegate, local, desc, key6, arg7, base):
-    return delegate.slot_0x50(out, delegate, local, desc,
-                              key6, arg7, base)
+    slot = _config_snapshot(delegate)["slot_0x50"]
+    if slot is None:
+        raise ValueError("config node slot_0x50 is not callable: %r"
+                         % (delegate,))
+    return _exact_status(slot(out, delegate, local, desc,
+                              key6, arg7, base),
+                         "slot_0x50 return")
 
 
 def _dot_id_variant1(out, local, node, delegate, desc,
@@ -1121,7 +1376,7 @@ def _dot_id_variant1(out, local, node, delegate, desc,
     if node is None:
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
-    node_name = node.slot_0x78(node)
+    node_name = _slot78(node)
     if str_compare(key6, node_name + ".") != 0:
         return _slot50(out, delegate, local, desc, key6,
                        arg7, base)
@@ -1155,7 +1410,9 @@ def _node_name_compare(out, local, node, name5, key6, arg7,
     unequal -> Status code 4 'Option not changeable: ' +
     name5. (The map-empty check at 0x609b4f0 belongs to the
     find_norm path only, not to this compare.)"""
-    node_name = node.slot_0x78(node)
+    arg7 = _exact_str(arg7, "node_name_compare arg7")
+    _exact_str(name5, "node_name_compare name5")
+    node_name = _slot78(node)
     if arg7 == node_name:
         return Status.ok()
     return Status.build(INVALID_ARGUMENT, 0,
@@ -1172,12 +1429,12 @@ def _find_norm_path(out, local, node, name5, key6, arg7,
     with find_norm's out-string: equal -> the map-empty
     check, unequal -> the code-4 error."""
     ctx_map = OptionsMap()
-    node_name = node.slot_0x78(node)
+    node_name = _slot78(node)
     status, out_string = find_norm(arg7, node_name, ctx_map,
                                    default_name)
     if not status.is_ok():
         return status
-    node_name2 = node.slot_0x78(node)
+    node_name2 = _slot78(node)
     if node_name2 == out_string:
         if len(ctx_map) == 0:
             return Status.ok()
