@@ -120,6 +120,24 @@ def test_guards():
                  lambda: bisect_leaf([], 5, byte_span=8))
 
 
+def test_int_subclass_key_target_and_span_rejected():
+    # An int subclass can override __and__ and corrupt the native
+    # qword mask (masking key/target/byte_span to 0 changes the
+    # lower bound); a qword field holds an exact integer, so refuse.
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+        __rand__ = __and__
+
+    expect_error("target int subclass",
+                 lambda: bisect_leaf([3, 7], EvilAnd(5)))
+    expect_error("key int subclass",
+                 lambda: bisect_leaf([3, EvilAnd(20), 12], 8))
+    expect_error("byte_span int subclass",
+                 lambda: bisect_leaf([3, 7, 12], 8,
+                                     byte_span=EvilAnd(48)))
+
+
 def test_packet_records():
     here = os.path.dirname(os.path.abspath(__file__))
     packet = os.path.join(
@@ -149,6 +167,7 @@ def main():
     test_native_width()
     test_probe_order()
     test_guards()
+    test_int_subclass_key_target_and_span_rejected()
     test_packet_records()
     print("ALL MODEL TESTS PASSED")
 
