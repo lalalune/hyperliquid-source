@@ -123,6 +123,30 @@ def test_native_width_exactness():
             raise AssertionError("non-exact seed/data not refused")
 
 
+def test_length_contract_enforced():
+    for length in (0, 16, 128, 241, 300):
+        try:
+            hash_delegate(bytes(length), 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("length %d accepted" % length)
+    class LyingLen(bytes):
+        def __len__(self):
+            return 200
+
+    try:
+        hash_delegate(LyingLen(bytes(10)), 0)
+    except (TypeError, ValueError):
+        pass
+    else:
+        raise AssertionError("bytes subclass accepted")
+    assert hash_delegate(bytes(129), 0) == hash_delegate(
+        bytearray(129), 0)
+    assert hash_delegate(memoryview(bytes(240)), 0) == hash_delegate(
+        bytes(240), 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
