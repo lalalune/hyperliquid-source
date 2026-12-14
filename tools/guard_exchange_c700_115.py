@@ -52,9 +52,13 @@ def gated_object(state):
     slot is 0 or the object's flag byte at + 0x00 is 0. Reads and
     writes nothing else.
     """
+    if type(state) is not dict:
+        raise ValueError("state must be an exact dict: %r" % (state,))
     obj = state["object"]
     if obj is None:
         return None
+    if type(obj) is not dict:
+        raise ValueError("object must be an exact dict: %r" % (obj,))
     if _flag(obj["flag"]) == 0:
         return None
     return obj
@@ -89,6 +93,8 @@ def guard_exchange(state, value):
     same value; the gate qword is forwarded as the exchange's first
     argument, which the exchange never dereferences.
     """
+    if type(state) is not dict:
+        raise ValueError("state must be an exact dict: %r" % (state,))
     if not (_exact(state["gate"], "gate") & MASK64):
         # Gate closed: the value dword is never read.
         return 0
@@ -104,6 +110,8 @@ def acquire(state, slot, value):
     small constants (9 in the element-prepare caller mapped by
     RE-001-element-prepare-115, 5 at call site 0x5e00207).
     """
+    if type(slot) is not dict:
+        raise ValueError("slot must be an exact dict: %r" % (slot,))
     slot["value"] = guard_exchange(state, value)
 
 
@@ -117,4 +125,6 @@ def release(state, slot):
     instruction after each call reloads the caller's stack canary
     or continues with unrelated state).
     """
+    if type(slot) is not dict:
+        raise ValueError("slot must be an exact dict: %r" % (slot,))
     return guard_exchange(state, slot["value"])
