@@ -208,6 +208,20 @@ def main():
         except ValueError:
             check(True, "malformed buffer spelling refused")
 
+    # A multi-dimensional input view is a malformed slot shape: it
+    # refuses with ValueError (not a TypeError out of bytes()) and
+    # leaves the output slot untouched.
+    flat = bytearray(32)
+    flat[0] = 4
+    out = bytearray([0xA5] * 24)
+    try:
+        widen(memoryview(flat).cast("B", shape=[4, 8]), out)
+        check(False, "multi-dimensional input view accepted")
+    except ValueError:
+        check(True, "multi-dimensional input view refused")
+    check(bytes(out) == bytes([0xA5] * 24),
+          "multi-dimensional input view left output untouched")
+
     print("%d checks pass" % CHECKS)
     return 0
 
