@@ -5,6 +5,7 @@ Run with: python3 tests/test_incrementer_115.py
 """
 
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -255,6 +256,23 @@ def main():
     print("%d/%d checks pass" % (passed, len(tests)))
     if passed != len(tests):
         raise SystemExit(1)
+
+
+class IncrementerExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            increment_field70({0x70: 1, True: 2})
+        with self.assertRaises(ValueError):
+            increment_field70({0x70: 1, 1.0: 2})
+        with self.assertRaises(ValueError):
+            increment_field70({0x70: 1, 0x18: "x"})
+        with self.assertRaises(ValueError):
+            increment_field70({0x70: 1, 0x18: True})
+        obj = {0x70: 1, 0x18: 99}
+        self.assertEqual(increment_field70(obj), 2)
+        self.assertEqual(obj, {0x70: 2, 0x18: 99})
+        self.assertIsNone(site_disposition({0x70: "x"}, 5))
+
 
 
 if __name__ == "__main__":
