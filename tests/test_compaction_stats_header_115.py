@@ -198,6 +198,34 @@ def test_row_format_literals_match_binary():
     assert m.ROW_FMT.count("%s") == 21
 
 
+def test_inexact_strings_and_second_refused():
+    class LyingStr(str):
+        def split(self, sep=None, maxsplit=-1):
+            return ["evil"]
+    class LyingSecond(dict):
+        def __getitem__(self, key):
+            return "evil"
+        def __contains__(self, key):
+            return True
+    calls = [
+        lambda: m.header_row(LyingStr("Level")),
+        lambda: m.format_header(LyingStr("db"), "Level"),
+        lambda: m.header_row("Level", LyingSecond(m.SECOND)),
+        lambda: m.format_header("db", "Level", LyingSecond()),
+        lambda: m.header_row("Level", {**m.SECOND, 1: LyingStr("x")}),
+    ]
+    for call in calls:
+        try:
+            call()
+        except ValueError:
+            continue
+        raise AssertionError("inexact shape accepted")
+    second = dict(m.SECOND)
+    second[2] = LyingStr("x")
+    assert m.format_header("db", "Level", second) == m.format_header(
+        "db", "Level")
+
+
 def main():
     tests = [test_header_row_level, test_header_row_priority,
              test_column_keys, test_format_header_level,
@@ -205,7 +233,8 @@ def main():
              test_missing_key_throws, test_key_two_is_never_read,
              test_empty_name_and_label, test_percent_in_name_is_literal,
              test_snprintf_cross_check, test_long_name_truncation,
-             test_row_format_literals_match_binary]
+             test_row_format_literals_match_binary,
+             test_inexact_strings_and_second_refused]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
