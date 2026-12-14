@@ -56,6 +56,16 @@ def _qword(value, name):
     return value & SENTINEL
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _node(chain, node_id):
+    return _exact_shape(chain[node_id], dict, "chain node")
+
+
 def _flag_byte(value, name):
     if type(value) is bool:
         return value
@@ -75,16 +85,25 @@ def callsite_gate(owner):
     owner: *(owner+0xc18) != 0, and not (*(owner+0xc60) != 0
     and *(owner+0x30) != 0), which takes the 0x5f0f0a7 path
     instead. The +0xc18 writer is an open unknown."""
-    return owner["c18"] != 0 and not (
-        owner["c60"] != 0 and owner["c30"] != 0)
+    _exact_shape(owner, dict, "owner")
+    if _qword(owner["c18"], "c18") == 0:
+        return False
+    if _qword(owner["c60"], "c60") == 0:
+        return True
+    return _qword(owner["c30"], "c30") == 0
 
 
 def _call_slot(chain, node_id, out, invoked):
     """Invoke one node's slot 0xc0; record the invocation."""
-    invoked.append(node_id)
-    slot = chain[node_id]["slot24"]
+    _exact_shape(chain, dict, "chain")
+    _exact_shape(out, dict, "out")
+    _exact_shape(invoked, list, "invoked")
+    slot = _node(chain, node_id)["slot24"]
     if slot is None:
         raise ValueError("canonical slot called directly")
+    if not callable(slot):
+        raise ValueError("slot24 must be callable")
+    invoked.append(node_id)
     slot(node_id, out)
     return out
 
@@ -94,16 +113,19 @@ def canonical_walk(chain, node_id, out, invoked):
     caller already found that node's slot canonical), then
     compares eight levels and calls the ninth unconditionally,
     recursing when that slot is canonical too."""
-    node = chain[node_id]["next"]
+    _exact_shape(chain, dict, "chain")
+    _exact_shape(out, dict, "out")
+    _exact_shape(invoked, list, "invoked")
+    node = _node(chain, node_id)["next"]
     if node is None:
         raise ValueError("null chain link in canonical walk")
     for _level in range(CANONICAL_LEVELS):
-        if chain[node]["slot24"] is not None:
+        if _node(chain, node)["slot24"] is not None:
             return _call_slot(chain, node, out, invoked)
-        node = chain[node]["next"]
+        node = _node(chain, node)["next"]
         if node is None:
             raise ValueError("null chain link in canonical walk")
-    if chain[node]["slot24"] is not None:
+    if _node(chain, node)["slot24"] is not None:
         return _call_slot(chain, node, out, invoked)
     return canonical_walk(chain, node, out, invoked)
 
@@ -119,8 +141,11 @@ def resolve(owner, chain, invoked=None, lock=None):
     both run the slot call, but exactly one installs."""
     if invoked is None:
         invoked = []
+    _exact_shape(owner, dict, "owner")
+    _exact_shape(invoked, list, "invoked")
     if _qword(owner["cb8"], "cb8") != SENTINEL:
         return (False, [])
+    _exact_shape(chain, dict, "chain")
     head = owner["c70"]
     if head is None:
         raise ValueError("null chain head with unresolved cb8")
@@ -128,21 +153,22 @@ def resolve(owner, chain, invoked=None, lock=None):
     node = head
     called = False
     for _level in range(INLINE_LEVELS):
-        if chain[node]["slot24"] is not None:
+        if _node(chain, node)["slot24"] is not None:
             _call_slot(chain, node, out, invoked)
             called = True
             break
-        node = chain[node]["next"]
+        node = _node(chain, node)["next"]
         if node is None:
             raise ValueError("null chain link in resolver walk")
     if not called:
-        if chain[node]["slot24"] is not None:
+        if _node(chain, node)["slot24"] is not None:
             _call_slot(chain, node, out, invoked)
         else:
             canonical_walk(chain, node, out, invoked)
     freed = []
     installed = False
     if not _flag_byte(out["skip_cache"], "skip-cache flag"):
+        _qword(out["value"], "value")
         if lock is not None:
             with lock:
                 if _qword(owner["cb8"], "cb8") == SENTINEL:
@@ -160,21 +186,25 @@ def chain_depth_to_winner(chain, head):
     """Number of canonical nodes skipped before the first
     non-canonical slot, or None when the chain has no winner
     before a null link."""
+    _exact_shape(chain, dict, "chain")
     depth = 0
     node = head
     while node is not None:
-        if chain[node]["slot24"] is not None:
+        if _node(chain, node)["slot24"] is not None:
             return depth
-        node = chain[node]["next"]
+        node = _node(chain, node)["next"]
         depth += 1
     return None
 
 
 def winner_at_level(chain, head, level):
     """The node id at a 1-based chain level, or None."""
+    _exact_shape(chain, dict, "chain")
+    if type(level) is not int:
+        raise ValueError("level must be an exact integer")
     node = head
     for _ in range(level - 1):
         if node is None:
             return None
-        node = chain[node]["next"]
+        node = _node(chain, node)["next"]
     return node
