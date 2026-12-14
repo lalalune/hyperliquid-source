@@ -140,5 +140,24 @@ class BijectiveHash2x64Tests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingInt(int):
+            def __and__(self, other):
+                return 0
+
+            def __rand__(self, other):
+                return 0
+
+        for make in (lambda: m.bijective_hash2x64(True, 0, 0),
+                     lambda: m.bijective_hash2x64(LyingInt(5), 0, 0),
+                     lambda: m.bijective_hash2x64_structured(0, 0, 1.0),
+                     lambda: m.seed0_adapter(0, False),
+                     lambda: m.run_cases([(0, 0, True)])):
+            with self.assertRaises(ValueError):
+                make()
+
+
 if __name__ == '__main__':
     unittest.main()
