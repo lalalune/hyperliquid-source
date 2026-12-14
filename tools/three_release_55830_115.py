@@ -44,7 +44,7 @@ MASK32 = (1 << 32) - 1
 
 def _dword(name, value):
     """Read one 32-bit count half at native dword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a dword: %r" % (name, value))
     return value & MASK32
 
@@ -58,11 +58,23 @@ class RefCounted:
         self.high = high
 
 
+def _validate_ref(ref):
+    if type(ref) is not RefCounted:
+        raise ValueError("ref must be an exact RefCounted: %r" % (ref,))
+    if type(ref.name) is not str:
+        raise ValueError("name must be an exact string: %r" % (ref.name,))
+    low = _dword("low", ref.low)
+    high = _dword("high", ref.high)
+    if low == 0 and high == 0:
+        raise ValueError(f"{ref.name}: release of a zero-count target")
+    return low, high
+
+
 def release(ref, events):
     """Apply the helper pair to one refcounted target."""
-    ref.low, ref.high = _dword("low", ref.low), _dword("high", ref.high)
-    if ref.low == 0 and ref.high == 0:
-        raise ValueError(f"{ref.name}: release of a zero-count target")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list: %r" % (events,))
+    ref.low, ref.high = _validate_ref(ref)
     if (ref.high << 32) | ref.low == SENTINEL:
         ref.low = 0
         ref.high = 0
@@ -85,9 +97,18 @@ def teardown(holder):
     ``holder`` maps each field in FIELDS to a RefCounted or None.
     The holder mapping is never mutated: pointers are not cleared.
     """
-    events = []
+    if type(holder) is not dict:
+        raise ValueError("holder must be an exact dict: %r" % (holder,))
+    refs = []
     for field in FIELDS:
+        if not any(type(key) is str and key == field for key in holder):
+            raise ValueError("holder is missing field %s" % field)
         ref = holder[field]
+        if ref is not None:
+            _validate_ref(ref)
+        refs.append(ref)
+    events = []
+    for ref in refs:
         if ref is not None:
             release(ref, events)
     return events
