@@ -73,7 +73,7 @@ def _exact_vault(row: dict) -> bytes | None:
     address = row["vaultAddress"]
     if address is None:
         return None
-    if (not isinstance(address, str) or len(address) != 40
+    if (type(address) is not str or len(address) != 40
             or any(c not in "0123456789abcdefABCDEF" for c in address)):
         raise ValueError(f"{row.get('name')}: vault address width")
     return bytes.fromhex(address)

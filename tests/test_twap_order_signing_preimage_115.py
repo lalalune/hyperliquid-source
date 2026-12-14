@@ -81,6 +81,22 @@ def main():
     check("short vault rejected", rejects(expected_suffix, vaultAddress="00" * 19))
     check("non-hex vault rejected", rejects(encode_input, vaultAddress="zz" * 20))
 
+    class LyingVault(str):
+        """Claims 40 hex chars via __len__/__iter__ over a different buffer."""
+
+        def __len__(self):
+            return 40
+
+        def __iter__(self):
+            return iter("0" * 40)
+
+    check("str-subclass vault rejected in encode",
+          rejects(encode_input, vaultAddress=LyingVault("ab" * 21)))
+    check("str-subclass vault rejected in suffix",
+          rejects(expected_suffix, vaultAddress=LyingVault("ab" * 21)))
+    check("spaced str-subclass vault rejected",
+          rejects(encode_input, vaultAddress=LyingVault("00 " * 19 + "00")))
+
     print("%d checks pass" % len(CHECKS))
 
 
