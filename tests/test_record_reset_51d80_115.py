@@ -69,7 +69,57 @@ def run(obj, record, temp):
     return result, calls, events
 
 
+def exact_shape_checks():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            if key == "byte_0x00":
+                return 1
+            if key == "ptr_0x08":
+                return "substitute"
+            return super().__getitem__(key)
+
+        def __setitem__(self, key, value):
+            pass
+
+    record = LyingDict(byte_0x00=0, ptr_0x08=None)
+    events = []
+    expect_raises(
+        lambda: record_reset(make_obj(0), record,
+                             lambda slot, rec: TempString("h", 4, False),
+                             lambda *args: None, events),
+        "inexact record dict accepted")
+    check(events == [], "inexact record refused before any event")
+    check(dict(record) == {"byte_0x00": 0, "ptr_0x08": None},
+          "inexact record left untouched")
+
+    class LyingTemp(TempString):
+        @property
+        def inline(self):
+            return True
+
+        @inline.setter
+        def inline(self, value):
+            pass
+
+    record = make_record(1, "old")
+    events = []
+    emitted = []
+    expect_raises(
+        lambda: record_reset(
+            make_obj(0), record,
+            lambda slot, rec: LyingTemp("heap", 4, False),
+            lambda *args: emitted.append(args), events),
+        "inexact temp accepted")
+    check(emitted == [] and record["ptr_0x08"] == "old",
+          "inexact temp refused before emit and reset")
+    record = make_record(0, "old")
+    events = []
+    check(record_reset(make_obj(1), record, 42, 42, events) == "returned",
+          "build/emit stay unread behind a zero gate")
+
+
 def main():
+    exact_shape_checks()
     check(EMIT_LEVEL == 2, "emit level is 2")
     check(FORMAT_STRING == "[%s:755] Ignoring error %s",
           "emit format string pinned")
