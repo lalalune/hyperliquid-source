@@ -109,6 +109,28 @@ def main():
     expect_raise("dict-subclass node refused",
                  lambda: destroy_list(0x1000, {
                      0x1000: D(next=0, child=0)}))
+    # Map keys are read exactly: a bool/float key aliases the
+    # address it compares equal to, and a str-subclass key
+    # aliases the field name.
+    expect_raise("bool address key refused",
+                 lambda: destroy_list(1, {True: {"next": 0,
+                                                 "child": 0}}))
+    expect_raise("float address key refused",
+                 lambda: destroy_list(0x1000, {4096.0: {"next": 0,
+                                                        "child": 0}}))
+    expect_raise("str address key refused",
+                 lambda: destroy_list(0x1000, {"4096": {"next": 0,
+                                                        "child": 0}}))
+
+    class MyKey(str):
+        pass
+
+    expect_raise("subclass field key refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {MyKey("next"): 0, "child": 0}}))
+    expect_raise("extra node field refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {"next": 0, "child": 0, "payload": 1}}))
     print("%d checks passed" % len(CHECKS))
 
 
