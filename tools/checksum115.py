@@ -169,8 +169,51 @@ BOUNDARY_LENGTHS = (0, 1, 2, 3, 4, 5, 7, 8, 9, 15, 16, 17, 31, 32, 33,
 BOUNDARY_LENGTHS_MULMIX = tuple(range(MAX_MULMIX_LEN + 1))
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _data(value, name="data"):
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError(f"{name} must be exact bytes-like")
+    if type(value) is memoryview and (value.ndim != 1
+                                      or value.format not in (None, "B", "b")):
+        raise ValueError(f"{name} must be a byte memoryview")
+    return bytes(value)
+
+
+def _table(table):
+    if type(table) is not list or len(table) != 256:
+        raise ValueError("table must be an exact 256-entry list")
+    for entry in table:
+        _int(entry, "table entry")
+    return table
+
+
+def _check_state_fields(obj):
+    if type(obj) not in (XXH32State, XXH64State):
+        raise ValueError("state must be exact")
+    for field in ("seed", "total_len", "v1", "v2", "v3", "v4", "memsize"):
+        _int(getattr(obj, field), field)
+    size = 16 if type(obj) is XXH32State else 32
+    if type(obj.mem) is not bytearray or len(obj.mem) != size:
+        raise ValueError("state mem must be an exact bytearray")
+    if type(obj) is XXH32State and type(obj.large_len) is not bool:
+        raise ValueError("large_len must be an exact bool")
+    return obj
+
+
+def _state(obj, cls):
+    if type(obj) is not cls:
+        raise ValueError("state must be exact")
+    return obj
+
+
 def authenticate(data):
     """Reject anything that is not the pinned node #115 binary."""
+    data = _data(data)
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('target digest mismatch: not node #115')
     return True
@@ -197,30 +240,39 @@ def file_offset(secs, va, size):
 
 
 def _u32(data, off):
-    return struct.unpack_from('<I', data, off)[0]
+    return struct.unpack_from('<I', _data(data), _int(off, "offset"))[0]
 
 
 def _u64(data, off):
-    return struct.unpack_from('<Q', data, off)[0]
+    return struct.unpack_from('<Q', _data(data), _int(off, "offset"))[0]
 
 
 def rol32(value, count):
+    _int(value, "value")
+    _int(count, "count")
     return ((value << count) | (value >> (32 - count))) & MASK32
 
 
 def rol64(value, count):
+    _int(value, "value")
+    _int(count, "count")
     return ((value << count) | (value >> (64 - count))) & MASK64
 
 
 def ror32(value, count):
+    _int(value, "value")
+    _int(count, "count")
     return ((value >> count) | (value << (32 - count))) & MASK32
 
 
 def ror64(value, count):
+    _int(value, "value")
+    _int(count, "count")
     return ((value >> count) | (value << (64 - count))) & MASK64
 
 
 def bswap64(value):
+    _int(value, "value")
     return int.from_bytes(value.to_bytes(8, 'little'), 'big')
 
 
@@ -228,11 +280,14 @@ def bswap64(value):
 
 def step(state):
     """One reflected CRC32C bit step."""
+    _int(state, "state")
     return (state >> 1) ^ POLY if state & 1 else state >> 1
 
 
 def extend_bitwise(crc, data):
     """Stored-form CRC32C extend, bit by bit (complement-in/out)."""
+    crc = _int(crc, "crc") & MASK32
+    data = _data(data)
     crc ^= 0xFFFFFFFF
     for byte in data:
         crc ^= byte
@@ -254,31 +309,35 @@ def build_table():
 
 def extend_table(crc, data, table):
     """Stored-form CRC32C extend, table-driven (independent algorithm)."""
+    crc = _int(crc, "crc") & MASK32
+    data = _data(data)
+    _table(table)
     crc ^= 0xFFFFFFFF
     for byte in data:
-        crc = table[(crc ^ byte) & 0xFF] ^ (crc >> 8)
+        crc = (_int(table[(crc ^ byte) & 0xFF], "table entry") & MASK32) ^ (crc >> 8)
     return (crc ^ 0xFFFFFFFF) & 0xFFFFFFFF
 
 
 def mask(crc):
     """rocksdb::crc32c::Mask: ror32(crc, 15) + 0xa282ead8 (mod 2**32)."""
-    return (ror32(crc, 15) + MASK_CONST) & MASK32
+    return (ror32(_int(crc, "crc") & MASK32, 15) + MASK_CONST) & MASK32
 
 
 def mask_via_sub(crc):
     """The same Mask as the binary expresses it: ror32(crc, 15) - 0x5d7d1528."""
-    return (ror32(crc, 15) - MASK_SUB_IMMEDIATE) & MASK32
+    return (ror32(_int(crc, "crc") & MASK32, 15) - MASK_SUB_IMMEDIATE) & MASK32
 
 
 # --- XXH32 (type 2) ---
 
 def xxh32_round(acc, lane):
-    acc = (acc + lane * P2_32) & MASK32
+    acc = (_int(acc, "acc") + _int(lane, "lane") * P2_32) & MASK32
     acc = rol32(acc, 13)
     return (acc * P1_32) & MASK32
 
 
 def _avalanche32(h):
+    h = _int(h, "h") & MASK32
     h ^= h >> 15
     h = (h * P2_32) & MASK32
     h ^= h >> 13
@@ -289,6 +348,8 @@ def _avalanche32(h):
 
 def _tail32(h, tail):
     """Remainder handling (spec Step 5)."""
+    h = _int(h, "h") & MASK32
+    tail = _data(tail, "tail")
     i = 0
     while i + 4 <= len(tail):
         h = (h + _u32(tail, i) * P3_32) & MASK32
@@ -309,6 +370,8 @@ def xxh32_oneshot(data, seed=0):
     Convergence is the rotate-sum only; the mergeAccumulator rounds
     belong to XXH64.
     """
+    data = _data(data)
+    seed = _int(seed, "seed") & MASK32
     n = len(data)
     i = 0
     if n >= 16:
@@ -343,6 +406,8 @@ class XXH32State:
         self.reset(seed)
 
     def reset(self, seed):
+        _state(self, XXH32State)
+        seed = _int(seed, "seed") & MASK32
         self.seed = seed
         self.total_len = 0
         self.large_len = False
@@ -354,12 +419,16 @@ class XXH32State:
         self.mem = bytearray(16)
 
     def _process_stripe(self, block):
+        _state(self, XXH32State)
+        block = _data(block, "block")
         self.v1 = xxh32_round(self.v1, _u32(block, 0))
         self.v2 = xxh32_round(self.v2, _u32(block, 4))
         self.v3 = xxh32_round(self.v3, _u32(block, 8))
         self.v4 = xxh32_round(self.v4, _u32(block, 12))
 
     def update(self, data):
+        _check_state_fields(self)
+        data = _data(data)
         if not data:
             return
         self.total_len += len(data)
@@ -384,6 +453,7 @@ class XXH32State:
             self.memsize = len(data) - pos
 
     def digest(self):
+        _check_state_fields(self)
         # Standard XXH32 convergence: the rotate-sum only, then the
         # remainder -- the mergeAccumulator rounds belong to XXH64.
         if self.large_len:
@@ -399,19 +469,22 @@ class XXH32State:
 # --- XXH64 (type 3) ---
 
 def xxh64_round(acc, lane):
-    acc = (acc + lane * P2_64) & MASK64
+    acc = (_int(acc, "acc") + _int(lane, "lane") * P2_64) & MASK64
     acc = rol64(acc, 31)
     return (acc * P1_64) & MASK64
 
 
 def xxh64_merge(acc, val):
-    val = xxh64_round(0, val)
+    _int(acc, "acc")
+    val = xxh64_round(0, _int(val, "val"))
     acc ^= val
     return (acc * P1_64 + P4_64) & MASK64
 
 
 def xxh64_oneshot(data, seed=0):
     """XXH64, one-shot reference implementation of the public algorithm."""
+    data = _data(data)
+    seed = _int(seed, "seed") & MASK64
     n = len(data)
     i = 0
     if n >= 32:
@@ -466,6 +539,8 @@ class XXH64State:
         self.reset(seed)
 
     def reset(self, seed):
+        _state(self, XXH64State)
+        seed = _int(seed, "seed") & MASK64
         self.seed = seed
         self.total_len = 0
         self.v1 = (seed + P1_64 + P2_64) & MASK64
@@ -476,12 +551,16 @@ class XXH64State:
         self.mem = bytearray(32)
 
     def _process_stripe(self, block):
+        _state(self, XXH64State)
+        block = _data(block, "block")
         self.v1 = xxh64_round(self.v1, _u64(block, 0))
         self.v2 = xxh64_round(self.v2, _u64(block, 8))
         self.v3 = xxh64_round(self.v3, _u64(block, 16))
         self.v4 = xxh64_round(self.v4, _u64(block, 24))
 
     def update(self, data):
+        _check_state_fields(self)
+        data = _data(data)
         if not data:
             return
         self.total_len += len(data)
@@ -504,6 +583,7 @@ class XXH64State:
             self.memsize = len(data) - pos
 
     def digest(self):
+        _check_state_fields(self)
         if self.total_len >= 32:
             h = (rol64(self.v1, 1) + rol64(self.v2, 7)
                  + rol64(self.v3, 12) + rol64(self.v4, 18)) & MASK64
@@ -542,7 +622,7 @@ class XXH64State:
 def _avalanche64(h):
     """XXH64 avalanche as observed (the h ^= h>>33 step is elided:
     keyed is 32-bit, so h>>33 is 0 at that point)."""
-    h = (h * P2_64) & MASK64
+    h = (_int(h, "h") * P2_64) & MASK64
     h ^= h >> 29
     h = (h * P3_64) & MASK64
     h ^= h >> 32
@@ -551,6 +631,8 @@ def _avalanche64(h):
 
 def _rrmxmx(h, length):
     """XXH3_rrmxmx as observed in the 4-to-8 branch."""
+    h = _int(h, "h") & MASK64
+    _int(length, "length")
     h ^= rol64(h, 49) ^ rol64(h, 24)
     h = (h * RRMXMX_MUL) & MASK64
     h ^= (h >> 35) + length
@@ -561,6 +643,7 @@ def _rrmxmx(h, length):
 
 def _xxh3_avalanche(h):
     """XXH3 avalanche as observed at the end of the 9-to-16 branch."""
+    h = _int(h, "h") & MASK64
     h ^= h >> 37
     h = (h * AVALANCHE_MUL) & MASK64
     h ^= h >> 32
@@ -569,6 +652,7 @@ def _xxh3_avalanche(h):
 
 def xxh3_64_short(data):
     """Direct transliteration of the helper's len 0..16 branches."""
+    data = _data(data)
     n = len(data)
     if n > 16:
         raise ValueError(f'not modelled: length {n} > 16')
@@ -597,6 +681,8 @@ def xxh3_64_short(data):
 
 def _mul128_limbs(a, b):
     """128-bit product via 32-bit limbs (independent of Python big ints)."""
+    _int(a, "a")
+    _int(b, "b")
     a0, a1 = a & MASK32, a >> 32
     b0, b1 = b & MASK32, b >> 32
     p0 = a0 * b0
@@ -610,6 +696,7 @@ def _mul128_limbs(a, b):
 
 
 def _bswap64_ref(value):
+    _int(value, "value")
     out = 0
     for shift in (0, 8, 16, 24, 32, 40, 48, 56):
         out = (out << 8) | ((value >> shift) & 0xFF)
@@ -623,6 +710,7 @@ def xxh3_64_short_reference(data):
     via 32-bit limbs, and re-typed literals -- so a transcription slip
     in either implementation shows up as a mismatch.
     """
+    data = _data(data)
     n = len(data)
     if n > 16:
         raise ValueError(f'not modelled: length {n} > 16')
@@ -666,6 +754,7 @@ def xxh3_64_short_reference(data):
 
 def compute_checksum(type_, data):
     """The dispatcher at 0x616bca0, via the per-arm models."""
+    _int(type_, "type")
     if type_ == 1:
         return mask(extend_bitwise(0, data))
     if type_ == 2:
@@ -683,6 +772,7 @@ def compute_checksum(type_, data):
 
 def compute_checksum_reference(type_, data, table):
     """Same dispatcher, via the independent per-arm references."""
+    _int(type_, "type")
     if type_ == 1:
         return mask(extend_table(0, data, table))
     if type_ == 2:
@@ -810,6 +900,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     (data[:-1]) stays within its modelled 0..16 range. Data lengths are
     capped at 1024 bytes so every sampled case fits in cases.tsv in full.
     """
+    _int(count, "count")
+    _int(seed, "seed")
     rng = random.Random(seed)
     cases = []
     for length in BOUNDARY_LENGTHS:
@@ -838,8 +930,13 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases, table):
     """Run the model against the independent references; return rows."""
+    if type(cases) is not list:
+        raise ValueError("cases must be an exact list")
     rows = []
-    for type_, data in cases:
+    for case in cases:
+        if type(case) is not tuple or len(case) != 2:
+            raise ValueError("case must be an exact pair")
+        type_, data = case
         out = compute_checksum(type_, data)
         ref = compute_checksum_reference(type_, data, table)
         if out != ref:
@@ -851,8 +948,16 @@ def run_cases(cases, table):
 
 
 def case_aggregate(rows):
+    if type(rows) is not list:
+        raise ValueError("rows must be an exact list")
     hasher = hashlib.sha256()
-    for type_, data, out in rows:
+    for row in rows:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("row must be an exact triple")
+        type_, data, out = row
+        _int(type_, "type")
+        data = _data(data)
+        _int(out, "out")
         hasher.update(struct.pack('<B', type_))
         hasher.update(struct.pack('<Q', len(data)))
         hasher.update(data)
