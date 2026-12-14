@@ -81,5 +81,36 @@ class HexDigestCallersTests(unittest.TestCase):
         self._rejects(self._patch(site, b'\xe8' + rel + b'\x90'))
 
 
+
+class HexDigestCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b""), [])
+        with self.assertRaises(ValueError):
+            packet.bind(b"", LyingList([{"start": 0, "end": 10}]))
+        with self.assertRaises(ValueError):
+            packet.classify(b"", LyingList([0x1000]))
+        with self.assertRaises(ValueError):
+            packet.classify(b"", [True])
+        with self.assertRaises(ValueError):
+            packet.function_of(LyingList([{"start": 0, "end": 10}]))
+        with self.assertRaises(ValueError):
+            packet.function_of([{"start": 0, "end": 10}])(True)
+        with self.assertRaises(ValueError):
+            packet.string_ties(b"", [], LyingList([0x1000]))
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.generate("hl-node", packet.PACKET)
+        with self.assertRaises(ValueError):
+            packet.main(("--check",))
+
+
 if __name__ == '__main__':
     unittest.main()
