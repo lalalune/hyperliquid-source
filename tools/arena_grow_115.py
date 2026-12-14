@@ -114,17 +114,41 @@ class BadArrayNewLength(Exception):
     """std::bad_array_new_length from the map growth size check."""
 
 
-def _u64(value):
+def _exact(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
     return value & U64
 
 
+def _u64(value):
+    return _exact(value, "value")
+
+
 def _i64(value):
-    value &= U64
+    value = _u64(value)
     return value - (1 << 64) if value >= (1 << 63) else value
 
 
 def _sar(value, shift):
+    if type(shift) is not int:
+        raise ValueError("shift must be an exact integer")
     return _i64(value) >> shift
+
+
+def _hook(hooks, name):
+    if type(hooks) is not Hooks:
+        raise ValueError("hooks must be exact")
+    fn = getattr(hooks, name)
+    if not callable(fn):
+        raise ValueError(f"{name} hook must be callable")
+    return fn
+
+
+def _descriptor(value):
+    if type(value) is not tuple or len(value) != 2:
+        raise ValueError("descriptor must be an exact pair")
+    return (_exact(value[0], "descriptor address"),
+            _exact(value[1], "descriptor length"))
 
 
 class Hooks:
@@ -151,10 +175,10 @@ class NotifyTracker:
     """
 
     def __init__(self, head, counter=0, head_first=0, head_late=0):
-        self.head = head
-        self.counter = counter
-        self.head_first = head_first
-        self.head_late = head_late
+        self.head = _exact(head, "head")
+        self.counter = _exact(counter, "counter")
+        self.head_first = _exact(head_first, "head_first")
+        self.head_late = _exact(head_late, "head_late")
 
 
 class ArenaGrow:
@@ -172,27 +196,35 @@ class ArenaGrow:
                  finish_first=0, finish_last=0, start_node_addr=None,
                  finish_node_addr=None, used=0, notify=None,
                  map_size_field=None):
+        if type(hooks) is not Hooks:
+            raise ValueError("hooks must be exact")
+        if type(map_slots) not in (list, tuple):
+            raise ValueError("map_slots must be an exact list or tuple")
         self.hooks = hooks
-        self.map_address = map_address
-        self.map_slots = list(map_slots)
+        self.map_address = _exact(map_address, "map_address")
+        self.map_slots = [_exact(slot, "map slot") for slot in map_slots]
         # The +0x870 field itself; normally len(map_slots), but a
         # caller may state it independently to reproduce the
         # native arithmetic on fabricated field values.
         self.map_size = len(self.map_slots) if map_size_field is None \
-            else map_size_field
+            else _exact(map_size_field, "map_size")
         if start_node_addr is None:
-            start_node_addr = map_address + 8 * start_node_index
+            start_node_addr = self.map_address + 8 * _exact(
+                start_node_index, "start_node_index")
         if finish_node_addr is None:
-            finish_node_addr = map_address + 8 * finish_node_index
-        self.start_node = start_node_addr
-        self.start_cur = start_cur
-        self.start_first = start_first
-        self.start_last = start_last
-        self.finish_node = finish_node_addr
-        self.finish_cur = finish_cur
-        self.finish_first = finish_first
-        self.finish_last = finish_last
-        self.used = used
+            finish_node_addr = self.map_address + 8 * _exact(
+                finish_node_index, "finish_node_index")
+        self.start_node = _exact(start_node_addr, "start_node")
+        self.start_cur = _exact(start_cur, "start_cur")
+        self.start_first = _exact(start_first, "start_first")
+        self.start_last = _exact(start_last, "start_last")
+        self.finish_node = _exact(finish_node_addr, "finish_node")
+        self.finish_cur = _exact(finish_cur, "finish_cur")
+        self.finish_first = _exact(finish_first, "finish_first")
+        self.finish_last = _exact(finish_last, "finish_last")
+        self.used = _exact(used, "used")
+        if notify is not None and type(notify) is not NotifyTracker:
+            raise ValueError("notify tracker must be exact")
         self.notify = notify
         self.chunks = {}
 
@@ -201,17 +233,21 @@ class ArenaGrow:
 
     def _create_region(self, size):
         """0x60d5000 via the 0x60d5050 wrapper (flag byte 1)."""
+        size = _exact(size, "size")
         if size == 0:
             return (0, 0)
-        addr = self.hooks.mmap(size, MMAP_PROT, MMAP_FLAGS)
+        addr = _exact(_hook(self.hooks, "mmap")(size, MMAP_PROT,
+                                                  MMAP_FLAGS),
+                      "mmap result")
         if addr == MAP_FAILED:
             addr = 0
         return (addr, size)
 
     def _destroy_region(self, descriptor):
         """0x60d4f70: munmap when the address qword is nonzero."""
+        descriptor = _descriptor(descriptor)
         if descriptor[0] != 0:
-            self.hooks.munmap(descriptor[0], descriptor[1])
+            _hook(self.hooks, "munmap")(descriptor[0], descriptor[1])
 
     def _install(self, chunk_address, offset, slot):
         """0x60d4fe0 + 0x60d4fa0: zero the destination, move-assign.
@@ -220,34 +256,55 @@ class ArenaGrow:
         descriptor previously in the slot is dropped silently.
         Returns the source slot after the move (always (0, 0)).
         """
-        self.chunks.setdefault(chunk_address, {})[offset] = slot
+        chunk_address = _exact(chunk_address, "chunk address")
+        if type(offset) is not int:
+            raise ValueError("descriptor offset must be an exact integer")
+        slot = _descriptor(slot)
+        if type(self.chunks) is not dict:
+            raise ValueError("chunks must be an exact dict")
+        contents = self.chunks.setdefault(chunk_address, {})
+        if type(contents) is not dict:
+            raise ValueError("chunk contents must be an exact dict")
+        contents[offset] = slot
         return (0, 0)
 
     # -- notify callee (window 0x605e830) --------------------------
 
     def _notify(self, size):
         tracker = self.notify
-        if tracker.head_first == 0 and tracker.head_late == 0:
+        if type(tracker) is not NotifyTracker:
+            raise ValueError("notify tracker must be exact")
+        if _exact(tracker.head_first, "head_first") == 0 and \
+                _exact(tracker.head_late, "head_late") == 0:
             return
-        tracker.counter = _u64(tracker.counter + size)
-        self.hooks.wake(tracker.head)
+        wake = _hook(self.hooks, "wake")
+        head = _exact(tracker.head, "head")
+        tracker.counter = _u64(_exact(tracker.counter, "counter")
+                               + _exact(size, "size"))
+        wake(head)
 
     # -- deque append internals ------------------------------------
 
     def _node_index(self, node_address):
-        return _sar(node_address - self.map_address, 3)
+        return _sar(_i64(_exact(node_address, "node address")
+                         - _exact(self.map_address, "map_address")), 3)
 
     def _deque_size(self):
         """Element count exactly as the auxiliary path computes it."""
-        span = _i64(self.finish_node - self.start_node)
+        span = _i64(_exact(self.finish_node, "finish_node")
+                    - _exact(self.start_node, "start_node"))
         count = _sar(span, 3)
         # cmp $1, finish.node / adc $-1: subtract 1, plus the
         # borrow, which is set only when finish.node is zero.
         if _u64(self.finish_node) >= 1:
             count -= 1
         total = _u64(count << 5)
-        total = _u64(total + _sar(self.finish_cur - self.finish_first, 4))
-        total = _u64(total + _sar(self.start_last - self.start_cur, 4))
+        total = _u64(total + _sar(_i64(
+            _exact(self.finish_cur, "finish_cur")
+            - _exact(self.finish_first, "finish_first")), 4))
+        total = _u64(total + _sar(_i64(
+            _exact(self.start_last, "start_last")
+            - _exact(self.start_cur, "start_cur")), 4))
         return total
 
     def _append_aux(self, slot):
@@ -258,21 +315,22 @@ class ArenaGrow:
         """
         if self._deque_size() == DEQUE_MAX_SIZE:
             raise LengthError(LENGTH_ERROR_MESSAGE)
-        span_count = _sar(self.finish_node - self.start_node, 3)
-        finish_index = _sar(self.finish_node - self.map_address, 3)
-        slots_after = _i64(self.map_size) - finish_index
+        span_count = _sar(_i64(_exact(self.finish_node, "finish_node")
+                               - _exact(self.start_node, "start_node")), 3)
+        finish_index = self._node_index(self.finish_node)
+        slots_after = _i64(_exact(self.map_size, "map_size")) - finish_index
         if slots_after <= 1:
             slot = self._grow_map(slot, span_count)
         return self._install_chunk(slot)
 
     def _grow_map(self, slot, span_count):
         """The map-reallocation half of push_back_aux (0x605d1a0 on)."""
-        new_num_nodes = _u64(span_count + 2)
-        map_size = self.map_size
+        new_num_nodes = _u64(_exact(span_count, "span count") + 2)
+        map_size = _exact(self.map_size, "map_size")
         if _u64(new_num_nodes * 2) < map_size:
             # Recenter inside the existing map (0x605d2b0).
             shift = _u64(map_size - new_num_nodes) >> 1
-            new_start = self.map_address + 8 * shift
+            new_start = _exact(self.map_address, "map_address") + 8 * shift
             self._move_nodes(new_start, span_count)
             self._refresh_iterators(new_start, span_count)
             return slot
@@ -287,19 +345,24 @@ class ArenaGrow:
                 if (new_map_size >> 0x3D) == 0:
                     raise BadAlloc("bad_alloc")
                 raise BadArrayNewLength("bad_array_new_length")
-        new_map = self.hooks.operator_new(alloc_bytes)
+        if type(self.map_slots) is not list:
+            raise ValueError("map_slots must be an exact list")
+        new_map = _exact(_hook(self.hooks, "operator_new")(alloc_bytes),
+                         "operator_new result")
         new_slots = [0] * new_map_size
         start_off = _u64(new_map_size - new_num_nodes) >> 1
-        span_incl = _i64(self.finish_node + 8 - self.start_node)
+        span_incl = _i64(_exact(self.finish_node, "finish_node") + 8
+                         - _exact(self.start_node, "start_node"))
         old_start_index = self._node_index(self.start_node)
         if span_incl > 8:
             for k in range(span_incl // 8):
-                new_slots[start_off + k] = self.map_slots[
-                    old_start_index + k]
+                new_slots[start_off + k] = _exact(
+                    self.map_slots[old_start_index + k], "map slot")
         elif span_incl == 8:
-            new_slots[start_off] = self.map_slots[old_start_index]
-        self.hooks.operator_delete(self.map_address,
-                                   _u64(map_size * 8))
+            new_slots[start_off] = _exact(
+                self.map_slots[old_start_index], "map slot")
+        _hook(self.hooks, "operator_delete")(
+            _exact(self.map_address, "map_address"), _u64(map_size * 8))
         self.map_address = new_map
         self.map_slots = new_slots
         self.map_size = new_map_size
@@ -309,40 +372,56 @@ class ArenaGrow:
 
     def _move_nodes(self, new_start, span_count):
         """memmove of the node span within the current map."""
+        if type(self.map_slots) is not list:
+            raise ValueError("map_slots must be an exact list")
         src = self._node_index(self.start_node)
         dst = self._node_index(new_start)
-        span_incl = _i64(self.finish_node + 8 - self.start_node)
+        span_incl = _i64(_exact(self.finish_node, "finish_node") + 8
+                         - _exact(self.start_node, "start_node"))
         if span_incl > 8:
-            moved = [self.map_slots[src + k]
+            moved = [_exact(self.map_slots[src + k], "map slot")
                      for k in range(span_incl // 8)]
             for k, value in enumerate(moved):
                 self.map_slots[dst + k] = value
         elif span_incl == 8:
-            self.map_slots[dst] = self.map_slots[src]
+            self.map_slots[dst] = _exact(self.map_slots[src], "map slot")
 
     def _refresh_iterators(self, new_start, span_count):
         """Node/first/last refresh shared by both map paths."""
-        span_bytes = _i64(self.finish_node - self.start_node)
-        self.start_node = new_start
-        self.finish_node = new_start + span_bytes
-        start_chunk = self.map_slots[self._node_index(self.start_node)]
+        if type(self.map_slots) is not list:
+            raise ValueError("map_slots must be an exact list")
+        span_bytes = _i64(_exact(self.finish_node, "finish_node")
+                          - _exact(self.start_node, "start_node"))
+        self.start_node = _exact(new_start, "new start")
+        self.finish_node = _u64(self.start_node + span_bytes)
+        start_chunk = _exact(
+            self.map_slots[self._node_index(self.start_node)], "map slot")
         self.start_first = start_chunk
         self.start_last = start_chunk + NODE_BYTES
-        finish_chunk = self.map_slots[self._node_index(self.finish_node)]
+        finish_chunk = _exact(
+            self.map_slots[self._node_index(self.finish_node)], "map slot")
         self.finish_first = finish_chunk
         self.finish_last = finish_chunk + NODE_BYTES
 
     def _install_chunk(self, slot):
         """0x605d144: fresh chunk, append, advance finish (0x605d069
         stores the returned value into finish.cur afterwards)."""
-        chunk = self.hooks.operator_new(NODE_BYTES)
+        if type(self.map_slots) is not list:
+            raise ValueError("map_slots must be an exact list")
+        if type(self.chunks) is not dict:
+            raise ValueError("chunks must be an exact dict")
+        chunk = _exact(_hook(self.hooks, "operator_new")(NODE_BYTES),
+                       "operator_new result")
         finish_index = self._node_index(self.finish_node)
         self.map_slots[finish_index + 1] = chunk
-        self.chunks.setdefault(chunk, {})
-        offset = self.finish_cur - self.finish_first
+        if type(self.chunks.setdefault(chunk, {})) is not dict:
+            raise ValueError("chunk contents must be an exact dict")
+        offset = _i64(_exact(self.finish_cur, "finish_cur")
+                      - _exact(self.finish_first, "finish_first"))
         slot = self._install(self.finish_first, offset, slot)
-        self.finish_node = self.finish_node + 8
-        installed = self.map_slots[self._node_index(self.finish_node)]
+        self.finish_node = _u64(_exact(self.finish_node, "finish_node") + 8)
+        installed = _exact(
+            self.map_slots[self._node_index(self.finish_node)], "map slot")
         self.finish_first = installed
         self.finish_last = installed + NODE_BYTES
         return slot, installed
@@ -357,19 +436,25 @@ class ArenaGrow:
         deque-append failures; the produced region is unmapped by
         the cleanup pad in that case and the object is unchanged.
         """
+        if type(self) is not ArenaGrow:
+            raise ValueError("arena must be exact")
+        size = _exact(size, "size")
         slot = self._create_region(size)
         result = slot[0]
         if result == 0:
             self._destroy_region(slot)  # epilogue destroy: a no-op
             return 0
         try:
-            if self.finish_cur != self.finish_last - DESCRIPTOR_BYTES:
-                offset = self.finish_cur - self.finish_first
+            finish_cur = _exact(self.finish_cur, "finish_cur")
+            if finish_cur != _exact(self.finish_last, "finish_last") \
+                    - DESCRIPTOR_BYTES:
+                offset = _i64(finish_cur
+                              - _exact(self.finish_first, "finish_first"))
                 slot = self._install(self.finish_first, offset, slot)
-                new_finish_cur = _u64(self.finish_cur + DESCRIPTOR_BYTES)
+                new_finish_cur = _u64(finish_cur + DESCRIPTOR_BYTES)
             else:
                 slot, new_finish_cur = self._append_aux(slot)
-            self.used = _u64(self.used + size)
+            self.used = _u64(_exact(self.used, "used") + size)
             self.finish_cur = new_finish_cur
             if self.notify is not None:
                 self._notify(size)
@@ -383,20 +468,29 @@ class ArenaGrow:
 
     def elements(self):
         """All descriptors currently in the deque, in order."""
+        if type(self) is not ArenaGrow:
+            raise ValueError("arena must be exact")
+        if type(self.map_slots) is not list:
+            raise ValueError("map_slots must be an exact list")
+        if type(self.chunks) is not dict:
+            raise ValueError("chunks must be an exact dict")
         out = []
         first_index = self._node_index(self.start_node)
         last_index = self._node_index(self.finish_node)
         index = first_index
         while index <= last_index:
-            chunk = self.map_slots[index]
+            chunk = _exact(self.map_slots[index], "map slot")
             contents = self.chunks.get(chunk, {})
-            lo = self.start_cur if index == first_index else chunk
-            hi = self.finish_cur if index == last_index else \
-                chunk + NODE_BYTES
+            if type(contents) is not dict:
+                raise ValueError("chunk contents must be an exact dict")
+            lo = _exact(self.start_cur, "start_cur") \
+                if index == first_index else chunk
+            hi = _exact(self.finish_cur, "finish_cur") \
+                if index == last_index else chunk + NODE_BYTES
             offset = lo - chunk
             while offset < hi - chunk:
                 if offset in contents:
-                    out.append(contents[offset])
+                    out.append(_descriptor(contents[offset]))
                 offset += DESCRIPTOR_BYTES
             index += 1
         return out
