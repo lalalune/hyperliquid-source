@@ -145,6 +145,110 @@ def file_offset(secs, va, size):
 
 # --- std::string copy, as the binary performs it ---
 
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(name + " must be an exact bool")
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError(name + " must be an exact int in range")
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError(name + " must be an exact str")
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict or \
+            any(type(key) is not str for key in value):
+        raise ValueError(name + " must be an exact dict of exact str keys")
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError(name + " must be an exact list")
+    return value
+
+
+def _field(opts, name, kind):
+    _exact_dict(opts, "options")
+    value = opts[name]
+    if kind == "bool":
+        return _exact_bool(value, name)
+    if kind == "str":
+        return _exact_str(value, name)
+    if kind == "u8":
+        return _exact_int(value, name, 0, 0xFF)
+    if kind == "u32":
+        return _exact_int(value, name, 0, 0xFFFFFFFF)
+    if kind == "u64":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "i32":
+        return _exact_int(value, name, -0x80000000, 0x7FFFFFFF)
+    if kind == "count":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "float":
+        if type(value) is float or (type(value) is str and value == "nan"):
+            return value
+        raise ValueError(name + " must be an exact float")
+    if kind == "state":
+        if value is None or type(value) is str:
+            return value
+        raise ValueError(name + " must be None or an exact str")
+    if kind == "list_u8":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFF)
+        return value
+    if kind == "list_int":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "list_str":
+        _exact_list(value, name)
+        for item in value:
+            _exact_str(item, name)
+        return value
+    if kind == "list_path":
+        _exact_list(value, name)
+        for item in value:
+            _exact_dict(item, name)
+            _exact_str(item["path"], name + ".path")
+            _exact_int(item["target_size"], name + ".target_size",
+                       0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "opts":
+        _exact_dict(value, name)
+        _exact_int(value["zstd_max_train_bytes"],
+                   name + ".zstd_max_train_bytes", 0, 0xFFFFFFFF)
+        _exact_bool(value["use_zstd_dict_trainer"],
+                    name + ".use_zstd_dict_trainer")
+        _exact_int(value["max_dict_bytes"], name + ".max_dict_bytes",
+                   0, 0xFFFFFFFF)
+        return value
+    raise ValueError("unknown field kind " + kind)
+
+
+def _exact_fail_at(value):
+    if value is not None and type(value) is not str:
+        raise ValueError("fail_at must be None or an exact str")
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError(name + " must be exact bytes")
+    return bytes(value)
+
+
 def copy_string(source):
     """Model of GetChecksum: copy the checksum_ string, branch by length.
 
@@ -153,6 +257,7 @@ def copy_string(source):
     (_M_create + memcpy) path. Every path yields exactly the source
     bytes, with the length stored and a NUL terminator after them.
     """
+    source = _exact_bytes(source, "source")
     length = len(source)
     if length == 0:
         return b''
@@ -169,7 +274,7 @@ def copy_string(source):
 
 def copy_string_reference(source):
     """Independent reference: a plain byte copy of the source."""
-    return bytes(bytearray(source))
+    return _exact_bytes(source, "source")
 
 
 def window_hashes(data, secs):
@@ -233,6 +338,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
     random pairs. Sources are capped at 1024 bytes so every sampled
     case fits in cases.tsv in full.
     """
+    _exact_int(count, "count", 0, 0xFFFFFFFFFFFFFFFF)
+    _exact_int(seed, "seed")
     rng = random.Random(seed)
     cases = list(STRUCTURED_CONTENTS)
     for length in BOUNDARY_LENGTHS:
@@ -246,6 +353,8 @@ def generate_cases(count=CASE_COUNT, seed=CASE_SEED):
 
 def run_cases(cases):
     """Run the model against the independent reference; return rows."""
+    if type(cases) not in (list, tuple):
+        raise ValueError("cases must be an exact list or tuple")
     rows = []
     for source in cases:
         out = copy_string(source)
@@ -259,8 +368,15 @@ def run_cases(cases):
 
 
 def case_aggregate(rows):
+    if type(rows) not in (list, tuple):
+        raise ValueError("rows must be an exact list or tuple")
     hasher = hashlib.sha256()
-    for source, out in rows:
+    for _row in rows:
+        if type(_row) not in (list, tuple) or len(_row) != 2:
+            raise ValueError("row must be an exact pair")
+        source, out = _row
+        source = _exact_bytes(source, "source")
+        out = _exact_bytes(out, "out")
         hasher.update(struct.pack('<Q', len(source)))
         hasher.update(source)
         hasher.update(out)
