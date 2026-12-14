@@ -107,6 +107,7 @@ def test_non_bool_buffer_inline_is_rejected():
             continue
         raise AssertionError("accepted buffer_inline=%r" % (value,))
 
+
 def test_exact_shapes_refused():
     class Q(int):
         pass
