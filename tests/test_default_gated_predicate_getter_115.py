@@ -162,6 +162,33 @@ def test_malformed_field30_unread_on_default_arm():
     assert out[0] == 0
 
 
+def test_str_subclass_slot_cannot_take_default_arm():
+    # A str subclass answering __eq__ with True is not the
+    # default implementation: it must not store 0 call-free.
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+        def __hash__(self):
+            return hash("x")
+    outer = {"field788": member(LyingStr("some-override"))}
+    try:
+        predicate_getter(outer, [None])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("str-subclass slot took the default arm")
+
+
+def test_malformed_out_refused():
+    outer = {"field788": member(DEFAULT_SLOT)}
+    for bad_out in ({}, {0: None}, [None, None], (None,)):
+        try:
+            predicate_getter(outer, bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("out=%r accepted" % (bad_out,))
+
 def test_packet_records():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"

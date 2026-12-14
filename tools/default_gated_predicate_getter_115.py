@@ -66,6 +66,12 @@ def predicate_getter(outer, out):
     Override arm: *out = movzbl(override(obj, [member + 0x30] + 0x40)).
     Always returns 1.
     """
+    # `out` models the rsi pointer to one qword cell: only a
+    # one-element list is that cell. A dict silently absorbed
+    # the store at key 0. Both arms store, so refuse the shape
+    # before either arm runs.
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out is not a one-element list: %r" % (out,))
     member = outer["field788"]
     obj = member["field950"]
     slot = obj["slot"]
@@ -75,9 +81,15 @@ def predicate_getter(outer, out):
     # the caller (joined, decoded, deserialized) is the same
     # default slot; an identity check sent it down the override
     # arm, which then tried to call the string.
-    if isinstance(slot, str) and slot == DEFAULT_SLOT:
+    # Read the slot spelling exactly: a str subclass can answer
+    # __eq__ with True for a slot that is not the default
+    # implementation, taking the default arm without any call.
+    # An exact rebuilt string still compares by value.
+    if type(slot) is str and slot == DEFAULT_SLOT:
         out[0] = 0
         return 1
+    if not callable(slot):
+        raise ValueError("slot is not a callable override: %r" % (slot,))
     arg = (_exact_int(member["field30"], "field30") + 0x40) & MASK64
     out[0] = _exact_int(slot(obj, arg), "override return") & 0xFF
     return 1
