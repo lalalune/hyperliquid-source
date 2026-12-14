@@ -137,12 +137,112 @@ def load_image(path=BINARY, expected=SHA256):
     return Image(blob)
 
 
+def _exact_u64(value, label):
+    if type(value) is not int or not 0 <= value <= MASK[8]:
+        raise ValueError("%s must be an exact u64" % label)
+    return value
+
+
+def _exact_count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_pairs(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    out = []
+    for pair in value:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("%s must hold exact pairs" % label)
+        out.append((_exact_u64(pair[0], label + " key"),
+                    _exact_u64(pair[1], label + " value")))
+    return out
+
+
+def _exact_items(value):
+    if type(value) is not list:
+        raise ValueError("items must be an exact list")
+    out = []
+    for pair in value:
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("items must hold exact pairs")
+        if type(pair[1]) is not list:
+            raise ValueError("samples must be an exact list")
+        out.append((_exact_u64(pair[0], "item key"),
+                    [_exact_u64(bits, "sample") for bits in pair[1]]))
+    return out
+
+
+def _exact_maps(value):
+    if type(value) is not dict or set(value) != {name for name, _ in MAPS}:
+        raise ValueError("maps must be an exact dict of the named maps")
+    return {name: _exact_pairs(value[name], name) for name, _ in MAPS}
+
+
+def _exact_constants(k):
+    if type(k) is not dict:
+        raise ValueError("constants must be an exact dict")
+    for name in ("sum_start", "default_interest", "default_multiplier",
+                 "rate_floor", "rate_ceiling", "output_scale"):
+        _exact_u64(k[name], name)
+    return k
+
+
+def _exact_case(case):
+    if type(case) is not Case:
+        raise ValueError("case must be an exact Case")
+    _exact_text(case.name, "name")
+    if case.store not in ("deque", "btree") or type(case.store) is not str:
+        raise ValueError("store must be exact deque or btree text")
+    _exact_items(case.items)
+    _exact_u64(case.key, "key")
+    _exact_maps(case.maps)
+    _exact_u64(case.default_clamp, "default_clamp")
+    _exact_count(case.cap, "cap")
+    _exact_count(case.head, "head")
+    _exact_count(case.height, "height")
+    if case.bad_index is not None and (
+            type(case.bad_index) is not str
+            or case.bad_index not in {name for name, _ in MAPS}):
+        raise ValueError("bad_index must be None or an exact map name")
+    if case.chunks is not None:
+        if type(case.chunks) is not list:
+            raise ValueError("chunks must be an exact list or None")
+        for chunk in case.chunks:
+            _exact_count(chunk, "chunk")
+    return case
+
+
+def _exact_flags(flags, allowed):
+    if type(flags) is not frozenset or any(
+            type(flag) is not str or flag not in allowed for flag in flags):
+        raise ValueError("flags must be an exact frozenset of variants")
+    return flags
+
+
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    return struct.unpack("<d", struct.pack(
+        "<Q", _exact_u64(bits, "bits")))[0]
 
 
 def to_bits(value):
-    return struct.unpack("<Q", struct.pack("<d", value))[0]
+    if type(value) not in (int, float):
+        raise ValueError("value must be an exact number")
+    return struct.unpack("<Q", struct.pack("<d", float(value)))[0]
 
 
 class Insn:
@@ -1026,8 +1126,18 @@ CONSTANTS = (
 
 
 def constant_bits(image):
+    if type(image) is not Image or type(image.blob) is not bytes:
+        raise ValueError("image must be an exact Image of exact bytes")
+    if type(CONSTANTS) is not tuple:
+        raise ValueError("constants table must be an exact tuple")
     out = {}
-    for va, name, size in CONSTANTS:
+    for row in CONSTANTS:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("constant rows must be exact triples")
+        va, name, size = row
+        _exact_u64(va, "constant address")
+        _exact_text(name, "constant name")
+        _exact_count(size, "constant size")
         at = image.offset(va)
         out[name] = int.from_bytes(image.blob[at:at + 8], "little")
     return out
@@ -1036,15 +1146,21 @@ def constant_bits(image):
 # --- written rule list (bit level, no instruction decoding) ---------------------------------------------------------------
 
 def is_nan(bits):
+    bits = _exact_u64(bits, "bits")
     return (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1) != 0
 
 
 def is_finite(bits):
+    bits = _exact_u64(bits, "bits")
     return bits & ~SIGN64 <= MAX_FINITE_ABS
 
 
 def arith(op, a, b):
     """x86 scalar double arithmetic on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
+    if type(op) is not str or op not in ("add", "sub", "mul", "div"):
+        raise ValueError("op must be exact add/sub/mul/div text")
+    a = _exact_u64(a, "a")
+    b = _exact_u64(b, "b")
     if is_nan(a):
         return a | QUIET
     if is_nan(b):
@@ -1065,10 +1181,14 @@ def arith(op, a, b):
 
 def smin(a, b):
     """minsd a, b: a when a < b, otherwise b (NaN and equal zeros give b)."""
+    a = _exact_u64(a, "a")
+    b = _exact_u64(b, "b")
     return a if to_float(a) < to_float(b) else b
 
 
 def smax(a, b):
+    a = _exact_u64(a, "a")
+    b = _exact_u64(b, "b")
     return a if to_float(a) > to_float(b) else b
 
 
@@ -1078,6 +1198,9 @@ class Panic(Exception):
 
 def spec_rate(case, k, flags=frozenset()):
     """Predict (result, lookup log). result is ('none',), ('some', bits) or ('panic', site)."""
+    _exact_case(case)
+    _exact_constants(k)
+    _exact_flags(flags, VARIANTS)
     log = []
     vec = case.samples_of(case.key)
     if vec is None or len(vec) == 0:
@@ -1129,12 +1252,31 @@ class Case:
     __slots__ = ("name", "store", "items", "cap", "head", "height", "key", "maps", "default_clamp", "bad_index", "chunks")
 
     def __init__(self, name, store, items, key, maps, default_clamp, cap=0, head=0, height=0, bad_index=None, chunks=None):
-        self.name, self.store, self.items, self.key = name, store, items, key
-        self.maps, self.default_clamp = maps, default_clamp
-        self.cap, self.head, self.height, self.bad_index, self.chunks = cap, head, height, bad_index, chunks
+        self.name = _exact_text(name, "name")
+        if type(store) is not str or store not in ("deque", "btree"):
+            raise ValueError("store must be exact deque or btree text")
+        self.store = store
+        self.items = _exact_items(items)
+        self.key = _exact_u64(key, "key")
+        self.maps = _exact_maps(maps)
+        self.default_clamp = _exact_u64(default_clamp, "default_clamp")
+        self.cap = _exact_count(cap, "cap")
+        self.head = _exact_count(head, "head")
+        self.height = _exact_count(height, "height")
+        if bad_index is not None and (
+                type(bad_index) is not str
+                or bad_index not in {name for name, _ in MAPS}):
+            raise ValueError("bad_index must be None or an exact map name")
+        self.bad_index = bad_index
+        if chunks is not None:
+            if type(chunks) is not list:
+                raise ValueError("chunks must be an exact list or None")
+            chunks = [_exact_count(chunk, "chunk") for chunk in chunks]
+        self.chunks = chunks
 
     def samples_of(self, key):
-        for stored, vec in self.items:
+        _exact_u64(key, "key")
+        for stored, vec in _exact_items(self.items):
             if stored == key:
                 return vec
         return None
@@ -1145,6 +1287,9 @@ class Arena:
         self.memory, self.top = memory, ARENA
 
     def alloc(self, size):
+        _exact_count(size, "size")
+        if type(self.top) is not int:
+            raise ValueError("arena top must be an exact integer")
         at = self.top
         self.top = (self.top + size + 15) & ~15
         if self.top > HEAP_BASE + USED:
@@ -1152,6 +1297,9 @@ class Arena:
         return at
 
     def words(self, values):
+        if type(values) is not list:
+            raise ValueError("values must be an exact list")
+        values = [_exact_u64(value, "value") for value in values]
         at = self.alloc(8 * max(1, len(values)))
         for index, value in enumerate(values):
             self.memory.write(at + 8 * index, 8, value)
@@ -1160,6 +1308,13 @@ class Arena:
 
 def split_tree(sorted_items, height, chunks):
     """Shape for a B-tree of the given height: list of (separator items, child shapes) built from the chunk plan."""
+    sorted_items = _exact_items(sorted_items)
+    _exact_count(height, "height")
+    if chunks is not None and type(chunks) is not list:
+        raise ValueError("chunks must be an exact list or None")
+    if chunks:
+        for chunk in chunks:
+            _exact_count(chunk, "chunk")
     if height == 0:
         return sorted_items, None
     parts = max(2, min(len(sorted_items) + 1, chunks.pop(0) if chunks else 3))
@@ -1335,10 +1490,15 @@ class Harness:
 # --- case generation ------------------------------------------------------------------------------------------------------
 
 def lcg(seed):
-    state = seed & MASK[8]
-    while True:
-        state = (state * 6364136223846793005 + 1442695040888963407) & MASK[8]
-        yield state >> 11
+    state = _exact_u64(seed, "seed")
+
+    def generate():
+        nonlocal state
+        while True:
+            state = (state * 6364136223846793005 + 1442695040888963407) & MASK[8]
+            yield state >> 11
+
+    return generate()
 
 
 SPECIALS = (
@@ -1348,28 +1508,34 @@ SPECIALS = (
 )
 
 
+def _exact_stream_value(value):
+    return _exact_u64(value, "stream value")
+
+
 def draw_float(stream):
-    kind = next(stream) % 10
+    kind = _exact_stream_value(next(stream)) % 10
     if kind <= 1:
-        return SPECIALS[next(stream) % len(SPECIALS)]
+        return SPECIALS[_exact_stream_value(next(stream)) % len(SPECIALS)]
     if kind == 2:
-        return to_bits((next(stream) % 2000001 - 1000000) * 1e-9)
+        return to_bits((_exact_stream_value(next(stream)) % 2000001 - 1000000) * 1e-9)
     if kind == 3:
-        return to_bits(float(next(stream) % 2001 - 1000))
+        return to_bits(float(_exact_stream_value(next(stream)) % 2001 - 1000))
     if kind == 4:
-        return next(stream) << 11 | next(stream) & 0x7FF
-    return to_bits((next(stream) % 200001 - 100000) * 1e-7)
+        return _exact_stream_value(next(stream)) << 11 | _exact_stream_value(next(stream)) & 0x7FF
+    return to_bits((_exact_stream_value(next(stream)) % 200001 - 100000) * 1e-7)
 
 
 def pick_key(stream):
-    return next(stream) % 6
+    return _exact_stream_value(next(stream)) % 6
 
 
 def draw_map(stream, key, flavour):
+    _exact_u64(key, "key")
+    _exact_count(flavour, "flavour")
     count = (0, 1, 2, 3, 5)[flavour % 5]
     keys = [1000 + index * 7 for index in range(count)]
-    if count and next(stream) % 3:
-        keys[next(stream) % count] = key
+    if count and _exact_stream_value(next(stream)) % 3:
+        keys[_exact_stream_value(next(stream)) % count] = key
     return [(k, draw_float(stream)) for k in keys]
 
 
@@ -1405,6 +1571,7 @@ def named_cases():
 
 
 def random_cases(count, seed=0xF00D1234):
+    _exact_count(count, "count")
     stream = lcg(seed)
     out = []
     for index in range(count):
@@ -1435,10 +1602,15 @@ def random_cases(count, seed=0xF00D1234):
 
 def tree_ok(case):
     """A height h tree needs at least one key per node; the generator already limits height by the item count."""
+    _exact_case(case)
     return True
 
 
 def digest(outcome, log):
+    if type(outcome) is not tuple or not outcome or type(outcome[0]) is not str:
+        raise ValueError("outcome must be an exact tuple with exact text tag")
+    if type(log) is not list:
+        raise ValueError("log must be an exact list")
     return hashlib.sha256(repr((outcome, log)).encode()).hexdigest()[:16]
 
 
@@ -1475,6 +1647,9 @@ VARIANTS = (
 
 
 def variant_arith(op, a, b, flags):
+    _exact_flags(flags, VARIANTS)
+    a = _exact_u64(a, "a")
+    b = _exact_u64(b, "b")
     if "second_nan_wins" in flags and is_nan(b):
         return b | QUIET
     if "nan_not_quieted" in flags:
@@ -1490,6 +1665,9 @@ def variant_arith(op, a, b, flags):
 
 def variant_spec(case, k, flags):
     """The rule list with named deviations; the base rule list is spec_rate."""
+    _exact_case(case)
+    _exact_constants(k)
+    _exact_flags(flags, VARIANTS)
     log = []
     vec = case.samples_of(case.key)
     if vec is None and "absent_key_is_zero" in flags:
@@ -1691,7 +1869,7 @@ def structural_controls(image, harness, k, cases):
 # --- evidence tables ---------------------------------------------------------------------------------------------------------------
 
 def hexbits(value):
-    return "0x%016x" % value
+    return "0x%016x" % _exact_u64(value, "value")
 
 
 def constant_rows(image, k):
@@ -1748,6 +1926,9 @@ def function_rows(image, hits):
 
 
 def analyse(count=12000, mutate=True, mutant_cases=3000):
+    _exact_count(count, "count")
+    _exact_bool(mutate, "mutate")
+    _exact_count(mutant_cases, "mutant_cases")
     image = load_image()
     k = constant_bits(image)
     harness = Harness(image)
@@ -1764,6 +1945,17 @@ def analyse(count=12000, mutate=True, mutant_cases=3000):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError("result must be an exact dict")
+    for key in ("image", "k", "stats", "caught", "sample", "reached",
+                "cases", "structural", "mutants"):
+        if key not in result:
+            raise ValueError("result is missing %s" % key)
+    _exact_constants(result["k"])
+    _exact_count(result["cases"], "cases")
+    if type(result["sample"]) is not list or type(result["structural"]) is not list \
+            or type(result["mutants"]) is not list:
+        raise ValueError("result rows must be exact lists")
     image, k, stats = result["image"], result["k"], result["stats"]
     files = {}
 
@@ -1798,6 +1990,9 @@ def render(result):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", type=int, default=12000)
