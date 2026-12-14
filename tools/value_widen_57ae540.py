@@ -103,7 +103,13 @@ def widen(inp, out):
     # not elements. The output must be writable.
     if not isinstance(inp, (bytes, bytearray, memoryview)):
         raise ValueError("input slot must be a byte buffer")
-    inp = bytes(inp)
+    try:
+        inp = bytes(inp)
+    except (TypeError, ValueError):
+        # A multi-dimensional (or otherwise non-byte-readable) view
+        # is a malformed slot shape, refused like the list spelling
+        # above instead of crashing out of bytes().
+        raise ValueError("input slot must be a byte buffer")
     if not isinstance(out, (bytearray, memoryview)):
         raise ValueError("output slot must be a writable byte buffer")
     try:
