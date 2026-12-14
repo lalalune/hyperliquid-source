@@ -315,6 +315,17 @@ check("temp destroyed after render error",
       failing_render.destroyed_temps, 1)
 check("mutex unlocked after render error", failing_render._locked, False)
 
+
+import locked_ticker_read_115 as _subject
+check_raises("u64_to_f64 bool", lambda: u64_to_f64(True), ValueError)
+check_raises("bucket_index bool", lambda: bucket_index(True), ValueError)
+check_raises("histogram add bool", lambda: Histogram().add(True), ValueError)
+check_raises("percentile bool", lambda: Histogram().percentile(True), ValueError)
+check_raises("statistics bool shard_bits", lambda: Statistics(True), ValueError)
+check_raises("set_ticker bool", lambda: Statistics().set_ticker(True, True, True), ValueError)
+check_raises("locked read bool index", lambda: Statistics().locked_ticker_read(True), ValueError)
+check("exact u64_to_f64 still works", u64_to_f64(7), 7.0)
+
 print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
 for failure in FAILURES:
     print("FAIL: " + failure)
