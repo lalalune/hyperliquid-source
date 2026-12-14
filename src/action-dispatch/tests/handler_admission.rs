@@ -3375,6 +3375,8 @@ mod vault;
 mod deposit;
 #[path = "handler_admission/gossip_bid.rs"]
 mod gossip_bid;
+#[path = "handler_admission/borrow_lend.rs"]
+mod borrow_lend;
 
 #[path = "handler_admission/reference_prices.rs"]
 mod reference_prices;

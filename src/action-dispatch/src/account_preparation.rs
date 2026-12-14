@@ -13,8 +13,11 @@ use action_wire::Address;
 use std::collections::BTreeMap;
 use vaults::deposit::PROTECTED_VAULT_SET_B;
 
+pub mod borrow_lend;
 mod ledger;
+mod order;
 pub use ledger::{Blp, Ledgers, NamedDex};
+pub use order::OrderLocation;
 
 #[derive(Clone, Copy, Debug)]
 pub struct Dex {
@@ -82,7 +85,8 @@ pub trait Book {
     /// 0x2a8bc40 (also inlined), with no requested amount and flags 2, 3.
     /// The wrappers discard the result of each individual operation.
     fn adjust_blp(&mut self, accounts: &mut AccountState, user: Address, token: usize, mode: u8);
-    /// 0x2a82ea0. Ordinary rejections are dropped by the wrapper.
+    /// 0x2a82ea0. Preparation drops ordinary rejections. A direct USD
+    /// class transfer returns the rejection to its caller.
     /// Invalid input state remains visible to the reconstruction caller.
     fn transfer(
         &mut self,
@@ -109,8 +113,6 @@ impl Route {
             .ok_or(DispatchError::InvalidReference(0x7c8))
     }
 
-    // 0x2a83ef0. These callers always have spot on at least one side.
-    // Same endpoints, vault callers and zero amounts still count as attempts.
     fn movement(
         &self,
         gate: &mut Admission<'_>,
@@ -120,47 +122,80 @@ impl Route {
         direction: Direction,
         limit: Option<u64>,
     ) -> Result<(), DispatchError> {
+        let (from, to) = match direction {
+            Direction::ToSpot => (dex, None),
+            Direction::FromSpot => (None, dex),
+        };
+        self.between(gate, book, token, from, to, limit)
+    }
+
+    // 0x2a83ef0. None denotes spot. Class-two placement can select
+    // a DEX on both sides. Even a same-endpoint move counts once.
+    fn between(
+        &self,
+        gate: &mut Admission<'_>,
+        book: &mut impl Book,
+        token: usize,
+        from: Option<usize>,
+        to: Option<usize>,
+        limit: Option<u64>,
+    ) -> Result<(), DispatchError> {
         let accounts = &mut *gate.accounts;
         let windows = &mut accounts.windows;
         windows.moves = windows.moves.saturating_add(1);
         let row = windows.users.entry(self.user).or_default();
         row.moves = row.moves.saturating_add(1);
-        let Some(dex) = dex else { return Ok(()) };
-        if self.in_overrides || accounts.vaults.rows.contains_key(&self.user) {
+        if from == to || self.in_overrides || accounts.vaults.rows.contains_key(&self.user) {
             return Ok(());
         }
-        let target = Self::dex(book, dex)?;
-        let amount = match direction {
-            Direction::ToSpot => {
-                if target.token != token {
-                    return Ok(());
-                }
-                book.risk(accounts, self.user, dex)?
-                    .available(self.user)?
-                    .max(0) as u64
-            }
-            Direction::FromSpot => {
-                let room = match book.capacity(accounts, dex) {
-                    Some((cap, used)) if cap >= 0 => cap.saturating_sub(used).max(0) as u64,
-                    Some(_) => return Err(DispatchError::InvalidReference(0x488)),
-                    None => u64::MAX,
-                };
-                let free = accounts
-                    .rewards
-                    .spot
-                    .user_states
-                    .get(&self.user)
-                    .and_then(|tokens| tokens.get(&token))
-                    .map_or(0, |balance| balance.total.saturating_sub(balance.hold));
-                (free / 100).min(room)
-            }
+        let room = match to.and_then(|dex| book.capacity(accounts, dex)) {
+            Some((cap, used)) if cap >= 0 => cap.saturating_sub(used).max(0) as u64,
+            Some(_) => return Err(DispatchError::InvalidReference(0x488)),
+            None => u64::MAX,
         };
-        let amount = limit.map_or(amount, |max| max.min(amount));
-        if amount != 0 && target.token == token {
-            // The only consumer of failed/partial moves in the sweep is
-            // the list of tokens discarded at 0x2a88b97.
-            match book.transfer(gate, self.user, dex, direction, amount) {
-                Ok(()) | Err(DispatchError::Rejected(_)) => {}
+        let available = if let Some(dex) = from {
+            if Self::dex(book, dex)?.token != token {
+                return Ok(());
+            }
+            book.risk(accounts, self.user, dex)?
+                .available(self.user)?
+                .max(0) as u64
+        } else {
+            let free = accounts
+                .rewards
+                .spot
+                .user_states
+                .get(&self.user)
+                .and_then(|tokens| tokens.get(&token))
+                .map_or(0, |balance| balance.total.saturating_sub(balance.hold));
+            free / 100
+        };
+        let amount = available.min(room).min(limit.unwrap_or(u64::MAX));
+        if amount == 0 {
+            return Ok(());
+        }
+        if let Some(source) = from {
+            match book.transfer(gate, self.user, source, Direction::ToSpot, amount) {
+                Ok(()) => {}
+                Err(DispatchError::Rejected(_)) => return Ok(()),
+                Err(fault) => return Err(fault),
+            }
+        }
+        if let Some(destination) = to {
+            if Self::dex(book, destination)?.token != token {
+                return Ok(());
+            }
+            match book.transfer(gate, self.user, destination, Direction::FromSpot, amount) {
+                Ok(()) => {}
+                Err(DispatchError::Rejected(_)) => {
+                    // 0x2a846be calls 0x2a83e50 after the second leg failed.
+                    if let Some(source) = from {
+                        match book.transfer(gate, self.user, source, Direction::FromSpot, amount) {
+                            Ok(()) | Err(DispatchError::Rejected(_)) => {}
+                            Err(fault) => return Err(fault),
+                        }
+                    }
+                }
                 Err(fault) => return Err(fault),
             }
         }
@@ -271,7 +306,8 @@ impl Route {
 }
 
 impl Admission<'_> {
-    /// Resume a checked arm 7, 44, 62, 79 or 91 call. The callback completes
+    /// Resume a checked arm 7, 44, 51, 59, 62, 79 or 91 call. USD class
+    /// transfers settle directly on DEX 0. The callback completes
     /// a split or pending withdrawal before the restoration pass. The native
     /// wrapper returns the saved inner result even on ordinary failures.
     pub fn resume_account<'a, R, B: Book>(
@@ -287,6 +323,24 @@ impl Admission<'_> {
         use UserOutcome::SplitWithAccountCheck;
         let user = call.original;
         let (class, token, dex, both_sides) = match (call.arm.index, &call.arguments) {
+            (
+                51 | 59,
+                HandlerArgs::UsdClassTransfer {
+                    account,
+                    amount,
+                    direction,
+                },
+            ) => {
+                // 0x2c037e7 receives the selected account, which may be a child.
+                // Admission has already inverted the toPerp byte at 0x2c037d4.
+                let direction = match direction {
+                    0 => Direction::FromSpot,
+                    1 => Direction::ToSpot,
+                    _ => return Err(DispatchError::InvalidRows),
+                };
+                book.transfer(self, *account, 0, direction, *amount)?;
+                return Ok(HandlerResult::Success);
+            }
             (7 | 44, PrepareVault(plan)) if user == plan.user => {
                 let root = book.dexes().first().ok_or(DispatchError::MissingDexRoot)?;
                 (plan.class, root.token, Some(0), false)

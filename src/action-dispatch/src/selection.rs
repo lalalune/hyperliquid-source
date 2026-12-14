@@ -27,6 +27,8 @@ pub enum DispatchError {
     /// Tag 0x65 and the normalized perpetual index at +8.
     NamedDexPerp(usize),
     InvalidAccountPeriod,
+    /// 0xf1 followed by the cause byte at +2.
+    BorrowLend(u8),
     /// The native checked calendar addition failed at 0x1506a0d or 0x3c186e1.
     TrialDateOverflow,
     /// Error 0xe7, including the colliding address at +2.
@@ -226,7 +228,7 @@ pub enum HandlerArgs<'a> {
     },
     /// Arm 53 passes an optional decoded signer set to 0x2c77bb0.
     ConvertToMultiSigUser(Option<crate::multisig_signers::MultiSigSigners>),
-    /// The reconstructed argument at 0x2c74e40. An absent amount leaves
+    /// The shared argument at 0x2c74e40 for arms 56 and 74. An absent amount leaves
     /// the second qword unspecified. Only the low byte of kind is copied.
     SystemBole {
         amount: Option<u64>,
@@ -669,6 +671,7 @@ impl Admission<'_> {
 /// The timed and nested routers have separate inline branches.
 #[derive(Default)]
 pub struct HandlerContext {
+    pub borrow_lend: Option<crate::account_preparation::borrow_lend::Settings>,
     /// Exchange +0x728..+0x747 on paths through 0x239e390.
     pub account_limits: Option<crate::account_windows::Limits>,
     /// Exchange +0x3858. Required for a positive group priority bid.
@@ -1140,18 +1143,29 @@ impl Admission<'_> {
                     mode: 2,
                 }
             }
-            56 => {
-                let token = checked_token(0x18)?;
-                let kind = *action.bytes.get(0x20).ok_or(DispatchError::Truncated)?;
-                let amount = if word(8)? == 0 {
+            56 | 74 => {
+                let system = arm.index == 56;
+                let offset = if system { 0x18 } else { 0x20 };
+                let token = checked_token(offset)?;
+                let kind = *action.bytes.get(offset + 8).ok_or(DispatchError::Truncated)?;
+                // 0x2c74a96 tests the optional string's capacity before its
+                // length. None skips parsing, including the decimal lookup.
+                let absent = if system { 0 } else { 1 << 63 };
+                let amount = if word(8)? == absent {
                     None
-                } else {
+                } else if system {
                     let amount = word(16)?;
                     check_limit(amount)?;
                     if amount == 0 {
                         return Err(Rejected(0x172));
                     }
                     Some(amount)
+                } else {
+                    Some(context.units(
+                        action.text(8)?,
+                        token,
+                        l1_shared::decimal_scaler::ScalerMode::Exact,
+                    )?)
                 };
                 HandlerArgs::SystemBole {
                     amount,

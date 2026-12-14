@@ -14,6 +14,7 @@ use std::collections::{BTreeMap, BTreeSet};
 /// rows for claiming preserve the iterator order supplied by the caller.
 #[derive(Default, Debug)]
 pub struct AccountState {
+    pub borrow_lend: crate::account_preparation::borrow_lend::Windows,
     pub windows: crate::account_windows::State,
     pub vaults: crate::vault::State,
     pub sub_accounts: crate::sub_accounts::SubAccounts,
