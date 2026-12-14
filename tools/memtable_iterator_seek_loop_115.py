@@ -131,8 +131,33 @@ VARINT = 0x61BD4F0
 DETAIL_COPY = 0x61CF610
 
 
+def _exact(value, name, mask=MASK64):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value & mask
+
+
+def _buffer(value, name):
+    if type(value) not in (bytes, bytearray, memoryview):
+        raise ValueError(f"{name} must be exact bytes")
+    return bytes(value)
+
+
+def _bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(f"{name} must be an exact bool")
+    return value
+
+
+def _hook(value, name):
+    if value is not None and not callable(value):
+        raise ValueError(f"{name} hook must be callable")
+    return value
+
+
 def ror12(value):
     """Rotate a 64-bit value right by 12."""
+    value = _exact(value, "value")
     return ((value >> 12) | ((value << 52) & MASK64)) & MASK64
 
 
@@ -143,11 +168,13 @@ def probe_base(count, hash32):
     and hash32 is zero-extended (mov %eax,%eax at 0x5f09189) before
     the imul/shr at 0x5f091a0/0x5f091a8, so both read at dword width.
     """
-    return ((count & MASK32) * (hash32 & MASK32)) >> 32
+    return ((_exact(count, "count", MASK32)
+             * _exact(hash32, "hash32", MASK32)) >> 32)
 
 
 def mask_bits(h64):
     """Two-bit mask positions of a (possibly rotated) hash value."""
+    h64 = _exact(h64, "hash")
     return (h64 & 63, (h64 >> 6) & 63)
 
 
@@ -160,13 +187,15 @@ def probe_passes(words, count, rounds, hash32):
     Returns True on a hit, False on a miss. Round 0 is always tested,
     even when rounds is 0.
     """
+    if type(words) not in (list, tuple):
+        raise ValueError("words must be an exact list or tuple")
     base = probe_base(count, hash32)
     # rounds is the table +0x4 dword, compared unsigned against the
     # dword round counter (cmp 0x4(%rbp),%r10d / jb at 0x5f091f2).
-    h = ((hash32 & MASK32) * MASK_CONST) & MASK64
-    for k in range(max(rounds & MASK32, 1)):
+    h = ((_exact(hash32, "hash32", MASK32) * MASK_CONST) & MASK64)
+    for k in range(max(_exact(rounds, "rounds", MASK32), 1)):
         b0, b1 = mask_bits(h)
-        word = words[base ^ k]
+        word = _exact(words[base ^ k], "probe word")
         if not (word & (1 << b0)) or not (word & (1 << b1)):
             return False
         h = ror12(h)
@@ -182,6 +211,7 @@ def parse_length_prefix(buf):
     Raises ValueError on a malformed varint (model guard; the binary's
     failure path here is not pinned by this window).
     """
+    buf = _buffer(buf, "buffer")
     first = buf[0]
     if first < 0x80:
         return first, 1
@@ -197,13 +227,23 @@ def parse_length_prefix(buf):
 
 
 def _le_qword(buf, offset):
+    buf = _buffer(buf, "buffer")
+    if type(offset) is not int:
+        raise ValueError("offset must be an exact integer")
     return int.from_bytes(buf[offset:offset + 8], "little")
 
 
 class SeekResult:
     def __init__(self, entry, ready, reports, perf_events, calls):
+        if entry is not None and type(entry) is not int:
+            raise ValueError("entry must be an exact integer or None")
         self.entry = entry  # index the seek stopped at, or None
-        self.ready = ready
+        self.ready = _bool(ready, "ready")
+        for value, name in ((reports, "reports"),
+                            (perf_events, "perf_events"),
+                            (calls, "calls")):
+            if type(value) is not list:
+                raise ValueError(f"{name} must be an exact list")
         self.reports = reports  # list of (level, detail) report calls
         self.perf_events = perf_events  # counter offsets incremented
         self.calls = calls  # hook call log, in order
@@ -218,22 +258,35 @@ class MemtableIteratorSeekLoop:
                  provider=None, comparator=None, prefix_gate=None,
                  hash_fn=None, acquire=None, inner_start=0,
                  probe_subtrahend=0, reposition=None):
-        self.entries = entries  # raw entry buffers: prefix + user key + trailer
-        self.target = target  # target slice bytes (user key + trailer)
+        if type(entries) not in (list, tuple):
+            raise ValueError("entries must be an exact list or tuple")
+        self.entries = [_buffer(e, "entry") for e in entries]
+        self.target = _buffer(target, "target")
+        if table is not None:
+            if type(table) not in (list, tuple) or len(table) != 3:
+                raise ValueError("table must be an exact triple")
+            if type(table[0]) not in (list, tuple):
+                raise ValueError("table words must be an exact list")
+            table = (list(table[0]), _exact(table[1], "count", MASK32),
+                     _exact(table[2], "rounds", MASK32))
         self.table = table  # (words, count, rounds) or None
-        self.width = width
-        self.perf_level = perf_level
-        self.known_predicate = known_predicate
-        self.predicate = predicate  # unknown-predicate hook -> bool
-        self.refresh = refresh  # hook(state) -> None, may set code
-        self.reader = reader  # hook(buffer, width) -> code (0 ok)
-        self.provider = provider  # hook(buffer) -> (offset, length)
-        self.comparator = comparator  # hook(current_user, target_user) -> int
-        self.prefix_gate = prefix_gate  # hook(probe_slice_len) -> bool
-        self.hash_fn = hash_fn  # hook(ptr_len) -> hash int
-        self.acquire = acquire  # hook(target) -> pointer-or-None
-        self.reposition = reposition  # hook(state) -> None (+0x20 gate inline seq)
+        self.width = _exact(width, "width")
+        self.perf_level = _exact(perf_level, "perf_level")
+        self.known_predicate = _bool(known_predicate, "known_predicate")
+        self.predicate = _hook(predicate, "predicate")
+        self.refresh = _hook(refresh, "refresh")
+        self.reader = _hook(reader, "reader")
+        self.provider = _hook(provider, "provider")
+        self.comparator = _hook(comparator, "comparator")
+        self.prefix_gate = _hook(prefix_gate, "prefix_gate")
+        self.hash_fn = _hook(hash_fn, "hash_fn")
+        self.acquire = _hook(acquire, "acquire")
+        self.reposition = _hook(reposition, "reposition")
+        if type(inner_start) is not int:
+            raise ValueError("inner_start must be an exact integer")
         self.pos = inner_start
+        if type(probe_subtrahend) is not int:
+            raise ValueError("probe_subtrahend must be an exact integer")
         self.probe_subtrahend = probe_subtrahend
         self.ready = False
         self.code = 0
@@ -244,11 +297,25 @@ class MemtableIteratorSeekLoop:
         self.perf_events = []
 
     # -- hooks with binary defaults -------------------------------------
+    def _check_log(self, name):
+        value = getattr(self, name)
+        if type(value) is not list:
+            raise ValueError(f"{name} must be an exact list")
+        return value
+
+    def _entry_buffer(self):
+        if type(self.entries) is not list:
+            raise ValueError("entries must be an exact list")
+        if type(self.pos) is not int:
+            raise ValueError("pos must be an exact integer")
+        return _buffer(self.entries[self.pos], "entry")
+
     def _predicate(self):
-        if self.known_predicate:
-            return self.ready and self.code == 0
-        self.calls.append("predicate")
-        return bool(self.predicate())
+        if _bool(self.known_predicate, "known_predicate"):
+            return _bool(self.ready, "ready") and \
+                _exact(self.code, "code") == 0
+        self._check_log("calls").append("predicate")
+        return _bool(_hook(self.predicate, "predicate")(), "predicate")
 
     def _fill_gate(self):
         """Fill gate; True means fill, False means return."""
@@ -256,22 +323,33 @@ class MemtableIteratorSeekLoop:
 
     def _fill(self):
         """Current slice (entry ptr offset, user length) for self.pos."""
-        buf = self.entries[self.pos]
+        buf = self._entry_buffer()
         if self.provider is not None:
-            self.calls.append("provider")
-            offset, length = self.provider(buf)
+            self._check_log("calls").append("provider")
+            pair = _hook(self.provider, "provider")(buf)
+            if type(pair) not in (list, tuple) or len(pair) != 2:
+                raise ValueError("provider result must be an exact pair")
+            offset, length = pair
+            if type(offset) is not int or type(length) is not int:
+                raise ValueError("provider pair must be exact integers")
         else:
             length, offset = parse_length_prefix(buf)
         user_len = length - 8
         return offset, user_len
 
     def _compare(self, user_len, offset):
-        buf = self.entries[self.pos]
+        if type(user_len) is not int or type(offset) is not int:
+            raise ValueError("compare slice must be exact integers")
+        buf = self._entry_buffer()
         current = buf[offset:offset + user_len]
-        target_user = self.target[:-8]
+        target_user = _buffer(self.target, "target")[:-8]
         if self.comparator is not None:
-            self.calls.append("compare")
-            return self.comparator(current, target_user)
+            self._check_log("calls").append("compare")
+            sign = _hook(self.comparator, "comparator")(current,
+                                                         target_user)
+            if type(sign) is not int:
+                raise ValueError("comparator result must be exact int")
+            return sign
         if current < target_user:
             return -1
         if current > target_user:
@@ -279,114 +357,141 @@ class MemtableIteratorSeekLoop:
         return 0
 
     def _advance(self):
-        self.calls.append("next")
+        self._check_log("calls").append("next")
+        if type(self.pos) is not int:
+            raise ValueError("pos must be an exact integer")
+        if type(self.entries) is not list:
+            raise ValueError("entries must be an exact list")
         self.pos += 1
         self.ready = self.pos < len(self.entries)
 
     def _run_reader(self):
-        buf = self.entries[self.pos]
-        self.calls.append("reader")
-        code = self.reader(buf, self.width) if self.reader is not None else 0
+        buf = self._entry_buffer()
+        self._check_log("calls").append("reader")
+        code = _hook(self.reader, "reader")(
+            buf, _exact(self.width, "width")) \
+            if self.reader is not None else 0
+        if type(code) is not int:
+            raise ValueError("reader code must be an exact integer")
         old_detail = self.detail
         self.code = code
         self.sub = 0
         self.detail = "check-detail" if code else None
         if old_detail is not None:
-            self.calls.append("free-previous-detail")
+            self._check_log("calls").append("free-previous-detail")
         if code:
-            self.calls.append("report")
-            self.reports.append((3, self.detail))
+            self._check_log("calls").append("report")
+            self._check_log("reports").append((3, self.detail))
 
     # -- main flow --------------------------------------------------------
     def run(self):
-        if self.perf_level > 1:
-            self.perf_events.append(0x140)
+        if type(self) is not MemtableIteratorSeekLoop:
+            raise ValueError("seek loop must be exact")
+        perf_level = _exact(self.perf_level, "perf_level")
+        if perf_level > 1:
+            self._check_log("perf_events").append(0x140)
         timer = None
-        if self.perf_level > 2 and self.acquire is not None:
-            self.calls.append("acquire")
-            timer = self.acquire(self.target)
+        if perf_level > 2 and self.acquire is not None:
+            self._check_log("calls").append("acquire")
+            timer = _hook(self.acquire, "acquire")(
+                _buffer(self.target, "target"))
         # Probe.
         if self.table is not None:
+            if type(self.table) not in (list, tuple) or len(self.table) != 3:
+                raise ValueError("table must be an exact triple")
+            if type(self.probe_subtrahend) is not int:
+                raise ValueError("probe_subtrahend must be exact integer")
+            target = _buffer(self.target, "target")
             gate = True
             if self.prefix_gate is not None:
-                self.calls.append("prefix-gate")
-                gate = self.prefix_gate(
-                    len(self.target) - 8 - self.probe_subtrahend)
+                self._check_log("calls").append("prefix-gate")
+                gate = _bool(_hook(self.prefix_gate, "prefix_gate")(
+                    len(target) - 8 - self.probe_subtrahend), "prefix gate")
             if gate:
                 words, count, rounds = self.table
-                hash32 = self.hash_fn(len(self.target) - 8
-                                      - self.probe_subtrahend) \
+                hash32 = _hook(self.hash_fn, "hash_fn")(
+                    len(target) - 8 - self.probe_subtrahend) \
                     if self.hash_fn is not None else 0
                 if probe_passes(words, count, rounds, hash32):
-                    if self.perf_level > 1:
-                        self.perf_events.append(0x200)
+                    if _exact(self.perf_level, "perf_level") > 1:
+                        self._check_log("perf_events").append(0x200)
                 else:
-                    if self.perf_level > 1:
-                        self.perf_events.append(0x208)
+                    if _exact(self.perf_level, "perf_level") > 1:
+                        self._check_log("perf_events").append(0x208)
                     self.ready = False
                     if timer is not None:
-                        self.calls.append("timer-destroy")
+                        self._check_log("calls").append("timer-destroy")
                     return SeekResult(None, self.ready, self.reports,
                                       self.perf_events, self.calls)
         # Inner seek + refresh.
-        self.calls.append("inner-seek")
+        self._check_log("calls").append("inner-seek")
+        if type(self.pos) is not int:
+            raise ValueError("pos must be an exact integer")
+        if type(self.entries) is not list:
+            raise ValueError("entries must be an exact list")
         self.ready = self.pos < len(self.entries)
         if self.refresh is not None:
-            self.calls.append("refresh")
-            self.refresh(self)
+            self._check_log("calls").append("refresh")
+            _hook(self.refresh, "refresh")(self)
         # Predicate gate / status copy.
-        if self.known_predicate:
-            clean = self.ready and self.code == 0
+        if _bool(self.known_predicate, "known_predicate"):
+            clean = _bool(self.ready, "ready") and \
+                _exact(self.code, "code") == 0
         else:
             clean = self._predicate()
         if not clean:
-            self.calls.append("status-copy")
-            copy_code = self.code
+            self._check_log("calls").append("status-copy")
+            copy_code = _exact(self.code, "code")
             if copy_code != 0:
-                self.calls.append("free-copy-detail")
+                self._check_log("calls").append("free-copy-detail")
             else:
                 if self.reposition is not None:
-                    self.calls.append("reposition")
-                    self.reposition(self)
-                self.calls.append("refresh")
+                    self._check_log("calls").append("reposition")
+                    _hook(self.reposition, "reposition")(self)
+                self._check_log("calls").append("refresh")
                 if self.refresh is not None:
-                    self.refresh(self)
+                    _hook(self.refresh, "refresh")(self)
         # Fill gate (initial fill; no reader, no report here).
         if not self._fill_gate():
             if timer is not None:
-                self.calls.append("timer-destroy")
+                self._check_log("calls").append("timer-destroy")
             return SeekResult(None, self.ready, self.reports,
                               self.perf_events, self.calls)
+        if type(self.pos) is not int or type(self.entries) is not list:
+            raise ValueError("pos/entries must be exact")
         if self.pos >= len(self.entries):
             # Model guard: the binary's inner buffer past the end is not
             # pinned by this window, so a fill past the end is not run.
             if timer is not None:
-                self.calls.append("timer-destroy")
+                self._check_log("calls").append("timer-destroy")
             return SeekResult(None, self.ready, self.reports,
                               self.perf_events, self.calls)
         while True:
             if self.pos >= len(self.entries):
                 break
-            if self.perf_level > 1:
-                self.perf_events.append(0x0)
+            if _exact(self.perf_level, "perf_level") > 1:
+                self._check_log("perf_events").append(0x0)
             offset, user_len = self._fill()
             sign = self._compare(user_len, offset)
             if sign > 0:
                 break
             if sign == 0:
-                entry_trailer = _le_qword(self.entries[self.pos],
+                entry_trailer = _le_qword(self._entry_buffer(),
                                           offset + user_len)
-                target_trailer = _le_qword(self.target, len(self.target) - 8)
+                target = _buffer(self.target, "target")
+                target_trailer = _le_qword(target, len(target) - 8)
                 if entry_trailer >= target_trailer:
                     break
             # Advance.
-            if self.perf_level > 1:
-                self.perf_events.append(0x150)
+            if _exact(self.perf_level, "perf_level") > 1:
+                self._check_log("perf_events").append(0x150)
             self._advance()
-            if self.width:
+            if _exact(self.width, "width"):
                 # Predicate re-gate on the advance path.
-                gate_ok = self._predicate() if not self.known_predicate \
-                    else (self.ready and self.code == 0)
+                gate_ok = self._predicate() \
+                    if not _bool(self.known_predicate, "known_predicate") \
+                    else (_bool(self.ready, "ready")
+                          and _exact(self.code, "code") == 0)
                 if gate_ok:
                     self._run_reader()
                 # Rejoin the fill gate: a False first call re-enters it,
@@ -397,7 +502,9 @@ class MemtableIteratorSeekLoop:
                 if not self._fill_gate():
                     break
         if timer is not None:
-            self.calls.append("timer-destroy")
+            self._check_log("calls").append("timer-destroy")
+        if type(self.pos) is not int or type(self.entries) is not list:
+            raise ValueError("pos/entries must be exact")
         stopped = self.pos if self.pos < len(self.entries) else None
         return SeekResult(stopped, self.ready, self.reports,
                           self.perf_events, self.calls)
