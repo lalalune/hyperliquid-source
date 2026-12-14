@@ -48,27 +48,61 @@ class StringField:
     """
 
     def __init__(self, data=b"", inline=True, capacity=None):
-        self.data = bytes(data)
+        # Read the triple exactly: bytes(int) would invent zero bytes,
+        # a bytes subclass / bytearray / list would be silently copied,
+        # and a truthy non-bool ``inline`` would pick the arm by
+        # truthiness rather than by the slot value.
+        if type(data) is not bytes:
+            raise ValueError("string data must be exact bytes")
+        if type(inline) is not bool:
+            raise ValueError("inline must be an exact bool")
+        self.data = data
         if inline:
+            if capacity is not None:
+                raise ValueError("inline string carries no capacity")
             self.inline = True
             self.capacity = None
         else:
-            if capacity is None or _qword("capacity", capacity) < len(self.data):
+            if capacity is None or _qword("capacity", capacity) < len(data):
                 raise ValueError("heap string needs capacity >= length")
             self.inline = False
             self.capacity = capacity
 
+    def _snapshot(self):
+        """Re-read the triple exactly (fields may have been mutated
+        after construction) and return (inline, capacity)."""
+        if type(self.data) is not bytes:
+            raise ValueError("string data must be exact bytes")
+        if type(self.inline) is not bool:
+            raise ValueError("inline must be an exact bool")
+        if self.inline:
+            if self.capacity is not None:
+                raise ValueError("inline string carries no capacity")
+            return True, None
+        if self.capacity is None or \
+                _qword("capacity", self.capacity) < len(self.data):
+            raise ValueError("heap string needs capacity >= length")
+        return False, self.capacity
+
     def dispose_size(self):
         """Delete size for the heap case, or None for inline."""
-        if self.inline:
+        inline, capacity = self._snapshot()
+        if inline:
             return None
-        return (_qword("capacity", self.capacity) + 1) & MASK64
+        return (_qword("capacity", capacity) + 1) & MASK64
 
 
 class Node:
     """One 0x48-byte tree node. ``name`` is a test label only."""
 
     def __init__(self, name, string=None, child=None, next_=None):
+        if type(name) is not str:
+            raise ValueError("node name must be an exact string")
+        if string is not None and type(string) is not StringField:
+            raise ValueError("node string must be an exact StringField")
+        for slot, value in (("child", child), ("next", next_)):
+            if value is not None and type(value) is not Node:
+                raise ValueError("%s must be None or an exact Node" % slot)
         self.name = name
         self.string = string if string is not None else StringField()
         self.child = child
@@ -89,13 +123,30 @@ def destroy_chain(head):
 
     def destroy(node):
         while node is not None:
+            # Read each node exactly and snapshot its slots once: a
+            # duck-typed stand-in (or a Node/StringField subclass whose
+            # properties or dispose_size lie between reads) must not be
+            # walked, and fields mutated after construction are
+            # re-checked rather than trusted.
+            if type(node) is not Node:
+                raise ValueError("chain entries must be exact Nodes")
+            name, string, child, nxt = \
+                node.name, node.string, node.child, node.next
+            if type(name) is not str:
+                raise ValueError("node name must be an exact string")
+            if type(string) is not StringField:
+                raise ValueError("node string must be an exact StringField")
+            for slot, value in (("child", child), ("next", nxt)):
+                if value is not None and type(value) is not Node:
+                    raise ValueError(
+                        "%s must be None or an exact Node" % slot)
             if id(node) in seen:
-                raise ValueError("cyclic tree: node %r revisited" % node.name)
+                raise ValueError("cyclic tree: node %r revisited" % name)
             seen.add(id(node))
-            nxt = node.next  # loaded before any delete, as in binary
-            destroy(node.child)
-            events.append(("string", node.name, node.string.dispose_size()))
-            events.append(("node", node.name, _DELETED_SIZE))
+            # nxt was loaded before any delete, as in the binary.
+            destroy(child)
+            events.append(("string", name, string.dispose_size()))
+            events.append(("node", name, _DELETED_SIZE))
             node = nxt
 
     destroy(head)

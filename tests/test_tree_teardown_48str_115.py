@@ -125,6 +125,66 @@ def main():
         lambda: destroy_chain(Node(
             "b", string=StringField(b"x", inline=False, capacity=True))),
         "bool capacity refused")
+    # Exact node/string shapes: duck-typed stand-ins, subclasses whose
+    # accessors can lie between reads, and fields mutated after
+    # construction are refused with ValueError, not walked.
+    class LyingNode(Node):
+        @property
+        def next(self):
+            return None
+
+        @next.setter
+        def next(self, value):
+            pass
+
+    class LyingString(StringField):
+        def dispose_size(self):
+            return 999
+
+    class BytesSub(bytes):
+        pass
+
+    class StrSub(str):
+        pass
+
+    class Duck:
+        name = "duck"
+        string = StringField()
+        child = None
+        next = None
+
+    expect_raises(lambda: destroy_chain(Duck()), "duck node refused")
+    expect_raises(lambda: destroy_chain(LyingNode("a")),
+                  "node subclass refused")
+    expect_raises(lambda: Node("a", string=LyingString()),
+                  "string subclass refused")
+    expect_raises(lambda: Node(StrSub("a")), "name subclass refused")
+    expect_raises(lambda: Node("a", child=Duck()), "duck child refused")
+    expect_raises(lambda: StringField(5), "int data refused")
+    expect_raises(lambda: StringField(BytesSub(b"x")),
+                  "bytes subclass refused")
+    expect_raises(lambda: StringField(bytearray(b"x")),
+                  "bytearray data refused")
+    expect_raises(lambda: StringField(b"x", inline=1),
+                  "non-bool inline refused")
+    expect_raises(lambda: StringField(b"x", inline=True, capacity=7),
+                  "inline capacity refused")
+    mutated = Node("m")
+    mutated.next = Duck()
+    expect_raises(lambda: destroy_chain(mutated),
+                  "mutated next refused")
+    mutated = Node("m")
+    mutated.string = LyingString()
+    expect_raises(lambda: destroy_chain(mutated),
+                  "mutated string refused")
+    mutated = StringField(b"hello", inline=False, capacity=15)
+    mutated.capacity = 2
+    expect_raises(lambda: destroy_chain(Node("m", string=mutated)),
+                  "mutated capacity below length refused")
+    mutated = StringField(b"x")
+    mutated.inline = 1
+    expect_raises(lambda: destroy_chain(Node("m", string=mutated)),
+                  "mutated inline refused")
     print("%d checks pass" % CHECKS[0])
 
 
