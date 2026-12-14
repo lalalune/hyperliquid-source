@@ -143,5 +143,138 @@ class Hip3LimitsSchemaCodecTest(unittest.TestCase):
             self.assertLessEqual(row['decoded_bytes'], row['fde_bytes'])
 
 
+
+class _FakeImage:
+    def __init__(self):
+        self.cache = {}
+
+    def read(self, va, n):
+        return bytes([0x90] * n)
+
+
+class ExactRecordTests(unittest.TestCase):
+    def _copy(self, struct_name):
+        return [c for c in tool.COPIES if c['struct'] == struct_name][0]
+
+    def test_exact_words_and_flags_refused(self):
+        for bad in (True, 1.0, '1', None):
+            with self.assertRaises(tool.Reject):
+                tool.u64(bad)
+        self.assertEqual(tool.u64(-1), tool.MASK)
+        self.assertEqual(tool.u64(2 ** 64), 0)
+        with self.assertRaises(tool.Reject):
+            tool.sx(1, True)
+        lm = self._copy('limits')
+        for flag in (True, 1.0, 256, -1):
+            with self.assertRaises(tool.Reject):
+                tool.recon_serialize(lm, flag, {}, 256, 5, None)
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(lm, 0, {}, 256, 5, 1.0)
+
+    def test_exact_tag_records_refused_before_writes(self):
+        st = self._copy('state')
+        sc = self._copy('schema')
+        for tags in ({0x20: -1, 0x21: 0}, {0x20: True, 0x21: 0}, {0x20: 4, 0x21: 0},
+                     {0x20: 0, 0x21: 256}, {0x20: 0}, {0x20: 0, 0x21: 0, 0x22: 0}):
+            with self.assertRaises(tool.Reject):
+                tool.recon_serialize(st, 1, tags, 256, 5, None)
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(sc, 1, {0x84: 1.0, 0x99: 0}, 256, 5, None)
+        log = []
+        w = tool.Writer(64, 0, log)
+        with self.assertRaises(tool.Reject):
+            w.put('text')
+        with self.assertRaises(tool.Reject):
+            w.fixstr(b'x' * 32)
+        self.assertEqual(bytes(w.data), b'')
+        self.assertEqual(log, [])
+        self.assertEqual(w.len, 0)
+
+    def test_exact_variant_records_refused(self):
+        lm = self._copy('limits')
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(lm, 0, {}, 256, 5, None, dict(fields=dict(limits=(('bogus',),))))
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(lm, 0, {}, 256, 5, None,
+                                 dict(count=dict(limits=16, schema=7, state=5)))
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(lm, 1, {}, 256, 5, None, dict(gates=dict(eq1=lambda f: 1)))
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(lm, 0, {}, 256, 5, None, dict(variants=(b'Na',)))
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(lm, 0, {}, 256, 5, None, dict(err_u64=(1, 2)))
+        with self.assertRaises(tool.Reject):
+            tool.recon_serialize(lm, 0, {}, 256, 5, None, dict(bogus=1))
+
+    def test_exact_machine_records_refused(self):
+        m = tool.Machine(_FakeImage(), {})
+        m.store(0x1000_0000, 0x1122334455667788, 8)
+        self.assertEqual(m.load(0x1000_0000, 8), 0x1122334455667788)
+        for fn in (lambda: m.store(0x1000_0000, -1, 8),
+                   lambda: m.store(0x1000_0000, 1, 3),
+                   lambda: m.store(0x1000_0000, 256, 1),
+                   lambda: m.load(0x1000_0000, 0),
+                   lambda: m.load(0x1000_0000, True),
+                   lambda: m.get(('reg', True), 8),
+                   lambda: m.get(('bogus',), 8),
+                   lambda: m.put(('reg', 0), 2.0, 8),
+                   lambda: m.setflags(0, 3),
+                   lambda: m.setflags(0, 8, cf=1),
+                   lambda: m.run(0x1000, limit=True)):
+            with self.assertRaises(tool.Reject):
+                fn()
+        with self.assertRaises(tool.Reject):
+            tool.Insn(va=1, length=1, raw=b'\x90', op='ret', bogus=5)
+        with self.assertRaises(tool.Reject):
+            tool.Insn(va=1, length=1, raw=b'\x90', op='ret', w=False, size=3)
+        with self.assertRaises(tool.Reject):
+            tool.describe_args(_FakeImage(), (True,))
+        with self.assertRaises(tool.Reject):
+            tool.counted_calls([('call', 'zz', ())])
+        with self.assertRaises(tool.Reject):
+            tool.fmt_tags({0x20: 1.9})
+        with self.assertRaises(tool.Reject):
+            tool.tag_cases(dict(struct='bogus'))
+
+    def test_exact_compare_verdicts(self):
+        ok = (tool.OK_WORD, tool.PATTERN, tool.PATTERN)
+        got = (b'', [], True, ok)
+        want = (b'', [], 1, ok)
+        self.assertFalse(tool._ser_result_snapshot(got))
+        self.assertTrue(tool._ser_result_snapshot(want))
+        self.assertFalse(tool._same(got, want))
+        self.assertFalse(tool._same((b'', [], 1, (True, 0, 0)), (b'', [], 1, (1, 0, 0))))
+
+    def test_exact_runner_records_refused_before_stores(self):
+        img = _FakeImage()
+        st = self._copy('state')
+        with self.assertRaises(tool.Reject):
+            tool.run_serializer(img, st, {}, 1, {0x20: 0, 0x21: 256}, 256, 5)
+        with self.assertRaises(tool.Reject):
+            tool.run_serializer(img, st, {}, 256, {0x20: 0, 0x21: 0}, 256, 5)
+        with self.assertRaises(tool.Reject):
+            tool.run_serializer(img, st, {}, 1, {0x20: 0, 0x21: 0}, 2, 5)
+        with self.assertRaises(tool.Reject):
+            tool.Script(1.0)
+        with self.assertRaises(tool.Reject):
+            tool.make_stubs(img, st, object())
+
+    def test_model_flows_and_mutants(self):
+        cases = 0
+        for c in tool.COPIES:
+            for flag, tags, cap, length, fail_at in tool.case_inputs(c):
+                r = tool.recon_serialize(c, flag, tags, cap, length, fail_at)
+                self.assertTrue(tool._ser_result_snapshot(r))
+                cases += 1
+        self.assertGreater(cases, 500)
+        for name, variant in tool.WRONG.items():
+            caught = 0
+            for c in tool.COPIES:
+                for flag, tags, cap, length, fail_at in tool.case_inputs(c):
+                    good = tool.recon_serialize(c, flag, tags, cap, length, fail_at)
+                    bad = tool.recon_serialize(c, flag, tags, cap, length, fail_at, variant)
+                    caught += not tool._same(good, bad)
+            self.assertGreater(caught, 0, name)
+
 if __name__ == '__main__':
     unittest.main()
