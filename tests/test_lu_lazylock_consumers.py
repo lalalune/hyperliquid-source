@@ -125,5 +125,27 @@ class LuLazyLockConsumersTest(unittest.TestCase):
             analyze(bytes(data))
 
 
+
+class LuLazylockExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        import lu_lazylock_consumers as subject
+        with self.assertRaises(ValueError):
+            subject.va_bytes(bytearray(b''), LyingList([{'type': 1, 'address': 0, 'offset': 0, 'size': 4}]), True, True)
+        with self.assertRaises(ValueError):
+            subject.parse_insns(type('S', (str,), {})('  abc:\tnop\n'))
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), type('S', (str,), {})('out'))
+        with self.assertRaises(ValueError):
+            subject.extent_of(LyingList([(0, 10)]), True)
+        self.assertEqual(subject.parse_insns('  abc:\tnop\n'), [(2748, '  abc:\tnop')])
+
+
 if __name__ == '__main__':
     unittest.main()
