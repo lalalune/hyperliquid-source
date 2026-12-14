@@ -44,6 +44,13 @@ class LaterGroupPredicate:
         if type(group) is not int or group < 0:
             raise ValueError("group must be a non-negative index")
         self.count = _s32(_exact_int(count, "count"))
+        # The entry array is a plain list/tuple of (begin, end)
+        # pairs; list() alone would silently read a dict as its
+        # keys, a str/bytes as its elements, or drain a generator.
+        # Only the container shape is checked here: entries the
+        # predicate never reaches stay unread.
+        if type(entries) not in (list, tuple):
+            raise ValueError("entries is not an exact list/tuple")
         self.entries = list(entries)
         self.group = group & MASK32
         # r8d is read only on the group == 0 arm, so carry elem_index
@@ -55,7 +62,10 @@ class LaterGroupPredicate:
     def _entry(self, index):
         if index < 0 or index >= len(self.entries):
             raise ValueError("entry index out of range: %d" % index)
-        begin, end = self.entries[index]
+        entry = self.entries[index]
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError("entry is not an exact (begin, end) tuple")
+        begin, end = entry
         # Begin/end are qwords in the entry array: the native equality
         # test compares the stored 64-bit patterns, so bits above bit 63
         # in a Python representation cannot make an empty group nonempty.
@@ -80,7 +90,16 @@ class LaterGroupPredicate:
         while self.count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
-                if self.selector(nxt):
+                # The selector is consulted only for a nonempty
+                # later group, and its result is a 0/1 value: a
+                # truthy spelling ("yes", True, 2) is not that.
+                if not callable(self.selector):
+                    raise ValueError("selector is not callable")
+                verdict = self.selector(nxt)
+                if type(verdict) is not int or verdict not in (0, 1):
+                    raise ValueError("selector verdict is not 0/1: %r"
+                                     % (verdict,))
+                if verdict:
                     return 1
             nxt = _s32(nxt + 1)
         return 0
