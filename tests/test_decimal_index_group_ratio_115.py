@@ -147,6 +147,70 @@ def test_missing_groups_guard():
         raise AssertionError("expected ValueError")
 
 
+class _SpellingInt(int):
+    """An int subclass whose arithmetic spells a different value."""
+
+    def __add__(self, other):
+        return int.__add__(self, other) + 100
+
+    def __and__(self, other):
+        return int.__and__(self, other) + 1
+
+
+def _assert_raises(error, fn, *args):
+    try:
+        fn(*args)
+    except error:
+        return
+    raise AssertionError("expected %s from %r" % (error.__name__, fn))
+
+
+def test_parse_rejects_non_bytes_text():
+    # The modelled view is bytes; a str used to die with a raw
+    # TypeError from byte arithmetic, and a list of ints used to
+    # parse successfully with a list as the unconsumed rest.
+    _assert_raises(TypeError, parse_decimal_u64, "42")
+    _assert_raises(TypeError, parse_decimal_u64, [49, 50])
+    _assert_raises(TypeError, parse_decimal_u64, None)
+    _assert_raises(TypeError, indexed_group_ratio, "0", 1, [[(1, 1, 0)]])
+    # Bytes-like views still parse, and rest is always bytes.
+    assert parse_decimal_u64(bytearray(b"42x")) == (True, 42, b"x")
+    assert parse_decimal_u64(memoryview(b"")) == (False, 0, b"")
+
+
+def test_bound_must_be_exact_int():
+    groups = [[(10, 3, 2)]]
+    # True used to be read as the bound 1; a float died with a raw
+    # TypeError from the mask; a subclass could spell another bound.
+    _assert_raises(ValueError, indexed_group_ratio, b"0", True, groups)
+    _assert_raises(ValueError, indexed_group_ratio, b"0", 1.0, groups)
+    _assert_raises(
+        ValueError, indexed_group_ratio, b"0", _SpellingInt(1), groups,
+    )
+    # The failure paths still leave bound/groups unread, even when
+    # they would not pass the exact-input guards.
+    assert indexed_group_ratio(b"x", True, None) == (False, None)
+    assert indexed_group_ratio(b"2", 2, {"not": "groups"}) == (False, None)
+
+
+def test_element_fields_must_be_exact_ints():
+    # Bool fields used to count as 1, float fields died with a raw
+    # TypeError from the wrapping mask, and a subclass field could
+    # spell a different sum than its face value.
+    _assert_raises(ValueError, group_ratio, [(True, 1, 0)])
+    _assert_raises(ValueError, group_ratio, [(1, 1.0, 0)])
+    _assert_raises(ValueError, group_ratio, [(1, 0, _SpellingInt(0))])
+    _assert_raises(ValueError, group_ratio, ["abc"])
+    _assert_raises(ValueError, group_ratio, [(1, 2)])
+    _assert_raises(ValueError, group_ratio, {"f10": 1})
+    _assert_raises(
+        ValueError, indexed_group_ratio, b"0", 1, {"not": "groups"},
+    )
+    # Exact triples, as lists or tuples, still compute.
+    assert group_ratio([[10, 3, 2]]) == 0.5
+    assert group_ratio(((10, 3, 2),)) == 0.5
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / \
         "work-items" / "RE-001-decimal-index-group-ratio-115"
