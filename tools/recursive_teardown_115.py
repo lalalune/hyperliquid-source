@@ -29,17 +29,24 @@ MASK64 = (1 << 64) - 1
 
 
 def _ptr(value, name="pointer"):
-    # Pointer slots are qwords: an integer spelling reads masked
-    # (a wide zero is null); opaque tokens pass through unchanged.
-    if isinstance(value, bool):
-        raise ValueError("%s is not a pointer value: %r" % (name, value))
+    # Pointer slots are qwords: an exact-integer spelling reads masked
+    # (a wide zero is null); an exact-string token passes through
+    # unchanged. Anything else is refused rather than read blind: a
+    # float spelling would alias the integer address it equals, an
+    # int subclass would be masked through its own __and__ (a dangling
+    # pointer could report qword zero and be skipped as null), and an
+    # unhashable spelling would die with TypeError mid-walk.
+    if value is None or type(value) is str:
+        return value
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
-    return value
+    raise ValueError("%s is not a pointer value: %r" % (name, value))
 
 
 def _masked_map(mapping, name):
+    if type(mapping) is not dict:
+        raise ValueError("%s is not a map: %r" % (name, mapping))
     out = {}
     for key, value in mapping.items():
         masked = _ptr(key, name)
@@ -47,6 +54,15 @@ def _masked_map(mapping, name):
             raise ValueError("%s keys collide at %r" % (name, masked))
         out[masked] = value
     return out
+
+
+def _entry_slots(entry, node):
+    # A node entry is a plain dict carrying exactly the next/child
+    # slots under exact-string keys; read each slot exactly once.
+    if type(entry) is not dict or set(entry) != {"next", "child"} or any(
+            type(key) is not str for key in entry):
+        raise ValueError("node %r is not an exact map: %r" % (node, entry))
+    return entry["child"], entry["next"]
 
 
 def teardown(head, nodes):
@@ -63,9 +79,9 @@ def teardown(head, nodes):
             if node not in nodes:
                 raise ValueError("unknown node %r" % (node,))
             seen.add(node)
-            entry = nodes[node]
-            child = _ptr(entry["child"], "child pointer")
-            nxt = _ptr(entry["next"], "next pointer")
+            child_raw, next_raw = _entry_slots(nodes[node], node)
+            child = _ptr(child_raw, "child pointer")
+            nxt = _ptr(next_raw, "next pointer")
             # Child and next are read before the delete, as in the binary.
             if child is not None:
                 walk(child)
