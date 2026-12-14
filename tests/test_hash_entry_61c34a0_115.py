@@ -173,6 +173,26 @@ def test_seed_subclass_and_non_bytes_payload_are_refused():
     assert hash_entry(memoryview(b"abc"), 0) == hash_entry(b"abc", 0)
 
 
+def test_strided_and_non_byte_memoryviews_are_refused():
+    # A (pointer, length) buffer cannot spell a strided view or a
+    # view over non-byte units; tobytes() would silently hash the
+    # gathered/reinterpreted bytes instead.
+    import array as _array
+    for payload in (memoryview(b"abcd")[::2],
+                    memoryview(_array.array("H", [0x6261])),
+                    memoryview(b"abcdef")[::-1]):
+        try:
+            hash_entry(payload, 0)
+        except ValueError:
+            continue
+        raise AssertionError("non-contiguous/non-byte view accepted: %r"
+                             % (payload,))
+    # Contiguous byte subviews still hash as their bytes.
+    assert hash_entry(memoryview(b"abcd")[1:3], 0) == hash_entry(b"bc", 0)
+    assert hash_entry(memoryview(bytearray(b"abc")), 0) == \
+        hash_entry(b"abc", 0)
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
