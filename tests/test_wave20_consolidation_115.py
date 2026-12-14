@@ -53,14 +53,19 @@ class Wave20Consolidation115(unittest.TestCase):
                 self.assertIsNone(w['relocations'])
         # Recover the intermediate rows before checking the original peer proof.
         promoted = [w['prior_candidate'] if 'prior_candidate' in w['prior_candidate'] else w for w in promoted]
-        peers = [w for w in promoted if w['prior_candidate'].get('path') == path]
-        self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (1245, 299808))
-        archived = json.loads((ROOT / path).read_bytes())
-        for w in peers:
-            i, = w['prior_candidate']['pointer']
-            self.assertEqual(archived[i], original[w['id']])
-            self.assertEqual(w['target_body_sha256'] == w['source']['body_sha256'], w['relocations'] is None)
-        promoted = [w for w in promoted if w['prior_candidate'].get('path') != path]
+        dispatch = 'research/work-items/RE-001-node115-l1map-dispatch-references/previous.json'
+        for archive, count, size in [(path, 1245, 299808), (dispatch, 45, 16688)]:
+            peers = [w for w in promoted if w['prior_candidate'].get('path') == archive]
+            self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (count, size))
+            archived = json.loads((ROOT / archive).read_bytes())
+            for w in peers:
+                i, = w['prior_candidate']['pointer']
+                self.assertEqual(archived[i], original[w['id']])
+                self.assertEqual(w['target_body_sha256'] == w['source']['body_sha256'], w['relocations'] is None)
+                if archive == dispatch:
+                    self.assertNotIn('dependency', w)
+                    self.assertIsNotNone(w['relocations'])
+            promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
         self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4054, 1160933))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)

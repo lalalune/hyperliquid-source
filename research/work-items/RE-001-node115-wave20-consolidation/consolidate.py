@@ -184,7 +184,20 @@ def apply_placements(merged, evidence):
                               ('btree-strides', 3, 92873),
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
-    place_collection_peers(merged, evidence)
+    place_references(merged, evidence, 'RE-002-node115-collections-peer-relocations',
+                     'Rust 1.95.0 core and alloc references',
+                     'Complete .text FDE. Disjoint Rust compiler matches predict the placed references.',
+                     (1245, 299808, 382),
+                     ('6d9ade9d378fb4931366fb9277ce05154a7aed10bb938474cd2c68cfa0baf626',
+                      '37a0e04628acaca5f393868161247ef64567569c6c770217932ed1c4f998453b',
+                      '69e5f4e0dd353b431347154f9c854c753c94b1e9e3584a5c4e167eb1efb369b2'))
+    place_references(merged, evidence, 'RE-001-node115-l1map-dispatch-references',
+                     'Rust 1.95.0 L1Map entry references',
+                     'Complete .text FDE. Separate entry paths bind diagnostics and local helper candidates.',
+                     (45, 16688, 0),
+                     ('853c44fb3d9de783cd8fc16f288805f12b9ee5514032aec975744578303f3d46',
+                      'a98783457cb53dd89cb1a3847e969d1451fe7430105181bb00bc4e5ab7f6e9d1',
+                      '0619d12f145c7c545bb09079084265b62c07fa1f76931ad89d54a2b337359ffb'))
     place_packet(merged, evidence, 'tokio-peer', 53, 17495)
     place_packet(merged, evidence, 'tokio-cell', 25, 20701)
     place_packet(merged, evidence, 'json-content', 2, 2478)
@@ -196,15 +209,11 @@ def apply_placements(merged, evidence):
     place_packet(merged, evidence, 'tokio-paired-tasks', 6, 6068)
 
 
-def place_collection_peers(merged, evidence):
+def place_references(merged, evidence, name, kind, basis, expected, digests):
     """Replay the Wave-20 subset, including references still open after placement."""
-    packet = 'research/work-items/RE-002-node115-collections-peer-relocations/'
-    report, previous, source = (packet + name for name in ('comparison.json', 'previous.json', 'placed.bin'))
-    for path, digest in (
-        (report, '6d9ade9d378fb4931366fb9277ce05154a7aed10bb938474cd2c68cfa0baf626'),
-        (previous, '37a0e04628acaca5f393868161247ef64567569c6c770217932ed1c4f998453b'),
-        (source, '69e5f4e0dd353b431347154f9c854c753c94b1e9e3584a5c4e167eb1efb369b2'),
-    ):
+    packet = f'research/work-items/{name}/'
+    report, previous, source = (packet + file for file in ('comparison.json', 'previous.json', 'placed.bin'))
+    for path, digest in zip((report, previous, source), digests, strict=True):
         assert sha((ROOT / path).read_bytes()) == digest
         evidence[path] = digest
     by_id = {w['id']: w for w in merged}
@@ -223,14 +232,14 @@ def place_collection_peers(merged, evidence):
         assert (r['source_body_sha256'] == row['target_body_sha256']) == (not r['relocations'])
         row.update(source=dict(path=source, encoding='binary', offset=off, length=n,
                                body_sha256=r['source_body_sha256']),
-                   source_kind='Rust 1.95.0 core and alloc references',
-                   boundary_basis='Complete .text FDE. Disjoint Rust compiler matches predict the placed references.',
+                   source_kind=kind,
+                   boundary_basis=basis,
                    evidence=report, prior_candidate=dict(path=previous, pointer=[i]),
                    relocations=dict(path=report, pointer=['records', i, 'relocations']) if r['relocations'] else None)
         count += 1
         size += n
         full += not r['relocations']
-    assert (count, size, full) == (1245, 299808, 382)
+    assert (count, size, full) == expected
 
 
 def place_packet(merged, evidence, name, count, expected_bytes):
