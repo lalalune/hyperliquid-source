@@ -532,6 +532,28 @@ def test_vtables_and_typeinfo():
     check(m.CONTROL_COUNTS == 0x100000001, "control counts")
 
 
+def test_exact_shapes():
+    class LyingList(list):
+        def __len__(self):
+            return 0
+
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return lambda *args: None
+
+    for label, fn in (
+            ("lying pairs", lambda: m.sort_pairs(LyingList([(2, 0), (1, 0)]))),
+            ("bool pair word", lambda: m.pair_less((True, 0), (2, 0))),
+            ("bool count", lambda: m.depth_limit(True)),
+            ("lying fns", lambda: m.big_dispose(m.Memory(), 0, LyingDict()))):
+        try:
+            fn()
+        except ValueError:
+            check(True, "exact shape refused: " + label)
+        else:
+            check(False, "exact shape refused: " + label)
+
+
 def main():
     test_pair_less_and_depth()
     test_insertion_sort()
@@ -547,6 +569,7 @@ def main():
     test_big_dispose_flag_set_empty_pairs()
     test_big_dispose_lists_and_vectors()
     test_vtables_and_typeinfo()
+    test_exact_shapes()
     print("all %d checks passed" % CHECKS)
     return 0
 
