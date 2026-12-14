@@ -101,7 +101,16 @@ def report():
     if ghidra:
         properties = ghidra / 'Ghidra/application.properties'
         if properties.is_file():
-            ghidra_version = next((line.split('=', 1)[1] for line in properties.read_text(encoding='utf-8').splitlines() if line.startswith('application.version=')), None)
+            # A preflight report must not die on the version probe: Java
+            # .properties files are historically ISO-8859-1, so a stray
+            # non-UTF-8 byte (or an unreadable file) must not crash the
+            # whole report before any JSON is printed. Like probe(),
+            # report the version as unknown instead.
+            try:
+                text = properties.read_text(encoding='utf-8', errors='replace')
+            except OSError:
+                text = ''
+            ghidra_version = next((line.split('=', 1)[1] for line in text.splitlines() if line.startswith('application.version=')), None)
     return {'analysis_ready': all(t['available'] for t in required) and sys.version_info >= (3, 10),
             'exact_rebuild_ready': False,
             'missing_rebuild_evidence': ['Recovered Cargo manifests and dependency locks', 'Target Linux build flags and exact LLVM/fork provenance', 'Accepted reconstructed implementation and comparison harness'],
