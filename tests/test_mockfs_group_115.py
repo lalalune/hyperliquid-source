@@ -185,3 +185,39 @@ def test_native_width_exactness_2300():
             pass
         else:
             raise AssertionError("accepted bad supports_direct_io")
+
+
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingList(list):
+        def __len__(self):
+            return 0
+        def append(self, value):
+            pass
+    class LyingGroup(OptionGroup):
+        @property
+        def name(self):
+            return "x"
+        @name.setter
+        def name(self, value):
+            self._name = value
+    class LyingVector(GroupVector):
+        @property
+        def groups(self):
+            return []
+        @groups.setter
+        def groups(self, value):
+            self._groups = value
+    vec = build_mockfs().groups
+    vec.groups = LyingList(vec.groups)
+    for fn in (lambda: vec.size,
+               lambda: vec.byte_size,
+               lambda: vec.register("x" * 20, 0, 0x1234, 3),
+               lambda: LyingGroup("x" * 20, 0, 0, 0).heap_backed,
+               lambda: LyingVector().size):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
