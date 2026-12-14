@@ -335,5 +335,33 @@ class BindingsTest(unittest.TestCase):
         self.assertTrue(m.verify_cases())
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+            def __bool__(self):
+                return False
+
+        db = m.default_db_options()
+        db["db_paths"] = LyingList([{"path": "/p", "target_size": 1}] * 9)
+        with self.assertRaises(ValueError):
+            m.validate_db_options_reference(db)
+        desc = m.ColumnFamilyDescriptor("x", m.default_cf_options())
+        with self.assertRaises(ValueError):
+            m.validate_options(m.default_db_options(), LyingList([desc]))
+        db = m.default_db_options()
+        db["keep_log_file_num"] = False
+        with self.assertRaises(ValueError):
+            m.validate_db_options_reference(db)
+        self.assertTrue(m.validate_options(
+            m.default_db_options(), [desc]).is_ok())
+
+
 if __name__ == "__main__":
     unittest.main()
