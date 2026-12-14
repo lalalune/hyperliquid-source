@@ -193,3 +193,44 @@ def test_native_width_exactness_2300():
         assert control["count"] == 41
     dest, _ = copy_shared(make_source(BASE, ALT, None), None, "unread")
     assert dest == BASE
+
+
+def test_inexact_source_selector_control_and_bytes_refused():
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            if key == "selector":
+                return {"byte_68": 1}
+            return super().__getitem__(key)
+
+        def __setitem__(self, key, value):
+            pass
+
+    source = LyingDict({"base": BASE, "alt": ALT, "selector": None})
+    try:
+        copy_shared(source, None, True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact source accepted")
+
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"Z" * 16
+
+    try:
+        copy_shared({"base": LyingBytes(BASE), "alt": ALT,
+                     "selector": None}, None, True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact record bytes accepted")
+    control = LyingDict({"count": 41})
+    try:
+        copy_shared(make_source(BASE, ALT, None), control, True)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact control accepted")
+    assert dict(control) == {"count": 41}
+    dest, ops = copy_shared(make_source(BASE, ALT, None), None, True)
+    assert dest == BASE and ops == [("copy", "base")]
