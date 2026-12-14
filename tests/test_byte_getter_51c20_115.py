@@ -128,6 +128,45 @@ def main():
     expect_raises(lambda: byte_getter(src),
                   "mutated subclass flag raises")
 
+    # Exact shapes only: a bytes/bytearray subclass spells its
+    # first byte through __getitem__ and its emptiness through
+    # __bool__, and a ByteSource subclass can spell its fields
+    # through properties, so none of them is the object read.
+    class SpellingBytes(bytes):
+        def __getitem__(self, index):
+            return 0x99
+
+    class EmptySpelling(bytearray):
+        def __bool__(self):
+            return False
+
+    class SpellingSource(ByteSource):
+        @property
+        def flag(self):
+            return 1
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+    expect_raises(lambda: ByteSource(0, 0, SpellingBytes(b"\x41"), 0),
+                  "subclass vector raises")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.vector = SpellingBytes(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated subclass vector raises")
+    src = ByteSource(0, 0, b"\x41", 0x99)
+    src.vector = EmptySpelling(b"\x41")
+    expect_raises(lambda: byte_getter(src),
+                  "mutated empty-spelling vector raises")
+    expect_raises(lambda: byte_getter(SpellingSource(0, 0, b"\x41", 0)),
+                  "subclass source raises")
+    src = ByteSource(0, 0, bytearray(b"\x41"), 0x99)
+    check(byte_getter(src) == 0x41, "exact bytearray vector still reads")
+    src.vector = bytearray(b"\x42")
+    check(byte_getter(src) == 0x42,
+          "mutated exact bytearray vector still reads")
+
     print("%d checks pass" % CHECKS[0])
 
 
