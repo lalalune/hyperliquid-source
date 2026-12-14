@@ -105,5 +105,27 @@ class GateCalleePacketTests(unittest.TestCase):
             packet.analyze(_flip(self.data, off + 50))
 
 
+
+class GateCalleeExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        for call in (
+                lambda: packet.analyze(bytearray(b"\x00" * 1024)),
+                lambda: packet._flag_of({"form": "imm", "value": "false"}),
+                lambda: packet._pins({True: ["00", "nop"]}),
+                lambda: packet._split_ops(LyingList(["mov"])),
+                lambda: packet.generate(b"\x00", True),
+                lambda: packet.main(("verify",)),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertEqual(packet._flag_of({"form": "imm", "value": 1}), 1)
+
 if __name__ == '__main__':
     unittest.main()
