@@ -150,3 +150,41 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool field not refused")
+
+
+def test_exact_holder_element_control_string_shapes():
+    class SwallowControl(Control):
+        def __setattr__(self, name, value):
+            if name in ("use", "weak", "disposed", "destroyed"):
+                return
+            super().__setattr__(name, value)
+
+    class LyingHolder(dict):
+        def __getitem__(self, key):
+            if key == "buffer":
+                return 0x40
+            return super().__getitem__(key)
+
+    class LyingTag(str):
+        pass
+
+    control = Control(2, 2)
+    swallow = SwallowControl(1, 1)
+    swallow.__dict__.update(use=1, weak=1)
+    for fn in (
+            lambda: release_array(LyingHolder(
+                {"elements": [], "buffer": None})),
+            lambda: release_array(_holder(
+                [_elem(swallow, ("short",))], 0x40)),
+            lambda: release_array(_holder(
+                [_elem(control, (LyingTag("short"),))], 0x40)),
+            lambda: release_array(_holder(
+                [_elem(control, ("short",))], 0x40),
+                single_threaded=1)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact holder/control/string accepted")
+    assert control.use == 2 and not control.disposed
