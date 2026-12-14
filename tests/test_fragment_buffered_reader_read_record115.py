@@ -362,3 +362,29 @@ class LiveCheckTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 0
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        for make in (lambda: m.crc32c_extend(True, b"junk"),
+                     lambda: m.crc32c_value(LyingBytes(b"junk")),
+                     lambda: m.FragmentBufferedReader(recycled="false"),
+                     lambda: m._run_scenario(
+                         {"buffer": "",
+                          "try_read_fragment_script": LyingList(
+                              [m._frag(b"X", m.K_FULL_TYPE)])})):
+            with self.assertRaises(ValueError):
+                make()
+        exp = _run([_full(b"X")])
+        self.assertEqual(exp["record"], b"X".hex())
