@@ -201,6 +201,34 @@ def test_caller_flag_zero_never_reads_record_value():
     assert caller_min(False, 42, None, None) == 42
     assert caller_min(False, (1 << 64) + 42, None, None) == 42
 
+
+def test_bool_and_subclass_qwords_rejected():
+    # Every qword read (value, key, divisor, caller fields) refuses
+    # bool and other int subclasses: True would alias 1 and a
+    # subclass overriding __and__ would mask the value to 0.
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    def refused(fn):
+        try:
+            fn()
+        except ValueError:
+            return
+        raise AssertionError("expected ValueError")
+
+    for bad in (True, EvilAnd(5), 5.0):
+        refused(lambda: KeyRecord(bad, 1))
+        refused(lambda: KeyRecord(5, bad))
+        refused(lambda: HashQuery(bad, []))
+        refused(lambda: caller_min(False, bad, None, None))
+        refused(lambda: caller_min(True, 9, [], bad))
+    # Plain-int behaviour and the unread-record arm are unchanged.
+    assert scan([KeyRecord(5, 1), KeyRecord(7, 2)], None) == 5
+    assert caller_min(False, 42, None, None) == 42
+    assert caller_min(True, 9, [KeyRecord(5, 1)], 3) == 3
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
