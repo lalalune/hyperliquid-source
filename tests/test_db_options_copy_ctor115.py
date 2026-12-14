@@ -377,5 +377,34 @@ class TestBindings(unittest.TestCase):
                          "f913228d9666811e62d1b98b250436337dd5175476b594bbd3a6cff6ccf35397")
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return 7
+
+        fields = m.default_fields()
+        fields["db_paths"] = LyingList(
+            [{"path": b"/x", "target_size": 1}])
+        with self.assertRaises(ValueError):
+            m.copy_db_options(fields)
+        fields = m.default_fields()
+        fields["rate_limiter"] = LyingDict(
+            {"obj": 1, "ctrl": 2, "refcount": 1})
+        with self.assertRaises(ValueError):
+            m.copy_db_options(fields)
+        fields = m.default_fields()
+        fields["create_if_missing"] = 1
+        with self.assertRaises(ValueError):
+            m.copy_db_options(fields)
+
 if __name__ == "__main__":
     unittest.main()
