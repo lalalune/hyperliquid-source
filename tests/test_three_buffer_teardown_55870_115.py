@@ -108,3 +108,29 @@ def test_ref48_read_through_pointer_helper():
         else:
             raise AssertionError("malformed ref48 accepted: %r" % (bad,))
     assert teardown((None, 0), (None, 0), (None, 0), 1 << 64) == []
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    for fn, label in [
+        (lambda: teardown((Q(100), 140), (None, 0), (None, 0), None),
+         "int-subclass begin did not raise"),
+        (lambda: teardown((100, Q(140)), (None, 0), (None, 0), None),
+         "int-subclass end did not raise"),
+        (lambda: teardown((None, 0), (None, 0), (None, 0), Q(0x48)),
+         "int-subclass ref48 did not raise"),
+        (lambda: teardown([100, 140], (None, 0), (None, 0), None),
+         "list buffer did not raise"),
+        (lambda: teardown("ab", (None, 0), (None, 0), None),
+         "string buffer did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
