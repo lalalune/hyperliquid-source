@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "plt_and_crt": {
+    "plt_vaddr": "0x63f0a30",
+    "plt_bytes": 4464,
+    "plt0_bytes": 16,
+    "rela_plt_entries": 278,
+    "plt_exact_got_plt_matches": 278,
+    "plt_stubs_by_library": {
+      "libc.so.6": 145,
+      "libgcc_s.so.1": 3,
+      "libm.so.6": 5,
+      "libstdc++.so.6": 119,
+      "unversioned": 6
+    },
+    "init_vaddr": "0x63f0a00",
+    "init_bytes": 27,
+    "init_sha256": "a6257c7e2aa465050b3a3bb0ebdc0d29e9978d279eae41ef35903983a346a19a",
+    "fini_vaddr": "0x63f0a1c",
+    "fini_bytes": 13,
+    "fini_sha256": "6a4f3e5efc7c1f7ee7d6f21afd9ed040ba1d7f0b97bb12b016f5b176cc558bd8"
+  },
+  "text_partition": {
+    "text_bytes": 83719936,
+    "fde_count": 135313,
+    "fde_outside_text": [],
+    "fde_overlaps": 0,
+    "fde_bytes": 82661417,
+    "fde_pct": 98.7356,
+    "padding_gap_count": 126771,
+    "padding_bytes": 994633,
+    "padding_pct": 1.188,
+    "non_padding_region_count": 4,
+    "non_padding_bytes": 63886,
+    "non_padding_pct": 0.0763,
+    "unaccounted_text_bytes": 0,
+    "gap_counts_by_class": {
+      "int3_only": 126642,
+      "multibyte_nop": 123,
+      "non_padding_code_or_data": 4,
+      "nop_only": 5,
+      "pad_mixed": 1
+    },
+    "gap_bytes_by_class": {
+      "int3_only": 992570,
+      "multibyte_nop": 2050,
+      "non_padding_code_or_data": 63886,
+      "nop_only": 7,
+      "pad_mixed": 6
+    },
+    "non_padding_regions": [
+      {
+        "start": "0x1419326",
+        "end": "0x14193f0",
+        "bytes": 202,
+        "sha256": "c410e2b8f7925ab503f98f445d5ee41421d8d0137bca3a1fba45646710a8f8bc"
+      },
+      {
+        "start": "0x62e46c3",
+        "end": "0x62e5080",
+        "bytes": 2493,
+        "sha256": "72615b551d19dca4ef27172e794843ad953768c590827301f7a508af10353725"
+      },
+      {
+        "start": "0x633a4d2",
+        "end": "0x6349360",
+        "bytes": 61070,
+        "sha256": "41afa9f2cbc8418cbbfc15b3102ff124f5831fb2af8289d5c88bd0ad442f7e5c"
+      },
+      {
+        "start": "0x63f0957",
+        "end": "0x63f09d0",
+        "bytes": 121,
+        "sha256": "723416191033b763504124886ed338a225b47cc487f597ca49a7ff46f3ce145b"
+      }
+    ]
+  }
+}

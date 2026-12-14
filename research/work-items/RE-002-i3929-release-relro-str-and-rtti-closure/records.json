@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "data_rel_ro_totals": {
+    "section_bytes": 964136,
+    "relative_relocs": 51345,
+    "r64_relocs": 922,
+    "total_relocs": 52267,
+    "structurally_classified_relocs": 48676,
+    "structurally_classified_pct": 93.1295
+  },
+  "reloc_breakdown": {
+    "text_fde_ptrs": 28236,
+    "rodata_panic_locations": 8475,
+    "rodata_rust_str_slices": 9510,
+    "rodata_cpp_rtti_names": 720,
+    "rodata_other_ptrs": 1623,
+    "self_ptrs_to_cpp_rtti": 813,
+    "self_ptrs_other": 1397,
+    "data_section_ptrs": 571,
+    "r64_external_cpp_abi": 922
+  },
+  "rodata_ptr_closure": {
+    "total": 20328,
+    "classified": 18705,
+    "classified_pct": 92.0159
+  },
+  "cpp_rtti_provenance": {
+    "total_descriptors": 720,
+    "by_origin": {
+      "rocksdb": 706,
+      "snappy": 4,
+      "libstdcxx_abi": 10,
+      "unknown": 0
+    },
+    "non_rocksdb_descriptors": [
+      [
+        "0x64c8198",
+        "libstdcxx_abi",
+        "St11_Mutex_baseILN9__gnu_cxx12_Lock_policyE2EE"
+      ],
+      [
+        "0x64c81a8",
+        "libstdcxx_abi",
+        "St16_Sp_counted_baseILN9__gnu_cxx12_Lock_policyE2EE"
+      ],
+      [
+        "0x64ccc50",
+        "libstdcxx_abi",
+        "NSt6thread11_State_implINS_8_InvokerISt5tupleIJSt8functionIFvvEEEEEEEE"
+      ],
+      [
+        "0x64d0208",
+        "libstdcxx_abi",
+        "FmiE"
+      ],
+      [
+        "0x64d0248",
+        "libstdcxx_abi",
+        "PFmiE"
+      ],
+      [
+        "0x64d28b0",
+        "libstdcxx_abi",
+        "St15_Sp_counted_ptrIPSt6vectorIPKcSaIS2_EELN9__gnu_cxx12_Lock_policyE2EE"
+      ],
+      [
+        "0x64d7b80",
+        "libstdcxx_abi",
+        "St22_Weak_result_type_implIPFvPvEE"
+      ],
+      [
+        "0x64d7b90",
+        "libstdcxx_abi",
+        "St24_Weak_result_type_memfunIPFvPvELb0EE"
+      ],
+      [
+        "0x64d7ba8",
+        "libstdcxx_abi",
+        "St17_Weak_result_typeIPFvPvEE"
+      ],
+      [
+        "0x64d7c00",
+        "libstdcxx_abi",
+        "St5_BindIFPFvPvES0_EE"
+      ],
+      [
+        "0x64d9dc8",
+        "snappy",
+        "N6snappy4SinkE"
+      ],
+      [
+        "0x64d9dd8",
+        "snappy",
+        "N6snappy6SourceE"
+      ],
+      [
+        "0x64d9de8",
+        "snappy",
+        "N6snappy15ByteArraySourceE"
+      ],
+      [
+        "0x64d9e00",
+        "snappy",
+        "N6snappy22UncheckedByteArraySinkE"
+      ]
+    ]
+  }
+}
