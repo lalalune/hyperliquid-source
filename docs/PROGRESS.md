@@ -26,7 +26,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 44,529 | 137 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 38,693 | 154 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 128,360 | 289 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 129,284 | 292 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 9,894 | 20 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,749,323/4,820,046 (98.53%) | 3,458/7,076 (48.87%) | 7,076/7,076 (100.00%) |
+| node115 | rust-alloc | 4,750,484/4,821,207 (98.53%) | 3,460/7,078 (48.88%) | 7,078/7,078 (100.00%) |
 | node115 | rust-core | 4,713,266/4,759,997 (99.02%) | 5,943/9,695 (61.30%) | 9,695/9,695 (100.00%) |
 | node115 | rust-std | 430,092/442,823 (97.13%) | 532/1,009 (52.73%) | 1,009/1,009 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,030,254/83,719,936 bytes (35.86990%). Raw-equal positions: 29,511,471/83,719,936 (35.25023%). Whole ELF reproduced: no.
+Compared .text: 30,032,339/83,719,936 bytes (35.87239%). Raw-equal positions: 29,513,386/83,719,936 (35.25252%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 77,458 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 77,463 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77593,5 +77593,10 @@ Of 135,313 node #115 unwind-index entries, 77,458 start at the address of a comp
 | [serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h1e2d8dc55f8d3d66E](../research/work-items/RE-002-i3929-serde-content-visitor-census/census.json) | `0x5889550..0x5889601` | published-crate rebuild | 148/177 (83.62%) |
 | [serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h1e2d8dc55f8d3d66E](../research/work-items/RE-002-i3929-serde-content-visitor-census/census.json) | `0x588af40..0x588aff1` | published-crate rebuild | 148/177 (83.62%) |
 | [serde_core (1.0.229) _ZN10serde_core2de7Visitor20visit_newtype_struct17h1e2d8dc55f8d3d66E](../research/work-items/RE-002-i3929-serde-content-visitor-census/census.json) | `0x588b3f0..0x588b4a1` | published-crate rebuild | 148/177 (83.62%) |
+| [l1/dex_registry Exchange(+0x7c8)::check_hip3_clearinghouse_asset copy 1 (0x2bee530)](../research/work-items/RE-001-i3920-hip3-check-and-subdeployers/records.json) | `0x2bee530..0x2bee664` | first-party clean-room rebuild | 248/308 (80.52%) |
+| [l1/dex_registry Exchange(+0x1338)::check_hip3_clearinghouse_asset (0x54c9810)](../research/work-items/RE-001-i3920-hip3-check-and-subdeployers/records.json) | `0x54c9810..0x54c9944` | first-party clean-room rebuild | 253/308 (82.14%) |
+| [l1/dex_registry Exchange(+0x7c8)::check_hip3_clearinghouse_asset copy 2 (0x54c9950)](../research/work-items/RE-001-i3920-hip3-check-and-subdeployers/records.json) | `0x54c9950..0x54c9a84` | first-party clean-room rebuild | 253/308 (82.14%) |
+| [alloc BTreeMap<Hip3DeployActionVariant, BTreeSet<User>> search_tree (0x35bf6c0)](../research/work-items/RE-001-i3920-hip3-check-and-subdeployers/records.json) | `0x35bf6c0..0x35bf830` | rust-alloc sysroot monomorphization over first-party Hip3DeployActionVariant | 368/368 (100.00%) |
+| [alloc VecDeque<(Hip3DeployActionVariant, BTreeSet<User>)> binary_search_by (0x4552d70)](../research/work-items/RE-001-i3920-hip3-check-and-subdeployers/records.json) | `0x4552d70..0x4553089` | rust-alloc sysroot monomorphization over first-party Hip3DeployActionVariant | 793/793 (100.00%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
