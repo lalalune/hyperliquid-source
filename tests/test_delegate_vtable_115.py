@@ -452,6 +452,54 @@ def test_find_entry_constants():
     assert m.GOT[0x64ED8B0] == m.SLOT98_TERMINAL
 
 
+def test_inexact_shapes_refused():
+    class LyingStr(str):
+        def __eq__(self, other):
+            return True
+        def __hash__(self):
+            return hash("PosixEnv")
+        def __len__(self):
+            return 8
+    class LyingList(list):
+        def __getitem__(self, index):
+            if isinstance(index, slice):
+                return [(b"a", 999)]
+            return super().__getitem__(index)
+    class LyingDict(dict):
+        def get(self, key, default=None):
+            return 999
+    class Spelling(int):
+        def __and__(self, other):
+            return 0
+    calls = [
+        lambda: m.is_instance_of("PosixEnv", LyingStr("zzzzzzzz")),
+        lambda: m.name(LyingStr("PosixEnv")),
+        lambda: m.resolve_name(LyingList([(b"a", 1)]), b"a"),
+        lambda: m.resolve_name([(b"a", 1)], LyingStr("a")),
+        lambda: m.wrapped_object("MockEnv", LyingDict({0x48: 1})),
+        lambda: m.dotted_name("PosixEnv", LyingStr("PosixEnv.x")),
+        lambda: m.get_option_id(LyingStr("id"), "PosixEnv"),
+        lambda: m.configure_option(Spelling(3), object(), "a", "b"),
+        lambda: m.set_option(Spelling(1), False, "x"),
+        lambda: m.validate("yes", False, "x"),
+        lambda: m.serialize_id("o", "d", "v", Spelling(1)),
+        lambda: m.parse_gate_28(Spelling(6 << 32), True, True),
+        lambda: m.parse_gate_30(6 << 32, "yes"),
+        lambda: m.posix_clock_now(Spelling(1), 0),
+        lambda: m.emulated_clock_now(Spelling(0), 5, 1),
+        lambda: m.unwrap_chain(LyingList([1])),
+    ]
+    for call in calls:
+        try:
+            call()
+        except ValueError:
+            continue
+        raise AssertionError("inexact shape accepted")
+    assert m.wrapped_object("Env", LyingDict()) == 0
+    assert m.get_option_id("idx", LyingStr("x")) is None
+    assert m.validate(False, False, LyingStr("x")) == (1, "")
+
+
 def _run_all():
     fns = [(n, f) for n, f in sorted(globals().items())
            if n.startswith("test_") and callable(f)]
