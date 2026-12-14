@@ -141,3 +141,23 @@ def test_excerpt_comparison_retains_instruction_bytes_and_operands():
     original = "10:\tf3 ab\trep stos %eax,%es:(%rdi)"
     assert normalize(original) != normalize(original.replace("f3 ab", "f3 aa"))
     assert normalize(original) != normalize(original.replace("%eax", "%rax"))
+
+
+def test_exact_inputs_refuse_bool_float_and_non_string_name():
+    # A bool is an int subclass: serialize(13, True) read the value 1
+    # (kSnappyCompression) and a float crashed in the width mask instead
+    # of refusing. The option type and the parse name are read exactly
+    # too: True is not a type, and a bytes name is not a name.
+    for call in (lambda: serialize(13, True),
+                 lambda: serialize(13, 1.0),
+                 lambda: serialize(True, 1),
+                 lambda: parse(True, "kSnappyCompression"),
+                 lambda: parse(13, b"kSnappyCompression")):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact input was not refused")
+    assert serialize(13, 1) == "kSnappyCompression"
+    assert parse(13, "kSnappyCompression") == 1
