@@ -152,3 +152,37 @@ def test_exact_shapes_refused():
     else:
         raise AssertionError("non-callable dispatch accepted")
     assert lazy.dispatched_with is None and lazy.sub.vptr is None
+
+
+def test_exact_wrapper_and_sub_shapes_refused():
+    class LyingSub(Subobject):
+        @property
+        def slot0(self):
+            return DERIVED_DESTRUCTOR
+
+        @slot0.setter
+        def slot0(self, value):
+            pass
+
+    class SwallowWrapper(Wrapper):
+        def __setattr__(self, name, value):
+            pass
+
+    class LyingReleased(list):
+        def append(self, item):
+            pass
+
+    calls = []
+    bad_released = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR,
+                                     field_48="a"))
+    bad_released.released = LyingReleased()
+    for wrapper in (Wrapper(LyingSub(slot0=0)),
+                    SwallowWrapper(Subobject(slot0=0)),
+                    bad_released):
+        try:
+            destroy(wrapper, lambda w: calls.append(w))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact wrapper/sub shape accepted")
+    assert calls == []
