@@ -32,7 +32,7 @@ def _check_record(name, value):
     # The record is 16 raw bytes: any byte buffer spelling counts,
     # measured in underlying bytes (a multi-byte-format memoryview
     # of 8 elements is the 16-byte record), lists refuse.
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s record must be exactly %d bytes"
                          % (name, RECORD_BYTES))
     data = bytes(value)
@@ -54,8 +54,17 @@ def _count(value):
     return value & UINT32_MAX
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def _copy(source):
+    _exact_shape(source, dict, "source")
     selector = source["selector"]
+    if selector is not None:
+        _exact_shape(selector, dict, "selector")
     if selector is not None and _byte(selector["byte_68"]) != 0:
         dest = _check_record("alt", source["alt"])
         kind = "alt"
@@ -76,6 +85,7 @@ def _flag(value):
 def _increment(ops, control, flag_nonzero):
     # Validate flag and count before the store: a refused spelling
     # leaves the control untouched.
+    _exact_shape(control, dict, "control")
     plain = _flag(flag_nonzero)
     count = (_count(control["count"]) + 1) & UINT32_MAX
     control["count"] = count
@@ -100,6 +110,7 @@ def copy_shared_by_address(source, controls, flag_byte):
     # 0x5d5041d and 0x5d50458 both read back the destination's +8.
     address = int.from_bytes(dest[8:], "little")
     if address:
+        _exact_shape(controls, dict, "controls")
         if type(flag_byte) is not int:
             raise ValueError("flag must be an integer")
         _increment(ops, controls[address], (flag_byte & 0xff) != 0)
