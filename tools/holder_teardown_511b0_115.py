@@ -53,7 +53,8 @@ def _qword(name, value):
 
 
 def _exact_dict(name, value):
-    if type(value) is not dict:
+    if type(value) is not dict or any(type(key) is not str
+                                      for key in value):
         raise ValueError("%s is not a plain dict: %r" % (name, value))
     return value
 
@@ -61,7 +62,9 @@ def _exact_dict(name, value):
 def _snapshot(name, value):
     """Copy an exact list/tuple array; refuse dict/str/set/generator
     aliasing and list subclasses with lying iteration."""
-    if type(value) not in (list, tuple):
+    # Identity, not membership: a subclass metaclass can lie in
+    # __eq__ and pass a `type(value) in (list, tuple)` check.
+    if type(value) is not list and type(value) is not tuple:
         raise ValueError("%s is not a plain list/tuple: %r"
                          % (name, value))
     return list(value)

@@ -197,6 +197,16 @@ def test_exact_shapes_refused_before_mutation():
     class SubList(list):
         pass
 
+    class LyingMeta(type):
+        def __eq__(cls, other):
+            return True
+
+    class SneakyList(list, metaclass=LyingMeta):
+        pass
+
+    class SubStr(str):
+        pass
+
     def base():
         item = _item(0x9000, 3, 0x4000, [0x5D41111])
         items = [item] + [_item(0x4010 + i * 0x30, True,
@@ -260,7 +270,9 @@ def test_exact_shapes_refused_before_mutation():
                 "target_pairs", {0x5D41111}),
             lambda h: h["records"][0].__setitem__(
                 "ptrs_heap", (p for p in [0x3333])),
-            lambda h: h.__setitem__("phase2_inline", "12345678")):
+            lambda h: h.__setitem__("phase2_inline", "12345678"),
+            lambda h: h.__setitem__("records", SneakyList(h["records"])),
+            lambda h: h.__setitem__(SubStr("extra"), 1)):
         holder = base()
         mutate(holder)
         refused(holder)
