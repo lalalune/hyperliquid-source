@@ -152,3 +152,22 @@ if __name__ == "__main__":
     for test in TESTS:
         test()
     print("ALL TESTS PASSED (%d tests)" % len(TESTS))
+
+
+def test_out_cell_checked_before_refresh():
+    for bad_out in ({}, (None,), [None, None], "x"):
+        calls = []
+        try:
+            m.getter_d("ignored", bad_out, {"head_first": None},
+                       calls.append)
+            raise AssertionError("malformed out accepted")
+        except ValueError:
+            pass
+        assert calls == []
+    out = {}
+    try:
+        m.getter_c(None, out, {"slot68": {"field_e0": 7}})
+        raise AssertionError("dict out accepted")
+    except ValueError:
+        pass
+    assert out == {}
