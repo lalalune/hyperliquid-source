@@ -39,5 +39,24 @@ class LinkStakingActionDecode115Tests(unittest.TestCase):
                 parse(bad)
 
 
+
+class LinkStakingActionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        from tools import link_staking_action_decode_115 as subject
+        with self.assertRaises(ValueError):
+            subject.parse(type('S', (str,), {})('binary'))
+        with self.assertRaises(ValueError):
+            subject.generate('binary', 'out')
+        with self.assertRaises(ValueError):
+            subject.generate(subject.TARGET, type('S', (str,), {})('out'))
+
+
 if __name__ == '__main__':
     unittest.main()
