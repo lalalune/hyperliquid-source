@@ -175,5 +175,27 @@ class GatePostcheckPacketTest(unittest.TestCase):
             gp.analyze(bytes(data))
 
 
+
+class GatePostcheckExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        for call in (
+                lambda: gp.check("false", "boom"),
+                lambda: gp.check(True, True),
+                lambda: gp.sha(bytearray(b"abc")),
+                lambda: gp.analyze(bytearray(b"\x00" * 1024)),
+                lambda: gp.read(True, b"\x00" * 64, 1),
+                lambda: gp.exports(b"\x00", "nope"),
+        ):
+            with self.assertRaises(ValueError):
+                call()
+        self.assertIsNone(gp.check(True, "ok"))
+
 if __name__ == '__main__':
     unittest.main()
