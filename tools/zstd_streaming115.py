@@ -202,6 +202,23 @@ def _to_int32(value):
     return value - 0x100000000 if value >= 0x80000000 else value
 
 
+def _exact_int(name, value):
+    if type(value) is not int:
+        raise TypeError(f"{name} must be an exact int")
+    return value
+
+
+def _exact_fields(format_version, max_output_len):
+    """Read the u32 format_version and size_t max_output_len exactly:
+    bool/float lookalikes must not alias the stored fields, and a
+    negative size_t is rejected here instead of at first use."""
+    _exact_int("format_version", format_version)
+    _exact_int("max_output_len", max_output_len)
+    if max_output_len < 0:
+        raise ValueError("max_output_len must be non-negative")
+    return format_version & 0xFFFFFFFF, max_output_len
+
+
 # ---------------------------------------------------------------------------
 # Wrapper reconstruction.
 # ---------------------------------------------------------------------------
@@ -219,10 +236,16 @@ class StreamingCompress:
                  "_in_pos", "_closed")
 
     def __init__(self, options, format_version, max_output_len):
+        if type(options) is not bytes or len(options) != 48:
+            raise TypeError(
+                "options must be exact bytes: the 48-byte "
+                "CompressionOptions blob")
+        format_version, max_output_len = _exact_fields(
+            format_version, max_output_len)
         lib = _load_lib()
         self.compression_type = ZSTD_KIND
-        self.options = bytes(options)  # opaque 48-byte copy, +0x10..+0x40
-        self.format_version = format_version & 0xFFFFFFFF
+        self.options = options  # opaque 48-byte copy, +0x10..+0x40
+        self.format_version = format_version
         self.max_output_len = max_output_len
         self._cctx = lib.ZSTD_createCCtx()
         if not self._cctx:
@@ -242,9 +265,12 @@ class StreamingCompress:
 
         Non-ZSTD kinds return None; no ZSTD_Streaming_Supported() call
         exists in the binary (the source check folds away)."""
+        _exact_int("compression_type", compression_type)
         if len(options) != 48:
             raise ValueError("CompressionOptions is a 48-byte blob here")
         if compression_type != ZSTD_KIND:
+            # Non-ZSTD kinds return null; the options content and the
+            # remaining fields are never read on this arm.
             return None
         return cls(options, format_version, max_output_len)
 
@@ -308,9 +334,11 @@ class StreamingUncompress:
                  "_in_pos", "_closed")
 
     def __init__(self, format_version, max_output_len):
+        format_version, max_output_len = _exact_fields(
+            format_version, max_output_len)
         lib = _load_lib()
         self.compression_type = ZSTD_KIND
-        self.format_version = format_version & 0xFFFFFFFF
+        self.format_version = format_version
         self.max_output_len = max_output_len
         self._dctx = lib.ZSTD_createDCtx()
         if not self._dctx:
@@ -323,6 +351,7 @@ class StreamingUncompress:
     @classmethod
     def create(cls, compression_type, format_version, max_output_len):
         """rocksdb::StreamingUncompress::Create (0x61c1ce0)."""
+        _exact_int("compression_type", compression_type)
         if compression_type != ZSTD_KIND:
             return None
         return cls(format_version, max_output_len)
