@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 408,392 | 685 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 412,976 | 692 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,373 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 21,058 | 73 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,923,855/83,719,936 bytes (35.74281%). Raw-equal positions: 29,411,724/83,719,936 (35.13109%). Whole ELF reproduced: no.
+Compared .text: 29,928,439/83,719,936 bytes (35.74828%). Raw-equal positions: 29,416,247/83,719,936 (35.13649%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 77,100 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 77,107 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77057,6 +77057,13 @@ Of 135,313 node #115 unwind-index entries, 77,100 start at the address of a comp
 | [spot_meta::SpotMeta::base_token_class (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x3d4e450..0x3d4e558` | first-party clean-room rebuild | 249/264 (94.32%) |
 | [qtys::apply_relative_diff_saturating (PerpMeta CGU; RE-004 i3908-b1 reconstruction)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x5a00e70..0x5a00fb1` | first-party clean-room rebuild | 284/321 (88.47%) |
 | [qtys::apply_relative_diff_saturating (SpotMeta CGU; RE-004 i3908-b1 reconstruction)](../research/work-items/RE-004-i3908-spot-meta-and-px-diff/README.md) | `0x5a00fc0..0x5a01101` | first-party clean-room rebuild | 284/321 (88.47%) |
+| [Foundation nested blocking extra capture (0x269ab70)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ab70..0x269ae1e` | Rust 1.95.0 blocking capture with runtime references | 678/686 (98.83%) |
+| [Foundation nested blocking slice capture (0x269ae20)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x269ae20..0x269b095` | Rust 1.95.0 blocking capture with runtime references | 621/629 (98.73%) |
+| [Foundation nested blocking slice capture (0x4e35990)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35990..0x4e35c05` | Rust 1.95.0 blocking capture with runtime references | 620/629 (98.57%) |
+| [Foundation nested blocking slice capture (0x4e35c10)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35c10..0x4e35e85` | Rust 1.95.0 blocking capture with runtime references | 620/629 (98.57%) |
+| [Foundation nested blocking extra capture (0x4e35e90)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e35e90..0x4e3613e` | Rust 1.95.0 blocking capture with runtime references | 677/686 (98.69%) |
+| [Foundation nested blocking direct capture (0x4e36140)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e36140..0x4e363bf` | Rust 1.95.0 blocking capture with runtime references | 630/639 (98.59%) |
+| [Foundation nested blocking extra capture (0x4e363c0)](../research/work-items/RE-001-node115-nested-blocking-captures/comparison.json) | `0x4e363c0..0x4e3666e` | Rust 1.95.0 blocking capture with runtime references | 677/686 (98.69%) |
 | [tokio (1.53.1) _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$21drop_join_handle_slow17h04362a657af5eb8cE](../research/work-items/RE-002-i3929-tokio-rayon-vtable-census/census.json) | `0x1476260..0x14763f6` | published-crate rebuild | 343/406 (84.48%) |
 | [tokio (1.53.1) _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$21drop_join_handle_slow17h04362a657af5eb8cE](../research/work-items/RE-002-i3929-tokio-rayon-vtable-census/census.json) | `0x1476760..0x14768f6` | published-crate rebuild | 343/406 (84.48%) |
 | [tokio (1.53.1) _ZN5tokio7runtime4task7harness20Harness$LT$T$C$S$GT$21drop_join_handle_slow17h007101a220554c98E](../research/work-items/RE-002-i3929-tokio-rayon-vtable-census/census.json) | `0x1476aa0..0x1476c45` | published-crate rebuild | 358/421 (85.04%) |
