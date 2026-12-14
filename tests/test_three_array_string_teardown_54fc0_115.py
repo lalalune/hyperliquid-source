@@ -131,3 +131,26 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_holder_keys_refused():
+    class S(str):
+        pass
+
+    extra = empty_holder()
+    extra["D"] = (True, [], 999)
+    missing = empty_holder()
+    del missing["C"]
+    aliased = empty_holder()
+    aliased[S("A")] = aliased.pop("A")
+    for holder, label in [
+        (extra, "extra vector field did not raise"),
+        (missing, "missing vector field did not raise"),
+        (aliased, "str-subclass vector key did not raise"),
+    ]:
+        try:
+            teardown(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
