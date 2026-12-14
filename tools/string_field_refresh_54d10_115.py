@@ -31,13 +31,19 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
 def _check(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not a string value: %r" % (name, value))
     data, heap, capacity = value["data"], value["heap"], value["capacity"]
+    if type(heap) is not bool:
+        raise ValueError("%s heap flag is not a bool: %r" % (name, heap))
+    if data is not None and type(data) is not bytes:
+        raise ValueError("%s data is not bytes: %r" % (name, data))
     if heap:
         assert capacity is not None, f"{name}: heap value needs capacity"
         if data is not None:
