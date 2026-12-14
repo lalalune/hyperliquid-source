@@ -1,0 +1,79 @@
+RE-002 node #115 Tokio task destruction and paired binding
+First offline replay
+4574458f975a4ebbe06921961fd6317a87140dc2ef984afea935b2d8cd66e0b9 linked-code.bin
+16d4eded0023576c4262585fceef239676b729a48c475c4acde37e626fcc31d7 linked-comparison.json
+Second offline replay
+4574458f975a4ebbe06921961fd6317a87140dc2ef984afea935b2d8cd66e0b9 linked-code.bin
+16d4eded0023576c4262585fceef239676b729a48c475c4acde37e626fcc31d7 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Arc slots 0x64dfdb8 0x64dfdc8 interleaved callbacks 4
+upgrade 0x146c650 0x146c7cb 325 to 379 fields 14
+upgrade 0x146c7d0 0x146c94b 325 to 379 fields 14
+upgrade 0x146f2a0 0x146f415 324 to 373 fields 14
+upgrade 0x146f560 0x146f6d5 319 to 373 fields 14
+upgrade 0x146fa10 0x146fae1 163 to 209 fields 12
+upgrade 0x146faf0 0x146fbc1 163 to 209 fields 12
+upgrade 0x146fe00 0x146ff72 316 to 370 fields 14
+upgrade 0x146ff80 0x14700f2 316 to 370 fields 14
+upgrade 0x14726c0 0x1472832 314 to 370 fields 14
+upgrade 0x1472840 0x14729b2 314 to 370 fields 14
+upgrade 0x15e3550 0x15e36a1 283 to 337 fields 14
+upgrade 0x15e3c40 0x15e3d9a 292 to 346 fields 14
+upgrade 0x15e4060 0x15e41b1 283 to 337 fields 14
+upgrade 0x15e4480 0x15e4551 161 to 209 fields 12
+upgrade 0x15e4560 0x15e46b4 286 to 340 fields 14
+upgrade 0x15e4830 0x15e4916 182 to 230 fields 12
+upgrade 0x15e4ea0 0x15e4f71 161 to 209 fields 12
+upgrade 0x15e5070 0x15e51ca 292 to 346 fields 14
+upgrade 0x15e58b0 0x15e5996 182 to 230 fields 12
+upgrade 0x15e59a0 0x15e5af1 283 to 337 fields 14
+upgrade 0x15e5b00 0x15e5c51 283 to 337 fields 14
+upgrade 0x15e5d50 0x15e5ea4 286 to 340 fields 14
+upgrade 0x15f15a0 0x15f1705 311 to 357 fields 12
+upgrade 0x15f1710 0x15f1875 311 to 357 fields 12
+upgrade 0x15f2590 0x15f2647 145 to 183 fields 10
+upgrade 0x15f2900 0x15f29b7 145 to 183 fields 10
+upgrade 0x15f6f80 0x15f70e5 309 to 357 fields 12
+upgrade 0x15f70f0 0x15f7255 309 to 357 fields 12
+upgrade 0x16005e0 0x1600825 513 to 581 fields 17
+upgrade 0x1600830 0x1600a75 513 to 581 fields 17
+upgrade 0x16a3db0 0x16a3f2b 325 to 379 fields 14
+upgrade 0x16a3f30 0x16a40ab 325 to 379 fields 14
+upgrade 0x16a5de0 0x16a5f55 319 to 373 fields 14
+upgrade 0x16a5f60 0x16a60d5 319 to 373 fields 14
+upgrade 0x16a7d20 0x16a7e92 314 to 370 fields 14
+upgrade 0x16a7ea0 0x16a8012 315 to 370 fields 14
+upgrade 0x16be860 0x16be9d2 314 to 370 fields 14
+upgrade 0x16be9e0 0x16beb5b 323 to 379 fields 14
+upgrade 0x16bee70 0x16befe5 317 to 373 fields 14
+upgrade 0x16bf170 0x16bf2e2 314 to 370 fields 14
+upgrade 0x16bf2f0 0x16bf465 323 to 373 fields 14
+upgrade 0x16bf470 0x16bf5eb 323 to 379 fields 14
+upgrade 0x16dc370 0x16dc43c 166 to 204 fields 10
+upgrade 0x16dc440 0x16dc50c 166 to 204 fields 10
+upgrade 0x16e0030 0x16e0195 309 to 357 fields 12
+upgrade 0x16e01a0 0x16e0305 309 to 357 fields 12
+upgrade 0x2aa93b0 0x2aa947c 166 to 204 fields 10
+upgrade 0x2aa9500 0x2aa95cc 166 to 204 fields 10
+upgrade 0x2aae520 0x2aae5ec 166 to 204 fields 10
+upgrade 0x2aaee00 0x2aaeecc 166 to 204 fields 10
+upgrade 0x2ab7580 0x2ab76e5 311 to 357 fields 12
+upgrade 0x2ab7860 0x2ab7919 169 to 185 fields 4
+upgrade 0x2ab7920 0x2ab7a85 311 to 357 fields 12
+upgrade 0x2ac3550 0x2ac36bb 316 to 363 fields 12
+upgrade 0x2ac36c0 0x2ac382b 315 to 363 fields 12
+upgrade 0x2cd06c0 0x2cd0905 513 to 581 fields 17
+upgrade 0x2cd0910 0x2cd0b55 513 to 581 fields 17
+new 0x3d0c0b0 0x3d0c169 169 to 185 fields 4
+upgrade 0x59648a0 0x5964ae5 526 to 581 fields 17
+upgrade 0x5964af0 0x5964d35 526 to 581 fields 17
+new 0x5a40120 0x5a401d9 173 to 185 fields 4
+Rejected plain address order 0x15e3550 0x15e4060 4 differences
+Rejected plain address order 0x15e4060 0x15e3550 4 differences
+Rejected plain address order 0x15e59a0 0x15e5b00 4 differences
+Rejected plain address order 0x15e5b00 0x15e59a0 4 differences
+upgrade 59 unlinked 17354 linked 20331 different 0
+new 2 unlinked 342 linked 370 different 0
+Shifted fields 778 changed bytes 807 alternatives 52 changed bytes 58
+Single-bit failures 20701

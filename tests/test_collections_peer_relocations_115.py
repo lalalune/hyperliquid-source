@@ -36,6 +36,34 @@ class CollectionReferences(unittest.TestCase):
         self.assertEqual((digest(placed), digest(failed)), (report["placed_sha256"], report["rejected_sha256"]))
         db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        superseded = []
+        for a, w in live.items():
+            prior = w.get("prior_candidate", {})
+            if prior.get("evidence") != str(PACKET / "comparison.json"):
+                continue
+            for key in ("id", "start", "end", "component", "dependency", "label", "target_body_sha256"):
+                self.assertEqual(w[key], prior[key])
+            self.assertTrue(prior["relocations"])
+            self.assertIsNone(w["relocations"])
+            self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
+            superseded.append(a)
+            live[a] = prior
+        self.assertEqual(len(superseded), 13)
+        # Later placements also completed some of the disjoint witnesses.
+        # Rebuild their original input using the same compiler archive and mask.
+        for a, _, _, _ in report["witnesses"]:
+            w = live[a]
+            prior = w.get("prior_candidate", {})
+            if prior.get("evidence") in report["sources"]:
+                self.assertEqual(w["target_body_sha256"], w["source"]["body_sha256"])
+                self.assertIsNone(w["relocations"])
+                unlinked = w.copy()
+                unlinked.update(unlinked.pop("prior_candidate"))
+                self.assertEqual(unlinked["start"], a)
+                self.assertEqual(unlinked["end"], w["end"])
+                self.assertEqual(unlinked["target_body_sha256"], w["target_body_sha256"])
+                self.assertTrue(unlinked["relocations"])
+                live[a] = unlinked
         original = dict(live)
         for i, w in enumerate(previous):
             a = w["start"]

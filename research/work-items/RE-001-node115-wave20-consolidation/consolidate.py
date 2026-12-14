@@ -185,6 +185,9 @@ def apply_placements(merged, evidence):
                               ('btree-tracking-layouts', 3, 48947)):
         place_packet(merged, evidence, name, count, size)
     place_collection_peers(merged, evidence)
+    place_packet(merged, evidence, 'tokio-peer', 53, 17495)
+    place_packet(merged, evidence, 'tokio-cell', 25, 20701)
+    place_packet(merged, evidence, 'json-content', 2, 2478)
 
 
 def place_collection_peers(merged, evidence):
@@ -428,6 +431,18 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-indexmap-hash-calls-link/'
         kind = 'Rust IndexMap hash calls'
         basis = 'Independent SipHash uses identify the hash calls.'
+    if name == 'tokio-cell':
+        packet = 'research/work-items/RE-002-node115-tokio-cell-link/'
+        kind = 'Rust Tokio task cells'
+        basis = 'Scheduler slots and separate task vtables identify the drop and handoff methods.'
+    if name == 'tokio-peer':
+        packet = 'research/work-items/RE-002-node115-tokio-peer-link/'
+        kind = 'Rust Tokio task methods'
+        basis = 'The other task methods constrain each withheld call and TLS reference.'
+    if name == 'json-content':
+        packet = 'research/work-items/RE-002-node115-json-content-link/'
+        kind = 'Rust JSON content methods'
+        basis = 'The compiler call patterns and a separate allocator build distinguish the clone paths.'
     if name == 'tokio-abort':
         packet = 'research/work-items/RE-002-node115-tokio-abort-link/'
         kind = 'Rust Tokio abort callback'
@@ -485,6 +500,15 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'indexmap-hash-calls':
         assert sha(raw) == '3dfbb7f69c1bb23ee3d1e68a77e4ff5a3ea2d5ba9ab67211a2ca5a8a1c632cc3'
         assert sha(code) == 'a385e719cd70467a4d34b58681405eea6ca45adfd13899642281f7a5bfe73a9d'
+    elif name == 'tokio-cell':
+        assert sha(raw) == '16d4eded0023576c4262585fceef239676b729a48c475c4acde37e626fcc31d7'
+        assert sha(code) == '4574458f975a4ebbe06921961fd6317a87140dc2ef984afea935b2d8cd66e0b9'
+    elif name == 'tokio-peer':
+        assert sha(raw) == 'a1ba8df4b43d364cb6fa40ec62341d65c825a05732ca3dd5293e438692b1a33e'
+        assert sha(code) == '6c35454074c0d74360546c37e14e9d6d6960ccbad07cd06a5e3653f856ad0ab9'
+    elif name == 'json-content':
+        assert sha(raw) == 'b50674e750c1700bf9f1b82248381fec8632675ce77deafebabde98ceb793d26'
+        assert sha(code) == '80f25e2e5b0bbeb378b9fb285e2796ba76b06fe91cda13052e93578c60eadecb'
     elif name == 'tokio-abort':
         assert sha(raw) == 'cbb6f2ec632095273201ce2875f24d192a1cdbe25c04425db63802c8625c284d'
         assert sha(code) == 'e3639993a7172563ac3f5616dc01978625b7d783c884d101ea0557a7df218cf0'
@@ -564,6 +588,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     evidence.update({report: sha(raw), archive: sha(code)})
     by_id = {w['id']: w for w in merged}
     seen = set()
+    # Recheck independently predicted bodies without replacing exact peers.
+    peers = 'research/work-items/RE-002-node115-collections-peer-relocations/'
+    previous = None
     for rec in doc['records']:
         if name in ('nested-drops', 'drop-layouts'):
             # The same layouts also occur outside Wave 20 and in prior placements.
@@ -592,7 +619,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                     'rayon', 'l1map-recursion-users', 'clap-core-dispatch', 'clap-drop-runs',
                     'clap-vendor-dispatch', 'clap-error-methods', 'btree-strides',
                     'btree-tracking-layouts', 'sysinfo-threadpool', 'tokio-harness',
-                    'indexmap-hash-calls', 'tokio-scheduler') and not uid.startswith(W20_PREFIX):
+                    'indexmap-hash-calls', 'tokio-scheduler', 'tokio-peer', 'tokio-cell', 'json-content') and not uid.startswith(W20_PREFIX):
             continue
         if name in ('rmp-encode', 'rmp-serializer', 'rmp-shared', 'rmp-visitor-peer', 'rmp-visitor-runs'):
             assert uid.startswith('node115-w20-rmp-serde-a-')
@@ -616,6 +643,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         elif name == 'tokio-scheduler':
             assert uid in {'node115-w20-vendored-deps-5ce2260', 'node115-w20-unattributed-b-5cf3350',
                            'node115-w20-unattributed-b-5cf79d0', 'node115-w20-unattributed-b-5cf88d0'}
+        elif name in ('tokio-peer', 'tokio-cell'):
+            assert uid.startswith(('node115-w20-vendored-deps-', 'node115-w20-unattributed-a-'))
+        elif name == 'json-content':
+            assert uid in ('node115-w20-unattributed-b-5c4e660', 'node115-w20-unattributed-b-5c4e900')
         elif name == 'tokio-abort':
             assert uid.startswith('node115-w20-vendored-deps-') and rec['length'] == 58
         elif name == 'tokio-harness':
@@ -645,7 +676,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['fields'] and all(f['basis'] == 'direct' for f in rec['fields'])
             assert rec['direct_raw_equal_bytes'] == rec['length'] == 363
             original = rec['unlinked_sha256']
-        elif name == 'tokio-scheduler':
+        elif name in ('tokio-scheduler', 'tokio-peer', 'tokio-cell'):
             assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == rec['unlinked_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
@@ -682,11 +713,22 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert w['dependency'] == rec['dependency'] and w['dependency'] in ('rust-alloc', 'rust-core')
             assert rec['wrong_binding_mismatches'] > 0
             original = rec['source_sha256']
-        assert w['source']['body_sha256'] == original != w['target_body_sha256']
         offset, size = rec['offset'], rec['length']
         assert size == w['end'] - w['start'] and 0 <= offset <= len(code) - size
         assert sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']
-        w['prior_candidate'] = {k: w[k] for k in ('source', 'relocations', 'evidence', 'source_kind', 'boundary_basis')}
+        if w['evidence'] == peers + 'comparison.json':
+            assert name in ('tokio-peer', 'tokio-cell', 'json-content')
+            if previous is None:
+                previous = json.loads((ROOT / peers / 'previous.json').read_bytes())
+            index, = w['prior_candidate']['pointer']
+            assert previous[index]['id'] == uid and previous[index]['source']['body_sha256'] == original
+            if w['relocations'] is None:
+                assert w['source']['body_sha256'] == rec['sha256']
+                continue
+            w['prior_candidate'] = w.copy()
+        else:
+            assert w['source']['body_sha256'] == original != w['target_body_sha256']
+            w['prior_candidate'] = {k: w[k] for k in ('source', 'relocations', 'evidence', 'source_kind', 'boundary_basis')}
         w.update(source=dict(path=archive, encoding='binary', offset=offset, length=size,
                              body_sha256=rec['sha256']), evidence=report, relocations=None,
                  source_kind=kind, boundary_basis='Complete source function and authenticated ELF FDE. ' + basis)
