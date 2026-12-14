@@ -179,6 +179,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
     let (flags, values) = parse_flags(&rest)?;
+    // The root chain is required, but is not a global child option.
+    if flags.contains_key("chain") {
+        return Err(NodeError::Cli("--chain must precede the subcommand".into()));
+    }
 
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
