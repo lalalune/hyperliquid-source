@@ -114,6 +114,40 @@ def test_fields_read_as_exact_integers():
     assert getter_b([{"f10": 0, "e50": (1 << 64) + 5}]) == 5
 
 
+def test_entries_read_as_exact_shapes():
+    # A dict/string/bytes range is not the entry list, and a
+    # non-dict entry is not an entry record: each refuses with
+    # ValueError instead of being walked as keys/characters/bytes
+    # or crashing in the field read.
+    for bad_entries in ({"f10": 1}, "ab", b"ab", ({"f10": 1, "e50": 2},)):
+        for getter in (getter_a, getter_b):
+            try:
+                getter(bad_entries)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"loose entries accepted: {bad_entries!r}")
+    for bad_entry in ("f10", [1, 2], None):
+        for getter in (getter_a, getter_b):
+            try:
+                getter([bad_entry])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"loose entry accepted: {bad_entry!r}")
+    for bad_outer in ([], {"member788": []},
+                      {"member788": {"sub30": []}}):
+        try:
+            run_getter(getter_a, bad_outer)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"loose outer accepted: {bad_outer!r}")
+    # The documented shapes still sum exactly as before.
+    assert getter_a([{"f10": 10, "e50": 999}]) == 72
+    assert run_getter(getter_b, outer([{"f10": 8, "e50": 3}])) == (1, 3)
+
+
 def test_packet_records_exist():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-twin-entry-sum-getters-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):
