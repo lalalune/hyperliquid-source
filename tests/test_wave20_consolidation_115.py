@@ -72,7 +72,12 @@ class Wave20Consolidation115(unittest.TestCase):
                     self.assertNotIn('dependency', w)
                     self.assertIsNotNone(w['relocations'])
             promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4070, 1165021))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4072, 1170705))
+        splits = [r for r in promoted if r['source_kind'] == 'Rust BTreeMap recursive insertions']
+        self.assertCountEqual([(r['start'], r['end'] - r['start']) for r in splits],
+                              [(0x1CA8E10, 2842), (0x4C7E0D0, 2842)])
+        self.assertTrue(all(r['dependency'] == 'rust-alloc' and 'insert_recursing' in r['label']
+                            for r in splits))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)
         self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))

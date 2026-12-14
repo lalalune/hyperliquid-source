@@ -1,0 +1,31 @@
+RE-002 node #115 Tokio listener retry
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils) 2.47
+Earlier direct object-only trials with and without the extra root
+x
+    42: 0000000000000000   289 FUNC    LOCAL  DEFAULT   34 _ZN4core3ptr539drop_in_place$LT$net_utils..tcp..listener..AsyncSleepRetry$LT$net_utils..tcp..incoming..Listener..bind..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..retry$LT$net_utils..tcp..listener..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$C$net_utils..tcp..listener..sleep_seconds$C$net_utils..tcp..listener..AsyncSleepRetry$LT$net_utils..tcp..incoming..Listener..bind..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..forever..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h18d876a7618a1a18E
+eg
+    43: 0000000000000000   294 FUNC    LOCAL  DEFAULT   34 _ZN4core3ptr539drop_in_place$LT$net_utils..tcp..listener..AsyncSleepRetry$LT$net_utils..tcp..incoming..Listener..bind..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..retry$LT$net_utils..tcp..listener..sleep_seconds..$u7b$$u7b$closure$u7d$$u7d$$C$net_utils..tcp..listener..sleep_seconds$C$net_utils..tcp..listener..AsyncSleepRetry$LT$net_utils..tcp..incoming..Listener..bind..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..forever..$u7b$$u7b$closure$u7d$$u7d$..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h18d876a7618a1a18E
+RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --bin listen-bind --offline --release --locked -j2 -- -Ccodegen-units=8
+Build a
+80190063526d66d99668712953ffdf93a2dc391f270824629bfb98ee7fe44e7e  work/sf104/repro-a/research/work-items/RE-012-node115-listen-bind/src/main.rs
+    Finished `release` profile [optimized] target(s) in 1m 18s
+listen_bind-0dfc5b642cbf40bb.listen_bind.9f2c9d1d3f3b51d8-cgu.0.rcgu.o section 37 object ea10e59265f45d59f6c09ce2839b9fedc21b2f624e14f329c0f22d500427ad0c code a456d5811b439f5b276cfc4b4da2283180a20254466c616a88985366f9153531
+a456d5811b439f5b276cfc4b4da2283180a20254466c616a88985366f9153531 unlinked-code.bin
+8d428c9353413c676d62f5a08d5a98aeed085b998bc4ee7508715c3f7ec8ee49 linked-code.bin
+3aea1672d2f45d2d22574d9f6184a3785901798dce9e6f3135978ac91006ac17 linked-comparison.json
+Build b
+80190063526d66d99668712953ffdf93a2dc391f270824629bfb98ee7fe44e7e  work/sf104/repro-b/research/work-items/RE-012-node115-listen-bind/src/main.rs
+    Finished `release` profile [optimized] target(s) in 1m 17s
+listen_bind-ea2310d0b3ee640c.listen_bind.c1e7ae2eae2336e7-cgu.0.rcgu.o section 37 object a239580f7694391bfb7ad1231784d8a7a252579da69b7ff37cae262e699a398a code a456d5811b439f5b276cfc4b4da2283180a20254466c616a88985366f9153531
+a456d5811b439f5b276cfc4b4da2283180a20254466c616a88985366f9153531 unlinked-code.bin
+8d428c9353413c676d62f5a08d5a98aeed085b998bc4ee7508715c3f7ec8ee49 linked-code.bin
+3aea1672d2f45d2d22574d9f6184a3785901798dce9e6f3135978ac91006ac17 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Prior 287 94e5cbdae0f24caf3f80b7b7dfcb7152e9af2550eb6f997b835b3e281a5ae5bd
+Capacity check 287 [(258, 'test', 'rsi, rsi'), (261, 'jle', '0x113')]
+Capacity check 292 [(258, 'mov', 'rax, rsi'), (261, 'neg', 'rax'), (264, 'jo', '0x118'), (266, 'jae', '0x118')]
+0x2ab0370 to 0x2ab0494 unlinked 258 linked 292 different 0 8d428c9353413c676d62f5a08d5a98aeed085b998bc4ee7508715c3f7ec8ee49
+Shifted 10 10 alternatives 9 16
+Single-bit failures 292

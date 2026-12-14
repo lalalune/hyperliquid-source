@@ -58,6 +58,18 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         self.assertEqual(sha(self.blob), self.census['bodies']['sha256'])
         self.assertEqual(self.census['summary']['windows'], len(records))
         rows = {w['start']: w for w in self.registry['windows'] if w['id'].startswith('node115-btl-')}
+        # Reconstruct the seven layout candidates preceding the split placements.
+        splits = [w for w in rows.values()
+                  if w['evidence'].endswith('node115-hashbrown-collection-splits-link/linked-comparison.json')]
+        self.assertEqual(len(splits), 7)
+        for w in splits:
+            prior = w['prior_candidate']
+            for key in ('id', 'start', 'end', 'target_body_sha256', 'dependency', 'label'):
+                self.assertEqual(w[key], prior[key])
+            self.assertEqual(w['target_body_sha256'], w['source']['body_sha256'])
+            self.assertIsNone(w['relocations'])
+            self.assertTrue(prior['relocations'])
+            rows[w['start']] = prior
         # Check the input census mask separately from the residual mask.
         path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
         previous = json.loads((ROOT / path).read_bytes())
@@ -71,8 +83,22 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
             rows[w['start']] = prior
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
-        shared = [w for w in self.registry['windows']
-                  if w.get('prior_candidate', {}).get('id', '').startswith('node115-btl-')]
+        shared = []
+        peer_count = 0
+        for active in self.registry['windows']:
+            if active['id'].startswith('node115-btl-'):
+                continue
+            prior = active.get('prior_candidate', {})
+            if prior.get('prior_candidate', {}).get('id', '').startswith('node115-btl-'):
+                self.assertTrue(active['evidence'].endswith('RE-002-i3929-sysroot-peer-relocations/comparison.json'))
+                for field in ('id', 'start', 'end', 'target_body_sha256'):
+                    self.assertEqual(active[field], prior[field])
+                peer_count += 1
+                active = prior
+                prior = active['prior_candidate']
+            if prior.get('id', '').startswith('node115-btl-'):
+                shared.append(active)
+        self.assertEqual(peer_count, 22)
         self.assertEqual(len(shared), 36)
         for active in shared:
             prior = active['prior_candidate']

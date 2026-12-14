@@ -69,6 +69,8 @@ class SysrootImportPlacements(unittest.TestCase):
             if w["evidence"] in {
                 "research/work-items/RE-002-node115-hashbrown-residual-splits-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-cleanup-splits-link/linked-comparison.json",
+                "research/work-items/RE-002-node115-hashbrown-residual-entries-link/linked-comparison.json",
+                "research/work-items/RE-002-node115-hashbrown-residual-bulk-link/linked-comparison.json",
             }:
                 self.assertIsNone(w["relocations"])
                 self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])

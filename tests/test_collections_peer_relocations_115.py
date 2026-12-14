@@ -48,7 +48,10 @@ class CollectionReferences(unittest.TestCase):
             self.assertEqual(w["source"]["body_sha256"], w["target_body_sha256"])
             superseded.append(a)
             live[a] = prior
-        self.assertEqual(len(superseded), 13)
+        self.assertEqual(len(superseded), 21)
+        self.assertTrue({0x1C64F90, 0x34B0ED0, 0x1CB9350, 0x34C8530, 0x351B730, 0x4C7F7F0,
+                         0x5C4E660, 0x5C4E900}
+                        <= set(superseded))
         # Later placements also completed some of the disjoint witnesses.
         # Rebuild their original input using the same compiler archive and mask.
         for a, _, _, _ in report["witnesses"]:
