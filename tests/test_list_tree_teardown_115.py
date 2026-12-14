@@ -109,6 +109,37 @@ def main():
     expect_raise("dict-subclass node refused",
                  lambda: destroy_list(0x1000, {
                      0x1000: D(next=0, child=0)}))
+    class Q(int):
+        pass
+
+    class S(str):
+        pass
+
+    expect_raise("float node address refused",
+                 lambda: destroy_list(
+                     0x1000, {float(0x1000): {"next": 0, "child": 0}}))
+    expect_raise("bool node address refused",
+                 lambda: destroy_list(
+                     1, {True: {"next": 0, "child": 0}}))
+    expect_raise("int-subclass node address refused",
+                 lambda: destroy_list(
+                     0x1000, {Q(0x1000): {"next": 0, "child": 0}}))
+    expect_raise("colliding node addresses refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {"next": 0, "child": 0},
+                     (1 << 64) + 0x1000: {"next": 0, "child": 0}}))
+    expect_raise("extra node field refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {"next": 0, "child": 0, "x": 1}}))
+    expect_raise("str-subclass node key refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: {S("next"): 0, "child": 0}}))
+    expect_raise("non-map nodes refused at null head",
+                 lambda: destroy_list(0, "junk"))
+    check("wide node address masks to qword",
+          destroy_list(0x1000, {
+              (1 << 64) + 0x1000: {"next": 0, "child": 0}}),
+          [(0x1000, 0x30)])
     print("%d checks passed" % len(CHECKS))
 
 
