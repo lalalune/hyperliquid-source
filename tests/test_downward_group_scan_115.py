@@ -157,8 +157,47 @@ def test_native_width_exactness():
         raise AssertionError("bool index value accepted")
 
 
+
+def test_exact_shapes_refused():
+    class D(dict):
+        pass
+
+    class L(list):
+        pass
+
+    class S(str):
+        pass
+
+    groups = [group(1), {"pointers": []}, group(5)]
+    bad = [
+        lambda: leaf_sum(D(pointers=[])),
+        lambda: leaf_sum({S("pointers"): []}),
+        lambda: leaf_sum({"pointers": ({"size_field": 1},)}),
+        lambda: leaf_sum({"pointers": L([{"size_field": 1}])}),
+        lambda: leaf_sum({"pointers": [D(size_field=1)]}),
+        lambda: leaf_sum({"pointers": [{S("size_field"): 1}]}),
+        lambda: index_leaf((10, 20), 1),
+        lambda: index_leaf(L([10, 20]), 1),
+        lambda: index_leaf([10, 20], True),
+        lambda: group_sum(tuple(groups), 2),
+        lambda: downward_scan(3, tuple(groups), [0, 0, 0]),
+        lambda: downward_scan(3, groups, (0, 0, 0)),
+    ]
+    for fn in bad:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exact shape not refused")
+    # Laziness preserved: n <= 1 returns before the arrays are read,
+    # and elements after the null stop stay unread.
+    assert downward_scan(1, None, None) == 1
+    assert leaf_sum({"pointers": [None, D(size_field=1)]}) == 0
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
         test()
     print(f"{len(tests)} tests passed")
+
