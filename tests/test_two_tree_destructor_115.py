@@ -159,6 +159,29 @@ def main():
     bad_kind.kind = "bogus"
     expect_raises("mutated-kind",
                   lambda: destroy_object(obj(strings={0xC8: bad_kind})))
+    # Exact holder keys and node/string slot records.
+    class S(str):
+        pass
+    holder = obj()
+    holder[S("trees")] = holder.pop("trees")
+    expect_raises("str-subclass-holder-key",
+                  lambda: destroy_object(holder))
+    extra_node = Node("n")
+    extra_node.bogus = 1
+    expect_raises("node-extra-slot",
+                  lambda: destroy_object(obj(t288=extra_node)))
+    missing_node = Node("n")
+    del missing_node.str_a
+    expect_raises("node-missing-slot",
+                  lambda: destroy_object(obj(t288=missing_node)))
+    extra_str = heap(3)
+    extra_str.bogus = 1
+    expect_raises("string-extra-slot",
+                  lambda: destroy_object(obj(strings={0xC8: extra_str})))
+    missing_str = heap(3)
+    del missing_str.capacity
+    expect_raises("string-missing-slot",
+                  lambda: destroy_object(obj(strings={0xC8: missing_str})))
     print("checks pass (%d checks)" % len(CHECKS))
 
 
