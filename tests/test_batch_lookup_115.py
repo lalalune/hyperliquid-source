@@ -300,6 +300,36 @@ def test_native_width_exactness():
           collect_direct(False, True) is True)
 
 
+def test_presence_and_skip_exactness():
+    # Presence flags are null/non-null reads: 0/"" must not alias a
+    # null c58 or probe pointer, and skip membership must not alias
+    # True/1.0 onto index 1.
+    base = dict(n=2, skip=set(), flag=1, probe_present=True,
+                probe_pass={}, driver={}, second_word={}, f10=0,
+                options78=100)
+    for fn in (lambda: collect_direct(0, 7),
+               lambda: collect_direct("", 7),
+               lambda: collect_direct(2, 0),
+               lambda: run_batch(**{**base, "probe_present": 0}),
+               lambda: run_batch(**{**base, "probe_present": "yes"}),
+               lambda: run_batch(**{**base, "skip": {True}}),
+               lambda: run_batch(**{**base, "skip": {1.0}}),
+               lambda: run_batch(**{**base, "skip": [1]})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased presence/skip not refused")
+    # Unread arms stay unread: probe presence is not consulted when
+    # the flag byte is zero, and host30 is not read when c58 is null.
+    records, counters, f10, ended = run_batch(
+        **{**base, "flag": 0, "probe_present": 0})
+    check("probe presence unread when flag zero", ended == "normal")
+    check("host30 unread when c58 null",
+          collect_direct(False, True) is True)
+
+
 def main():
     test_flag()
     test_collect_direct()
@@ -317,6 +347,7 @@ def main():
     test_end_to_end_no_probe()
     test_end_to_end_sweep_limit()
     test_native_width_exactness()
+    test_presence_and_skip_exactness()
     test_packet()
     if FAILURES:
         print("FAILURES:", len(FAILURES))
