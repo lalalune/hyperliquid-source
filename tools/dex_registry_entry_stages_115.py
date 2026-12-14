@@ -34,6 +34,172 @@ Reject = eng.Reject
 Image = eng.Image
 sx = eng.sx
 
+
+# ------------------------------------------------------------------ exact-record gates
+
+def _exact_int(v, lo, hi, what):
+    if type(v) is not int or not lo <= v <= hi:
+        raise Reject('%s is not an exact integer in range' % what)
+    return v
+
+
+def _exact_bytes(v, what):
+    if type(v) is not bytes:
+        raise Reject('%s is not exact bytes' % what)
+    return v
+
+
+def _bad_snapshot(bad):
+    if bad is not None and type(bad) is not str:
+        raise Reject('mutant selector is not an exact string')
+    return bad
+
+
+def _log_snapshot(log):
+    if type(log) is not list:
+        raise Reject('event log is not an exact list')
+    for row in log:
+        if type(row) is not tuple or len(row) != 2 or type(row[0]) is not str or type(row[1]) is not int or row[1] < 0:
+            raise Reject('event log row is not an exact (name, size) pair')
+    return log
+
+
+def _vec_snapshot(vec):
+    if type(vec) is not Vec:
+        raise Reject('writer vector is not an exact Vec record')
+    _exact_int(vec.cap, 0, MASK, 'vector capacity')
+    if type(vec.buf) is not bytearray:
+        raise Reject('vector buffer is not an exact bytearray')
+    if len(vec.buf) > vec.cap:
+        raise Reject('vector length exceeds its capacity')
+    return vec
+
+
+def _state_snapshot(state):
+    if type(state) is not tuple or len(state) != 3:
+        raise Reject('pending-prefix state is not an exact triple')
+    cap, buf, count = state
+    _exact_int(cap, 0, MASK, 'state capacity word')
+    _exact_bytes(buf, 'state prefix bytes')
+    _exact_int(count, 0, 0xffffffff, 'state count word')
+    return state
+
+
+def _writer_snapshot(writer):
+    if type(writer) is not tuple or len(writer) != 5:
+        raise Reject('writer record is not an exact 5-tuple')
+    cap, data, flag, w18, w1a = writer
+    _exact_int(cap, 0, MASK, 'writer capacity')
+    _exact_bytes(data, 'writer bytes')
+    if len(data) > cap:
+        raise Reject('writer length exceeds its capacity')
+    _exact_int(flag, 0, 0xff, 'writer flag byte')
+    _exact_int(w18, 0, 0xffff, 'writer word at +0x18')
+    _exact_int(w1a, 0, 0xffff, 'writer word at +0x1a')
+    return writer
+
+
+def _operand_snapshot(o):
+    if type(o) is not tuple or not o:
+        raise Reject('operand is not an exact tuple')
+    if o[0] in ('r', 'x'):
+        if len(o) != 2:
+            raise Reject('register operand is not an exact pair')
+        _exact_int(o[1], 0, 15, 'register index')
+    elif o[0] == 'i':
+        if len(o) != 2 or type(o[1]) is not int:
+            raise Reject('immediate operand is not an exact pair')
+    elif o[0] == 'm':
+        if len(o) != 6:
+            raise Reject('memory operand is not an exact 6-tuple')
+        for reg in (o[1], o[2]):
+            if reg is not None:
+                _exact_int(reg, 0, 15, 'memory operand register')
+        if o[3] not in (1, 2, 4, 8) or type(o[3]) is not int:
+            raise Reject('memory operand scale is not exact')
+        if type(o[4]) is not int or type(o[5]) is not bool:
+            raise Reject('memory operand displacement is not exact')
+    else:
+        raise Reject('operand kind is not exact')
+    return o
+
+
+def _insn_snapshot(ins):
+    if type(ins) is not Insn:
+        raise Reject('instruction record is not an exact Insn')
+    _exact_int(ins.va, 0, MASK, 'instruction address')
+    _exact_int(ins.length, 1, 16, 'instruction length')
+    _exact_bytes(ins.raw, 'instruction bytes')
+    if len(ins.raw) != ins.length:
+        raise Reject('instruction bytes do not match its length')
+    if type(ins.mn) is not str or not ins.mn:
+        raise Reject('instruction mnemonic is not an exact string')
+    if ins.size not in (1, 2, 4, 8, 16) or type(ins.size) is not int:
+        raise Reject('instruction operand size is not exact')
+    for o in (ins.a, ins.b):
+        if o is not None:
+            _operand_snapshot(o)
+    if ins.imm is not None:
+        _exact_int(ins.imm, 0, MASK, 'instruction immediate')
+    if ins.target is not None and type(ins.target) is not int:
+        raise Reject('instruction target is not an exact integer')
+    return ins
+
+
+def _regs_snapshot(m):
+    if type(m.regs) is not list or len(m.regs) != 16:
+        raise Reject('register file is not an exact 16-word list')
+    for v in m.regs:
+        _exact_int(v, 0, MASK, 'register word')
+    if type(m.xmm) is not list or len(m.xmm) != 16:
+        raise Reject('vector register file is not an exact 16-word list')
+    for v in m.xmm:
+        _exact_int(v, 0, (1 << 128) - 1, 'vector register word')
+    return m
+
+
+def _machine_snapshot(m):
+    if type(m) is not Machine:
+        raise Reject('machine is not an exact Machine record')
+    if not isinstance(m.image, Image):
+        raise Reject('machine image is not an exact capture image')
+    _regs_snapshot(m)
+    if type(m.mem) is not dict:
+        raise Reject('scratch memory is not an exact dict')
+    for addr, b in m.mem.items():
+        _exact_int(addr, SCRATCH_LO, SCRATCH_HI - 1, 'scratch address')
+        _exact_int(b, 0, 0xff, 'scratch byte')
+    for f in (m.zf, m.cf, m.sf, m.of):
+        if f is not None and type(f) is not bool:
+            raise Reject('machine flag is not an exact boolean')
+    _log_snapshot(m.log)
+    _exact_int(m.steps, 0, MASK, 'machine step count')
+    _exact_int(m.heap, 0, MASK, 'machine heap pointer')
+    if type(m.sizes) is not dict:
+        raise Reject('allocation sizes are not an exact dict')
+    for ptr, size in m.sizes.items():
+        _exact_int(ptr, 0, MASK, 'allocation pointer')
+        _exact_int(size, 0, MASK, 'allocation size')
+    if type(m.real) is not set or type(m.stubs) is not dict or type(m.slots) is not dict or type(m.cover) is not set:
+        raise Reject('machine body tables are not exact records')
+    for v in m.real:
+        _exact_int(v, 0, MASK, 'real body address')
+    for v in m.cover:
+        _exact_int(v, 0, MASK, 'covered address')
+    for k, fn in m.stubs.items():
+        _exact_int(k, 0, MASK, 'stub address')
+        if not callable(fn):
+            raise Reject('stub target is not callable')
+    for k, v in m.slots.items():
+        if type(k) is not str:
+            raise Reject('slot name is not an exact string')
+        _exact_int(v, 0, MASK, 'slot address')
+    return m
+
+
+def _same(a, b):
+    return type(a) is type(b) and a == b
+
 # ------------------------------------------------------------------ decoder
 
 CC = ['o', 'no', 'b', 'ae', 'e', 'ne', 'be', 'a', 's', 'ns', 'p', 'np', 'l', 'ge', 'le', 'g']
@@ -44,15 +210,36 @@ class Insn:
     __slots__ = ('va', 'length', 'raw', 'mn', 'size', 'a', 'b', 'imm', 'target')
 
     def __init__(self, **kw):
+        if set(kw) - set(self.__slots__):
+            raise Reject('instruction record has unknown fields')
+        for k in ('va', 'length', 'raw', 'mn'):
+            if k not in kw:
+                raise Reject('instruction record is missing a field')
         for k in self.__slots__:
             setattr(self, k, kw.get(k))
+        _insn_snapshot(self)
 
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    _exact_int(va, 0, MASK, 'instruction address')
+    if not isinstance(image, Image) or type(image.cache) is not dict:
+        raise Reject('capture image is not an exact record')
     if va in image.cache:
-        return image.cache[va]
+        ins = _insn_snapshot(image.cache[va])
+        if ins.va != va:
+            raise Reject('cached instruction does not match its address')
+        return ins
+    try:
+        return _decode_window(image, va)
+    except (IndexError, struct.error):
+        raise Reject('truncated instruction at 0x%x' % va)
+
+
+def _decode_window(image, va):
     raw = image.read(va, 16)
+    if type(raw) is not bytes or len(raw) < 16:
+        raise Reject('instruction window is not exact bytes')
     i = 0
     p66 = rep = False
     while raw[i] in (0x66, 0x2e, 0xf3):
@@ -271,6 +458,10 @@ def decode(image, va):
 
 
 def linear(image, entry, end):
+    _exact_int(entry, 0, MASK, 'body entry')
+    _exact_int(end, 0, MASK, 'body end')
+    if end < entry:
+        raise Reject('body end precedes its entry')
     rows, pc = [], entry
     while pc < end:
         ins = decode(image, pc)
@@ -297,6 +488,8 @@ class Panic(Exception):
 
 
 def mask(size):
+    if size not in (1, 2, 4, 8, 16) or type(size) is not int:
+        raise Reject('operand size is not exact')
     return (1 << (8 * size)) - 1
 
 
@@ -308,7 +501,23 @@ class Machine:
     records its arguments.  Anything else is refused."""
 
     def __init__(self, image, real, stubs, slots, cover):
-        self.image, self.real, self.stubs, self.slots, self.cover = image, real, stubs, slots, cover
+        if not isinstance(image, Image):
+            raise Reject('machine image is not an exact capture image')
+        if type(real) not in (set, frozenset) or type(stubs) is not dict or type(slots) is not dict or type(cover) is not set:
+            raise Reject('machine body tables are not exact records')
+        for v in real:
+            _exact_int(v, 0, MASK, 'real body address')
+        for k, fn in stubs.items():
+            _exact_int(k, 0, MASK, 'stub address')
+            if not callable(fn):
+                raise Reject('stub target is not callable')
+        for k, v in slots.items():
+            if type(k) is not str:
+                raise Reject('slot name is not an exact string')
+            _exact_int(v, 0, MASK, 'slot address')
+        for v in cover:
+            _exact_int(v, 0, MASK, 'covered address')
+        self.image, self.real, self.stubs, self.slots, self.cover = image, set(real), dict(stubs), dict(slots), cover
         self.regs = [0] * 16
         self.xmm = [0] * 16
         self.mem = {}
@@ -323,12 +532,20 @@ class Machine:
 
     # memory
     def load(self, addr, n):
+        _exact_int(addr, 0, MASK, 'load address')
+        if n not in (1, 2, 4, 8, 16) or type(n) is not int:
+            raise Reject('load width is not exact')
+        if type(self.mem) is not dict:
+            raise Reject('scratch memory is not an exact dict')
         if n == 8 and addr in self.image.reloc:
-            return self.image.reloc[addr]
+            return _exact_int(self.image.reloc[addr], 0, MASK, 'relocated word')
         if addr < SCRATCH_LO:
             if any((addr + k) in self.mem for k in range(n)):
                 raise Reject('mixed image/scratch read at 0x%x' % addr)
-            return int.from_bytes(self.image.read(addr, n), 'little')
+            raw = self.image.read(addr, n)
+            if type(raw) is not bytes or len(raw) != n:
+                raise Reject('image read is not exact bytes')
+            return int.from_bytes(raw, 'little')
         out = bytearray()
         for k in range(n):
             b = self.mem.get(addr + k)
@@ -338,18 +555,40 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        _exact_int(addr, 0, MASK, 'store address')
+        if n not in (1, 2, 4, 8, 16) or type(n) is not int:
+            raise Reject('store width is not exact')
+        _exact_int(value, 0, mask(n), 'stored word')
+        if type(self.mem) is not dict:
+            raise Reject('scratch memory is not an exact dict')
         if not (SCRATCH_LO <= addr and addr + n <= SCRATCH_HI):
             raise Reject('store outside scratch memory at 0x%x' % addr)
-        data = (value & mask(n)).to_bytes(n, 'little')
+        data = value.to_bytes(n, 'little')
         for k in range(n):
             self.mem[addr + k] = data[k]
 
     def poke(self, addr, data):
+        _exact_int(addr, 0, MASK, 'poke address')
+        _exact_bytes(data, 'poked bytes')
+        if type(self.mem) is not dict:
+            raise Reject('scratch memory is not an exact dict')
+        if not (SCRATCH_LO <= addr and addr + len(data) <= SCRATCH_HI):
+            raise Reject('poke outside scratch memory at 0x%x' % addr)
         for k, b in enumerate(data):
             self.mem[addr + k] = b
 
     def peek(self, addr, n):
-        return bytes(self.mem[addr + k] for k in range(n))
+        _exact_int(addr, 0, MASK, 'peek address')
+        _exact_int(n, 0, MASK, 'peek length')
+        if type(self.mem) is not dict:
+            raise Reject('scratch memory is not an exact dict')
+        out = bytearray()
+        for k in range(n):
+            b = self.mem.get(addr + k)
+            if b is None:
+                raise Reject('read of unset scratch byte 0x%x' % (addr + k))
+            out.append(_exact_int(b, 0, 0xff, 'scratch byte'))
+        return bytes(out)
 
     def w64(self, addr, v):
         self.store(addr, v, 8)
@@ -358,6 +597,10 @@ class Machine:
         return self.load(addr, 8)
 
     def ea(self, o):
+        _operand_snapshot(o)
+        if o[0] != 'm':
+            raise Reject('effective address of a non-memory operand')
+        _regs_snapshot(self)
         _, base, index, scale, disp, rip = o
         if rip:
             return disp
@@ -369,6 +612,12 @@ class Machine:
         return a & MASK
 
     def get(self, o, size):
+        _operand_snapshot(o)
+        if size not in (1, 2, 4, 8, 16) or type(size) is not int:
+            raise Reject('operand size is not exact')
+        if size == 16 and o[0] not in ('x', 'm'):
+            raise Reject('16-byte read of a non-vector operand')
+        _regs_snapshot(self)
         k = o[0]
         if k == 'i':
             return o[1] & mask(size)
@@ -379,6 +628,14 @@ class Machine:
         return self.load(self.ea(o), size)
 
     def put(self, o, v, size):
+        _operand_snapshot(o)
+        if size not in (1, 2, 4, 8, 16) or type(size) is not int:
+            raise Reject('operand size is not exact')
+        if size == 16 and o[0] not in ('x', 'm'):
+            raise Reject('16-byte write of a non-vector operand')
+        if type(v) is not int or not -(1 << 63) <= v <= (1 << 128) - 1:
+            raise Reject('written word is not an exact integer')
+        _regs_snapshot(self)
         v &= mask(size)
         k = o[0]
         if k == 'x':
@@ -393,12 +650,23 @@ class Machine:
             self.store(self.ea(o), v, size)
 
     def flags(self, r, size, cf, of):
+        if type(r) is not int or r < 0:
+            raise Reject('flag result is not an exact integer')
+        if size not in (1, 2, 4, 8) or type(size) is not int:
+            raise Reject('flag width is not exact')
+        for f in (cf, of):
+            if f is not None and type(f) is not bool:
+                raise Reject('flag value is not an exact boolean')
         m = mask(size)
         self.zf = (r & m) == 0
         self.sf = bool((r >> (8 * size - 1)) & 1)
         self.cf, self.of = cf, of
 
     def cond(self, c):
+        _exact_int(c, 0, 15, 'condition code')
+        for f in (self.zf, self.cf, self.sf, self.of):
+            if f is not None and type(f) is not bool:
+                raise Reject('machine flag is not an exact boolean')
         z, cf, sf, of = self.zf, self.cf, self.sf, self.of
         if None in (z, cf, sf, of) and c in (0, 1, 12, 13, 14, 15):
             if of is None:
@@ -410,7 +678,13 @@ class Machine:
                 sf != of, sf == of, z or sf != of, (not z) and sf == of][c]
 
     def alu(self, mn, a, b, size):
+        if mn not in ('add', 'sub', 'cmp', 'sbb', 'and', 'or', 'xor', 'test'):
+            raise Reject('alu operation is not exact')
+        if size not in (1, 2, 4, 8) or type(size) is not int:
+            raise Reject('alu width is not exact')
         m = mask(size)
+        _exact_int(a, 0, m, 'alu operand')
+        _exact_int(b, 0, m, 'alu operand')
         sign = 1 << (8 * size - 1)
         a &= m
         b &= m
@@ -427,21 +701,33 @@ class Machine:
         return r & m
 
     def push(self, v):
-        self.regs[4] -= 8
-        self.store(self.regs[4], v, 8)
+        _regs_snapshot(self)
+        _exact_int(v, 0, MASK, 'pushed word')
+        nxt = self.regs[4] - 8
+        if not (SCRATCH_LO <= nxt and nxt + 8 <= SCRATCH_HI):
+            raise Reject('push outside scratch memory')
+        self.regs[4] = nxt
+        self.store(nxt, v, 8)
 
     def pop(self):
+        _regs_snapshot(self)
         v = self.load(self.regs[4], 8)
-        self.regs[4] += 8
+        self.regs[4] = (self.regs[4] + 8) & MASK
         return v
 
     def call_stub(self, fn):
+        if not callable(fn):
+            raise Reject('stub target is not callable')
+        _regs_snapshot(self)
         args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8, 9))
         for r in (0, 1, 2, 6, 7, 8, 9, 10, 11):
             self.regs[r] = CLOBBER
         fn(self, args)
 
     def run(self, entry, limit=60000):
+        _machine_snapshot(self)
+        _exact_int(entry, 0, MASK, 'entry address')
+        _exact_int(limit, 1, MASK, 'step limit')
         self.regs[4] = STACK_TOP - 8
         self.store(self.regs[4], SENTINEL, 8)
         pc = entry
@@ -579,11 +865,22 @@ class PatchedImage(Image):
     """Capture image with byte overrides (used only for byte-corruption controls)."""
 
     def __init__(self, data, patches):
+        _exact_bytes(data, 'capture bytes')
+        if type(patches) is not dict:
+            raise Reject('byte patches are not an exact dict')
+        for p, v in patches.items():
+            _exact_int(p, 0, MASK, 'patch address')
+            _exact_int(v, 0, 0xff, 'patch byte')
         super().__init__(data)
         self.patches = dict(patches)
 
     def read(self, va, n):
-        b = bytearray(super().read(va, n))
+        _exact_int(va, 0, MASK, 'read address')
+        _exact_int(n, 0, MASK, 'read length')
+        raw = super().read(va, n)
+        if type(raw) is not bytes or len(raw) != n:
+            raise Reject('image read is not exact bytes')
+        b = bytearray(raw)
         for p, v in self.patches.items():
             if va <= p < va + n:
                 b[p - va] = v
@@ -592,6 +889,7 @@ class PatchedImage(Image):
 
 class Rng:
     def __init__(self, seed):
+        _exact_int(seed, 0, MASK, 'generator seed')
         self.s = (seed * 0x9E3779B97F4A7C15 + 1) & MASK
 
     def next(self):
@@ -603,14 +901,24 @@ class Rng:
         return x
 
     def below(self, n):
+        _exact_int(self.s, 0, MASK, 'generator state')
+        _exact_int(n, 1, MASK, 'generator bound')
         return self.next() % n
 
     def pick(self, seq):
+        if type(seq) not in (list, tuple) or not seq:
+            raise Reject('generator choice is not an exact non-empty sequence')
         return seq[self.below(len(seq))]
 
 
 def bsl_reserve(cap, ln, add, bad=None):
     """Vec<u8>::reserve growth: max(2*cap, len+add, 8)."""
+    _bad_snapshot(bad)
+    _exact_int(cap, 0, MASK, 'reserve capacity')
+    _exact_int(ln, 0, MASK, 'reserve length')
+    _exact_int(add, 0, MASK, 'reserve addition')
+    if ln > cap:
+        raise Reject('reserve length exceeds its capacity')
     if bad == 'reserve_min4':
         return max(2 * cap, ln + add, 4)
     if bad == 'reserve_nodouble':
@@ -646,13 +954,22 @@ VB = 0x2200_0000
 
 class Vec:
     def __init__(self, cap, data):
+        _exact_int(cap, 0, MASK, 'vector capacity')
+        _exact_bytes(data, 'vector bytes')
+        if len(data) > cap:
+            raise Reject('vector length exceeds its capacity')
         self.cap, self.buf = cap, bytearray(data)
 
     def room(self):
+        _vec_snapshot(self)
         return self.cap - len(self.buf)
 
 
 def m_push(vec, data, log, bad=None):
+    _bad_snapshot(bad)
+    _vec_snapshot(vec)
+    _exact_bytes(data, 'pushed bytes')
+    _log_snapshot(log)
     n = len(data)
     if vec.room() < n:
         grow = bsl_reserve(vec.cap, len(vec.buf), n, bad)
@@ -663,6 +980,7 @@ def m_push(vec, data, log, bad=None):
 
 def m_header(vec, n, log, bad=None):
     """Array header of n elements: fixarray below 16, array16 below 65536, else array32."""
+    _exact_int(n, 0, 0xffffffff, 'array header count')
     if n < (15 if bad == 'hdr_limit' else 16):
         m_push(vec, bytes([0x90 | n]), log, bad)
     elif n < 0x10000:
@@ -675,6 +993,7 @@ def m_header(vec, n, log, bad=None):
 
 def m_uint(vec, v, log, bad=None):
     """Unsigned integer: positive fixint, then uint8/16/32/64 with the marker pushed before the payload."""
+    _exact_int(v, 0, MASK, 'unsigned integer value')
     lim = 0x7f if bad == 'uint_fix_limit' else 0x80
     if v < lim:
         m_push(vec, bytes([v]), log, bad)
@@ -694,7 +1013,7 @@ def m_uint(vec, v, log, bad=None):
 
 def m_bin_header(vec, n, log, bad=None):
     """bin8 / bin16 / bin32 header of the 32-bit length n."""
-    n &= 0xffffffff
+    _exact_int(n, 0, 0xffffffff, 'bin header length')
     if n < 0x100:
         m_push(vec, b'\xc4', log, bad)
         m_push(vec, bytes([n]), log, bad)
@@ -708,6 +1027,12 @@ def m_bin_header(vec, n, log, bad=None):
 
 def m_leaf(kind, value, vec, log, bad=None):
     """Leaf writers called directly: bytes plus the two result bytes they leave in the result record."""
+    _bad_snapshot(bad)
+    _vec_snapshot(vec)
+    _log_snapshot(log)
+    if kind not in ('uint', 'bin', 'head') or type(kind) is not str:
+        raise Reject('leaf writer kind is not exact')
+    _exact_int(value, 0, MASK if kind == 'uint' else 0xffffffff, 'leaf value')
     if kind == 'uint':
         m_uint(vec, value, log, bad)
         if value < 0x80:
@@ -723,7 +1048,11 @@ def m_leaf(kind, value, vec, log, bad=None):
 def m_stage_uint(state, item, vec, log, bad=None):
     """Key and value stage writers: while the pending prefix is live (state word != NICHE) write an array header
     of `count` elements, the prefix bytes as integers and release the prefix; then write the 64-bit item."""
-    cap, buf, count = state
+    _bad_snapshot(bad)
+    _vec_snapshot(vec)
+    _log_snapshot(log)
+    cap, buf, count = _state_snapshot(state)
+    _exact_int(item, 0, MASK, 'stage item')
     if cap != NICHE:
         m_header(vec, count, log, bad)
         for b in buf:
@@ -740,7 +1069,10 @@ def m_stage_uint(state, item, vec, log, bad=None):
 def m_stage_end(state, vec, log, bad=None):
     """End stage writer: a live prefix is written as an array of its bytes when the count is below 16 and every
     byte is below 0x80, otherwise as a bin whose length is the count; then the bytes are copied in one block."""
-    cap, buf, count = state
+    _bad_snapshot(bad)
+    _vec_snapshot(vec)
+    _log_snapshot(log)
+    cap, buf, count = _state_snapshot(state)
     if cap == NICHE:
         return state
     lim = 0x11 if bad == 'end_array_limit' else 0x10
@@ -765,6 +1097,12 @@ def m_stage_end(state, vec, log, bad=None):
 def m_entry(flag, key, val, vec, log, bad=None):
     """Map entry: the entry writer pushes the array-of-two marker unless the struct flag is 2; the three stage
     writers then share one pending-prefix state (empty prefix, count 2) that the first live stage consumes."""
+    _bad_snapshot(bad)
+    _vec_snapshot(vec)
+    _log_snapshot(log)
+    _exact_int(flag, 0, 0xff, 'entry flag byte')
+    _exact_int(key, 0, MASK, 'entry key')
+    _exact_int(val, 0, MASK, 'entry value')
     if flag != 2 or bad == 'entry_flag_skip':
         m_push(vec, b'\x93' if bad == 'entry_marker' else b'\x92', log, bad)
     state = (0 if flag == 2 else NICHE, b'', 2)
@@ -778,11 +1116,18 @@ def m_entry(flag, key, val, vec, log, bad=None):
 
 class World:
     def __init__(self, alloc_fail):
+        if alloc_fail is not None:
+            _exact_int(alloc_fail, 0, MASK, 'allocation failure index')
         self.alloc_fail = alloc_fail
         self.nalloc = 0
 
 
 def make_stubs(world):
+    if type(world) is not World:
+        raise Reject('stub world is not an exact record')
+    if world.alloc_fail is not None:
+        _exact_int(world.alloc_fail, 0, MASK, 'allocation failure index')
+    _exact_int(world.nalloc, 0, MASK, 'allocation counter')
     st = {}
 
     def do_alloc(m, a):
@@ -823,6 +1168,13 @@ def make_stubs(world):
 
     def do_memcpy(m, a):
         dst, src, n = a[0], a[1], a[2]
+        _exact_int(dst, 0, MASK, 'memcpy destination')
+        _exact_int(src, 0, MASK, 'memcpy source')
+        _exact_int(n, 0, MASK, 'memcpy length')
+        if not (SCRATCH_LO <= dst and dst + n <= SCRATCH_HI):
+            raise Reject('memcpy destination outside scratch memory')
+        if any((src + k) not in m.mem for k in range(n)):
+            raise Reject('memcpy source is unset scratch memory')
         m.log.append(('memcpy', n))
         for k in range(n):
             m.mem[dst + k] = m.mem[src + k]
@@ -844,6 +1196,8 @@ def make_stubs(world):
 
 
 def write_writer(m, cap, data, flag, w18, w1a):
+    _machine_snapshot(m)
+    _writer_snapshot((cap, data, flag, w18, w1a))
     m.w64(WR, cap)
     if cap == 0:
         m.w64(WR + 8, 1)
@@ -859,6 +1213,8 @@ def write_writer(m, cap, data, flag, w18, w1a):
 
 
 def write_state(m, cap, buf, count):
+    _machine_snapshot(m)
+    _state_snapshot((cap, buf, count))
     m.w64(ST, cap)
     m.w64(ST + 8, BUFP if buf else 1)
     m.w64(ST + 0x10, len(buf))
@@ -868,8 +1224,57 @@ def write_state(m, cap, buf, count):
     m.sizes[BUFP] = cap if cap != NICHE else 0
 
 
+def _case_snapshot(case):
+    if type(case) is not dict:
+        raise Reject('case record is not an exact dict')
+    for k in case:
+        if type(k) is not str:
+            raise Reject('case field name is not an exact string')
+    if 'copy' not in case or 'kind' not in case or 'writer' not in case:
+        raise Reject('case record is missing a field')
+    _exact_int(case['copy'], 0, len(COPIES) - 1, 'case copy index')
+    if case['kind'] not in ('key', 'val', 'end', 'entry', 'uint', 'bin', 'head') or type(case['kind']) is not str:
+        raise Reject('case kind is not exact')
+    _writer_snapshot(case['writer'])
+    if 'seed' in case:
+        _exact_int(case['seed'], 0, MASK, 'case seed')
+    if 'alloc_fail' in case:
+        _exact_int(case['alloc_fail'], 0, MASK, 'case allocation failure index')
+    kind = case['kind']
+    if kind in LEAF:
+        if 'value' not in case:
+            raise Reject('leaf case is missing its value')
+        _exact_int(case['value'], 0, MASK if kind == 'uint' else 0xffffffff, 'case leaf value')
+    elif kind == 'entry':
+        if 'key' not in case or 'val' not in case:
+            raise Reject('entry case is missing its key or value')
+        _exact_int(case['key'], 0, MASK, 'case key')
+        _exact_int(case['val'], 0, MASK, 'case value')
+    else:
+        if 'state' not in case:
+            raise Reject('stage case is missing its state')
+        _state_snapshot(case['state'])
+        if 'item' in case:
+            _exact_int(case['item'], 0, MASK, 'case item')
+    return case
+
+
 def run_case(image, cover, case, bad=None, patches=None):
     """Run one case on the ORIGINAL code; return (got, exp, steps)."""
+    _bad_snapshot(bad)
+    if not isinstance(image, Image):
+        raise Reject('capture image is not an exact record')
+    if type(cover) is not set:
+        raise Reject('coverage set is not an exact set')
+    for v in cover:
+        _exact_int(v, 0, MASK, 'covered address')
+    if patches is not None:
+        if type(patches) is not dict:
+            raise Reject('byte patches are not an exact dict')
+        for p, v in patches.items():
+            _exact_int(p, 0, MASK, 'patch address')
+            _exact_int(v, 0, 0xff, 'patch byte')
+    _case_snapshot(case)
     cp = COPIES[case['copy']]
     img = image if not patches else PatchedImage(image.data, patches)
     world = World(case.get('alloc_fail'))
@@ -931,26 +1336,63 @@ def run_case(image, cover, case, bad=None, patches=None):
     return got, exp, m.steps
 
 
+def _result_snapshot(r, expected_side):
+    if type(r) is not dict or set(r) != {'out', 'cap', 'data', 'log', 'panic', 'state', 'marker'}:
+        return False
+    if type(r['out']) is not int or not 0 <= r['out'] <= MASK:
+        return False
+    if type(r['cap']) is not int or not 0 <= r['cap'] <= MASK:
+        return False
+    if type(r['data']) is not bytes:
+        return False
+    try:
+        _log_snapshot(r['log'])
+    except Reject:
+        return False
+    if expected_side:
+        if r['panic'] is not None and type(r['panic']) is not str:
+            return False
+    else:
+        if r['panic'] is not None and (type(r['panic']) is not tuple or not r['panic'] or type(r['panic'][0]) is not str):
+            return False
+    if r['state'] is not None and (type(r['state']) is not int or not 0 <= r['state'] <= MASK):
+        return False
+    mk = r['marker']
+    if mk is not None:
+        if type(mk) is not tuple or len(mk) != 2:
+            return False
+        for b in mk:
+            if b is not None and (type(b) is not int or not 0 <= b <= 0xff):
+                return False
+            if expected_side and b is None:
+                return False
+    return True
+
+
 def compare(got, exp):
+    if not _result_snapshot(got, False) or not _result_snapshot(exp, True):
+        return 'malformed result record'
     gp, ep = got['panic'], exp['panic']
     gk = None if gp is None else ('alloc' if gp[0] == 'alloc_error' else 'other')
     if gk != ep:
         return 'panic kind %s vs %s' % (gk, ep)
-    if got['log'] != exp['log']:
+    if len(got['log']) != len(exp['log']) or any(not _same(a[0], b[0]) or not _same(a[1], b[1])
+                                                 for a, b in zip(got['log'], exp['log'])):
         for k, (a, b) in enumerate(zip(got['log'], exp['log'])):
-            if a != b:
+            if not _same(a[0], b[0]) or not _same(a[1], b[1]):
                 return 'log row %d differs' % k
         return 'log length %d vs %d' % (len(got['log']), len(exp['log']))
     if ep is None:
-        if got['out'] != exp['out']:
+        if not _same(got['out'], exp['out']):
             return 'result word differs'
-        if got['cap'] != exp['cap']:
+        if not _same(got['cap'], exp['cap']):
             return 'capacity %d vs %d' % (got['cap'], exp['cap'])
         if got['data'] != exp['data']:
             return 'output bytes differ'
-        if got['state'] != exp['state']:
+        if not _same(got['state'], exp['state']):
             return 'state word differs'
-        if got['marker'] != exp['marker']:
+        gm, em = got['marker'], exp['marker']
+        if (gm is None) != (em is None) or (gm is not None and (not _same(gm[0], em[0]) or not _same(gm[1], em[1]))):
             return 'result marker bytes differ'
     return None
 
@@ -966,6 +1408,8 @@ CAPS = (NICHE, NICHE, 0, 1, 3, 8, 0x80, 0x100)
 
 
 def rand_writer(rng):
+    if type(rng) is not Rng:
+        raise Reject('generator is not an exact record')
     cap = rng.pick(WRITER_CAPS)
     ln = rng.below(min(cap, 6) + 1)
     data = bytes(0x41 + (rng.below(26)) for _ in range(ln))
@@ -973,6 +1417,9 @@ def rand_writer(rng):
 
 
 def rand_buf(rng, high):
+    if type(rng) is not Rng:
+        raise Reject('generator is not an exact record')
+    _exact_int(high, 0, 2, 'buffer class')
     n = rng.pick((0, 0, 1, 2, 3, 5, 9, 20))
     if high == 0:
         return bytes(rng.below(0x80) for _ in range(n))
@@ -1020,7 +1467,10 @@ MODEL_MUTANTS = ('hdr_limit', 'hdr_endian', 'hdr_marker', 'uint_fix_limit', 'uin
 
 
 def mem_disp(o):
-    return o[4] if o and o[0] == 'm' else None
+    if o is None:
+        return None
+    _operand_snapshot(o)
+    return o[4] if o[0] == 'm' else None
 
 
 # (name, copy index, body key, insn, predicate, bytes from the instruction end, new byte)
@@ -1050,7 +1500,14 @@ BYTE_CONTROLS = (
 
 
 def find_patch(image, by_start, cp, key, mn, pred, from_end, new):
+    if type(cp) is not dict or type(key) is not str or key not in cp:
+        raise Reject('control copy record is not exact')
+    if type(mn) is not str or not callable(pred):
+        raise Reject('control selector is not exact')
+    _exact_int(from_end, 0, 16, 'control offset')
+    _exact_int(new, 0, 0xff, 'control byte')
     ent = cp[key]
+    _by_start_snapshot(by_start, ent)
     hits = [i for i in linear(image, ent, by_start[ent]['end']) if i.mn == mn and pred(i)]
     if not hits:
         raise Reject('no instruction for the control at 0x%x' % ent)
@@ -1072,6 +1529,9 @@ def control_cases():
 
 
 def run_control(image, subset, patches=None, bad=None):
+    _bad_snapshot(bad)
+    if type(subset) is not list:
+        raise Reject('control subset is not an exact list')
     for c in subset:
         try:
             got, exp, _ = run_case(image, set(), c, bad, patches)
@@ -1084,6 +1544,9 @@ def run_control(image, subset, patches=None, bad=None):
 
 
 def range_controls(image, by_start):
+    if not isinstance(image, Image):
+        raise Reject('capture image is not an exact record')
+    _by_start_snapshot(by_start, COPIES[0]['val'])
     rows = []
     try:
         check_input(b'not the capture')
@@ -1115,6 +1578,7 @@ def range_controls(image, by_start):
 
 
 def check_input(data):
+    _exact_bytes(data, 'capture bytes')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
@@ -1122,10 +1586,28 @@ def check_input(data):
 # ------------------------------------------------------------------ evidence
 
 def tsv(header, rows):
+    if type(header) not in (list, tuple) or any(type(h) is not str for h in header):
+        raise Reject('table header is not exact text')
+    if type(rows) is not list:
+        raise Reject('table rows are not an exact list')
+    for r in rows:
+        if type(r) not in (list, tuple) or any(type(c) not in (str, int) or type(c) is bool for c in r):
+            raise Reject('table row is not an exact record')
     return '\n'.join(['\t'.join(header)] + ['\t'.join(str(c) for c in r) for r in rows]) + '\n'
 
 
+def _by_start_snapshot(by_start, entry):
+    if type(by_start) is not dict:
+        raise Reject('unwind table is not an exact dict')
+    _exact_int(entry, 0, MASK, 'body entry')
+    if entry not in by_start or type(by_start[entry]) is not dict or 'end' not in by_start[entry]:
+        raise Reject('body has no exact unwind record')
+    _exact_int(by_start[entry]['end'], 0, MASK, 'body end')
+    return by_start
+
+
 def calls_in_order(image, by_start, entry):
+    _by_start_snapshot(by_start, entry)
     out = []
     for i in linear(image, entry, by_start[entry]['end']):
         if i.mn == 'call' and i.target in by_start and i.target not in out:
@@ -1135,6 +1617,7 @@ def calls_in_order(image, by_start, entry):
 
 def shape(image, by_start, ent):
     """Instruction sequence of a body with call targets and rip displacements dropped (copy-independent)."""
+    _by_start_snapshot(by_start, ent)
     return tuple((i.mn, i.size, i.a, i.b, None if i.mn in ('call', 'jmp') else i.imm)
                  for i in linear(image, ent, by_start[ent]['end']))
 
