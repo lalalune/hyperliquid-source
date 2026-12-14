@@ -16,10 +16,39 @@ Bound to node #115, SHA-256
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 """
 
+MASK64 = (1 << 64) - 1
+
+
+def _qword(value, label):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & MASK64
+
+
+def _count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
 # --- comparators -------------------------------------------------------
 
 def memcmp(a, b):
     """Unsigned lexicographic byte compare, like C memcmp."""
+    _bytes(a, "a")
+    _bytes(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         if a[i] != b[i]:
@@ -33,6 +62,8 @@ def reverse_memcmp(a, b):
     """Negated memcmp with a reversed length tiebreak (the Reverse
     Bytewise comparator: the longer of two prefix-related keys is the
     smaller one)."""
+    _bytes(a, "a")
+    _bytes(b, "b")
     n = min(len(a), len(b))
     for i in range(n):
         if a[i] != b[i]:
@@ -54,6 +85,8 @@ class BytewiseComparator:
         return memcmp(a, b)
 
     def compare_timestamp(self, a, b):
+        _bytes(a, "a")
+        _bytes(b, "b")
         return 0
 
 
@@ -67,6 +100,8 @@ class ReverseBytewiseComparator:
         return reverse_memcmp(a, b)
 
     def compare_timestamp(self, a, b):
+        _bytes(a, "a")
+        _bytes(b, "b")
         return 0
 
 
@@ -90,10 +125,12 @@ class Fragment:
     """One 0x30-byte fragment: start/end keys and the seqnum range."""
 
     def __init__(self, start, end, seq_begin, seq_end):
-        self.start = start
-        self.end = end
-        self.seq_begin = seq_begin
-        self.seq_end = seq_end
+        self.start = _bytes(start, "start")
+        self.end = _bytes(end, "end")
+        self.seq_begin = _count(seq_begin, "seq_begin")
+        self.seq_end = _count(seq_end, "seq_end")
+        if self.seq_begin > self.seq_end:
+            raise ValueError("seq range must not be inverted")
 
     def __repr__(self):
         return "Fragment(%r, %r, %d, %d)" % (
@@ -106,15 +143,28 @@ class FragmentList:
     Slice entries, one per seqnum index)."""
 
     def __init__(self, fragments, seqnums, keys):
+        for label, value in (("fragments", fragments),
+                             ("seqnums", seqnums), ("keys", keys)):
+            if type(value) is not list:
+                raise ValueError("%s must be an exact list" % label)
         self.fragments = list(fragments)
-        self.seqnums = list(seqnums)
-        self.keys = list(keys)
-        assert len(self.keys) == len(self.seqnums)
+        self.seqnums = [_qword(seq, "seqnum") for seq in seqnums]
+        self.keys = [_bytes(key, "key") for key in keys]
+        if len(self.keys) != len(self.seqnums):
+            raise ValueError("keys and seqnums must align")
         for f in self.fragments:
-            assert 0 <= f.seq_begin <= f.seq_end <= len(self.seqnums)
+            if type(f) is not Fragment:
+                raise ValueError("fragments must hold exact Fragments")
+            _bytes(f.start, "start")
+            _bytes(f.end, "end")
+            _count(f.seq_begin, "seq_begin")
+            _count(f.seq_end, "seq_end")
+            if not 0 <= f.seq_begin <= f.seq_end <= len(self.seqnums):
+                raise ValueError("fragment seq range out of bounds")
             for i in range(f.seq_begin, f.seq_end - 1):
-                assert self.seqnums[i] >= self.seqnums[i + 1], (
-                    "seqnums must descend within a fragment range")
+                if self.seqnums[i] < self.seqnums[i + 1]:
+                    raise AssertionError(
+                        "seqnums must descend within a fragment range")
 
     def __len__(self):
         return len(self.fragments)
@@ -130,6 +180,10 @@ class SharedPtr:
         self.disposed = False
 
     def release(self, trace):
+        if type(trace) is not list:
+            raise ValueError("trace must be an exact list")
+        _count(self.use, "use count")
+        _bool(self.disposed, "disposed")
         """_M_release: the packed (use=1, weak=1) fast path disposes
         at once; otherwise the count decrements and dispose runs when
         it reaches 0."""
@@ -154,7 +208,10 @@ TYPE_RANGE_DELETION = 0x0F
 
 def pack_sequence_and_type(seq, typ):
     """PackSequenceAndType: (seq << 8) | type, little-endian u64."""
-    return ((seq << 8) | typ).to_bytes(8, "little")
+    seq = _qword(seq, "seq")
+    if type(typ) is not int:
+        raise ValueError("type must be an exact integer")
+    return (((seq << 8) | (typ & 0xFF)) & MASK64).to_bytes(8, "little")
 
 
 class FragmentedRangeTombstoneIterator:
@@ -165,11 +222,24 @@ class FragmentedRangeTombstoneIterator:
 
     def __init__(self, frag_list, comparator, read_seq, upper_bound=None,
                  arg6=0, from_cache=False, cache_ptr=None, second_ptr=None):
+        if type(frag_list) is not FragmentList:
+            raise ValueError("frag_list must be an exact FragmentList")
+        if type(comparator) not in (BytewiseComparator,
+                                    ReverseBytewiseComparator,
+                                    TimestampedComparator):
+            raise ValueError("comparator must be an exact comparator")
+        if upper_bound is not None:
+            _bytes(upper_bound, "upper_bound")
+        _bool(from_cache, "from_cache")
+        for label, ptr in (("cache_ptr", cache_ptr),
+                           ("second_ptr", second_ptr)):
+            if ptr is not None and type(ptr) is not SharedPtr:
+                raise ValueError("%s must be an exact SharedPtr" % label)
         self.frag_list = frag_list
         self.comparator = comparator
-        self.read_seq = read_seq
+        self.read_seq = _qword(read_seq, "read_seq")
         self.upper_bound = upper_bound
-        self.arg6 = arg6
+        self.arg6 = _qword(arg6, "arg6")
         self.cache_ptr = cache_ptr
         self.second_ptr = second_ptr
         # Ctor A (raw list): frag = frag end, seq = seq base.
@@ -182,6 +252,53 @@ class FragmentedRangeTombstoneIterator:
         self.destroyed = False
 
     # -- position helpers ------------------------------------------------
+
+    def _validate(self):
+        if type(self.frag_list) is not FragmentList:
+            raise ValueError("frag_list must be an exact FragmentList")
+        for label, value in (("fragments", self.frag_list.fragments),
+                             ("seqnums", self.frag_list.seqnums),
+                             ("keys", self.frag_list.keys)):
+            if type(value) is not list:
+                raise ValueError("%s must be an exact list" % label)
+        for frag in self.frag_list.fragments:
+            if type(frag) is not Fragment:
+                raise ValueError("fragments must hold exact Fragments")
+            _bytes(frag.start, "start")
+            _bytes(frag.end, "end")
+            _count(frag.seq_begin, "seq_begin")
+            _count(frag.seq_end, "seq_end")
+            if frag.seq_end > len(self.frag_list.seqnums):
+                raise ValueError("fragment seq range out of bounds")
+        for seq in self.frag_list.seqnums:
+            if type(seq) is not int or seq < 0 or seq > MASK64:
+                raise ValueError("seqnums must be exact qwords")
+        for key in self.frag_list.keys:
+            _bytes(key, "key")
+        if type(self.comparator) not in (BytewiseComparator,
+                                         ReverseBytewiseComparator,
+                                         TimestampedComparator):
+            raise ValueError("comparator must be an exact comparator")
+        if self.comparator.timestamp_is_builtin is not \
+                type(self.comparator).timestamp_is_builtin:
+            raise ValueError("comparator flag must be exact")
+        self.read_seq = _qword(self.read_seq, "read_seq")
+        self.arg6 = _qword(self.arg6, "arg6")
+        if self.upper_bound is not None:
+            _bytes(self.upper_bound, "upper_bound")
+        _bytes(self.cached_key, "cached_key")
+        _bool(self.destroyed, "destroyed")
+        for label, pos in (("frag", self.frag),
+                           ("shadow_frag", self.shadow_frag)):
+            if pos is not None:
+                _count(pos, label)
+                if pos >= len(self.frag_list.fragments):
+                    raise ValueError("%s out of bounds" % label)
+        for label, pos in (("seq_idx", self.seq_idx),
+                           ("shadow_seq_idx", self.shadow_seq_idx)):
+            _count(pos, label)
+            if pos > len(self.frag_list.seqnums):
+                raise ValueError("%s out of bounds" % label)
 
     def _set_end(self, seq_idx, update_shadow=False):
         self.frag = None
@@ -307,10 +424,12 @@ class FragmentedRangeTombstoneIterator:
     # -- the positioning methods -----------------------------------------
 
     def valid(self):
+        self._validate()
         return (self.frag_list is not None
                 and self.frag is not None)
 
     def seek_to_first(self):
+        self._validate()
         if len(self.frag_list.fragments) == 0:
             self._set_end(0)
             return
@@ -318,6 +437,7 @@ class FragmentedRangeTombstoneIterator:
         self.seq_idx = 0
 
     def seek_to_last(self):
+        self._validate()
         frags = self.frag_list.fragments
         if len(frags) == 0:
             self._set_end(len(self.frag_list.seqnums))
@@ -326,10 +446,12 @@ class FragmentedRangeTombstoneIterator:
         self.seq_idx = frags[-1].seq_end - 1
 
     def seek_to_covering_tombstone(self, key):
+        self._validate()
         frags = self.frag_list.fragments
         if len(frags) == 0:
             self._set_end(len(self.frag_list.seqnums))
             return
+        _bytes(key, "key")
         j = self._first_frag_end_gt(key)
         if j >= len(frags):
             self._set_end(len(self.frag_list.seqnums))
@@ -338,10 +460,12 @@ class FragmentedRangeTombstoneIterator:
         self._search_and_clamp(j)
 
     def seek_for_prev_to_covering_tombstone(self, key):
+        self._validate()
         frags = self.frag_list.fragments
         if len(frags) == 0:
             self._set_end(len(self.frag_list.seqnums))
             return
+        _bytes(key, "key")
         j = self._first_frag_start_gt(key)
         if j == 0:
             # No fragment starts at or before the key: the end
@@ -352,6 +476,7 @@ class FragmentedRangeTombstoneIterator:
         self._search_and_clamp(j - 1)
 
     def scan_forward_to_visible_tombstone(self):
+        self._validate()
         while True:
             if self.frag is None:
                 return
@@ -366,6 +491,7 @@ class FragmentedRangeTombstoneIterator:
                 return
 
     def scan_backward_to_visible_tombstone(self):
+        self._validate()
         while True:
             if self.frag is None:
                 return
@@ -380,6 +506,7 @@ class FragmentedRangeTombstoneIterator:
                 return
 
     def seek_to_top_first(self):
+        self._validate()
         if len(self.frag_list.fragments) == 0:
             self._set_end(len(self.frag_list.seqnums))
             return
@@ -388,6 +515,7 @@ class FragmentedRangeTombstoneIterator:
         self.scan_forward_to_visible_tombstone()
 
     def seek_to_top_last(self):
+        self._validate()
         frags = self.frag_list.fragments
         if len(frags) == 0:
             self._set_end(len(self.frag_list.seqnums))
@@ -397,6 +525,7 @@ class FragmentedRangeTombstoneIterator:
         self.scan_backward_to_visible_tombstone()
 
     def seek(self, key):
+        self._validate()
         if len(self.frag_list.fragments) == 0:
             self._set_end(len(self.frag_list.seqnums))
             return
@@ -404,6 +533,7 @@ class FragmentedRangeTombstoneIterator:
         self.scan_forward_to_visible_tombstone()
 
     def seek_for_prev(self, key):
+        self._validate()
         if len(self.frag_list.fragments) == 0:
             self._set_end(len(self.frag_list.seqnums))
             return
@@ -411,6 +541,7 @@ class FragmentedRangeTombstoneIterator:
         self.scan_backward_to_visible_tombstone()
 
     def top_next(self):
+        self._validate()
         if self.frag is None:
             return
         self.frag += 1
@@ -422,6 +553,7 @@ class FragmentedRangeTombstoneIterator:
         self.scan_forward_to_visible_tombstone()
 
     def top_prev(self):
+        self._validate()
         if self.frag is None:
             return
         if self.frag == 0:
@@ -434,6 +566,7 @@ class FragmentedRangeTombstoneIterator:
         self.scan_backward_to_visible_tombstone()
 
     def next(self):
+        self._validate()
         if self.frag is None:
             return
         frag = self.frag_list.fragments[self.frag]
@@ -444,6 +577,7 @@ class FragmentedRangeTombstoneIterator:
                 self.frag = None
 
     def prev(self):
+        self._validate()
         if self.seq_idx == 0:
             # The seq-array base: the end position (seq_end variant)
             # with the shadow updated too.
@@ -458,6 +592,7 @@ class FragmentedRangeTombstoneIterator:
     # -- accessors --------------------------------------------------------
 
     def key(self):
+        self._validate()
         if self.frag is None:
             return self.cached_key
         if self.seq_idx == len(self.frag_list.seqnums):
@@ -472,20 +607,24 @@ class FragmentedRangeTombstoneIterator:
         return self.cached_key
 
     def value(self):
+        self._validate()
         if self.frag is None:
             return b""
         return self.frag_list.fragments[self.frag].end
 
     def slot11_user_key(self):
+        self._validate()
         """The shared slot-11 accessor: key() minus the 8-byte
         internal-key trailer."""
         k = self.key()
         return k[:-8] if len(k) >= 8 else b""
 
     def status(self):
+        self._validate()
         return "OK"
 
     def next_and_get_result(self):
+        self._validate()
         """NextAndGetResult: Next, then Valid, then key() into the
         result (key Slice at +0x0/+0x8, a u16 0 at +0x10)."""
         self.next()
@@ -496,6 +635,7 @@ class FragmentedRangeTombstoneIterator:
         return result
 
     def max_covering_tombstone_seqnum(self, key):
+        self._validate()
         self.seek_to_covering_tombstone(key)
         if not self.valid():
             return 0
@@ -509,11 +649,14 @@ class FragmentedRangeTombstoneIterator:
     # -- destructor ---------------------------------------------------------
 
     def key_cache_is_heap(self):
+        self._validate()
         """The cached-key string is heap-allocated once it outgrows
         the 15-byte inline buffer (libstdc++ SSO)."""
         return len(self.cached_key) > 15
 
     def destroy(self, delete_self=False):
+        self._validate()
+        _bool(delete_self, "delete_self")
         """D1 (delete_self=False) / D0 (delete_self=True). Returns the
         operation trace."""
         trace = ["reset_vtable"]
