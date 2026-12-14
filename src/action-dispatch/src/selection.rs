@@ -57,7 +57,10 @@ pub enum DispatchError {
     UnknownOutcome(u64),
     UnknownQuestion(u64),
     InvalidChain(u8),
+    /// 0x5a carries the maximum number of named agents at error +8.
+    AgentLimit(u64),
     MissingBridgeContract,
+    MissingEpochStore,
     InvalidDexIndex(usize),
     InvalidText(usize),
     InvalidSignerAction(u8),
@@ -81,9 +84,15 @@ pub enum DispatchError {
     /// 0x16f, "Trading user is not linked to this user."
     TradingUserNotLinked,
     /// 0x18e, when the computed auction price exceeds the cap.
-    GasAboveMaximum { price: u64, token: usize },
+    GasAboveMaximum {
+        price: u64,
+        token: usize,
+    },
     /// 0x18f from the available balance check at 0x2c32907.
-    InsufficientGas { price: u64, token: usize },
+    InsufficientGas {
+        price: u64,
+        token: usize,
+    },
     /// The bucket timestamp cannot be represented by the native calendar.
     InvalidAuctionTime,
     MissingStakeCounts(Address),
@@ -108,6 +117,7 @@ pub struct ActionView<'a> {
     /// Referent of +0x10 for batch modify, cancels and order.
     /// Outcome operations use the active operation's vector of rows.
     /// Arm 24 concatenates both ordered price maps, 48 bytes per pair.
+    /// Arm 9 uses logical 104-byte validator/signature records.
     /// Arm 13 concatenates ordered u32 assets then ordered child addresses.
     pub rows: &'a [u8],
     /// Referent of +0x20 for MultiSig.
@@ -130,6 +140,11 @@ pub enum HandlerArgs<'a> {
     NetChildVaultPositions(crate::vault::netting::Request),
     /// Normalized price maps passed to 0x2c509b0 in arm 24.
     ReferenceOracle(crate::reference_oracle::Update),
+    /// Best-effort follow-up at 0x3688f90, after a successful publication.
+    /// Its return value is discarded at 0x23991c6.
+    EpochPublished {
+        latest: u64,
+    },
     UserOutcome(crate::outcome::UserOutcome<'a>),
     /// Deployer selected by 0x3c09c90 and the operation at action +0x20.
     OutcomeDeploy {
@@ -788,6 +803,26 @@ impl Admission<'_> {
         };
         match arm.index {
             0 => return Ok(HandlerResult::Success),
+            1 => {
+                self.accounts.approve_agent(&action, original, context)?;
+                return Ok(HandlerResult::Success);
+            }
+            9 => {
+                let store = self
+                    .accounts
+                    .epochs
+                    .as_mut()
+                    .ok_or(DispatchError::MissingEpochStore)?;
+                let latest = crate::force_epoch::apply(store, &action, context.mode_b9a)?;
+                let _ = continuation(HandlerCall {
+                    arm,
+                    original,
+                    effective,
+                    arguments: HandlerArgs::EpochPublished { latest },
+                    action,
+                });
+                return Ok(HandlerResult::Success);
+            }
             88 => return self.activate_outcome_deployer(&action, original, context),
             6 => return self.create_sub_account(&action, original, context),
             55 => return self.start_fee_trial(&action, original, context),
@@ -808,7 +843,10 @@ impl Admission<'_> {
                 return self.accounts.link_staking(original, peer, mode);
             }
             85 => {
-                let trading = action.bytes.get(0x30..0x44).ok_or(DispatchError::Truncated)?;
+                let trading = action
+                    .bytes
+                    .get(0x30..0x44)
+                    .ok_or(DispatchError::Truncated)?;
                 self.disable_trading_user(original, trading.try_into().unwrap())?;
                 return Ok(HandlerResult::Success);
             }
@@ -1147,7 +1185,10 @@ impl Admission<'_> {
                 let system = arm.index == 56;
                 let offset = if system { 0x18 } else { 0x20 };
                 let token = checked_token(offset)?;
-                let kind = *action.bytes.get(offset + 8).ok_or(DispatchError::Truncated)?;
+                let kind = *action
+                    .bytes
+                    .get(offset + 8)
+                    .ok_or(DispatchError::Truncated)?;
                 // 0x2c74a96 tests the optional string's capacity before its
                 // length. None skips parsing, including the decimal lookup.
                 let absent = if system { 0 } else { 1 << 63 };
@@ -1224,7 +1265,12 @@ impl Admission<'_> {
                 } else {
                     &mut self.accounts.abci_digest_votes
                 };
-                let selected = tracker.vote(&action.bytes[8..], original, context)?;
+                let selected = tracker.vote(
+                    &action.bytes[8..],
+                    original,
+                    context,
+                    self.accounts.epochs.as_ref(),
+                )?;
                 return Ok(HandlerResult::DigestVote { selected });
             }
             29 | 33 | 40 | 57 | 69 | 71 | 81 => {

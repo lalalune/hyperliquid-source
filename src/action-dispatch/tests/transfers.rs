@@ -43,6 +43,19 @@ fn run<'a>(
     ctx: &HandlerContext,
     rows: &[AliasRow],
 ) -> Result<Transfer<'a>, DispatchError> {
+    match run_with_sends(raw, fields, ctx, rows, false)? {
+        HandlerArgs::Transfer(request) => Ok(request),
+        _ => panic!("exchange call expected"),
+    }
+}
+
+fn run_with_sends<'a>(
+    raw: &'a mut [u8],
+    fields: &'a [(usize, &'a [u8])],
+    ctx: &HandlerContext,
+    rows: &[AliasRow],
+    sends_disabled: bool,
+) -> Result<HandlerArgs<'a>, DispatchError> {
     for (at, s) in fields {
         put(raw, at + 16, s.len() as u64);
     }
@@ -51,7 +64,10 @@ fn run<'a>(
     state.spot.frozen.resize(2, None);
     state.dexes.resize_with(2, Default::default);
     state.dexes[1].name = Some(b"pool".to_vec());
-    let mut selector = SelectorState::default();
+    let mut selector = SelectorState {
+        sends_disabled,
+        ..Default::default()
+    };
     selector.token_names.insert(b"T".to_vec(), 1);
     let mut admission = Admission {
         overrides: Overrides::Tree(&BTreeMap::from([(USER, EFFECTIVE), (DEST, EFFECTIVE)])),
@@ -79,7 +95,7 @@ fn run<'a>(
             call.arguments
         },
     )?;
-    let HandlerResult::Forwarded(HandlerArgs::Transfer(request)) = reply else {
+    let HandlerResult::Forwarded(request) = reply else {
         panic!("exchange call expected")
     };
     Ok(request)
@@ -203,6 +219,58 @@ fn system_spot_checks_token_before_class_and_only_blocks_four() {
             time: None
         })
     );
+}
+
+#[test]
+fn system_asset_distinguishes_selector_tags_from_handler_tags() {
+    let mut raw = action(71);
+    let ctx = HandlerContext::default();
+    raw[56..76].copy_from_slice(&DEST);
+    for from in [None, Some(0)] {
+        for to in [None, Some(1)] {
+            put(&mut raw, 8, u64::from(from.is_some()));
+            put(&mut raw, 16, from.unwrap_or(usize::MAX) as u64);
+            put(&mut raw, 24, u64::from(to.is_some()));
+            put(&mut raw, 32, to.unwrap_or(usize::MAX) as u64);
+            assert_eq!(
+                run(&mut raw, &[], &ctx, &[]),
+                Ok(Transfer::Asset {
+                    from,
+                    to,
+                    token: 0,
+                    amount: 0,
+                    destination: DEST,
+                    sub_account: None,
+                    nonce: None
+                })
+            );
+        }
+    }
+
+    // Corrupt decoded words only. The selector compares the first low dword
+    // to one at 0x2c0c7d1 and tests the whole second tag at 0x2c0c802.
+    put(&mut raw, 16, 2);
+    put(&mut raw, 32, 2);
+    put(&mut raw, 40, 2);
+    for (first, second, error) in [
+        (1 << 32, 0, 0xfa),
+        ((1 << 32) | 1, 0, 0x156),
+        (2, 0, 0xfa),
+        (0, 1 << 32, 0x156),
+    ] {
+        put(&mut raw, 8, first);
+        put(&mut raw, 24, second);
+        assert_eq!(run(&mut raw, &[], &ctx, &[]), Err(Rejected(error)));
+    }
+    // At 0x2c336d0 the amount gate precedes the full-width recheck
+    // at 0x2c336de, which sees the high bits of the first tag.
+    put(&mut raw, 8, 1 << 32);
+    put(&mut raw, 24, 0);
+    put(&mut raw, 40, 1);
+    put(&mut raw, 48, LIMIT);
+    assert_eq!(run(&mut raw, &[], &ctx, &[]), Err(Overflow(LIMIT)));
+    put(&mut raw, 48, LIMIT - 1);
+    assert_eq!(run(&mut raw, &[], &ctx, &[]), Err(Rejected(0x156)));
 }
 
 #[test]
@@ -412,4 +480,104 @@ fn sub_account_spot_orders_the_class_owner_and_text_checks() {
             to: USER
         })
     );
+}
+
+#[test]
+fn interpreted_class_transfers_preserve_the_requested_account_and_units() {
+    let cases =
+        include_str!("../../../research/work-items/RE-010-node115-usd-class-transfers/cases.txt");
+    assert_eq!(cases.lines().count(), 586);
+    for line in cases.lines() {
+        let f: Vec<_> = line.split_ascii_whitespace().collect();
+        assert_eq!(f.len(), 10);
+        let num = |i: usize| f[i].parse::<u64>().unwrap();
+        let mut raw = action(num(0));
+        let text;
+        let fields: &[(usize, &[u8])] = if num(0) == 51 {
+            raw[0x48] = num(2) as u8;
+            let hex = f[1];
+            text = (0..hex.len() / 2)
+                .map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).unwrap())
+                .collect::<Vec<_>>();
+            &[(8, &text)]
+        } else {
+            raw[0x10] = num(2) as u8;
+            put(&mut raw, 8, num(1));
+            &[]
+        };
+        let owner = num(3);
+        let aliases = [AliasRow {
+            hash: 0,
+            key: DEST,
+            target: if owner == 1 { USER } else { EFFECTIVE },
+        }];
+        let class = num(4) as u8;
+        let flags = num(5);
+        let mut ctx = context(class);
+        ctx.transfer_classes.insert(DEST, class);
+        ctx.flag_7b8 = flags & 1 != 0;
+        ctx.flag_7b9 = flags & 2 != 0;
+        let result = run_with_sends(
+            &mut raw,
+            fields,
+            &ctx,
+            &aliases[..usize::from(owner != 0)],
+            flags & 4 != 0,
+        );
+        let account = || parse_address(f[7]).unwrap();
+        let expected = match num(6) {
+            0x1a2 => Ok(HandlerArgs::UsdClassTransfer {
+                account: account(),
+                direction: num(8) as u8,
+                amount: num(9),
+            }),
+            0xeb => Err(DispatchError::SubAccountNotRegistered {
+                caller: USER,
+                account: account(),
+            }),
+            0x154 => Err(Overflow(num(9))),
+            other => Err(Rejected(other as u16)),
+        };
+        assert_eq!(result, expected, "{line}");
+    }
+}
+
+#[test]
+fn class_transfer_checks_only_the_final_account_and_rejects_bad_views() {
+    let mut raw = action(51);
+    let sub = format!("1subaccount:{DEST_TEXT}");
+    let fields = [(8, sub.as_bytes())];
+    let alias = [AliasRow {
+        hash: 0,
+        key: DEST,
+        target: USER,
+    }];
+    let mut ctx = context(4);
+    ctx.transfer_classes.insert(DEST, 0);
+    assert_eq!(
+        run_with_sends(&mut raw, &fields, &ctx, &alias, false),
+        Ok(HandlerArgs::UsdClassTransfer {
+            account: DEST,
+            amount: 1_000_000,
+            direction: 1
+        })
+    );
+    ctx.transfer_classes.insert(DEST, 3);
+    assert_eq!(
+        run_with_sends(&mut raw, &fields, &ctx, &alias, false),
+        Err(Rejected(0x185))
+    );
+    for (index, at) in [(51, 0x48), (59, 0x10)] {
+        let mut bytes = action(index);
+        let fields: &[(usize, &[u8])] = if index == 51 { &[(8, b"0")] } else { &[] };
+        assert_eq!(
+            run(&mut bytes[..at], fields, &context(0), &[]),
+            Err(Truncated)
+        );
+        bytes[at] = 3;
+        assert_eq!(
+            run(&mut bytes, fields, &context(0), &[]),
+            Err(DispatchError::InvalidReference(at))
+        );
+    }
 }

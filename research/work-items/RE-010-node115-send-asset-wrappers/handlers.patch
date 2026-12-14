@@ -1,0 +1,109 @@
+--- a/main.rs
++++ b/main.rs
+@@ -752,0 +753,99 @@
++#[repr(u8)]
++pub enum Success {
++    A0,
++    A1,
++    A2,
++    A3,
++    A4,
++    A5,
++    A6,
++    A7,
++    A8,
++    A9,
++    A10(bool),
++    A11([u128; 7]),
++    A12(Vec<u64>),
++    A13,
++    Unit,
++}
++type Reply = Result<Success, ActionError>;
++macro_rules! admit_transfer {
++    ($ex:ident,$user:ident,$select:expr) => {
++        let mut effective;
++        if let Some(ov) = alias_override($ex, $user) {
++            effective = ov;
++        } else {
++            effective = *$user;
++            let k = *$user;
++            if let Some(&a) = $ex.alias_table.get(&k) {
++                effective = a;
++            }
++        }
++        if $ex.prior_keys.contains($user) || $ex.prior_keys.contains(&effective) {
++            std::hint::cold_path();
++            return Err(ActionError::PriorKey);
++        }
++        let aux = $select;
++        if let Err(e) = check1($ex, &effective, &aux) {
++            return Err(e);
++        }
++        check2($ex, effective, aux, 0)?;
++    };
++}
++
++#[repr(C)]
++pub struct Asset {
++    pub prefix: [u64; 3],
++    pub names: [String; 3],
++}
++#[inline(never)]
++fn selectors(ex: &Exchange, a: &str, b: &str, t: &str) -> Result<AuxSet, ActionError> {
++    black_box((ex, a, b, t));
++    black_box(Ok(AuxSet::new()))
++}
++#[inline(always)]
++fn bounded(t: &String) -> Result<&str, ActionError> {
++    if t.len() > 100 {
++        Err(ActionError::Length(t as *const _ as usize))
++    } else {
++        Ok(t)
++    }
++}
++#[inline(never)]
++fn send_agent(ex: &mut Exchange, user: &User, act: &Asset) -> Result<(), ActionError> {
++    black_box((ex, user, act));
++    black_box(Ok(()))
++}
++
++#[inline(never)]
++fn send_named(act: &Asset, mut caller: User, ex: &mut Exchange) -> Reply {
++    black_box((act, &mut caller, ex));
++    black_box(Ok(Success::Unit))
++}
++
++#[inline(never)]
++pub fn e2b_send_asset(ex: &mut Exchange, user: &User, act: &Asset) -> Reply {
++    admit_transfer!(ex, user, checked_names(ex, act)?);
++    send_named(act, *user, ex)
++}
++
++#[inline(never)]
++pub fn e2b_agent_send_asset(ex: &mut Exchange, user: &User, act: &Asset) -> Reply {
++    admit_transfer!(ex, user, checked_names(ex, act)?);
++    match send_agent(ex, user, act) {
++        Ok(()) => Ok(Success::Unit),
++        Err(e) => Err(e),
++    }
++}
++#[inline]
++fn checked_names(ex: &Exchange, act: &Asset) -> Result<AuxSet, ActionError> {
++    selectors(
++        ex,
++        bounded(&act.names[0])?,
++        bounded(&act.names[1])?,
++        bounded(&act.names[2])?,
++    )
++    // Retain the Result adapter for the inclusive branch encoding. Compare the control build.
++    .and_then(Ok)
++}
++
+@@ -770,0 +870,6 @@
++    let asset = Asset {
++        prefix: [0; 3],
++        names: std::array::from_fn(|_| String::new()),
++    };
++    let _ = black_box(e2b_send_asset(&mut ex, &u, black_box(&asset)));
++    let _ = black_box(e2b_agent_send_asset(&mut ex, &u, black_box(&asset)));

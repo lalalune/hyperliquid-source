@@ -1,0 +1,89 @@
+--- a/main.rs
++++ b/main.rs
+@@ -119 +119,3 @@
+-    _pad_tokens: [u8; 0xb78 - 0xc0],
++    _pad_tokens: [u8; 0x7d0 - 0xc0],
++    dex_count: usize,
++    _pad_dex: [u8; 0xb78 - 0x7d8],
+@@ -846,0 +849,65 @@
++#[repr(C)]
++pub struct SystemSendAsset {
++    pub first: u32,
++    pub from: usize,
++    pub second: Option<usize>,
++    pub token: usize,
++}
++#[inline(never)]
++fn release_error(e: &mut ActionError) {
++    black_box(e);
++}
++#[inline(never)]
++fn transfer(ex: &mut Exchange, user: &User, act: &SystemSendAsset) -> Result<(), ActionError> {
++    black_box((ex, user, act));
++    black_box(Ok(()))
++}
++#[inline]
++fn endpoint(n: usize, cap: usize) -> Result<usize, ActionError> {
++    if n >= cap {
++        std::hint::cold_path();
++        return Err(ActionError::BadDex);
++    }
++    // The success edge releases the unused 0x156 error value.
++    release_error(&mut ActionError::BadDex);
++    Ok(n)
++}
++
++fn select_token(
++    ex: &Exchange,
++    token: usize,
++    a: Option<usize>,
++    b: Option<usize>,
++) -> Result<AuxSet, ActionError> {
++    if token >= ex.token_count {
++        return Err(ActionError::BadToken);
++    }
++    Ok(keys(token, a, b))
++}
++
++#[inline(never)]
++pub fn e2b_system_send(ex: &mut Exchange, user: &User, act: &SystemSendAsset) -> Reply {
++    admit_transfer!(
++        ex,
++        user,
++        (|| {
++            let (first, second, token) = (act.first, act.second, act.token);
++            let a = if first == 1 {
++                Some(endpoint(act.from, ex.dex_count)?)
++            } else {
++                None
++            };
++            let b = if let Some(to) = second {
++                Some(endpoint(to, ex.dex_count)?)
++            } else {
++                None
++            };
++            select_token(ex, token, a, b)
++        })()?
++    );
++    match transfer(ex, user, act) {
++        Ok(()) => Ok(Success::Unit),
++        Err(e) => Err(e),
++    }
++}
++
+@@ -853 +920,3 @@
+-        _pad_tokens: [0; 0xb78 - 0xc0],
++        _pad_tokens: [0; 0x7d0 - 0xc0],
++        dex_count: 2,
++        _pad_dex: [0; 0xb78 - 0x7d8],
+@@ -867,0 +937,10 @@
++    let _ = black_box(e2b_system_send(
++        &mut ex,
++        &u,
++        black_box(&SystemSendAsset {
++            first: 1,
++            from: 0,
++            second: Some(0),
++            token: 1,
++        }),
++    ));

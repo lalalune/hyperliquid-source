@@ -71,6 +71,18 @@ fn address(action: &ActionView<'_>, at: usize) -> Result<Address, DispatchError>
 }
 
 impl SubAccounts {
+    /// Both 0x285c965 and 0x2c75f4f use only the first aggregate lane.
+    pub(crate) fn scaled_volume(&self, owner: Address, ctx: &HandlerContext) -> u64 {
+        let volume = |key| ctx.cancel_volumes.aggregate(key).scaled;
+        self.children
+            .get(&owner)
+            .into_iter()
+            .flatten()
+            .fold(volume(owner), |v, row| {
+                v.saturating_add(volume(row.address))
+            })
+    }
+
     pub(crate) fn effective_settings(&self, user: &Address) -> AccountSettings {
         if *user == [0xff; 20] || *user == [0xfe; 20] {
             return AccountSettings::default();
@@ -147,11 +159,7 @@ impl Admission<'_> {
             return Err(collision);
         }
 
-        // 0x285c965 uses RAX (+0x40), discarding the second aggregate.
-        let volume = |key| ctx.cancel_volumes.aggregate(key).scaled;
-        let total = rows.iter().fold(volume(owner), |v, row| {
-            v.saturating_add(volume(row.address))
-        });
+        let total = self.accounts.sub_accounts.scaled_volume(owner, ctx);
         if total < MIN_VOLUME_RAW {
             return Err(DispatchError::SubAccountVolume {
                 reported_bits: (total as f64 / VOLUME_DISPLAY_DIVISOR).to_bits(),

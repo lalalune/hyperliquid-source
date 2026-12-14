@@ -29,6 +29,14 @@ The original account remains the caller. A forwarded result passes the
 remaining operation to the supplied continuation. An accepted priority
 bid updates the slot, spot balance and collected fees locally.
 
+- [Agent approval](../../research/work-items/RE-010-node115-agent-approval/README.md)
+  updates the named or unnamed agent record in arm 1. For arm 9 supply
+  `AccountState::epochs` and the validator records in `ActionView::rows`.
+  After [epoch publication](../../research/work-items/RE-010-node115-force-epoch/README.md),
+  the continuation receives `HandlerArgs::EpochPublished`. Its result is ignored.
+- [CallerState](../../research/work-items/RE-010-node115-router-callers/README.md)
+  models stream and wrapped calls, including expiry accounting, dispatch
+  counters and reply conversion.
 - Pass a forwarded USD class transfer (51 or 59) to `Admission::resume_account`
   with `account_preparation::Ledgers` to settle on DEX 0. Supply the selected
   vault row when applicable. [Ledger evidence](../../research/work-items/RE-010-node115-dispatch-balances/README.md)

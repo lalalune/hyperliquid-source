@@ -1,0 +1,23 @@
+$ cargo test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --test single_order_handlers
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.54s
+running 6 tests
+test disabled_spot_paths_end_locally ... ok
+test cancel_resolves_both_markets_and_bounds_the_id ... ok
+test market_and_frozen_errors_precede_both_spot_guards ... ok
+test modify_preserves_one_row_and_the_separate_mode ... ok
+test disabled_twap_ends_locally ... ok
+test modify_reducing_flag_and_mode_are_independent ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo test --offline --locked --release --manifest-path src/action-dispatch/Cargo.toml --test single_order_handlers
+    Finished `release` profile [optimized] target(s) in 12.55s
+running 6 tests
+test disabled_spot_paths_end_locally ... ok
+test cancel_resolves_both_markets_and_bounds_the_id ... ok
+test disabled_twap_ends_locally ... ok
+test modify_preserves_one_row_and_the_separate_mode ... ok
+test market_and_frozen_errors_precede_both_spot_guards ... ok
+test modify_reducing_flag_and_mode_are_independent ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B -m unittest -v tests.test_action_dispatch_single_order_handlers_115
+Ran 5 tests in 0.511s
+OK

@@ -1,0 +1,16 @@
+--- a/main.rs
++++ b/main.rs
+@@ -853 +853,2 @@
+-    pub second: Option<usize>,
++    pub second: u64,
++    pub to: usize,
+@@ -894 +895 @@
+-            let (first, second, token) = (act.first, act.second, act.token);
++            let (first, second, to, token) = (act.first, act.second, act.to, act.token);
+@@ -900 +901 @@
+-            let b = if let Some(to) = second {
++            let b = if second != 0 {
+@@ -943 +944,2 @@
+-            second: Some(0),
++            second: 1,
++            to: 0,

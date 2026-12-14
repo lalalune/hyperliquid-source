@@ -1,0 +1,117 @@
+--- a/main.rs
++++ b/main.rs
+@@ -117 +117,3 @@
+-    _pad0: [u8; 0xb78 - 0x6c],
++    _pad0: [u8; 0xb8 - 0x6c],
++    token_count: usize,
++    _pad_tokens: [u8; 0xb78 - 0xc0],
+@@ -752,0 +755,92 @@
++#[repr(u8)]
++pub enum Success {
++    A0,
++    A1,
++    A2,
++    A3,
++    A4,
++    A5,
++    A6,
++    A7,
++    A8,
++    A9,
++    A10(bool),
++    A11([u128; 7]),
++    A12(Vec<u64>),
++    A13,
++    Unit,
++}
++type Reply = Result<Success, ActionError>;
++macro_rules! admit_transfer {
++    ($ex:ident,$user:ident,$select:expr) => {
++        let mut effective;
++        if let Some(ov) = alias_override($ex, $user) {
++            effective = ov;
++        } else {
++            effective = *$user;
++            let k = effective;
++            if let Some(&a) = $ex.alias_table.get(&k) {
++                effective = a;
++            }
++        }
++        if $ex.prior_keys.contains($user) || $ex.prior_keys.contains(&effective) {
++            std::hint::cold_path();
++            return Err(ActionError::PriorKey);
++        }
++        let aux = $select;
++        if let Err(e) = check1($ex, &effective, &aux) {
++            return Err(e);
++        }
++        check2($ex, effective, aux, 0)?;
++    };
++}
++
++#[repr(C)]
++pub struct SystemSpot {
++    pub token: usize,
++    pub wei: u64,
++    pub to: User,
++}
++#[inline]
++pub(crate) fn keys(token: usize, from: Option<usize>, to: Option<usize>) -> AuxSet {
++    let endpoints = std::iter::once(from).chain(std::iter::once(to));
++    std::iter::once(AuxKey::Token(token))
++        .chain(endpoints.filter_map(|dex| dex.map(AuxKey::Dex)))
++        .collect()
++}
++fn select_usd() -> Result<AuxSet, ActionError> {
++    Ok(keys(0, Some(0), Some(0)))
++}
++
++fn select_sys_spot(act: &SystemSpot, ex: &Exchange) -> Result<AuxSet, ActionError> {
++    let token = act.token;
++    if token >= ex.token_count {
++        return Err(ActionError::BadToken);
++    }
++    Ok(keys(token, None, None))
++}
++
++#[inline(never)]
++fn send_usd(act: &Act, mut caller: User, ex: &mut Exchange) -> Reply {
++    black_box((act, &mut caller, ex));
++    black_box(Ok(Success::Unit))
++}
++
++#[inline(never)]
++pub fn e2b_usd(ex: &mut Exchange, user: &User, act: &Act) -> Reply {
++    admit_transfer!(ex, user, select_usd()?);
++    send_usd(act, *user, ex)
++}
++
++#[inline(never)]
++fn send_sys_spot(act: &SystemSpot, mut caller: User, ex: &mut Exchange) -> Reply {
++    black_box((act, &mut caller, ex));
++    black_box(Ok(Success::Unit))
++}
++
++#[inline(never)]
++pub fn e2b_sys_spot(ex: &mut Exchange, user: &User, act: &SystemSpot) -> Reply {
++    admit_transfer!(ex, user, select_sys_spot(act, ex)?);
++    send_sys_spot(act, *user, ex)
++}
++
+@@ -757 +851,3 @@
+-        _pad0: [0; 0xb78 - 0x6c],
++        _pad0: [0; 0xb8 - 0x6c],
++        token_count: 2,
++        _pad_tokens: [0; 0xb78 - 0xc0],
+@@ -771,0 +868,11 @@
++    black_box(keys as *const ());
++    let _ = black_box(e2b_usd(&mut ex, &u, black_box(&act)));
++    let _ = black_box(e2b_sys_spot(
++        &mut ex,
++        &u,
++        black_box(&SystemSpot {
++            token: 0,
++            wei: 1,
++            to: u,
++        }),
++    ));

@@ -108,7 +108,7 @@ impl AccountState {
         // 0x1536abe reads v at byte 64. The remaining seven bytes are padding.
         let signature = p[0x10..0x51].try_into().unwrap();
         verify_signer(&signature, &request.digest(&key, context)?, original)?;
-        let snapshots = &context.snapshots;
+        let snapshots = crate::force_epoch::selected(self.epochs.as_ref(), &context.snapshots);
         let active = snapshots
             .snapshot_for_epoch(snapshots.active_epoch)
             .map_err(|_| Rejected(STATUS_MISSING_EPOCH))?;
@@ -118,7 +118,7 @@ impl AccountState {
         self.bridge_withdrawals
             .get_mut(&key)
             .ok_or(Rejected(0x94))?
-            .record(request, validator, signature, snapshots)?;
+            .record(request, validator, signature, &snapshots)?;
         Ok(HandlerResult::Success)
     }
 }
