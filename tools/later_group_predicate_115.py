@@ -80,7 +80,15 @@ class LaterGroupPredicate:
         while self.count > nxt:
             begin, end = self._entry(nxt)
             if begin != end:
-                if self.selector(nxt):
+                # The selector oracle returns the native 0/1 result:
+                # refuse anything else instead of trusting truthiness,
+                # where "0" would decide against the element, an int
+                # subclass could flip its own truth value, and
+                # float/None would silently read as 0.
+                verdict = _exact_int(self.selector(nxt), "selector result")
+                if verdict not in (0, 1):
+                    raise ValueError("selector result must be 0 or 1")
+                if verdict:
                     return 1
             nxt = _s32(nxt + 1)
         return 0
