@@ -124,5 +124,35 @@ class TestNativeWidth(unittest.TestCase):
         self.assertIs(dest.capacity, True)
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_exact_dest_source_buffer_and_inline(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 20
+
+        class SwallowDest(StringObject):
+            @property
+            def size(self):
+                return self._size
+
+            @size.setter
+            def size(self, value):
+                pass
+
+        swallow = SwallowDest()
+        swallow._size = 0
+        dest = fresh_string()
+        with self.assertRaises(TypeError):
+            string_range_fill(dest, LyingBytes(b"abc"))
+        self.assertEqual((dest.size, dest.inline), (0, True))
+        with self.assertRaises(ValueError):
+            string_range_fill(swallow, b"hello")
+        dest = fresh_string()
+        dest.inline = 1
+        with self.assertRaises(ValueError):
+            string_range_fill(dest, b"hi")
+        string_range_fill(fresh_string(), bytearray(b"hi"))
+
+
 if __name__ == "__main__":
     unittest.main()
