@@ -309,6 +309,28 @@ def main():
                slot_ptr3 == "slot%d" % want3
                and rec3 == (want3 | (1 << 3)))
 
+    class LyingList(list):
+        def __len__(self):
+            return 0
+
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return 0
+
+    for label, fn in (
+            ("lying entries", lambda: TombstoneCache(LyingList([("k", 10)]))),
+            ("lying owner fields", lambda: TombstoneList(LyingDict(fields))),
+            ("bool shard", lambda: pick_shard(True, 3)),
+            ("bool flag", lambda: atomic_rmw(False))):
+        try:
+            fn()
+        except ValueError:
+            n += check("exact shape refused: " + label, True)
+        else:
+            n += check("exact shape refused: " + label, False)
+    n += check("picker zero leaf leaves ebx unread",
+               cpuid_logical_count(0, True) == -1)
+
     print("all %d tests passed" % n)
     return 0
 
