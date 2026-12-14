@@ -42,11 +42,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5211)
+        self.assertEqual(len(fp_rows), 5274)
         # These independently registered first-party records use packet-specific IDs.
         other_ids = {r['id'] for r in fp_rows
                      if not r['id'].startswith(('node115-fp-', 'node115-w20-fp-'))}
-        self.assertEqual(other_ids, {
+        staking = ROOT / 'research/work-items/RE-008-node115-staking-state-field-visitors/windows.json'
+        staking_ids = {w['id'] for w in json.loads(staking.read_text())['records']}
+        self.assertEqual(other_ids, staking_ids | {
+            'node115-i3917-bridge-state-ser-44d27a0',
             'node115-re006-obfde-25da200',
             'node115-re006-obfde-25da3e0',
             'node115-re006-obfde-2c68a80',
@@ -74,8 +77,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 71650)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5211)
+        self.assertEqual(len(dep_rows), 71656)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5274)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),

@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "static_elf_ground_truth": {
+    "target": {
+      "path": "artifacts/node/115/hl-node",
+      "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "size": 105896032
+    },
+    "eh_frame_cies": {
+      "0x0": {
+        "cie_offset": "0x0",
+        "augmentation": "zR",
+        "fde_enc": "0x1b",
+        "lsda_enc": "0xff",
+        "personality_enc": "0xff",
+        "personality_slot_va": null,
+        "personality_target": null,
+        "fde_count": 82631,
+        "fde_bytes": 25531775,
+        "lsda_count": 0
+      },
+      "0x39672c": {
+        "cie_offset": "0x39672c",
+        "augmentation": "zPLR",
+        "fde_enc": "0x1b",
+        "lsda_enc": "0x1b",
+        "personality_enc": "0x9b",
+        "personality_slot_va": "0x64efa28",
+        "personality_target": "0x5cad7b0",
+        "fde_count": 48005,
+        "fde_bytes": 53220972,
+        "lsda_count": 48005
+      },
+      "0x730230": {
+        "cie_offset": "0x730230",
+        "augmentation": "zPLR",
+        "fde_enc": "0x1b",
+        "lsda_enc": "0x1b",
+        "personality_enc": "0x9b",
+        "personality_slot_va": "0x64fee68",
+        "personality_target": "__gxx_personality_v0",
+        "fde_count": 4677,
+        "fde_bytes": 3908670,
+        "lsda_count": 4677
+      }
+    },
+    "eh_frame_totals": {
+      "cie_count": 3,
+      "fde_count": 135313,
+      "fde_total_bytes": 82661417,
+      "fdes_with_lsda": 52682,
+      "unique_lsda_pointers": 52682,
+      "lsda_outside_gcc_except_table": 0
+    },
+    "init_array_constructors": {
+      "total_entries": 168,
+      "exact_fde_starts": 167,
+      "mid_fde": 0,
+      "outside_fde": 1,
+      "by_cie": {
+        "0x0": 150,
+        "0x730230": 17,
+        "outside_fde": 1
+      }
+    },
+    "data_rel_ro_structure": {
+      "section_bytes": 964136,
+      "relative_reloc_slots": 51345,
+      "r64_reloc_slots": 922,
+      "text_pointer_slots_total": 28236,
+      "text_pointer_exact_fde_starts": 28236,
+      "text_pointer_mid_fde": 0,
+      "text_pointer_outside_fde": 0,
+      "text_pointer_unique_fdes": 13973,
+      "text_pointer_slots_by_cie": {
+        "0x0": 23800,
+        "0x39672c": 2735,
+        "0x730230": 1701
+      },
+      "candidate_rust_trait_vtables": 1639,
+      "candidate_rust_trait_vtable_fn_slots": 6269,
+      "cpp_rtti_descriptors_by_vtable": {
+        "_ZTVN10__cxxabiv120__si_class_type_infoE": 404,
+        "_ZTVN10__cxxabiv117__class_type_infoE": 297,
+        "_ZTVN10__cxxabiv121__vmi_class_type_infoE": 11,
+        "_ZTVN10__cxxabiv120__function_type_infoE": 4,
+        "_ZTVN10__cxxabiv119__pointer_type_infoE": 4
+      },
+      "cpp_rtti_descriptors_total": 720,
+      "cpp_pure_virtual_slots": 181
+    },
+    "r64_relocations": {
+      "total": 924,
+      "by_section": {
+        ".data": 2,
+        ".data.rel.ro": 922
+      },
+      "unique_symbols": 20,
+      "top_symbols": [
+        [
+          "_ZTVN10__cxxabiv120__si_class_type_infoE",
+          404
+        ],
+        [
+          "_ZTVN10__cxxabiv117__class_type_infoE",
+          297
+        ],
+        [
+          "__cxa_pure_virtual",
+          181
+        ],
+        [
+          "_ZTVN10__cxxabiv121__vmi_class_type_infoE",
+          11
+        ],
+        [
+          "_ZTINSt6thread6_StateE",
+          10
+        ],
+        [
+          "_ZTVN10__cxxabiv119__pointer_type_infoE",
+          4
+        ],
+        [
+          "_ZTVN10__cxxabiv120__function_type_infoE",
+          4
+        ],
+        [
+          "_ZNSt15basic_streambufIcSt11char_traitsIcEE4syncEv",
+          1
+        ],
+        [
+          "_ZNSt15basic_streambufIcSt11char_traitsIcEE5imbueERKSt6locale",
+          1
+        ],
+        [
+          "_ZNSt15basic_streambufIcSt11char_traitsIcEE5uflowEv",
+          1
+        ],
+        [
+          "_ZNSt15basic_streambufIcSt11char_traitsIcEE6xsgetnEPcl",
+          1
+        ],
+        [
+          "_ZNSt7__cxx1115basic_stringbufIcSt11char_traitsIcESaIcEE6setbufEPcl",
+          1
+        ]
+      ]
+    },
+    "dynsym_undefined_by_library": {
+      "ld-linux-x86-64.so.2": 1,
+      "libc.so.6": 255,
+      "libcrypto.so.3": 28,
+      "libgcc_s.so.1": 14,
+      "libm.so.6": 5,
+      "libssl.so.3": 30,
+      "libstdc++.so.6": 165,
+      "unversioned": 10
+    },
+    "dynsym_undefined_total": 508
+  },
+  "byte_windows_cross_reference_snapshot": {
+    "registered_node115_windows": 76903,
+    "registered_first_party_windows": 5235,
+    "data_rel_ro_unique_text_fdes_total": 13973,
+    "data_rel_ro_unique_text_fdes_matched": 8495,
+    "data_rel_ro_unique_text_fdes_matched_first_party": 2020,
+    "data_rel_ro_unique_text_fdes_unmatched": 5478,
+    "per_cie_coverage": {
+      "0x0": {
+        "total_fdes": 82631,
+        "matched_fdes": 57583,
+        "unmatched_fdes": 25048,
+        "matched_fde_pct": 69.6869,
+        "total_bytes": 25531775,
+        "matched_bytes": 15155104,
+        "unmatched_bytes": 10376671,
+        "matched_bytes_pct": 59.3578
+      },
+      "0x39672c": {
+        "total_fdes": 48005,
+        "matched_fdes": 14630,
+        "unmatched_fdes": 33375,
+        "matched_fde_pct": 30.476,
+        "total_bytes": 53220972,
+        "matched_bytes": 10742096,
+        "unmatched_bytes": 42478876,
+        "matched_bytes_pct": 20.184
+      },
+      "0x730230": {
+        "total_fdes": 4677,
+        "matched_fdes": 4677,
+        "unmatched_fdes": 0,
+        "matched_fde_pct": 100.0,
+        "total_bytes": 3908670,
+        "matched_bytes": 3908670,
+        "unmatched_bytes": 0,
+        "matched_bytes_pct": 100.0
+      }
+    }
+  }
+}

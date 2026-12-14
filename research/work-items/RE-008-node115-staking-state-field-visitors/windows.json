@@ -1,0 +1,5781 @@
+{
+ "schema_version": 1,
+ "task": "RE-008",
+ "component": "staking",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "source": {
+  "path": "src/node115-staking-field-visitors/src/lib.rs",
+  "sha256": "f5b5e118e5ffda22c42b3d683cb3d817c9310e8755dfdeb1b80c73e7c38397fc"
+ },
+ "toolchain": {
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+   "--edition=2021",
+   "--crate-type=lib",
+   "--crate-name=node115_staking_field_visitors",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=on",
+   "-C",
+   "relocation-model=pic",
+   "-C",
+   "lto=off",
+   "--emit=obj"
+  ]
+ },
+ "bodies": {
+  "path": "bodies.bin",
+  "bytes": 13064,
+  "sha256": "e802dd05548c8840833243f21ebeab285048533ec2f9c43325b3195f48aae796"
+ },
+ "totals": {
+  "windows": 60,
+  "bytes": 37422,
+  "raw_equal_bytes": 36671,
+  "raw_equal_windows": 24,
+  "relocation_qualified_windows": 60,
+  "data_references": 189,
+  "data_references_equal": 189,
+  "windows_with_named_direct_caller": 46,
+  "unique_source_functions": 21,
+  "record_types": 14
+ },
+ "records": [
+  {
+   "id": "node115-staking-fv-c-staking-visit-str-rmp-2ba7e90",
+   "label": "staking CStaking field visitor, text key, MessagePack error layout (0x2ba7e90)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_str_rmp",
+   "start": 45776528,
+   "end": 45777796,
+   "bytes": 1268,
+   "target_body_sha256": "e945988a36c76a5a339f2c3e6e15a2654e283671e2adcdc52fb953d8dde6c27f",
+   "source_offset": 0,
+   "source_body_sha256": "649c536b5c820d3d98eb554044ab4b2f5ddab2647fa639211e12fe3a00da1c87",
+   "raw_equal": false,
+   "raw_equal_bytes": 1152,
+   "relocation_bytes": 116,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 155,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 361,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 577,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 630,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 800,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 808,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 845,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 865,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1039,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1132,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1140,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "target_address": 6327872,
+     "target": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "equal": true
+    },
+    {
+     "offset": 155,
+     "what": "16-byte compare constant",
+     "source": "6f5f7374616765645f72657761726473",
+     "target_address": 4535472,
+     "target": "6f5f7374616765645f72657761726473",
+     "equal": true
+    },
+    {
+     "offset": 163,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 200,
+     "what": "16-byte compare constant",
+     "source": "74696f6e5f726571756972656d656e74",
+     "target_address": 4542816,
+     "target": "74696f6e5f726571756972656d656e74",
+     "equal": true
+    },
+    {
+     "offset": 208,
+     "what": "16-byte compare constant",
+     "source": "73656c665f64656c65676174696f6e5f",
+     "target_address": 4525184,
+     "target": "73656c665f64656c65676174696f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 254,
+     "what": "16-byte compare constant",
+     "source": "64696e675f7769746864726177616c73",
+     "target_address": 4539296,
+     "target": "64696e675f7769746864726177616c73",
+     "equal": true
+    },
+    {
+     "offset": 262,
+     "what": "16-byte compare constant",
+     "source": "70656e64696e675f7769746864726177",
+     "target_address": 4541072,
+     "target": "70656e64696e675f7769746864726177",
+     "equal": true
+    },
+    {
+     "offset": 299,
+     "what": "16-byte compare constant",
+     "source": "61626c65645f76616c696461746f7273",
+     "target_address": 4528416,
+     "target": "61626c65645f76616c696461746f7273",
+     "equal": true
+    },
+    {
+     "offset": 307,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f76616c69646174",
+     "target_address": 4543648,
+     "target": "64697361626c65645f76616c69646174",
+     "equal": true
+    },
+    {
+     "offset": 353,
+     "what": "16-byte compare constant",
+     "source": "6361795f6275636b65745f6775617264",
+     "target_address": 4530304,
+     "target": "6361795f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 361,
+     "what": "16-byte compare constant",
+     "source": "7374616b65735f64656361795f627563",
+     "target_address": 4549536,
+     "target": "7374616b65735f64656361795f627563",
+     "equal": true
+    },
+    {
+     "offset": 398,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 406,
+     "what": "16-byte compare constant",
+     "source": "73746167655f7265776172645f627563",
+     "target_address": 4526048,
+     "target": "73746167655f7265776172645f627563",
+     "equal": true
+    },
+    {
+     "offset": 532,
+     "what": "16-byte compare constant",
+     "source": "746f7273000000000000000000000000",
+     "target_address": 4526064,
+     "target": "746f7273000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 540,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f775f616c6c5f76616c696461",
+     "target_address": 4541088,
+     "target": "616c6c6f775f616c6c5f76616c696461",
+     "equal": true
+    },
+    {
+     "offset": 577,
+     "what": "16-byte compare constant",
+     "source": "66696c65000000000000000000000000",
+     "target_address": 4523392,
+     "target": "66696c65000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 585,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f70726f",
+     "target_address": 4525200,
+     "target": "76616c696461746f725f746f5f70726f",
+     "equal": true
+    },
+    {
+     "offset": 622,
+     "what": "16-byte compare constant",
+     "source": "65727665000000000000000000000000",
+     "target_address": 4534592,
+     "target": "65727665000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 630,
+     "what": "16-byte compare constant",
+     "source": "6e61746976655f746f6b656e5f726573",
+     "target_address": 4544608,
+     "target": "6e61746976655f746f6b656e5f726573",
+     "equal": true
+    },
+    {
+     "offset": 800,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 808,
+     "what": "16-byte compare constant",
+     "source": "646973747269627574655f7265776172",
+     "target_address": 4536400,
+     "target": "646973747269627574655f7265776172",
+     "equal": true
+    },
+    {
+     "offset": 845,
+     "what": "33-byte key string",
+     "source": "signer_to_last_manual_unjail_time",
+     "target_address": 6343647,
+     "target": "signer_to_last_manual_unjail_time",
+     "equal": true
+    },
+    {
+     "offset": 865,
+     "what": "GOT slot symbol",
+     "source": "bcmp",
+     "target_address": 105773560,
+     "target": "bcmp",
+     "equal": true
+    },
+    {
+     "offset": 1031,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f7765645f76616c696461746f",
+     "target_address": 4546592,
+     "target": "616c6c6f7765645f76616c696461746f",
+     "equal": true
+    },
+    {
+     "offset": 1039,
+     "what": "16-byte compare constant",
+     "source": "72730000000000000000000000000000",
+     "target_address": 4525760,
+     "target": "72730000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1079,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 1087,
+     "what": "16-byte compare constant",
+     "source": "74650000000000000000000000000000",
+     "target_address": 4544368,
+     "target": "74650000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1132,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f6e6f64655f6970",
+     "target_address": 4523376,
+     "target": "64697361626c65645f6e6f64655f6970",
+     "equal": true
+    },
+    {
+     "offset": 1140,
+     "what": "16-byte compare constant",
+     "source": "73000000000000000000000000000000",
+     "target_address": 4548240,
+     "target": "73000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 25340976,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-staking-visit-str-rmp-3bd5600",
+   "label": "staking CStaking field visitor, text key, MessagePack error layout (0x3bd5600)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_str_rmp",
+   "start": 62739968,
+   "end": 62741236,
+   "bytes": 1268,
+   "target_body_sha256": "f89cd7a12117e34153a010307582885892e0b927802465e382df5d68062b6caf",
+   "source_offset": 0,
+   "source_body_sha256": "649c536b5c820d3d98eb554044ab4b2f5ddab2647fa639211e12fe3a00da1c87",
+   "raw_equal": false,
+   "raw_equal_bytes": 1153,
+   "relocation_bytes": 116,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 155,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 361,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 577,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 630,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 800,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 808,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 845,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 865,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1039,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1132,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1140,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "target_address": 8071324,
+     "target": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "equal": true
+    },
+    {
+     "offset": 155,
+     "what": "16-byte compare constant",
+     "source": "6f5f7374616765645f72657761726473",
+     "target_address": 4535472,
+     "target": "6f5f7374616765645f72657761726473",
+     "equal": true
+    },
+    {
+     "offset": 163,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 200,
+     "what": "16-byte compare constant",
+     "source": "74696f6e5f726571756972656d656e74",
+     "target_address": 4542816,
+     "target": "74696f6e5f726571756972656d656e74",
+     "equal": true
+    },
+    {
+     "offset": 208,
+     "what": "16-byte compare constant",
+     "source": "73656c665f64656c65676174696f6e5f",
+     "target_address": 4525184,
+     "target": "73656c665f64656c65676174696f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 254,
+     "what": "16-byte compare constant",
+     "source": "64696e675f7769746864726177616c73",
+     "target_address": 4539296,
+     "target": "64696e675f7769746864726177616c73",
+     "equal": true
+    },
+    {
+     "offset": 262,
+     "what": "16-byte compare constant",
+     "source": "70656e64696e675f7769746864726177",
+     "target_address": 4541072,
+     "target": "70656e64696e675f7769746864726177",
+     "equal": true
+    },
+    {
+     "offset": 299,
+     "what": "16-byte compare constant",
+     "source": "61626c65645f76616c696461746f7273",
+     "target_address": 4528416,
+     "target": "61626c65645f76616c696461746f7273",
+     "equal": true
+    },
+    {
+     "offset": 307,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f76616c69646174",
+     "target_address": 4543648,
+     "target": "64697361626c65645f76616c69646174",
+     "equal": true
+    },
+    {
+     "offset": 353,
+     "what": "16-byte compare constant",
+     "source": "6361795f6275636b65745f6775617264",
+     "target_address": 4530304,
+     "target": "6361795f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 361,
+     "what": "16-byte compare constant",
+     "source": "7374616b65735f64656361795f627563",
+     "target_address": 4549536,
+     "target": "7374616b65735f64656361795f627563",
+     "equal": true
+    },
+    {
+     "offset": 398,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 406,
+     "what": "16-byte compare constant",
+     "source": "73746167655f7265776172645f627563",
+     "target_address": 4526048,
+     "target": "73746167655f7265776172645f627563",
+     "equal": true
+    },
+    {
+     "offset": 532,
+     "what": "16-byte compare constant",
+     "source": "746f7273000000000000000000000000",
+     "target_address": 4526064,
+     "target": "746f7273000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 540,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f775f616c6c5f76616c696461",
+     "target_address": 4541088,
+     "target": "616c6c6f775f616c6c5f76616c696461",
+     "equal": true
+    },
+    {
+     "offset": 577,
+     "what": "16-byte compare constant",
+     "source": "66696c65000000000000000000000000",
+     "target_address": 4523392,
+     "target": "66696c65000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 585,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f70726f",
+     "target_address": 4525200,
+     "target": "76616c696461746f725f746f5f70726f",
+     "equal": true
+    },
+    {
+     "offset": 622,
+     "what": "16-byte compare constant",
+     "source": "65727665000000000000000000000000",
+     "target_address": 4534592,
+     "target": "65727665000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 630,
+     "what": "16-byte compare constant",
+     "source": "6e61746976655f746f6b656e5f726573",
+     "target_address": 4544608,
+     "target": "6e61746976655f746f6b656e5f726573",
+     "equal": true
+    },
+    {
+     "offset": 800,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 808,
+     "what": "16-byte compare constant",
+     "source": "646973747269627574655f7265776172",
+     "target_address": 4536400,
+     "target": "646973747269627574655f7265776172",
+     "equal": true
+    },
+    {
+     "offset": 845,
+     "what": "33-byte key string",
+     "source": "signer_to_last_manual_unjail_time",
+     "target_address": 8101975,
+     "target": "signer_to_last_manual_unjail_time",
+     "equal": true
+    },
+    {
+     "offset": 865,
+     "what": "GOT slot symbol",
+     "source": "bcmp",
+     "target_address": 105773560,
+     "target": "bcmp",
+     "equal": true
+    },
+    {
+     "offset": 1031,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f7765645f76616c696461746f",
+     "target_address": 4546592,
+     "target": "616c6c6f7765645f76616c696461746f",
+     "equal": true
+    },
+    {
+     "offset": 1039,
+     "what": "16-byte compare constant",
+     "source": "72730000000000000000000000000000",
+     "target_address": 4525760,
+     "target": "72730000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1079,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 1087,
+     "what": "16-byte compare constant",
+     "source": "74650000000000000000000000000000",
+     "target_address": 4544368,
+     "target": "74650000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1132,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f6e6f64655f6970",
+     "target_address": 4523376,
+     "target": "64697361626c65645f6e6f64655f6970",
+     "equal": true
+    },
+    {
+     "offset": 1140,
+     "what": "16-byte compare constant",
+     "source": "73000000000000000000000000000000",
+     "target_address": 4548240,
+     "target": "73000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 50006528,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-staking-visit-str-rmp-5474570",
+   "label": "staking CStaking field visitor, text key, MessagePack error layout (0x5474570)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_str_rmp",
+   "start": 88556912,
+   "end": 88558180,
+   "bytes": 1268,
+   "target_body_sha256": "ea59f97166858a425f7fef7115a80c6fd527b245b8431368f203f132652b3d76",
+   "source_offset": 0,
+   "source_body_sha256": "649c536b5c820d3d98eb554044ab4b2f5ddab2647fa639211e12fe3a00da1c87",
+   "raw_equal": false,
+   "raw_equal_bytes": 1152,
+   "relocation_bytes": 116,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 155,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 361,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 577,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 630,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 800,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 808,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 845,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 865,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1039,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1132,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1140,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "target_address": 9593012,
+     "target": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "equal": true
+    },
+    {
+     "offset": 155,
+     "what": "16-byte compare constant",
+     "source": "6f5f7374616765645f72657761726473",
+     "target_address": 4535472,
+     "target": "6f5f7374616765645f72657761726473",
+     "equal": true
+    },
+    {
+     "offset": 163,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 200,
+     "what": "16-byte compare constant",
+     "source": "74696f6e5f726571756972656d656e74",
+     "target_address": 4542816,
+     "target": "74696f6e5f726571756972656d656e74",
+     "equal": true
+    },
+    {
+     "offset": 208,
+     "what": "16-byte compare constant",
+     "source": "73656c665f64656c65676174696f6e5f",
+     "target_address": 4525184,
+     "target": "73656c665f64656c65676174696f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 254,
+     "what": "16-byte compare constant",
+     "source": "64696e675f7769746864726177616c73",
+     "target_address": 4539296,
+     "target": "64696e675f7769746864726177616c73",
+     "equal": true
+    },
+    {
+     "offset": 262,
+     "what": "16-byte compare constant",
+     "source": "70656e64696e675f7769746864726177",
+     "target_address": 4541072,
+     "target": "70656e64696e675f7769746864726177",
+     "equal": true
+    },
+    {
+     "offset": 299,
+     "what": "16-byte compare constant",
+     "source": "61626c65645f76616c696461746f7273",
+     "target_address": 4528416,
+     "target": "61626c65645f76616c696461746f7273",
+     "equal": true
+    },
+    {
+     "offset": 307,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f76616c69646174",
+     "target_address": 4543648,
+     "target": "64697361626c65645f76616c69646174",
+     "equal": true
+    },
+    {
+     "offset": 353,
+     "what": "16-byte compare constant",
+     "source": "6361795f6275636b65745f6775617264",
+     "target_address": 4530304,
+     "target": "6361795f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 361,
+     "what": "16-byte compare constant",
+     "source": "7374616b65735f64656361795f627563",
+     "target_address": 4549536,
+     "target": "7374616b65735f64656361795f627563",
+     "equal": true
+    },
+    {
+     "offset": 398,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 406,
+     "what": "16-byte compare constant",
+     "source": "73746167655f7265776172645f627563",
+     "target_address": 4526048,
+     "target": "73746167655f7265776172645f627563",
+     "equal": true
+    },
+    {
+     "offset": 532,
+     "what": "16-byte compare constant",
+     "source": "746f7273000000000000000000000000",
+     "target_address": 4526064,
+     "target": "746f7273000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 540,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f775f616c6c5f76616c696461",
+     "target_address": 4541088,
+     "target": "616c6c6f775f616c6c5f76616c696461",
+     "equal": true
+    },
+    {
+     "offset": 577,
+     "what": "16-byte compare constant",
+     "source": "66696c65000000000000000000000000",
+     "target_address": 4523392,
+     "target": "66696c65000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 585,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f70726f",
+     "target_address": 4525200,
+     "target": "76616c696461746f725f746f5f70726f",
+     "equal": true
+    },
+    {
+     "offset": 622,
+     "what": "16-byte compare constant",
+     "source": "65727665000000000000000000000000",
+     "target_address": 4534592,
+     "target": "65727665000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 630,
+     "what": "16-byte compare constant",
+     "source": "6e61746976655f746f6b656e5f726573",
+     "target_address": 4544608,
+     "target": "6e61746976655f746f6b656e5f726573",
+     "equal": true
+    },
+    {
+     "offset": 800,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 808,
+     "what": "16-byte compare constant",
+     "source": "646973747269627574655f7265776172",
+     "target_address": 4536400,
+     "target": "646973747269627574655f7265776172",
+     "equal": true
+    },
+    {
+     "offset": 845,
+     "what": "33-byte key string",
+     "source": "signer_to_last_manual_unjail_time",
+     "target_address": 9606190,
+     "target": "signer_to_last_manual_unjail_time",
+     "equal": true
+    },
+    {
+     "offset": 865,
+     "what": "GOT slot symbol",
+     "source": "bcmp",
+     "target_address": 105773560,
+     "target": "bcmp",
+     "equal": true
+    },
+    {
+     "offset": 1031,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f7765645f76616c696461746f",
+     "target_address": 4546592,
+     "target": "616c6c6f7765645f76616c696461746f",
+     "equal": true
+    },
+    {
+     "offset": 1039,
+     "what": "16-byte compare constant",
+     "source": "72730000000000000000000000000000",
+     "target_address": 4525760,
+     "target": "72730000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1079,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 1087,
+     "what": "16-byte compare constant",
+     "source": "74650000000000000000000000000000",
+     "target_address": 4544368,
+     "target": "74650000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1132,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f6e6f64655f6970",
+     "target_address": 4523376,
+     "target": "64697361626c65645f6e6f64655f6970",
+     "equal": true
+    },
+    {
+     "offset": 1140,
+     "what": "16-byte compare constant",
+     "source": "73000000000000000000000000000000",
+     "target_address": 4548240,
+     "target": "73000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 75515312,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-staking-visit-str-json-2ba7990",
+   "label": "staking CStaking field visitor, text key, JSON error layout (0x2ba7990)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_str_json",
+   "start": 45775248,
+   "end": 45776516,
+   "bytes": 1268,
+   "target_body_sha256": "97b0bde74195094cca6018cc7c6959c523dac5f2d8e4864aa0019e9a6811d9a3",
+   "source_offset": 1268,
+   "source_body_sha256": "799bbd4135125cc18ba838f6ae6f28296829118742898dadf235a39e1e8bee10",
+   "raw_equal": false,
+   "raw_equal_bytes": 1152,
+   "relocation_bytes": 116,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 155,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 361,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 577,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 630,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 800,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 808,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 845,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 865,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1039,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1132,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1140,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "target_address": 6327748,
+     "target": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "equal": true
+    },
+    {
+     "offset": 155,
+     "what": "16-byte compare constant",
+     "source": "6f5f7374616765645f72657761726473",
+     "target_address": 4535472,
+     "target": "6f5f7374616765645f72657761726473",
+     "equal": true
+    },
+    {
+     "offset": 163,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 200,
+     "what": "16-byte compare constant",
+     "source": "74696f6e5f726571756972656d656e74",
+     "target_address": 4542816,
+     "target": "74696f6e5f726571756972656d656e74",
+     "equal": true
+    },
+    {
+     "offset": 208,
+     "what": "16-byte compare constant",
+     "source": "73656c665f64656c65676174696f6e5f",
+     "target_address": 4525184,
+     "target": "73656c665f64656c65676174696f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 254,
+     "what": "16-byte compare constant",
+     "source": "64696e675f7769746864726177616c73",
+     "target_address": 4539296,
+     "target": "64696e675f7769746864726177616c73",
+     "equal": true
+    },
+    {
+     "offset": 262,
+     "what": "16-byte compare constant",
+     "source": "70656e64696e675f7769746864726177",
+     "target_address": 4541072,
+     "target": "70656e64696e675f7769746864726177",
+     "equal": true
+    },
+    {
+     "offset": 299,
+     "what": "16-byte compare constant",
+     "source": "61626c65645f76616c696461746f7273",
+     "target_address": 4528416,
+     "target": "61626c65645f76616c696461746f7273",
+     "equal": true
+    },
+    {
+     "offset": 307,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f76616c69646174",
+     "target_address": 4543648,
+     "target": "64697361626c65645f76616c69646174",
+     "equal": true
+    },
+    {
+     "offset": 353,
+     "what": "16-byte compare constant",
+     "source": "6361795f6275636b65745f6775617264",
+     "target_address": 4530304,
+     "target": "6361795f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 361,
+     "what": "16-byte compare constant",
+     "source": "7374616b65735f64656361795f627563",
+     "target_address": 4549536,
+     "target": "7374616b65735f64656361795f627563",
+     "equal": true
+    },
+    {
+     "offset": 398,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 406,
+     "what": "16-byte compare constant",
+     "source": "73746167655f7265776172645f627563",
+     "target_address": 4526048,
+     "target": "73746167655f7265776172645f627563",
+     "equal": true
+    },
+    {
+     "offset": 532,
+     "what": "16-byte compare constant",
+     "source": "746f7273000000000000000000000000",
+     "target_address": 4526064,
+     "target": "746f7273000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 540,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f775f616c6c5f76616c696461",
+     "target_address": 4541088,
+     "target": "616c6c6f775f616c6c5f76616c696461",
+     "equal": true
+    },
+    {
+     "offset": 577,
+     "what": "16-byte compare constant",
+     "source": "66696c65000000000000000000000000",
+     "target_address": 4523392,
+     "target": "66696c65000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 585,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f70726f",
+     "target_address": 4525200,
+     "target": "76616c696461746f725f746f5f70726f",
+     "equal": true
+    },
+    {
+     "offset": 622,
+     "what": "16-byte compare constant",
+     "source": "65727665000000000000000000000000",
+     "target_address": 4534592,
+     "target": "65727665000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 630,
+     "what": "16-byte compare constant",
+     "source": "6e61746976655f746f6b656e5f726573",
+     "target_address": 4544608,
+     "target": "6e61746976655f746f6b656e5f726573",
+     "equal": true
+    },
+    {
+     "offset": 800,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 808,
+     "what": "16-byte compare constant",
+     "source": "646973747269627574655f7265776172",
+     "target_address": 4536400,
+     "target": "646973747269627574655f7265776172",
+     "equal": true
+    },
+    {
+     "offset": 845,
+     "what": "33-byte key string",
+     "source": "signer_to_last_manual_unjail_time",
+     "target_address": 6343647,
+     "target": "signer_to_last_manual_unjail_time",
+     "equal": true
+    },
+    {
+     "offset": 865,
+     "what": "GOT slot symbol",
+     "source": "bcmp",
+     "target_address": 105773560,
+     "target": "bcmp",
+     "equal": true
+    },
+    {
+     "offset": 1031,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f7765645f76616c696461746f",
+     "target_address": 4546592,
+     "target": "616c6c6f7765645f76616c696461746f",
+     "equal": true
+    },
+    {
+     "offset": 1039,
+     "what": "16-byte compare constant",
+     "source": "72730000000000000000000000000000",
+     "target_address": 4525760,
+     "target": "72730000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1079,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 1087,
+     "what": "16-byte compare constant",
+     "source": "74650000000000000000000000000000",
+     "target_address": 4544368,
+     "target": "74650000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1132,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f6e6f64655f6970",
+     "target_address": 4523376,
+     "target": "64697361626c65645f6e6f64655f6970",
+     "equal": true
+    },
+    {
+     "offset": 1140,
+     "what": "16-byte compare constant",
+     "source": "73000000000000000000000000000000",
+     "target_address": 4548240,
+     "target": "73000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 30905312,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-staking-visit-str-json-3bd5b00",
+   "label": "staking CStaking field visitor, text key, JSON error layout (0x3bd5b00)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_str_json",
+   "start": 62741248,
+   "end": 62742516,
+   "bytes": 1268,
+   "target_body_sha256": "860542a1b78deb99235ca5f06af3efb20167293532d038b8ab7ca0d64c455a47",
+   "source_offset": 1268,
+   "source_body_sha256": "799bbd4135125cc18ba838f6ae6f28296829118742898dadf235a39e1e8bee10",
+   "raw_equal": false,
+   "raw_equal_bytes": 1154,
+   "relocation_bytes": 116,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 155,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 208,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 307,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 353,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 361,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 398,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 406,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 540,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 577,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 622,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 630,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 800,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 808,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 845,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 865,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1031,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1039,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1079,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1087,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1132,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1140,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "target_address": 8071448,
+     "target": [
+      33,
+      1160,
+      1160,
+      663,
+      1160,
+      1160,
+      439,
+      892,
+      934,
+      478,
+      1160,
+      697,
+      742,
+      1160,
+      1116,
+      1015,
+      241,
+      519,
+      1160,
+      1160,
+      1160,
+      1160,
+      340,
+      1160,
+      142,
+      1160,
+      1160,
+      787,
+      1160,
+      1160,
+      841
+     ],
+     "equal": true
+    },
+    {
+     "offset": 155,
+     "what": "16-byte compare constant",
+     "source": "6f5f7374616765645f72657761726473",
+     "target_address": 4535472,
+     "target": "6f5f7374616765645f72657761726473",
+     "equal": true
+    },
+    {
+     "offset": 163,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 200,
+     "what": "16-byte compare constant",
+     "source": "74696f6e5f726571756972656d656e74",
+     "target_address": 4542816,
+     "target": "74696f6e5f726571756972656d656e74",
+     "equal": true
+    },
+    {
+     "offset": 208,
+     "what": "16-byte compare constant",
+     "source": "73656c665f64656c65676174696f6e5f",
+     "target_address": 4525184,
+     "target": "73656c665f64656c65676174696f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 254,
+     "what": "16-byte compare constant",
+     "source": "64696e675f7769746864726177616c73",
+     "target_address": 4539296,
+     "target": "64696e675f7769746864726177616c73",
+     "equal": true
+    },
+    {
+     "offset": 262,
+     "what": "16-byte compare constant",
+     "source": "70656e64696e675f7769746864726177",
+     "target_address": 4541072,
+     "target": "70656e64696e675f7769746864726177",
+     "equal": true
+    },
+    {
+     "offset": 299,
+     "what": "16-byte compare constant",
+     "source": "61626c65645f76616c696461746f7273",
+     "target_address": 4528416,
+     "target": "61626c65645f76616c696461746f7273",
+     "equal": true
+    },
+    {
+     "offset": 307,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f76616c69646174",
+     "target_address": 4543648,
+     "target": "64697361626c65645f76616c69646174",
+     "equal": true
+    },
+    {
+     "offset": 353,
+     "what": "16-byte compare constant",
+     "source": "6361795f6275636b65745f6775617264",
+     "target_address": 4530304,
+     "target": "6361795f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 361,
+     "what": "16-byte compare constant",
+     "source": "7374616b65735f64656361795f627563",
+     "target_address": 4549536,
+     "target": "7374616b65735f64656361795f627563",
+     "equal": true
+    },
+    {
+     "offset": 398,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 406,
+     "what": "16-byte compare constant",
+     "source": "73746167655f7265776172645f627563",
+     "target_address": 4526048,
+     "target": "73746167655f7265776172645f627563",
+     "equal": true
+    },
+    {
+     "offset": 532,
+     "what": "16-byte compare constant",
+     "source": "746f7273000000000000000000000000",
+     "target_address": 4526064,
+     "target": "746f7273000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 540,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f775f616c6c5f76616c696461",
+     "target_address": 4541088,
+     "target": "616c6c6f775f616c6c5f76616c696461",
+     "equal": true
+    },
+    {
+     "offset": 577,
+     "what": "16-byte compare constant",
+     "source": "66696c65000000000000000000000000",
+     "target_address": 4523392,
+     "target": "66696c65000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 585,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f70726f",
+     "target_address": 4525200,
+     "target": "76616c696461746f725f746f5f70726f",
+     "equal": true
+    },
+    {
+     "offset": 622,
+     "what": "16-byte compare constant",
+     "source": "65727665000000000000000000000000",
+     "target_address": 4534592,
+     "target": "65727665000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 630,
+     "what": "16-byte compare constant",
+     "source": "6e61746976655f746f6b656e5f726573",
+     "target_address": 4544608,
+     "target": "6e61746976655f746f6b656e5f726573",
+     "equal": true
+    },
+    {
+     "offset": 800,
+     "what": "16-byte compare constant",
+     "source": "6172645f6275636b65745f6775617264",
+     "target_address": 4530288,
+     "target": "6172645f6275636b65745f6775617264",
+     "equal": true
+    },
+    {
+     "offset": 808,
+     "what": "16-byte compare constant",
+     "source": "646973747269627574655f7265776172",
+     "target_address": 4536400,
+     "target": "646973747269627574655f7265776172",
+     "equal": true
+    },
+    {
+     "offset": 845,
+     "what": "33-byte key string",
+     "source": "signer_to_last_manual_unjail_time",
+     "target_address": 8101975,
+     "target": "signer_to_last_manual_unjail_time",
+     "equal": true
+    },
+    {
+     "offset": 865,
+     "what": "GOT slot symbol",
+     "source": "bcmp",
+     "target_address": 105773560,
+     "target": "bcmp",
+     "equal": true
+    },
+    {
+     "offset": 1031,
+     "what": "16-byte compare constant",
+     "source": "616c6c6f7765645f76616c696461746f",
+     "target_address": 4546592,
+     "target": "616c6c6f7765645f76616c696461746f",
+     "equal": true
+    },
+    {
+     "offset": 1039,
+     "what": "16-byte compare constant",
+     "source": "72730000000000000000000000000000",
+     "target_address": 4525760,
+     "target": "72730000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1079,
+     "what": "16-byte compare constant",
+     "source": "76616c696461746f725f746f5f737461",
+     "target_address": 4547488,
+     "target": "76616c696461746f725f746f5f737461",
+     "equal": true
+    },
+    {
+     "offset": 1087,
+     "what": "16-byte compare constant",
+     "source": "74650000000000000000000000000000",
+     "target_address": 4544368,
+     "target": "74650000000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 1132,
+     "what": "16-byte compare constant",
+     "source": "64697361626c65645f6e6f64655f6970",
+     "target_address": 4523376,
+     "target": "64697361626c65645f6e6f64655f6970",
+     "equal": true
+    },
+    {
+     "offset": 1140,
+     "what": "16-byte compare constant",
+     "source": "73000000000000000000000000000000",
+     "target_address": 4548240,
+     "target": "73000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 66012592,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-staking-visit-bytes-rmp-2ba6950",
+   "label": "staking CStaking field visitor, raw-bytes key, MessagePack error layout (0x2ba6950)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_bytes_rmp",
+   "start": 45771088,
+   "end": 45775235,
+   "bytes": 4147,
+   "target_body_sha256": "0eecdfd3b0fb4bf2588dde6b595ce56a8cb338a7028a5cc6621181570a097ed8",
+   "source_offset": 2536,
+   "source_body_sha256": "f88b6f9c67a00410f6a201776401782a5c804aa196d7d130e151f291593d36ad",
+   "raw_equal": false,
+   "raw_equal_bytes": 4139,
+   "relocation_bytes": 8,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 51,
+     "kind": 2,
+     "width": 4,
+     "addend": 120
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      3997,
+      3997,
+      1274,
+      3997,
+      3997,
+      825,
+      2286,
+      2392,
+      921,
+      3997,
+      1342,
+      1488,
+      3997,
+      2708,
+      2510,
+      369,
+      1047,
+      3997,
+      3997,
+      3997,
+      3997,
+      567,
+      3997,
+      81,
+      3997,
+      3997,
+      1644,
+      3997,
+      3997,
+      1950
+     ],
+     "target_address": 6327560,
+     "target": [
+      33,
+      3997,
+      3997,
+      1274,
+      3997,
+      3997,
+      825,
+      2286,
+      2392,
+      921,
+      3997,
+      1342,
+      1488,
+      3997,
+      2708,
+      2510,
+      369,
+      1047,
+      3997,
+      3997,
+      3997,
+      3997,
+      567,
+      3997,
+      81,
+      3997,
+      3997,
+      1644,
+      3997,
+      3997,
+      1950
+     ],
+     "equal": true
+    },
+    {
+     "offset": 51,
+     "what": "jump table of 16 block offsets",
+     "source": [
+      64,
+      3997,
+      3997,
+      3967,
+      3997,
+      3951,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3983
+     ],
+     "target_address": 6327684,
+     "target": [
+      64,
+      3997,
+      3997,
+      3967,
+      3997,
+      3951,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3983
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 25340976,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-staking-visit-bytes-rmp-3bd45c0",
+   "label": "staking CStaking field visitor, raw-bytes key, MessagePack error layout (0x3bd45c0)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_bytes_rmp",
+   "start": 62735808,
+   "end": 62739955,
+   "bytes": 4147,
+   "target_body_sha256": "4ad308da812ae3b02673613785a330b63c75a371adf4271eafd24648d7c9b3ad",
+   "source_offset": 2536,
+   "source_body_sha256": "f88b6f9c67a00410f6a201776401782a5c804aa196d7d130e151f291593d36ad",
+   "raw_equal": false,
+   "raw_equal_bytes": 4139,
+   "relocation_bytes": 8,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 51,
+     "kind": 2,
+     "width": 4,
+     "addend": 120
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      3997,
+      3997,
+      1274,
+      3997,
+      3997,
+      825,
+      2286,
+      2392,
+      921,
+      3997,
+      1342,
+      1488,
+      3997,
+      2708,
+      2510,
+      369,
+      1047,
+      3997,
+      3997,
+      3997,
+      3997,
+      567,
+      3997,
+      81,
+      3997,
+      3997,
+      1644,
+      3997,
+      3997,
+      1950
+     ],
+     "target_address": 8071136,
+     "target": [
+      33,
+      3997,
+      3997,
+      1274,
+      3997,
+      3997,
+      825,
+      2286,
+      2392,
+      921,
+      3997,
+      1342,
+      1488,
+      3997,
+      2708,
+      2510,
+      369,
+      1047,
+      3997,
+      3997,
+      3997,
+      3997,
+      567,
+      3997,
+      81,
+      3997,
+      3997,
+      1644,
+      3997,
+      3997,
+      1950
+     ],
+     "equal": true
+    },
+    {
+     "offset": 51,
+     "what": "jump table of 16 block offsets",
+     "source": [
+      64,
+      3997,
+      3997,
+      3967,
+      3997,
+      3951,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3983
+     ],
+     "target_address": 8071260,
+     "target": [
+      64,
+      3997,
+      3997,
+      3967,
+      3997,
+      3951,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3983
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 50006528,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-staking-visit-bytes-rmp-5473530",
+   "label": "staking CStaking field visitor, raw-bytes key, MessagePack error layout (0x5473530)",
+   "component": "staking",
+   "record_type": "CStaking",
+   "source_function": "c_staking::visit_bytes_rmp",
+   "start": 88552752,
+   "end": 88556899,
+   "bytes": 4147,
+   "target_body_sha256": "de188da0c47eba8e96701e315bc9eaef1bfd78548868528d75973b0d3eb2e825",
+   "source_offset": 2536,
+   "source_body_sha256": "f88b6f9c67a00410f6a201776401782a5c804aa196d7d130e151f291593d36ad",
+   "raw_equal": false,
+   "raw_equal_bytes": 4139,
+   "relocation_bytes": 8,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 51,
+     "kind": 2,
+     "width": 4,
+     "addend": 120
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 31 block offsets",
+     "source": [
+      33,
+      3997,
+      3997,
+      1274,
+      3997,
+      3997,
+      825,
+      2286,
+      2392,
+      921,
+      3997,
+      1342,
+      1488,
+      3997,
+      2708,
+      2510,
+      369,
+      1047,
+      3997,
+      3997,
+      3997,
+      3997,
+      567,
+      3997,
+      81,
+      3997,
+      3997,
+      1644,
+      3997,
+      3997,
+      1950
+     ],
+     "target_address": 9592824,
+     "target": [
+      33,
+      3997,
+      3997,
+      1274,
+      3997,
+      3997,
+      825,
+      2286,
+      2392,
+      921,
+      3997,
+      1342,
+      1488,
+      3997,
+      2708,
+      2510,
+      369,
+      1047,
+      3997,
+      3997,
+      3997,
+      3997,
+      567,
+      3997,
+      81,
+      3997,
+      3997,
+      1644,
+      3997,
+      3997,
+      1950
+     ],
+     "equal": true
+    },
+    {
+     "offset": 51,
+     "what": "jump table of 16 block offsets",
+     "source": [
+      64,
+      3997,
+      3997,
+      3967,
+      3997,
+      3951,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3983
+     ],
+     "target_address": 9592948,
+     "target": [
+      64,
+      3997,
+      3997,
+      3967,
+      3997,
+      3951,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3997,
+      3983
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 75515312,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-staking-visit-bytes-rmp-2740bd0",
+   "label": "staking Staking field visitor, raw-bytes key, MessagePack error layout (0x2740bd0)",
+   "component": "staking",
+   "record_type": "Staking",
+   "source_function": "staking::visit_bytes_rmp",
+   "start": 41159632,
+   "end": 41160503,
+   "bytes": 871,
+   "target_body_sha256": "746f935b2342e5e923f61bd46451a17896329d5f702c7f9f67128b5376c5316f",
+   "source_offset": 6683,
+   "source_body_sha256": "7d1413e41370fda0e8bd3bc582e146664b44565c1815b7b8eda522441a575833",
+   "raw_equal": false,
+   "raw_equal_bytes": 867,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 14 block offsets",
+     "source": [
+      33,
+      862,
+      862,
+      285,
+      862,
+      862,
+      129,
+      862,
+      862,
+      425,
+      862,
+      862,
+      862,
+      611
+     ],
+     "target_address": 6244400,
+     "target": [
+      33,
+      862,
+      862,
+      285,
+      862,
+      862,
+      129,
+      862,
+      862,
+      425,
+      862,
+      862,
+      862,
+      611
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 26777968,
+     "struct_names": [
+      "struct Staking with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-staking-visit-bytes-rmp-3658270",
+   "label": "staking Staking field visitor, raw-bytes key, MessagePack error layout (0x3658270)",
+   "component": "staking",
+   "record_type": "Staking",
+   "source_function": "staking::visit_bytes_rmp",
+   "start": 56984176,
+   "end": 56985047,
+   "bytes": 871,
+   "target_body_sha256": "38f2a1d396df4271093c051d8d18d037fe3489e4cbf7713faeaf2db87be2172d",
+   "source_offset": 6683,
+   "source_body_sha256": "7d1413e41370fda0e8bd3bc582e146664b44565c1815b7b8eda522441a575833",
+   "raw_equal": false,
+   "raw_equal_bytes": 868,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 14 block offsets",
+     "source": [
+      33,
+      862,
+      862,
+      285,
+      862,
+      862,
+      129,
+      862,
+      862,
+      425,
+      862,
+      862,
+      862,
+      611
+     ],
+     "target_address": 7963424,
+     "target": [
+      33,
+      862,
+      862,
+      285,
+      862,
+      862,
+      129,
+      862,
+      862,
+      425,
+      862,
+      862,
+      862,
+      611
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 52228880,
+     "struct_names": [
+      "struct Staking with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-staking-visit-bytes-rmp-51707f0",
+   "label": "staking Staking field visitor, raw-bytes key, MessagePack error layout (0x51707f0)",
+   "component": "staking",
+   "record_type": "Staking",
+   "source_function": "staking::visit_bytes_rmp",
+   "start": 85395440,
+   "end": 85396311,
+   "bytes": 871,
+   "target_body_sha256": "093ca1b65ad86ec7a2044afb6192e79319371aa48f21f5e476b4cad91825f67c",
+   "source_offset": 6683,
+   "source_body_sha256": "7d1413e41370fda0e8bd3bc582e146664b44565c1815b7b8eda522441a575833",
+   "raw_equal": false,
+   "raw_equal_bytes": 867,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 14 block offsets",
+     "source": [
+      33,
+      862,
+      862,
+      285,
+      862,
+      862,
+      129,
+      862,
+      862,
+      425,
+      862,
+      862,
+      862,
+      611
+     ],
+     "target_address": 9553452,
+     "target": [
+      33,
+      862,
+      862,
+      285,
+      862,
+      862,
+      129,
+      862,
+      862,
+      425,
+      862,
+      862,
+      862,
+      611
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 76954736,
+     "struct_names": [
+      "struct Staking with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-visit-str-rmp-23c06c0",
+   "label": "staking Proposal field visitor, text key, MessagePack error layout (0x23c06c0)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::visit_str_rmp",
+   "start": 37488320,
+   "end": 37488569,
+   "bytes": 249,
+   "target_body_sha256": "ac3d9c7e8c4ee8effad3c8bc2b1972fbb7adc492520531550c5cdc1151a68e89",
+   "source_offset": 7554,
+   "source_body_sha256": "42217d1d0dce5be81d18deaad6dafdc52b2b45e7492c27ec16b57b0ca0e9f6e8",
+   "raw_equal": false,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "target_address": 6208468,
+     "target": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 28141200,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-visit-str-rmp-3bd6450",
+   "label": "staking Proposal field visitor, text key, MessagePack error layout (0x3bd6450)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::visit_str_rmp",
+   "start": 62743632,
+   "end": 62743881,
+   "bytes": 249,
+   "target_body_sha256": "ef5e08213517ba047a0e16429345b51d396457a06ae1702a504a6cacd43c5e0d",
+   "source_offset": 7554,
+   "source_body_sha256": "42217d1d0dce5be81d18deaad6dafdc52b2b45e7492c27ec16b57b0ca0e9f6e8",
+   "raw_equal": false,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "target_address": 8071608,
+     "target": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 51144704,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-visit-str-rmp-4d699c0",
+   "label": "staking Proposal field visitor, text key, MessagePack error layout (0x4d699c0)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::visit_str_rmp",
+   "start": 81172928,
+   "end": 81173177,
+   "bytes": 249,
+   "target_body_sha256": "64b4df7e404931e9fb17e0ec48b9a731aea889d4de9352dad8f3d96248581c3f",
+   "source_offset": 7554,
+   "source_body_sha256": "42217d1d0dce5be81d18deaad6dafdc52b2b45e7492c27ec16b57b0ca0e9f6e8",
+   "raw_equal": false,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "target_address": 9519592,
+     "target": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 78265216,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-visit-str-json-23c07c0",
+   "label": "staking Proposal field visitor, text key, JSON error layout (0x23c07c0)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::visit_str_json",
+   "start": 37488576,
+   "end": 37488825,
+   "bytes": 249,
+   "target_body_sha256": "8df9870c5d5906cccd62697b5235e8391c3abbb7eb5b0d152a250800de1399e4",
+   "source_offset": 7803,
+   "source_body_sha256": "9ff26f4bcc4dbb22b5b9721cd5f62babb36d156d2713943170952cb9d1922a74",
+   "raw_equal": false,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "target_address": 6208504,
+     "target": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 32749840,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-visit-str-json-3bd6350",
+   "label": "staking Proposal field visitor, text key, JSON error layout (0x3bd6350)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::visit_str_json",
+   "start": 62743376,
+   "end": 62743625,
+   "bytes": 249,
+   "target_body_sha256": "2f1c8427da176020d42bf2f819bc59576e173e1ca938c0e96c6238ffda66989b",
+   "source_offset": 7803,
+   "source_body_sha256": "9ff26f4bcc4dbb22b5b9721cd5f62babb36d156d2713943170952cb9d1922a74",
+   "raw_equal": false,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 20,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "target_address": 8071572,
+     "target": [
+      33,
+      213,
+      97,
+      67,
+      213,
+      142,
+      213,
+      213,
+      181
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 67148496,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-local-bytes-rmp-1838d80",
+   "label": "staking Proposal field visitor, raw-bytes key, MessagePack error layout (0x1838d80)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::local_bytes_rmp",
+   "start": 25398656,
+   "end": 25399125,
+   "bytes": 469,
+   "target_body_sha256": "729ed39ea7a46cf9e1eeb4114498547f3a3dc4df2c8f98ed09054ad22ae6902d",
+   "source_offset": 8052,
+   "source_body_sha256": "2647a3ed7a9180cb7d8749a42053ade9d43b935b7091297360f1adc5fe28e44a",
+   "raw_equal": false,
+   "raw_equal_bytes": 465,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      28,
+      460,
+      128,
+      66,
+      460,
+      192,
+      460,
+      460,
+      290
+     ],
+     "target_address": 4898488,
+     "target": [
+      28,
+      460,
+      128,
+      66,
+      460,
+      192,
+      460,
+      460,
+      290
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 28141200,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-local-bytes-rmp-2fbf030",
+   "label": "staking Proposal field visitor, raw-bytes key, MessagePack error layout (0x2fbf030)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::local_bytes_rmp",
+   "start": 50065456,
+   "end": 50065925,
+   "bytes": 469,
+   "target_body_sha256": "ef3f39a5bfc254cd2a123ea65fe213807e0adbfdfb881e1982a5b2cdc82534b1",
+   "source_offset": 8052,
+   "source_body_sha256": "2647a3ed7a9180cb7d8749a42053ade9d43b935b7091297360f1adc5fe28e44a",
+   "raw_equal": false,
+   "raw_equal_bytes": 465,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      28,
+      460,
+      128,
+      66,
+      460,
+      192,
+      460,
+      460,
+      290
+     ],
+     "target_address": 6639544,
+     "target": [
+      28,
+      460,
+      128,
+      66,
+      460,
+      192,
+      460,
+      460,
+      290
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 51144704,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-proposal-local-bytes-rmp-4811260",
+   "label": "staking Proposal field visitor, raw-bytes key, MessagePack error layout (0x4811260)",
+   "component": "staking",
+   "record_type": "Proposal",
+   "source_function": "proposal::local_bytes_rmp",
+   "start": 75567712,
+   "end": 75568181,
+   "bytes": 469,
+   "target_body_sha256": "7c9f8ea15864473a728fc9ff946fdce040df78beaf9c97d176da278de346344e",
+   "source_offset": 8052,
+   "source_body_sha256": "2647a3ed7a9180cb7d8749a42053ade9d43b935b7091297360f1adc5fe28e44a",
+   "raw_equal": false,
+   "raw_equal_bytes": 465,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 9 block offsets",
+     "source": [
+      28,
+      460,
+      128,
+      66,
+      460,
+      192,
+      460,
+      460,
+      290
+     ],
+     "target_address": 8330616,
+     "target": [
+      28,
+      460,
+      128,
+      66,
+      460,
+      192,
+      460,
+      460,
+      290
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 78265216,
+     "struct_names": [
+      "struct Proposal with 7 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-str-rmp-21d4f80",
+   "label": "staking CValidatorProfile field visitor, text key, MessagePack error layout (0x21d4f80)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_str_rmp",
+   "start": 35475328,
+   "end": 35475581,
+   "bytes": 253,
+   "target_body_sha256": "d57305ef974f6f75937c9612c7a52d00ac5c98079e31e6f68184c599721c5077",
+   "source_offset": 8521,
+   "source_body_sha256": "cd11ea5fbb22991f54d6777d98063f8133259b6cd0280ddaa4a11096411b4f53",
+   "raw_equal": false,
+   "raw_equal_bytes": 241,
+   "relocation_bytes": 12,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "target_address": 6179120,
+     "target": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "equal": true
+    },
+    {
+     "offset": 96,
+     "what": "16-byte compare constant",
+     "source": "626c6564000000000000000000000000",
+     "target_address": 4543376,
+     "target": "626c6564000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 104,
+     "what": "16-byte compare constant",
+     "source": "64656c65676174696f6e735f64697361",
+     "target_address": 4531968,
+     "target": "64656c65676174696f6e735f64697361",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 34259792,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-str-rmp-3b55220",
+   "label": "staking CValidatorProfile field visitor, text key, MessagePack error layout (0x3b55220)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_str_rmp",
+   "start": 62214688,
+   "end": 62214941,
+   "bytes": 253,
+   "target_body_sha256": "b38d7b2fb6e8a47062c2318a48b37c4eb18585e137ddbcc1d12561cd24db903a",
+   "source_offset": 8521,
+   "source_body_sha256": "cd11ea5fbb22991f54d6777d98063f8133259b6cd0280ddaa4a11096411b4f53",
+   "raw_equal": false,
+   "raw_equal_bytes": 241,
+   "relocation_bytes": 12,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "target_address": 8052060,
+     "target": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "equal": true
+    },
+    {
+     "offset": 96,
+     "what": "16-byte compare constant",
+     "source": "626c6564000000000000000000000000",
+     "target_address": 4543376,
+     "target": "626c6564000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 104,
+     "what": "16-byte compare constant",
+     "source": "64656c65676174696f6e735f64697361",
+     "target_address": 4531968,
+     "target": "64656c65676174696f6e735f64697361",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 60616976,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-str-rmp-57a3b40",
+   "label": "staking CValidatorProfile field visitor, text key, MessagePack error layout (0x57a3b40)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_str_rmp",
+   "start": 91896640,
+   "end": 91896893,
+   "bytes": 253,
+   "target_body_sha256": "da85ff568ebc35b9088a1688d3493fd7160b6e2eb8195598dca62961c81e707f",
+   "source_offset": 8521,
+   "source_body_sha256": "cd11ea5fbb22991f54d6777d98063f8133259b6cd0280ddaa4a11096411b4f53",
+   "raw_equal": false,
+   "raw_equal_bytes": 241,
+   "relocation_bytes": 12,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "target_address": 9639232,
+     "target": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "equal": true
+    },
+    {
+     "offset": 96,
+     "what": "16-byte compare constant",
+     "source": "626c6564000000000000000000000000",
+     "target_address": 4543376,
+     "target": "626c6564000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 104,
+     "what": "16-byte compare constant",
+     "source": "64656c65676174696f6e735f64697361",
+     "target_address": 4531968,
+     "target": "64656c65676174696f6e735f64697361",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 91049360,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-str-json-21d5080",
+   "label": "staking CValidatorProfile field visitor, text key, JSON error layout (0x21d5080)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_str_json",
+   "start": 35475584,
+   "end": 35475837,
+   "bytes": 253,
+   "target_body_sha256": "ed3b2d62cd7bdc7030455ff01fe6a00bdbc8bb65adb36cb79a45034d7002bfe4",
+   "source_offset": 8774,
+   "source_body_sha256": "e35f106d55f14fe1d3c8ac07a7f5f578551749dcd27c89ed8441e4d25688de40",
+   "raw_equal": false,
+   "raw_equal_bytes": 241,
+   "relocation_bytes": 12,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "target_address": 6179188,
+     "target": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "equal": true
+    },
+    {
+     "offset": 96,
+     "what": "16-byte compare constant",
+     "source": "626c6564000000000000000000000000",
+     "target_address": 4543376,
+     "target": "626c6564000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 104,
+     "what": "16-byte compare constant",
+     "source": "64656c65676174696f6e735f64697361",
+     "target_address": 4531968,
+     "target": "64656c65676174696f6e735f64697361",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 33628816,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-str-json-3b55320",
+   "label": "staking CValidatorProfile field visitor, text key, JSON error layout (0x3b55320)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_str_json",
+   "start": 62214944,
+   "end": 62215197,
+   "bytes": 253,
+   "target_body_sha256": "f5df5e44e37e273895afd5cc8b9696548d9b3275c70261ebf013e370eb6162ad",
+   "source_offset": 8774,
+   "source_body_sha256": "e35f106d55f14fe1d3c8ac07a7f5f578551749dcd27c89ed8441e4d25688de40",
+   "raw_equal": false,
+   "raw_equal_bytes": 242,
+   "relocation_bytes": 12,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 96,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 104,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "target_address": 8052128,
+     "target": [
+      30,
+      235,
+      132,
+      51,
+      235,
+      235,
+      235,
+      162,
+      235,
+      235,
+      203,
+      235,
+      235,
+      235,
+      235,
+      235,
+      83
+     ],
+     "equal": true
+    },
+    {
+     "offset": 96,
+     "what": "16-byte compare constant",
+     "source": "626c6564000000000000000000000000",
+     "target_address": 4543376,
+     "target": "626c6564000000000000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 104,
+     "what": "16-byte compare constant",
+     "source": "64656c65676174696f6e735f64697361",
+     "target_address": 4531968,
+     "target": "64656c65676174696f6e735f64697361",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 61195488,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-bytes-rmp-1864500",
+   "label": "staking CValidatorProfile field visitor, raw-bytes key, MessagePack error layout (0x1864500)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_bytes_rmp",
+   "start": 25576704,
+   "end": 25577307,
+   "bytes": 603,
+   "target_body_sha256": "eee7fa1b808bff488fa68da2283d9b1d7959317023be0353a79cd014a96d5f34",
+   "source_offset": 9027,
+   "source_body_sha256": "cff1d96398bf4c8b742587600c642ef4be9587091980b483e5272281fccf95d1",
+   "raw_equal": false,
+   "raw_equal_bytes": 599,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      28,
+      594,
+      358,
+      74,
+      594,
+      594,
+      594,
+      424,
+      594,
+      594,
+      509,
+      594,
+      594,
+      594,
+      594,
+      594,
+      152
+     ],
+     "target_address": 4901212,
+     "target": [
+      28,
+      594,
+      358,
+      74,
+      594,
+      594,
+      594,
+      424,
+      594,
+      594,
+      509,
+      594,
+      594,
+      594,
+      594,
+      594,
+      152
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 27706848,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-bytes-rmp-2feb880",
+   "label": "staking CValidatorProfile field visitor, raw-bytes key, MessagePack error layout (0x2feb880)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_bytes_rmp",
+   "start": 50247808,
+   "end": 50248411,
+   "bytes": 603,
+   "target_body_sha256": "ff6c74514aa9b5729956590a1cccec5ad389aea1349582ce2fd9f775576f6937",
+   "source_offset": 9027,
+   "source_body_sha256": "cff1d96398bf4c8b742587600c642ef4be9587091980b483e5272281fccf95d1",
+   "raw_equal": false,
+   "raw_equal_bytes": 599,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      28,
+      594,
+      358,
+      74,
+      594,
+      594,
+      594,
+      424,
+      594,
+      594,
+      509,
+      594,
+      594,
+      594,
+      594,
+      594,
+      152
+     ],
+     "target_address": 6642180,
+     "target": [
+      28,
+      594,
+      358,
+      74,
+      594,
+      594,
+      594,
+      424,
+      594,
+      594,
+      509,
+      594,
+      594,
+      594,
+      594,
+      594,
+      152
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 52008384,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-profile-local-bytes-rmp-4838680",
+   "label": "staking CValidatorProfile field visitor, raw-bytes key, MessagePack error layout (0x4838680)",
+   "component": "staking",
+   "record_type": "CValidatorProfile",
+   "source_function": "c_validator_profile::local_bytes_rmp",
+   "start": 75728512,
+   "end": 75729115,
+   "bytes": 603,
+   "target_body_sha256": "90e4a513fb7eb6f33b02d42789a696b54349583faa60c0f94830469eb56ccb24",
+   "source_offset": 9027,
+   "source_body_sha256": "cff1d96398bf4c8b742587600c642ef4be9587091980b483e5272281fccf95d1",
+   "raw_equal": false,
+   "raw_equal_bytes": 599,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 17 block offsets",
+     "source": [
+      28,
+      594,
+      358,
+      74,
+      594,
+      594,
+      594,
+      424,
+      594,
+      594,
+      509,
+      594,
+      594,
+      594,
+      594,
+      594,
+      152
+     ],
+     "target_address": 8333236,
+     "target": [
+      28,
+      594,
+      358,
+      74,
+      594,
+      594,
+      594,
+      424,
+      594,
+      594,
+      509,
+      594,
+      594,
+      594,
+      594,
+      594,
+      152
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 79493920,
+     "struct_names": [
+      "struct CValidatorProfile with 6 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-tracker-local-str-rmp-1837000",
+   "label": "staking EpochTracker field visitor, text key, MessagePack error layout (0x1837000)",
+   "component": "staking",
+   "record_type": "EpochTracker",
+   "source_function": "epoch_tracker::local_str_rmp",
+   "start": 25391104,
+   "end": 25391313,
+   "bytes": 209,
+   "target_body_sha256": "2f6a6c255a97f2cca0a64808f168b85919671b68d04248b231d3421fed7b3522",
+   "source_offset": 9630,
+   "source_body_sha256": "168479d7af0bc313c5549606067b32e99339b5e5ee93ed58328cf2e73d0c57c7",
+   "raw_equal": false,
+   "raw_equal_bytes": 205,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 8 block offsets",
+     "source": [
+      30,
+      122,
+      182,
+      182,
+      182,
+      182,
+      85,
+      150
+     ],
+     "target_address": 4898196,
+     "target": [
+      30,
+      122,
+      182,
+      182,
+      182,
+      182,
+      85,
+      150
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 25898112,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-tracker-local-str-rmp-2fbcf90",
+   "label": "staking EpochTracker field visitor, text key, MessagePack error layout (0x2fbcf90)",
+   "component": "staking",
+   "record_type": "EpochTracker",
+   "source_function": "epoch_tracker::local_str_rmp",
+   "start": 50057104,
+   "end": 50057313,
+   "bytes": 209,
+   "target_body_sha256": "e96c363ba52dd7107850366fda53c10e9868685f70eb5082361ae4939d6cf83a",
+   "source_offset": 9630,
+   "source_body_sha256": "168479d7af0bc313c5549606067b32e99339b5e5ee93ed58328cf2e73d0c57c7",
+   "raw_equal": false,
+   "raw_equal_bytes": 205,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 8 block offsets",
+     "source": [
+      30,
+      122,
+      182,
+      182,
+      182,
+      182,
+      85,
+      150
+     ],
+     "target_address": 6639216,
+     "target": [
+      30,
+      122,
+      182,
+      182,
+      182,
+      182,
+      85,
+      150
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 50560736,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-tracker-local-str-rmp-480f410",
+   "label": "staking EpochTracker field visitor, text key, MessagePack error layout (0x480f410)",
+   "component": "staking",
+   "record_type": "EpochTracker",
+   "source_function": "epoch_tracker::local_str_rmp",
+   "start": 75559952,
+   "end": 75560161,
+   "bytes": 209,
+   "target_body_sha256": "8e6c151815588a91281930102c26e814d7bc9f9e9967ce59cf3923bcc86554b8",
+   "source_offset": 9630,
+   "source_body_sha256": "168479d7af0bc313c5549606067b32e99339b5e5ee93ed58328cf2e73d0c57c7",
+   "raw_equal": false,
+   "raw_equal_bytes": 205,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 17,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 17,
+     "what": "jump table of 8 block offsets",
+     "source": [
+      30,
+      122,
+      182,
+      182,
+      182,
+      182,
+      85,
+      150
+     ],
+     "target_address": 8330324,
+     "target": [
+      30,
+      122,
+      182,
+      182,
+      182,
+      182,
+      85,
+      150
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 76024192,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-tracker-local-bytes-rmp-1836e50",
+   "label": "staking EpochTracker field visitor, raw-bytes key, MessagePack error layout (0x1836e50)",
+   "component": "staking",
+   "record_type": "EpochTracker",
+   "source_function": "epoch_tracker::local_bytes_rmp",
+   "start": 25390672,
+   "end": 25391093,
+   "bytes": 421,
+   "target_body_sha256": "02c978b38308456f2e374094a5ce5c57723ad1cc1d2a9723a41fe2553d6f5c87",
+   "source_offset": 9839,
+   "source_body_sha256": "de39e89eae35eca78799f864a93cfea7ec878ccba762eb38365523efaa003ad7",
+   "raw_equal": false,
+   "raw_equal_bytes": 417,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 8 block offsets",
+     "source": [
+      28,
+      234,
+      412,
+      412,
+      412,
+      412,
+      106,
+      299
+     ],
+     "target_address": 4898164,
+     "target": [
+      28,
+      234,
+      412,
+      412,
+      412,
+      412,
+      106,
+      299
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 25898112,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-tracker-local-bytes-rmp-2fbcde0",
+   "label": "staking EpochTracker field visitor, raw-bytes key, MessagePack error layout (0x2fbcde0)",
+   "component": "staking",
+   "record_type": "EpochTracker",
+   "source_function": "epoch_tracker::local_bytes_rmp",
+   "start": 50056672,
+   "end": 50057093,
+   "bytes": 421,
+   "target_body_sha256": "3dc7c5e21c4d4e06bf84a71b51c0964beda179f99e1f65d15a239bc11b1e0002",
+   "source_offset": 9839,
+   "source_body_sha256": "de39e89eae35eca78799f864a93cfea7ec878ccba762eb38365523efaa003ad7",
+   "raw_equal": false,
+   "raw_equal_bytes": 417,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 8 block offsets",
+     "source": [
+      28,
+      234,
+      412,
+      412,
+      412,
+      412,
+      106,
+      299
+     ],
+     "target_address": 6639184,
+     "target": [
+      28,
+      234,
+      412,
+      412,
+      412,
+      412,
+      106,
+      299
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 50560736,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-tracker-local-bytes-rmp-480f260",
+   "label": "staking EpochTracker field visitor, raw-bytes key, MessagePack error layout (0x480f260)",
+   "component": "staking",
+   "record_type": "EpochTracker",
+   "source_function": "epoch_tracker::local_bytes_rmp",
+   "start": 75559520,
+   "end": 75559941,
+   "bytes": 421,
+   "target_body_sha256": "93e241f8c736fea27c7c31cd2e3eb420985bd2eed116f10941ae5f610787bfc9",
+   "source_offset": 9839,
+   "source_body_sha256": "de39e89eae35eca78799f864a93cfea7ec878ccba762eb38365523efaa003ad7",
+   "raw_equal": false,
+   "raw_equal_bytes": 417,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 15,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 15,
+     "what": "jump table of 8 block offsets",
+     "source": [
+      28,
+      234,
+      412,
+      412,
+      412,
+      412,
+      106,
+      299
+     ],
+     "target_address": 8330292,
+     "target": [
+      28,
+      234,
+      412,
+      412,
+      412,
+      412,
+      106,
+      299
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 76024192,
+     "struct_names": []
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-state-local-bytes-rmp-183f640",
+   "label": "staking CValidatorState field visitor, raw-bytes key, MessagePack error layout (0x183f640)",
+   "component": "staking",
+   "record_type": "CValidatorState",
+   "source_function": "c_validator_state::local_bytes_rmp",
+   "start": 25425472,
+   "end": 25425990,
+   "bytes": 518,
+   "target_body_sha256": "8892dbf7add9f7bbf3231aaa1a2bfe412c18482db5e5af633740291cfeee7ec2",
+   "source_offset": 10260,
+   "source_body_sha256": "8892dbf7add9f7bbf3231aaa1a2bfe412c18482db5e5af633740291cfeee7ec2",
+   "raw_equal": true,
+   "raw_equal_bytes": 518,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 27422912,
+     "struct_names": [
+      "struct CValidatorState with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-state-local-bytes-rmp-2fc5d80",
+   "label": "staking CValidatorState field visitor, raw-bytes key, MessagePack error layout (0x2fc5d80)",
+   "component": "staking",
+   "record_type": "CValidatorState",
+   "source_function": "c_validator_state::local_bytes_rmp",
+   "start": 50093440,
+   "end": 50093958,
+   "bytes": 518,
+   "target_body_sha256": "8892dbf7add9f7bbf3231aaa1a2bfe412c18482db5e5af633740291cfeee7ec2",
+   "source_offset": 10260,
+   "source_body_sha256": "8892dbf7add9f7bbf3231aaa1a2bfe412c18482db5e5af633740291cfeee7ec2",
+   "raw_equal": true,
+   "raw_equal_bytes": 518,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 50851872,
+     "struct_names": [
+      "struct CValidatorState with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-state-local-bytes-rmp-4817080",
+   "label": "staking CValidatorState field visitor, raw-bytes key, MessagePack error layout (0x4817080)",
+   "component": "staking",
+   "record_type": "CValidatorState",
+   "source_function": "c_validator_state::local_bytes_rmp",
+   "start": 75591808,
+   "end": 75592326,
+   "bytes": 518,
+   "target_body_sha256": "8892dbf7add9f7bbf3231aaa1a2bfe412c18482db5e5af633740291cfeee7ec2",
+   "source_offset": 10260,
+   "source_body_sha256": "8892dbf7add9f7bbf3231aaa1a2bfe412c18482db5e5af633740291cfeee7ec2",
+   "raw_equal": true,
+   "raw_equal_bytes": 518,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 76205760,
+     "struct_names": [
+      "struct CValidatorState with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-state-local-bytes-rmp-1808c50",
+   "label": "staking EpochState field visitor, raw-bytes key, MessagePack error layout (0x1808c50)",
+   "component": "staking",
+   "record_type": "EpochState",
+   "source_function": "epoch_state::local_bytes_rmp",
+   "start": 25201744,
+   "end": 25201961,
+   "bytes": 217,
+   "target_body_sha256": "3bc96058ca0c17a36081cea204b2f6beee7b50b158928957eeef95d5f40ab5c5",
+   "source_offset": 10778,
+   "source_body_sha256": "3bc96058ca0c17a36081cea204b2f6beee7b50b158928957eeef95d5f40ab5c5",
+   "raw_equal": true,
+   "raw_equal_bytes": 217,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 27544976,
+     "struct_names": [
+      "struct EpochState with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-state-local-bytes-rmp-2f8d5c0",
+   "label": "staking EpochState field visitor, raw-bytes key, MessagePack error layout (0x2f8d5c0)",
+   "component": "staking",
+   "record_type": "EpochState",
+   "source_function": "epoch_state::local_bytes_rmp",
+   "start": 49862080,
+   "end": 49862297,
+   "bytes": 217,
+   "target_body_sha256": "3bc96058ca0c17a36081cea204b2f6beee7b50b158928957eeef95d5f40ab5c5",
+   "source_offset": 10778,
+   "source_body_sha256": "3bc96058ca0c17a36081cea204b2f6beee7b50b158928957eeef95d5f40ab5c5",
+   "raw_equal": true,
+   "raw_equal_bytes": 217,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 50686016,
+     "struct_names": [
+      "struct EpochState with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-state-local-bytes-rmp-47e0300",
+   "label": "staking EpochState field visitor, raw-bytes key, MessagePack error layout (0x47e0300)",
+   "component": "staking",
+   "record_type": "EpochState",
+   "source_function": "epoch_state::local_bytes_rmp",
+   "start": 75367168,
+   "end": 75367385,
+   "bytes": 217,
+   "target_body_sha256": "3bc96058ca0c17a36081cea204b2f6beee7b50b158928957eeef95d5f40ab5c5",
+   "source_offset": 10778,
+   "source_body_sha256": "3bc96058ca0c17a36081cea204b2f6beee7b50b158928957eeef95d5f40ab5c5",
+   "raw_equal": true,
+   "raw_equal_bytes": 217,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 77556624,
+     "struct_names": [
+      "struct EpochState with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-validator-delegation-state-local-bytes-rmp-18417e0",
+   "label": "staking ValidatorState (2 fields) field visitor, raw-bytes key, MessagePack error layout (0x18417e0)",
+   "component": "staking",
+   "record_type": "ValidatorState (2 fields)",
+   "source_function": "validator_delegation_state::local_bytes_rmp",
+   "start": 25434080,
+   "end": 25434473,
+   "bytes": 393,
+   "target_body_sha256": "1ff27844652e727a6711d10dc31bdc6f61dc5d32c73f6de1ca62ab6d907851db",
+   "source_offset": 10995,
+   "source_body_sha256": "1ff27844652e727a6711d10dc31bdc6f61dc5d32c73f6de1ca62ab6d907851db",
+   "raw_equal": true,
+   "raw_equal_bytes": 393,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 29614576,
+     "struct_names": [
+      "struct ValidatorState with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-validator-delegation-state-local-bytes-rmp-2fc8260",
+   "label": "staking ValidatorState (2 fields) field visitor, raw-bytes key, MessagePack error layout (0x2fc8260)",
+   "component": "staking",
+   "record_type": "ValidatorState (2 fields)",
+   "source_function": "validator_delegation_state::local_bytes_rmp",
+   "start": 50102880,
+   "end": 50103273,
+   "bytes": 393,
+   "target_body_sha256": "1ff27844652e727a6711d10dc31bdc6f61dc5d32c73f6de1ca62ab6d907851db",
+   "source_offset": 10995,
+   "source_body_sha256": "1ff27844652e727a6711d10dc31bdc6f61dc5d32c73f6de1ca62ab6d907851db",
+   "raw_equal": true,
+   "raw_equal_bytes": 393,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 52440000,
+     "struct_names": [
+      "struct ValidatorState with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-validator-delegation-state-local-bytes-rmp-4819460",
+   "label": "staking ValidatorState (2 fields) field visitor, raw-bytes key, MessagePack error layout (0x4819460)",
+   "component": "staking",
+   "record_type": "ValidatorState (2 fields)",
+   "source_function": "validator_delegation_state::local_bytes_rmp",
+   "start": 75600992,
+   "end": 75601385,
+   "bytes": 393,
+   "target_body_sha256": "1ff27844652e727a6711d10dc31bdc6f61dc5d32c73f6de1ca62ab6d907851db",
+   "source_offset": 10995,
+   "source_body_sha256": "1ff27844652e727a6711d10dc31bdc6f61dc5d32c73f6de1ca62ab6d907851db",
+   "raw_equal": true,
+   "raw_equal_bytes": 393,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 79011296,
+     "struct_names": [
+      "struct ValidatorState with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-validator-user-state-local-bytes-rmp-180c6c0",
+   "label": "staking ValidatorState (3 fields) field visitor, raw-bytes key, MessagePack error layout (0x180c6c0)",
+   "component": "staking",
+   "record_type": "ValidatorState (3 fields)",
+   "source_function": "validator_user_state::local_bytes_rmp",
+   "start": 25216704,
+   "end": 25216949,
+   "bytes": 245,
+   "target_body_sha256": "4943ecf54300235ac76ced70af1fe179f11d48533c724734472184178e63d0f2",
+   "source_offset": 11388,
+   "source_body_sha256": "4943ecf54300235ac76ced70af1fe179f11d48533c724734472184178e63d0f2",
+   "raw_equal": true,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 27683152,
+     "struct_names": [
+      "struct ValidatorState with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-validator-user-state-local-bytes-rmp-2f91470",
+   "label": "staking ValidatorState (3 fields) field visitor, raw-bytes key, MessagePack error layout (0x2f91470)",
+   "component": "staking",
+   "record_type": "ValidatorState (3 fields)",
+   "source_function": "validator_user_state::local_bytes_rmp",
+   "start": 49878128,
+   "end": 49878373,
+   "bytes": 245,
+   "target_body_sha256": "4943ecf54300235ac76ced70af1fe179f11d48533c724734472184178e63d0f2",
+   "source_offset": 11388,
+   "source_body_sha256": "4943ecf54300235ac76ced70af1fe179f11d48533c724734472184178e63d0f2",
+   "raw_equal": true,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 52714912,
+     "struct_names": [
+      "struct ValidatorState with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-validator-user-state-local-bytes-rmp-47e3e70",
+   "label": "staking ValidatorState (3 fields) field visitor, raw-bytes key, MessagePack error layout (0x47e3e70)",
+   "component": "staking",
+   "record_type": "ValidatorState (3 fields)",
+   "source_function": "validator_user_state::local_bytes_rmp",
+   "start": 75382384,
+   "end": 75382629,
+   "bytes": 245,
+   "target_body_sha256": "4943ecf54300235ac76ced70af1fe179f11d48533c724734472184178e63d0f2",
+   "source_offset": 11388,
+   "source_body_sha256": "4943ecf54300235ac76ced70af1fe179f11d48533c724734472184178e63d0f2",
+   "raw_equal": true,
+   "raw_equal_bytes": 245,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 77676736,
+     "struct_names": [
+      "struct ValidatorState with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-delegation-local-bytes-rmp-1842e30",
+   "label": "staking EpochDelegation field visitor, raw-bytes key, MessagePack error layout (0x1842e30)",
+   "component": "staking",
+   "record_type": "EpochDelegation",
+   "source_function": "epoch_delegation::local_bytes_rmp",
+   "start": 25439792,
+   "end": 25440125,
+   "bytes": 333,
+   "target_body_sha256": "5dc8bd1a54b3ba25928010b23b6f730f1415bff03ac678e06008dce45b9c0724",
+   "source_offset": 11633,
+   "source_body_sha256": "2ccb8820c4880b14a8995df35dadd0b4459018dc86aca14e0caf3a7d47e04a4d",
+   "raw_equal": false,
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 14,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "what": "jump table of 16 block offsets",
+     "source": [
+      27,
+      315,
+      315,
+      315,
+      315,
+      315,
+      148,
+      66,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      214
+     ],
+     "target_address": 4899272,
+     "target": [
+      27,
+      315,
+      315,
+      315,
+      315,
+      315,
+      148,
+      66,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      214
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 27366640,
+     "struct_names": [
+      "struct EpochDelegation with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-delegation-local-bytes-rmp-2fc9a90",
+   "label": "staking EpochDelegation field visitor, raw-bytes key, MessagePack error layout (0x2fc9a90)",
+   "component": "staking",
+   "record_type": "EpochDelegation",
+   "source_function": "epoch_delegation::local_bytes_rmp",
+   "start": 50109072,
+   "end": 50109405,
+   "bytes": 333,
+   "target_body_sha256": "b869ab8777c0bf5c166b40080c9b86b91a490c7327f161a0aaa67f4c59dcb523",
+   "source_offset": 11633,
+   "source_body_sha256": "2ccb8820c4880b14a8995df35dadd0b4459018dc86aca14e0caf3a7d47e04a4d",
+   "raw_equal": false,
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 14,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "what": "jump table of 16 block offsets",
+     "source": [
+      27,
+      315,
+      315,
+      315,
+      315,
+      315,
+      148,
+      66,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      214
+     ],
+     "target_address": 6640328,
+     "target": [
+      27,
+      315,
+      315,
+      315,
+      315,
+      315,
+      148,
+      66,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      214
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 50702336,
+     "struct_names": [
+      "struct EpochDelegation with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-epoch-delegation-local-bytes-rmp-481ad90",
+   "label": "staking EpochDelegation field visitor, raw-bytes key, MessagePack error layout (0x481ad90)",
+   "component": "staking",
+   "record_type": "EpochDelegation",
+   "source_function": "epoch_delegation::local_bytes_rmp",
+   "start": 75607440,
+   "end": 75607773,
+   "bytes": 333,
+   "target_body_sha256": "e2764a82c98907194a2336fede8660ee5398a34756251de04729ad6e5052e90a",
+   "source_offset": 11633,
+   "source_body_sha256": "2ccb8820c4880b14a8995df35dadd0b4459018dc86aca14e0caf3a7d47e04a4d",
+   "raw_equal": false,
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 14,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 14,
+     "what": "jump table of 16 block offsets",
+     "source": [
+      27,
+      315,
+      315,
+      315,
+      315,
+      315,
+      148,
+      66,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      214
+     ],
+     "target_address": 8331400,
+     "target": [
+      27,
+      315,
+      315,
+      315,
+      315,
+      315,
+      148,
+      66,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      315,
+      214
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 79679104,
+     "struct_names": [
+      "struct EpochDelegation with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-stakes-local-bytes-rmp-1864110",
+   "label": "staking CValidatorStakes field visitor, raw-bytes key, MessagePack error layout (0x1864110)",
+   "component": "staking",
+   "record_type": "CValidatorStakes",
+   "source_function": "c_validator_stakes::local_bytes_rmp",
+   "start": 25575696,
+   "end": 25576025,
+   "bytes": 329,
+   "target_body_sha256": "0a287658b95b361e2c6d1ea9ea0f33576b37243c316de9706f2d1343d607b5f2",
+   "source_offset": 11966,
+   "source_body_sha256": "0a287658b95b361e2c6d1ea9ea0f33576b37243c316de9706f2d1343d607b5f2",
+   "raw_equal": true,
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 26702192,
+     "struct_names": [
+      "struct CValidatorStakes with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-stakes-local-bytes-rmp-2feb490",
+   "label": "staking CValidatorStakes field visitor, raw-bytes key, MessagePack error layout (0x2feb490)",
+   "component": "staking",
+   "record_type": "CValidatorStakes",
+   "source_function": "c_validator_stakes::local_bytes_rmp",
+   "start": 50246800,
+   "end": 50247129,
+   "bytes": 329,
+   "target_body_sha256": "0a287658b95b361e2c6d1ea9ea0f33576b37243c316de9706f2d1343d607b5f2",
+   "source_offset": 11966,
+   "source_body_sha256": "0a287658b95b361e2c6d1ea9ea0f33576b37243c316de9706f2d1343d607b5f2",
+   "raw_equal": true,
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 54162240,
+     "struct_names": [
+      "struct CValidatorStakes with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-c-validator-stakes-local-bytes-rmp-4838290",
+   "label": "staking CValidatorStakes field visitor, raw-bytes key, MessagePack error layout (0x4838290)",
+   "component": "staking",
+   "record_type": "CValidatorStakes",
+   "source_function": "c_validator_stakes::local_bytes_rmp",
+   "start": 75727504,
+   "end": 75727833,
+   "bytes": 329,
+   "target_body_sha256": "0a287658b95b361e2c6d1ea9ea0f33576b37243c316de9706f2d1343d607b5f2",
+   "source_offset": 11966,
+   "source_body_sha256": "0a287658b95b361e2c6d1ea9ea0f33576b37243c316de9706f2d1343d607b5f2",
+   "raw_equal": true,
+   "raw_equal_bytes": 329,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 76219984,
+     "struct_names": [
+      "struct CValidatorStakes with 3 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-pending-withdrawals-local-bytes-rmp-1864f00",
+   "label": "staking PendingWithdrawals field visitor, raw-bytes key, MessagePack error layout (0x1864f00)",
+   "component": "staking",
+   "record_type": "PendingWithdrawals",
+   "source_function": "pending_withdrawals::local_bytes_rmp",
+   "start": 25579264,
+   "end": 25579503,
+   "bytes": 239,
+   "target_body_sha256": "65f095f4e617161451dbfb1c3f252cd813b1f33d8abcbe88a0b0d362f4ae9a7f",
+   "source_offset": 12295,
+   "source_body_sha256": "65f095f4e617161451dbfb1c3f252cd813b1f33d8abcbe88a0b0d362f4ae9a7f",
+   "raw_equal": true,
+   "raw_equal_bytes": 239,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 28948512,
+     "struct_names": [
+      "struct PendingWithdrawals with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-pending-withdrawals-local-bytes-rmp-2fec280",
+   "label": "staking PendingWithdrawals field visitor, raw-bytes key, MessagePack error layout (0x2fec280)",
+   "component": "staking",
+   "record_type": "PendingWithdrawals",
+   "source_function": "pending_withdrawals::local_bytes_rmp",
+   "start": 50250368,
+   "end": 50250607,
+   "bytes": 239,
+   "target_body_sha256": "65f095f4e617161451dbfb1c3f252cd813b1f33d8abcbe88a0b0d362f4ae9a7f",
+   "source_offset": 12295,
+   "source_body_sha256": "65f095f4e617161451dbfb1c3f252cd813b1f33d8abcbe88a0b0d362f4ae9a7f",
+   "raw_equal": true,
+   "raw_equal_bytes": 239,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 53800288,
+     "struct_names": [
+      "struct PendingWithdrawals with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-pending-withdrawals-local-bytes-rmp-4839210",
+   "label": "staking PendingWithdrawals field visitor, raw-bytes key, MessagePack error layout (0x4839210)",
+   "component": "staking",
+   "record_type": "PendingWithdrawals",
+   "source_function": "pending_withdrawals::local_bytes_rmp",
+   "start": 75731472,
+   "end": 75731711,
+   "bytes": 239,
+   "target_body_sha256": "65f095f4e617161451dbfb1c3f252cd813b1f33d8abcbe88a0b0d362f4ae9a7f",
+   "source_offset": 12295,
+   "source_body_sha256": "65f095f4e617161451dbfb1c3f252cd813b1f33d8abcbe88a0b0d362f4ae9a7f",
+   "raw_equal": true,
+   "raw_equal_bytes": 239,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 76767312,
+     "struct_names": [
+      "struct PendingWithdrawals with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-retired-signer-local-bytes-rmp-183d6d0",
+   "label": "staking RetiredSigner field visitor, raw-bytes key, MessagePack error layout (0x183d6d0)",
+   "component": "staking",
+   "record_type": "RetiredSigner",
+   "source_function": "retired_signer::local_bytes_rmp",
+   "start": 25417424,
+   "end": 25417627,
+   "bytes": 203,
+   "target_body_sha256": "ba259375d0d41020672f73ed6af6f0d0e0e0d869b6d5e43859d161f6ac4070a8",
+   "source_offset": 12534,
+   "source_body_sha256": "ba259375d0d41020672f73ed6af6f0d0e0e0d869b6d5e43859d161f6ac4070a8",
+   "raw_equal": true,
+   "raw_equal_bytes": 203,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 28373680,
+     "struct_names": [
+      "struct RetiredSigner with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-retired-signer-local-bytes-rmp-2fc4430",
+   "label": "staking RetiredSigner field visitor, raw-bytes key, MessagePack error layout (0x2fc4430)",
+   "component": "staking",
+   "record_type": "RetiredSigner",
+   "source_function": "retired_signer::local_bytes_rmp",
+   "start": 50086960,
+   "end": 50087163,
+   "bytes": 203,
+   "target_body_sha256": "ba259375d0d41020672f73ed6af6f0d0e0e0d869b6d5e43859d161f6ac4070a8",
+   "source_offset": 12534,
+   "source_body_sha256": "ba259375d0d41020672f73ed6af6f0d0e0e0d869b6d5e43859d161f6ac4070a8",
+   "raw_equal": true,
+   "raw_equal_bytes": 203,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 50707952,
+     "struct_names": [
+      "struct RetiredSigner with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-retired-signer-local-bytes-rmp-48157b0",
+   "label": "staking RetiredSigner field visitor, raw-bytes key, MessagePack error layout (0x48157b0)",
+   "component": "staking",
+   "record_type": "RetiredSigner",
+   "source_function": "retired_signer::local_bytes_rmp",
+   "start": 75585456,
+   "end": 75585659,
+   "bytes": 203,
+   "target_body_sha256": "ba259375d0d41020672f73ed6af6f0d0e0e0d869b6d5e43859d161f6ac4070a8",
+   "source_offset": 12534,
+   "source_body_sha256": "ba259375d0d41020672f73ed6af6f0d0e0e0d869b6d5e43859d161f6ac4070a8",
+   "raw_equal": true,
+   "raw_equal_bytes": 203,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 78867120,
+     "struct_names": [
+      "struct RetiredSigner with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-delegations-local-bytes-rmp-183f850",
+   "label": "staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x183f850)",
+   "component": "staking",
+   "record_type": "Delegations",
+   "source_function": "delegations::local_bytes_rmp",
+   "start": 25426000,
+   "end": 25426327,
+   "bytes": 327,
+   "target_body_sha256": "b6f15d4a29320877a54429c250b3a409684e5ea3d7340093bf7b4d7e9046750f",
+   "source_offset": 12737,
+   "source_body_sha256": "b6f15d4a29320877a54429c250b3a409684e5ea3d7340093bf7b4d7e9046750f",
+   "raw_equal": true,
+   "raw_equal_bytes": 327,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 28133264,
+     "struct_names": [
+      "struct Delegations with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-delegations-local-bytes-rmp-2fc5f90",
+   "label": "staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x2fc5f90)",
+   "component": "staking",
+   "record_type": "Delegations",
+   "source_function": "delegations::local_bytes_rmp",
+   "start": 50093968,
+   "end": 50094295,
+   "bytes": 327,
+   "target_body_sha256": "b6f15d4a29320877a54429c250b3a409684e5ea3d7340093bf7b4d7e9046750f",
+   "source_offset": 12737,
+   "source_body_sha256": "b6f15d4a29320877a54429c250b3a409684e5ea3d7340093bf7b4d7e9046750f",
+   "raw_equal": true,
+   "raw_equal_bytes": 327,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 52404800,
+     "struct_names": [
+      "struct Delegations with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-staking-fv-delegations-local-bytes-rmp-4817290",
+   "label": "staking Delegations field visitor, raw-bytes key, MessagePack error layout (0x4817290)",
+   "component": "staking",
+   "record_type": "Delegations",
+   "source_function": "delegations::local_bytes_rmp",
+   "start": 75592336,
+   "end": 75592663,
+   "bytes": 327,
+   "target_body_sha256": "b6f15d4a29320877a54429c250b3a409684e5ea3d7340093bf7b4d7e9046750f",
+   "source_offset": 12737,
+   "source_body_sha256": "b6f15d4a29320877a54429c250b3a409684e5ea3d7340093bf7b4d7e9046750f",
+   "raw_equal": true,
+   "raw_equal_bytes": 327,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 79205312,
+     "struct_names": [
+      "struct Delegations with 2 elements"
+     ]
+    }
+   ]
+  }
+ ]
+}
