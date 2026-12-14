@@ -82,11 +82,17 @@ class BlockingReferences(unittest.TestCase):
         previous = json.loads((ROOT / HERE / "previous.json").read_bytes())
         db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         windows = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        archive_path = HERE.parent / "RE-002-node115-foundation-scheduler-setup/previous.json"
+        earlier = json.loads((ROOT / archive_path).read_bytes())
         kinds = Counter()
         before = after = offset = 0
         for i, (r, prior) in enumerate(zip(self.doc["records"], previous, strict=True)):
             a = r["start"]
             w, old = windows[a], original[a]
+            prior_ref = w["prior_candidate"]
+            self.assertEqual(prior_ref["path"], str(archive_path))
+            w = earlier[prior_ref["pointer"][0]]
+            self.assertEqual((w["id"], w["start"]), (r["id"], a))
             target = self.checked_body(r)
             group = self.doc["groups"][r["region"]]
             other = self.doc["groups"][1-r["region"]]
