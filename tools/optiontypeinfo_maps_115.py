@@ -337,5 +337,3 @@ def serialize(options, name):
     if type_ in (3, 7, 8):
         return str(_exact(value, MASK64, name))
     return str(value)
-
-  

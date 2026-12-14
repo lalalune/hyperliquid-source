@@ -414,19 +414,19 @@ def test_destroyed_batch_refuses_reuse():
     ts = Slice(b"12345678")
     _status, batch, db = run_operation(
         "put", factory, cf, ts, Slice(b"k"), Slice(b"v"))
-        check(batch.destroyed and batch.count() == 1
-              and len(db.dispatches) == 1, "pipeline destroys its batch")
-        for label, reuse in (
-                ("append", lambda: batch.append_record(
-                    "delete", 0, [Slice(b"x")])),
-                ("middle", lambda: middle(
-                    "put", batch, cf, Slice(b"k2"), ts, Slice(b"v2"))),
-                ("dispatch", lambda: db.write(Status(), batch, "put"))):
-            try:
-                reuse()
-                check(False, "destroyed batch refuses %s" % label)
-            except ValueError:
-                check(True, "destroyed batch refuses %s" % label)
+    check(batch.destroyed and batch.count() == 1
+          and len(db.dispatches) == 1, "pipeline destroys its batch")
+    for label, reuse in (
+            ("append", lambda: batch.append_record(
+                "delete", 0, [Slice(b"x")])),
+            ("middle", lambda: middle(
+                "put", batch, cf, Slice(b"k2"), ts, Slice(b"v2"))),
+            ("dispatch", lambda: db.write(Status(), batch, "put"))):
+        try:
+            reuse()
+            check(False, "destroyed batch refuses %s" % label)
+        except ValueError:
+            check(True, "destroyed batch refuses %s" % label)
     check(batch.count() == 1 and len(db.dispatches) == 1
           and batch.flag_22 == 1,
           "refused reuse moves neither count, flag nor dispatches")
