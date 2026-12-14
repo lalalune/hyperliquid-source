@@ -328,5 +328,32 @@ class CasesTest(unittest.TestCase):
             self.assertEqual(m.run_case(inputs), expected)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+            def __bool__(self):
+                return False
+
+        cf = m.default_cf_options()
+        cf["compression_per_level"] = LyingList([6])
+        with self.assertRaises(ValueError):
+            m.check_compression_supported(cf)
+        cf = m.default_cf_options()
+        cf["compression"] = True
+        with self.assertRaises(ValueError):
+            m.check_compression_supported(cf)
+        with self.assertRaises(ValueError):
+            m.compression_type_supported(0x100, 10506)
+        self.assertTrue(m.check_compression_supported(
+            m.default_cf_options()).is_ok())
+
+
 if __name__ == "__main__":
     unittest.main()
