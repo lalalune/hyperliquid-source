@@ -130,6 +130,54 @@ def test_node_pointers_read_at_qword_width():
     except ValueError:
         pass
 
+
+def test_exact_pointer_and_node_shapes():
+    class Addr(int):
+        def __and__(self, other):
+            return 0
+
+    class Token(str):
+        pass
+
+    class Bag(dict):
+        pass
+
+    leaf = {"next": None, "child": None}
+    bad = [
+        # A float spelling aliases the integer address it equals.
+        lambda: teardown(4096.0, {0x1000: leaf}),
+        lambda: teardown(0x1000, {4096.0: leaf}),
+        # An int subclass is masked through its own __and__: a
+        # dangling pointer reporting qword zero must not read null.
+        lambda: teardown(Addr(0x1000), {0x1000: leaf}),
+        lambda: teardown("a", {"a": {"next": None, "child": Addr(0x1000)},
+                               0x1000: leaf}),
+        lambda: teardown(0x1000, {Addr(0x1000): leaf}),
+        # String tokens and node keys are exact strings.
+        lambda: teardown(Token("a"), {"a": leaf}),
+        lambda: teardown("a", {Token("a"): leaf}),
+        lambda: teardown("a", {"a": {Token("next"): None,
+                                     "child": None}}),
+        # Unhashable / non-pointer spellings refuse cleanly.
+        lambda: teardown(["a"], {"a": leaf}),
+        lambda: teardown("a", {"a": {"next": ["b"], "child": None},
+                               "b": leaf}),
+        # The node map and each visited entry are plain dicts
+        # carrying exactly the next/child slots.
+        lambda: teardown("a", Bag(a=leaf)),
+        lambda: teardown("a", {"a": Bag(next=None, child=None)}),
+        lambda: teardown("a", {"a": {"next": None}}),
+        lambda: teardown("a", {"a": {"next": None, "child": None,
+                                     "extra": 1}}),
+        lambda: teardown("a", {"a": "leaf"}),
+    ]
+    for fn in bad:
+        try:
+            fn()
+        except ValueError:
+            continue
+        raise AssertionError("malformed shape accepted: %r" % (fn,))
+
 TESTS = [
     test_null_head_deletes_nothing,
     test_single_node_no_child_no_next,
@@ -142,6 +190,7 @@ TESTS = [
     test_unknown_node_raises,
     test_packet_records,
     test_node_pointers_read_at_qword_width,
+    test_exact_pointer_and_node_shapes,
 ]
 
 
