@@ -53,7 +53,8 @@ def _exact(value, name="field"):
 
 
 def _require(obj, offset):
-    if not isinstance(obj, dict) or offset not in obj:
+    if type(obj) is not dict or not any(
+            type(key) is int and key == offset for key in obj):
         raise ValueError("missing field %#x" % offset)
     return obj[offset]
 
