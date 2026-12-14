@@ -1944,11 +1944,298 @@ EXPECTED = {'b_wrapper_sites': [{'byte_store': '0x2a866a7',
              'sublookup_jc1_tail_beyond_head': []}}
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_rows(rows, label="rows"):
+    _exact_dict(rows, label)
+    for addr, row in rows.items():
+        _exact_int(addr, label + " address")
+        _exact_tuple(row, label + " row", 2)
+        if type(row[0]) is not str or len(row[0]) % 2:
+            raise ValueError("%s raw bytes must be exact hex text" % label)
+        bytes.fromhex(row[0])
+        _exact_str(row[1], label + " text")
+    return rows
+
+
+def _exact_secs(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        if set(sec) != {"name", "type", "flags", "address", "offset", "size"}:
+            raise ValueError("section keys must be exact")
+        _exact_str(sec["name"], "section name")
+        for label in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[label], "section " + label)
+    return secs
+
+
+def _exact_relas(relas):
+    _exact_list(relas, "relocations")
+    for entry in relas:
+        _exact_tuple(entry, "relocation", 4)
+        _exact_int(entry[0], "relocation offset")
+        _exact_int(entry[1], "relocation type", (1 << 32) - 1)
+        _exact_int(entry[2], "relocation symbol", (1 << 32) - 1)
+        _exact_int(entry[3], "relocation addend", (1 << 64) - 1, -(1 << 63))
+    return relas
+
+
+def _exact_decoded(decoded):
+    _exact_dict(decoded, "decoded")
+    for label, rows in decoded.items():
+        _exact_str(label, "decoded name")
+        _exact_rows(rows, "decoded rows")
+    return decoded
+
+
+def _exact_reg_tables():
+    _exact_dict(_REG64, "register table")
+    for name, base in _REG64.items():
+        _exact_str(name, "register name")
+        _exact_str(base, "register base")
+    _exact_dict(_REG_WIDTH, "register widths")
+    for name, width in _REG_WIDTH.items():
+        _exact_str(name, "register name")
+        _exact_int(width, "register width", 64)
+    _exact_set(_STORE_BASES, "store bases")
+    _exact_set(_XMM_STORES, "xmm stores")
+    for name in _STORE_BASES | _XMM_STORES:
+        _exact_str(name, "store mnemonic")
+
+
+
+def _exact_tables():
+    _exact_reg_tables()
+    _exact_dict(BODIES, "bodies")
+    if not BODIES:
+        raise ValueError("bodies must be nonempty")
+    for label, body in BODIES.items():
+        _exact_str(label, "body name")
+        _exact_dict(body, "body")
+        if set(body) != {"exported", "range", "role", "sha256"}:
+            raise ValueError("body keys must be exact")
+        _exact_bool(body["exported"], "body exported")
+        _exact_tuple(body["range"], "body range", 2)
+        _exact_int(body["range"][0], "body start")
+        _exact_int(body["range"][1], "body end")
+        if body["range"][1] <= body["range"][0]:
+            raise ValueError("body end must exceed start")
+        _exact_str(body["role"], "body role")
+        _exact_str(body["sha256"], "body sha256")
+    _exact_list(EXPORTED, "exported")
+    for label in EXPORTED:
+        _exact_str(label, "exported name")
+        if label not in BODIES:
+            raise ValueError("exported names must name bodies")
+    if len(set(EXPORTED)) != len(EXPORTED):
+        raise ValueError("exported names must be unique")
+    for table, label in ((PINNED_ROWS_FULL, "pinned rows full"),
+                         (PINNED_ROWS_PARTIAL, "pinned rows partial")):
+        _exact_dict(table, label)
+        for entry_name, rows in table.items():
+            _exact_str(entry_name, "pinned name")
+            _exact_rows(rows, label)
+    _exact_result(EXPECTED, "expected")
+    for label, value in (("artifact size", ARTIFACT_SIZE), ("memcpy slot", MEMCPY_SLOT),
+                         ("decode body", DECODE_BODY), ("sibling search", SIBLING_SEARCH),
+                         ("nonsentinel fallback", NONSENTINEL_FALLBACK)):
+        _exact_int(value, label)
+    _exact_str(ARTIFACT_SHA256, "artifact sha256")
+
+
 def _hx(value):
+    _exact_int(value, "value", (1 << 64) - 1, -(1 << 63))
     return f'0x{value:x}'
 
 
 def _section_bytes(data, secs, start, end):
+    _exact_data(data)
+    _exact_secs(secs)
+    _exact_int(start, "start")
+    _exact_int(end, "end")
+    if end < start:
+        raise ValueError("end must not precede start")
     for sec in secs:
         if sec['type'] != 8 and sec['address'] <= start \
                 and end <= sec['address'] + sec['size']:
@@ -1958,6 +2245,10 @@ def _section_bytes(data, secs, start, end):
 
 
 def _digest(data, secs, start, end):
+    _exact_data(data)
+    _exact_secs(secs)
+    _exact_int(start, "start")
+    _exact_int(end, "end")
     return hashlib.sha256(_section_bytes(data, secs, start, end)).hexdigest()
 
 
@@ -1965,6 +2256,12 @@ _LINE_RE = re.compile(r'^\s*([0-9a-f]+):\t([0-9a-f ]+?)\s*(?:\t(.*))?$')
 
 
 def _decode(data, secs, start, end):
+    _exact_data(data)
+    _exact_secs(secs)
+    _exact_int(start, "start")
+    _exact_int(end, "end")
+    if end <= start:
+        raise ValueError("end must exceed start")
     body = _section_bytes(data, secs, start, end)
     handle = tempfile.NamedTemporaryFile(suffix='.bin', delete=False)
     try:
@@ -2002,6 +2299,9 @@ def _decode(data, secs, start, end):
 
 
 def _check_pins(rows, pins, what):
+    _exact_rows(rows)
+    _exact_rows(pins, "pins")
+    _exact_str(what, "what")
     if rows != pins:
         for address in sorted(set(rows) | set(pins)):
             if rows.get(address) != pins.get(address):
@@ -2013,6 +2313,9 @@ def _check_pins(rows, pins, what):
 
 
 def _check_pins_subset(rows, pins, what):
+    _exact_rows(rows)
+    _exact_rows(pins, "pins")
+    _exact_str(what, "what")
     for address, want in pins.items():
         if rows.get(address) != want:
             raise AssertionError(
@@ -2022,6 +2325,8 @@ def _check_pins_subset(rows, pins, what):
 
 
 def _rela_entries(data, secs):
+    _exact_data(data)
+    _exact_secs(secs)
     entries = []
     for sec in secs:
         if sec['type'] != 4:
@@ -2036,6 +2341,9 @@ def _rela_entries(data, secs):
 
 
 def _dynsym_name(data, secs, index):
+    _exact_data(data)
+    _exact_secs(secs)
+    _exact_int(index, "symbol index", (1 << 32) - 1)
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize = struct.unpack_from('<H', data, 58)[0]
     dynsym_idx = next(i for i, s in enumerate(secs) if s['type'] == 11)
@@ -2051,6 +2359,13 @@ def _dynsym_name(data, secs, index):
 
 
 def _slot_fact(data, secs, relas, slot, want_type, want_sym=None):
+    _exact_data(data)
+    _exact_secs(secs)
+    _exact_relas(relas)
+    _exact_int(slot, "slot")
+    _exact_int(want_type, "want type", (1 << 32) - 1)
+    if want_sym is not None:
+        _exact_str(want_sym, "want symbol")
     hits = [e for e in relas if e[0] == slot]
     if len(hits) != 1:
         raise AssertionError(f'slot {_hx(slot)} has {len(hits)} relocations')
@@ -2115,6 +2430,8 @@ _XMM_STORES = {'movups', 'movaps', 'movdqa', 'movdqu', 'movupd', 'movapd'}
 
 
 def _split_ops(text):
+    _exact_str(text, "text")
+    _exact_reg_tables()
     parts = text.split(None, 1)
     if len(parts) < 2:
         return (parts[0] if parts else ''), []
@@ -2135,6 +2452,8 @@ def _split_ops(text):
 
 
 def _base_mnem(mnem):
+    _exact_str(mnem, "mnemonic")
+    _exact_reg_tables()
     if mnem in _STORE_BASES:
         return mnem
     if mnem and mnem[-1] in 'bwlq' and mnem[:-1] in _STORE_BASES:
@@ -2143,6 +2462,10 @@ def _base_mnem(mnem):
 
 
 def _store_width(mnem, base_mnem, src_tok):
+    _exact_str(mnem, "mnemonic")
+    _exact_str(base_mnem, "base mnemonic")
+    _exact_str(src_tok, "source token")
+    _exact_reg_tables()
     if base_mnem in _XMM_STORES:
         return 16
     if mnem != base_mnem and mnem[-1] in 'bwlq':
@@ -2155,6 +2478,7 @@ def _store_width(mnem, base_mnem, src_tok):
 
 
 def _stores(rows):
+    _exact_rows(rows)
     """All stores to memory: (addr, disp, base_reg, width, text)."""
     out = []
     for addr in sorted(rows):
@@ -2176,11 +2500,18 @@ def _stores(rows):
 
 
 def _rsp_stores_in(rows, lo, hi):
+    _exact_rows(rows)
+    _exact_int(lo, "lo")
+    _exact_int(hi, "hi")
+    if hi < lo:
+        raise ValueError("hi must not precede lo")
     return [[_hx(a), _hx(d)] for (a, d, b, _w, _t) in _stores(rows)
             if b == 'rsp' and lo <= d < hi]
 
 
 def _slot_refs(rows, slot):
+    _exact_rows(rows)
+    _exact_int(slot, "slot")
     """(ff15 call sites, register-load sites) referencing `slot`."""
     calls, loads = [], []
     for addr in sorted(rows):
@@ -2197,6 +2528,10 @@ def _slot_refs(rows, slot):
 
 
 def _binding_before(rows, reg, before, window=10):
+    _exact_rows(rows)
+    _exact_str(reg, "register")
+    _exact_int(before, "before")
+    _exact_int(window, "window", 1000000)
     addrs = [a for a in sorted(rows) if a < before][-window:]
     found = {}
     for addr in addrs:
@@ -2236,6 +2571,25 @@ def _binding_before(rows, reg, before, window=10):
 
 
 def _fmt_bind(value):
+    if value is not None:
+        _exact_tuple(value, "binding")
+        if not value or value[0] not in ("stack", "imm", "reg", "lea") or type(value[0]) is not str:
+            raise ValueError("binding kind must be exact and known")
+        if value[0] in ("stack", "imm"):
+            if len(value) != 2:
+                raise ValueError("binding must be an exact pair")
+            _exact_int(value[1], "binding value", (1 << 64) - 1, -(1 << 63))
+        elif value[0] == "reg":
+            if len(value) != 2:
+                raise ValueError("binding must be an exact pair")
+            if value[1] is not None:
+                _exact_str(value[1], "binding register")
+        else:
+            if len(value) != 3:
+                raise ValueError("lea binding must be an exact triple")
+            if value[1] is not None:
+                _exact_str(value[1], "binding register")
+            _exact_int(value[2], "binding displacement", (1 << 64) - 1, -(1 << 63))
     if value is None:
         return None
     if value[0] in ('stack', 'imm'):
@@ -2248,12 +2602,15 @@ def _fmt_bind(value):
 
 
 def _memcpy_args(rows, call_addr):
+    _exact_rows(rows)
+    _exact_int(call_addr, "call address")
     return (_fmt_bind(_binding_before(rows, 'rdi', call_addr)),
             _fmt_bind(_binding_before(rows, 'rsi', call_addr)),
             _fmt_bind(_binding_before(rows, 'rdx', call_addr)))
 
 
 def _memcpy_census(rows):
+    _exact_rows(rows)
     """All memcpy executions: ff15 slot calls + `call *%r14` rows (the
     slot pointer loaded into r14), as {site: [dst, src, size]}."""
     calls, loads = _slot_refs(rows, MEMCPY_SLOT)
@@ -2271,11 +2628,28 @@ def _memcpy_census(rows):
 
 
 def _e8_target(rows, addr):
+    _exact_rows(rows)
+    _exact_int(addr, "address")
+    if addr not in rows:
+        raise ValueError("address must name a row")
     raw, _text = rows[addr]
     return addr + 5 + struct.unpack('<i', bytes.fromhex(raw[2:10]))[0]
 
 
 def _census(data, secs, ordered, decoded, targets):
+    _exact_data(data)
+    _exact_secs(secs)
+    _exact_list(ordered, "ordered")
+    for _entry in ordered:
+        _exact_dict(_entry, "ordered entry")
+        _exact_int(_entry.get("start"), "ordered start")
+        _exact_int(_entry.get("end"), "ordered end")
+    _exact_decoded(decoded)
+    _exact_dict(targets, "targets")
+    for _va, _label in targets.items():
+        _exact_int(_va, "target address")
+        _exact_str(_label, "target name")
+    _exact_tables()
     """Binary-wide E8/E9 census for {target_va: name}.
 
     Returns {name: {'e8': {site: containing packet body or FDE start},
@@ -2328,6 +2702,10 @@ def _census(data, secs, ordered, decoded, targets):
 
 
 def _lea_named(decoded, target_starts):
+    _exact_decoded(decoded)
+    _exact_set(target_starts, "target starts")
+    for _va in target_starts:
+        _exact_int(_va, "target start")
     """Rip-relative lea rows inside packet bodies naming a target."""
     hits = []
     for name, rows in decoded.items():
@@ -2343,6 +2721,8 @@ def _lea_named(decoded, target_starts):
 
 
 def analyze(data):
+    _exact_data(data)
+    _exact_tables()
     secs = sections(data)
     _summary, ordered, _gaps = fde_extents(data)
     fde_set = {(o['start'], o['end']) for o in ordered}
@@ -2579,6 +2959,7 @@ def analyze(data):
 
 
 def _frames(data):
+    _exact_data(data)
     retained = {tuple(b['range']) for b in BODIES.values()}
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
@@ -2603,6 +2984,11 @@ def _frames(data):
 
 
 def _body_export(data, start, end):
+    _exact_data(data)
+    _exact_int(start, "start")
+    _exact_int(end, "end")
+    if end <= start:
+        raise ValueError("end must exceed start")
     handle = tempfile.NamedTemporaryFile(suffix='.elf', delete=False)
     try:
         handle.write(data)
@@ -2617,6 +3003,11 @@ def _body_export(data, start, end):
 
 
 def _export_name(name, start, end):
+    _exact_str(name, "name")
+    _exact_int(start, "start")
+    _exact_int(end, "end")
+    if end <= start:
+        raise ValueError("end must exceed start")
     return f'{name}_full_body_{start:x}_{end:x}_objdump.txt'
 
 
@@ -2625,6 +3016,9 @@ class PacketError(AssertionError):
 
 
 def generate(data, out_dir):
+    _exact_data(data)
+    _exact_path_or_text(out_dir, "out dir")
+    _exact_tables()
     if hashlib.sha256(data).hexdigest() != ARTIFACT_SHA256 \
             or len(data) != ARTIFACT_SIZE:
         raise PacketError('artifact SHA-256 mismatch')
@@ -2642,6 +3036,8 @@ def generate(data, out_dir):
 
 
 def main(argv):
+    if type(argv) is not list or any(type(arg) is not str for arg in argv):
+        raise ValueError("argv must be an exact list of exact text")
     if len(argv) != 3 or argv[1] != 'generate':
         raise SystemExit(
             'usage: innermost_records_static.py generate <out-dir>')
