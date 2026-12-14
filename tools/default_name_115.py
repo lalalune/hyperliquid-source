@@ -127,15 +127,43 @@ def initialize_default_name():
     return s, atexit
 
 
+def _exact_name(name_bytes, name_len):
+    """Read a (bytes, length) name exactly.
+
+    The pair mirrors a (ptr, len) the binary passes around: the
+    bytes are exact ``bytes`` and the length an exact non-negative
+    int. Without this gate a float length (7.0) or a bool length
+    (False == 0) aliases a real length, a list of byte values or a
+    bytearray aliases the byte string, and a negative length slices
+    from the end instead of naming no bytes at all.
+    """
+    if type(name_bytes) is not bytes:
+        raise ValueError("name bytes must be exact bytes, got %s"
+                         % type(name_bytes).__name__)
+    if type(name_len) is not int or name_len < 0:
+        raise ValueError("name length must be an exact non-negative int")
+    return name_bytes, name_len
+
+
+def _exact_pair(pair):
+    """Read a (bytes, length) pair exactly: a tuple, not any sequence
+    that unpacks (a two-character string or a list would otherwise
+    alias the pair)."""
+    if type(pair) is not tuple or len(pair) != 2:
+        raise ValueError("name must be an exact (bytes, length) pair")
+    return _exact_name(pair[0], pair[1])
+
+
 def is_default_name(name_bytes, name_len):
     """The length-then-memcmp test every consumer site applies.
 
     Length must equal 7 first; only then are the bytes compared
     with "nullptr". A length mismatch never reaches memcmp.
     """
+    name_bytes, name_len = _exact_name(name_bytes, name_len)
     if name_len != GLOBAL_LEN:
         return False
-    return bytes(name_bytes)[:GLOBAL_LEN] == GLOBAL_TEXT
+    return name_bytes[:GLOBAL_LEN] == GLOBAL_TEXT
 
 
 def string_equal(a, b):
@@ -144,13 +172,13 @@ def string_equal(a, b):
     Lengths must match; a zero length is equal without memcmp;
     otherwise the bytes must compare equal.
     """
-    a_bytes, a_len = a
-    b_bytes, b_len = b
+    a_bytes, a_len = _exact_pair(a)
+    b_bytes, b_len = _exact_pair(b)
     if a_len != b_len:
         return False
     if a_len == 0:
         return True
-    return bytes(a_bytes)[:a_len] == bytes(b_bytes)[:b_len]
+    return a_bytes[:a_len] == b_bytes[:b_len]
 
 
 def _hash_bytes(data, seed):
@@ -188,7 +216,10 @@ class MapEntry:
     """
 
     def __init__(self, key, record):
-        self.key = bytes(key)
+        if type(key) is not bytes:
+            raise ValueError("map key must be exact bytes, got %s"
+                             % type(key).__name__)
+        self.key = key
         self.record = record
         self.stored_hash = _hash_bytes(self.key, MAP_HASH_SEED)
 
@@ -203,7 +234,7 @@ def map_find_name(entries, name, bucket_count):
     chain comparing the stored hash, then length, then memcmp.
     Returns the matched MapEntry, or None.
     """
-    name_bytes, name_len = bytes(name[0]), name[1]
+    name_bytes, name_len = _exact_pair(name)
     if len(entries) <= MAP_LINEAR_LIMIT:
         for e in entries:
             if len(e.key) != name_len:
@@ -233,10 +264,11 @@ def create_host_decision(name_bytes, name_len):
     registry Find path). The pthread_once init of the TLS keys runs
     before this gate and is a precondition, not a decision.
     """
+    name_bytes, name_len = _exact_name(name_bytes, name_len)
     if name_len == 0:
         return "fresh"
     if name_len == BASIC_STATISTICS_LEN and \
-            bytes(name_bytes)[:name_len] == BASIC_STATISTICS_TEXT:
+            name_bytes[:name_len] == BASIC_STATISTICS_TEXT:
         return "fresh"
     if is_default_name(name_bytes, name_len):
         return "release"
@@ -318,7 +350,7 @@ def _twin_tail(kind_a8, holder_present, lookup_record, flag_ah,
                 return (1, None, cleared)
     if lookup_record is None:
         return (1, None, cleared)
-    rec_ptr, rec_len = lookup_record
+    rec_ptr, rec_len = _exact_pair(lookup_record)
     if rec_len == 0:
         return (1, None, cleared)
     if is_default_name(rec_ptr, rec_len):
@@ -344,23 +376,23 @@ def matcher_wrapper_decision(matcher_code, kind, candidate,
     if kind == 2:
         return string_equal(candidate, (GLOBAL_TEXT, GLOBAL_LEN))
     if kind == 3:
-        cand_bytes, cand_len = bytes(candidate[0]), candidate[1]
+        cand_bytes, cand_len = _exact_pair(candidate)
         if cand_len != GLOBAL_LEN:
             return _candidate_matches_matcher(candidate, matcher_name)
-        if bytes(cand_bytes)[:cand_len] == GLOBAL_TEXT:
+        if cand_bytes[:cand_len] == GLOBAL_TEXT:
             return True
         return _candidate_matches_matcher(candidate, matcher_name)
     return _candidate_matches_matcher(candidate, matcher_name)
 
 
 def _candidate_matches_matcher(candidate, matcher_name):
-    cand_bytes, cand_len = bytes(candidate[0]), candidate[1]
-    out_bytes, out_len = bytes(matcher_name[0]), matcher_name[1]
+    cand_bytes, cand_len = _exact_pair(candidate)
+    out_bytes, out_len = _exact_pair(matcher_name)
     if cand_len != out_len:
         return False
     if cand_len == 0:
         return True
-    return bytes(cand_bytes)[:cand_len] == bytes(out_bytes)[:out_len]
+    return cand_bytes[:cand_len] == out_bytes[:out_len]
 
 
 def release_host_decision(name_bytes, name_len):
@@ -370,12 +402,13 @@ def release_host_decision(name_bytes, name_len):
     (install a fresh control block for the canonical name), or
     "find" (run the registry Find path).
     """
+    name_bytes, name_len = _exact_name(name_bytes, name_len)
     if name_len == 0:
         return "clear"
     if is_default_name(name_bytes, name_len):
         return "clear"
     if name_len == CANONICAL_LEN and \
-            bytes(name_bytes)[:name_len] == CANONICAL_TEXT:
+            name_bytes[:name_len] == CANONICAL_TEXT:
         return "install"
     return "find"
 
@@ -387,6 +420,7 @@ def find_entry_default_check(name_len, name_bytes):
     string and the map and returns Status 0; anything else continues
     the normal Find path (mapped in #3485).
     """
+    name_bytes, name_len = _exact_name(name_bytes, name_len)
     if name_len == 0:
         return "clear"
     if is_default_name(name_bytes, name_len):
@@ -401,6 +435,7 @@ def find_norm_default_check(name_len, name_bytes):
     fallback name (harness input) into the output slot; anything
     else searches the name for '=' (mapped in #3488).
     """
+    name_bytes, name_len = _exact_name(name_bytes, name_len)
     if name_len == 0:
         return "assign_fallback"
     if is_default_name(name_bytes, name_len):
