@@ -170,3 +170,92 @@ class SubDeployerTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed records are refused before any mutation (no capture fixture needed)."""
+
+    def refused(self, fn):
+        with self.assertRaises(tool.Reject):
+            fn()
+
+    def test_exact_model_writers_refused(self):
+        m = tool.Model(64, b'', None, None)
+        self.refused(lambda: m.uint(m.main, 256))
+        self.assertEqual(bytes(m.main.buf), b'')
+        self.refused(lambda: m.uint(m.main, True))
+        self.refused(lambda: m.string(m.main, 'abc'))
+        self.assertEqual(bytes(m.main.buf), b'')
+        self.refused(lambda: m.string(m.main, b'x' * 256))
+        self.assertEqual(bytes(m.main.buf), b'')
+        self.refused(lambda: m.header(m.main, 1 << 32))
+        self.refused(lambda: m.header(m.main, True))
+        self.assertEqual(bytes(m.main.buf), b'')
+        m.string(m.main, b'x' * 32)
+        self.assertEqual(bytes(m.main.buf), b'\xd9\x20' + b'x' * 32)
+
+    def test_exact_name_and_hex_refused(self):
+        m = tool.Model(64, b'', None, None)
+        self.refused(lambda: m.name(-1))
+        self.refused(lambda: m.name(True))
+        self.refused(lambda: m.name(len(tool.TAGS)))
+        self.assertEqual(bytes(m.main.buf), b'')
+        self.refused(lambda: m.hexline(b'\x00' * 19))
+        self.refused(lambda: m.hexline([0] * 20))
+        self.assertEqual(m.hexline(b'\xab' * 20), b'0x' + b'ab' * 20)
+        m.name(8)
+        self.assertEqual(bytes(m.main.buf), b'\xadregisterAsset')
+
+    def test_exact_array_and_flush_refused_before_mutation(self):
+        m = tool.Model(64, b'', None, None)
+        self.refused(lambda: m.array(m.main, [b'\x11' * 20, 'x'], 1, 2))
+        self.assertEqual((bytes(m.main.buf), m.log), (b'', []))
+        self.refused(lambda: m.array(m.main, [], True, 0))
+        self.refused(lambda: m.buffered_flush(('x', b'a', 1)))
+        self.refused(lambda: m.buffered_flush((8, 'a', 1)))
+        self.assertEqual((bytes(m.main.buf), m.log), (b'', []))
+        m.array(m.main, [b'\x11' * 20], 1, 1)
+        self.assertEqual(bytes(m.main.buf)[:1], b'\x91')
+
+    def test_exact_model_run_and_compare_verdicts(self):
+        case = dict(writer=(8, b'', 0, 0, 0), family='bogus', state=(tool.NICHE, b'', 0))
+        self.refused(lambda: tool.model_run(case, [], 0, 0))
+        case = dict(writer=(8, b'', 0, 0, 0), family='name', tag=-1)
+        self.refused(lambda: tool.model_run(case, [], 0, 0))
+        got = dict(out=(1,), cap=1, data=b'a', log=[('alloc', 1)], panic=None)
+        exp = dict(out=(True,), cap=True, data=bytearray(b'a'), log=[('alloc', True)], panic=None)
+        self.assertIsNotNone(tool.compare(got, exp))
+        exp2 = dict(out=(1,), cap=1, data=b'a', log=[('alloc', 1)], panic=None)
+        self.assertIsNone(tool.compare(got, exp2))
+
+    def test_exact_decode_name_refused(self):
+        self.refused(lambda: tool.decode_name(b''))
+        self.refused(lambda: tool.decode_name(b'\xa5ab'))
+        self.refused(lambda: tool.decode_name(b'\xd9\x05ab'))
+        self.refused(lambda: tool.decode_name([0xa1, 65]))
+        self.assertEqual(tool.decode_name(b'\xa3abc'), ('abc', b''))
+        self.assertEqual(tool.decode_name(b'\x81\xa8hip3Star\xa6cancel'), ('hip3Star.cancel', b''))
+
+    def test_exact_machine_and_case_records_refused(self):
+        img = _FakeImage()
+        m = tool.Machine(img, set(), {}, {}, set())
+        self.refused(lambda: m.store(0x20000000, -1, 8))
+        self.refused(lambda: m.poke(0x1000, b'ab'))
+        self.refused(lambda: m.peek(0x20000000, 2))
+        self.refused(lambda: tool.write_writer(m, 8, b'ab', 2.0, 0, 0))
+        self.refused(lambda: m.peek(tool.WR, 8))
+        self.refused(lambda: tool.build_set(m, tool.Rng(1), 1, 3, (2, 5)))
+        case = dict(seed=1, family='name', tag=len(tool.TAGS), writer=(64, b'', 0, 0, 0))
+        self.refused(lambda: tool.run_case(img, set(), tool.COPIES[0], case))
+        case = dict(seed=1, family='elem', tag=0, set=('bogus',), writer=(64, b'', 0, 0, 0))
+        self.refused(lambda: tool.run_case(img, set(), tool.COPIES[0], case))
+
+
+class _FakeImage(tool.Image):
+    def __init__(self):
+        self.data = b''
+        self.cache = {}
+        self.reloc = {}
+
+    def read(self, va, n):
+        return bytes([0x90] * n)
