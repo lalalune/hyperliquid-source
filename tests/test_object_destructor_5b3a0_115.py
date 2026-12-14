@@ -136,3 +136,36 @@ def test_wide_inline_begin_pointers_are_inline():
     assert ("memset", PLT_MEMSET, 0x1108, 24) in trace
     assert not [t for t in trace
                 if t[0] in ("free_buffer", "free_buffer_tail")]
+
+
+def test_exact_shapes_refused_before_trace():
+    class MyInt(int):
+        pass
+
+    for holder, base in [
+            (Holder(buf_count=MyInt(1), sub_buf_begin=0x1088), 0x1000),
+            (Holder(sub_buf_begin=0x1088), True),
+            (Holder(member_110="false", sub_buf_begin=0x1088), 0x1000),
+            (Holder(member_160=1, sub_buf_begin=0x1088), 0x1000)]:
+        try:
+            destruct(holder, inline_base=base)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("exact-shape guard missed: %r" % (holder,))
+    try:
+        Holder(nodes="ab")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("string nodes accepted")
+    holder = Holder(sub_buf_begin=0x1088)
+    holder.nodes = "ab"
+    try:
+        destruct(holder, inline_base=0x1000)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("mutated string nodes accepted")
+    holder = Holder(sub_buf_begin=0x1088, sub_buf_count=True)
+    destruct(holder, inline_base=0x1000)
