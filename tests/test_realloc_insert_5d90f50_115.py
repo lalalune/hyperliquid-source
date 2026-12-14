@@ -117,6 +117,20 @@ def test_native_width_exactness():
     new, cap, freed = insert_grow([(1 << 64) + 5], 1, (1 << 64) + 6)
     check("copied/inserted qwords masked", new == [5, 6])
     check("allocation bytes wrap", allocation_bytes(1 << 61) == 0)
+    class IntSub(int):
+        pass
+
+    for fn in (lambda: insert_grow((10, 20), 0, 5),
+               lambda: insert_grow({10: 1}, 0, 5),
+               lambda: insert_grow([10], IntSub(0), 5),
+               lambda: insert_grow([], 0, 5, old_begin_null=0),
+               lambda: insert_grow([10], 0, 5, old_begin_null="yes")):
+        try:
+            fn()
+        except ReallocInsertError:
+            pass
+        else:
+            raise AssertionError("exact shape not refused")
 
 
 def main():
