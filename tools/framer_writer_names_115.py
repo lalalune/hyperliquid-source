@@ -64,9 +64,74 @@ NAMES = {0x25f19b0: 'abci_hashes', 0x25f4be0: 'abci_digest_quorum'}
 CALLER_EDGES = {0x25f19b0: (0x2d4ca40, 0x2bb38e9, 0x2bb37c0), 0x25f4be0: (0x2d23610, 0x2d24b1a, 0x2d23610)}
 
 
+def _exact_int(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise ValueError("fdes must be an exact list")
+    for row in fdes:
+        if type(row) is not dict:
+            raise ValueError("fde must be an exact dict")
+        _exact_int(row['start'], "fde start")
+        _exact_int(row['end'], "fde end")
+        if row['end'] < row['start']:
+            raise ValueError("fde range must not be inverted")
+    return fdes
+
+
+def _exact_frame(frame):
+    if not callable(frame):
+        raise ValueError("frame must be callable")
+    return frame
+
+
+def _frame_at(frame, va):
+    _exact_int(va, "va")
+    row = _exact_frame(frame)(va)
+    if type(row) is not tuple or len(row) != 2:
+        raise ValueError("frame must return an exact pair")
+    _exact_int(row[0], "frame start")
+    _exact_int(row[1], "frame end")
+    return row
+
+
+def _exact_result(result):
+    if type(result) is not dict:
+        raise ValueError("result must be an exact dict")
+    for key, value in result.items():
+        if type(key) is not str:
+            raise ValueError("result keys must be exact text")
+        if type(value) is dict:
+            _exact_result(value)
+        elif type(value) is list:
+            for item in value:
+                if type(item) is dict:
+                    _exact_result(item)
+                elif type(item) is list:
+                    _exact_result({'item': item})
+                elif type(item) not in (str, int, bool) and item is not None:
+                    raise ValueError("result values must be exact")
+        elif type(value) not in (str, int, bool) and value is not None:
+            raise ValueError("result values must be exact")
+    return result
+
+
 def call_index(data):
     """Every E8 call in .text as target -> [call sites]."""
-    base, code = text(data)
+    base, code = text(_exact_data(data))
+    _exact_int(base, "text base")
+    if type(code) is not bytes:
+        raise ValueError("text must be exact bytes")
     index = {}
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
@@ -76,10 +141,11 @@ def call_index(data):
 
 
 def frames(fdes):
-    ordered = sorted((f['start'], f['end']) for f in fdes)
+    ordered = sorted((f['start'], f['end']) for f in _exact_fdes(fdes))
     starts = [s for s, _ in ordered]
 
     def frame(va):
+        _exact_int(va, "va")
         i = bisect.bisect_right(starts, va) - 1
         if i < 0 or not ordered[i][0] <= va < ordered[i][1]:
             raise ValueError(f'{va:#x} has no FDE')
@@ -88,15 +154,18 @@ def frames(fdes):
 
 
 def callees(data, frame, start):
-    lo, hi = frame(start)
+    _exact_data(data)
+    lo, hi = _frame_at(frame, start)
     code = read_va(data, lo, hi - lo)
+    if type(code) is not bytes:
+        raise ValueError("code must be exact bytes")
     out = []
     for m in re.finditer(rb'\xe8', code):
         i = m.start()
         if i + 5 <= len(code):
             t = lo + i + 5 + struct.unpack_from('<i', code, i + 1)[0]
             try:
-                if frame(t)[0] == t:
+                if _frame_at(frame, t)[0] == t:
                     out.append(t)
             except ValueError:
                 pass
@@ -105,6 +174,9 @@ def callees(data, frame, start):
 
 def field_at(raw, i):
     """Start of the rel32 / RIP disp32 field covering byte i, or None."""
+    if type(raw) is not bytes:
+        raise ValueError("raw must be exact bytes")
+    _exact_int(i, "i")
     for k in range(max(0, i - 3), i + 1):
         if k >= 1 and raw[k - 1] == 0xe8:
             return k, 'call'
@@ -120,7 +192,15 @@ def twin(data, frame, a, b, n):
 
     A differing call field must reach two function starts with equal FDE lengths.
     """
+    _exact_data(data)
+    _exact_frame(frame)
+    _exact_int(a, "a")
+    _exact_int(b, "b")
+    _exact_int(n, "n")
     ra, rb = read_va(data, a, n), read_va(data, b, n)
+    if type(ra) is not bytes or type(rb) is not bytes \
+            or len(ra) != n or len(rb) != n:
+        raise ValueError("twin windows must be exact bytes")
     fields = {}
     for i in range(n):
         if ra[i] != rb[i]:
@@ -138,7 +218,7 @@ def twin(data, frame, a, b, n):
         if kind == 'rip' and read_va(data, ta, size) != read_va(data, tb, size):
             raise ValueError(f'rip field at {a + k:#x} reaches different bytes')
         if kind == 'call' and ta != tb:
-            fa, fb = frame(ta), frame(tb)
+            fa, fb = _frame_at(frame, ta), _frame_at(frame, tb)
             if fa[0] != ta or fb[0] != tb or fa[1] - fa[0] != fb[1] - fb[0]:
                 raise ValueError(f'call field at {a + k:#x} reaches {ta:#x} / {tb:#x}, not equal-length functions')
         pairs.append([hex(a + k), kind, hex(ta), hex(tb)])
@@ -147,7 +227,12 @@ def twin(data, frame, a, b, n):
 
 
 def printable(data, va, limit=24):
+    _exact_data(data)
+    _exact_int(va, "va")
+    _exact_int(limit, "limit")
     raw = read_va(data, va, limit)
+    if type(raw) is not bytes:
+        raise ValueError("raw must be exact bytes")
     out = bytearray()
     for b in raw:
         if not 32 <= b < 127:
@@ -158,8 +243,12 @@ def printable(data, va, limit=24):
 
 def first_string(data, frame, start, minimum=8):
     """First RIP-relative lea in the function that reaches >= minimum printable bytes."""
-    lo, hi = frame(start)
+    _exact_data(data)
+    _exact_int(minimum, "minimum")
+    lo, hi = _frame_at(frame, start)
     code = read_va(data, lo, hi - lo)
+    if type(code) is not bytes:
+        raise ValueError("code must be exact bytes")
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', code):
         i = m.start()
         t = lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0]
@@ -173,17 +262,23 @@ def first_string(data, frame, start, minimum=8):
 
 
 def bind(data, fdes):
+    _exact_data(data)
+    _exact_fdes(fdes)
+    if type(TWINS) is not tuple or type(FIELDS) is not dict \
+            or type(NAMES) is not dict or type(CALLER_EDGES) is not dict \
+            or type(HELPERS) is not set or type(BLOCK) is not tuple:
+        raise ValueError("pinned tables must keep their exact shapes")
     frame = frames(fdes)
     index = call_index(data)
-    framers = sorted({frame(c)[0] for c in index.get(LINE_WRITER, []) if BLOCK[0] <= frame(c)[0] < BLOCK[1]})
+    framers = sorted({_frame_at(frame, c)[0] for c in index.get(LINE_WRITER, []) if BLOCK[0] <= _frame_at(frame, c)[0] < BLOCK[1]})
     if len(framers) != 30:
         raise ValueError('framer census changed')
     rows, callers = [], {}
     for x in framers:
         out = callees(data, frame, x)
         serializer = next((t for t in out if t not in HELPERS), None)
-        wrappers = sorted({frame(c)[0] for c in index.get(x, [])})
-        wcallers = sorted({frame(c)[0] for w in wrappers for c in index.get(w, [])})
+        wrappers = sorted({_frame_at(frame, c)[0] for c in index.get(x, [])})
+        wcallers = sorted({_frame_at(frame, c)[0] for w in wrappers for c in index.get(w, [])})
         for w in wcallers:
             callers.setdefault(w, set()).add(x)
         rows.append({'framer': hex(x), 'time_writer': TIME_WRITER in out,
@@ -195,16 +290,36 @@ def bind(data, fdes):
     if timed != 28:
         raise ValueError('time framer count changed')
 
-    twins = [twin(data, frame, a, b, n) for a, b, n in TWINS]
+    twins = []
+    for row in TWINS:
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("twins must be exact triples")
+        twins.append(twin(data, frame, row[0], row[1], row[2]))
     for ser, fields in FIELDS.items():
-        for va, name in fields:
+        _exact_int(ser, "serializer")
+        if type(fields) is not list:
+            raise ValueError("fields must be an exact list")
+        for field in fields:
+            if type(field) is not tuple or len(field) != 2:
+                raise ValueError("fields must be exact pairs")
+            va, name = field
+            _exact_int(va, "field va")
+            if type(name) is not bytes:
+                raise ValueError("field name must be exact bytes")
             if read_va(data, va, len(name)) != name:
                 raise ValueError(f'field name at {va:#x} changed')
     edges = {}
-    for x, (wrapper, call, owner) in CALLER_EDGES.items():
+    for x, edge in CALLER_EDGES.items():
+        _exact_int(x, "caller framer")
+        if type(edge) is not tuple or len(edge) != 3:
+            raise ValueError("caller edges must be exact triples")
+        wrapper, call, owner = edge
+        _exact_int(wrapper, "caller wrapper")
+        _exact_int(call, "caller call")
+        _exact_int(owner, "caller owner")
         if call not in index.get(wrapper if wrapper != owner else x, []) and call not in index.get(x, []):
             raise ValueError(f'caller edge {call:#x} changed')
-        if frame(call)[0] != owner:
+        if _frame_at(frame, call)[0] != owner:
             raise ValueError(f'caller {call:#x} not in {owner:#x}')
         edges[hex(x)] = {'wrapper': hex(wrapper), 'call': hex(call), 'in': hex(owner)}
 
@@ -225,11 +340,17 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(_exact_result(result), indent=2,
+                       sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    if type(binary) not in (Path, type(TARGET)) \
+            or type(output) not in (Path, type(PACKET)):
+        raise ValueError("binary and output must be exact paths")
     identity = manifest_item(ROOT, RELATIVE)
+    if type(identity) is not dict or type(identity.get('sha256')) is not str:
+        raise ValueError("manifest identity must be an exact dict")
     check(binary, identity)
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
@@ -242,6 +363,9 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of text")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
