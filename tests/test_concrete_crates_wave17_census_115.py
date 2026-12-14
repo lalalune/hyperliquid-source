@@ -1,4 +1,5 @@
 """Tests for RE-002-node115-concrete-crates-wave17-census."""
+import hashlib
 import importlib.util
 import json
 import struct
@@ -37,6 +38,35 @@ class TestConcreteCratesWave17Census115(unittest.TestCase):
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
         cls.target = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
         cls.text, cls.rodata, cls.datarelro, cls.loc_by_va, _, cls.fde_by_start = cls.mod.load_node115_elf(cls.target)
+
+    def test_driver_placement_needs_the_same_body_and_pinned_file(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        with TemporaryDirectory() as tmp, patch.object(self.mod, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            report = root / 'research/work-items/driver/linked-comparison.json'
+            report.parent.mkdir(parents=True)
+            path = str(report.relative_to(root))
+            digest = '1' * 64
+            record = dict(id=self.mod.WINDOW_PREFIX + '5cef5a0', start=0x5cef5a0,
+                          end=0x5cef6c5, sha256=digest)
+            row = dict(record, target='node115', evidence=path, source={'body_sha256': digest},
+                       target_body_sha256=digest, prior_candidate={'source': {}})
+
+            def scan(extra, *, pinned=True):
+                report.write_text(json.dumps({'records': [{**record, **extra}]}))
+                sha = hashlib.sha256(report.read_bytes()).hexdigest()
+                db = {'windows': [row], 'evidence_sha256': {path: sha if pinned else '0' * 64}}
+                (root / 'research/byte-windows.json').write_text(json.dumps(db))
+                return self.mod.load_occupied_intervals()
+
+            self.assertEqual(scan({}), [])
+            self.assertTrue(scan({}, pinned=False))
+            for change in [{'id': 'other'}, {'end': record['end'] + 1},
+                           {'start': record['start'] - 1}, {'sha256': '2' * 64}]:
+                with self.subTest(change=change):
+                    self.assertTrue(scan(change))
 
     def test_verify_packet_end_to_end(self):
         self.mod.verify(rebuild=False)
