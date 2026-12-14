@@ -269,6 +269,38 @@ def main():
     except ValueError:
         check(True, "bool cb8 raises")
 
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            if key == "cb8":
+                return 0x1234
+            return super().__getitem__(key)
+
+        def __setitem__(self, key, value):
+            pass
+
+    owner = LyingDict({"cb8": model.SENTINEL, "c70": 1,
+                       "c18": 0, "c60": 0, "c30": 0})
+    invoked = []
+    try:
+        model.resolve(owner, chain_of({1: make_slot(7)}), invoked)
+        check(False, "inexact owner accepted")
+    except ValueError:
+        check(True, "inexact owner refused")
+    check(invoked == [], "inexact owner invokes no slot")
+    owner = model.fresh_owner(chain_head=1)
+    try:
+        model.resolve(owner, {1: LyingDict(
+            {"slot24": make_slot(7), "next": None})})
+        check(False, "inexact chain node accepted")
+    except ValueError:
+        check(True, "inexact chain node refused")
+    check(owner["cb8"] == model.SENTINEL,
+          "inexact chain node installs nothing")
+    owner = {"cb8": 0x1234, "c70": 1, "c18": 0, "c60": 0, "c30": 0}
+    installed, freed = model.resolve(owner, "unread-on-resolved-arm")
+    check(installed is False and freed == [],
+          "resolved arm leaves the chain unread")
+
     print("all %d checks passed" % CHECKS[0])
 
 
