@@ -98,5 +98,21 @@ class FactoryTests(unittest.TestCase):
                 self.assertEqual(fresh, committed, name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 0
+
+        with self.assertRaises(ValueError):
+            m.create(LyingBytes(b"junkjunk"))
+        with self.assertRaises(ValueError):
+            m.name_matches_reference(LyingBytes(b"junk"))
+        with self.assertRaises(ValueError):
+            m.create("FileChecksumCrc32c")
+        self.assertTrue(m.create(bytearray(b"FileChecksumCrc32c")))
+
+
 if __name__ == '__main__':
     unittest.main()
