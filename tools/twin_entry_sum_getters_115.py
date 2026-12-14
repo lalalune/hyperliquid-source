@@ -32,6 +32,21 @@ def _exact_qword(value, name):
     return value & MASK
 
 
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape.
+
+    Entries are a list of entry dicts inside member/sub dicts.
+    Without this gate a dict ``entries`` is walked as its keys, a
+    string as its characters, and a dict-subclass entry can answer
+    ``f10``/``e50`` through a custom ``__getitem__`` -- none of
+    which is the documented shape, and all silently or as a bare
+    TypeError from the field read.
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def leaf_value(f10):
     """Leaf 0x5dd3570: [F + 0x10] + 62, 64-bit wrapping."""
     return (_exact_qword(f10, "f10") + 62) & MASK
@@ -39,16 +54,20 @@ def leaf_value(f10):
 
 def getter_a(entries):
     """Getter 0x5eec290: sum of leaf results over the entry range."""
+    _exact_shape(entries, list, "entries")
     total = 0
     for entry in entries:
+        _exact_shape(entry, dict, "entry")
         total = (total + leaf_value(entry["f10"])) & MASK
     return total
 
 
 def getter_b(entries):
     """Getter 0x5eec300: sum of [E + 0x50]; the leaf call's result is discarded."""
+    _exact_shape(entries, list, "entries")
     total = 0
     for entry in entries:
+        _exact_shape(entry, dict, "entry")
         leaf_value(entry["f10"])  # called, return discarded, exactly as in the binary
         total = (total + _exact_qword(entry["e50"], "e50")) & MASK
     return total
@@ -56,7 +75,10 @@ def getter_b(entries):
 
 def run_getter(getter, outer):
     """(outer, out) shape: outer["member788"]["sub30"]["entries"]; returns (1, total)."""
-    entries = outer["member788"]["sub30"]["entries"]
+    _exact_shape(outer, dict, "outer")
+    member = _exact_shape(outer["member788"], dict, "member788")
+    sub = _exact_shape(member["sub30"], dict, "sub30")
+    entries = sub["entries"]
     return 1, getter(entries)
 
 
