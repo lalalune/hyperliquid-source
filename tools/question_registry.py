@@ -99,6 +99,8 @@ def load_questions(root=ROOT):
                     or not isinstance(review["url"], str) or not PR_REF.fullmatch(review["url"])
                     or not isinstance(review["decision"], str) or not review["decision"].strip()):
                 raise ValueError(f"{path.name}: invalid evidence review reference")
+        if row["evidence_status"] == "reviewed" and not row["evidence_review"]:
+            raise ValueError(f"{path.name}: reviewed evidence requires at least one evidence review reference")
         if row["pilot_issue"] != "https://github.com/lalalune/hyperliquid-source/issues/5391":
             raise ValueError(f"{path.name}: pilot issue must reference #5391")
         for dep in row["dependencies"]:
