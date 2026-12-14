@@ -129,3 +129,41 @@ def test_bool_count_half_is_rejected():
         except ValueError:
             continue
         raise AssertionError("bool count half was accepted")
+
+
+def test_exact_holder_ref_and_count_shapes():
+    class Sneaky(int):
+        def __and__(self, other):
+            return 1
+
+    class LyingHolder(dict):
+        def __getitem__(self, key):
+            return RefCounted("lied", 1, 1)
+
+    class Swallow(RefCounted):
+        @property
+        def low(self):
+            return self._low
+
+        @low.setter
+        def low(self, value):
+            pass
+
+    swallow = Swallow("s", 1, 1)
+    swallow._low = 1
+    good = RefCounted("g", 1, 1)
+    holder = empty_holder()
+    holder["+0x28"] = good
+    holder["+0x08"] = RefCounted("b", Sneaky(5), 3)
+    for bad in (lambda: release(RefCounted("x", Sneaky(5), 3), []),
+                lambda: release(swallow, []),
+                lambda: teardown(LyingHolder(empty_holder())),
+                lambda: teardown(holder)):
+        try:
+            bad()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact holder/ref/count accepted")
+    assert (good.low, good.high) == (1, 1)
+    assert teardown(empty_holder()) == []
