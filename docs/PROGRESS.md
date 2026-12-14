@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 20,425 | 72 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 94,166 | 264 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 35,729 | 138 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 223,559 | 663 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 156,505 | 162 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,837,488/83,719,936 bytes (35.63965%). Raw-equal positions: 29,321,513/83,719,936 (35.02333%). Whole ELF reproduced: no.
+Compared .text: 29,838,245/83,719,936 bytes (35.64055%). Raw-equal positions: 29,322,143/83,719,936 (35.02409%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,905 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,906 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77040,5 +77040,6 @@ Of 135,313 node #115 unwind-index entries, 76,905 start at the address of a comp
 | [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 7 invalidateWithdrawals (String, Vec<H256>, u64) (0x44e6c40)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e6c40..0x44e6de4` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 360/420 (85.71%) |
 | [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e82d0..0x44e84a8` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 413/472 (87.50%) |
 | [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e96a0..0x44e9835` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 361/405 (89.14%) |
+| [ABCI state restore height verify (0x3c12800)](../research/work-items/RE-009-i3923-state-restore-height-verify/compiled.json) | `0x3c12800..0x3c12af5` | first-party clean-room rebuild | 630/757 (83.22%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
