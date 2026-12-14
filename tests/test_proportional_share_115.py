@@ -167,6 +167,24 @@ def test_packet_records():
     assert "5f6ad70:" in text and "5f6aec9:" in text
 
 
+
+def test_entry_must_be_exact_pair():
+    # An entry is the documented (first, second) qword pair:
+    # unpacking alone let a bytes entry contribute its byte values
+    # (b"\x00\x10" as (0, 16)) and a dict entry its keys, and a
+    # list aliased the pair shape. All refuse now; entries past
+    # count and on early-return arms stay unread.
+    for bad in (b"\x00\x10", {0: 0, 16: 0}, [0, 16], (0, 16, 0)):
+        try:
+            share(1, 100, 30, 1, [bad])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("aliased entry not refused: %r" % (bad,))
+    assert share(1, 100, 30, 1, [(0, 16), b"\x00\x10"]) == 140
+    assert share(10, 100, 30, 0, [b"\x00\x10"]) == 70
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
