@@ -292,6 +292,41 @@ def main():
     else:
         check("bool dest bucket merge refused", False, True)
 
+
+    class LyingHist(Histogram):
+        @property
+        def count(self):
+            return 0
+        @count.setter
+        def count(self, value):
+            self._count = value
+    class LyingBuckets(list):
+        def __iter__(self):
+            return iter([0] * BUCKET_COUNT)
+        def __setitem__(self, index, value):
+            pass
+    class Duck:
+        def name(self):
+            return "HistogramImpl"
+        min = 0
+        max = 999
+        count = 5
+        sum = 500
+        sum_sq = 50000
+        buckets = [0] * BUCKET_COUNT
+    lying = LyingHist()
+    bucketed = Histogram()
+    bucketed.add(10)
+    bucketed.buckets = LyingBuckets(bucketed.buckets)
+    for fn in (lambda: lying.is_empty(),
+               lambda: bucketed.add(20),
+               lambda: Histogram().merge(Duck())):
+        try:
+            fn()
+        except ValueError:
+            check("inexact histogram shape refused", True, True)
+        else:
+            check("inexact histogram shape refused", False, True)
     print("%d checks, %d failed" % (CHECKS, len(FAILURES)))
     for failure in FAILURES:
         print("FAIL: " + failure)
