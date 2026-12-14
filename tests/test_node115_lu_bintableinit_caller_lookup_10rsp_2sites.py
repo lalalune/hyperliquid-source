@@ -32,7 +32,7 @@ _NODE115_PRIOR_ROOT = _prior_os.path.dirname(_prior_os.path.dirname(_prior_os.pa
 _prior_os.environ["NODE115_PRIOR_ROOT"] = _NODE115_PRIOR_ROOT
 _prior_os.environ["PYTHONPATH"] = _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools") + _prior_os.pathsep + _prior_os.environ.get("PYTHONPATH", "")
 _prior_sys.path.insert(0, _prior_os.path.join(_NODE115_PRIOR_ROOT, "tools"))
-import node115_prior_corpus as prior_corpus
+from node115_lu_test_copy import packet_copy
 
 
 def check(label, ok, detail=""):
@@ -51,15 +51,7 @@ def run_verifier(cwd):
 
 
 def make_temp(tag):
-    # Temp worktree lives directly under ~/workspace so the verifier's
-    # ROOT/../hl-wt-calls*/ prior glob still resolves to the real worktrees.
-    base = os.path.join(os.path.dirname(ROOT), "hl-wt-test296-" + tag)
-    if os.path.exists(base):
-        shutil.rmtree(base)
-    shutil.copytree(ROOT, base, symlinks=True,
-                    ignore=shutil.ignore_patterns(".git"))
-    assert os.path.exists(os.path.join(base, "artifacts", "node", "115", "hl-node"))
-    return base
+    return packet_copy(ROOT, PACKET_REL, VERIFIER_REL, tag)
 
 
 def packet_paths(wt):

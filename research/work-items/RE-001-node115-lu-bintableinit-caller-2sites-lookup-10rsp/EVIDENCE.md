@@ -75,3 +75,35 @@ The verifier is a static byte-read checker, not a reimplementation.
   NONE over all prior exhibits in this build's survey; census to be
   re-verified by program in #297). After it, the 1-raw tier
   (17 FDEs) remains.
+
+## Integration check for the LU caller verifiers
+
+The offline repository run aborted during the lookup caller mutation
+test. The abandoned call-site fixture contained a partial copy of the
+checkout including ignored work/integration output. The process did
+not report the cause of the abort. The original fixture builder also
+copied this unrelated output for each scan and walk mutation.
+
+The three tests now copy the verifier and its mutable packet into a
+unique temporary directory. The static image and peer packet directories
+with records.json are linked from the checkout. NODE115_PRIOR_ROOT
+still selects the authenticated 1,211-record snapshot. Local records
+remain visible to the verifier, including the injected overlap control.
+No changes were made to the verifier checks or the claimed window.
+
+Original offline run and isolated reruns
+
+```text
+[869/1834] test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+*** stack smashing detected ***: terminated
+Unittest child exited with status -6
+$ python3 tests/test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+TESTS PASS count: 11, FAIL count: 0
+verifier checks in clean run: 66
+$ python3 tests/test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+TESTS PASS count: 11, FAIL count: 0
+verifier checks in clean run: 62
+$ python3 tests/test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+TESTS PASS count: 11, FAIL count: 0
+verifier checks in clean run: 64
+```
