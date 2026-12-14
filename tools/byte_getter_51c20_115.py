@@ -65,7 +65,7 @@ class ByteSource:
     def __init__(self, flag, selector, vector=b"", default=0):
         flag = _byte(flag, "flag")
         selector = _selector(selector)
-        if not isinstance(vector, (bytes, bytearray)):
+        if type(vector) not in (bytes, bytearray):
             raise TypeError("vector must be bytes")
         default = _byte(default, "default")
         self.flag = flag
@@ -76,7 +76,7 @@ class ByteSource:
 
 def byte_getter(source):
     """Return the single byte the routine returns for ``source``."""
-    if not isinstance(source, ByteSource):
+    if type(source) is not ByteSource:
         raise TypeError("source must be a ByteSource")
     # Re-read each field at native width on the arm that reads
     # it, so post-construction mutation cannot alias a bool
@@ -90,8 +90,8 @@ def byte_getter(source):
 
 
 def _vector_or_default(source):
-    if not isinstance(source.vector, (bytes, bytearray)):
+    if type(source.vector) not in (bytes, bytearray):
         raise TypeError("vector must be bytes")
-    if source.vector:
+    if len(source.vector) > 0:
         return source.vector[0]
     return _byte(source.default, "default")
