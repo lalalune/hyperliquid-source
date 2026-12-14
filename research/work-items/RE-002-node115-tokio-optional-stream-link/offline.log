@@ -1,0 +1,52 @@
+RE-002 node #115 Tokio optional stream
+First offline replay
+254f8e53c5a4ec686957a4488ce07f1d5e30058558d05b08ce8747036de1b122 unlinked-code.bin
+0d362b2687f7e117cb10c11c01ee504daff0e457089d73cf90c69c036695bb9d linked-code.bin
+bbc21e293a20c0e54b5e9c9f0ee7b768e164cba940167c989f327f8aa720babd linked-comparison.json
+Second offline replay
+254f8e53c5a4ec686957a4488ce07f1d5e30058558d05b08ce8747036de1b122 unlinked-code.bin
+0d362b2687f7e117cb10c11c01ee504daff0e457089d73cf90c69c036695bb9d linked-code.bin
+bbc21e293a20c0e54b5e9c9f0ee7b768e164cba940167c989f327f8aa720babd linked-comparison.json
+Independent FDE, ELF and corruption checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ELF extents 593 placement trials 2714 exact 35
+new 0x14d6020 0x14d6070 55 to 80 fields 7
+new 0x14f0b60 0x14f0bb0 52 to 80 fields 7
+new 0x15ac390 0x15ac3e0 56 to 80 fields 7
+new 0x15deaf0 0x15deb40 56 to 80 fields 7
+new 0x15e06f0 0x15e0740 52 to 80 fields 7
+new 0x16de5d0 0x16de620 57 to 80 fields 7
+new 0x1741400 0x1741450 52 to 80 fields 7
+new 0x174e7e0 0x174e830 56 to 80 fields 7
+new 0x1758140 0x1758190 52 to 80 fields 7
+new 0x29eeb00 0x29eeb94 120 to 148 fields 7
+new 0x29f0f60 0x29f0ff4 120 to 148 fields 7
+new 0x2ab8760 0x2ab87b0 56 to 80 fields 7
+new 0x2ab8d80 0x2ab8e14 120 to 148 fields 7
+new 0x2ab9750 0x2ab9808 132 to 184 fields 16
+new 0x2abac90 0x2abace0 57 to 80 fields 7
+new 0x2abb480 0x2abb4d0 56 to 80 fields 7
+new 0x2abc8b0 0x2abc944 120 to 148 fields 7
+new 0x2c9cac0 0x2c9cb10 56 to 80 fields 7
+new 0x2c9cb10 0x2c9cba4 120 to 148 fields 7
+new 0x2c9d280 0x2c9d338 132 to 184 fields 16
+new 0x2c9e4d0 0x2c9e520 56 to 80 fields 7
+new 0x2c9ed10 0x2c9ed60 56 to 80 fields 7
+new 0x2ca0820 0x2ca08b4 120 to 148 fields 7
+new 0x2ca8a30 0x2ca8a80 52 to 80 fields 7
+new 0x2dfded0 0x2dfdf20 56 to 80 fields 7
+new 0x5953da0 0x5953e34 127 to 148 fields 7
+new 0x5956560 0x59565f4 127 to 148 fields 7
+upgrade 0x5a4fb20 0x5a4fb70 60 to 80 fields 7
+upgrade 0x5a4fb70 0x5a4fc04 127 to 148 fields 7
+upgrade 0x5a50650 0x5a50708 137 to 184 fields 16
+new 0x5a51090 0x5a510e0 60 to 80 fields 7
+upgrade 0x5a52520 0x5a525b4 127 to 148 fields 7
+new 0x5b1fbb0 0x5b1fc44 127 to 148 fields 7
+new 0x5b24790 0x5b24824 127 to 148 fields 7
+Previous node115-tcp-client-5b26b00 length mismatch 10 593c62020f7a428ee44375b9817aa7e063c4af0a7214021b5c70a56324fa2c3f
+upgrade 0x5b26b00 0x5b26bc5 138 to 197 fields 16
+upgrade 5 unlinked 589 linked 757 different 0
+new 30 unlinked 2485 linked 3288 different 0
+Shifted fields 281 changed bytes 291 alternatives 507 changed bytes 1720
+Single-bit failures 4045
