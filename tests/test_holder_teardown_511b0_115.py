@@ -330,3 +330,45 @@ def test_exact_shapes_refused_before_mutation():
     events = teardown_holder(holder)
     assert ("delete", 0x9000, 4) in events
     assert not [e for e in events if e[0] == "call"]
+
+
+def test_extra_or_missing_record_keys_refused():
+    def base():
+        item = _item(0x9000, 3, 0x4000, [0x5D41111])
+        items = [item] + [_item(0x4010 + i * 0x30, True,
+                                0x4000 + i * 0x30, [])
+                          for i in range(1, 8)]
+        record = _record(items, [_item(0xA000, 10, 0xB000, [])],
+                         [0x1111] + [None] * 7, [0x3333], ptr_count=8)
+        holder = empty_holder()
+        holder["records"] = [record]
+        holder["phase2_inline"] = [0x5001] + [None] * 7
+        holder["phase2_count"] = 8
+        holder["tail_scalar"] = 0x7001
+        return holder
+
+    def refused(holder):
+        try:
+            teardown_holder(holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("junk record accepted: %r"
+                                 % (holder,))
+        assert "phase2_heap_cleared" not in holder
+        assert holder["tail_scalar"] == 0x7001
+
+    for mutate in (
+            lambda h: h.__setitem__("bogus", 1),
+            lambda h: h.pop("phase3_heap"),
+            lambda h: h["records"][0].__setitem__("bogus", 1),
+            lambda h: h["records"][0].pop("ptrs_heap"),
+            lambda h: h["records"][0]["inline_items"][0]
+            .__setitem__("bogus", 1),
+            lambda h: h["records"][0]["heap_items"][0]
+            .pop("field10")):
+        holder = base()
+        mutate(holder)
+        refused(holder)
+    # The exact base shape still tears down.
+    assert ("notify", 0x5D41111, 0) in teardown_holder(base())
