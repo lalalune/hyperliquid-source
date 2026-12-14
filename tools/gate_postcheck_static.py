@@ -383,7 +383,112 @@ FINDINGS = [
 # lane bootstrap; checked on every analyze() run.
 
 
+
+def _exact_int(value, label):
+    if type(value) is not int or not 0 <= value <= (1 << 64) - 1:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_table(value, label):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_table(item, label)
+    elif type(value) in (list, tuple):
+        for item in value:
+            _exact_table(item, label)
+    elif type(value) is float:
+        if value != value or value in (float("inf"), float("-inf")):
+            raise ValueError("%s numbers must be finite" % label)
+    elif type(value) not in (str, int, bool, type(None)):
+        raise ValueError("%s values must be exact table values" % label)
+    return value
+
+
+def _exact_secs(secs):
+    if type(secs) is not list:
+        raise ValueError("sections must be an exact list")
+    for sec in secs:
+        if type(sec) is not dict:
+            raise ValueError("section must be an exact dict")
+        _exact_text(sec.get("name"), "section name")
+        for field in ("type", "address", "offset", "size"):
+            _exact_int(sec.get(field), "section " + field)
+    return secs
+
+
+def _exact_rows(rows, label="rows"):
+    if type(rows) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    for addr, row in rows.items():
+        _exact_int(addr, label + " address")
+        if type(row) is not tuple or len(row) != 2:
+            raise ValueError("%s values must be exact pairs" % label)
+        if type(row[0]) is not str or not row[0] or len(row[0]) % 2:
+            raise ValueError("%s raw bytes must be exact hex text" % label)
+        bytes.fromhex(row[0])
+        _exact_text(row[1], label + " text")
+    return rows
+
+
+def _exact_relas(relas):
+    if type(relas) is not list:
+        raise ValueError("relocations must be an exact list")
+    for row in relas:
+        if type(row) is not tuple or len(row) != 4:
+            raise ValueError("relocation rows must be exact four-tuples")
+        for value in row[:3]:
+            _exact_int(value, "relocation field")
+        if type(row[3]) is not int:
+            raise ValueError("relocation addend must be an exact integer")
+    return relas
+
+
+def _exact_owners():
+    if type(OWNERS) is not dict or not OWNERS:
+        raise ValueError("owners must be an exact nonempty dict")
+    for role, row in OWNERS.items():
+        _exact_text(role, "role")
+        if type(row) is not tuple or len(row) != 3:
+            raise ValueError("owner rows must be exact triples")
+        for value in row:
+            if type(value) is not str or not value:
+                raise ValueError("owner fields must be exact text")
+        int(row[0], 16)
+        int(row[1], 16)
+        if len(row[2]) != 64:
+            raise ValueError("owner digest must be exact hex text")
+        bytes.fromhex(row[2])
+    if type(EXPORTED) is not tuple or any(
+            type(role) is not str or role not in OWNERS for role in EXPORTED):
+        raise ValueError("exported must be an exact tuple of owner roles")
+    _exact_table(FRAMES, "frames")
+    _exact_table(FINDINGS, "findings")
+
+
+def _exact_role(role):
+    _exact_owners()
+    if type(role) is not str or role not in OWNERS:
+        raise ValueError("role must be an exact owner name")
+    return role
+
+
 def read(va, data, size=None):
+    _exact_int(va, "va"); _exact_data(data); size = None if size is None else _exact_int(size, "size")
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -397,11 +502,13 @@ def read(va, data, size=None):
 
 
 def read_string(va, data, size):
+    _exact_int(va, "va"); _exact_data(data); _exact_int(size, "size")
     _, raw = read(va, data, size)
     return raw.decode('ascii')
 
 
 def section_name(va, data):
+    _exact_int(va, "va"); _exact_data(data)
     for section in sections(data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
@@ -410,15 +517,20 @@ def section_name(va, data):
 
 
 def check(condition, message):
+    if type(condition) is not bool:
+        raise ValueError("condition must be an exact bool")
+    _exact_text(message, "message")
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    if type(raw) is not bytes: raise ValueError("raw must be exact bytes")
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    _exact_data(data); _exact_owners()
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -444,6 +556,7 @@ def owners(data):
 
 
 def frame_lines(data):
+    _exact_data(data); _exact_owners()
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -464,6 +577,7 @@ def frame_lines(data):
 
 
 def objdump_text(data, role):
+    _exact_data(data); _exact_role(role)
     start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
@@ -480,6 +594,7 @@ def objdump_text(data, role):
 
 
 def exports(data, role):
+    _exact_data(data); _exact_role(role)
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -489,6 +604,7 @@ def exports(data, role):
 
 
 def aligned_text(data, role):
+    _exact_data(data); _exact_role(role)
     start, end = OWNERS[role][0], OWNERS[role][1]
     return subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -506,6 +622,7 @@ _JUMP = re.compile(r'^(jmp|j\w+)\s+0x([0-9a-f]+)(?:\s.*)?$')
 
 
 def classify_accesses(text, regs):
+    _exact_text(text, "text"); regs = tuple(_exact_text(reg, "reg") for reg in regs) if type(regs) in (tuple, list, set, frozenset) else (_ for _ in ()).throw(ValueError("regs must be an exact container"))
     stores, loads, leas, other_dst = {}, {}, {}, {}
 
     def put(table, reg, off, va):
@@ -555,12 +672,14 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
+    _exact_table(table, "table")
     return {reg: {off.lstrip('+'): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
 
 def full_census(text, regs):
+    _exact_text(text, "text"); regs = tuple(_exact_text(reg, "reg") for reg in regs) if type(regs) in (tuple, list, set, frozenset) else (_ for _ in ()).throw(ValueError("regs must be an exact container"))
     stores, loads, leas, other_dst = classify_accesses(text, regs)
     out = {}
     for name, table in (('stores', stores), ('loads', loads),
@@ -572,6 +691,7 @@ def full_census(text, regs):
 
 
 def rip_map(data, role):
+    _exact_data(data); _exact_text(role, "role")
     rip, direct = {}, {}
     for ln in aligned_text(data, role).splitlines():
         m = _ALIGNED.match(ln)
@@ -595,6 +715,7 @@ def rip_map(data, role):
 
 
 def rela_entries(data):
+    _exact_data(data)
     entries = {}
     for section in sections(data):
         if section['name'] != '.rela.dyn':
@@ -607,6 +728,7 @@ def rela_entries(data):
 
 
 def dynsym_name(data, index):
+    _exact_data(data); _exact_int(index, "index")
     dynsym = next(s for s in sections(data) if s['name'] == '.dynsym')
     dynstr = next(s for s in sections(data) if s['name'] == '.dynstr')
     name_off = struct.unpack_from(
@@ -2183,6 +2305,7 @@ GENERATED = {'census': {'gate_a': {'leas': {'rbx': {'0x10': ['0x2aefd94'],
 
 
 def slot_census(data):
+    _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for name, (slot, rtype, addend) in SLOT_TABLE.items():
@@ -2210,6 +2333,7 @@ def slot_census(data):
 
 
 def tables_census(data):
+    _exact_data(data); _exact_owners()
     records = {}
     for role, spec in TABLES_SPEC.items():
         lo = int(OWNERS[role][0], 16)
@@ -2232,6 +2356,7 @@ def tables_census(data):
 
 
 def funnel_census(data, role):
+    _exact_data(data); _exact_text(role, "role")
     lo_e, ret = EPILOGUES[role]
     text = objdump_text(data, role)
     jumps = []
@@ -2271,6 +2396,7 @@ def funnel_census(data, role):
 
 
 def pins_census(data):
+    _exact_data(data)
     records = {}
     for role, sites in PIN_SITES.items():
         per = {}
@@ -2282,6 +2408,7 @@ def pins_census(data):
 
 
 def small_maps(data):
+    _exact_data(data)
     records = {}
     for role in EXPORTED:
         rip, direct = rip_map(data, role)
@@ -2294,6 +2421,7 @@ def small_maps(data):
 
 
 def postcheck_calls(data):
+    _exact_data(data)
     records = {}
     for role, want in POSTCHECK_CALLS.items():
         _, direct = rip_map(data, role)
@@ -2305,10 +2433,12 @@ def postcheck_calls(data):
 
 
 def gate_census(data, role):
+    _exact_data(data); _exact_text(role, "role")
     return full_census(objdump_text(data, role), {'rbx'})
 
 
 def strings_census(data):
+    _exact_data(data)
     records = {}
     for name, (va, size, want) in STRINGS.items():
         got = read_string(va, data, size)
@@ -2320,6 +2450,7 @@ def strings_census(data):
 
 
 def derive(data):
+    _exact_data(data); _exact_owners()
     return {
         'artifact': {'size': len(data), 'sha256': sha(data)},
         'work_item': WORK_ITEM,
@@ -2339,13 +2470,15 @@ def derive(data):
         'small_maps': small_maps(data),
         'pins': pins_census(data),
         'strings': strings_census(data),
-        'phase_map': PHASE_MAP,
-        'findings': FINDINGS,
+        'phase_map': json.loads(json.dumps(PHASE_MAP)),
+        'findings': json.loads(json.dumps(FINDINGS)),
     }
 
 
 def analyze(data):
+    _exact_data(data); _exact_owners()
     records = derive(data)
+    _exact_table(GENERATED, 'generated')
     check(GENERATED is not None, 'generated constants missing')
     check(records['slots']['state_slot'] ==
           GENERATED['state_slot'], 'state slot census mismatch')
@@ -2363,6 +2496,7 @@ def analyze(data):
 
 
 def generate(data):
+    _exact_data(data); _exact_owners()
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
