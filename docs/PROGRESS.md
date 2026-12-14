@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 408,392 | 685 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,373 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 20,425 | 72 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 21,058 | 73 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 94,166 | 264 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
@@ -45,8 +45,8 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,739,205/4,820,046 (98.32%) | 3,340/7,076 (47.20%) | 7,076/7,076 (100.00%) |
-| node115 | rust-core | 4,710,402/4,759,227 (98.97%) | 5,922/9,694 (61.09%) | 9,694/9,694 (100.00%) |
-| node115 | rust-std | 428,072/442,287 (96.79%) | 517/1,008 (51.29%) | 1,008/1,008 (100.00%) |
+| node115 | rust-core | 4,711,172/4,759,997 (98.97%) | 5,923/9,695 (61.09%) | 9,695/9,695 (100.00%) |
+| node115 | rust-std | 428,598/442,823 (96.79%) | 517/1,009 (51.24%) | 1,009/1,009 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 10,606,696/10,858,108 (97.68%) | 30,977/41,509 (74.63%) | 41,509/41,509 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,838,245/83,719,936 bytes (35.64055%). Raw-equal positions: 29,323,552/83,719,936 (35.02577%). Whole ELF reproduced: no.
+Compared .text: 29,840,184/83,719,936 bytes (35.64287%). Raw-equal positions: 29,325,453/83,719,936 (35.02804%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 76,906 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 76,909 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77041,5 +77041,8 @@ Of 135,313 node #115 unwind-index entries, 76,906 start at the address of a comp
 | [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 0 modifyRole (String, (Address,), bool, u64) (0x44e82d0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e82d0..0x44e84a8` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 413/472 (87.50%) |
 | [bridge ethers-core 2.0.14 AbiEncode::encode for BridgeRequest tag 5 requestWithdrawal (String, Address, Address, u64, u64) (0x44e96a0)](../research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json) | `0x44e96a0..0x44e9835` | vendored crate clean-room rebuild (ethers-core 2.0.14) | 361/405 (89.14%) |
 | [ABCI state restore height verify (0x3c12800)](../research/work-items/RE-009-i3923-state-restore-height-verify/compiled.json) | `0x3c12800..0x3c12af5` | first-party clean-room rebuild | 630/757 (83.22%) |
+| [net_utils/src/rw_lock.rs blocked-writer delay recorder (0x4771f70)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x4771f70..0x47721e9` | first-party clean-room rebuild | 605/633 (95.58%) |
+| [core::hash::BuildHasher::hash_one<ReadSite> with rustc-hash 2.1.0 (0x477e2b0)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x477e2b0..0x477e5b2` | licensed Rust sysroot + rustc-hash 2.1.0 rebuild | 770/770 (100.00%) |
+| [hashbrown::rustc_entry::HashMap<ReadSite, WriterDelay, FxBuildHasher>::rustc_entry (0x476f260)](../research/work-items/RE-012-i3911-rwlock-delay-entry/records.json) | `0x476f260..0x476f478` | licensed Rust std/hashbrown + rustc-hash 2.1.0 rebuild | 526/536 (98.13%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
