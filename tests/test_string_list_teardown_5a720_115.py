@@ -110,3 +110,24 @@ def test_exact_shapes_refused():
             pass
         else:
             raise AssertionError(label)
+
+
+def test_exact_node_and_string_keys_refused():
+    class S(str):
+        pass
+
+    good = {"inline": True, "capacity": 0}
+    for fn in (
+            lambda: dispose_string(dict(good, extra=1)),
+            lambda: dispose_string({"inline": True}),
+            lambda: dispose_string({"capacity": 0}),
+            lambda: dispose_string({S("inline"): True, "capacity": 0}),
+            lambda: destroy_node({"a": good, "b": good, "extra": good}),
+            lambda: destroy_node({"a": good}),
+            lambda: destroy_node({S("a"): good, "b": good})):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact map accepted")
