@@ -1,0 +1,28 @@
+RE-002 node #115 Tokio task creation
+First offline replay
+00e68d8d20248d4ac9e0473fd901a52159cac1c736c974f93de2fddfea0b08ec linked-code.bin
+f8565e4f385c9d4011402eed78709dd8a8d6bf84a728963f92bd8d21801a4cd3 linked-comparison.json
+Second offline replay
+00e68d8d20248d4ac9e0473fd901a52159cac1c736c974f93de2fddfea0b08ec linked-code.bin
+f8565e4f385c9d4011402eed78709dd8a8d6bf84a728963f92bd8d21801a4cd3 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Dispatch callers 17 task tables 34 Arc slots 0x64dfdc8 0x64dfdb8
+upgrade 0x15fc340 0x15fc493 307 to 339 fields 8
+upgrade 0x15fca20 0x15fcb73 307 to 339 fields 8
+upgrade 0x15fcb80 0x15fcd30 404 to 432 fields 7
+upgrade 0x15fcd30 0x15fce83 307 to 339 fields 8
+upgrade 0x15fce90 0x15fcfe3 307 to 339 fields 8
+upgrade 0x15fd150 0x15fd300 404 to 432 fields 7
+upgrade 0x15fd300 0x15fd44f 307 to 335 fields 7
+upgrade 0x15fd600 0x15fd74f 307 to 335 fields 7
+upgrade 0x1600a80 0x1600cde 551 to 606 fields 14
+upgrade 0x1600ce0 0x1600f4f 571 to 623 fields 13
+upgrade 0x16016d0 0x160194c 580 to 636 fields 14
+upgrade 0x16020e0 0x16023e6 722 to 774 fields 13
+upgrade 0x1602690 0x16028fd 569 to 621 fields 13
+upgrade 0x1602900 0x1602c06 722 to 774 fields 13
+upgrade 0x16030d0 0x160333f 571 to 623 fields 13
+upgrade 15 unlinked 6936 linked 7547 different 0
+Shifted fields 153 changed bytes 156 alternatives 255 changed bytes 494
+Single-bit failures 7547
