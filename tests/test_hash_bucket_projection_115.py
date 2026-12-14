@@ -138,6 +138,33 @@ def test_native_width_exactness():
             raise AssertionError("bool qword field not refused")
 
 
+def test_project_key_and_hash_fn_exact_shapes():
+    calls = []
+
+    def stub(key):
+        calls.append(key)
+        return 0
+
+    for bad_key in ("hello", bytearray(b"hello"), [104], None, 7):
+        try:
+            m.project(0x1000, 0x1000 + 56, bad_key, stub)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("key accepted: %r" % (bad_key,))
+    for bad_fn in (None, 0, "hash"):
+        try:
+            m.project(0x1000, 0x1000 + 56, b"k", bad_fn)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("hash_fn accepted: %r" % (bad_fn,))
+    # Refusals happen before the callee is ever invoked.
+    assert calls == []
+    assert m.project(0x1000, 0x1000 + 56, b"k", stub) == 0x1000
+    assert calls == [b"k"]
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
