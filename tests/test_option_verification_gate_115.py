@@ -176,5 +176,40 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(out["status_code"], 0)
         self.assertTrue(out["parsed"])
 
+class TestExactShapes(unittest.TestCase):
+    def test_parse_ok_name_part_exact(self):
+        class S(str):
+            pass
+
+        for bad in (1, 0, "yes", None):
+            with self.assertRaises(ValueError):
+                gate.apply_outcome(0, bad, 0, "ttl")
+        for bad_name in (S("ttl"), b"ttl", None, 7):
+            with self.assertRaises(ValueError):
+                gate.apply_outcome(1, False, 0, bad_name)
+            with self.assertRaises(ValueError):
+                gate.apply_outcome(0, False, 0, bad_name)
+            with self.assertRaises(ValueError):
+                gate.not_supported_message(bad_name)
+            with self.assertRaises(ValueError):
+                gate.parse_error_message(bad_name)
+        for bad_part in (S("dboptions"), b"dboptions", None, 0):
+            with self.assertRaises(ValueError):
+                gate.verification_counts(bad_part)
+        with self.assertRaises(KeyError):
+            gate.verification_counts("nope")
+
+    def test_laziness_preserved(self):
+        # Verification 4 reads neither parse_ok nor name; a
+        # successful parse and the type-21/22 fallback arm never
+        # build a message, so name stays unread there too.
+        out = gate.apply_outcome(4, "junk", None, None)
+        self.assertEqual(out["status_code"], 0)
+        out = gate.apply_outcome(0, True, None, None)
+        self.assertEqual(out["status_code"], 0)
+        out = gate.apply_outcome(0, False, 21, None)
+        self.assertEqual(out["fallback_arm"], "0x60bf1e0")
+
+
 if __name__ == "__main__":
     unittest.main()
