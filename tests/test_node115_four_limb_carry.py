@@ -58,6 +58,11 @@ class FourLimbCarry(unittest.TestCase):
         self.assertEqual(b.model(m, 5), (5, 0))
         with self.assertRaises(ValueError):
             b.model(True, 0)
+        class SubInt(int):
+            pass
+        for args in ((SubInt(5), 7), (5, SubInt(7))):
+            with self.assertRaises(ValueError):
+                b.model(*args)
 
     def test_wrong_digest_fails_before_output(self):
         with tempfile.TemporaryDirectory() as t:
