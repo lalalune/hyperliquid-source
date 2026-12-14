@@ -174,6 +174,37 @@ class PredicateTests(unittest.TestCase):
                 {}, e, lambda o, x: (0, big)), 1)
         self.assertEqual((e["f80"], e["fa0"]), (11, 55))
 
+    def test_exact_fields_and_error_calls_shape_before_attempt(self):
+        e = elt(flag=False)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, result()))
+        e = elt(p78=True)
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, result()))
+        e = elt()
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (True, None))
+        self.assertEqual(e["flag"], 1)
+        e = elt()
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (0, result(f58=True)))
+        self.assertEqual(e["flag"], 1)
+        self.assertIsNone(e["f80"])
+        e = elt()
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (1, None), error_calls={})
+        self.assertEqual(e["flag"], 0)
+        e = elt(p08="x")
+        with self.assertRaises(ValueError):
+            subject.lazy_materialize_predicate(
+                {}, e, lambda o, x: (1, None), error_calls=[])
+        self.assertEqual(e["flag"], 1)
+
     def test_packet_records(self):
         records = json.loads((PACKET / "records.json").read_text())
         self.assertEqual(records["task"], "RE-001")
