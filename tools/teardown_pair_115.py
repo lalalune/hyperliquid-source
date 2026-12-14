@@ -21,9 +21,25 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _object(obj, fields, message):
+    if type(obj) is not dict:
+        raise ValueError("obj is not a map: %r" % (obj,))
+    for key in obj:
+        if key in fields and type(key) is not int:
+            raise ValueError(
+                "obj field key is not an exact integer: %r" % (key,))
+    if any(field not in obj for field in fields):
+        raise ValueError(message)
+
+
+def _delete_list(deletes):
+    if type(deletes) is not list:
+        raise ValueError("deletes is not a list: %r" % (deletes,))
 
 
 def release_storage(obj):
@@ -35,8 +51,8 @@ def release_storage(obj):
     caller cannot silently model a partially known object. The
     object mapping itself is never mutated: the leaf writes nothing.
     """
-    if 0x00 not in obj or 0x10 not in obj:
-        raise ValueError("obj is missing field 0x00 or 0x10")
+    _object(obj, (0x00, 0x10),
+            "obj is missing field 0x00 or 0x10")
     begin = _qword("begin", obj[0x00])
     if begin == 0:
         return None
@@ -49,8 +65,8 @@ def clear_container(obj):
     Raises ValueError when a field the leaf reads or writes is
     absent. Returns the object mapping, for chaining.
     """
-    if 0x00 not in obj or 0x190 not in obj or 0x198 not in obj:
-        raise ValueError("obj is missing field 0x00, 0x190 or 0x198")
+    _object(obj, (0x00, 0x190, 0x198),
+            "obj is missing field 0x00, 0x190 or 0x198")
     field_0 = _qword("field_0x00", obj[0x00])
     begin = _qword("begin", obj[0x190])
     end = _qword("end", obj[0x198])
@@ -69,6 +85,7 @@ def cleanup_sequence(first, middle, third, deletes):
     This models only the three leaf calls and their order in that
     function; the function's wider behavior is not claimed.
     """
+    _delete_list(deletes)
     result = release_storage(first)
     if result is not None:
         deletes.append(result)
@@ -89,6 +106,9 @@ def landing_sequence(shared, cleared, slot8_zero, deletes):
     __cxa_rethrow) and the nonzero-slot arm are not modelled; only
     the leaf calls and their order are.
     """
+    if type(slot8_zero) is not bool:
+        raise ValueError("slot8_zero is not a bool: %r" % (slot8_zero,))
+    _delete_list(deletes)
     result = release_storage(shared)
     if result is not None:
         deletes.append(result)
