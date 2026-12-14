@@ -251,6 +251,66 @@ JUMP_TARGETS = {
 }
 
 
+MASK64 = (1 << 64) - 1
+MASK32 = (1 << 32) - 1
+
+
+def _exact_int(value, label, mask=MASK64):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % label)
+    return value & mask
+
+
+def _exact_count(value, label):
+    if type(value) is not int or value < 0:
+        raise ValueError("%s must be an exact count" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) not in (bytes, bytearray):
+        raise ValueError("%s must be exact bytes" % label)
+    return bytes(value)
+
+
+def _exact_text(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_hex(value, label):
+    _exact_text(value, label)
+    if len(value) % 2 or any(ch not in "0123456789abcdefABCDEF"
+                             for ch in value):
+        raise ValueError("%s must be exact hex text" % label)
+    return bytes.fromhex(value)
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_holder(value, label):
+    if type(value) is not list or len(value) != 1:
+        raise ValueError("%s must be an exact one-element list" % label)
+    return value
+
+
 class LengthError_(Exception):
     """The std::string length check (binary throws length_error
     "basic_string::append", 0x4474d2) when an append would exceed
@@ -262,6 +322,8 @@ def _check_append_capacity(current_size, add_size):
     add_size > K_MAX_STRING - current_size (binary: movabs
     0x3fffffffffffffff; sub fragments_.size(); cmp fragment.size();
     jb __throw_length_error)."""
+    current_size = _exact_count(current_size, "current_size")
+    add_size = _exact_count(add_size, "add_size")
     if add_size > K_MAX_STRING - current_size:
         raise LengthError_("basic_string::append")
 
@@ -286,6 +348,8 @@ _CRC32C_TABLE = _make_crc32c_table()
 
 def crc32c_extend(crc, data):
     """rocksdb::crc32c::Extend(init_crc, data, n)."""
+    crc = _exact_int(crc, "crc", MASK32)
+    data = _exact_bytes(data, "data")
     crc ^= 0xFFFFFFFF
     for b in data:
         crc = _CRC32C_TABLE[(crc ^ b) & 0xFF] ^ (crc >> 8)
@@ -299,12 +363,14 @@ def crc32c_value(data):
 
 def crc32c_mask(crc):
     """Mask: ((crc >> 15) | (crc << 17)) + kMaskDelta."""
+    crc = _exact_int(crc, "crc", MASK32)
     return ((((crc >> 15) | ((crc << 17) & 0xFFFFFFFF)) + K_MASK_DELTA)
             & 0xFFFFFFFF)
 
 
 def crc32c_unmask(masked_crc):
     """Unmask: rot = masked - kMaskDelta; (rot >> 17) | (rot << 15)."""
+    masked_crc = _exact_int(masked_crc, "masked_crc", MASK32)
     rot = (masked_crc - K_MASK_DELTA) & 0xFFFFFFFF
     return ((rot >> 17) | ((rot << 15) & 0xFFFFFFFF)) & 0xFFFFFFFF
 
@@ -326,26 +392,65 @@ class FragmentBufferedReader:
                  first_record_read=False, compression_type_record_read=False,
                  compression_type=0, fragments=b"", in_fragmented_record=False,
                  eof=False, read_error=False, eof_offset=0):
-        self.buffer = bytes(buffer)
-        self.end_of_buffer_offset = end_of_buffer_offset
-        self.log_number = log_number
-        self.recycled = recycled
-        self.checksum = checksum
-        self.uncompress = uncompress
-        self.uncompressed_buffer = uncompressed_buffer
+        self.buffer = _exact_bytes(buffer, "buffer")
+        self.end_of_buffer_offset = _exact_int(
+            end_of_buffer_offset, "end_of_buffer_offset")
+        self.log_number = _exact_int(log_number, "log_number")
+        self.recycled = _exact_bool(recycled, "recycled")
+        self.checksum = _exact_bool(checksum, "checksum")
+        self.uncompress = _exact_int(uncompress, "uncompress")
+        self.uncompressed_buffer = _exact_int(
+            uncompressed_buffer, "uncompressed_buffer")
         self.uncompressed_record = bytearray()
-        self.last_record_offset = last_record_offset
-        self.first_record_read = first_record_read
-        self.compression_type_record_read = compression_type_record_read
-        self.compression_type = compression_type
-        self.fragments = bytearray(fragments)
-        self.in_fragmented_record = in_fragmented_record
-        self.eof = eof
-        self.read_error = read_error
-        self.eof_offset = eof_offset
+        self.last_record_offset = _exact_int(
+            last_record_offset, "last_record_offset")
+        self.first_record_read = _exact_bool(
+            first_record_read, "first_record_read")
+        self.compression_type_record_read = _exact_bool(
+            compression_type_record_read,
+            "compression_type_record_read")
+        self.compression_type = _exact_int(
+            compression_type, "compression_type", 0xFF)
+        self.fragments = bytearray(_exact_bytes(fragments, "fragments"))
+        self.in_fragmented_record = _exact_bool(
+            in_fragmented_record, "in_fragmented_record")
+        self.eof = _exact_bool(eof, "eof")
+        self.read_error = _exact_bool(read_error, "read_error")
+        self.eof_offset = _exact_int(eof_offset, "eof_offset")
         self._next_token = 1000
 
+    def _validate(self):
+        self.buffer = _exact_bytes(self.buffer, "buffer")
+        self.end_of_buffer_offset = _exact_int(
+            self.end_of_buffer_offset, "end_of_buffer_offset")
+        self.log_number = _exact_int(self.log_number, "log_number")
+        self.recycled = _exact_bool(self.recycled, "recycled")
+        self.checksum = _exact_bool(self.checksum, "checksum")
+        self.uncompress = _exact_int(self.uncompress, "uncompress")
+        self.uncompressed_buffer = _exact_int(
+            self.uncompressed_buffer, "uncompressed_buffer")
+        if type(self.uncompressed_record) is not bytearray:
+            raise ValueError("uncompressed_record must be exact bytearray")
+        self.last_record_offset = _exact_int(
+            self.last_record_offset, "last_record_offset")
+        self.first_record_read = _exact_bool(
+            self.first_record_read, "first_record_read")
+        self.compression_type_record_read = _exact_bool(
+            self.compression_type_record_read,
+            "compression_type_record_read")
+        self.compression_type = _exact_int(
+            self.compression_type, "compression_type", 0xFF)
+        if type(self.fragments) is not bytearray:
+            raise ValueError("fragments must be exact bytearray")
+        self.in_fragmented_record = _exact_bool(
+            self.in_fragmented_record, "in_fragmented_record")
+        self.eof = _exact_bool(self.eof, "eof")
+        self.read_error = _exact_bool(self.read_error, "read_error")
+        self.eof_offset = _exact_int(self.eof_offset, "eof_offset")
+        _exact_count(self._next_token, "next token")
+
     def alloc_token(self):
+        self._validate()
         self._next_token += 1
         return self._next_token
 
@@ -380,6 +485,9 @@ FRAGMENT_LAYOUT = [
 
 
 def _fragments_clear(reader, events):
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be an exact FragmentBufferedReader")
+    _exact_list(events, "events")
     reader.fragments = bytearray()
     events.append(["fragments_clear", None])
 
@@ -390,7 +498,11 @@ def _fragments_clear(reader, events):
 
 def make_report_corruption(events):
     """ReportCorruption stand-in (0x5f015c0): records (bytes, reason)."""
+    _exact_list(events, "events")
+
     def report(nbytes, reason):
+        _exact_count(nbytes, "nbytes")
+        _exact_text(reason, "reason")
         events.append(["report_corruption",
                        {"bytes": nbytes, "reason": reason}])
     return report
@@ -401,7 +513,12 @@ def make_init_compression(reader, events):
     compression_type_record_read_ = true BEFORE compression_type_,
     installs the ZSTD uncompress product only for type 7 (null for
     any other kind), and allocates a fresh 0x8000-byte buffer."""
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be an exact FragmentBufferedReader")
+    _exact_list(events, "events")
+
     def init_compression(type_byte):
+        type_byte = _exact_int(type_byte, "type_byte", 0xFF)
         events.append(["init_compression", {"type": type_byte}])
         reader.compression_type_record_read = True
         reader.compression_type = type_byte
@@ -426,31 +543,43 @@ def make_try_read_fragment(script):
     unless type_untouched, mirroring the binary's two false arms).
     An exhausted script fails with kEof.
     """
+    _exact_list(script, "script")
+    for entry in script:
+        _exact_dict(entry, "script entry")
     script = list(script)
     pos = [0]
 
     def try_read_fragment(reader, fragment, drop_size, frag_type):
+        if type(reader) is not FragmentBufferedReader:
+            raise ValueError("reader must be exact")
+        _exact_holder(fragment, "fragment")
+        _exact_holder(drop_size, "drop_size")
+        _exact_holder(frag_type, "frag_type")
         if pos[0] >= len(script):
             frag_type[0] = K_EOF
             return False
         entry = script[pos[0]]
         pos[0] += 1
         if entry.get("buffer_after") is not None:
-            reader.buffer = bytes.fromhex(entry["buffer_after"])
+            reader.buffer = _exact_hex(
+                entry["buffer_after"], "buffer_after")
         if entry.get("end_offset_after") is not None:
-            reader.end_of_buffer_offset = entry["end_offset_after"]
+            reader.end_of_buffer_offset = _exact_int(
+                entry["end_offset_after"], "end_offset_after")
         if "recycled" in entry:
-            reader.recycled = entry["recycled"]
-        if entry.get("ok"):
-            fragment[0] = bytes.fromhex(entry.get("fragment", ""))
-            frag_type[0] = entry["type"] & 0xFFFFFFFF
-            drop_size[0] = entry.get("drop_size", 0)
+            reader.recycled = _exact_bool(entry["recycled"], "recycled")
+        if _exact_bool(entry.get("ok", False), "ok"):
+            fragment[0] = _exact_hex(entry.get("fragment", ""), "fragment")
+            frag_type[0] = _exact_int(entry["type"], "type", MASK32)
+            drop_size[0] = _exact_int(
+                entry.get("drop_size", 0), "drop_size")
             return True
-        if not entry.get("type_untouched", False) \
+        if not _exact_bool(entry.get("type_untouched", False),
+                           "type_untouched") \
                 and entry.get("type") is not None:
-            frag_type[0] = entry["type"] & 0xFFFFFFFF
+            frag_type[0] = _exact_int(entry["type"], "type", MASK32)
         if entry.get("drop_size") is not None:
-            drop_size[0] = entry["drop_size"]
+            drop_size[0] = _exact_int(entry["drop_size"], "drop_size")
         return False
 
     return try_read_fragment
@@ -469,6 +598,19 @@ def read_record(reader, record, scratch, try_read_fragment,
     callees. Returns (ok, events); the events list is also the
     ledger the case files record.
     """
+    if type(reader) is not FragmentBufferedReader:
+        raise ValueError("reader must be an exact FragmentBufferedReader")
+    reader._validate()
+    _exact_holder(record, "record")
+    _exact_holder(scratch, "scratch")
+    if not callable(try_read_fragment):
+        raise ValueError("try_read_fragment must be callable")
+    if init_compression is not None and not callable(init_compression):
+        raise ValueError("init_compression must be callable or None")
+    if report is not None and not callable(report):
+        raise ValueError("report must be callable or None")
+    if type(JUMP_TARGETS) is not dict or type(RECORD_TYPE_NAMES) is not dict:
+        raise ValueError("dispatch tables must be exact dicts")
     events = []
     if report is None:
         report = make_report_corruption(events)
@@ -500,6 +642,11 @@ def read_record(reader, record, scratch, try_read_fragment,
 
     while True:
         ok = try_read_fragment(reader, fragment, drop_size, frag_type)
+        _exact_bool(ok, "try_read_fragment result")
+        reader._validate()
+        fragment[0] = _exact_bytes(fragment[0], "fragment")
+        drop_size[0] = _exact_int(drop_size[0], "drop_size")
+        frag_type[0] = _exact_int(frag_type[0], "frag_type", MASK32)
         events.append(["try_read_fragment",
                        {"ok": ok, "frag_type": frag_type[0],
                         "fragment": fragment[0].hex(),
@@ -656,41 +803,51 @@ def read_record(reader, record, scratch, try_read_fragment,
 # ---------------------------------------------------------------------------
 
 def _jsonable(v):
-    if isinstance(v, bytes):
+    if type(v) is bytes:
         return v.hex()
-    if isinstance(v, bytearray):
+    if type(v) is bytearray:
         return bytes(v).hex()
-    if isinstance(v, tuple):
+    if type(v) is tuple:
         return [_jsonable(x) for x in v]
-    if isinstance(v, dict):
-        return {k: _jsonable(x) for k, x in v.items()}
-    return v
+    if type(v) is list:
+        return [_jsonable(x) for x in v]
+    if type(v) is dict:
+        return {_exact_text(k, "key"): _jsonable(x)
+                for k, x in v.items()}
+    if type(v) in (str, int, bool) or v is None:
+        return v
+    raise ValueError("value must keep an exact jsonable shape")
 
 
 def _frag(fragment=b"", type=1, drop_size=0, **kw):
-    e = {"ok": True, "fragment": bytes(fragment).hex(), "type": type,
-         "drop_size": drop_size}
+    e = {"ok": True,
+         "fragment": _exact_bytes(fragment, "fragment").hex(),
+         "type": _exact_int(type, "type", MASK32),
+         "drop_size": _exact_int(drop_size, "drop_size")}
     e.update(kw)
     return e
 
 
 def _fail(type=None, drop_size=None, type_untouched=False, **kw):
-    e = {"ok": False, "type_untouched": type_untouched}
+    e = {"ok": False,
+         "type_untouched": _exact_bool(type_untouched, "type_untouched")}
     if type is not None:
-        e["type"] = type
+        e["type"] = _exact_int(type, "type", MASK32)
     if drop_size is not None:
-        e["drop_size"] = drop_size
+        e["drop_size"] = _exact_int(drop_size, "drop_size")
     e.update(kw)
     return e
 
 
 def _as_bytes(v):
-    return v if isinstance(v, bytes) else bytes.fromhex(v)
+    return _exact_bytes(v, "bytes") if type(v) in (bytes, bytearray) \
+        else _exact_hex(v, "hex")
 
 
 def _run_scenario(p):
     """Run the model for a scenario param dict; returns the expected
     output dict (the same shape replay_case recomputes)."""
+    _exact_dict(p, "scenario")
     reader = FragmentBufferedReader(
         buffer=_as_bytes(p["buffer"]),
         end_of_buffer_offset=p.get("end_of_buffer_offset", 0),
@@ -753,6 +910,7 @@ def _setcomp_fragment(u32, extra=b""):
 
 
 def generate_cases(seed=115):
+    _exact_count(seed, "seed")
     """2,400 deterministic cases: 600 dispatch, 600 assembly,
     600 compression, 600 bindings."""
     rng = random.Random(seed)
@@ -1307,6 +1465,9 @@ def _bindings_rows():
 def replay_case(case):
     """Recompute a case's expected value from its param; returns
     (ok, detail)."""
+    _exact_dict(case, "case")
+    for field in ("group", "param", "expected"):
+        _exact_text(case[field], field)
     group = case["group"]
     param = json.loads(case["param"])
     expected = json.loads(case["expected"])
