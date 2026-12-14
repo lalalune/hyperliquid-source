@@ -60,6 +60,9 @@ class Record:
     """
 
     def __init__(self, fields):
+        if type(fields) is not dict or any(
+                type(key) is not int for key in fields):
+            raise ValueError("fields is not an exact offset-keyed dict")
         for offset in FIELD_OFFSETS:
             if offset not in fields:
                 raise ValueError("missing string field %#x" % offset)
@@ -74,14 +77,26 @@ def dispose_record_strings(record):
     The record's own slots are left unchanged, exactly as the
     routine leaves them.
     """
-    freed = []
+    if type(record) is not Record or type(record.fields) is not dict:
+        raise ValueError("record is not an exact Record")
+    fields = []
     for offset in FIELD_OFFSETS:
+        if offset not in record.fields or any(
+                type(key) is not int for key in record.fields):
+            raise ValueError("fields is not an exact offset-keyed dict")
         field = record.fields[offset]
+        if type(field) is not StringField:
+            raise ValueError("field is not an exact StringField")
+        if type(field.inline) is not bool:
+            raise TypeError("inline must be a bool")
+        fields.append(field)
+    freed = []
+    for field in fields:
         if field.inline:
             continue
         capacity = field.capacity
-        if not isinstance(capacity, int) or isinstance(capacity, bool):
-            raise TypeError("capacity must be an integer")
+        if type(capacity) is not int:
+            raise TypeError("capacity must be an exact integer")
         freed.append((field.pointer,
                       (capacity + 1) & ((1 << 64) - 1)))
     return freed
