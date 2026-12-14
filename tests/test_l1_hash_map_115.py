@@ -81,5 +81,28 @@ class L1HashMapTests(unittest.TestCase):
         self._rejects(self._patch(0x5a081f4 + 3, b'\xf0'))
 
 
+
+class L1HashMapExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.location(b'', True)
+        with self.assertRaises(ValueError):
+            packet.count_in(b'', LyingList([{'start': 0, 'end': 10}]), 1, 0)
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b''), [])
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
