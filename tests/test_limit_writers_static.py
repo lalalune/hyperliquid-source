@@ -128,5 +128,30 @@ class LimitWritersStaticTest(unittest.TestCase):
             analyze(self.mutated(0x604ac4 + 40, 0))
 
 
+
+class LimitWritersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        import limit_writers_static as subject
+        with self.assertRaises(ValueError):
+            subject.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            subject.pin(bytearray(b'aa'), True, b'a', 'x')
+        with self.assertRaises(ValueError):
+            subject.call_target(b'\xe8\x00\x00\x00\x00', True, True)
+        with self.assertRaises(ValueError):
+            subject.analyze(bytearray(b''))
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), subject.PACKET)
+        self.assertIsNone(subject.require(True, 'ok'))
+        self.assertEqual(subject.call_target(b'\xe8\x00\x00\x00\x00', 0, 100), 105)
+
+
 if __name__ == '__main__':
     unittest.main()
