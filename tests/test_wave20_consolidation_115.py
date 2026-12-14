@@ -46,7 +46,9 @@ class Wave20Consolidation115(unittest.TestCase):
                                   ('Rust Tokio task bindings', 4, 1356),
                                   ('Rust Tokio owned tasks', 10, 4010),
                                   ('Rust Tokio paired tasks', 6, 2370),
-                                  ('Rust JSON position errors', 1, 85)]:
+                                  ('Rust JSON position errors', 1, 85),
+                                  ('Rust Tokio channel cleanup', 4, 685),
+                                  ('Rust Tokio channel guards', 5, 759)]:
             placed = [r for r in promoted if r['source_kind'] == kind]
             self.assertEqual((len(placed), sum(r['end'] - r['start'] for r in placed)), (count, size))
             for w in placed:
@@ -67,7 +69,7 @@ class Wave20Consolidation115(unittest.TestCase):
                     self.assertNotIn('dependency', w)
                     self.assertIsNotNone(w['relocations'])
             promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4055, 1161018))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4062, 1162127))
         aborts = [r for r in promoted if r['source_kind'] == 'Rust Tokio abort callback']
         self.assertEqual(len(aborts), 51)
         self.assertTrue(all(r['end'] - r['start'] == 58 for r in aborts))

@@ -1,0 +1,35 @@
+RE-002 node #115 Tokio MPSC sender layouts
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils) 2.47
+Compiler objects
+ffe70b6a91dd67c5d21a279d6febeb1e338957a07d3451af1f5d37f3ba1b0135  work/sf75/canon-a/push/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+ffe70b6a91dd67c5d21a279d6febeb1e338957a07d3451af1f5d37f3ba1b0135  work/sf75/canon-b/push/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+448f8bfaeca685086f6012d16b9da3b618521d4bc6d0649313de7381461df3f3  work/sf75/canon-a/release/queueprobe.queueprobe.5a5bf92a42020410-cgu.1.rcgu.o
+448f8bfaeca685086f6012d16b9da3b618521d4bc6d0649313de7381461df3f3  work/sf75/canon-b/release/queueprobe.queueprobe.5a5bf92a42020410-cgu.1.rcgu.o
+Replay output
+First offline replay
+a98f84446486853295eec355440683d4f69e2ef1b1eb7891a241e94b9af0fb55 unlinked-code.bin
+87b499ffa852f3467011406ad2a7a3b2f3d67cc935945b08d3c81f7e05c4f2b9 linked-code.bin
+a8dcbf105f6b7177a64bd4822a3a5eee6c5437acd8f8a04f826c9a271130a5d6 linked-comparison.json
+Second offline replay
+a98f84446486853295eec355440683d4f69e2ef1b1eb7891a241e94b9af0fb55 unlinked-code.bin
+87b499ffa852f3467011406ad2a7a3b2f3d67cc935945b08d3c81f7e05c4f2b9 linked-code.bin
+a8dcbf105f6b7177a64bd4822a3a5eee6c5437acd8f8a04f826c9a271130a5d6 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+new 0x14e37d0 0x14e3a0e 558 to 574 fields 4
+new 0x16fbbc0 0x16fbdfe 558 to 574 fields 4
+new 0x581a4f0 0x581a6db 479 to 491 fields 4
+new 0x581a6e0 0x581a8ab 447 to 459 fields 4
+new 0x581b0c0 0x581b2a8 466 to 488 fields 7
+new 0x581b2b0 0x581b4a5 479 to 501 fields 7
+Other lengths 4 other bodies 12 changed bytes 254
+new 6 unlinked 2987 linked 3087 different 0
+Shifted fields 30 changed bytes 31 other locations 24 changed bytes 71
+Single-bit failures 3087

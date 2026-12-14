@@ -42,7 +42,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5300)
+        self.assertEqual(len(fp_rows), 5304)
         orderbook = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json'
         rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
         for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
@@ -75,8 +75,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 71834)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5300)
+        self.assertEqual(len(dep_rows), 71860)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5304)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
