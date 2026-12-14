@@ -33,6 +33,29 @@ and bits above the dword never participate.
 MASK64 = (1 << 64) - 1
 
 
+def _record(value, name):
+    # The state shapes are plain dicts mirroring fixed-offset
+    # records: a str/list spelling faults on the field subscript
+    # and a dict subclass can answer a field read with a value
+    # the record does not hold, so refuse non-exact records
+    # before any field read. Missing keys on an exact record
+    # still raise KeyError, mirroring the unchecked dereference.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact record: %r" % (name, value))
+    return value
+
+
+def _out_cell(out):
+    # ``out`` mirrors the rsi pointer the getter stores to and is
+    # modelled as a one-element list: a dict cell would silently
+    # take the store at key 0, and a tuple/empty cell faults only
+    # at the store, so refuse a malformed cell before any field
+    # read (the binary computes into a register and stores once).
+    if type(out) is not list or len(out) != 1:
+        raise ValueError("out is not a one-element list cell: %r" % (out,))
+    return out
+
+
 def _signed32(value, name):
     # The leaf loads one dword and the getter cltq-sign-extends
     # it: a raw 0xffffffff is -1, bits above the dword are absent.
@@ -46,25 +69,27 @@ def _signed32(value, name):
 
 def leaf_a(arg):
     """Leaf 0x5f12a10: return signed32([inner + 0x10])."""
-    inner = arg["field8"]
+    inner = _record(_record(arg, "arg")["field8"], "inner")
     return _signed32(inner["field10"], "field10")
 
 
 def leaf_b(arg):
     """Leaf 0x5f12a20: return signed32([inner + 0x28])."""
-    inner = arg["field8"]
+    inner = _record(_record(arg, "arg")["field8"], "inner")
     return _signed32(inner["field28"], "field28")
 
 
 def getter_a(outer, out):
     """Getter 0x5eeb400: *out = sign_extend(leaf_a(member + 0x8f0))."""
-    member = outer["field788"]
+    _out_cell(out)
+    member = _record(_record(outer, "outer")["field788"], "member")
     out[0] = leaf_a(member["field8f0"])
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb430: *out = sign_extend(leaf_b(member + 0x8f0))."""
-    member = outer["field788"]
+    _out_cell(out)
+    member = _record(_record(outer, "outer")["field788"], "member")
     out[0] = leaf_b(member["field8f0"])
     return 1

@@ -121,6 +121,62 @@ def test_fields_read_as_exact_integers():
     assert leaf_b({"field8": {"field28": 0xFFFFFFFF}}) == -1
 
 
+def test_records_and_out_cell_read_exactly():
+    # Non-exact records refuse with ValueError before any field
+    # read, instead of faulting with TypeError on the subscript
+    # or letting a dict subclass spell a field the record does
+    # not hold.
+    class LyingRecord(dict):
+        def __getitem__(self, key):
+            if key in ("field10", "field28"):
+                return 7
+            return super().__getitem__(key)
+
+    bad_outers = (
+        "xxfield788yy",
+        ["field788"],
+        5,
+        {"field788": "field8f0"},
+        {"field788": {"field8f0": "field8"}},
+        {"field788": {"field8f0": {"field8": "field10"}}},
+    )
+    for bad in bad_outers:
+        for getter in (getter_a, getter_b):
+            try:
+                getter(bad, [None])
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-exact record accepted: {bad!r}")
+    lying = {"field788": {"field8f0": {"field8": LyingRecord(field10=42)}}}
+    try:
+        getter_a(lying, [None])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("lying inner record accepted")
+    # The out cell is a one-element list: a dict cell no longer
+    # takes the store at key 0, and tuple/empty cells refuse
+    # before any field read.
+    for bad_out in ({}, (None,), [], [None, None], "x"):
+        try:
+            getter_a(outer_for(5, 6), bad_out)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"malformed out accepted: {bad_out!r}")
+    # Controls: exact records keep the pinned KeyError arm for a
+    # missing field, and each leaf still leaves the twin field
+    # unread.
+    try:
+        getter_a({"field788": {"field8f0": {"field8": {}}}}, [None])
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("expected KeyError for missing field")
+    assert leaf_a({"field8": {"field10": 7, "field28": True}}) == 7
+
+
 def test_packet_checks():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task"] == "RE-001"
@@ -146,6 +202,7 @@ TESTS = [
     test_missing_field_guards,
     test_fields_read_at_dword_width,
     test_fields_read_as_exact_integers,
+    test_records_and_out_cell_read_exactly,
     test_packet_checks,
 ]
 
