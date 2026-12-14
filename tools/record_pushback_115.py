@@ -35,7 +35,7 @@ def _exact(value, name):
 
 
 def _bytes_like(value, name):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
+    if type(value) not in (bytes, bytearray, memoryview):
         raise ValueError("%s must be a byte buffer" % name)
     return bytes(value)
 
@@ -57,7 +57,7 @@ def string_storage(key):
     char inline, size == 0 stores only the NUL, sizes 2..15 use
     memcpy into the inline buffer.
     """
-    if not isinstance(key, str):
+    if type(key) is not str:
         raise TypeError("key must be str")
     if len(key.encode()) != len(key):
         raise ValueError("key must be ASCII for this model")
@@ -95,7 +95,11 @@ class Record:
         self.storage = storage
 
     def as_tuple(self):
-        return (self.key, self.a, self.b)
+        if type(self) is not Record:
+            raise ValueError("record must be an exact Record")
+        string_storage(self.key)
+        return (self.key, _exact(self.a, "record field a"),
+                _exact(self.b, "record field b"))
 
     def __eq__(self, other):
         return (isinstance(other, Record)
@@ -125,6 +129,12 @@ class RecordVector:
         (string-move semantics: the record values are preserved
         in order), construct the new record at the end, free the
         old buffer, publish the new triple."""
+        if type(self) is not RecordVector:
+            raise ValueError("vector must be an exact RecordVector")
+        if type(self.items) is not list:
+            raise ValueError("items must be an exact list")
+        if type(value) is not Record:
+            raise ValueError("value must be an exact Record")
         size = len(self.items)
         new_cap = new_capacity(size)
         moved = [Record(r.key, r.a, r.b) for r in self.items]
@@ -139,7 +149,17 @@ class RecordVector:
         path ran."""
         # Capacity is the vector-triple qword, re-read exactly so a
         # mutated bool/float spelling refuses before anything appends.
+        if type(self) is not RecordVector:
+            raise ValueError("vector must be an exact RecordVector")
+        if type(self.items) is not list:
+            raise ValueError("items must be an exact list")
         self.capacity = _exact(self.capacity, "capacity")
+        for record in self.items:
+            if type(record) is not Record:
+                raise ValueError("items must hold exact Records")
+            string_storage(record.key)
+            _exact(record.a, "record field a")
+            _exact(record.b, "record field b")
         value = Record(key, a, b)
         if len(self.items) < self.capacity:
             self.items.append(value)
