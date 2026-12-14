@@ -86,6 +86,10 @@ class TempString:
 
 
 def _dispose_temp(temp, events):
+    if type(temp) is not TempString:
+        raise ValueError("temp must be an exact TempString")
+    if type(temp.inline) is not bool:
+        raise ValueError("temp inline must be an exact bool")
     if not temp.inline:
         events.append("delete temp pointer size %d"
                       % ((_qword(temp.capacity, "temp capacity") + 1)
@@ -108,6 +112,10 @@ def record_reset(obj, record, build, emit, events):
     """
     if obj is None or record is None:
         raise ValueError("null object or record pointer")
+    if type(obj) is not dict or type(record) is not dict:
+        raise ValueError("object and record must be exact dicts")
+    if type(events) is not list:
+        raise ValueError("events must be an exact list")
     if _byte(record["byte_0x00"], "record gate byte") == 0:
         events.append("early-return: record gate byte zero")
         return "returned"
@@ -115,7 +123,15 @@ def record_reset(obj, record, build, emit, events):
     if _byte(obj["flag_0x333"], "object flag byte") != 0:
         events.append("early-return: object flag non-zero")
         return "returned"
+    if not callable(build) or not callable(emit):
+        raise ValueError("build and emit must be callable")
     temp = build("temp-slot", record)
+    if type(temp) is not TempString:
+        raise ValueError("build result must be an exact TempString")
+    if type(temp.inline) is not bool:
+        raise ValueError("temp inline must be an exact bool")
+    if not temp.inline:
+        _qword(temp.capacity, "temp capacity")
     events.append("build called")
     try:
         emit(EMIT_LEVEL, "object+0x360", FORMAT_STRING, FILE_STRING,
