@@ -94,11 +94,29 @@ def _nodes(value):
 
 
 def _snapshot_dict(name, value):
+    """Snapshot an address map exactly: a plain dict whose keys
+    are plain int addresses. A bool/float/int-subclass key
+    compares equal to (and hashes as) the chunk/record address
+    it aliases, so it would be torn down as that address."""
     if value is None:
         return {}
-    if type(value) is not dict:
-        raise ValueError("%s is not a dict: %r" % (name, value))
+    if type(value) is not dict or any(type(key) is not int
+                                      for key in value):
+        raise ValueError("%s is not an exact address map: %r"
+                         % (name, value))
     return dict(value)
+
+
+def _exact_slots(obj, slots, label):
+    """Read a record's slots exactly: a plain __dict__ carrying
+    exactly the slots the model reads. A missing slot used to
+    raise AttributeError mid-plan and an extra slot is not part
+    of the record the binary walks."""
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or set(state) != slots \
+            or any(type(key) is not str for key in state):
+        raise ValueError("%s slots are not exact: %r" % (label, obj))
+    return state
 
 
 class Record:
@@ -173,6 +191,8 @@ def _plan_record(record, record_addr):
     """Validate one record exactly as read; return its plan."""
     if type(record) is not Record:
         raise ValueError("record is not a Record: %r" % (record,))
+    _exact_slots(record, {"nodes", "buf_begin", "buf_count"},
+                 "record")
     nodes = _nodes(record.nodes)
     buf_size = (_qword("buf_count", record.buf_count) * 8) & MASK64
     buf_begin = record.buf_begin
@@ -192,6 +212,11 @@ def destruct(holder):
     """
     if type(holder) is not Holder:
         raise ValueError("holder is not a Holder: %r" % (holder,))
+    _exact_slots(holder,
+                 {"chunk_ptr", "chunk_count", "rec_a_begin",
+                  "rec_a_end", "chunk_begin", "chunk_end",
+                  "rec_c_end", "rec_c_begin", "chunk_ptrs",
+                  "chunks", "records"}, "holder")
     chunk_begin = _address("chunk_begin", holder.chunk_begin)
     chunk_end = _address("chunk_end", holder.chunk_end)
     chunk_ptr = _address("chunk_ptr", holder.chunk_ptr)
