@@ -373,6 +373,104 @@ class Status:
             self.severity, self.state)
 
 
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(name + " must be an exact bool")
+    return value
+
+
+def _exact_int(value, name, lo=None, hi=None):
+    if type(value) is not int or (lo is not None and value < lo) or \
+            (hi is not None and value > hi):
+        raise ValueError(name + " must be an exact int in range")
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError(name + " must be an exact str")
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict or \
+            any(type(key) is not str for key in value):
+        raise ValueError(name + " must be an exact dict of exact str keys")
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError(name + " must be an exact list")
+    return value
+
+
+def _field(opts, name, kind):
+    _exact_dict(opts, "options")
+    value = opts[name]
+    if kind == "bool":
+        return _exact_bool(value, name)
+    if kind == "str":
+        return _exact_str(value, name)
+    if kind == "u8":
+        return _exact_int(value, name, 0, 0xFF)
+    if kind == "u32":
+        return _exact_int(value, name, 0, 0xFFFFFFFF)
+    if kind == "u64":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "i32":
+        return _exact_int(value, name, -0x80000000, 0x7FFFFFFF)
+    if kind == "count":
+        return _exact_int(value, name, 0, 0xFFFFFFFFFFFFFFFF)
+    if kind == "float":
+        if type(value) is float or (type(value) is str and value == "nan"):
+            return value
+        raise ValueError(name + " must be an exact float")
+    if kind == "state":
+        if value is None or type(value) is str:
+            return value
+        raise ValueError(name + " must be None or an exact str")
+    if kind == "list_u8":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFF)
+        return value
+    if kind == "list_int":
+        _exact_list(value, name)
+        for item in value:
+            _exact_int(item, name, 0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "list_str":
+        _exact_list(value, name)
+        for item in value:
+            _exact_str(item, name)
+        return value
+    if kind == "list_path":
+        _exact_list(value, name)
+        for item in value:
+            _exact_dict(item, name)
+            _exact_str(item["path"], name + ".path")
+            _exact_int(item["target_size"], name + ".target_size",
+                       0, 0xFFFFFFFFFFFFFFFF)
+        return value
+    if kind == "opts":
+        _exact_dict(value, name)
+        _exact_int(_field(value, "zstd_max_train_bytes", "u32"),
+                   name + ".zstd_max_train_bytes", 0, 0xFFFFFFFF)
+        _exact_bool(_field(value, "use_zstd_dict_trainer", "bool"),
+                    name + ".use_zstd_dict_trainer")
+        _exact_int(_field(value, "max_dict_bytes", "u32"), name + ".max_dict_bytes",
+                   0, 0xFFFFFFFF)
+        return value
+    raise ValueError("unknown field kind " + kind)
+
+
+def _exact_fail_at(value):
+    if value is not None and type(value) is not str:
+        raise ValueError("fail_at must be None or an exact str")
+    return value
+
+
 def status_ctor(code, message, msg2="", subcode=0, severity=0,
                 alloc_ok=True, site=None, pad=None, cleanup=None):
     """The Status ctor 0x61cf670 as the binary implements it.
@@ -387,14 +485,28 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
     its cleanup and the exception propagates. The ctor's trailing
     delete[] of the old state_ is dead: state_ was zeroed before
     the read, so it never fires."""
+    _exact_int(code, "code", 0, 0xFF)
+    _exact_int(subcode, "subcode", 0, 0xFF)
+    _exact_int(severity, "severity", 0, 0xFF)
+    _exact_bool(alloc_ok, "alloc_ok")
     out = Status(code, subcode, severity, None)
     if not alloc_ok:
+        if site is not None:
+            _exact_int(site, "site", 0, 0xFFFFFFFFFFFFFFFF)
+        if pad is not None:
+            _exact_int(pad, "pad", 0, 0xFFFFFFFFFFFFFFFF)
+        if cleanup is not None:
+            _exact_list(cleanup, "cleanup")
+            for _item in cleanup:
+                _exact_str(_item, "cleanup")
         err = BadAlloc()
         err.partial = out
         err.site = site
         err.pad = pad
         err.cleanup = list(cleanup or [])
         raise err
+    _exact_str(message, "message")
+    _exact_str(msg2, "msg2")
     if msg2:
         out.state = message + ": " + msg2
     else:
@@ -405,7 +517,8 @@ def status_ctor(code, message, msg2="", subcode=0, severity=0,
 def compression_type_to_string(value):
     """CompressionTypeToString 0x5d8b3c0: the name for a byte
     value, or "" for values with no case (the default arm)."""
-    return COMPRESSION_NAMES.get(value & 0xFF, "")
+    _exact_int(value, "value", 0, 0xFF)
+    return COMPRESSION_NAMES.get(value, "")
 
 
 def compression_type_supported(value, zstd_version):
@@ -414,7 +527,8 @@ def compression_type_supported(value, zstd_version):
     0-5 and 0x40 are constant true; 6 Xpress is constant false;
     7 ZSTD is the version gate (>= 800); 0xff and every other
     byte are the default arm (false)."""
-    value &= 0xFF
+    _exact_int(value, "value", 0, 0xFF)
+    _exact_int(zstd_version, "zstd_version", 0, 0xFFFFFFFF)
     if value in (0, 1, 2, 3, 4, 5, 0x40):
         return True
     if value == 6:
@@ -490,7 +604,7 @@ def _throw(site, canary_ok=True):
     instead of resuming."""
     addr, pad, _is_ctor = THROW_SITES[site]
     cleanup = list(PAD_CLEANUP[pad])
-    if not canary_ok:
+    if not _exact_bool(canary_ok, "canary_ok"):
         err = StackCheckFailed(
             "stack canary mismatch in LSDA pad 0x%x" % pad)
         err.site, err.pad, err.cleanup = addr, pad, cleanup
@@ -504,25 +618,25 @@ def _failing_check(cf_options):
     loop (or the single compression test when the vector is
     empty), then the zstd trainer / finalize / max_dict_bytes
     gates, then the blob compression type."""
-    zstd_version = cf_options["zstd_version"]
-    per_level = cf_options["compression_per_level"]
+    zstd_version = _field(cf_options, "zstd_version", "u32")
+    per_level = _field(cf_options, "compression_per_level", "list_u8")
     if per_level:
         for level in per_level:
             if not compression_type_supported(level, zstd_version):
                 return 1
-    elif not compression_type_supported(cf_options["compression"],
+    elif not compression_type_supported(_field(cf_options, "compression", "u8"),
                                         zstd_version):
         return 1
-    opts = cf_options["compression_opts"]
-    if opts["zstd_max_train_bytes"] > 0:
-        if opts["use_zstd_dict_trainer"]:
+    opts = _field(cf_options, "compression_opts", "opts")
+    if _field(opts, "zstd_max_train_bytes", "u32") > 0:
+        if _field(opts, "use_zstd_dict_trainer", "bool"):
             if zstd_version < ZSTD_TRAIN_MIN:
                 return 2
         elif zstd_version < ZSTD_FINALIZE_MIN:
             return 3
-        if opts["max_dict_bytes"] == 0:
+        if _field(opts, "max_dict_bytes", "u32") == 0:
             return 4
-    if not compression_type_supported(cf_options["blob_compression_type"],
+    if not compression_type_supported(_field(cf_options, "blob_compression_type", "u8"),
                                       zstd_version):
         return 5
     return 0
@@ -563,20 +677,20 @@ def check_compression_supported(cf_options, canary_ok=True,
     by a canary failure -- unless the pad's own canary check
     fires first.
     Returns the resulting Status."""
-    zstd_version = cf_options["zstd_version"]
-    per_level = cf_options["compression_per_level"]
+    zstd_version = _field(cf_options, "zstd_version", "u32")
+    per_level = _field(cf_options, "compression_per_level", "list_u8")
 
     def _check_throw(site):
-        if fail_at == site:
+        if _exact_fail_at(fail_at) == site:
             _throw(site, canary_ok=canary_ok)
 
     def _ctor(code_name, message, site, pad):
         # The Status ctor at the given call site; on BadAlloc the
         # pad's cleanup runs (resolved as the literal pad action
         # list) and the exception propagates.
-        if fail_at == site:
+        if _exact_fail_at(fail_at) == site:
             cleanup = list(PAD_CLEANUP[pad])
-            if not canary_ok:
+            if not _exact_bool(canary_ok, "canary_ok"):
                 err = StackCheckFailed(
                     "stack canary mismatch in LSDA pad 0x%x" % pad)
                 err.site, err.pad = THROW_SITES[site][0], pad
@@ -594,7 +708,7 @@ def check_compression_supported(cf_options, canary_ok=True,
     def _epilogue(result):
         # The canary check at 0x5d8ddee (and on the two
         # __throw_length_error paths).
-        if not canary_ok:
+        if not _exact_bool(canary_ok, "canary_ok"):
             raise StackCheckFailed("stack canary mismatch")
         return result
 
@@ -609,7 +723,7 @@ def check_compression_supported(cf_options, canary_ok=True,
         s1 = compression_type_to_string(value)
         _check_throw("string-replace:" + site_prefix)
         s2 = (MESSAGES["not_linked_prefix"][0] + s1)
-        if fail_at == "throw-length-error:" + site_prefix:
+        if _exact_fail_at(fail_at) == "throw-length-error:" + site_prefix:
             _throw("throw-length-error:" + site_prefix,
                    canary_ok=canary_ok)
         _check_throw("string-append:" + site_prefix)
@@ -625,13 +739,13 @@ def check_compression_supported(cf_options, canary_ok=True,
         for level in per_level:
             if not compression_type_supported(level, zstd_version):
                 return _linked_error(level, "per-level")
-    elif not compression_type_supported(cf_options["compression"],
+    elif not compression_type_supported(_field(cf_options, "compression", "u8"),
                                         zstd_version):
-        return _linked_error(cf_options["compression"], "single")
+        return _linked_error(_field(cf_options, "compression", "u8"), "single")
     # 2. compression_opts.zstd_max_train_bytes (+0x268) > 0.
-    opts = cf_options["compression_opts"]
-    if opts["zstd_max_train_bytes"] > 0:
-        if opts["use_zstd_dict_trainer"]:
+    opts = _field(cf_options, "compression_opts", "opts")
+    if _field(opts, "zstd_max_train_bytes", "u32") > 0:
+        if _field(opts, "use_zstd_dict_trainer", "bool"):
             # ZSTD_TrainDictionarySupported: version >= 10103.
             if zstd_version < ZSTD_TRAIN_MIN:
                 msg, _a, _l = MESSAGES["trainer"]
@@ -644,13 +758,13 @@ def check_compression_supported(cf_options, canary_ok=True,
             out = _ctor("kInvalidArgument", msg,
                         "status-ctor:max-dict", 0x000)
             return _epilogue(out)
-        if opts["max_dict_bytes"] == 0:
+        if _field(opts, "max_dict_bytes", "u32") == 0:
             msg, _a, _l = MESSAGES["max_dict"]
             out = _ctor("kInvalidArgument", msg,
                         "status-ctor:max-dict", 0x000)
             return _epilogue(out)
     # 3. Blob compression type, via std::ostringstream.
-    blob = cf_options["blob_compression_type"]
+    blob = _field(cf_options, "blob_compression_type", "u8")
     if not compression_type_supported(blob, zstd_version):
         _check_throw("ostringstream-ctor")
         _check_throw("ostream-insert:blob-prefix")
@@ -677,7 +791,7 @@ def _status_dict(status):
 
 def _opts(inputs):
     cf_opts = default_cf_options()
-    cf_opts.update(inputs.get("cf_overrides", {}))
+    cf_opts.update(_exact_dict(inputs.get("cf_overrides", {}), "cf_overrides"))
     return cf_opts
 
 
@@ -838,7 +952,7 @@ def _gen_group(rng, group, n):
                 for key, value in ov2.get("cf_overrides", {}).items():
                     if key == "compression_opts" and \
                             "compression_opts" in merged:
-                        sub = dict(merged["compression_opts"])
+                        sub = dict(_field(merged, "compression_opts", "opts"))
                         sub.update(value)
                         merged["compression_opts"] = sub
                     else:
