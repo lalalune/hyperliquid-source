@@ -24,7 +24,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 44,529 | 137 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 35,538 | 150 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 38,693 | 154 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 128,360 | 289 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,935,975/83,719,936 bytes (35.75728%). Raw-equal positions: 29,425,845/83,719,936 (35.14795%). Whole ELF reproduced: no.
+Compared .text: 29,939,130/83,719,936 bytes (35.76105%). Raw-equal positions: 29,428,401/83,719,936 (35.15101%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 77,113 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 77,117 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -77248,5 +77248,9 @@ Of 135,313 node #115 unwind-index entries, 77,113 start at the address of a comp
 | [evm-rpc evm_rpc.rs:308 block-hash U256 async poll (0x2a28c80)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a28c80..0x2a29310` | first-party clean-room rebuild | 1,572/1,680 (93.57%) |
 | [evm-rpc evm_rpc.rs:317 block-number U256 async poll (0x2a29310)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a29310..0x2a29754` | first-party clean-room rebuild | 1,016/1,092 (93.04%) |
 | [evm-rpc evm_rpc.rs:357 eth_getTransactionByBlockNumberAndIndex async poll (0x2a29d30)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a29d30..0x2a2a0d3` | first-party clean-room rebuild | 847/931 (90.98%) |
+| [l1/evm CoreWriter format_scaled_1e5 (0x38c0450)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38c0450..0x38c0503` | first-party clean-room rebuild | 159/179 (88.83%) |
+| [l1/evm read_precompile_dispatcher (0x38be030)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be030..0x38be494` | first-party clean-room rebuild | 1,036/1,124 (92.17%) |
+| [l1/evm read_precompile_addresses_set (0x38be4a0)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be4a0..0x38be7f6` | first-party clean-room rebuild | 620/854 (72.60%) |
+| [l1/evm read_precompile_provider_ctor (0x38be800)](../research/work-items/RE-011-i3918-precompile-routing/records.json) | `0x38be800..0x38bebe6` | first-party clean-room rebuild | 741/998 (74.25%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
