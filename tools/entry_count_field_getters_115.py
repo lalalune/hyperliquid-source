@@ -37,6 +37,17 @@ def _exact(value, name="field"):
     return value
 
 
+def _record(value, name="obj"):
+    # The records are the native objects themselves: only an
+    # exact dict carries the fields at face value. A str/list
+    # spelling faults with TypeError on the field subscript,
+    # and a dict subclass can answer a field read with a value
+    # the record does not hold.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact record: %r" % (name, value))
+    return value
+
+
 def _wrap64(value):
     return _exact(value) & MASK
 
@@ -59,24 +70,24 @@ def count_getter(member788):
     arithmetic, so a malformed end < begin range yields a negative count
     exactly as sar does.
     """
-    sub = member788["sub30"]
+    sub = _record(_record(member788, "member788")["sub30"], "sub30")
     diff = _signed64(_wrap64(sub["end"]) - _wrap64(sub["begin"]))
     return 1, diff >> 4
 
 
 def signed_field_getter(obj):
     """Getter B: (1, sign-extended [obj + 0x1438])."""
-    return 1, _sign_extend32(obj["f1438"])
+    return 1, _sign_extend32(_record(obj)["f1438"])
 
 
 def field_770_getter(obj):
     """Getter C: (1, [obj + 0x770])."""
-    return 1, _wrap64(obj["f770"])
+    return 1, _wrap64(_record(obj)["f770"])
 
 
 def field_1228_getter(obj):
     """Getter D: (1, [obj + 0x1228])."""
-    return 1, _wrap64(obj["f1228"])
+    return 1, _wrap64(_record(obj)["f1228"])
 
 
 def guarded_field_getter(obj):
@@ -88,6 +99,7 @@ def guarded_field_getter(obj):
     """
     # Native cmp %rdx,%rax compares the full qwords, so both sides are
     # read at 64-bit width like every other field in this run.
+    obj = _record(obj)
     if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
         return 1, 0
     return 1, _wrap64(obj["field30"])

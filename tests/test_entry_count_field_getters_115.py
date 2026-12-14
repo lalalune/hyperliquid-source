@@ -143,6 +143,36 @@ def test_bool_and_float_fields_refuse():
         {"ptr": 0x2000, "sentinel": 0x2000,
          "field30": True}) == (1, 0)
 
+
+def test_records_must_be_exact_dicts():
+    # A str/list record faults with TypeError on the field
+    # subscript, and a dict subclass can spell a stored field
+    # as a value the record does not hold.
+    class LyingRecord(dict):
+        def __getitem__(self, key):
+            return 7
+
+    bad_calls = (
+        lambda: count_getter("sub30"),
+        lambda: count_getter([{"begin": 0, "end": 16}]),
+        lambda: count_getter({"sub30": "beginend"}),
+        lambda: signed_field_getter("f1438"),
+        lambda: field_770_getter(["f770"]),
+        lambda: field_1228_getter(7),
+        lambda: guarded_field_getter("ptr"),
+        lambda: field_770_getter(LyingRecord(f770=42)),
+    )
+    for make in bad_calls:
+        try:
+            make()
+            raise AssertionError("non-exact record did not raise")
+        except ValueError:
+            pass
+    # Exact records still compute, sentinel arm included.
+    assert field_770_getter({"f770": 42}) == (1, 42)
+    assert guarded_field_getter(
+        {"ptr": 0x2000, "sentinel": 0x2000}) == (1, 0)
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
