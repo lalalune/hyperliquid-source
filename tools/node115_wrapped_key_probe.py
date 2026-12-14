@@ -373,14 +373,24 @@ def authenticate(data):
 
 
 def validate_inputs(physical, raw_head, length, sought):
-    demand(all(isinstance(x, int) and 0 <= x <= U64 for x in
-               itertools.chain(physical, (raw_head, length, sought))), 'model requires u64 values')
+    # Only values the search actually reads are validated, and each is
+    # read exactly: a bool or int subclass must not spell a u64 word
+    # through equality or its own comparisons. The empty arm reads
+    # neither the storage, the head nor the sought key, and slots
+    # outside the logical window are stale storage the probe never
+    # touches, so neither is validated here.
+    demand(type(length) is int and 0 <= length <= U64, 'model requires u64 values')
     if not length:
         return 0
+    demand(type(physical) in (list, tuple), 'physical keys must be an exact list or tuple')
+    demand(all(type(x) is int and 0 <= x <= U64 for x in (raw_head, sought)),
+           'model requires u64 values')
     capacity = len(physical)
     demand(0 < length <= capacity and raw_head < 2 * capacity, 'invalid ring geometry')
     head = raw_head - capacity if raw_head >= capacity else raw_head
     logical = [physical[(head + i) % capacity] for i in range(length)]
+    demand(all(type(x) is int and 0 <= x <= U64 for x in logical),
+           'model requires u64 values')
     demand(all(a <= b for a, b in zip(logical, logical[1:])), 'unsorted logical keys')
     return head
 
