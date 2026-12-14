@@ -162,3 +162,21 @@ def test_native_width_exactness():
         except ValueError:
             continue
         raise AssertionError("no ValueError for %r" % (pair,))
+
+
+def test_inexact_handle_pairs_refused():
+    class LyingTuple(tuple):
+        def __iter__(self):
+            return iter((300, 47))
+    for handle in (LyingTuple((0, 0)), [0, 0], (0,), (0, 0, 0), "ab"):
+        try:
+            build_footer(0, 0, BLOCK_CURRENT, handle, (0, 0))
+        except ValueError:
+            continue
+        raise AssertionError("inexact handle accepted: %r" % (handle,))
+    try:
+        build_footer(1, 0, BLOCK_CURRENT, (0, 0), LyingTuple((0, 0)))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("inexact index handle accepted")
