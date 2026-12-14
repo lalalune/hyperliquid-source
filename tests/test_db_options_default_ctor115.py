@@ -294,5 +294,22 @@ class TestImage(unittest.TestCase):
         self.assertEqual(len(set(sites)), 11)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            def __len__(self):
+                return 0
+
+        with self.assertRaises(ValueError):
+            m.construct_db_options(host_id=LyingBytes(b"x" * 20))
+        with self.assertRaises(ValueError):
+            m.construct_db_options(env_id=True)
+        with self.assertRaises(ValueError):
+            m.construct_db_options(host_id=b"x" * 20, fail_alloc="false")
+        result = m.construct_db_options(host_id=b"short", fail_alloc="false")
+        self.assertEqual(result["host_id_kind"], "sso")
+
+
 if __name__ == "__main__":
     unittest.main()
