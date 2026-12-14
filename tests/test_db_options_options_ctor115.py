@@ -393,5 +393,38 @@ class TestBindings(unittest.TestCase):
         self.assertEqual(m.COLD_LSDA_VA, 0x42247c)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        class LyingStr(str):
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return hash(str(self))
+
+        src = m.default_fields()
+        src["db_paths"] = LyingList([{"path": b"/x", "target_size": 5}])
+        with self.assertRaises(ValueError):
+            m.copy_db_options(src)
+        src = m.default_fields()
+        src["create_if_missing"] = 1
+        with self.assertRaises(ValueError):
+            m.copy_db_options(src)
+        with self.assertRaises(ValueError):
+            m.copy_db_options(m.default_fields(),
+                              fail_at=LyingStr("junk"))
+        with self.assertRaises(ValueError):
+            m.copy_db_options(m.default_fields(),
+                              fail_at="db_paths_copy", fail_index=True)
+
+
 if __name__ == "__main__":
     unittest.main()
