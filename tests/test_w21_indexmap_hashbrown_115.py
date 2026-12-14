@@ -80,7 +80,7 @@ class Wave21IndexmapHashbrownCensus(unittest.TestCase):
                                          0x4e50360, 0x4ef9360, 0x4efa590, 0x4efc810})
         checked = set(expected)
         for stem, count in [('hashbrown-wave21-link', 9), ('indexmap-wave21-drop-link', 103),
-                            ('indexmap-wave21-core-link', 14)]:
+                            ('indexmap-wave21-core-link', 14), ('indexmap-wave21-map-link', 11)]:
             file = ROOT / f'research/work-items/RE-002-node115-{stem}/linked-comparison.json'
             entries = [r for r in json.loads(file.read_bytes())['records'] if r['id'].startswith(PREFIX)]
             self.assertEqual(len(entries), count)
@@ -92,7 +92,7 @@ class Wave21IndexmapHashbrownCensus(unittest.TestCase):
                 self.assertEqual(active['source']['body_sha256'], entry['sha256'])
                 self.assertEqual(active['prior_candidate']['source']['body_sha256'], entry['unlinked_sha256'])
                 checked.add(start)
-        self.assertEqual(len(checked), 126)
+        self.assertEqual(len(checked), 137)
         self.assertEqual(set(linked), {0x5c55760, 0x5c593b0} | checked)
         for active in linked.values():
             old = active['prior_candidate']
