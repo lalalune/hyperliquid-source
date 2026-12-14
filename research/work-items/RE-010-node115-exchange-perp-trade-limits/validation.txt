@@ -1,0 +1,126 @@
+RE-010 perpetual trade limits. Local base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e2dcf067ad2b20337272e22abf4b98dc68312d02dce20b18b2b2485574c1a4aa  src/exchange/src/perp_trade_limits.rs
+21cd77568cc5968e20b8d5cc18d67ac2a9e04459a78cdcddc7b59df37dd8cb7b  src/exchange/src/perp_rest_risk.rs
+f581571c081ede43af1742ca6216b116858e339afd58b3d3e4524f5555baabce  src/exchange/src/perp_match_entry.rs
+43435ce86a1c38c9ed22ec5f1f4ef46804dd5fe22aff128876caacaf77d81166  src/exchange/src/perp_order_ids.rs
+b5d04e4e50397e3c69f5e2ad338ac338a2ded9c6114f4efbd02e66ee8cba55a2  src/exchange/src/perp_caps.rs
+a32a66f82a87587516cc79b24e5e4f03204483791e6e9d496d6b8db4f2d470f4  src/exchange/src/funding_settlement.rs
+2d6d85cc90e10bb1de8e640c50d24850c413cd4ab490f47a19cce1d1cd92ce60  src/exchange/src/perp_pretrade.rs
+547d7a28d35e3b4f655559f0b348128e0a3244a6d10f4d00ad5a5e03b2381515  src/exchange/src/placement_accounts.rs
+dadd4ee4602d18e3dfe98ffd52df27ef796355fe56e787862f057dc3ac2d6251  src/exchange/src/placement_gate.rs
+293e7c29f1cb24dfa5b35b6d61f2e391360484587ea551596c6917b7e3a88fb6  src/exchange/src/trading.rs
+756929dee40c986aa8eea645113d0511d0d4a50bf7d46768559ae43e1994626d  src/exchange/src/spot_orders.rs
+6effe1292c55a39697bf3013ab4a6e241c2b17304e4b76b9a8579277e728a45d  src/exchange/src/priority_debit.rs
+1ce2db22f2dc0de07964fa3a90b6d01d348136ed904b456f7aa6f62b80554c1a  src/exchange/src/resting_priority.rs
+4f980f01e415658e599f83252a7c502cb565c552e815a2785a1f9938b77a23af  src/exchange/src/placement.rs
+b12c7b0d2c98d0d52894eefa041e4207f0be269e3d652bf027bb1dbad677876e  src/exchange/src/orchestrator.rs
+741342f8327e50502dac3f571b3a6dcd8f92270e04a77ca60d083df66ec90443  src/exchange/src/margin_acceptance.rs
+9590dd0d8b0f862607229db6955a60622dec499e1392c8bbb361590e8e04376b  src/exchange/src/priority.rs
+afa6bd72b7384b95c2c46e9af93b914ee5f23d42b99d7662b685d81ed1b36c3e  src/exchange/src/builder_fees.rs
+a777cecb64136d22bef05ca4bbec50d995c054d28a291b27703c7298d1c9c199  src/exchange/src/lib.rs
+d60c1170ecda30725068e50235befedf03cbedf68306a25c58e90ed0376621f0  src/exchange/src/clock.rs
+7992ae9451dc2de1fac78689215bc2aa8488c43ea19d51be98d2d0624daf86fc  src/exchange/tests/trading.rs
+1d75841ccb0d7d446c113a25b1813f8d0df73c73fd3effaa8517c12aba5ad488  src/node115-orderbook/src/price_shape.rs
+a136476c9f9b9161d37366da48dd3bec9548de0a09566c37b71c4f5807a070d6  src/node115-mid-market-order-builder/src/lib.rs
+08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73  research/work-items/RE-010-node115-exchange-perp-orders/verify.py
+0ed509f50223ec59157e074426d42e9a6d2e1c87542beb93ba0cafe1143d9346  src/node115-assets/src/meta.rs
+613e52085f941fc023ccb33e9b572c25e72b9f8442535f93158631b68f6fbeed  src/node115-assets/src/qtys.rs
+918ce66fd221a21d13c23a8cdd2027123f3d8be66cbac59a2b4d9ee5ff0da91e  src/node115-orderbook/src/books.rs
+68baffc371b1ecd6e3d3c31cc3a90aba90c43015ec62ca02f40c537c598bea65  src/node115-orderbook/src/matching.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714  tools/fde_extents.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+bc3a026e47d26e736c3b8578c46c1dee7404f51acbdb300c3e0e1429cba62474  src/dex-registry/src/schema.rs
+5890d335cdb202a7ca55bfb97cda33c039f800f91847399d6da262c7d3172a84  src/dex-registry/src/registry.rs
+2865e804f1e6b32f8fc107e146c566b04da1554749f262dcef4a6e386fe7a65e  src/node115-fees/src/vlm.rs
+cb754a4233ad6bf4dfb217ffd37954f1fc7f69f0057fbb97ece63c360af9584b  src/node115-schedule-cancel/lib.rs
+8002d8f1569caccc14a51d47853b89631d552bc3c2949d64a672e9d881c2ef8a  research/work-items/RE-010-node115-exchange-perp-pretrade/verify.py
+bc6ddbd38730f27fb486487833b25e9f4e171cba9941823b5d7776a9286fef1b  research/work-items/RE-010-node115-exchange-perp-caps/verify.py
+298e3b3cd639f2dd3861698e381a80834dae3de0a18eaef7ef9d4f8d3250533f  research/work-items/RE-010-node115-exchange-perp-order-ids/verify.py
+1945e74b0586813249da0009fe398a6ae5bb171ba6d4f22f2f08f1e4fa42ea78  research/work-items/RE-010-node115-exchange-perp-match-entry/verify.py
+f34ebab2a5de3fbc160c67e5123997813816f674d5341d7574a2c8f8ec1a4477  research/work-items/RE-010-node115-exchange-perp-rest-risk/verify.py
+dded0d5b13ab793f82b0d9e8cf8cb289cbbf20250250c1259a5f671481c72f45  src/clearinghouse/src/margin_user_state.rs
+50b657be478021eb303711f27cc755334aed6e55065d8db524361a5de075ca91  src/node115-leverage-aggregate/lib.rs
+Offline command excerpts
+$ python3 -B research/work-items/RE-010-node115-exchange-perp-trade-limits/verify.py
+0x447fe90 5070 {'capped': 1135, 'equal': 1345, 'zero': 2590} {'0x648ba68': 137, '0x64765b8': 283, '0xc3': 195, '0x648ba50': 306}
+0x44875a0 1748 {'0x8000000000000003': 1231, '0x800000000000001b': 234, '0x8000000000000004': 283}
+    Finished `release` profile [optimized] target(s) in 0.04s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5070 limit pairs, 1748 resting decisions and ledgers, 30 changes detected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 6m 26s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.79s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test trade_limits_distinguish_closing_lots_and_reservations ... ok
+test pretrade_rechecks_the_book_and_restores_depth_around_limit_admission ... ok
+test trade_limits_losing_close_checks_maintenance_and_backstop ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 2m 38s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test pretrade_rechecks_the_book_and_restores_depth_around_limit_admission ... ok
+test trade_limits_distinguish_closing_lots_and_reservations ... ok
+test trade_limits_losing_close_checks_maintenance_and_backstop ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 47s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Checking exchange v0.1.0 (<repo>/src/exchange)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 13s

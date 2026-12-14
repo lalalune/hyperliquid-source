@@ -1,0 +1,72 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU nm (GNU Binutils) 2.47
+bash research/work-items/RE-009-node115-restore-mode-dispatch/check.sh work/storage115/j
+    Finished `release` profile [optimized] target(s) in 1m 53s
+992a3098c5dcb38d7e42c4252b50ed81ff0b04079f0277b452e9045bc9d159ad  work/storage115/j/release/copy-evm
+Live transfer and release verified, unwound=false
+Checkpoint transfer and release verified, unwound=false
+NoHashes transfer and release verified, unwound=false
+AlreadyComplete transfer and release verified, unwound=false
+IgnoreMarkerError transfer and release verified, unwound=false
+IgnoreHeightError transfer and release verified, unwound=false
+
+thread 'main' (1118404) panicked at hub.rs:47:19:
+called `Result::unwrap()` on an `Err` value: ensure_dirs /dev/shm/restore115-oqlonssm/data/FailHome/live home: File exists (os error 17)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FailHome transfer and release verified, unwound=true
+
+thread 'main' (1118404) panicked at hub.rs:50:33:
+called `Result::unwrap()` on an `Err` value: copy_dir_with_options /dev/shm/restore115-oqlonssm/data/FailLive/history '1//EvmState
+FailLive transfer and release verified, unwound=true
+
+thread 'main' (1118404) panicked at hub.rs:55:40:
+called `Result::unwrap()` on an `Err` value: File exists (os error 17)
+FailCheckpoint transfer and release verified, unwound=true
+
+thread 'main' (1118404) panicked at hub.rs:60:53:
+called `Result::unwrap()` on an `Err` value: Is a directory (os error 21)
+FailSidecar transfer and release verified, unwound=true
+12 complete FDE decodes, 99 rejected one-byte changes
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x44681e0 2434 2434 (1981, 'raw equal, all byte changes rejected')
+0x44e4920 40 40 (32, 'raw equal, all byte changes rejected')
+0x3932230 214 214 (190, 'raw equal, all byte changes rejected')
+0x44e0800 8 8 (8, 'raw equal, all byte changes rejected')
+bash research/work-items/RE-009-node115-restore-mode-dispatch/check.sh work/storage115/k
+    Finished `release` profile [optimized] target(s) in 0.06s
+992a3098c5dcb38d7e42c4252b50ed81ff0b04079f0277b452e9045bc9d159ad  work/storage115/k/release/copy-evm
+Live transfer and release verified, unwound=false
+Checkpoint transfer and release verified, unwound=false
+NoHashes transfer and release verified, unwound=false
+AlreadyComplete transfer and release verified, unwound=false
+IgnoreMarkerError transfer and release verified, unwound=false
+IgnoreHeightError transfer and release verified, unwound=false
+
+thread 'main' (1118546) panicked at hub.rs:47:19:
+called `Result::unwrap()` on an `Err` value: ensure_dirs /dev/shm/restore115-upomvr0j/data/FailHome/live home: File exists (os error 17)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FailHome transfer and release verified, unwound=true
+
+thread 'main' (1118546) panicked at hub.rs:50:33:
+called `Result::unwrap()` on an `Err` value: copy_dir_with_options /dev/shm/restore115-upomvr0j/data/FailLive/history '1//EvmState
+FailLive transfer and release verified, unwound=true
+
+thread 'main' (1118546) panicked at hub.rs:55:40:
+called `Result::unwrap()` on an `Err` value: File exists (os error 17)
+FailCheckpoint transfer and release verified, unwound=true
+
+thread 'main' (1118546) panicked at hub.rs:60:53:
+called `Result::unwrap()` on an `Err` value: Is a directory (os error 21)
+FailSidecar transfer and release verified, unwound=true
+12 complete FDE decodes, 99 rejected one-byte changes
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x44681e0 2434 2434 (1981, 'raw equal, all byte changes rejected')
+0x44e4920 40 40 (32, 'raw equal, all byte changes rejected')
+0x3932230 214 214 (190, 'raw equal, all byte changes rejected')
+0x44e0800 8 8 (8, 'raw equal, all byte changes rejected')
