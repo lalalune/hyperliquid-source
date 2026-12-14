@@ -132,4 +132,3 @@ def test_exact_shapes_refused():
     refused(lambda: destroy_vector((empty_record(),), 0x300))
     assert destroy_vector([{"malformed": True}], None) == []
     assert string_vector([{"inline": True, "capacity": True}], None) == []
-
