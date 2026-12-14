@@ -29,7 +29,12 @@ flag byte and the refcount: it is not a modelled byte/count, and
 reading ``True`` as 1 would take the flag-clear / refcount fast
 path on a value the object never held. Int subclasses are rejected
 for the same reason: a subclass ``__and__`` could spell one
-byte/count and report another at the masking read.
+byte/count and report another at the masking read. The injected
+aggregate/drain results are read the same way: the aggregate value
+stored at outer + 0x20 and the drain result in EAX are exact
+integers at native width, so a bool/subclass spelling is refused
+instead of aliasing 1 or corrupting the mask; non-integer results
+still pass through unchanged.
 """
 
 
@@ -66,7 +71,11 @@ def prepare(outer, move, init):
 def refresh(outer, aggregate):
     """Aggregate cache + nonempty byte 0x5f13450."""
     value = aggregate(outer["inner"])
-    outer["agg"] = value & 0xffffffffffffffff if isinstance(value, int) else value
+    if isinstance(value, int):
+        if type(value) is not int:
+            raise ValueError("aggregate result must be an exact integer")
+        value &= 0xffffffffffffffff
+    outer["agg"] = value
     # 0x5f13465 reloads the pointer after calling aggregate.
     outer["nonempty"] = 1 if outer["inner"]["list"] else 0
 
@@ -92,6 +101,8 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     popped = drain_fn(inner, collection, pred_arg)
     # EBP saves the dword from EAX across the refresh call.
     if isinstance(popped, int):
+        if type(popped) is not int:
+            raise ValueError("drain result must be an exact integer")
         popped &= 0xffffffff
     refresh_fn(outer)
     # 0x5f141cf compares the current byte after refresh (0x5f141be).
