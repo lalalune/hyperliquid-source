@@ -51,7 +51,9 @@ MASK = (1 << 64) - 1
 
 
 def _word(name, value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    # A native qword read exactly: bool/float/int-subclass
+    # spellings never alias the word the binary loads.
+    if type(value) is not int:
         raise ValueError("%s is not a u64 word: %r" % (name, value))
     return value & MASK
 
@@ -62,12 +64,23 @@ class _LazyKeys:
     The f3 == 0 arm returns without reading any record, and a
     segment search reads only the records it probes, so a
     bool/non-integer key in an unread record must not raise.
+    The record array itself is likewise only required to be the
+    exact list the binary indexes once a record is read: a dict
+    or tuple spelling would alias the array (a sparse dict can
+    even supply a record past the array's end instead of the
+    pinned IndexError), so it is refused at the first read.
     """
 
     def __init__(self, keys):
         self._keys = keys
+        self._checked = False
 
     def __getitem__(self, index):
+        if not self._checked:
+            if type(self._keys) is not list:
+                raise ValueError(
+                    "record keys are not an exact list: %r" % (self._keys,))
+            self._checked = True
         return _word("record key", self._keys[index])
 
 

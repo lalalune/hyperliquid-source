@@ -138,6 +138,39 @@ def run_tests():
     check("empty arm ignores unread record keys",
           two_run_search(8, 6, 1 << 64, [True, 1.5, "x"], 40), (1, 0))
 
+    # Exact reads: descriptor words, the search key and read
+    # record keys are native qwords, so bool/float/int-subclass
+    # spellings are refused instead of aliasing the loaded word,
+    # and the record array must be the exact list the binary
+    # indexes (a dict/tuple spelling aliases it; a sparse dict
+    # can supply a record past the array's end). The empty arm
+    # still reads no record, so it refuses nothing there.
+    class Word(int):
+        pass
+
+    def refused(label, thunk):
+        CHECKS.append(label)
+        try:
+            thunk()
+        except ValueError:
+            return
+        raise AssertionError("%s: not refused" % label)
+
+    refused("int-subclass search key refused",
+            lambda: two_run_search(0, 0, 3, [10, 20, 30], Word(20)))
+    refused("int-subclass descriptor refused",
+            lambda: two_run_search(0, 0, Word(3), [10, 20, 30], 20))
+    refused("int-subclass record key refused",
+            lambda: two_run_search(0, 0, 1, [Word(10)], 10))
+    refused("dict record array refused",
+            lambda: two_run_search(0, 0, 3, {0: 10, 1: 20, 2: 30}, 20))
+    refused("tuple record array refused",
+            lambda: two_run_search(0, 0, 3, (10, 20, 30), 20))
+    check("empty arm ignores record array spelling",
+          two_run_search(0, 0, 0, {0: 10}, 20), (1, 0))
+    check("honest search unchanged",
+          two_run_search(0, 0, 3, [10, 20, 30], 25), (1, 2))
+
     print("%d checks pass" % len(CHECKS))
 
 
