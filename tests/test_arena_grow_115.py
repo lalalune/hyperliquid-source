@@ -361,6 +361,41 @@ def test_packet_records():
     assert "0x605d8af" in records["census"]["main"]["direct_calls"]
 
 
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingHooks(Hooks):
+        @property
+        def mmap(self):
+            return lambda size, prot, flags: 0x999000
+        @mmap.setter
+        def mmap(self, value):
+            pass
+    hooks, calls = make_hooks()
+    arena = make_arena(hooks, [3], used=7)
+    arena.hooks = LyingHooks(mmap=lambda s, p, f: 0,
+                             munmap=lambda a, l: None,
+                             operator_new=lambda n: 0,
+                             operator_delete=lambda a, n: None,
+                             wake=lambda h: None)
+    lying_list = type("LyingList", (list,), {
+        "__getitem__": lambda self, i: 0x777000})()
+    arena2 = make_arena(hooks, [3], used=7)
+    arena2.map_slots = lying_list
+    arena3 = make_arena(hooks, [3], used=7)
+    for fn in (lambda: arena.grow(0x2000),
+               lambda: arena2.elements(),
+               lambda: arena3.grow(True),
+               lambda: make_arena(hooks, [3], used=True),
+               lambda: NotifyTracker(head=True)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact shape accepted")
+    assert arena.used == 7 and arena3.used == 7
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
