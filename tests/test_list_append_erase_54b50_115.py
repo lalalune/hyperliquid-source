@@ -169,3 +169,52 @@ def test_bool_size_refused_but_unread_on_null_erase():
     assert holder.sentinel.prev is holder.sentinel
     # A null slot is a no-op: the size field is never read.
     assert erase(holder, Slot()) == []
+
+
+def test_int_subclass_size_refused():
+    class MaskToZero(int):
+        def __and__(self, other):
+            return 0
+
+    # Append: a stored size of 5 must not read back as 0 (which
+    # would store size 1 for a one-node list).
+    holder = Holder("v")
+    holder.size = MaskToZero(5)
+    try:
+        append(holder)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass size accepted on append")
+    assert holder.values() == []
+    assert holder.sentinel.next is holder.sentinel
+    # check_links reads the same field through _qword.
+    try:
+        holder.check_links()
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass size accepted in check_links")
+    # Erase: a stored size of 1 must not read back as 0 (which
+    # would wrap the size to 2**64 - 1); refusal precedes unlink.
+    holder = Holder("v")
+    node = append(holder)
+    slot = Slot()
+    install_handle(slot, node)
+    holder.size = MaskToZero(1)
+    try:
+        erase(holder, slot)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int-subclass size accepted on erase")
+    assert holder.values() == ["v"]
+    assert not node.freed
+    assert slot.cell is not None
+    # A null slot never reads the size, subclass spelling included.
+    assert erase(holder, Slot()) == []
+    # Exact-integer control still appends and erases.
+    holder.size = 1
+    assert erase(holder, slot) == [("node", NODE_SIZE), ("cell", CELL_SIZE)]
+    assert holder.size == 0
+    holder.check_links()
