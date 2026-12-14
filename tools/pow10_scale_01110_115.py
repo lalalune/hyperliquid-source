@@ -221,6 +221,8 @@ def pow10_scale_select(obj, value, reference):
     ten, or raises Panic on either non-returning exit."""
     if obj is None:
         raise ValueError("null object pointer")
+    if type(obj) is not ScaleObject:
+        raise ValueError("object must be an exact ScaleObject")
     # reference is consumed only by the final pow10_scale call,
     # so it is validated there: a quotient/bound mismatch (or a
     # bad value) panics/refuses first, as in the binary.
@@ -231,6 +233,8 @@ def pow10_scale_select(obj, value, reference):
             or remainder >= _exact(obj.bound, 64, "bound"):
         raise Panic(UNWRAP_MESSAGE, UNWRAP_FILE, UNWRAP_LINE,
                     UNWRAP_COL)
+    if not callable(obj.table_byte):
+        raise ValueError("table byte lookup must be callable")
     byte = _exact(obj.table_byte(remainder), 8, 'table byte')
     if byte >= 7:
         raise Panic(SUB_MESSAGE, SUB_FILE, SUB_LINE, SUB_COL)
