@@ -233,6 +233,36 @@ def test_histogram_record_and_stats():
     assert hist.percentile(99.0) == pytest.approx(5.0)
 
 
+def test_histogram_values_read_exactly():
+    boundaries = [1, 2, 10]
+    # Non-integer values refuse before any histogram state
+    # mutates: a NaN/float record on main faults in the sum
+    # only after the bucket and count have already moved.
+    for bad in (True, 2.9, float("nan"), float("inf"), "5", None):
+        hist = Histogram(boundaries)
+        with pytest.raises(ValueError):
+            hist.record(bad)
+        assert hist.count == 0 and hist.sum == 0
+        assert hist.buckets == [0, 0, 0]
+        with pytest.raises(ValueError):
+            bucket_index(bad, boundaries)
+    # The boundary table is an exact nonempty list of exact
+    # integers: tuple spellings and non-integer entries refuse
+    # at construction / first read.
+    for bad_boundaries in ((1, 2, 10), [1, "x", 10], [1, True, 10], []):
+        with pytest.raises(ValueError):
+            Histogram(bad_boundaries)
+        with pytest.raises(ValueError):
+            bucket_index(5, bad_boundaries)
+    # Controls: exact integers record and bucket exactly as
+    # before, including the at/above-last-boundary arm.
+    hist = Histogram(boundaries)
+    hist.record(5)
+    assert hist.buckets == [0, 0, 1] and hist.sum == 5
+    assert bucket_index(10, boundaries) == 2
+    assert bucket_index(2 ** 64 - 1, boundaries) == 2
+
+
 def test_histogram_to_string_exact():
     boundaries = [1, 2, 10]
     hist = Histogram(boundaries)

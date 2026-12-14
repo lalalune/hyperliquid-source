@@ -41,6 +41,16 @@ def _u32(value):
     return value & MASK32
 
 
+def _exact_int(value, name):
+    # Histogram values and boundaries are u64 quantities: a
+    # bool/float/NaN spelling must refuse instead of aliasing a
+    # bucket or faulting after the histogram has half-recorded
+    # it (bucket and count already mutated, sum still stale).
+    if type(value) is not int:
+        raise ValueError("%s is not an exact integer: %r" % (name, value))
+    return value
+
+
 def _sign_extend_byte(byte):
     return byte - 256 if byte >= 0x80 else byte
 
@@ -113,12 +123,16 @@ def bucket_index(value, boundaries):
     """Bucket index 0x606afa0: std::lower_bound over the boundaries —
     the first index j with boundaries[j] >= value; value >= last
     boundary returns count - 1."""
-    if value >= boundaries[-1]:
+    value = _exact_int(value, "value")
+    if type(boundaries) is not list or not boundaries:
+        raise ValueError(
+            "boundaries is not a nonempty exact list: %r" % (boundaries,))
+    if value >= _exact_int(boundaries[-1], "boundary"):
         return len(boundaries) - 1
     lo, hi = 0, len(boundaries)
     while lo < hi:
         mid = (lo + hi) // 2
-        if boundaries[mid] < value:
+        if _exact_int(boundaries[mid], "boundary") < value:
             lo = mid + 1
         else:
             hi = mid
@@ -145,7 +159,15 @@ class Histogram:
     """
 
     def __init__(self, boundaries):
-        self.boundaries = list(boundaries)
+        # The boundary table is a u64 array: refuse a tuple/str
+        # spelling or a non-integer entry at construction, where
+        # the array is formed, instead of faulting mid-record.
+        if type(boundaries) is not list or not boundaries:
+            raise ValueError(
+                "boundaries is not a nonempty exact list: %r"
+                % (boundaries,))
+        self.boundaries = [_exact_int(boundary, "boundary")
+                           for boundary in boundaries]
         self.min = self.boundaries[-1]
         self.max = 0
         self.count = 0
@@ -154,6 +176,7 @@ class Histogram:
         self.buckets = [0] * len(self.boundaries)
 
     def record(self, value):
+        value = _exact_int(value, "value")
         bucket = bucket_index(value, self.boundaries)
         self.buckets[bucket] += 1
         if value < self.min:
