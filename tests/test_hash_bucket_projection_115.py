@@ -138,6 +138,32 @@ def test_native_width_exactness():
             raise AssertionError("bool qword field not refused")
 
 
+def test_project_key_read_exactly():
+    # The key is a pointer/length slice of plain memory: list,
+    # str and int spellings are refused, while byte buffers
+    # project exactly like their bytes.
+    def stub(key):
+        assert type(key) is bytes
+        return 12345
+
+    base, span = 0x1000, 56 * 4
+    want = m.project(base, base + span, b"hello", stub)
+    assert m.project(base, base + span, bytearray(b"hello"), stub) == want
+    assert m.project(base, base + span,
+                     memoryview(b"hello"), stub) == want
+    for fn in (lambda: m.project(base, base + span, [1, 2], stub),
+               lambda: m.project(base, base + span, "hello", stub),
+               lambda: m.project(base, base + span, 5, stub),
+               lambda: m.project(base, base + span, None, stub),
+               lambda: m.project(base, base + span, b"k", 5)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact key/callee not refused")
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 

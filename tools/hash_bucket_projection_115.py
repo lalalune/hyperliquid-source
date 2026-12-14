@@ -101,6 +101,26 @@ def entry_address(base, hash_value, span_bytes):
     return (base + ENTRY_BYTES * bucket_index(hash_value, span_bytes)) & MASK64
 
 
+def _key_bytes(key):
+    """The key slice as exact bytes, snapshotted from its buffer.
+
+    The window hands the callee a pointer/length slice of plain
+    memory. A list or str key has no such slice: crediting one
+    lets a spelling the binary cannot receive pick the bucket
+    whenever the supplied callee tolerates it. Snapshotting
+    through the buffer also pins the bytes the callee hashes
+    to the bytes measured here.
+    """
+    try:
+        view = memoryview(key)
+    except TypeError:
+        raise ValueError("key must be a bytes-like buffer")
+    try:
+        return view.cast("B").tobytes()
+    except (TypeError, ValueError):
+        raise ValueError("key must be a contiguous byte buffer")
+
+
 def project(host_base, host_end, key, hash_fn):
     """Full window behaviour for a host table span and a key.
 
@@ -111,5 +131,7 @@ def project(host_base, host_end, key, hash_fn):
     """
     host_base = _exact(host_base, "host base") & MASK64
     host_end = _exact(host_end, "host end") & MASK64
+    if not callable(hash_fn):
+        raise ValueError("hash callee must be callable")
     span = _signed64((host_end - host_base) & MASK64)
-    return entry_address(host_base, hash_fn(key), span)
+    return entry_address(host_base, hash_fn(_key_bytes(key)), span)
