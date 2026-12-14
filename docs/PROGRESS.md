@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 128,360 | 289 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 2,358 | 14 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 9,894 | 20 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,670 | 51 |
 
 Accepted full-scope gates: **69/92**.
@@ -110,9 +110,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,939,101/83,719,936 bytes (35.76102%). Raw-equal positions: 29,429,021/83,719,936 (35.15175%). Whole ELF reproduced: no.
+Compared .text: 29,946,637/83,719,936 bytes (35.77002%). Raw-equal positions: 29,435,993/83,719,936 (35.16008%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 77,115 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 77,121 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -68753,6 +68753,12 @@ Of 135,313 node #115 unwind-index entries, 77,115 start at the address of a comp
 | [tokio (1.53.1) _ZN5tokio7runtime4task3raw7dealloc17hdc2f56573a23c879E](../research/work-items/RE-002-i3929-tokio-rayon-vtable-census/census.json) | `0x5a977e0..0x5a97824` | published-crate rebuild | 55/68 (80.88%) |
 | [tokio (1.53.1) _ZN5tokio7runtime4task3raw7dealloc17hdc2f56573a23c879E](../research/work-items/RE-002-i3929-tokio-rayon-vtable-census/census.json) | `0x5a97bf0..0x5a97c34` | published-crate rebuild | 55/68 (80.88%) |
 | [tokio (1.53.1) _ZN5tokio7runtime4task3raw8shutdown17h8d348636b58bfd79E](../research/work-items/RE-002-i3929-tokio-rayon-vtable-census/census.json) | `0x5a97e20..0x5a97ee8` | published-crate rebuild | 173/200 (86.50%) |
+| [evm-rpc evm_rpc.rs:322 eth_getBlockByHash async poll (0x2a23350)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a23350..0x2a238da` | first-party clean-room rebuild | 1,302/1,418 (91.82%) |
+| [evm-rpc evm_rpc.rs:245 block-hash Vec async poll (0x2a28300)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a28300..0x2a288dd` | first-party clean-room rebuild | 1,393/1,501 (92.80%) |
+| [evm-rpc evm_rpc.rs:254 block-number Vec async poll (0x2a288e0)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a288e0..0x2a28c72` | first-party clean-room rebuild | 842/914 (92.12%) |
+| [evm-rpc evm_rpc.rs:308 block-hash U256 async poll (0x2a28c80)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a28c80..0x2a29310` | first-party clean-room rebuild | 1,572/1,680 (93.57%) |
+| [evm-rpc evm_rpc.rs:317 block-number U256 async poll (0x2a29310)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a29310..0x2a29754` | first-party clean-room rebuild | 1,016/1,092 (93.04%) |
+| [evm-rpc evm_rpc.rs:357 eth_getTransactionByBlockNumberAndIndex async poll (0x2a29d30)](../research/work-items/RE-011-i3922-async-rpc-polls/records.json) | `0x2a29d30..0x2a2a0d3` | first-party clean-room rebuild | 847/931 (90.98%) |
 | [Modify admission, reducing flag and order submission](../research/work-items/RE-010-node115-modify-wrapper/records.json) | `0x2c09ff0..0x2c0a610` | first-party clean-room rebuild | 1,511/1,568 (96.36%) |
 | [CWithdraw admission, amount bound and withdrawal result](../research/work-items/RE-010-node115-cwithdraw-wrapper/records.json) | `0x2c16460..0x2c168db` | first-party clean-room rebuild | 1,096/1,147 (95.55%) |
 | [Action key selector, 92 entries and transfer key collection](../research/work-items/RE-010-node115-key-selector-body/records.json) | `0x2bdb5b0..0x2bdb911` | first-party clean-room rebuild | 747/865 (86.36%) |
