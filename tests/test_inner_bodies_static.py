@@ -96,5 +96,33 @@ class InnerBodiesPacketTests(unittest.TestCase):
             packet.analyze(_flip(self.data, off + 50))
 
 
+
+class InnerBodiesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet._hx(True)
+        with self.assertRaises(ValueError):
+            packet._check_pins({True: ("aa", "x")}, {1: ("aa", "x")}, "w")
+        with self.assertRaises(ValueError):
+            packet._split_ops(type("S", (str,), {})("a,b"))
+        with self.assertRaises(ValueError):
+            packet._stores({2: ("aa", "mov %rax,%rbx"), True: ("bb", "nop")})
+        with self.assertRaises(ValueError):
+            packet.analyze(bytearray(b""))
+        with self.assertRaises(ValueError):
+            packet.generate(b"", type("S", (str,), {})("out"))
+        with self.assertRaises(ValueError):
+            packet.main(("generate", "out"))
+        self.assertEqual(packet._hx(1), "0x1")
+        self.assertEqual(packet._check_pins({1: ("aa", "x")}, {1: ("aa", "x")}, "w"), {1: ("aa", "x")})
+
+
 if __name__ == '__main__':
     unittest.main()
