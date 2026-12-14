@@ -101,3 +101,28 @@ def test_pointers_read_at_qword_width():
     assert buffer_inner_teardown(1 << 64) == []
     assert buffer_inner_teardown(
         {"buffer_begin": 1 << 64}) == [("free_inner", 24)]
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    for fn, label in [
+        (lambda: buffer_inner_teardown(
+            {"buffer_begin": Q(0x1000), "buffer_cap_end": 0x1040}),
+         "int-subclass begin did not raise"),
+        (lambda: buffer_inner_teardown(
+            {"buffer_begin": 0x1000, "buffer_cap_end": Q(0x1040)}),
+         "int-subclass cap_end did not raise"),
+        (lambda: buffer_inner_teardown(
+            D(buffer_begin=None, buffer_cap_end=0)),
+         "dict-subclass holder did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
