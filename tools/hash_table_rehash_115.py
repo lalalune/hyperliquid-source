@@ -106,7 +106,12 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
     Two-argument callers supply no policy change to undo. An explicitly
     supplied None, like any opaque policy value, is a valid snapshot.
     """
-    if not isinstance(new_count, int) or isinstance(new_count, bool):
+    if type(new_count) is not int:
+        # Exact int only: the count is a plain qword (this+0x08), but
+        # an int subclass masks through its own __and__, so a spelling
+        # of 2 can reach the count==1 embedded path and a spelling of
+        # 2**61 can mask under the BadArrayNewLength threshold. Bool
+        # is a subclass spelling and is refused by the same check.
         raise ValueError(
             "bucket count %r is not an integer qword" % (new_count,))
     new_count &= MASK64
@@ -146,8 +151,11 @@ def rehash(table, new_count, saved_field_0x28=_NO_SNAPSHOT):
         # earlier splices have already rewired the chain this
         # pre-validation exists to protect.
         hash_code = cur.hash_code
-        if not isinstance(hash_code, int) or \
-                isinstance(hash_code, bool):
+        if type(hash_code) is not int:
+            # Exact int only: the hash is a plain qword (node+0x20),
+            # but an int subclass masks through its own __and__, so
+            # the bucketed value (hash & MASK64) % new_count is not
+            # the validated hash the snapshot above exists to pin.
             raise ValueError(
                 "hash code %r is not an integer qword" % (hash_code,))
         nodes.append((cur, hash_code & MASK64))
