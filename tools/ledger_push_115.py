@@ -942,14 +942,65 @@ DEFAULT_PARTS = {
 }
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f"{name} must be exact bytes")
+    return value
+
+
+def _shape(shape):
+    if type(shape) is not dict:
+        raise ValueError("shape must be an exact dict")
+    for key in ("stride", "vsize", "hoff", "koff", "cap_max", "reserve"):
+        _int(shape[key], "shape " + key)
+    return shape
+
+
+def _table(t):
+    if type(t) is not RawTable:
+        raise ValueError("table must be exact")
+    _int(t.n, "buckets")
+    _int(t.mask, "mask")
+    if type(t.ctrl) is not bytearray or len(t.ctrl) != t.n + 16:
+        raise ValueError("ctrl must be an exact bytearray")
+    if type(t.vals) is not list or len(t.vals) != t.n:
+        raise ValueError("vals must be an exact list")
+    for val in t.vals:
+        _int(val, "table value")
+    return t
+
+
+def _variant(v):
+    if v is None:
+        return {}
+    if type(v) is not dict:
+        raise ValueError("variant must be an exact dict")
+    for key, rule in v.items():
+        if type(key) is not str:
+            raise ValueError("variant key must be an exact str")
+        if key in ("tag_bits", "hash_xor"):
+            _int(rule, "variant " + key)
+        elif type(rule) is not bool:
+            raise ValueError("variant flag must be an exact bool")
+    return v
+
+
 class Rng:
     """xorshift64*: a fixed generator, so the vector list never depends on the interpreter's random module."""
 
     def __init__(self, seed):
-        self.s = seed & U64 or 1
+        self.s = _int(seed, "seed") & U64 or 1
 
     def next(self):
-        x = self.s
+        if type(self) is not Rng:
+            raise ValueError("rng must be exact")
+        x = _int(self.s, "rng state")
         x ^= x >> 12
         x ^= x << 25 & U64
         x ^= x >> 27
@@ -957,15 +1008,18 @@ class Rng:
         return x * 0x2545F4914F6CDD1D & U64
 
     def below(self, n):
-        return self.next() % n
+        return self.next() % _int(n, "n")
 
     def bytes(self, n):
+        _int(n, "n")
         out = bytearray()
         while len(out) < n:
             out += self.next().to_bytes(8, 'little')
         return bytes(out[:n])
 
     def pick(self, seq):
+        if type(seq) not in (tuple, list):
+            raise ValueError("seq must be an exact sequence")
         return seq[self.below(len(seq))]
 
 
@@ -977,16 +1031,21 @@ class RawTable:
     """hashbrown control bytes (n + 16 with the mirrored tail) and the usize stored in each full bucket."""
 
     def __init__(self, buckets):
+        _int(buckets, "buckets")
         self.n, self.mask = buckets, buckets - 1
         self.ctrl = bytearray(b'\xff' * (buckets + 16))
         self.vals = [0] * buckets
 
     def set_ctrl(self, i, v):
+        _table(self)
+        _int(i, "index")
+        _int(v, "control byte")
         self.ctrl[i] = v
         self.ctrl[((i - 16) & self.mask) + 16] = v
 
     def find_slot(self, h):
-        pos, stride = h & self.mask, 0
+        _table(self)
+        pos, stride = _int(h, "hash") & self.mask, 0
         while True:
             for b in range(16):
                 if self.ctrl[pos + b] >= 0x80:
@@ -998,22 +1057,28 @@ class RawTable:
             pos = (pos + stride) & self.mask
 
     def insert(self, h, val):
+        _table(self)
+        _int(h, "hash")
+        _int(val, "value")
         idx = self.find_slot(h)
         self.set_ctrl(idx, h >> 57)
         self.vals[idx] = val
         return idx
 
     def copy(self):
+        _table(self)
         t = RawTable(self.n)
         t.ctrl, t.vals = bytearray(self.ctrl), list(self.vals)
         return t
 
 
 def full_cap(n):
+    _int(n, "n")
     return n - 1 if n < 9 else n // 8 * 7
 
 
 def buckets_for(cap):
+    _int(cap, "cap")
     if cap < 8:
         return 4 if cap < 4 else 8
     return 1 << (cap * 8 // 7 - 1).bit_length()
@@ -1024,6 +1089,15 @@ def buckets_for(cap):
 # ---------------------------------------------------------------------------------------------------------
 def row_view(shape, raw, ranges):
     """An entry row without the bytes nobody defines: value outside `ranges` and the 4 padding bytes."""
+    _shape(shape)
+    _bytes(raw, "raw")
+    if type(ranges) is not list:
+        raise ValueError("ranges must be an exact list")
+    for pair in ranges:
+        if type(pair) not in (tuple, list) or len(pair) != 2:
+            raise ValueError("range must be an exact pair")
+        _int(pair[0], "range low")
+        _int(pair[1], "range high")
     out = bytearray(len(raw))
     for lo, hi in ranges:
         out[lo:hi] = raw[lo:hi]
@@ -1032,12 +1106,36 @@ def row_view(shape, raw, ranges):
 
 
 def make_row(shape, value, h, key):
-    return value + h.to_bytes(8, 'little') + key
+    _shape(shape)
+    _bytes(value, "value")
+    _int(h, "hash")
+    _bytes(key, "key")
+    return value + (h & U64).to_bytes(8, 'little') + key
 
 
 def model_push(shape, c, ranges, v=None):
     """Closed-form result of one push, from the case alone.  `v` selects a deliberately wrong variant."""
-    v = v or {}
+    _shape(shape)
+    if type(c) is not dict:
+        raise ValueError("case must be an exact dict")
+    if type(ranges) is not list:
+        raise ValueError("ranges must be an exact list")
+    v = _variant(v)
+    _table(c['table'])
+    _int(c['hash'], "hash")
+    _int(c['growth'], "growth")
+    _int(c['items'], "items")
+    _int(c['cap'], "cap")
+    if type(c['rows']) is not list:
+        raise ValueError("rows must be an exact list")
+    for row in c['rows']:
+        _bytes(row, "row")
+    if type(c['fail']) not in (tuple, list):
+        raise ValueError("fail must be an exact sequence")
+    for call in c['fail']:
+        _int(call, "fail call")
+    _bytes(c['value'], "value")
+    _bytes(c['key'], "key")
     t = c['table'].copy()
     h, growth, items = c['hash'], c['growth'], c['items']
     rows = list(c['rows'])
@@ -1080,6 +1178,9 @@ def model_push(shape, c, ranges, v=None):
 
 
 def canon_table(t, growth, items):
+    _table(t)
+    _int(growth, "growth")
+    _int(items, "items")
     return (t.n, bytes(t.ctrl), tuple(t.vals[i] if t.ctrl[i] < 0x80 else None for i in range(t.n)), growth, items)
 
 
@@ -1300,6 +1401,7 @@ def run_entry(img, code, fn, c):
 
 
 def default_value(fn):
+    _int(fn, "fn")
     shape = SHAPE[PUSH_OF[fn]]
     v = bytearray(shape['vsize'])
     for off, ln, val in DEFAULT_PARTS[fn]:
@@ -1309,12 +1411,21 @@ def default_value(fn):
 
 
 def default_ranges(fn):
+    _int(fn, "fn")
     return [(off, off + ln) for off, ln, _ in DEFAULT_PARTS[fn]]
 
 
 def model_entry(fn, c, v=None):
+    _int(fn, "fn")
+    if type(c) is not dict:
+        raise ValueError("case must be an exact dict")
+    if type(c['kind']) is not str:
+        raise ValueError("kind must be an exact str")
+    _variant(v)
     shape = SHAPE[PUSH_OF[fn]]
     if c['kind'] == 'occupied':
+        _int(c['index'], "index")
+        _int(c['nrows'], "nrows")
         if c['index'] >= c['nrows']:
             return ('panic', LOC_BOUNDS_ENTRY)
         return ('ok', c['index'])
