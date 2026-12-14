@@ -232,5 +232,34 @@ class TestIdentities(unittest.TestCase):
         self.assertEqual(len(TYPE_FILTER_POLICY), 12)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingStr(str):
+            def startswith(self, prefix):
+                return True
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+            def __bool__(self):
+                return False
+
+        reg = registry_with_policy()
+        with self.assertRaises(ValueError):
+            dispatch(reg, LyingStr("junk"), SharedSlot(), DEFAULT_INVOKERS)
+        with self.assertRaises(ValueError):
+            pattern_matches("x", LyingList([("://test", 2)]), "x://test")
+        with self.assertRaises(ValueError):
+            pattern_matches("x", [("://test", 2.0)], "x://test")
+        status, _slot = dispatch(
+            reg, "FilterPolicy", SharedSlot(), DEFAULT_INVOKERS)
+        self.assertEqual(status.code, K_OK)
+
+
 if __name__ == "__main__":
     unittest.main()
