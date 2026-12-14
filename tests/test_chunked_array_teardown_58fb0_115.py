@@ -86,3 +86,28 @@ def test_count_read_once_after_all_chunks():
     ops = chunked_array_teardown(holder)
     assert ops == [("free_chunk", 0x200), ("free_inner", 24)]
     assert reads == ["slots", "end", "inner_count"]
+
+def test_exact_shapes_refused():
+    class Q(int):
+        pass
+
+    class D(dict):
+        pass
+
+    for fn, label in [
+        (lambda: chunked_array_teardown(
+            {"inner_count": 1, "slots": "abc"}),
+         "string slots did not raise"),
+        (lambda: chunked_array_teardown(
+            {"inner_count": Q(1), "slots": []}),
+         "int-subclass count did not raise"),
+        (lambda: chunked_array_teardown(
+            D(inner_count=1, slots=[])),
+         "dict-subclass holder did not raise"),
+    ]:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(label)
