@@ -108,6 +108,23 @@ def main():
           last_index_predicate(1, 0, 0, "x"), 0)
     check("obj zero link ignores bad fields",
           predicate_from_obj({"link_byte": 0, "count": "x"}, "x", "x"), 0)
+    # The obj record itself is exact: list/str spellings that
+    # merely contain "link_byte", and dict subclasses, refuse
+    # with ValueError instead of crashing at the subscript.
+    class _Obj(dict):
+        pass
+
+    for bad_obj in (["link_byte", "count"], "link_byte",
+                    _Obj(link_byte=1, count=6),
+                    {"link_byte": 1, "count": 6, 7: 0}):
+        check_raises("obj %r refused" % (bad_obj,),
+                     lambda bad_obj=bad_obj: predicate_from_obj(
+                         bad_obj, 5, 0))
+    # Extra exact-string fields are other obj fields; only the
+    # link byte and (on the taken arm) the count are read.
+    check("extra obj field unread",
+          predicate_from_obj(
+              {"link_byte": 1, "count": 6, "other": "x"}, 5, 0), 1)
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
