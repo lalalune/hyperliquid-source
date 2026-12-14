@@ -30,9 +30,15 @@ U64_MAX = (1 << 64) - 1
 OVERFLOW_THRESHOLD = 0x1999999999999999
 
 
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value
+
+
 def to_i32(value):
     """Wrap an integer to signed 32-bit, as the binary's 32-bit compare does."""
-    value &= 0xFFFFFFFF
+    value = _exact_int(value, "32-bit value") & 0xFFFFFFFF
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
@@ -52,6 +58,9 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    if not isinstance(text, (bytes, bytearray, memoryview)):
+        raise TypeError("text must be bytes-like")
+    text = bytes(text)
     if not text:
         return False, 0, text
     value = 0
@@ -105,8 +114,8 @@ def keyed_group_sum(key_text, count, groups):
     if count > 0:
         for group in groups[:count]:
             for key_byte, value in group:
-                if (key_byte & 0xFF) == key:
-                    total = (total + value) & U64_MAX
+                if (_exact_int(key_byte, "key byte") & 0xFF) == key:
+                    total = (total + _exact_int(value, "element value")) & U64_MAX
     return True, total
 
 
