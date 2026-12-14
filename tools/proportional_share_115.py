@@ -121,9 +121,17 @@ def proportional_share(obj):
     total_sum = 0
     for _ in range(count):
         try:
-            first, second = next(entries)
+            entry = next(entries)
         except StopIteration:
             raise ValueError("fewer entries than count") from None
+        if type(entry) is not tuple or len(entry) != 2:
+            # An entry is the documented (first, second) qword pair:
+            # unpacking alone let a bytes entry contribute its byte
+            # values and a dict entry its keys, aliasing the pair.
+            # Entries past count stay unread, as before.
+            raise ValueError(
+                "entry must be an exact (first, second) pair")
+        first, second = entry
         # Entry qwords at +0x00/+0x08: read each at native width
         # before the wrapping subtraction, as the routine does.
         diff = _s64(_qword(second, "entry second")
