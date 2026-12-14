@@ -1,0 +1,164 @@
+RE-010 integration with the shared node #115 comparison packets
+Linux x86-64, a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+The signer comparison from 6e32761d6 and the shared comparisons required
+106,670,811 bytes in the compact registry against 18880a175. This exceeded
+the 104,857,600 byte GitHub blob limit. The same Visitor boundary description
+occurred 21,052 times. Only that description was abbreviated. Substituting
+the original below for the new form recovered the pre-compression JSON
+byte for byte. No target or source body, operand, mask or extent changed.
+
+Original
+Complete target FDE and compiled serde_core Visitor method. All five ELF fields placed from a distinct same-caller witness excluded from this comparison.
+Abbreviated
+Full FDE, serde_core Visitor. 5 fields via held-out sibling.
+
+All 160 coincident starts from the two additions, including the shared
+snapshot's copies of earlier action records, had identical end addresses
+and target SHA-256 values. The PadAdapter at 0x168aa10 is already owned by
+node115-lock-diagnostic-168aa10. Retain its signer comparison as evidence
+only. The unequal 529 versus 547 byte signer collector remains unaligned.
+
+The RE-002 collections and TLS census checks blocked validation at
+0x3d65110 and 0x5cf2ff0. Both repeated the original compiler bodies after
+the registry had placed their linked versions. Peer comparison now accepts
+the recorded prior source digest only within the matching owned target
+range and rejects conflicting IDs, extents or target digests. Neither peer
+adds a second range. The L1Map removal and drop reports use the input saved
+from 18880a175 in RE-001-node115-l1map-pairs/inputs/l1_map.rs. It has
+SHA-256 4a93928a34c0f57f846010f0e6c63eb14e8d6e5794bcac719aca937e0aa6b594.
+For the historical build commands use that file at the reported source
+path in an isolated copy of the tree. The active map now supports demotion.
+
+Offline Rust checks on the integrated action code
+cargo test --locked --offline --manifest-path src/action-wire/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test caller_floors_success_only_then_scales_both_paths ... ok
+test all_delay_tables_match_their_linked_destinations ... ok
+test order_stride_and_iterator_advance ... ok
+test timing_rejects_wrong_payloads_and_preserves_inner_errors ... ok
+test only_the_batch_modify_arm_has_the_ten_thousand_limit ... ok
+test delay_seconds_from_native_dispatch_and_priority_helpers ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test malformed_action_id_and_broadcaster_are_rejected ... ok
+test both_writers_match_record_and_nested_action ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test invalid_perp_modes_permissions_and_nested_count_fail ... ok
+test rejects_wrong_hints_roles_permissions_and_container_keys ... ok
+test outcome_operations_match_deploy_and_vote_signing_paths ... ok
+test perp_deploy_matches_all_selectors_and_star_operations ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.95s
+test replay_all_retained_wrapper_digests ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.77s
+test domain_presence_and_separator_match_node115 ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test ethereum_invalid_nested_data_is_bounded ... ok
+test scalar_and_unresolved_records ... ok
+test indirect_fields_and_invalid_nested_discriminants_are_bounded ... ok
+test ethereum_reverts_use_bounded_abi_words_and_utf8_fallback ... ok
+test all_arms_and_template_bytes ... ok
+test ethereum_message_selectors_match_the_native_writer ... ok
+test default_display_through_both_writer_callbacks ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test invalid_vote_payloads_and_mixed_modes_fail ... ok
+test global_votes_match_both_modes_and_signing_paths ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+test all_92_action_variants_and_vote_global_niche_rule_match_crosswalk ... ok
+test error_display_template_decoder_handles_short_long_and_arg_opcodes ... ok
+test micro_crate_codecs_compose_cleanly ... ok
+test vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115 ... ok
+test rmp_signable_connection_id_matches_node115_layout_rules ... ok
+test eip712_domain_and_usd_send_digest_are_deterministic_and_sensitive ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test optional_omission_nil_and_signed_boundaries_are_distinct ... ok
+test every_changed_native_field_changes_the_typed_record ... ok
+test l1_scalar_fields_maps_arrays_and_both_recovery_routes ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test named_envelope_is_the_native_tagged_map ... ok
+test outer_then_payload_and_late_failures ... ok
+test precheck_matches_both_caller_copies ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test multisig_counts_modes_and_child_representation ... ok
+test paired_agent_and_outer_connection_ids ... ok
+test multisig_all_children_payload_and_outer_calls ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+test orders_require_exact_decimal_fields_enums_and_collection_sizes ... ok
+test order_variants_match_serializers_and_both_recovery_callers ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test expiry_follows_nonce_admission_in_both_callers ... ok
+test all_weight_arms_and_overflow_paths ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test evm_human_form_cannot_enter_named_recovery_even_in_a_multisig ... ok
+test malformed_envelopes_reject_ambiguous_and_noncanonical_fields ... ok
+test arrays_preserve_order_and_recovery_continues_after_errors ... ok
+test both_serializers_cover_every_index_and_the_recovery_loop ... ok
+test evm_raw_transaction_signs_a_binary_map_for_every_wire_representation ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.25s
+test all_type_strings_match_the_sponge_inputs ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test typed_readers_check_scratch_capacity_digits_and_minimal_widths ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test send_multi_sig_and_agent_domains ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test evm_data_length_boundaries ... ok
+test named_maps_cover_all_recovery_routes ... ok
+test typed_readers_cover_both_containers_and_data_encodings ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test rejects_out_of_range_decimals_and_noncanonical_fields ... ok
+test spot_deploy_records_match_both_signing_paths ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+test profiles_registration_arrays_and_compact_child_tags_are_checked ... ok
+test tagged_requests_ip_and_price_tuples_are_strict ... ok
+test liquidation_profile_and_price_updates_match_both_signing_paths ... ok
+test nested_validator_and_bridge_records_match_both_signing_paths ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -m unittest discover -s tests -p test_first_party_byte_census_115.py
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 14.070s
+
+OK
+
+python3 -m unittest discover -s tests -p test_node115_catalogue.py
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 836.485s
+
+OK
+
+python3 -m unittest discover -s tests -p test_wave20_consolidation_115.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 21.749s
+
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+
+python3 -m unittest discover -s tests -p test_action_wire_closure_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.716s
+
+OK
+
+python3 -m unittest discover -s tests -p test_collections_monomorph_census_115.py
+........
+----------------------------------------------------------------------
+Ran 8 tests in 8.926s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+
+python3 -m unittest discover -s tests -p test_rust_tls_runtime_census_115.py
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 13.242s
+
+OK
+VERIFIED RE-002-node115-rust-tls-runtime-census: 300 windows, 164,115 bytes, 121 TLS-relaxed (83,344 B, 164 psABI sites), 3 raw-equal, 0 GOTPCRELX-relaxed, 26 crates

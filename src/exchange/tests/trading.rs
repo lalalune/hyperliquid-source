@@ -692,6 +692,22 @@ fn pretrade_rechecks_the_book_and_restores_depth_around_limit_admission() {
         placement::Placement,
     };
     let (mut ex, ctx) = state();
+    let house = &mut ex
+        .dex_registry
+        .get_mut(exchange::dex_registry::registry::Pdi(0))
+        .unwrap()
+        .clearinghouse;
+    house.margin.table_ids = vec![50];
+    house
+        .margin
+        .trade_tiers
+        .insert(50, vec![trade_tier(9, None)]);
+    house
+        .funding
+        .accounts
+        .entry(ctx.user)
+        .or_default()
+        .cross_balance = 2_000_000;
     let aliases = AliasTable {
         rows: &[],
         controls: &[],
@@ -752,6 +768,14 @@ fn pretrade_rechecks_the_book_and_restores_depth_around_limit_admission() {
                 &mut book,
                 inputs,
                 |ex, gate, _, entry| {
+                    let house = &ex
+                        .dex_registry
+                        .get(exchange::dex_registry::registry::Pdi(0))
+                        .unwrap()
+                        .clearinghouse;
+                    let ledger = &house.margin.leverage_index[&ctx.user];
+                    assert_eq!(ledger.aggregate, 1_111_111);
+                    assert_eq!(ledger.assets[&0].side_quantities, [1000, 0]);
                     assert_eq!(entry.price.0, 10000);
                     let pending = entry.pending;
                     let order = pending.order;
@@ -1435,4 +1459,191 @@ fn rest_risk_clamp_debits_requested_quantity_and_saturates_before_subtracting() 
     assert_eq!(index.assets[&0].side_values, [10_000_000, 100000]);
     assert_eq!(index.aggregate, u64::MAX - 10000);
     assert_eq!(log, [RestOverflow::Aggregate]);
+}
+
+fn trade_tier(max_leverage: u8, cap: Option<u64>) -> exchange::perp_trade_limits::TradeTier {
+    exchange::perp_trade_limits::TradeTier {
+        margin: exchange::clearinghouse::margin_user_state::MarginTier {
+            lower_bound: 0,
+            max_leverage,
+            maintenance_deduction: 0,
+        },
+        cap,
+    }
+}
+
+#[test]
+fn trade_limits_distinguish_closing_lots_and_reservations() {
+    use exchange::{
+        clearinghouse::leverage_aggregate::{Row, User},
+        dex_registry::registry::Pdi,
+        funding_settlement_user::Position,
+        margin_acceptance::PositionTerms,
+        perp_rest_risk::TradeLimits,
+        perp_trade_limits::{TradeKind, TradeRequest},
+    };
+    let (mut ex, ctx) = state();
+    let asset = PerpAsset(0);
+    let user = ctx.user;
+    let mut query = TradeRequest {
+        user,
+        asset,
+        side: Side::Bid,
+        kind: TradeKind::Match,
+        price: 50_000,
+        extra_balance: None,
+        fee_rate: 0.,
+    };
+    assert_eq!(ex.perp_trade_limits(query), Err(OrderError::InvalidLayout));
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.margin.table_ids = vec![50];
+    house
+        .margin
+        .trade_tiers
+        .insert(50, vec![trade_tier(25, Some(10_000_000))]);
+    house.oracle_prices[0] = 50_000;
+    let account = house.funding.accounts.entry(user).or_default();
+    account.cross_balance = 3_000_000;
+    account.positions.insert(
+        0,
+        Position {
+            margin_mode: 0,
+            size: -20,
+            isolated_balance: 0,
+            funding_accumulators: [0; 3],
+        },
+    );
+    house.margin.terms.insert(
+        (user, asset),
+        PositionTerms {
+            leverage: 10,
+            table_id: 50,
+        },
+    );
+    let row = Row {
+        price: 48_000,
+        side_values: [1_200_000, 1_800_000],
+        side_quantities: [25, 40],
+        size: 5,
+        leverage: 15,
+    };
+    house.margin.leverage_index.insert(
+        user,
+        User {
+            aggregate: 300_000,
+            assets: [(0, row)].into(),
+        },
+    );
+    assert_eq!(
+        ex.perp_trade_limits(query).unwrap(),
+        TradeLimits {
+            first: 220,
+            second: 420
+        }
+    );
+    let resting = |lots| TradeKind::Resting {
+        lots,
+        reduce_only: false,
+    };
+    query.kind = resting(1000);
+    assert_eq!(
+        ex.perp_trade_limits(query).unwrap(),
+        TradeLimits {
+            first: 196,
+            second: 362
+        }
+    );
+    ex.dex_registry
+        .get_mut(Pdi(0))
+        .unwrap()
+        .clearinghouse
+        .funding
+        .accounts
+        .get_mut(&user)
+        .unwrap()
+        .positions
+        .get_mut(&0)
+        .unwrap()
+        .size = -50;
+    for (lots, limit) in [(25, 150), (26, 92)] {
+        query.kind = resting(lots);
+        assert_eq!(
+            ex.perp_trade_limits(query).unwrap(),
+            TradeLimits {
+                first: limit,
+                second: limit
+            }
+        );
+    }
+}
+
+#[test]
+fn trade_limits_losing_close_checks_maintenance_and_backstop() {
+    use exchange::{
+        dex_registry::registry::Pdi,
+        funding_settlement_user::Position,
+        margin_acceptance::PositionTerms,
+        perp_rest_risk::TradeLimits,
+        perp_trade_limits::{TradeKind, TradeRequest},
+    };
+    let (mut ex, ctx) = state();
+    let user = ctx.user;
+    let asset = PerpAsset(0);
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.margin.table_ids = vec![50];
+    house
+        .margin
+        .trade_tiers
+        .insert(50, vec![trade_tier(25, Some(10_000_000))]);
+    house.oracle_prices[0] = 50_000;
+    let account = house.funding.accounts.entry(user).or_default();
+    account.positions.insert(
+        0,
+        Position {
+            margin_mode: 0,
+            size: -20,
+            isolated_balance: 0,
+            funding_accumulators: [0; 3],
+        },
+    );
+    house.margin.terms.insert(
+        (user, asset),
+        PositionTerms {
+            leverage: 10,
+            table_id: 50,
+        },
+    );
+    for (cash, price, limit) in [
+        (1_019_000, 52_500, 3),
+        (1_014_000, 50_700, 20),
+        (1_020_001, 50_900, 20),
+        (1_010_000, 50_900, 0),
+        (1_150_000, 60_000, 10),
+    ] {
+        ex.dex_registry
+            .get_mut(Pdi(0))
+            .unwrap()
+            .clearinghouse
+            .funding
+            .accounts
+            .get_mut(&user)
+            .unwrap()
+            .cross_balance = cash;
+        let query = TradeRequest {
+            user,
+            asset,
+            side: Side::Bid,
+            kind: TradeKind::Match,
+            price,
+            extra_balance: None,
+            fee_rate: 0.,
+        };
+        assert_eq!(
+            ex.perp_trade_limits(query).unwrap(),
+            TradeLimits {
+                first: limit,
+                second: limit
+            }
+        );
+    }
 }

@@ -53,7 +53,9 @@ depth word at +0x58, token +0x58 of the DEX row and the two attempts at
 source DEX exists, 0x2a83e70 credits it using the original quantity.
 Tests reject each leg separately and preserve the market reply. See the
 [placement evidence](../RE-010-node115-exchange-placement-accounts/) for
-the callback boundary. The operation itself is supplied by the caller.
+the callback boundary. A fresh run against the merged ledger matched
+6,696 projections and detected all 36 mutations. The operation itself
+is supplied by the caller.
 
 [The closure audit](audit.log) uses the same 105 FDEs and 138,081 target
 bytes as the earlier packet. The [LinkStakingUser](../RE-010-node115-link-staking-wrapper/),
@@ -78,7 +80,13 @@ Change types: non-ui
 Test results: The Rust implementation in `dda09d6e0fa1e5c99d7a5e3105430e7c39f55563`
 was integrated with the concurrent exchange changes at
 `b7f126268a26ae89a705103cc715070078f834e5`. Linux x86-64, Rust 1.95.0,
-Python 3.14, Capstone 5.0.7. See [the offline test output](validation.log).
+Python 3.14, Capstone 5.0.7. At `5e3e0caadf04d363673177a1f2de0f76bb791fe3`
+the registry includes the five wrappers and the classifier.
+[The offline log](validation.log) includes 234 dispatch tests in each
+profile, 66 wire tests, 126 exchange tests and 46 node tests. The
+loopback test timed out on the default temporary filesystem in both
+parallel and serial runs. The node suite passed serially with a fresh temporary directory
+on tmpfs, retaining the original 15-second timeout.
 
 Proof of change: The initial integration ended at a forwarded balance
 request. The same call now reaches the concrete ledger, including the
@@ -89,6 +97,7 @@ the following commands from the repository root.
 p=research/work-items/RE-010-node115-dispatch-balances
 python3 -B "$p/verify.py"
 python3 -B "$p/orders.py"
+python3 -B research/work-items/RE-010-node115-exchange-placement-accounts/verify.py
 python3 -B research/work-items/RE-010-node115-dispatch-integration/audit.py
 python3 -B research/work-items/RE-010-node115-inner-dispatch/verify.py
 python3 -B research/work-items/RE-010-node115-classifier-body/verify.py

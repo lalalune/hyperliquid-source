@@ -27,6 +27,7 @@ pub mod perp_match_entry;
 pub mod perp_order_ids;
 pub mod perp_pretrade;
 pub mod perp_rest_risk;
+pub mod perp_trade_limits;
 pub mod placement;
 pub mod placement_accounts;
 pub mod placement_gate;
