@@ -176,6 +176,32 @@ def test_native_width_exactness():
     assert dispatch_full(0, 0, True, 0, True, False, False)[0] == BLOCK_A
 
 
+def test_exact_bit_and_text_spellings():
+    # The +0xd9 bits are booleans, not truthiness: "false"/2/1
+    # must not take block B or the bit-7 skip arm.
+    for fn in (lambda: dispatch_full(0, 0, 1, 1, 0, "false", False),
+               lambda: dispatch_full(0, 0, 1, 1, 0, 1, False),
+               lambda: dispatch_full(0, 0, 21, 1, 0, False, "false"),
+               lambda: dispatch_full(0, 0, 21, 1, 0, False, 1),
+               lambda: serialize_map([entry(rec_d9_bit0=1)],
+                                     opts_plus04=1),
+               lambda: emit_entry("", "opt", 1, "; "),
+               lambda: emit_entry("", b"opt", "v", "; "),
+               lambda: emit_entry(None, "opt", "v", "; "),
+               lambda: serialize_map("opt=v"),
+               lambda: serialize_map([["verification", 0]])):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed spelling not refused")
+    # Unread arms stay unread: bit 7 behind +0x28 == 2, and the
+    # text fields behind an empty value.
+    assert dispatch_full(0, 0, 21, 1, 2, False, "x")[0] == BLOCK_C
+    assert emit_entry(None, None, "", None) == ""
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items())
              if k.startswith("test_")]
