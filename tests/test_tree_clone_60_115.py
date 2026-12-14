@@ -135,6 +135,34 @@ def main():
     else:
         check(False, "bool tag refused")
 
+    class Sneaky(int):
+        def __and__(self, other):
+            return 1
+
+    class LyingNode(TreeNode):
+        @property
+        def tag(self):
+            return 4242
+
+        @tag.setter
+        def tag(self, value):
+            self._tag = value
+
+    lying = LyingNode(7)
+    lying._tag = 7
+    for make in (lambda: clone_tree(lying),
+                 lambda: clone_tree(TreeNode(Sneaky(7))),
+                 lambda: clone_tree(TreeNode(7, string_a=object())),
+                 lambda: preorder_tags(lying)):
+        try:
+            make()
+        except ValueError:
+            check(True, "exact node/tag/string shapes")
+        else:
+            check(False, "exact node/tag/string shapes")
+    check(clone_tree(TreeNode(7, string_a="a")).string_a == "a",
+          "plain node still clones")
+
     print("%d checks pass" % CHECKS[0])
 
 
