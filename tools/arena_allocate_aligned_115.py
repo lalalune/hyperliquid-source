@@ -118,8 +118,21 @@ class Arena115:
         self.big_counter = _u64(big_counter)
         self.hooks = hooks if hooks is not None else Hooks()
 
+    def _check_self(self):
+        if type(self) is not Arena115:
+            raise ValueError("arena object must be exact")
+
+    def _hook(self, name):
+        if type(self.hooks) is not Hooks:
+            raise ValueError("hooks object must be exact")
+        fn = getattr(self.hooks, name)
+        if not callable(fn):
+            raise ValueError("%s hook must be callable" % name)
+        return fn
+
     def allocate_aligned(self, size, quantum, logger):
         """Window 0x605d7b0: aligned allocation with huge-block first try."""
+        self._check_self()
         size = _u64(size, "size")
         if _u64(self.gate, "gate") == 0:
             return self._bump(size)
@@ -128,24 +141,35 @@ class Arena115:
             return self._bump(size)
         # div %rdi / imul %rdi,%rsi: the rounding wraps mod 2**64.
         rounded = _u64(((size - 1) // quantum + 1) * quantum)
-        block = _u64(self.hooks.grow(self, rounded), "grow result")
+        block = _u64(self._hook("grow")(self, rounded), "grow result")
         if block != 0:
             return block
+        build_string = self._hook("build_string")
+        errno = self._hook("errno")
+        report = self._hook("report")
         tmp = None
         try:
-            tmp = self.hooks.build_string(self.hooks.errno())
-            self.hooks.report(REPORT_LEVEL, logger, REPORT_FORMAT,
-                              REPORT_FILE, tmp.data)
+            tmp = build_string(errno())
+            if type(tmp) is not TempString:
+                raise ValueError("temporary string must be exact")
+            if type(tmp.data) is not str:
+                raise ValueError("temporary string data must be exact")
+            if type(tmp.is_sso) is not bool:
+                raise ValueError("temporary string is_sso must be exact")
+            report(REPORT_LEVEL, logger, REPORT_FORMAT,
+                   REPORT_FILE, tmp.data)
         except BaseException:
             if tmp is not None:
-                self.hooks.dispose(tmp)
+                self._hook("dispose")(tmp)
             raise
         if not tmp.is_sso:
-            self.hooks.sized_delete(tmp.data_ptr, _u64(_u64(tmp.aux, "aux") + 1))
+            self._hook("sized_delete")(_u64(tmp.data_ptr, "data pointer"),
+                         _u64(_u64(tmp.aux, "aux") + 1))
         return self._bump(size)
 
     def _bump(self, size):
         """The 16-byte-aligned bump path shared by both entry routes."""
+        self._check_self()
         size = _u64(size)
         ptr = _u64(self.cursor)
         pad = (-ptr) % ALIGNMENT
@@ -161,25 +185,29 @@ class Arena115:
 
     def slow_allocate(self, size, consume):
         """Window 0x605d6c0: block install, or the big-path tail jump."""
+        self._check_self()
         size = _u64(size, "size")
         # test %r13b,%r13b at 0x605d713: only the low byte decides.
         consume = _exact(consume, "consume") & 0xFF
         block_hint = _u64(self.block_hint, "block hint")
         if size > (block_hint >> 2):
             self.big_counter = _u64(_u64(self.big_counter, "big counter") + 1)
-            return _u64(self.hooks.new_block(self, size), "new block result")
+            return _u64(self._hook("new_block")(self, size),
+                        "new block result")
         gate = _u64(self.gate, "gate")
         if gate != 0:
-            block = _u64(self.hooks.grow(self, gate), "grow result")
+            block = _u64(self._hook("grow")(self, gate), "grow result")
             if block != 0:
                 return self._install(block, gate, size, consume)
             # 0x605d745 reloads +0x810 after a failed grow. The saved
             # R12 value survives the new_block call at 0x605d701.
             block_hint = _u64(self.block_hint, "block hint")
-        block = _u64(self.hooks.new_block(self, block_hint), "new block result")
+        block = _u64(self._hook("new_block")(self, block_hint),
+                     "new block result")
         return self._install(block, block_hint, size, consume)
 
     def _install(self, block, hint, size, consume):
+        self._check_self()
         block = _u64(block)
         hint = _u64(hint)
         size = _u64(size)
