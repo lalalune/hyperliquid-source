@@ -57,6 +57,15 @@ def predicate_from_obj(obj, index, flag_byte):
     is nonzero and the index/flag gate passes, because the early
     returns never read the count.
     """
+    # The mapping is the object record itself: only an exact dict
+    # carries the two fields at face value. A str/list spelling
+    # passes the `in` probe for its own reasons and then faults
+    # with TypeError on the subscript, and a dict subclass can
+    # answer the probe and the read with different fields, so a
+    # stored link byte of 5 reads back as 0 and the predicate
+    # takes the early return the object does not spell.
+    if type(obj) is not dict:
+        raise ValueError("obj is not an exact mapping: %r" % (obj,))
     if "link_byte" not in obj:
         raise KeyError("obj is missing link_byte")
     link_byte = obj["link_byte"]

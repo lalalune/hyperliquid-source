@@ -108,6 +108,27 @@ def main():
           last_index_predicate(1, 0, 0, "x"), 0)
     check("obj zero link ignores bad fields",
           predicate_from_obj({"link_byte": 0, "count": "x"}, "x", "x"), 0)
+    # The object record is an exact dict: a str/list spelling
+    # passes the `in` probe and faults on the subscript, and a
+    # dict subclass can spell a stored link byte of 5 as 0 on
+    # the read, taking the early return the object never made.
+    class LyingObj(dict):
+        def __getitem__(self, key):
+            if key == "link_byte":
+                return 0
+            return super().__getitem__(key)
+
+    for bad_obj in ("xxlink_byteyy", ["link_byte", "count"], 7,
+                    LyingObj(link_byte=5, count=3)):
+        check_raises("non-exact obj %r refused" % (bad_obj,),
+                     lambda bad_obj=bad_obj: predicate_from_obj(
+                         bad_obj, 2, 0))
+    # An exact dict still reaches the pinned KeyError arms.
+    try:
+        predicate_from_obj({"count": 3}, 2, 0)
+        raise AssertionError("missing link_byte did not raise")
+    except KeyError:
+        pass
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
