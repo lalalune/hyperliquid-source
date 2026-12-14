@@ -43,8 +43,10 @@ def element_visit_reset(obj, visit):
     visited element pointers. Mutates ``obj``: 0x00 becomes 0 and
     0x10 becomes the original begin; 0x08 is untouched.
     """
+    if type(obj) is not dict:
+        raise ValueError("obj must be an exact dict: %r" % (obj,))
     for offset in (0x00, 0x08, 0x10):
-        if offset not in obj:
+        if not any(type(key) is int and key == offset for key in obj):
             raise ValueError("obj is missing field %#x" % offset)
     begin = _exact_int(obj[0x08], "begin") & MASK64
     end = _exact_int(obj[0x10], "end") & MASK64
@@ -54,6 +56,8 @@ def element_visit_reset(obj, visit):
     # stored before the first visit, as the routine does.
     if begin != end and (end < begin or (end - begin) % STEP != 0):
         raise ValueError("range is not a non-negative multiple of 0x180")
+    if begin != end and not callable(visit):
+        raise ValueError("visit is not callable: %r" % (visit,))
     obj[0x00] = 0
     if begin == end:
         return []
