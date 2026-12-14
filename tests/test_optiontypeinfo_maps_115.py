@@ -225,3 +225,39 @@ def test_serialize_native_width():
     opts["mutable"][0x0] = "unread"
     assert m.serialize(opts, "allow_os_buffer") is None
     assert m.serialize(_fresh(), "max_background_jobs") is None
+
+
+def test_decimal_prefix_and_suffix_routes():
+    opts = _fresh()
+    for name, text, expected in (
+        ("max_background_jobs", "2097152K", "-2147483648"),
+        ("max_background_jobs", "2T", "2"),
+        ("stats_dump_period_sec", "003Mrest", "3145728"),
+        ("max_subcompactions", "0x10", "0"),
+        ("delayed_write_rate", "-1", "18446744073709551615"),
+        ("writable_file_max_buffer_size", "1t", "1099511627776"),
+        ("use_fsync", "0", "false"),
+    ):
+        assert m.apply(opts, name, text)[1]
+        assert m.serialize(opts, name) == expected
+    # Kind 2 goes through stoll and checks i32 *after* shifting.
+    assert m._parse_scalar(2, "-1") == -1
+    assert m._parse_scalar(2, "16777216T") == 0
+    assert m._parse_scalar(3, "8388608T") == -(1 << 63)
+
+
+def test_invalid_scalar_preserves_previous_field():
+    for name, value in (
+        ("max_background_jobs", "2147483648"),
+        ("stats_dump_period_sec", "4G"),
+        ("max_subcompactions", "-1"),
+        ("delayed_write_rate", "18446744073709551616"),
+        ("use_fsync", "True"),
+        ("use_fsync", "true\0x"),
+    ):
+        opts = _fresh()
+        assert m.apply(opts, name, "1")[1]
+        before = {key: fields.copy() for key, fields in opts.items()}
+        status, applied, _ = m.apply(opts, name, value)
+        assert status.startswith("Error parsing") and not applied
+        assert opts == before

@@ -243,13 +243,14 @@ def test_round_trip_mutable_section():
 def test_native_width_parse_and_emit():
     values, _ = parse_section(
         "CompressionOptions",
-        "window_bits=4294967297\n"
-        "level=-2147483649\n"
-        "parallel_threads=-1\n"
-        "max_dict_buffer_bytes=18446744073709551621\n")
-    assert values == {"window_bits": 1, "level": 2147483647,
+        "window_bits=2097152K\n"
+        "level=-2147483648\n"
+        "parallel_threads=4294967295\n"
+        "max_dict_buffer_bytes=-1\n"
+        "enabled=1\n")
+    assert values == {"window_bits": -2147483648, "level": -2147483648,
                       "parallel_threads": 4294967295,
-                      "max_dict_buffer_bytes": 5}
+                      "max_dict_buffer_bytes": (1 << 64) - 1, "enabled": True}
     text = serialize_section(
         "CompressionOptions",
         {"window_bits": 2 ** 32 + 5, "enabled": 256,
@@ -262,3 +263,31 @@ def test_native_width_parse_and_emit():
     assert ignored_values == {} and ignored == ["ttl"]
     assert serialize_section(
         "CompactionOptionsFIFO", {"ttl": "unread"}) == ""
+
+
+@pytest.mark.parametrize("line", [
+    "window_bits=4294967297", "level=-2147483649", "parallel_threads=-1",
+    "parallel_threads=4G", "max_dict_buffer_bytes=18446744073709551621",
+    "enabled=true\x00x",
+])
+def test_bad_text_never_reaches_the_width_limited_store(line):
+    with pytest.raises(ValueError):
+        parse_section("CompressionOptions", line)
+
+
+def test_kind_three_uses_signed_qword_in_both_directions():
+    section = "ImmutableCFOptions"
+    key = "max_write_buffer_size_to_maintain"
+    assert lookup(section, key)["type"] == 3
+    assert parse_section(section, key + "=-1") == ({key: -1}, [])
+    assert serialize_section(section, {key: (1 << 64) - 1}) == key + "=-1\n"
+    assert serialize_section(section, {key: 1 << 63}) == key + "=-9223372036854775808\n"
+    with pytest.raises(ValueError):
+        parse_section(section, key + "=9223372036854775808")
+
+
+def test_invalid_stored_fields():
+    for name, value in (("enabled", 1.0), ("window_bits", True),
+                        ("parallel_threads", "5"), ("max_dict_buffer_bytes", 0.0)):
+        with pytest.raises(ValueError):
+            serialize_section("CompressionOptions", {name: value})

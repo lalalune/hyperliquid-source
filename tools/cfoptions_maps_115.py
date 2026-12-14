@@ -21,6 +21,8 @@ exact checks are not yet pinned (see the packet README).
 Type codes follow the #4237 labels; the exact C++ enum names
 for types 4 vs 6 and 3 vs 7 vs 8 are still open. Named-enum
 name lists are the #4239 registries (tools/enum_registries_115).
+The initializer records retain the historical type_name annotations.
+The numeric tag controls dispatch. Kind 3 parses and emits signed i64.
 
 Parse and serialize mirror the binary's shared helpers:
 - lookup (0x60ba0b0): map lookup by key; a miss rejects the key.
@@ -34,6 +36,11 @@ Parse and serialize mirror the binary's shared helpers:
 
 Usage: python3 -m tools.cfoptions_maps_115
 """
+
+if __package__:
+    from . import optiontypeinfo_maps_115 as option
+else:
+    import optiontypeinfo_maps_115 as option
 
 # map name -> .bss global address.
 MAPS = {
@@ -220,44 +227,11 @@ def aliases_for_offset(map_name, offset):
             if e["offset"] == offset]
 
 
-MASK64 = (1 << 64) - 1
-MASK32 = (1 << 32) - 1
-MASK8 = (1 << 8) - 1
-
-
-def _exact(value, mask, label):
-    if type(value) is not int:
-        raise ValueError("%s must be an exact integer" % label)
-    return value & mask
-
-
-def _signed_dword(value, label):
-    value = _exact(value, MASK32, label)
-    return value - (1 << 32) if value >= (1 << 31) else value
-
-
-def _bool_byte(value, label):
-    if type(value) is bool:
-        return value
-    return _exact(value, MASK8, label) != 0
-
-
-def _numeric(entry, value):
-    t = entry["type"]
-    if t == 1:
-        return _signed_dword(value, entry.get("name", entry["type_name"]))
-    if t in (4, 6):
-        return _exact(value, MASK32, entry.get("name", entry["type_name"]))
-    return _exact(value, MASK64, entry.get("name", entry["type_name"]))
-
-
 def _coerce(entry, raw):
     """Parse one raw value string into its stored form."""
     t = entry["type"]
-    if t == 0:
-        if raw not in ("true", "false"):
-            raise ValueError(f"bad bool: {raw!r}")
-        return raw == "true"
+    if t in option.INTEGER_PARSERS:
+        return option.parse_integer(t, raw)
     if t in NAMED_ENUMS:
         registry = NAMED_ENUMS[t]
         if raw not in registry:
@@ -269,17 +243,14 @@ def _coerce(entry, raw):
         return float(raw)
     if t in (9, 23):
         return raw
-    if t in (1, 3, 4, 6, 7, 8):
-        return _numeric(entry, int(raw))
     return int(raw)
 
 
 def _emit(entry, value):
     """Render one stored value back to its raw form."""
     t = entry["type"]
-    if t == 0:
-        label = entry.get("name", entry["type_name"])
-        return "true" if _bool_byte(value, label) else "false"
+    if t in option.INTEGER_PARSERS:
+        return option.emit_integer(t, value)
     if t in NAMED_ENUMS:
         for name, v in NAMED_ENUMS[t].items():
             if v == value:
@@ -287,8 +258,6 @@ def _emit(entry, value):
         raise ValueError(f"no enum name for value {value!r}")
     if t == 20:
         return ":".join(value)
-    if t in (1, 3, 4, 6, 7, 8):
-        return str(_numeric(entry, value))
     return str(value)
 
 
