@@ -605,5 +605,46 @@ class AncestorRepairTests(unittest.TestCase):
             self.assertTrue(tool.EQUIVALENT[va])
 
 
+
+class HlQuantitiesRingMapExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            tool.phys(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.bsearch(LyingList([1, 2]), 0, 2, 1)
+        with self.assertRaises(ValueError):
+            tool.bsearch([1, 2], 0, 2, True)
+        with self.assertRaises(ValueError):
+            tool.search_model(True, [1], 0, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.search_model(2, LyingList([1, 2]), 0, 2, 1)
+        with self.assertRaises(ValueError):
+            tool.row_bytes(LyingList([1, 2, 3]))
+        with self.assertRaises(ValueError):
+            tool.row_bytes((True, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.wrap_copy_model(LyingList([1, 2, 3]), 3, 0, 1, 1)
+        with self.assertRaises(ValueError):
+            tool.in_scope(True)
+        with self.assertRaises(ValueError):
+            tool.grow_block(True)
+        with self.assertRaises(ValueError):
+            tool.total_keys(LyingList([1, []]))
+        with self.assertRaises(ValueError):
+            tool.make_case(None, 0, "search")
+        with self.assertRaises(ValueError):
+            tool.make_case(tool.random.Random(1), 0, "false")
+        with self.assertRaises(ValueError):
+            tool.main(("--out", "x"))
+        self.assertEqual(tool.search_model(3, [1, 2, 3], 0, 3, 2), (0, 1))
+        self.assertEqual(tool.phys(4, 3, 2), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
