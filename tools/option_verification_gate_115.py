@@ -100,12 +100,21 @@ def _dword(value, name):
     return value & 0xFFFFFFFF
 
 
+def _exact_name(name):
+    # The name is a plain std::string spelling in the message; a str
+    # subclass (or bytes/None) is not that spelling.
+    if type(name) is not str:
+        raise ValueError("name is not an exact string: %r" % (name,))
+    return name
+
+
 def not_supported_message(name):
-    return "Deserializing the option " + name + " is not supported"
+    return "Deserializing the option " + _exact_name(name) \
+        + " is not supported"
 
 
 def parse_error_message(name):
-    return "Error parsing:" + name
+    return "Error parsing:" + _exact_name(name)
 
 
 def apply_outcome(verification, parse_ok, type_id, name):
@@ -118,8 +127,12 @@ def apply_outcome(verification, parse_ok, type_id, name):
     # 0x60bedeb compares the dword before consulting the type.
     verification = _dword(verification, "verification")
     if verification == 4:
+        # parse_ok and name stay unread on the skip arm.
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": False, "written": False}
+    if type(parse_ok) is not bool:
+        raise ValueError("parse_ok is not an exact bool: %r"
+                         % (parse_ok,))
     if parse_ok:
         return {"status_code": STATUS_OK, "message": None,
                 "parsed": True, "written": True}
@@ -146,4 +159,6 @@ def serialize_outcome(verification):
 
 def verification_counts(part):
     """Distribution counts for 'dboptions' or 'cfoptions'."""
+    if type(part) is not str:
+        raise ValueError("part is not an exact string: %r" % (part,))
     return dict(DISTRIBUTION[part]["counts"])
