@@ -340,3 +340,35 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def test_callables_and_pointer_spellings_checked_before_effects():
+    obj = {"first": 1, "field20": 0, "field10": 100}
+    try:
+        callback(obj, 5, lambda o: None, None)
+        raise AssertionError("non-callable delegate accepted")
+    except ValueError:
+        pass
+    assert obj["field10"] == 100
+    calls = []
+    obj = {"first": 1, "field20": 3, "field10": 100}
+    try:
+        callback(obj, 5, None, lambda o: calls.append("delegate"))
+        raise AssertionError("non-callable on_170 accepted")
+    except ValueError:
+        pass
+    assert calls == []
+    holder = make_holder(flag10=1, inner=0.0)
+    try:
+        variant_init(holder, lazy_init_stub(calls),
+                     callback_recorder(calls))
+        raise AssertionError("float inner accepted")
+    except ValueError:
+        pass
+    holder = make_holder(flag10=1)
+    try:
+        variant_init(holder, lazy_init_stub(calls), None)
+        raise AssertionError("non-callable callback_fn accepted")
+    except ValueError:
+        pass
+    assert holder["flag11"] == 0
