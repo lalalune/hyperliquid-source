@@ -211,6 +211,32 @@ def test_element_fields_must_be_exact_ints():
     assert group_ratio(((10, 3, 2),)) == 0.5
 
 
+def test_group_array_and_text_view_exact():
+    # The group array is a list of element lists: a tuple answers
+    # len() and indexing like the array and must not alias it
+    # (the sibling group-count model refuses the same spelling).
+    # Parse and bound failures still return before the array is
+    # read, and unread entries stay unread.
+    groups = [[(10, 3, 2)], [(4, 1, 1)]]
+    _assert_raises(ValueError, indexed_group_ratio, b"0", 2,
+                   tuple(groups))
+    assert indexed_group_ratio(b"x", 2, tuple(groups)) == (False, None)
+    assert indexed_group_ratio(b"2", 2, tuple(groups)) == (False, None)
+    assert indexed_group_ratio(b"0", 2, groups) == (True, 0.5)
+    # The text view is a (pointer, length) byte view: a
+    # memoryview over wider units or a strided view parses bytes
+    # it does not contiguously hold, so both refuse, while a
+    # contiguous byte subview still parses.
+    import array as _array
+    _assert_raises(TypeError, parse_decimal_u64,
+                   memoryview(_array.array("H", [0x3231])))
+    _assert_raises(TypeError, parse_decimal_u64,
+                   memoryview(b"1234")[::2])
+    assert parse_decimal_u64(memoryview(b"1234")[1:3]) == (True, 23, b"")
+    assert parse_decimal_u64(memoryview(bytearray(b"42"))) == (
+        True, 42, b"")
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / \
         "work-items" / "RE-001-decimal-index-group-ratio-115"

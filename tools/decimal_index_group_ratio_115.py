@@ -73,6 +73,14 @@ def parse_decimal_u64(text):
     """
     if not isinstance(text, (bytes, bytearray, memoryview)):
         raise TypeError("text must be bytes-like")
+    if isinstance(text, memoryview) and (
+            text.format not in ("B", "b", "c") or not text.c_contiguous):
+        # The modelled view is a (pointer, length) byte view: a
+        # memoryview over wider units (array('H', [0x3231]) reads
+        # as b"12") or a strided view (b"1234"[::2] reads as
+        # b"13") has no such spelling, so refuse it instead of
+        # parsing bytes the view does not contiguously hold.
+        raise TypeError("text must be a contiguous byte view")
     text = bytes(text)
     if not text:
         return False, 0, text
@@ -158,8 +166,15 @@ def indexed_group_ratio(key_text, bound, groups):
         # The bound failure also returns before the array is
         # indexed, so the groups guard belongs after it.
         return False, None
-    if type(groups) not in (list, tuple):
-        raise ValueError("groups is required")
+    # The group array is the list of 24-byte entries at
+    # [sub + 0xad8]: a tuple answers len() and indexing like the
+    # array and would alias it.  The check sits after the
+    # parse/bound failures above, which return without reading
+    # the array, exactly as the binary leaves the output
+    # unchanged on those paths.
+    if type(groups) is not list:
+        raise ValueError("groups must be an exact list, got %s"
+                         % type(groups).__name__)
     index32 = to_i32(index)
     if index32 < 0 or index32 >= len(groups):
         raise ValueError("index outside the modelled group array")
