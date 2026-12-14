@@ -368,6 +368,42 @@ def test_native_width_fields():
     check(node2.fields["bound"] == 0, "wrapper bound increment wraps")
 
 
+def test_exact_qword_and_decimal_text():
+    class Spelling(int):
+        def __and__(self, other):
+            return 1
+
+    class Text(str):
+        pass
+
+    class Blob(bytes):
+        pass
+
+    expect_error(ValueError, lambda: parse_decimal("١٢٣"),
+                 "non-ASCII digits are not strtoull digits")
+    expect_error(ValueError, lambda: parse_decimal("１２"),
+                 "fullwidth digits are not strtoull digits")
+    expect_error(ValueError, lambda: parse_decimal(Text("42")),
+                 "str subclass decimal text refused")
+    expect_error(ValueError, lambda: parse_decimal(Blob(b"42")),
+                 "bytes subclass decimal text refused")
+    expect_error(ValueError, lambda: format_seek_bound(True, 7),
+                 "bool seek bound refused")
+    expect_error(ValueError, lambda: format_seek_bound(7, 100.9),
+                 "float seek bound refused")
+    expect_error(ValueError,
+                 lambda: parse_delimited_key(b"5#k", Spelling(0)),
+                 "int subclass delimited bound refused")
+    expect_error(ValueError, lambda: Status(Spelling(0), 0),
+                 "int subclass status code refused")
+    expect_error(ValueError, lambda: MapNode(b"k", True),
+                 "bool map value refused")
+    expect_error(ValueError, lambda: MapNode(3, 1),
+                 "int map key is not NUL bytes")
+    check(parse_delimited_key(b"nohash", Spelling(0))[0] == (1 << 64) - 1,
+          "bound stays unread without a hash")
+
+
 def main():
     test_constants()
     test_state_init_bytes()
@@ -386,6 +422,7 @@ def main():
     test_node_init_paths()
     test_caller_build()
     test_native_width_fields()
+    test_exact_qword_and_decimal_text()
     print("%d checks passed" % CHECKS[0])
 
 
