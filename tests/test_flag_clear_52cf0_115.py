@@ -230,6 +230,38 @@ def main():
         except ValueError:
             check("non-exact walk field raises", True)
 
+    class SwallowEntry(Entry):
+        @property
+        def flag(self):
+            return self._flag
+
+        @flag.setter
+        def flag(self, value):
+            pass
+
+    class LyingSlots(list):
+        def __getitem__(self, index):
+            return 0x1000
+
+    swallow = SwallowEntry(1, 1)
+    swallow._flag = 1
+    c0 = Chunk(0x1000, [swallow] + [Entry(30) for _ in range(15)])
+    own = owner(0x1000, 0x1200, 0x1020, [0x1000], {0x1000: c0})
+    c1 = chunk(0x1000, [5] * 16)
+    own_slots = owner(0x1000, 0x1200, 0x1020, LyingSlots([0x9999]),
+                      {0x1000: c1})
+    for make in (lambda: run(own, 10), lambda: run(own_slots, 10),
+                 lambda: flag_clear(owner(0x1000, 0x1200, 0x1020,
+                                          [0x1000], {0x1000: c1}),
+                                    10, ())):
+        try:
+            make()
+        except ValueError:
+            check("exact owner/slots/chunk/entry/events shapes", True)
+        else:
+            check("exact owner/slots/chunk/entry/events shapes", False)
+    check("swallow entry flag untouched", swallow.flag == 1)
+
     print("%d checks pass" % len(CHECKS))
 
 
