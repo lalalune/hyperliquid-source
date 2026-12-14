@@ -393,5 +393,47 @@ class Determinism(unittest.TestCase):
         self.assertTrue(re.fullmatch("[0-9a-f]+", ok[:4].hex()))
 
 
+
+class HlQuantitiesDeployDispatchExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 1.0)
+        with self.assertRaises(ValueError):
+            tool.sse_arith("false", 0, 0)
+        with self.assertRaises(ValueError):
+            tool.sse_arith("add", True, 0)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(True)
+        with self.assertRaises(ValueError):
+            tool.arm_index(True)
+        with self.assertRaises(ValueError):
+            tool.tag_of(bytearray(0x70))
+        with self.assertRaises(ValueError):
+            tool.search_model(bytearray(b"abc"), bytes(0x29))
+        with self.assertRaises(ValueError):
+            tool.search_model(b"abc", bytearray(0x29))
+        with self.assertRaises(ValueError):
+            tool.pick_length(None)
+        with self.assertRaises(ValueError):
+            tool.make_case(None, 0, "dispatch")
+        with self.assertRaises(ValueError):
+            tool.make_case(tool.random.Random(1), 0, "false")
+        with self.assertRaises(ValueError):
+            tool.tag_text(bytearray(0x20000))
+        with self.assertRaises(ValueError):
+            tool.main(("--out", "x"))
+        self.assertEqual(tool.arm_index(tool.NICHE + 13), 0)
+        self.assertEqual(tool.sse_arith("add", tool.to_bits(1.5), tool.to_bits(2.5)),
+                         tool.to_bits(4.0))
+
+
 if __name__ == "__main__":
     unittest.main()
