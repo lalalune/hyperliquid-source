@@ -4,6 +4,7 @@ use crate::{
     orchestrator::Exchange,
     perp_match_entry::PerpMatchEntry,
     perp_order_ids::PerpInsertion,
+    perp_trade_limits::TradeRequest,
     placement::{Placement, PlacementRequest},
     placement_accounts::{external_perp, AccountMarket},
     trading::{valid_tick, OrderContext, OrderError, PreparedType},
@@ -204,7 +205,8 @@ impl Exchange {
     }
 
     /// Carry market errors and their payloads through account restoration.
-    /// The continuation starts at the first match or resting risk call.
+    /// The continuation starts at the first match or after a successful
+    /// resting margin reservation. It must not reserve that margin again.
     pub fn place_perp_limit<B: Book>(
         &mut self,
         request: &PlacementRequest<'_, PerpAsset>,
@@ -220,8 +222,12 @@ impl Exchange {
         ) -> Result<Placement<PerpAsset>, OrderError>,
     ) -> Result<Placement<PerpAsset>, OrderError> {
         self.with_placement_account(request, admission, handler, book, |ex, gate, book| match ex
-            .enter_perp_match(request, inputs)?
-        {
+            .stage_perp_limit(
+                request,
+                inputs,
+                |exchange, entry| exchange.perp_trade_limits(TradeRequest::resting(entry)),
+                |_| {},
+            )? {
             PerpInsertion::Ready(entry) => {
                 let mut placement = execute(ex, gate, book, entry)?;
                 placement.oid = entry.pending.oid;

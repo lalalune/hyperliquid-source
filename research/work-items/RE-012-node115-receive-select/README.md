@@ -125,10 +125,12 @@ set -eu
 p=research/work-items/RE-012-node115-receive-select
 export CARGO_BUILD_JOBS=3
 export RUSTDOC="$(rustup which --toolchain 1.95.0 rustdoc)"
+# The bind reconstruction changed the inlined timer. Use the current
+# comparison below. The listen-bind packet also replays the original inputs.
 for d in work/transport115/clean work/transport115/clean2; do
   CARGO_TARGET_DIR="$d" RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc \
     --release --offline --locked --bin stream --manifest-path "$p/Cargo.toml" -- -Ccodegen-units=6
-  python3 -B "$p/replay.py" "$d"
+  python3 -B "$p/../RE-012-node115-listen-bind/dependents.py" receive-select "$d"
 done
 cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features peer-stream --lib tcp::peer::
 for opts in '' '--all-features' '--release --all-features'; do
@@ -139,6 +141,10 @@ for n in lu_unfold_channel_115 lu_unfold_state_115 verify_peer_115 node115_chann
 done
 (cd "$p" && sha256sum --check MANIFEST.sha256)
 ```
+
+
+See [the listener comparison](../RE-012-node115-listen-bind/README.md#earlier-comparisons)
+for the original inputs, the changed poll and both offline replays.
 
 ## Evidence
 
