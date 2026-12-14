@@ -228,6 +228,19 @@ def load_occupied_intervals():
         if hashlib.sha256(raw).hexdigest() == bw['evidence_sha256'][publication]:
             shared = {(w['start'], w['end'], w['source']['body_sha256'], w['target_body_sha256'])
                       for w in bw['windows'] if w['id'].startswith(WINDOW_PREFIX)}
+            # The publication recorded the unlinked serializer. Compare it
+            # with the preserved input of the very same complete placement.
+            for w in bw['windows']:
+                if w['id'] != WINDOW_PREFIX + '520a2f0' or not w.get('prior_candidate'):
+                    continue
+                prior = w.get('prior_candidate', {})
+                a, b, target = w['start'], w['end'], w['target_body_sha256']
+                key = (ROOT / w['evidence'], w['id'], a, b, target)
+                if (key in placements and w['source']['body_sha256'] == target
+                        and w['relocations'] is None and prior.get('id') == w['id']
+                        and (prior['start'], prior['end'], prior['target_body_sha256']) == (a, b, target)
+                        and prior['evidence'] == f'research/work-items/{HERE.name}/census.json'):
+                    shared.add((a, b, prior['source']['body_sha256'], target))
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
