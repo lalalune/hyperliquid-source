@@ -177,6 +177,24 @@ def test_delegation_length_at_qword_width():
     assert hash64(bytearray(b"abc")) == hash64(b"abc")
 
 
+
+def test_exact_shapes_refuse_subclass_substitution():
+    class LyingBytes(bytes):
+        def __bytes__(self):
+            return b"\x05evil"
+    class LyingBytearray(bytearray):
+        def __bytes__(self):
+            return b"\x05evil"
+    for bad in (LyingBytes(b"\x01"), LyingBytearray(b"\x01")):
+        try:
+            hash64(bad)
+        except TypeError:
+            pass
+        else:
+            raise AssertionError("inexact data accepted")
+    assert hash64(memoryview(b"abc")) == hash64(b"abc")
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
