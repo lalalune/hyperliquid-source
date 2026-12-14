@@ -50,7 +50,151 @@ class Fail(Exception):
     pass
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_bytes(value, label, size=None):
+    if type(value) is not bytes or (size is not None and len(value) != size):
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_tables():
+    if type(BODIES) is not dict or not BODIES:
+        raise ValueError("bodies must be an exact nonempty dict")
+    for start, roles in BODIES.items():
+        _exact_int(start, "body address")
+        if type(roles) is not dict or not roles:
+            raise ValueError("body roles must be an exact nonempty dict")
+        for role, target in roles.items():
+            if type(role) is not str or not role:
+                raise ValueError("role names must be exact text")
+            _exact_int(target, "role target")
+    if type(SHARED) is not dict or not SHARED:
+        raise ValueError("shared roles must be an exact nonempty dict")
+    for role, target in SHARED.items():
+        if type(role) is not str or not role:
+            raise ValueError("role names must be exact text")
+        _exact_int(target, "role target")
+    if type(SLOTS) is not dict or not SLOTS:
+        raise ValueError("slots must be an exact nonempty dict")
+    for slot, role in SLOTS.items():
+        _exact_int(slot, "slot address")
+        if type(role) is not str or not role:
+            raise ValueError("role names must be exact text")
+    _exact_bytes(SOURCE, "source path")
+    if not SOURCE:
+        raise ValueError("source path must be nonempty")
+    _exact_bytes(HASH, "hash", 32)
+    _exact_bytes(CHECK_OUT, "check output", 32)
+    if type(OTHER_HASH) is not list or not OTHER_HASH:
+        raise ValueError("other hashes must be an exact nonempty list")
+    for other in OTHER_HASH:
+        _exact_bytes(other, "other hash", 32)
+
+
+def _exact_image(image):
+    if type(image) is not cpu.Image:
+        raise ValueError("image must be an exact evaluator image")
+    _exact_bytes(image.data, "image data")
+    return image
+
+
+def _exact_case(case):
+    keys = {"name", "members", "fanout", "signer", "pred", "sealed",
+            "height", "boundary", "flag", "check", "prior", "old"}
+    if type(case) is not dict or set(case) != keys:
+        raise ValueError("case must be an exact dict with the case fields")
+    if type(case["name"]) is not str or not case["name"]:
+        raise ValueError("case name must be exact nonempty text")
+    if type(case["members"]) is not list:
+        raise ValueError("case members must be an exact list")
+    for member in case["members"]:
+        _exact_int(member, "case member", 255)
+    if len(set(case["members"])) != len(case["members"]):
+        raise ValueError("case members must be unique")
+    _exact_int(case["fanout"], "case fanout", 1024)
+    if case["members"] and case["fanout"] == 0:
+        raise ValueError("case fanout must be positive with members")
+    if case["signer"] is not None:
+        _exact_bytes(case["signer"], "case signer", 20)
+    for field in ("pred", "sealed"):
+        if type(case[field]) is not int or case[field] not in (0, 1):
+            raise ValueError("case %s must be an exact 0 or 1" % field)
+    _exact_int(case["height"], "case height")
+    _exact_int(case["boundary"], "case boundary")
+    _exact_int(case["flag"], "case flag")
+    if case["check"] is not None:
+        _exact_bytes(case["check"], "case check", 32)
+    if case["prior"] is not None:
+        _exact_int(case["prior"], "case prior")
+    if case["old"] is not None:
+        _exact_bytes(case["old"], "case old hash", 32)
+    return case
+
+
+def _exact_result(result):
+    if type(result) is not tuple or not result or type(result[0]) is not str:
+        raise ValueError("result must be an exact tuple with an exact status")
+    if result[0] == "limit":
+        if len(result) != 1:
+            raise ValueError("limit result must have one field")
+    elif result[0] in ("stop", "error"):
+        if len(result) != 2 or type(result[1]) is not str:
+            raise ValueError("stop/error result must carry exact text")
+    elif result[0] == "ret":
+        if len(result) != 5:
+            raise ValueError("ret result must have five fields")
+        _exact_int(result[1], "result word", (1 << 16) - 1)
+        if result[2] is not None:
+            _exact_int(result[2], "result flag", 255)
+        if type(result[3]) is not tuple or len(result[3]) != 0x22:
+            raise ValueError("result tracker must be an exact tuple of 34 bytes")
+        for byte in result[3]:
+            if byte is not None:
+                _exact_int(byte, "tracker byte", 255)
+        if type(result[4]) is not tuple:
+            raise ValueError("result log must be an exact tuple")
+        for row in result[4]:
+            if type(row) is not tuple or not row or type(row[0]) is not str:
+                raise ValueError("result log rows must be exact tuples with exact names")
+    else:
+        raise ValueError("result status is not a known status")
+    return result
+
+
+def _exact_cases(all_cases, real=None):
+    if type(all_cases) is not list:
+        raise ValueError("cases must be an exact list")
+    for case in all_cases:
+        _exact_case(case)
+    if real is not None:
+        if type(real) is not list or len(real) != len(all_cases):
+            raise ValueError("real results must be an exact list matching the cases")
+        for result in real:
+            _exact_result(result)
+    return all_cases
+
+
+def _exact_consts(consts):
+    if type(consts) is not tuple or len(consts) != 3:
+        raise ValueError("constants must be an exact three-tuple")
+    _exact_int(consts[0], "report code", (1 << 32) - 1)
+    _exact_int(consts[1], "line 107 location")
+    _exact_int(consts[2], "line 123 location")
+    return consts
+
+
 def load_image():
+    _exact_tables()
+    if type(TARGET) not in (pathlib.Path, type(pathlib.Path())):
+        raise ValueError("target must be an exact Path")
+    if type(SHA256) is not str or len(SHA256) != 64:
+        raise ValueError("digest must be exact 64-character hex text")
+    bytes.fromhex(SHA256)
     data = TARGET.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if digest != SHA256:
@@ -62,6 +206,8 @@ def load_image():
 
 def locations(image):
     """Location records (ptr,len,line,col) whose ptr is the tracker source path string."""
+    _exact_image(image)
+    _exact_tables()
     data = image.data
     at = data.find(SOURCE)
     if at < 0 or data.find(SOURCE, at + 1) >= 0:
@@ -82,6 +228,8 @@ def locations(image):
 
 
 def body_insns(image, start):
+    _exact_image(image)
+    _exact_int(start, "body start")
     lo, hi = image.fde_of(start)
     if lo != start:
         raise Fail(f"{start:#x} is not an FDE start")
@@ -96,6 +244,11 @@ def body_insns(image, start):
 
 
 def slot_of(image, insn):
+    _exact_image(image)
+    for field in ("va", "size"):
+        _exact_int(getattr(insn, field, None), "instruction " + field)
+    if getattr(insn, "modrm", None) is not None:
+        _exact_int(insn.modrm, "instruction modrm")
     if insn.modrm is None:
         return None
     modrm = image.data[insn.modrm]
@@ -106,6 +259,8 @@ def slot_of(image, insn):
 
 def call_rows(image, start):
     """Direct and slot calls, plus rip-relative lea of tracker Locations, in byte order."""
+    _exact_image(image)
+    _exact_int(start, "body start")
     locs = {slot: (line, col) for slot, line, col in locations(image)}
     rows = []
     for insn in body_insns(image, start)[2]:
@@ -126,6 +281,8 @@ def call_rows(image, start):
 def body_constants(image, start):
     """Report code (mov edi, imm32 before each report slot call) and the Location of each
     tracker line the body loads with a rip-relative lea, both read from the body bytes."""
+    _exact_image(image)
+    _exact_int(start, "body start")
     insns = body_insns(image, start)[2]
     codes, lines = [], {}
     for prev, insn in zip(insns, insns[1:]):
@@ -142,6 +299,8 @@ def body_constants(image, start):
 
 
 def jcc_sites(image, start):
+    _exact_image(image)
+    _exact_int(start, "body start")
     rows = []
     for insn in body_insns(image, start)[2]:
         if isinstance(insn.key, int) and 0x70 <= insn.key <= 0x7F:
@@ -155,6 +314,14 @@ def jcc_sites(image, start):
 
 class Machine(cpu.Machine):
     def __init__(self, image, case, roles):
+        _exact_image(image)
+        _exact_case(case)
+        if type(roles) is not dict or not roles:
+            raise ValueError("roles must be an exact nonempty dict")
+        for role, target in roles.items():
+            if type(role) is not str or not role:
+                raise ValueError("role names must be exact text")
+            _exact_int(target, "role target")
         super().__init__(image)
         self.case, self.roles, self.log = case, roles, []
         self.by_target = {t: r for r, t in roles.items()}
@@ -302,6 +469,15 @@ class Machine(cpu.Machine):
 def build_tree(m, keys, fanout):
     """Lay out a BTreeSet<[u8;20]> of uniform depth: node len u16 +0xe6, keys +8 stride 0x14,
     edges +0xe8. Returns (root, height)."""
+    if type(keys) is not list:
+        raise ValueError("keys must be an exact list")
+    for key in keys:
+        _exact_bytes(key, "tree key", 20)
+    if len(set(keys)) != len(keys):
+        raise ValueError("tree keys must be unique")
+    _exact_int(fanout, "fanout", 1024)
+    if keys and fanout == 0:
+        raise ValueError("fanout must be positive with keys")
     keys = sorted(keys)
     nodes = [0]
 
@@ -344,6 +520,7 @@ def build_tree(m, keys, fanout):
 
 
 def address(n):
+    _exact_int(n, "address index", 255)
     return bytes([0x10 + n * 7 & 0xFF, 0xA0, n & 0xFF] + [(n * 13 + j * 29) & 0xFF for j in range(17)])
 
 
@@ -353,6 +530,8 @@ CHECK_OUT = bytes((0x9D + 11 * i) & 0xFF for i in range(32))
 
 
 def setup(m, case):
+    _exact_case(case)
+    _exact_tables()
     for reg in range(16):
         m.set_reg(reg, 0x0BAD_0000 + reg * 0x100)
     m.set_reg(cpu.RDI, OUT)
@@ -387,6 +566,17 @@ def setup(m, case):
 
 
 def run_body(image, start, case, seen=None):
+    _exact_image(image)
+    _exact_tables()
+    _exact_int(start, "body start")
+    if start not in BODIES:
+        raise ValueError("body start is not a pinned body")
+    _exact_case(case)
+    if seen is not None:
+        if type(seen) is not set:
+            raise ValueError("seen must be an exact set")
+        for va in seen:
+            _exact_int(va, "seen address")
     roles = dict(SHARED)
     roles.update(BODIES[start])
     for slot, role in SLOTS.items():
@@ -419,6 +609,13 @@ def run_body(image, start, case, seen=None):
 
 def record(case, code, line107, line123, variant=None):
     """Independent reconstruction of the record path. Returns what run_body returns."""
+    _exact_case(case)
+    _exact_tables()
+    _exact_int(code, "report code", (1 << 32) - 1)
+    _exact_int(line107, "line 107 location")
+    _exact_int(line123, "line 123 location")
+    if variant is not None and variant not in VARIANTS:
+        raise ValueError("variant is not a known variant")
     log = []
     tracker = [0xC0 ^ i for i in range(0x90, 0xB2)]
     tracker[0] = case["sealed"]
@@ -464,6 +661,7 @@ def record(case, code, line107, line123, variant=None):
 
 def normalize(result):
     """Stack addresses vary only by where the body put its locals; keep them relative."""
+    _exact_result(result)
     if result[0] != "ret":
         return result
     log = []
@@ -513,6 +711,7 @@ def cases():
 
 
 def describe(case):
+    _exact_case(case)
     return "\t".join([
         case["name"], str(len(case["members"])), str(case["fanout"]),
         "-" if case["signer"] is None else case["signer"][:3].hex(),
@@ -522,6 +721,8 @@ def describe(case):
 
 
 def outcome(result):
+    _exact_result(result)
+    _exact_tables()
     if result[0] != "ret":
         return result[0]
     roles = ",".join(row[0] for row in result[4])
@@ -534,6 +735,9 @@ VARIANTS = ("seal_ignores_flag", "seal_ignores_predicate", "member_without_recov
 
 
 def variant_rows(image, all_cases, consts, real):
+    _exact_image(image)
+    _exact_cases(all_cases, real)
+    _exact_consts(consts)
     out = []
     for variant in VARIANTS:
         first, total = None, 0
@@ -547,6 +751,9 @@ def variant_rows(image, all_cases, consts, real):
 
 
 def mutant_rows(image, start, all_cases, real):
+    _exact_image(image)
+    _exact_int(start, "body start")
+    _exact_cases(all_cases, real)
     sample = select_cases(all_cases, real)
     out = []
     for va, op_off in jcc_sites(image, start):
@@ -566,6 +773,7 @@ def mutant_rows(image, start, all_cases, real):
 
 def select_cases(all_cases, real):
     """One case per distinct real outcome and per case name, in case order."""
+    _exact_cases(all_cases, real)
     seen, picked = set(), []
     for i, c in enumerate(all_cases):
         k = (outcome(real[i]), c["name"], c["pred"], c["sealed"], c["height"] == c["boundary"])
@@ -576,6 +784,11 @@ def select_cases(all_cases, real):
 
 
 def generate(out_dir):
+    if type(out_dir) is str:
+        if not out_dir:
+            raise ValueError("output directory must be nonempty text")
+    elif type(out_dir) not in (pathlib.Path, type(pathlib.Path())):
+        raise ValueError("output directory must be exact text or an exact Path")
     image = load_image()
     out_dir = pathlib.Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -648,6 +861,9 @@ def generate(out_dir):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--out", required=True)
     args = p.parse_args(argv)
