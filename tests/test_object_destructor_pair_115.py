@@ -174,6 +174,32 @@ def test_array_pointer_read_at_qword_width():
         pass
     assert obj.vptr is None
 
+def test_object_record_read_exactly():
+    class Sub(Object):
+        pass
+    class Duck:
+        pass
+    duck = Duck()
+    duck.array = None
+    duck.member = "m"
+    extra = Object(array=None, member="m")
+    extra.bogus = 1
+    missing = Object(array=None, member="m")
+    del missing.member
+    bad_flag = Object(array=None, member="m")
+    bad_flag.freed = "yes"
+    for bad in (Sub(array=None, member="m"), duck, extra, missing,
+                bad_flag, None, {}):
+        events = []
+        try:
+            destroy(bad, events, _member_stub)
+            raise AssertionError("inexact object record accepted")
+        except ValueError:
+            pass
+        assert events == []
+    assert extra.vptr is None and bad_flag.vptr is None
+
+
 def _run():
     tests = [
         test_base_installs_vptr,
@@ -188,6 +214,7 @@ def _run():
         test_window_addresses,
         test_returns_none,
         test_array_pointer_read_at_qword_width,
+        test_object_record_read_exactly,
     ]
     for fn in tests:
         fn()
