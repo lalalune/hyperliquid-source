@@ -402,6 +402,58 @@ class BadArrayNewLength(Exception):
     """std::bad_array_new_length from a vector byte-size overflow."""
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _shared_value(value, name):
+    if value is None:
+        return None
+    if type(value) is not dict:
+        raise ValueError(f"{name} must be an exact dict or None")
+    _int(value["obj"], name + " obj")
+    _int(value["ctrl"], name + " ctrl")
+    _int(value["refcount"], name + " refcount")
+    return value
+
+
+def _check_fields(fields):
+    if type(fields) is not dict:
+        raise ValueError("fields must be an exact dict")
+    for _off, name, kind, _default in FIELDS:
+        if type(name) is not str or name not in fields:
+            raise ValueError(f"field {name} must be present")
+        value = fields[name]
+        if kind == "bool":
+            if type(value) is not bool:
+                raise ValueError(f"{name} must be an exact bool")
+        elif kind in ("u8", "i32", "u32", "u64"):
+            _int(value, name)
+        elif kind == "ptr":
+            if value is not None:
+                _int(value, name)
+        elif kind == "shared_ptr":
+            _shared_value(value, name)
+        elif kind == "string":
+            if type(value) is not bytes:
+                raise ValueError(f"{name} must be exact bytes")
+        elif kind == "vector":
+            if type(value) is not list:
+                raise ValueError(f"{name} must be an exact list")
+            for elem in value:
+                if name == "db_paths":
+                    if type(elem) is not dict:
+                        raise ValueError("db_paths element must be an exact dict")
+                    if type(elem["path"]) is not bytes:
+                        raise ValueError("db_paths path must be exact bytes")
+                    _int(elem["target_size"], "target_size")
+                else:
+                    _shared_value(elem, "listener")
+    return fields
+
+
 def _heap_id(role, kind, content):
     digest = hashlib.sha256(
         b"copy-ctor:" + role.encode() + b":" + kind.encode() + b":" +
@@ -502,6 +554,9 @@ def build_image(fields, role):
     (image_bytes, heap_dict) where heap_dict maps heap ids to the
     bytes stored there (heap strings, vector element buffers).
     """
+    _check_fields(fields)
+    if type(role) is not str:
+        raise ValueError("role must be an exact str")
     image = bytearray(DBOPTIONS_SIZE)
     heap = {}
     for off, name, kind, _default in FIELDS:
@@ -578,6 +633,12 @@ def copy_db_options(src_fields, fail_at=None, fail_index=None):
     allocations (new heap ids); shared_ptrs share their control
     blocks with refcount +1.
     """
+    _check_fields(src_fields)
+    if fail_at is not None and type(fail_at) is not str:
+        raise ValueError("fail_at must be an exact str or None")
+    if fail_at == "db_paths_copy" and fail_index is not None:
+        if type(fail_index) is not int:
+            raise ValueError("fail_index must be an exact integer")
     src_image, _src_heap = build_image(src_fields, "src")
     dst_fields = {}
     # Binary order: scalars + shared ptr words first (the plain mov
@@ -664,16 +725,21 @@ CALLERS = [
 
 
 def _jsonable(value):
-    if isinstance(value, bytes):
+    if type(value) not in (bytes, dict, list, int, bool, str, type(None)):
+        raise ValueError("value must have an exact shape")
+    if type(value) is bytes:
         return {"bytes_hex": value.hex()}
-    if isinstance(value, dict):
+    if type(value) is dict:
         return {k: _jsonable(v) for k, v in value.items()}
-    if isinstance(value, list):
+    if type(value) is list:
         return [_jsonable(v) for v in value]
     return value
 
 
 def _shared(obj_id, ctrl_id, refcount=1):
+    _int(obj_id, "obj")
+    _int(ctrl_id, "ctrl")
+    _int(refcount, "refcount")
     return {"obj": obj_id, "ctrl": ctrl_id, "refcount": refcount}
 
 
@@ -715,6 +781,8 @@ def _variant_value(name, kind, default, i):
 
 
 def _source_with_overrides(overrides):
+    if type(overrides) is not dict:
+        raise ValueError("overrides must be an exact dict")
     fields = default_fields()
     fields.update(overrides)
     return fields
@@ -722,7 +790,11 @@ def _source_with_overrides(overrides):
 
 def run_case(inputs):
     """Run one case: copy (or throw) and return expected outputs."""
+    if type(inputs) is not dict:
+        raise ValueError("inputs must be an exact dict")
     group = inputs["group"]
+    if type(group) is not str:
+        raise ValueError("group must be an exact str")
     if group == "fields":
         name = inputs["field"]
         off, kind, default = FIELD_BY_NAME[name]
