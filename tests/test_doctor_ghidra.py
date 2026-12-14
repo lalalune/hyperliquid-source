@@ -57,6 +57,19 @@ class DoctorGhidraSelectionTests(unittest.TestCase):
             self.assertFalse(result['available'])
             self.assertIsNone(result['home'])
 
+    def test_non_utf8_properties_do_not_crash_the_report(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            selected = self.installation(root / 'selected', 'fixture-selected')
+            # Java .properties files are historically ISO-8859-1; a Latin-1
+            # byte in a comment must not kill the preflight JSON report.
+            (selected / 'Ghidra/application.properties').write_bytes(
+                b'application.version=fixture-selected\n# caf\xe9\n')
+            result = self.invoke(root, GHIDRA_INSTALL_DIR=selected)
+            self.assertTrue(result['available'])
+            self.assertEqual(result['home'], str(selected))
+            self.assertEqual(result['version'], 'fixture-selected')
+
     def test_legacy_and_automatic_discovery_remain_available(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
