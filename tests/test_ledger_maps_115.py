@@ -349,5 +349,37 @@ class TestEvidenceFiles(unittest.TestCase):
         self.assertEqual(ev['callee_not_claimed']['write'], ['0x45927a0', '0x4592977'])
 
 
+
+class LedgerMapsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            t.siphash(True, 0, b'')
+        with self.assertRaises(ValueError):
+            t.siphash(0, 0, bytearray(b'a'))
+        with self.assertRaises(ValueError):
+            t.rotl(True, 1)
+        with self.assertRaises(ValueError):
+            t.Rng(True)
+        with self.assertRaises(ValueError):
+            t.RawTable(True)
+        with self.assertRaises(ValueError):
+            t.model_entry(('occupied', True, 2))
+        with self.assertRaises(ValueError):
+            t.hex_key(bytearray(b'\x01'))
+        with self.assertRaises(ValueError):
+            t.expected(t.S_H20, (0, 0, b'short'))
+        with self.assertRaises(ValueError):
+            list(t.case_stream(seed=True))
+        self.assertEqual(t.siphash(0, 0, b''), t.Hasher(0, 0).finish())
+        self.assertEqual(t.model_entry(('occupied', 1, 2)), ('ok', 1))
+
+
 if __name__ == '__main__':
     unittest.main()
