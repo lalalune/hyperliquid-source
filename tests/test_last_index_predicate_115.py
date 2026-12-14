@@ -108,6 +108,17 @@ def main():
           last_index_predicate(1, 0, 0, "x"), 0)
     check("obj zero link ignores bad fields",
           predicate_from_obj({"link_byte": 0, "count": "x"}, "x", "x"), 0)
+    # The obj mapping itself is an exact dict: membership alone let
+    # a list/str spelling of "link_byte" pass and then crash with
+    # TypeError on obj["link_byte"], and a dict subclass could
+    # stand in for a field through overridden accessors.
+    class Obj(dict):
+        pass
+    for bad_obj in (["link_byte", "count"], "link_byte",
+                    Obj(link_byte=1, count=6), None):
+        check_raises("obj %r refused" % (bad_obj,),
+                     lambda bad_obj=bad_obj: predicate_from_obj(
+                         bad_obj, 5, 0))
     # Packet checks: semantic records carry the census and no
     # instruction-level detail.
     records = json.loads((PACKET / "records.json").read_text())
