@@ -1175,23 +1175,70 @@ HEAP_USED = 0x80000
 U64 = MASK[8]
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f"{name} must be exact bytes")
+    return value
+
+
+def _keys(keys, name="keys"):
+    if type(keys) is not list:
+        raise ValueError(f"{name} must be an exact list")
+    for key in keys:
+        _bytes(key, name + " entry")
+    return keys
+
+
+def _nodes(nodes, name="nodes"):
+    if type(nodes) is not dict:
+        raise ValueError(f"{name} must be an exact dict")
+    for node, pair in nodes.items():
+        _int(node, name + " address")
+        if type(pair) not in (tuple, list) or len(pair) != 2:
+            raise ValueError(f"{name} entry must be an exact pair")
+        _keys(pair[0], name + " keys")
+        if type(pair[1]) is not list:
+            raise ValueError(f"{name} children must be an exact list")
+        for child in pair[1]:
+            _int(child, name + " child")
+    return nodes
+
+
+def _bug(bug):
+    if bug is not None and type(bug) is not str:
+        raise ValueError("bug must be an exact str or None")
+    return bug
+
+
 class Lcg:
     """Fixed generator so that the case list never depends on the Python build."""
 
     def __init__(self, start):
-        self.state = start & U64 or 1
+        self.state = _int(start, "start") & U64 or 1
 
     def next(self):
+        if type(self) is not Lcg:
+            raise ValueError("lcg must be exact")
+        _int(self.state, "lcg state")
         self.state = (self.state * 6364136223846793005 + 1442695040888963407) & U64
         return self.state >> 33
 
     def below(self, bound):
-        return self.next() % bound
+        return self.next() % _int(bound, "bound")
 
     def pick(self, items):
+        if type(items) not in (tuple, list):
+            raise ValueError("items must be an exact sequence")
         return items[self.below(len(items))]
 
     def blob(self, count):
+        _int(count, "count")
         return bytes(self.below(256) for _ in range(count))
 
 
@@ -1227,6 +1274,11 @@ class Reached(Exception):
 
 def make_keys(rng, count, style):
     """count distinct sorted 20-byte keys; style picks how much of the prefix they share."""
+    if type(rng) is not Lcg:
+        raise ValueError("rng must be exact")
+    _int(count, "count")
+    if type(style) is not str:
+        raise ValueError("style must be an exact str")
     prefix = rng.blob({"wide": 0, "near": 19, "mid": 12, "high": 4}[style])
     seen = set()
     while len(seen) < count:
@@ -1333,6 +1385,9 @@ def new_machine(image, patches=None):
 
 def spec_search(keys, query, bug=None):
     """Result<usize, usize> of the ring binary search: (0, index) when found, (1, insertion point) otherwise."""
+    _keys(keys)
+    _bytes(query, "query")
+    _bug(bug)
     index = _bisect.bisect_right(keys, query) if bug == "right" else _bisect.bisect_left(keys, query)
     if index < len(keys) and keys[index] == query:
         return (0, index + (1 if bug == "next" else 0))
@@ -1341,6 +1396,10 @@ def spec_search(keys, query, bug=None):
 
 def spec_tree_walk(nodes, root, height, query):
     """Descend the node images the way the entry does; returns the occupied or vacant handle words."""
+    _nodes(nodes)
+    _int(root, "root")
+    _int(height, "height")
+    _bytes(query, "query")
     node, h = root, height
     while True:
         keys, children = nodes[node]
@@ -1354,7 +1413,16 @@ def spec_tree_walk(nodes, root, height, query):
 
 def spec_entry(case, bug=None):
     """(outcome words, final header words, promotion arguments) predicted for one entry case."""
+    if type(case) is not dict:
+        raise ValueError("case must be an exact dict")
+    _bug(bug)
     header, live, query, nodes = case["header"], case["live"], case["query"], case["nodes"]
+    if type(header) is not tuple or len(header) != 4:
+        raise ValueError("header must be an exact quadruple")
+    for word in header:
+        _int(word, "header word")
+    _keys(live, "live")
+    _bytes(query, "query")
     cap, second, third, length = header
     if cap == MIN:
         if length < DEMOTE_LEN and bug != "no_demote":
@@ -1365,13 +1433,20 @@ def spec_entry(case, bug=None):
             return ("reached", DEMOTE_CALLS[0], seen), header, None
         if second == 0:
             return ("vacant", "tree", MAP_AT + 8, query, 0, 0, MIN), header, None
+        _nodes(nodes)
         return spec_tree_walk(nodes, second, third, query), header, None
     result, index = spec_search(live, query, bug)
     limit = PROMOTE_LEN + (1 if bug == "limit" else 0)
     if result == 1 and length >= limit:
         if case["staged"] is None:
             return ("unstaged",), header, None
-        root, height, count = case["staged"]
+        staged = case["staged"]
+        if type(staged) is not tuple or len(staged) != 3:
+            raise ValueError("staged must be an exact triple")
+        for word in staged:
+            _int(word, "staged word")
+        root, height, count = staged
+        _nodes(case["staged_nodes"], "staged_nodes")
         return spec_tree_walk(case["staged_nodes"], root, height, query), (MIN, root, height, count), struct.pack("<QQQQ", *header) + struct.pack("<QQQQ", 0, 8, 0, 0)
     if result == 0:
         return ("occupied", "ring", MAP_AT, index), header, None
@@ -1544,6 +1619,17 @@ def classify_equivalent(row, following):
 
 def spec_debit(book, key, amount, bug=None):
     """New book (key -> (limit, total)) after subtracting amount from the total of key, or the string 'panic' on underflow."""
+    if type(book) is not dict:
+        raise ValueError("book must be an exact dict")
+    for book_key, pair in book.items():
+        _bytes(book_key, "book key")
+        if type(pair) is not tuple or len(pair) != 2:
+            raise ValueError("book entry must be an exact pair")
+        _int(pair[0], "limit")
+        _int(pair[1], "total")
+    _bytes(key, "key")
+    _int(amount, "amount")
+    _bug(bug)
     if key not in book:
         return dict(book)
     limit, total = book[key]
