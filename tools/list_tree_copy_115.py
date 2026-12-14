@@ -132,6 +132,15 @@ def copy_list(head, nodes, link, alloc):
                 except Exception:
                     raise _AllocFailed()
                 fresh = _exact(fresh, "allocated address") & MASK64
+                # _Znwm throws on failure: it never returns null
+                # or an address it already handed out. A null
+                # return would alias the "no head copy" sentinel
+                # and orphan the copy at 0; a repeat would
+                # overwrite the earlier copy and self-link it.
+                if fresh == 0 or fresh in copies:
+                    raise ValueError(
+                        "allocator returned a null or repeated "
+                        "address %#x" % fresh)
                 copies[fresh] = {"w0": word, "tail": tail,
                                  "prev": current_link, "next": 0, "child": 0}
                 if head_copy == 0:

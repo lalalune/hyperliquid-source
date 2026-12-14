@@ -211,6 +211,23 @@ def main():
         raise AssertionError("first failure: expected CopyFailed")
     except CopyFailed as exc:
         check("first failure deletes", exc.deletes, [])
+    # The allocator is _Znwm: it throws on failure and never
+    # returns null or an address already handed out. A null
+    # return would be read back as "no head copy" and orphan
+    # the copy at 0; a repeated address would overwrite the
+    # earlier copy and link it to itself. Both are guard errors.
+    expect_raise("null allocation refused", ValueError,
+                 lambda: copy_list(0x1000, nodes, 0, lambda: 0))
+    expect_raise("wrapped null allocation refused", ValueError,
+                 lambda: copy_list(0x1000, nodes, 0,
+                                   lambda: 1 << 64))
+    expect_raise("repeated allocation refused", ValueError,
+                 lambda: copy_list(0x1000, nodes, 0,
+                                   lambda: 0x9000))
+    wrapped = iter([0x9000, (1 << 64) + 0x9000])
+    expect_raise("wrapped repeated allocation refused", ValueError,
+                 lambda: copy_list(0x1000, nodes, 0,
+                                   lambda: next(wrapped)))
     print("%d checks passed" % len(CHECKS))
 
 
