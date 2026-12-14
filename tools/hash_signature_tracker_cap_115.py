@@ -134,8 +134,106 @@ STRINGS = {
 LOCATIONS = {LOC_COUNT: (0x1f, 231, 9), LOC_107: (0x25, 107, 28), LOC_123: (0x25, 123, 32)}
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1):
+    if type(value) is not int or not 0 <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise ValueError("fdes must be an exact list")
+    starts = set()
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise ValueError("fde must be an exact dict")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_hex_table(table, label):
+    if type(table) is not dict or not table:
+        raise ValueError("%s must be an exact nonempty dict" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    if type(table) is not dict or not table:
+        raise ValueError("%s must be an exact nonempty dict" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_references(references):
+    if type(references) is not tuple or not references:
+        raise ValueError("references must be an exact nonempty tuple")
+    for reference in references:
+        if type(reference) is not tuple or len(reference) != 4:
+            raise ValueError("reference must be an exact four-tuple")
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
 def call_census(data, targets):
     """One pass over .text: e8 rel32 sites per target."""
+    _exact_data(data)
+    if type(targets) is not list or not targets:
+        raise ValueError("targets must be an exact nonempty list")
+    for target in targets:
+        _exact_int(target, "census target")
+    if len(set(targets)) != len(targets):
+        raise ValueError("census targets must be unique")
     base, code = text(data)
     want = set(targets)
     out = {t: [] for t in targets}
@@ -149,6 +247,32 @@ def call_census(data, targets):
 
 
 def bind(data, fdes):
+    _exact_data(data)
+    _exact_fdes(fdes)
+    _exact_hex_table(FIXED, "fixed")
+    if type(CALLS) is not tuple or not CALLS:
+        raise ValueError("calls must be an exact nonempty tuple")
+    for call in CALLS:
+        if type(call) is not tuple or len(call) != 2:
+            raise ValueError("call must be an exact pair")
+        _exact_int(call[0], "call address")
+        _exact_int(call[1], "call target")
+    _exact_references(REFERENCES)
+    _exact_int_table(RELOCATIONS, "relocations")
+    if type(STRINGS) is not dict or not STRINGS:
+        raise ValueError("strings must be an exact nonempty dict")
+    for va, raw in STRINGS.items():
+        _exact_int(va, "string address")
+        if type(raw) is not bytes or not raw:
+            raise ValueError("strings must be exact nonempty bytes")
+    if type(LOCATIONS) is not dict or not LOCATIONS:
+        raise ValueError("locations must be an exact nonempty dict")
+    for va, loc in LOCATIONS.items():
+        _exact_int(va, "location address")
+        if type(loc) is not tuple or len(loc) != 3:
+            raise ValueError("location must be an exact three-tuple")
+        for part in loc:
+            _exact_int(part, "location field", (1 << 32) - 1)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -207,10 +331,13 @@ def bind(data, fdes):
 
 
 def render(result):
+    _exact_result(result)
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
+    _exact_path(binary, "binary")
+    _exact_path(output, "output")
     identity = manifest_item(ROOT, RELATIVE)
     check(binary, identity)
     if identity['sha256'] != SHA256:
@@ -224,6 +351,7 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    _exact_argv(argv)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
