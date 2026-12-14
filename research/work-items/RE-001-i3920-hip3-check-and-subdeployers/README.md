@@ -59,3 +59,28 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i3920-hip3-check-an
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_dex_registry_i3920_hip3_check_and_subdeployers_115.py
 (cd research/work-items/RE-001-i3920-hip3-check-and-subdeployers && sha256sum -c MANIFEST.sha256)
 ```
+
+## Integrated registry check
+
+The staged coverage test stopped before reading the five windows with
+`FileNotFoundError` for the absent scratch parent `work/i3920`. The test
+now creates the parent on demand. It still stages a separate registry
+and checks the three 308-byte first-party functions and both raw-equal
+rust-alloc bodies. Moving these five rows before the Wave 20 block
+preserved the original comparison objects and their relative order.
+The census also includes the 307 Serde content visitor dependencies
+(68,131 bytes) previously missing from the test totals.
+
+Offline run starting without the scratch parent
+
+```text
+$ python3 -B tests/test_dex_registry_i3920_hip3_check_and_subdeployers_115.py -v
+test_committed_artifacts_and_negative_controls (__main__.DexRegistryI3920Hip3CheckAndSubdeployers115Tests.test_committed_artifacts_and_negative_controls) ... ok
+test_manifest_sha256 (__main__.DexRegistryI3920Hip3CheckAndSubdeployers115Tests.test_manifest_sha256) ... ok
+test_staged_byte_progress_load_coverage (__main__.DexRegistryI3920Hip3CheckAndSubdeployers115Tests.test_staged_byte_progress_load_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 10.158s
+
+OK
+```

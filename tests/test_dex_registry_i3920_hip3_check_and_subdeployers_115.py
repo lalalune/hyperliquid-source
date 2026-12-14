@@ -67,7 +67,9 @@ class DexRegistryI3920Hip3CheckAndSubdeployers115Tests(unittest.TestCase):
         existing_ids = {w["id"] for w in reg["windows"]}
         new_wins = [w for w in delta["windows"] if w["id"] not in existing_ids]
         merged["windows"] = reg["windows"] + new_wins
-        with tempfile.TemporaryDirectory(dir=ROOT / "work" / "i3920") as td:
+        scratch = ROOT / "work" / "i3920"
+        scratch.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch) as td:
             staged = Path(td) / "staged-byte-windows.json"
             staged.write_text(json.dumps(merged), encoding="utf-8")
             cov = byte_progress.load_coverage(ROOT, str(staged.relative_to(ROOT)), self.components)
