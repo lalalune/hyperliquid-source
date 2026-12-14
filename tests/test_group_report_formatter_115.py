@@ -221,6 +221,38 @@ def test_native_width_exactness():
             raise AssertionError("bool native field not refused: %r" % (over,))
 
 
+def test_inexact_obj_and_groups_refused():
+    class LyingObj(dict):
+        def __getitem__(self, key):
+            if key == "count":
+                return 1
+            return dict.__getitem__(self, key)
+    class LyingGroups(list):
+        def __getitem__(self, index):
+            return (0, 16)
+    class LyingPair(tuple):
+        def __iter__(self):
+            return iter((0, 16))
+    class LyingArr(list):
+        def __getitem__(self, index):
+            return 999
+    calls = [
+        lambda: format_group_report(LyingObj(_obj()), [(0, 16)]),
+        lambda: format_group_report(_obj(count=1), LyingGroups()),
+        lambda: format_group_report(_obj(count=1), [LyingPair((0, 0))]),
+        lambda: format_group_report(
+            _obj(flag_a90=0, count=2, af8=2.5, arr18=LyingArr([7])),
+            [(0, 8), (0, 8)]),
+    ]
+    for call in calls:
+        try:
+            call()
+        except ValueError:
+            continue
+        raise AssertionError("inexact shape accepted")
+    assert "max score" in format_group_report(_obj(count=0), LyingGroups())
+
+
 def main():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for test in tests:
