@@ -93,7 +93,7 @@ def _string_plan(name, value):
     and capacity are read; an inline element's pointer and
     capacity slots are never read by the binary and stay
     unread here."""
-    if type(value) not in (list, tuple):
+    if type(value) is not list and type(value) is not tuple:
         raise ValueError("%s is not an element array: %r"
                          % (name, value))
     plan = []
@@ -142,7 +142,8 @@ class CompositeObject:
         # Element and scalar shapes are validated at teardown
         # time, so a refused object can be corrected and retried.
         for name, array in (("first", first), ("second", second)):
-            if array is not None and type(array) not in (list, tuple):
+            if (array is not None and type(array) is not list
+                    and type(array) is not tuple):
                 raise ValueError("%s is not an element array: %r"
                                  % (name, array))
         self.first = list(first) if first is not None else []
@@ -183,8 +184,8 @@ def teardown_composite(obj):
     # ptr_cap_size stay unread, as in the binary.
     member = _identity("member", obj.member)
     first_plan = _string_plan("first", obj.first)
-    first_count = obj.first_count
-    if type(first_count) is not int or first_count != len(first_plan):
+    first_count = _qword("first_count", obj.first_count)
+    if first_count != len(first_plan):
         raise ValueError("first count does not match first array")
     second_plan = _string_plan("second", obj.second)
     second_buffer_size = obj.second_buffer_size
@@ -205,7 +206,8 @@ def teardown_composite(obj):
     for entry in reversed(first_plan):
         if entry is not None:
             events.append(("delete", entry[0], entry[1]))
-    obj.first_count = 0
+    if first_count:
+        obj.first_count = 0
     # Phase 3: second array, forwards, then reset end to begin.
     for entry in second_plan:
         if entry is not None:

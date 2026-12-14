@@ -187,6 +187,14 @@ def main():
     check("inline-capacity-unread",
           destroy_object(obj(strings={0x00: StringField("inline", MyInt(3))})),
           [])
+    class Key(str):
+        pass
+
+    for key in ("trees", "strings"):
+        aliased = obj()
+        aliased[Key(key)] = aliased.pop(key)
+        expect_raises("subclass-field-" + key, lambda: destroy_object(aliased))
+
     print("checks pass (%d checks)" % len(CHECKS))
 
 

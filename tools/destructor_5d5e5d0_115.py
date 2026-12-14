@@ -130,7 +130,8 @@ def destroy_object(obj):
     (no subclass or dict-key aliasing) and the whole object is validated before
     any delete is emitted. The input is not mutated.
     """
-    if type(obj) is not dict or set(obj) != {"trees", "strings"}:
+    if (type(obj) is not dict or any(type(key) is not str for key in obj)
+            or set(obj) != {"trees", "strings"}):
         raise ValueError("object must carry 'trees' and 'strings'")
     if type(obj["trees"]) is not dict or \
             set(obj["trees"]) != set(TREE_OFFSETS) or \

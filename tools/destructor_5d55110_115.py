@@ -124,8 +124,8 @@ def destroy_object(obj):
     (no subclass or dict-key aliasing) and the whole object is validated before
     any delete is emitted. The input is not mutated.
     """
-    if type(obj) is not dict or set(obj) != {"teardown_list",
-                                             "inline_list", "strings"}:
+    if (type(obj) is not dict or any(type(key) is not str for key in obj)
+            or set(obj) != {"teardown_list", "inline_list", "strings"}):
         raise ValueError("object must carry 'teardown_list', "
                          "'inline_list' and 'strings'")
     if type(obj["strings"]) is not dict or \
