@@ -108,3 +108,28 @@ def test_ref48_read_through_pointer_helper():
         else:
             raise AssertionError("malformed ref48 accepted: %r" % (bad,))
     assert teardown((None, 0), (None, 0), (None, 0), 1 << 64) == []
+
+
+def test_buffers_and_pointers_read_exactly():
+    class Qword(int):
+        pass
+
+    bad = [
+        ([100, 140], (None, 0), (None, 0), None),
+        ("ab", (None, 0), (None, 0), None),
+        ({100: 1, 140: 2}, (None, 0), (None, 0), None),
+        ((100,), (None, 0), (None, 0), None),
+        ((Qword(100), 140), (None, 0), (None, 0), None),
+        ((100, Qword(140)), (None, 0), (None, 0), None),
+        ((None, 0), (None, 0), (None, 0), Qword(0x48)),
+    ]
+    for args in bad:
+        try:
+            teardown(*args)
+        except ValueError:
+            continue
+        raise AssertionError("expected ValueError for %r" % (args,))
+    # A null buffer's end stays unread, exact pair or not.
+    assert teardown((0, object()), (None, object()), (100, 110), None) == [
+        ("sized_delete", "C", 100, 10),
+    ]
