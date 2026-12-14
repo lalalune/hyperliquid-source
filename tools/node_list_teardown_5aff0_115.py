@@ -39,8 +39,12 @@ def destroy(holder, events=None):
     """Return the ordered teardown events for ``holder``."""
     if events is None:
         events = []
-    if type(holder) is not dict:
-        raise ValueError("holder is not a map: %r" % (holder,))
+    elif type(events) is not list:
+        raise ValueError("events must be a plain list")
+    if type(holder) is not dict or set(holder) != {
+            "nodes", "begin", "count", "inline"} or any(
+            type(key) is not str for key in holder):
+        raise ValueError("holder is not an exact map: %r" % (holder,))
     count = holder["count"]
     if type(count) is not int:
         raise ValueError("count is not a qword: %r" % (count,))
@@ -51,6 +55,8 @@ def destroy(holder, events=None):
     if type(holder["inline"]) is not bool:
         raise ValueError("inline must be a bool")
     begin_null = begin is None or begin & MASK64 == 0
+    if begin_null and holder["inline"]:
+        raise ValueError("inline buffer with a null begin")
     if begin_null and count != 0:
         raise ValueError("null buffer begin with nonzero count")
     if type(holder["nodes"]) is not list:
