@@ -62,6 +62,8 @@ def parse_decimal_u64(text):
     - Leading zeros are accepted; no sign, whitespace, or other prefix
       is accepted.
     """
+    if type(text) is not bytes:
+        raise ValueError("text is not exact bytes: %r" % (text,))
     if not text:
         return False, 0, text
     value = 0
@@ -103,8 +105,8 @@ def keyed_group_sum(key_text, count, groups):
         # guard below already follows.
         return False, None
     total = 0
-    if groups is None:
-        raise ValueError("groups is required")
+    if type(groups) is not list:
+        raise ValueError("groups is not an exact list: %r" % (groups,))
     if count is None:
         raise ValueError("count is required")
     # Read count at its native signed 32-bit width and each element
@@ -114,7 +116,14 @@ def keyed_group_sum(key_text, count, groups):
         raise ValueError("groups are required for count")
     if count > 0:
         for group in groups[:count]:
-            for key_byte, value in group:
+            if type(group) is not list:
+                raise ValueError("group is not an exact list: %r"
+                                 % (group,))
+            for element in group:
+                if type(element) is not tuple or len(element) != 2:
+                    raise ValueError(
+                        "element is not an exact pair: %r" % (element,))
+                key_byte, value = element
                 if (_exact_int(key_byte, "key_byte") & 0xFF) == key:
                     # The +0x10 value is read only for a matching
                     # element, so refuse a malformed one only there;
