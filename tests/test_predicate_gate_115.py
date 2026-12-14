@@ -188,7 +188,44 @@ def test_gate_single_link_load_and_tail_reload():
         assert reads == ["link_value", "value"] + tail
 
 
+def test_record_shape_refused_with_value_error():
+    # Non-mapping records and missing fields refuse with ValueError,
+    # like every malformed field value, not bare TypeError/KeyError.
+    for bad in (None, [], "flag", 42, (("flag", 1),)):
+        for fn in (flag_compare, gate, getter):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"non-dict record accepted: {bad!r}")
+    for bad in ({}, {"value": 5}, {"flag": 1},
+                {"flag": 0, "value": 5},  # threshold read on compare arm
+                {"flag": 1, "value": 0}):  # threshold read: value not > 0
+        try:
+            flag_compare(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"missing field accepted: {bad!r}")
+    for bad in ({}, {"flag": 0, "value": 5, "threshold": 5},
+                {"link_value": 5},
+                {"link_value": 5, "flag": 0, "threshold": 5}):
+        try:
+            gate(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"missing field accepted: {bad!r}")
+    # The threshold load stays lazy: missing threshold is unread on
+    # the flag shortcut, and extra record fields are ignored.
+    assert flag_compare({"flag": 2, "value": 5}) == 2
+    assert getter({"flag": 2, "value": 5, "extra": object()}) == (2, 1)
+    assert gate(rec(flag=2, value=5, threshold=99, link_value=5)) == 2
+
+
 TESTS = [
+    test_record_shape_refused_with_value_error,
     test_threshold_read_only_after_flag_and_signed_branch,
     test_gate_single_link_load_and_tail_reload,
     test_flag_zero_always_compares,
