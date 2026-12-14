@@ -333,6 +333,10 @@ impl Admission<'_> {
             ) => {
                 // 0x2c037e7 receives the selected account, which may be a child.
                 // Admission has already inverted the toPerp byte at 0x2c037d4.
+                // DEX zero is unwrapped at 0x2a83883 even for a zero amount.
+                if book.dexes().is_empty() {
+                    return Err(DispatchError::MissingDexRoot);
+                }
                 let direction = match direction {
                     0 => Direction::FromSpot,
                     1 => Direction::ToSpot,

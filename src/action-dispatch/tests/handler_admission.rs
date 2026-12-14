@@ -3383,3 +3383,9 @@ mod reference_prices;
 
 #[path = "handler_admission/fees.rs"]
 mod fees;
+
+#[path = "handler_admission/force_epoch.rs"]
+mod force_epoch;
+
+#[path = "handler_admission/agent.rs"]
+mod agent;

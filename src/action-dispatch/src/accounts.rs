@@ -14,6 +14,8 @@ use std::collections::{BTreeMap, BTreeSet};
 /// rows for claiming preserve the iterator order supplied by the caller.
 #[derive(Default, Debug)]
 pub struct AccountState {
+    /// Primary, named, reverse and pending-removal indexes at +0x3af0.
+    pub agents: crate::agent::State,
     pub borrow_lend: crate::account_preparation::borrow_lend::Windows,
     pub windows: crate::account_windows::State,
     pub vaults: crate::vault::State,
@@ -27,6 +29,9 @@ pub struct AccountState {
     pub cancellation_count: u64,
     /// Exchange +0x4288, copied even for an empty batch from a tracked user.
     pub last_tracked_cancel: Option<set_referrer::Moment>,
+    /// Exchange +0x3f08. A full publication store supersedes the detached
+    /// read-only snapshot projection in HandlerContext when present.
+    pub epochs: Option<crate::force_epoch::Epochs>,
     pub staking: node115_staking::DelegationState,
     /// CSigner handler at exchange +0xd88 (0x2c175f8).
     pub jailing: node115_staking::JailingState,

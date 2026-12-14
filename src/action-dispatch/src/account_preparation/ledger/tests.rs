@@ -507,3 +507,194 @@ fn placement_moves_root_collateral_and_restores_after_a_market_error() {
         });
     }
 }
+
+#[test]
+fn class_transfer_changes_both_ledgers_without_sweeping_and_propagates_rejections() {
+    with_state(|gate, book| {
+        let ctx = HandlerContext {
+            transfer_classes: BTreeMap::from([(USER, 0)]),
+            ..Default::default()
+        };
+        gate.state.dexes.push(DexState::default());
+        gate.state.users.insert(USER, None);
+        gate.accounts.weight_ledger = Some(ledger(USER, 19, 0));
+        gate.accounts.vaults.price = Some(10_000.);
+        gate.accounts.rewards.spot.tokens = specs(1);
+        let transfer = |gate: &mut Admission<'_>,
+                        book: &mut Ledgers<'_>,
+                        amount: u64,
+                        perp: bool| {
+            let mut bytes = [0u8; 24];
+            bytes[0] = 0xc1;
+            bytes[8..16].copy_from_slice(&amount.to_le_bytes());
+            bytes[16] = u8::from(perp);
+            let HandlerResult::Forwarded(call) = gate.handle(
+                ActionView::inline(&bytes),
+                USER,
+                &ctx,
+                |_, _| unreachable!(),
+                |call| call,
+            )?
+            else {
+                panic!("class action")
+            };
+            match gate.resume_account(call, &ctx, book, |_, _, _| -> Result<(), DispatchError> {
+                unreachable!()
+            })? {
+                HandlerResult::Success => Ok(()),
+                _ => panic!("class result"),
+            }
+        };
+        assert_eq!(transfer(gate, book, 20, false), Err(Rejected(0x34)));
+        assert_eq!(transfer(gate, book, 1, true), Err(Rejected(0x106)));
+        assert_eq!(transfer(gate, book, 0, true), Ok(()));
+        assert!(book.touched.is_empty());
+        gate.accounts.vaults.rows.insert(USER, Default::default());
+        assert_eq!(transfer(gate, book, 9, false), Err(Rejected(0x15)));
+        gate.accounts
+            .vaults
+            .rows
+            .get_mut(&USER)
+            .unwrap()
+            .borrow_lend_enabled = true;
+        book.dexes[0].token = 1;
+        assert_eq!(transfer(gate, book, 9, false), Err(Rejected(0x15)));
+        book.dexes[0].token = 0;
+        assert_eq!(transfer(gate, book, 9, false), Ok(()));
+        assert_eq!(transfer(gate, book, 3, true), Ok(()));
+        assert_eq!(
+            gate.accounts.weight_ledger.as_ref().unwrap().accounts[&USER].base,
+            13
+        );
+        assert_eq!(gate.accounts.vaults.aggregate, -6);
+        assert_eq!(gate.state.secondary_value[&USER], -6);
+        assert_eq!(gate.accounts.rewards.spot.user_states[&USER][&0].total, 600);
+        assert_eq!(book.touched[&0], BTreeSet::from([USER]));
+        book.dexes.clear();
+        assert_eq!(transfer(gate, book, 0, true), Err(MissingDexRoot));
+    });
+}
+
+#[test]
+fn interpreted_class_transfers_match_live_root_and_spot_writes() {
+    use crate::aliases::AliasRow;
+    const CLIENT: Address = [0x11; 20];
+    const SUB: Address = [0xab; 20];
+    const ALIASES: [AliasRow; 1] = [AliasRow {
+        hash: 0,
+        key: SUB,
+        target: CLIENT,
+    }];
+    let rows = include_str!(
+        "../../../../../research/work-items/RE-010-node115-usd-class-transfers/balances.txt"
+    );
+    assert_eq!(rows.lines().count(), 168);
+    for line in rows.lines() {
+        let f: Vec<_> = line.split_ascii_whitespace().collect();
+        assert_eq!(f.len(), 12);
+        let n = |i: usize| f[i].parse::<u64>().unwrap();
+        let signed = |i: usize| f[i].parse::<i64>().unwrap();
+        let account = if n(0) == 1 { SUB } else { CLIENT };
+        with_state(|gate, book| {
+            gate.aliases.rows = &ALIASES;
+            let ctx = HandlerContext {
+                transfer_classes: BTreeMap::from([(account, 0)]),
+                ..Default::default()
+            };
+            gate.state.dexes.push(DexState::default());
+            gate.state.users.insert(CLIENT, None);
+            gate.state.secondary_value.insert(account, 5);
+            gate.accounts.weight_ledger = Some(ledger(account, signed(2), 2));
+            gate.accounts.vaults.price = Some(10_000.);
+            gate.accounts.vaults.aggregate = 8;
+            let spot = &mut gate.accounts.rewards.spot;
+            spot.tokens = specs(1);
+            spot.user_states.entry(account).or_default().insert(
+                0,
+                SpotBalance {
+                    total: 1800,
+                    hold: 100,
+                    entry_ntl: 800,
+                },
+            );
+            let mut bytes = [0u8; 80];
+            let amount = n(3);
+            let mut text = format!("{}.{:06}", amount / 1_000_000, amount % 1_000_000);
+            if account == SUB {
+                text.push_str(" subaccount:abababababababababababababababababababab");
+            }
+            let strings: &[(usize, &[u8])] = if n(0) == 2 {
+                bytes[0] = 0xc1;
+                bytes[8..16].copy_from_slice(&amount.to_le_bytes());
+                bytes[0x10] = n(1) as u8;
+                &[]
+            } else {
+                bytes[0] = 0xb9;
+                bytes[0x18..0x20].copy_from_slice(&(text.len() as u64).to_le_bytes());
+                bytes[0x48] = n(1) as u8;
+                &[(8, text.as_bytes())]
+            };
+            let call = gate
+                .handle(
+                    ActionView {
+                        strings,
+                        ..ActionView::inline(&bytes)
+                    },
+                    CLIENT,
+                    &ctx,
+                    |_, _| unreachable!(),
+                    |call| call,
+                )
+                .unwrap();
+            let HandlerResult::Forwarded(call) = call else {
+                panic!("expected a transfer")
+            };
+            let code = match gate.resume_account(
+                call,
+                &ctx,
+                book,
+                |_, _, _| -> Result<(), DispatchError> { unreachable!() },
+            ) {
+                Ok(HandlerResult::Success) => 0x1a2,
+                Err(Rejected(tag)) => tag,
+                _ => panic!("{line}"),
+            };
+            let root = gate.accounts.weight_ledger.as_ref().unwrap();
+            let row = gate.accounts.rewards.spot.user_states[&account][&0];
+            assert_eq!(
+                (
+                    u64::from(code),
+                    root.accounts[&account].base,
+                    gate.accounts.vaults.aggregate,
+                    row.total,
+                    row.hold,
+                    row.entry_ntl,
+                    gate.state.secondary_value[&account]
+                ),
+                (n(4), signed(5), signed(6), n(7), n(8), n(9), signed(10)),
+                "{line}"
+            );
+            assert_eq!(
+                book.touched
+                    .get(&0)
+                    .is_some_and(|keys| keys.contains(&account)),
+                f[11].contains("touch")
+            );
+            assert_eq!(
+                gate.accounts
+                    .rewards
+                    .credited_tokens
+                    .get(&account)
+                    .is_some_and(|tokens| tokens.contains(&0)),
+                f[11].contains("credit")
+            );
+            if account == SUB {
+                assert_eq!(
+                    gate.state.users.contains_key(&account),
+                    f[11].contains("update")
+                );
+            }
+            assert_eq!(gate.accounts.windows.moves, 0);
+        })
+    }
+}
