@@ -38,6 +38,12 @@ still pass through unchanged.
 """
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def _signed_count(value):
     if type(value) is not int:
         raise ValueError("refcount must be an integer")
@@ -55,10 +61,13 @@ def prepare(outer, move, init):
     the caller's ``release`` bookkeeping, recorded on the old inner
     as ``released`` when it reaches zero).
     """
-    inner = outer["inner"]
+    _exact_shape(outer, dict, "outer")
+    inner = _exact_shape(outer["inner"], dict, "inner")
     if _signed_count(inner["refcount"]) == 1:
         return inner
-    new = move(outer, inner)
+    if not callable(move) or not callable(init):
+        raise ValueError("move and init must be callable")
+    new = _exact_shape(move(outer, inner), dict, "new inner")
     outer["inner"] = new  # 0x5f13fcf precedes the init call.
     init(new)
     inner["refcount"] = _signed_count(
@@ -70,14 +79,20 @@ def prepare(outer, move, init):
 
 def refresh(outer, aggregate):
     """Aggregate cache + nonempty byte 0x5f13450."""
+    _exact_shape(outer, dict, "outer")
+    _exact_shape(outer["inner"], dict, "inner")
+    if not callable(aggregate):
+        raise ValueError("aggregate must be callable")
     value = aggregate(outer["inner"])
     if isinstance(value, int):
         if type(value) is not int:
             raise ValueError("aggregate result must be an exact integer")
         value &= 0xffffffffffffffff
-    outer["agg"] = value
     # 0x5f13465 reloads the pointer after calling aggregate.
-    outer["nonempty"] = 1 if outer["inner"]["list"] else 0
+    inner = _exact_shape(outer["inner"], dict, "inner")
+    _exact_shape(inner["list"], list, "inner list")
+    outer["agg"] = value
+    outer["nonempty"] = 1 if inner["list"] else 0
 
 
 def _flag_byte(value):
@@ -95,9 +110,13 @@ def drive(outer, collection, pred_arg, prepare_fn, drain_fn, refresh_fn):
     any other value is left unchanged (the binary's cmpxchg stack
     byte is dead and is not modelled).
     """
+    _exact_shape(outer, dict, "outer")
+    if not callable(prepare_fn) or not callable(drain_fn) or \
+            not callable(refresh_fn):
+        raise ValueError("driver hooks must be callable")
     outer["flag"] = _flag_byte(outer["flag"])
     prepare_fn(outer)
-    inner = outer["inner"]
+    inner = _exact_shape(outer["inner"], dict, "inner")
     popped = drain_fn(inner, collection, pred_arg)
     # EBP saves the dword from EAX across the refresh call.
     if isinstance(popped, int):
