@@ -50,12 +50,29 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _u64(name: str, value: int) -> int:
+    # The modelled words are u64s: a bool/float/str spelling, a
+    # negative value, or an int subclass with lying arithmetic is
+    # not the word the range routine reads (a negative index, for
+    # example, is a huge u64 and out of range, not index -1).
+    if type(value) is not int or not 0 <= value <= MAX:
+        raise ValueError(f"{name} outside u64: {value!r}")
+    return value
+
+
 def evaluate(start: int, end: int, base: int, index: int) -> tuple[str, str]:
+    start = _u64("start", start)
+    end = _u64("end", end)
     count = max(end - start, 0)
     if count > MAX_COUNT:
+        # The range arm is taken before index/base are read, so a
+        # malformed spelling there stays unread on this arm.
         return "range", ""
+    index = _u64("index", index)
     if index >= count:
+        # Likewise the admission arm never reads base.
         return "out_of_range", ""
+    base = _u64("base", base)
     product = base * MULTIPLIER
     if product > MAX:
         return "multiply", ""
