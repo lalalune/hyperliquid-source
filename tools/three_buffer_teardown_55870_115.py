@@ -17,7 +17,7 @@ MASK64 = (1 << 64) - 1
 
 def _pointer(name, value):
     """Read a pointer field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s must be a qword pointer" % name)
     return value & MASK64
 
@@ -34,6 +34,9 @@ def teardown(buf_a, buf_b, buf_c, ref48):
     # subtraction; a begin that reads as null skips its end load.
     buffers = []
     for name, buf in (("A", buf_a), ("B", buf_b), ("C", buf_c)):
+        if type(buf) is not tuple or len(buf) != 2:
+            raise ValueError(
+                "buffer %s is not a (begin, end) pair: %r" % (name, buf))
         begin, end = buf
         if begin is None:
             continue
