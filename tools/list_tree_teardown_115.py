@@ -42,6 +42,28 @@ def _require(mapping, key):
     return mapping[key]
 
 
+def _exact_nodes(nodes):
+    """Read the address map exactly: a plain dict whose keys are
+    plain int addresses. A bool/float/int-subclass key compares
+    equal to (and hashes as) the address it aliases, so it would
+    be walked as that node; a str key is not an address at all."""
+    if type(nodes) is not dict or any(type(key) is not int
+                                      for key in nodes):
+        raise ValueError("nodes is not an exact address map: %r"
+                         % (nodes,))
+    return nodes
+
+
+def _exact_node(node):
+    """Read one node record exactly: a plain dict carrying exactly
+    the +0x10/+0x18 fields under plain str keys (a str-subclass
+    key aliases the field it compares equal to)."""
+    if type(node) is not dict or set(node) != {"next", "child"} \
+            or any(type(key) is not str for key in node):
+        raise ValueError("node is not an exact record: %r" % (node,))
+    return node
+
+
 def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
     """Destroy the +0x10 list headed by ``head``.
 
@@ -49,6 +71,7 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
     Returns the ordered list of ``(node_address, 0x30)`` deletes.
     """
     if _active is None:
+        _exact_nodes(nodes)
         _active = set()
         _deleted = set()
         _deletes = []
@@ -59,9 +82,9 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
             raise ValueError("list-tree cycle through %#x" % node_addr)
         if node_addr in _deleted:
             raise ValueError("list-tree revisits deleted %#x" % node_addr)
-        node = _require(nodes, node_addr)
-        nxt = _qword("next", _require(node, "next"))
-        child = _qword("child", _require(node, "child"))
+        node = _exact_node(_require(nodes, node_addr))
+        nxt = _qword("next", node["next"])
+        child = _qword("child", node["child"])
         _active.add(node_addr)
         destroy_list(child, nodes, _active, _deleted, _deletes)
         _active.discard(node_addr)
