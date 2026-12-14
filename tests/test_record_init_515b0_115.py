@@ -121,3 +121,31 @@ def test_base_near_top_of_address_space_wraps():
     record = Record(base=(1 << 64) - 0x10)
     record.init()
     assert record.short_string(0x08) == (0x8, 0, 0)
+
+
+def test_exact_base_record_and_mem_shapes():
+    class Sneaky(int):
+        def __and__(self, other):
+            return 1
+
+    class SwallowMem(dict):
+        def __setitem__(self, key, value):
+            pass
+
+    class RecordSubclass(Record):
+        pass
+
+    record = Record()
+    record.mem = SwallowMem()
+    for make in (lambda: Record(base=Sneaky(0x100000)),
+                 lambda: RecordSubclass().init(),
+                 lambda: record.init(),
+                 lambda: _fresh().read(True, 8),
+                 lambda: _fresh().read(0, -1)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact base/record/mem shape accepted")
+    assert len(_fresh().mem) == len(established_offsets())
