@@ -80,5 +80,37 @@ class HashSignatureTrackerRecordTests(unittest.TestCase):
         self._rejects(self._patch(0x4524e91 + 3, struct.pack('<i', disp)))
 
 
+
+class HashSignatureTrackerRecordExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b""))
+        with self.assertRaises(ValueError):
+            packet.slot_calls(b"", True)
+        with self.assertRaises(ValueError):
+            packet.map_references(bytearray(b""))
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.render({"gates_changed": "false", "nested": [bytearray(b"x")]})
+        with self.assertRaises(ValueError):
+            packet.generate("hl-node", packet.PACKET)
+        with self.assertRaises(ValueError):
+            packet.main(("--check",))
+        saved = packet.FIXED
+        try:
+            packet.FIXED = {True: "00"}
+            with self.assertRaises(ValueError):
+                packet.bind(b"")
+        finally:
+            packet.FIXED = saved
+
+
 if __name__ == '__main__':
     unittest.main()
