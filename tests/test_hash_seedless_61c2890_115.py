@@ -156,6 +156,36 @@ def test_native_width_exactness():
             raise AssertionError("list data not refused")
 
 
+def test_short_and_wide_element_inputs_refused():
+    # Lengths below 241 never reach this body (both entries gate
+    # on length >= 241), so the model refuses them rather than
+    # returning a hash no entry would compute; a wider-element
+    # memoryview is refused rather than flattened into other bytes.
+    from array import array
+
+    for bad in (b"", b"x" * 10, b"x" * 240):
+        for fn in (hash_seedless, final_acc):
+            try:
+                fn(bad)
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("short input accepted: %d" % len(bad))
+    wide = memoryview(array("H", [0x0102] * 200))
+    for fn in (hash_seedless, final_acc):
+        try:
+            fn(wide)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("wide-element view accepted")
+    # The contract boundary and byte views still hash as before.
+    payload = bytes(range(241))
+    assert hash_seedless(payload) == hash_seedless(memoryview(payload))
+    assert len(final_acc(payload)) == 8
+    return 3
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]
