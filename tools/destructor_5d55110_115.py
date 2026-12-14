@@ -74,9 +74,22 @@ class Node:
         self.str_b = str_b if str_b is not None else StringField("inline")
 
 
+def _exact_slots(obj, slots, label):
+    """Read a record's slots exactly: a plain __dict__ carrying
+    exactly the slots the destructor reads. A missing slot used
+    to raise AttributeError mid-validation and an extra slot is
+    not part of the record the binary walks."""
+    state = object.__getattribute__(obj, "__dict__")
+    if type(state) is not dict or set(state) != slots \
+            or any(type(key) is not str for key in state):
+        raise ValueError("%s slots are not exact: %r" % (label, obj))
+    return state
+
+
 def _check_string(field):
     if type(field) is not StringField:
         raise ValueError("bad string field %r" % (field,))
+    _exact_slots(field, {"kind", "capacity"}, "string field")
     field.delete_size()
 
 
@@ -85,6 +98,9 @@ def _check_list(head, seen):
     while node is not None:
         if type(node) is not Node:
             raise ValueError("dangling node reference")
+        _exact_slots(node,
+                     {"label", "child", "next", "str_a", "str_b"},
+                     "node")
         if id(node) in seen:
             raise ValueError("cyclic tree at node %r" % (node.label,))
         if type(node.label) is not str:
