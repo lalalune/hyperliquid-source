@@ -50,8 +50,14 @@ def hash_entry(data, seed):
     if type(seed) is not int:
         raise ValueError("seed must be an exact integer")
     if isinstance(data, memoryview):
-        if data.itemsize != 1:
-            raise ValueError("data must be a bytes-like payload")
+        # The modelled input is a (pointer, length) byte buffer:
+        # a strided view (b"abcd"[::2] reads as b"ac") or a view
+        # over non-byte units (bool, wider ints) has no such
+        # spelling, so refuse it instead of hashing bytes the
+        # view does not contiguously hold.  A contiguous byte
+        # subview still hashes.
+        if data.format not in ("B", "b", "c") or not data.c_contiguous:
+            raise ValueError("data must be a contiguous byte view")
         data = data.tobytes()
     if type(data) not in (bytes, bytearray):
         raise ValueError("data must be a bytes-like payload")
