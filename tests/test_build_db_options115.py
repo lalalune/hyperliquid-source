@@ -422,5 +422,40 @@ class LiveTests(unittest.TestCase):
         self.assertTrue(ok)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        class LyingDict(dict):
+            def get(self, key, default=None):
+                return default
+
+        imm = m.default_immutable()
+        imm["db_paths"] = LyingList([["/tmp", 5]])
+        with self.assertRaises(ValueError):
+            m.build_db_options(imm, m.default_mutable())
+        imm = m.default_immutable()
+        imm["create_if_missing"] = "false"
+        with self.assertRaises(ValueError):
+            m.build_db_options(imm, m.default_mutable())
+        imm = m.default_immutable()
+        imm["info_log_level"] = 1.9
+        with self.assertRaises(ValueError):
+            m.build_db_options(imm, m.default_mutable())
+        with self.assertRaises(ValueError):
+            m.build_db_options(LyingDict(m.default_immutable()),
+                               m.default_mutable())
+        slot = m.SharedPtrSlot()
+        with self.assertRaises(ValueError):
+            m.shared_ptr_assign(slot, m.SharedTarget("x", 0),
+                                LyingList(), "field")
+
+
 if __name__ == "__main__":
     unittest.main()
