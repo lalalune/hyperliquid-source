@@ -106,5 +106,37 @@ class NegativeControls(unittest.TestCase):
             m.call(0, h.ENTRY + 2)
 
 
+
+class HyperliquiditySeedExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            h.tree_search(True, [1], None, True)
+        with self.assertRaises(ValueError):
+            h.tree_search(0, LyingList([1]), None, 1)
+        with self.assertRaises(ValueError):
+            h.band_ok(True, True, True)
+        with self.assertRaises(ValueError):
+            h.saturate(True, h.CONV)
+        with self.assertRaises(ValueError):
+            h.make_case(True)
+        with self.assertRaises(ValueError):
+            h.split_children(LyingList([1, 2]), [1])
+        with self.assertRaises(ValueError):
+            h.check_digest(bytearray(b"x"))
+        with self.assertRaises(ValueError):
+            h.classify(("err", "not-bytes"))
+        with self.assertRaises(ValueError):
+            h.write_lines("x", ("a",))
+        for i in range(60):
+            h.spec(IMAGE, h.make_case(i), h.CONV)
+
+
 if __name__ == "__main__":
     unittest.main()
