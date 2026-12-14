@@ -1,0 +1,114 @@
+Linux x86-64 offline comparison excerpts
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fe91e146472209b3f77b7450a8550b56d1b33a076c0619408bc0cfee181eb020  work/3906-map-demote/base.json
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+capstone 5.0.7
+demotion initial historical verifier
+Rejected three alternative key orders/layouts, threshold 32 and a redirected search.
+22 production functions, 16668 bytes
+Direct alloc bodies: {'binary_search_by': 17, 'from_iter': 20, 'wrap_copy': 17, 'remove_kv': 10, 'remove': 10}
+Further tree bodies: {'remove_leaf_kv': 17, 'bulk_steal_right': 15, 'remove_kv_tracking': 17, 'merge_tracking_child_edge': 11, 'bulk_steal_left': 15}
+37 new, 134 rechecked, 143042 bytes total.
+ValueError: changed records.json
+wide initial historical verifier
+11 entries, 6300 bytes, 6090 raw
+13 decisions, 11 opcodes, 59 redirects checked
+33 new, 7 rechecked, 17134 bytes total.
+ValueError: changed records.json
+removal initial historical verifier
+0x2424fb0 K8_V21: 7 functions, 6157 bytes
+0x4da8a00 K8_V21: 7 functions, 6157 bytes
+0x4da8ba0 K20_V8: 7 functions, 6347 bytes
+0x4da8860 K84_V8: 7 functions, 6445 bytes
+0x4da86a0 K4B_V8B: 7 functions, 6472 bytes
+Both four-byte array keys reproduce the same seven bodies.
+Rejected three incompatible tree helpers and four mutations.
+5 new, 30 rechecked, 31578 bytes in all.
+ValueError: changed records.json
+build a
+    Finished `release` profile [optimized] target(s) in 2m 24s
+{'bytes': 25060, 'before': 24085, 'after': 24786, 'placed': 186, 'remaining': 79, 'exact': 4, 'improved': 38, 'wrong': 1} {'wrap_copy': 10, 'dying_next': 14, 'external': 80, 'remove': 4, 'search': 17, 'vector': 9, 'remove_kv': 3, 'BTreeMap_drop': 5, 'IntoIter_drop': 4, 'tree': 6, 'VecDeque_drop': 4, 'remove_kv_tracking': 5, 'data': 25}
+exact ['0x2db0e70', '0x4dc29d0', '0x4dca560', '0x4dcae10']
+placed {'peer': 39, 'external': 80, 'shape': 42, 'data': 25}
+rejected 0x3ce5ff0 vector 0x3dba1f0 0x3dbf930
+Rejected three alternative key orders/layouts, threshold 32 and a redirected search.
+22 production functions, 16668 bytes
+Direct alloc bodies: {'binary_search_by': 17, 'from_iter': 20, 'wrap_copy': 17, 'remove_kv': 10, 'remove': 10}
+Further tree bodies: {'remove_leaf_kv': 17, 'bulk_steal_right': 15, 'remove_kv_tracking': 17, 'merge_tracking_child_edge': 11, 'bulk_steal_left': 15}
+37 new, 134 rechecked, 143042 bytes total.
+demotion 143042 507fbff074b15de8fbaba662f8cd12b51c3362acd9babbc7891a7f112690ee99 changed suffixes 68 prior ids 31
+11 entries, 6300 bytes, 6090 raw
+13 decisions, 11 opcodes, 59 redirects checked
+33 new, 7 rechecked, 17134 bytes total.
+wide 17134 6bfaa4067d10ea8ca30eb250f2053794a9a7e35a4b4e5735f15f686ddf9d3726 changed suffixes 12 prior ids 7
+0x2424fb0 K8_V21: 7 functions, 6157 bytes
+0x4da8a00 K8_V21: 7 functions, 6157 bytes
+0x4da8ba0 K20_V8: 7 functions, 6347 bytes
+0x4da8860 K84_V8: 7 functions, 6445 bytes
+0x4da86a0 K4B_V8B: 7 functions, 6472 bytes
+Both four-byte array keys reproduce the same seven bodies.
+Rejected three incompatible tree helpers and four mutations.
+5 new, 30 rechecked, 31578 bytes in all.
+removal 31578 da5bdbbb64a4be712484cfb008c78fc476eabbd62142346148121b935172aaf0 changed suffixes 5 prior ids 13
+0923dd127a7fd3b60c3872a38e17c5ffb97989e85d7d40308c077870f3d70906 comparison.json
+c754e4b976f9a0efa293ebf66464191d05e96eeea302608152035470073b5ee2 previous.json
+d16634f4a4b859d85ebdf92499da4c2c3496790d404e60ab7c1b06c02b34b4c0 metadata.json
+23d74319fc47acf8235393cabe32b3ebe35757d2376b01affd4792c003dd1b72 placed.bin
+build b
+    Finished `release` profile [optimized] target(s) in 5m 01s
+{'bytes': 25060, 'before': 24085, 'after': 24786, 'placed': 186, 'remaining': 79, 'exact': 4, 'improved': 38, 'wrong': 1} {'wrap_copy': 10, 'dying_next': 14, 'external': 80, 'remove': 4, 'search': 17, 'vector': 9, 'remove_kv': 3, 'BTreeMap_drop': 5, 'IntoIter_drop': 4, 'tree': 6, 'VecDeque_drop': 4, 'remove_kv_tracking': 5, 'data': 25}
+exact ['0x2db0e70', '0x4dc29d0', '0x4dca560', '0x4dcae10']
+placed {'peer': 39, 'external': 80, 'shape': 42, 'data': 25}
+rejected 0x3ce5ff0 vector 0x3dba1f0 0x3dbf930
+Rejected three alternative key orders/layouts, threshold 32 and a redirected search.
+22 production functions, 16668 bytes
+Direct alloc bodies: {'binary_search_by': 17, 'from_iter': 20, 'wrap_copy': 17, 'remove_kv': 10, 'remove': 10}
+Further tree bodies: {'remove_leaf_kv': 17, 'bulk_steal_right': 15, 'remove_kv_tracking': 17, 'merge_tracking_child_edge': 11, 'bulk_steal_left': 15}
+37 new, 134 rechecked, 143042 bytes total.
+demotion 143042 507fbff074b15de8fbaba662f8cd12b51c3362acd9babbc7891a7f112690ee99 changed suffixes 68 prior ids 31
+11 entries, 6300 bytes, 6090 raw
+13 decisions, 11 opcodes, 59 redirects checked
+33 new, 7 rechecked, 17134 bytes total.
+wide 17134 6bfaa4067d10ea8ca30eb250f2053794a9a7e35a4b4e5735f15f686ddf9d3726 changed suffixes 12 prior ids 7
+0x2424fb0 K8_V21: 7 functions, 6157 bytes
+0x4da8a00 K8_V21: 7 functions, 6157 bytes
+0x4da8ba0 K20_V8: 7 functions, 6347 bytes
+0x4da8860 K84_V8: 7 functions, 6445 bytes
+0x4da86a0 K4B_V8B: 7 functions, 6472 bytes
+Both four-byte array keys reproduce the same seven bodies.
+Rejected three incompatible tree helpers and four mutations.
+5 new, 30 rechecked, 31578 bytes in all.
+removal 31578 da5bdbbb64a4be712484cfb008c78fc476eabbd62142346148121b935172aaf0 changed suffixes 5 prior ids 13
+0923dd127a7fd3b60c3872a38e17c5ffb97989e85d7d40308c077870f3d70906 comparison.json
+c754e4b976f9a0efa293ebf66464191d05e96eeea302608152035470073b5ee2 previous.json
+d16634f4a4b859d85ebdf92499da4c2c3496790d404e60ab7c1b06c02b34b4c0 metadata.json
+23d74319fc47acf8235393cabe32b3ebe35757d2376b01affd4792c003dd1b72 placed.bin
+cargo test, four node115-base suites
+running 3 tests
+test failed_bounds_check_drops_only_the_incoming_value_once ... ok
+test tree_replacement_returns_every_byte_and_preserves_neighbors ... ok
+test wrapped_ring_moves_out_the_old_value_and_keeps_the_entry ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test invalid_index - should panic ... ok
+test recovered_pair_layouts ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+running 5 tests
+test direct_removal_demotes_before_the_next_entry_lookup ... ok
+test insert_moves_float_bits_without_normalizing_the_value ... ok
+test tree_miss_also_rechecks_the_length_but_occupied_removal_does_not ... ok
+test insertion_returns_previous_values_across_both_switches ... ok
+test hit_and_insertion_point_across_every_split ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+running 3 tests
+test sole_key_promotes_on_first_miss_and_stays_in_a_one_row_tree ... ok
+test compact_248_byte_rows_keep_the_64_and_32_boundaries ... ok
+test wide_ring_hit_stays_in_place_and_a_miss_preserves_both_segments ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

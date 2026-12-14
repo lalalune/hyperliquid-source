@@ -97,7 +97,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,144,460/83,719,936 bytes (36.00631%). Raw-equal positions: 29,652,797/83,719,936 (35.41904%). Whole ELF reproduced: no.
+Compared .text: 30,144,460/83,719,936 bytes (36.00631%). Raw-equal positions: 29,653,498/83,719,936 (35.41988%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 77,892 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -63461,11 +63461,11 @@ Of 135,313 node #115 unwind-index entries, 77,892 start at the address of a comp
 | [foundation registration release (0x1570bf0)](../research/work-items/RE-001-node115-foundation-registration/records.json) | `0x1570bf0..0x1570d4b` | first-party clean-room rebuild | 252/347 (72.62%) |
 | [foundation mutex guard cleanup (0x1569a40)](../research/work-items/RE-001-node115-foundation-registration/records.json) | `0x1569a40..0x1569a53` | sysroot-crate rebuild | 15/19 (78.95%) |
 | [Spot metadata rounded conversion called by the exchange leg check (Rust layout probe)](../research/work-items/RE-010-node115-exchange-leg/bindings.json) | `0x4217e60..0x4217f8b` | first-party clean-room rebuild | 279/299 (93.31%) |
-| [foundation remove_entry (0x2424fb0)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x2424fb0..0x242514b` | first-party clean-room rebuild | 369/411 (89.78%) |
-| [foundation remove_entry (0x4da86a0)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da86a0..0x4da885b` | first-party clean-room rebuild | 400/443 (90.29%) |
-| [foundation remove_entry (0x4da8860)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da8860..0x4da8a00` | first-party clean-room rebuild | 373/416 (89.66%) |
-| [foundation remove_entry (0x4da8a00)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da8a00..0x4da8b9b` | first-party clean-room rebuild | 368/411 (89.54%) |
-| [foundation remove_entry (0x4da8ba0)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da8ba0..0x4da8d3b` | first-party clean-room rebuild | 368/411 (89.54%) |
+| [foundation remove_entry (0x2424fb0)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x2424fb0..0x242514b` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 408/411 (99.27%) |
+| [foundation remove_entry (0x4da86a0)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da86a0..0x4da885b` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 440/443 (99.32%) |
+| [foundation remove_entry (0x4da8860)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da8860..0x4da8a00` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 413/416 (99.28%) |
+| [foundation remove_entry (0x4da8a00)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da8a00..0x4da8b9b` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 408/411 (99.27%) |
+| [foundation remove_entry (0x4da8ba0)](../research/work-items/RE-001-node115-foundation-map-removal/records.json) | `0x4da8ba0..0x4da8d3b` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 408/411 (99.27%) |
 | [Exchange signed-exponent U256 scaling (Rust ABI probe)](../research/work-items/RE-010-node115-exchange-wide/bindings.json) | `0x434f910..0x434fad5` | first-party clean-room rebuild | 447/453 (98.68%) |
 | [Tokio MPSC one-word queue pop (0x2ccf230)](../research/work-items/RE-002-node115-tokio-mpsc-receivers-link/linked-comparison.json) | `0x2ccf230..0x2ccf3c3` | Rust Tokio channel receivers | 403/403 (100.00%) |
 | [Tokio MPSC queued frame pop (0x58193b0)](../research/work-items/RE-002-node115-tokio-mpsc-receivers-link/linked-comparison.json) | `0x58193b0..0x581958e` | Rust Tokio channel receivers | 478/478 (100.00%) |
@@ -63492,15 +63492,15 @@ Of 135,313 node #115 unwind-index entries, 77,892 start at the address of a comp
 | [foundation binary_search_by (0x24c58a0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x24c58a0..0x24c5a6b` | sysroot-crate rebuild | 439/459 (95.64%) |
 | [foundation binary_search_by (0x24cacc0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x24cacc0..0x24cae93` | sysroot-crate rebuild | 467/467 (100.00%) |
 | [foundation remove_kv (0x26dff40)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x26dff40..0x26e004b` | peer-relocation Rust sysroot placement | 259/267 (97.00%) |
-| [foundation remove (0x2dca5d0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dca5d0..0x2dca860` | first-party clean-room rebuild | 632/656 (96.34%) |
-| [foundation remove (0x2dcb4b0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcb4b0..0x2dcb76a` | first-party clean-room rebuild | 674/698 (96.56%) |
-| [foundation remove (0x2dcbc10)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcbc10..0x2dcbfb6` | first-party clean-room rebuild | 899/934 (96.25%) |
-| [foundation remove (0x2dcbfc0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcbfc0..0x2dcc207` | first-party clean-room rebuild | 559/583 (95.88%) |
-| [foundation remove (0x2dcc210)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcc210..0x2dcc4fe` | first-party clean-room rebuild | 726/750 (96.80%) |
-| [foundation remove (0x2dcd040)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcd040..0x2dcd2a5` | first-party clean-room rebuild | 589/613 (96.08%) |
-| [foundation remove (0x2dcd2b0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcd2b0..0x2dcd59e` | first-party clean-room rebuild | 726/750 (96.80%) |
-| [foundation remove (0x2dcd870)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcd870..0x2dcdd07` | first-party clean-room rebuild | 1,135/1,175 (96.60%) |
-| [foundation remove (0x2dcdd10)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcdd10..0x2dcdfa0` | first-party clean-room rebuild | 632/656 (96.34%) |
+| [foundation remove (0x2dca5d0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dca5d0..0x2dca860` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 644/656 (98.17%) |
+| [foundation remove (0x2dcb4b0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcb4b0..0x2dcb76a` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 690/698 (98.85%) |
+| [foundation remove (0x2dcbc10)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcbc10..0x2dcbfb6` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 911/934 (97.54%) |
+| [foundation remove (0x2dcbfc0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcbfc0..0x2dcc207` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 575/583 (98.63%) |
+| [foundation remove (0x2dcc210)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcc210..0x2dcc4fe` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 742/750 (98.93%) |
+| [foundation remove (0x2dcd040)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcd040..0x2dcd2a5` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 605/613 (98.69%) |
+| [foundation remove (0x2dcd2b0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcd2b0..0x2dcd59e` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 738/750 (98.40%) |
+| [foundation remove (0x2dcd870)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcd870..0x2dcdd07` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 1,155/1,175 (98.30%) |
+| [foundation remove (0x2dcdd10)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x2dcdd10..0x2dcdfa0` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 644/656 (98.17%) |
 | [foundation remove_leaf_kv (0x35a6010)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x35a6010..0x35a6c16` | sysroot-crate rebuild | 2,946/3,078 (95.71%) |
 | [foundation remove_leaf_kv (0x35af4c0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x35af4c0..0x35b00ae` | sysroot-crate rebuild | 2,931/3,054 (95.97%) |
 | [foundation remove_leaf_kv (0x35b2750)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x35b2750..0x35b3356` | peer-relocation Rust sysroot placement | 3,074/3,078 (99.87%) |
@@ -63508,15 +63508,15 @@ Of 135,313 node #115 unwind-index entries, 77,892 start at the address of a comp
 | [foundation remove_kv (0x3712480)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3712480..0x371258a` | sysroot-crate rebuild | 226/266 (84.96%) |
 | [foundation remove_kv (0x3712f80)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3712f80..0x371308a` | peer-relocation Rust sysroot placement | 258/266 (96.99%) |
 | [foundation remove (0x3902540)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3902540..0x39026fc` | peer-relocation Rust sysroot placement | 444/444 (100.00%) |
-| [foundation remove (0x3ce4c60)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce4c60..0x3ce4f2f` | first-party clean-room rebuild | 698/719 (97.08%) |
-| [foundation remove (0x3ce53d0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce53d0..0x3ce5776` | first-party clean-room rebuild | 902/934 (96.57%) |
-| [foundation remove (0x3ce5780)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce5780..0x3ce5a1c` | first-party clean-room rebuild | 647/668 (96.86%) |
-| [foundation remove (0x3ce5ff0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce5ff0..0x3ce63a6` | first-party clean-room rebuild | 918/950 (96.63%) |
-| [foundation remove (0x3ce6a40)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce6a40..0x3ce6d13` | first-party clean-room rebuild | 702/723 (97.10%) |
-| [foundation remove (0x3ce7c10)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce7c10..0x3ce7efe` | first-party clean-room rebuild | 729/750 (97.20%) |
-| [foundation remove (0x3ce7f00)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce7f00..0x3ce819c` | first-party clean-room rebuild | 647/668 (96.86%) |
-| [foundation remove (0x3ce81a0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce81a0..0x3ce8577` | first-party clean-room rebuild | 952/983 (96.85%) |
-| [foundation remove (0x3ce8a30)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce8a30..0x3ce8de6` | first-party clean-room rebuild | 918/950 (96.63%) |
+| [foundation remove (0x3ce4c60)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce4c60..0x3ce4f2f` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 713/719 (99.17%) |
+| [foundation remove (0x3ce53d0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce53d0..0x3ce5776` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 925/934 (99.04%) |
+| [foundation remove (0x3ce5780)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce5780..0x3ce5a1c` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 661/668 (98.95%) |
+| [foundation remove (0x3ce5ff0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce5ff0..0x3ce63a6` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 937/950 (98.63%) |
+| [foundation remove (0x3ce6a40)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce6a40..0x3ce6d13` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 713/723 (98.62%) |
+| [foundation remove (0x3ce7c10)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce7c10..0x3ce7efe` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 740/750 (98.67%) |
+| [foundation remove (0x3ce7f00)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce7f00..0x3ce819c` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 661/668 (98.95%) |
+| [foundation remove (0x3ce81a0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce81a0..0x3ce8577` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 978/983 (99.49%) |
+| [foundation remove (0x3ce8a30)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3ce8a30..0x3ce8de6` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 940/950 (98.95%) |
 | [foundation from_iter (0x3db6950)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3db6950..0x3db6b9f` | sysroot-crate rebuild | 540/591 (91.37%) |
 | [foundation from_iter (0x3db7940)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x3db7940..0x3db7bd1` | sysroot-crate rebuild | 602/657 (91.63%) |
 | [foundation from_iter (0x3db8990)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3db8990..0x3db8c21` | peer-relocation Rust sysroot placement | 657/657 (100.00%) |
@@ -63525,10 +63525,10 @@ Of 135,313 node #115 unwind-index entries, 77,892 start at the address of a comp
 | [foundation from_iter (0x3dbd700)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3dbd700..0x3dbd962` | peer-relocation Rust sysroot placement | 584/610 (95.74%) |
 | [foundation from_iter (0x3dcf8c0)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3dcf8c0..0x3dcfb41` | peer-relocation Rust sysroot placement | 641/641 (100.00%) |
 | [foundation from_iter (0x3dd8920)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3dd8920..0x3dd8ba1` | peer-relocation Rust sysroot placement | 641/641 (100.00%) |
-| [foundation remove (0x4ddbf90)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4ddbf90..0x4ddc220` | first-party clean-room rebuild | 637/656 (97.10%) |
-| [foundation remove (0x4ddd0b0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4ddd0b0..0x4ddd2f7` | first-party clean-room rebuild | 564/583 (96.74%) |
-| [foundation remove (0x4ddf550)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4ddf550..0x4ddf7e0` | first-party clean-room rebuild | 637/656 (97.10%) |
-| [foundation remove (0x4de02d0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4de02d0..0x4de0535` | first-party clean-room rebuild | 594/613 (96.90%) |
+| [foundation remove (0x4ddbf90)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4ddbf90..0x4ddc220` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 647/656 (98.63%) |
+| [foundation remove (0x4ddd0b0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4ddd0b0..0x4ddd2f7` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 577/583 (98.97%) |
+| [foundation remove (0x4ddf550)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4ddf550..0x4ddf7e0` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 647/656 (98.63%) |
+| [foundation remove (0x4de02d0)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x4de02d0..0x4de0535` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 607/613 (99.02%) |
 | [foundation remove (0x51d7c30)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x51d7c30..0x51d7d79` | peer-relocation Rust sysroot placement | 325/329 (98.78%) |
 | [foundation binary_search_by (0x57fa600)](../research/work-items/RE-001-node115-foundation-map-demotion/records.json) | `0x57fa600..0x57fa7d3` | sysroot-crate rebuild | 467/467 (100.00%) |
 | [foundation binary_search_by (0x57fae00)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x57fae00..0x57fafcb` | peer-relocation Rust sysroot placement | 459/459 (100.00%) |
@@ -64022,23 +64022,23 @@ Of 135,313 node #115 unwind-index entries, 77,892 start at the address of a comp
 | [foundation from_iter (0x23b53b0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x23b53b0..0x23b554b` | sysroot-crate rebuild | 369/411 (89.78%) |
 | [foundation drop (0x2472a10)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x2472a10..0x2472ad9` | sysroot-crate rebuild | 177/201 (88.06%) |
 | [foundation drop (0x24fc440)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x24fc440..0x24fc559` | sysroot-crate rebuild | 245/281 (87.19%) |
-| [foundation entry (0x2db0e70)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x2db0e70..0x2db1031` | first-party clean-room rebuild | 425/449 (94.65%) |
+| [foundation entry (0x2db0e70)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x2db0e70..0x2db1031` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 449/449 (100.00%) |
 | [foundation drop (0x3931db0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3931db0..0x3931e79` | sysroot-crate rebuild | 177/201 (88.06%) |
-| [foundation entry (0x3ccc050)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccc050..0x3ccc292` | first-party clean-room rebuild | 567/578 (98.10%) |
-| [foundation entry (0x3ccdac0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccdac0..0x3ccdcb0` | first-party clean-room rebuild | 485/496 (97.78%) |
-| [foundation entry (0x3ccdcb0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccdcb0..0x3ccdef2` | first-party clean-room rebuild | 567/578 (98.10%) |
-| [foundation entry (0x3ccf380)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccf380..0x3ccf5c2` | first-party clean-room rebuild | 567/578 (98.10%) |
-| [foundation entry (0x3cd7e80)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3cd7e80..0x3cd80c2` | first-party clean-room rebuild | 567/578 (98.10%) |
+| [foundation entry (0x3ccc050)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccc050..0x3ccc292` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 574/578 (99.31%) |
+| [foundation entry (0x3ccdac0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccdac0..0x3ccdcb0` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 492/496 (99.19%) |
+| [foundation entry (0x3ccdcb0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccdcb0..0x3ccdef2` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 571/578 (98.79%) |
+| [foundation entry (0x3ccf380)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3ccf380..0x3ccf5c2` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 571/578 (98.79%) |
+| [foundation entry (0x3cd7e80)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3cd7e80..0x3cd80c2` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 571/578 (98.79%) |
 | [foundation from_iter (0x3dab670)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3dab670..0x3dab8d5` | sysroot-crate rebuild | 562/613 (91.68%) |
 | [foundation from_iter (0x3db0c30)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3db0c30..0x3db0e95` | peer-relocation Rust sysroot placement | 593/613 (96.74%) |
 | [foundation from_iter (0x3dc6c10)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3dc6c10..0x3dc6ece` | sysroot-crate rebuild | 635/702 (90.46%) |
 | [foundation from_iter (0x3dd56c0)](../research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json) | `0x3dd56c0..0x3dd5925` | peer-relocation Rust sysroot placement | 593/613 (96.74%) |
 | [foundation from_iter (0x3dd7a90)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x3dd7a90..0x3dd7cc2` | sysroot-crate rebuild | 511/562 (90.93%) |
-| [foundation entry (0x4dc29d0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dc29d0..0x4dc2d73` | first-party clean-room rebuild | 897/931 (96.35%) |
-| [foundation entry (0x4dc50c0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dc50c0..0x4dc52a8` | first-party clean-room rebuild | 464/488 (95.08%) |
-| [foundation entry (0x4dca370)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dca370..0x4dca555` | first-party clean-room rebuild | 461/485 (95.05%) |
-| [foundation entry (0x4dca560)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dca560..0x4dca721` | first-party clean-room rebuild | 428/449 (95.32%) |
-| [foundation entry (0x4dcae10)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dcae10..0x4dcb0c2` | first-party clean-room rebuild | 662/690 (95.94%) |
+| [foundation entry (0x4dc29d0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dc29d0..0x4dc2d73` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 931/931 (100.00%) |
+| [foundation entry (0x4dc50c0)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dc50c0..0x4dc52a8` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 482/488 (98.77%) |
+| [foundation entry (0x4dca370)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dca370..0x4dca555` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 479/485 (98.76%) |
+| [foundation entry (0x4dca560)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dca560..0x4dca721` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 449/449 (100.00%) |
+| [foundation entry (0x4dcae10)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x4dcae10..0x4dcb0c2` | Rust 1.95.0 L1Map removal and wide entry with helper and data placements | 690/690 (100.00%) |
 | [foundation from_iter (0x515b470)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x515b470..0x515b621` | sysroot-crate rebuild | 389/433 (89.84%) |
 | [foundation from_iter (0x515c120)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x515c120..0x515c2d1` | sysroot-crate rebuild | 389/433 (89.84%) |
 | [foundation from_iter (0x5161e20)](../research/work-items/RE-001-node115-foundation-map-wide/records.json) | `0x5161e20..0x5161fcb` | sysroot-crate rebuild | 383/427 (89.70%) |
