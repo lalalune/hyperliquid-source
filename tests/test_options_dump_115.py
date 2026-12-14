@@ -251,5 +251,44 @@ class TestFieldTableSync(unittest.TestCase):
         self.assertEqual(model.HELPER_DIRECT_CALLERS, 341)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingDict(dict):
+            def get(self, key, default=None):
+                return default
+
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter([])
+
+        class LyingStr(str):
+            def __eq__(self, other):
+                return True
+
+            def __hash__(self):
+                return hash(str(self))
+
+        for make in (
+                lambda: model.dump_lines(LyingDict(compression=7)),
+                lambda: model.dump_lines({"num_levels": 1.9}),
+                lambda: model.dump_lines({"num_levels": "5"}),
+                lambda: model.dump_lines({"num_levels": True}),
+                lambda: model.dump_lines(
+                    {"table_factory": LyingStr("junk")}),
+                lambda: model.dump_lines(
+                    {"compression_per_level": LyingList([7])}),
+                lambda: model.registry_name(LyingDict({1: "x"}), 1),
+                lambda: model.should_log(True, 1)):
+            with self.assertRaises(ValueError):
+                make()
+        lines = model.dump_lines({"max_bytes_for_level_multiplier": 1.5})
+        self.assertIn(
+            "Options.max_bytes_for_level_multiplier: 1.500000", lines)
+
+
 if __name__ == "__main__":
     unittest.main()
