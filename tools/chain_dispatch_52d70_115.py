@@ -98,8 +98,15 @@ def chain_dispatch(owner, events):
     """
     if owner is None:
         raise ValueError("null owner pointer")
+    if type(owner) is not Owner:
+        raise ValueError("owner must be an exact Owner: %r" % (owner,))
+    if type(events) is not list:
+        raise ValueError("events must be an exact list: %r" % (events,))
     counter = _exact(owner.counter, "counter") & MASK32
     previous = _exact(owner.previous, "previous handler") & MASK64
+    if owner.head_node is not None and type(owner.head_node) is not Node:
+        raise ValueError("head node must be an exact Node: %r"
+                         % (owner.head_node,))
     events.append("acquire stub called (0x60d5390, owner +0x700, no-op)")
     owner.counter = (counter + 1) & MASK32
     events.append("counter at owner +0x1444 incremented to %d"
@@ -108,7 +115,9 @@ def chain_dispatch(owner, events):
     if node is None:
         raise ValueError("null head node at owner +0x318")
     for step in range(5):
-        handler = _exact(node.handler(), "handler") & MASK64
+        if type(node) is not Node:
+            raise ValueError("node must be an exact Node: %r" % (node,))
+        handler = _exact(node.head, "handler") & MASK64
         if step < 4:
             if handler != previous:
                 if handler == 0:
