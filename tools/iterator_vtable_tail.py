@@ -27,6 +27,7 @@ Slot map:
     [23] IsDeleteRangeSentinelKey() -> bool
 """
 from enum import IntEnum
+from pathlib import Path
 
 # Status codes (rocksdb::Status::Code).
 STATUS_OK = 0
@@ -44,11 +45,19 @@ class Status:
     """rocksdb::Status: 16 bytes {code, subcode, state_}."""
 
     def __init__(self, code=STATUS_OK, subcode=0, state=None):
+        _exact_int(code, "status code", 255)
+        _exact_int(subcode, "status subcode", 255)
+        if state is not None:
+            _exact_str(state, "status state")
         self.code = code
         self.subcode = subcode
         self.state = state
 
     def ok(self):
+        _exact_int(self.code, "status code", 255)
+        _exact_int(self.subcode, "status subcode", 255)
+        if self.state is not None:
+            _exact_str(self.state, "status state")
         return self.code == STATUS_OK
 
     def __eq__(self, other):
@@ -61,6 +70,7 @@ class Status:
 
 
 def not_supported():
+    _exact_tables()
     return Status(STATUS_NOT_SUPPORTED)
 
 
@@ -68,6 +78,7 @@ class PinnedIteratorsManager:
     """PinnedIteratorsManager; the +0x20 byte is the pinning-enabled flag."""
 
     def __init__(self, pinning_enabled=True):
+        _exact_bool(pinning_enabled, "pinning enabled")
         self.pinning_enabled = pinning_enabled
 
 
@@ -75,6 +86,7 @@ class ReadaheadFileInfo:
     """The 16-byte readahead state (a Slice: data + length)."""
 
     def __init__(self, data=b""):
+        _exact_bytes(data, "readahead data")
         self.data = data
 
     def __eq__(self, other):
@@ -89,6 +101,7 @@ class IteratorWrapper:
     """
 
     def __init__(self, inner):
+        _exact_iterator(inner, "inner iterator")
         self.inner = inner
         self.bound_check_result = IterBoundCheck.kUnknown
         self.prepared = False
@@ -113,6 +126,8 @@ class InternalIteratorBase:
     }
 
     def __init__(self, key=b"", value=b""):
+        _exact_bytes(key, "key")
+        _exact_bytes(value, "value")
         self._key = key
         self._value = value
 
@@ -127,6 +142,7 @@ class InternalIteratorBase:
 
     # --- tail slots (base defaults, 0x5df7650 etc.) ---
     def user_key(self):
+        _exact_bytes(self._key, "key")
         return self.key()[:-8]
 
     def prepare_value(self):
@@ -139,6 +155,7 @@ class InternalIteratorBase:
         return IterBoundCheck.kUnknown
 
     def set_pinned_iters_mgr(self, mgr):
+        _exact_mgr(mgr)
         return None
 
     def is_key_pinned(self):
@@ -148,20 +165,310 @@ class InternalIteratorBase:
         return False
 
     def get_property(self, name, out):
+        _exact_property(name, out)
         return not_supported()
 
     def get_readahead_state(self, info):
+        _exact_info(info)
         return None
 
     def set_readahead_state(self, info):
+        _exact_info(info)
         return None
 
     def is_delete_range_sentinel_key(self):
         return False
 
 
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    if type(value) not in (Path, type(Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_value(value, label):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_value(key, label)
+            _exact_value(item, label)
+    elif type(value) in (list, tuple, set, frozenset):
+        for item in value:
+            _exact_value(item, label)
+    elif type(value) not in (str, bytes, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_data_mutable(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("data must be exact bytes or bytearray")
+    return data
+
+
+def _exact_sections(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        if set(sec) != {"type", "flags", "address", "offset", "size", "name"}:
+            raise ValueError("section keys must be exact")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[field], "section " + field)
+        _exact_str(sec["name"], "section name")
+    return secs
+
+
+def _exact_rows(rows, label="rows"):
+    _exact_dict(rows, label)
+    for va, row in rows.items():
+        _exact_int(va, label + " address")
+        _exact_tuple(row, label + " entry", 2)
+        if type(row[0]) is not str or not row[0] or len(row[0]) % 2:
+            raise ValueError("%s bytes must be exact hex text" % label)
+        bytes.fromhex(row[0])
+        _exact_str(row[1], label + " text")
+    return rows
+
+
+def _exact_range(entry, label):
+    _exact_tuple(entry, label, 2)
+    _exact_int(entry[0], label + " start")
+    _exact_int(entry[1], label + " end")
+    if entry[1] <= entry[0]:
+        raise ValueError("%s end must exceed start" % label)
+    return entry
+
+
+def _exact_tables():
+    _exact_int(STATUS_OK, "status ok", 255)
+    _exact_int(STATUS_NOT_SUPPORTED, "status not supported", 255)
+    _exact_int(STATUS_INVALID_ARGUMENT, "status invalid argument", 255)
+    _exact_dict(InternalIteratorBase.VTABLE, "vtable")
+    if set(InternalIteratorBase.VTABLE) != {11, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23}:
+        raise ValueError("vtable slots must be exact")
+    for slot, method in InternalIteratorBase.VTABLE.items():
+        _exact_int(slot, "vtable slot", 255)
+        _exact_str(method, "vtable method")
+
+
+def _exact_iterator(it, label="iterator"):
+    if not isinstance(it, InternalIteratorBase):
+        raise ValueError("%s must be an exact iterator" % label)
+    _exact_dict(type(it).VTABLE, "vtable")
+    for slot, method in type(it).VTABLE.items():
+        _exact_int(slot, "vtable slot", 255)
+        _exact_str(method, "vtable method")
+    return it
+
+
+def _exact_mgr(mgr):
+    if mgr is not None:
+        if type(mgr) is not PinnedIteratorsManager:
+            raise ValueError("mgr must be an exact PinnedIteratorsManager or None")
+        _exact_bool(mgr.pinning_enabled, "pinning enabled")
+    return mgr
+
+
+def _exact_info(info):
+    if type(info) is not ReadaheadFileInfo:
+        raise ValueError("info must be an exact ReadaheadFileInfo")
+    _exact_bytes(info.data, "readahead data")
+    return info
+
+
+def _exact_property(name, out):
+    _exact_str(name, "property name")
+    _exact_list(out, "property out")
+    for item in out:
+        _exact_str(item, "property out entry")
+    return name, out
+
+
 def call_slot(it, slot, *args):
     """Dispatch through the iterator's vtable at the given slot index."""
+    _exact_iterator(it)
+    _exact_int(slot, "slot", 255)
+    _exact_tuple(args, "args")
+    _exact_tables()
+    if slot not in it.VTABLE:
+        raise KeyError(slot)
     name = it.VTABLE[slot]
     return getattr(it, name)(*args)
 
@@ -172,6 +479,7 @@ class _Delegate(InternalIteratorBase):
     INNER_OFFSET = 0x28
 
     def __init__(self, inner):
+        _exact_iterator(inner, "inner iterator")
         super().__init__()
         self.inner = inner
 
@@ -214,6 +522,7 @@ class HistoryTrimmingIterator(InternalIteratorBase):
     """
 
     def __init__(self, inner):
+        _exact_iterator(inner, "inner iterator")
         super().__init__()
         self.inner = inner  # +0x28
 
@@ -231,6 +540,7 @@ class ClippingIterator(_Delegate):
     """rocksdb::ClippingIterator: clips the inner iterator to a range."""
 
     def __init__(self, inner):
+        _exact_iterator(inner, "inner iterator")
         super().__init__(inner)
         self.prepared_flag = True  # +0x48
 
@@ -247,6 +557,7 @@ class ClippingIterator(_Delegate):
         return IterBoundCheck.kInbound
 
     def get_property(self, name, out):
+        _exact_property(name, out)
         # Copies prop_name, then forwards to the inner GetProperty.
         return call_slot(self.inner, 20, str(name), out)
 
@@ -255,6 +566,7 @@ class SequenceIterWrapper(InternalIteratorBase):
     """rocksdb::SequenceIterWrapper: delegates [23] to wrapped (+0x38)."""
 
     def __init__(self, wrapped):
+        _exact_iterator(wrapped, "wrapped iterator")
         super().__init__()
         self.wrapped = wrapped  # +0x38
 
@@ -267,6 +579,10 @@ class BlockIter(InternalIteratorBase):
 
     def __init__(self, key=b"", value=b"", key_pinned=False,
                  value_pinned=False):
+        _exact_bytes(key, "key")
+        _exact_bytes(value, "value")
+        _exact_bool(key_pinned, "key pinned")
+        _exact_bool(value_pinned, "value pinned")
         super().__init__(key, value)
         self.key_pinned = key_pinned    # +0x108
         self.value_pinned = value_pinned  # +0x109
@@ -290,6 +606,9 @@ class MemTableIterator(InternalIteratorBase):
     """rocksdb::MemTableIterator: keys arena-pinned."""
 
     def __init__(self, key=b"", value=b"", construction_flag=False):
+        _exact_bytes(key, "key")
+        _exact_bytes(value, "value")
+        _exact_bool(construction_flag, "construction flag")
         super().__init__(key, value)
         self.construction_flag = construction_flag  # +0x5a
 
@@ -340,6 +659,14 @@ class BlockBasedTableIterator(InternalIteratorBase):
     """rocksdb::BlockBasedTableIterator (v8.1.1 header + binary)."""
 
     def __init__(self, block_iter, index_iter=None, table=None):
+        _exact_iterator(block_iter, "block iterator")
+        if index_iter is not None:
+            _exact_iterator(index_iter, "index iterator")
+        if table is not None:
+            _exact_dict(table, "table")
+            for _k, _v in table.items():
+                _exact_str(_k, "table key")
+                _exact_bool(_v, "table value")
         super().__init__()
         self.block_iter = block_iter          # +0x58 subobject
         self.index_iter = index_iter          # +0x28
@@ -354,6 +681,8 @@ class BlockBasedTableIterator(InternalIteratorBase):
         self._materialize = lambda: True
 
     def set_materialize(self, fn):
+        if not callable(fn):
+            raise ValueError("materialize must be callable")
         self._materialize = fn
 
     def user_key(self):
@@ -378,6 +707,7 @@ class BlockBasedTableIterator(InternalIteratorBase):
         return IterBoundCheck.kUnknown
 
     def set_pinned_iters_mgr(self, mgr):
+        _exact_mgr(mgr)
         self.pinned_mgr = mgr
 
     def _mgr_active(self):
@@ -399,12 +729,14 @@ class BlockBasedTableIterator(InternalIteratorBase):
         return self.block_iter_points_to_real_block
 
     def get_readahead_state(self, info):
+        _exact_info(info)
         if self.readahead_holder is not None:
             info.data = self.readahead_holder.data
         if self.index_iter is not None:
             call_slot(self.index_iter, 21, info)
 
     def set_readahead_state(self, info):
+        _exact_info(info)
         if self.table is not None and self.table.get("readahead", False):
             self.readahead_state = ReadaheadFileInfo(info.data)
         if self.index_iter is not None:
@@ -415,6 +747,9 @@ class MergingIterator(InternalIteratorBase):
     """rocksdb::MergingIterator: merges sorted child iterators."""
 
     def __init__(self, children, current=None):
+        _exact_list(children, "children")
+        for _child in children:
+            _exact_iterator(_child, "child iterator")
         super().__init__()
         self.children = children              # +0x38..+0x40
         self.current = current                # +0xb0 (IteratorWrapper*)
@@ -440,6 +775,8 @@ class MergingIterator(InternalIteratorBase):
         return self.current.bound_check_result
 
     def set_pinned_iters_mgr(self, mgr):
+        _exact_mgr(mgr)
+        _exact_list(self.children, "children")
         self.pinned_mgr = mgr
         for child in self.children:
             call_slot(child, 17, mgr)
@@ -463,6 +800,8 @@ class LevelIterator(InternalIteratorBase):
     """rocksdb::LevelIterator (anonymous namespace)."""
 
     def __init__(self, file_iter=None):
+        if file_iter is not None:
+            _exact_iterator(file_iter, "file iterator")
         super().__init__()
         self.file_iter = file_iter            # +0xb0
         self.may_be_gate = False              # +0x94
@@ -493,6 +832,7 @@ class LevelIterator(InternalIteratorBase):
         return self.cached_check
 
     def set_pinned_iters_mgr(self, mgr):
+        _exact_mgr(mgr)
         self.pinned_mgr = mgr
         if self.file_iter is not None:
             call_slot(self.file_iter, 17, mgr)
@@ -521,6 +861,9 @@ class ForwardIterator(InternalIteratorBase):
     PROPERTY = "rocksdb.iterator.super-version-number"
 
     def __init__(self, child=None, super_version_number=0):
+        if child is not None:
+            _exact_iterator(child, "child iterator")
+        _exact_int(super_version_number, "super version number")
         super().__init__()
         self.child = child                    # +0x158
         self.pinned_mgr = None                # +0x1e0
@@ -538,6 +881,7 @@ class ForwardIterator(InternalIteratorBase):
         return ok
 
     def set_pinned_iters_mgr(self, mgr):
+        _exact_mgr(mgr)
         self.pinned_mgr = mgr
         self.update_children_pinned_iters_mgr()
 
@@ -563,6 +907,8 @@ class ForwardIterator(InternalIteratorBase):
         return call_slot(self.child, 19)
 
     def get_property(self, name, out):
+        _exact_property(name, out)
+        _exact_int(self.super_version_number, "super version number")
         if name != self.PROPERTY:
             return Status(STATUS_INVALID_ARGUMENT)
         out.append(str(self.super_version_number))
@@ -573,6 +919,8 @@ class ForwardLevelIterator(InternalIteratorBase):
     """rocksdb::ForwardLevelIterator: two-level wrapper."""
 
     def __init__(self, inner=None):
+        if inner is not None:
+            _exact_iterator(inner, "inner iterator")
         super().__init__()
         self.inner = inner                    # +0x58
         self.pinned_mgr = None                # +0x60
@@ -585,6 +933,7 @@ class ForwardLevelIterator(InternalIteratorBase):
         return ok
 
     def set_pinned_iters_mgr(self, mgr):
+        _exact_mgr(mgr)
         self.pinned_mgr = mgr
         if self.inner is not None:
             call_slot(self.inner, 17, mgr)
@@ -608,6 +957,10 @@ class CompactionMergingIterator(InternalIteratorBase):
     """rocksdb::CompactionMergingIterator: compaction-time merging."""
 
     def __init__(self, children, current=None, child_flag=0):
+        _exact_list(children, "children")
+        for _child in children:
+            _exact_iterator(_child, "child iterator")
+        _exact_int(child_flag, "child flag", 255)
         super().__init__()
         self.children = children
         self.current = current                # +0xa0
@@ -628,6 +981,8 @@ class CompactionMergingIterator(InternalIteratorBase):
         return self.current.bound_check_result
 
     def set_pinned_iters_mgr(self, mgr):
+        _exact_mgr(mgr)
+        _exact_list(self.children, "children")
         self.pinned_mgr = mgr
         for child in self.children:
             call_slot(child, 17, mgr)
