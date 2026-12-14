@@ -155,6 +155,29 @@ def main():
     check("bad-default-slot10-kept", obj["slot_0x10"], 111)
     check("bad-default-slot38-kept", obj["slot_0x38"], 222)
 
+    class Swallow(dict):
+        def __setitem__(self, key, value):
+            if key == "slot_0x10":
+                return
+            super().__setitem__(key, value)
+
+    class LyingSub(dict):
+        def __getitem__(self, key):
+            return 4242
+
+    obj = Swallow(sub={"default": 7})
+    check_raises("dict-subclass-obj", lambda: resolve(obj, 0, None))
+    check("dict-subclass-obj-no-half-cache", dict(obj),
+          {"sub": {"default": 7}})
+    check_raises("dict-subclass-sub",
+                 lambda: default_leaf(LyingSub(default=7)))
+    obj = {"sub": {"default": 7}, "slot_0x10": 111, "slot_0x38": 222}
+    check_raises("non-callable-lookup", lambda: resolve(obj, 7, 42))
+    check("non-callable-lookup-slots-kept",
+          (obj["slot_0x10"], obj["slot_0x38"]), (111, 222))
+    check("zero-arm-lookup-unread",
+          resolve({"sub": {"default": 7}}, 0, 42), 1)
+
     print("checks pass (%d checks)" % len(CHECKS))
 
 
