@@ -275,5 +275,26 @@ class RecordedResultTests(unittest.TestCase):
             self.assertFalse([b for b in banned if b in text.replace('"' + b, "").replace("'" + b, "")], path.name)
 
 
+
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+        class LyingDict(dict):
+            def __getitem__(self, key):
+                return (999, 999)
+
+            def __contains__(self, key):
+                return True
+
+        for fn in (lambda: tool.spec_search(
+                       LyingList([b"a" * 20]), b"a" * 20),
+                   lambda: tool.spec_debit(LyingDict(), b"k" * 20, 3),
+                   lambda: tool.spec_debit({}, b"k" * 20, True)):
+            with self.assertRaises(ValueError):
+                fn()
+
 if __name__ == "__main__":
     unittest.main()
