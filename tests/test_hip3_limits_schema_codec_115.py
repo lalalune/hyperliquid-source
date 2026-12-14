@@ -143,5 +143,50 @@ class Hip3LimitsSchemaCodecTest(unittest.TestCase):
             self.assertLessEqual(row['decoded_bytes'], row['fde_bytes'])
 
 
+
+class Hip3LimitsSchemaCodecExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+        copy = tool.COPIES[0]
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.recon_serialize(copy, "false", {}, 4096, 5, None)
+        with self.assertRaises(ValueError):
+            tool.recon_serialize(copy, 1, {True: 1}, 4096, 5, None)
+        with self.assertRaises(ValueError):
+            tool.recon_serialize(copy, 1, {}, True, 5, None)
+        with self.assertRaises(ValueError):
+            tool.recon_serialize(copy, 1, {}, 4096, 5, True)
+        with self.assertRaises(ValueError):
+            tool.recon_serialize(copy, 1, {}, 4096, 5, None, variant={"reserve_inclusive": "false"})
+        with self.assertRaises(ValueError):
+            tool.recon_serialize("false", 1, {}, 4096, 5, None)
+        with self.assertRaises(ValueError):
+            tool.fmt_tags({True: 1})
+        with self.assertRaises(ValueError):
+            tool.counted_calls(LyingList([("call", "str", ())]))
+        with self.assertRaises(ValueError):
+            tool.Script(True)
+        with self.assertRaises(ValueError):
+            tool.Writer(8, 5, [], inclusive="false")
+        with self.assertRaises(ValueError):
+            tool.tsv(LyingList(["a"]), [])
+        with self.assertRaises(ValueError):
+            tool.build(bytearray(b""))
+        with self.assertRaises(ValueError):
+            tool.main(("--out", "x"))
+        data, log, end, result = tool.recon_serialize(
+            [c for c in tool.COPIES if c["entry"] == 0x2bc1190][0], 1, {}, 4096, 0, None)
+        self.assertEqual(result, (tool.OK_WORD, tool.PATTERN, tool.PATTERN))
+
+
 if __name__ == '__main__':
     unittest.main()
