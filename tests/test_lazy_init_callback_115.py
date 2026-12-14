@@ -163,6 +163,61 @@ def test_unread_fields_and_exact_ints():
     assert inner["field18"] == 70 and holder["flag10"] == 1
 
 
+def test_non_plain_records_refused_not_read_by_duck_typing():
+    # A dict subclass answering the fields but swallowing stores
+    # used to run the callback while the flag store vanished, so a
+    # second lazy-init subtracted again instead of returning on the
+    # set flag.  List/str/None records crashed with TypeError.
+    class LyingHolder(dict):
+        def __getitem__(self, key):
+            return self._fields[key]
+
+        def __setitem__(self, key, value):
+            pass
+
+    inner = {"first": "obj", "field20": 0, "field18": 100}
+    holder = LyingHolder()
+    holder._fields = {"inner": inner, "cb_arg": 30, "flag10": 0}
+    for bad_holder in (holder, ["inner"], "holder", None):
+        try:
+            lazy_init(bad_holder)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "non-plain holder not refused: %r" % (bad_holder,))
+    assert inner["field18"] == 100
+
+    class LyingInner(dict):
+        def __getitem__(self, key):
+            return {"first": "obj", "field20": 0,
+                    "field18": 100}[key]
+
+        def __setitem__(self, key, value):
+            pass
+
+    for bad_inner in (LyingInner(), ["first"], "inner", 7):
+        try:
+            lazy_init(make_holder(flag10=0, inner=bad_inner))
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "non-plain inner not refused: %r" % (bad_inner,))
+        try:
+            callback(bad_inner, 9)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(
+                "callback accepted non-plain inner: %r" % (bad_inner,))
+    # The inner record stays unread on the flag-set return, exactly
+    # like its fields: a malformed inner cannot crash that arm.
+    holder = make_holder(flag10=7, inner=["not", "a", "record"])
+    lazy_init(holder)
+    assert holder["flag10"] == 7
+
+
 def test_packet_checks():
     records = json.loads((PACKET_DIR / "records.json").read_text())
     assert records["task_id"] == "RE-001"
