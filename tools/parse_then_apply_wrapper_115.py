@@ -35,12 +35,27 @@ def _byte(value, name):
     return value & 0xFF
 
 
+def _exact(value, kind, name):
+    """Reject containers/values aliasing a documented plain shape.
+
+    Without this gate a float ``verification`` of 4.0 compares equal
+    to the skip value, an int key/value is applied as if it were a
+    map string, and a list/str parsed map, record or overflow map
+    crashes deep in the loop (after earlier overflow diversions
+    have already mutated the caller's map).
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 class Status:
     """A 16-byte RocksDB Status: code + message (ownership transfers)."""
 
     def __init__(self, code=OK, message=""):
-        self.code = code
-        self.message = message
+        # A bool/float code must not alias kOk (False == 0 == 0.0).
+        self.code = _exact(code, int, "status code")
+        self.message = _exact(message, str, "status message")
 
     @property
     def ok(self):
@@ -58,7 +73,7 @@ def parse_kv_text(text):
     / '}') before the '=' -> UNEXPECTED_CHAR; an empty key ->
     EMPTY_KEY. Duplicate keys overwrite (operator[] semantics).
     """
-    body = text.strip()
+    body = _exact(text, str, "input text").strip()
     while len(body) > 2 and body.startswith("{") and body.endswith("}"):
         body = body[1:-1].strip()
     entries = {}
@@ -99,24 +114,39 @@ def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
     applied before a failure stay applied; the loop stops at the first
     failure.
     """
+    _exact(parsed, dict, "parsed map")
     applied = {}
+    # Overflow diversions are flushed only on a Status return, so a
+    # malformed later entry raises with the caller's map untouched;
+    # entries diverted before a Status failure still stay diverted.
+    pending_overflow = []
+    def finish(status):
+        for pending_key, pending_value in pending_overflow:
+            overflow[pending_key] = pending_value
+        return status, applied, overflow
     for key, value in parsed.items():
+        _exact(key, str, "option key")
+        _exact(value, str, "option value")
+        _exact(type_info, dict, "type info")
         record = type_info.get(key)
         if record is not None:
-            if record.get("verification", 0) == VERIFICATION_SKIP:
+            _exact(record, dict, "type info record")
+            verification = record.get("verification", 0)
+            if _exact(verification, int, "verification") == VERIFICATION_SKIP:
                 continue
             if arg5 is None:
-                return Status(NOT_FOUND, NOT_FOUND_OPTION + key), applied, overflow
+                return finish(Status(NOT_FOUND, NOT_FOUND_OPTION + key))
             applied[key] = value
             continue
         if overflow is not None:
-            overflow[key] = value
+            _exact(overflow, dict, "overflow map")
+            pending_overflow.append((key, value))
             continue
         if _byte(options_base_first_byte,
                  "options base first byte") != 0:
             continue
-        return Status(NOT_FOUND, UNRECOGNIZED + key), applied, overflow
-    return Status(OK), applied, overflow
+        return finish(Status(NOT_FOUND, UNRECOGNIZED + key))
+    return finish(Status(OK))
 
 
 def parse_then_apply(input_text, type_info, options_base_first_byte=0,
