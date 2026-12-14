@@ -107,6 +107,38 @@ def main():
         make_record([False, True, True, True], [True, 0, 0, 0])),
         "bool heap capacity refused")
 
+    class FakeField(StringField):
+        @property
+        def inline(self):
+            return True
+
+        @inline.setter
+        def inline(self, value):
+            pass
+
+    class SneakyCap(int):
+        def __add__(self, other):
+            return 4242
+
+    fields = {off: StringField("p", 10, False) for off in FIELD_OFFSETS}
+    fields[0x80] = FakeField("heap", 10, False)
+    expect_raises(ValueError,
+                  lambda: dispose_record_strings(Record(fields)),
+                  "StringField subclass refused")
+    expect_raises(TypeError,
+                  lambda: dispose_record_strings(make_record(
+                      ["yes", True, True, True], [10, 0, 0, 0])),
+                  "non-bool inline refused")
+    expect_raises(TypeError,
+                  lambda: dispose_record_strings(make_record(
+                      [False, True, True, True],
+                      [SneakyCap(10), 0, 0, 0])),
+                  "int-subclass capacity refused")
+    expect_raises(ValueError,
+                  lambda: Record({float(off): StringField("p", 1, True)
+                                  for off in FIELD_OFFSETS}),
+                  "float offset keys refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
