@@ -1,0 +1,9 @@
+{
+ "name": "rsc_e_io",
+ "bin_crate": "hl_rsc_e_io_bin",
+ "harness_crates": ["hl_rsc_e_io_bin", "hl_rsc_e_io_lib"],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc_e_io_bin",
+ "description": "E-std-runtime io context: hl_rsc_e_io_lib combines the two rtabort users (lazily initialised thread_local with a destructor, a joined thread returning String) with io-heavy local modules (OpenOptions append + sync_data, read_to_string into a BufWriter<File> copy, remove/create/rename, locked stdout/stderr writes). In this default-CGU context BufWriter<File>::write_all_cold hoists the fd load out of its retry loop as in #115 (the plain single-module BufWriter crate of rsc_e_rt does not), and flush_buf comes out identical to rsc_e_rt's.",
+ "build_minutes": 3
+}

@@ -1,0 +1,13 @@
+{
+ "name": "rsc5_kvleaf_rv1",
+ "bin_crate": "hl_kvr1_bin",
+ "harness_crates": [
+  "hl_kvr1_a",
+  "hl_kvr1_b",
+  "hl_kvr1_bin"
+ ],
+ "codegen_units": "4 for hl_kvr1_a, 2 for hl_kvr1_b",
+ "global_allocator": "hl_kvr1_bin",
+ "description": "kvleaf reviewer probe 1. hl_kvr1_a (codegen-units 4): VecDeque and Vec clones of ([u8; 20], BTreeSet<K>) and ([u8; 20], BTreeMap<K, ()>) for the 16-byte keys [u64; 2], (u64, u64) and [u8; 16], through rsc5_nearfix_rq's #[inline(never)] generic clone helper; plus <T as Clone>::clone fn pointers for (BTreeSet<[u8; 48] | [u64; 6]>, u64) and ([u8; 8] | [u32; 2], BTreeSet<48-byte key>). hl_kvr1_b (codegen-units 2): BTreeMap<[u8; 20], V>::clone fn pointers with IntoIter pins (rsc4_nearev_db's ctx_cl/pin_m/pin_s) for V = ([u8; 8] | [u32; 2], BTreeSet<nested [u8; 20]>) and (BTreeSet<nested [u8; 20]>, u64). Reproduces the Cloned<vec_deque::Iter>::fold and try_fold bodies over ([u8; 20], BTreeMap<(u64, u64), ()>), whose callee is the 870-byte clone_subtree of a 16-byte Copy key. The tuple clones and hl_kvr1_b match nothing new but are inlining context: a build with only the six VecDeque/Vec element types did not reproduce the fold bodies. std types only; harness code appears only as callers.",
+ "build_minutes": 1
+}

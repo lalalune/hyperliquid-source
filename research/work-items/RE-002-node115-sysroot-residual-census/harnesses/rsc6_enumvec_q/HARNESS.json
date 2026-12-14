@@ -1,0 +1,23 @@
+{
+ "name": "rsc6_enumvec_q",
+ "bin_crate": "hl_ev6q_bin",
+ "harness_crates": [
+  "hl_ev6q_qe7",
+  "hl_ev6q_qe8",
+  "hl_ev6q_qe10",
+  "hl_ev6q_qe12",
+  "hl_ev6q_qh7",
+  "hl_ev6q_qh8",
+  "hl_ev6q_qh10",
+  "hl_ev6q_qh12",
+  "hl_ev6q_qx7",
+  "hl_ev6q_qx8",
+  "hl_ev6q_qx10",
+  "hl_ev6q_qx12",
+  "hl_ev6q_bin"
+ ],
+ "codegen_units": "7 for hl_ev6q_qe7; 8 for hl_ev6q_qe8; 10 for hl_ev6q_qe10; 12 for hl_ev6q_qe12; 7 for hl_ev6q_qh7; 8 for hl_ev6q_qh8; 10 for hl_ev6q_qh10; 12 for hl_ev6q_qh12; 7 for hl_ev6q_qx7; 8 for hl_ev6q_qx8; 10 for hl_ev6q_qx10; 12 for hl_ev6q_qx12",
+ "global_allocator": "hl_ev6q_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). BTreeMap<[u8; 20], Result<VecDeque<([u8; 20], u64)>, BTreeMap<[u8; 20], u64>>>::from_iter in three contexts at codegen-units 7/8/10/12; at 8 DedupSortedIter::next keeps dying_next out of line (711 B). Crate doc labels: fi = BTreeMap<[u8; 20], V>::from_iter::<Vec<_>>, dm = inner BTreeMap drop, nx = inner IntoIter::next, di = inner IntoIter drop, dv = V drop, rm = BTreeMap<[u8; 20], V>::remove; bracket groups are separate #[inline(never)] fns.",
+ "build_minutes": 11
+}

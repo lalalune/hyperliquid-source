@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_strpairs_b",
+ "bin_crate": "hl_rsc3_strpairs_b_bin",
+ "harness_crates": [
+  "hl_rsc3_strpairs_b_lib",
+  "hl_rsc3_strpairs_b_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_strpairs_b_bin",
+ "description": "strpairs package: std Result<VecDeque<T>, BTreeMap<K, V>>::clone plus its BTreeMap/VecDeque clone and drop callees, over std tuples whose layouts are read from #115's clone_subtree and VecDeque::clone bodies (48-byte u128/Option<String> keys, 56-byte and 33-byte elements); default codegen-units. Instantiated through fn pointers; no harness closure in a std generic argument.",
+ "build_minutes": 2
+}

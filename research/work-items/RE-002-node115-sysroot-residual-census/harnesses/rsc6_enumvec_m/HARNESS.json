@@ -1,0 +1,17 @@
+{
+ "name": "rsc6_enumvec_m",
+ "bin_crate": "hl_ev6m_bin",
+ "harness_crates": [
+  "hl_ev6m_me7",
+  "hl_ev6m_me8",
+  "hl_ev6m_me10",
+  "hl_ev6m_mh7",
+  "hl_ev6m_mh8",
+  "hl_ev6m_mh10",
+  "hl_ev6m_bin"
+ ],
+ "codegen_units": "7 for hl_ev6m_me7; 8 for hl_ev6m_me8; 10 for hl_ev6m_me10; 7 for hl_ev6m_mh7; 8 for hl_ev6m_mh8; 10 for hl_ev6m_mh10",
+ "global_allocator": "hl_ev6m_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). BTreeMap<[u8; 20], Result<VecDeque<([u64; 3], [u64; 9])>, BTreeMap<[u64; 3], [u64; 9]>>>::from_iter (24-byte inner key) in two contexts at codegen-units 7/8/10; at 8 DedupSortedIter::next keeps dying_next out of line (711 B). Crate doc labels: fi = BTreeMap<[u8; 20], V>::from_iter::<Vec<_>>, dm = inner BTreeMap drop, nx = inner IntoIter::next, di = inner IntoIter drop, dv = V drop, rm = BTreeMap<[u8; 20], V>::remove; bracket groups are separate #[inline(never)] fns.",
+ "build_minutes": 12
+}

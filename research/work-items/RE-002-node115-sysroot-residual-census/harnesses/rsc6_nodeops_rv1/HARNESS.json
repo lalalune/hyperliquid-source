@@ -1,0 +1,14 @@
+{
+ "name": "rsc6_nodeops_rv1",
+ "bin_crate": "hl_n6r_bin",
+ "harness_crates": [
+  "hl_n6r1",
+  "hl_n6r2",
+  "hl_n6r16",
+  "hl_n6r_bin"
+ ],
+ "codegen_units": "1 for hl_n6r1, 2 for hl_n6r2, 16 for hl_n6r16; bin default",
+ "global_allocator": "hl_n6r_bin",
+ "description": "nodeops reviewer probe 1: one library crate per codegen-units setting (1, 2, 16) with the same content: drops of 88-byte tuples (S, [u64; 7]) whose first field S is a capacity-niche Result<VecDeque<[u8; 32]>, BTreeSet<[u8; 32]>> or Result<VecDeque<[u64; 4]>, BTreeMap<u64, [u64; 3]>> (the VecDeque capacity at +0 is the niche, the map at +8), through Vec, Box<[T]>, vec::IntoIter and VecDeque owners (so drop_in_place::<[T]> has several callers), plus drop_in_place::<S> and the inner set's or map's IntoIter::next. Every instantiation is a fn pointer kept alive by black_box behind a runtime-false branch.",
+ "build_minutes": 8
+}

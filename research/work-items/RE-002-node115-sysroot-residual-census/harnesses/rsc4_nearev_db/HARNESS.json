@@ -1,0 +1,13 @@
+{
+ "name": "rsc4_nearev_db",
+ "bin_crate": "hl_r4ndb_bin",
+ "harness_crates": [
+  "hl_r4ndb_l16",
+  "hl_r4ndb_l2",
+  "hl_r4ndb_bin"
+ ],
+ "codegen_units": "hl_r4ndb_l16 default (16); hl_r4ndb_l2 2",
+ "global_allocator": "hl_r4ndb_bin",
+ "description": "nearev round 4: rsc3_dynbox_b's per-type context menu (BTreeMap drop/IntoIter drop/clone/insert/entry/VacantEntry::insert/remove/OccupiedEntry::remove_entry/from_iter/extend/append/split_off/iterators/pop_first, VecDeque<(K,V)> insert/clone, Vec<(K,V)> clone, V drop/clone over nested 1-tuple keys), unchanged, plus for every BTreeMap/BTreeSet-valued context btree_map/btree_set IntoIter next/next_back/drop pins on the outer map and on each inner map or set, so their dying_next stays out of line and the inner BTreeMap::drop is the 139-byte (or 96-byte) out-of-line-iterator form #115's landing pads call. Codegen-units 16 and 2. Fn pointers only.",
+ "build_minutes": 1
+}

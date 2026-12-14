@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_btdrops_c2",
+ "bin_crate": "hl_rsc3_btdrops_c2_bin",
+ "harness_crates": [
+  "hl_rsc3_btdrops_c2_lib",
+  "hl_rsc3_btdrops_c2_bin"
+ ],
+ "codegen_units": "2 for hl_rsc3_btdrops_c2_lib",
+ "global_allocator": "hl_rsc3_btdrops_c2_bin",
+ "description": "btdrops probe: drop glue of BTreeMaps/IntoIters holding Vec-or-BTreeMap capacity-niche enums (Vec variant first), Option<BTreeMap>, BTreeMap<[u8;32],String>, and BTreeMap<u64, 16-byte align-4 value>::remove; one user per instantiation; codegen-units 2.",
+ "build_minutes": 5
+}

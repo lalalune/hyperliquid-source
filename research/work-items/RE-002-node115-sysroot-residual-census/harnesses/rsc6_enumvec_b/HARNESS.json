@@ -1,0 +1,18 @@
+{
+ "name": "rsc6_enumvec_b",
+ "bin_crate": "hl_ev6b_bin",
+ "harness_crates": [
+  "hl_ev6b_l1m",
+  "hl_ev6b_l2m",
+  "hl_ev6b_l3m",
+  "hl_ev6b_l4m",
+  "hl_ev6b_l8m",
+  "hl_ev6b_l2n",
+  "hl_ev6b_l4n",
+  "hl_ev6b_bin"
+ ],
+ "codegen_units": "1 for hl_ev6b_l1m; 2 for hl_ev6b_l2m; 3 for hl_ev6b_l3m; 4 for hl_ev6b_l4m; 8 for hl_ev6b_l8m; 2 for hl_ev6b_l2n; 4 for hl_ev6b_l4n",
+ "global_allocator": "hl_ev6b_bin",
+ "description": "enumvec round 6. Std-only stand-ins taken through fn pointers only (no harness closure or comparator in a std generic argument; the only harness generic is push<T>, a VecDeque::push_back wrapper). VecDeque insert/insert_mut/push_back over 40/48/104/112-byte values: T40 = (Result<VecDeque<Ea>, BTreeSet<Ea>>, u64) with Ea a pair of Result<BTreeSet<[u8; 20]>, (Vec<[u8; 20]>, u64)> and its ((), Ea2)-map spelling with Ea2 a pair of Result<VecDeque<[u32; 5]>, BTreeMap<u64, [u32; 3]>>, T48 = (u64, (Result<VecDeque<Eb|Ec>, BTreeSet<Eb|Ec>>, u64)) (set and ((), E)-map spellings), T104 = ([u64; 4], (Result<VecDeque<([i64; 4], Ec)>, BTreeMap<[i64; 4], Ec>>, [u64; 5])) and U112 = (u64, (Vec<[u64; 2]>, Vec<[u64; 2]>, Vec<[u64; 2]>, u64, Vec<String>)), plus drop glue of the 104-byte inner tuple; crates *m also take set/map IntoIter drop, next and next_back of the element types, *n do not; per-crate codegen-units 1/2/3/4/8.",
+ "build_minutes": 1
+}

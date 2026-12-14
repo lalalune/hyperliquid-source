@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_strpairs_a",
+ "bin_crate": "hl_rsc3_strpairs_a_bin",
+ "harness_crates": [
+  "hl_rsc3_strpairs_a_lib",
+  "hl_rsc3_strpairs_a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_strpairs_a_bin",
+ "description": "strpairs package: Clone and drop_in_place of std generic records whose layouts match #115's String-pair record clones: core::iter::Scan / Map derived Clone over String, (String, String), Result<Option<(String, String)>, String> and Result<VecDeque<(Vec<u8>, bool) | (String, String)>, BTreeMap<String, bool | String>> fields, plus VecDeque<(String, String)> and the Result enums themselves; default codegen-units. Matches the 94-byte drop_in_place<VecDeque<(String, String)>> glue and the 313-byte <&mut clone_try_fold<(String, String), ..> as FnMut>::call_mut. Instantiated through fn pointers; no harness closure in a std generic argument (Map/Scan F parameters are std types).",
+ "build_minutes": 8
+}

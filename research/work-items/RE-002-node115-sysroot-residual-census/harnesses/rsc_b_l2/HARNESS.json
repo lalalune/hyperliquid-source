@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_l2",
+ "bin_crate": "hl_rsc_b_l2_bin",
+ "harness_crates": [
+  "hl_rsc_b_l2_lib",
+  "hl_rsc_b_l2_bin"
+ ],
+ "codegen_units": "2 for hl_rsc_b_l2_lib",
+ "global_allocator": "hl_rsc_b_l2_bin",
+ "description": "Same sources as rsc_b_l1 with codegen-units = 2 for the library (BTreeMap drop-glue context).",
+ "build_minutes": 3
+}

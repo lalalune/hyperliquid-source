@@ -1,0 +1,12 @@
+[package]
+name = "hl_n5r_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_n5ra_lib = { path = "../la" }
+hl_n5rb_lib = { path = "../lb" }
+hl_n5rc_lib = { path = "../lc" }
+hl_n5rs_lib = { path = "../ls" }
+tikv-jemallocator = "=0.6.0"

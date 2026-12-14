@@ -1,0 +1,15 @@
+{
+ "name": "rsc6_nodeops_k",
+ "bin_crate": "hl_n6k_bin",
+ "harness_crates": [
+  "hl_n6k_lib",
+  "hl_n6k4_lib",
+  "hl_n6l_lib",
+  "hl_n6l4_lib",
+  "hl_n6k_bin"
+ ],
+ "codegen_units": "default for hl_n6k_lib, 4 for hl_n6k4_lib, default for hl_n6l_lib, 4 for hl_n6l4_lib; bin default",
+ "global_allocator": "hl_n6k_bin",
+ "description": "nodeops round 6: BTreeMap::from_iter (stable sort_by key closure) over 16-byte keys that compare a reversed u32 before a u64 (rustc puts the u64 at +0, the u32 at +8): the derive-only standin R12 {a: Reverse<u32>, b: u64} and the std tuple (Reverse<u32>, u64, ()), each with a u64 value, in crate lib (default codegen-units) and c4 (codegen-units 4); plus BTreeSet::from_iter (stable sort with T::lt) over (S3, u64) with a derive-only standin S3 {a: i32, b: u32, c: u32} in crates l (default) and l4 (4). The (R12, u64) quicksorts match with all of their sort siblings.",
+ "build_minutes": 1
+}

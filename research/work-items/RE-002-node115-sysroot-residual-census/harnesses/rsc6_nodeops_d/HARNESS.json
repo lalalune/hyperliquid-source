@@ -1,0 +1,15 @@
+{
+ "name": "rsc6_nodeops_d",
+ "bin_crate": "hl_n6d_bin",
+ "harness_crates": [
+  "hl_n6dr4_lib",
+  "hl_n6dr5_lib",
+  "hl_n6da4_lib",
+  "hl_n6da5_lib",
+  "hl_n6d_bin"
+ ],
+ "codegen_units": "4 for hl_n6dr4_lib, 5 for hl_n6dr5_lib, 4 for hl_n6da4_lib, 5 for hl_n6da5_lib; bin default",
+ "global_allocator": "hl_n6d_bin",
+ "description": "nodeops round 6: rsc2_c_qs3's stable-sort vehicles (BTreeMap::from_iter over (u64, bool), (u8, f64), (u64, &u64), <[T]>::sort over [u8; 4] and &u64, and <[T]>::sort_unstable vehicles over std integer/array types that enlarge the shared::pivot codegen unit) with a derive-only three-variant fieldless enum key E3 in BTreeMap<E3, u64>::from_iter, either replacing (u8, u64) (crates r4, r5) or added beside it (crates a4, a5), at codegen-units 4 and 5. The E3 key's 0..3 value range gives the 1436-byte drift::sort sibling, so the (E3, u64) quicksort matches with all of its sort siblings.",
+ "build_minutes": 1
+}

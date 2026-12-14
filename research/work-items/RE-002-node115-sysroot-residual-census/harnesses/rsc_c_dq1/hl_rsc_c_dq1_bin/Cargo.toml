@@ -1,0 +1,9 @@
+[package]
+name = "hl_rsc_c_dq1_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_rsc_c_dq1_lib = { path = "../hl_rsc_c_dq1_lib" }
+tikv-jemallocator = "=0.6.0"

@@ -1,0 +1,13 @@
+{
+ "name": "rsc2_c_qs3",
+ "bin_crate": "hl_rsc2_c_qs3_bin",
+ "harness_crates": [
+  "hl_rsc2_c_qs3_k12n4",
+  "hl_rsc2_c_qs3_k16n5",
+  "hl_rsc2_c_qs3_bin"
+ ],
+ "codegen_units": "hl_rsc2_c_qs3_k12n4 = 4, hl_rsc2_c_qs3_k16n5 = 5; bin default",
+ "global_allocator": "hl_rsc2_c_qs3_bin",
+ "description": "Partition C round 2: BTreeMap::from_iter / <[T]>::sort vehicles for the #115 0x4e7xxxx-0x4ecxxxx quicksort cluster ((u64, bool), (u8, u64), (u8, f64), (u64, &u64), [u8; 4], &u64) plus 12 or 16 <[T]>::sort_unstable vehicles over std types that enlarge the shared::pivot CGU, in two library crates with codegen-units 4 and 5. rustc's CGU merge (checked with -Z print-mono-items) then puts median3_rec in the quicksort CGU (unused is_less argument dropped) with small_sort out of line and merge::merge apart from drift::sort. Bin-crate jemalloc allocator.",
+ "build_minutes": 2
+}

@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_btnode_a",
+ "bin_crate": "hl_rsc4_btnode_a_bin",
+ "harness_crates": [
+  "hl_rsc4_btnode_a_lib",
+  "hl_rsc4_btnode_a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc4_btnode_a_bin",
+ "description": "btnode round 4: BTreeMap node-level monomorphizations over 47 std-only (K, V) layouts recovered from #115 leaf offsets and niche compares (Option^n / bool-niche tuples, [u8; 20], &[u8], &str, NonZero<u64>, i64 keys): insert (insert_recursing), VacantEntry::insert/insert_entry, Entry::or_insert, remove/remove_entry/pop_first/pop_last/OccupiedEntry::remove(_entry)/retain (remove_kv_tracking, remove_leaf_kv, fix_node_and_affected_ancestors, bulk_steal_left/right, merge_tracking_child_edge), range/range_mut (find_leaf_edges_spanning_range), split_off, append. Every generic is instantiated through a fn pointer in one #[inline(never)] context per (K, V); the retain predicate is a fn-pointer type, never a harness closure; default codegen-units.",
+ "build_minutes": 1
+}

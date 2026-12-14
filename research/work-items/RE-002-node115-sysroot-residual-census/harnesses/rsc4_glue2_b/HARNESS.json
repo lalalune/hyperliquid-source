@@ -1,0 +1,16 @@
+{
+ "name": "rsc4_glue2_b",
+ "bin_crate": "hl_rsc4_glue2_b_bin",
+ "harness_crates": [
+  "hl_g2b_p",
+  "hl_g2b_q",
+  "hl_g2b_r",
+  "hl_g2b_s",
+  "hl_g2b_t",
+  "hl_rsc4_glue2_b_bin"
+ ],
+ "codegen_units": "default (16) for hl_g2b_p; default (16) for hl_g2b_q; default (16) for hl_g2b_r; default (16) for hl_g2b_s; 1 for hl_g2b_t",
+ "global_allocator": "hl_rsc4_glue2_b_bin",
+ "description": "glue2 round 4 probe: BTreeMap<u64, V216>/VecDeque<(u64, V216)> remove_entry, insert_mut, from_iter and entry contexts for three layout-equal V216 spellings (crates p, q, r), and BTreeMap<u64, V200>::from_iter alone (crate s default, crate t codegen-units 1).",
+ "build_minutes": 1
+}

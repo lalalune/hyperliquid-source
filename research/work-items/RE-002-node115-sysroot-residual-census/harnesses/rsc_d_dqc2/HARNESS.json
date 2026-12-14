@@ -1,0 +1,12 @@
+{
+ "name": "rsc_d_dqc2",
+ "bin_crate": "hl_rsc_d_dqc2_bin",
+ "harness_crates": [
+  "hl_rsc_d_dqc2_lib",
+  "hl_rsc_d_dqc2_bin"
+ ],
+ "codegen_units": "2 for hl_rsc_d_dqc2_lib, default for the rest",
+ "global_allocator": "hl_rsc_d_dqc2_bin",
+ "description": "VecDeque<T>::clone and extend(iter().cloned()) from VecDeque and slice sources over generated std tuples (String / Vec / &'static str / Option<_> with scalar fields), the rsc_d_dq layout stand-ins, field-wise stand-ins carrying a [u8; 0] field (keeps the derived clone field-wise instead of a whole-value copy) and small scalar tuples, with codegen-units = 2 for the library: the context in which Cloned<vec_deque::Iter<T>>::fold and ::try_fold stay out of line, as in one #115 code region.",
+ "build_minutes": 5
+}

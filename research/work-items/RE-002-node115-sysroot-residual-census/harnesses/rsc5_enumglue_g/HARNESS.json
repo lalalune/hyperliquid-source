@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_enumglue_g",
+ "bin_crate": "hl_eg5g_bin",
+ "harness_crates": [
+  "hl_eg5g_lib",
+  "hl_eg5g_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_eg5g_bin",
+ "description": "enumglue round 5 (g): BTreeMap<K, BTreeSet<E>> with K in [u8; 20], u64, i64, Option<Option<Option<bool>>> and E in u64, [u8; 20] (inner element spelled as nested 1-tuples so each context owns its set): from_iter, insert, VacantEntry::insert_entry, remove, VecDeque::insert_mut, (K, V) and V drops and btree_set IntoIter::next through fn pointers (rsc4_l1glue_k c23 recipe); default CGU",
+ "build_minutes": 2
+}

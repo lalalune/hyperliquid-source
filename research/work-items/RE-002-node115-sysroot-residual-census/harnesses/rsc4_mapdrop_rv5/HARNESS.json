@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_mapdrop_rv5",
+ "bin_crate": "hl_rsc4_mdr5_bin",
+ "harness_crates": [
+  "hl_rsc4_mdr5_lib",
+  "hl_rsc4_mdr5_bin"
+ ],
+ "codegen_units": "16 for hl_rsc4_mdr5_lib, default otherwise",
+ "global_allocator": "hl_rsc4_mdr5_bin",
+ "description": "mapdrop reviewer probe 5: 0x1541d50 / 0x15429c0 nested-map drops, codegen-units 16 for the lib.",
+ "build_minutes": 1
+}

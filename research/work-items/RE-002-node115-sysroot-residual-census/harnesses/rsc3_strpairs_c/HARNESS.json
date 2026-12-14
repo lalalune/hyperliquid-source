@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_strpairs_c",
+ "bin_crate": "hl_rsc3_strpairs_c_bin",
+ "harness_crates": [
+  "hl_rsc3_strpairs_c_lib",
+  "hl_rsc3_strpairs_c_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_rsc3_strpairs_c_bin",
+ "description": "strpairs package: std Result<VecDeque<T>, BTreeMap<K, u8>>::clone and its BTreeMap/VecDeque clone and drop callees for nested std tuples matching #115's layouts (K = ([u64; 2], (Option<String>, u8, u8, u8)), T = (u8, ([u64; 2], (Option<String>, u16, u8)))), plus BTreeMap::from_iter collect profile (DedupSortedIter, bulk_push, IntoIter drop) for 20-byte keys with BTreeSet<(u64, bool)> / BTreeSet<u64> / BTreeSet<u32> / Vec<[u64; 19]> / Vec<[u64; 9]> values and ((u64, bool), BTreeSet<[u8; 32]>); default codegen-units; fn-pointer generators only.",
+ "build_minutes": 5
+}

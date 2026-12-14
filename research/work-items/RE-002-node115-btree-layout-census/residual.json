@@ -1,0 +1,196 @@
+{
+ "schema_version": 1,
+ "task": "RE-002",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "method": "An FDE is in scope when its code takes the address (RIP-relative) of a core::panic::Location whose file is /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/..., and no node115 window covers it: not research/byte-windows.json, not sibling-claims.json (origin/develop), not this packet's census.json. Each is put in the first class that applies:",
+ "uncovered_library_location_fdes": 3195,
+ "uncovered_library_location_bytes": 6209363,
+ "classes": {
+  "sysroot-generic": {
+   "fdes": 1568,
+   "bytes": 2202078
+  },
+  "first-party-or-crate-location": {
+   "fdes": 1041,
+   "bytes": 3271377
+  },
+  "once-or-thread-local-closure": {
+   "fdes": 405,
+   "bytes": 420812
+  },
+  "calls-non-sysroot": {
+   "fdes": 181,
+   "bytes": 315096
+  }
+ },
+ "sysroot_generic_groups": [
+  {
+   "group": "collections/btree | calls-uncovered-fde",
+   "fdes": 767,
+   "bytes": 1310173
+  },
+  {
+   "group": "collections/btree | no-uncovered-calls",
+   "fdes": 339,
+   "bytes": 463419
+  },
+  {
+   "group": "string.rs | calls-uncovered-fde",
+   "fdes": 82,
+   "bytes": 101549
+  },
+  {
+   "group": "iter/adapters/enumerate.rs | no-uncovered-calls",
+   "fdes": 75,
+   "bytes": 39804
+  },
+  {
+   "group": "slice/sort/stable/quicksort.rs | calls-uncovered-fde",
+   "fdes": 62,
+   "bytes": 130615
+  },
+  {
+   "group": "collections/vec_deque | calls-uncovered-fde",
+   "fdes": 55,
+   "bytes": 33424
+  },
+  {
+   "group": "iter/adapters/enumerate.rs | calls-uncovered-fde",
+   "fdes": 34,
+   "bytes": 24859
+  },
+  {
+   "group": "fmt/builders.rs | no-uncovered-calls",
+   "fdes": 32,
+   "bytes": 16752
+  },
+  {
+   "group": "iter/traits/accum.rs | calls-uncovered-fde",
+   "fdes": 24,
+   "bytes": 21547
+  },
+  {
+   "group": "collections/vec_deque | no-uncovered-calls",
+   "fdes": 17,
+   "bytes": 11981
+  },
+  {
+   "group": "string.rs | no-uncovered-calls",
+   "fdes": 15,
+   "bytes": 7610
+  },
+  {
+   "group": "slice/index.rs | calls-uncovered-fde",
+   "fdes": 10,
+   "bytes": 4096
+  },
+  {
+   "group": "fmt/builders.rs | calls-uncovered-fde",
+   "fdes": 8,
+   "bytes": 2812
+  },
+  {
+   "group": "iter/adapters/filter.rs + iter/traits/accum.rs | calls-uncovered-fde",
+   "fdes": 7,
+   "bytes": 7202
+  },
+  {
+   "group": "io/mod.rs | no-uncovered-calls",
+   "fdes": 6,
+   "bytes": 792
+  },
+  {
+   "group": "io/buffered/bufwriter.rs + slice/index.rs | no-uncovered-calls",
+   "fdes": 5,
+   "bytes": 1643
+  },
+  {
+   "group": "iter/traits/accum.rs | no-uncovered-calls",
+   "fdes": 5,
+   "bytes": 2480
+  },
+  {
+   "group": "sys/thread/unix.rs | calls-uncovered-fde",
+   "fdes": 4,
+   "bytes": 3152
+  },
+  {
+   "group": "str/pattern.rs | no-uncovered-calls",
+   "fdes": 3,
+   "bytes": 4852
+  },
+  {
+   "group": "thread/functions.rs | calls-uncovered-fde",
+   "fdes": 2,
+   "bytes": 444
+  },
+  {
+   "group": "sys/thread/unix.rs | no-uncovered-calls",
+   "fdes": 2,
+   "bytes": 699
+  },
+  {
+   "group": "array/mod.rs | no-uncovered-calls",
+   "fdes": 2,
+   "bytes": 510
+  },
+  {
+   "group": "vec/mod.rs + vec/spec_from_iter_nested.rs | no-uncovered-calls",
+   "fdes": 2,
+   "bytes": 1740
+  },
+  {
+   "group": "slice/sort/stable/quicksort.rs | no-uncovered-calls",
+   "fdes": 1,
+   "bytes": 1764
+  },
+  {
+   "group": "str/pattern.rs | calls-uncovered-fde",
+   "fdes": 1,
+   "bytes": 1592
+  },
+  {
+   "group": "iter/traits/exact_size.rs | no-uncovered-calls",
+   "fdes": 1,
+   "bytes": 1167
+  },
+  {
+   "group": "iter/adapters/filter.rs | calls-uncovered-fde",
+   "fdes": 1,
+   "bytes": 1818
+  },
+  {
+   "group": "str.rs | calls-uncovered-fde",
+   "fdes": 1,
+   "bytes": 1021
+  },
+  {
+   "group": "io/mod.rs + sys/io/io_slice/iovec.rs | no-uncovered-calls",
+   "fdes": 1,
+   "bytes": 587
+  },
+  {
+   "group": "array/mod.rs | calls-uncovered-fde",
+   "fdes": 1,
+   "bytes": 616
+  },
+  {
+   "group": "cell/once.rs | no-uncovered-calls",
+   "fdes": 1,
+   "bytes": 929
+  },
+  {
+   "group": "slice.rs | calls-uncovered-fde",
+   "fdes": 1,
+   "bytes": 400
+  },
+  {
+   "group": "../../backtrace/src/backtrace/libunwind.rs | no-uncovered-calls",
+   "fdes": 1,
+   "bytes": 29
+  }
+ ]
+}

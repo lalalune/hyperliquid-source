@@ -1,0 +1,10 @@
+[package]
+name = "hl_fcr3_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_fcr3a_lib = { path = "../hl_fcr3a_lib" }
+hl_fcr3b_lib = { path = "../hl_fcr3b_lib" }
+tikv-jemallocator = "=0.6.0"

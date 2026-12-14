@@ -1,0 +1,12 @@
+{
+ "name": "rsc_b_h5",
+ "bin_crate": "hl_rsc_b_h5_bin",
+ "harness_crates": [
+  "hl_rsc_b_h5_lib",
+  "hl_rsc_b_h5_bin"
+ ],
+ "codegen_units": "2 for hl_rsc_b_h5_lib",
+ "global_allocator": "hl_rsc_b_h5_bin",
+ "description": "Partition B: BTreeMap/BTreeSet PartialEq/Ord/PartialOrd, Iterator::eq/cmp_by over btree iterators, BTreeSet is_subset/is_disjoint and set-operation iterators over std key/value types; codegen-units = 2 for the library.",
+ "build_minutes": 3
+}

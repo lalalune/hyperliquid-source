@@ -1,0 +1,12 @@
+{
+ "name": "rsc4_mapdrop_g",
+ "bin_crate": "hl_rsc4_mdg_bin",
+ "harness_crates": [
+  "hl_rsc4_mdg_lib",
+  "hl_rsc4_mdg_bin"
+ ],
+ "codegen_units": "2 for hl_rsc4_mdg_lib, default otherwise",
+ "global_allocator": "hl_rsc4_mdg_bin",
+ "description": "mapdrop round 4 (g): BTreeMap<u64, Result<VecDeque<[u64; 4]>, BTreeMap<u64, [u32; 5]>>> drop with IntoIter drop inlined, kept apart from rsc4_mapdrop_f's IntoIter drop of the same type; codegen-units 2 for the lib.",
+ "build_minutes": 1
+}

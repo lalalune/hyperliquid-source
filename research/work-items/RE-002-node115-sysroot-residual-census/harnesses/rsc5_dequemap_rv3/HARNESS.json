@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_rv3",
+ "bin_crate": "hl_dqr3_bin",
+ "harness_crates": [
+  "hl_dqr3_lib",
+  "hl_dqr3_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_dqr3_bin",
+ "description": "dequemap reviewer probe rv3: the rsc5_dequemap_m T96 glue modules (VecDeque<([i64; 4], (R1, R2))>, R96, (R1, R2), inner IntoIter context) with BTreeMap<i64, V> map operations (insert/entry/remove/from_iter/clone/pop/split_off/append, IntoIter context) for V = ((R96, [u64; 4]), u64), (R96, ([u64; 4], u64)) and ((R96, [u64; 4]), i64), so R96 sits at V+0; codegen-units default (16).",
+ "build_minutes": 2
+}

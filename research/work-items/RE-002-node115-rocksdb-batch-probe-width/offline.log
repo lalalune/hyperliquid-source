@@ -1,0 +1,33 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE +0x745964 [0x5f0d740,0x5f0e2c7) 2951 bytes 287e422a180db3ab26b3886265aa3bf5baecfba039e903efe8d855fcc25f7479
+Historical size rejected 1415
+Rejected four byte changes and a truncated body
+0x5f0da37 48 8b 98 60 0c 00 00 mov    rbx,QWORD PTR [rax+0xc60]
+0x5f0da78 89 c2 mov    edx,eax
+0x5f0da7a 8b 03 mov    eax,DWORD PTR [rbx]
+0x5f0da7c 4c 8b 4b 08 mov    r9,QWORD PTR [rbx+0x8]
+0x5f0da8e 48 0f af c2 imul   rax,rdx
+0x5f0da96 48 c1 e8 20 shr    rax,0x20
+0x5f0db4b 44 8d 56 01 lea    r10d,[rsi+0x1]
+0x5f0db4f 48 31 f1 xor    rcx,rsi
+0x5f0db52 49 8b 0c c9 mov    rcx,QWORD PTR [r9+rcx*8]
+0x5f0db56 44 3b 53 04 cmp    r10d,DWORD PTR [rbx+0x4]
+0x5f0db5a 72 bc jb     5f0db18
+0x5f0db84 31 db xor    ebx,ebx
+PASS: hash32 is a dword read
+PASS: count above u32 uses its low dword
+PASS: zero low count dword selects base zero
+PASS: two maximal dwords retain the full product high half
+PASS: raw rounds 4294967296 tests just the first word
+PASS: raw rounds 4294967297 tests just the first word
+PASS: two rounds use base XOR 1 for the second word
+PASS: unsigned rounds 4294967298 reaches a missing bit at word two
+PASS: unsigned rounds 2147483648 reaches a missing bit at word two
+PASS: probe passes when all rounds contain the mask
+PASS: round 0 always tested even when rounds is 0
+PASS: round 0 failure fails even when rounds is 0
+PASS: bool rounds rejected
+PASS: negative rounds rejected
+PASS: node 115 FDE extent from verified endpoints
+batch lookup checks passed 58
+VERIFIED

@@ -1,0 +1,15 @@
+{
+ "name": "rsc5_nearfix_rq",
+ "bin_crate": "hl_n5r_bin",
+ "harness_crates": [
+  "hl_n5ra_lib",
+  "hl_n5rb_lib",
+  "hl_n5rc_lib",
+  "hl_n5rs_lib",
+  "hl_n5r_bin"
+ ],
+ "codegen_units": "default for hl_n5ra_lib and hl_n5rs_lib, 4 for hl_n5rb_lib, 2 for hl_n5rc_lib",
+ "global_allocator": "hl_n5r_bin",
+ "description": "nearfix round 5 (rq): copies of rsc4_btbulk_a (default CGU), rsc4_btbulk_b (CGU 4), rsc4_btbulk_c (CGU 2) and rsc3_strpairs_b (default CGU), each extended with Clone::clone calls behind a #[cold] branch in an #[inline(never)] generic helper for Reverse<Result<VecDeque<A>, BTreeMap<K, V>>> for std tuple/array deque-or-map spellings (([u8; 20], bool) / ([u8; 32], bool) / (String, String) / (NonZero<u64>, bool) / (u64, bool) elements; [u8; 20], [u32; 5], [u8; 32], String, [u64; 1], u64 keys), BTreeSet<char> and BTreeMap<char, ()> clones, and VecDeque clone / Vec contexts over ([u8; 20], BTreeSet<char>) and ([u8; 20], BTreeMap<char, ()>); reproduces the Reverse clone wrappers and their VecDeque/clone_subtree callees in the register-allocation contexts #115 uses. std types only; harness code appears only as callers, never in a std generic argument.",
+ "build_minutes": 1
+}

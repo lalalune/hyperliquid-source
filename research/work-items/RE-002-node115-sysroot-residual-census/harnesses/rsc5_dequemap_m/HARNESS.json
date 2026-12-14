@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_m",
+ "bin_crate": "hl_dqm_bin",
+ "harness_crates": [
+  "hl_dqm_lib",
+  "hl_dqm_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_dqm_bin",
+ "description": "dequemap round 5 (m): capacity-niche Result<VecDeque<(K, V)>, BTreeMap<K, V>> values: T224 = (u64, V216) in S88 = (BTreeSet<u64>, (VecDeque<u64>, R)) under BTreeMap<[u8; 20], S88>, and T96 = ([i64; 4], (R1, R2)) in P72 = (u64, (R96, [u64; 4])) under BTreeMap<u64, P72>, plus a 200-byte V200 context, one module per glue or caller group, plus VecDeque<(u64, (R96, [u64; 5]))> insert_mut/insert (the 80-byte value is dropped on unwind by the P72 drop body) under u64 and i64 key spellings; codegen-units default (16).",
+ "build_minutes": 2
+}

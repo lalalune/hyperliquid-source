@@ -1,0 +1,12 @@
+{
+ "name": "rsc3_dynbox_c1",
+ "bin_crate": "hl_rsc3_dynbox_c1_bin",
+ "harness_crates": [
+  "hl_rsc3_dynbox_c1_lib",
+  "hl_rsc3_dynbox_c1_bin"
+ ],
+ "codegen_units": "1 for hl_rsc3_dynbox_c1_lib",
+ "global_allocator": "hl_rsc3_dynbox_c1_bin",
+ "description": "Package dynbox round 3 (c): the rsc3_dynbox_b BTreeMap/VecDeque context menu over glue-solved key/value tuples (nested BTreeMap<_, BTreeSet<[u8;20]>>/(BTreeMap<..>,u64) values, DequeOrMap Result<VecDeque<(K2,V2)>,BTreeMap<K2,V2>> values, an Option<[u64;5]> wide-tag record, String/Vec<String> records), keys nested in a distinct number of 1-tuples per context while value types and their inner maps are shared, so inner helpers such as IntoIter::dying_next keep many callers and stay out of line as in node #115; codegen-units=1 so value drop glue inlines the inner BTreeMap Drop::drop (node #115 0x1c543b0 pattern).",
+ "build_minutes": 1
+}

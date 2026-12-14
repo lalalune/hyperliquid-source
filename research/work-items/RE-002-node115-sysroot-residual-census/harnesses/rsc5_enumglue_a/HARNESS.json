@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_enumglue_a",
+ "bin_crate": "hl_eg5a_bin",
+ "harness_crates": [
+  "hl_eg5a_lib",
+  "hl_eg5a_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_eg5a_bin",
+ "description": "enumglue round 5 (a): BTreeMap<u64, ([u64; 2], (Result<VecDeque<([u8; 20], [u64; 2])>, BTreeMap<[u8; 20], [u64; 2]>>, BTreeMap<u64, [u8; 12]>))> insert/remove/from_iter and VecDeque insert, with the inner [u8; 20] map drop address-taken (kept out of line, dying_next inlined into it) and the u64 map IntoIter::next address-taken (shared dying_next), the context of #115 glue 0x1c5f0d0; default CGU",
+ "build_minutes": 2
+}

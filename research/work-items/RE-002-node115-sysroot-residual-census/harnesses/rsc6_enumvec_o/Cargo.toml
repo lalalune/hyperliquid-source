@@ -1,0 +1,68 @@
+[workspace]
+members = ["oa1", "oa2", "oa4", "oa16", "ob1", "ob2", "ob4", "ob16", "oc1", "oc2", "oc4", "oc16", "od1", "od2", "od4", "od16", "oe1", "oe2", "oe4", "oe16", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_ev6o_oa1]
+codegen-units = 1
+
+[profile.release.package.hl_ev6o_oa2]
+codegen-units = 2
+
+[profile.release.package.hl_ev6o_oa4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6o_oa16]
+codegen-units = 16
+
+[profile.release.package.hl_ev6o_ob1]
+codegen-units = 1
+
+[profile.release.package.hl_ev6o_ob2]
+codegen-units = 2
+
+[profile.release.package.hl_ev6o_ob4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6o_ob16]
+codegen-units = 16
+
+[profile.release.package.hl_ev6o_oc1]
+codegen-units = 1
+
+[profile.release.package.hl_ev6o_oc2]
+codegen-units = 2
+
+[profile.release.package.hl_ev6o_oc4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6o_oc16]
+codegen-units = 16
+
+[profile.release.package.hl_ev6o_od1]
+codegen-units = 1
+
+[profile.release.package.hl_ev6o_od2]
+codegen-units = 2
+
+[profile.release.package.hl_ev6o_od4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6o_od16]
+codegen-units = 16
+
+[profile.release.package.hl_ev6o_oe1]
+codegen-units = 1
+
+[profile.release.package.hl_ev6o_oe2]
+codegen-units = 2
+
+[profile.release.package.hl_ev6o_oe4]
+codegen-units = 4
+
+[profile.release.package.hl_ev6o_oe16]
+codegen-units = 16

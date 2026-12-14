@@ -53,8 +53,8 @@ class StringField:
             self.inline = True
             self.capacity = None
         else:
-            if capacity is None:
-                raise ValueError("heap string needs a capacity")
+            if capacity is None or _qword("capacity", capacity) < len(self.data):
+                raise ValueError("heap string needs capacity >= length")
             self.inline = False
             self.capacity = capacity
 

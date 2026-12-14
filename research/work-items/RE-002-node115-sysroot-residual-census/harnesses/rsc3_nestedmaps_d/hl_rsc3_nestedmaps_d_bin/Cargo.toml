@@ -1,0 +1,10 @@
+[package]
+name = "hl_rsc3_nestedmaps_d_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_rsc3_nmd_lib = { path = "../hl_rsc3_nmd_lib" }
+hl_rsc3_nmd_s4 = { path = "../hl_rsc3_nmd_s4" }
+tikv-jemallocator = "=0.6.0"

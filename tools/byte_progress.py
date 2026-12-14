@@ -104,11 +104,12 @@ def compare(source, target, relocations):
         offset, width = row['offset'], row.get('width', 4)
         kind = row.get('kind', row.get('type'))
         # PC32, PLT32, GOTPCREL and GOTPCRELX/REX_GOTPCRELX each occupy one four-byte
-        # PC-relative field; TLSGD (19) and GOTTPOFF (22) are accepted only with an exact
-        # named psABI TLS relaxation verified byte-for-byte against both captures.
+        # PC-relative field; TPOFF32 (23) is one four-byte local-exec thread-pointer offset
+        # (%fs:imm32), with no instruction rewrite; TLSGD (19) and GOTTPOFF (22) are accepted
+        # only with an exact named psABI TLS relaxation verified byte-for-byte against both captures.
         require(type(offset) is int and type(width) is int and width == 4
-                and kind in (2, 4, 9, 19, 22, 41, 42) and type(row['addend']) is int,
-                'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TLS-relaxed fields are supported')
+                and kind in (2, 4, 9, 19, 22, 23, 41, 42) and type(row['addend']) is int,
+                'Only recorded four-byte PC32/PLT32/GOTPCREL(X)/TPOFF32/TLS-relaxed fields are supported')
         field = set(range(offset, offset + width))
         if kind in (19, 22):
             require('relaxation' in row and type(row['relaxation']) is str and row['relaxation'] in TLS_RELAXATIONS,

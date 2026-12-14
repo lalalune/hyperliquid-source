@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_kvnode_a",
+ "bin_crate": "hl_r5kva_bin",
+ "harness_crates": [
+  "hl_r5kva_lib",
+  "hl_r5kva_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_r5kva_bin",
+ "description": "kvnode round 5 (a): BTreeMap range over ([u8; 20], [u64; 7]) in the full ops context; remove+range(RangeInclusive/RangeFrom) context over [u8; 20] and u64 keys with 16-byte values (plain, NonZero- and bool-niche); remove/remove_entry/pop/OccupiedEntry::remove/retain over 4-byte keys with (u64, bool)-like values; VacantEntry::insert_entry over 16-byte niche keys with 40-byte values. Fn-pointer instantiation, one #[inline(never)] context per (K, V); retain predicate is a fn-pointer type; default codegen-units.",
+ "build_minutes": 1
+}

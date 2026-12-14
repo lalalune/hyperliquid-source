@@ -1,0 +1,13 @@
+{
+ "name": "rsc5_foldctx_rv3",
+ "bin_crate": "hl_fcr3_bin",
+ "harness_crates": [
+  "hl_fcr3a_lib",
+  "hl_fcr3b_lib",
+  "hl_fcr3_bin"
+ ],
+ "codegen_units": "2 for hl_fcr3a_lib, default (16) for hl_fcr3b_lib and hl_fcr3_bin",
+ "global_allocator": "hl_fcr3_bin",
+ "description": "Reviewer probe (round 5, package foldctx): two library crates with the same source, at codegen-units 2 and at the default, each taking as function pointers VecDeque<T>::insert_mut for T = ((u64, VP),), ((u64, VR),), (u64, VP), (u64, VR) and VecDeque<((u64, (VP,)),)>::insert, where VP/VR = Result<(V200, [u64; 2]), V200> with V200 = (Option<u64>, ([u64; 4], Vec<u64>), ([u64; 2], Option<Vec<[u8; 32]>>), [u64; 11]) or its layout-equal spelling (Option<u64>, ([u64; 4], (Vec<u64>, ([u64; 2], Option<Vec<[u8; 32]>>))), [u64; 11]). The codegen-units-2 crate reproduces node #115's 290-byte insert_mut bodies (landing pad drops the V200 at a variant-dependent offset); the default-CGU crate gives the drop glue of ((u64, VP),).",
+ "build_minutes": 1
+}

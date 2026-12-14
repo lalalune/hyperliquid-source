@@ -1,0 +1,26 @@
+[workspace]
+members = ["me7", "me8", "me10", "mh7", "mh8", "mh10", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_ev6m_me7]
+codegen-units = 7
+
+[profile.release.package.hl_ev6m_me8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6m_me10]
+codegen-units = 10
+
+[profile.release.package.hl_ev6m_mh7]
+codegen-units = 7
+
+[profile.release.package.hl_ev6m_mh8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6m_mh10]
+codegen-units = 10

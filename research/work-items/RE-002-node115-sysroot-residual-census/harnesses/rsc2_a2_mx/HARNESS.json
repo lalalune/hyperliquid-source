@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_a2_mx",
+ "bin_crate": "hl_rsc2_a2_mx_bin",
+ "harness_crates": [
+  "hl_rsc2_a2_mx_lib",
+  "hl_rsc2_a2_mx_bin"
+ ],
+ "codegen_units": "default (16) for hl_rsc2_a2_mx_lib",
+ "global_allocator": "hl_rsc2_a2_mx_bin",
+ "description": "Partition A2 mixed BTreeMap layouts: insert over (&str, f64) / (&[u8], f64); remove, remove_entry, pop_first/last, retain and extract_if (remove_kv_tracking and its emptied-root closures) over the [u8; 20]/u32 key layouts of the BalancingContext windows the #115 bodies call; FromIterator (sort, DedupSortedIter, bulk_push) over 16-byte-array/Vec<u8> and Vec<u8>/byte layouts. Instantiated through fn pointers; predicates are fn-pointer types, never harness closures.",
+ "build_minutes": 2
+}

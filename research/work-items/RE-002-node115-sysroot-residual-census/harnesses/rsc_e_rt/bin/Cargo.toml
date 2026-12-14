@@ -1,0 +1,13 @@
+[package]
+name = "hl_rsc_e_rt_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_rsc_e_rt_lib = { path = "../lib" }
+hl_rsc_e_rt_tl = { path = "../tl" }
+hl_rsc_e_rt_bw = { path = "../bw" }
+hl_rsc_e_rt_s20 = { path = "../s20" }
+hl_rsc_e_rt_tl2 = { path = "../tl2" }
+tikv-jemallocator = "=0.6.0"

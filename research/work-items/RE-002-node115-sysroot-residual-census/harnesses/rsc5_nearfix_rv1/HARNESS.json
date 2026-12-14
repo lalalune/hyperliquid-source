@@ -1,0 +1,13 @@
+{
+ "name": "rsc5_nearfix_rv1",
+ "bin_crate": "hl_v1_bin",
+ "harness_crates": [
+  "hl_v1a_lib",
+  "hl_v1s_lib",
+  "hl_v1_bin"
+ ],
+ "codegen_units": "default",
+ "global_allocator": "hl_v1_bin",
+ "description": "nearfix reviewer probe rv1: copies of rsc5_nearfix_rq's la (rsc4_btbulk_a copy, default CGU) and ls (rsc3_strpairs_b copy, default CGU) crates, each extended with Vec<T>::clone through an #[inline(never)] generic helper for T = SR, (String, SR) and Reverse<SR>, and as a fn pointer for T = SR and (String, SR), where SR = Result<VecDeque<(String, String)>, BTreeMap<String, String>>. Vec<Reverse<SR>>::clone reproduces 0x3d9eef0; the Vec, (String, SR) and Vec::drop glue of these elements adds the other windows. std types only, no harness closures in std generic arguments.",
+ "build_minutes": 1
+}

@@ -1,0 +1,12 @@
+{
+ "name": "rsc2_d_misc2",
+ "bin_crate": "hl_rsc2_d_misc2_bin",
+ "harness_crates": [
+  "hl_rsc2_d_misc2_lib",
+  "hl_rsc2_d_misc2_bin"
+ ],
+ "codegen_units": "default (16) for every package",
+ "global_allocator": "hl_rsc2_d_misc2_bin",
+ "description": "Partition D round-2 std-only probes: Vec<u64> from Chain<option::IntoIter<u64>, Cloned<btree::set::Iter<u64>>> (and Cloned<map::Keys<u64,()>>), Vec<[u8;20]> from Chain<btree set::IntoIter / map::IntoKeys, option::IntoIter<[u8;20]>>, [&[u8]]/[String]/[&str]/[[u8;32]]/[Vec<u64>] concat and join, [String;2]/[Vec<u8>;2] clone in several contexts. Every probe is a #[inline(never)] wrapper over std types only, called from run_all.",
+ "build_minutes": 2
+}

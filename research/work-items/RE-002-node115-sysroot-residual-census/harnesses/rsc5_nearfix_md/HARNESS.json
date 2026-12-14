@@ -1,0 +1,14 @@
+{
+ "name": "rsc5_nearfix_md",
+ "bin_crate": "hl_n5m_bin",
+ "harness_crates": [
+  "hl_n5mcs_lib",
+  "hl_n5mma_lib",
+  "hl_n5mmb_lib",
+  "hl_n5m_bin"
+ ],
+ "codegen_units": "2 for hl_n5mma_lib and hl_n5mmb_lib, default for hl_n5mcs_lib",
+ "global_allocator": "hl_n5m_bin",
+ "description": "nearfix round 5 (md): (cs) BTreeMap<[u32; 5], [u8; 21]> clone and drop each in its own #[inline(never)] generic context fn (rsc_b_h4 recipe), plus the same clone spelled over 1-tuples, ctx_clone::<([u32; 5],), ([u8; 21],)>; (ma) a copy of rsc4_mapdrop_d plus fn-pointer IntoIter drop/next/next_back of its v9/v5 values under [i64; 4] and [u64; 4] keys; (mb) a copy of rsc4_mapdrop_b plus BTreeMap<u8, BTreeSet<[u8; 20]>> drop, IntoIter next/next_back and clone contexts. Codegen-units 2 for the ma and mb crates, default for cs. std types only, fn pointers, no closures.",
+ "build_minutes": 1
+}

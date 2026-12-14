@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_dequemap_rv2",
+ "bin_crate": "hl_dqr2_bin",
+ "harness_crates": [
+  "hl_dqr2_lib",
+  "hl_dqr2_bin"
+ ],
+ "codegen_units": "2 for hl_dqr2_lib, default otherwise",
+ "global_allocator": "hl_dqr2_bin",
+ "description": "dequemap reviewer probe rv2: the rsc5_dequemap_l T96 recipe with V = (Result<VecDeque<[u64; 4]>, BTreeMap<[u64; 4], ()>>, Result<VecDeque<()>, BTreeMap<(), ()>>) or (Result<VecDeque<[u64; 13]>, BTreeMap<[u64; 4], [u64; 9]>>, Result<VecDeque<[u64; 9]>, BTreeMap<[u64; 9], ()>>) and 104-byte elements (Result<[u64; 3], u64>, (R, [u64; 5])) / (Result<[u64; 3], u64>, [u64; 5], R), R = Result<VecDeque<([i64; 4], V)>, BTreeMap<[i64; 4], V>>: one glue fn per V (VecDeque, R, element and V drops), one rsc4_mapdrop_d-style btree IntoIter drop fn per V with inner-map context, BTreeMap<u64|i64, E> operations, VecDeque<E> insert_mut/insert/push; codegen-units 2 for the lib.",
+ "build_minutes": 2
+}

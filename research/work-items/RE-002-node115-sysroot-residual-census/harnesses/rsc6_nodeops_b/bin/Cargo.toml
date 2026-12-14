@@ -1,0 +1,14 @@
+[package]
+name = "hl_n6b_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_n6b1_lib = { path = "../c1" }
+hl_n6b2_lib = { path = "../c2" }
+hl_n6b3_lib = { path = "../c3" }
+hl_n6b4_lib = { path = "../c4" }
+hl_n6b8_lib = { path = "../c8" }
+hl_n6b16_lib = { path = "../c16" }
+tikv-jemallocator = "=0.6.0"

@@ -1,0 +1,12 @@
+{
+ "name": "rsc5_vecstr_rv1",
+ "bin_crate": "hl_vsr1_bin",
+ "harness_crates": [
+  "hl_vsr1_lib",
+  "hl_vsr1_bin"
+ ],
+ "codegen_units": "16 for hl_vsr1_lib, default otherwise",
+ "global_allocator": "hl_vsr1_bin",
+ "description": "vecstr reviewer probe rv1: the cold-branch Clone of Reverse<Result<VecDeque<(String, V)>, BTreeMap<String, V>>> and a VecDeque<(String, V)>::clone fn pointer, for V = ([u8; 16], (Option<String>, (u8, u8, u8))), a nested std tuple with the 48-byte value layout of #115's clone_subtree 0x2469cf0 (16-byte Copy block at +0, Option<String> at +0x10, three bytes at +0x28..+0x2a); codegen-units 16 for the lib. std types only, no harness closures in std generic arguments.",
+ "build_minutes": 1
+}

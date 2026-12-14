@@ -1,0 +1,13 @@
+[package]
+name = "hl_rsc4_glue2_b_bin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hl_g2b_p = { path = "../hl_g2b_p" }
+hl_g2b_q = { path = "../hl_g2b_q" }
+hl_g2b_r = { path = "../hl_g2b_r" }
+hl_g2b_s = { path = "../hl_g2b_s" }
+hl_g2b_t = { path = "../hl_g2b_t" }
+tikv-jemallocator = "=0.6.0"

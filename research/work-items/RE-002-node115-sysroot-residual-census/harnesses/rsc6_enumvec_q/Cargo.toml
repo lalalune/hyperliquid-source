@@ -1,0 +1,44 @@
+[workspace]
+members = ["qe7", "qe8", "qe10", "qe12", "qh7", "qh8", "qh10", "qh12", "qx7", "qx8", "qx10", "qx12", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[profile.release.package.hl_ev6q_qe7]
+codegen-units = 7
+
+[profile.release.package.hl_ev6q_qe8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6q_qe10]
+codegen-units = 10
+
+[profile.release.package.hl_ev6q_qe12]
+codegen-units = 12
+
+[profile.release.package.hl_ev6q_qh7]
+codegen-units = 7
+
+[profile.release.package.hl_ev6q_qh8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6q_qh10]
+codegen-units = 10
+
+[profile.release.package.hl_ev6q_qh12]
+codegen-units = 12
+
+[profile.release.package.hl_ev6q_qx7]
+codegen-units = 7
+
+[profile.release.package.hl_ev6q_qx8]
+codegen-units = 8
+
+[profile.release.package.hl_ev6q_qx10]
+codegen-units = 10
+
+[profile.release.package.hl_ev6q_qx12]
+codegen-units = 12
