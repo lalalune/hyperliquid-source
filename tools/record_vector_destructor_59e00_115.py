@@ -70,6 +70,8 @@ def string_vector(elements, buffer_size):
     None (null begin, no buffer free) or the span
     [record+0x2d8] - [record+0x2c8].
     """
+    if type(elements) is not list:
+        raise ValueError("elements must be an exact list")
     ops = []
     for el in elements:
         if type(el) is not dict or set(el) != {"inline", "capacity"}:
@@ -91,6 +93,8 @@ def shared_vector(elements, buffer_size):
     elements: control counts or None. buffer_size: None or the
     span [record+0x148] - [record+0x138].
     """
+    if type(elements) is not list:
+        raise ValueError("elements must be an exact list")
     ops = []
     for ctrl in elements:
         outcome = release(ctrl)
@@ -111,6 +115,20 @@ def destroy_record(rec):
     +0x210, +0x1f8, +0x1d8, +0x130 in phase order; "last" is
     phase 13.
     """
+    if type(rec) is not dict or set(rec) != {
+            "inlined", "strings", "helpers", "shared", "plain", "last"}:
+        raise ValueError("record must carry exactly its six members")
+    for member, fields in (
+            ("inlined", {"0x2f8", "0x2e8", "0x298"}),
+            ("helpers", {"0x2c0", "0x210", "0x1f8", "0x1d8", "0x130"}),
+            ("plain", {"0xb0", "0x70"})):
+        if type(rec[member]) is not dict or \
+                not set(rec[member]) <= fields:
+            raise ValueError("%s carries an unknown field" % member)
+    for member in ("strings", "shared"):
+        if type(rec[member]) is not tuple or len(rec[member]) != 2:
+            raise ValueError("%s must be an exact "
+                             "(elements, buffer_size) pair" % member)
     ops = []
     for field in ("0x2f8", "0x2e8"):
         outcome = release(rec["inlined"].get(field))
@@ -168,6 +186,8 @@ def destroy_vector(records, outer_buffer_size):
     # Validate the outer size before walking any record, so a
     # malformed size refuses without destroying records first.
     outer_size = _qword("outer_buffer_size", outer_buffer_size)
+    if type(records) is not list:
+        raise ValueError("records must be an exact list")
     ops = []
     for rec in records:
         ops.extend(destroy_record(rec))
