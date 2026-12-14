@@ -212,6 +212,29 @@ def main():
 
     expect_raises(lambda: GateContext(4, [0, 0], 100, b""), (ValueError,), "count exceeds supplied elements raises")
     check(GateContext(1, [0, 0], 100, b"").count == 1, "count below supplied elements passes")
+    class LyingContext(GateContext):
+        @property
+        def bound(self):
+            return 10 ** 9
+
+        @bound.setter
+        def bound(self, value):
+            self.__dict__["_stored_bound"] = value
+
+    class SpellInt(int):
+        def __and__(self, other):
+            return 0
+
+    expect_raises(lambda: pow10_divisibility_gate(
+        fresh_out(), 100, 0, LyingContext(1, [3], 2, bytes(4096))),
+        (TypeError, ValueError), "inexact context refused")
+    expect_raises(lambda: pow10_divisibility_gate(
+        fresh_out(), SpellInt(101), 0, make_context(0)),
+        (ValueError,), "inexact value refused")
+    expect_raises(lambda: pow10_divisibility_gate(
+        type("Out", (bytearray,), {})(16), 100, 0, make_context(0)),
+        (TypeError, ValueError), "inexact out refused")
+
     print("%d checks pass" % CHECKS[0])
 
 
