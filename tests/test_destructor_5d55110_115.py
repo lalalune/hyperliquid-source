@@ -136,6 +136,14 @@ def main():
     expect_raises(lambda: destroy_object(obj(strings=strings)),
                   "bool offset key guard")
 
+    class MyKey(str):
+        pass
+
+    for key in ("teardown_list", "inline_list", "strings"):
+        record = obj()
+        record[MyKey(key)] = record.pop(key)
+        expect_raises(lambda: destroy_object(record), "subclass key " + key)
+
     class MyInt(int):
         pass
 

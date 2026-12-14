@@ -255,6 +255,44 @@ def test_exact_shapes_refused_before_mutation():
           [("rewalk_vacuous",), ("reset", "ptr_end")])
 
 
+def test_count_width_and_array_identity():
+    # The qword test at 0x5d51055 skips the count store when zero.
+    obj = CompositeObject()
+    obj.first_count = 1 << 64
+    check("zero low qword bypasses store",
+          teardown_composite(obj) == [("rewalk_vacuous",)]
+          and obj.first_count == 1 << 64)
+    for high in (-1, 1):
+        obj = CompositeObject(first=[StringField("x", 2)])
+        obj.first_count = (high << 64) + 1
+        check("low count one for high %d" % high,
+              teardown_composite(obj) ==
+              [("delete", "x", 3), ("rewalk_vacuous",)]
+              and obj.first_count == 0)
+
+    class LooksLikeList(type):
+        def __eq__(cls, other):
+            return other is list
+
+    class Alias(list, metaclass=LooksLikeList):
+        pass
+
+    for field in ("first", "second"):
+        for constructor in (True, False):
+            name = "%s array alias at construction=%s" % (field, constructor)
+            obj = CompositeObject(head_count=1)
+            try:
+                if constructor:
+                    CompositeObject(**{field: Alias()})
+                else:
+                    setattr(obj, field, Alias())
+                    teardown_composite(obj)
+            except ValueError:
+                check(name, obj.head_count == 1 and not obj.second_end_reset)
+            else:
+                check(name, False)
+
+
 def main():
     test_constants()
     test_empty_object()
@@ -269,6 +307,7 @@ def main():
     test_fields_read_at_qword_width()
     test_bool_second_capacity_refusal_is_side_effect_free()
     test_exact_shapes_refused_before_mutation()
+    test_count_width_and_array_identity()
     print("%d checks pass" % len(CHECKS))
 
 
