@@ -72,9 +72,9 @@ def _count(value, name):
 
 
 def _bytes_like(value, name):
-    if isinstance(value, (bytes, bytearray)):
+    if type(value) in (bytes, bytearray):
         return bytes(value)
-    if isinstance(value, memoryview):
+    if type(value) is memoryview:
         return value.tobytes()
     raise ValueError("%s must be a bytes-like buffer" % name)
 
