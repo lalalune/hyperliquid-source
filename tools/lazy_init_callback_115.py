@@ -27,6 +27,22 @@ mirroring that fault.
 MASK64 = (1 << 64) - 1
 
 
+def _exact_record(value, name):
+    """Reject containers aliasing a documented plain-dict record.
+
+    The holder/inner shapes above are plain dicts.  Without this
+    gate a dict subclass whose __getitem__ answers the fields and
+    whose __setitem__ swallows stores is read as the record: the
+    callback subtracts, the flag store at holder + 0x10 vanishes,
+    and a second lazy-init subtracts again instead of taking the
+    flag-set return.  A list/str/None record crashed with a bare
+    TypeError instead of refusing cleanly.
+    """
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    return value
+
+
 def _flag_byte(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an integer: %r" % (name, value))
@@ -46,6 +62,7 @@ def callback(inner, amount):
     atomically subtracts ``amount`` from [inner + 0x18] (64-bit
     wrapping, the ``lock sub``). Returns void either way.
     """
+    _exact_record(inner, "inner object")
     if inner["first"] is None:
         return
     # field18/amount are read only on the subtract arm.
@@ -64,11 +81,16 @@ def lazy_init(holder):
     [inner] == 0 and [inner + 0x20] != 0 arm: the callback re-reads
     [inner] and returns without storing.
     """
+    _exact_record(holder, "holder object")
     inner = holder["inner"]
     if inner is None:
         return
     if _flag_byte(holder["flag10"], "flag10") != 0:
         return
+    # The inner record is dereferenced only past the flag gate, so
+    # its shape is read exactly here and stays unread on the
+    # null-inner and flag-set returns above.
+    _exact_record(inner, "inner object")
     # field20 is read only when [inner] is null (short-circuit), and
     # cb_arg only on the arm that actually calls the callback.
     if inner["first"] is not None or _qword(inner["field20"], "field20") != 0:
