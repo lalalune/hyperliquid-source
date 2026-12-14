@@ -1,0 +1,169 @@
+RE-012-node115-client-diagnostics, node #115 Linux x86-64, 2026-12-12
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+a1a9985e12a02c2ac0e6a2cc02cb7c374e2567a47d636f4727146c2781790495  src/net-utils/Cargo.toml
+c418bb42a885f143faa3aee44ac71c549d000941067e8b2c51ad4f0db844757e  src/net-utils/Cargo.lock
+143e15990f0a41b8f9a33274acc699c0ee0019948e819fdaa2d0cf141704e638  src/net-utils/src/tcp/client.rs
+af99cc57645e9bf7ed010d0c660820caf10240cdcebb5931d2cf306826b9e6d8  src/net-utils/src/tcp/client/tests.rs
+21c8bb53f32c1805fdf88ce5854a58d2450e70c9e32645c6817073531b29b8a8  src/node115-base/src/limited_display.rs
+4552d2c68f64290cdc8413839cfe54046cbceafa4adb3984134132ed50006d92  research/work-items/RE-012-node115-client-deadlines/Cargo.toml
+94674611b8a5f924cc713174b4c427d58ad1752aab2e542b2739e3e633ea2779  research/work-items/RE-012-node115-client-deadlines/Cargo.lock
+d85c8cfc91cec31efdbeced92c5243b3089970fe2e27ceb7992ca5a23b21ae9f  research/work-items/RE-012-node115-client-deadlines/src/main.rs
+4caf6b0b54876610964b2531b34e9aec9bc40c2ff257bc2b0fc068916ff84712  research/work-items/RE-012-node115-client-deadlines/replay.py
+ded1f488bdc2a94b2eee2f5abf691a0606a57bb205b91694e6ebad2f29a14b37  research/work-items/RE-012-node115-client-deadlines/client-before-streaming.txt
+d008e51216232fac5dd1ab5018e141584a49d88d9c4609aceddcee713cbb05d5  research/work-items/RE-012-node115-registry-keys/replay.py
+--- Offline excerpts, excluding vendor warnings and local paths
+Inline hint trial
+10 0x5ab2e60 1389 1375 ['source_body_sha256', 'source_size', 'relocations']
+Inline always
+10 0x5ab2e60 1389 1503 ['source_body_sha256', 'source_size', 'relocations']
+CARGO_TARGET_DIR=work/transport115/clean2 RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-client-deadlines/Cargo.toml --offline --locked --release
+    Finished `release` profile [optimized] target(s) in 4.92s
+python3 -B research/work-items/RE-012-node115-client-diagnostics/trace.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 603, 'raw_equal_bytes': 558, 'relocation_bytes': 52, 'non_relocation_bytes': 551, 'equal_non_relocation_bytes': 551, 'windows': 6, 'raw_equal_windows': 2, 'relocation_qualified_windows': 6} {'unmasked': 551, 'redirected': 13}
+0x5ab2e60 3053 1503 extent mismatch
+0x582a220 120 120 103
+0x5829ea0 120 120 102
+0x4f0d8d0 20 20 16
+0x14cd3b0 73 73 73
+0x57d66c0 251 251 251
+0x57d6880 19 19 13
+python3 -B research/work-items/RE-012-node115-client-deadlines/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 38 calls, 503 mutations
+0x5a5b2e0 198 198 (181, 178, [])
+0x5a485d0 115 115 (100, 99, [])
+0x5a47e40 73 73 (62, 61, [])
+0x5a419f0 136 136 (111, 100, [])
+0x5a423a0 96 96 (80, 72, [])
+0x5a4f0e0 43 43 (37, 35, [])
+0x5cf1ce0 43 43 (37, 35, [])
+0x5a41f10 174 174 (153, 142, [])
+0x5ab3b90 2038 2038 (1790, 1742, [])
+0x5ab2680 2009 1602 extent mismatch
+0x5ab2e60 3053 1503 extent mismatch
+0x5a52490 136 210 extent mismatch
+0x5aa9050 58 66 extent mismatch
+0x5ce94c0 247 229 extent mismatch
+0x5a47f20 202 97 extent mismatch
+0x5a44d30 174 124 extent mismatch
+CARGO_TARGET_DIR=work/transport115/clean RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-client-deadlines/Cargo.toml --offline --locked --release
+    Finished `release` profile [optimized] target(s) in 4.98s
+python3 -B research/work-items/RE-012-node115-client-diagnostics/trace.py work/transport115/clean
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 603, 'raw_equal_bytes': 558, 'relocation_bytes': 52, 'non_relocation_bytes': 551, 'equal_non_relocation_bytes': 551, 'windows': 6, 'raw_equal_windows': 2, 'relocation_qualified_windows': 6} {'unmasked': 551, 'redirected': 13}
+0x5ab2e60 3053 1503 extent mismatch
+0x582a220 120 120 103
+0x5829ea0 120 120 102
+0x4f0d8d0 20 20 16
+0x14cd3b0 73 73 73
+0x57d66c0 251 251 251
+0x57d6880 19 19 13
+python3 -B research/work-items/RE-012-node115-client-deadlines/replay.py work/transport115/clean
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 38 calls, 503 mutations
+0x5a5b2e0 198 198 (181, 178, [])
+0x5a485d0 115 115 (100, 99, [])
+0x5a47e40 73 73 (62, 61, [])
+0x5a419f0 136 136 (111, 100, [])
+0x5a423a0 96 96 (80, 72, [])
+0x5a4f0e0 43 43 (37, 35, [])
+0x5cf1ce0 43 43 (37, 35, [])
+0x5a41f10 174 174 (153, 142, [])
+0x5ab3b90 2038 2038 (1790, 1742, [])
+0x5ab2680 2009 1602 extent mismatch
+0x5ab2e60 3053 1503 extent mismatch
+0x5a52490 136 210 extent mismatch
+0x5aa9050 58 66 extent mismatch
+0x5ce94c0 247 229 extent mismatch
+0x5a47f20 202 97 extent mismatch
+0x5a44d30 174 124 extent mismatch
+cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --features tcp-client --lib disconnected
+running 2 tests
+test tcp::client::tests::disconnected_budget_counts_quotes_escapes_and_complete_code_points ... ok
+test tcp::client::tests::disconnected_diagnostic_is_quoted_and_byte_limited ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 0.00s
+
++ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/net-utils/src/tcp/asynchronous.rs src/net-utils/src/tcp/asynchronous/reporting.rs src/net-utils/src/tcp/asynchronous/logs.rs src/net-utils/tests/tcp_reports.rs research/work-items/RE-012-node115-tcp-reports/src/main.rs
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test tcp::client::tests::disconnected_diagnostic_is_quoted_and_byte_limited ... ok
+test tcp::client::tests::disconnected_budget_counts_quotes_escapes_and_complete_code_points ... ok
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+test tcp::client::tests::disconnected_budget_counts_quotes_escapes_and_complete_code_points ... ok
+test tcp::client::tests::disconnected_diagnostic_is_quoted_and_byte_limited ... ok
+test result: ok. 75 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/net-utils/Cargo.toml --features tcp-reports --test tcp_reports -- --nocapture
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Existing node115-fp-tcp-client-5ab2e60
+Existing node115-fp-abci-state-diagnostic-message-582a220
+Existing node115-fp-abci-state-diagnostic-directory-5829ea0
+Existing node115-fp-abci-state-diagnostic-quoted-4f0d8d0
+Existing node115-fp-foundation-bucket-limited_write_str
+Existing node115-abci-state-diagnostic-write-char-57d66c0
+Existing node115-abci-state-diagnostic-write-fmt-57d6880
+Write poll 3053/1389 -> 3053/1503, extent mismatch retained
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+dependency False compared 63 18018 bytes equal raw 0 qualified 63
+mismatch [('0x47710e0', 1402, 902), ('0x4774c50', 603, 103), ('0x47849c0', 825, 1289), ('0x154ce40', 416, 353), ('0x57d32a0', 598, 421), ('0x2ab0370', 292, 204), ('0x2c96930', 287, 204), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 1503), ('0x4781880', 1673, 587), ('0x4784e90', 1828, 652)]
+dependency True compared 97 25889 bytes equal raw 5 qualified 97
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x4768f00', 265, 200), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x4781f10', 811, 881)]
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+Ran 3 tests in 7.585s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+Ran 14 tests in 23.692s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*transport*115.py
+Ran 223 tests in 53.926s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+Ran 4 tests in 14.742s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*permit*static.py
+Ran 13 tests in 22.495s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
+Ran 6 tests in 55.343s
+OK
+status=0

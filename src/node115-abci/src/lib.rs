@@ -3,6 +3,7 @@
 
 pub mod abci_hash;
 pub mod checkpoint_compression;
+pub mod actions;
 pub mod engine;
 pub mod hash_signature_tracker;
 pub mod lt_hash;

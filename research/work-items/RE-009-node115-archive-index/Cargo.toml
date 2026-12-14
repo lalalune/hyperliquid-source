@@ -1,0 +1,25 @@
+[package]
+name = "archive-index"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "archive-index"
+path = "probe.rs"
+
+[dependencies]
+db-router = { path = "../RE-009-node115-db-router-construction" }
+base64 = "=0.20.0"
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.228", features = ["derive"] }
+node115-db = { path = "../../../src/node115-db" }
+node115-rocksdb-checkpoint = { path = "../../../src/node115-db/rocksdb-checkpoint" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

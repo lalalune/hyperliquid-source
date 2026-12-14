@@ -3,9 +3,26 @@
 version = 4
 
 [[package]]
+name = "anyhow"
+version = "1.0.86"
+
+[[package]]
+name = "autocfg"
+version = "1.5.1"
+
+[[package]]
+name = "chrono"
+version = "0.4.38"
+dependencies = [
+ "num-traits",
+]
+
+[[package]]
 name = "node115-base"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
+ "chrono",
  "node115-billion-remainder",
  "node115-bounded-offset",
  "node115-buffer-hash32",
@@ -211,3 +228,10 @@ version = "0.1.0"
 [[package]]
 name = "node115-wide-byte-select"
 version = "0.1.0"
+
+[[package]]
+name = "num-traits"
+version = "0.2.19"
+dependencies = [
+ "autocfg",
+]

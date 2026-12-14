@@ -10,7 +10,11 @@
 //! - `0x2e154e0..0x2e157b2`: local timeout broadcast plan & flag transition
 //! - `0x2e19920..0x2e1a118` (`timer.rs:23`): `advance_round`
 
-use std::collections::BTreeSet;
+use crate::nested_certificate::{
+    Certificate, Context, StakeSetProvider, quorum::quorum, stake::StakeMap,
+};
+use crate::tc_verify::{TcSignatureEntry, VerifiableTimeoutCertificate};
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 pub type Address = [u8; 20];
@@ -131,7 +135,31 @@ pub struct BuiltTimeoutCertificate<Q = u64> {
     pub round: u64,
     pub high_qc_round: u64,
     pub high_qc: Q,
-    pub signers: Vec<(Address, [u8; 65])>,
+    /// Rows after the 0x59615d0 projection and 0x4dbf950 key normalization.
+    pub signers: Vec<TcSignatureEntry>,
+}
+
+impl From<BuiltTimeoutCertificate<Certificate>> for VerifiableTimeoutCertificate {
+    fn from(built: BuiltTimeoutCertificate<Certificate>) -> Self {
+        Self {
+            high_qc: built.high_qc,
+            round: built.round,
+            signatures: built.signers,
+        }
+    }
+}
+
+impl From<crate::SignedTimeoutInput> for TimeoutEntry<Certificate> {
+    fn from(input: crate::SignedTimeoutInput) -> Self {
+        Self {
+            signer: input.signer,
+            timeout_round: input.timeout_round,
+            high_qc_round: input.high_qc.f30,
+            stake_lookup_round: input.high_qc.f40,
+            high_qc: input.high_qc,
+            signature: input.signature,
+        }
+    }
 }
 
 /// Reconstructs `0x5960010` (`TimeoutCertificate::from_timeouts`).
@@ -155,7 +183,21 @@ pub fn select_highest_qc_timeout<Q: Clone>(
         }
     }
     let winner = &timeouts[best_idx];
-    let signers = timeouts.iter().map(|t| (t.signer, t.signature)).collect();
+    // Select the high QC before normalizing the map. The last complete row
+    // wins for each 20-byte key, including its own signed round, even when
+    // that round differs from the selected maximum.
+    let mut rows = BTreeMap::new();
+    for item in timeouts {
+        rows.insert(
+            item.signer,
+            TcSignatureEntry {
+                signer: item.signer,
+                high_qc_round: item.high_qc_round,
+                signature: item.signature,
+            },
+        );
+    }
+    let signers = rows.into_values().collect();
     Some(BuiltTimeoutCertificate {
         round,
         high_qc_round: winner.high_qc_round,
@@ -241,6 +283,55 @@ pub trait TimeoutQuorumChecker {
         stake_lookup_round: u64,
         signers: &[Address],
     ) -> Result<(u64, u64, bool), Self::Error>;
+}
+
+/// Back the timeout transition with the same stake history and count
+/// fraction used by certificate verification (0x2e115d3..0x2e118c2).
+pub struct TimeoutStakes<'a, S> {
+    pub context: &'a Context,
+    pub provider: &'a S,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TimeoutStakeError {
+    MissingStakeSet { round: u64 },
+    InvalidRing(crate::stake_predicate::InvalidView),
+}
+
+impl<S: StakeSetProvider> TimeoutQuorumChecker for TimeoutStakes<'_, S> {
+    type Error = TimeoutStakeError;
+
+    fn evaluate_timeout_quorum(
+        &self,
+        round: u64,
+        signers: &[Address],
+    ) -> Result<(u64, u64, bool), Self::Error> {
+        let set = self
+            .provider
+            .stake_set(self.context, round)
+            .ok_or(TimeoutStakeError::MissingStakeSet { round })?;
+        let keys: BTreeSet<_> = signers.iter().copied().collect();
+        let (signed, total) = match &set.stakes {
+            StakeMap::Tree(map) => (
+                keys.iter()
+                    .filter_map(|k| map.get(k))
+                    .copied()
+                    .fold(0, u64::saturating_add),
+                map.values().copied().fold(0, u64::saturating_add),
+            ),
+            StakeMap::Ring { rows, head, len } => {
+                let selected: Vec<_> = keys.iter().copied().collect();
+                let sums = crate::stake_predicate::predicate(rows, *head, *len, &selected)
+                    .map_err(TimeoutStakeError::InvalidRing)?;
+                (sums.selected_sum, sums.total_sum)
+            }
+        };
+        Ok((
+            signed,
+            total,
+            quorum(self.context.quorum_fraction_bits, set, &keys),
+        ))
+    }
 }
 
 /// Consensus round state subset mutated by `0x2e112f0`, `0x2e154e0`, and `0x2e19920`.

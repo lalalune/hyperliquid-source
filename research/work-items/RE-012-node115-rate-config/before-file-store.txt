@@ -1,0 +1,125 @@
+//! Reload the integer multiplier used at #115 0x59db5fb.
+//! The optional floating-point alert at 0x59db525 is independent.
+
+use crate::{ip_semaphore::Cadence, rate_limiter::LimitSource};
+use node115_base::time::{NaiveDateTime, from_unix_millis};
+use std::fmt::{self, Debug, Display};
+
+const DEFAULT_MULTIPLIER: u64 = 100;
+const CHECK_SECONDS: f64 = 5.0;
+
+/// Boundary of the observed clock, metadata, configuration and logging calls.
+/// The caller selects the path and supplies any storage or diagnostics.
+pub trait MultiplierStore {
+    type Error: Debug + Display;
+    fn now(&self) -> NaiveDateTime;
+    fn is_file(&self, path: &str) -> bool;
+    fn write_default(&self, path: &str, value: u64) -> Result<(), Self::Error>;
+    fn modified(&self, path: &str) -> Result<NaiveDateTime, Self::Error>;
+    fn load(&self, path: &str) -> Result<u64, Self::Error>;
+    #[track_caller]
+    fn report(&self, message: fmt::Arguments<'_>);
+}
+
+/// Per-limiter state at +0x28. With a stateless store and a one-word optional
+/// error the constructor at 0x477dea0 writes 80 bytes.
+#[derive(Debug)]
+#[repr(C)]
+pub struct TrackedMultiplier<S: MultiplierStore> {
+    path: String,
+    factor: u64,
+    checks: Cadence,
+    error: Option<S::Error>,
+    modified: NaiveDateTime,
+    store: S,
+}
+
+impl<S: MultiplierStore> TrackedMultiplier<S> {
+    /// The IP constructor at 0x4784335 enables creation on a missing path.
+    /// A failed initial write panics at 0x477df5a. Failed reads use 100.
+    #[track_caller]
+    pub fn open(path: String, store: S) -> Self {
+        let mut source = Self {
+            path,
+            factor: DEFAULT_MULTIPLIER,
+            checks: Cadence::new(CHECK_SECONDS),
+            error: None,
+            modified: from_unix_millis(0).unwrap(),
+            store,
+        };
+        if !source.store.is_file(&source.path) {
+            source
+                .store
+                .write_default(&source.path, DEFAULT_MULTIPLIER)
+                .unwrap();
+            return source;
+        }
+        let result = source
+            .store
+            .modified(&source.path)
+            .and_then(|stamp| source.store.load(&source.path).map(|value| (stamp, value)));
+        match result {
+            Ok((stamp, value)) => {
+                source.factor = value;
+                source.modified = stamp;
+            }
+            Err(error) => {
+                source.store.report(format_args!(
+                    "could not load file, using default value. Error: {error}"
+                ));
+                source.error = Some(error);
+            }
+        }
+        source
+    }
+
+    pub fn last_error(&self) -> Option<&S::Error> {
+        self.error.as_ref()
+    }
+
+    /// At 0x57d32a0 the check advances even on metadata failure. Only a
+    /// successful read commits a newer timestamp, so an error is retryable.
+    #[track_caller]
+    pub fn reload_if_changed(&mut self) -> bool {
+        if !self.checks.tick(&self.store.now()) {
+            return false;
+        }
+        let Ok(stamp) = self.store.modified(&self.path) else {
+            return false;
+        };
+        if stamp <= self.modified {
+            return false;
+        }
+        match self.store.load(&self.path) {
+            Ok(value) => {
+                self.factor = value;
+                self.modified = stamp;
+                self.error = None;
+                true
+            }
+            Err(error) => {
+                self.store.report(format_args!(
+                    "Error updating FileModTimeTracker for {}: {error}",
+                    self.path
+                ));
+                self.error = Some(error);
+                false
+            }
+        }
+    }
+}
+
+impl<S: MultiplierStore> LimitSource for TrackedMultiplier<S> {
+    fn multiplier(&self) -> u64 {
+        if let Some(error) = &self.error {
+            self.store.report(format_args!(
+                "Last load of FileModTimeTracker failed: {error}"
+            ));
+        }
+        self.factor
+    }
+
+    fn refresh(&mut self) {
+        self.reload_if_changed();
+    }
+}

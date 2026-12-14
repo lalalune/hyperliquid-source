@@ -1,0 +1,26 @@
+[package]
+name = "family-open"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "open.rs"
+
+[[bin]]
+name = "family-open"
+path = "probe.rs"
+
+[dependencies]
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.family-open]
+codegen-units = 4
+
+[workspace]

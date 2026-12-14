@@ -164,8 +164,9 @@ def main():
                 tar.extractall(work, filter="data")
             old_reference = work / HERE.relative_to(ROOT) / "reference"
             old_reference.mkdir(parents=True)
-            for name in ("Cargo.toml", "Cargo.lock", "main.rs"):
+            for name in ("Cargo.toml", "main.rs"):
                 shutil.copyfile(HERE / "reference" / name, old_reference / name)
+            shutil.copyfile(HERE / "reference/baseline.lock", old_reference / "Cargo.lock")
             manifest = old_reference / "Cargo.toml"
         env = dict(os.environ, RUSTC=rustc, CARGO_TARGET_DIR=str(work / "target"))
         outputs = []

@@ -1,0 +1,28 @@
+[workspace]
+[package]
+name = "reference_json"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[dependencies]
+serde = { path="../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_json = { path="../../../src/node-runtime/vendor/serde_json-1.0.154", features=["raw_value","unbounded_depth"] }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 1
+[patch.crates-io]
+itoa = { path = "../../../src/node-runtime/vendor/itoa-1.0.19" }
+memchr = { path = "../../../src/node-runtime/vendor/memchr-2.8.3" }
+proc-macro2 = { path = "../../../src/node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../../src/node-runtime/vendor/quote-1.0.47" }
+serde = { path = "../../../src/node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../../../src/node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../../../src/node-runtime/vendor/serde_derive-1.0.229" }
+syn = { path = "../../../src/node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../../../src/node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../../../src/node-runtime/vendor/zmij-1.0.23" }
+
+[lib]
+path = "fields.rs"

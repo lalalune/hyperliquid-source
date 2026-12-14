@@ -1,3 +1,4 @@
+use node115_base::liner::Liner;
 use node115_base::runtime_utils::{LinerBucket, daily_liner_path};
 use node115_base::time::HourDecodeError;
 use std::path::Path;
@@ -61,7 +62,7 @@ fn covers_all_seconds_in_the_observed_hour_helper_domain() {
 
 #[test]
 fn archives_ordered_and_late_observations_in_the_expected_files() {
-    use std::fs::{self, OpenOptions};
+    use std::fs;
     use std::io::Write;
     use std::time::{SystemTime, UNIX_EPOCH};
     let nonce = SystemTime::now()
@@ -82,16 +83,10 @@ fn archives_ordered_and_late_observations_in_the_expected_files() {
         let bucket = LinerBucket::hourly(date, seconds).unwrap();
         if let Some(path) = bucket.path_if_changed(&directory, selected) {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
-            file = Some(
-                OpenOptions::new()
-                    .create(true)
-                    .append(true)
-                    .open(path)
-                    .unwrap(),
-            );
+            file = Some(Liner::new(path.into_os_string().into_string().unwrap()));
             selected = Some(bucket);
         }
-        writeln!(file.as_mut().unwrap(), "{record}").unwrap();
+        writeln!(file.as_mut().unwrap().writer(), "{record}").unwrap();
     }
     drop(file);
     assert_eq!(
@@ -106,5 +101,47 @@ fn archives_ordered_and_late_observations_in_the_expected_files() {
         fs::read(directory.join("hourly/20240301/1")).unwrap(),
         b"four\n"
     );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn lazily_opens_reuses_and_retries_after_an_open_error() {
+    use std::fs;
+    use std::io::Write;
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("liner-open-{}-{nonce}", std::process::id()));
+    let path = root.join("records");
+    let name = path.to_str().unwrap().to_owned();
+    let mut liner = Liner::new(name.clone());
+    assert!(!root.exists());
+    let error = catch_unwind(AssertUnwindSafe(|| {
+        liner.writer();
+    }))
+    .unwrap_err();
+    let cause = fs::metadata(&path).unwrap_err();
+    assert_eq!(
+        *error.downcast::<String>().unwrap(),
+        format!("{name}: {cause}")
+    );
+    assert!(!root.exists());
+
+    fs::create_dir(&root).unwrap();
+    fs::write(&path, b"before\n").unwrap();
+    assert_eq!(liner.writer().capacity(), 0x4000);
+    assert!(liner.writer().buffer().is_empty());
+    liner.writer().write_all(b"after\n").unwrap();
+    assert_eq!(liner.writer().buffer(), b"after\n");
+    let moved = root.join("renamed");
+    fs::rename(&path, &moved).unwrap();
+    liner.writer().flush().unwrap();
+    assert!(!path.exists());
+    assert_eq!(fs::read(&moved).unwrap(), b"before\nafter\n");
+    drop(liner);
     fs::remove_dir_all(root).unwrap();
 }

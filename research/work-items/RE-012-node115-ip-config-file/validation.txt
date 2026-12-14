@@ -1,0 +1,240 @@
+RE-012-node115-ip-config-file, #115 Linux x86-64, 2026-12-12
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+a1a9985e12a02c2ac0e6a2cc02cb7c374e2567a47d636f4727146c2781790495  src/net-utils/Cargo.toml
+c418bb42a885f143faa3aee44ac71c549d000941067e8b2c51ad4f0db844757e  src/net-utils/Cargo.lock
+a71810ca6dac129e993c144ea243535aab5c4c1e78bbba3a4eb5c22302078048  src/net-utils/src/rate_config.rs
+1bc976a73c4046c636818cd2f65b9bb35a67d79adec2a168c9aa6f94550d0c03  src/net-utils/src/rate_config/file.rs
+469a57ab6499b198f1ec68d0a91dd9a10d0df733d3f1856c9d9c4c5b52c53eee  src/net-utils/src/rate_config/file_tests.rs
+e1b2af5275babea3c32d5b9eb6a688253da463ebbb161e74b6e82238d77f5ff3  src/node115-base/src/daily_liner.rs
+c91b6b5c578be4c8b33f0d00f0009fc29d3ae28d98c91248bca6bf3d0023d45a  src/node115-base/src/registration.rs
+b2592b621f19bbbe0d8928088067bf9659ebf2f65e9e490fd90ad62729f9944d  src/node115-base/src/record_writer.rs
+a3af44a33d11a998b34f9117a703c2cf0e8f673aec06235c96000ba82915902e  src/node115-base/src/time/modified.rs
+a67ef086d3f06238d9f09faf371bddeaa17473834103db14d1181ad94c56434f  research/work-items/RE-012-node115-rate-config/Cargo.toml
+59765637e0204d13fe765cd414ea1ef934e7e9869d2047d70aea698fdddc9ee6  research/work-items/RE-012-node115-rate-config/Cargo.lock
+cc4d68689d8991c03b400cdcff7c432fd9a5fdaf37ef03685fa961947015e4ad  research/work-items/RE-012-node115-rate-config/src/main.rs
+6895a6721d064376c623cbd7e1d7f0dbdc5cbf57cf32ca6bf1d08d8b228ac1c6  research/work-items/RE-012-node115-rate-config/replay.py
+b3e1167c934dd80c0359fe8f90347d156982db49d342ab2bdd2919c96c3342bf  research/work-items/RE-012-node115-rate-config/before-file-store.txt
+ae34d61fb68c5374d55d23003eb5c32d979f848a45c7b99143e28901db063260  research/work-items/RE-012-node115-rate-config/argument-cache.hex
+d008e51216232fac5dd1ab5018e141584a49d88d9c4609aceddcee713cbb05d5  research/work-items/RE-012-node115-registry-keys/replay.py
+--- Offline output excerpts, excluding vendor warnings, private paths and unrelated test names
+CARGO_TARGET_DIR=work/transport115/a RUSTFLAGS=-Csave-temps cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-rate-config/Cargo.toml --offline --locked --release --bin rate-config
+    Finished `release` profile [optimized] target(s) in 45.68s
+python3 -B research/work-items/RE-012-node115-rate-config/replay.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+26 calls, 6 opcode and 11 operand mutations checked
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 421 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 198 extent mismatch
+0x4773b90 862 711 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 91 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 829 fused guard
+0x477dea0 1016 381 reification shim
+CARGO_TARGET_DIR=work/transport115/a RUSTFLAGS=-Csave-temps cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-012-node115-ip-config-file/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 5.73s
+python3 -B research/work-items/RE-012-node115-ip-config-file/routes.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 861, 'raw_equal_bytes': 713, 'relocation_bytes': 160, 'non_relocation_bytes': 701, 'equal_non_relocation_bytes': 701, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} {'unmasked': 701, 'redirected': 40}
+34 additional native calls
+0x50dd4f0 115 115 86
+0x50dd610 198 198 154
+0x4fcd700 20 20 16
+0x5101070 58 58 46
+0x50f06e0 103 103 83
+0x50f0580 206 206 186
+0x4ece230 110 110 97
+0x4ece1f0 51 51 45
+0x15027d0 273 273 233
+0x1500d20 291 221 extent mismatch
+0x15020f0 210 209 extent mismatch
+0x50dd140 810 424 extent mismatch
+0x15024a0 561 1658 extent mismatch
+0x5257fc0 270 258 extent mismatch
+0x526d450 1475 3597 extent mismatch
+0x4773a90 115 115 87
+0x15026e0 132 132 101
+0x477dea0 1016 1714 extent mismatch
+0x57d32a0 598 439 extent mismatch
+CARGO_TARGET_DIR=work/transport115/admit-b RUSTFLAGS=-Csave-temps cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-rate-config/Cargo.toml --offline --locked --release --bin rate-config
+    Finished `release` profile [optimized] target(s) in 19.92s
+python3 -B research/work-items/RE-012-node115-rate-config/replay.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1746, 'raw_equal_bytes': 1703, 'relocation_bytes': 44, 'non_relocation_bytes': 1702, 'equal_non_relocation_bytes': 1702, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+26 calls, 6 opcode and 11 operand mutations checked
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 421 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 198 extent mismatch
+0x4773b90 862 711 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 91 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 829 fused guard
+0x477dea0 1016 381 reification shim
+CARGO_TARGET_DIR=work/transport115/admit-b RUSTFLAGS=-Csave-temps cargo +1.95.0 build --offline --locked --release --manifest-path research/work-items/RE-012-node115-ip-config-file/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 5.49s
+python3 -B research/work-items/RE-012-node115-ip-config-file/routes.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 861, 'raw_equal_bytes': 713, 'relocation_bytes': 160, 'non_relocation_bytes': 701, 'equal_non_relocation_bytes': 701, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} {'unmasked': 701, 'redirected': 40}
+34 additional native calls
+0x50dd4f0 115 115 86
+0x50dd610 198 198 154
+0x4fcd700 20 20 16
+0x5101070 58 58 46
+0x50f06e0 103 103 83
+0x50f0580 206 206 186
+0x4ece230 110 110 97
+0x4ece1f0 51 51 45
+0x15027d0 273 273 233
+0x1500d20 291 221 extent mismatch
+0x15020f0 210 209 extent mismatch
+0x50dd140 810 424 extent mismatch
+0x15024a0 561 1658 extent mismatch
+0x5257fc0 270 258 extent mismatch
+0x526d450 1475 3597 extent mismatch
+0x4773a90 115 115 87
+0x15026e0 132 132 101
+0x477dea0 1016 1714 extent mismatch
+0x57d32a0 598 439 extent mismatch
+--- Borrowed path comparison before tracing the owned path argument
+extent 0x4fcd700 20 19
+--- Current owned path
+hit 0x4fcd700 20 0 [] stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt
+--- Incorrect test used a timestamp before the initial bucket
+cargo +1.95.0 test --manifest-path src/net-utils/Cargo.toml --offline --locked --features rate-files --lib rate_config::file
+test rate_config::file::tests::reset_reloads_a_symlink_and_keeps_the_float_alert_independent ... FAILED
+  left: None
+ right: Some(10)
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+--- Retest across the initial bucket
+running 6 tests
+test rate_config::file::tests::blocked_parent_panics_before_creating_a_staging_file ... ok
+test rate_config::file::tests::modified_seconds_ignore_fraction_and_reject_out_of_range ... ok
+test rate_config::file::tests::failed_read_retries_same_whole_second_and_drops_the_error ... ok
+test rate_config::file::tests::reset_reloads_a_symlink_and_keeps_the_float_alert_independent ... ok
+test rate_config::file::tests::json_accepts_one_element_sequence_or_struct_and_checks_integer_range ... ok
+test rate_config::file::tests::absent_config_writes_pretty_json_before_the_first_refresh ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 21 filtered out; finished in 0.00s
+
+--- Final transport suite
++ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/net-utils/src/tcp/asynchronous.rs src/net-utils/src/tcp/asynchronous/reporting.rs src/net-utils/src/tcp/asynchronous/logs.rs src/net-utils/tests/tcp_reports.rs research/work-items/RE-012-node115-tcp-reports/src/main.rs
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.78s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test rate_config::file::tests::modified_seconds_ignore_fraction_and_reject_out_of_range ... ok
+test rate_config::file::tests::reset_reloads_a_symlink_and_keeps_the_float_alert_independent ... ok
+test rate_config::file::tests::blocked_parent_panics_before_creating_a_staging_file ... ok
+test rate_config::file::tests::json_accepts_one_element_sequence_or_struct_and_checks_integer_range ... ok
+test rate_config::file::tests::failed_read_retries_same_whole_second_and_drops_the_error ... ok
+test rate_config::file::tests::absent_config_writes_pretty_json_before_the_first_refresh ... ok
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+test rate_config::file::tests::failed_read_retries_same_whole_second_and_drops_the_error ... ok
+test rate_config::file::tests::blocked_parent_panics_before_creating_a_staging_file ... ok
+test rate_config::file::tests::reset_reloads_a_symlink_and_keeps_the_float_alert_independent ... ok
+test rate_config::file::tests::modified_seconds_ignore_fraction_and_reject_out_of_range ... ok
+test rate_config::file::tests::json_accepts_one_element_sequence_or_struct_and_checks_integer_range ... ok
+test rate_config::file::tests::absent_config_writes_pretty_json_before_the_first_refresh ... ok
+test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/net-utils/Cargo.toml --features tcp-reports --test tcp_reports -- --nocapture
+traffic records 3. compression records [["2026-12-12T19:21:26.219262901",[[["Out","192.0.2.20",4002],1025,1,0.018536585365853658]]],["2026-12-12T19:21:26.219278488",[1025,1,0.018536585365853658]]]
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --manifest-path src/node115-base/Cargo.toml --offline --locked --lib daily_liner
+test daily_liner::tests::registration_and_writer_offsets_match_the_release_path ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 17 filtered out; finished in 0.01s
+--- Catalogue delta: original and updated first-party and dependency counts, bytes
+Updated existing negative node115-fp-rateconfig-57d32a0 344 421
+Existing node115-w20-unattributed-b-50f0580
+Existing node115-tcp-client-4ece230
+Existing node115-tcp-client-4ece1f0
+[5047, 1584086, 63246, 24406888] [5049, 1584399, 63249, 24407069]
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+dependency False compared 63 18018 bytes equal raw 0 qualified 63
+mismatch [('0x47710e0', 1402, 902), ('0x4774c50', 603, 103), ('0x47849c0', 825, 1289), ('0x154ce40', 416, 353), ('0x57d32a0', 598, 421), ('0x2ab0370', 292, 204), ('0x2c96930', 287, 204), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 1389), ('0x4781880', 1673, 587), ('0x4784e90', 1828, 652)]
+dependency True compared 97 25889 bytes equal raw 5 qualified 97
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x4768f00', 265, 200), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x4781f10', 811, 881)]
+--- Focused unittest runs
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+Ran 3 tests in 7.533s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+Ran 14 tests in 74.312s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*transport*115.py
+Ran 223 tests in 65.658s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+Ran 4 tests in 12.596s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*permit*static.py
+Ran 13 tests in 44.962s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
+Ran 6 tests in 76.354s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p 'test_*rate_limit*115.py'
+............
+----------------------------------------------------------------------
+Ran 12 tests in 5.247s
+
+OK
+cell_loads=3 wrapper_calls=1

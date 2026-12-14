@@ -33,3 +33,16 @@ fn nested_root_uses_the_existing_reduction_tree_contract() {
         expected
     );
 }
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn recursive_row_matches_both_node115_drop_loops() {
+    use std::mem::{offset_of, size_of};
+
+    // 0x2312020 and 0x5b26420 both test the discriminant at +8,
+    // use the vector at +16 and advance to the next row at +48.
+    assert_eq!(offset_of!(ReductionRow, index), 0);
+    assert_eq!(offset_of!(ReductionRow, value), 8);
+    assert_eq!(size_of::<ReductionNode>(), 40);
+    assert_eq!(size_of::<ReductionRow>(), 48);
+}

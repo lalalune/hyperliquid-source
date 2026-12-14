@@ -70,7 +70,12 @@ edges. They do not rebuild every transitive dependency.
 The alloc diagnostic path matches byte for byte. Three ethabi locations
 match source suffix, line and column. Their Cargo and vendored path
 prefixes and lengths differ. The metadata replay tolerates a different
-digest inside compiler-generated anonymous section names. No instruction
+digest inside compiler-generated anonymous section names. Rebuilding in
+a second checkout also changed the decimal ThinLTO promotion suffix on
+the same Token destructor, from 6943045802350237786 to 12090111580557324767.
+This blocked replay despite identical emitted bytes. The comparison now
+numbers these suffixes by first occurrence, retaining distinct groups,
+the Rust symbol hash and the original records. No instruction
 or literal byte uses this rule. See [records.json](records.json) for the
 raw names, full target bodies, differences, object fields, masks and
 destinations and [rebuilt.hex](rebuilt.hex) for unmodified object bytes.

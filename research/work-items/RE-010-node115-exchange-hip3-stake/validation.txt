@@ -1,0 +1,99 @@
+RE-010 HIP-3 guard, node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3cab26f48be65a31bec2dd6fe8d04e2ecbe94c9b3043108692fb44c3451ed8f5  src/exchange/Cargo.lock
+aef5894e0448e819b5a24900f9ac27db6ee8d116e9f816d10fbcd9744fb5ac98  src/exchange/src/stake_requirement.rs
+8b5338f6e0270784c87a5ae3fd135ad6cac058ad11a6d57436ea0ea0b9512aa3  src/exchange/tests/stake_gate.rs
+7cae99e5a1ab03488ec7067855503057a5c16792169888fe6befe6653358b999  research/work-items/RE-010-node115-exchange-stake-gate/verify.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Command output excerpts. Vendor warnings, local paths and unrelated output omitted.
+Initial guard probe had a 193-byte FUNC with separate owner arguments. Keeping one owner reference corrected the calling convention.
+First local symbol check expected a name. Switched to the referenced section bytes for this unnamed symbol.
+ValueError: check relocation
+Initial shared build directory doctest failure and later interrupted dependency build
+error: extern location for node115_base does not exist
+error[E0583]: file not found for module `user`
+error[E0599]: no method named `user_outcome` found for mutable reference `&mut selection::Admission<'_>` in the current scope
+$ python3 -B research/work-items/RE-010-node115-exchange-hip3-stake/verify.py
+    Finished `release` profile [optimized] target(s) in 3m 23s
+{'bytes': 192, 'raw_equal_bytes': 190, 'relocation_bytes': 4, 'non_relocation_bytes': 188, 'equal_non_relocation_bytes': 188, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [91, 92], 'non_relocation_difference_offsets': []} {'instruction': 187, 'opcode': 1, 'destination': 4} whole copy mismatches [61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76]
+{'cases': 483, 'sha256': '840cfaa0c0aaaf8731e47738ffd59b4961d06a09210abaca828877edc08073ac', 'mismatches': 0} 6 semantic mutations detected
+{'cases': 384, 'comparisons': 768, 'mismatches': 0, 'instructions': 45, 'skipped': 384, 'counts': {'418': 672, '282': 96}, 'inputs_sha256': '06b1ad28af61c279b17a202c394bf355b3b058dc00b7b732bfef81bf5a5308b3', 'rust_sha256': '6f80a6dcc86287ff2c5b765b0c297440bbdb52df69bdd93d7d0e6cb41d87fc54', 'target_sha256': 'bc112b790ccf08562e4fa878d254d623afdf07d1b7288fdc6b0dae1dcf8ec2b2'}
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 guard bound to caller and stake requirement gate
+06b1ad28af61c279b17a202c394bf355b3b058dc00b7b732bfef81bf5a5308b3  work/exchange115/hip3-guard/inputs.txt
+6f80a6dcc86287ff2c5b765b0c297440bbdb52df69bdd93d7d0e6cb41d87fc54  work/exchange115/hip3-guard/rust.txt
+bc112b790ccf08562e4fa878d254d623afdf07d1b7288fdc6b0dae1dcf8ec2b2  work/exchange115/hip3-guard/target.txt
+840cfaa0c0aaaf8731e47738ffd59b4961d06a09210abaca828877edc08073ac  work/exchange115/hip3-guard/propagation.bin
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test hip3_guard_bypasses_only_the_zero_address_and_requests_no_extra_units ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 1m 18s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test hip3_guard_bypasses_only_the_zero_address_and_requests_no_extra_units ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 15m 36s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0 (<repo>/src/exchange)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 38s
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make -k verify catalogue-check
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: lib.rs
+make: *** [Makefile:14: verify] Error 1
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+The outstanding manifest mismatch at that check was in the following independent work.
+RE-001-node115-foundation-lock-order lib.rs
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_node115_catalogue tests.test_first_party_byte_census_115 tests.test_exchange_closure_115 tests.test_exchange_orchestration_map_115 tests.test_token_decimal_scaling_115 tests.test_bole_user_reply115
+----------------------------------------------------------------------
+Ran 98 tests in 700.987s
+
+OK

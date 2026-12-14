@@ -1,0 +1,200 @@
+RE-012-node115-gossip-map-quorum
+Linux x86_64
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5be46b7148087d970777c294c031944fec23aefb38a3976cda41c38b2a223a1c  src/node-runtime/Cargo.lock
+8a4002512502cdf17aad4cd396829518903c66828a393cee047447343ef71f6d  src/node-runtime/src/connections/quorum.rs
+f5ffc0c149a04d14548552b2956c3167c5264aa0ebf7d5f17e1f00d28dcc52a5  src/node-runtime/tests/gossip_signatures.rs
+b696a17c18b875c93da0612ad1ac114e2808d347b3ec747fc86e5e2cd21b9b00  src/node-runtime/tests/gossip_maps.rs
+ec0b669a437f3eb83dd14a7e0dc4a40fca8e5a8d63e84efbb50ef672479d8fe3  src/node-runtime/src/connections/startup.rs
+40da72a6190ae2bdd7047e48da9abb8e20a60514315a9aa5615928929a430b65  src/node-runtime/src/connections.rs
+77b950c8060008ef04cead77273a6555ad023710ca72040dfb919b5573a7f87c  src/node-runtime/src/lib.rs
+c1e544c90125087426a68667ed603c59497ecd7f086671e4e1bd29df71426b6c  src/hl-node/tests/gossip_checkpoint.rs
+b5385365ee57ae31c5f699164f19c17ae274dcdae710d8647f631137ebec06af  tools/staking_listed_set115.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU ld (GNU Binutils) 2.47
+python3 -B research/work-items/RE-012-node115-gossip-map-quorum/evidence.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1223 map cases 9809153 steps 6364 visited 8 changed decisions
+20 matches on a strict threshold of 19. Scratch run with overlapping realloc
+output vector 20 0x600002500 [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+got matches 19
+comparison 19.0 19.0
+restore (61, 21, 2, 20, [1, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], [])
+After moving the resized vector
+output vector 20 0x600002eb0 [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]
+got matches 20
+comparison 19.0 20.0
+restore (68, 21, 2, 20, [1, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26], [])
+CARGO_PROFILE_RELEASE_PANIC=unwind CARGO_PROFILE_RELEASE_LTO=thin cargo +1.95.0 build --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib --release
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 1m 09s
+19bd7be1fba4f9aa55bd27ec9754b2d0dd0fefbc72eaee353fec081b080d0202  work/runtime-gossip-115/build17/release/libnode_runtime.rlib
+c1e675b8e234ca4e15d77547446fd2adef64e7b8c3ac89929800905128ff3d1a  work/runtime-gossip-115/gossip_signatures17
+dfad2e04eed303bd0b6f8c5d8bb91dc2a12946ee2c3e7db07624e935f1a7cb7b  work/runtime-gossip-115/gossip_maps17
+   Compiling node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Finished `release` profile [optimized] target(s) in 1m 33s
+df484db14b8c095531691c5e23b643a6a24156cc95cf675803c5d994f403969a  work/runtime-gossip-115/build18/release/libnode_runtime.rlib
+c1e675b8e234ca4e15d77547446fd2adef64e7b8c3ac89929800905128ff3d1a  work/runtime-gossip-115/gossip_signatures18
+dfad2e04eed303bd0b6f8c5d8bb91dc2a12946ee2c3e7db07624e935f1a7cb7b  work/runtime-gossip-115/gossip_maps18
+bash research/work-items/RE-012-node115-gossip-map-quorum/link.sh work/runtime-gossip-115
+
+running 1 test
+test peer_maps_match_key_order_recovery_and_quorum ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test peer_maps_match_key_order_recovery_and_quorum ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test peer_maps_match_key_order_recovery_and_quorum ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+test local_first_list_fails_before_recovery - should panic ... ok
+test recovery_uses_both_scalars_and_the_vote_message ... ok
+test signer_lists_match_recovered_addresses_in_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime --test gossip_checkpoint
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test map_quorum_precedes_the_first_checkpoint_page ... ok
+test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+make -k verify test catalogue-check (full run across concurrent changes, started before the map change)
+Isolated unittest discovery: 1793 files attempted; 55 failed.
+make: *** [Makefile:16: test] Error 1
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+test_first_party_byte_census_115.py
+test_node115_consensus_crate_map.py
+test_node115_lockwait_caller_1site_bitloop.py
+test_node115_lockwait_caller_1site_bitmapdrain.py
+test_node115_lockwait_caller_1site_duffs.py
+test_node115_lockwait_caller_1site_indirect.py
+test_node115_lockwait_caller_1site_indirectexp.py
+test_node115_lockwait_caller_1site_lookup.py
+test_node115_lockwait_caller_1site_resolver.py
+test_node115_lockwait_caller_1site_resolver_fixed.py
+test_node115_lockwait_caller_1site_resolver_fixed_100.py
+test_node115_lockwait_caller_1site_resolver_fixed_138.py
+test_node115_lockwait_caller_1site_resolver_fixed_140.py
+test_node115_lockwait_caller_1site_resolver_fixed_178.py
+test_node115_lockwait_caller_1site_resolver_fixed_180.py
+test_node115_lockwait_caller_1site_resolver_fixed_1b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_1c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_1f8.py
+test_node115_lockwait_caller_1site_resolver_fixed_200.py
+test_node115_lockwait_caller_1site_resolver_fixed_238.py
+test_node115_lockwait_caller_1site_resolver_fixed_240.py
+test_node115_lockwait_caller_1site_resolver_fixed_278.py
+test_node115_lockwait_caller_1site_resolver_fixed_280.py
+test_node115_lockwait_caller_1site_resolver_fixed_2b8.py
+test_node115_lockwait_caller_1site_resolver_fixed_2c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_c0.py
+test_node115_lockwait_caller_1site_resolver_fixed_f8.py
+test_node115_lockwait_caller_1site_resolver_twin.py
+test_node115_lockwait_caller_1site_strcmp.py
+test_node115_lockwait_caller_1site_tablecopy.py
+test_node115_lockwait_caller_1site_thunk.py
+test_node115_lu_bintableinit_caller_4walk_resolveall_plainrsp_1site.py
+test_node115_lu_bintableinit_caller_lookup_10rsp_2sites.py
+test_node115_lu_bintableinit_caller_scan_bsr_1site.py
+test_node115_lu_bintableinit_caller_walk_bsr_2sites.py
+test_node115_lu_bintableinit_caller_walk_tailjump_1site.py
+test_node115_lu_coop_context.py
+test_node115_lu_entry_word.py
+test_node115_lu_miss_caller_10site_threewalk.py
+test_node115_lu_miss_caller_1site.py
+test_node115_lu_miss_caller_1site_arraywalk.py
+test_node115_lu_miss_caller_1site_dispatch2.py
+test_node115_lu_wait_callers.py
+test_node115_lu_wait_helper.py
+test_node115_lu_wait_provenance.py
+test_revm_alloy_wave18_census_115.py
+test_rust_tls_runtime_census_115.py
+test_rust_vendor_wave5_census_115.py
+test_rust_vendor_wave6_census_115.py
+test_stream_e1_orderbook_assets_logic_byte_matches_115.py
+test_verify_packets.py
+test_wave20_consolidation_115.py
+test_wave20_serde_json_b_115.py
+test_wave20_unattributed_a_115.py
+test_zforks_wave3_byte_matches_115.py
+Focused retries
+make verify
+python3 tools/verify_packets.py
+Verified 5847 evidence-packet manifests and 39811 entries (0 grandfathered rows reference no committed file).
+make reproduce
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 -B -m unittest discover -s tests -p test_node_runtime_115.py -v
+Ran 5 tests in 0.084s
+OK
+python3 -B -m unittest discover -s tests -p test_node_runtime_closure_115.py -v
+Ran 2 tests in 1.362s
+OK
+python3 -B -m unittest discover -s tests -p test_staking_listed_set115.py -v
+Ran 43 tests in 22.041s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_consensus_crate_map.py -v
+Ran 4 tests in 0.518s
+OK
+python3 -B -m unittest discover -s tests -p test_verify_packets.py -v
+Ran 12 tests in 20.643s
+OK
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py -v
+Ran 3 tests in 7.136s
+OK
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py -v
+Ran 14 tests in 26.335s
+OK

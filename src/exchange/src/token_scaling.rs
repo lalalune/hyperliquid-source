@@ -25,6 +25,36 @@ pub enum ScalingError {
     InvalidDecimalDifference,
 }
 
+impl TokenDecimals {
+    /// The decimal ladder at 0x4217e81..0x4217f71 accepts differences 0..=19.
+    #[inline(always)]
+    pub fn checked_scale(self) -> Option<u64> {
+        self.wei_decimals
+            .checked_sub(self.sz_decimals)
+            .and_then(|d| 10u64.checked_pow(d.into()))
+            .filter(|factor| *factor != 0)
+    }
+}
+
+/// Rounded asset conversion in 0x4217e60. Unlike the percentage conversion
+/// this divides by the price and admits every quotient that fits in a u64.
+#[inline(always)]
+pub fn scale_div_rounded(
+    amount: u64,
+    scale: u64,
+    price: std::num::NonZeroU64,
+    round_up: bool,
+) -> Option<u64> {
+    let product = u128::from(amount) * u128::from(scale);
+    let divisor = u128::from(price.get());
+    let quotient = if round_up {
+        product.div_ceil(divisor)
+    } else {
+        product / divisor
+    };
+    quotient.try_into().ok()
+}
+
 /// Computes `10^(wei_decimals - sz_decimals)` matching `0x434f660` / `0x434f790`.
 pub fn token_scale(tokens: &[TokenDecimals], token_index: usize) -> Result<u64, ScalingError> {
     let row = tokens
@@ -33,14 +63,8 @@ pub fn token_scale(tokens: &[TokenDecimals], token_index: usize) -> Result<u64, 
             index: token_index,
             len: tokens.len(),
         })?;
-    let diff = row
-        .wei_decimals
-        .checked_sub(row.sz_decimals)
-        .ok_or(ScalingError::InvalidDecimalDifference)?;
-    if diff >= 20 {
-        return Err(ScalingError::InvalidDecimalDifference);
-    }
-    Ok(10u64.pow(u32::from(diff)))
+    row.checked_scale()
+        .ok_or(ScalingError::InvalidDecimalDifference)
 }
 
 /// Reconstructs `0x434f660`: `a * b / 10^d` with token-0 shortcut (scale = 1,
@@ -59,10 +83,15 @@ pub fn scaled_mul_div(
     } else {
         token_scale(tokens, token_index)?
     };
+    Ok(mul_div_with_scale(a, b, scale))
+}
+
+/// The arithmetic of 0x434f660 after resolving the nonzero token scale.
+pub(crate) fn mul_div_with_scale(a: u64, b: u64, scale: u64) -> Option<u64> {
     if let Some(prod) = a.checked_mul(b) {
-        Ok(Some(prod / scale))
+        Some(prod / scale)
     } else {
-        Ok((a / scale).checked_mul(b))
+        (a / scale).checked_mul(b)
     }
 }
 
@@ -78,6 +107,11 @@ pub fn scaled_percent_div(
     tokens: &[TokenDecimals],
 ) -> Result<Option<u64>, ScalingError> {
     let scale = token_scale(tokens, token_index)?;
+    Ok(percent_div_with_scale(a, b, scale, round_up))
+}
+
+/// The arithmetic of 0x434f790 after resolving the nonzero token scale.
+pub(crate) fn percent_div_with_scale(a: u64, b: u64, scale: u64, round_up: bool) -> Option<u64> {
     let prod = u128::from(a) * u128::from(b);
     let denom = u128::from(scale) * 100u128;
     let mut q = prod / denom;
@@ -86,9 +120,9 @@ pub fn scaled_percent_div(
         q += 1;
     }
     if q < u128::from(PERCENT_DIV_BOUND) {
-        Ok(Some(q as u64))
+        Some(q as u64)
     } else {
-        Ok(None)
+        None
     }
 }
 
@@ -134,7 +168,7 @@ impl U256 {
 
 /// Reconstructs `0x434f910`: signed-exponent 256-bit scaler.
 ///
-/// - `exp < 0`: multiplies by `10^(-exp)` (leaves `value` untouched on overflow).
+/// - `exp < 0`: multiplies a copy by `10^(-exp)`. The input is unchanged.
 /// - `exp >= 0`: divides `value` in place by `10^exp` (even if the final bound check refuses).
 /// - Rejects `|exp| >= 20` (including `-128`) and results `>= SIGNED_SCALER_BOUND`.
 pub fn signed_exponent_scale_u256(exp: i8, value: &mut U256) -> Option<u64> {
@@ -144,9 +178,10 @@ pub fn signed_exponent_scale_u256(exp: i8, value: &mut U256) -> Option<u64> {
     }
     let factor = 10u64.pow(u32::from(mag));
     if exp < 0 {
-        let scaled = value.checked_mul_u64(factor)?;
-        *value = scaled;
-        scaled.fits_below_bound(SIGNED_SCALER_BOUND)
+        // 0x434f9f2 writes the product to a separate stack buffer.
+        value
+            .checked_mul_u64(factor)?
+            .fits_below_bound(SIGNED_SCALER_BOUND)
     } else {
         let quot = value.div_u64(factor);
         *value = quot;

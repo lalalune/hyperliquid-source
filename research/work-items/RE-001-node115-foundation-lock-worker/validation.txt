@@ -1,0 +1,88 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+Build a
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+Rejected 12 site changes, one opcode, a TLS rewrite and 22 redirects.
+0x154bec0 421/507 raw, 22 bindings.
+12 matching support bodies. Payload unequal. Pair return 518/501.
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 22 } }]] n_occurrences=1
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 22 } }]] n_occurrences=2
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 22 } }]] n_occurrences=4
+Build b
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+Rejected 12 site changes, one opcode, a TLS rewrite and 22 redirects.
+0x154bec0 421/507 raw, 22 bindings.
+12 matching support bodies. Payload unequal. Pair return 518/501.
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 22 } }]] n_occurrences=1
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 22 } }]] n_occurrences=2
+[error] unexpected rayon thread index @@ [self: LockId { inner: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), deadlock_detection: true }] @ [stack: [LockLocation { id: Id(worker-test, 0, CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 5 }), call_location: CodeLocation { fln: "research/work-items/RE-001-node115-foundation-lock-worker/smoke.rs", line: 22 } }]] n_occurrences=4
+Outside and permitted worker calls silent. Four disallowed calls ran and reported 1, 2, 4.
+Outside and permitted worker calls silent. Four disallowed calls ran and reported 1, 2, 4.
+research/work-items/RE-001-node115-foundation-lock-release pair verified
+records.json: OK
+validation.txt: OK
+verify.py: OK
+research/work-items/RE-001-node115-foundation-lock-acquire pair verified
+records.json: OK
+validation.txt: OK
+verify.py: OK
+research/work-items/RE-001-node115-foundation-lock-edges pair verified
+records.json: OK
+validation.txt: OK
+verify.py: OK
+research/work-items/RE-001-node115-foundation-lock-names pair verified
+records.json: OK
+validation.txt: OK
+verify.py: OK
+     Running tests/lock_tracking.rs (work/foundation-wave20-integrated/test-liner/debug/deps/lock_tracking-01ca6736ed416776)
+
+running 11 tests
+test constructor_captures_caller_and_assigns_distinct_identities_to_the_same_name ... ok
+test first_witness_survives_repetition_and_reversals_on_another_thread ... ok
+test worker_probe_runs_inside_tracking_and_unwind_releases_the_row ... ok
+test identity_hash_starts_with_serial_despite_the_physical_layout ... ok
+test scoped_restores_the_stack_after_growth_and_recursive_unwinding ... ok
+test recursive_tracking_pushes_a_duplicate_but_skips_reverse_checks ... ok
+test lazy_reentry_releases_unused_payload_and_unwinding_restores_stack ... ok
+test scoped_uses_caller_locations_and_keeps_first_order_after_reversals ... ok
+test simultaneous_opposite_orders_keep_exactly_one_witness ... ok
+test worker_reports_use_the_external_site_and_do_not_suppress_the_payload ... ok
+test stale_name_diagnostic_uses_the_missing_serial ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s

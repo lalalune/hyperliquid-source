@@ -1,0 +1,79 @@
+RE-008 / node #115 / array, pair and display calls, offline static checks
+043140db1f03cf49f10d462436a5f385ad28abb3
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Preliminary builds. The key symbol was section-local. The itoa source path was not remapped.
+KeyError: '.text._ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h1a4526747d008955E'
+ValueError: object path
+Trial sizes and non-relocation difference counts for matched lengths
+arr0_0 d_text384 _array1376 _pairs523 _short991=0 number486 ld_adu31 ld_mix384
+dd2_300 ze_key522 number486 ld_adu181 lement552=0 _entry1192 _entry1921=0 ze_key520=0 _entry258 _entry991=0 _entry384 _entry151 _entry1015=0 _entry919
+tt0 isplay405=0 ze_key520=0 lement552=0 ct_str306 ct_str306 ct_str306 _entry1921=0 _entry991=0 _entry384 _entry1015=0 _entry919 te_str16 te_str16
+$ I=research/work-items/RE-008-node115-consensus-array-fields
+$ python3 -B "$I/replay_arrays.py"
+    Finished `release` profile [optimized] target(s) in 5.99s
+
+running 4 tests
+test compact_repeated_key_and_all_octets ... ok
+test display_field_uses_quoted_value ... ok
+test pair_stride_full_width_and_payload_forwarding ... ok
+test pretty_array_indentation_and_sibling ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+records.json 6be29f80e75b21177a3a2ea385c4e5df164308bcf34d0f4bc859c1907c3f0403
+bodies.bin ed52f9a8d71ed2e01a8fc3c68e85f24489200906a1785bed7e0ceb9c78a734a9
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 15 FDEs 116 references 377 RELAs
+compact Counter({'do_reserve_and_handle': 18, 'digits': 8, 'memcpy': 4, 'format_escaped_str_contents': 2, 'literal': 2, 'location': 2, '5panic': 2})
+pretty Counter({'17serialize_element': 96, 'do_reserve_and_handle': 15, 'location': 12, 'literal': 6, '5panic': 6, '13serialize_key': 3, 'memcpy': 3, 'panic_const_add_overflow': 3, 'panic_const_sub_overflow': 3})
+pairs Counter({'do_reserve_and_handle': 72, 'memcpy': 24, 'location': 12, '13serialize_key': 4, 'Sealed$u20$for$u20$u64$GT$5write': 4, 'arrays..Item': 4, 'literal': 4, '5panic': 4, 'panic_const_sub_overflow': 4, 'panic_const_add_overflow': 4})
+element Counter({'do_reserve_and_handle': 12, 'memcpy': 6, 'digits': 6, 'literal': 3, 'location': 3, '5panic': 3})
+decimal Counter({'digits': 6, 'location': 4, 'panic_const_sub_overflow': 2, 'panic_const_add_overflow': 2})
+display Counter({'do_reserve_and_handle': 4, 'format_escaped_str_contents': 1, '11collect_str': 1, 'literal': 1, 'location': 1, '5panic': 1})
+{'bytes': 15416, 'raw_equal_bytes': 14043, 'equal_non_relocation_bytes': 13908}
+PASS opcode, displacement and Location pointer controls
+{'total': 300, 'matched': 270, 'total_bytes': 121063, 'matched_bytes': 99957}
+Second cache, CARGO_HOME=$PWD/work/re008-numbers/cargo, same compile_arrays() and verify() before registration
+running 4 tests
+test compact_repeated_key_and_all_octets ... ok
+test display_field_uses_quoted_value ... ok
+test pair_stride_full_width_and_payload_forwarding ... ok
+test pretty_array_indentation_and_sibling ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+json 6be29f80e75b21177a3a2ea385c4e5df164308bcf34d0f4bc859c1907c3f0403
+bin ed52f9a8d71ed2e01a8fc3c68e85f24489200906a1785bed7e0ceb9c78a734a9
+14 new, 1 previously registered helper verified, 8489 Wave 20 in order
+$ make catalogue catalogue-check
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_wave20_consolidation_115
+----------------------------------------------------------------------
+Ran 5 tests in 31.903s
+
+OK
+VERIFY OK: 8489 merged / 2745892 B, 839 skipped / 311717 B
+attempted 1 failed 0 []
+$ PYTHONDONTWRITEBYTECODE=1 bash work/re008-next/unit.sh
+TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+...........................................
+----------------------------------------------------------------------
+Ran 43 tests in 66.781s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+$ make verify catalogue-check (prior attempts during concurrent edits)
+verify_packets: Packet file digest mismatch: ../../../src/net-utils/src/tcp/client.rs
+make: *** [Makefile:14: verify] Error 1
+verify_packets: Packet file digest mismatch: Cargo.toml
+make: *** [Makefile:14: verify] Error 1
+Different work items changed during verification. No peer hashes replaced to clear these failures.

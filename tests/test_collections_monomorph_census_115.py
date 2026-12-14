@@ -1,4 +1,5 @@
 """Tests for RE-002-node115-collections-monomorph-census."""
+import hashlib
 import importlib.util
 import json
 import sys
@@ -78,6 +79,42 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         row['prior_candidate'] = prior
         db['evidence_sha256'][path] = '0' * 64
         self.assertNotIn(key, own_placements(ROOT, db, prefix))
+
+    def test_reserve_helper_references_cannot_hide_conflicting_claims(self):
+        helper = next(w for w in self.doc['windows'] if w['start'] == 0x5963a10)
+        owner = dict(helper, source={'body_sha256': helper['source_body_sha256']})
+        repeat = dict(source_size=142, comparison={'relocation_qualified': True},
+                      source_body_sha256=helper['source_body_sha256'],
+                      target_body_sha256=helper['target_body_sha256'])
+        failed = dict(repeat, source_size=127, comparison=None)
+        check = self.mod.repeats_owned_comparison
+        self.assertTrue(check(repeat, owner))
+        alternate = repeat.copy()
+        alternate['source_length'] = alternate.pop('source_size')
+        self.assertTrue(check(alternate, owner))
+        self.assertFalse(check(dict(alternate, source_size=127), owner))
+        self.assertFalse(check(dict(alternate, source_length=127), owner))
+        self.assertFalse(check(dict(alternate, source_body_sha256='0' * 64), owner))
+        self.assertTrue(check(failed, owner))
+        self.assertFalse(check(repeat, None))  # no exact registered bounds
+        self.assertFalse(check(dict(repeat, id='second-claim'), owner))
+        self.assertFalse(check(dict(repeat, source_body_sha256='0' * 64), owner))
+        self.assertFalse(check(dict(failed, target_body_sha256='0' * 64), owner))
+        self.assertFalse(check(dict(repeat, source_size=127), owner))
+
+    def test_raw_negative_requires_distinct_lengths_and_both_hashes(self):
+        check = self.mod.raw_length_mismatch
+        packet = dict(target=self.mod.TARGET_SHA256, masks=[])
+        owner = dict(start=8, end=11, target_body_sha256=hashlib.sha256(b'abc').hexdigest())
+        row = dict(raw='616263', source='6162', target_length=3, source_length=2,
+                   source_sha256=hashlib.sha256(b'ab').hexdigest())
+        self.assertTrue(check(packet, row, owner))
+        self.assertFalse(check(dict(packet, target='0' * 64), row, owner))
+        self.assertFalse(check(packet, row, None))
+        for change in (dict(raw='616264'), dict(source='6163'), dict(source='zz'),
+                       dict(id='claimed'), dict(comparison={}), dict(source_length=3),
+                       dict(source='616263', source_length=3, source_sha256=owner['target_body_sha256'])):
+            self.assertFalse(check(packet, dict(row, **change), owner))
 
     def test_manifest_and_licenses(self):
         manifest = PACKET / 'MANIFEST.sha256'

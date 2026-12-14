@@ -1,0 +1,95 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 70580496,
+      "end": 70580949,
+      "target_body_sha256": "9dc153ed94aeaae1a62b9681d1be89ecad53825511c986d1aa75dfeb2c4abde6",
+      "target_hex": "534883ec504084f60f84fa00000089f0c0f80789f74030c74028c7400fb6cfb801000000f6c101740eb80a00000083f9010f848100000040f6c7027411486bc0644189c84183e0fe4183f802746a40f6c70474144869c0102700004189c84183e0fc4183f804745040f6c70874144869c000e1f5054189c84183e0f84183f808743640f6c7100f84240100004989d048ba0000c16ff286230048f7e20f90c283e1f031ff83f9100f850501000084d24c89c20f85fa000000660fefc0f30f7f44240848c744241800000000488904244084f6794f488d7c24204889e04889d64889c2e899ed0600807c2440000f85be000000488b4c2420488b442428488b542430488b742438eb7c660fefc0f30f7f44240848c74424180000000048c7042401000000488b0424488b4c2408488b742410488b7c2418488944242048894c2428488974243048897c2438660f6f442420660feb442430660fefc9660f76c80f50c183f00f744a4889e64889d74889d3ff15fb001902488b0b488b4308488b5310488b731848bfcccccccccccccc0c4839f94889c74883df004889d74883df004889f74883df0073084809f24809c2740e31ff4889f84889ca4883c4505bc3bf01000000ebed",
+      "source_offset": 0,
+      "source_body_sha256": "8a2a81890a12a6a33415510da7212ec32bcd4affc56c74ffd67076f2bd79f8c6",
+      "bindings": [
+        {
+          "site": "0x434f9f2",
+          "destination": "0x43be790",
+          "callee": "0x43be790",
+          "probe": "product",
+          "probe_bytes": 360,
+          "probe_body_sha256": "869e10346ad05c982744f670c3e5447d936c994fad9f3318c6c65c15c5b7dce5",
+          "target_bytes": 1127,
+          "target_body_sha256": "284739befb520d620e6c1d24eaa2323bf2c0c19a1178ec38203d3b8de143c423",
+          "helper_equal": false
+        },
+        {
+          "site": "0x434fa7f",
+          "destination": "0x64dfb80",
+          "callee": "0x144dde0",
+          "probe": "ruint::div_rem_by_ref",
+          "probe_bytes": 5809,
+          "probe_body_sha256": "64a0b1cf3f43eb3f20a6df8966654e51aca30d9b49ec6f2b07277819a7a59763",
+          "target_bytes": 5874,
+          "target_body_sha256": "9ffe01517b40f90f250383631c40d0ee6bfab88e8a24c24239d6457b8b300e8c",
+          "helper_equal": false
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 227,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 369,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "comparison": {
+        "bytes": 453,
+        "raw_equal_bytes": 447,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 445,
+        "equal_non_relocation_bytes": 445,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          227,
+          228,
+          229,
+          369,
+          371,
+          372
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "entry_slot": "0x64e7ec0",
+  "earlier": {
+    "bytes": 452,
+    "sha256": "45aaeb03fa40862d67e4aa81643a97722937ffec151f91cf45fd826c7e6f328d",
+    "raw": "534883ec504084f60f84fa00000089f0c0f80789f74030c74028c7400fb6cfb801000000f6c101740eb80a00000083f9010f848100000040f6c7027411486bc0644189c84183e0fe4183f802746a40f6c70474144869c0102700004189c84183e0fc4183f804745040f6c70874144869c000e1f5054189c84183e0f84183f808743640f6c7100f842a0100004989d048ba0000c16ff286230048f7e20f90c283e1f031ff83f9100f850b01000084d24c89c20f8500010000660fefc0f30f7f44240848c744241800000000488904244084f6794f488d7c24204889e04889d64889c2e800000000807c2440000f85c4000000488b4c2420488b442428488b542430488b742438eb7c660fefc0f30f7f44240848c74424180000000048c7042401000000488b0424488b4c2408488b742410488b7c2418488944242048894c2428488974243048897c2438660f6f442420660feb442430660fefc9660f76c80f50c183f00f74504889e64889d74889d3ff1500000000488b0b488b4308488b5310488b731848bfcccccccccccccc0c4839f94889c74883df004889d74883df004889f74883df00730e4809f231ff4809c2400f94c7eb0231ff4889f84889ca4883c4505bc3"
+  },
+  "corruptions_rejected": {
+    "0x6": "instructions",
+    "0x15": "instructions",
+    "0x58": "instructions",
+    "0x90": "instructions",
+    "0xd0": "instructions",
+    "0xe2": "opcode",
+    "0xe3": "call displacement",
+    "0x16f": "opcode",
+    "0x171": "call displacement",
+    "0x187": "instructions",
+    "0x1a8": "instructions",
+    "0x1ae": "instructions",
+    "0x1c1": "instructions",
+    "entry": "entry",
+    "slot": "callee",
+    "referent": "source helper",
+    "kind": "operand",
+    "previous length": "extent"
+  }
+}

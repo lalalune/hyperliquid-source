@@ -1,0 +1,89 @@
+RE-010 haltTrading, node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+588d78d44b8da66f3d23bd0157e601d080e68b97c9bf2b3f04a3eabc36a7b8d1  src/exchange/Cargo.lock
+e92148f78cf01a21fd23b5422fba9c7dcf6bed56dec999c4baf5bf98b6411b8f  src/exchange/src/halt.rs
+80f14c7e0ceadbaf15e0c4c90d4ea4ca59382f76c7e6795998fc5cd311bdf146  src/exchange/src/orchestrator.rs
+d60c1170ecda30725068e50235befedf03cbedf68306a25c58e90ed0376621f0  src/exchange/src/clock.rs
+224648c7515ca4a1bf52ce1b8ca7f92a9438b5020a9dd04d23076ba695bbef0c  src/exchange/tests/stake_gate.rs
+7cae99e5a1ab03488ec7067855503057a5c16792169888fe6befe6653358b999  research/work-items/RE-010-node115-exchange-stake-gate/verify.py
+4195023d52a7155874914eb23c16c924b35abee81c890124d786b7e54e650b51  research/work-items/RE-010-node115-exchange-spot-stake/verify.py
+23cb91a3ad807a9df3629921bb3747852176fcf96a8f5f012f5eea2f33b67006  research/work-items/RE-010-node115-exchange-stake-inputs/verify.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Local command excerpts. Vendor warnings and absolute paths omitted.
+Initial debug check during a concurrent dependency edit. Retried after the source appeared.
+error[E0583]: file not found for module `reference_oracle`
+First control run on the inner paths only. Added adjacent seconds and days, then tested the clock write.
+ValueError: missed mutation 0x2bf2e54
+Initial test used direct timestamp equality, corrected to compare the validated exchange times.
+error[E0369]: binary operation `==` cannot be applied to type `exchange::dex_registry::node115_hip3_disabled_record::Timestamp`
+$ python3 -B research/work-items/RE-010-node115-exchange-halt/verify.py
+    Finished `release` profile [optimized] target(s) in 0.14s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+1564 cases 3128 comparisons {'inserted': 244, '282': 728, 'unchanged': 326, 'resumed': 134, '104': 232, '342': 104, '344': 104, '125': 224, '376': 636, 'panic': 16, '244': 380} 0 mismatches
+comparisons reaching each PC {'0x2c47660': 960, '0x2c66560': 960, '0x469e170': 400, '0x2c485e7': 200, '0x2c4faf0': 2368, '0x2c4fa30': 1572, '0x2c59480': 1372, '0x2bf2c70': 676, '0x2bee530': 844, '0x2bee760': 444, '0x243fb20': 260, '0x26dbd40': 244, '0x4473440': 244, '0x4473b24': 232, '0x276d4d0': 244, '0x2beea4e': 244}
+62 bound FDEs including the serializer, 18 mutations detected
+5f8153c62de7dbbec26c418de5b18e8f8f0774fd5a5f51ca9e921ef40d5dc582  work/exchange115/halt/inputs.txt
+9cad9e61474bbb9d919192965ef9a341c3ea230755e6e0c1d964a7219067fd5c  work/exchange115/halt/rust.txt
+4733385d4f47309fac80b9967a1ed7fa71c0f05f7049125a647057259c26b8e7  work/exchange115/halt/target.txt
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 47.38s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test halt_trading::admission_orders_name_state_and_permission_then_charges_the_owner ... ok
+test halt_trading::check_settlement_before_membership_and_run_cleanup_only_once ... ok
+test halt_trading::prefix_selects_the_dex_but_the_full_name_must_match ... ok
+test halt_trading::resume_checks_stake_before_disabled_state_and_removes_only_the_global_key ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+    Finished `release` profile [optimized] target(s) in 34.59s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test halt_trading::check_settlement_before_membership_and_run_cleanup_only_once ... ok
+test halt_trading::admission_orders_name_state_and_permission_then_charges_the_owner ... ok
+test halt_trading::prefix_selects_the_dex_but_the_full_name_must_match ... ok
+test halt_trading::resume_checks_stake_before_disabled_state_and_removes_only_the_global_key ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 48.32s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking exchange v0.1.0
+    Checking hl-node v0.1.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 11s

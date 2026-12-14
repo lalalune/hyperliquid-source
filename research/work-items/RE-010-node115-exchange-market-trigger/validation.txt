@@ -1,0 +1,133 @@
+RE-010 market trigger replay. Local base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0830482ce54dfb43df8a888d445d70babb765dade7fd174b90bf88c9d50e9603  src/exchange/tests/trading.rs
+08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73  research/work-items/RE-010-node115-exchange-perp-orders/verify.py
+d7271b226f43de91ab5d9aaeb28a6164f1104ee59d0c1362f643ef5847c2678e  research/work-items/RE-010-node115-exchange-perp-orders/compare.rs
+c9e22ed5ac38d06ad3979b1588d0ddc981c7799f92bbb3432a28078151bcb228  src/exchange/src/trading.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714  tools/fde_extents.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+Initial replay with ceiling division
+ValueError: case 3: Rust 418 0100000000000000e31a1d21000000001027000000000000010100000000000028230000000000000000000000000000010000000000000000000000000000000000000000000000, target 108 4707126720094797824
+aa9e7f1d6db14138b71c8765b79f211c5194d567bb61cf0c4c67ff101bdb826e  work/exchange115/market-trigger/trading.before.rs
+a1f4b2d525ee35bfcf7ee2ba5dccdb838a432b121d488994089835473e3ba521  work/exchange115/market-trigger/rust.before
+3 418 108
+4 418 108
+6 418 108
+7 418 108
+27 418 108
+28 418 108
+30 418 108
+31 418 108
+51 418 108
+52 418 108
+54 418 108
+55 418 108
+75 418 108
+76 418 108
+78 418 108
+79 418 108
+99 418 108
+100 418 108
+102 418 108
+103 418 108
+123 418 108
+124 418 108
+126 418 108
+127 418 108
+147 418 108
+148 418 108
+150 418 108
+151 418 108
+171 418 108
+172 418 108
+174 418 108
+175 418 108
+195 418 108
+196 418 108
+198 418 108
+199 418 108
+219 418 108
+220 418 108
+222 418 108
+223 418 108
+243 418 108
+244 418 108
+246 418 108
+247 418 108
+Corrected ask quotient. Offline excerpts
+$ python3 -B research/work-items/RE-010-node115-exchange-market-trigger/verify.py
+0x2d417c0 276 {'108': 104, '418': 172} aligned ask 108 4707126720094797824
+0x59308b0 276 {'108': 104, '418': 172} aligned ask 108 4707126720094797824
+0x59316a0 276 {'108': 104, '418': 172} aligned ask 108 4707126720094797824
+    Finished `release` profile [optimized] target(s) in 0.04s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 828 matches, 6 changed cases
+$ python3 -B research/work-items/RE-010-node115-exchange-perp-orders/verify.py
+0x2d417c0 2355 batches 22 statuses 794 accepted
+0x59308b0 2355 batches 22 statuses 794 accepted
+0x59316a0 2355 batches 22 statuses 794 accepted
+    Finished `release` profile [optimized] target(s) in 0.05s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 7065 matches, 33 mutations detected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 29s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test market_trigger_ask_advances_even_on_an_exact_tick ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 37.44s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test market_trigger_ask_advances_even_on_an_exact_tick ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 00s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.50s

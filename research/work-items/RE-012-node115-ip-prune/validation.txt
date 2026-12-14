@@ -1,0 +1,263 @@
+RE-012-node115-ip-prune, #115 Linux x86-64, 2026-12-12
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+2c889495e6edd55643a2517bf654289601e4610825adda495cf24f4a64e20bb5  src/net-utils/Cargo.toml
+802365907d31eb8dece6f0fee784b57dcccbeb9c0879c7bc04954ffcfcafc3d0  src/net-utils/Cargo.lock
+f5d0ed83e867c2df8f4851a1e915f1895953daa02ee1e250937e8df470055fd2  src/net-utils/src/ip_semaphore.rs
+dad699c2c1fde8a56c136d24e249bd5d31e914205e736f7ecc26ec2382cbbe5c  src/net-utils/src/ip_semaphore/tests.rs
+5ac1dd3740d9c3872dc29cbf2d6ccadf57df3f003516b3c9d6153e2a86dfb384  src/node115-base/src/l1_map.rs
+4a07d5525956593c86f5a6c6c0ae839510519df468dbb5116b16bcc3153ebf89  research/work-items/RE-012-node115-ip-admission/Cargo.toml
+47488c34309e653cd0d0c75ec07e49dca034a8c5daf38eb1869b002fbda3994c  research/work-items/RE-012-node115-ip-admission/Cargo.lock
+45ddffd65c910f28aa1540bdcff1156626fe491f8d0acf9ceb82646357c48726  research/work-items/RE-012-node115-ip-admission/src/main.rs
+0e14b100551ed1db236f8cf8cf0ba761ce81e52b95838cca48b3f2a8d7dbff82  research/work-items/RE-012-node115-admission-diagnostics/check.py
+51b98b0775515620ef58be2e07f371ef71662985fa3959348dfc81d7220f2a5d  research/work-items/RE-012-node115-admission-diagnostics/ip-semaphore-before-prune.txt
+d008e51216232fac5dd1ab5018e141584a49d88d9c4609aceddcee713cbb05d5  research/work-items/RE-012-node115-registry-keys/replay.py
+--- Offline output excerpts, excluding vendor warnings, private paths and unrelated test names
+CARGO_TARGET_DIR=work/transport115/a RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-ip-admission/Cargo.toml --offline --locked --release --bin ip-admission -- --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    Finished `release` profile [optimized] target(s) in 5.94s
+python3 -B research/work-items/RE-012-node115-admission-diagnostics/check.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3626, 'raw_equal_bytes': 3298, 'relocation_bytes': 340, 'non_relocation_bytes': 3286, 'equal_non_relocation_bytes': 3286, 'windows': 16, 'raw_equal_windows': 1, 'relocation_qualified_windows': 16} {'unmasked': 2471, 'redirected': 58}
+Sampler outside catalogue 405 raw, 405 outside operands
+0x4769f70 120 120 100
+0x476a0f0 120 120 102
+0x476a170 120 120 101
+0x4769ff0 120 120 101
+0x476a070 120 120 101
+0x4767320 251 251 251
+0x4767420 19 19 11
+0x477d230 525 525 491
+0x47733b0 53 53 37
+0x477c270 205 205 189
+0x477c340 211 211 195
+0x477dd40 344 344 308
+0x4770f40 409 409 363
+0x47707a0 129 129 105
+0x47710e0 1402 902 extent mismatch
+0x4774c50 603 103 extent mismatch
+0x47849c0 825 1289 extent mismatch
+0x476c260 851 851 817
+0x154ce40 416 353 extent mismatch
+0x4787f20 515 463 extent mismatch
+0x476a390 1501 453 extent mismatch
+0x5bb99c0 29 29 26
+python3 -B research/work-items/RE-012-node115-ip-prune/registry.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23} {'unmasked': 15731, 'redirected': 232}
+0x476c260 851 851 817
+0x476bf70 749 749 702
+0x475dfa0 3418 3418 3182
+0x476aea0 944 944 893
+0x477c880 679 679 613
+0x4766fc0 214 214 190
+0x4765b30 445 445 441
+0x5ce88c0 30 30 27
+0x476b4e0 378 378 370
+0x476bc90 394 394 363
+0x4761160 594 594 594
+0x476a970 160 160 148
+0x47668c0 922 922 890
+0x4787e90 142 142 130
+0x47670a0 149 149 125
+0x4766190 124 124 116
+0x477c4a0 240 240 220
+0x4760ed0 641 641 633
+0x476aa10 859 859 859
+0x4787da0 233 233 217
+0x4760340 2948 2948 2796
+0x475ed00 753 753 681
+0x475f000 792 792 737
+0x4765e70 420 419 extent mismatch
+0x47849c0 825 1289 extent mismatch
+0x476ad70 300 299 extent mismatch
+CARGO_TARGET_DIR=work/transport115/admit-b RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-ip-admission/Cargo.toml --offline --locked --release --bin ip-admission -- --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    Finished `release` profile [optimized] target(s) in 6.37s
+python3 -B research/work-items/RE-012-node115-admission-diagnostics/check.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3626, 'raw_equal_bytes': 3298, 'relocation_bytes': 340, 'non_relocation_bytes': 3286, 'equal_non_relocation_bytes': 3286, 'windows': 16, 'raw_equal_windows': 1, 'relocation_qualified_windows': 16} {'unmasked': 2471, 'redirected': 58}
+Sampler outside catalogue 405 raw, 405 outside operands
+0x4769f70 120 120 100
+0x476a0f0 120 120 102
+0x476a170 120 120 101
+0x4769ff0 120 120 101
+0x476a070 120 120 101
+0x4767320 251 251 251
+0x4767420 19 19 11
+0x477d230 525 525 491
+0x47733b0 53 53 37
+0x477c270 205 205 189
+0x477c340 211 211 195
+0x477dd40 344 344 308
+0x4770f40 409 409 363
+0x47707a0 129 129 105
+0x47710e0 1402 902 extent mismatch
+0x4774c50 603 103 extent mismatch
+0x47849c0 825 1289 extent mismatch
+0x476c260 851 851 817
+0x154ce40 416 353 extent mismatch
+0x4787f20 515 463 extent mismatch
+0x476a390 1501 453 extent mismatch
+0x5bb99c0 29 29 26
+python3 -B research/work-items/RE-012-node115-ip-prune/registry.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23} {'unmasked': 15731, 'redirected': 232}
+0x476c260 851 851 817
+0x476bf70 749 749 702
+0x475dfa0 3418 3418 3182
+0x476aea0 944 944 893
+0x477c880 679 679 613
+0x4766fc0 214 214 190
+0x4765b30 445 445 441
+0x5ce88c0 30 30 27
+0x476b4e0 378 378 370
+0x476bc90 394 394 363
+0x4761160 594 594 594
+0x476a970 160 160 148
+0x47668c0 922 922 890
+0x4787e90 142 142 130
+0x47670a0 149 149 125
+0x4766190 124 124 116
+0x477c4a0 240 240 220
+0x4760ed0 641 641 633
+0x476aa10 859 859 859
+0x4787da0 233 233 217
+0x4760340 2948 2948 2796
+0x475ed00 753 753 681
+0x475f000 792 792 737
+0x4765e70 420 419 extent mismatch
+0x47849c0 825 1289 extent mismatch
+0x476ad70 300 299 extent mismatch
+--- Archived module in a fresh tree using the build and replay commands in README.md
+    Finished `release` profile [optimized] target(s) in 2m 03s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 None [102, 103, 227, 228, 229]
+0x476c260 851 682 extent mismatch
+0x476aea0 944 944 888
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2775, 'raw_equal_bytes': 2481, 'relocation_bytes': 304, 'non_relocation_bytes': 2471, 'equal_non_relocation_bytes': 2471, 'windows': 15, 'raw_equal_windows': 1, 'relocation_qualified_windows': 15} {'unmasked': 2471, 'redirected': 58}
+0x4769f70 120 120 100
+0x476a0f0 120 120 102
+0x476a170 120 120 101
+0x4769ff0 120 120 101
+0x476a070 120 120 101
+0x4767320 251 251 251
+0x4767420 19 19 11
+0x477d230 525 525 491
+0x47733b0 53 53 37
+0x477c270 205 205 189
+0x477c340 211 211 195
+0x477dd40 344 344 308
+0x4770f40 409 409 363
+0x47707a0 129 129 105
+0x47710e0 1402 902 extent mismatch
+0x4774c50 603 103 extent mismatch
+0x47849c0 825 1289 extent mismatch
+0x476c260 851 682 extent mismatch
+0x154ce40 416 353 extent mismatch
+0x4787f20 515 463 extent mismatch
+0x476a390 1501 453 extent mismatch
+0x5bb99c0 29 29 26
+--- Rust tests (offline, synthetic inputs)
++ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/net-utils/src/tcp/asynchronous.rs src/net-utils/src/tcp/asynchronous/reporting.rs src/net-utils/src/tcp/asynchronous/logs.rs src/net-utils/tests/tcp_reports.rs research/work-items/RE-012-node115-tcp-reports/src/main.rs
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::wrapped_ring_and_tree_prune_only_the_exact_limit ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::wrapped_ring_and_tree_prune_only_the_exact_limit ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test ip_semaphore::tests::wrapped_ring_and_tree_prune_only_the_exact_limit ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test result: ok. 68 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/net-utils/Cargo.toml --features tcp-reports --test tcp_reports -- --nocapture
+traffic records 3. compression records [["2026-12-12T18:34:49.962305919",[[["Out","192.0.2.20",4002],1025,1,0.018536585365853658]]],["2026-12-12T18:34:49.962318328",[1025,1,0.018536585365853658]]]
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+--- Catalogue delta: original and updated first-party and dependency counts, bytes
+Replacing unmatched comparison node115-fp-ip-476c260 682
+Existing node115-ip-5ce88c0
+Existing node115-w3-thinlto-rust-alloc-4761160
+Existing node115-w3-thinlto-rust-alloc-47668c0
+Existing node115-coll-w12-4787e90
+Existing node115-w20-unattributed-b-477c4a0
+Existing node115-w3-thinlto-rust-alloc-4760ed0
+Existing node115-coll-w12-4787da0
+Existing node115-w3-thinlto-rust-alloc-475ed00
+[4934, 1536059, 63170, 24377123] [4936, 1537659, 63183, 24388627]
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+dependency False compared 61 17705 bytes equal raw 0 qualified 61
+mismatch [('0x47710e0', 1402, 902), ('0x4774c50', 603, 103), ('0x47849c0', 825, 1289), ('0x154ce40', 416, 353), ('0x57d32a0', 598, 344), ('0x2ab0370', 292, 204), ('0x2c96930', 287, 204), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 1389), ('0x4781880', 1673, 587), ('0x4784e90', 1828, 652)]
+dependency True compared 94 25708 bytes equal raw 5 qualified 94
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x4768f00', 265, 200), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x4781f10', 811, 881)]
+--- Focused unittest runs
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+Ran 3 tests in 9.719s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+Ran 14 tests in 27.583s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*transport*115.py
+Ran 223 tests in 66.006s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+Ran 4 tests in 13.913s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*permit*static.py
+Ran 13 tests in 46.298s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
+Ran 6 tests in 57.424s
+OK
+status=0

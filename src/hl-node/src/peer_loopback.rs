@@ -11,6 +11,7 @@ use net_utils::{
 use node_runtime::cli::Chain;
 use node_runtime::error::NodeError;
 use node_runtime::gossip_config::GossipConfigInner;
+use node_runtime::gossip_rpc::MAX_CLIENT_BLOCK_ROUNDS;
 use node_runtime::peer_sync::{
     MemoryBlockStore, PeerTable, discover_peers_from, query_gossip_status, serve_one_gossip_rpc,
     sync_client_blocks,
@@ -33,6 +34,14 @@ pub struct LoopbackSyncReport {
     pub follower_abci_root: [u8; 32],
 }
 
+fn block_ranges(follower: u64, seed: u64) -> impl Iterator<Item = (u64, u64)> {
+    let count = seed.saturating_sub(follower).div_ceil(MAX_CLIENT_BLOCK_ROUNDS);
+    (0..count).map(move |i| {
+        let through = follower + i * MAX_CLIENT_BLOCK_ROUNDS;
+        (through + 1, through.saturating_add(MAX_CLIENT_BLOCK_ROUNDS).min(seed))
+    })
+}
+
 /// Runs a full loopback TCP sync from `seed` to `follower` exercising all 3 node #115
 /// peer wire protocols over real `127.0.0.1:0` sockets:
 /// 1. `GossipRpc` (`Peers`, `Status`, `ClientBlocks`) over LZ4 + `bincode-fork` framing
@@ -44,7 +53,6 @@ pub fn run_loopback_peer_sync(
 ) -> Result<LoopbackSyncReport, NodeError> {
     let seed_height = seed.latest_height();
     let follower_height = follower.latest_height();
-    let needs_blocks = follower_height < seed_height;
     let seed_round = seed.latest_round();
     let seed_root = seed.abci_state_root();
 
@@ -86,8 +94,14 @@ pub fn run_loopback_peer_sync(
     };
 
     let gossip_server = thread::spawn(move || -> Result<(), NodeError> {
-        for _ in 0..(2 + usize::from(needs_blocks)) {
-            serve_one_gossip_rpc(&gossip_listener, &seed_peers, &mem_blocks, Some(seed_status))?;
+        // Peers, Status, then one request per inclusive block range.
+        let serve = || {
+            serve_one_gossip_rpc(&gossip_listener, &seed_peers, &mem_blocks, Some(seed_status))
+        };
+        serve()?;
+        serve()?;
+        for _ in block_ranges(follower_height, seed_height) {
+            serve()?;
         }
         Ok(())
     });
@@ -98,17 +112,10 @@ pub fn run_loopback_peer_sync(
     let mut peer_table = PeerTable::from_config(&cfg);
     let discovered_peers = discover_peers_from(gossip_addr, &mut peer_table)?;
     let remote_status = query_gossip_status(gossip_addr)?;
-    let blocks_synced = if needs_blocks {
-        sync_client_blocks(
-            gossip_addr,
-            follower_height + 1,
-            seed_height,
-            &StrictConsensusHook,
-            follower,
-        )?
-    } else {
-        0
-    };
+    let mut blocks_synced = 0;
+    for (start, end) in block_ranges(follower_height, seed_height) {
+        blocks_synced += sync_client_blocks(gossip_addr, start, end, &StrictConsensusHook, follower)?;
+    }
     gossip_server
         .join()
         .map_err(|_| NodeError::GossipRpc("gossip server thread panicked".to_string()))??;
@@ -202,4 +209,45 @@ fn sync_loopback_evm_snapshot(
         .map_err(|e| NodeError::EvmKvsRead(e.to_string()))?;
 
     Ok(evm_kvs_synced)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use node_runtime::{AcceptAllConsensus, net_utils::GossipRpcRequest};
+
+    #[test]
+    fn loopback_batches_cover_the_inclusive_limit_without_repeating_a_height() {
+        assert_eq!(block_ranges(0, 100).collect::<Vec<_>>(), [(1, 100)]);
+        assert_eq!(block_ranges(100, 99).next(), None);
+        assert_eq!(block_ranges(u64::MAX, u64::MAX).next(), None);
+        assert_eq!(
+            block_ranges(u64::MAX - 101, u64::MAX).collect::<Vec<_>>(),
+            [(u64::MAX - 100, u64::MAX - 1), (u64::MAX, u64::MAX)]
+        );
+
+        let listener = TcpListener::bind(SocketAddr::from((Ipv4Addr::LOCALHOST, 0))).unwrap();
+        let SocketAddr::V4(addr) = listener.local_addr().unwrap() else {
+            unreachable!()
+        };
+        let server = thread::spawn(move || {
+            let mut seed = MemoryBlockStore::new();
+            for height in 1..=101 {
+                seed.insert_existing(height, vec![height as u8]);
+            }
+            for (start_height, end_height) in [(1, 100), (101, 101)] {
+                assert_eq!(
+                    serve_one_gossip_rpc(&listener, &[], &seed, None).unwrap(),
+                    GossipRpcRequest::ClientBlocks { start_height, end_height }
+                );
+            }
+        });
+        let mut sink = MemoryBlockStore::new();
+        for (start, end) in block_ranges(0, 101) {
+            sync_client_blocks(addr, start, end, &AcceptAllConsensus, &mut sink).unwrap();
+        }
+        server.join().unwrap();
+        assert_eq!(sink.len(), 101);
+        assert_eq!(sink.get_range(100, 101), [ByteVec(vec![100]), ByteVec(vec![101])]);
+    }
 }

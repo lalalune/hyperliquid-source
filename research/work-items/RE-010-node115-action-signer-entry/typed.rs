@@ -80,17 +80,19 @@ impl Eip712 for Agent {
     }
 }
 const PREFIX: &str = "HyperliquidTransaction:";
+/// #115 0x41c5490, used by the SendMultiSig type builder.
 #[inline(never)]
-// The caller supplies ASCII snake_case for these two schema fields.
 fn key(raw: &str) -> String {
-    let mut out = String::with_capacity(raw.len());
+    let mut out = String::new();
     let mut upper = false;
     for ch in raw.chars() {
         if ch == '_' {
             upper = true;
-        } else {
-            out.push(if upper { ch.to_ascii_uppercase() } else { ch });
+        } else if upper {
+            out.push(ch.to_ascii_uppercase());
             upper = false;
+        } else {
+            out.push(ch);
         }
     }
     out
@@ -129,5 +131,21 @@ impl Eip712 for Send {
             field(Token::Uint(self.nonce.into())),
         ];
         Ok(keccak256(encode(&tokens)))
+    }
+}
+
+/// Probe names beyond the two constants passed by Send, including empty input.
+pub fn check_names() {
+    let convert = std::hint::black_box(key as fn(&str) -> String);
+    let cases = include_str!("names.tsv");
+    for row in cases.lines().skip(1) {
+        let mut fields = row.split('\t');
+        let input = fields.next().unwrap();
+        let expected = fields.next().unwrap();
+        let capacity: usize = fields.next().unwrap().parse().unwrap();
+        assert!(fields.next().is_none());
+        let result = convert(input);
+        assert_eq!(result, expected);
+        assert_eq!(result.capacity(), capacity);
     }
 }

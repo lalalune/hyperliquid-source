@@ -1,0 +1,1438 @@
+//! RE-010, node #115. Batch at 0x2d417c0, row at 0x28946b0.
+use exchange::{
+    action_dispatch::{
+        aliases::{AliasTable, Overrides},
+        checks::{DexState, Market, TradingState},
+        order_batch::Batch,
+        selection::{ActionView, Admission, HandlerArgs, HandlerResult},
+    },
+    action_wire::user::orders::Grouping,
+    assets::{Pdi, PerpAsset, PerpAssetMeta, PerpMeta, Side},
+    clock::ExchangeTime,
+    dex_registry::schema::DexMetadata,
+    orchestrator::{Exchange, PerpDexClearinghouse},
+    trading::{AccountGate, OrderContext, OrderError, OrderRisk, PreparedType},
+    vaults::deposit::{PROTECTED_VAULT_SET_A, PROTECTED_VAULT_SET_B},
+};
+use OrderError::Status;
+
+fn state() -> (Exchange, OrderContext) {
+    let mut ex = Exchange::new();
+    let ch = PerpDexClearinghouse {
+        perp_meta: PerpMeta::new(
+            Pdi(0),
+            vec![PerpAssetMeta {
+                name: "ABC".into(),
+                sz_decimals: 2,
+                max_leverage: 25,
+            }],
+        ),
+        oracle_prices: vec![10_000],
+        ..Default::default()
+    };
+    ex.dex_registry
+        .register_main(
+            DexMetadata::Main {
+                asset_to_recent_oi: vec![],
+                override_max_oi_per_second: vec![],
+                reset_recent_oi_bucket_guard: vec![],
+                assets_at_open_interest_cap: vec![],
+            },
+            ch,
+        )
+        .unwrap();
+    let risk = OrderRisk {
+        first_tier_leverage: Some(9),
+        account_gate: None,
+    };
+    let t = ExchangeTime::from_words([0x7fff_d6de, 0, 5]).unwrap();
+    (
+        ex,
+        OrderContext {
+            user: [0x23; 20],
+            markets: [(PerpAsset(0), risk)].into(),
+            band: 0.25,
+            account_mode: 2,
+            now: t,
+            activation_time: t,
+            counter: 5001,
+            activation_counter: 5001,
+            base_counter: 1,
+        },
+    )
+}
+
+fn row(price: u64, size: u64) -> [u8; 56] {
+    let mut input = [0; 56];
+    input[0] = 2;
+    input[9] = 2;
+    input[16..24].copy_from_slice(&price.to_le_bytes());
+    input[24..32].copy_from_slice(&size.to_le_bytes());
+    input[53] = 1;
+    input
+}
+
+#[test]
+fn arm_14_dispatch_to_normal_tpsl_group() {
+    let (ex, context) = state();
+    let mut header = [0; 96];
+    header[0] = 0x94;
+    header[24] = 2;
+    header[39] = 0x80; // absent builder
+    header[88] = 1;
+    let mut parent = row(100_000_000, 3_000_000);
+    parent[36] = 1;
+    parent[52] = 7;
+    let mut child = row(105_000_000, 0);
+    child[..8].copy_from_slice(&110_000_000_u64.to_le_bytes());
+    child[8] = 1;
+    child[9] = 1;
+    child[53] = 0;
+    child[54] = 1;
+    let mut state = TradingState::default();
+    state.dexes.push(DexState {
+        market_count: 1,
+        ..Default::default()
+    });
+    state.users.insert(context.user, None);
+    let mut admission = Admission {
+        overrides: Overrides::Tree(&Default::default()),
+        aliases: AliasTable {
+            rows: &[],
+            controls: &[],
+            buckets: &[],
+            seeds: [0; 2],
+        },
+        selector: &Default::default(),
+        restricted: &Default::default(),
+        state: &mut state,
+        accounts: &mut Default::default(),
+    };
+    let rows = [parent, child];
+    let result = admission
+        .handle(
+            ActionView {
+                rows: rows.as_flattened(),
+                ..ActionView::inline(&header)
+            },
+            context.user,
+            &Default::default(),
+            |_, _| panic!("unexpected lookup"),
+            |call| {
+                assert_eq!(call.original, context.user);
+                let HandlerArgs::Order(batch) = call.arguments else {
+                    panic!("arm 14")
+                };
+                ex.prepare_perp_batch(&batch, &context, |_, _, _| {
+                    panic!("unexpected authorization")
+                })
+            },
+        )
+        .unwrap();
+    let HandlerResult::Forwarded(Ok(orders)) = result else {
+        panic!("{result:?}")
+    };
+    assert_eq!(orders.len(), 2);
+    assert_eq!(
+        (orders[0].price, orders[0].lots, orders[0].side),
+        (10_000, 3, Side::Bid)
+    );
+    assert_eq!(orders[0].client_id.unwrap()[15], 7);
+    assert_eq!(
+        orders[1].order_type,
+        PreparedType::Trigger {
+            price: 11_000,
+            market: true,
+            kind: 1
+        }
+    );
+    assert_eq!((orders[1].lots, orders[1].side), (0, Side::Ask));
+    assert_eq!(orders[1].prepared_row()[..8], [0; 8]);
+}
+
+#[test]
+fn price_size_trigger_halt_and_id_have_distinct_precedence() {
+    let (mut ex, mut c) = state();
+    ex.dex_registry
+        .get_mut(exchange::dex_registry::registry::Pdi::MAIN)
+        .unwrap()
+        .clearinghouse
+        .halted_perps
+        .insert(PerpAsset(0));
+    let mut r = row(100_000_001, 1);
+    r[9] = 0;
+    r[0] = 0;
+    r[36] = 1;
+    c.user = PROTECTED_VAULT_SET_A[0];
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x19c)));
+    r[54] = 1;
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x69)));
+    r[16] -= 1;
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x6a)));
+    r[24] = 0;
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x69)));
+    r[9] = 2;
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x75)));
+    c.user = [0; 20];
+    r[54] = 0;
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x62)));
+}
+
+#[test]
+fn notional_equalities_and_different_user_lists() {
+    let (ex, mut c) = state();
+    let mut r = row(100_000_000, 50_000_000_000_000);
+    r[0] = 1;
+    assert!(ex.prepare_perp_order(&r, &c).is_ok());
+    r[24..32].copy_from_slice(&50_000_001_000_000_u64.to_le_bytes());
+    assert_eq!(
+        ex.prepare_perp_order(&r, &c),
+        Err(OrderError::Notional {
+            limit_bits: 500_000_f64.to_bits()
+        })
+    );
+    r[0] = 2;
+    assert!(ex.prepare_perp_order(&r, &c).is_ok());
+    r[0] = 1;
+    c.band = 0.;
+    for user in PROTECTED_VAULT_SET_B {
+        c.user = user;
+        assert!(ex.prepare_perp_order(&r, &c).is_ok());
+    }
+    for user in PROTECTED_VAULT_SET_A {
+        c.user = user;
+        assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x19c)));
+    }
+}
+
+#[test]
+fn account_gate_and_active_user_limit_precede_client_id() {
+    let (ex, mut c) = state();
+    let mut r = row(100_000_000, 1_000_000);
+    r[36] = 1;
+    c.account_mode = 1;
+    let gate = AccountGate {
+        enabled: false,
+        count: 7,
+        limit: 7,
+        present: false,
+    };
+    c.markets.get_mut(&PerpAsset(0)).unwrap().account_gate = Some(gate);
+    assert_eq!(
+        ex.prepare_perp_order(&r, &c),
+        Err(OrderError::Market {
+            external: 0,
+            reason: (1 << 63) + 21
+        })
+    );
+    r[54] = 1;
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x177)));
+    c.markets.get_mut(&PerpAsset(0)).unwrap().account_gate = Some(AccountGate {
+        present: true,
+        ..gate
+    });
+    assert_eq!(ex.prepare_perp_order(&r, &c), Err(Status(0x84)));
+}
+
+#[test]
+fn earlier_rows_and_bid_limit_precede_authorization() {
+    let (ex, c) = state();
+    let mut batch = Batch {
+        first_market: Market::Perp(0),
+        rows: vec![row(1, 0)],
+        grouping: Grouping::P(100_000_001),
+        builder: None,
+    };
+    assert_eq!(
+        ex.prepare_perp_batch(&batch, &c, |_, _, _| panic!()),
+        Err(Status(0x69))
+    );
+    batch.rows[0] = row(100_000_000, 1_000_000);
+    assert_eq!(
+        ex.prepare_perp_batch(&batch, &c, |_, _, _| panic!()),
+        Err(Status(0xb6))
+    );
+    batch.grouping = Grouping::P(100_000_000);
+    let result = ex.prepare_perp_batch(&batch, &c, |orders, builder, bid| {
+        assert_eq!((orders.len(), builder, bid), (1, None, 100_000_000));
+        Err(Status(0x158))
+    });
+    assert_eq!(result, Err(Status(0x158)));
+}
+
+#[test]
+fn activation_and_saturating_fallback_do_not_enable_non_alo() {
+    let (ex, mut c) = state();
+    let mut r = row(100_000_000, 1_000_000);
+    c.now = ExchangeTime::from_words([0x7fff_d6de, 0, 4]).unwrap();
+    c.base_counter = u64::MAX - 4999;
+    c.counter = u64::MAX - 1;
+    assert_eq!(
+        ex.prepare_perp_order(&r, &c),
+        Err(OrderError::TradingMode(0))
+    );
+    c.counter += 1;
+    assert_eq!(
+        ex.prepare_perp_order(&r, &c),
+        Err(OrderError::TradingMode(1))
+    );
+    r[0] = 0;
+    assert!(ex.prepare_perp_order(&r, &c).is_ok());
+    r[0] = 1;
+    c.now = c.activation_time;
+    assert!(ex.prepare_perp_order(&r, &c).is_ok());
+}
+
+// RE-010-node115-exchange-priority. Use live book insertions for both sides.
+fn level(ex: &mut Exchange, side: Side, price: u64) {
+    use exchange::{
+        assets::{NoopOverflowSink, Px, Sz},
+        orderbook::{tif_name_codec::Tif, InsertOrderRequest, UnboundedRiskOracle},
+    };
+    ex.perp_books
+        .insert_order(
+            PerpAsset(0),
+            InsertOrderRequest {
+                oid: price,
+                user: [0x91; 20],
+                side,
+                limit_px: Px(price),
+                sz: Sz(1),
+                tif: Tif::Gtc,
+                reduce_only: false,
+                timestamp: 1,
+                cloid: None,
+            },
+            &mut UnboundedRiskOracle::default(),
+            &mut NoopOverflowSink,
+        )
+        .unwrap();
+}
+
+#[test]
+fn priority_uses_the_owner_after_pending_withdrawals() {
+    use exchange::{
+        action_dispatch::{accounts::AccountState, aliases::AliasRow},
+        assets::{SpotTokenMeta, Token},
+        builder_fees::OrderAccounts,
+    };
+    let (mut ex, context) = state();
+    let mut input = row(100_000_000, 1_000_000);
+    input[0] = 0;
+    let batch = Batch {
+        first_market: Market::Perp(0),
+        rows: vec![input],
+        grouping: Grouping::P(100_000_000),
+        builder: None,
+    };
+    let owner = [0x57; 20];
+    let aliases = AliasTable {
+        rows: &[AliasRow {
+            hash: 0,
+            key: context.user,
+            target: owner,
+        }],
+        controls: &[],
+        buckets: &[],
+        seeds: [0; 2],
+    };
+    let accounts = OrderAccounts {
+        aliases: &aliases,
+        perp_users: &[],
+        spot_users: &Default::default(),
+    };
+    let mut users = AccountState::default();
+    users.staking.user_balances.insert(context.user, u64::MAX);
+    users.staking.user_balances.insert(owner, 2_001_000);
+    let check = |ex: &Exchange, users: &AccountState| {
+        ex.validate_perp_orders(&batch, &context, &accounts, users)
+    };
+    level(&mut ex, Side::Bid, 9999);
+    assert_eq!(
+        check(&ex, &users),
+        Err(OrderError::MissingMidpoint { external: 0 })
+    );
+    level(&mut ex, Side::Ask, 10002);
+    assert_eq!(check(&ex, &users), Err(Status(0x10a)));
+    ex.end_state.special_token = Some(1);
+    ex.spot_meta.tokens = vec![
+        SpotTokenMeta {
+            sz_decimals: 8,
+            wei_decimals: 8,
+        },
+        SpotTokenMeta {
+            sz_decimals: 2,
+            wei_decimals: 4,
+        },
+    ];
+    ex.token_prices.insert(Token(1), 100);
+    // ceil(1_000_000 * 1.0) * 1.001 truncates to 1_000_999.
+    assert_eq!(
+        ex.priority_requirement(&[(PerpAsset(0), 10_000)], 100_000_000),
+        Ok(2_000_999)
+    );
+    users.staking.pending_withdrawals.insert(owner, 1);
+    assert_eq!(check(&ex, &users).unwrap().len(), 1);
+    users.staking.pending_withdrawals.insert(owner, 2);
+    assert_eq!(check(&ex, &users), Err(Status(0xb8)));
+    assert_eq!(ex.perp_books.bbo(&PerpAsset(0)).0.unwrap().0, 9999);
+}
+
+#[test]
+fn priority_midpoint_size_and_conversion_boundaries() {
+    use exchange::assets::{SpotTokenMeta, Token};
+    let (mut ex, context) = state();
+    let mut order = ex
+        .prepare_perp_order(&row(100_000_000, 1_000_000), &context)
+        .unwrap();
+    order.asset = PerpAsset(10000);
+    assert_eq!(
+        ex.perp_priority_cost(&order),
+        Err(OrderError::MissingMidpoint { external: 110000 })
+    );
+    order.lots = 0;
+    assert_eq!(ex.perp_priority_cost(&order), Err(Status(0x62)));
+    order.asset = PerpAsset(0);
+    level(&mut ex, Side::Bid, 10101);
+    level(&mut ex, Side::Ask, 10104);
+    order.lots = 2;
+    assert_eq!(ex.perp_priority_cost(&order), Ok(20_204));
+    order.lots = u64::MAX;
+    assert_eq!(ex.perp_priority_cost(&order), Err(Status(0x6d)));
+    ex.end_state.special_token = Some(0);
+    ex.spot_meta.tokens = vec![SpotTokenMeta {
+        sz_decimals: 8,
+        wei_decimals: 8,
+    }];
+    let costs = [(PerpAsset(0), u64::MAX / 10_000)];
+    assert!(ex.priority_requirement(&costs, 100_000_000).is_ok());
+    assert_eq!(
+        ex.priority_requirement(&costs.repeat(101), 1),
+        Err(Status(0x6d))
+    );
+    assert_eq!(
+        ex.priority_requirement(&costs.repeat(100), 100_000_000),
+        Ok(u64::MAX)
+    );
+    assert_eq!(
+        ex.priority_requirement(&costs, 101_000_001),
+        Err(Status(0x154))
+    );
+    ex.token_prices.insert(Token(0), 0);
+    assert_eq!(
+        ex.priority_requirement(&costs, 1),
+        Err(OrderError::InvalidLayout)
+    );
+}
+
+#[test]
+fn market_trigger_ask_advances_even_on_an_exact_tick() {
+    // At 0x2894ca3 the adjusted trigger is 9,000. The upper bound for
+    // the second notional comparison is 9,001, just enough to fail.
+    let (ex, context) = state();
+    let mut ask = row(90_000_000, 555_555_555_000_000);
+    ask[..8].copy_from_slice(&100_000_000_u64.to_le_bytes());
+    ask[8] = 1;
+    ask[9] = 1;
+    ask[53] = 0;
+    assert_eq!(
+        ex.prepare_perp_order(&ask, &context),
+        Err(OrderError::Notional {
+            limit_bits: 5_000_000_f64.to_bits()
+        })
+    );
+    ask[8] = 0;
+    assert!(ex.prepare_perp_order(&ask, &context).is_ok());
+    ask[8] = 1;
+    let lots = 5_000_000_000_000_u64 / 9_001;
+    ask[24..32].copy_from_slice(&(lots * 1_000_000).to_le_bytes());
+    assert!(ex.prepare_perp_order(&ask, &context).is_ok());
+}
+
+#[test]
+fn margin_admission_follows_whole_batch_validation() {
+    use exchange::{
+        builder_fees::OrderAccounts, dex_registry::registry::Pdi as Slot,
+        margin_acceptance::PerpSubmissionError,
+    };
+    let (mut ex, context) = state();
+    let mut batch = Batch {
+        first_market: Market::Perp(0),
+        rows: vec![row(100_000_000, 3_000_000), row(1, 0)],
+        grouping: Grouping::Na,
+        builder: None,
+    };
+    let accounts = OrderAccounts {
+        aliases: &AliasTable {
+            rows: &[],
+            controls: &[],
+            buckets: &[],
+            seeds: [0; 2],
+        },
+        perp_users: &[],
+        spot_users: &Default::default(),
+    };
+    let state = Default::default();
+    let present = |ex: &Exchange| {
+        ex.dex_registry
+            .get(Slot::MAIN)
+            .unwrap()
+            .clearinghouse
+            .funding
+            .accounts
+            .contains_key(&context.user)
+    };
+    assert!(matches!(
+        ex.admit_perp_orders(&batch, &context, &accounts, &state),
+        Err(PerpSubmissionError::Preparation(_))
+    ));
+    assert!(!present(&ex));
+    batch.rows.pop();
+    assert_eq!(
+        ex.admit_perp_orders(&batch, &context, &accounts, &state)
+            .unwrap()
+            .len(),
+        1
+    );
+    assert!(present(&ex));
+}
+
+#[test]
+fn gate_perp_margin_writes_precede_attempts_and_rejection_is_per_order() {
+    use exchange::{
+        builder_fees::OrderAccounts,
+        dex_registry::registry::Pdi as Slot,
+        placement::Placement,
+        placement_gate::{PlacementCounters, PlacementEvent, PlacementMetrics},
+    };
+    let (mut ex, context) = state();
+    let accounts = OrderAccounts {
+        aliases: &AliasTable {
+            rows: &[],
+            controls: &[],
+            buckets: &[],
+            seeds: [0; 2],
+        },
+        perp_users: &[],
+        spot_users: &Default::default(),
+    };
+    let mut state = exchange::action_dispatch::accounts::AccountState::default();
+    let mut batch = Batch {
+        first_market: Market::Perp(0),
+        rows: vec![row(100_000_000, 3_000_000), row(1, 0)],
+        grouping: Grouping::Na,
+        builder: None,
+    };
+    let mut observed = Vec::new();
+    let mut record = |event: PlacementEvent| {
+        assert_eq!(event.user, context.user);
+        observed.push(event.result);
+    };
+    ex.submit_ordinary_perp_orders(
+        &batch,
+        &context,
+        &accounts,
+        &mut state,
+        Some(&mut record),
+        |_, _, _| panic!(),
+    )
+    .unwrap_err();
+    assert_eq!(ex.placement_counters, PlacementCounters::default());
+    batch.rows[1] = row(100_000_000, 2_000_000);
+    ex.placement_counters.attempts = u64::MAX;
+    let result = ex
+        .submit_ordinary_perp_orders(
+            &batch,
+            &context,
+            &accounts,
+            &mut state,
+            Some(&mut record),
+            |ex, _, r| {
+                assert!(ex
+                    .dex_registry
+                    .get(Slot::MAIN)
+                    .unwrap()
+                    .clearinghouse
+                    .funding
+                    .accounts
+                    .contains_key(&r.user));
+                assert_eq!(ex.placement_counters.attempts, u64::MAX);
+                assert_eq!(ex.placement_counters.successes, 0);
+                if r.index == 0 {
+                    return Err(OrderError::Status(0x6d));
+                }
+                Ok(Placement {
+                    oid: 91,
+                    client_id: None,
+                    fills: vec![],
+                    check_resting_priority: false,
+                })
+            },
+        )
+        .unwrap();
+    assert_eq!(
+        ex.placement_counters,
+        PlacementCounters {
+            attempts: u64::MAX,
+            successes: 1
+        }
+    );
+    assert_eq!(result.replies[0], Err(OrderError::Status(0x6d)));
+    assert_eq!(result.replies[1].unwrap().oid, 91);
+    assert_eq!(
+        observed,
+        [
+            Err(OrderError::Status(0x6d)),
+            Ok(PlacementMetrics {
+                side: Side::Bid,
+                notional: 0.02,
+                relative_midpoint: None
+            })
+        ]
+    );
+    assert!(ex.priority_totals.is_empty());
+}
+
+#[test]
+fn placement_account_batch_preserves_rejected_windows_and_operation_depth() {
+    use exchange::{
+        action_dispatch::{
+            account_preparation::Ledgers, account_windows::Limits, selection::HandlerContext,
+            set_referrer::Moment,
+        },
+        builder_fees::OrderAccounts,
+    };
+    let (mut ex, ctx) = state();
+    let mut gate = Admission {
+        overrides: Overrides::Tree(&Default::default()),
+        aliases: AliasTable {
+            rows: &[],
+            controls: &[],
+            buckets: &[],
+            seeds: [0; 2],
+        },
+        restricted: &Default::default(),
+        selector: &Default::default(),
+        state: &mut TradingState::default(),
+        accounts: &mut Default::default(),
+    };
+    let accounts = OrderAccounts {
+        aliases: &AliasTable {
+            rows: &[],
+            controls: &[],
+            buckets: &[],
+            seeds: [0; 2],
+        },
+        perp_users: &[],
+        spot_users: &Default::default(),
+    };
+    let mut book = Ledgers::default();
+    let mut handler = HandlerContext {
+        now: Moment::new(719163, 25, 0),
+        transfer_classes: [(ctx.user, 3)].into(),
+        account_limits: Some(Limits {
+            periods_ms: [1000, 60000],
+            maxima: [0, 0],
+        }),
+        ..Default::default()
+    };
+    let batch = Batch {
+        first_market: Market::Perp(0),
+        rows: vec![row(100_000_000, 3_000_000)],
+        grouping: Grouping::Na,
+        builder: None,
+    };
+    let rejected = ex
+        .submit_ordinary_perp_orders(&batch, &ctx, &accounts, &mut gate, None, |ex, gate, r| {
+            ex.place_in_account(r, gate, &handler, &mut book, |_, _, _, _| panic!())
+        })
+        .unwrap();
+    assert_eq!(rejected.replies, [Err(Status(0x186))]);
+    assert_eq!(
+        gate.accounts.windows.users[&ctx.user]
+            .windows
+            .map(|w| w.count),
+        [1, 1]
+    );
+    assert_eq!(gate.accounts.windows.accepted, 0);
+    assert_eq!(gate.accounts.outcomes.split_count, 0);
+    handler.flag_7b9 = true;
+    let second = ex
+        .submit_ordinary_perp_orders(&batch, &ctx, &accounts, &mut gate, None, |ex, gate, r| {
+            ex.place_in_account(r, gate, &handler, &mut book, |_, gate, _, _| {
+                assert_eq!(gate.accounts.outcomes.split_count, 1);
+                Err((1 << 63) | 9)
+            })
+        })
+        .unwrap();
+    assert_eq!(
+        second.replies,
+        [Err(OrderError::Market {
+            external: 0,
+            reason: (1 << 63) | 9
+        })]
+    );
+    assert_eq!(gate.accounts.outcomes.split_count, 0);
+    assert_eq!(
+        gate.accounts.windows.users[&ctx.user]
+            .windows
+            .map(|w| w.count),
+        [1, 1]
+    );
+    assert_eq!(ex.placement_counters.attempts, 2);
+    assert_eq!(ex.placement_counters.successes, 0);
+}
+
+#[test]
+fn pretrade_rechecks_the_book_and_restores_depth_around_limit_admission() {
+    use exchange::{
+        action_dispatch::{account_preparation::Ledgers, selection::HandlerContext},
+        builder_fees::OrderAccounts,
+        perp_pretrade::PerpPretrade,
+        placement::Placement,
+    };
+    let (mut ex, ctx) = state();
+    let aliases = AliasTable {
+        rows: &[],
+        controls: &[],
+        buckets: &[],
+        seeds: [0; 2],
+    };
+    let accounts = OrderAccounts {
+        aliases: &aliases,
+        perp_users: &[],
+        spot_users: &Default::default(),
+    };
+    let mut gate = Admission {
+        overrides: Overrides::Tree(&Default::default()),
+        aliases: AliasTable {
+            rows: &[],
+            controls: &[],
+            buckets: &[],
+            seeds: [0; 2],
+        },
+        restricted: &Default::default(),
+        selector: &Default::default(),
+        state: &mut TradingState::default(),
+        accounts: &mut Default::default(),
+    };
+    let mut book = Ledgers::default();
+    let handler = HandlerContext {
+        transfer_classes: [(ctx.user, 0)].into(),
+        ..Default::default()
+    };
+    let inputs = PerpPretrade {
+        context: &ctx,
+        priority_alo: false,
+        risk_flag: true,
+    };
+    let mut alo = row(100_000_000, 1_000_000_000);
+    alo[0] = 0;
+    let batch = Batch {
+        first_market: Market::Perp(0),
+        rows: vec![alo, alo, row(100_000_000, 999_000_000)],
+        grouping: Grouping::Na,
+        builder: None,
+    };
+    let mut calls = 0;
+    ex.next_order_id = 123;
+    ex.dex_registry
+        .get_mut(exchange::dex_registry::registry::Pdi(0))
+        .unwrap()
+        .clearinghouse
+        .order_caps
+        .reference_prices
+        .insert(PerpAsset(0), 10000);
+    let batch = ex
+        .submit_ordinary_perp_orders(&batch, &ctx, &accounts, &mut gate, None, |ex, gate, r| {
+            ex.place_perp_limit(
+                r,
+                gate,
+                &handler,
+                &mut book,
+                inputs,
+                |ex, gate, _, entry| {
+                    assert_eq!(entry.price.0, 10000);
+                    let pending = entry.pending;
+                    let order = pending.order;
+                    assert_eq!(pending.oid, 123);
+                    calls += 1;
+                    assert_eq!(gate.accounts.outcomes.split_count, 1);
+                    assert_eq!(
+                        (order.lots, order.price, order.side),
+                        (1000, 10000, Side::Bid)
+                    );
+                    assert!(order.risk_flag && !order.crosses && !order.immediate);
+                    level(ex, Side::Ask, 10000);
+                    Ok(Placement {
+                        oid: pending.oid,
+                        client_id: None,
+                        fills: vec![],
+                        check_resting_priority: false,
+                    })
+                },
+            )
+        })
+        .unwrap();
+    assert_eq!(calls, 1);
+    assert_eq!(ex.next_order_id, 126);
+    assert_eq!(batch.replies[0].unwrap().oid, 123);
+    assert_eq!(
+        batch.replies[1],
+        Err(OrderError::PostOnlyCross {
+            external: 0,
+            bid_bits: 0,
+            ask_bits: 1.0_f64.to_bits()
+        })
+    );
+    assert_eq!(
+        batch.replies[2],
+        Err(OrderError::PerpMinimum {
+            external: 0,
+            limit_bits: 10.0_f64.to_bits()
+        })
+    );
+    assert_eq!(gate.accounts.outcomes.split_count, 0);
+    assert_eq!(ex.placement_counters.attempts, 3);
+    assert_eq!(ex.placement_counters.successes, 1);
+}
+
+#[test]
+fn pretrade_exact_close_and_clamp_use_the_funding_position() {
+    use exchange::{
+        funding_settlement_user::Position, perp_pretrade::PerpPretrade,
+        placement::PlacementRequest, trading::PreparedOrder,
+    };
+    let (mut ex, ctx) = state();
+    let house = &mut ex
+        .dex_registry
+        .get_mut(exchange::dex_registry::registry::Pdi(0))
+        .unwrap()
+        .clearinghouse;
+    house
+        .funding
+        .accounts
+        .entry(ctx.user)
+        .or_default()
+        .positions
+        .insert(
+            0,
+            Position {
+                size: -25,
+                margin_mode: 0,
+                isolated_balance: 0,
+                funding_accumulators: [0; 3],
+            },
+        );
+    level(&mut ex, Side::Ask, 9900);
+    let check = |lots, reduce_only, tif| {
+        let order = PreparedOrder {
+            asset: PerpAsset(0),
+            lots,
+            order_type: PreparedType::Limit(tif),
+            price: 10000,
+            side: Side::Bid,
+            reduce_only,
+            client_id: Some([1; 16]),
+        };
+        let r = PlacementRequest {
+            index: 0,
+            user: ctx.user,
+            order: &order,
+            builder: None,
+            bid: 0,
+        };
+        ex.check_perp_limit(
+            &r,
+            PerpPretrade {
+                context: &ctx,
+                priority_alo: false,
+                risk_flag: false,
+            },
+        )
+    };
+    for lots in [0, 25, 26, 500] {
+        assert_eq!(check(lots, true, 2).unwrap().lots, 25);
+    }
+    assert_eq!(check(25, false, 1).unwrap().lots, 25);
+    for err in [check(24, true, 2), check(25, false, 2), check(26, false, 1)] {
+        assert!(matches!(err, Err(OrderError::PerpMinimum { .. })));
+    }
+    assert!(matches!(
+        check(1000, false, 2),
+        Err(OrderError::PerpMinimum { .. })
+    ));
+    assert!(check(1011, false, 2).unwrap().crosses);
+}
+
+#[test]
+fn caps_use_the_opening_remainder_and_live_oracle_after_pretrade() {
+    use exchange::{
+        dex_registry::registry::Pdi as Slot, funding_settlement_user::Position,
+        perp_pretrade::PerpPretrade, placement::PlacementRequest, trading::PreparedOrder,
+    };
+    let (mut ex, ctx) = state();
+    let asset = PerpAsset(0);
+    level(&mut ex, Side::Ask, 10000);
+    let order = PreparedOrder {
+        asset,
+        side: Side::Bid,
+        lots: 1000,
+        price: 10000,
+        reduce_only: false,
+        client_id: None,
+        order_type: PreparedType::Limit(2),
+    };
+    let row = PlacementRequest {
+        index: 0,
+        user: ctx.user,
+        order: &order,
+        builder: None,
+        bid: 0,
+    };
+    let checked = ex
+        .check_perp_limit(
+            &row,
+            PerpPretrade {
+                context: &ctx,
+                priority_alo: false,
+                risk_flag: false,
+            },
+        )
+        .unwrap();
+    let check = |exchange: &Exchange| exchange.check_perp_caps(&checked, &ctx, |_| panic!());
+    let market = |code| {
+        Err(OrderError::Market {
+            external: 0,
+            reason: (1_u64 << 63) | code,
+        })
+    };
+    let ch = &mut ex.dex_registry.get_mut(Slot(0)).unwrap().clearinghouse;
+    ch.order_caps.reset_interval_ms = std::num::NonZeroU64::new(500);
+    ch.order_caps.override_per_second.insert(asset, 10_000_000);
+    ch.order_caps.recent_oi.insert(asset, 1_000_000);
+    ch.funding
+        .accounts
+        .entry(ctx.user)
+        .or_default()
+        .positions
+        .insert(
+            0,
+            Position {
+                size: -800,
+                margin_mode: 0,
+                isolated_balance: 0,
+                funding_accumulators: [0; 3],
+            },
+        );
+    // 200 opening lots at 10,000, doubled, plus 1,000,000 already recorded.
+    assert_eq!(check(&ex), Ok(()));
+    ex.dex_registry
+        .get_mut(Slot(0))
+        .unwrap()
+        .clearinghouse
+        .oracle_prices[0] += 1;
+    assert_eq!(check(&ex), market(14));
+    let ch = &mut ex.dex_registry.get_mut(Slot(0)).unwrap().clearinghouse;
+    ch.order_caps.at_cap.insert(asset);
+    ch.order_caps.reference_prices.insert(asset, 10000);
+    assert_eq!(check(&ex), market(12));
+    let ch = &mut ex.dex_registry.get_mut(Slot(0)).unwrap().clearinghouse;
+    ch.funding
+        .accounts
+        .get_mut(&ctx.user)
+        .unwrap()
+        .positions
+        .get_mut(&0)
+        .unwrap()
+        .size = -1000;
+    assert_eq!(check(&ex), Ok(()));
+    ex.dex_registry
+        .get_mut(Slot(0))
+        .unwrap()
+        .clearinghouse
+        .funding
+        .accounts
+        .clear();
+    assert_eq!(check(&ex), market(11));
+    ex.dex_registry
+        .get_mut(Slot(0))
+        .unwrap()
+        .clearinghouse
+        .order_caps
+        .reference_prices
+        .insert(asset, 9800);
+    assert_eq!(check(&ex), market(13));
+}
+
+#[test]
+fn order_id_saturates_and_keeps_the_rejected_input() {
+    use exchange::{
+        assets::{Px, Sz},
+        orderbook::OrderDescription,
+        perp_order_ids::PerpInsertion,
+        perp_pretrade::PerpPretrade,
+        placement::PlacementRequest,
+        trading::PreparedOrder,
+    };
+    let (mut ex, mut context) = state();
+    ex.next_order_id = u64::MAX - 1;
+    let order = PreparedOrder {
+        asset: PerpAsset(0),
+        lots: 0,
+        price: 10000,
+        side: Side::Bid,
+        reduce_only: true,
+        order_type: PreparedType::Limit(2),
+        client_id: Some([17; 16]),
+    };
+    let allocate = |ex: &mut Exchange, context: &OrderContext, order| {
+        ex.allocate_perp_limit(
+            &PlacementRequest {
+                index: 0,
+                user: context.user,
+                order: &order,
+                builder: None,
+                bid: 0,
+            },
+            PerpPretrade {
+                context,
+                priority_alo: false,
+                risk_flag: false,
+            },
+        )
+    };
+    let PerpInsertion::Rejected { error, event } = allocate(&mut ex, &context, order).unwrap()
+    else {
+        panic!("reduce without position")
+    };
+    assert_eq!(
+        error,
+        OrderError::Market {
+            external: 0,
+            reason: (1 << 63) | 5
+        }
+    );
+    assert_eq!(event.status, 21);
+    assert_eq!(event.oid, u64::MAX - 1);
+    assert_eq!(event.symbol, "ABC");
+    assert_eq!(event.description, OrderDescription::Limit);
+    assert_eq!((event.size, event.price), (0., 1.));
+    assert!(event.unspecified && event.reduce_only);
+    assert_eq!(event.client_id, order.client_id);
+    assert_eq!(event.time, context.now);
+    assert_eq!(ex.next_order_id, u64::MAX);
+    let valid = PreparedOrder {
+        lots: 1000,
+        reduce_only: false,
+        ..order
+    };
+    let PerpInsertion::Ready(ready) = allocate(&mut ex, &context, valid).unwrap() else {
+        panic!("GTC")
+    };
+    let req = ready.as_book_request();
+    assert_eq!(
+        (req.oid, req.sz, req.limit_px),
+        (u64::MAX, Sz(1000), Px(10000))
+    );
+    assert_eq!(req.cloid, order.client_id);
+    assert_eq!(ex.next_order_id, u64::MAX);
+    let PerpInsertion::Rejected { event, .. } = allocate(&mut ex, &context, order).unwrap() else {
+        panic!()
+    };
+    assert_eq!((event.oid, ex.next_order_id), (u64::MAX, u64::MAX));
+    ex.next_order_id = 201;
+    context.markets.clear();
+    assert_eq!(
+        allocate(&mut ex, &context, valid),
+        Err(OrderError::MissingRisk(valid.asset))
+    );
+    assert_eq!(ex.next_order_id, 201);
+}
+
+#[test]
+fn match_entry_checks_count_before_rest_and_uses_two_ids_for_late_errors() {
+    use exchange::{
+        action_dispatch::schedule_cancel::Volume, assets::Px, dex_registry::registry::Pdi,
+        perp_order_ids::PerpInsertion, perp_pretrade::PerpPretrade, placement::PlacementRequest,
+        trading::PreparedOrder,
+    };
+    let (mut ex, context) = state();
+    let asset = PerpAsset(0);
+    let order = PreparedOrder {
+        asset,
+        lots: 1000,
+        price: 50000,
+        side: Side::Bid,
+        reduce_only: false,
+        order_type: PreparedType::Limit(2),
+        client_id: None,
+    };
+    let user = context.user;
+    let request = PlacementRequest {
+        index: 0,
+        user,
+        order: &order,
+        builder: None,
+        bid: 0,
+    };
+    let enter = |ex: &mut Exchange| {
+        ex.enter_perp_match(
+            &request,
+            PerpPretrade {
+                context: &context,
+                priority_alo: false,
+                risk_flag: false,
+            },
+        )
+    };
+    ex.next_order_id = 777;
+    assert_eq!(enter(&mut ex), Err(OrderError::MissingOracle(asset)));
+    assert_eq!(ex.next_order_id, 777);
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.order_caps.reference_prices.insert(asset, 35000);
+    house.order_caps.reset_interval_ms = std::num::NonZeroU64::new(1000);
+    ex.open_orders.counts.insert(user, 1000);
+    ex.open_orders.volumes.perpetual = vec![[(
+        user,
+        Volume {
+            scaled: 499_999_999,
+            raw: u64::MAX,
+        },
+    )]
+    .into()];
+    let PerpInsertion::Rejected { event, error } = enter(&mut ex).unwrap() else {
+        panic!("count")
+    };
+    assert_eq!(
+        error,
+        OrderError::Market {
+            external: 0,
+            reason: (1 << 63) | 24
+        }
+    );
+    assert_eq!((event.oid, event.status, ex.next_order_id), (778, 36, 779));
+    ex.open_orders
+        .volumes
+        .spot
+        .insert(user, Volume { scaled: 1, raw: 0 });
+    let PerpInsertion::Rejected { event, error } = enter(&mut ex).unwrap() else {
+        panic!("price")
+    };
+    assert_eq!(
+        error,
+        OrderError::Market {
+            external: 0,
+            reason: (1 << 63) | 19
+        }
+    );
+    assert_eq!((event.oid, event.status, ex.next_order_id), (780, 31, 781));
+    ex.open_orders.counts.insert(user, 6000);
+    level(&mut ex, Side::Ask, 35000);
+    let PerpInsertion::Ready(entry) = enter(&mut ex).unwrap() else {
+        panic!("cross")
+    };
+    assert_eq!(entry.price, Px(35000));
+    assert_eq!(entry.pending.order.price, 50000);
+    assert_eq!((entry.pending.oid, ex.next_order_id), (781, 782));
+    assert_eq!(ex.perp_books.bbo(&asset).1, Some(Px(35000)));
+}
+
+#[test]
+fn match_entry_timed_price_expires_after_equality_and_dual_bands_both_apply() {
+    use exchange::{assets::Px, dex_registry::registry::Pdi, perp_match_entry::MatchBands};
+    let (mut ex, mut ctx) = state();
+    let asset = PerpAsset(0);
+    let stamp = |seconds, ns| ExchangeTime::from_words([0xf6401a, seconds, ns]).unwrap();
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.order_caps.reference_prices.insert(asset, 50000);
+    house.match_bands.insert(
+        asset,
+        MatchBands {
+            timed_price: Some((Px(35000), stamp(1500, 500))),
+            ..Default::default()
+        },
+    );
+    let allows = |ex: &Exchange, ctx: &OrderContext, side| {
+        ex.perp_price_allowed(asset, side, Px(50000), ctx).unwrap()
+    };
+    ctx.now = stamp(1560, 500);
+    assert!(!allows(&ex, &ctx, Side::Bid));
+    assert!(allows(&ex, &ctx, Side::Ask));
+    ctx.now = stamp(1560, 501);
+    assert!(allows(&ex, &ctx, Side::Bid));
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.oracle_prices[0] = 50000;
+    house.order_caps.reference_prices.insert(asset, 16000);
+    house.match_bands.insert(
+        asset,
+        MatchBands {
+            flagged: true,
+            ..Default::default()
+        },
+    );
+    assert!(!allows(&ex, &ctx, Side::Bid));
+    assert!(allows(&ex, &ctx, Side::Ask));
+}
+
+#[test]
+fn match_entry_preserves_requested_lots_after_clamping_reductions() {
+    use exchange::{
+        dex_registry::registry::Pdi, funding_settlement_user::Position,
+        perp_order_ids::PerpInsertion, perp_pretrade::PerpPretrade, placement::PlacementRequest,
+        trading::PreparedOrder,
+    };
+    let (mut ex, context) = state();
+    let asset = PerpAsset(0);
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.order_caps.reference_prices.insert(asset, 50000);
+    house
+        .funding
+        .accounts
+        .entry(context.user)
+        .or_default()
+        .positions
+        .insert(
+            0,
+            Position {
+                size: -20,
+                margin_mode: 0,
+                isolated_balance: 0,
+                funding_accumulators: [0; 3],
+            },
+        );
+    for cross in [false, true] {
+        if cross {
+            level(&mut ex, Side::Ask, 49000);
+        }
+        for (lots, expected) in [(1000, 1000), (0, 20)] {
+            let order = PreparedOrder {
+                asset,
+                lots,
+                price: 50000,
+                side: Side::Bid,
+                reduce_only: true,
+                client_id: None,
+                order_type: PreparedType::Limit(2),
+            };
+            let request = PlacementRequest {
+                index: 0,
+                user: context.user,
+                order: &order,
+                builder: None,
+                bid: 0,
+            };
+            let inputs = PerpPretrade {
+                context: &context,
+                priority_alo: false,
+                risk_flag: false,
+            };
+            let PerpInsertion::Ready(entry) = ex.enter_perp_match(&request, inputs).unwrap() else {
+                panic!("exact close")
+            };
+            assert_eq!(entry.pending.order.crosses, cross);
+            assert_eq!(
+                (entry.pending.order.lots, entry.requested_lots),
+                (20, expected)
+            );
+        }
+    }
+}
+
+#[test]
+fn rest_risk_keeps_two_failure_reasons_and_reserves_only_once() {
+    use exchange::{
+        dex_registry::registry::Pdi, perp_order_ids::PerpInsertion, perp_pretrade::PerpPretrade,
+        perp_rest_risk::TradeLimits, placement::PlacementRequest, trading::PreparedOrder,
+    };
+    let (mut ex, ctx) = state();
+    ex.next_order_id = 777;
+    let asset = PerpAsset(0);
+    let order = PreparedOrder {
+        asset,
+        side: Side::Bid,
+        price: 10000,
+        lots: 1000,
+        reduce_only: false,
+        order_type: PreparedType::Limit(2),
+        client_id: None,
+    };
+    let request = PlacementRequest {
+        index: 0,
+        user: ctx.user,
+        order: &order,
+        bid: 0,
+        builder: None,
+    };
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.order_caps.reference_prices.insert(asset, 10000);
+    house.order_caps.reset_interval_ms = std::num::NonZeroU64::new(1000);
+    let inputs = PerpPretrade {
+        context: &ctx,
+        priority_alo: false,
+        risk_flag: false,
+    };
+    let stage = |ex: &mut Exchange, first, second| {
+        ex.stage_perp_limit(
+            &request,
+            inputs,
+            |_, entry| {
+                assert!(!entry.pending.order.crosses);
+                Ok(TradeLimits { first, second })
+            },
+            |_| panic!("overflow"),
+        )
+        .unwrap()
+    };
+    for (second, reason, oid, status) in [(999, 3, 778, 19), (1000, 4, 780, 20)] {
+        let PerpInsertion::Rejected { error, event } = stage(&mut ex, 999, second) else {
+            panic!("capacity")
+        };
+        assert_eq!(
+            error,
+            OrderError::Market {
+                external: 0,
+                reason: (1 << 63) | reason
+            }
+        );
+        assert_eq!((event.oid, event.status), (oid, status));
+        assert!(ex
+            .dex_registry
+            .get(Pdi(0))
+            .unwrap()
+            .clearinghouse
+            .margin
+            .leverage_index
+            .is_empty());
+    }
+    let PerpInsertion::Ready(entry) = stage(&mut ex, 1000, 1000) else {
+        panic!("equal capacity")
+    };
+    assert_eq!((entry.pending.oid, ex.next_order_id), (781, 782));
+    let index = |ex: &Exchange| {
+        ex.dex_registry
+            .get(Pdi(0))
+            .unwrap()
+            .clearinghouse
+            .margin
+            .leverage_index[&ctx.user]
+            .clone()
+    };
+    let ledger = index(&ex);
+    assert_eq!(ledger.aggregate, 1_111_111);
+    assert_eq!(ledger.assets[&0].side_quantities, [1000, 0]);
+    assert_eq!(ledger.assets[&0].side_values, [10_000_000, 0]);
+    assert_eq!(ledger.assets[&0].leverage, 9);
+    level(&mut ex, Side::Ask, 10000);
+    let PerpInsertion::Ready(entry) = stage(&mut ex, 0, 0) else {
+        panic!("cross")
+    };
+    assert!(entry.pending.order.crosses);
+    assert_eq!(index(&ex), ledger);
+}
+
+#[test]
+fn rest_risk_clamp_debits_requested_quantity_and_saturates_before_subtracting() {
+    use exchange::{
+        clearinghouse::leverage_aggregate::{Row, User},
+        dex_registry::registry::Pdi,
+        funding_settlement_user::Position,
+        margin_acceptance::PositionTerms,
+        perp_order_ids::PerpInsertion,
+        perp_pretrade::PerpPretrade,
+        perp_rest_risk::{RestOverflow, TradeLimits},
+        placement::PlacementRequest,
+        trading::PreparedOrder,
+    };
+    let (mut ex, ctx) = state();
+    let asset = PerpAsset(0);
+    let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
+    house.order_caps.reference_prices.insert(asset, 10000);
+    house
+        .funding
+        .accounts
+        .entry(ctx.user)
+        .or_default()
+        .positions
+        .insert(
+            0,
+            Position {
+                size: -20,
+                margin_mode: 0,
+                isolated_balance: 0,
+                funding_accumulators: [0; 3],
+            },
+        );
+    house.margin.terms.insert(
+        (ctx.user, asset),
+        PositionTerms {
+            leverage: 10,
+            table_id: 4,
+        },
+    );
+    house.margin.leverage_index.insert(
+        ctx.user,
+        User {
+            aggregate: u64::MAX,
+            assets: [(
+                0,
+                Row {
+                    price: 10000,
+                    side_quantities: [0, 10],
+                    side_values: [0, 100000],
+                    size: -20,
+                    leverage: 10,
+                },
+            )]
+            .into(),
+        },
+    );
+    let order = PreparedOrder {
+        asset,
+        price: 10000,
+        lots: 1000,
+        side: Side::Bid,
+        order_type: PreparedType::Limit(2),
+        reduce_only: true,
+        client_id: None,
+    };
+    let request = PlacementRequest {
+        index: 0,
+        user: ctx.user,
+        order: &order,
+        bid: 0,
+        builder: None,
+    };
+    let inputs = PerpPretrade {
+        context: &ctx,
+        priority_alo: false,
+        risk_flag: false,
+    };
+    let mut log = Vec::new();
+    let result = ex
+        .stage_perp_limit(
+            &request,
+            inputs,
+            |_, e| {
+                assert_eq!((e.pending.order.lots, e.requested_lots), (20, 1000));
+                Ok(TradeLimits {
+                    first: 20,
+                    second: 20,
+                })
+            },
+            |v| log.push(v),
+        )
+        .unwrap();
+    assert!(matches!(result, PerpInsertion::Ready(_)));
+    let index = &ex
+        .dex_registry
+        .get(Pdi(0))
+        .unwrap()
+        .clearinghouse
+        .margin
+        .leverage_index[&ctx.user];
+    assert_eq!(index.assets[&0].side_quantities, [1000, 10]);
+    assert_eq!(index.assets[&0].side_values, [10_000_000, 100000]);
+    assert_eq!(index.aggregate, u64::MAX - 10000);
+    assert_eq!(log, [RestOverflow::Aggregate]);
+}

@@ -76,6 +76,16 @@ def definition(objects, fragment, size):
     return match
 
 
+# These four helpers had no registered window at c9225d025. Pin the
+# whole target FDE independently, even when another packet later adds it.
+TARGET_ONLY = {
+    0x14cb8c0: (3, "251447ee91a9067dcd6ab96703133f617565974cd6c4819021760c4688c91abf"),
+    0x14cbce0: (72, "7690e3bd6b86e7562c427171373ff05aacfef0bf8eb730c8de673b9d5d218092"),
+    0x1553950: (316, "eeb1da81585bd68acad2367e3e6df0c57234990415f2c90ca77d95e1894469dc"),
+    0x141e251: (19, "8443a2a6c5074055f5abdf1b4b2041c6434ff00ba23ebfcb33a91176170035b9"),
+}
+
+
 def prior(image):
     registry = json.loads((ROOT/"research/byte-windows.json").read_bytes())
     expected = HELPERS.keys() | EXISTING | {0x5c4e440, 0x5c4e3c0}
@@ -87,6 +97,10 @@ def prior(image):
         require(row["target"] == "node115" and row["end"] == end and
                 row["target_body_sha256"] == sha(read(image, start, end-start)), "prior helper")
         ids[start] = row["id"]
+    for va, (length, digest) in TARGET_ONLY.items():
+        require(image.exact_fde(va) == (va, va+length) and
+                sha(read(image, va, length)) == digest, "unregistered helper")
+        ids[va] = dict(start=va, end=va+length, target_body_sha256=digest)
     require(ids.keys() == expected, "helper records")
     return ids
 
@@ -235,7 +249,7 @@ def extract(image, directory, ids, fdes, context):
                     require(symbol(r) == chosen[bound][2], "local call")
                 else:
                     require(HELPERS[bound] in symbol(r), "prior edge")
-                    r["prior_window"] = ids[bound]
+                    r["helper_fde" if bound in TARGET_ONLY else "prior_window"] = ids[bound]
                     used.add(bound)
         bind(body, target, va, rels)
         result = byte_progress.compare(body, target, rels)
@@ -258,7 +272,7 @@ def extract(image, directory, ids, fdes, context):
             require(data == read(image, fde["lsda"], len(data)), "LSDA mismatch")
             row.update(lsda_address=fde["lsda"], lsda_hex=data.hex())
         if va in EXISTING:
-            old.append(dict(row, prior_window=ids[va], source_hex=body.hex()))
+            old.append(dict(row, helper_fde=ids[va], source_hex=body.hex()))
         else:
             row["source_offset"] = len(source)
             records.append(row)

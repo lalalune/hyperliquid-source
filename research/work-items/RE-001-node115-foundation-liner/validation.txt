@@ -1,0 +1,85 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+replay a
+0x14c3950 354 bytes, 316 raw equal, 11 operands
+0x14c3ac0 103 bytes, 74 raw equal, 8 operands
+0x1565e50 103 bytes, 75 raw equal, 8 operands
+0x1565ec0 120 bytes, 86 raw equal, 9 operands
+0x1500960 23 bytes, 19 raw equal, 1 operands
+0x156d7e0 9 bytes, 5 raw equal, 1 operands
+0x15b6b70 292 bytes, 256 raw equal, 9 operands
+0x14c48d0 133 bytes, 107 raw equal, 7 operands
+0x1533e80 346 bytes, 300 raw equal, 12 operands
+0x15343d0 205 bytes, 189 raw equal, 4 operands
+0x14c4d00 209 bytes, 189 raw equal, 5 operands
+0x1569f30 209 bytes, 189 raw equal, 5 operands
+Rejected changed entry opcodes, all redirected operands and changed separators.
+replay b
+0x14c3950 354 bytes, 316 raw equal, 11 operands
+0x14c3ac0 103 bytes, 74 raw equal, 8 operands
+0x1565e50 103 bytes, 75 raw equal, 8 operands
+0x1565ec0 120 bytes, 86 raw equal, 9 operands
+0x1500960 23 bytes, 19 raw equal, 1 operands
+0x156d7e0 9 bytes, 5 raw equal, 1 operands
+0x15b6b70 292 bytes, 256 raw equal, 9 operands
+0x14c48d0 133 bytes, 107 raw equal, 7 operands
+0x1533e80 346 bytes, 300 raw equal, 12 operands
+0x15343d0 205 bytes, 189 raw equal, 4 operands
+0x14c4d00 209 bytes, 189 raw equal, 5 operands
+0x1569f30 209 bytes, 189 raw equal, 5 operands
+Rejected changed entry opcodes, all redirected operands and changed separators.
+running 4 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test l1_map::tests::small_and_large_entry_operations_match ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test l1_map::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 11 tests
+test api_url_and_build_mode_match_node115_literals ... ok
+test bucket_guard_and_hour_from_secs_match_node115_bounds ... ok
+test base_debug_structs_and_enums_format_binary_verified_fields ... ok
+test guards_enforce_node115_invariants ... ok
+test cid_hex_and_bytes_match_node115_rodata ... ok
+test linked_foundation_micro_crates_compose_cleanly ... ok
+test short_string_pack_rec_matches_node115_little_endian_contract ... ok
+test time_unix_day_conversion_and_boundaries ... ok
+test ema_panics_when_denom_is_zero - should panic ... ok
+test runtime_utils_cover_remaining_foundation_subsystems ... ok
+test hybrid_map_changes_shape_only_at_the_entry_thresholds ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test resolves_the_registered_stream_before_the_date_and_hour ... ok
+test lazily_opens_reuses_and_retries_after_an_open_error ... ok
+test archives_ordered_and_late_observations_in_the_expected_files ... ok
+test covers_all_seconds_in_the_observed_hour_helper_domain ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test demotion_after_removals_waits_for_the_next_entry_lookup ... ok
+test hit_and_insertion_point_across_every_split ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+running 2 tests
+test strict_wide_comparison_and_both_overflow_paths ... ok
+test wrapped_lookup_and_multilevel_tree_agree_across_quorum_boundary ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test builds_fields_and_retains_the_unconsumed_suffix ... ok
+test partial_record_keeps_successful_writes_before_a_conflict ... ok
+test year_window_military_zones_and_optional_seconds ... ok
+test reports_distinct_failures_and_leaves_an_unclosed_comment ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test calendar_parser_consumes_the_entire_input_and_preserves_parse_error_kinds ... ok
+test fractional_seconds_are_symmetric_across_zero_and_the_second_boundary ... ok
+test duration_preserves_the_leap_second_at_the_end_of_a_minute ... ok
+test milliseconds_drop_submillisecond_precision_and_clamp_before_epoch ... ok
+test unsigned_millis_reaches_the_last_calendar_day_and_reports_the_original_input ... ok
+test stored_bucket_uses_saturating_multiplication_before_calendar_conversion ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_base
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.28s

@@ -1,0 +1,73 @@
+    Finished `release` profile [optimized] target(s) in 1m 16s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+12 complete FDE decodes, 99 rejected one-byte changes
+10064 formatter cases
+0x43cd590 home 16 / 20 True
+0x1699c10 selected 15 / 19 True
+0x46dd7f0 leaf 15 / 19 True
+0x4301950 decimal 292 / 322 False
+   Compiling itoa v1.0.11
+   Compiling restore-height v0.1.0 (./research/work-items/RE-009-node115-restore-height)
+    Finished `release` profile [optimized] target(s) in 5.26s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+12 complete FDE decodes, 99 rejected one-byte changes
+10064 formatter cases
+0x43cd590 home 16 / 20 True
+0x1699c10 selected 15 / 19 True
+0x46dd7f0 leaf 15 / 19 True
+0x4301950 decimal 292 / 322 False
+136 instructions; selected row/EvmState -> live home; cp -al
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-db/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_directory_failures_stop_before_publication ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-db/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test both_directory_failures_stop_before_publication ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

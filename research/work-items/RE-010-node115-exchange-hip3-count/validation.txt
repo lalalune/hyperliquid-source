@@ -1,0 +1,81 @@
+RE-010 HIP-3 counter, node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3cab26f48be65a31bec2dd6fe8d04e2ecbe94c9b3043108692fb44c3451ed8f5  src/exchange/Cargo.lock
+aef5894e0448e819b5a24900f9ac27db6ee8d116e9f816d10fbcd9744fb5ac98  src/exchange/src/stake_requirement.rs
+304d16021c1852457272654c15128c7742b02f126598ffd953bb756d02a720b8  src/exchange/src/clock.rs
+651c1c516326a1194f0725a661c12f0c1f7cb72fa7d50242a2bbce0e56ab5dd5  research/work-items/RE-010-node115-exchange-transitions/stake.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Command output excerpts. Vendor warnings, local paths and unrelated output omitted.
+An overlapping exploratory object read failed while rustc was writing. Repeated the complete verifier in isolation.
+struct.error: unpack_from requires a buffer of at least 48 bytes for unpacking 8 bytes at offset 40 (actual buffer size is 0)
+$ python3 -B research/work-items/RE-010-node115-exchange-hip3-count/verify.py
+    Finished `release` profile [optimized] target(s) in 0.13s
+{'bytes': 318, 'raw_equal_bytes': 315, 'relocation_bytes': 4, 'non_relocation_bytes': 314, 'equal_non_relocation_bytes': 314, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [264, 265, 266], 'non_relocation_difference_offsets': []} {'instruction': 313, 'call': 1, 'destination': 4} direct saturation 311
+{'cases': 1284, 'comparisons': 2568, 'mismatches': 0, 'different_override': 470, 'max_rows': 64, 'inputs_sha256': 'c1eaaa4127a98897ce8794154f5d76534d308f6816f998fed0028d15e713e5b9', 'rust_sha256': '7ba5d99406a0454b2f39f76af93106346be4b40a18f0de2ebffec2a70b1b7fb2', 'target_sha256': '7ba5d99406a0454b2f39f76af93106346be4b40a18f0de2ebffec2a70b1b7fb2'}
+10 record mutations and one isolated carry mutation detected
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 counter checked with both calendar helpers
+c1eaaa4127a98897ce8794154f5d76534d308f6816f998fed0028d15e713e5b9  work/exchange115/hip3-count/inputs.txt
+7ba5d99406a0454b2f39f76af93106346be4b40a18f0de2ebffec2a70b1b7fb2  work/exchange115/hip3-count/rust.txt
+7ba5d99406a0454b2f39f76af93106346be4b40a18f0de2ebffec2a70b1b7fb2  work/exchange115/hip3-count/target.txt
+$ make catalogue
+The initial attempt encountered a concurrent foundation packet update.
+ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-quorum-fold/records.json
+make: *** [Makefile:30: catalogue] Error 1
+Rechecked both independent records using the available builds. The first two lock-pic trial directories were stale.
+ValueError: not enough values to unpack (expected 1, got 0)
+ValueError: source location
+$ python3 -B research/work-items/RE-001-node115-foundation-quorum-fold/verify.py work/foundation-wave20-integrated/weights-a/release/libnode115_base.rlib
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (353, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+$ python3 -B research/work-items/RE-001-node115-foundation-quorum-fold/verify.py work/foundation-wave20-integrated/weights-b/release/libnode115_base.rlib
+0x422e280: 380/387 raw, 8 relocation bytes
+Caller, selected fold and row iterator source/target sizes: [(132, 304), (107, 434), (353, 532)]
+Rejected changed location, lookup, two masked calls, both carry branches and final comparison.
+$ python3 -B research/work-items/RE-001-node115-foundation-lock-order/verify.py work/foundation-wave20-integrated/replay-locks-c
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+$ python3 -B research/work-items/RE-001-node115-foundation-lock-order/verify.py work/foundation-wave20-integrated/replay-locks-d
+Checked 65 context changes, 14 opcodes, 62 redirects and TLS rewrites.
+The shared pins refreshed independently. All 15 registered body pairs and their relocation masks remained unchanged.
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make -k verify catalogue-check
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5824 evidence-packet manifests and 39599 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_node115_catalogue tests.test_first_party_byte_census_115 tests.test_exchange_closure_115 tests.test_exchange_orchestration_map_115 tests.test_token_decimal_scaling_115 tests.test_bole_user_reply115
+FAIL: test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party)
+AssertionError: Tuples differ: (63058, 24347611) != (63044, 24339736)
+FAIL: test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies)
+AssertionError: 4886 != 4881
+Ran 98 tests in 294.519s
+FAILED (failures=2)
+The two aggregate assertions changed during the shared registry update. First retry follows.
+AssertionError: Tuples differ: (63058, 24347611) != (63072, 24355651)
+AssertionError: 4886 != 4911
+Ran 2 tests in 12.775s
+FAILED (failures=2)
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies
+test_dependency_bytes_do_not_count_as_first_party (tests.test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (tests.test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 12.132s
+
+OK

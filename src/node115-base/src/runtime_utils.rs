@@ -260,26 +260,9 @@ impl<K: Ord, V> DataCache<K, V> {
     }
 }
 
-/// File modification-time change tracker (`base/src/file_mod_time_tracker.rs`).
-#[derive(Clone, Debug, Default)]
-pub struct FileModTimeTracker {
-    last_mtime_ns: Option<u128>,
-}
-
-impl FileModTimeTracker {
-    #[must_use]
-    pub const fn new() -> Self {
-        Self { last_mtime_ns: None }
-    }
-
-    pub fn observe(&mut self, mtime_ns: u128) -> bool {
-        if self.last_mtime_ns == Some(mtime_ns) {
-            return false;
-        }
-        self.last_mtime_ns = Some(mtime_ns);
-        true
-    }
-}
+#[path = "file_mod_time_tracker.rs"]
+mod file_mod_time_tracker;
+pub use file_mod_time_tracker::{FileModTimeTracker, TrackedFile};
 
 /// Formatted date/hour/name path helper (`base/src/fodname.rs`).
 #[must_use]
@@ -506,3 +489,15 @@ mod tests {
         assert!(!zero_denominator.has_strict_quorum(1, 1));
     }
 }
+
+#[path = "zip_equal.rs"]
+mod zip_equal;
+pub use zip_equal::zip_equal;
+
+#[path = "blocking.rs"]
+mod blocking;
+pub use blocking::run_maybe_blocking;
+
+#[path = "worker_pool.rs"]
+mod worker_pool;
+pub use worker_pool::build_worker_pool;

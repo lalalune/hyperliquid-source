@@ -1,0 +1,14 @@
+[workspace]
+[package]
+name = "pool"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[lib]
+path = "lib.rs"
+[dependencies]
+rayon-core = "=1.12.1"
+[profile.release]
+overflow-checks = true
+lto = "thin"

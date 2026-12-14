@@ -1,0 +1,402 @@
+RE-012-node115-async-greeting, Linux x86-64, 2026-12-12
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+a1a9985e12a02c2ac0e6a2cc02cb7c374e2567a47d636f4727146c2781790495  src/net-utils/Cargo.toml
+c418bb42a885f143faa3aee44ac71c549d000941067e8b2c51ad4f0db844757e  src/net-utils/Cargo.lock
+aab9da7f4561b43aa36bae96a608838c370a897290380ae28d63be6334694a30  src/net-utils/src/gossip/greeting.rs
+a4533f613d39fd8b52ac1e795bae0111f5c9de901ff2e87d2f950647e03a0727  src/net-utils/src/tcp.rs
+22c2d7950e54bb81cc2ab2004f3e27d940840c202f2f9e52e29d82be99357d67  src/net-utils/src/tcp/client.rs
+f7d49218fd880d5e103b877b5591a7718b814c6ddae832158fc0927f56ed1b9a  src/net-utils/src/tcp/typed.rs
+ba4ce7db1d0c32ce64901b9e413abe299c73fd3fe4f7abe90477be515ab3db16  src/net-utils/src/tcp/asynchronous.rs
+49f072776879a0d3bdf5f0c80ee77227f04f71b95654a6d11ef44b39ca20d692  src/net-utils/src/tcp/asynchronous/reporting.rs
+f6d297fdde3b40517d14ae08b4915f29d317a56fd14d021791bd1d70c37b9551  src/net-utils/tests/tcp_typed.rs
+ffec73d46e0ac8e6cde9933f716efbc429eaf4cf17b81760577e1d457f818e44  src/node115-base/src/build_mode.rs
+78aff5ac512d0acb2c1a69f6ddd1c5f52eb2c36427fa634bf70c69fea363ba39  src/bincode-fork/src/lib.rs
+461063877b00c3edfd23bab970cf63e4d38f28d16de0d30d8707b9ec254f8857  src/bincode-fork/src/de.rs
+3610f27ea8c4b7093af9b736818f4af3a4bdc921567aedc56783343daf0a199f  src/bincode-fork/src/error.rs
+cf41b91cc124490c8acf0bf532cf17463476768d5e3bec08cbaf8e6bea4a70aa  src/bincode-fork/src/config.rs
+d008e51216232fac5dd1ab5018e141584a49d88d9c4609aceddcee713cbb05d5  research/work-items/RE-012-node115-registry-keys/replay.py
+f74a779a05ffc138b84baf6ebe5e34bfa175b3d8a6ca110033b390ac3f578167  research/work-items/RE-012-node115-tcp-stream-polls/verify.py
+Selected offline output. Vendor warnings, private paths and process IDs omitted.
+Earlier tests. Two endpoints shared a key. The registry drain also observed an unrelated write.
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --test tcp_typed
+  left: 21
+ right: 5
+  left: 1034
+ right: 1005
+test greeting_limits_wire_before_payload_and_codec_after_decompression ... FAILED
+test timed_greeting_keeps_the_entire_frame_length_and_consumes_only_one_frame ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... FAILED
+  left: 3
+ right: 2
+test result: FAILED. 75 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+After process isolation. Repeated 12 times.
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --lib -- drain_counts_before_filtering forced_raw_and_automatic --test-threads=16
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 74 filtered out; finished in 0.00s
+Direct path and alternate path with synthetic /fixture/cham/ argument
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --test tcp_typed -- only_blocking_decode
+test only_blocking_decode_forces_the_process_argument_cache ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+called `Result::unwrap_err()` on an `Ok` value: Ok(true)
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --test tcp_typed -- only_blocking_decode
+test only_blocking_decode_forces_the_process_argument_cache ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
++ rustfmt +1.95.0 --edition 2024 --config skip_children=true --check src/net-utils/src/tcp/asynchronous.rs src/net-utils/src/tcp/asynchronous/reporting.rs src/net-utils/src/tcp/asynchronous/logs.rs src/net-utils/tests/tcp_reports.rs research/work-items/RE-012-node115-tcp-reports/src/main.rs
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test greeting_charges_before_fetching_each_field_and_retains_failed_charges ... ok
+test greeting_stalls_in_header_before_typed_decode ... ok
+test greeting_limits_wire_before_payload_and_codec_after_decompression ... ok
+test greeting_error_precedence_preserves_the_typed_diagnostic ... ok
+test timed_greeting_consumes_one_complete_frame_and_accepts_a_suffix ... ok
+test only_blocking_decode_forces_the_process_argument_cache ... ok
+test rpc_codec_error_uses_its_own_prefix_and_disconnects ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --release --all-features
+test tcp::asynchronous::reporting::tests::drain_counts_before_filtering_and_saturates_each_total ... ok
+test result: ok. 76 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test greeting_charges_before_fetching_each_field_and_retains_failed_charges ... ok
+test greeting_stalls_in_header_before_typed_decode ... ok
+test greeting_error_precedence_preserves_the_typed_diagnostic ... ok
+test timed_greeting_consumes_one_complete_frame_and_accepts_a_suffix ... ok
+test greeting_limits_wire_before_payload_and_codec_after_decompression ... ok
+test rpc_codec_error_uses_its_own_prefix_and_disconnects ... ok
+test only_blocking_decode_forces_the_process_argument_cache ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
++ cargo +1.95.0 test --offline --locked --release --manifest-path src/net-utils/Cargo.toml --features tcp-reports --test tcp_reports -- --nocapture
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml --test build_mode
+test cham_directory_has_no_file_component - should panic ... ok
+test trim_uses_the_target_white_space_set_and_preserves_case ... ok
+test includes_program_and_skips_only_long_flags ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m unittest tests.test_build_mode_arg_selection tests.test_lu_lazylock_global_static
+.......................
+----------------------------------------------------------------------
+Ran 23 tests in 177.677s
+
+OK
+Failed reader offset assertion before compacting the internal config
+cargo +1.95.0 test --offline --locked --manifest-path src/bincode-fork/Cargo.toml --lib tcp_greeting_slice_state
+test de::tcp_greeting_slice_state_matches_the_three_read_sites ... FAILED
+  left: 24
+ right: 16
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/bincode-fork/Cargo.toml
+test de::tcp_greeting_slice_state_matches_the_three_read_sites ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/bincode-fork/Cargo.toml --release
+test de::tcp_greeting_slice_state_matches_the_three_read_sites ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m unittest tests.test_bincode_fork_115
+Ran 6 tests in 0.215s
+OK
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-client --test tcp_typed
+test greeting_charges_before_fetching_each_field_and_retains_failed_charges ... ok
+test greeting_stalls_in_header_before_typed_decode ... ok
+test greeting_error_precedence_preserves_the_typed_diagnostic ... ok
+test greeting_limits_wire_before_payload_and_codec_after_decompression ... ok
+test timed_greeting_consumes_one_complete_frame_and_accepts_a_suffix ... ok
+test rpc_codec_error_uses_its_own_prefix_and_disconnects ... ok
+test only_blocking_decode_forces_the_process_argument_cache ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+Earlier gossip-tcp-greeting isolated build with de.rs restored from 043140db
+bash research/work-items/RE-012-node115-gossip-tcp-greeting/build.sh out
+python3 -B research/work-items/RE-012-node115-gossip-tcp-greeting/verify.py <scratch>/out/thin{5,6}/greeting_thin.greeting_thin.*o
+11a98f72717f53f2fdb31fae198c00310fe203efe4669733c8a0c2792d31b977  out/thin6/greeting_thin.greeting_thin.fbe146cd0f415981-cgu.0.rcgu.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 13 FDEs, 28 operands, 24 instruction samples
+two builds, 76 selected bytes, 64 raw equal, 12 PC32, 76 controls
+existing 253-byte Debug not counted again, decoder 350 vs 414
+Initial Debug closure and pre-cache code generation experiments. See trials.json.
+144 _ZN95typed48_<impl$u20$client..Client>21read_bincode_response()()() [('0x2b7a0b0', 1, [16]), ('0x5ab25f0', 1, [16])]
+144 _ZN95typed63_<impl$u20$asynchronous..Stream<S>>12read_bincode()() [('0x2b7a0b0', 1, [16]), ('0x5ab25f0', 1, [16])]
+share
+typed 587 _ZN95typed16TcpRead<S>12read_bincode()
+value
+typed 638 _ZN95typed16TcpRead<S>12read_bincode()
+order-tail
+typed 619 _ZN95typed16TcpRead<S>12read_bincode()
+caller1
+typed 616 _ZN95typed16TcpRead<S>12read_bincode()
+caller8
+typed 627 _ZN95typed16TcpRead<S>12read_bincode()
+One-unit direct function pointer experiment compared with the original
+---
+
++++
+
+@@ -72,5 +72,2 @@
+
+ movzx  r8d,BYTE PTR [rbx+0x278]
+-mov    r9,QWORD PTR [rbx]
+-mov    rax,QWORD PTR [rbx+0x8]
+-mov    QWORD PTR [rsp],rax
+ lea    rdi,[rsp+0x38]
+@@ -99,2 +96,3 @@
+
+ mov    BYTE PTR [rbx+0x279],bpl
++mov    rax,r14
+ add    rsp,0x58
+CARGO_TARGET_DIR=work/transport115/clean RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-async-greeting/Cargo.toml -- -Ccodegen-units=8
+    Finished `release` profile [optimized] target(s) in 38.35s
+CARGO_TARGET_DIR=work/transport115/clean2 RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-async-greeting/Cargo.toml -- -Ccodegen-units=1
+    Finished `release` profile [optimized] target(s) in 38.23s
+python3 -B research/work-items/RE-012-node115-async-greeting/replay.py work/transport115/clean work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1244, 'raw_equal_bytes': 1049, 'relocation_bytes': 204, 'non_relocation_bytes': 1040, 'equal_non_relocation_bytes': 1040, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} {'unmasked': 1040, 'redirected': 51}
+{'calls': 25, 'spans': 30, 'references': 18, 'literals': 5, 'locations': 5, 'initializer': 2}
+records 0x2b79e30 627 627 550
+records 0x2b7a0b0 144 144 112
+records 0x5ab25f0 144 144 116
+records 0x2ac3470 121 121 101
+records 0x2b41590 58 58 46
+records 0x5aa9050 58 58 47
+records 0x2ab3d30 46 46 38
+records 0x5a4c4c0 46 46 39
+support 0x2aaa0e0 141 141 119
+support 0x2aa8ca0 141 141 119
+support 0x1609a70 58 58 46
+support 0x2a02070 51 51 45
+support 0x4ece1f0 51 51 45
+unmatched 0x2700010 1473 563 extent mismatch
+unmatched 0x2ce1590 414 350 extent mismatch
+unmatched 0x2b788e0 5454 4901 extent mismatch
+unmatched 0x2b7a0b0 144 91 extent mismatch
+unmatched 0x5ab25f0 144 91 extent mismatch
+unmatched 0x2cd79c0 243 429 extent mismatch
+unmatched 0x2b79e30 627 616 extent mismatch
+unmatched 0x2700010 1473 2596 extent mismatch
+unmatched 0x2ab0780 209 173 extent mismatch
+unmatched 0x5a4b8f0 209 173 extent mismatch
+unmatched 0x2a02000 110 100 extent mismatch
+unmatched 0x4ece230 110 100 extent mismatch
+CARGO_TARGET_DIR=work/transport115/clean2 RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-async-greeting/Cargo.toml -- -Ccodegen-units=8
+    Finished `release` profile [optimized] target(s) in 1m 06s
+CARGO_TARGET_DIR=work/transport115/clean RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-async-greeting/Cargo.toml -- -Ccodegen-units=1
+    Finished `release` profile [optimized] target(s) in 29.44s
+python3 -B research/work-items/RE-012-node115-async-greeting/replay.py work/transport115/clean2 work/transport115/clean
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1244, 'raw_equal_bytes': 1049, 'relocation_bytes': 204, 'non_relocation_bytes': 1040, 'equal_non_relocation_bytes': 1040, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8} {'unmasked': 1040, 'redirected': 51}
+{'calls': 25, 'spans': 30, 'references': 18, 'literals': 5, 'locations': 5, 'initializer': 2}
+records 0x2b79e30 627 627 550
+records 0x2b7a0b0 144 144 112
+records 0x5ab25f0 144 144 116
+records 0x2ac3470 121 121 101
+records 0x2b41590 58 58 46
+records 0x5aa9050 58 58 47
+records 0x2ab3d30 46 46 38
+records 0x5a4c4c0 46 46 39
+support 0x2aaa0e0 141 141 119
+support 0x2aa8ca0 141 141 119
+support 0x1609a70 58 58 46
+support 0x2a02070 51 51 45
+support 0x4ece1f0 51 51 45
+unmatched 0x2700010 1473 563 extent mismatch
+unmatched 0x2ce1590 414 350 extent mismatch
+unmatched 0x2b788e0 5454 4901 extent mismatch
+unmatched 0x2b7a0b0 144 91 extent mismatch
+unmatched 0x5ab25f0 144 91 extent mismatch
+unmatched 0x2cd79c0 243 429 extent mismatch
+unmatched 0x2b79e30 627 616 extent mismatch
+unmatched 0x2700010 1473 2596 extent mismatch
+unmatched 0x2ab0780 209 173 extent mismatch
+unmatched 0x5a4b8f0 209 173 extent mismatch
+unmatched 0x2a02000 110 100 extent mismatch
+unmatched 0x4ece230 110 100 extent mismatch
+Transport regression builds. Interim failure while the shared lock implementation was changing.
+ip-admission failed
+ValueError: body 0x476c260
+tcp-reports failed
+ValueError: not enough values to unpack (expected 1, got 0)
+0x476c260 1270 851 None
+1476 _ZN90_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core
+Archived replay checks
+python3 -B research/work-items/RE-012-node115-ip-prune/registry.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23} {'unmasked': 15731, 'redirected': 232}
+python3 -B research/work-items/RE-012-node115-tcp-reports/replay.py work/transport115/a
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+python3 -B research/work-items/RE-012-node115-ip-prune/registry.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23} {'unmasked': 15731, 'redirected': 232}
+python3 -B research/work-items/RE-012-node115-tcp-reports/replay.py work/transport115/admit-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+With the prior lock helper in an isolated tree and the revised transport and reader
+10bb2257eb66faf337e6af9dbb1efba15fd396b3156d1638b6d1e539fe33261b  work/transport115/limit-shape/dependencies/src/node115-base/src/lock_id.rs
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-ip-admission/Cargo.toml --bin ip-admission -- --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    Finished `release` profile [optimized] target(s) in 37.83s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23} {'unmasked': 15731, 'redirected': 232}
+0x476c260 851 851 817
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-tcp-reports/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 1m 12s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+0x4781f10 811 881 extent mismatch
+Current sources and original build settings. Both replays included in rerun.
+51ed307d9e05fc3b72eb6416e33d78fa9de47d7acf34e68cb3ec9623eb7ce5f8  src/node115-base/src/lock_id.rs
+RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=work/transport115/clean2
+ip-admission ok
+tcp-reports ok
+registry-keys ok
+tcp-stream-polls ok
+lock-profiles ok
+receive-select ok
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-ip-admission/Cargo.toml --bin ip-admission -- --remap-path-prefix=src/../../../../src/net-utils=net_utils
+    Finished `release` profile [optimized] target(s) in 27.18s
++ python3 -B research/work-items/RE-012-node115-ip-prune/registry.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 16659, 'raw_equal_bytes': 15744, 'relocation_bytes': 928, 'non_relocation_bytes': 15731, 'equal_non_relocation_bytes': 15731, 'windows': 23, 'raw_equal_windows': 2, 'relocation_qualified_windows': 23} {'unmasked': 15731, 'redirected': 232}
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 12.10s
++ python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-receive-select/Cargo.toml --bin stream -- -Ccodegen-units=6
+    Finished `release` profile [optimized] target(s) in 20.26s
++ python3 -B research/work-items/RE-012-node115-receive-select/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 24 calls, 950 native mutations
++ cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-registry-keys/Cargo.toml -- -Cllvm-args=-inline-threshold=205 -Cllvm-args=-inlinehint-threshold=205
+    Finished `release` profile [optimized] target(s) in 15.02s
++ python3 -B research/work-items/RE-012-node115-registry-keys/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 7569, 'raw_equal_bytes': 6942, 'relocation_bytes': 636, 'non_relocation_bytes': 6933, 'equal_non_relocation_bytes': 6933, 'windows': 19, 'raw_equal_windows': 1, 'relocation_qualified_windows': 19} {'instructions': 6933, 'operands': 159}
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-tcp-reports/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 5.62s
++ python3 -B research/work-items/RE-012-node115-tcp-reports/replay.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
++ cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-tcp-stream-polls/Cargo.toml --bins
+    Finished `release` profile [optimized] target(s) in 32.96s
++ python3 -B research/work-items/RE-012-node115-tcp-stream-polls/verify.py work/transport115/clean2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 4552, 'raw_equal_bytes': 3869, 'relocation_bytes': 715, 'non_relocation_bytes': 3837, 'equal_non_relocation_bytes': 3837, 'windows': 35, 'raw_equal_windows': 3, 'relocation_qualified_windows': 35} 12 extent mismatches
+Prior client replays using the historical setup from the chunk writer
+clean2
+    Finished `release` profile [optimized] target(s) in 7.73s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 38 calls, 503 mutations
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 603, 'raw_equal_bytes': 558, 'relocation_bytes': 52, 'non_relocation_bytes': 551, 'equal_non_relocation_bytes': 551, 'windows': 6, 'raw_equal_windows': 2, 'relocation_qualified_windows': 6} {'unmasked': 551, 'redirected': 13}
+clean
+    Finished `release` profile [optimized] target(s) in 7.84s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 38 calls, 503 mutations
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 603, 'raw_equal_bytes': 558, 'relocation_bytes': 52, 'non_relocation_bytes': 551, 'equal_non_relocation_bytes': 551, 'windows': 6, 'raw_equal_windows': 2, 'relocation_qualified_windows': 6} {'unmasked': 551, 'redirected': 13}
+CARGO_TARGET_DIR=work/transport115/{clean,clean2} RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --release --offline --locked --manifest-path research/work-items/RE-012-node115-frame-read/Cargo.toml
+python3 -B research/work-items/RE-012-node115-frame-read/replay.py <each directory>
+clean
+    Finished `release` profile [optimized] target(s) in 25.95s
+clean2
+    Finished `release` profile [optimized] target(s) in 18.93s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2412, 'raw_equal_bytes': 2113, 'relocation_bytes': 380, 'non_relocation_bytes': 2032, 'equal_non_relocation_bytes': 2032, 'windows': 14, 'raw_equal_windows': 0, 'relocation_qualified_windows': 14} {'unmasked': 2826, 'redirected': 107}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 2412, 'raw_equal_bytes': 2113, 'relocation_bytes': 380, 'non_relocation_bytes': 2032, 'equal_non_relocation_bytes': 2032, 'windows': 14, 'raw_equal_windows': 0, 'relocation_qualified_windows': 14} {'unmasked': 2826, 'redirected': 107}
+CARGO_TARGET_DIR=work/transport115/clean RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-chunk-write/Cargo.toml --release --offline --locked -- -Ccodegen-units=1
+CARGO_TARGET_DIR=work/transport115/clean2 RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc --manifest-path research/work-items/RE-012-node115-chunk-write/Cargo.toml --release --offline --locked
+python3 -B research/work-items/RE-012-node115-chunk-write/replay.py work/transport115/clean2 work/transport115/clean
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 1418, 'raw_equal_bytes': 1251, 'relocation_bytes': 220, 'non_relocation_bytes': 1198, 'equal_non_relocation_bytes': 1198, 'windows': 10, 'raw_equal_windows': 0, 'relocation_qualified_windows': 10} {'unmasked': 1198, 'redirected': 55, 'switch': 4}
+45 calls
+single 0x5ab6ce0 267 267 230
+multi 0x5a5c270 102 102 89
+multi 0x5a3bb10 93 93 82
+multi 0x5a419b0 51 51 48
+multi 0x5a47f20 202 202 189
+multi 0x5a483f0 109 109 99
+multi 0x5a44d30 174 174 148
+multi 0x5a59590 160 160 138
+multi 0x5a47700 141 141 125
+multi 0x5a47a00 119 119 103
+single 0x5ab2e60 3053 2934 extent mismatch
+single 0x5ab5be0 4348 3819 extent mismatch
+single 0x5a59590 160 155 extent mismatch
+multi 0x5ab2e60 3053 1899 extent mismatch
+multi 0x5ab6ce0 267 3027 extent mismatch
+multi 0x5ab5be0 4348 3030 extent mismatch
+    Finished `release` profile [optimized] target(s) in 10.28s
+    Finished `release` profile [optimized] target(s) in 5.85s
+rebuilt source identical True
+0 work/transport115/greet/coords.diff
+Registry counts and aligned lengths, first-party followed by dependency. Unequal extents separate.
+Before and after adding the selected records, then initial negative extents
+[5096, 1612912, 63372, 24470964] [5099, 1613827, 63377, 24471293]
+TCP greeting limited decode wrapper 0x2700010 1473 564
+TCP greeting Decode instance 0x2ce1590 414 350
+After the reader layout change, previous and current source sizes followed by the current SHA-256
+0x2700010 564 563 a00a306f78623cc0bd503e894d0195a5b8140486c9cad9c09f31dc6201dadd27
+0x2ce1590 350 350 df96725c5b6891763f3e9f1e2bf798cb5640cdfdf7f7b14ee9d58bd02d7ac23c
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+dependency False compared 69 19440 bytes equal raw 0 qualified 69
+mismatch [('0x47710e0', 1402, 902), ('0x4774c50', 603, 103), ('0x47849c0', 825, 1289), ('0x154ce40', 416, 353), ('0x57d32a0', 598, 421), ('0x2ab0370', 292, 204), ('0x2c96930', 287, 204), ('0x5ab2680', 2009, 1602), ('0x5ab2e60', 3053, 2934), ('0x4781880', 1673, 587), ('0x4784e90', 1828, 652), ('0x5ab5be0', 4348, 3819), ('0x5ab4390', 6077, 5130), ('0x2b788e0', 5454, 5130), ('0x2700010', 1473, 563), ('0x2ce1590', 414, 350)]
+dependency True compared 123 29541 bytes equal raw 5 qualified 123
+mismatch [('0x5c68520', 227, 418), ('0x5c68610', 227, 418), ('0x4781080', 571, 312), ('0x4783c50', 145, 144), ('0x4ecdcc0', 101, 95), ('0x4ece0b0', 72, 66), ('0x477d970', 780, 1039), ('0x4768f00', 265, 200), ('0x5b98500', 1414, 465), ('0x5b6e420', 1249, 1230), ('0x4efdc20', 1341, 1707), ('0x4ef9b70', 1306, 1677), ('0x5a518e0', 145, 144), ('0x5b26b00', 197, 10), ('0x4781f10', 811, 881)]
+python3 -B -m unittest discover -s tests -p test_first_party_byte_census_115.py
+Ran 3 tests in 12.791s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_catalogue.py
+Ran 14 tests in 89.079s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*transport*115.py
+Ran 223 tests in 112.663s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_node115_ip_permit_registry_lifecycle.py
+Ran 4 tests in 21.302s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_*permit*static.py
+Ran 13 tests in 30.760s
+OK
+status=0
+python3 -B -m unittest discover -s tests -p test_tls_lock_id_static.py
+Ran 6 tests in 66.495s
+OK
+status=0

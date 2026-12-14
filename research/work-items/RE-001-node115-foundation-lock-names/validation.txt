@@ -1,0 +1,36 @@
+Compiler replay a
+0x1551df0 lock identity Debug 1213/1364 raw
+0x15516f0 lock name and pair release 1619/1790 raw
+0x15c07e0 hash ordered identity pair 679/679 raw
+0x154d220 empty lock table initializer 25/33 raw
+0x154d100 lock table Once shim 75/87 raw
+0x1543e40 lock table Once callback 75/87 raw
+0x15433a0 lock name String Display 16/20 raw
+Checked 9 context changes, 7 opcodes, 90 redirects.
+Compiler replay b
+0x1551df0 lock identity Debug 1213/1364 raw
+0x15516f0 lock name and pair release 1619/1790 raw
+0x15c07e0 hash ordered identity pair 679/679 raw
+0x154d220 empty lock table initializer 25/33 raw
+0x154d100 lock table Once shim 75/87 raw
+0x1543e40 lock table Once callback 75/87 raw
+0x15433a0 lock name String Display 16/20 raw
+Checked 9 context changes, 7 opcodes, 90 redirects.
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test identity_hash_starts_with_serial_despite_the_physical_layout ... ok
+test stale_name_diagnostic_uses_the_missing_serial ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.30s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

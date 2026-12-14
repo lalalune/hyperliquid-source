@@ -25,8 +25,8 @@
 //!
 //! All semantics are bound to Linux x86-64 node #115
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
-//! Cryptographic curve operations, networking, and runtime timers stay behind
-//! explicit trait/value boundaries.
+//! [`signing`] supplies the five signing encoders and secp256k1 recovery.
+//! Networking and runtime timers remain explicit boundaries.
 #![forbid(unsafe_code)]
 
 pub mod admission;
@@ -35,6 +35,7 @@ pub mod commit;
 pub mod heartbeat;
 pub mod proposer;
 pub mod round_progression;
+pub mod signature_decode;
 pub mod signing;
 pub mod tc_verify;
 pub mod timeout_flow;
@@ -58,7 +59,7 @@ pub use node115_vote_eligibility as vote_eligibility;
 pub use admission::{
     AdmissionPrimitives, BlockAdmissionError, BlockEnvelope, BlockRules, SignedBlockInput,
     SignedTimeoutInput, TimeoutAdmissionError, TimeoutDigestPayload, admit_signed_block,
-    admit_signed_timeout, select_block_certificate_round,
+    admit_signed_timeout, select_block_certificate_round, verify_signed_block,
 };
 pub use block_rules::{
     BlockJustification, BlockProposerProvider, BlockRuleError, ConsensusBlock, MAX_BLOCK_TX_HASHES,
@@ -72,34 +73,33 @@ pub use commit::{
 pub use heartbeat::{
     HEARTBEAT_WINDOW_SECS, HeartbeatTracker, VALIDATOR_LATENCY_EMA_KEY, ValidatorHeartbeatRecord,
 };
+pub use nested_certificate::{
+    Certificate, Context, Output as CertificateDecisionOutput, Rejection as CertificateRejection,
+    StakeSetProvider, Verdict as CertificateVerdict, decide_nested, verify as verify_certificate,
+};
 pub use proposer::{
     PreparedWeights, ProposerError, ProposerScheduleHistory, ScheduleEvent, StakeRow,
     TAG_PROPOSER_EMPTY_SCHEDULE, TAG_PROPOSER_MISSING_HISTORY, TAG_PROPOSER_SELECTED,
     build_schedule, event_order, event_point_bits, history_query, history_warning_limit,
     prepare_weights, select_proposer,
 };
+pub use round_progression::{
+    Address, AdvanceRoundReport, AdvanceTransitionKind, BuiltTimeoutCertificate, JailedHistory,
+    JailedLookupError, JailedLookupOutcome, OutboundMessageKind, ProposerProvider, RoundMetricCode,
+    RoundState, TimeoutCheckOutcome, TimeoutEntry, TimeoutQuorumChecker, TimeoutStakeError,
+    TimeoutStakes, advance_round, check_timeout_quorum_and_advance, jailed_validators_query_round,
+    local_timeout_broadcast_plan, select_highest_qc_timeout, should_amplify_timeout,
+};
+pub use signature_decode::{SignatureRead, SignatureReadError, decode_signature_prefix};
+pub use signing::{
+    RecoveryContext, SigningMessage, SnapshotMap, StatusSigningPayload, StatusSnapshot,
+    verification_primitives,
+};
 pub use tc_verify::{
     TcSignatureEntry, TcVerifyError, VerifiableTimeoutCertificate, verify_timeout_certificate,
 };
-pub use wire_codec::{
-    PeerMsgSigningPayload, SIGNING_TAG_BLOCK, SIGNING_TAG_PEER_MSG, SIGNING_TAG_STATUS,
-    SIGNING_TAG_TIMEOUT, SIGNING_TAG_VOTE, TimeoutSigningPayload, TryProposeDecision,
-    VoteSigningPayload, encode_block_signing_payload, evaluate_try_propose_guards,
-    write_varint_u32, zigzag_encode_i64,
-};
-pub use nested_certificate::{
-    Certificate, Context, Output as CertificateDecisionOutput, Rejection as CertificateRejection,
-    StakeSetProvider, Verdict as CertificateVerdict, decide_nested, verify as verify_certificate,
-};
-pub use round_progression::{
-    Address, AdvanceRoundReport, AdvanceTransitionKind, JailedHistory, JailedLookupError,
-    JailedLookupOutcome, OutboundMessageKind, ProposerProvider, RoundMetricCode, RoundState,
-    TimeoutCheckOutcome, TimeoutEntry, TimeoutQuorumChecker, advance_round,
-    check_timeout_quorum_and_advance, jailed_validators_query_round, local_timeout_broadcast_plan,
-    select_highest_qc_timeout, should_amplify_timeout,
-};
 pub use timeout_flow::{
-    SelectorOutcome, TimerArm, TimerState, TimeoutCounterOutcome, poll_timer_arms,
+    SelectorOutcome, TimeoutCounterOutcome, TimerArm, TimerState, poll_timer_arms,
     saturating_timeout_tick,
 };
 pub use voting::{
@@ -107,4 +107,10 @@ pub use voting::{
     MAX_FUTURE_BLOCK_DRIFT_NANOS, MAX_FUTURE_BLOCK_DRIFT_SECS_BITS, PendingBlockHeader,
     ProcessQcOutcome, QcEquivocationAlert, QcSummary, TryVoteOutcome, VOTE_PACING_DELAY_NANOS,
     VOTE_PACING_DELAY_SECS_BITS,
+};
+pub use wire_codec::{
+    PeerMsgSigningPayload, SIGNING_TAG_BLOCK, SIGNING_TAG_PEER_MSG, SIGNING_TAG_STATUS,
+    SIGNING_TAG_TIMEOUT, SIGNING_TAG_VOTE, TimeoutSigningPayload, TryProposeDecision,
+    VoteSigningPayload, encode_block_signing_payload, evaluate_try_propose_guards,
+    write_varint_u32, zigzag_encode_i64,
 };

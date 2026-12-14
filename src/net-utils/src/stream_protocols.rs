@@ -337,7 +337,21 @@ impl Encode for EvmKvsMsg {
 impl Decode for EvmKvsMsg {
     fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
         match decoder.read_u32()? {
-            0 => Ok(Self::Batch(Vec::<(ByteVec, ByteVec)>::decode(decoder)?)),
+            0 => {
+                // #115 0x232c178..0x232c1e4 reserves four words per pair
+                // (two boxed byte slices). The adapter's two Vecs have six.
+                type RowLayout = [u64; 4];
+                let count = decoder.read_usize()?;
+                decoder.claim_container_read::<RowLayout>(count)?;
+                let mut rows = Vec::with_capacity(count.min(0x8000));
+                for _ in 0..count {
+                    // 0x232c256..0x232c270 releases one descriptor before
+                    // charging either byte string. Later rows stay reserved.
+                    decoder.unclaim_bytes_read(size_of::<RowLayout>());
+                    rows.push(<(ByteVec, ByteVec)>::decode(decoder)?);
+                }
+                Ok(Self::Batch(rows))
+            }
             1 => Ok(Self::Done),
             other => Err(DecodeError::UnexpectedVariant {
                 type_name: "EvmKvsMsg",

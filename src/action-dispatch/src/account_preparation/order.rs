@@ -1,5 +1,5 @@
 //! Per-order account abstraction at 0x2c3a010 and 0x2c3b470.
-//! See RE-010-node115-dispatch-balances.
+//! See RE-010-node115-exchange-placement-accounts.
 use super::{Address, Admission, Book, DispatchError, HandlerContext, Route};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

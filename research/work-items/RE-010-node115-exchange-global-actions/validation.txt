@@ -1,0 +1,110 @@
+RE-010 global action application, node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3.
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3cb9d27f01872c71e106f4a2b113ec6c1a39209cf92d475752c6d25a63212f0e  src/exchange/Cargo.lock
+c2a2709feb6174b845a1e70f3c4358d3ddd7e50c25b5c8a0d7f247eff1dd8e28  src/exchange/src/global_vote.rs
+899e47bcf64ff488af99f8be3679c103256202bc5c4445480347d1c565a40d8c  src/exchange/src/global_actions.rs
+1f85020975891763c1a0a3767376263cbb02267a82e9736794744188a2957c11  src/exchange/src/begin_block.rs
+4e7f13eb7527e755a06f78a2e4515b65d258fd9bdee8ca7cf54fd2c7a4c4f41d  src/exchange/src/outcome.rs
+73b0d6a4ce456e7de0903dfb352dea4a534def8613dfb4196d5e306cfd1d75fc  src/exchange/src/end_block.rs
+122995766f54ae12f626b6b4f36f0cefb4231ccd58add63daf2740fdfd010702  src/exchange/src/lib.rs
+2953589ba63572360b9f35e3be07db7e67cd5f90b3076c95152e4ddf12b4be4f  src/exchange/src/orchestrator.rs
+ca7e77a99c21093a41b405a9cc9a1cd49945fb6ed04c43cda6523f5ca177198a  src/exchange/tests/global_actions.rs
+5a55ffd90199f0214a828b10fcbf1bd28f63d67bb17fd2878ac2a0b37f668026  research/work-items/RE-010-node115-exchange-global-vote/verify.py
+8b0b29bdb366c25c13d9fb134f3807000bf757971d5c549f274725acf2295b66  research/work-items/RE-010-node115-exchange-outcome/verify.py
+651c1c516326a1194f0725a661c12f0c1f7cb72fa7d50242a2bbce0e56ab5dd5  research/work-items/RE-010-node115-exchange-transitions/stake.py
+1ee86f14d41650eaf74588cde9548a6ee4ccfef73433e1dbae4202ce42b0973f  src/action-wire/src/user/nested/global.rs
+a0ba98b21259b279c6027ac668b19a1b02818ea438837854d29dd21eba5910ee  src/node115-staking/src/snapshot.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Local command excerpts. Vendor warnings and absolute paths omitted.
+$ python3 -B research/work-items/RE-010-node115-exchange-global-actions/verify.py
+14399 transitions in 423 sequences, zero differences
+29 selectors, submissions by mode {'0': 12652, '1': 1602, '4': 29, '2': 58, '3': 58}
+Returns incl. -1 for division fault {'418': 3808, '-1': 9, '341': 10036, '340': 385, '339': 32, '145': 58, '161': 4, '250': 12, '337': 26, '149': 29}
+27 single-byte controls detected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+b9cd1675536f29e596b149ce17f3380783d41b821c0fe52f6df7e309ce5cba9d  work/exchange115/applied/inputs.txt
+acbeb6e4606ab64ac70f0a3ae1ca4957f16f66145aab6598a5837c6776d07ccb  work/exchange115/applied/rust.txt
+acbeb6e4606ab64ac70f0a3ae1ca4957f16f66145aab6598a5837c6776d07ccb  work/exchange115/applied/target.txt
+$ python3 -B research/work-items/RE-010-node115-exchange-global-actions/identity.py
+74 builds, 9 different FUNC bodies, no raw match
+217 target bytes vs [209, 212, 213, 215, 216, 218]
+Default library 215 bytes
+$ python3 -B research/work-items/RE-010-node115-exchange-global-vote/verify.py
+14 mutation checks passed
+2963 submissions in 1711 sequences, zero differences
+Status, selected byte, apply count: {'149 0 0': 1221, '418 0 0': 1354, '418 1 1': 130, '344 0 1': 69, '341 0 1': 189}
+Handler, members, trailing words: {'0x28b02b0 2 1 1': 86, '0x28abef0 2 1 1': 23, '0x28b02b0 2 0 0': 96, '0x28abef0 2 0 0': 20, '0x28b02b0 5 1 1': 900, '0x28abef0 5 1 1': 185, '0x28b02b0 5 0 0': 660, '0x28abef0 5 0 0': 160}
+8 large-tree cases, zero differences
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4m 51s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test dependent_settings_require_their_prior_writes ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+    Finished `release` profile [optimized] target(s) in 10.21s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test dependent_settings_require_their_prior_writes ... ok
+test chain_rejection_precedes_limits_and_failed_selection_does_not_restore_votes ... ok
+test periods_clamp_or_reject_and_zero_divisors_have_no_status ... ok
+test special_token_and_wrap_flag_change_the_end_block_send ... ok
+test selected_action_reuses_both_outcome_fields_independently ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 35s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0
+    Checking hl-node v0.1.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 23.82s
+$ python3 -B -X pycache_prefix=$PWD/work/exchange115/uncached -m unittest -v tests.test_exchange_closure_115 tests.test_exchange_orchestration_map_115 tests.test_token_decimal_scaling_115 tests.test_bole_user_reply115 tests.test_node115_tree_key_search
+Ran 89 tests in 44.095s
+
+OK

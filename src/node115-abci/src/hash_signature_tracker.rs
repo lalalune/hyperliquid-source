@@ -253,38 +253,43 @@ impl HashSignatureTracker {
             handoff_entry.candidates.insert(vote.digest, ids);
         }
 
-        let mut prune_cutoff = None;
-        let mut sealed_now = false;
-        if transitioned {
-            // `0x27605e4` / `0x5afb227`: unsigned running maximum watermark
-            if vote.height > self.max_watermark {
-                self.max_watermark = vote.height;
-            }
-            // `0x5afb262 -> 0x4dbe1e0`: schedule height in `tracker + 0x60`
-            self.pending_heights.insert(vote.height);
-            // `0x2760627` / `0x5afb26f`: seal marker when h == seal_target
-            if seal_target == Some(vote.height) {
-                self.seal_marker = true;
-                sealed_now = true;
-            }
-            // `0x276063a` / `0x5afb284`: saturating cutoff = h.saturating_sub(50_000)
-            let cutoff = vote.height.saturating_sub(PRUNE_WINDOW_HEIGHTS);
-            prune_cutoff = Some(cutoff);
-            self.prune_below(cutoff);
-        }
+        let prune_cutoff = transitioned.then(|| self.schedule_selection(vote.height, seal_target));
 
         Some(RecordVoteResult {
             accepted_height_bound: true,
             admissions,
             selected_transition: transitioned,
             prune_cutoff,
-            sealed_now,
+            sealed_now: transitioned && seal_target == Some(vote.height),
         })
+    }
+
+    // Both the immediate vote and the validator recheck use the transitioning
+    // height for the seal and cutoff, even when the running maximum is higher.
+    fn schedule_selection(&mut self, height: u64, seal_target: Option<u64>) -> u64 {
+        self.max_watermark = self.max_watermark.max(height);
+        self.pending_heights.insert(height);
+        if seal_target == Some(height) {
+            self.seal_marker = true;
+        }
+        let cutoff = height.saturating_sub(PRUNE_WINDOW_HEIGHTS);
+        self.prune_below(cutoff);
+        cutoff
     }
 
     /// Re-evaluate pending unselected candidates after a staking/validator update
     /// (`0x54cae80 -> 0x5afa3b0 -> 0x5373e40`). Returns heights that newly transitioned.
     pub fn recheck_candidates(&mut self, support: &SupportContext) -> Vec<u64> {
+        self.recheck_candidates_with_seal_target(support, None)
+    }
+
+    /// The selected recheck at 0x5afa4d0 compares each promoted height
+    /// against the saved target and sets the marker before pruning.
+    pub fn recheck_candidates_with_seal_target(
+        &mut self,
+        support: &SupportContext,
+        seal_target: Option<u64>,
+    ) -> Vec<u64> {
         let mut newly_selected = Vec::new();
         for (&height, entry) in &mut self.snapshot {
             if entry.selected.is_some() {
@@ -307,15 +312,11 @@ impl HashSignatureTracker {
             if let Some(digest) = winner {
                 entry.selected = Some(digest);
                 self.handoff.heights.entry(height).or_default().selected = Some(digest);
-                self.pending_heights.insert(height);
-                if height > self.max_watermark {
-                    self.max_watermark = height;
-                }
                 newly_selected.push(height);
             }
         }
         for &h in &newly_selected {
-            self.prune_below(h.saturating_sub(PRUNE_WINDOW_HEIGHTS));
+            self.schedule_selection(h, seal_target);
         }
         newly_selected
     }

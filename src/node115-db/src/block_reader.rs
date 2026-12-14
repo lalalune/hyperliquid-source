@@ -13,6 +13,9 @@ use std::collections::BTreeMap;
 pub mod index_value;
 pub mod stored_block;
 
+mod table;
+pub use table::BlockTable;
+
 pub use node115_indexed_artifact_variant::IndexedArtifactVariant;
 
 pub mod data_entries;

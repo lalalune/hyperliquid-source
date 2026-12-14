@@ -1,0 +1,73 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bash research/work-items/RE-009-node115-route-writer-release/check.sh work/storage115/j
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 1.25s
+2dd52bd2f657df548ce77b9fcff432bf75a1d86890b99cc28ff5169bb89db376  work/storage115/j/release/release-buffer
+Empty buffered file and absent file released.
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.08s
+56367ea05d965974e72f30c241dae02ddd4fb061310d87566bf1b1643b161fe9  work/storage115/j/release/route-writer
+Accounts, contracts, storage and explorer released without a writer.
+EvmTxs disabled boundaries, empty hourly release, append and name reuse passed
+EvmBlockNumbers disabled boundaries, empty hourly release, append and name reuse passed
+EvmBlocks disabled boundaries, empty hourly release, append and name reuse passed
+thread 'main' (1732242) panicked at src/node115-base/src/liner.rs:33:41:
+/dev/shm/release115-TEMP/test/data/dhs/EvmBlocks/hourly/20260101/9: Is a directory (os error 21)
+Open-on-release panic freed the database reference and stream name. Retry passed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x3cef1c0 103 80 raw equal, all byte changes rejected
+0x3d0ef60 79 63 raw equal, all byte changes rejected
+0x38eb5c0 103 80 raw equal, all byte changes rejected
+0x38fa090 79 63 raw equal, all byte changes rejected
+0x5b0b790 103 84 raw equal, all byte changes rejected
+0x5b20840 79 67 raw equal, all byte changes rejected
+0x38f9130 282 against 360 excluded
+0x5b1f1c0 282 against 360 excluded
+0x3cef1c0 125 against 103 excluded
+0x38ec870 158 against 153 excluded
+0x38ec5b0 158 against 153 excluded
+0x38ecfe0 158 against 153 excluded
+0x5b0d4b0 158 against 153 excluded
+0x5b0a510 158 against 153 excluded
+0x5b27940 158 against 153 excluded
+bash research/work-items/RE-009-node115-route-writer-release/check.sh work/storage115/k
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 1.52s
+2dd52bd2f657df548ce77b9fcff432bf75a1d86890b99cc28ff5169bb89db376  work/storage115/k/release/release-buffer
+Empty buffered file and absent file released.
+warning: `chrono` (lib) generated 1 warning
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+    Finished `release` profile [optimized] target(s) in 1.87s
+56367ea05d965974e72f30c241dae02ddd4fb061310d87566bf1b1643b161fe9  work/storage115/k/release/route-writer
+Accounts, contracts, storage and explorer released without a writer.
+EvmTxs disabled boundaries, empty hourly release, append and name reuse passed
+EvmBlockNumbers disabled boundaries, empty hourly release, append and name reuse passed
+EvmBlocks disabled boundaries, empty hourly release, append and name reuse passed
+thread 'main' (1733359) panicked at src/node115-base/src/liner.rs:33:41:
+/dev/shm/release115-TEMP/test/data/dhs/EvmBlocks/hourly/20260101/9: Is a directory (os error 21)
+Open-on-release panic freed the database reference and stream name. Retry passed.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x3cef1c0 103 80 raw equal, all byte changes rejected
+0x3d0ef60 79 63 raw equal, all byte changes rejected
+0x38eb5c0 103 80 raw equal, all byte changes rejected
+0x38fa090 79 63 raw equal, all byte changes rejected
+0x5b0b790 103 84 raw equal, all byte changes rejected
+0x5b20840 79 67 raw equal, all byte changes rejected
+0x38f9130 282 against 360 excluded
+0x5b1f1c0 282 against 360 excluded
+0x3cef1c0 125 against 103 excluded
+0x38ec870 158 against 153 excluded
+0x38ec5b0 158 against 153 excluded
+0x38ecfe0 158 against 153 excluded
+0x5b0d4b0 158 against 153 excluded
+0x5b0a510 158 against 153 excluded
+0x5b27940 158 against 153 excluded

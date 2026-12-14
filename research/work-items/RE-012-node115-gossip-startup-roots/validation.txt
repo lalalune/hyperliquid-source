@@ -1,0 +1,181 @@
+RE-012-node115-gossip-startup-roots
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Working tree based on
+043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+$ make doctor (readiness flags)
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+$ make catalogue && make catalogue-check && make reproduce
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Pre-integration experiment with the original error module in isolation
+$ rustc +1.95.0 --crate-type=lib --edition=2024 -C opt-level=3 -C overflow-checks=yes -C codegen-units=1 --emit=obj startup.rs -o startup.o
+0000000000000000 00000000000000bd T startup::non_validator_gossip_error
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/build5 CARGO_PROFILE_RELEASE_PANIC=unwind cargo +1.95.0 rustc --release --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib -- --emit=obj
+    Finished `release` profile [optimized] target(s) in 10.14s
+76c5111ae284f9cbf0ef0ea3ecf5e52317d2d6a3745e6581142482b4c15023d1  work/runtime-gossip-115/build5/release/deps/node_runtime-985b2e2b27776c5f.o
+0000000000000000 0000000000000049 t node_runtime::gossip_config::startup::non_validator_gossip_error
+0000000000000000 0000000000000069 t core::ptr::drop_in_place<node_runtime::error::NodeError>
+0000000000000000 000000000000052f T <node_runtime::error::NodeError as core::fmt::Display>::fmt
+$ CARGO_TARGET_DIR=work/runtime-gossip-115/build6 CARGO_PROFILE_RELEASE_PANIC=unwind cargo +1.95.0 rustc --release --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib -- --emit=obj
+    Finished `release` profile [optimized] target(s) in 13.80s
+76c5111ae284f9cbf0ef0ea3ecf5e52317d2d6a3745e6581142482b4c15023d1  work/runtime-gossip-115/build6/release/deps/node_runtime-985b2e2b27776c5f.o
+0000000000000000 0000000000000049 t node_runtime::gossip_config::startup::non_validator_gossip_error
+0000000000000000 0000000000000069 t core::ptr::drop_in_place<node_runtime::error::NodeError>
+0000000000000000 000000000000052f T <node_runtime::error::NodeError as core::fmt::Display>::fmt
+$ python3 research/work-items/RE-012-node115-gossip-startup-roots/verify.py work/runtime-gossip-115/build{5,6}/release/deps/node_runtime-985*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 13 FDEs checked, two builds, {'bytes': 73, 'raw_equal_bytes': 49, 'relocation_bytes': 24, 'non_relocation_bytes': 49, 'equal_non_relocation_bytes': 49, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [18, 19, 20, 21, 30, 31, 32, 33, 37, 38, 39, 40, 48, 49, 50, 51, 61, 62, 63, 64, 69, 70, 71, 72], 'non_relocation_difference_offsets': []} {'non_relocation_rejected': 49, 'changed_binding_detected': 24, 'table_rejected': 16}
+$ export TMPDIR=/dev/shm CARGO_TARGET_DIR="$PWD/work/runtime-gossip-115/target"
+$ cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --lib --test cli_and_workspace --test gossip_override --test e2e_node_runtime
+     Running unittests src/lib.rs (work/runtime-gossip-115/target/debug/deps/hl_node-17fc0962fd211ac5)
+running 1 test
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cli_and_workspace.rs (work/runtime-gossip-115/target/debug/deps/cli_and_workspace-3a0d3e5018ace05b)
+running 6 tests
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/e2e_node_runtime.rs (work/runtime-gossip-115/target/debug/deps/e2e_node_runtime-b2f226ba35c16861)
+running 10 tests
+test checkpoint_directory_height_must_match_persisted_record ... ok
+test e2e_phase5_full_closure_runtime_integration ... ok
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_persistent_kv_hardfork_guard_hotstuff2_and_impact_l2 ... ok
+test e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue ... ok
+test loopback_reconnect_preserves_caught_up_and_newer_state ... ok
+test rpc_network_identity_follows_the_selected_chain_configuration ... ok
+test e2e_loopback_tcp_peer_sync_abci_stream_and_evm_kvs_convergence ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/gossip_override.rs (work/runtime-gossip-115/target/debug/deps/gossip_override-c0fc98c36fcd334f)
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml
+     Running unittests src/lib.rs (work/runtime-gossip-115/target/debug/deps/node_runtime-0f61889a4d355743)
+running 6 tests
+test gossip_config::tests::file_stamp_matches_node115_projection_boundaries ... ok
+test gossip_rpc::tests::both_counters_exempt_only_private_ipv4 ... ok
+test gossip_rpc::tests::listener_and_handler_use_independent_saturating_minute_totals ... ok
+test gossip_rpc::tests::reserved_parent_has_a_separate_pool_but_still_needs_peer_admission ... ok
+test gossip_rpc::tests::listener_charges_before_acquisition_and_refunds_permits_on_decode_error ... ok
+test gossip_config::file::tests::tilde_expansion_retains_the_full_raw_suffix ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/artifact_and_streams.rs (work/runtime-gossip-115/target/debug/deps/artifact_and_streams-62c1735fdb6f68b2)
+running 4 tests
+test artifact_updater_enforces_strictly_increasing_index ... ok
+test evm_kvs_stream_batches_over_loopback ... ok
+test shared_stream_msg_and_abci_latency_sampler ... ok
+test abci_stream_greeting_accept_and_reject_over_loopback ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/aux_and_samplers.rs (work/runtime-gossip-115/target/debug/deps/aux_and_samplers-ba81c1d02de4aa49)
+running 3 tests
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/connections_and_local_state.rs (work/runtime-gossip-115/target/debug/deps/connections_and_local_state-d5ae4b3609d5ef03)
+running 2 tests
+test connection_registry_enforces_node115_checks_and_max_age ... ok
+test local_abci_state_matches_exact_node115_boundaries ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_config_decode.rs (work/runtime-gossip-115/target/debug/deps/gossip_config_decode-b12650b9e1138897)
+running 4 tests
+test file_routes_and_retries_use_real_decoders ... ok
+test map_sequence_and_binary_project_the_same_fields ... ok
+test named_binary_fields_share_duplicate_rules_and_bound_nested_values ... ok
+test required_fields_duplicates_trailing_data_and_corrupt_payloads ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_file_reload.rs (work/runtime-gossip-115/target/debug/deps/gossip_file_reload-a4a93b99dbae3b4d)
+running 1 test
+test gossip_file_reload_gates_the_parser_and_preserves_the_last_success ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/gossip_rpc.rs (work/runtime-gossip-115/target/debug/deps/gossip_rpc-c44684bfc053a2b9)
+running 8 tests
+test a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink ... ok
+test admission_precedes_span_then_cache_and_bounds ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test timeout_link_and_successor_are_independent ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test loopback_typed_clients_and_errors_use_the_same_frame_reader ... ok
+test response_caps_and_request_wire_limit ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s
+     Running tests/gossip_startup.rs (work/runtime-gossip-115/target/debug/deps/gossip_startup-73e8ea96484f44d5)
+running 3 tests
+test chain_table_selects_missing_or_little_endian_root_words ... ok
+test non_validator_startup_uses_the_fatal_error_adapter ... ok
+test explicit_roots_precede_even_a_broken_override_and_empty_is_distinct_from_absent ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replica_msgpack.rs (work/runtime-gossip-115/target/debug/deps/replica_msgpack-51f7f8c9ce134406)
+running 1 test
+test emits_named_replica_envelope_and_shares_the_encoded_buffer ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/runtime_integration.rs (work/runtime-gossip-115/target/debug/deps/runtime_integration-f43f2ea2586b9801)
+running 4 tests
+test gossip_config_reload_firewall_and_restart_backoff ... ok
+test node_port_exact_mapping_and_compression_exemption ... ok
+test cli_parsing_and_node115_validators ... ok
+test loopback_peer_discovery_and_block_sync_over_net_utils ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node_runtime
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo +1.95.0 test --locked --offline --manifest-path src/net-utils/Cargo.toml
+     Running unittests src/lib.rs (work/runtime-gossip-115/target/debug/deps/net_utils-dcc46e1f0dc31355)
+running 1 test
+test tcp::context_tests::accept_retains_requested_port_and_dial_uses_destination_port ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lz4_block_bytes.rs (work/runtime-gossip-115/target/debug/deps/lz4_block_bytes-7f0ac36046d706aa)
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs (work/runtime-gossip-115/target/debug/deps/stream_protocols-a1cad0c468affa6b)
+running 2 tests
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs (work/runtime-gossip-115/target/debug/deps/tcp_polls-6c7594368e8e7c3a)
+running 1 test
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/transport_integration.rs (work/runtime-gossip-115/target/debug/deps/transport_integration-b5bbd09ed147e343)
+running 7 tests
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+test bincode_frame_corruption_preserves_node115_error_prefix ... ok
+test ip_semaphore_rate_limiter_stats_and_primitives ... ok
+test node115_net_utils_binary_constants_and_error_contracts ... ok
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+test loopback_tcp_client_listener_bincode_gossip_roundtrip ... ok
+test lz4_compress_decompress_roundtrip_small_and_large_tables ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+   Doc-tests net_utils
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

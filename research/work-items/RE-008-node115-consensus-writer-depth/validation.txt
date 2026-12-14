@@ -1,0 +1,224 @@
+RE-008  Linux x86-64  node #115  offline terminal log excerpts
+043140db1f03cf49f10d462436a5f385ad28abb3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ make doctor
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "captured_binaries_executed": false
+$ make verify (initial shared checkout)
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: rebuilt.hex
+make: *** [Makefile:14: verify] Error 1
+$ make verify (rerun, before sealing this packet)
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5762 evidence-packet manifests and 39072 entries (0 grandfathered rows reference no committed file).
+$ make reproduce
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+cargo +1.95.0 test --offline --locked  node115-certificate-caller  debug
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test calendar_edges_and_raw_subsecond_word ... ok
+test full_signed_year_field_agrees_with_floor_division ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked  node115-certificate-caller  release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test calendar_edges_and_raw_subsecond_word ... ok
+test full_signed_year_field_agrees_with_floor_division ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked  node115-consensus  debug
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test packed_calendar_reaches_the_block_preimage ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked  node115-consensus  release
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test packed_calendar_reaches_the_block_preimage ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ python3 -B "$F/replay.py" --cargo-target work/re008-depth/clean-deps --write
+24 FDEs, 5131 bytes, 87 operands, 6 vtable prefixes
+Direct comparisons 238 / 300, 68116 / 121063 bytes
+Rejected text, displacement, vtable and GOT controls
+$ python3 -B "$F/replay.py"
+
+running 2 tests
+test tests::projected_writes_and_counts ... ok
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+running 1 test
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 1 test
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+tc_buffer source 525 target 525 non-RELA differences 184
+tc_count source 489 target 489 non-RELA differences 154
+tc_borrow source 476 target 480 non-RELA differences unequal extents
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x4ecaa90 borrow       raw 254/260 RELA 2 full layout equal
+0x4ecaba0 buffer       raw 254/260 RELA 2 full layout equal
+0x4ecacb0 count        raw 254/260 RELA 2 full layout equal
+0x58265d0 qc_buffer    raw 451/461 RELA 3 full layout equal
+0x58275b0 qc_count     raw 408/421 RELA 4 full layout equal
+0x5827400 qc_borrow    raw 409/422 RELA 4 full layout equal
+0x4f35160 shared       raw 12/16 RELA 1 full layout equal
+0x4f35b70 block_a      raw 36/44 RELA 2 full layout equal
+0x5953240 qc           raw 164/171 RELA 2 full layout equal
+0x59532f0 tc           raw 238/262 RELA 7 full layout equal
+0x5958390 hashes       raw 22/25 RELA 1 full layout equal
+0x5a437d0 entries      raw 115/121 RELA 2 full layout equal
+0x5a59ae0 block_b      raw 37/44 RELA 2 full layout equal
+0x594d010 rows         raw 32/39 RELA 2 full layout equal
+0x5a8d7c0 envelope     raw 133/160 RELA 8 full layout equal
+0x5a59df0 optional     raw 259/283 RELA 7 full layout equal
+0x4f34080 parent_a     raw 419/443 RELA 7 full layout equal
+0x4f33110 tc_a         raw 246/272 RELA 7 full layout equal
+0x4f34d30 option_a     raw 180/187 RELA 2 full layout equal
+0x4f2fc00 rows_a       raw 32/39 RELA 2 full layout equal
+0x5a4fc50 parent_b     raw 420/443 RELA 7 full layout equal
+0x5a4c3b0 tc_b         raw 249/272 RELA 7 full layout equal
+0x5a54600 option_b     raw 180/187 RELA 2 full layout equal
+0x5a44710 rows_b       raw 32/39 RELA 2 full layout equal
+24 FDEs, 5131 bytes, 87 operands, 6 vtable prefixes
+Direct comparisons 238 / 300, 68116 / 121063 bytes
+Rejected text, displacement, vtable and GOT controls
+$ python3 -B "$D/references.py"
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26
+Registry snapshot during integration
+First-party / dependency [(4684, 1360813), (62703, 24101401)] -> [(4690, 1362897), (62721, 24104448)]
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ TMPDIR=/dev/shm python3 -m unittest tests.test_node115_consensus_crate_map tests.test_node115_hotstuff_vote_and_qc tests.test_node115_staking_crate_map tests.test_node115_staking_delegation tests.test_first_party_byte_census_115 tests.test_node115_catalogue tests.test_collections_monomorph_census_115 tests.test_hl_node_workspace_115
+..........................................
+----------------------------------------------------------------------
+Ran 42 tests in 47.421s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False
+$ make test (ongoing shared-checkout run, started before this change)
+[1153/1793] test_packet_x5_consumer_callers.py
+Files with a failed child process at this checkpoint
+62
+See ../RE-008-node115-consensus-referenced-helpers/validation.txt for failures and isolated reruns.
+
+$ python3 -B "$F/locations.py"
+
+running 1 test
+test stake_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+0x4d3e1a0 365 caller bytes at fixed layout
+0x4d3e20b 0x649cd70 node/src/consensus/validator_stakes.rs 30 15
+0x4d3e2d3 0x649cd58 node/src/consensus/validator_stakes.rs 26 15
+0x5a71e20 185 caller bytes at fixed layout
+0x5a71e3d 0x64b8cf0 node/src/consensus/heartbeat_tracker.rs 208 39
+3 source records and pointers equal, 3 changed path pointers rejected
+$ python3 -B "$E/verify_data.py"
+PASS rejected string, path and method pointer corruptions
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 69 data references {'vtable-prefix': 28, 'strings': 15, 'compiled-location': 22, 'observed-location': 4}
+330 caller operands 42 strings 36 code pointers
+PASS data.json 9c00688ccd7c3757ef8a8294d92faa3f662d18d486ebae70922e509734c185de
+$ CARGO_HOME="$PWD/work/re008-next/empty" CARGO_BUILD_JOBS=2 cargo +1.95.0 check --offline --locked --manifest-path src/hl-node/Cargo.toml
+    Checking net-utils v0.1.0 (src/net-utils)
+    Checking node115-db v0.1.0 (src/node115-db)
+    Checking exchange v0.1.0 (src/exchange)
+    Checking node-runtime v0.1.0 (src/node-runtime)
+    Checking node115-abci v0.1.0 (src/node115-abci)
+    Checking hl-node v0.1.0 (src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 08s
+$ make verify catalogue-check (initial packet)
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 5767 evidence-packet manifests and 39123 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+$ make test (updated checkpoint, same ongoing run)
+[1187/1793] test_predicate_chain_static.py
+Files with a failed child process at this checkpoint
+62
+
+$ python3 -B "$F/timeout.py" (first build)
+
+running 1 test
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x58263c0 tc_buffer length 525 RELA 4 different 19 argument spans [(292, 350)]
+0x58267a0 tc_count length 489 RELA 5 different 19 argument spans [(275, 335)]
+0x5827c90 tc_borrow length 480 RELA 5 different 28 argument spans [(237, 248), (264, 326)]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5e4fc8a7ecdd34451dc9968be0b3ff061e1ba7d5b3a16354bafff075c4f03762 PASS argument traces and changed recovery offsets, 0 matched FDEs
+$ python3 -B "$F/timeout.py" (fresh build)
+
+running 1 test
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test wrapped_and_empty_queues ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+0x58263c0 tc_buffer length 525 RELA 4 different 19 argument spans [(292, 350)]
+0x58267a0 tc_count length 489 RELA 5 different 19 argument spans [(275, 335)]
+0x5827c90 tc_borrow length 480 RELA 5 different 28 argument spans [(237, 248), (264, 326)]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5e4fc8a7ecdd34451dc9968be0b3ff061e1ba7d5b3a16354bafff075c4f03762 PASS argument traces and changed recovery offsets, 0 matched FDEs

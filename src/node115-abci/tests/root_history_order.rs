@@ -91,3 +91,22 @@ fn direct_block_entry_keeps_the_existing_history() {
         ])
     );
 }
+
+#[test]
+fn direct_entry_derives_the_split_from_drained_rows_without_an_external_watermark() {
+    use node115_abci::digest_reference_handoff::{Comparison, ReferenceRow};
+
+    let (mut engine, block, support) = fixture();
+    engine.tracker.handoff.ready.push(ReferenceRow {
+        height: HEIGHT,
+        digest: [0x31; 32],
+        members: [[1; 20]].into(),
+    });
+    let report = engine
+        .apply_block(&block, &support, &BTreeMap::new(), 0, |_, _| 0)
+        .unwrap();
+    assert_eq!(report.handoff.comparisons[0].comparison, Comparison::Equal);
+    assert!(!engine.local_raw_history.contains_key(&HEIGHT));
+    assert_eq!(engine.local_raw_history[&(HEIGHT + 1)], NEW_ROOT);
+    assert_eq!(engine.local_raw_history[&u64::MAX], [0x63; 32]);
+}

@@ -1,0 +1,24 @@
+[package]
+name = "dir-lifetime"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "registry.rs"
+
+[[bin]]
+name = "dir-lifetime"
+path = "owner.rs"
+
+[dependencies]
+parking_lot = "=0.12.5"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+

@@ -176,10 +176,9 @@ impl JailingState {
         }
         self.jailed_validators.insert(validator);
         if let Some(t) = until {
-            self.jailed_until
-                .entry(validator)
-                .and_modify(|e| *e = (*e).max(t))
-                .or_insert(t);
+            // 0x3c35fa5..0x3c35fc9 compares all three fields before replacing.
+            let deadline = self.jailed_until.entry(validator).or_insert(t);
+            *deadline = (*deadline).max(t);
         }
         true
     }

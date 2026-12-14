@@ -1,0 +1,19 @@
+Compiler replay c
+0x24252e0 occupied replacement with cleanup 220/242 raw
+0x2438380 shared pointer and batch drop 176/210 raw
+0x2439d30 batch drop 170/194 raw
+0x5a8e7c0 Arc slow drop 51/57 raw
+Checked 5 context changes, 4 opcodes, 23 redirects.
+Compiler replay d
+0x24252e0 occupied replacement with cleanup 220/242 raw
+0x2438380 shared pointer and batch drop 176/210 raw
+0x2439d30 batch drop 170/194 raw
+0x5a8e7c0 Arc slow drop 51/57 raw
+Checked 5 context changes, 4 opcodes, 23 redirects.
+     Running tests/map_replacement.rs (work/foundation-wave20-integrated/test-liner/debug/deps/map_replacement-db37b67e6031fcd1)
+
+running 2 tests
+test invalid_index_unwinds_only_the_incoming_owners ... ok
+test replacement_transfers_old_owners_and_keeps_new_ones_in_map ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

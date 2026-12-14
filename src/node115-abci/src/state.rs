@@ -15,6 +15,10 @@ use std::path::Path;
 
 use node115_db::db_home::find_checkpoint;
 
+pub use node115_checkpoint_clock_text::{CheckpointClocks, ClockWords};
+use node115_checkpoint_clock_text::read_compact_checkpoint_clocks;
+
+use crate::actions::ActionState;
 use crate::lt_hash::{LT_HASH_BYTES, LtHash, LtHashes};
 
 pub use node115_abci_checkpoint_replay_fixture::{
@@ -393,6 +397,9 @@ pub struct AbciState {
     pub inner: RestoredState,
     pub hardfork_height: Option<u64>,
     pub periodic_root_cadence: u64,
+    pub actions: ActionState,
+    /// Absent in legacy fixtures providing only a height, round and pair.
+    pub clocks: Option<CheckpointClocks>,
 }
 
 impl AbciState {
@@ -405,6 +412,8 @@ impl AbciState {
             inner: restored,
             hardfork_height,
             periodic_root_cadence,
+            actions: ActionState::default(),
+            clocks: None,
         }
     }
 
@@ -436,7 +445,7 @@ impl AbciState {
             PostRestoreImageError::Checkpoint(RestoreError::CheckpointNotFound { requested_height }),
         )?;
         let round = word(0x30);
-        Ok(Self::new(
+        let mut state = Self::new(
             RestoredState {
                 checkpoint_path: candidate.path,
                 height,
@@ -450,7 +459,18 @@ impl AbciState {
             },
             word(0x39c8),
             hardfork_height,
-        ))
+        );
+        state.actions = ActionState {
+            index_tag: word(0),
+            index: word(8),
+            checks: word(0xb40),
+            successful_checks: word(0xb48),
+        };
+        let [current, previous] = read_compact_checkpoint_clocks(image, height)
+            .expect("compact size and restored height checked above")
+            .map(|[date_word, seconds, nanos]| ClockWords { date_word, seconds, nanos });
+        state.clocks = Some(CheckpointClocks { current, previous });
+        Ok(state)
     }
 
     pub fn height(&self) -> u64 {
@@ -465,6 +485,7 @@ impl AbciState {
     pub fn advance_block(&mut self, new_round: u64) {
         self.inner.height = self.inner.height.saturating_add(1);
         self.inner.round = new_round;
+        self.actions.begin();
     }
 
     pub fn check_freeze_height(&self, freeze_height: u64) -> Result<(), FreezeHeightError> {

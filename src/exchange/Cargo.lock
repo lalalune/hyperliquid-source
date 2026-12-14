@@ -56,6 +56,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "anyhow"
+version = "1.0.86"
+
+[[package]]
 name = "arrayvec"
 version = "0.7.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -88,6 +92,13 @@ checksum = "53b4e5299ae8fd0d9e848f3efafd5b4feed729b8c731df9d62375cb1efdc3f4e"
 dependencies = [
  "find-msvc-tools",
  "shlex",
+]
+
+[[package]]
+name = "chrono"
+version = "0.4.38"
+dependencies = [
+ "num-traits",
 ]
 
 [[package]]
@@ -134,6 +145,7 @@ dependencies = [
  "dex-registry",
  "l1-shared",
  "node115-assets",
+ "node115-base",
  "node115-bole-record-bound",
  "node115-bole-reserve-reply",
  "node115-bole-user-reply",
@@ -144,6 +156,7 @@ dependencies = [
  "node115-funding-settlement-user",
  "node115-modify-window-admission",
  "node115-orderbook",
+ "node115-staking",
  "vaults",
 ]
 
@@ -228,6 +241,57 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-base"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "node115-billion-remainder",
+ "node115-bounded-offset",
+ "node115-buffer-hash32",
+ "node115-byte-prefix-step-projection",
+ "node115-command-construction",
+ "node115-cpu-quota",
+ "node115-date-time-display",
+ "node115-daycount-date",
+ "node115-elf-build-id",
+ "node115-f64-powi-leaf",
+ "node115-file-write-lifecycle",
+ "node115-gated-byte-consume",
+ "node115-host-ip-gates",
+ "node115-iso-week-date",
+ "node115-json-error-position",
+ "node115-json-string-scanner",
+ "node115-latency-ema-projection",
+ "node115-newline-requests",
+ "node115-nonce-ring",
+ "node115-nonce-text",
+ "node115-numeric-selector",
+ "node115-owned-cstring",
+ "node115-ready-identity",
+ "node115-recursive-directory-create",
+ "node115-reverse-path-components",
+ "node115-reverse-word256",
+ "node115-rng-buffer-selection",
+ "node115-rng-refill",
+ "node115-scalar-reduction",
+ "node115-shortstring-intern",
+ "node115-stable-record-insertion",
+ "node115-tagged-count",
+ "node115-three-digit-decimal",
+ "node115-time-producer",
+ "node115-timespec-difference",
+ "node115-two-span-projection",
+ "node115-u128-binary64",
+ "node115-utf8-admission",
+ "node115-wide-byte-select",
+]
+
+[[package]]
+name = "node115-billion-remainder"
+version = "0.1.0"
+
+[[package]]
 name = "node115-bole-record-bound"
 version = "0.1.0"
 
@@ -249,6 +313,10 @@ version = "0.1.0"
 dependencies = [
  "node115-borrow-lend-codec",
 ]
+
+[[package]]
+name = "node115-bounded-offset"
+version = "0.1.0"
 
 [[package]]
 name = "node115-bridge-event-name-decoder"
@@ -278,7 +346,15 @@ name = "node115-bridge-word-flatten"
 version = "0.1.0"
 
 [[package]]
+name = "node115-buffer-hash32"
+version = "0.1.0"
+
+[[package]]
 name = "node115-builder-approval"
+version = "0.1.0"
+
+[[package]]
+name = "node115-byte-prefix-step-projection"
 version = "0.1.0"
 
 [[package]]
@@ -306,6 +382,13 @@ name = "node115-clearinghouse-ntl-ratio"
 version = "0.1.0"
 
 [[package]]
+name = "node115-command-construction"
+version = "0.1.0"
+dependencies = [
+ "node115-owned-cstring",
+]
+
+[[package]]
 name = "node115-consensus"
 version = "0.1.0"
 dependencies = [
@@ -317,6 +400,7 @@ dependencies = [
  "node115-execution-order",
  "node115-nested-certificate-decision",
  "node115-stake-predicate",
+ "node115-u64-reader-state",
  "node115-varint-buffer-writer",
  "node115-vote-eligibility",
  "secp256k1",
@@ -328,6 +412,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-consensus-timer-conversion"
+version = "0.1.0"
+
+[[package]]
+name = "node115-cpu-quota"
 version = "0.1.0"
 
 [[package]]
@@ -359,6 +447,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-display-name-state"
+version = "0.1.0"
+
+[[package]]
+name = "node115-elf-build-id"
 version = "0.1.0"
 
 [[package]]
@@ -437,6 +529,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-file-write-lifecycle"
+version = "0.1.0"
+
+[[package]]
 name = "node115-five-significant-digits"
 version = "0.1.0"
 
@@ -460,6 +556,10 @@ name = "node115-funding-settlement-user"
 version = "0.1.0"
 
 [[package]]
+name = "node115-gated-byte-consume"
+version = "0.1.0"
+
+[[package]]
 name = "node115-governance-codec"
 version = "0.1.0"
 
@@ -476,6 +576,26 @@ dependencies = [
 
 [[package]]
 name = "node115-hip3-disabled-state-codec"
+version = "0.1.0"
+
+[[package]]
+name = "node115-host-ip-gates"
+version = "0.1.0"
+
+[[package]]
+name = "node115-iso-week-date"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-error-position"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
+name = "node115-latency-ema-projection"
 version = "0.1.0"
 
 [[package]]
@@ -540,11 +660,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "node115-newline-requests"
+version = "0.1.0"
+
+[[package]]
 name = "node115-nonce-key-decode"
 version = "0.1.0"
 
 [[package]]
+name = "node115-nonce-ring"
+version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-text"
+version = "0.1.0"
+dependencies = [
+ "node115-nonce-ring",
+]
+
+[[package]]
 name = "node115-notional-collector"
+version = "0.1.0"
+
+[[package]]
+name = "node115-numeric-selector"
 version = "0.1.0"
 
 [[package]]
@@ -627,6 +766,10 @@ name = "node115-outcome-record-msgpack"
 version = "0.1.0"
 
 [[package]]
+name = "node115-owned-cstring"
+version = "0.1.0"
+
+[[package]]
 name = "node115-position-transition"
 version = "0.1.0"
 dependencies = [
@@ -665,7 +808,38 @@ name = "node115-quantity-source"
 version = "0.1.0"
 
 [[package]]
+name = "node115-ready-identity"
+version = "0.1.0"
+
+[[package]]
+name = "node115-recursive-directory-create"
+version = "0.1.0"
+
+[[package]]
 name = "node115-referral-code"
+version = "0.1.0"
+
+[[package]]
+name = "node115-reverse-path-components"
+version = "0.1.0"
+
+[[package]]
+name = "node115-reverse-word256"
+version = "0.1.0"
+
+[[package]]
+name = "node115-rng-buffer-selection"
+version = "0.1.0"
+dependencies = [
+ "node115-rng-refill",
+]
+
+[[package]]
+name = "node115-rng-refill"
+version = "0.1.0"
+
+[[package]]
+name = "node115-scalar-reduction"
 version = "0.1.0"
 
 [[package]]
@@ -681,6 +855,10 @@ version = "0.1.0"
 dependencies = [
  "node115-daycount-date",
 ]
+
+[[package]]
+name = "node115-shortstring-intern"
+version = "0.1.0"
 
 [[package]]
 name = "node115-signed-action-four-field"
@@ -700,6 +878,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-spot-scalar-conversions"
+version = "0.1.0"
+
+[[package]]
+name = "node115-stable-record-insertion"
 version = "0.1.0"
 
 [[package]]
@@ -735,11 +917,23 @@ name = "node115-staking-weight-comparison"
 version = "0.1.0"
 
 [[package]]
+name = "node115-tagged-count"
+version = "0.1.0"
+
+[[package]]
 name = "node115-three-digit-decimal"
 version = "0.1.0"
 
 [[package]]
 name = "node115-tif-name-codec"
+version = "0.1.0"
+
+[[package]]
+name = "node115-time-producer"
+version = "0.1.0"
+
+[[package]]
+name = "node115-timespec-difference"
 version = "0.1.0"
 
 [[package]]
@@ -795,11 +989,27 @@ name = "node115-twap-tag4-cleanup"
 version = "0.1.0"
 
 [[package]]
+name = "node115-two-span-projection"
+version = "0.1.0"
+
+[[package]]
+name = "node115-u128-binary64"
+version = "0.1.0"
+
+[[package]]
 name = "node115-u256-decimal-scale"
 version = "0.1.0"
 
 [[package]]
+name = "node115-u64-reader-state"
+version = "0.1.0"
+
+[[package]]
 name = "node115-usd-class-transfer"
+version = "0.1.0"
+
+[[package]]
+name = "node115-utf8-admission"
 version = "0.1.0"
 
 [[package]]
@@ -851,6 +1061,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-vote-eligibility"
+version = "0.1.0"
+
+[[package]]
+name = "node115-wide-byte-select"
 version = "0.1.0"
 
 [[package]]

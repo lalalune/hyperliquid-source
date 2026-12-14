@@ -1,0 +1,280 @@
+//! Lock diagnostics from node #115. The stack belongs to one thread, while
+//! names and the first observed order of each pair are shared across threads.
+
+use crate::limited_display::LimitedDisplay;
+use crate::occurrences::occurrence;
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::fmt;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{LazyLock, RwLock};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct CodeLocation {
+    pub fln: &'static str,
+    pub line: u32,
+}
+
+/// The inner key at 0x154c726. Neither the detection flag nor the lock's
+/// display name is part of the key copied into the thread-local stack.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct LockIdentity {
+    // Hash order is serial, file, line. Rust lays out the serial at +24.
+    pub serial: u64,
+    pub location: CodeLocation,
+}
+
+static NEXT_ID: AtomicU64 = AtomicU64::new(0);
+static NAMES: LazyLock<RwLock<HashMap<LockIdentity, String>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+impl LockIdentity {
+    fn name(self) -> String {
+        NAMES
+            .read()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(&self)
+            .cloned()
+            .unwrap_or_else(|| {
+                eprintln!("bad lock_id_ref {}", self.serial);
+                format!("unknown({})", self.serial)
+            })
+    }
+}
+
+impl fmt::Debug for LockIdentity {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self { serial, location } = self;
+        write!(f, "Id({}, {}, {:?})", self.name(), serial, location)
+    }
+}
+
+#[derive(Debug)]
+pub struct LockId {
+    inner: LockIdentity,
+    pub deadlock_detection: bool,
+}
+
+impl Drop for LockId {
+    fn drop(&mut self) {
+        NAMES
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(&self.inner);
+        // 0x1551b21 and 0x1551b89 remove both outgoing and incoming edges.
+        ORDER
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|&(a, b), _| a != self.inner && b != self.inner);
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct LockLocation {
+    pub id: LockIdentity,
+    pub call_location: CodeLocation,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct LockOrderWitness {
+    pub a_lock_code_location: CodeLocation,
+    pub b_lock_code_location: CodeLocation,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LockOrderingViolation {
+    pub reverse_edge: (LockIdentity, LockIdentity),
+    pub reverse_witness: LockOrderWitness,
+    pub lock_a: LockLocation,
+    pub lock_b: LockLocation,
+}
+
+type Edges = HashMap<(LockIdentity, LockIdentity), LockOrderWitness>;
+static ORDER: LazyLock<RwLock<Edges>> = LazyLock::new(|| RwLock::new(HashMap::new()));
+
+thread_local! {
+    static HELD: RefCell<Vec<LockLocation>> = const { RefCell::new(Vec::new()) };
+}
+
+/// 0x154b3b0 checks forward under a read lock, then reverse under a
+/// write lock. A reversal is reported without recording a conflicting edge.
+fn observe(lock_a: &LockLocation, lock_b: LockLocation) -> Option<LockOrderingViolation> {
+    let edge = (lock_a.id, lock_b.id);
+    let reverse_edge = (lock_b.id, lock_a.id);
+    if ORDER
+        .read()
+        .unwrap_or_else(|e| e.into_inner())
+        .contains_key(&edge)
+    {
+        return None;
+    }
+    let mut edges = ORDER.write().unwrap_or_else(|e| e.into_inner());
+    if let Some(&reverse_witness) = edges.get(&reverse_edge) {
+        return Some(LockOrderingViolation {
+            reverse_edge,
+            reverse_witness,
+            lock_a: *lock_a,
+            lock_b,
+        });
+    }
+    edges.entry(edge).or_insert(LockOrderWitness {
+        a_lock_code_location: lock_a.call_location,
+        b_lock_code_location: lock_b.call_location,
+    });
+    None
+}
+
+// Source file and line are the actual keys passed to 0x1563d10.
+fn diagnostic(line: u32) -> Option<u64> {
+    occurrence(
+        CodeLocation {
+            fln: "base/src/lock_id.rs",
+            line,
+        },
+        std::time::Instant::now(),
+    )
+}
+
+struct Pop<'a>(&'a LockId);
+impl Drop for Pop<'_> {
+    fn drop(&mut self) {
+        let popped = HELD.with(|held| held.borrow_mut().pop());
+        if popped.map(|row| row.id) != Some(self.0.inner)
+            && let Some(n) = diagnostic(103)
+        {
+            eprintln!(
+                "[error] {} @@ [self: {:?}] @ [popped_lock_id: {:?}] n_occurrences={n}",
+                LimitedDisplay("bad lock_id"),
+                LimitedDisplay(&self.0),
+                LimitedDisplay(&popped)
+            );
+        }
+    }
+}
+
+impl LockId {
+    /// 0x154c700 starts with detection off, including for named locks.
+    #[track_caller]
+    pub fn new(name: String) -> Self {
+        let caller = std::panic::Location::caller();
+        let serial = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        let inner = LockIdentity {
+            serial,
+            location: CodeLocation {
+                fln: caller.file(),
+                line: caller.line(),
+            },
+        };
+        let id = Self {
+            inner,
+            deadlock_detection: false,
+        };
+        NAMES
+            .write()
+            .unwrap_or_else(|e| e.into_inner())
+            .insert(id.inner, name);
+        id
+    }
+
+    pub fn identity(&self) -> LockIdentity {
+        self.inner
+    }
+
+    /// 0x154cd10 skips the stack entirely for an untracked lock.
+    pub fn is_held(&self) -> bool {
+        self.deadlock_detection
+            && HELD.with(|held| held.borrow().iter().any(|row| row.id == self.inner))
+    }
+
+    pub fn held_locks() -> Vec<LockLocation> {
+        HELD.with(|held| held.borrow().clone())
+    }
+
+    /// Run a scoped operation with the recursion flag and pair diagnostics
+    /// available to the caller. This only tracks order, it does not acquire
+    /// the underlying application lock.
+    #[track_caller]
+    pub fn with_tracking<R>(&self, run: impl FnOnce(bool, &[LockOrderingViolation]) -> R) -> R {
+        if !self.deadlock_detection {
+            return run(false, &[]);
+        }
+        let caller = std::panic::Location::caller();
+        let call_location = CodeLocation {
+            fln: caller.file(),
+            line: caller.line(),
+        };
+        let (recursive, violations) = HELD.with(|held| {
+            let stack = held.borrow();
+            if stack.iter().any(|row| row.id == self.inner) {
+                (true, Vec::new())
+            } else {
+                (
+                    false,
+                    stack
+                        .iter()
+                        .filter_map(|row| {
+                            observe(
+                                row,
+                                LockLocation {
+                                    id: self.inner,
+                                    call_location,
+                                },
+                            )
+                        })
+                        .collect(),
+                )
+            }
+        });
+        if !violations.is_empty()
+            && let Some(n) = diagnostic(95)
+        {
+            eprintln!(
+                "[error] {} @@ [lock_ordering_violations: {:?}] n_occurrences={n}",
+                LimitedDisplay("lock ordering violations"),
+                LimitedDisplay(&violations)
+            );
+        }
+        HELD.with(|held| {
+            held.borrow_mut().push(LockLocation {
+                id: self.inner,
+                call_location,
+            })
+        });
+        let _pop = Pop(self);
+        if recursive {
+            let stack = Self::held_locks();
+            if let Some(n) = diagnostic(109) {
+                eprintln!(
+                    "[error] {} @@ [self: {:?}] @ [stack: {:?}] n_occurrences={n}",
+                    LimitedDisplay("recursive lock"),
+                    LimitedDisplay(&self),
+                    LimitedDisplay(&stack)
+                );
+            }
+        }
+        run(recursive, &violations)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn release_forgets_both_directions_but_keeps_unrelated_pairs() {
+        let mut locks = ["a", "b", "c"].map(|name| LockId::new(name.to_owned()));
+        for lock in &mut locks {
+            lock.deadlock_detection = true;
+        }
+        let [a, b, c] = locks;
+        let (x, y, z) = (a.identity(), b.identity(), c.identity());
+        a.with_tracking(|_, _| b.with_tracking(|_, _| c.with_tracking(|_, _| ())));
+        assert!(ORDER.read().unwrap().contains_key(&(x, y)));
+        assert!(ORDER.read().unwrap().contains_key(&(y, z)));
+        drop(b);
+        let edges = ORDER.read().unwrap();
+        assert!(!edges.contains_key(&(x, y)));
+        assert!(!edges.contains_key(&(y, z)));
+        assert!(edges.contains_key(&(x, z)));
+    }
+}

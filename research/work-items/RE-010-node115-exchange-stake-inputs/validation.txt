@@ -1,0 +1,126 @@
+RE-010 Exchange stake inputs, offline node #115. Base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node src/exchange/{Cargo.lock,src/stake_requirement.rs,tests/stake_inputs.rs} src/node115-schedule-cancel/lib.rs src/node115-staking/src/delegation.rs src/action-dispatch/src/accounts.rs tools/x86_115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2015cda7eaf1a23ba83a6d9cec3112238fac0236d887e74806cdbdc6d0278778  src/exchange/Cargo.lock
+bae91141603c0ac07f91ba5d48c098bfcda48956d51fcbe9560b82f484e042e7  src/exchange/src/stake_requirement.rs
+05f4087fec8db38e42f3b2052bde710c4fefcd14be8a9da9c61aae80df26b995  src/exchange/tests/stake_inputs.rs
+cb754a4233ad6bf4dfb217ffd37954f1fc7f69f0057fbb97ece63c360af9584b  src/node115-schedule-cancel/lib.rs
+64c70de5d9c56b787ad6a9e365da456eea6f4f0a107074648e8f11c7b7ecdd7d  src/node115-staking/src/delegation.rs
+f676845046ce9169207ec2776bd3ede756c893f7c355255cd53badc01e9fecf8  src/action-dispatch/src/accounts.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+Output excerpts. Paths shortened. Prior dependency transition during replay and integration check
+error: failed to select a version for the requirement `serde = "=1.0.229"`
+  version 1.0.229 is yanked
+error: cannot update the lock file src/exchange/Cargo.lock because --locked was passed to prevent this
+error: failed to select a version for `serde_core`.
+    ... required by package `serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)`
+Locked retries after concurrent action-dispatch manifest and lock updates
+$ python3 -B research/work-items/RE-010-node115-exchange-stake-inputs/verify.py
+    Finished `release` profile [optimized] target(s) in 9.96s
+{'cases': 712, 'comparisons': 2136, 'tags': {'0x1a2': 639, '0x118': 366, '0x11a': 543, '0x119': 588}, 'mismatches': 0, 'inputs_sha256': 'bd6a3187d0b448435691382e73a54749b8077678e70e31958be6c4e4af096ffa', 'target_sha256': '3c698f244e99c469660f22e4a763edbaab02c452e776b0f6c44ab42ba184979e', 'rust_sha256': 'ac88ee28de8324df82fce32ee6717569872ed06de16fc76bb4b0bad351d23cef'}
+11 mutations changed a compared result
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 stake inputs verified
+bd6a3187d0b448435691382e73a54749b8077678e70e31958be6c4e4af096ffa  work/exchange115/stake-input-inputs.txt
+3c698f244e99c469660f22e4a763edbaab02c452e776b0f6c44ab42ba184979e  work/exchange115/stake-input-target.txt
+ac88ee28de8324df82fce32ee6717569872ed06de16fc76bb4b0bad351d23cef  work/exchange115/stake-input-rust.txt
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3
+$ cargo +1.95.0 test --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --release
+$ cargo +1.95.0 clippy --locked --offline --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/build -j 3 --all-targets -- -D warnings
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.20s
+     Running unittests src/lib.rs (work/exchange115/build/debug/deps/exchange-12468cfad607db2b)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/debug/deps/bole_position-986793b5b624b791)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/debug/deps/end_block-fe08d38077224a68)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/debug/deps/funding-3f90263f1809881d)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/funding_settlement.rs (work/exchange115/build/debug/deps/funding_settlement-75b0217cbac228c4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/debug/deps/integration-f10d43431c37ef88)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/debug/deps/maintenance-c51ca8385df1fbdc)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/debug/deps/nonce_admission-d4079860d073c04d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/outcome.rs (work/exchange115/build/debug/deps/outcome-dadc9975c60712aa)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_deployer.rs (work/exchange115/build/debug/deps/outcome_deployer-c9794ab040544cc0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/debug/deps/reserve_record-7f020f21050b65ef)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/stake_clock.rs (work/exchange115/build/debug/deps/stake_clock-e598da24369bacb7)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_inputs.rs (work/exchange115/build/debug/deps/stake_inputs-6bb91bc3c03b19ca)
+test pending_withdrawals_floor_the_available_balance_at_zero ... ok
+test stake_gate_uses_scaled_volume_for_the_user_and_each_child ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in 8.06s
+     Running unittests src/lib.rs (work/exchange115/build/release/deps/exchange-f5451acab2ab6b13)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/bole_position.rs (work/exchange115/build/release/deps/bole_position-3bd87cbbc6db0e80)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/end_block.rs (work/exchange115/build/release/deps/end_block-26f9dd339e4d4d48)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding.rs (work/exchange115/build/release/deps/funding-8b8a75fd8cb265dc)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/funding_settlement.rs (work/exchange115/build/release/deps/funding_settlement-e402388862751798)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/exchange115/build/release/deps/integration-e42e9d09567100fa)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/maintenance.rs (work/exchange115/build/release/deps/maintenance-e286233027dde1a2)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/nonce_admission.rs (work/exchange115/build/release/deps/nonce_admission-db821705c394399e)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome.rs (work/exchange115/build/release/deps/outcome-19593572cf13c320)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/outcome_deployer.rs (work/exchange115/build/release/deps/outcome_deployer-65decb1786dfc820)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reserve_record.rs (work/exchange115/build/release/deps/reserve_record-3c9602a86249fdd1)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_clock.rs (work/exchange115/build/release/deps/stake_clock-b82fa25143128261)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stake_inputs.rs (work/exchange115/build/release/deps/stake_inputs-ab364565e44d7f40)
+test pending_withdrawals_floor_the_available_balance_at_zero ... ok
+test stake_gate_uses_scaled_volume_for_the_user_and_each_child ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+warning: `secp256k1` (lib) generated 7 warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo clippy --fix --lib -p anyhow -- -D warnings` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.67s
+$ python3 -B research/work-items/RE-010-node115-exchange-transitions/verify.py
+maintenance Counter({'maintenance': 384}) mismatches {}
+oracle Counter({'oracle': 2048}) mismatches {}
+stake Counter({'stake': 1600}) mismatches {}
+cooldown Counter({'cooldown': 5100}) mismatches {}
+ending Counter({'end': 512}) mismatches {}
+guards Counter({'guard': 1176}) mismatches {}
+distribution Counter({'distribution': 400}) mismatches {}
+reads Counter({'delta': 4738, 'scaled': 2369, 'equity': 2369, 'bps': 2369, 'float': 2369, 'rate_bps': 2369, 'rate_float': 2369}) mismatches {}
+accruals Counter({'accrue': 11636}) mismatches {}
+nonces Counter({'nonce': 4500}) mismatches {}
+46308 cases, zero mismatches, nine byte mutations detected
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (src/node-runtime)
+    Checking action-dispatch v0.1.0 (src/action-dispatch)
+    Checking exchange v0.1.0 (src/exchange)
+    Checking hl-node v0.1.0 (src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.78s

@@ -57,6 +57,7 @@ DEP_META = {
 
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
+from peer_comparisons import owned_bodies, repeats_body  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from byte_progress import compare  # noqa: E402
 
@@ -199,6 +200,7 @@ def audit_locations(data: bytes, text: dict, rodata: dict, datarelro: dict, rel_
 def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    owned = owned_bodies(ROOT, WINDOW_PREFIX, bw)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -223,6 +225,8 @@ def load_occupied_intervals():
         if not rows:
             continue
         for w in rows:
+            if repeats_body(owned, d, w):
+                continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
             if s is None or e is None:

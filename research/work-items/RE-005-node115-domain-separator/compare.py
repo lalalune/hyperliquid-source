@@ -228,7 +228,12 @@ def extract(image, folder, ids):
 
 def portable(data):
     # Rust's anonymous symbol identifiers vary with the absolute Cargo source directory.
-    return re.sub(r"\.Lanon\.[a-f0-9]{32}\.", ".Lanon.", data)
+    data = re.sub(r"\.Lanon\.[a-f0-9]{32}\.", ".Lanon.", data)
+    # The same private ThinLTO symbol has a different promotion ID when
+    # built in another checkout. Preserve distinct ID groups and Rust hashes.
+    ids = {}
+    return re.sub(r'\.llvm\.([0-9]+)(?=")', lambda m: ".llvm." + str(
+        ids.setdefault(m[1], len(ids))), data)
 
 
 def main():

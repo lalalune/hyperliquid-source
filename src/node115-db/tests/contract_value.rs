@@ -31,7 +31,9 @@ fn persisted_contract_point_lookups_match_the_upstream_pinned_reader() {
         }
     }
     let decoy = [b"Ec".as_slice(), &[5; 32]].concat();
-    evm.put("EvmStateContracts", decoy, vec![0xc4, 0]).unwrap();
+    let err = evm.put("EvmStateContracts", decoy, vec![0xc4, 0]).unwrap_err();
+    assert_eq!(err.kind(), std::io::ErrorKind::NotFound);
+    evm.put("default", [b"Ea".as_slice(), &[5; 32]].concat(), vec![0xc4, 0]).unwrap();
     drop(evm);
     let evm = PersistentShardKvStore::open(&dir.0, RocksDbShard::EvmState).unwrap();
     assert_eq!(

@@ -51,8 +51,11 @@ those edges without assigning unique source identities to folded helpers.
 
 [linked.py](linked.py) checks full FDE and STT_FUNC extents and every
 disp32 field. It follows the error object table to six methods. Two of
-these have prior entries at 0x14cbce0 and 0x14cb8c0. The cross-checks
-in [records.json](records.json) earn no additional bytes. The source
+these are independently compared at 0x14cbce0 and 0x14cb8c0. The cross-checks
+in [records.json](records.json) earn no additional bytes. On base c9225d025, these two functions,
+LazyLock at 0x1553950 and the allocation error path at 0x141e251 lack
+registry entries. The verifier checks their complete target FDE extents
+and SHA-256 values directly. The source
 and target 16-byte Rust type identifiers for downcasting differ at
 the reference to 0x451ef0. The secp256k1 source prefix also differs.
 The same context.rs line 204 column 73 and version 0.29.0 survive.
@@ -80,7 +83,7 @@ assertions at 4,907 and 63,093. The totals now include the 11 new entries.
 All previous comparison checks still apply. Both builds use the existing
 [secp256k1 0.29.0 and sys 0.10.0 dependency graph](../../../src/node115-consensus/Cargo.toml)
 and [locked SV1 crates](../RE-002-node115-thinlto-std-vendor-census/sv1/Cargo.lock).
-The vendored sources retain their original licenses.
+The [five vendored packages](packages.tsv) retain their original licenses.
 
 Proof of change: [signature.rs](signature.rs) and [driver.rs](driver.rs)
 reconstruct the boundary in isolation. [rebuilt.hex](rebuilt.hex)

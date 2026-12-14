@@ -1,0 +1,126 @@
+RE-010 placement accounts. Local base 043140db1f03cf49f10d462436a5f385ad28abb3
+Linux 7.2.15-1-omarchy x86_64 GNU/Linux
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cb2ca50bde51a14cefa5b6ceca869ed3224b56d10549e4627627862eac331deb  src/exchange/src/placement_accounts.rs
+dadd4ee4602d18e3dfe98ffd52df27ef796355fe56e787862f057dc3ac2d6251  src/exchange/src/placement_gate.rs
+b4bdfcf2a6a8ef4474fe5260aa3988e09493bd3ee3dbf03e719c87c350824d8b  src/exchange/src/trading.rs
+756929dee40c986aa8eea645113d0511d0d4a50bf7d46768559ae43e1994626d  src/exchange/src/spot_orders.rs
+6effe1292c55a39697bf3013ab4a6e241c2b17304e4b76b9a8579277e728a45d  src/exchange/src/priority_debit.rs
+1ce2db22f2dc0de07964fa3a90b6d01d348136ed904b456f7aa6f62b80554c1a  src/exchange/src/resting_priority.rs
+4f980f01e415658e599f83252a7c502cb565c552e815a2785a1f9938b77a23af  src/exchange/src/placement.rs
+b80790a0400828cc03a0171c2be7c0db73b74080fffafa0db3fbde1966e36dd6  src/exchange/src/orchestrator.rs
+fa39f12f1febb34d078f9cf945706b39e31a7318a05396b157d23cff490f0156  src/exchange/src/margin_acceptance.rs
+9590dd0d8b0f862607229db6955a60622dec499e1392c8bbb361590e8e04376b  src/exchange/src/priority.rs
+afa6bd72b7384b95c2c46e9af93b914ee5f23d42b99d7662b685d81ed1b36c3e  src/exchange/src/builder_fees.rs
+ce031983b5ec95f16c69cd9e5d583be5a5612f8375a8f57a00ff23f47f311f39  src/exchange/src/lib.rs
+b44db78c969ed67a30cea0e523916bf51f882b50cf334e4beec1e14c96cbb3ce  src/exchange/tests/trading.rs
+b67c601198c2cdb2e8f16b2076a338820ec5a52fef513bffe350a478888617c6  src/action-dispatch/src/account_preparation.rs
+5e63195c22fb210fdc28b8d2d725d57ff2eee38ee5c90c9a0726f5ba989e32e5  src/action-dispatch/src/account_preparation/order.rs
+529c16dceeb6d6bbf0a50adc8840b44cbd34312b2f35fe5332f1e0d3e03f3895  src/action-dispatch/src/account_preparation/ledger.rs
+4731dce60e801c9e459cb354b2e4b8049fc66ade1fc2e2f3fa0cdc551dd613ae  src/action-dispatch/src/account_preparation/ledger/tests.rs
+ac359cbb1c5f459cf1d31a99fd6f7407d79fae75b4bd5755d854ac6a90c84a32  src/action-dispatch/src/account_windows.rs
+08cad396daa4b27b1543a0677c767b84aa8601ef17c6f4e34d4b4a302b749a73  research/work-items/RE-010-node115-exchange-perp-orders/verify.py
+0ed509f50223ec59157e074426d42e9a6d2e1c87542beb93ba0cafe1143d9346  src/node115-assets/src/meta.rs
+613e52085f941fc023ccb33e9b572c25e72b9f8442535f93158631b68f6fbeed  src/node115-assets/src/qtys.rs
+918ce66fd221a21d13c23a8cdd2027123f3d8be66cbac59a2b4d9ee5ff0da91e  src/node115-orderbook/src/books.rs
+68baffc371b1ecd6e3d3c31cc3a90aba90c43015ec62ca02f40c537c598bea65  src/node115-orderbook/src/matching.rs
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+69798abfa12273bf8e3fa0be6e46dcb0a7807f2803287bbaa0916143ae527714  tools/fde_extents.py
+f142a7c03b0c2aee07d547cf93b0f6ef4b330b43ec61909d9388f340d0cdd70e  tools/elf_index.py
+set -e
+source work/exchange115/offline.sh
+o=(+1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --target-dir work/exchange115/exchange-only -j 3)
+cargo "${o[@]}" --lib account_preparation
+cargo "${o[@]}" --lib --release account_preparation
+cargo "${o[@]}" --lib
+cargo +1.95.0 clippy --offline --locked --manifest-path src/action-dispatch/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --lib -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.58s
+test account_preparation::ledger::tests::placement_moves_root_collateral_and_restores_after_a_market_error ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.05s
+    Finished `release` profile [optimized] target(s) in 12.66s
+test account_preparation::ledger::tests::placement_moves_root_collateral_and_restores_after_a_market_error ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.01s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+test account_preparation::ledger::tests::placement_moves_root_collateral_and_restores_after_a_market_error ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.84s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.33s
+Offline command excerpts
+$ python3 -B research/work-items/RE-010-node115-exchange-placement-accounts/verify.py
+0x2c3a010 1116 {418: 507, 200: 528, 390: 81}
+0x5593810 1116 {418: 507, 200: 528, 390: 81}
+0x5591630 1116 {418: 507, 200: 528, 390: 81}
+0x22e7ad0 1116 {418: 507, 100: 528, 390: 81}
+0x5af0be0 1116 {418: 507, 100: 528, 390: 81}
+0x5af0760 1116 {418: 507, 100: 528, 390: 81}
+    Finished `release` profile [optimized] target(s) in 0.07s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6696 matches, 36 changes detected
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3
+$ cargo +1.95.0 test --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --release
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/exchange/Cargo.toml --target-dir work/exchange115/exchange-only -j 3 --all-targets -- -D warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 30s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test placement_account_batch_preserves_rejected_windows_and_operation_depth ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `release` profile [optimized] target(s) in 42.61s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test placement_account_batch_preserves_rejected_windows_and_operation_depth ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1m 11s
+$ cargo +1.95.0 check --manifest-path src/hl-node/Cargo.toml --offline --locked --target-dir work/exchange115/integration -j 3
+    Checking node-runtime v0.1.0 (<repo>/src/node-runtime)
+    Checking hl-node v0.1.0 (<repo>/src/hl-node)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.91s

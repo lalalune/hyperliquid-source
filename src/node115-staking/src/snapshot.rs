@@ -63,7 +63,8 @@ impl EpochSnapshot {
         found
     }
 
-    /// Reconstructs `0x36ca5b0` (`staking-snapshot-members-115`): signer address -> validator key.
+    /// 0x36ca838 and 0x36ca8f6 continue after a hit. The last matching
+    /// key in native key order wins, including for withdrawal signatures.
     pub fn key_for_signer(&self, signer: &Address) -> Option<ValidatorKey> {
         self.entries
             .iter()

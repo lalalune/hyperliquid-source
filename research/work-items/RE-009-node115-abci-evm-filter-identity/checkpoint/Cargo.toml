@@ -1,0 +1,16 @@
+[package]
+name = "checkpoint-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[workspace]
+[dependencies]
+report = { path = "report" }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 256

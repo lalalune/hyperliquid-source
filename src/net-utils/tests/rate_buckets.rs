@@ -1,0 +1,166 @@
+use net_utils::rate_limiter::{AlertConfig, ExcessObserver, LimitSource, RateBuckets, Usage};
+use net_utils::{RateLimitDecision, RateLimiter};
+use node115_base::time::{NaiveDateTime, from_unix_millis};
+use std::{
+    cell::RefCell,
+    net::{IpAddr, Ipv4Addr, Ipv6Addr},
+    num::NonZeroU64,
+    panic::Location,
+    rc::Rc,
+    time::{Duration, Instant},
+};
+
+const INITIAL: u64 = 0x757b12c00;
+const IP: IpAddr = IpAddr::V4(Ipv4Addr::LOCALHOST);
+
+#[derive(Clone, Default)]
+struct Events(Rc<RefCell<Vec<(NaiveDateTime, IpAddr)>>>);
+
+impl ExcessObserver<IpAddr> for Events {
+    fn exceeded(&mut self, start: NaiveDateTime, ip: IpAddr) {
+        self.0.borrow_mut().push((start, ip));
+    }
+}
+
+#[test]
+fn exact_limit_rejection_and_report_once_per_utc_bucket() {
+    let events = Events::default();
+    let mut buckets = RateBuckets::new(
+        "gossip_rpc".into(),
+        NonZeroU64::new(60).unwrap(),
+        |_| false,
+        Some(AlertConfig {
+            bucket_limit_mult_threshold: 1.0,
+        }),
+        Some(2_u64),
+        Some(events.clone()),
+    );
+    let t = INITIAL / 60_000 * 60_000;
+    assert!(!buckets.exceeds(IP, 1_000, 1_000, t));
+    assert_eq!(buckets.alert_limit(&IP), None);
+    assert!(buckets.exceeds(IP, 1_000, 1_000, t + 59_999));
+    assert_eq!(buckets.multiplier_limit(&IP), None);
+    assert_eq!(buckets.alert_limit(&IP), Some(1_000));
+    assert!(buckets.exceeds(IP, 1, 1_000, t - 1));
+    assert_eq!(buckets.multiplier_limit(&IP), Some(1_000));
+    assert_eq!(
+        buckets.usage(&IP),
+        Some(Usage {
+            amount: 2_001,
+            requests: 3
+        })
+    );
+    assert_eq!(
+        events.0.borrow().as_slice(),
+        &[(from_unix_millis(t).unwrap(), IP)]
+    );
+    assert!(buckets.exceeds(IP, 1_001, 1_000, t + 60_000));
+    assert_eq!(buckets.usage(&IP).unwrap().requests, 1);
+    assert_eq!(buckets.multiplier_limit(&IP), None);
+    assert_eq!(
+        events.0.borrow()[1],
+        (from_unix_millis(t + 60_000).unwrap(), IP)
+    );
+}
+
+#[test]
+fn amount_and_product_saturate_and_unordered_threshold_does_not_alert() {
+    let mut buckets: RateBuckets<IpAddr> = RateBuckets::new(
+        "overflow".into(),
+        NonZeroU64::MIN,
+        |_| false,
+        Some(AlertConfig {
+            bucket_limit_mult_threshold: f64::NAN,
+        }),
+        Some(2),
+        None,
+    );
+    assert!(buckets.exceeds(IP, u64::MAX, u64::MAX - 1, INITIAL));
+    assert!(!buckets.exceeds(IP, 1, u64::MAX, INITIAL));
+    assert_eq!(
+        buckets.usage(&IP),
+        Some(Usage {
+            amount: u64::MAX,
+            requests: 2
+        })
+    );
+    assert_eq!(buckets.alert_limit(&IP), None);
+    assert_eq!(buckets.multiplier_limit(&IP), None);
+    assert!(!buckets.exceeds(IpAddr::V6(Ipv6Addr::LOCALHOST), 0, 0, INITIAL));
+}
+
+#[test]
+fn exempt_key_still_advances_window_and_clears_usage() {
+    let mut buckets: RateBuckets<IpAddr> = RateBuckets::new(
+        "private".into(),
+        NonZeroU64::new(600).unwrap(),
+        |ip| matches!(ip, IpAddr::V4(v4) if v4.is_private()),
+        None,
+        None,
+        None,
+    );
+    assert!(buckets.exceeds(IP, 1, 0, INITIAL));
+    let private = IpAddr::V4(Ipv4Addr::new(10, 1, 2, 3));
+    assert!(!buckets.exceeds(private, u64::MAX, 0, INITIAL + 600_000));
+    assert_eq!(buckets.usage(&private), None);
+    assert_eq!(buckets.usage(&IP), None);
+}
+
+struct Reload(u64);
+
+impl LimitSource for Reload {
+    fn multiplier(&self) -> u64 {
+        self.0
+    }
+    fn refresh(&mut self) {
+        let site = Location::caller();
+        assert!(site.file().ends_with("rate_limiter.rs"));
+        self.0 = 1;
+    }
+}
+
+#[test]
+fn twenty_byte_keys_cap_interval_refresh_and_use_strict_binary64_threshold() {
+    let mut buckets: RateBuckets<[u8; 20], Reload> = RateBuckets::new(
+        "addresses".into(),
+        NonZeroU64::MAX,
+        |_| false,
+        Some(AlertConfig {
+            bucket_limit_mult_threshold: 1.0,
+        }),
+        Some(Reload(3)),
+        None,
+    );
+    let width = 0x2a300 * 1_000;
+    let next = (INITIAL / width + 1) * width;
+    let k = [0; 20];
+    let mut other = k;
+    other[19] = 1;
+    let limit = 1_u64 << 53;
+    assert!(buckets.exceeds(k, limit + 1, limit, next - 1));
+    assert_eq!(buckets.alert_limit(&k), None);
+    assert_eq!(buckets.multiplier_limit(&k), None);
+    assert!(buckets.exceeds(k, 1, limit, next - 1));
+    assert_eq!(buckets.alert_limit(&k), Some(limit));
+    assert!(buckets.exceeds(other, 2, 1, next));
+    assert_eq!(buckets.usage(&k), None);
+    assert_eq!(buckets.alert_limit(&k), None);
+    assert_eq!(buckets.multiplier_limit(&other), Some(1));
+}
+
+#[test]
+fn facade_counts_rejections_without_consuming_the_global_allowance() {
+    let mut limiter = RateLimiter::new(Duration::from_secs(60), 10, u64::MAX, None);
+    let now = Instant::now();
+    assert_eq!(
+        limiter.check_and_charge(IP, u64::MAX, now),
+        RateLimitDecision::RejectedPerIp
+    );
+    assert_eq!(
+        limiter.check_and_charge(IP, 1, now),
+        RateLimitDecision::RejectedPerIp
+    );
+    assert_eq!(limiter.ip_bytes(IP), u64::MAX);
+    assert_eq!(limiter.ip_rejected_bytes(IP), u64::MAX);
+    assert_eq!(limiter.global_bytes(), 0);
+}

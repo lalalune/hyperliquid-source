@@ -1,0 +1,24 @@
+[package]
+name = "markers"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "markers.rs"
+
+[[bin]]
+name = "probe"
+path = "probe.rs"
+
+[dependencies]
+node115-db = { path = "../../../src/node115-db" }
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

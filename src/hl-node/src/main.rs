@@ -9,6 +9,8 @@ use hl_node::cli::{
 use hl_node::engine::NodeEngine;
 use hl_node::wiring::workspace_health;
 use node_runtime::cli::{NODE115_BUILD_STAMP, PROGRAM_NAME};
+#[cfg(unix)]
+use node_runtime::{GossipConfigReloader, NodeError, gossip_config::GossipStartup};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -34,11 +36,16 @@ fn main() -> ExitCode {
             if cmd.subcommand.uses_common_run_options() && cmd.flags.contains("dry-run") {
                 let settings = cmd.output_settings.as_ref().expect("run output settings");
                 #[cfg(unix)]
-                match node_runtime::GossipConfigReloader::from_startup_override(
-                    Path::new("."),
-                    cmd.chain.into(),
-                ) {
-                    Ok(Some(config)) => {
+                let gossip = if cmd.subcommand == Subcommand::RunNonValidator {
+                    GossipStartup::resolve(Path::new("."), cmd.chain.into(), None).map(Some)
+                } else {
+                    GossipConfigReloader::from_startup_override(Path::new("."), cmd.chain.into())
+                        .map(|file| file.map(GossipStartup::Override))
+                };
+                #[cfg(unix)]
+                match gossip {
+                    Ok(None) => {}
+                    Ok(Some(GossipStartup::Override(config))) => {
                         let current = config.current();
                         println!(
                             "gossip override loaded: chain={} roots={} reserved={}",
@@ -47,7 +54,15 @@ fn main() -> ExitCode {
                             current.reserved_peer_ips.len()
                         );
                     }
-                    Ok(None) => {}
+                    Ok(Some(GossipStartup::Fixed(config))) => {
+                        println!("gossip built-in roots={}", config.root_node_ips.len());
+                    }
+                    // Offline workspace checks have no peer connection requirement.
+                    Err(err @ NodeError::MissingConfigFln(_))
+                        if cmd.subcommand == Subcommand::RunNonValidator =>
+                    {
+                        eprintln!("dry-run: {err}");
+                    }
                     Err(err) => {
                         eprintln!("error: gossip configuration failed: {err}");
                         return ExitCode::from(4);

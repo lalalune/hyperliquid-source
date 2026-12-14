@@ -1,5 +1,29 @@
 //! Time and Unix-day conversion grounded in node #115 `base/src/time.rs` (`0x15027d0..0x15028e1`).
 
+pub use chrono::NaiveDateTime;
+
+use crate::limited_display::LimitedDisplay;
+use chrono::Timelike;
+
+/// Whole milliseconds since the Unix epoch, floored at zero (node #115 `0x1567990`).
+pub fn unix_millis(time: &NaiveDateTime) -> u64 {
+    time.and_utc().timestamp_millis().max(0) as u64
+}
+
+/// UTC wall-clock read delegated to Chrono at `0x1567a40`.
+pub fn utc_now() -> NaiveDateTime {
+    chrono::Utc::now().naive_utc()
+}
+
+/// Absolute separation with the target's signed fractional-second conversion (`0x1567ba0`).
+pub fn absolute_seconds(a: &NaiveDateTime, b: &NaiveDateTime) -> f64 {
+    let delta = a.signed_duration_since(*b);
+    let seconds = delta.num_seconds();
+    let nanos = delta.subsec_nanos();
+    let value = seconds as f64 + f64::from(nanos) / 1_000_000_000.0;
+    if value.is_finite() { value.abs() } else { 0.0 }
+}
+
 pub const NANOS_PER_SEC: u64 = 1_000_000_000;
 pub const SECS_PER_HOUR: u32 = 3_600;
 pub const SECS_PER_DAY: u32 = 86_400;
@@ -68,3 +92,37 @@ pub fn split_unix_day_seconds(secs: u64, nanos: u64) -> Result<PackedDaySeconds,
         secs_of_day,
     })
 }
+
+/// Construct a UTC calendar timestamp from unsigned milliseconds since the epoch.
+pub fn from_unix_millis(ms: u64) -> anyhow::Result<NaiveDateTime> {
+    let seconds = (ms / 1_000) as i64;
+    let nanos = (ms % 1_000) as u32 * 1_000_000;
+    match chrono::DateTime::from_timestamp(seconds, nanos) {
+        Some(time) => Ok(time.naive_utc()),
+        None => invalid_millis(&ms),
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn invalid_millis(ms: &u64) -> anyhow::Result<NaiveDateTime> {
+    let message = LimitedDisplay(format_args!("from_unix_millis: out-of-range input {}", *ms));
+    Err(anyhow::Error::msg(format!("{message}")))
+}
+
+/// Parse the complete input using the caller's calendar format (#115 0x1567800).
+pub fn parse_calendar_time(input: &str, format: &str) -> anyhow::Result<NaiveDateTime> {
+    Ok(NaiveDateTime::parse_from_str(input, format)?)
+}
+
+/// Return the calendar hour with the two checked conversions at #115 0x1567ad0.
+pub fn calendar_hour(time: &NaiveDateTime) -> u8 {
+    checked_hour(u8::try_from(time.hour()).unwrap()).unwrap()
+}
+
+fn checked_hour(hour: u8) -> anyhow::Result<u8> {
+    anyhow::ensure!(hour <= 24, "hour out of range: {hour}");
+    Ok(hour)
+}
+
+include!("time/modified.rs");

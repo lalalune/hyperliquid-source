@@ -3,12 +3,12 @@ use std::net::Ipv4Addr;
 #[cfg(unix)]
 use std::{borrow::Cow, ffi::OsStr, fs, os::unix::ffi::OsStrExt, path::Path};
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::GossipConfigInner;
 use crate::{cli::Chain, error::NodeError};
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 pub enum RootNodeIp {
     Ip(Ipv4Addr),
 }
@@ -47,37 +47,54 @@ impl GossipConfigFile {
     #[cfg(unix)]
     pub(super) fn read_resolved(path: &Path) -> Result<Self, NodeError> {
         if !path.is_file() {
-            return Err(NodeError::Config(format!(
-                "missing file: {}",
-                path.display()
-            )));
+            return Err(NodeError::MissingConfigFln(path.display().to_string()));
         }
-        let io_error = |err| NodeError::Config(format!("{}: {err}", path.display()));
+        // File dispatch supplies the operation and expanded path before the
+        // underlying codec or I/O error. Bare slice decoders have no path.
+        let invalid = |operation: &str, message: String| NodeError::InvalidConfigFln {
+            fln: path.display().to_string(),
+            err: format!("{operation}: {}: {message}", path.display()),
+        };
+        let decode_error = |operation, err| match err {
+            NodeError::Config(message) => invalid(operation, message),
+            other => other,
+        };
         if path
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("rmp"))
         {
-            Self::from_msgpack(&fs::read(path).map_err(io_error)?)
+            let bytes = fs::read(path).map_err(|err| invalid("read", err.to_string()))?;
+            Self::from_msgpack(&bytes).map_err(|err| decode_error("rmp_from_slice", err))
         } else {
-            Self::from_json(&fs::read_to_string(path).map_err(io_error)?)
+            let text = fs::read_to_string(path)
+                .map_err(|err| invalid("read_to_string", err.to_string()))?;
+            Self::from_json(&text).map_err(|err| decode_error("serde_json::from_str", err))
         }
     }
 
     /// Apply explicit settings to the runtime's existing defaults.
     pub fn into_runtime(self) -> Result<GossipConfigInner, NodeError> {
+        let runtime = self.into_snapshot();
+        runtime.validate()?;
+        Ok(runtime)
+    }
+
+    /// The successful file tracker branch at 0x57d311e moves the decoded
+    /// fields directly, without repeating startup's root and chain checks.
+    pub(super) fn into_snapshot(self) -> GossipConfigInner {
         let roots = self
             .root_node_ips
             .into_iter()
             .map(|RootNodeIp::Ip(ip)| ip)
             .collect();
-        let mut runtime = GossipConfigInner::default_for_chain(self.chain, roots)?;
+        let mut runtime = GossipConfigInner::for_roots(self.chain, roots);
         runtime.try_new_peers = self.try_new_peers;
         runtime.reserved_peer_ips = self.reserved_peer_ips.into_iter().collect();
         if let Some(limit) = self.n_gossip_peers {
             runtime.n_gossip_peers = limit;
         }
         runtime.split_client_blocks = self.split_client_blocks;
-        Ok(runtime)
+        runtime
     }
 }
 

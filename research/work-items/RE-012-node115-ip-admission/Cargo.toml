@@ -1,0 +1,29 @@
+[workspace]
+
+[package]
+name = "ip-admission"
+edition = "2024"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[features]
+default = ["tokio-permits"]
+tokio-permits = []
+
+[dependencies]
+rand = "=0.8.5"
+rayon-core = "=1.12.1"
+tokio = { version = "=1.52.3", features = ["sync", "parking_lot"] }
+parking_lot = "=0.12.3"
+node115-base = { path = "../../../src/node115-base" }
+chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+tikv-jemallocator = "=0.6.0"
+
+[patch.crates-io]
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true

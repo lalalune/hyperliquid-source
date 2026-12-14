@@ -237,6 +237,7 @@ fn main() {
     assert_eq!(offset_of!(Agent, connection_id), 24);
     assert_eq!(offset_of!(Agent, chain_id), 56);
     assert_eq!(offset_of!(Context, vault), 24);
+    typed::check_names();
     let pool: [Signature; 16] = std::array::from_fn(|i| Signature {
         r: U256::from(i),
         s: U256([u64::MAX - i as u64, 0, 0, i as u64]),

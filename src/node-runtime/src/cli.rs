@@ -105,6 +105,42 @@ pub enum Command {
     },
 }
 
+impl Command {
+    /// Decode the action at dispatch time, after flag parsing. The caller supplies
+    /// the action schema. An unrelated command has no action to decode.
+    ///
+    /// # Panics
+    /// Malformed actions, including extra JSON after the value, fail at the
+    /// `hl_node.rs:214` boundary shared by both #115 dispatchers.
+    pub fn parse_action<'de, A: serde::Deserialize<'de>>(&'de self) -> Option<A> {
+        match self {
+            Self::SendSignedAction { action, .. } => {
+                Some(expect_action(serde_json::from_str(action)))
+            }
+            _ => None,
+        }
+    }
+}
+
+/// Consume the decoder's result at 0x2ac9cb0 and 0x2cac9f0.
+///
+/// # Panics
+/// Includes the decoder's Debug diagnostic if deserialization failed.
+#[inline(never)]
+pub fn expect_action<A>(result: Result<A, serde_json::Error>) -> A {
+    result.expect("could not parse action")
+}
+
+/// Consume the caller's wallet result at 0x2ac9c40 and 0x2cac980.
+/// Construction and use of the wallet remain with the caller.
+///
+/// # Panics
+/// Includes the error's Debug diagnostic if construction failed.
+#[inline(never)]
+pub fn expect_generated_wallet<W, E: std::fmt::Debug>(result: Result<W, E>) -> W {
+    result.expect("invalid generated wallet key")
+}
+
 /// Top-level parsed CLI arguments (`--chain <Chain> <subcommand> [flags...]`).
 #[derive(Debug, PartialEq, Eq)]
 pub struct CliArgs {

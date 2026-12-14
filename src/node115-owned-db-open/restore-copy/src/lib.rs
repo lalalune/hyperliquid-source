@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! First copy prepared on the node #115 exact-height local restore path.
+//! Directory copies prepared on the node #115 exact-height local restore path.
 
 use std::{fs, io, path::Path, process::Command};
 
@@ -12,6 +12,21 @@ pub fn prepare_first_copy(selected_directory: &Path, live_home: &Path) -> io::Re
         fs::create_dir_all(live_home)?;
     }
 
+    prepare_copy(selected_directory, live_home)
+}
+
+/// The second destination includes EvmState. Prepare only its parent before
+/// handing the command to the same runner as the first copy.
+pub fn prepare_checkpoint_copy(
+    selected_directory: &Path,
+    checkpoint: &Path,
+) -> io::Result<Command> {
+    let command = prepare_copy(selected_directory, &checkpoint.join("EvmState"))?;
+    fs::create_dir_all(checkpoint)?;
+    Ok(command)
+}
+
+fn prepare_copy(selected_directory: &Path, destination: &Path) -> io::Result<Command> {
     // The captured formatter appends a literal slash, including when the
     // displayed path already ends in one. Keep that byte in the argv.
     let mut source = selected_directory.as_os_str().to_os_string();
@@ -23,6 +38,6 @@ pub fn prepare_first_copy(selected_directory: &Path, live_home: &Path) -> io::Re
         ));
     }
     let mut command = Command::new("cp");
-    command.arg("-al").arg(source).arg(live_home);
+    command.arg("-al").arg(source).arg(destination);
     Ok(command)
 }

@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "tcp-polls-115"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+net-utils = { path = "../../../src/net-utils", features = ["async-tcp"] }
+tokio = { version = "=1.52.3", features = ["time"] }
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+# The net-utils partition changes whether LLVM promotes the io::Error drop
+# argument at 0x477aa10. Keep this setting specific to the comparison.
+[profile.release.package.net-utils]
+codegen-units = 32

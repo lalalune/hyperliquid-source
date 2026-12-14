@@ -7,6 +7,7 @@ import importlib.util
 import json
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 PACKET_DIR = ROOT / "research/work-items/RE-008-node115-hotstuff-vote-and-qc"
@@ -19,7 +20,8 @@ def load_verify_module():
     spec = importlib.util.spec_from_file_location("re008_hotstuff_vote_qc_verify", VERIFY_PY)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    with patch("sys.dont_write_bytecode", True):
+        spec.loader.exec_module(mod)
     return mod
 
 

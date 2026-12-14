@@ -1,0 +1,49 @@
+bash research/work-items/RE-009-node115-db-router-callers/check.sh
+   Compiling libc v0.2.191
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling parking_lot_core v0.9.12
+   Compiling autocfg v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling smallvec v1.16.6
+   Compiling scopeguard v1.2.0
+   Compiling node115-startup-admission v0.1.0 (./src/node115-startup-admission)
+   Compiling node115-reverse-path-components v0.1.0 (./src/node115-reverse-path-components)
+   Compiling node115-storage-value-decode v0.1.0 (./src/node115-storage-value-decode)
+   Compiling node115-spot-mark-codec v0.1.0 (./src/node115-spot-mark-codec)
+   Compiling node115-chain-name-codec v0.1.0 (./src/node115-chain-name-codec)
+   Compiling node115-block-handle-codec v0.1.0 (./src/node115-block-handle-codec)
+   Compiling node115-checkpoint-plan v0.1.0 (./src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-indexed-artifact-variant v0.1.0 (./src/node115-indexed-artifact-variant)
+   Compiling node115-owned-db-open v0.1.0 (./src/node115-owned-db-open)
+   Compiling node115-db-hub-byte-key v0.1.0 (./src/node115-db-hub-byte-key)
+   Compiling node115-restore-copy v0.1.0 (./src/node115-owned-db-open/restore-copy)
+   Compiling lock_api v0.4.14
+   Compiling node115-checkpoint-discovery v0.1.0 (./src/node115-checkpoint-discovery)
+   Compiling node115-replica-end-height v0.1.0 (./src/node115-replica-end-height)
+   Compiling cc v1.13.0
+   Compiling global-constants v0.1.0 (./src/global-constants)
+   Compiling node115-db v0.1.0 (./src/node115-db)
+   Compiling num-traits v0.2.19
+   Compiling chrono v0.4.45
+   Compiling parking_lot v0.12.5
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling dir-lifetime v0.1.0 (./research/work-items/RE-009-node115-owned-dir-lifetime)
+   Compiling db-router v0.1.0 (./research/work-items/RE-009-node115-db-router-construction)
+   Compiling rpc-index v0.1.0 (./research/work-items/RE-009-node115-db-router-callers)
+    Finished `release` profile [optimized] target(s) in 1m 04s
+9431f0163df8734203735b00734f112b6df7309c7bc9a17c09d4e514c1fc2a07  ./work/storage115/ab11/release/rpc-index
+NvTestnet layout 920, DHS true, receipts hourly +0xaa set, two acquisition and release cycles
+Ea2 layout 920, DHS false, receipts hourly +0xaa set, two acquisition and release cycles
+SoloTestnet layout 920, DHS false, receipts hourly +0xaa set, two acquisition and release cycles
+RpcMainnet2 layout 920, DHS false, receipts hourly +0xaa set, two acquisition and release cycles
+SoloSandbox layout 920, DHS false, receipts hourly +0xaa set, two acquisition and release cycles
+NvMainnet layout 920, DHS true, receipts hourly +0xaa set, two acquisition and release cycles
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 six router callers, 326 mutations rejected
+0x5b57a00 index 326 326 (280, True)
+0x57c58d0 router 794 1056 extent differs
+0x57c6110 router 794 1056 extent differs
+0x5b0a510 release 158 153 extent differs
+0x5b27940 release 158 153 extent differs
+0x5b0d4b0 release 158 153 extent differs
