@@ -56,26 +56,38 @@ class ConstantsThinLtoByteMatches115Tests(unittest.TestCase):
         self.assertEqual(s["by_attribution"]["cgu_monomorphized_serde_drop"]["windows"], 17)
         self.assertEqual(s["by_attribution"]["cgu_monomorphized_serde_drop"]["bytes"], 9123)
 
-    def test_windows_disjoint_from_dependencies_and_sibling_packets(self) -> None:
+    def test_registry_matches_compiler_attribution_and_excludes_siblings(self) -> None:
         ours = [(int(w["start"], 16), int(w["end"], 16)) for w in self.records["windows"]]
         ours_sorted = sorted(ours)
         for (s1, e1), (s2, e2) in zip(ours_sorted, ours_sorted[1:]):
             self.assertLessEqual(e1, s2, f"internal overlap: {hex(s1)}..{hex(e1)} vs {hex(s2)}..{hex(e2)}")
 
-        # Wave-4 consolidation-safe: forbid ANY overlap with dependency windows and ANY partial overlap with first-party
-        if BYTE_WINDOWS_PATH.exists():
-            bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
-            for w in bw.get("windows", []):
-                ws = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
-                we = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
-                is_dep = "dependency" in w
-                for os_, oe_ in ours:
-                    if os_ < we and ws < oe_:
-                        if is_dep or (os_, oe_) != (ws, we):
-                            self.fail(
-                                f"overlap with byte-windows.json ({'dep' if is_dep else 'partial fp'}): "
-                                f"{hex(os_)}..{hex(oe_)} vs {hex(ws)}..{hex(we)}"
-                            )
+        # Only the original Wave 4 ID may occupy each compiler extent.
+        bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+        seen = set()
+        archived = {int(r["start"], 16): r for r in self.records["windows"]}
+        for w in bw["windows"]:
+            if w["target"] != "node115":
+                continue
+            ws, we = w["start"], w["end"]
+            for os_, oe_ in ours:
+                if os_ >= we or ws >= oe_:
+                    continue
+                self.assertEqual((os_, oe_), (ws, we))
+                self.assertNotIn(ws, seen)
+                seen.add(ws)
+                self.assertEqual(w["id"], f"node115-fp-w4-{ws:x}")
+                source = archived[ws]
+                self.assertEqual(w["target_body_sha256"], source["target_body_sha256"])
+                prior = w.get("prior_candidate", w)
+                self.assertEqual(prior["source"]["body_sha256"], source["compiled_body_sha256"])
+                if source["attribution"] == "first_party_logic":
+                    self.assertNotIn("dependency", w)
+                else:
+                    self.assertEqual(source["attribution"], "cgu_monomorphized_serde_drop")
+                    crate = "rust-core" if source["symbol"].startswith("_ZN4core3ptr") else "vendored-crates"
+                    self.assertEqual(w["dependency"], crate)
+        self.assertEqual(seen, set(archived))
 
         # Strictly disjoint from sibling Stream F packets
         for sib in SIBLING_PACKETS:

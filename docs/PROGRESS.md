@@ -30,7 +30,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 2,308 | 12 |
-| [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 41,793 | 68 |
+| [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 32,670 | 51 |
 
 Accepted full-scope gates: **69/92**.
 
@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,738,516/4,820,046 (98.31%) | 3,321/7,076 (46.93%) | 7,076/7,076 (100.00%) |
-| node115 | rust-core | 4,708,555/4,758,389 (98.95%) | 5,905/9,689 (60.95%) | 9,689/9,689 (100.00%) |
+| node115 | rust-core | 4,709,320/4,759,227 (98.95%) | 5,906/9,694 (60.92%) | 9,694/9,694 (100.00%) |
 | node115 | rust-std | 427,732/442,287 (96.71%) | 501/1,008 (49.70%) | 1,008/1,008 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,571,393/10,848,169 (97.45%) | 30,890/41,493 (74.45%) | 41,493/41,493 (100.00%) |
+| node115 | vendored-crates | 10,579,428/10,856,454 (97.45%) | 30,900/41,505 (74.45%) | 41,505/41,505 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -110,7 +110,7 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 29,794,690/83,719,936 bytes (35.58852%). Raw-equal positions: 29,252,225/83,719,936 (34.94057%). Whole ELF reproduced: no.
+Compared .text: 29,794,690/83,719,936 bytes (35.58852%). Raw-equal positions: 29,252,512/83,719,936 (34.94092%). Whole ELF reproduced: no.
 
 Of 135,313 node #115 unwind-index entries, 76,830 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
@@ -10201,26 +10201,26 @@ Of 135,313 node #115 unwind-index entries, 76,830 start at the address of a comp
 | [constants LazyLock<StaticConfig> Once::call_once_force (0x1774bf0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774bf0..0x1774c56` | first-party clean-room rebuild | 90/102 (88.24%) |
 | [constants Visitor::expecting variant identifier (0x1774c60)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774c60..0x1774c79` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [constants LazyLock<StaticConfig> FnOnce::call_once shim (0x1774c80)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774c80..0x1774ce6` | first-party clean-room rebuild | 90/102 (88.24%) |
-| [constants CGU drop_in_place::<std::io::Error> by-ref (0x1774cf0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774cf0..0x1774dc1` | first-party clean-room rebuild | 189/209 (90.43%) |
-| [constants CGU drop_in_place::<serde_json::Error> (0x1774dd0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774dd0..0x1774e37` | first-party clean-room rebuild | 83/103 (80.58%) |
+| [constants CGU drop_in_place::<std::io::Error> by-ref (0x1774cf0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774cf0..0x1774dc1` | Rust core drop glue | 189/209 (90.43%) |
+| [constants CGU drop_in_place::<serde_json::Error> (0x1774dd0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774dd0..0x1774e37` | Rust core drop glue | 83/103 (80.58%) |
 | [constants Visitor::expecting VariantNotFound (0x1774e40)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774e40..0x1774e59` | first-party clean-room rebuild | 21/25 (84.00%) |
 | [constants AwsName::fmt Display (0x1774e60)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1774e60..0x17754f1` | first-party clean-room rebuild | 1,045/1,681 (62.17%) |
 | [constants AwsName::from_str (0x1775500)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1775500..0x1775dc6` | first-party clean-room rebuild | 2,242/2,246 (99.82%) |
-| [constants CGU serde_json::de::from_trait::<StaticConfig> (0x1775dd0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1775dd0..0x1775ede` | first-party clean-room rebuild | 255/270 (94.44%) |
-| [constants CGU serde_json::Deserializer::parse_number (0x1775f50)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1775f50..0x1776292` | first-party clean-room rebuild | 776/834 (93.05%) |
-| [constants CGU serde_json::Deserializer::parse_integer (0x17762a0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x17762a0..0x1776427` | first-party clean-room rebuild | 365/391 (93.35%) |
-| [constants CGU serde_json::Deserializer::ignore_integer (0x1776430)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776430..0x177667a` | first-party clean-room rebuild | 580/586 (98.98%) |
-| [constants CGU serde_json::Deserializer::parse_exponent (0x1776680)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776680..0x1776908` | first-party clean-room rebuild | 596/648 (91.98%) |
-| [constants CGU serde_json::Deserializer::peek_invalid_type (0x1776910)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776910..0x1776c17` | first-party clean-room rebuild | 744/775 (96.00%) |
-| [constants CGU drop_in_place::<Result<StaticConfig, serde_json::Error>> (0x1776c70)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776c70..0x1776cbe` | first-party clean-room rebuild | 65/78 (83.33%) |
-| [constants CGU drop_in_place::<serde_json::error::ErrorCode> (0x1776cc0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776cc0..0x1776db2` | first-party clean-room rebuild | 222/242 (91.74%) |
-| [constants CGU serde_json::de::VariantAccess::variant_seed (0x1776dc0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776dc0..0x1776f41` | first-party clean-room rebuild | 363/385 (94.29%) |
-| [constants CGU serde_json::de::VariantAccess::unit_variant (0x1776f50)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776f50..0x177707a` | first-party clean-room rebuild | 272/298 (91.28%) |
-| [constants CGU serde_json::de::UnitVariantAccess::variant_seed (0x1777080)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1777080..0x17771a3` | first-party clean-room rebuild | 261/291 (89.69%) |
-| [constants CGU serde_json::Deserializer::deserialize_ignored_any (0x17771b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x17771b0..0x1777faf` | first-party clean-room rebuild | 3,348/3,583 (93.44%) |
+| [constants CGU serde_json::de::from_trait::<StaticConfig> (0x1775dd0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1775dd0..0x1775ede` | Published Serde specialization | 255/270 (94.44%) |
+| [constants CGU serde_json::Deserializer::parse_number (0x1775f50)](../research/work-items/RE-002-node115-constants-json-numbers-link/linked-comparison.json) | `0x1775f50..0x1776292` | Rust constants JSON methods | 834/834 (100.00%) |
+| [constants CGU serde_json::Deserializer::parse_integer (0x17762a0)](../research/work-items/RE-002-node115-constants-json-errors-link/linked-comparison.json) | `0x17762a0..0x1776427` | Rust constants JSON methods | 391/391 (100.00%) |
+| [constants CGU serde_json::Deserializer::ignore_integer (0x1776430)](../research/work-items/RE-002-node115-constants-json-numbers-link/linked-comparison.json) | `0x1776430..0x177667a` | Rust constants JSON methods | 586/586 (100.00%) |
+| [constants CGU serde_json::Deserializer::parse_exponent (0x1776680)](../research/work-items/RE-002-node115-constants-json-numbers-link/linked-comparison.json) | `0x1776680..0x1776908` | Rust constants JSON methods | 648/648 (100.00%) |
+| [constants CGU serde_json::Deserializer::peek_invalid_type (0x1776910)](../research/work-items/RE-002-node115-constants-json-errors-link/linked-comparison.json) | `0x1776910..0x1776c17` | Rust constants JSON methods | 775/775 (100.00%) |
+| [constants CGU drop_in_place::<Result<StaticConfig, serde_json::Error>> (0x1776c70)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776c70..0x1776cbe` | Rust core drop glue | 65/78 (83.33%) |
+| [constants CGU drop_in_place::<serde_json::error::ErrorCode> (0x1776cc0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1776cc0..0x1776db2` | Rust core drop glue | 222/242 (91.74%) |
+| [constants CGU serde_json::de::VariantAccess::variant_seed (0x1776dc0)](../research/work-items/RE-002-node115-constants-json-errors-link/linked-comparison.json) | `0x1776dc0..0x1776f41` | Rust constants JSON methods | 385/385 (100.00%) |
+| [constants CGU serde_json::de::VariantAccess::unit_variant (0x1776f50)](../research/work-items/RE-002-node115-constants-json-errors-link/linked-comparison.json) | `0x1776f50..0x177707a` | Rust constants JSON methods | 298/298 (100.00%) |
+| [constants CGU serde_json::de::UnitVariantAccess::variant_seed (0x1777080)](../research/work-items/RE-002-node115-constants-json-errors-link/linked-comparison.json) | `0x1777080..0x17771a3` | Rust constants JSON methods | 291/291 (100.00%) |
+| [constants CGU serde_json::Deserializer::deserialize_ignored_any (0x17771b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x17771b0..0x1777faf` | Published Serde specialization | 3,348/3,583 (93.44%) |
 | [constants <String as Display>::fmt thunk #2 (0x1777fb0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1777fb0..0x1777fc4` | first-party clean-room rebuild | 16/20 (80.00%) |
-| [constants CGU serde_core::de::Error::unknown_variant (0x1777fd0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1777fd0..0x177805b` | first-party clean-room rebuild | 119/139 (85.61%) |
-| [constants CGU serde_json::Error::fix_position (0x1778060)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1778060..0x17780b5` | first-party clean-room rebuild | 69/85 (81.18%) |
+| [constants CGU serde_core::de::Error::unknown_variant (0x1777fd0)](../research/work-items/RE-002-node115-constants-json-errors-link/linked-comparison.json) | `0x1777fd0..0x177805b` | Rust constants JSON methods | 139/139 (100.00%) |
+| [constants CGU serde_json::Error::fix_position (0x1778060)](../research/work-items/RE-002-node115-constants-json-errors-link/linked-comparison.json) | `0x1778060..0x17780b5` | Rust constants JSON methods | 85/85 (100.00%) |
 | [constants global_constants::static_config::cham_dir (0x17780c0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x17780c0..0x1778265` | first-party clean-room rebuild | 370/421 (87.89%) |
 | [constants cham_dir create_dir_all panic (0x1778270)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1778270..0x17782d7` | first-party clean-room rebuild | 73/103 (70.87%) |
 | [constants <&str as Display>::fmt thunk (0x1778590)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1778590..0x17785a3` | first-party clean-room rebuild | 15/19 (78.95%) |
