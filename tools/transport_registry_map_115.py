@@ -55,10 +55,167 @@ class Panicked(Exception):
     pass
 
 
+# ------------------------------------------------------------------ exact-record gates
+
+def _exact_int(v, lo, hi, what):
+    if type(v) is not int or not lo <= v <= hi:
+        raise EvidenceError('%s is not an exact integer in range' % what)
+    return v
+
+
+def _exact_bytes(v, what):
+    if type(v) is not bytes:
+        raise EvidenceError('%s is not exact bytes' % what)
+    return v
+
+
+def _operand_snapshot(o):
+    if type(o) is not tuple or not o:
+        raise Halt('operand is not an exact tuple')
+    if o[0] in ('r', 'h', 'x'):
+        if len(o) != 2:
+            raise Halt('register operand is not an exact pair')
+        if type(o[1]) is not int or not 0 <= o[1] <= 15:
+            raise Halt('register index is not exact')
+    elif o[0] == 'i':
+        if len(o) != 2 or type(o[1]) is not int:
+            raise Halt('immediate operand is not an exact pair')
+    elif o[0] == 'm':
+        if len(o) != 6:
+            raise Halt('memory operand is not an exact 6-tuple')
+        for reg in (o[1], o[2]):
+            if reg is not None and (type(reg) is not int or not 0 <= reg <= 15):
+                raise Halt('memory operand register is not exact')
+        if o[3] not in (1, 2, 4, 8) or type(o[3]) is not int:
+            raise Halt('memory operand scale is not exact')
+        if type(o[4]) is not int or type(o[5]) is not bool:
+            raise Halt('memory operand displacement is not exact')
+    else:
+        raise Halt('operand kind is not exact')
+    return o
+
+
+def _insn_snapshot(row):
+    if type(row) is not Insn:
+        raise Halt('instruction record is not an exact Insn')
+    if type(row.va) is not int or not 0 <= row.va <= 0xFFFFFFFFFFFFFFFF:
+        raise Halt('instruction address is not exact')
+    if type(row.size) is not int or not 1 <= row.size <= 16:
+        raise Halt('instruction length is not exact')
+    if type(row.op) is not str or not row.op:
+        raise Halt('instruction operation is not exact')
+    if row.width not in (1, 2, 4, 8) or type(row.width) is not int:
+        raise Halt('instruction width is not exact')
+    if row.cc is not None and (type(row.cc) is not int or not 0 <= row.cc <= 15):
+        raise Halt('instruction condition is not exact')
+    if row.target is not None and type(row.target) is not int:
+        raise Halt('instruction target is not exact')
+    if row.next != row.va + row.size:
+        raise Halt('instruction successor does not match its length')
+    if (row.imm_at is None) != (row.imm_size is None):
+        raise Halt('instruction immediate record is not exact')
+    if row.imm_at is not None and (type(row.imm_at) is not int or type(row.imm_size) is not int
+                                   or row.imm_at < 0 or row.imm_size not in (1, 2, 4, 8)):
+        raise Halt('instruction immediate record is not exact')
+    if row.rip_at is not None and type(row.rip_at) is not int:
+        raise Halt('instruction rip record is not exact')
+    for o in (row.a, row.b):
+        if o is not None:
+            _operand_snapshot(o)
+    return row
+
+
+def _regs_snapshot(m):
+    if type(m.regs) is not list or len(m.regs) != 16:
+        raise Halt('register file is not an exact 16-word list')
+    for v in m.regs:
+        if type(v) is not int or not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
+            raise Halt('register word is not exact')
+    if type(m.xmm) is not list or len(m.xmm) != 16:
+        raise Halt('vector register file is not an exact 16-word list')
+    for v in m.xmm:
+        if type(v) is not int or not 0 <= v <= (1 << 128) - 1:
+            raise Halt('vector register word is not exact')
+    for f in (m.cf, m.zf, m.sf, m.of, m.pf):
+        if type(f) is not bool:
+            raise Halt('machine flag is not an exact boolean')
+    return m
+
+
+def _memory_snapshot(mem):
+    if type(mem) is not Memory:
+        raise Halt('memory is not an exact Memory record')
+    if type(mem.stack) is not bytearray or len(mem.stack) != STACK_SIZE:
+        raise Halt('stack memory is not an exact record')
+    if type(mem.heap) is not bytearray or len(mem.heap) != HEAP_SIZE:
+        raise Halt('heap memory is not an exact record')
+    if mem.stack_base != STACK_TOP - STACK_SIZE:
+        raise Halt('stack base does not match the memory layout')
+    if type(mem.statics) is not dict:
+        raise Halt('statics table is not an exact dict')
+    for k, v in mem.statics.items():
+        if type(k) is not int or not 0 <= k <= 0xFFFFFFFFFFFFFFFF:
+            raise Halt('static address is not exact')
+        if type(v) is not int or not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
+            raise Halt('static word is not exact')
+    if mem.overlay is not None and (type(mem.overlay) is not bytearray or len(mem.overlay) != 0x60):
+        raise Halt('overlay memory is not an exact record')
+    return mem
+
+
+def _machine_snapshot(m):
+    if type(m) is not Machine:
+        raise Halt('machine is not an exact Machine record')
+    if not isinstance(m.image, Image):
+        raise Halt('machine image is not an exact Image')
+    _memory_snapshot(m.memory)
+    _regs_snapshot(m)
+    if type(m.patches) is not dict:
+        raise Halt('byte patches are not an exact dict')
+    for k, v in m.patches.items():
+        if type(k) is not int or not 0 <= k <= 0xFFFFFFFFFFFFFFFF or type(v) is not int or not 0 <= v <= 0xFF:
+            raise Halt('byte patch is not exact')
+    if type(m.cache) is not dict:
+        raise Halt('decode cache is not an exact dict')
+    for k, row in m.cache.items():
+        if type(k) is not int or _insn_snapshot(row).va != k:
+            raise Halt('cached instruction does not match its address')
+    if type(m.calls) is not dict:
+        raise Halt('call table is not an exact dict')
+    for k, v in m.calls.items():
+        if type(k) is not int or type(v) is not int or v < 0:
+            raise Halt('call record is not exact')
+    if type(m.real) is not frozenset:
+        raise Halt('real body set is not an exact frozenset')
+    for v in m.real:
+        if type(v) is not int or not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
+            raise Halt('real body address is not exact')
+    if type(m.slots) is not dict:
+        raise Halt('slot table is not an exact dict')
+    for k, fn in m.slots.items():
+        if type(k) is not int or not 0 <= k <= 0xFFFFFFFFFFFFFFFF or not callable(fn):
+            raise Halt('slot record is not exact')
+    if type(m.seen) is not set:
+        raise Halt('coverage set is not an exact set')
+    for v in m.seen:
+        if type(v) is not int or not 0 <= v <= 0xFFFFFFFFFFFFFFFF:
+            raise Halt('covered address is not exact')
+    if type(m.steps) is not int or m.steps < 0:
+        raise Halt('step count is not exact')
+    if type(m.keep_rdx) is not bool:
+        raise Halt('rdx verdict is not an exact boolean')
+    if type(m.step_limit) is not int or m.step_limit < 1:
+        raise Halt('step limit is not exact')
+    if m.xmm_result is not None and (type(m.xmm_result) is not int or not 0 <= m.xmm_result <= (1 << 128) - 1):
+        raise Halt('vector result is not exact')
+    return m
+
+
 class Image:
     """Section, relocation and FDE views of one ELF byte string, through the shared parsers."""
 
     def __init__(self, blob):
+        _exact_bytes(blob, 'binary bytes')
         self.blob = blob
         self.relative_map = None
         self.sections = sections(blob)
@@ -74,12 +231,14 @@ class Image:
         self.starts = sorted(ends)
 
     def offset(self, va):
+        _exact_int(va, 0, 0xFFFFFFFFFFFFFFFF, 'virtual address')
         for section in self.mapped:
             if section["address"] <= va < section["address"] + section["size"]:
                 return va - section["address"] + section["offset"]
         raise EvidenceError("address outside file-backed sections: %#x" % va)
 
     def fde(self, va):
+        _exact_int(va, 0, 0xFFFFFFFFFFFFFFFF, 'virtual address')
         index = bisect.bisect_right(self.starts, va) - 1
         if index < 0 or va >= self.fde_ends[self.starts[index]]:
             raise EvidenceError("address outside every FDE: %#x" % va)
@@ -92,12 +251,20 @@ class Image:
         return start, end
 
     def text_bytes(self):
+        if ".text" not in self.named:
+            raise EvidenceError("binary has no .text section")
         text = self.named[".text"]
+        if text["offset"] < 0 or text["offset"] + text["size"] > len(self.blob):
+            raise EvidenceError(".text section exceeds the binary")
         return text["address"], bytes(self.blob[text["offset"]:text["offset"] + text["size"]])
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
+        if ".rela.dyn" not in self.named:
+            raise EvidenceError("binary has no .rela.dyn section")
         rela = self.named[".rela.dyn"]
+        if rela["offset"] < 0 or rela["offset"] + rela["size"] > len(self.blob) or rela["size"] % 24:
+            raise EvidenceError(".rela.dyn section is not an exact record table")
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
@@ -109,9 +276,21 @@ class Image:
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
-        size, line, column = struct.unpack_from("<QII", self.blob, self.offset(slot) + 8)
+        _exact_int(slot, 0, 0xFFFFFFFFFFFFFFFF, 'location slot')
+        if type(relative) is not dict or slot not in relative:
+            raise EvidenceError("location slot has no exact relocation")
+        _exact_int(relative[slot], 0, 0xFFFFFFFFFFFFFFFF, 'location target')
+        at = self.offset(slot) + 8
+        if at + 16 > len(self.blob):
+            raise EvidenceError("location record exceeds the binary")
+        size, line, column = struct.unpack_from("<QII", self.blob, at)
         start = self.offset(relative[slot])
-        path = bytes(self.blob[start:start + size]).decode()
+        if start + size > len(self.blob):
+            raise EvidenceError("location path exceeds the binary")
+        try:
+            path = bytes(self.blob[start:start + size]).decode()
+        except UnicodeDecodeError:
+            raise EvidenceError("location path is not exact text")
         for marker in ("/l1/", "/library/"):
             if marker in path:
                 path = path[path.rindex(marker) + 1:]
@@ -124,6 +303,10 @@ MARK_BASE = 0x7700000000
 
 
 def load_image(path=BINARY, expected=SHA256):
+    if type(expected) is not str:
+        raise EvidenceError("expected digest is not exact text")
+    if not isinstance(path, (str, pathlib.Path)):
+        raise EvidenceError("binary path is not an exact path record")
     blob = pathlib.Path(path).read_bytes()
     digest = hashlib.sha256(blob).hexdigest()
     if digest != expected:
@@ -137,6 +320,8 @@ INDEFINITE = 0xFFF8000000000000
 
 def fdiv(left, right):
     """Double division with the IEEE rules x86 follows: a zero divisor gives a signed infinity or NaN, never an exception."""
+    if type(left) is not float or type(right) is not float:
+        raise EvidenceError("division operands are not exact doubles")
     if right == 0:
         if left == 0 or left != left:
             return math.nan
@@ -146,6 +331,10 @@ def fdiv(left, right):
 
 def sse_arith(op, left_bits, right_bits):
     """Scalar double add/sub/mul/div on raw bits: the first NaN operand wins and is quieted, a fresh NaN is the indefinite value."""
+    if op not in ("add", "sub", "mul", "div") or type(op) is not str:
+        raise EvidenceError("scalar operation is not exact")
+    _exact_int(left_bits, 0, 0xFFFFFFFFFFFFFFFF, 'left operand bits')
+    _exact_int(right_bits, 0, 0xFFFFFFFFFFFFFFFF, 'right operand bits')
     for bits in (left_bits, right_bits):
         if (bits >> 52) & 0x7FF == 0x7FF and bits & ((1 << 52) - 1):
             return bits | QUIET_BIT
@@ -162,10 +351,13 @@ def sse_arith(op, left_bits, right_bits):
 
 
 def to_float(bits):
-    return struct.unpack("<d", struct.pack("<Q", bits & MASK[8]))[0]
+    _exact_int(bits, 0, MASK[8], 'double bits')
+    return struct.unpack("<d", struct.pack("<Q", bits))[0]
 
 
 def to_bits(value):
+    if type(value) is not float:
+        raise EvidenceError("double value is not an exact float")
     return struct.unpack("<Q", struct.pack("<d", value))[0]
 
 
@@ -175,9 +367,15 @@ class Insn:
     def __init__(self, va, size, op, a=None, b=None, width=8, cc=None, target=None, imm=None, rip_at=None):
         self.va, self.size, self.op, self.a, self.b = va, size, op, a, b
         self.width, self.cc, self.target = width, cc, target
+        if type(va) is not int or type(size) is not int:
+            raise Halt('instruction address or length is not exact')
         self.next = va + size
+        if imm is not None and (type(imm) is not tuple or len(imm) != 2):
+            raise Halt('instruction immediate record is not exact')
         self.imm_at, self.imm_size = imm if imm else (None, None)
         self.rip_at = rip_at
+        self.data = None
+        _insn_snapshot(self)
 
 
 GROUP1 = ("add", "or", "adc", "sbb", "and", "sub", "xor", "cmp")
@@ -186,7 +384,20 @@ SHIFTS = {0: "rol", 1: "ror", 4: "shl", 5: "shr", 7: "sar"}
 
 def decode(read, va):
     """Decode one instruction at va; read(va, n) returns n code bytes."""
+    if not callable(read):
+        raise EvidenceError("code reader is not callable")
+    _exact_int(va, 0, 0xFFFFFFFFFFFFFFFF, 'instruction address')
+    try:
+        return _decode_window(read, va)
+    except (IndexError, struct.error, KeyError):
+        raise EvidenceError("truncated or malformed instruction at %#x" % va)
+
+
+def _decode_window(read, va):
     window = read(va, 16)
+    if type(window) not in (bytes, bytearray) or len(window) < 16:
+        raise EvidenceError("instruction window is not exact code bytes")
+    window = bytes(window)
     pos, rex, opsize, rep, repne = 0, 0, False, False, False
     while True:
         byte = window[pos]
@@ -564,6 +775,12 @@ def decode(read, va):
 
 def decode_range(image, start, end):
     """Decode [start, end) linearly; the last instruction must end exactly at end."""
+    if not isinstance(image, Image):
+        raise EvidenceError("image is not an exact Image")
+    _exact_int(start, 0, 0xFFFFFFFFFFFFFFFF, 'range start')
+    _exact_int(end, 0, 0xFFFFFFFFFFFFFFFF, 'range end')
+    if end < start:
+        raise EvidenceError("range end precedes its start")
     base = image.offset(start)
     code = image.blob[base:base + (end - start) + 16]
 
@@ -584,6 +801,8 @@ def decode_range(image, start, end):
 
 class Memory:
     def __init__(self, image):
+        if not isinstance(image, Image):
+            raise Halt('memory image is not an exact Image')
         self.image = image
         self.stack = bytearray(STACK_SIZE)
         self.heap = bytearray(HEAP_SIZE)
@@ -594,10 +813,17 @@ class Memory:
 
     def reset(self, used=HEAP_SIZE):
         """Refill the stack and the first `used` heap bytes; the rest must still be untouched."""
+        if type(used) is not int or not 0 <= used <= HEAP_SIZE:
+            raise Halt('reset length is not exact')
+        _memory_snapshot(self)
         self.stack[:] = self.fresh[0]
         self.heap[:used] = memoryview(self.fresh[1])[:used]
 
     def locate(self, addr, count):
+        if type(addr) is not int or not 0 <= addr <= 0xFFFFFFFFFFFFFFFF:
+            raise Halt('memory address is not exact')
+        if type(count) is not int or count < 0:
+            raise Halt('memory length is not exact')
         if self.stack_base <= addr and addr + count <= STACK_TOP:
             return self.stack, addr - self.stack_base
         if HEAP_BASE <= addr and addr + count <= HEAP_BASE + HEAP_SIZE:
@@ -607,15 +833,23 @@ class Memory:
         return None, 0
 
     def read(self, addr, count):
+        if type(count) is not int or count < 1:
+            raise Halt('read length is not exact')
         return int.from_bytes(self.bytes_at(addr, count), "little")
 
     def write(self, addr, count, value):
+        if count not in (1, 2, 4, 8) or type(count) is not int:
+            raise Halt('write width is not exact')
+        if type(value) is not int or not 0 <= value <= MASK[8]:
+            raise Halt('written word is not exact')
         buffer, at = self.locate(addr, count)
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
-        buffer[at:at + count] = (value & MASK.get(count, (1 << (8 * count)) - 1)).to_bytes(count, "little")
+        buffer[at:at + count] = (value & MASK[count]).to_bytes(count, "little")
 
     def put_bytes(self, addr, data):
+        if type(data) is not bytes:
+            raise Halt('written bytes are not exact bytes')
         buffer, at = self.locate(addr, len(data))
         if buffer is None:
             raise Halt("write outside stack and heap: %#x" % addr)
@@ -626,20 +860,36 @@ class Memory:
         if buffer is not None:
             return bytes(buffer[at:at + count])
         if addr in self.statics:
-            return self.statics[addr].to_bytes(count, "little")
+            word = self.statics[addr]
+            if type(word) is not int or not 0 <= word <= MASK[8] or count > 8:
+                raise Halt("static word read is not exact")
+            return word.to_bytes(count, "little")
         try:
             offset = self.image.offset(addr)
         except EvidenceError:
             raise Halt("read outside every mapping: %#x" % addr)
-        return bytes(self.image.blob[offset:offset + count])
+        raw = bytes(self.image.blob[offset:offset + count])
+        if len(raw) != count:
+            raise Halt("read beyond the binary image: %#x" % addr)
+        return raw
 
     def copy(self, dst, src, count):
+        if type(count) is not int or count < 0:
+            raise Halt('copy length is not exact')
         self.put_bytes(dst, self.bytes_at(src, count))
 
 class Machine:
     def __init__(self, image, patches=None):
+        if not isinstance(image, Image):
+            raise Halt('machine image is not an exact Image')
+        if patches is not None:
+            if type(patches) is not dict:
+                raise Halt('byte patches are not an exact dict')
+            for k, v in patches.items():
+                if type(k) is not int or not 0 <= k <= MASK[8] or type(v) is not int or not 0 <= v <= 0xFF:
+                    raise Halt('byte patch is not exact')
         self.image = image
-        self.patches = patches or {}
+        self.patches = dict(patches) if patches else {}
         self.memory = Memory(image)
         self.cache = {}
         self.calls = {}
@@ -655,6 +905,10 @@ class Machine:
         self.xmm_result = None
 
     def read_code(self, va, count):
+        if type(count) is not int or count < 1:
+            raise Halt('code read length is not exact')
+        if type(va) is not int or not 0 <= va <= MASK[8]:
+            raise Halt('code address is not exact')
         offset = self.image.offset(va)
         data = bytearray(self.image.blob[offset:offset + count])
         for index in range(count):
@@ -663,6 +917,10 @@ class Machine:
         return data
 
     def address(self, operand):
+        _operand_snapshot(operand)
+        if operand[0] != 'm':
+            raise Halt('address of a non-memory operand')
+        _regs_snapshot(self)
         _, base, index, scale, disp, _ = operand
         value = disp
         if base is not None:
@@ -672,6 +930,10 @@ class Machine:
         return value & MASK[8]
 
     def get(self, operand, width):
+        _operand_snapshot(operand)
+        if width not in (1, 2, 4, 8) or type(width) is not int:
+            raise Halt('operand width is not exact')
+        _regs_snapshot(self)
         kind = operand[0]
         if kind == "r":
             return self.regs[operand[1]] & MASK[width]
@@ -682,6 +944,12 @@ class Machine:
         return self.memory.read(self.address(operand), width)
 
     def put(self, operand, width, value):
+        _operand_snapshot(operand)
+        if width not in (1, 2, 4, 8) or type(width) is not int:
+            raise Halt('operand width is not exact')
+        if type(value) is not int or not -(1 << 63) <= value <= MASK[8]:
+            raise Halt('written word is not exact')
+        _regs_snapshot(self)
         value &= MASK[width]
         if operand[0] == "h":
             self.regs[operand[1]] = (self.regs[operand[1]] & ~0xFF00) | value << 8
@@ -696,6 +964,11 @@ class Machine:
             self.memory.write(self.address(operand), width, value)
 
     def condition(self, code):
+        if type(code) is not int or not 0 <= code <= 15:
+            raise Halt('condition code is not exact')
+        for f in (self.cf, self.zf, self.sf, self.of, self.pf):
+            if type(f) is not bool:
+                raise Halt('machine flag is not an exact boolean')
         result = {
             0: self.of, 1: self.cf, 2: self.zf, 3: self.cf or self.zf, 4: self.sf,
             5: self.pf, 6: self.sf != self.of, 7: self.zf or self.sf != self.of,
@@ -703,12 +976,25 @@ class Machine:
         return bool(result) != bool(code & 1)
 
     def set_logic(self, result, width):
+        if width not in (1, 2, 4, 8) or type(width) is not int:
+            raise Halt('flag width is not exact')
+        if type(result) is not int or not 0 <= result <= MASK[width]:
+            raise Halt('flag result is not exact')
         self.cf = self.of = False
         self.zf = result & MASK[width] == 0
         self.sf = bool(result & SIGN[width])
 
     def add_sub(self, left, right, carry, width, subtract):
+        if width not in (1, 2, 4, 8) or type(width) is not int:
+            raise Halt('alu width is not exact')
         mask = MASK[width]
+        for v in (left, right):
+            if type(v) is not int or not 0 <= v <= mask:
+                raise Halt('alu operand is not exact')
+        if type(carry) is not int or carry not in (0, 1):
+            raise Halt('alu carry is not exact')
+        if type(subtract) is not bool:
+            raise Halt('alu direction is not an exact boolean')
         if subtract:
             result = (left - right - carry) & mask
             self.cf = left < right + carry
@@ -723,17 +1009,28 @@ class Machine:
         return result
 
     def push(self, value):
-        self.regs[RSP] -= 8
-        self.memory.write(self.regs[RSP], 8, value)
+        _regs_snapshot(self)
+        if type(value) is not int or not 0 <= value <= MASK[8]:
+            raise Halt('pushed word is not exact')
+        nxt = self.regs[RSP] - 8
+        if self.memory.locate(nxt, 8)[0] is None:
+            raise Halt('push outside stack and heap')
+        self.regs[RSP] = nxt
+        self.memory.write(nxt, 8, value)
 
     def pop(self):
+        _regs_snapshot(self)
         value = self.memory.read(self.regs[RSP], 8)
-        self.regs[RSP] += 8
+        self.regs[RSP] = (self.regs[RSP] + 8) & MASK[8]
         return value
 
     def stub(self, hook):
+        if not callable(hook):
+            raise Halt('stub hook is not callable')
+        _regs_snapshot(self)
         self.keep_rdx = False
         hook(self)
+        _regs_snapshot(self)
         for reg in VOLATILE:
             self.regs[reg] = POISON
         if not self.keep_rdx:
@@ -741,6 +1038,23 @@ class Machine:
         self.xmm = [POISON | POISON << 64] * 16
 
     def run(self, entry, args, stack=()):
+        _machine_snapshot(self)
+        if type(entry) is not int or not 0 <= entry <= MASK[8]:
+            raise Halt('entry address is not exact')
+        if type(args) is not dict:
+            raise Halt('entry arguments are not an exact dict')
+        for reg, value in args.items():
+            if type(reg) is not int or not 0 <= reg <= 15:
+                raise Halt('argument register is not exact')
+            if type(value) is not int or not 0 <= value <= MASK[8]:
+                raise Halt('argument word is not exact')
+        if type(stack) is not tuple:
+            raise Halt('entry stack is not an exact tuple')
+        for value in stack:
+            if type(value) is not int or not 0 <= value <= MASK[8]:
+                raise Halt('stack word is not exact')
+        if STACK_TOP - 0x100 - 8 * (len(stack) + 1) < STACK_TOP - STACK_SIZE:
+            raise Halt('entry stack exceeds the stack memory')
         self.regs = [POISON] * 16
         for reg in CALLEE_SAVED:
             self.regs[reg] = 0x1111111111111100 + reg
@@ -774,6 +1088,8 @@ class Machine:
         return self.regs[RAX]
 
     def step(self, row):
+        _insn_snapshot(row)
+        _regs_snapshot(self)
         op = row.op
         width = row.width
         if op == "mov":
@@ -975,14 +1291,26 @@ class Machine:
         return row.next
 
     def low(self, operand):
+        _operand_snapshot(operand)
+        _regs_snapshot(self)
         if operand[0] == "x":
             return self.xmm[operand[1]] & MASK[8]
         return self.memory.read(self.address(operand), 8)
 
     def set_low(self, register, bits):
+        if type(register) is not int or not 0 <= register <= 15:
+            raise Halt('vector register index is not exact')
+        if type(bits) is not int or not 0 <= bits <= MASK[8]:
+            raise Halt('vector low word is not exact')
+        _regs_snapshot(self)
         self.xmm[register] = (self.xmm[register] & ~MASK[8]) | bits
 
     def step_vector(self, row, op):
+        _insn_snapshot(row)
+        if type(op) is not str or not op:
+            raise Halt('vector operation is not exact')
+        if op in ("pshuflw", "pshufd", "shufpd") and (type(row.target) is not int or not 0 <= row.target <= 0xFF):
+            raise Halt('shuffle control is not exact')
         if op == "movss":
             if row.a[0] == "x":
                 self.xmm[row.a[1]] = self.memory.read(self.address(row.b), 4)
@@ -1135,6 +1463,8 @@ class Machine:
             raise Halt("unmodelled operation %s at %#x" % (op, row.va))
 
     def vector(self, operand):
+        _operand_snapshot(operand)
+        _regs_snapshot(self)
         if operand[0] == "x":
             return self.xmm[operand[1]]
         return int.from_bytes(self.memory.bytes_at(self.address(operand), 16), "little")
@@ -1183,16 +1513,21 @@ class Panic(Exception):
 
 
 def rol64(value, count):
-    return ((value << count) | (value >> (64 - count))) & M64
+    _exact_int(value, 0, M64, 'rotated word')
+    _exact_int(count, 0, 63, 'rotate count')
+    return ((value << count) | (value >> (64 - count))) & M64 if count else value
 
 
 def fold(left, right):
+    _exact_int(left, 0, M64, 'fold operand')
+    _exact_int(right, 0, M64, 'fold operand')
     product = left * right
     return ((product >> 64) ^ product) & M64
 
 
 def hash_bytes_state(data):
     """The two 64-bit lanes the hasher builds from the key bytes before the final fold (length handling of the 0x477e2b0 body)."""
+    _exact_bytes(data, 'hashed bytes')
     n = len(data)
     if n > 16:
         left, right = HASH_C1, HASH_C2
@@ -1216,8 +1551,35 @@ def hash_bytes_state(data):
     return HASH_C1, HASH_C2
 
 
+def _strings_snapshot(strings):
+    if type(strings) is not dict:
+        raise EvidenceError('string pool is not an exact dict')
+    for ptr, data in strings.items():
+        _exact_int(ptr, 0, M64, 'string pointer')
+        _exact_bytes(data, 'string bytes')
+    return strings
+
+
+def _key_snapshot(key, strings):
+    _strings_snapshot(strings)
+    if type(key) is not tuple or len(key) != 3:
+        raise EvidenceError('registry key is not an exact triple')
+    for w in key:
+        _exact_int(w, 0, M64, 'registry key word')
+    if key[0]:
+        ptr, length = key[0], key[1]
+    else:
+        ptr, length = key[1], key[2]
+    if ptr not in strings:
+        raise EvidenceError('registry key pointer is outside the string pool')
+    if length > len(strings[ptr]):
+        raise EvidenceError('registry key length exceeds its string')
+    return key
+
+
 def key_hash(key, strings):
     """Hash of a 24-byte registry key. key[0] != 0: (pointer, length, u32 tag); key[0] == 0: (0, pointer, length) with no tag."""
+    _key_snapshot(key, strings)
     if key[0]:
         data, tag = strings[key[0]][:key[1]], key[2] & M32
     else:
@@ -1231,20 +1593,29 @@ def key_hash(key, strings):
 
 
 def key_bytes(key, strings):
+    _key_snapshot(key, strings)
     return (strings[key[0]][:key[1]], key[2] & M32) if key[0] else (strings[key[1]][:key[2]], None)
 
 
 def keys_equal(bucket_key, probe_key, strings):
+    _key_snapshot(bucket_key, strings)
+    _key_snapshot(probe_key, strings)
     if (bucket_key[0] == 0) != (probe_key[0] == 0):
         return False
     return key_bytes(bucket_key, strings) == key_bytes(probe_key, strings) and (bucket_key[0] != 0 or bucket_key[2] == probe_key[2])
 
 
 def mask_to_capacity(mask):
+    _exact_int(mask, 0, M64, 'table mask')
+    if mask and (mask + 1) & mask:
+        raise EvidenceError('table mask is not one below a power of two')
+    if mask and mask < 3:
+        raise EvidenceError('table mask is below the smallest table')
     return mask if mask < 8 else (mask + 1) // 8 * 7
 
 
 def capacity_to_buckets(cap):
+    _exact_int(cap, 0, M64, 'table capacity')
     if cap < 8:
         return 4 if cap < 4 else 8
     adjusted = cap * 8 // 7
@@ -1255,7 +1626,8 @@ class Model:
     """A registry table: control bytes, 48-byte buckets (six u64 words) and the allocation bookkeeping the rig mirrors."""
 
     def __init__(self, strings):
-        self.strings = strings
+        _strings_snapshot(strings)
+        self.strings = dict(strings)
         self.ctrl = bytearray([EMPTY] * 16)
         self.mask = 0
         self.growth = 0
@@ -1266,22 +1638,106 @@ class Model:
         self.events = []
         self.fixups = 0
 
+    def _snapshot(self):
+        _strings_snapshot(self.strings)
+        _exact_int(self.mask, 0, M64, 'table mask')
+        if self.mask and ((self.mask + 1) & self.mask or self.mask < 3):
+            raise EvidenceError('table mask is not an exact table shape')
+        buckets = self.mask + 1 if self.mask else 0
+        if type(self.ctrl) is not bytearray:
+            raise EvidenceError('control bytes are not an exact bytearray')
+        if len(self.ctrl) != (16 if not buckets else buckets + 16):
+            raise EvidenceError('control bytes do not match the table shape')
+        _exact_int(self.items, 0, M64, 'table item count')
+        _exact_int(self.growth, 0, M64, 'table growth count')
+        _exact_int(self.ctrl_at, 0, M64, 'control byte address')
+        _exact_int(self.bump, 0, M64, 'table bump pointer')
+        _exact_int(self.fixups, 0, M64, 'table fixup count')
+        if type(self.slots) is not dict:
+            raise EvidenceError('table slots are not an exact dict')
+        if type(self.events) is not list:
+            raise EvidenceError('table events are not an exact list')
+        for ev in self.events:
+            if type(ev) is not tuple or not ev or type(ev[0]) is not str:
+                raise EvidenceError('table event is not exact')
+            for w in ev[1:]:
+                _exact_int(w, 0, M64, 'table event word')
+        if not buckets:
+            if self.slots or self.items or self.growth or bytes(self.ctrl) != bytes([EMPTY] * 16):
+                raise EvidenceError('empty table record is not exact')
+            return self
+        if buckets < 16:
+            if bytes(self.ctrl[buckets:16]) != bytes([EMPTY] * (16 - buckets)):
+                raise EvidenceError('small table padding is not exact')
+            if bytes(self.ctrl[16:16 + buckets]) != bytes(self.ctrl[:buckets]):
+                raise EvidenceError('small table mirror bytes do not match')
+        elif bytes(self.ctrl[buckets:buckets + 16]) != bytes(self.ctrl[:16]):
+            raise EvidenceError('table mirror bytes do not match')
+        occupied = set()
+        deleted = 0
+        for index in range(buckets):
+            b = self.ctrl[index]
+            if b == DELETED:
+                deleted += 1
+            elif b != EMPTY:
+                if b > 0x7F:
+                    raise EvidenceError('control byte is not an exact table marker')
+                occupied.add(index)
+        if set(self.slots) != occupied:
+            raise EvidenceError('table slots do not match the occupied control bytes')
+        if self.items != len(self.slots):
+            raise EvidenceError('table item count does not match its slots')
+        capacity = mask_to_capacity(self.mask)
+        if self.items + deleted > capacity:
+            raise EvidenceError('table occupancy exceeds its capacity')
+        if self.growth > capacity - self.items - deleted:
+            raise EvidenceError('table growth count exceeds the free capacity')
+        for index, words in self.slots.items():
+            _exact_int(index, 0, self.mask, 'slot index')
+            if type(words) is not tuple or len(words) != 6:
+                raise EvidenceError('bucket record is not an exact 6-word tuple')
+            for w in words:
+                _exact_int(w, 0, M64, 'bucket word')
+            if self.ctrl[index] != key_hash(words[:3], self.strings) >> H2_SHIFT:
+                raise EvidenceError('control byte does not match its bucket key hash')
+        return self
+
     def copy(self):
+        self._snapshot()
         other = Model(self.strings)
         other.ctrl, other.mask, other.growth, other.items = bytearray(self.ctrl), self.mask, self.growth, self.items
         other.slots, other.ctrl_at, other.bump = dict(self.slots), self.ctrl_at, self.bump
         return other
 
     def set_ctrl(self, index, value):
+        _exact_int(self.mask, 0, M64, 'table mask')
+        if self.mask and ((self.mask + 1) & self.mask or self.mask < 3):
+            raise EvidenceError('table mask is not an exact table shape')
+        if type(self.ctrl) is not bytearray or len(self.ctrl) != (16 if not self.mask else self.mask + 17):
+            raise EvidenceError('control bytes do not match the table shape')
+        _exact_int(index, 0, self.mask, 'control byte index')
+        _exact_int(value, 0, 0xFF, 'control byte value')
+        if value not in (EMPTY, DELETED) and value > 0x7F:
+            raise EvidenceError('control byte is not an exact table marker')
         self.ctrl[index] = value
         self.ctrl[((index - 16) & self.mask) + 16] = value
 
     def hash_of(self, index):
-        return key_hash(self.slots[index][:3], self.strings)
+        _exact_int(index, 0, M64, 'slot index')
+        if type(self.slots) is not dict or index not in self.slots:
+            raise EvidenceError('slot index has no exact bucket record')
+        words = self.slots[index]
+        if type(words) is not tuple or len(words) != 6:
+            raise EvidenceError('bucket record is not an exact 6-word tuple')
+        return key_hash(words[:3], self.strings)
 
     def find_insert_slot(self, hashed):
+        _exact_int(hashed, 0, M64, 'insert hash')
+        _exact_int(self.mask, 0, M64, 'table mask')
+        if type(self.ctrl) is not bytearray or len(self.ctrl) != (16 if not self.mask else self.mask + 17):
+            raise EvidenceError('control bytes do not match the table shape')
         pos, stride = hashed & self.mask, 0
-        while True:
+        for _ in range(self.mask + 3):
             group = self.ctrl[pos:pos + 16]
             hits = [bit for bit in range(16) if group[bit] & 0x80]
             if hits:
@@ -1289,16 +1745,21 @@ class Model:
                 if self.ctrl[index] & 0x80:
                     return index
                 self.fixups += 1
-                return next(bit for bit in range(16) if self.ctrl[bit] & 0x80)
+                fix = [bit for bit in range(16) if self.ctrl[bit] & 0x80]
+                if not fix:
+                    raise EvidenceError('insert probe found no group-0 slot')
+                return fix[0]
             stride += 16
             pos = (pos + stride) & self.mask
+        raise EvidenceError('insert probe does not terminate')
 
     def find(self, key):
         """Entry probe: ('occupied', index) or ('vacant', hash); growth is handled by the caller."""
+        self._snapshot()
         hashed = key_hash(key, self.strings)
         h2 = hashed >> H2_SHIFT
         pos, stride = hashed & self.mask, 0
-        while True:
+        for _ in range(self.mask + 3):
             group = self.ctrl[pos:pos + 16]
             for bit in range(16):
                 if group[bit] == h2:
@@ -1309,8 +1770,13 @@ class Model:
                 return "vacant", hashed
             stride += 16
             pos = (pos + stride) & self.mask
+        raise EvidenceError('entry probe does not terminate')
 
     def alloc(self, size):
+        _exact_int(size, 0, M64, 'allocation size')
+        _exact_int(self.bump, 0, M64, 'table bump pointer')
+        if type(self.events) is not list:
+            raise EvidenceError('table events are not an exact list')
         if size > ALLOC_LIMIT:
             self.events.append(("alloc-fail", size))
             return None
@@ -1321,6 +1787,10 @@ class Model:
 
     def reserve(self, additional, infallible):
         """reserve_rehash. Returns ('ok',), ('cap',), ('alloc', size) or raises Panic."""
+        self._snapshot()
+        _exact_int(additional, 0, M64, 'reserve addition')
+        if type(infallible) is not bool:
+            raise EvidenceError('infallible verdict is not an exact boolean')
         new_items = self.items + additional
         if new_items > M64:
             return self._fail(infallible, None)
@@ -1345,11 +1815,16 @@ class Model:
         return ("ok",)
 
     def _fail(self, infallible, size):
+        if type(infallible) is not bool:
+            raise EvidenceError('infallible verdict is not an exact boolean')
+        if size is not None:
+            _exact_int(size, 0, M64, 'failure size')
         if infallible:
             raise Panic(("capacity-overflow",))
         return ("cap",)
 
     def _rehash_in_place(self):
+        self._snapshot()
         buckets = self.mask + 1
         for index in range(((buckets + 15) // 16) * 16):
             self.ctrl[index] = EMPTY if self.ctrl[index] & 0x80 else DELETED
@@ -1380,6 +1855,11 @@ class Model:
         self.growth = mask_to_capacity(self.mask) - self.items
 
     def _resize(self, buckets, ctrl_at):
+        self._snapshot()
+        _exact_int(buckets, 4, M64, 'resize bucket count')
+        if buckets & (buckets - 1):
+            raise EvidenceError('resize bucket count is not a power of two')
+        _exact_int(ctrl_at, 0, M64, 'control byte address')
         new = Model(self.strings)
         new.ctrl, new.mask, new.ctrl_at, new.bump = bytearray([EMPTY] * (buckets + 16)), buckets - 1, ctrl_at, self.bump
         for index in range(self.mask + 1):
@@ -1398,14 +1878,27 @@ class Model:
 
     def entry(self, key):
         """The 0x476f260 body: returns ('occupied', index) or ('vacant', hash); reserves one slot first when the table is full."""
+        self._snapshot()
+        _key_snapshot(key, self.strings)
         kind, value = self.find(key)
         if kind == "vacant" and self.growth == 0:
             self.reserve(1, True)
         return kind, value
 
     def insert_vacant(self, hashed, key):
+        self._snapshot()
+        _exact_int(hashed, 0, M64, 'insert hash')
+        _key_snapshot(key, self.strings)
+        if hashed != key_hash(key, self.strings):
+            raise EvidenceError('insert hash does not match its key')
+        if self.find(key)[0] == "occupied":
+            raise EvidenceError('insert key is already present in the table')
         index = self.find_insert_slot(hashed)
         previous = self.ctrl[index]
+        if previous not in (EMPTY, DELETED):
+            raise EvidenceError('insert slot is not vacant')
+        if previous == EMPTY and self.growth == 0:
+            raise EvidenceError('insert has no growth left for an empty slot')
         self.set_ctrl(index, hashed >> H2_SHIFT)
         self.growth -= previous & 1
         self.slots[index] = tuple(key) + (0, 0, 0)
@@ -1414,11 +1907,14 @@ class Model:
 
 
 def f64(bits):
+    _exact_int(bits, 0, M64, 'double bits')
     return to_float(bits)
 
 
 def saturate_sum(total_bits, plus_inf_bits):
     """What record stores as the new running sum: negative, NaN and -inf results become +0.0, +inf becomes the constant, -0.0 stays."""
+    _exact_int(total_bits, 0, M64, 'sum bits')
+    _exact_int(plus_inf_bits, 0, M64, 'infinity constant bits')
     magnitude = total_bits & 0x7FFFFFFFFFFFFFFF
     if magnitude == 0x7FF0000000000000:
         return plus_inf_bits if total_bits >> 63 == 0 else 0
@@ -1430,6 +1926,12 @@ def saturate_sum(total_bits, plus_inf_bits):
 
 
 def record_update(slot, value_bits, plus_inf_bits):
+    if type(slot) is not tuple or len(slot) != 6:
+        raise EvidenceError('bucket record is not an exact 6-word tuple')
+    for w in slot:
+        _exact_int(w, 0, M64, 'bucket word')
+    _exact_int(value_bits, 0, M64, 'record value bits')
+    _exact_int(plus_inf_bits, 0, M64, 'infinity constant bits')
     count, total, largest = slot[3], slot[4], slot[5]
     total = saturate_sum(to_bits(f64(total) + f64(value_bits)), plus_inf_bits)
     count = min(count + 1, M64)
@@ -1440,6 +1942,12 @@ def record_update(slot, value_bits, plus_inf_bits):
 
 def record(model, key, value_bits, plus_inf_bits):
     """The 0x4771f70 body on the model: find or insert the key, then fold the value into (count, saturated sum, maximum)."""
+    if type(model) is not Model:
+        raise EvidenceError('registry table is not an exact Model')
+    model._snapshot()
+    _key_snapshot(key, model.strings)
+    _exact_int(value_bits, 0, M64, 'record value bits')
+    _exact_int(plus_inf_bits, 0, M64, 'infinity constant bits')
     kind, value = model.entry(key)
     if kind == "vacant":
         index = model.insert_vacant(value, key)
@@ -1458,7 +1966,8 @@ class Rng:
     """Small deterministic generator so every case list is reproducible without the random module."""
 
     def __init__(self, seed):
-        self.state = seed & M64
+        _exact_int(seed, 0, M64, 'generator seed')
+        self.state = seed
 
     def next(self):
         self.state = (self.state * 6364136223846793005 + 1442695040888963407) & M64
@@ -1467,17 +1976,27 @@ class Rng:
         return (value * 0xBF58476D1CE4E5B9) & M64 ^ (self.state >> 17)
 
     def below(self, bound):
+        _exact_int(self.state, 0, M64, 'generator state')
+        _exact_int(bound, 1, M64, 'generator bound')
         return self.next() % bound
 
     def pick(self, items):
+        if type(items) not in (list, tuple) or not items:
+            raise EvidenceError('generator choice is not an exact non-empty sequence')
         return items[self.below(len(items))]
 
     def chance(self, num, den):
+        _exact_int(num, 0, M64, 'chance numerator')
+        _exact_int(den, 1, M64, 'chance denominator')
+        if num > den:
+            raise EvidenceError('chance exceeds its denominator')
         return self.below(den) < num
 
 
 class Rig:
     def __init__(self, image, patches=None):
+        if not isinstance(image, Image):
+            raise EvidenceError('rig image is not an exact Image')
         self.image = image
         machine = Machine(image, patches)
         machine.real = frozenset({HASHER, ENTRY, RESERVE})
@@ -1496,7 +2015,10 @@ class Rig:
         self.covered = set()
         self.last_input = None
         self.strings = {}
-        self.plus_inf = int.from_bytes(image.blob[image.offset(PLUS_INF_SUM):image.offset(PLUS_INF_SUM) + 8], "little")
+        plus_at = image.offset(PLUS_INF_SUM)
+        if plus_at + 8 > len(image.blob):
+            raise EvidenceError('infinity constant exceeds the binary')
+        self.plus_inf = int.from_bytes(image.blob[plus_at:plus_at + 8], "little")
 
     # ---- hooks (the external functions the four bodies call through the import table) ----
     def on_alloc(self, m):
@@ -1547,6 +2069,10 @@ class Rig:
 
     # ---- memory image of a model table ----
     def reset(self):
+        _machine_snapshot(self.machine)
+        if type(self.covered) is not set or type(self.events) is not list:
+            raise EvidenceError('rig records are not exact')
+        _exact_int(self.bump, 0, M64, 'rig bump pointer')
         self.machine.memory.reset(HEAP_USED)
         self.bump = BUMP_AT
         self.events = []
@@ -1555,31 +2081,61 @@ class Rig:
 
     def place_strings(self, strings):
         """strings: pointer -> bytes. Written at their pointers."""
-        self.strings = strings
+        _strings_snapshot(strings)
+        spans = sorted((ptr, ptr + len(data)) for ptr, data in strings.items())
+        for (lo, hi), (nlo, _nhi) in zip(spans, spans[1:]):
+            if nlo < hi:
+                raise EvidenceError('string pool ranges overlap')
+        for ptr, data in strings.items():
+            if self.machine.memory.locate(ptr, len(data))[0] is None:
+                raise EvidenceError('string pool range is outside rig memory')
+        self.strings = dict(strings)
         for pointer, data in strings.items():
             self.machine.memory.put_bytes(pointer, data)
 
     def write_table(self, model, at):
         """Write `model` (control bytes, buckets, header words) with its table header at `at`."""
+        if type(model) is not Model:
+            raise EvidenceError('registry table is not an exact Model')
+        model._snapshot()
+        _exact_int(at, 0, M64, 'table header address')
+        _exact_int(self.bump, 0, M64, 'rig bump pointer')
         memory = self.machine.memory
         if model.mask == 0 and not model.slots:
             ctrl = EMPTY_GROUP_AT
-            memory.put_bytes(ctrl, bytes([EMPTY] * 16))
+            blocks = [(ctrl, bytes([EMPTY] * 16))]
+            buckets = 0
         else:
             buckets = model.mask + 1
             ctrl = model.ctrl_at
-            memory.put_bytes(ctrl, bytes(model.ctrl))
-            for index, words in model.slots.items():
-                memory.put_bytes(ctrl - (index + 1) * BUCKET, b"".join(word.to_bytes(8, "little") for word in words))
+            blocks = [(ctrl, bytes(model.ctrl))]
+            for index in sorted(model.slots):
+                words = model.slots[index]
+                blocks.append((ctrl - (index + 1) * BUCKET,
+                               b"".join(word.to_bytes(8, "little") for word in words)))
+        for addr, data in blocks:
+            if memory.locate(addr, len(data))[0] is None:
+                raise EvidenceError('table block is outside rig memory')
+        if memory.locate(at, 0x20)[0] is None:
+            raise EvidenceError('table header is outside rig memory')
+        for addr, data in blocks:
+            memory.put_bytes(addr, data)
+        if buckets:
             self.bump = max(self.bump, ctrl + buckets + 16)
-        model.ctrl_at = ctrl
         for offset, word in ((0, ctrl), (8, model.mask), (0x10, model.growth), (0x18, model.items)):
             memory.write(at + offset, 8, word)
+        model.ctrl_at = ctrl
 
     def read_table(self, at, model_like):
         """Read the header at `at` back into a Model using the same string pool; returns (Model, ctrl bytes)."""
+        _exact_int(at, 0, M64, 'table header address')
+        if type(model_like) is not Model:
+            raise EvidenceError('registry table is not an exact Model')
+        _strings_snapshot(self.strings)
         memory = self.machine.memory
         ctrl, mask, growth, items = (memory.read(at + offset, 8) for offset in (0, 8, 0x10, 0x18))
+        if mask and ((mask + 1) & mask or mask < 3 or mask + 1 > ALLOC_LIMIT):
+            raise EvidenceError('read-back table mask is not an exact table shape')
         out = Model(self.strings)
         out.mask, out.growth, out.items, out.ctrl_at = mask, growth, items, ctrl
         out.ctrl = bytearray(memory.bytes_at(ctrl, mask + 1 + 16 if mask else 16))
@@ -1590,13 +2146,23 @@ class Rig:
         return out
 
     def run(self, entry, args, stack=()):
-        self.machine.cache = self.machine.cache
+        _exact_int(entry, 0, M64, 'entry address')
+        if type(args) is not dict or type(stack) is not tuple:
+            raise EvidenceError('rig entry record is not exact')
         try:
             return ("ret", self.machine.run(entry, args, stack))
         except Panic as exc:
             return ("panic", exc.args[0])
 
     def call_hash(self, key, strings):
+        _strings_snapshot(strings)
+        if type(key) is not tuple or len(key) != 3:
+            raise EvidenceError('registry key is not an exact triple')
+        for w in key:
+            _exact_int(w, 0, M64, 'registry key word')
+        ptr, length = (key[0], key[1]) if key[0] else (key[1], key[2])
+        if ptr in strings and length > len(strings[ptr]):
+            raise EvidenceError('registry key length exceeds its string')
         self.reset()
         self.last_input = ("hash", key, tuple(len(strings[pointer]) for pointer in sorted(strings)))
         self.place_strings(strings)
@@ -1606,6 +2172,12 @@ class Rig:
         return outcome
 
     def call_reserve(self, model, additional, infallible):
+        if type(model) is not Model:
+            raise EvidenceError('registry table is not an exact Model')
+        model._snapshot()
+        _exact_int(additional, 0, M64, 'reserve addition')
+        if type(infallible) is not bool:
+            raise EvidenceError('infallible verdict is not an exact boolean')
         self.reset()
         self.last_input = ("reserve", model.ctrl.hex(), model.items, model.growth, additional, infallible)
         self.place_strings(model.strings)
@@ -1617,6 +2189,10 @@ class Rig:
         return outcome, result, self.read_table(MAP_AT, model)
 
     def call_entry(self, model, key):
+        if type(model) is not Model:
+            raise EvidenceError('registry table is not an exact Model')
+        model._snapshot()
+        _key_snapshot(key, model.strings)
         self.reset()
         self.last_input = ("entry", model.ctrl.hex(), model.items, model.growth, key)
         self.place_strings(model.strings)
@@ -1628,6 +2204,12 @@ class Rig:
         return outcome, out, self.read_table(MAP_AT, model)
 
     def call_record(self, model, key, value_bits, lock_byte):
+        if type(model) is not Model:
+            raise EvidenceError('registry table is not an exact Model')
+        model._snapshot()
+        _key_snapshot(key, model.strings)
+        _exact_int(value_bits, 0, M64, 'record value bits')
+        _exact_int(lock_byte, 0, 0xFF, 'lock byte')
         self.reset()
         self.last_input = ("record", model.ctrl.hex(), model.items, model.growth, key, value_bits, lock_byte)
         self.place_strings(model.strings)
@@ -1642,12 +2224,22 @@ class Rig:
 
 
 def tables_match(actual, expected):
+    if type(actual) is not Model or type(expected) is not Model:
+        return False
+    try:
+        actual._snapshot()
+        expected._snapshot()
+    except EvidenceError:
+        return False
     if (actual.mask, actual.growth, actual.items) != (expected.mask, expected.growth, expected.items):
         return False
     if bytes(actual.ctrl) != bytes(expected.ctrl):
         return False
-    if actual.slots != expected.slots:
+    if set(actual.slots) != set(expected.slots):
         return False
+    for index, words in actual.slots.items():
+        if any(type(a) is not type(b) or a != b for a, b in zip(words, expected.slots[index])):
+            return False
     return actual.mask == 0 and not actual.slots or actual.ctrl_at == expected.ctrl_at
 
 
@@ -1664,6 +2256,9 @@ SPECIAL_VALUES = (0x0000000000000000, 0x8000000000000000, 0x3FF0000000000000, 0x
 
 def make_strings(rng, count):
     """A pool of byte strings at fixed pointers: mixed lengths, shared prefixes and equal contents at different pointers."""
+    if type(rng) is not Rng:
+        raise EvidenceError('generator is not an exact record')
+    _exact_int(count, 0, M64, 'string pool count')
     strings, pointer, bases = {}, STR_AT, []
     for number in range(count):
         kind = rng.below(5)
@@ -1691,6 +2286,15 @@ def make_strings(rng, count):
 
 
 def random_key(rng, strings, pointers):
+    if type(rng) is not Rng:
+        raise EvidenceError('generator is not an exact record')
+    _strings_snapshot(strings)
+    if type(pointers) not in (list, tuple) or not pointers:
+        raise EvidenceError('string pointers are not an exact sequence')
+    for ptr in pointers:
+        _exact_int(ptr, 0, M64, 'string pointer')
+        if ptr not in strings:
+            raise EvidenceError('string pointer is outside the pool')
     pointer = rng.pick(pointers)
     size = len(strings[pointer])
     length = size if rng.chance(3, 4) else rng.below(size + 1)
@@ -1704,6 +2308,15 @@ def random_key(rng, strings, pointers):
 
 def build_table(rng, strings, buckets, fill, tombstones, dead=0):
     """A valid model table at OLD_AT: `fill` full buckets, `tombstones` DELETED buckets and growth_left kept consistent."""
+    if type(rng) is not Rng:
+        raise EvidenceError('generator is not an exact record')
+    _strings_snapshot(strings)
+    _exact_int(buckets, 0, M64, 'bucket count')
+    if buckets and (buckets < 4 or buckets & (buckets - 1)):
+        raise EvidenceError('bucket count is not an exact table shape')
+    _exact_int(fill, 0, M64, 'table fill')
+    _exact_int(tombstones, 0, 100, 'tombstone percentage')
+    _exact_int(dead, 0, M64, 'dead bucket count')
     model = Model(strings)
     if buckets == 0:
         return model
@@ -1744,6 +2357,11 @@ def build_table(rng, strings, buckets, fill, tombstones, dead=0):
 
 def add_same_key_run(rng, model, strings, count):
     """`count` copies of one key inserted the way the table would (one long probe chain with identical hashes)."""
+    if type(rng) is not Rng or type(model) is not Model:
+        raise EvidenceError('generator or table is not an exact record')
+    model._snapshot()
+    _strings_snapshot(strings)
+    _exact_int(count, 0, M64, 'same-key run length')
     key = random_key(rng, strings, sorted(strings))
     hashed = key_hash(key, strings)
     for _ in range(count):
@@ -1759,6 +2377,12 @@ def add_same_key_run(rng, model, strings, count):
 
 def add_cluster(rng, model, strings, start, length):
     """A run of full buckets starting at `start` (their ctrl bytes follow their own keys), so a probe from there meets no EMPTY."""
+    if type(rng) is not Rng or type(model) is not Model:
+        raise EvidenceError('generator or table is not an exact record')
+    model._snapshot()
+    _strings_snapshot(strings)
+    _exact_int(start, 0, M64, 'cluster start')
+    _exact_int(length, 0, M64, 'cluster length')
     pointers = sorted(strings)
     for step in range(length):
         index = (start + step) & model.mask
@@ -1771,6 +2395,12 @@ def add_cluster(rng, model, strings, start, length):
 
 
 def key_homed_at(rng, model, strings, start, span):
+    if type(rng) is not Rng or type(model) is not Model:
+        raise EvidenceError('generator or table is not an exact record')
+    model._snapshot()
+    _strings_snapshot(strings)
+    _exact_int(start, 0, M64, 'home start')
+    _exact_int(span, 1, M64, 'home span')
     pointers = sorted(strings)
     for _ in range(400):
         key = random_key(rng, strings, pointers)
@@ -1780,14 +2410,24 @@ def key_homed_at(rng, model, strings, start, span):
 
 
 def table_sizes(rng):
+    if type(rng) is not Rng:
+        raise EvidenceError('generator is not an exact record')
     return rng.pick((0, 4, 4, 8, 8, 8, 8, 16, 16, 32, 32, 64))
 
 
 def compare_result(label, ok, detail):
+    if type(label) is not str or type(detail) is not str:
+        raise EvidenceError('comparison label is not exact text')
+    if type(ok) is not bool:
+        raise EvidenceError('comparison verdict is not an exact boolean')
     return ok, "%s:%s" % (label, detail)
 
 
 def check_hash(rig, rng, number, strings):
+    if type(rig) is not Rig or type(rng) is not Rng:
+        raise EvidenceError('check rig or generator is not an exact record')
+    _exact_int(number, 0, M64, 'case number')
+    _strings_snapshot(strings)
     pointers = sorted(strings)
     key = random_key(rng, strings, pointers)
     expected = key_hash(key, strings)
@@ -1796,12 +2436,19 @@ def check_hash(rig, rng, number, strings):
 
 
 def clone_with_strings(model, strings):
+    if type(model) is not Model:
+        raise EvidenceError('registry table is not an exact Model')
+    _strings_snapshot(strings)
     other = model.copy()
-    other.strings = strings
+    other.strings = dict(strings)
     return other
 
 
 def check_reserve(rig, rng, number, strings):
+    if type(rig) is not Rig or type(rng) is not Rng:
+        raise EvidenceError('check rig or generator is not an exact record')
+    _exact_int(number, 0, M64, 'case number')
+    _strings_snapshot(strings)
     buckets = table_sizes(rng)
     capacity = mask_to_capacity(buckets - 1) if buckets else 0
     fill = rng.below(capacity + 1) if buckets else 0
@@ -1879,6 +2526,10 @@ def check_reserve(rig, rng, number, strings):
 
 
 def check_entry(rig, rng, number, strings):
+    if type(rig) is not Rig or type(rng) is not Rng:
+        raise EvidenceError('check rig or generator is not an exact record')
+    _exact_int(number, 0, M64, 'case number')
+    _strings_snapshot(strings)
     buckets = table_sizes(rng)
     capacity = mask_to_capacity(buckets - 1) if buckets else 0
     fill = rng.below(capacity + 1) if buckets else 0
@@ -1921,6 +2572,10 @@ def check_entry(rig, rng, number, strings):
 
 
 def check_record(rig, rng, number, strings):
+    if type(rig) is not Rig or type(rng) is not Rng:
+        raise EvidenceError('check rig or generator is not an exact record')
+    _exact_int(number, 0, M64, 'case number')
+    _strings_snapshot(strings)
     buckets = table_sizes(rng)
     capacity = mask_to_capacity(buckets - 1) if buckets else 0
     fill = rng.below(capacity + 1) if buckets else 0
@@ -1977,6 +2632,9 @@ MUTANT_SUITES = (("hash", check_hash, 300), ("entry", check_entry, 1500), ("rese
 
 def suite_cases(rig, check, count, seed):
     """Yield (index, ok, label, input digest, steps) one case at a time."""
+    if type(rig) is not Rig or not callable(check):
+        raise EvidenceError('suite rig or check is not exact')
+    _exact_int(count, 0, M64, 'suite case count')
     rng = Rng(seed)
     for index in range(count):
         strings = make_strings(rng, 24)
@@ -2194,11 +2852,17 @@ def input_controls(image):
 
 
 def write_lines(handle, lines):
+    if not callable(getattr(handle, 'write', None)):
+        raise EvidenceError('evidence handle is not writable')
+    if type(lines) is not list or any(type(line) is not str for line in lines):
+        raise EvidenceError('evidence lines are not exact text')
     for line in lines:
         handle.write(line + "\n")
 
 
 def generate(out):
+    if not isinstance(out, (str, pathlib.Path)):
+        raise EvidenceError('evidence output is not an exact path record')
     global IMAGE_FOR_CONTROLS
     image = load_image()
     IMAGE_FOR_CONTROLS = image

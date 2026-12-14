@@ -135,3 +135,132 @@ class Determinism(Fixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed records are refused before any mutation (no binary fixture needed)."""
+
+    def refused(self, fn):
+        with self.assertRaises(tr.EvidenceError):
+            fn()
+
+    def test_exact_hash_records_refused(self):
+        strings = {0x1000: b'abcd', 0x2000: b'xy'}
+        self.refused(lambda: tr.rol64(1, True))
+        self.refused(lambda: tr.rol64(-1, 20))
+        self.refused(lambda: tr.fold(-1, 2))
+        self.refused(lambda: tr.hash_bytes_state([97, 98]))
+        self.refused(lambda: tr.key_hash((0x1000, -1, 7), strings))
+        self.refused(lambda: tr.key_hash((0x1000, 99, 0), strings))
+        self.refused(lambda: tr.key_hash([0x1000, 2, 0], strings))
+        self.refused(lambda: tr.key_hash((0x9999, 1, 0), strings))
+        self.assertEqual(tr.key_hash((0x1000, 2, 5 | 1 << 40), strings),
+                         tr.key_hash((0x1000, 2, 5), strings))
+
+    def test_exact_capacity_and_float_records_refused(self):
+        self.refused(lambda: tr.mask_to_capacity(2.5))
+        self.refused(lambda: tr.mask_to_capacity(-1))
+        self.refused(lambda: tr.mask_to_capacity(5))
+        self.refused(lambda: tr.capacity_to_buckets(-5))
+        self.refused(lambda: tr.capacity_to_buckets(True))
+        self.refused(lambda: tr.saturate_sum(True, 0))
+        self.refused(lambda: tr.to_bits(1))
+        self.refused(lambda: tr.to_float(1 << 64))
+        self.refused(lambda: tr.sse_arith('bogus', 0x3FF0000000000000, 0x4000000000000000))
+        self.refused(lambda: tr.fdiv(1, 2))
+        self.assertEqual(tr.saturate_sum(0x8000000000000000, 7), 0x8000000000000000)
+
+    def test_exact_table_records_refused_before_mutation(self):
+        strings = {0x1000: b'abcd'}
+        m = tr.Model(strings)
+        self.refused(lambda: m.reserve(-1, True))
+        self.refused(lambda: m.reserve(1, 1))
+        self.assertEqual((m.items, m.growth, m.events), (0, 0, []))
+        m.reserve(4, True)
+        h = tr.key_hash((0x1000, 2, 3), strings)
+        m.insert_vacant(h, (0x1000, 2, 3))
+        self.refused(lambda: m.insert_vacant(h, (0x1000, 2, 3)))
+        self.assertEqual(m.items, 1)
+        self.refused(lambda: m.insert_vacant(h ^ 1, (0x1000, 3, 3)))
+        self.refused(lambda: m.set_ctrl(True, tr.EMPTY))
+        self.refused(lambda: m.set_ctrl(0, 0x81))
+        items = m.items
+        self.refused(lambda: tr.record(m, (0x1000, 3, 3), 1.5, 0))
+        self.assertEqual(m.items, items)
+        tr.record(m, (0x1000, 3, 3), tr.to_bits(2.0), 0x7FF0000000000000)
+        self.assertEqual(m.items, items + 1)
+
+    def test_exact_full_table_probe_refused(self):
+        strings = {0x1000: b'abcd'}
+        m = tr.Model(strings)
+        m.mask = 3
+        m.ctrl = bytearray([1] * 20)
+        m.items = 4
+        self.refused(lambda: m.find((0x1000, 2, 3)))
+        self.refused(lambda: m.find_insert_slot(0))
+
+    def test_exact_tables_match_verdicts(self):
+        strings = {0x1000: b'abcd'}
+        a = tr.Model(strings)
+        b = tr.Model(strings)
+        a.mask = b.mask = 3
+        a.ctrl = bytearray([0xFF] * 20)
+        b.ctrl = bytearray([0xFF] * 20)
+        a.growth = True
+        b.growth = 1
+        a.ctrl_at = b.ctrl_at = 0x5000
+        self.assertFalse(tr.tables_match(a, b))
+        a.growth = 1
+        self.assertTrue(tr.tables_match(a, b))
+        a.ctrl[3] ^= 1
+        self.assertFalse(tr.tables_match(a, b))
+
+    def test_exact_generator_and_comparison_records_refused(self):
+        self.refused(lambda: tr.Rng(True))
+        self.refused(lambda: tr.Rng(1).below(0))
+        self.refused(lambda: tr.Rng(1).pick(()))
+        self.refused(lambda: tr.Rng(1).chance(5, 3))
+        self.refused(lambda: tr.compare_result('x', 1, 'd'))
+        self.assertEqual(tr.compare_result('x', True, 'd'), (True, 'x:d'))
+        self.refused(lambda: tr.build_table(tr.Rng(1), {0x1000: b'a'}, 3, 0, 0))
+        self.refused(lambda: tr.record_update([0] * 6, 0, 0))
+
+
+class ExactMachineTests(unittest.TestCase):
+    """Interpreter records are refused exactly (stub image, no binary fixture)."""
+
+    def test_exact_memory_and_machine_records_refused(self):
+        img = _StubImage()
+        mem = tr.Memory(img)
+        mem.stack[0] = 7
+        with self.assertRaises(tr.Halt):
+            mem.reset(-1)
+        self.assertEqual(mem.stack[0], 7)
+        with self.assertRaises(tr.Halt):
+            mem.write(tr.HEAP_BASE, 3, 1)
+        with self.assertRaises(tr.Halt):
+            mem.write(tr.HEAP_BASE, 8, -1)
+        with self.assertRaises(tr.Halt):
+            mem.put_bytes(tr.HEAP_BASE, [65])
+        mc = tr.Machine(img)
+        mc.regs[tr.RSP] = 0x1234
+        with self.assertRaises(tr.Halt):
+            mc.push(5)
+        self.assertEqual(mc.regs[tr.RSP], 0x1234)
+        with self.assertRaises(tr.Halt):
+            mc.run(0x1000, {True: 5})
+        with self.assertRaises(tr.Halt):
+            mc.condition(16)
+        with self.assertRaises(tr.Halt):
+            tr.Machine(img, {True: 0x90})
+
+
+class _StubImage(tr.Image):
+    def __init__(self):
+        self.blob = bytes(1024)
+        self.relative_map = None
+        self.sections = []
+        self.mapped = []
+        self.named = {}
+        self.fde_ends = {}
+        self.starts = []
