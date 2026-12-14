@@ -84,5 +84,37 @@ class InfoRequestTimingTests(unittest.TestCase):
         self._rejects(self._patch(packet.STATE_TABLE + 4, b'\x00'))
 
 
+
+class InfoRequestTimingExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.bind(bytearray(b""))
+        with self.assertRaises(ValueError):
+            packet.read_va(b"", True, 1)
+        with self.assertRaises(ValueError):
+            packet.read_va(b"", 0, True)
+        with self.assertRaises(ValueError):
+            packet.fixed(b"", 0, bytearray(b"00"))
+        with self.assertRaises(ValueError):
+            packet.rip_target(b"", 0, bytearray(b"\xe8"), 5)
+        with self.assertRaises(ValueError):
+            packet.lea_refs(b"", True)
+        with self.assertRaises(ValueError):
+            packet.location(b"", {True: 1}, 1)
+        with self.assertRaises(ValueError):
+            packet.generate("binary", packet.PACKET)
+        with self.assertRaises(ValueError):
+            packet.main(("--check",))
+
+
 if __name__ == '__main__':
     unittest.main()
