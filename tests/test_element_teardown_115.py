@@ -230,3 +230,35 @@ if __name__ == "__main__":
     main()
     test_unread_arms_and_qword_width()
     test_exact_shapes()
+    test_exact_stored_keys_refused()
+
+
+def test_exact_stored_keys_refused():
+    class S(str):
+        pass
+
+    # Extra stored fields and str-subclass keys refuse on every
+    # record shape; documented unread arms are unchanged above.
+    expect_raises(lambda: destroy_string(
+        {"ptr": 0x2000, "cap": 5, "cap_addr": 0x3000, "x": 1}),
+        "extra string field raises")
+    expect_raises(lambda: destroy_string(
+        {S("ptr"): 0x2000, "cap": 5, "cap_addr": 0x3000}),
+        "str-subclass string key raises")
+    expect_raises(lambda: destroy_plain_vector(
+        {"begin": 0x1000, "cap": 0x1100, "end": 0x1080}),
+        "unmodelled plain-vector end field raises")
+    expect_raises(lambda: destroy_loop_vector(
+        {"begin": 0x1000, "end": 0x1028, "cap": 0x1028,
+         "elements": [{"string_0x08": string(0x2000, 1, 0x3000),
+                       "x": 1}]},
+        0x28, ("string_0x08",)),
+        "extra loop element field raises")
+    expect_raises(lambda: destroy_list(
+        {"head": 0x5000, "nodes": {
+            0x5000: {"next": 0, "field18": 1, "x": 2}}}),
+        "extra list node field raises")
+    expect_raises(lambda: destroy_list(
+        {"head": 0, "nodes": {}, "x": 1}),
+        "extra linked-list field raises")
+    print("%d checks passed" % CHECKS[0])
