@@ -44,27 +44,46 @@ def _signed32(value, name):
     return value - (1 << 32) if value >= (1 << 31) else value
 
 
+def _exact_shape(value, kind, name):
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _exact_out(out):
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    return out
+
+
 def leaf_a(arg):
     """Leaf 0x5f12a10: return signed32([inner + 0x10])."""
-    inner = arg["field8"]
+    _exact_shape(arg, dict, "sub-object")
+    inner = _exact_shape(arg["field8"], dict, "inner object")
     return _signed32(inner["field10"], "field10")
 
 
 def leaf_b(arg):
     """Leaf 0x5f12a20: return signed32([inner + 0x28])."""
-    inner = arg["field8"]
+    _exact_shape(arg, dict, "sub-object")
+    inner = _exact_shape(arg["field8"], dict, "inner object")
     return _signed32(inner["field28"], "field28")
 
 
 def getter_a(outer, out):
     """Getter 0x5eeb400: *out = sign_extend(leaf_a(member + 0x8f0))."""
-    member = outer["field788"]
+    _exact_out(out)
+    _exact_shape(outer, dict, "outer object")
+    member = _exact_shape(outer["field788"], dict, "member object")
     out[0] = leaf_a(member["field8f0"])
     return 1
 
 
 def getter_b(outer, out):
     """Getter 0x5eeb430: *out = sign_extend(leaf_b(member + 0x8f0))."""
-    member = outer["field788"]
+    _exact_out(out)
+    _exact_shape(outer, dict, "outer object")
+    member = _exact_shape(outer["field788"], dict, "member object")
     out[0] = leaf_b(member["field8f0"])
     return 1
