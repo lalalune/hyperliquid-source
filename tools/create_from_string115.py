@@ -305,6 +305,42 @@ NAMES = {
 NAME_ORDER = ("bytewise", "reverse", "u64ts")
 
 
+def _int(value, name):
+    if type(value) is not int:
+        raise ValueError(f"{name} must be an exact integer")
+    return value
+
+
+def _bool(value, name):
+    if type(value) is not bool:
+        raise ValueError(f"{name} must be an exact bool")
+    return value
+
+
+def _bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f"{name} must be exact bytes")
+    return value
+
+
+def _str(value, name):
+    if type(value) is not str:
+        raise ValueError(f"{name} must be an exact str")
+    return value
+
+
+def _obj(value, cls, name):
+    if type(value) is not cls:
+        raise ValueError(f"{name} must be exact")
+    return value
+
+
+def _result(result):
+    if type(result) is not list or len(result) != 1:
+        raise ValueError("result must be an exact one-element list")
+    return result
+
+
 class Status:
     """A 16-byte rocksdb::Status in the default build.
 
@@ -322,6 +358,13 @@ class Status:
 
     def __init__(self, code, subcode=0, severity=0, retryable=False,
                  data_loss=False, scope=0, state=b""):
+        _int(code, "code")
+        _int(subcode, "subcode")
+        _int(severity, "severity")
+        _bool(retryable, "retryable")
+        _bool(data_loss, "data_loss")
+        _int(scope, "scope")
+        _bytes(state, "state")
         self.code = code
         self.subcode = subcode
         self.severity = severity
@@ -338,18 +381,27 @@ class Status:
     @classmethod
     def not_supported(cls, msg, msg2=b""):
         """Status::NotSupported(msg, msg2): the two-part ctor (code 3)."""
-        return cls(STATUS_NOT_SUPPORTED, 0, 0, state=msg + msg2)
+        return cls(STATUS_NOT_SUPPORTED, 0, 0, state=_bytes(msg, "msg") + _bytes(msg2, "msg2"))
 
     @classmethod
     def invalid_argument(cls, msg, msg2=b""):
         """Status::InvalidArgument(msg, msg2): the two-part ctor (code 4)."""
-        return cls(STATUS_INVALID_ARGUMENT, 0, 0, state=msg + msg2)
+        return cls(STATUS_INVALID_ARGUMENT, 0, 0, state=_bytes(msg, "msg") + _bytes(msg2, "msg2"))
 
     def is_ok(self):
-        return self.code == STATUS_OK
+        _obj(self, Status, "status")
+        return _int(self.code, "code") == STATUS_OK
 
     def encode(self):
         """The 16 inline bytes: 6 header bytes, 2 pad, state_ pointer."""
+        _obj(self, Status, "status")
+        _int(self.code, "code")
+        _int(self.subcode, "subcode")
+        _int(self.severity, "severity")
+        _bool(self.retryable, "retryable")
+        _bool(self.data_loss, "data_loss")
+        _int(self.scope, "scope")
+        _bytes(self.state, "state")
         return (bytes([self.code, self.subcode, self.severity,
                        1 if self.retryable else 0,
                        1 if self.data_loss else 0, self.scope])
@@ -361,6 +413,17 @@ class Status:
         transferred and the destination's old state_ is freed
         (counted here); a moved-from Status is left zeroed.
         """
+        _obj(self, Status, "status")
+        _obj(other, Status, "other status")
+        for obj in (self, other):
+            _int(obj.code, "code")
+            _int(obj.subcode, "subcode")
+            _int(obj.severity, "severity")
+            _bool(obj.retryable, "retryable")
+            _bool(obj.data_loss, "data_loss")
+            _int(obj.scope, "scope")
+            _bytes(obj.state, "state")
+        _int(self.freed_states, "freed_states")
         if self.state:
             self.freed_states += 1
         self.code = other.code
@@ -379,6 +442,11 @@ class Status:
         other.state = b""
 
     def __repr__(self):
+        _obj(self, Status, "status")
+        _int(self.code, "code")
+        _int(self.subcode, "subcode")
+        _int(self.severity, "severity")
+        _bytes(self.state, "state")
         return (f"Status(code={self.code}, subcode={self.subcode}, "
                 f"severity={self.severity}, "
                 f"state={self.state!r})")
@@ -404,6 +472,9 @@ class ConfigOptions:
     """
 
     def __init__(self, ignore_unsupported=False, registry=None):
+        _bool(ignore_unsupported, "ignore_unsupported")
+        if registry is not None:
+            _obj(registry, Registry, "registry")
         self.ignore_unsupported = ignore_unsupported  # bool at +1
         self.registry = registry  # ObjectRegistry (shared_ptr at +0x40)
 
@@ -414,6 +485,7 @@ class NameCache:
     atexit, builds, acquires."""
 
     def __init__(self, pre_built=False):
+        _bool(pre_built, "pre_built")
         self.guard = 0
         self.value = None
         self.atexit = False
@@ -428,6 +500,13 @@ class NameCache:
     def u64ts_name(self):
         """Model of kClassName(): fast path if the guard is set,
         otherwise guard-acquire + ostringstream build."""
+        _obj(self, NameCache, "name cache")
+        _int(self.guard, "guard")
+        _int(self.builds, "builds")
+        _int(self.acquires, "acquires")
+        _bool(self.atexit, "atexit")
+        if self.value is not None:
+            _bytes(self.value, "cached name")
         if self.guard != 0:
             return self.value
         self.acquires += 1
@@ -466,6 +545,17 @@ class Registry:
         # builtin ids are NOT in this registry -- they are handled
         # by the inline branches before the registry path.
         # factory_fn(target) -> (created, guarded: bool).
+        if factories is not None:
+            if type(factories) is not dict:
+                raise ValueError("factories must be an exact dict")
+            for target, pair in factories.items():
+                _bytes(target, "factory target")
+                if type(pair) is not tuple or len(pair) != 2:
+                    raise ValueError("factory entry must be an exact pair")
+                if not callable(pair[0]):
+                    raise ValueError("factory must be callable")
+                if pair[1] is not None and not callable(pair[1]):
+                    raise ValueError("configure hook must be callable")
         self.factories = dict(factories or {})
         self.find_calls = []
         self.create_calls = []
@@ -473,6 +563,12 @@ class Registry:
         self._created_id = None
 
     def find_factory(self, target):
+        _obj(self, Registry, "registry")
+        _bytes(target, "target")
+        if type(self.factories) is not dict:
+            raise ValueError("factories must be an exact dict")
+        if type(self.find_calls) is not list:
+            raise ValueError("find_calls must be an exact list")
         self.find_calls.append(target)
         return target in self.factories
 
@@ -480,11 +576,20 @@ class Registry:
         """Returns (Status, created_or_None). On an unknown target
         the Status is NotSupported (code 3); a guarded return is
         InvalidArgument (code 4)."""
+        _obj(self, Registry, "registry")
+        _bytes(target, "target")
+        _result(result)
+        if type(self.create_calls) is not list:
+            raise ValueError("create_calls must be an exact list")
         if not self.find_factory(target):
             return Status.not_supported(b"Unknown object: " + target), None
-        factory_fn, _configure_fn = self.factories[target]
+        entry = self.factories[target]
+        if type(entry) is not tuple or len(entry) != 2 or not callable(entry[0]):
+            raise ValueError("factory entry must be an exact pair")
+        factory_fn, _configure_fn = entry
         self.create_calls.append((target, target))
         created, guarded = factory_fn(target)
+        _bool(guarded, "guarded")
         if guarded:
             return (Status.invalid_argument(
                 b"Cannot make a static Comparator from a guarded one ",
@@ -497,11 +602,26 @@ class Registry:
         """Returns the Status of configuring `created` with the
         parsed options. The creating factory's configure hook
         decides (not some other factory's)."""
+        _obj(self, Registry, "registry")
+        _obj(config, ConfigOptions, "config")
+        if type(opts_map) is not dict:
+            raise ValueError("opts_map must be an exact dict")
+        if type(self.configure_calls) is not list:
+            raise ValueError("configure_calls must be an exact list")
+        if type(self.factories) is not dict:
+            raise ValueError("factories must be an exact dict")
         self.configure_calls.append((created, dict(opts_map)))
         if self._created_id is not None:
-            _fn, configure_fn = self.factories[self._created_id]
+            entry = self.factories[self._created_id]
+            if type(entry) is not tuple or len(entry) != 2:
+                raise ValueError("factory entry must be an exact pair")
+            _fn, configure_fn = entry
             if configure_fn is not None:
-                return configure_fn(config, created, opts_map)
+                if not callable(configure_fn):
+                    raise ValueError("configure hook must be callable")
+                status = configure_fn(config, created, opts_map)
+                _obj(status, Status, "configure status")
+                return status
         return Status.ok()
 
 
@@ -516,6 +636,12 @@ class OnceFlag:
         self.fail_next = False
 
     def call_once(self, fn):
+        _obj(self, OnceFlag, "once flag")
+        _bool(self.done, "done")
+        _int(self.runs, "runs")
+        _bool(self.fail_next, "fail_next")
+        if not self.done and not self.fail_next and not callable(fn):
+            raise ValueError("once fn must be callable")
         if self.done:
             return
         if self.fail_next:
@@ -531,6 +657,7 @@ def build_literal_name(family):
     fragments at their binary destination offsets (the bytewise
     name's second fragment overlaps the first's trailing 'tewise'
     with identical bytes)."""
+    _str(family, "family")
     spec = NAMES[family]
     out = bytearray(spec["name_len"])
     for _addr, frag, off in spec["fragments"]:
@@ -545,6 +672,7 @@ def copy_string(src):
     """Model of the binary's std::string copy (the name string):
     len 0 -> empty SSO; len 1 -> single-byte store; len <= 15 ->
     SSO inline copy; len > 15 -> _M_create + memcpy (heap)."""
+    _bytes(src, "src")
     n = len(src)
     if n == 0:
         return "sso", b"", False
@@ -559,6 +687,8 @@ def match_name(family, candidate):
     """The binary's inline name compare for one builtin family:
     length first, then the movabs-fragment XORs (and the single
     tail byte for reverse). Returns True on an exact match."""
+    _str(family, "family")
+    _bytes(candidate, "candidate")
     spec = NAMES[family]
     if len(candidate) != spec["name_len"]:
         return False
@@ -577,10 +707,22 @@ def create_from_string(config, value, result, name_cache, once, parse):
     opts_map) triple -- the contract-level output of
     Customizable::GetOptionsMap(value). Returns the Status.
     """
+    _obj(config, ConfigOptions, "config")
+    _bool(config.ignore_unsupported, "ignore_unsupported")
+    _bytes(value, "value")
+    _result(result)
+    _obj(name_cache, NameCache, "name cache")
+    _obj(once, OnceFlag, "once flag")
+    if type(parse) is not tuple or len(parse) != 3:
+        raise ValueError("parse must be an exact triple")
     # call_once: register the three builtins exactly once.
     once.call_once(lambda: None)
     # GetOptionsMap result.
     parse_status, name, opts_map = parse
+    _obj(parse_status, Status, "parse status")
+    _bytes(name, "name")
+    if type(opts_map) is not dict:
+        raise ValueError("opts_map must be an exact dict")
     if not parse_status.is_ok():
         return parse_status
     # Name dispatch.
@@ -612,7 +754,9 @@ def create_from_string(config, value, result, name_cache, once, parse):
         return Status.not_supported(ERROR_MSG)
     # Registry path: config_options.registry->NewStaticObject(id,
     # result); the parsed name is the target.
+    _obj(config.registry, Registry, "registry")
     reg_status, _created = config.registry.new_static_object(name, result)
+    _obj(reg_status, Status, "registry status")
     if not reg_status.is_ok():
         if (config.ignore_unsupported
                 and reg_status.code == STATUS_NOT_SUPPORTED):
@@ -620,6 +764,7 @@ def create_from_string(config, value, result, name_cache, once, parse):
         return reg_status
     cfg_status = config.registry.configure_new_object(
         config, result[0], opts_map)
+    _obj(cfg_status, Status, "configure status")
     return cfg_status
 
 
@@ -628,6 +773,11 @@ def caller_id_special_case(option_name, value, result):
     CreateFromString itself: option name == "id" (two bytes 0x6469)
     and the value empty writes nullptr + OK without calling.
     Returns True when the caller handled it (no call made)."""
+    _bytes(option_name, "option_name")
+    if option_name == b"id":
+        _bytes(value, "value")
+        if len(value) == 0:
+            _result(result)
     if option_name == b"id" and len(value) == 0:
         result[0] = None
         return True
