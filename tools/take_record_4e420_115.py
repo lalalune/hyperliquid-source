@@ -77,6 +77,18 @@ class Source:
         self.guard = guard
 
 
+def _exact_record(value, name):
+    if type(value) is not Record:
+        raise ValueError("%s must be an exact Record" % name)
+    return value
+
+
+def _callable(value, name):
+    if not callable(value):
+        raise ValueError("%s must be callable" % name)
+    return value
+
+
 def move_assign(dest, src, delete_array):
     """The 0x5d49b10 helper, exactly as its body reads.
 
@@ -85,8 +97,11 @@ def move_assign(dest, src, delete_array):
     +0x08 pointer zeroing the source's, and delete the destination's
     old +0x08 pointer with delete[] when it is non-null.
     """
+    _exact_record(dest, "dest")
+    _exact_record(src, "src")
     if dest is src:
         return
+    _callable(delete_array, "delete_array")
     value = _exact(src.value, "value") & VALUE_MASK
     flags = _exact(src.flags, "flags") & FLAGS_MASK
     old_pointer = dest.pointer
@@ -106,6 +121,18 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     """Run the take, returning the out record."""
     if out is None or source is None:
         raise ModelError("null out or source")
+    _exact_record(out, "out")
+    if type(source) is not Source:
+        raise ValueError("source must be an exact Source")
+    _callable(acquire, "acquire")
+    _callable(release, "release")
+    if source.slot is not None:
+        _callable(fill, "fill")
+        _callable(destroy, "destroy")
+        _callable(delete_object, "delete_object")
+    else:
+        _callable(report, "report")
+        _callable(delete_array, "delete_array")
     guard = source.guard
     acquire(guard)
     out.value = 0
@@ -113,6 +140,9 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
     out.pointer = None
     slot = source.slot
     if slot is not None:
+        _callable(fill, "fill")
+        _callable(destroy, "destroy")
+        _callable(delete_object, "delete_object")
         temp = Record()
         fill(temp, slot)
         # mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax, then
@@ -129,6 +159,8 @@ def run(out, source, acquire, release, fill, destroy, delete_object,
         destroy(slot)
         delete_object(slot, SLOT_DELETE_SIZE)
     else:
+        _callable(report, "report")
+        _callable(delete_array, "delete_array")
         temp = Record()
         report(temp, REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH)
         move_assign(out, temp, delete_array)
