@@ -562,5 +562,43 @@ class ClaimRewards115Tests(unittest.TestCase):
                     self.assertEqual((out / filename).read_bytes(), (reference / filename).read_bytes())
 
 
+class ClaimRewardsExactReadTests(unittest.TestCase):
+    """Synthetic exact-read checks; no captured image is needed."""
+
+    C = {'not_found': 'not-found', 'success': 'success',
+         'nonzero_but_unclaimed': 'unclaimed',
+         'value_conversion_limit': 10 ** 6, 'value_cap': 500}
+
+    def test_controls_still_hold(self):
+        status, values, paid = research.model_rows(
+            True, [(9, 100, 7, 100), (2, 0, 4, 0)], self.C)
+        self.assertEqual((status, values, paid),
+                         ('success', [(9, 0, 107), (2, 0, 4)], [(9, 100)]))
+        self.assertEqual(research.model_value(2, 12349, 0, 0, b'HYPE', self.C), 0)
+        self.assertFalse(research.model_event_enabled(7, 7))
+        self.assertTrue(research.model_event_enabled(7, 8))
+
+    def test_row_containers_are_exact(self):
+        for rows in ({(9, 100, 7, 100): 'x'}, b'\x09\x64\x07\x64',
+                     'rows', [(9, 100, 7, 100)], ([9, 100, 7, 100],),
+                     (b'\x09\x64\x07\x64',), ({9: 1, 100: 2, 7: 3, 1000: 4},),
+                     ((9, 100, 7),), ((9, 100, 7, 100, 1),)):
+            if isinstance(rows, list):
+                continue  # the exact list-of-tuples control above
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                research.model_rows(True, rows, self.C)
+
+    def test_name_and_sentinel_are_exact(self):
+        class Name(bytes):
+            pass
+
+        for name in (Name(b'HYPE'), bytearray(b'HYPE'), 'HYPE'):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                research.model_value(2, 100, 100, 0, name, self.C)
+        for sentinel in (True, 7.0, '7', -1, 1 << 64):
+            with self.subTest(sentinel=sentinel), self.assertRaises(ValueError):
+                research.model_event_enabled(7, sentinel)
+
+
 if __name__ == '__main__':
     unittest.main()
