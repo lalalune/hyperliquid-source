@@ -41,10 +41,13 @@ def _exact_qword(value, name):
 
     Integer spellings wrap mod 2**64 and a bool must not alias
     1; opaque non-integer value tokens pass through unchanged.
+    Only an exact int is an integer spelling: an int subclass
+    could lie in __and__ and store a qword other than its value.
     """
-    if isinstance(value, bool):
-        raise ValueError("%s must not be a bool" % name)
-    if isinstance(value, int):
+    if isinstance(value, bool) or (isinstance(value, int)
+                                   and type(value) is not int):
+        raise ValueError("%s must not be a bool or int subclass" % name)
+    if type(value) is int:
         return value & _MASK64
     return value
 
@@ -53,9 +56,11 @@ def _is_null_pointer(value, name):
     """True for a null pointer spelling: None or a qword zero."""
     if value is None:
         return True
-    if isinstance(value, bool):
-        raise ValueError("%s pointer must not be a bool" % name)
-    if isinstance(value, int):
+    if isinstance(value, bool) or (isinstance(value, int)
+                                   and type(value) is not int):
+        raise ValueError("%s pointer must not be a bool or "
+                         "int subclass" % name)
+    if type(value) is int:
         return value & _MASK64 == 0
     return False
 
@@ -121,18 +126,25 @@ def slot_replace(owner, key, a, b, slot, hooks):
     # allocating, so a malformed operand leaves no node behind:
     # the flag is one byte and a/b are stored as qwords at
     # +0x10/+0x18 (wide spellings wrap, bools do not alias 1).
-    if not isinstance(slot, list) or len(slot) != 1:
+    # The slot cell is read and stored exactly: a list subclass
+    # could lie in __getitem__/__setitem__ about the old node
+    # validated here and the node stored below.
+    if type(slot) is not list or len(slot) != 1:
         raise ValueError("slot must be a one-element list holding "
                          "the current node or None")
     # The old node slot is read before allocating too, so a
     # bool old node refuses with no node left behind.
-    _is_null_pointer(slot[0], "old node")
-    if type(key.flag_byte) is not int:
+    old = slot[0]
+    old_is_null = _is_null_pointer(old, "old node")
+    # Read the flag byte once: validating one read and branching
+    # on a second would let the two disagree.
+    flag_byte = key.flag_byte
+    if type(flag_byte) is not int:
         raise ValueError("flag byte must be an exact integer")
     a = _exact_qword(a, "value a")
     b = _exact_qword(b, "value b")
     node = hooks.alloc(NODE_SIZE)
-    flag_zero = (key.flag_byte & 0xFF) == 0
+    flag_zero = (flag_byte & 0xFF) == 0
     node.fields[0x00] = VTABLE_FLAG_NONZERO
     if flag_zero:
         node.fields[0x00] = VTABLE_FLAG_ZERO
@@ -156,8 +168,8 @@ def slot_replace(owner, key, a, b, slot, hooks):
         hooks.insert_a(node, a, b)
     else:
         hooks.insert_b(node, a, b)
-    old = slot[0]
-    old_is_null = _is_null_pointer(old, "old node")
+    # Release the old node validated before allocating, not a
+    # second slot read taken after the insert callee ran.
     slot[0] = node
     if not old_is_null:
         hooks.release(old)
