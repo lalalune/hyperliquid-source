@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -84,6 +85,35 @@ class SstoreGas115(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 self.assertNotEqual(self.image.code(va, 1)[0], byte)
                 self.assertTrue(self.detected(override={va: byte}))
+
+
+
+class Re11SstoreGas115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_sstore_gas115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.s64(True)
+        with self.assertRaises(ValueError):
+            tool.sat_add_i64(True, 1)
+        with self.assertRaises(ValueError):
+            tool.sat_sub_i64(True, 1)
+        with self.assertRaises(ValueError):
+            tool.wtag(True)
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.Stream('x').below(True)
+        self.assertEqual(tool.s64(5), 5)
+        self.assertEqual(tool.wtag(1), '0x1')
+        self.assertEqual(len(tool.all_cases()), 5200)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
