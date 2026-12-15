@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import runpy
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -205,6 +206,36 @@ class RecordInsertionTests(unittest.TestCase):
             (packet / 'extra').write_text('x')
             with self.assertRaisesRegex(ValueError, 'packet file'):
                 verifier['verify'](packet)
+
+
+
+class Node115RecordInsertionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_record_insertion.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.require(False, 123)
+        with self.assertRaises(ValueError):
+            tool.sha('x')
+        record = (9).to_bytes(8, 'little') + b'\x00' * 32
+        with self.assertRaises(ValueError):
+            tool.insertion_model((record,), 1)
+        with self.assertRaises(ValueError):
+            tool.json_text('x')
+        with self.assertRaises(ValueError):
+            tool.json_text({'a': object()})
+        with self.assertRaises(ValueError):
+            tool.operand_text('x')
+        self.assertEqual(tool.insertion_model([record], 1), [record])
+        self.assertEqual(tool.json_text({'a': 1}), '{\n  "a": 1\n}\n')
+        self.assertEqual(tool.sha(b'')[:8], 'e3b0c442')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
