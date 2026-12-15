@@ -52,10 +52,28 @@ MASK64 = (1 << 64) - 1
 
 
 def _qword(name, value):
-    """Read a capacity/length field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read a capacity/length field at native qword width.
+
+    The field is an exact integer: bool/float spellings are refused,
+    and so is an int subclass, whose __and__ could spell the qword
+    as a different capacity/length than its face value.
+    """
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
+
+
+def _bytes_exact(name, value):
+    """Read a byte string exactly as the append helper receives it.
+
+    bytes() alone would alias an int to that many NUL bytes (a
+    fabricated payload) and a multi-byte memoryview to its elements;
+    only a bytes-like value models the helper's byte pointer.
+    """
+    if not isinstance(value, (bytes, bytearray, memoryview)) or (
+            isinstance(value, memoryview) and value.itemsize != 1):
+        raise ValueError("%s must be bytes-like: %r" % (name, value))
+    return bytes(value)
 KEY_ADDRESS = 0x93A200
 
 OPEN_BRACE = 0x7B  # '{'
@@ -75,6 +93,7 @@ class Buffer:
 
     def __init__(self, capacity=0, initial=b""):
         capacity = _qword("capacity", capacity)
+        initial = _bytes_exact("initial", initial)
         if capacity < len(initial):
             raise ValueError("capacity below initial length")
         self.capacity = capacity
@@ -107,7 +126,7 @@ class Buffer:
         is the callee's own business and is not recorded in
         grow_calls.
         """
-        chunk = bytes(chunk)
+        chunk = _bytes_exact("chunk", chunk)
         self.append_log.append(chunk)
         self.length = _qword("length", self.length)
         self.capacity = _qword("capacity", self.capacity)
@@ -152,6 +171,10 @@ def write_ip_variant(value, ctx, payload_writer):
     _append_inline(buf, QUOTE)
     _append_inline(buf, COLON)
     status = payload_writer(value, ctx)
+    # The status is a native word: a float/bool spelling (0.0/False)
+    # must not alias success and append the closing brace.
+    if type(status) is not int:
+        raise ValueError("payload status is not a word: %r" % (status,))
     if status != 0:
         return status
     _append_inline(buf, 0x7D)  # '}'
