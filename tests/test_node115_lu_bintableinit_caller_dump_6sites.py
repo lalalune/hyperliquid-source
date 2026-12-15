@@ -177,5 +177,38 @@ class TestPacket278(unittest.TestCase):
         self.assertEqual(rets, [0x63D5427])
 
 
+
+class Node115LuBintableinitCallerDump6sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lu_bintableinit_caller_dump_6sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.uleb('\x01', 0)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x01', True)
+        with self.assertRaises(ValueError):
+            tool.is_addr(True)
+        with self.assertRaises(ValueError):
+            tool.is_addr(2000000.5)
+        with self.assertRaises(ValueError):
+            tool._pair(True, 0x200000)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges(
+                {'exhibits': [{'start': '0x100000', 'end': '0x200000'}]},
+                '', 'false', '')
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        self.assertTrue(tool.is_addr('0x100000'))
+        self.assertEqual(
+            tool.collect_ranges(
+                {'exhibits': [{'start': '0x100000', 'end': '0x200000'}]}),
+            [(0x100000, 0x200000, '/exhibits')])
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
