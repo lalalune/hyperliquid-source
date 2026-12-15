@@ -346,5 +346,226 @@ class StaticEvidenceTests(unittest.TestCase):
         self.assertEqual(self.artifacts['location.json'], m.encode_json(json.loads(self.artifacts['location.json'])))
 
 
+import copy as _copy
+import hashlib as _hashlib
+import struct as _struct
+from unittest import mock as _mock
+
+def _sec(name, typ, flags, addr, off, size):
+    return {'name': name, 'type': typ, 'flags': flags, 'address': addr, 'offset': off, 'size': size}
+
+class _Img:
+    def __init__(self, secs):
+        self.secs = secs
+        self.buf = bytearray(max(s['offset'] + s['size'] for s in secs))
+    def off(self, va):
+        for s in self.secs:
+            if s['address'] <= va < s['address'] + s['size']:
+                return s['offset'] + va - s['address']
+        raise AssertionError(hex(va))
+    def put(self, va, b):
+        o = self.off(va)
+        for i, x in enumerate(b):
+            assert self.buf[o + i] in (0, x), (hex(va + i), self.buf[o + i], x)
+            self.buf[o + i] = x
+    def slice(self, va, n):
+        o = self.off(va); return bytes(self.buf[o:o + n])
+    def sha(self, va, n):
+        return _hashlib.sha256(self.slice(va, n)).hexdigest()
+
+def _build_digest(m):
+    secs = [_sec('.rodata', 1, 2, 0x400000, 0, 0x80000), _sec('.text', 1, 6, 0x2e00000, 0x80000, 0x3300000),
+            _sec('.data', 1, 3, 0x6400000, 0x3380000, 0x100000), _sec('.rela.dyn', 4, 2, 0x6600000, 0x3480000, 144)]
+    im = _Img(secs)
+    reqs = [(0x5a6ec67,'48b9a38b2ebae8a28b2e'),(0x5a6ec75,'48b9d145175d74d14517'),(0x4fcb86d,'498b8e000b0000'),
+        (0x4fcb874,'4c8b7928'),(0x4fcb92a,'4c897c2468'),(0x4fcbb94,'0f28442450'),(0x5a6e96e,'488d6c2460'),
+        (0x5a6ea43,'488b4424784889842420010000'),(0x5a6ed04,'488db42480010000'),(0x4e36b32,'488b4608488b5610'),
+        (0x4e36b25,'c744240800040001c644240c00'),(0x4e36b55,'48b80400000000000080'),(0x4e36bd9,'48c78424f000000088000000'),
+        (0x4e36be5,'66c78424f80000000100'),(0x4e36c1b,'ba20000000'),(0x531c1dc,'4983c438'),(0x531e3ae,'498b6c24284d8b642430'),
+        (0x531e916,'49c1e406'),(0x531e27c,'c6043092'),(0x53229e2,'488d7c2420be42000000b9200000004531c0'),
+        (0x2eabb62,'66c7073078'),(0x57cf88d,'b3d9'),(0x57cebae,'81fa000001000f92c034dd83fa100fb6c0bd90000000'),
+        (0x548368b,'41807f280175'),(0x54836e5,'c60430c0'),(0x5cda816,'4883c2084881fac0000000'),
+        (0x5a6e255,'488d83a0020000'),(0x4fc5d81,'488b1f4c8b6708488b4710'),(0x4fc5e69,'488db3000b0000'),
+        (0x4fc5e59,'81bb2801000000ca9a3b'),(0x4fc5f4e,'81bb2801000000ca9a3b'),(0x4dfe700,'410fb6842460020000'),
+        (0x4dfe9a0,'498b9c24d0020000498b8424d8020000'),(0x4dfe9dc,'498b81481a0000'),(0x4dfec9d,'498b8040190000'),
+        (0x4dfeb83,'4883c1e0'),(0x4dfee2e,'4883c1b0'),(0x4dff3d1,'4983c520'),(0x4dff461,'4983c540'),
+        (0x4dff3e3,'49898424d0020000'),(0x4dff473,'49898424d8020000'),(0x3c1353b,'4883f801')]
+    for va, h in reqs: im.put(va, bytes.fromhex(h))
+    for label, scope, site, kind, expected in m.TRANSFERS:
+        op = {'e8': b'\xe8', 'e9': b'\xe9', 'ff15': b'\xff\x15'}[kind]
+        im.put(site, op + _struct.pack('<i', expected - (site + len(op) + 4)))
+    for label, scope, site, opcode, expected in m.BRANCHES:
+        op = bytes.fromhex(opcode); width = 1 if len(op) == 1 else 4
+        im.put(site, op + (expected - (site + len(op) + width)).to_bytes(width, 'little', signed=True))
+    im.put(0x2eabb89, b'\x48\x8d\x05' + _struct.pack('<i', 0x470000 - 0x2eabb90))
+    im.put(0x470000, b'0123456789abcdef')
+    im.put(0x5cda7f0, b'\x4c\x8d\x05' + _struct.pack('<i', 0x471000 - 0x5cda7f7))
+    for i in range(24): im.put(0x471000 + 8 * i, _struct.pack('<Q', 0x9e3779b97f4a7c15 + i))
+    im.put(0x472000, b'l1/src/abci/state.rs')
+    im.put(0x64767a8 + 8, _struct.pack('<QII', 20, 123, 37))
+    im.put(0x3c1352f, b'\x48\x8d\x15' + _struct.pack('<i', 0x64767a8 - 0x3c13536))
+    for ref_va, len_va, lit_va, lit in [(0x548366d, 0x5483674, 0x473000, b'user'), (0x5483707, 0x548370e, 0x473100, b'res'),
+            (0x4e36c9d, 0x4e36cba, 0x473200, b'called `Result::unwrap()` on an `Err` value')]:
+        im.put(ref_va, b'\x48\x8d\x35' + _struct.pack('<i', lit_va - (ref_va + 7)))
+        im.put(len_va, b'\xba' + _struct.pack('<I', len(lit)))
+        im.put(lit_va, lit)
+    rows = [(slot, 8, 0x472000 if addend is None else addend) for slot, addend in m.SLOTS.items()] + [(0x64e9999, 8, 0x1234)]
+    for i, (slot, info, addend) in enumerate(rows):
+        im.put(0x6600000 + 24 * i, _struct.pack('<QQq', slot, info, addend))
+    data = bytes(im.buf)
+    windows = [(n, s, a, b, im.sha(a, b - a)) for n, s, a, b, _ in m.WINDOWS]
+    functions = [(r, a, b, im.sha(a, b - a)) for r, a, b, _ in m.FUNCTIONS]
+    indices = [{'index': i, 'start': a, 'fde': 0x900000 + 0x40 * i, 'section': '.text', 'next_index_upper_bound': b}
+               for i, (r, a, b, _) in enumerate(m.FUNCTIONS)]
+    indices.append({'index': 99, 'start': 0x2f00000, 'fde': 0x900f00, 'section': '.text', 'next_index_upper_bound': 0x2f00100})
+    fdes = [{'fde': 0x900000 + 0x40 * i, 'cie': 0x8ff000, 'start': a, 'end': b, 'lsda': 0x8fe000 if i % 3 == 0 else None}
+            for i, (r, a, b, _) in enumerate(m.FUNCTIONS)]
+    fdes.append({'fde': 0x900f00, 'cie': 0x8ff000, 'start': 0x2f00000, 'end': 0x2f00100, 'lsda': None})
+    hist = _Img(secs); hist.buf = bytearray(im.buf)
+    hist.put(0x56dfc00, _struct.pack('<QII', 20, 107, 37))
+    hist.put(0x3273856, b'\x48\x8d\x0d' + _struct.pack('<i', 0x56dfbf8 - 0x327385d))
+    hist.put(0x3273871, bytes.fromhex('4983fd02'))
+    hist.put(0x3272785, b'\xff\x15' + _struct.pack('<i', 0x57755a8 - 0x327278b))
+    hist_secs = _copy.deepcopy(secs); hist_secs[3]['size'] = 48
+    for i, (slot, addend) in enumerate([(0x56dfbf8, 0x472000), (0x57755a8, 0x3273810)]):
+        o = hist.off(0x6600000 + 24 * i); hist.buf[o:o + 24] = _struct.pack('<QQq', slot, 8, addend)
+    return {'data': data, 'secs': secs, 'indices': indices, 'fdes': fdes, 'windows': windows, 'functions': functions,
+            'hist_data': bytes(hist.buf), 'hist_secs': hist_secs, 'img': im}
+
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked.
+
+    Delegated ELF/FDE readers are stubbed with genuine-shaped records and the
+    SHA-256 pins are set to the synthetic image, exactly as in the offline
+    replica; the pre-existing suite needs the captured artifact.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.g = _build_digest(m)
+        cls.data = cls.g['data']
+
+    def _patched(self, **over):
+        g = self.g
+        stack = _mock.patch.multiple(
+            m, DIGEST=_hashlib.sha256(g['data']).hexdigest(),
+            OLD_DIGEST=_hashlib.sha256(g['hist_data']).hexdigest(),
+            WINDOWS=g['windows'], FUNCTIONS=g['functions'],
+            sections=lambda data: _copy.deepcopy(over.get('sections', g['secs'])),
+            unwind_index=lambda data: over.get('unwind', (_copy.deepcopy(g['secs']), _copy.deepcopy(g['indices']))),
+            eh_frame_records=lambda data, secs=None: over.get('eh', ({}, _copy.deepcopy(g['fdes']))))
+        return stack
+
+    def test_genuine_records_still_pass(self):
+        import tempfile
+        with self._patched():
+            files = m.analyze(self.data)
+            summary = json.loads(files['summary.json'])
+            self.assertEqual(summary['selected_fde_count'], 15)
+            self.assertEqual(summary['literal_count'], 3)
+            self.assertEqual(summary['relative_relocation_count'], 5)
+            with _mock.patch.object(m, 'sections', lambda data: _copy.deepcopy(self.g['hist_secs'])):
+                m.check_historical(self.g['hist_data'])
+            schema = {'array_small_limit_exclusive': 16, 'array16_limit_exclusive': 65536,
+                      'array_small_base': 0x90, 'array16_marker': 0xdc, 'array32_marker': 0xdd}
+            self.assertEqual(m.header_bytes(15, schema), bytes([0x9f]))
+            self.assertTrue(m.is_periodic(22, 0x2e8ba2e8ba2e8ba3, ((1 << 64) - 1) // 11))
+            with tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / 'out'
+                m.generate(bytearray(self.data), out)
+                self.assertTrue((out / 'summary.json').exists())
+
+    def test_malformed_sections_and_ranges_refused(self):
+        secs = self.g['secs']
+        with self._patched():
+            low = [_sec('.low', 1, 6, 0, 0, 16)]
+            with self.assertRaises(ValueError):
+                m.map_range(low, True, 4)
+            with self.assertRaises(ValueError):
+                m.map_range(secs, 0x470000, True)
+            with self.assertRaises(ValueError):
+                m.map_range(tuple(secs), 0x470000, 4)
+            with self.assertRaises(ValueError):
+                m.map_range([{k: v for k, v in secs[0].items() if k != 'size'}] + secs[1:], 0x470000, 4)
+            with self.assertRaises(ValueError):
+                m.map_range([dict(secs[1], flags='x')] + [secs[0]], 0x4f1ec10, 4, True)
+            with self.assertRaises(ValueError):
+                m.map_range([dict(secs[0], address=4194304.0)] + secs[1:], 0x470000, 4)
+            with self.assertRaises(ValueError):
+                m.get(None, secs, 0x470000, 4)
+            with self.assertRaises(ValueError):
+                m.require(self.data, secs, 0x4f1ec10, b'\x90')
+
+    def test_malformed_relocations_and_fdes_refused(self):
+        g, secs, fdes, indices = self.g, self.g['secs'], self.g['fdes'], self.g['indices']
+        relasec = next(s for s in secs if s['name'] == '.rela.dyn')
+        with self._patched():
+            with self.assertRaises(ValueError):
+                m.read_relative_relocations(self.data, dict(relasec, type=4.0), m.SLOTS)
+            with self.assertRaises(ValueError):
+                m.read_relative_relocations(self.data, relasec, list(m.SLOTS))
+            with self.assertRaises(ValueError):
+                m.function_records(self.data, secs, indices, tuple(fdes))
+            with self.assertRaises(ValueError):
+                m.function_records(self.data, secs, indices,
+                                   [dict(fdes[0], start=float(fdes[0]['start']))] + fdes[1:])
+            with self.assertRaises(ValueError):
+                m.function_records(self.data, secs, indices,
+                                   [{k: v for k, v in fdes[0].items() if k != 'lsda'}] + fdes[1:])
+            with self.assertRaises(ValueError):
+                m.function_records(self.data, secs,
+                                   [dict(indices[0], start=float(indices[0]['start']))] + indices[1:], fdes)
+            with self.assertRaises(ValueError):
+                m.transfer_records(self.data, secs, {})
+            with self.assertRaises(ValueError):
+                m.location_record(self.data, secs, {})
+
+    def test_malformed_codecs_refused(self):
+        secs = self.g['secs']
+        schema = {'array_small_limit_exclusive': 16, 'array16_limit_exclusive': 65536,
+                  'array_small_base': 0x90, 'array16_marker': 0xdc, 'array32_marker': 0xdd}
+        with self._patched():
+            with self.assertRaises(ValueError):
+                m.branch_target(self.data, secs, m.BRANCHES[0][2], '')
+            with self.assertRaises(ValueError):
+                m.branch_target(self.data, secs, m.BRANCHES[0][2], b'\x74')
+            with self.assertRaises(ValueError):
+                m.is_periodic(11.0, 3, 5)
+            with self.assertRaises(ValueError):
+                m.is_periodic(True, 3, 5)
+            with self.assertRaises(ValueError):
+                m.header_bytes(True, schema)
+            with self.assertRaises(ValueError):
+                m.header_bytes(5, {k: v for k, v in schema.items() if k != 'array32_marker'})
+            with self.assertRaises(ValueError):
+                m.tsv('ab', [[1, 2]])
+            with self.assertRaises(ValueError):
+                m.tsv(['a'], [[1.5]])
+            for bad in ({'a': float('nan')}, {'a': (1, 2)}, {1: 'x'}, [1]):
+                with self.assertRaises(ValueError):
+                    m.encode_json(bad)
+
+    def test_entrypoints_refused(self):
+        with self._patched():
+            with self.assertRaises(ValueError):
+                m.analyze('x')
+            with self.assertRaises(ValueError):
+                m.generate(self.data, 'x')
+            with self.assertRaises(ValueError):
+                m.check_historical('x')
+        with self._patched(sections=tuple(self.g['secs'])):
+            with self.assertRaises(ValueError):
+                m.analyze(self.data)
+        with self._patched(eh=({}, tuple(self.g['fdes']))):
+            with self.assertRaises(ValueError):
+                m.analyze(self.data)
+        with self.assertRaises(ValueError):
+            m.main([1])
+        with self.assertRaises(ValueError):
+            m.main('--out')
+
+
 if __name__ == '__main__':
     unittest.main()

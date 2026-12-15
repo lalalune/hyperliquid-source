@@ -165,10 +165,147 @@ SLOTS = {
 }
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_data(value):
+    if type(value) not in (bytes, bytearray):
+        raise EvidenceError('evidence data must be exact bytes')
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_hex(value, message='instruction expectation must be exact hex'):
+    if type(value) is not str or not value or len(value) % 2 or any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _sections(rows):
+    if type(rows) is not list:
+        raise EvidenceError('section records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('section records must be exact dicts with exact str keys')
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            if field not in row:
+                raise EvidenceError('section record is missing ' + field)
+        if type(row['name']) is not str:
+            raise EvidenceError('section name must be an exact str')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            _exact_int(row[field], 'section field must be an exact int: ' + field)
+        if row['type'] < 0 or row['flags'] < 0 or row['address'] < 0 or row['offset'] < 0 or row['size'] < 0:
+            raise EvidenceError('section extents must not be negative')
+    return rows
+
+
+def _load_sections(data):
+    _exact_data(data)
+    try:
+        rows = sections(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid section records')
+    return _sections(rows)
+
+
+def _indices(rows):
+    if type(rows) is not list:
+        raise EvidenceError('unwind records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('unwind records must be exact dicts with exact str keys')
+        for field in ('index', 'start', 'fde'):
+            if field not in row:
+                raise EvidenceError('unwind record is missing ' + field)
+            _exact_int(row[field], 'unwind field must be an exact int: ' + field)
+    return rows
+
+
+def _fdes(rows):
+    if type(rows) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in rows:
+        if type(record) is not dict or any(type(k) is not str for k in record):
+            raise EvidenceError('FDE records must be exact dicts with exact str keys')
+        for field in ('fde', 'cie', 'start', 'end'):
+            if field not in record:
+                raise EvidenceError('FDE record is missing ' + field)
+            _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+        if 'lsda' not in record:
+            raise EvidenceError('FDE record is missing lsda')
+        if record['lsda'] is not None:
+            _exact_int(record['lsda'], 'FDE field must be an exact int: lsda')
+    return rows
+
+
+def _unwind(data):
+    try:
+        result = unwind_index(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid unwind records')
+    if type(result) is not tuple or len(result) != 2:
+        raise EvidenceError('invalid unwind records')
+    _sections(result[0])
+    return _indices(result[1])
+
+
+def _eh_records(data, secs):
+    try:
+        result = eh_frame_records(data, secs)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid FDE records')
+    if type(result) is not tuple or len(result) != 2 or type(result[0]) is not dict:
+        raise EvidenceError('invalid FDE records')
+    return _fdes(result[1])
+
+
+def _relocations(rows):
+    if type(rows) is not dict:
+        raise EvidenceError('relocation records must be an exact dict')
+    for slot, hit in rows.items():
+        _exact_int(slot, 'relocation slot must be an exact int')
+        if type(hit) is not dict or any(type(k) is not str for k in hit) or 'addend' not in hit:
+            raise EvidenceError('relocation records must be exact dicts with an addend')
+        _exact_int(hit['addend'], 'relocation addend must be an exact int')
+        for field in ('offset', 'info'):
+            if field in hit:
+                _exact_int(hit[field], 'relocation field must be an exact int: ' + field)
+    return rows
+
+
 def map_range(secs, va, size, executable=False):
     """Resolve exactly one file-backed section; refuse NOBITS and ambiguity."""
-    if not isinstance(va, int) or not isinstance(size, int) or va < 0 or size <= 0:
-        raise ValueError('invalid virtual range')
+    secs = _sections(secs)
+    if type(va) is not int or type(size) is not int or type(executable) is not bool or va < 0 or size <= 0:
+        raise EvidenceError('invalid virtual range')
     found = [s for s in secs if s['type'] != 8 and (not executable or s['flags'] & 4)
              and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(found) != 1:
@@ -178,6 +315,7 @@ def map_range(secs, va, size, executable=False):
 
 
 def get(data, secs, va, size, executable=False):
+    _exact_data(data)
     off = map_range(secs, va, size, executable)
     if off < 0 or off + size > len(data):
         raise ValueError('mapped range lies outside file')
@@ -185,13 +323,14 @@ def get(data, secs, va, size, executable=False):
 
 
 def require(data, secs, va, expected, executable=True):
-    expected = bytes.fromhex(expected)
+    expected = bytes.fromhex(_exact_hex(expected))
     if get(data, secs, va, len(expected), executable) != expected:
         raise ValueError('fixed instruction mismatch at ' + hex(va))
     return expected
 
 
 def validate_windows(data, secs):
+    _exact_data(data); secs = _sections(secs)
     rows = []
     for name, scope, start, end, expected_hash in WINDOWS:
         raw = get(data, secs, start, end - start, True)
@@ -204,6 +343,13 @@ def validate_windows(data, secs):
 
 def read_relative_relocations(data, relasec, required):
     """Read explicitly selected ELF64 RELA records and reject duplicate slots."""
+    _exact_data(data)
+    if type(relasec) is not dict or any(type(k) is not str for k in relasec) or any(
+            field not in relasec or type(relasec[field]) is not int for field in ('type', 'offset', 'size')):
+        raise EvidenceError('invalid RELA section')
+    if type(required) is not dict or any(type(k) is not int or (v is not None and type(v) is not int)
+                                           for k, v in required.items()):
+        raise EvidenceError('invalid RELA section')
     off, size = relasec['offset'], relasec['size']
     if relasec['type'] != 4 or off < 0 or size % 24 or off + size > len(data):
         raise ValueError('invalid RELA section')
@@ -226,6 +372,7 @@ def read_relative_relocations(data, relasec, required):
 
 
 def function_records(data, secs, indices, fdes):
+    _exact_data(data); secs = _sections(secs); indices = _indices(indices); fdes = _fdes(fdes)
     table = {e['start']: e for e in indices}
     if len(table) != len(indices):
         raise ValueError('duplicate unwind start')
@@ -257,6 +404,8 @@ def function_records(data, secs, indices, fdes):
 
 
 def relative_target(data, secs, site, kind):
+    if type(kind) is not str:
+        raise EvidenceError('unsupported transfer opcode')
     if kind == 'e8':
         op, n = b'\xe8', 5
     elif kind == 'e9':
@@ -272,7 +421,9 @@ def relative_target(data, secs, site, kind):
 
 
 def branch_target(data, secs, site, opcode):
-    op = bytes.fromhex(opcode)
+    op = bytes.fromhex(_exact_hex(opcode, 'unexpected branch opcode'))
+    if len(op) not in (1, 2):
+        raise EvidenceError('unexpected branch opcode')
     width = 1 if len(op) == 1 else 4
     raw = get(data, secs, site, len(op) + width, True)
     if not raw.startswith(op):
@@ -282,11 +433,14 @@ def branch_target(data, secs, site, opcode):
 
 
 def transfer_records(data, secs, relocations):
+    _exact_data(data); secs = _sections(secs); relocations = _relocations(relocations)
     rows = []
     for label, scope, site, kind, expected in TRANSFERS:
         target, raw = relative_target(data, secs, site, kind)
         if target != expected:
             raise ValueError('transfer target mismatch: ' + label)
+        if kind == 'ff15' and target not in relocations:
+            raise EvidenceError('missing transfer relocation: ' + label)
         resolved = relocations[target]['addend'] if kind == 'ff15' else None
         rows.append([label, scope, hex(site), hex(map_range(secs, site, len(raw), True)),
                      raw.hex(), kind, hex(target), hex(resolved) if resolved is not None else ''])
@@ -294,6 +448,7 @@ def transfer_records(data, secs, relocations):
 
 
 def branch_records(data, secs):
+    _exact_data(data); secs = _sections(secs)
     rows = []
     for label, scope, site, opcode, expected in BRANCHES:
         target, raw = branch_target(data, secs, site, opcode)
@@ -305,7 +460,10 @@ def branch_records(data, secs):
 
 
 def location_record(data, secs, relocs):
+    _exact_data(data); secs = _sections(secs); relocs = _relocations(relocs)
     va = 0x64767a8
+    if va not in relocs:
+        raise EvidenceError('missing Location relocation')
     path_ptr = relocs[va]['addend']
     length, line, column = struct.unpack('<QII', get(data, secs, va + 8, 16))
     if length > 1024:
@@ -327,6 +485,7 @@ def location_record(data, secs, relocs):
 
 
 def facts(data, secs):
+    _exact_data(data); secs = _sections(secs)
     # Each selected opcode has either a pinned containing window or an explicit
     # exact-byte assertion. Immediates below are decoded from the target bytes.
     mul = require(data, secs, 0x5a6ec67, '48b9a38b2ebae8a28b2e')
@@ -478,12 +637,22 @@ def facts(data, secs):
 
 
 def is_periodic(value, multiplier, limit):
+    if type(value) is not int:
+        raise EvidenceError('height outside unsigned 64-bit range')
+    if type(multiplier) is not int or type(limit) is not int:
+        raise EvidenceError('periodic predicate inputs must be exact ints')
     if not 0 <= value < 1 << 64:
         raise ValueError('height outside unsigned 64-bit range')
     return ((value * multiplier) & ((1 << 64) - 1)) <= limit
 
 
 def header_bytes(value, schema):
+    if type(value) is not int:
+        raise EvidenceError('selected header domain is unsigned 32-bit')
+    if type(schema) is not dict or any(type(schema.get(field)) is not int for field in (
+            'array_small_limit_exclusive', 'array16_limit_exclusive', 'array_small_base',
+            'array16_marker', 'array32_marker')):
+        raise EvidenceError('invalid header schema')
     if not 0 <= value < 1 << 32:
         raise ValueError('selected header domain is unsigned 32-bit')
     if value < schema['array_small_limit_exclusive']:
@@ -495,9 +664,10 @@ def header_bytes(value, schema):
 
 def check_historical(data):
     """Optional #94 cross-check; its bytes are never emitted as #115 evidence."""
+    _exact_data(data)
     if hashlib.sha256(data).hexdigest() != OLD_DIGEST:
         raise ValueError('historical artifact SHA-256 mismatch')
-    secs = sections(data)
+    secs = _load_sections(data)
     relas = [s for s in secs if s['name'] == '.rela.dyn']
     if len(relas) != 1:
         raise ValueError('historical RELA section missing or ambiguous')
@@ -517,6 +687,7 @@ def check_historical(data):
 
 
 def literal_records(data, secs):
+    _exact_data(data); secs = _sections(secs)
     specs = [
         ('response_user_key', 0x548366d, 0x5483674, b'user'),
         ('response_result_key', 0x5483707, 0x548370e, b'res'),
@@ -540,6 +711,11 @@ def literal_records(data, secs):
 
 
 def tsv(header, rows):
+    if type(header) is not list or not header or any(type(cell) is not str for cell in header):
+        raise EvidenceError('evidence table header must be exact strs')
+    if type(rows) is not list or any(type(row) is not list or any(type(cell) not in (str, int) for cell in row)
+                                     for row in rows):
+        raise EvidenceError('evidence table rows must be exact lists of exact strs or ints')
     out = io.StringIO(newline='')
     writer = csv.writer(out, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
@@ -548,21 +724,24 @@ def tsv(header, rows):
 
 
 def encode_json(value):
-    return (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('utf-8')
+    if type(value) is not dict:
+        raise EvidenceError('evidence result must be an exact dict')
+    return (json.dumps(_exact_json(value), indent=2, sort_keys=True, ensure_ascii=True) + '\n').encode('utf-8')
 
 
 def analyze(data):
     # Authenticate before parsing or creating any output directory.
+    _exact_data(data)
     if hashlib.sha256(data).hexdigest() != DIGEST:
         raise ValueError('node 115 SHA-256 mismatch')
-    secs = sections(data)
+    secs = _load_sections(data)
     relasecs = [s for s in secs if s['name'] == '.rela.dyn']
     if len(relasecs) != 1:
         raise ValueError('missing or duplicate RELA section')
     relocations = read_relative_relocations(data, relasecs[0], SLOTS)
     windows = validate_windows(data, secs)
-    _, indices = unwind_index(data)
-    _, fdes = eh_frame_records(data, secs)
+    indices = _unwind(data)
+    fdes = _eh_records(data, secs)
     functions = function_records(data, secs, indices, fdes)
     flow = transfer_records(data, secs, relocations)
     branches = branch_records(data, secs)
@@ -600,6 +779,8 @@ def analyze(data):
 
 
 def generate(data, out):
+    if not isinstance(out, Path):
+        raise EvidenceError('output must be a Path')
     files = analyze(data)
     out.mkdir(parents=True, exist_ok=True)
     for name in sorted(files):
@@ -608,6 +789,8 @@ def generate(data, out):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(a) is not str for a in argv)):
+        raise EvidenceError('argv must be exact strs')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical-node', type=Path,
