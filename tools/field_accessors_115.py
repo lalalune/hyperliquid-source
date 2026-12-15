@@ -53,9 +53,17 @@ def _exact(value, name="field"):
 
 
 def _require(obj, offset):
-    if not isinstance(obj, dict) or offset not in obj:
+    # Read the object exactly: a dict subclass can lie in
+    # __contains__/__getitem__/__setitem__ (fabricating a field on an
+    # empty object, swallowing the raiser's store), and a float key
+    # (112.0) aliases the integer offset 0x70. The field must be
+    # spelled with the exact integer offset in an exact dict.
+    if type(obj) is not dict:
         raise ValueError("missing field %#x" % offset)
-    return obj[offset]
+    for key in obj:
+        if type(key) is int and key == offset:
+            return obj[key]
+    raise ValueError("missing field %#x" % offset)
 
 
 def get_field70(obj):
