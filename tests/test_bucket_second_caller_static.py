@@ -235,5 +235,35 @@ class BucketSecondCallerPacketTests(unittest.TestCase):
             TOOL_MOD.analyze(bytes(bad_pin))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: TOOL_MOD.check(1, 'x'),
+                     lambda: TOOL_MOD.sha('x'),
+                     lambda: TOOL_MOD.read(True, b'x', 1),
+                     lambda: TOOL_MOD.read(0, LyingBytes(b'x')),
+                     lambda: TOOL_MOD.owners('x'),
+                     lambda: TOOL_MOD.exports(b'x', AliasStr('r')),
+                     lambda: TOOL_MOD.disasm_rows(b'x', 0, 1.0),
+                     lambda: TOOL_MOD.store_census(b'x', 0, 1, ['r15']),
+                     lambda: TOOL_MOD.expect((), [], 'x'),
+                     lambda: TOOL_MOD.direct_refs(b'x', True),
+                     lambda: TOOL_MOD.section_of(b'x', 1.0),
+                     lambda: TOOL_MOD.analyze(LyingBytes(b'x')),
+                     lambda: TOOL_MOD.generate('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        import hashlib
+        self.assertEqual(TOOL_MOD.sha(b''),
+                         hashlib.sha256(b'').hexdigest())
+        self.assertEqual(TOOL_MOD.expect([], [], 'empty'), [])
+
+
 if __name__ == '__main__':
     unittest.main()
