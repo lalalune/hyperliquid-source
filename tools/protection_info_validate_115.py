@@ -76,6 +76,17 @@ def _qword(value, label):
     return value & MASK64
 
 
+def _exact_data(data, name):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so the bounds would not describe the buffer
+    # actually read. Normalize once: a memoryview over multi-byte
+    # elements must read as its underlying bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
 def parse_length_prefix(buf, pos):
     """Parse one length prefix at pos.
 
@@ -84,6 +95,7 @@ def parse_length_prefix(buf, pos):
     multi-byte path delegates to the unsigned-LEB128 decoding the
     neighbouring packets establish for callee 0x61bd4f0.
     """
+    buf = _exact_data(buf, "buf")
     if type(pos) is not int or pos < 0 or pos >= len(buf):
         return None
     first = buf[pos]
@@ -112,6 +124,7 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
     0x61c3530 callee supplied by the caller (its body is not part of
     this model).
     """
+    buffer = _exact_data(buffer, "buffer")
     parsed = parse_length_prefix(buffer, 0)
     if parsed is None:
         return (False, MSG_KEY_PARSE)
@@ -137,6 +150,8 @@ def validate(buffer, key_capacity, protection_qword, hash_fn):
         return (False, MSG_VALUE_LONG)
     key_payload = buffer[key_start:key_start + key_len - 8]
     value_payload = buffer[value_start:value_start + value_len]
+    if not callable(hash_fn):
+        raise ValueError("hash_fn is not callable")
     shifted = struct.pack("<Q", trailer >> 8)
     tag = bytes([trailer & 0xFF])
     fold = (
@@ -156,8 +171,9 @@ def clear_status(status):
     Zeroes bytes 0..5 and 8..15; bytes 6..7 are never written by the
     window and are left exactly as they were.
     """
-    if len(status) != 16:
-        raise ValueError("status record must be 16 bytes")
+    if type(status) is not bytearray or len(status) != 16:
+        raise ValueError("status record must be an exact 16-byte "
+                         "bytearray")
     status[0:6] = b"\x00" * 6
     status[8:16] = b"\x00" * 8
     return status
