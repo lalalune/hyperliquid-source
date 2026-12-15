@@ -125,5 +125,50 @@ class FeeScheduleFiniteTests(unittest.TestCase):
             subject.analyze(self.data[:-1])
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        class AliasFloat(float):
+            pass
+
+        m = subject
+        for make in (lambda: m.rbx_load('x', 0),
+                     lambda: m.rbx_load(b'x', True),
+                     lambda: m.movabs(LyingBytes(b'x'), 0),
+                     lambda: m.movabs(b'x', 1.0),
+                     lambda: m.nonfinite(1, 0x7fffffffffffffff,
+                                         0x7fefffffffffffff, 'jg'),
+                     lambda: m.nonfinite(AliasFloat(1.0),
+                                         0x7fffffffffffffff,
+                                         0x7fefffffffffffff, 'jg'),
+                     lambda: m.nonfinite(1.0, True, 0, 'jg'),
+                     lambda: m.nonfinite(1.0, 0, 0, AliasStr('jg')),
+                     lambda: m.nonfinite(1.0, 0, 0, 'je'),
+                     lambda: m.callee_parts('x'),
+                     lambda: m.caller_state(LyingBytes(b'x')),
+                     lambda: m.lea_rsp_any(b'x', True),
+                     lambda: m.certificate('x'),
+                     lambda: m.store_bases(b' 1:\tmov [rbx],rax'),
+                     lambda: m.store_bases(AliasStr('')),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m._analyze('x'),
+                     lambda: m.generate('x', Path('y')),
+                     lambda: m.generate(Path('x'), 'y')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertFalse(m.nonfinite(
+            1.0, 0x7fffffffffffffff, 0x7fefffffffffffff, 'jg'))
+        self.assertTrue(m.nonfinite(
+            float('inf'), 0x7fffffffffffffff,
+            0x7fefffffffffffff, 'jg'))
+        self.assertEqual(m.store_bases(''), [])
+
+
 if __name__ == '__main__':
     unittest.main()
