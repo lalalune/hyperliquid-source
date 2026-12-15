@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -45,6 +46,24 @@ class TaggedCountTests(unittest.TestCase):
                     stream.write('0\t0\t0\t0\t1\n')
                 with self.assertRaisesRegex(ValueError, 'Frozen fixture changed'):
                     subject.verify()
+
+
+
+class Node115TaggedCountExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_tagged_count.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.verify("x")
+        with self.assertRaises(ValueError):
+            tool.verify(123)
+        with self.assertRaises(ValueError):
+            tool.build(123)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
