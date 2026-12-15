@@ -1,6 +1,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -226,6 +227,34 @@ class LogEmitTest(unittest.TestCase):
     def test_topics_big_endian(self):
         self.assertEqual(t.lg_topic_bytes(1), bytes(31) + b"\x01")
         self.assertEqual(t.lg_topic_bytes(1 << 255)[0], 0x80)
+
+
+
+class Re11ContextMemoryLog115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_context_memory_log115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.rd_le('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.rd_sat64(True)
+        with self.assertRaises(ValueError):
+            tool.mr_words_of(True)
+        with self.assertRaises(ValueError):
+            tool.mr_keccak256('ab')
+        with self.assertRaises(ValueError):
+            tool.lg_topic_bytes(True)
+        with self.assertRaises(ValueError):
+            tool.lg_gas_cost(True, 1, 1, 1)
+        self.assertEqual(tool.rd_le(b'\x01\x00', 0, 2), 1)
+        self.assertTrue(tool.mr_keccak256(b'').hex().startswith('c5d24601'))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
