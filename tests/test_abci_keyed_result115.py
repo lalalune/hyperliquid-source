@@ -447,5 +447,66 @@ class PacketControls(unittest.TestCase):
         self.assertIn('not a function census', summary['limitations'])
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    @staticmethod
+    def _sec(name, typ, flags, addr, off, size):
+        return {'name': name, 'type': typ, 'flags': flags, 'address': addr, 'offset': off, 'size': size}
+
+    def setUp(self):
+        self.secs = [self._sec('.text', 1, 6, 0x1000, 0, 0x100),
+                     self._sec('.rela.dyn', 4, 2, 0x2000, 0x100, 48)]
+        self.data = bytes(0x200)
+
+    def test_genuine_records_still_read(self):
+        self.assertEqual(packet.file_offset(self.data, self.secs, 0x1004, 4), 4)
+        self.assertEqual(packet.decode_transfer(0x1000, b'\xe8\x01\x00\x00\x00'), ('rel32_call', 0x1006))
+        self.assertEqual(packet.require_fixed(self.data, self.secs, 0x1000, '00000000'), bytes(4))
+        self.assertEqual(packet.tsv(['a'], [['x']]), b'a\nx\n')
+
+    def test_non_bytes_data_refused(self):
+        with self.assertRaises(ValueError):
+            packet.file_offset('x' * 512, self.secs, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            packet.authenticate('abc', hashlib.sha256(b'abc').hexdigest())
+        with self.assertRaises(ValueError):
+            packet.collect('abc')
+        with self.assertRaises(ValueError):
+            packet.compare_historical(None, None)
+
+    def test_bool_and_float_spans_refused(self):
+        with self.assertRaises(ValueError):
+            packet.file_offset(self.data, self.secs, True, 4)
+        with self.assertRaises(ValueError):
+            packet.decode_transfer(True, b'\xe8\x01\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            packet.file_offset(self.data, self.secs, 0x1000, 4, executable='yes')
+
+    def test_malformed_section_records_refused(self):
+        with self.assertRaises(ValueError):
+            packet.file_offset(self.data, [self._sec('.text', 1, 6, 0x1000, False, 0x100)], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            packet.file_offset(self.data, [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0}], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            packet.section_by_name('abc', '.text')
+
+    def test_malformed_pins_refused(self):
+        with self.assertRaises(ValueError):
+            packet.require_fixed(self.data, self.secs, 0x1000, b'0000')
+        with self.assertRaises(ValueError):
+            packet.require_fixed(self.data, self.secs, 0x1000, '000')
+        with self.assertRaises(ValueError):
+            packet.decode_transfer(0x1000, 'eb00')
+
+    def test_malformed_fde_and_table_records_refused(self):
+        with self.assertRaises(ValueError):
+            packet.lsda_rows(self.data, self.secs, {'fde': 1, 'cie': 2, 'start': 0x1000, 'end': 0x1100, 'role': 'x'})
+        with self.assertRaises(ValueError):
+            packet.verify_joins({}, {}, {}, {}, {}, {})
+        with self.assertRaises(ValueError):
+            packet.tsv([1], [[2]])
+
+
 if __name__ == '__main__':
     unittest.main()
