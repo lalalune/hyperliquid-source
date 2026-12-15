@@ -235,6 +235,32 @@ def test_native_width_exactness():
     assert bucket_count_value(0x1000 + (1 << 64), 0x1000 + 8 * 20) == 20
 
 
+def test_moved_and_out_pointers_read_exactly():
+    # The moved clock/stats pointers and the allocator out pointer
+    # are qwords: bool/float/subclass spellings refuse, wide values
+    # wrap, and the out pointer stays unread on the error arm.
+    class Alias(int):
+        pass
+
+    for fn in (lambda: ctor_fields(True, 0x2222),
+               lambda: ctor_fields(0x1111, 1.0),
+               lambda: ctor_fields(Alias(0x1111), 0x2222),
+               lambda: allocator_return(0, True),
+               lambda: allocator_return(0, 0xDEAD + 0.0),
+               lambda: allocator_return(0, Alias(0xDEAD))):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact pointer accepted")
+    fields = ctor_fields((1 << 64) + 0x1111, (1 << 64) + 0x2222)
+    assert (0x28, 0x1111) in fields
+    assert (0x30, 0x2222) in fields
+    assert allocator_return(0, (1 << 64) + 0xDEAD) == 0xDEAD
+    assert allocator_return(12, "unread") is None
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
