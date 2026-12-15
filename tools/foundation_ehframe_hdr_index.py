@@ -204,8 +204,13 @@ def parse_eh_frame(buf, section_va):
             pos = body
             continue
         if length == 0xFFFFFFFF:
-            length = u64(buf, pos + 4)
-            body = pos + 12
+            # A DWARF64 record carries an 8-byte CIE_id, but the decode
+            # below reads a 4-byte CIE_pointer and starts the FDE body
+            # four bytes early, silently shifting start/size. Refuse
+            # 64-bit records instead of guessing, as the sibling
+            # ehframe CIE census and fde_extents walkers do.
+            raise AssertionError(
+                "64-bit DWARF .eh_frame record at offset 0x%x is unsupported" % pos)
         end = body + length
         assert end <= total, "record overruns .eh_frame at offset 0x%x" % pos
         cie_pointer = u32(buf, body)

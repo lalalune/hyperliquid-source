@@ -10,6 +10,7 @@ import hashlib
 import io
 import json
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -147,6 +148,45 @@ class EhFrameHdrIndexTests(unittest.TestCase):
                     with self.assertRaises(AssertionError, msg=name):
                         subject.check_excerpts(self.derived)
                     path.write_bytes(saved)
+
+
+class Dwarf64RecordTest(unittest.TestCase):
+    """Synthetic records: no pinned binary required."""
+
+    @staticmethod
+    def cie32():
+        body = (struct.pack('<I', 0) + bytes([1]) + b'zR\x00'
+                + bytes([1, 0x78, 16, 1, 0x1B]) + b'\x00\x00\x00')
+        return struct.pack('<I', len(body)) + body
+
+    def test_dwarf32_fde_still_decodes(self):
+        cie = self.cie32()
+        field = len(cie) + 4
+        body = (struct.pack('<I', field) + struct.pack('<i', 0x1000)
+                + struct.pack('<i', 0x40))
+        buf = cie + struct.pack('<I', len(body)) + body
+        fdes = subject.parse_eh_frame(buf, 0x400000)
+        self.assertEqual(len(fdes), 1)
+        self.assertEqual(fdes[0]['start'], 0x400000 + field + 4 + 0x1000)
+        self.assertEqual(fdes[0]['size'], 0x40)
+
+    def test_dwarf64_fde_is_refused_not_shifted(self):
+        # The 8-byte CIE_id used to be read as a 4-byte CIE_pointer, so
+        # start/size were decoded four bytes early (size became the
+        # 0x1000 start displacement) with no error.
+        cie = self.cie32()
+        field = len(cie) + 12
+        body = (struct.pack('<Q', field) + struct.pack('<i', 0x1000)
+                + struct.pack('<i', 0x40))
+        buf = cie + struct.pack('<I', 0xFFFFFFFF) + struct.pack('<Q', len(body)) + body
+        with self.assertRaisesRegex(AssertionError, '64-bit DWARF'):
+            subject.parse_eh_frame(buf, 0x400000)
+
+    def test_dwarf64_cie_is_refused(self):
+        body = struct.pack('<Q', 0xFFFFFFFFFFFFFFFF) + bytes([1]) + b'\x00'
+        buf = struct.pack('<I', 0xFFFFFFFF) + struct.pack('<Q', len(body)) + body
+        with self.assertRaisesRegex(AssertionError, '64-bit DWARF'):
+            subject.parse_eh_frame(buf, 0x400000)
 
 
 if __name__ == '__main__':
