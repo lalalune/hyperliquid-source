@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 
@@ -55,6 +56,24 @@ class VersionedImportsTest(unittest.TestCase):
         data[0] ^= 1
         with self.assertRaises(tool.elf.DerivationError):
             tool.observe(data)
+
+
+
+class Re002Node115VersionedImportsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're002_node115_versioned_imports.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.derive("abc")
+        with self.assertRaises(ValueError):
+            tool.observe(bytearray(b"abc"))
+        with self.assertRaises(ValueError):
+            tool.derive(123)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
