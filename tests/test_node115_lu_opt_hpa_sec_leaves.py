@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -121,6 +122,38 @@ def main():
 
     print("%d passed, %d failed" % (PASSED[0], len(FAILED)))
     return 1 if FAILED else 0
+
+
+
+class Node115LuOptHpaSecLeavesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_opt_hpa_sec_leaves.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.check('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.section_map('x')
+        with self.assertRaises(ValueError):
+            tool.va_to_off(b'\x00' * 64, True)
+        with self.assertRaises(ValueError):
+            tool.strict_count('x')
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame(b'\x00' * 64, 'x')
+        with self.assertRaises(ValueError):
+            tool.parse_range_value([True, 2])
+        with self.assertRaises(ValueError):
+            tool.parse_range_value([1.9, 2])
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({'exhibits': [{'range': [True, 2]}]}, [])
+        self.assertEqual(tool.parse_range_value('0x10..0x20'), (16, 32))
+        self.assertEqual(tool.strip_header(['a', 'b file format c']), ['a'])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
