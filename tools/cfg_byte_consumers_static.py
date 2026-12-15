@@ -116,12 +116,51 @@ LINE = re.compile(
 MEM = re.compile(r'(-?0x[0-9a-f]+)?\((%[a-z0-9]+)\)')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def segments(data):
+    data = _exact_data(data)
     require(data[:4] == b'\x7fELF', 'target is not ELF')
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
@@ -139,6 +178,8 @@ def segments(data):
 
 
 def read(data, segs, va, n):
+    data = _exact_data(data); _exact_list(segs, 'segs')
+    _exact_int(va, 'va'); _exact_int(n, 'n')
     for vaddr, offset, filesz in segs:
         if vaddr <= va < vaddr + filesz:
             return data[offset + va - vaddr: offset + va - vaddr + n]
@@ -146,6 +187,9 @@ def read(data, segs, va, n):
 
 
 def disasm(path, start, end):
+    if type(path) not in (str, Path):
+        raise ValueError('path is not an exact str/Path')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     out = subprocess.check_output(
         ['objdump', '-d', '--start-address=%#x' % start,
          '--stop-address=%#x' % end, str(path)], text=True)
@@ -159,6 +203,7 @@ def disasm(path, start, end):
 
 
 def reg_width(reg):
+    _exact_str(reg, 'reg')
     if reg.startswith('xmm'):
         return 16
     if re.fullmatch(r'r\d+', reg):
@@ -182,6 +227,11 @@ def reg_width(reg):
 
 
 def width_of(text, mem_span):
+    _exact_str(text, 'text')
+    if type(mem_span) is not tuple or len(mem_span) != 2:
+        raise ValueError('mem_span is not an exact 2-tuple')
+    _exact_int(mem_span[0], 'mem_span[0]')
+    _exact_int(mem_span[1], 'mem_span[1]')
     mnem = text.split()[0]
     if mnem in ('movups', 'movaps', 'movdqa', 'movdqu'):
         return 16
@@ -207,6 +257,9 @@ def width_of(text, mem_span):
 
 
 def kind_of(text, mem_is_last):
+    _exact_str(text, 'text')
+    if type(mem_is_last) is not bool:
+        raise ValueError('mem_is_last is not an exact bool')
     mnem = text.split()[0]
     if mnem.startswith(('cmp', 'test')):
         return 'compare'
@@ -219,6 +272,13 @@ def kind_of(text, mem_is_last):
 
 def accesses(insns, bases, maxva=None, minva=None):
     """All memory accesses through the given base registers."""
+    _exact_list(insns, 'insns')
+    if type(bases) is not set or any(type(b) is not str for b in bases):
+        raise ValueError('bases is not an exact set of exact strs')
+    if maxva is not None:
+        _exact_int(maxva, 'maxva')
+    if minva is not None:
+        _exact_int(minva, 'minva')
     rows = []
     for va, text in insns:
         if maxva is not None and va > maxva:
@@ -243,6 +303,7 @@ def accesses(insns, bases, maxva=None, minva=None):
 
 
 def covering(rows, lo, hi):
+    _exact_list(rows, 'rows'); _exact_int(lo, 'lo'); _exact_int(hi, 'hi')
     out = []
     for r in rows:
         d = int(r['disp'], 16)
@@ -253,6 +314,7 @@ def covering(rows, lo, hi):
 
 
 def insn_at(insns, va):
+    _exact_list(insns, 'insns'); _exact_int(va, 'va')
     for v, text in insns:
         if v == va:
             return text
@@ -260,12 +322,14 @@ def insn_at(insns, va):
 
 
 def pin(insns, va, expected, message):
+    _exact_str(expected, 'expected'); _exact_str(message, 'message')
     text = insn_at(insns, va)
     require(text == expected,
             '%s (at %#x: %r != %r)' % (message, va, text, expected))
 
 
 def pin_prefix(insns, va, prefix, message):
+    _exact_str(prefix, 'prefix'); _exact_str(message, 'message')
     text = insn_at(insns, va)
     require(text.startswith(prefix),
             '%s (at %#x: %r does not start with %r)'
@@ -273,10 +337,12 @@ def pin_prefix(insns, va, prefix, message):
 
 
 def census_tuples(rows):
+    _exact_list(rows, 'rows')
     return [(r['va'], r['disp'], r['width'], r['kind']) for r in rows]
 
 
 def analyze(data):
+    data = _exact_data(data)
     require(len(data) == SIZE, 'target size is not the pinned size')
     segs = segments(data)
     with tempfile.NamedTemporaryFile(suffix='.bin') as tmp:
@@ -622,6 +688,8 @@ def analyze(data):
 
 
 def frames_for(path):
+    if type(path) not in (str, Path):
+        raise ValueError('path is not an exact str/Path')
     out = subprocess.check_output(['readelf', '-wf', str(path)],
                                   text=True)
     lines = []
@@ -637,6 +705,8 @@ def frames_for(path):
 
 
 def generate(target, outdir):
+    if type(target) is not Path or type(outdir) is not Path:
+        raise ValueError('target/outdir are not exact Paths')
     data = Path(target).read_bytes()
     payload = analyze(data)
     out = Path(outdir)
