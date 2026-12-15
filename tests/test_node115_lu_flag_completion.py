@@ -10,6 +10,7 @@ import json
 import re
 import shutil
 import subprocess
+import os
 import sys
 import tempfile
 import unittest
@@ -129,6 +130,30 @@ class FlagCompletionTests(unittest.TestCase):
             self.assertTrue(addrs)
             self.assertEqual(min(addrs), int(rec["start"], 16))
             self.assertLess(max(addrs), int(rec["end"], 16))
+
+
+
+class Node115LuFlagCompletionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_flag_completion.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        failures = []
+        with self.assertRaises(ValueError):
+            tool.expect('false', 'x', failures)
+        with self.assertRaises(ValueError):
+            tool.text_bytes(b'xx', True, True)
+        with self.assertRaises(ValueError):
+            tool.sha256('x')
+        with self.assertRaises(ValueError):
+            tool.parse_relocations(123)
+        tool.expect(True, 'ok', failures)
+        self.assertEqual(failures, [])
+        self.assertEqual(len(tool.sha256(b'x')), 64)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
