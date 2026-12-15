@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -173,6 +174,40 @@ class VecWriterSerializers115(unittest.TestCase):
         self.assertEqual((form["size"], form["imm"], form["len"]), (16, 0x100, 6))
         form = tool.decode2(bytes.fromhex("660fd6042400000000"), 0x1000)
         self.assertEqual((form["op"], form["len"]), (0xfd6, 5))
+
+
+
+class Re009VecWriterSerializers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're009_vec_writer_serializers_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.panic_norm('x', True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.panic_norm(123, 1, 2, 3)
+        with self.assertRaises(ValueError):
+            tool.same(1, 1)
+        with self.assertRaises(ValueError):
+            tool.cases_for(123)
+        with self.assertRaises(ValueError):
+            list(tool.fn_cases(123))
+        with self.assertRaises(ValueError):
+            tool.decode2('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.outcome((True,))
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.main('x')
+        self.assertEqual(tool.panic_norm('x', 1, 2, 3), ('x', 1, 2, 3))
+        _want = {'panic': None, 'ret': 1, 'log': [], 'mem': (b'a', 1, 2)}
+        self.assertTrue(tool.same(_want, dict(_want, regs_ok=True)))
+        self.assertEqual(tool.outcome({'panic': None}), 'ok')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
