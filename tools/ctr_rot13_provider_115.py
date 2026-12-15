@@ -230,7 +230,7 @@ def create_provider_1_test(out_slot):
 
 def ends_with_test(spec):
     """Mirror the 0x5ff6d60 gate: ends_with(spec, "://test")."""
-    if not isinstance(spec, str):
+    if type(spec) is not str:
         raise ValueError("spec must be exact text")
     return spec.endswith(TEST_SUFFIX)
 
