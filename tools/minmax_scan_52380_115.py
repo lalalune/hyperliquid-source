@@ -16,6 +16,45 @@ def _exact(value, name):
     return value
 
 
+def _id(value, name):
+    # Node ids are opaque tokens, but a bool/float/int-subclass
+    # spelling hashes and compares equal to a plain int id (True
+    # and 1.0 both alias node 1), so it would name a node the
+    # pointer never named instead of a distinct missing one.
+    if isinstance(value, bool) or isinstance(value, float) or (
+            isinstance(value, int) and type(value) is not int):
+        raise ValueError("%s is not a node id: %r" % (name, value))
+    return value
+
+
+def _nodes(value, name="nodes"):
+    # The documented shape is a plain dict mapping ids to records;
+    # a dict subclass could fabricate records on lookup, and its
+    # stored keys must not alias a plain int id either.
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % name)
+    for key in value:
+        _id(key, name + " key")
+    return value
+
+
+def _record(nodes, node_id, name="node"):
+    try:
+        record = nodes[node_id]
+    except KeyError:
+        raise ValueError("%s %r is missing" % (name, node_id)) from None
+    if type(record) is not dict:
+        raise ValueError("%s record must be an exact dict" % name)
+    return record
+
+
+def _field(record, key, name):
+    try:
+        return record[key]
+    except KeyError:
+        raise ValueError("%s record has no %r field" % (name, key)) from None
+
+
 class OutOfRange(Exception):
     """The routine's out_of_range throw."""
 
@@ -28,24 +67,28 @@ def scan_list(nodes, root):
     Returns (mn, mx) over qualifying nodes, or None when no node
     qualifies (empty list, all flagged, or all zero values).
     """
-    start = nodes[root]["next"]
+    nodes = _nodes(nodes)
+    root = _id(root, "root")
+    # Only the root's link is read here; its a/b/flag stay unread.
+    start = _id(_field(_record(nodes, root, "root"), "next", "root"),
+                "next")
     if start == root:
         return None
     mn = None
     mx = None
     cur = start
     while True:
-        node = nodes[cur]
+        node = _record(nodes, cur)
         # Flag is the single byte at +0x3d; the pair at
         # +0x658/+0x660 are qwords (unsigned minimum).
-        if _exact(node["flag"], "flag") & 0xFF == 0:
-            a = _exact(node["a"], "a") & MASK64
-            b = _exact(node["b"], "b") & MASK64
+        if _exact(_field(node, "flag", "node"), "flag") & 0xFF == 0:
+            a = _exact(_field(node, "a", "node"), "a") & MASK64
+            b = _exact(_field(node, "b", "node"), "b") & MASK64
             v = a if a < b else b
             if v != 0:
                 mn = v if mn is None or v < mn else mn
                 mx = v if mx is None or v > mx else mx
-        cur = node["next"]
+        cur = _id(_field(node, "next", "node"), "next")
         if cur == root:
             break
     if mn is None:
@@ -68,9 +111,19 @@ def quotient(min_value):
 def _check(node, nodes, sentinel):
     if node == sentinel:
         raise OutOfRange("walk backed up to the sentinel")
-    if _exact(nodes[node]["kind"], "kind") & 0xFF > 3:
+    record = _record(nodes, node, "end node")
+    if _exact(_field(record, "kind", "end node"), "kind") & 0xFF > 3:
         raise OutOfRange("end node kind above 3")
     return ("found", node)
+
+
+def _links(record):
+    # Both link loads happen before the kind branch, so both ids
+    # are read (and checked) at this point; None is the null link.
+    nxt = _field(record, "nxt", "node")
+    down = _field(record, "down", "node")
+    return (None if nxt is None else _id(nxt, "nxt"),
+            None if down is None else _id(down, "down"))
 
 
 def walk_chain(nodes, head, sentinel):
@@ -83,13 +136,15 @@ def walk_chain(nodes, head, sentinel):
     """
     if head is None:
         raise OutOfRange("null walk head")
-    rcx = head
+    nodes = _nodes(nodes)
+    rcx = _id(head, "head")
+    sentinel = _id(sentinel, "sentinel")
     rdx = sentinel
     while True:
         # Outer loop head (0x5d524a8).
-        kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
-        rsi = nodes[rcx]["nxt"]
-        rax = nodes[rcx]["down"]
+        record = _record(nodes, rcx)
+        kind = _exact(_field(record, "kind", "node"), "kind") & 0xFF
+        rsi, rax = _links(record)
         if kind > 2:
             # Step via +0x10 (0x5d524d0).
             if rsi is None:
@@ -102,9 +157,9 @@ def walk_chain(nodes, head, sentinel):
         rcx = rax
         # Inner loop (0x5d524b6).
         while True:
-            kind = _exact(nodes[rcx]["kind"], "kind") & 0xFF
-            rsi = nodes[rcx]["nxt"]
-            rax = nodes[rcx]["down"]
+            record = _record(nodes, rcx)
+            kind = _exact(_field(record, "kind", "node"), "kind") & 0xFF
+            rsi, rax = _links(record)
             if kind <= 2:
                 if rax is None:
                     return _check(rdx, nodes, sentinel)
