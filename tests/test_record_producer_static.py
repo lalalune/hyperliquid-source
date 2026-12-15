@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -133,6 +134,30 @@ class RecordProducerStaticTest(unittest.TestCase):
             mutated[va - offset_base + skip] ^= 1
             with self.assertRaises(ValueError, msg=hex(va)):
                 subject.analyze(bytes(mutated))
+
+
+
+class RecordProducerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_producer_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._pats(123, True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.check(1, 123)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.read(True, 'ab', 1)
+        with self.assertRaises(ValueError):
+            tool.objdump_text(b'ab', 123)
+        self.assertEqual(tool._pats('rbx', 0x10, (0x20,)), ['[rbx+0x30]'])
+        self.assertEqual(len(tool.sha(b'ab')), 64)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
