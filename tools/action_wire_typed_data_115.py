@@ -78,13 +78,100 @@ TAG_BASE = 0x8000000000000000
 TYPE_TAG_NAMES = {TAG_BASE + 3: 'uint', TAG_BASE + 5: 'string'}
 
 
+
+# ----------------------------------------------------------------------------- exact records
+
+def _exact_int(value, lo, hi, what):
+    if type(value) is not int or not lo <= value <= hi:
+        raise Reject('%s is not an exact integer record' % what)
+    return value
+
+
+def _exact_bytes(value, what):
+    if type(value) is not bytes:
+        raise Reject('%s is not an exact bytes record' % what)
+    return value
+
+
+def _width(value, what='width'):
+    if type(value) is not int or value not in (1, 2, 4, 8, 16):
+        raise Reject('%s is not an exact machine width' % what)
+    return value
+
+
+def _payload(tag, payload):
+    """Type payload word: uintN carries 8..256 step 8, bytesN carries 1..32, other types carry a padding word."""
+    _exact_int(payload, 0, MASK64, 'type payload')
+    if tag == TAG_BASE + 3 and not (8 <= payload <= 256 and payload % 8 == 0):
+        raise Reject('uint payload is not an exact bit width')
+    if tag == TAG_BASE + 7 and not 1 <= payload <= 32:
+        raise Reject('bytes payload is not an exact byte width')
+    return payload
+
+
+def _tag(tag, payload):
+    _exact_int(tag, 0, MASK64, 'type word')
+    if tag not in (TAG_BASE + 0, TAG_BASE + 1, TAG_BASE + 3, TAG_BASE + 4, TAG_BASE + 5, TAG_BASE + 7):
+        raise Reject('unmapped type word %#x' % tag)
+    return _payload(tag, payload)
+
+
+def _fields_snapshot(fields, arity, what='fields'):
+    if type(fields) is not tuple or not fields:
+        raise Reject('%s is not an exact field record table' % what)
+    out = []
+    for row in fields:
+        if type(row) is not tuple or len(row) != arity:
+            raise Reject('%s row is not an exact record' % what)
+        if arity == 3:
+            name, tag, payload = row
+            _exact_bytes(name, 'field name')
+            _tag(tag, payload)
+            out.append((name, tag, payload if tag in (TAG_BASE + 3, TAG_BASE + 7) else 0))
+        else:
+            name, cap, tag, payload = row
+            _exact_bytes(name, 'field name')
+            _exact_int(cap, 0, MASK64, 'field capacity')
+            _tag(tag, payload)
+            out.append((name, cap, tag, payload))
+    return tuple(out)
+
+
+def _spec_snapshot(spec):
+    if type(spec) is not dict:
+        raise Reject('spec is not an exact record')
+    for key in ('name', 'record_flag', 'fields'):
+        if key not in spec:
+            raise Reject('spec record misses %s' % key)
+    _exact_bytes(spec['name'], 'action name')
+    _exact_int(spec['record_flag'], 0, 255, 'type record flag')
+    _fields_snapshot(spec['fields'], 3, 'spec fields')
+    return spec
+
+
+def _loc_snapshot(kind, loc):
+    if kind == 'reg':
+        return _exact_int(loc, 0, 15, 'register operand')
+    if kind != 'mem' or type(loc) is not tuple or not loc:
+        raise Reject('operand is not an exact record')
+    if loc[0] == 'rip' and len(loc) == 2:
+        _exact_int(loc[1], 0, MASK64, 'rip-relative operand')
+    elif loc[0] == 'rb' and len(loc) == 3:
+        _exact_int(loc[1], 0, 15, 'base register operand')
+        _exact_int(loc[2], -(1 << 31), (1 << 31) - 1, 'operand displacement')
+    else:
+        raise Reject('operand is not an exact record')
+    return loc
+
+
 def normal_fields(fields):
     """Drop the payload word of types that carry none (it is stack padding in the record)."""
-    return tuple((n, tag, payload if tag in (TAG_BASE + 3, TAG_BASE + 7) else 0) for n, cap, tag, payload in fields)
+    return tuple((n, tag, payload if tag in (TAG_BASE + 3, TAG_BASE + 7) else 0)
+                 for n, cap, tag, payload in _fields_snapshot(fields, 4))
 
 
 def struct_digest(tname, fields):
-    return hashlib.sha256(tname + b'|' + repr(normal_fields(fields)).encode()).digest()
+    return hashlib.sha256(_exact_bytes(tname, 'type name') + b'|' + repr(normal_fields(fields)).encode()).digest()
 
 
 class Reject(Exception):
@@ -113,6 +200,8 @@ _ROT = [[0, 36, 3, 41, 18], [1, 44, 10, 45, 2], [62, 6, 43, 15, 61], [28, 55, 25
 
 
 def _rol(x, n):
+    _exact_int(x, 0, MASK64, 'keccak lane')
+    _exact_int(n, 0, 63, 'keccak rotation')
     n %= 64
     return ((x << n) | (x >> (64 - n))) & MASK64 if n else x
 
@@ -136,6 +225,7 @@ def _keccak_f(a):
 
 def keccak256(data):
     """Original Keccak-256 (0x01 padding), the hash the EIP-712 type hash uses."""
+    _exact_bytes(data, 'keccak input')
     rate = 136
     msg = bytearray(data)
     msg.append(0x01)
@@ -159,17 +249,19 @@ class Image:
     """Read-only view of the file-backed sections, with optional byte patches."""
 
     def __init__(self, data):
-        self.data = data
+        self.data = _exact_bytes(data, 'capture data')
         self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address'] and s['flags'] & 2]
         self.patch = {}
         self.got = [(g['address'], g['address'] + g['size']) for g in elf_index.sections(data) if g['name'] == '.got']
 
     def read(self, va, n):
+        _exact_int(va, 0, MASK64, 'image address')
+        _exact_int(n, 0, MASK64, 'image read length')
         out = bytearray()
         for i in range(n):
             a = va + i
             if a in self.patch:
-                out.append(self.patch[a])
+                out.append(_exact_int(self.patch[a], 0, 255, 'image patch byte'))
                 continue
             for s in self.secs:
                 if s['address'] <= a < s['address'] + s['size']:
@@ -190,6 +282,12 @@ class Machine:
     """x86-64 subset interpreter: only the instruction forms the typed-data builders use."""
 
     def __init__(self, image, seed, rdi_shift=0, fail_alloc=None):
+        if not isinstance(image, Image):
+            raise Reject('machine image is not an exact record')
+        _exact_int(seed, 0, MASK64, 'machine seed')
+        _exact_int(rdi_shift, 0, MASK64, 'return slot shift')
+        if fail_alloc is not None:
+            _exact_int(fail_alloc, 0, MASK64, 'allocation failure index')
         self.img = image
         self.seed = seed
         self.mem = {}
@@ -218,6 +316,8 @@ class Machine:
 
     # memory ------------------------------------------------------------
     def read(self, addr, n):
+        _exact_int(addr, 0, MASK64, 'load address')
+        _exact_int(n, 0, MASK64, 'load length')
         out = bytearray()
         for i in range(n):
             a = addr + i
@@ -235,10 +335,14 @@ class Machine:
         return bytes(out)
 
     def write(self, addr, n, value):
+        _exact_int(addr, 0, MASK64, 'store address')
+        _width(n, 'store width')
+        _exact_int(value, 0, (1 << (8 * n)) - 1, 'stored word')
         for i in range(n):
             self.mem[addr + i] = (value >> (8 * i)) & 0xff
 
     def read_int(self, addr, n):
+        _width(n, 'load width')
         return int.from_bytes(self.read(addr, n), 'little')
 
     # decoding helpers ----------------------------------------------------
@@ -246,6 +350,8 @@ class Machine:
         return self.img.read(va, n)
 
     def run(self, start, limit=4000):
+        _exact_int(start, 0, MASK64, 'run start')
+        _exact_int(limit, 1, MASK64, 'run limit')
         rip = start
         while True:
             if rip == RET_SENTINEL:
@@ -289,27 +395,35 @@ class Machine:
         return reg, 'mem', ('rb', addr_base[1], disp), p
 
     def ea(self, loc):
+        _loc_snapshot('mem', loc)
         if loc[0] == 'rip':
             return loc[1]
         return (self.regs[loc[1]] + loc[2]) & MASK64
 
     def get_rm(self, kind, loc, size):
+        _width(size, 'operand width')
+        _loc_snapshot(kind, loc)
         if kind == 'reg':
             return self.regs[loc] & ((1 << (8 * size)) - 1)
         return self.read_int(self.ea(loc), size)
 
     def set_rm(self, kind, loc, size, value):
+        _width(size, 'operand width')
+        _loc_snapshot(kind, loc)
         if kind == 'reg':
             if size == 8:
-                self.regs[loc] = value & MASK64
+                self.regs[loc] = _exact_int(value, 0, MASK64, 'register word')
             elif size == 4:
-                self.regs[loc] = value & 0xffffffff
+                self.regs[loc] = _exact_int(value, 0, 0xffffffff, 'register word')
             else:
                 raise Unsupported('partial register write')
         else:
             self.write(self.ea(loc), size, value)
 
     def flags(self, result, size, carry=0):
+        _width(size, 'flag width')
+        _exact_int(result, -(1 << 65), 1 << 65, 'flag result')
+        _exact_int(carry, 0, 1, 'flag carry')
         bits = 8 * size
         result &= (1 << bits) - 1
         self.zf = int(result == 0)
@@ -317,6 +431,9 @@ class Machine:
         self.cf = carry
 
     def alu(self, op, a, b, size):
+        _width(size, 'alu width')
+        _exact_int(a, 0, (1 << (8 * size)) - 1, 'alu operand')
+        _exact_int(b, 0, (1 << (8 * size)) - 1, 'alu operand')
         bits = 8 * size
         mask = (1 << bits) - 1
         if op == 'add':
@@ -339,6 +456,7 @@ class Machine:
         return r & mask
 
     def push(self, v):
+        _exact_int(v, 0, MASK64, 'pushed word')
         self.regs[4] = (self.regs[4] - 8) & MASK64
         self.write(self.regs[4], 8, v)
 
@@ -593,6 +711,7 @@ def find_functions(data):
 
 def solidity_type(tag, payload):
     """Observed type words 0/3/4/5/7 read as address/uintN/bool/string/bytesN (inference, see README)."""
+    _tag(tag, payload)
     if tag == TAG_BASE + 0:
         return 'address'
     if tag == TAG_BASE + 1:
@@ -609,10 +728,13 @@ def solidity_type(tag, payload):
 
 
 def encode_type(tname, fields):
-    return tname + b'(' + b','.join(solidity_type(tag, payload).encode() + b' ' + n for n, tag, payload in fields) + b')'
+    _exact_bytes(tname, 'type name')
+    rows = _fields_snapshot(fields, 3)
+    return tname + b'(' + b','.join(solidity_type(tag, payload).encode() + b' ' + n for n, tag, payload in rows) + b')'
 
 
 def run_clean(image, start, seed=0, shift=0, fail=None):
+    _exact_int(start, 0, MASK64, 'function start')
     m = Machine(image, seed, shift, fail)
     outcome = 'ok'
     try:
@@ -666,6 +788,11 @@ def static_literals(data, start, end, text_sec):
 
 def reconstruct(spec, variant, mut=None):
     """Pure model: predicted (outcome, events, sret) of one builder under one run variant."""
+    _spec_snapshot(spec)
+    if variant not in VARIANTS:
+        raise Reject('run variant is not an exact record')
+    if mut not in (None, '') and mut not in MUTANTS:
+        raise Reject('mutant is not an exact record')
     mut = mut or ''
     prefix = b'HyperliquidTransactions:' if mut == 'prefix' else PREFIX
     tname = prefix + spec['name']
@@ -708,21 +835,67 @@ def reconstruct(spec, variant, mut=None):
 
 
 def normalise_events(events):
+    if type(events) not in (list, tuple):
+        raise Reject('event record is not an exact record')
     out = []
     for e in events:
+        if type(e) is not tuple or not e:
+            raise Reject('event is not an exact record')
         if e[0] == 'format_type_name':
+            if len(e) not in (3, 5):
+                raise Reject('format event is not an exact record')
+            _exact_int(e[1], 0, 255, 'type record flag')
+            _exact_bytes(e[2], 'action name')
             out.append(('format_type_name', e[1], e[2]))
         elif e[0] == 'struct_new':
-            rows = tuple((n, cap, tag, payload if tag in (TAG_BASE + 3, TAG_BASE + 7) else 0) for n, cap, tag, payload in e[3])
+            if len(e) != 5:
+                raise Reject('struct event is not an exact record')
+            _exact_bytes(e[1], 'type name')
+            _exact_int(e[2], 0, MASK64, 'field count')
+            rows = _fields_snapshot(e[3], 4, 'struct fields') if e[3] else ()
+            if e[2] != len(rows):
+                raise Reject('struct field count is not an exact record')
+            _exact_bytes(e[4], 'struct digest')
+            if len(e[4]) != 32:
+                raise Reject('struct digest is not an exact record')
+            rows = tuple((n, cap, tag, payload if tag in (TAG_BASE + 3, TAG_BASE + 7) else 0) for n, cap, tag, payload in rows)
             out.append(('struct_new', e[1], e[2], rows, e[4]))
         elif e[0] == 'dealloc':
+            if len(e) != 3:
+                raise Reject('dealloc event is not an exact record')
+            _exact_int(e[1], 0, MASK64, 'dealloc size')
+            _exact_int(e[2], 0, MASK64, 'dealloc align')
             out.append(('dealloc', e[1], e[2]))
-        else:
+        elif e[0] == 'alloc':
+            if len(e) != 3 or e[2] not in ('ok', 'null'):
+                raise Reject('alloc event is not an exact record')
+            _exact_int(e[1], 0, MASK64, 'alloc size')
             out.append(e)
+        elif e[0] == 'alloc_error':
+            if len(e) != 3:
+                raise Reject('alloc error event is not an exact record')
+            _exact_int(e[1], 0, MASK64, 'alloc error size')
+            _exact_int(e[2], 0, MASK64, 'alloc error align')
+            out.append(e)
+        elif e[0] == 'str_to_string':
+            if len(e) != 2:
+                raise Reject('string event is not an exact record')
+            _exact_bytes(e[1], 'field name')
+            out.append(e)
+        elif e[0] in ('drop_field', 'drop_type', 'drop_formatted'):
+            if len(e) != 1:
+                raise Reject('drop event is not an exact record')
+            out.append(e)
+        else:
+            raise Reject('event is not an exact record')
     return out
 
 
 def observe(image, start, seed, variant):
+    _exact_int(start, 0, MASK64, 'function start')
+    _exact_int(seed, 0, MASK64, 'machine seed')
+    if variant not in VARIANTS:
+        raise Reject('run variant is not an exact record')
     shift = 0x40 if variant == 'ok-shifted' else 0
     fail = dict([('alloc-fail-0', 0), ('alloc-fail-1', 1)]).get(variant)
     m = Machine(image, seed, shift, fail)
@@ -742,6 +915,8 @@ def observe(image, start, seed, variant):
 
 
 def model_variant(variant):
+    if variant not in VARIANTS:
+        raise Reject('run variant is not an exact record')
     return 'ok' if variant in ('ok', 'ok-shifted', 'alloc-fail-1') else variant
 
 
@@ -829,6 +1004,7 @@ def run_negatives(image, specs):
 # ----------------------------------------------------------------------------- build
 
 def build(data):
+    _exact_bytes(data, 'capture data')
     if hashlib.sha256(data).hexdigest() != EXPECTED_SHA256:
         raise Reject('input is not the node #115 capture')
     image = Image(data)
@@ -881,10 +1057,16 @@ def build(data):
 # ----------------------------------------------------------------------------- output
 
 def ascii_name(b):
-    return b.decode('ascii')
+    return _exact_bytes(b, 'ascii name').decode('ascii')
 
 
 def render(result, work_name):
+    if type(result) is not dict:
+        raise Reject('result is not an exact record')
+    for key in ('specs', 'total', 'matched', 'cases', 'cov', 'per_variant', 'lit_total', 'lit_ok', 'negatives'):
+        if key not in result:
+            raise Reject('result record misses %s' % key)
+    _exact_bytes(work_name.encode('ascii') if type(work_name) is str else work_name, 'work name')
     specs = result['specs']
     out = dict()
     rows = ['start\tend\tbytes\tpieces_slot\ttype_name\ttype_record_flag\tfields\tsteps\tdistinct_insns\tinsns_all_runs\tliteral_order_ok']

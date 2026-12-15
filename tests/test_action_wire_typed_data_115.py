@@ -170,5 +170,133 @@ class ArtifactTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((WORK / name).read_bytes()).hexdigest(), digest, name)
 
 
+# ---- exact-record tests (appended) ----
+try:
+    codec
+except NameError:
+    codec = T
+
+
+class ExactRecordTests(unittest.TestCase):
+    TB = codec.TAG_BASE
+    SPEC = dict(name=b'usdSend', record_flag=0, fields=((b'hyperliquidChain', codec.TAG_BASE + 5, 0),
+                (b'destination', codec.TAG_BASE + 0, 0), (b'amount', codec.TAG_BASE + 3, 64),
+                (b'isTestnet', codec.TAG_BASE + 4, 0)))
+
+    def test_type_words_and_payloads(self):
+        self.assertEqual(codec.solidity_type(self.TB + 3, 64), 'uint64')
+        self.assertEqual(codec.solidity_type(self.TB + 7, 32), 'bytes32')
+        self.assertEqual(codec.solidity_type(self.TB + 0, 0), 'address')
+        for tag, payload in ((self.TB + 3, True), (self.TB + 3, 1.5), (self.TB + 3, -1), (self.TB + 3, 0),
+                             (self.TB + 3, 7), (self.TB + 3, 264), (self.TB + 7, 33), (self.TB + 7, 0),
+                             (float(self.TB + 3), 64), ('x', 0), (self.TB + 2, 0), (True, 0)):
+            with self.assertRaises(codec.Reject):
+                codec.solidity_type(tag, payload)
+        self.assertEqual(codec.encode_type(b'HyperliquidTransaction:usdSend', self.SPEC['fields']),
+                         b'HyperliquidTransaction:usdSend(string hyperliquidChain,address destination,uint64 amount,bool isTestnet)')
+        for tname, fields in (('T', self.SPEC['fields']), (b'T', [('a', self.TB + 5, 0)]),
+                              (b'T', [(bytearray(b'a'), self.TB + 5, 0)]), (b'T', [[b'a', self.TB + 5, 0]]),
+                              (b'T', [(b'a', self.TB + 5)]), (b'T', []), (bytearray(b'T'), self.SPEC['fields'])):
+            with self.assertRaises(codec.Reject):
+                codec.encode_type(tname, fields)
+
+    def test_field_records_and_digest(self):
+        rows = ((b'a', 16, self.TB + 3, 64), (b'b', 1, self.TB + 5, 0xdead))
+        self.assertEqual(codec.normal_fields(rows), ((b'a', self.TB + 3, 64), (b'b', self.TB + 5, 0)))
+        self.assertEqual(len(codec.struct_digest(b'T', rows)), 32)
+        for bad in ([(b'a', 16, self.TB + 3, True)], [(b'a', 16, self.TB + 3, 7)], [('a', 16, self.TB + 5, 0)],
+                    [(b'a', '16', self.TB + 5, 0)], [(b'a', 16, self.TB + 2, 0)], [[b'a', 16, self.TB + 5, 0]], []):
+            with self.assertRaises(codec.Reject):
+                codec.normal_fields(tuple(bad) if bad and type(bad[0]) is list else bad)
+        with self.assertRaises(codec.Reject):
+            codec.struct_digest(bytearray(b'T'), rows)
+        self.assertEqual(codec.keccak256(b'').hex(), 'c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470')
+        for bad in ('abc', bytearray(b'abc'), None):
+            with self.assertRaises(codec.Reject):
+                codec.keccak256(bad)
+
+    def test_reconstruction_records(self):
+        outcome, events, sret = codec.reconstruct(self.SPEC, 'ok')
+        self.assertEqual(outcome, 'ok')
+        self.assertEqual(len(sret), 33)
+        self.assertEqual(codec.reconstruct(self.SPEC, 'alloc-fail-0')[0], 'alloc_error')
+        for spec, variant, mut in ((self.SPEC, 'bogus', None), (self.SPEC, None, None), (self.SPEC, 'ok', 'bogus'),
+                                   (dict(self.SPEC, name='usdSend'), 'ok', None), (dict(self.SPEC, record_flag=True), 'ok', None),
+                                   (dict(self.SPEC, record_flag=1.5), 'ok', None), (dict(self.SPEC, fields=list(self.SPEC['fields'])), 'ok', None),
+                                   (dict(self.SPEC, fields=()), 'ok', None), (dict(self.SPEC, fields=((b'h', self.TB + 5, 0), (b'd', self.TB + 2, 0))), 'ok', None),
+                                   (dict(self.SPEC, fields=((b'h', self.TB + 5, 0), (b'd', self.TB + 3, 7))), 'ok', None),
+                                   ({'record_flag': 0, 'fields': self.SPEC['fields']}, 'ok', None)):
+            with self.assertRaises(codec.Reject):
+                codec.reconstruct(spec, variant, mut)
+        with self.assertRaises(codec.Reject):
+            codec.model_variant('bogus')
+        # wrong reconstructions still diverge from the unmutated model
+        base = codec.reconstruct(self.SPEC, 'ok')
+        for mut in ('prefix', 'alloc-size', 'reverse', 'drop-last', 'bits', 'bool-as-string', 'first-name', 'count', 'hash', 'no-drops', 'sret-tag'):
+            self.assertNotEqual(codec.reconstruct(self.SPEC, 'ok', mut), base, mut)
+        self.assertNotEqual(codec.reconstruct(self.SPEC, 'alloc-fail-0', 'no-alloc-error'), codec.reconstruct(self.SPEC, 'alloc-fail-0'))
+
+    def test_machine_records(self):
+        img = codec.Image(b'')
+        m = codec.Machine(img, 0)
+        m.write(0x1000, 1, 0xff)
+        self.assertEqual(m.read(0x1000, 1), b'\xff')
+        m.write(0x1000, 8, (1 << 64) - 1)
+        self.assertEqual(m.read_int(0x1000, 8), (1 << 64) - 1)
+        m.write(0x1000, 16, (1 << 128) - 1)
+        self.assertEqual(m.read_int(0x1000, 16), (1 << 128) - 1)
+        before = dict(m.mem)
+        for addr, n, value in ((0x1000, 1, -1), (0x1000, 1, 256), (0x1000, 1, 1.5), (0x1000, 1, True),
+                               (0x1000, 3, 5), (0x1000, 0, 5), (1.5, 1, 5), (True, 1, 5)):
+            with self.assertRaises(codec.Reject):
+                m.write(addr, n, value)
+        self.assertEqual(m.mem, before)
+        with self.assertRaises(codec.Reject):
+            m.set_rm('reg', True, 8, 7)
+        with self.assertRaises(codec.Reject):
+            m.set_rm('bogus', ('rip', 0x2000), 8, 7)
+        with self.assertRaises(codec.Reject):
+            m.get_rm('bogus', ('rip', 0x2000), 8)
+        with self.assertRaises(codec.Reject):
+            m.ea(('reg', 1))
+        with self.assertRaises(codec.Reject):
+            m.ea(('rb', 1, 1.5))
+        with self.assertRaises(codec.Reject):
+            m.flags(0, 3, carry=1)
+        with self.assertRaises(codec.Reject):
+            m.flags(0, 8, carry=5)
+        with self.assertRaises(codec.Reject):
+            m.alu('add', 1.5, 2, 8)
+        with self.assertRaises(codec.Reject):
+            m.push(True)
+        with self.assertRaises(codec.Reject):
+            m.run(0x1000, limit=True)
+        with self.assertRaises(codec.Reject):
+            codec.Machine(img, True)
+        with self.assertRaises(codec.Reject):
+            codec.Machine(object(), 0)
+        with self.assertRaises(codec.Reject):
+            codec.Image('abc')
+        # exact machine semantics preserved: wrap in alu/flags for in-range words
+        self.assertEqual(m.alu('add', (1 << 64) - 1, 1, 8), 0)
+        self.assertEqual(m.cf, 1)
+
+    def test_event_and_output_records(self):
+        ev = [('format_type_name', 0, b'usdSend'), ('alloc', 16, 'ok'), ('str_to_string', b'destination'),
+              ('struct_new', b'T', 1, ((b'a', 16, self.TB + 5, 0),), b'd' * 32), ('dealloc', 16, 0), ('drop_type',)]
+        self.assertEqual(codec.normalise_events(ev)[0], ('format_type_name', 0, b'usdSend'))
+        for bad in ([('bogus', 1)], [('struct_new', b'T', 2, ((b'a', 16, self.TB + 5, 0),), b'd' * 32)],
+                    [('struct_new', b'T', 1, [('a', 16, self.TB + 5, 0)], b'd' * 32)], [('format_type_name', True, b'x')],
+                    [('alloc', 16, 'maybe')], [('dealloc', 1.5, 0)], 'nope', [42]):
+            with self.assertRaises(codec.Reject):
+                codec.normalise_events(bad)
+        self.assertEqual(codec.ascii_name(b'abc'), 'abc')
+        with self.assertRaises(codec.Reject):
+            codec.ascii_name('abc')
+        with self.assertRaises(codec.Reject):
+            codec.render({'specs': []}, 'w')
+        with self.assertRaises(codec.Reject):
+            codec.build('not bytes')
+
 if __name__ == '__main__':
     unittest.main()
