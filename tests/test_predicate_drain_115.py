@@ -246,6 +246,27 @@ def test_fields_and_returns_are_exact_integers():
     assert len(obj["list2"]) == 1 and obj["size"] == 1
 
 
+def test_drain_restores_payload_when_transfer_refuses():
+    # transfer() validates count/target/aggregate before storing,
+    # but drain() has already popped the payload and decremented
+    # size by then: a refused aggregate must not lose the node.
+    for coll, target, agg in (
+            (make_collection(count=True), [100], lambda p: 1),
+            (make_collection(), [True], lambda p: 1),
+            (make_collection(), [100], lambda p: True)):
+        payload = make_payload(1)
+        obj = {"list2": [payload], "size": 1}
+        try:
+            drain(obj, coll, target, 0, lambda o, a: 1, agg)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("bad transfer field accepted by drain")
+        assert obj["list2"] == [payload] and obj["size"] == 1
+        assert payload["refcount"] == 1
+        assert coll["inline"] == [] and coll["vector"] == []
+
+
 def test_packet_records_match_windows():
     records = json.loads((PACKET / "records.json").read_text())
     assert records["task_id"] == "RE-001"
