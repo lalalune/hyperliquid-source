@@ -111,5 +111,27 @@ class TimeoutCacheCount148OwnerStaticTest(unittest.TestCase):
                          'tokio/src/signal/registry.rs')
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        m = subject
+        for make in (lambda: m.pt_loads('x'),
+                     lambda: m.pt_loads(LyingBytes(b'\x00' * 64)),
+                     lambda: m.va2off(((0x1000, 0x200, 0x100),), 0x1010),
+                     lambda: m.va2off([(0x1000, 0x200, 0x100)], True),
+                     lambda: m.va2off([[0x1000, 0x200, 0x100]], 0x1010),
+                     lambda: m.va2off([(0x1000, 0x200, True)], 0x1010),
+                     lambda: m.va2off([(0x1000, 0x200)], 0x1010),
+                     lambda: m.rela_map(LyingBytes(b'\x00' * 64)),
+                     lambda: m.analyze('x'),
+                     lambda: m.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.va2off([(0x1000, 0x200, 0x100)], 0x1010), 0x210)
+        self.assertEqual(m.pt_loads(b'\x00' * 64), [])
+        self.assertEqual(m.rela_map(b'\x00' * 64), ({}, {}))
+
+
 if __name__ == '__main__':
     unittest.main()
