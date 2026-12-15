@@ -1,3 +1,4 @@
+import os
 """Tests for the node #115 shard refresh model
 (tools/shard_refresh_605e170_115.py, routine 0x605e170, RE-001)."""
 import unittest
@@ -140,6 +141,26 @@ class TestNativeWidthExactIntegers(unittest.TestCase):
             refresh(True, 8, 5, 1)
         with self.assertRaises(ValueError):
             refresh(ARRAY, 8, -1, True)
+
+
+
+class ShardRefresh605e170115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shard_refresh_605e170_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.refresh(0x1000, 3, 5, True)
+        with self.assertRaises(ValueError):
+            tool.refresh(0x1000, 3, 5, 1.5)
+        with self.assertRaises(ValueError):
+            tool.refresh(True, 3, 5, 999)
+        self.assertEqual(tool.refresh(0x1000, 3, 0b101101, 999), (4416, 13, 999))
+        self.assertEqual(tool.index_mask(5), 31)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
