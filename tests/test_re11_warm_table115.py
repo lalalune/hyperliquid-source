@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -78,6 +79,32 @@ class WarmTableTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
         on_disk = {p.name for p in FOLDER.iterdir() if p.name != "MANIFEST.sha256"}
         self.assertEqual(names, on_disk)
+
+
+
+class Re11WarmTable115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_warm_table115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.fold(True, 2)
+        with self.assertRaises(ValueError):
+            tool.buckets_for(True, 'map')
+        with self.assertRaises(ValueError):
+            tool.layout(True, 1)
+        with self.assertRaises(ValueError):
+            tool.digest(True)
+        with self.assertRaises(ValueError):
+            tool.ev_text('ab')
+        self.assertEqual(tool.full_cap(16), 14)
+        self.assertEqual(tool.digest({'a': 1}), '240f5ff9499fabe7')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
