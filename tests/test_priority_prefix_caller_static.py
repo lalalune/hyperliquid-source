@@ -123,5 +123,50 @@ class PriorityPrefixCallerTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        class AliasDict(dict):
+            pass
+
+        m = subject
+        for make in (lambda: m.read('x', 0, 1),
+                     lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.relocation_hits(b'x', (0x1839480,)),
+                     lambda: m.relocation_hits(b'x', [True]),
+                     lambda: m.e8_census(b'x', [1.0]),
+                     lambda: m.supply_route(AliasStr('0xc4'), 1, 0, 0),
+                     lambda: m.supply_route('0xc7', 1, 0, 0),
+                     lambda: m.supply_route('0xc4', True, 0, 0),
+                     lambda: m.supply_route('0xc4', 1, 0, 1.0),
+                     lambda: m._pin(LyingBytes(b'\x90'), 0, 0, '90', 'w', 'who'),
+                     lambda: m._pin(b'\x90', True, 0, '90', 'w', 'who'),
+                     lambda: m._pin(b'\x90', 0, 0, AliasStr('90'), 'w', 'who'),
+                     lambda: m.caller_trace(b'x', AliasStr('caller_a'), {}),
+                     lambda: m.caller_trace(b'x', 'caller_a', AliasDict()),
+                     lambda: m.parent_wiring(LyingBytes(b'x'), 'parent_a', {}),
+                     lambda: m.owner_records(b'x', [], 'entry_a', 0, 1, 'x'),
+                     lambda: m.owner_records(b'x', {}, 'entry_a', True, 1, 'x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.branch_edges(b'', 0),
+                     lambda: m.branch_edges('', True),
+                     lambda: m.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.supply_route('0xc4', 0, 0, 0),
+                         ('short_header', None))
+        self.assertEqual(m.supply_route('0xc4', 1, 0, 0), ('entry', 0))
+        self.assertEqual(m.branch_edges('', 0), {})
+        self.assertIsNone(m._pin(b'\x90', 0, 0, '90', 'w', 'who'))
+
+
 if __name__=='__main__':
     unittest.main()
