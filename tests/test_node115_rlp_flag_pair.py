@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -75,3 +76,30 @@ class RlpFlagEvidence(unittest.TestCase):
         self.assertEqual(actual,expected)
         self.assertEqual(len(cases),20)
 if __name__=="__main__":unittest.main()
+
+
+
+class Node115RlpFlagPairExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_rlp_flag_pair.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        secs = [{"type": 1, "flags": 4, "address": 0x1000, "size": 16, "offset": 0}]
+        with self.assertRaises(ValueError):
+            tool.body(b"\x00" * 64, secs, True, 0x1002)
+        with self.assertRaises(ValueError):
+            tool.body(b"\x00" * 64, tuple(secs), 0x1000, 0x1002)
+        with self.assertRaises(ValueError):
+            tool.body("x" * 64, secs, 0x1000, 0x1002)
+        with self.assertRaises(ValueError):
+            tool.gnu_rows(b" 1000:\t90 \tnop\n")
+        with self.assertRaises(ValueError):
+            tool.gnu_rows(123)
+        with self.assertRaises(ValueError):
+            tool.relocations("x" * 128)
+        self.assertEqual(tool.body(b"\x01\x02" + b"\x00" * 62, secs, 0x1000, 0x1002), b"\x01\x02")
+        self.assertEqual(tool.gnu_rows(" 1000:\t90 \tnop\n"), [(4096, "90")])
+        tool._exact_tables()
