@@ -114,5 +114,22 @@ class GatedByteConsume(unittest.TestCase):
                 self.assertEqual((out / name).read_bytes(), (b.PACKET / name).read_bytes())
 
 
+
+class Node115GatedByteConsumeExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = b
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.model(True, 0, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.model(0, 0, 1, 1, True)
+        with self.assertRaises(ValueError):
+            tool.read_va(bytes(64), {'address': 0, 'offset': 0, 'size': 64, 'flags': 6}, True, 1)
+        with self.assertRaises(ValueError):
+            tool.extract(b'', authenticate='false')
+        self.assertEqual(tool.model(0, 0, 1, 1, 0x123), (0x12, 0, 1, 0x23, None))
+
+
 if __name__ == '__main__':
     unittest.main()
