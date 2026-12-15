@@ -68,5 +68,20 @@ class ConsensusTimerConversionTests(unittest.TestCase):
             subject.check_body(self.body[:-1])
 
 
+
+class Node115ConsensusTimerConversionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_consensus_timer_conversion as tool
+        with self.assertRaises(ValueError):
+            tool.canonical_export(bytearray(b'a \n'))
+        with self.assertRaises(ValueError):
+            tool.produce('x')
+        with self.assertRaises(ValueError):
+            tool.check_caller(b'', None)
+        with self.assertRaises(ValueError):
+            tool.check_body('body')
+        self.assertEqual(tool.canonical_export(b'a \n'), b'a\n')
+
+
 if __name__ == '__main__':
     unittest.main()
