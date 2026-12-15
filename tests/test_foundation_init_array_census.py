@@ -13,6 +13,7 @@ place; it is never executed and never copied.
 import importlib.util
 import io
 import json
+import struct
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -147,6 +148,51 @@ class InitArrayCensusTest(unittest.TestCase):
         self.checker.check_excerpts(packet, self.lines, tampered, mismatches)
         self.assertEqual(
             [path for path, _, _ in mismatches], ['excerpts.' + first])
+
+
+class Dwarf64RecordTest(unittest.TestCase):
+    """DWARF64 escape records must be refused, not decoded as DWARF32."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.checker = load_checker()
+
+    @staticmethod
+    def _cie():
+        body = struct.pack('<I', 0) + bytes([1]) + b'zR\x00' + bytes(
+            [1, 0x7C, 16, 1, 0x1B])
+        return struct.pack('<I', len(body)) + body
+
+    @staticmethod
+    def _section(blob):
+        return {'offset': 0, 'size': len(blob), 'addr': 0x400000}
+
+    def test_dwarf32_fde_still_decodes_exactly(self):
+        cie = self._cie()
+        body = struct.pack('<I', len(cie) + 4) + struct.pack('<i', 0x1000) \
+            + struct.pack('<i', 0x40)
+        blob = cie + struct.pack('<I', len(body)) + body
+        _cies, frames = self.checker.parse_eh_frame(blob, self._section(blob))
+        self.assertEqual(
+            [(frame['start'], frame['end']) for frame in frames],
+            [(0x401019, 0x401059)])
+
+    def test_dwarf64_fde_refused(self):
+        cie = self._cie()
+        body = struct.pack('<Q', len(cie) + 12) + struct.pack('<i', 0x1000) \
+            + struct.pack('<i', 0x40)
+        blob = cie + struct.pack('<I', 0xFFFFFFFF) \
+            + struct.pack('<Q', len(body)) + body
+        with self.assertRaisesRegex(AssertionError, 'DWARF64'):
+            self.checker.parse_eh_frame(blob, self._section(blob))
+
+    def test_dwarf64_cie_refused(self):
+        body = struct.pack('<Q', 0xFFFFFFFFFFFFFFFF) + bytes([1]) \
+            + b'zR\x00' + bytes([1, 0x7C, 16, 1, 0x1B])
+        blob = struct.pack('<I', 0xFFFFFFFF) \
+            + struct.pack('<Q', len(body)) + body
+        with self.assertRaisesRegex(AssertionError, 'DWARF64'):
+            self.checker.parse_eh_frame(blob, self._section(blob))
 
 
 if __name__ == '__main__':

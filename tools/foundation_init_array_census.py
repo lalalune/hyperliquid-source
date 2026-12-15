@@ -212,9 +212,13 @@ def parse_eh_frame(data, section):
         if length == 0:
             break
         if length == 0xffffffff:
-            assert offset + 8 <= stop, 'truncated extended .eh_frame length'
-            length = struct.unpack_from('<Q', data, offset)[0]
-            offset += 8
+            # DWARF64 escape: the record then carries an 8-byte CIE_id,
+            # but the body decode below is DWARF32-only (4-byte CIE
+            # pointer). Refuse instead of shifting every FDE field by
+            # four bytes and recording a wrong frame start/range.
+            raise AssertionError(
+                'DWARF64 .eh_frame record at 0x%x is unsupported'
+                % (offset - 4))
         body = offset
         record_end = body + length
         assert length >= 4 and record_end <= stop, '.eh_frame record past section end'
