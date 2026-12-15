@@ -240,5 +240,99 @@ class TestNativeWidthExactness(unittest.TestCase):
         manager_op(7, holder, True)
 
 
+class TestExactShapes0415(unittest.TestCase):
+    def test_pinned_tables_frozen(self):
+        with self.assertRaises(TypeError):
+            MAP_ENTRIES[GROUP_MAP]["provider"]["flags"] = 0
+        with self.assertRaises(TypeError):
+            REGISTRY["EncryptedFileSystem"]["factory"] = 0
+        self.assertEqual(MAP_ENTRIES[GROUP_MAP]["provider"]["flags"],
+                         0x400)
+
+    def test_shared_ptr_shape_and_single_release(self):
+        with self.assertRaises(ValueError):
+            SharedPtr("fs")  # token without a control block
+        with self.assertRaises(ValueError):
+            SharedPtr(None, ControlBlock())  # control without a token
+        with self.assertRaises(ValueError):
+            SharedPtr(True, ControlBlock())
+        control = ControlBlock(use_count=2)
+        ptr = SharedPtr("fs", control)
+        self.assertFalse(ptr.release())
+        self.assertTrue(ptr.is_null())
+        self.assertFalse(ptr.release())  # no second decrement
+        self.assertEqual(control.use_count, 1)
+        with self.assertRaises(ValueError):
+            ControlBlock(use_count=0).release()  # would wrap the dword
+
+    def test_malformed_cipher_leaks_no_wrapped_bump(self):
+        control = ControlBlock(use_count=1)
+        wrapped = SharedPtr("fs", control)
+        with self.assertRaises(ValueError):
+            create_encrypted_fs(wrapped, "cipher", OutSlot())
+        self.assertEqual(control.use_count, 1)
+        with self.assertRaises(ValueError):
+            create_encrypted_fs(wrapped, SharedPtr(), {0: None})
+        self.assertEqual(control.use_count, 1)
+
+    def test_second_destroy_refuses_without_double_release(self):
+        cipher_control = ControlBlock(use_count=1)
+        wrapped_control = ControlBlock(use_count=1)
+        _, obj = create_encrypted_fs(
+            SharedPtr("w", wrapped_control),
+            SharedPtr("c", cipher_control), OutSlot())
+        obj.destroy()
+        self.assertEqual((cipher_control.use_count,
+                          wrapped_control.use_count), (1, 1))
+        log = list(obj.destroy_log)
+        with self.assertRaises(ValueError):
+            obj.destroy()
+        with self.assertRaises(ValueError):
+            obj.deleting_destroy()
+        self.assertEqual(obj.destroy_log, log)
+        self.assertEqual((cipher_control.use_count,
+                          wrapped_control.use_count), (1, 1))
+
+    def test_out_slot_self_store_and_destroyed_old_refuse(self):
+        slot = OutSlot()
+        _, obj = create_encrypted_fs(SharedPtr(), SharedPtr(), slot)
+        with self.assertRaises(ValueError):
+            slot.store(obj)
+        self.assertIs(slot.current, obj)
+        self.assertFalse(obj.destroyed)
+        obj.destroy()
+        with self.assertRaises(ValueError):
+            create_encrypted_fs(SharedPtr(), SharedPtr(), slot)
+        self.assertIs(slot.current, obj)
+
+    def test_registered_fail_and_manager_holder_exact(self):
+        slot = OutSlot()
+        with self.assertRaises(ValueError):
+            create_registered_encrypted_fs(slot, [""], fail=1)
+        with self.assertRaises(ValueError):
+            create_registered_encrypted_fs(slot, {0: ""}, fail=True)
+        self.assertIsNone(slot.current)
+        # The error string stays unread on the success arm.
+        obj = create_registered_encrypted_fs(OutSlot(), {0: ""})
+        self.assertIsNotNone(obj)
+        with self.assertRaises(ValueError):
+            manager_op(0, {0: None})
+        with self.assertRaises(ValueError):
+            manager_op(1, [None, None], 0xF00D)
+        # The holder stays unread on the non-storing arm.
+        self.assertEqual(manager_op(2, {0: None}), 0)
+
+    def test_option_record_rewrite_refuses(self):
+        record = build_provider_record()
+        record.type = 23
+        with self.assertRaises(ValueError):
+            record.pack()
+        record = build_provider_record()
+        record.flags = 0
+        with self.assertRaises(ValueError):
+            record.pack()
+        self.assertEqual(build_provider_record().pack(), 0x100000016)
+
+
 if __name__ == "__main__":
     unittest.main()
