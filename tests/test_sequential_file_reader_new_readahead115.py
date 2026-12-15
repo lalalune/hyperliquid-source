@@ -21,6 +21,7 @@ import hashlib
 import json
 import re
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -319,3 +320,29 @@ class LiveTests(unittest.TestCase):
         ok, report = m.live_engine_check()
         self.assertTrue(ok, report)
         self.assertEqual(len(report["legs"]), 9)
+
+
+
+class SequentialFileReaderNewReadahead115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sequential_file_reader_new_readahead115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.roundup(True, True)
+        with self.assertRaises(ValueError):
+            tool.align_up(True, True)
+        with self.assertRaises(ValueError):
+            tool.run_case('ab')
+        with self.assertRaises(ValueError):
+            tool.cold_cleanup('ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.new_readahead_sequential_file('ab', True)
+        self.assertEqual(tool.roundup(10, 4), 12)
+        self.assertEqual(tool.align_up(10, 4), 12)
+        self.assertEqual(tool.FakeFSSequentialFile('x', 4096).get_required_buffer_alignment(), 4096)
+        self.assertIn('wrapped', tool.run_case({'file_id': 'x', 'alignment': 4096, 'readahead_size': 8192, 'alloc_base': 4294967296}))
+        tool._exact_tables()
