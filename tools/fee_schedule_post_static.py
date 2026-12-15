@@ -35,14 +35,83 @@ CHAIN = (0x36e1b90, 0x36e1bff)
 CC = {0x76: 'jbe', 0x77: 'ja', 0x86: 'jbe', 0x87: 'ja', 0x84: 'je', 0x85: 'jne'}
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_float(value, name):
+    if type(value) is not float:
+        raise ValueError("%s is not an exact float" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def rip_f64(data, va, length):
     """Target and value of the RIP-relative operand ending an instruction of `length`."""
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(length, 'length')
     t = rel32(va, code(data, va, length), length)
     return t, struct.unpack('<d', code(data, t, 8))[0]
 
 
 def jcc(data, va):
     """Short or near conditional jump at va -> (cc, target)."""
+    data = _exact_data(data); _exact_int(va, 'va')
     b = code(data, va, 6)
     if b[0] == 0x0f:
         return CC.get(b[1]), rel32(va, b, 6)
@@ -50,6 +119,7 @@ def jcc(data, va):
 
 
 def map_sum(data):
+    data = _exact_data(data)
     match(data, 0x36a2a8b, '488dbc2470020000' '488b742408' 'e8')
     init = rel32(0x36a2a98, code(data, 0x36a2a98, 5), 5)
     start_va, start = rip_f64(data, 0x36a2a9d, 8)
@@ -70,6 +140,7 @@ def map_sum(data):
 
 
 def discount_range(data):
+    data = _exact_data(data)
     match(data, 0x36a2d59, 'f20f10442410' '660f2e05')
     hi_va, hi = rip_f64(data, 0x36a2d5f, 8)
     cc1, t1 = jcc(data, 0x36a2d67)
@@ -81,6 +152,7 @@ def discount_range(data):
 
 
 def floor_calls(data):
+    data = _exact_data(data)
     calls = []
     for start, call in [(0x36a2d91, 0x36a2e1c), (0x36a2e29, 0x36a2eba)]:
         rec = {}
@@ -123,6 +195,7 @@ def floor_calls(data):
 
 
 def cross_range(data):
+    data = _exact_data(data)
     match(data, 0x36a2ec7, '488b942490000000' '488b842498000000' '488d04c2' '488bb424c0000000' '488b8c24c8000000' '488d0cce' '660f57c0')
     min_va, mn = rip_f64(data, 0x36a2ef3, 8)
     require(code(data, 0x36a2ef3, 4) == bytes.fromhex('f20f1015'), 'cross minimum load changed')
@@ -143,6 +216,7 @@ def cross_range(data):
 
 
 def add_range(data):
+    data = _exact_data(data)
     match(data, 0x36a2f56, '488b8424a8000000' '488b8c24b0000000' '488d0cc8' '488b542420' '488b742428' '488d34f2'
           '488bbc24d8000000' '4c8b8424e0000000' '4e8d04c7' '4c8b4c2438' '4c8b542440' '4f8d14d1')
     match(data, 0x36a2f9a, '48c784244001000001000000' '48898424480100' '00' '48898c2450010000' '4889942458010000'
@@ -177,22 +251,35 @@ def add_range(data):
 
 
 def success(data):
+    data = _exact_data(data)
     match(data, 0x36a30cb, '40b501' 'b301' '4885f6' '0f858e faffff'.replace(' ', ''))
     return {'sets': 'BPL=1 (0x36a30cb), BL=1 (0x36a30ce); epilogue mov eax,ebx (0x36a2bfe)',
             'result': 'AL=1; upper bits of EAX are not defined by these writes'}
 
 
 def certificate(data):
+    data = _exact_data(data)
     return {'map_sum': map_sum(data), 'discount_range': discount_range(data), 'floor_calls': floor_calls(data),
             'cross_range': cross_range(data), 'add_range': add_range(data), 'success': success(data)}
 
 
 def taken(cc, lhs, rhs):
+    _exact_str(cc, 'cc'); _exact_float(lhs, 'lhs'); _exact_float(rhs, 'rhs')
     cf, zf = gate.flags('f64', lhs, rhs)
     return gate.taken(cc, cf, zf)
 
 
 def cross_ok(cert, x):
+    _exact_dict(cert, 'cert')
+    for _k in ('map_sum', 'discount_range', 'cross_range', 'add_range'):
+        if _k in cert:
+            _exact_dict(cert[_k], _k)
+    _exact_float(x, 'x')
+    _exact_list(cert['cross_range']['fail_if'], 'fail_if')
+    for _e in cert['cross_range']['fail_if']:
+        _exact_str(_e, 'fail_if entry')
+    _exact_str(cert['cross_range']['positive_test'], 'positive_test')
+    _exact_str(cert['cross_range']['positive_minimum'], 'positive_minimum')
     c = cert['cross_range']
     mx = float(c['fail_if'][1].split()[2])
     mn = float(c['positive_minimum'].split()[2])
@@ -204,6 +291,16 @@ def cross_ok(cert, x):
 
 
 def add_ok(cert, x):
+    _exact_dict(cert, 'cert')
+    for _k in ('map_sum', 'discount_range', 'cross_range', 'add_range'):
+        if _k in cert:
+            _exact_dict(cert[_k], _k)
+    _exact_float(x, 'x')
+    _exact_list(cert['add_range']['fail_if'], 'fail_if')
+    for _e in cert['add_range']['fail_if']:
+        _exact_str(_e, 'fail_if entry')
+    _exact_str(cert['add_range']['positive_test'], 'positive_test')
+    _exact_str(cert['add_range']['positive_minimum'], 'positive_minimum')
     c = cert['add_range']
     mx = float(c['fail_if'][0].split()[2])
     mn = float(c['positive_minimum'].split()[2])
@@ -216,6 +313,27 @@ def add_ok(cert, x):
 
 def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True)):
     """Decoded post-gate path over prepared slices (floor helper supplied as an oracle)."""
+    _exact_dict(cert, 'cert')
+    for _k in ('map_sum', 'discount_range', 'cross_range', 'add_range'):
+        if _k in cert:
+            _exact_dict(cert[_k], _k)
+    _exact_dict(slices, 'slices')
+    for _k, _v in slices.items():
+        _exact_int(_k, 'slice index'); _exact_list(_v, 'slice values')
+        for _e in _v:
+            _exact_float(_e, 'slice value')
+    _exact_list(map_values, 'map_values')
+    for _e in map_values:
+        _exact_float(_e, 'map value')
+    _exact_float(last_discount, 'last_discount')
+    _exact_tuple(floors_ok, 'floors_ok')
+    for _e in floors_ok:
+        _exact_bool(_e, 'floor result')
+    _exact_str(cert['map_sum']['fail_if'], 'map_sum fail_if')
+    _exact_float(cert['map_sum']['start'], 'map_sum start')
+    _exact_list(cert['discount_range']['fail_if'], 'discount fail_if')
+    for _e in cert['discount_range']['fail_if']:
+        _exact_str(_e, 'discount fail_if entry')
     s = cert['map_sum']
     total = s['start']
     for v in map_values:
@@ -233,11 +351,13 @@ def post_passes(cert, slices, map_values, last_discount, floors_ok=(True, True))
 
 
 def analyze(data):
+    data = _exact_data(data)
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     return _analyze(data)
 
 
 def _analyze(data):
+    data = _exact_data(data)
     cert = certificate(data)
     require(cert['map_sum']['start_bits'] == '8000000000000000' and cert['map_sum']['fail_if'] == 'sum ja 1.0', 'map sum changed')
     require(cert['discount_range']['fail_if'] == ['value ja 1.0', '0.0 ja value'], 'discount range changed')
@@ -266,6 +386,7 @@ def _analyze(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = binary.read_bytes()
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     report = analyze(data)
