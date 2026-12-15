@@ -165,6 +165,10 @@ def read_symbols(data, sections, dynamic, indices):
     need(DT_VERSYM in values, ".dynamic has no DT_VERSYM")
     need(values[DT_VERSYM] == version["addr"],
          "DT_VERSYM 0x%x does not match .gnu.version 0x%x" % (values[DT_VERSYM], version["addr"]))
+    need(version["entsize"] in (0, 2),
+         "unexpected .gnu.version entry size %d" % version["entsize"])
+    need(symbols["entsize"] in (0, SYM.size),
+         "unexpected .dynsym entry size %d" % symbols["entsize"])
     need(version["size"] % 2 == 0, ".gnu.version size is odd")
     need(symbols["size"] % SYM.size == 0, ".dynsym size is not a multiple of %d" % SYM.size)
     count = version["size"] // 2
