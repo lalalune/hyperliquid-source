@@ -1,6 +1,7 @@
 """Node #115 prune_book_empty_user_states closures: real bytes against the written rule, with corruption controls; no execution."""
 import hashlib
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -101,6 +102,41 @@ class PruneUserStatesTests(unittest.TestCase):
         self.assertNotEqual(rows[0]['callees'], rows[1]['callees'])
         self.assertIn('0x231e650', rows[0]['callees'])
         self.assertIn('0x231e420', rows[1]['callees'])
+
+
+
+class PruneUserStates115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'prune_user_states_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.user_id(True)
+        with self.assertRaises(ValueError):
+            tool.candidates("x")
+        with self.assertRaises(ValueError):
+            tool.candidates([{"user": b"u", "b": False, "u": 0}])
+        with self.assertRaises(ValueError):
+            tool.held([{"user": b"u", "state": 0}], True)
+        with self.assertRaises(ValueError):
+            tool.ramp(True, 0)
+        with self.assertRaises(ValueError):
+            tool.entry(1, r=True)
+        with self.assertRaises(ValueError):
+            tool.book(entries="ab")
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(len(tool.user_id(1)), 20)
+        self.assertEqual(tool.candidates([{"user": b"u", "b": 0, "u": 0}]), {b"u"})
+        self.assertEqual(tool.ramp(2, 0), b"\x01\x07")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
