@@ -7,6 +7,7 @@ from pathlib import Path
 import random
 import re
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -269,6 +270,47 @@ class Sub256BorrowTests(unittest.TestCase):
             readme.unlink()
             with self.assertRaisesRegex(ValueError, 'missing or unsafe'):
                 self.verifier.verify_manifest(root)
+
+
+
+class Node115Sub256BorrowExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_sub256_borrow.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.sha("x")
+        with self.assertRaises(ValueError):
+            tool.file_offset([], True, 1)
+        with self.assertRaises(ValueError):
+            tool.file_offset((), 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tool.operand(123)
+        with self.assertRaises(ValueError):
+            tool.reg("rax", True)
+        with self.assertRaises(ValueError):
+            tool.insn(0x1000, "ab", "ret", [])
+        with self.assertRaises(ValueError):
+            tool.decode_leaf("\xc3")
+        with self.assertRaises(ValueError):
+            tool.decode_leaf(b"\xc3", True)
+        with self.assertRaises(ValueError):
+            tool.model(1, 2, True)
+        with self.assertRaises(ValueError):
+            tool.metric_table("x")
+        with self.assertRaises(ValueError):
+            tool.format_operands("ab")
+        with self.assertRaises(ValueError):
+            tool.encoded_records("x")
+        self.assertEqual(tool.model(5, 2), (3, 0))
+        self.assertEqual(tool.reg("rax", 64), {"kind": "reg", "name": "rax", "bits": 64})
+        self.assertEqual(tool.decode_leaf(b"\xc3")[0]["mnemonic"], "ret")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
