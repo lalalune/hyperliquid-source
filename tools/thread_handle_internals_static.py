@@ -297,12 +297,75 @@ LIMITS = (
     'the drop chain frees the block through libc free.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def check(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise AssertionError(message)
 
 
 def sha(raw):
+    raw = _exact_data(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -310,6 +373,7 @@ def sha(raw):
 
 class Elf:
     def __init__(self, data):
+        data = _exact_data(data)
         self.data = data
         d = data
         check(d[:4] == b'\x7fELF' and d[4] == 2, 'not an ELF64')
@@ -436,6 +500,7 @@ class Elf:
 
 
 def find_all(data, pat):
+    data = _exact_data(data); _exact_bytes(pat, 'pat')
     out, i = [], 0
     while True:
         j = data.find(pat, i)
@@ -448,6 +513,9 @@ def find_all(data, pat):
 # ------------------------------------------------------------ censuses
 
 def owners(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     fde = dict()
     for start, end in elf.fdes():
         fde[start] = end
@@ -463,11 +531,18 @@ def owners(data, elf):
 
 
 def text_window(elf):
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     _va, off, size = elf.sections['.text']
     return elf.sections['.text'][0], elf.data[off:off + size]
 
 
 def fde_owner(fdes, starts, va):
+    _exact_list(fdes, 'fdes'); _exact_list(starts, 'starts'); _exact_int(va, 'va')
+    for _f in fdes:
+        _exact_tuple(_f, 'fde'); _exact_int(_f[0], 'fde start'); _exact_int(_f[1], 'fde end')
+    for _s in starts:
+        _exact_int(_s, 'start')
     i = bisect_right(starts, va) - 1
     if i >= 0 and fdes[i][0] <= va < fdes[i][1]:
         return fdes[i]
@@ -476,6 +551,9 @@ def fde_owner(fdes, starts, va):
 
 def slot_calls(elf, slot):
     """All ff 15 (call *disp32(%rip)) sites in .text naming slot."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
+    _exact_int(slot, 'slot')
     tva, text = text_window(elf)
     sites = []
     for o in find_all(text, b'\xff\x15'):
@@ -488,6 +566,9 @@ def slot_calls(elf, slot):
 
 def direct_xrefs(elf, target):
     """All E8/E9 (call/jmp rel32) sites in .text naming target."""
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
+    _exact_int(target, 'target')
     tva, text = text_window(elf)
     sites = []
     for op in (b'\xe8', b'\xe9'):
@@ -502,6 +583,7 @@ def direct_xrefs(elf, target):
 def _disp8_store(window, disp):
     """True if window holds a REX 89 /r store with disp8 == disp
     to base register rax (the fresh allocation pointer)."""
+    window = _exact_data(window, 'window'); _exact_int(disp, 'disp')
     for i in range(len(window) - 3):
         if window[i] in (0x48, 0x4c) and window[i + 1] == 0x89 \
                 and window[i + 2] & 0xc7 == 0x40 \
@@ -511,6 +593,9 @@ def _disp8_store(window, disp):
 
 
 def construction_census(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     fdes = sorted(elf.fdes())
     starts = [f[0] for f in fdes]
     tva, text = text_window(elf)
@@ -578,6 +663,9 @@ def construction_census(data, elf):
 
 
 def glue_census(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     fdes = sorted(elf.fdes())
     starts = [f[0] for f in fdes]
     sites = slot_calls(elf, GLUE_SLOT)
@@ -596,6 +684,9 @@ def glue_census(data, elf):
 
 
 def id_shim_census(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     fdes = sorted(elf.fdes())
     starts = [f[0] for f in fdes]
     sites = direct_xrefs(elf, ID_SHIM)
@@ -627,6 +718,9 @@ def id_shim_census(data, elf):
 
 
 def locations(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     relocs = elf.relocations()
     out = {}
     for name, loc, line, col in (
@@ -649,6 +743,9 @@ def locations(data, elf):
 
 
 def slots(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     relocs = elf.relocations()
     syms = elf.relocation_symbols()
     out = {}
@@ -682,6 +779,9 @@ def slots(data, elf):
 
 
 def check_pins(data, elf):
+    data = _exact_data(data)
+    if type(elf) is not Elf:
+        raise ValueError('elf is not an exact Elf')
     out = {}
     for name, (va, want) in PINS.items():
         raw = elf.read(va, len(bytes.fromhex(want)))
@@ -757,6 +857,7 @@ LAYOUT = {
 
 
 def analyze(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'artifact authentication failed')
     elf = Elf(data)
@@ -785,6 +886,7 @@ def analyze(data):
 # -------------------------------------------------------------- output
 
 def objdump_range(start, end):
+    _exact_int(start, 'start'); _exact_int(end, 'end')
     text = subprocess.run(
         ['objdump', '-d', '--start-address', hex(start),
          '--stop-address', hex(end), str(TARGET)],
@@ -793,6 +895,7 @@ def objdump_range(start, end):
 
 
 def exports(role):
+    _exact_str(role, 'role')
     start, end = OWNERS[role]
     return objdump_range(start, end)
 
@@ -820,6 +923,7 @@ def manifest_lines():
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
