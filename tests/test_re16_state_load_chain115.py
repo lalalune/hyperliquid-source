@@ -2,6 +2,7 @@ import hashlib
 import itertools
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -117,6 +118,31 @@ class StateLoadChain115(unittest.TestCase):
         for a, b in zip(self.cases, again):
             self.assertEqual(hashlib.sha256(a["in"] + a["composed"]).digest(), hashlib.sha256(b["in"] + b["composed"]).digest())
             self.assertEqual((a["w"], a["p"], a["n"], a["b"]), (b["w"], b["p"], b["n"], b["b"]))
+
+
+
+class Re16StateLoadChain115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're16_state_load_chain115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sym(True)
+        with self.assertRaises(ValueError):
+            tool.sha16('ab')
+        with self.assertRaises(ValueError):
+            tool.u64('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.model('ab')
+        with self.assertRaises(ValueError):
+            list(tool.all_cases(True))
+        self.assertEqual(tool.sym(1), ('abs', 1))
+        self.assertEqual(tool.sha16(b'ab'), 'fb8e20fc2e4c3f24')
+        self.assertEqual(len(list(tool.all_cases(3))), 3)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
