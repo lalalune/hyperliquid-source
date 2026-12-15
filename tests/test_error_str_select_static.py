@@ -111,5 +111,40 @@ class ErrorStrSelect(unittest.TestCase):
         self._expect_fail(self.data, 'vtable relocation changed')
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        params = {'length_factor': 3, 'xor_immediate': 1,
+                  'length_base': 14, 'zero_pointer': 100,
+                  'nonzero_pointer': 200}
+        spec = {'parameters': params}
+        for make in (lambda: mod.read(LyingBytes(b'x'), 0, 1),
+                     lambda: mod.read('x', 0, 1),
+                     lambda: mod.read(b'x', True, 1),
+                     lambda: mod.read(b'x', 0, 1.0),
+                     lambda: mod.model(LyingDict(spec), 0),
+                     lambda: mod.model(spec, True),
+                     lambda: mod.model(spec, 0.0),
+                     lambda: mod.model(spec, Alias(0)),
+                     lambda: mod.model(
+                         {'parameters': LyingDict(params)}, 0),
+                     lambda: mod.model(
+                         {'parameters': dict(params, length_base=True)}, 0),
+                     lambda: mod.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(mod.model(spec, 0), (100, 17))
+        self.assertEqual(mod.model(spec, 1), (200, 14))
+
+
 if __name__ == '__main__':
     unittest.main()
