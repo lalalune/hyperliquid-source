@@ -95,7 +95,55 @@ TRACED_BODIES = (
 DUMP_LIMIT = 2000  # bodies at most this many bytes are exported in full
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    if type(value) not in (str, Path):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
 def _owner(starts, fdes, va):
+    _exact_list(starts, 'starts'); _exact_dict(fdes, 'fdes'); _exact_int(va, 'va')
     i = bisect.bisect_right(starts, va) - 1
     if i < 0:
         return None
@@ -105,6 +153,9 @@ def _owner(starts, fdes, va):
 
 def _census(data, secs, fdes, starts, targets, rows_of):
     """Validated direct-E8 census: {target: [(site, caller_start)]}."""
+    data = _exact_data(data); _exact_list(secs, 'secs'); _exact_dict(fdes, 'fdes'); _exact_list(starts, 'starts'); _exact_set(targets, 'targets')
+    if not callable(rows_of):
+        raise ValueError('rows_of is not callable')
     text = next(s for s in secs if s["name"] == ".text")
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
@@ -136,6 +187,7 @@ def _census(data, secs, fdes, starts, targets, rows_of):
 
 
 def _last_writes(rows, reg, before):
+    _exact_dict(rows, 'rows'); _exact_str(reg, 'reg'); _exact_int(before, 'before')
     hits = []
     for a in sorted(rows):
         if a >= before:
@@ -160,6 +212,9 @@ def _store450_census(data, secs, fdes, starts, rows_of):
     validated against the decoded rows of their containing FDE, so byte
     patterns inside other instructions never count.
     """
+    data = _exact_data(data); _exact_list(secs, 'secs'); _exact_dict(fdes, 'fdes'); _exact_list(starts, 'starts')
+    if not callable(rows_of):
+        raise ValueError('rows_of is not callable')
     text = next(s for s in secs if s["name"] == ".text")
     va0, fo0, size = text["address"], text["offset"], text["size"]
     blob = data[fo0:fo0 + size]
@@ -207,6 +262,8 @@ def _store450_census(data, secs, fdes, starts, rows_of):
 
 
 def analyze(data=None):
+    if data is not None:
+        data = _exact_data(data)
     if data is None:
         data = BINARY.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -404,6 +461,7 @@ def analyze(data=None):
 
 def generate(data, out_dir):
     """Write records.json, frames.txt and the body exports into out_dir."""
+    data = _exact_data(data); _exact_pathlike(out_dir, 'out_dir')
     payload, frames, exports = analyze(data)
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
