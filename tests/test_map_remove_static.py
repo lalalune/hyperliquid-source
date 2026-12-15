@@ -153,5 +153,26 @@ class MapRemoveTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+
+class MapRemoveExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            subject.byte_imm_stores(bytearray(b'\xc6\x00\x01'), True)
+        with self.assertRaises(ValueError):
+            subject.read(bytearray(b''), True, True)
+        with self.assertRaises(ValueError):
+            subject.absolute_word_census(b'', True)
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), type('S', (str,), {})('out'))
+        self.assertEqual(subject.byte_imm_stores(b'\xc6\x00\x80', 0x80), [0])
+
+
 if __name__ == '__main__':
     unittest.main()
