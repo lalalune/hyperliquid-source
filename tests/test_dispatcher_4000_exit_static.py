@@ -183,5 +183,46 @@ class AuthenticatedDispatcher4000ExitTest(unittest.TestCase):
             vexit.analyse(changed)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {"name": ".text", "type": 1, "flags": 6,
+               "address": 0x1000, "offset": 0, "size": 4}
+        insn = vexit.Insn(0x1000, b"\xeb\x00", "jmp 1002 <x>")
+        bad = vexit.Insn(True, b"x", "ret")
+        for make in (lambda: vexit.hx(True),
+                     lambda: vexit.sections(LyingBytes(b"x")),
+                     lambda: vexit.va_to_offset(AliasList([sec]), 0x1000),
+                     lambda: vexit.va_to_offset([AliasDict(sec)], 0x1000),
+                     lambda: vexit.va_to_offset([dict(sec, size=True)], 0x1000),
+                     lambda: vexit.va_to_offset([sec], True),
+                     lambda: vexit.va_to_offset([sec], 0x1000, True),
+                     lambda: vexit.split_operands(AliasStr("rax")),
+                     lambda: vexit.parse_memory(AliasStr("[rax]")),
+                     lambda: vexit.parse_operand(AliasStr("rax")),
+                     lambda: vexit.base_mnemonic(AliasStr("vmovdqa")),
+                     lambda: vexit.body_sha256(LyingBytes(b"x"), [sec], 0x1000, 0x1001),
+                     lambda: vexit.branch_target(object()),
+                     lambda: vexit.branch_target(bad),
+                     lambda: vexit.rip_refs(b"x", [sec], AliasList([insn])),
+                     lambda: vexit.loop_census([object()], 0, 1),
+                     lambda: vexit.loop_census([], True, 1),
+                     lambda: vexit.epilogue_contract([], True),
+                     lambda: vexit.dispatcher_analysis(AliasList([])),
+                     lambda: vexit.direct_transfer_census(b"x", [sec], "s", [(1, True)], 0x1000),
+                     lambda: vexit.direct_transfer_census(b"x", [sec], "s", [[1, 2]], 0x1000),
+                     lambda: vexit.analyse(LyingBytes(b"x")),
+                     lambda: vexit.authenticate(LyingBytes(b"x"))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(vexit.va_to_offset([sec], 0x1001, 2), 1)
+        self.assertEqual(vexit.split_operands("rax,[rbx+0x8]"), ["rax", "[rbx+0x8]"])
+        self.assertEqual(vexit.base_mnemonic("vmovdqa"), "movdqa")
+        self.assertEqual(vexit.branch_target(insn), 0x1002)
+        self.assertEqual(vexit.loop_census([], 0, 1)[0], [])
+
 if __name__ == "__main__":
     unittest.main()
