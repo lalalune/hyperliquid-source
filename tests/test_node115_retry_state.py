@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -71,6 +72,35 @@ class RetryStateTests(unittest.TestCase):
     def test_truncated_decode(self):
         with self.assertRaisesRegex(ValueError, 'Incomplete native decode'):
             subject.check_body(self.body[:-1])
+
+
+
+class Node115RetryStateExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_retry_state.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check_table(True, b'', [])
+        with self.assertRaises(ValueError):
+            tool.check_table(0x603058, 'x' * 16, [])
+        with self.assertRaises(ValueError):
+            tool.check_table(0x603058, b'\x00' * 16, 'x')
+        with self.assertRaises(ValueError):
+            tool.check_body('x' * 64)
+        with self.assertRaises(ValueError):
+            tool.produce('x')
+        with self.assertRaises(ValueError):
+            tool.produce(123)
+        with self.assertRaises(ValueError):
+            tool.canonical_export('a  \nb')
+        with self.assertRaises(ValueError):
+            tool.canonical_export(123)
+        self.assertEqual(tool.canonical_export(b'a  \nb\n'), b'a\nb\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
