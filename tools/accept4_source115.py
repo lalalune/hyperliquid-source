@@ -49,29 +49,41 @@ class Image:
     def __init__(self, data):
         self.data = data
         self.secs = sections(data)
-        by = {s['name']: s for s in self.secs if s['type'] != 8}
-        for name in ('.text', '.rela.dyn', '.dynsym', '.dynstr'):
-            need(name in by, f'no file-backed {name}')
-        self.text = by['.text']
-        rela, dynsym, dynstr = by['.rela.dyn'], by['.dynsym'], by['.dynstr']
+        self.text = self._only_section('.text', {1})  # SHT_PROGBITS
+        rela = self._only_section('.rela.dyn', {4})  # SHT_RELA
+        dynsym = self._only_section('.dynsym', {11})  # SHT_DYNSYM
+        dynstr = self._only_section('.dynstr', {3})  # SHT_STRTAB
         need(rela['size'] % 24 == 0 and dynsym['size'] % 24 == 0, 'malformed .rela.dyn/.dynsym')
         self.relative, self.named = {}, {}
         for pos in range(rela['offset'], rela['offset'] + rela['size'], 24):
             where, info, addend = struct.unpack_from('<QQq', data, pos)
             kind, sym = info & 0xffffffff, info >> 32
             if kind == 8:
+                need(where not in self.relative,
+                     f'duplicate RELATIVE relocation for slot {where:#x}')
                 self.relative[where] = addend
             elif kind in (6, 7):
                 need(sym * 24 < dynsym['size'], f'symbol index {sym} out of .dynsym')
                 st_name = struct.unpack_from('<I', data, dynsym['offset'] + 24 * sym)[0]
+                need(st_name < dynstr['size'], 'symbol name offset outside .dynstr')
                 start = dynstr['offset'] + st_name
+                end = data.find(b'\0', start, dynstr['offset'] + dynstr['size'])
+                need(end >= 0, 'unterminated dynamic symbol name in .dynstr')
                 try:
-                    name = data[start:data.index(b'\0', start)].decode()
+                    name = data[start:end].decode()
                 except UnicodeDecodeError:
                     raise EvidenceError('dynamic symbol name is not valid UTF-8') from None
                 self.named.setdefault(name, []).append(where)
         _, fdes = eh_frame_records(data, self.secs)
         self.fdes = sorted((f['start'], f['end']) for f in fdes)
+
+    def _only_section(self, name, types):
+        """The one section called name, of an expected type; refuse ambiguity."""
+        rows = [s for s in self.secs if s['name'] == name]
+        need(len(rows) == 1, f'expected exactly one {name} section, found {len(rows)}')
+        need(rows[0]['type'] in types,
+             f"{name} has unexpected section type {rows[0]['type']}")
+        return rows[0]
 
     def offset(self, va, size=1):
         hits = [s for s in self.secs if s['type'] != 8 and s['address'] and
@@ -106,7 +118,7 @@ def decoded(im, start, end):
 
 def frame_bytes(im, va):
     # eh_frame_records reports ELF virtual addresses, independent of file offsets.
-    sec = next(s for s in im.secs if s['name'] == '.eh_frame')
+    sec = im._only_section('.eh_frame', {1})  # SHT_PROGBITS
     at = im.offset(va, 4)
     n = struct.unpack_from('<I', im.data, at)[0]
     need(4 <= n < 0xffffffff and at + 4 + n <= sec['offset'] + sec['size'], 'frame bounds')
@@ -178,7 +190,7 @@ def inspect(data, authenticate=True):
     need(not any(v == 0x475b050 for v in im.relative.values()), 'unexpected address-taken helper slot')
     for name, slot in IMPORTS.items():
         need(im.named.get(name) == [slot], 'named import identity: ' + name)
-    rela = next(s for s in im.secs if s['name'] == '.rela.dyn')
+    rela = im._only_section('.rela.dyn', {4})  # SHT_RELA
     raw_relas = []
     for at in range(rela['offset'], rela['offset'] + rela['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, at)
