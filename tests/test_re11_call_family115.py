@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -197,6 +198,33 @@ class CallFamily115(unittest.TestCase):
         c = dict(t.make_case(t.Stream("x"), "CALL", "alt", 0), fam="NOP")
         with self.assertRaises(KeyError):
             t.run_case(t.Machine(self.image), c)
+
+
+
+class Re11CallFamily115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_call_family115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.word_bytes(True)
+        with self.assertRaises(ValueError):
+            tool.limbs(True)
+        with self.assertRaises(ValueError):
+            tool.addr20(True)
+        with self.assertRaises(ValueError):
+            tool.words_of(True)
+        with self.assertRaises(ValueError):
+            tool.tag(True)
+        self.assertEqual(tool.limbs(1), [1, 0, 0, 0])
+        self.assertEqual(tool.tag(1), '0x1')
+        self.assertEqual(tool.word_bytes(1)[:1], b'\x01')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
