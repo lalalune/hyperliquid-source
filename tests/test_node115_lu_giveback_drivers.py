@@ -161,5 +161,36 @@ class TestPacket(unittest.TestCase):
                              digest, rel)
 
 
+
+class Node115LuGivebackDriversExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_giveback_drivers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.record_intervals(123)
+        with self.assertRaises(ValueError):
+            tool.va_to_off((0, 0, 0, 0, 0, 0), True)
+        with self.assertRaises(ValueError):
+            tool.parse_insns(' 1000:\taa\tmov')
+        with self.assertRaises(ValueError):
+            tool.strict_lines(' 1000:\taa\tmov')
+        with self.assertRaises(ValueError):
+            tool.eh_frame_fdes('x', (0, 0, 0, 0, 0, 0))
+        with self.assertRaises(ValueError):
+            tool.reused_context(123, {})
+        tool.check('x', True)
+        self.assertEqual(tool.va_to_off((0, 0, 0x1000, 0, 0, 0), 0x2000), 0x1000)
+        self.assertEqual(tool.record_intervals({'range': [16, 32]}), {(16, 32)})
+        self.assertEqual(tool.parse_insns([' 1000:\taa\tmov']), [(4096, 'mov', '')])
+        self.assertEqual(len(tool.strict_lines([' 1000:\taa\tmov'])), 1)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
