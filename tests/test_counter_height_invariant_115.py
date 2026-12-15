@@ -1,4 +1,5 @@
 """Node #115 shared counter start value and compare order. Mutations stay in a copied image."""
+import struct
 import sys
 import tempfile
 import unittest
@@ -31,6 +32,40 @@ class CounterHeightInvariantTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 make()
         self.assertEqual(packet.height_stores(self.data, 10, 5), [])
+
+    def test_height_stores_sib_and_rex_forms(self):
+        # Synthetic ELF with one .text section at 0x1000: the census must
+        # see every [reg+0x28] spelling, including the SIB form an r12
+        # base requires and REX prefixes carrying the inert X bit, while
+        # rsp/rbp frame slots and indexed forms stay excluded.
+        def elf(code):
+            names = b'\0.text\0.shstrtab\0'
+            ehdr = bytearray(64)
+            ehdr[:6] = b'\x7fELF\x02\x01'
+            names_off = 64 + len(code)
+            struct.pack_into('<Q', ehdr, 40, names_off + len(names))
+            struct.pack_into('<HHH', ehdr, 58, 64, 3, 2)
+            def sh(name, typ, flags, addr, off, size):
+                return struct.pack('<IIQQQQIIQQ', name, typ, flags, addr,
+                                   off, size, 0, 0, 1, 0)
+            secs = (sh(0, 0, 0, 0, 0, 0)
+                    + sh(1, 1, 6, 0x1000, 64, len(code))
+                    + sh(7, 3, 0, 0, names_off, len(names)))
+            return bytes(ehdr) + code + names + secs
+        cases = {
+            '48894728': [0x1000],    # mov [rdi+0x28], rax
+            '4989442428': [0x1000],  # mov [r12+0x28], rax (SIB, no index)
+            '49894528': [0x1000],    # mov [r13+0x28], rax
+            '4a894728': [0x1000],    # REX.WX spelling of [rdi+0x28]
+            '4889442428': [],        # mov [rsp+0x28], rax (stack slot)
+            '48894528': [],          # mov [rbp+0x28], rax (frame slot)
+            '4889540828': [],        # mov [rax+rcx+0x28], rdx (indexed)
+            '4989442430': [],        # mov [r12+0x30], rax (other field)
+        }
+        for hexcode, expect in cases.items():
+            code = bytes.fromhex(hexcode) + b'\x90' * 8
+            self.assertEqual(packet.height_stores(elf(code), 0x1000, 0x1010),
+                             expect, hexcode)
 
     def test_result(self):
         self.assertEqual(self.result['sha256'], packet.SHA256)

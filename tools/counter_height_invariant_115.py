@@ -89,14 +89,25 @@ def height_stores(data, lo, hi):
     hi = _bounded(hi, "range end")
     base, code = text(data)
     out = []
-    for m in re.finditer(rb'[\x48\x49\x4c\x4d]\x89([\x40-\x7f])\x28', code):
+    # Plain form, or the SIB form r12/rsp bases require (index field 100 =
+    # no index, so the address is still exactly [base+0x28]). Any REX.W
+    # prefix counts: the X bit is inert without an index register.
+    pattern = (rb'[\x48-\x4f]\x89(?:([\x40-\x7f])\x28|'
+               rb'([\x44\x4c\x54\x5c\x64\x6c\x74\x7c])'
+               rb'([\x20-\x27\x60-\x67\xa0-\xa7\xe0-\xe7])\x28)')
+    for m in re.finditer(pattern, code):
         va = base + m.start()
         if not lo <= va < hi:
             continue
-        rex, modrm = code[m.start()], code[m.start() + 2]
-        rm = (modrm & 7) | ((rex & 1) << 3)
-        if modrm & 7 == 4 or rm == 5:  # SIB (rsp-based) or rbp frame slot
-            continue
+        rex = code[m.start()]
+        if m.group(1) is not None:
+            rm = (m.group(1)[0] & 7) | ((rex & 1) << 3)
+            if rm == 4 or rm == 5:  # SIB marker handled below; rbp frame slot
+                continue
+        else:
+            sib_base = (m.group(3)[0] & 7) | ((rex & 1) << 3)
+            if sib_base == 4 or sib_base == 5:  # rsp stack slot or rbp frame slot
+                continue
         out.append(va)
     return out
 
