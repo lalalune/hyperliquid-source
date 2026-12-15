@@ -88,3 +88,35 @@ class RuntimeTagTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        p = {'first_mask': 1 << 19, 'second_mask': 1 << 25,
+             'word_sign_condition': 0x78, 'fallback_shift': 10,
+             'fallback_mask': 1, 'high_tag': 4, 'word_sign_tag': 3}
+        for make in (lambda: subject.read(LyingBytes(b'x'), 0, 1),
+                     lambda: subject.read('x', 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.read(b'x', 0, 1.0),
+                     lambda: subject.parameters(LyingBytes(b'x')),
+                     lambda: subject.stable_tag(LyingDict(p), 1),
+                     lambda: subject.stable_tag(p, True),
+                     lambda: subject.stable_tag(p, 1.0),
+                     lambda: subject.stable_tag(p, Alias(1)),
+                     lambda: subject.analyze('x'),
+                     lambda: subject.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.stable_tag(p, (1 << 19) | (1 << 25)), 4)
+        self.assertEqual(subject.stable_tag(p, 1), 1)
