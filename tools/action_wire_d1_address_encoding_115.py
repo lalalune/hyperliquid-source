@@ -108,9 +108,8 @@ def _exact_digest(value, label):
 def _section_snapshot(section, label='section record'):
     if type(section) is not dict:
         raise EvidenceError(f'{label} must be an exact record, got {section!r}')
-    for key in ('name', 'type', 'address', 'size', 'offset'):
-        if key not in section:
-            raise EvidenceError(f'{label} lacks the {key!r} field: {section!r}')
+    if set(section) != {'name', 'type', 'address', 'size', 'offset'}:
+        raise EvidenceError(f'{label} must carry exactly the producer fields: {section!r}')
     return {
         'name': _exact_str(section['name'], f'{label} name'),
         'type': _exact_int(section['type'], f'{label} type', minimum=0),
@@ -144,9 +143,8 @@ def _fde_snapshot(pair):
     for i, row in enumerate(rows):
         if type(row) is not dict:
             raise EvidenceError(f'FDE record {i} must be an exact record, got {row!r}')
-        for key in ('start', 'end'):
-            if key not in row:
-                raise EvidenceError(f'FDE record {i} lacks the {key!r} field: {row!r}')
+        if set(row) != {'start', 'end'}:
+            raise EvidenceError(f'FDE record {i} must carry exactly the producer fields: {row!r}')
         start = _exact_int(row['start'], f'FDE record {i} start', minimum=0)
         end = _exact_int(row['end'], f'FDE record {i} end', minimum=0)
         if end <= start:
@@ -192,7 +190,10 @@ def extract(data, *, expected_digest=TARGET_SHA256):
     snapshots = _sections_snapshot(secs)
     text = _file_backed_section(snapshots, '.text')
     rodata = _file_backed_section(snapshots, '.rodata')
-    fdes = _fde_snapshot(eh_frame_records(data, secs))
+    # The FDE parser reads the same snapshotted records the section
+    # selection read, so nothing the snapshot refused can reach it
+    # through the original list.
+    fdes = _fde_snapshot(eh_frame_records(data, snapshots))
     for start, end in EXPECTED_FDES.items():
         require(fdes.get(start) == end,
                 f'FDE mismatch at {start:#x}: observed {fdes.get(start)!r}, expected {end:#x}')

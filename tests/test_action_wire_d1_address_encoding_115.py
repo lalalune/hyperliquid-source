@@ -177,7 +177,7 @@ class ExactRecordTests(_unittest.TestCase):
             secs = _good_secs()
             secs[0] = dict(secs[0], **kw)
             return secs
-        for bad_secs in (with_text(type=True), with_text(type=8.0), with_text(type="x"),
+        for bad_secs in (with_text(type=True), with_text(type=8.0), with_text(type="x"), with_text(extra=1),
                          with_text(name=b".text"), with_text(type=8),
                          with_text(address=True), with_text(size=float(_TEXT_SIZE)),
                          _good_secs() + [dict(_good_secs()[0])],
@@ -192,6 +192,17 @@ class ExactRecordTests(_unittest.TestCase):
         secs[1] = dict(secs[1], type=8)
         with self.assertRaises(_T.EvidenceError):
             self.extract(secs=secs)
+
+    def test_eh_frame_parser_reads_the_snapshotted_sections(self):
+        seen = {}
+        def capture(d, s):
+            seen["secs"] = s
+            return _good_fdes()
+        with _mock.patch.object(_T, "sections", lambda d: _good_secs()), \
+             _mock.patch.object(_T, "eh_frame_records", capture), \
+             _mock.patch.object(_Path, "read_text", _read_text(None, None)):
+            _T.extract(self.data, expected_digest=None)
+        self.assertEqual(seen["secs"], _T._sections_snapshot(_good_secs()))
 
     def test_fde_record_spellings_refuse(self):
         self.assertEqual(len(self.extract()["fdes"]), len(_T.EXPECTED_FDES))
@@ -212,6 +223,10 @@ class ExactRecordTests(_unittest.TestCase):
         for bad_pair in ([1, 2, 3], (None, {"a": 1}), None, (None, [{"start": 5, "end": 5}])):
             with self.assertRaises(_T.EvidenceError):
                 self.extract(fdes=bad_pair)
+        rows = [{"start": a, "end": b} for a, b in _T.EXPECTED_FDES.items()]
+        rows[0] = dict(rows[0], extra=1)
+        with self.assertRaises(_T.EvidenceError):
+            self.extract(fdes=(None, rows))
         rows = [{"start": a, "end": b} for a, b in _T.EXPECTED_FDES.items()]
         rows[0] = dict(rows[0], end=rows[0]["end"] + 1)
         with self.assertRaisesRegex(ValueError, "FDE mismatch at"):
