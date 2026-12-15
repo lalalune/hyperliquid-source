@@ -180,6 +180,17 @@ def claim(table, cpu, seed_state, create):
     with index -1 when the slot was already claimed. The out pair
     starts as (None, -1), exactly as the binary initialises it.
     """
+    # The factory runs on every reachable arm: the first claimer
+    # creates into the empty slot and a contended claimer creates a
+    # private object. Refuse a non-callable factory before picking
+    # the shard, because pick_index advances the per-thread seed on
+    # the fallback arm and the claim word below is the cmpxchg that
+    # decides shared versus private. Refusing after either step
+    # would consume the seed and strand the slot claimed but empty,
+    # so a retry would take the private arm instead of winning the
+    # shared slot.
+    if not callable(create):
+        raise ValueError("create is not callable: %r" % (create,))
     out_obj, out_index = None, -1
     index = pick_index(cpu, seed_state, table.shift)
     entry = table.entries[index]
