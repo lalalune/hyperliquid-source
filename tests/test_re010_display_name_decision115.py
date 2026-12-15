@@ -48,5 +48,43 @@ class DisplayNameDecisionEvidenceTests(unittest.TestCase):
             subject.verify_vectors("\n".join(lines) + "\n")
 
 
+class DisplayNameDecisionExactReadTests(unittest.TestCase):
+    def test_pinned_census_and_classify_controls(self):
+        text = subject.VECTORS.read_text(encoding="ascii")
+        self.assertEqual(subject.verify_vectors(text), 14)
+        self.assertEqual(
+            subject.classify(3, False, False), ("unique", "14", "418", "upsert")
+        )
+        self.assertEqual(
+            subject.classify(101, True, True),
+            ("prior_rejection", "15", "288", "none"),
+        )
+
+    def test_repeated_row_is_not_the_census(self):
+        lines = subject.VECTORS.read_text(encoding="ascii").splitlines()
+        repeated = "\n".join([lines[0]] + [lines[1]] * 14) + "\n"
+        with self.assertRaisesRegex(ValueError, "branch-vector mismatch"):
+            subject.verify_vectors(repeated)
+
+    def test_length_spellings_are_read_exactly(self):
+        text = subject.VECTORS.read_text(encoding="ascii")
+        for spelling in ("+3", "0_3", " 3", "03"):
+            changed = text.replace("\n3\t0\t0\tunique\t", f"\n{spelling}\t0\t0\tunique\t", 1)
+            with self.assertRaisesRegex(ValueError, "branch-vector mismatch"):
+                subject.verify_vectors(changed)
+
+    def test_classify_and_image_inputs_are_exact(self):
+        for args in ((True, False, False), (3.0, False, False), (-1, False, False),
+                     (1 << 64, False, False), (3, 1, False), (3, False, 0)):
+            with self.assertRaises(ValueError):
+                subject.classify(*args)
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            subject.verify_binary(bytearray(subject.TARGET_SIZE))
+        with self.assertRaisesRegex(ValueError, "exact bytes"):
+            subject.verify_windows(memoryview(b""))
+        with self.assertRaisesRegex(ValueError, "exact text"):
+            subject.verify_vectors(b"length\tduplicate\n")
+
+
 if __name__ == "__main__":
     unittest.main()
