@@ -344,7 +344,69 @@ LU_RS_RECORDS = [(0x64012f8, 0x15d5b00, 159, 64),
 REGISTRATION_COUNT = 447
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
@@ -354,6 +416,7 @@ def read(data, va, n):
 def relocations(data):
     """All dynamic relocations as dicts. Covers .rela.dyn and .rela.plt:
     (slot, type, sym index, addend, addend file offset)."""
+    data = _exact_data(data)
     out = []
     for name in ('.rela.dyn', '.rela.plt'):
         sec = next((s for s in sections(data) if s['name'] == name), None)
@@ -368,6 +431,7 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     sym = next(s for s in sections(data) if s['name'] == '.dynsym')
     strs = next(s for s in sections(data) if s['name'] == '.dynstr')
     st_name = struct.unpack_from('<I', data, sym['offset'] + 24 * index)[0]
@@ -376,27 +440,32 @@ def dynsym_name(data, index):
 
 
 def _pin(body, base, va, hexbytes, what):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     want = bytes.fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
 
 def _call_target(body, base, va, insn_len=5):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     disp = struct.unpack_from('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _slot_target(body, base, va):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     disp = struct.unpack_from('<i', body, va - base + 2)[0]
     return va + 6 + disp
 
 
 def _lea_target(body, base, va, insn_len=7):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     disp = struct.unpack_from('<i', body, va - base + 3)[0]
     return va + insn_len + disp
 
 
 def _fde_owner(data):
+    data = _exact_data(data)
     _summary, extents, _records = fde_extents(data)
     starts = sorted(e['start'] for e in extents)
     ends = {e['start']: e['end'] for e in extents}
@@ -409,6 +478,7 @@ def _fde_owner(data):
 
 
 def _role_of(fde_start):
+    _exact_int(fde_start, 'fde_start')
     for table in (OWNERS, REF_BODIES, CENSUS_OWNERS):
         for role, rng in table.items():
             if rng[0] == fde_start:
@@ -421,6 +491,10 @@ def call_census(data, targets):
     containing FDE for each site. Raw byte-pattern hits; sites inside
     packet owners are additionally validated as instruction starts by
     generate()."""
+    data = _exact_data(data)
+    _exact_dict(targets, 'targets')
+    for _k, _v in targets.items():
+        _exact_str(_k, 'target role'); _exact_int(_v, 'target va')
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -445,6 +519,7 @@ def call_census(data, targets):
 def slot_census(data, slot):
     """Every ff 15 / ff 25 RIP-relative reference to a slot in .text,
     with the containing FDE for each site."""
+    data = _exact_data(data); _exact_int(slot, 'slot')
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -474,6 +549,7 @@ def rip_relative_census(data, target):
     non-REX ModRM disp32 forms and the ff 15/25 forms; every candidate
     for a non-empty result is additionally validated as an instruction
     start (see generate()/the packet tests)."""
+    data = _exact_data(data); _exact_int(target, 'target')
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -504,6 +580,7 @@ def core_spec_copy_store_census(body, base):
     reassignment to the path-B pairs allocation at 0x165e2ba). Covers
     the REX.B mov-store forms (88/89/c7) and SSE stores (0f 11) with
     disp8/disp32. Returns [(site, disp)]."""
+    _exact_bytes(body, 'body'); _exact_int(base, 'base')
     limit = 0x165e2ba
     hits = []
     i = 0
@@ -540,6 +617,7 @@ def getter_store_census(body, base):
     construction of the pattern set: rbp is reassigned to the entry
     pointer at 0x4e4cae2, and the only earlier rbp-relative accesses
     are the prologue pushes, which are not 88/89/c7 forms."""
+    _exact_bytes(body, 'body'); _exact_int(base, 'base')
     hits = []
     for i in range(len(body) - 4):
         rex = body[i]
@@ -568,6 +646,10 @@ def registration_census(data, rels):
     """Scan .data.rel.ro for the 0x28-byte registration records
     {8, fn ptr in .text, .rs file ptr, file len, packed line/col}
     with relocation-applied words."""
+    data = _exact_data(data)
+    _exact_list(rels, 'rels')
+    for _r in rels:
+        _exact_dict(_r, 'relocation')
     secs = sections(data)
     dr = next(s for s in secs if s['name'] == '.data.rel.ro')
     text = next(s for s in secs if s['name'] == '.text')
@@ -597,6 +679,7 @@ def registration_census(data, rels):
 
 
 def analyze(data):
+    data = _exact_data(data)
     rels = relocations(data)
     rel_by_slot = {}
     for entry in rels:
@@ -949,6 +1032,11 @@ def analyze(data):
 
 
 def executable(path, args, marker=None):
+    _exact_str(path, 'path'); _exact_list(args, 'args')
+    for _a in args:
+        _exact_str(_a, 'arg')
+    if marker is not None:
+        _exact_str(marker, 'marker')
     out = subprocess.run([str(path), *args], capture_output=True, text=True,
                          check=False)
     require(out.returncode == 0, f'{path} failed: {out.stderr.strip()}')
@@ -958,6 +1046,7 @@ def executable(path, args, marker=None):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         raise ValueError('expected pinned node115')
