@@ -41,6 +41,11 @@ def require(condition, message):
 
 
 def decode_export(output, start, end, body):
+    require(type(output) is str and type(start) is int and type(end) is int
+            and type(body) is bytes,
+            'Disassembly export operands must be exact str/int/int/bytes')
+    require(0 <= start <= end,
+            'Disassembly extent must be a nonnegative ordered range')
     rows = []
     for line in output.splitlines():
         match = re.match(r'^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$', line)
