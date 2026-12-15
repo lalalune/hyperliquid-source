@@ -225,6 +225,87 @@ def main():
         else:
             check("non-positive weak count refused untouched", False)
 
+    # Lifecycle flags, pattern vectors and the registry vector are
+    # read exactly, and refusals leave state untouched.
+    def refuses(fn, label):
+        try:
+            fn()
+        except ValueError:
+            check(label, True)
+        else:
+            check(label, False)
+
+    victim = StatisticsImpl()
+    victim.destroyed = "false"
+    refuses(victim.destroy, "truthy destroyed flag refused")
+    check("truthy destroyed leaves shards intact",
+          len(victim.shards) == 8 and victim.destroyed == "false")
+
+    victim = StatisticsImpl()
+    cp_bad = CountedPtr(victim, COUNTED_IMPL_VPTR)
+    cp_bad.disposed = "false"
+    refuses(cp_bad.dispose, "truthy disposed flag refused")
+    check("truthy disposed leaves object alive",
+          victim.destroyed is False and cp_bad.obj is victim)
+    refuses(lambda: CountedPtr(object(), COUNTED_IMPL_VPTR),
+            "object without destructor refused at construction")
+    cp_bad.disposed = False
+    cp_bad.obj = object()
+    refuses(cp_bad.release, "release without destructor refused")
+    check("refused release keeps use count and object",
+          cp_bad.use_count == 1 and cp_bad.disposed is False)
+
+    refuses(lambda: PatternEntry(
+        "BasicStatistics", extra_patterns=[{"BasicStatistics": 15}]),
+        "dict extra-pattern entry refused")
+    refuses(lambda: PatternEntry(
+        "BasicStatistics", extra_patterns={"ab": 1}),
+        "dict extra-pattern vector refused")
+    refuses(lambda: PatternEntry("node", sub_patterns="ab"),
+            "string sub-pattern vector refused")
+    check("tuple sub-pattern vector still matches",
+          PatternEntry("node", sub_patterns=((3, ""),)).matches("node42"))
+
+    lib = ObjectLibrary()
+    lib.map["Statistics"] = "ab"
+    refuses(lambda: lib.factories_for("Statistics"),
+            "string factory vector refused")
+    refuses(lambda: lib.register(
+        "Statistics", FactoryEntry(PatternEntry("BasicStatistics"))),
+        "register into malformed vector refused")
+    check("refused register leaves lock and vector untouched",
+          lib.locked is False and lib.map["Statistics"] == "ab")
+    lib = ObjectLibrary()
+    lib.locked = True
+    refuses(lambda: lib.register(
+        "Statistics", FactoryEntry(PatternEntry("BasicStatistics"))),
+        "register while locked refused")
+    check("held lock survives refused register", lib.locked is True)
+    lib.locked = "false"
+    refuses(lambda: lib.register(
+        "Statistics", FactoryEntry(PatternEntry("BasicStatistics"))),
+        "truthy locked flag refused")
+    check("truthy locked flag untouched", lib.locked == "false")
+
+    import basic_stats_factory_115 as _mod
+    reset_for_tests()
+    _mod._default_library._constructed = "false"
+    refuses(_mod._default_library.get,
+            "truthy constructed flag refused")
+    reset_for_tests()
+    _mod._once_done = "false"
+    refuses(register_builtin_statistics, "truthy once flag refused")
+    reset_for_tests()
+    create_by_name("BasicStatistics")
+    _entry = _mod._default_library.get().factories_for("Statistics")[0]
+    _entry.destroy()
+    refuses(lambda: create_by_name("SomethingElse"),
+            "destroyed registry entry refused")
+    reset_for_tests()
+    check("exact registry still creates",
+          create_by_name("BasicStatistics")[0] == "ok")
+    reset_for_tests()
+
     print()
     if FAILURES:
         print("FAILED: %d (%s)" % (len(FAILURES), ", ".join(FAILURES)))
