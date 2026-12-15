@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -105,6 +106,39 @@ class StructAnyTest(unittest.TestCase):
         self.assertEqual(summary['cases'], len(self.cases))
         killed, total = summary['model_mutants_killed'].split('/')
         self.assertEqual(killed, total)
+
+
+
+class Re010ActionMsgpackStructAny115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_action_msgpack_struct_any_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.mark(123, ('ok', 1))
+        with self.assertRaises(ValueError):
+            tool.mark('any', True)
+        with self.assertRaises(ValueError):
+            tool.utf8_result('ab')
+        with self.assertRaises(ValueError):
+            tool.decode_out('ab' * 16)
+        with self.assertRaises(ValueError):
+            tool.fmt(True)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.generate('x', data='ab')
+        self.assertIsNone(tool.utf8_result(b'ab'))
+        self.assertEqual(len(tool.mark('any', ('ok', 1))), 48)
+        self.assertEqual(tool.decode_out(tool.mark('any', ('err', 5))),
+                         ('callee_out', 'any', ('err', 5)))
+        self.assertEqual(tool.fmt((1, 'a')), '(1,a)')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
