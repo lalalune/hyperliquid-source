@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -99,6 +100,39 @@ class MsgpackIdentifierTest(unittest.TestCase):
                          'summary.json'):
                 self.assertEqual(hashlib.sha256((Path(tmp) / name).read_bytes()).hexdigest(),
                                  hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), name)
+
+
+
+class Re010ActionMsgpackIdentifier115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_action_msgpack_identifier_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.mark(123, ('ok', 1))
+        with self.assertRaises(ValueError):
+            tool.mark('any', True)
+        with self.assertRaises(ValueError):
+            tool.utf8_result('ab')
+        with self.assertRaises(ValueError):
+            tool.decode_out('ab' * 16)
+        with self.assertRaises(ValueError):
+            tool.fmt(True)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.generate('x', data='ab')
+        self.assertIsNone(tool.utf8_result(b'ab'))
+        self.assertEqual(len(tool.mark('any', ('ok', 1))), 32)
+        self.assertEqual(tool.decode_out(tool.mark('any', ('err', 0))),
+                         ('callee_out', 'any'))
+        self.assertEqual(tool.fmt((1, 'a')), '(1,a)')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
