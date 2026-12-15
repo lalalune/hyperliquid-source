@@ -96,7 +96,76 @@ TOP_CALLER_PINS = [
 TOP_CALLER_CALL_SITE = 0x3ebdd9e
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
@@ -104,6 +173,7 @@ def read(data, va, n):
 
 
 def section_of(data, va):
+    data = _exact_data(data); _exact_int(va, 'va')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va < sec['address'] + sec['size']:
             return sec['name']
@@ -112,6 +182,7 @@ def section_of(data, va):
 
 def relocations(data):
     """All .rela.dyn entries as (slot, type, addend, addend file offset)."""
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = []
     for i, (off, info, add) in enumerate(
@@ -121,33 +192,42 @@ def relocations(data):
 
 
 def _pin(body, base, va, hexbytes, what):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     want = bytes.fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
 
 def _call_target(body, base, va, insn_len=5):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     disp = struct.unpack_from('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _branch_target(body, base, va, insn_len, disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     disp = struct.unpack_from('<i', body, va - base + disp_at)[0]
     return va + insn_len + disp
 
 
 def _branch_target8(body, base, va):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     disp = struct.unpack_from('<b', body, va - base + 1)[0]
     return va + 2 + disp
 
 
 def tag_byte(tag):
+    _exact_int(tag, 'tag')
     return TAG_BYTE_BASE - (1 if tag == TAG_EQUAL else 0)
 
 
 def call_census(data, targets):
     """Every direct call/jump site in .text for each target VA, with the
     containing FDE start for each site. targets maps role -> VA."""
+    data = _exact_data(data)
+    _exact_dict(targets, 'targets')
+    for _role, _va in targets.items():
+        _exact_str(_role, 'target role'); _exact_int(_va, 'target va')
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -183,6 +263,7 @@ def rip_relative_refs(data, target):
     qword ptr [rip+disp32] (ff 15 / ff 25) and REX.W mov/lea with a
     RIP-relative ModRM. Sites are raw byte-pattern hits; callers must
     validate kept sites as native instruction starts."""
+    data = _exact_data(data); _exact_int(target, 'target')
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -212,6 +293,7 @@ def rip_relative_refs(data, target):
 
 def raw_occurrences(data, va):
     """File offsets of the VA's 8-byte and 4-byte little-endian forms."""
+    data = _exact_data(data); _exact_int(va, 'va')
     out = {}
     for width, fmt in ((8, '<Q'), (4, '<I')):
         needle = struct.pack(fmt, va)
@@ -225,6 +307,7 @@ def raw_occurrences(data, va):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != TARGET_SIZE:
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
@@ -487,6 +570,11 @@ def analyze(data):
 
 
 def executable(path, args, marker=None):
+    _exact_str(path, 'path'); _exact_list(args, 'args')
+    for _a in args:
+        _exact_str(_a, 'arg')
+    if marker is not None:
+        _exact_str(marker, 'marker')
     out = subprocess.run([path, *args], check=True, stdout=subprocess.PIPE).stdout.decode()
     if 'LLVM' in out or (marker is not None and marker not in out):
         raise ValueError(f'unexpected {path} output')
@@ -494,6 +582,7 @@ def executable(path, args, marker=None):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         raise ValueError('expected pinned node115')
