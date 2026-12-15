@@ -218,5 +218,29 @@ class ChainOriginWritersTest(unittest.TestCase):
             pkt.analyze(mutated(off, b'\xff'))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: pkt.read(LyingBytes(b'x'), 0, 1),
+                     lambda: pkt.read(b'x', True, 1),
+                     lambda: pkt.dynsym_name(b'x', 1.0),
+                     lambda: pkt._pin(LyingBytes(b'x'), 0, 0, '00', 'a'),
+                     lambda: pkt._pin(b'x', 0, 0, AliasStr('00'), 'a'),
+                     lambda: pkt._call_target(b'x', 0, True, 5),
+                     lambda: pkt._role_of(True),
+                     lambda: pkt.call_census(b'x', AliasDict({})),
+                     lambda: pkt.call_census(b'x', {AliasStr('a'): 0}),
+                     lambda: pkt.call_census(b'x', {'a': True}),
+                     lambda: pkt.slot_census(b'x', True),
+                     lambda: pkt.registration_census(b'x', ()),
+                     lambda: pkt.registration_census(b'x', [AliasDict({})]),
+                     lambda: pkt.executable(AliasStr('objdump'), []),
+                     lambda: pkt.executable('objdump', ()),
+                     lambda: pkt.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+
 if __name__ == '__main__':
     unittest.main()
