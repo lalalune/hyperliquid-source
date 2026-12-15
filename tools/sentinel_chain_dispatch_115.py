@@ -61,14 +61,24 @@ def run_sentinel(receiver, slot_offset):
         raise ValueError("slot_offset must be an exact integer: %r"
                          % (slot_offset,))
     sentinel = SENTINELS[slot_offset]
+    # Exact dict nodes: a subclass could fabricate next/slot_id/
+    # handler reads. Only reached nodes are checked; the receiver's
+    # own slot stays unread.
+    if type(receiver) is not dict:
+        raise ValueError("receiver is not an exact dict")
     node = receiver
     prev = sentinel
     for i in range(1, MAX_NODES + 1):
         node = node["next"]
         if node is None:
             raise ValueError("chain exhausted before the dispatch resolved")
+        if type(node) is not dict:
+            raise ValueError("node is not an exact dict")
         slot_id = _qword("slot_id", node["slot_id"])
         if i == MAX_NODES or slot_id != prev:
-            return node["handler"](node)
+            handler = node["handler"]
+            if not callable(handler):
+                raise ValueError("handler is not callable")
+            return handler(node)
         prev = slot_id
     raise AssertionError("unreachable")
