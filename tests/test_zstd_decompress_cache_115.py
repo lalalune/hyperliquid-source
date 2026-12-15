@@ -178,6 +178,34 @@ def main():
     n += check("non-7 kind args unread",
                make_holder(6, True, "x", lambda: None) is None)
 
+    # --- a non-callable factory refuses before the shard pick and
+    # the claim cmpxchg: the seed is not advanced, the slot stays
+    # unclaimed, and a retry still wins the shared slot.
+    t3 = build_table(4)
+    seed4 = SeedState(1)
+    try:
+        claim(t3, -1, seed4, None)
+    except ValueError:
+        n += check("non-callable create refused", True)
+    else:
+        n += check("non-callable create refused", False)
+    n += check("seed untouched by refused claim", seed4.seed == 1)
+    n += check("slot unclaimed after refused claim",
+               t3.entries[7].claim is t3.entries[7]
+               and t3.entries[7].obj is None)
+    retry_obj, retry_idx = claim(t3, -1, seed4, lambda: object())
+    n += check("retry wins shared slot", retry_idx == 7)
+    n += check("retry object in slot", t3.entries[7].obj is retry_obj)
+    # The contended arm refuses the same way, slot object untouched.
+    try:
+        claim(t3, 7, SeedState(1), None)
+    except ValueError:
+        n += check("contended non-callable create refused", True)
+    else:
+        n += check("contended non-callable create refused", False)
+    n += check("slot untouched by contended refusal",
+               t3.entries[7].obj is retry_obj)
+
     print("all %d tests passed" % n)
     return 0
 
