@@ -70,5 +70,22 @@ class Node115ConstHexAvx2DispatchTests(unittest.TestCase):
                                    bytes.fromhex("0f88"), 6)
 
 
+
+class Node115ConstHexAvx2DispatchExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = dispatch
+        with self.assertRaises(ValueError):
+            tool._require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool._read_va(b'', True, 1)
+        with self.assertRaises(ValueError):
+            tool._rel32_target(b'', 0x1000, bytearray(b'\xe8'), 5)
+        with self.assertRaises(ValueError):
+            tool.analyze('data')
+        with self.assertRaises(ValueError):
+            tool.generate(type('S', (str,), {})('target'))
+        self.assertIsNone(tool._require(True, 'ok'))
+
+
 if __name__ == "__main__":
     unittest.main()
