@@ -12,6 +12,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PACKET_REL = os.path.join("research", "work-items",
@@ -201,6 +202,48 @@ def main():
     print("TESTS PASS count: %d, FAIL count: %d" % (PASS, FAIL))
     print("verifier checks in clean run: %d" % verifier_checks)
     return 1 if FAIL else 0
+
+
+
+class Node115LuMissCaller1siteDispatch2ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_miss_caller_1site_dispatch2.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.toff(True)
+        with self.assertRaises(ValueError):
+            tool.parse_int(True)
+        with self.assertRaises(ValueError):
+            tool.parse_int(1.9)
+        with self.assertRaises(ValueError):
+            tool.parse_range([True, 2])
+        with self.assertRaises(ValueError):
+            tool.strict_lines(b' 1:\taa\tmov')
+        with self.assertRaises(ValueError):
+            tool.mnemonic_of(b' 1:\taa\tmov')
+        with self.assertRaises(ValueError):
+            tool.read(123)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges({}, (), [])
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame('x')
+        self.assertEqual(tool.toff(0x2000), 0x1000)
+        self.assertEqual(tool.parse_int('10'), 16)
+        self.assertEqual(tool.parse_range('0x10..0x20'), (16, 32))
+        out = []
+        tool.collect_ranges({'exhibits': [{'range': '0x10..0x20'}]}, out, [])
+        self.assertEqual(out, [(16, 32)])
+        with self.assertRaises(ValueError):
+            tool.sections('x')
+        with self.assertRaises(ValueError):
+            tool.dst_reg(b' 1000:\taa\tmov rax,rbx')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
