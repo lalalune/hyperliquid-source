@@ -1,5 +1,6 @@
 import hashlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -255,6 +256,32 @@ class RiskOutcomeKindCodec115(unittest.TestCase):
         bad = codec.READER_NEGATIVES['no_tab_whitespace']('key', info)
         self.assertNotEqual(codec.recon_reader('key', b'\t"Question":', codec.VARIANT_POOLS[0], None,
                                                **dict(dict(codes=self.codes[KEY1]), **bad)), good)
+
+
+
+class RiskOutcomeKindCodec115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'risk_outcome_kind_codec_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.sx(True, True)
+        with self.assertRaises(ValueError):
+            tool.scan_string(123, True)
+        with self.assertRaises(ValueError):
+            tool.err_kind(123)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', 'ab')
+        self.assertEqual(tool.u64(5), 5)
+        self.assertEqual(tool.sx(0xff, 8), -1)
+        self.assertEqual(tool.lossy(b'ab'), (b'ab', False))
+        self.assertEqual(len(tool.visitor_inputs()), 2333)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
