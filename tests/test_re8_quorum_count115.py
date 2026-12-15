@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -199,6 +200,38 @@ class StakeQuorum115(unittest.TestCase):
         outsider = t.address(999)
         world = self.world((1, 1, 1, 0, 0, 0), [outsider])
         self.assertEqual(lookup.run(world)[0], 0)
+
+
+
+class Re8QuorumCount115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're8_quorum_count115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.capacity(True)
+        with self.assertRaises(ValueError):
+            tool.minimum(True)
+        with self.assertRaises(ValueError):
+            tool.tree_height(True)
+        with self.assertRaises(ValueError):
+            tool.address(True)
+        with self.assertRaises(ValueError):
+            tool.signed32(True)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            tool.memcmp_result('ab', b'x')
+        self.assertEqual(tool.capacity(3), 20735)
+        self.assertEqual(tool.tree_height(5), 0)
+        self.assertEqual(tool.to_bits(1.0), 4607182418800017408)
+        self.assertEqual(tool.saturating_sum([5, 7]), 12)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
