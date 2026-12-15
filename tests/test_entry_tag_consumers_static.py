@@ -158,5 +158,51 @@ class EntryTagConsumersTests(unittest.TestCase):
         self.assertEqual(committed, self.report)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._pin(b'x', True, b'x', 'a'),
+                     lambda: m._pin(b'x', 0, LyingBytes(b'x'), 'a'),
+                     lambda: m._pin(b'x', 0, b'x', AliasStr('a')),
+                     lambda: m._pins(b'x', AliasDict({}), 'r'),
+                     lambda: m._pins(b'x', {AliasStr('a'): (0, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {'a': [0, b'x']}, 'r'),
+                     lambda: m._pins(b'x', {'a': (True, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {'a': (0, LyingBytes(b'x'))}, 'r'),
+                     lambda: m._slot_call(b'x', 0, True, 'a'),
+                     lambda: m._slot_calls(b'x', {'a': (0, 1.0)}, 'r'),
+                     lambda: m._direct_call(b'x', 0, True, 'a'),
+                     lambda: m._direct_calls(b'x', {'a': [0, 1]}, 'r'),
+                     lambda: m._lea(b'x', True, 0, 'a'),
+                     lambda: m._leas(b'x', {}, AliasStr('r')),
+                     lambda: m._relocations('x'),
+                     lambda: m._dynsym_name(b'x', True),
+                     lambda: m.slot_bindings(LyingBytes(b'x')),
+                     lambda: m.vtable_row(b'x', AliasDict({}), 0),
+                     lambda: m.vtable_row(b'x', {True: {}}, 0),
+                     lambda: m.vtable_row(b'x', {0: AliasDict({})}, 0),
+                     lambda: m.err_facts('x'),
+                     lambda: m.direct_call_census(b'x', [0x1000]),
+                     lambda: m.direct_call_census(b'x', (True,)),
+                     lambda: m.body_slot_calls(b'x', 0, 1.0),
+                     lambda: m.wrapper_census('x'),
+                     lambda: m.dest_slot_census(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m._objdump(1, 0, 1),
+                     lambda: m.generate(1, Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertIsNone(m._pins(b'', {}, 'role'))
+        self.assertIsNone(m._slot_calls(b'', {}, 'role'))
+        self.assertIsNone(m._direct_calls(b'', {}, 'role'))
+        self.assertIsNone(m._leas(b'', {}, 'role'))
+
+
 if __name__ == '__main__':
     unittest.main()
