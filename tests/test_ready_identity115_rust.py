@@ -1,3 +1,5 @@
+import os
+import unittest
 import hashlib,importlib.util,json,os,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -43,3 +45,27 @@ class ReadyIdentityRustTests(unittest.TestCase):
   self.assertEqual((len(r['compiled_source_controls']),len(r['native_operand_controls'])),(7,6))
   for c in r['compiled_source_controls']+r['native_operand_controls']:self.assertTrue(c['rejected']);self.assertNotEqual(c['expected'],c['changed'])
 if __name__=='__main__':unittest.main()
+
+
+
+class ReadyIdentity115RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ready_identity115_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.raw_record(b'ab', True, 2, 0)
+        with self.assertRaises(ValueError):
+            tool.raw_record('ab', 1, 2, 0)
+        with self.assertRaises(ValueError):
+            tool.raw_record(b'ab', 1, 2, True)
+        self.assertEqual(len(tool.raw_record(b'ab', 1, 2, 0)), 56)
+        self.assertEqual(len(tool.corpus()), 738)
+        tool._exact_tables()
