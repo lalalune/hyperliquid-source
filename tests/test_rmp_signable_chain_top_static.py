@@ -139,5 +139,44 @@ class RmpSignableChainTopTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = top
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.section_of(b'x', True),
+                     lambda: m.relocations(LyingBytes(b'x')),
+                     lambda: m._pin(LyingBytes(b'x'), 0, 0, '78', 'w'),
+                     lambda: m._pin(b'x', 0, 0, AliasStr('78'), 'w'),
+                     lambda: m._call_target(b'\xe8\x01\x00\x00\x00', 0, True),
+                     lambda: m._call_target(b'\xe8\x01\x00\x00\x00', 0, 0, 5.0),
+                     lambda: m._branch_target(b'\x0f\x84\x01\x00\x00\x00', 0, 0, 6, True),
+                     lambda: m._branch_target8(b'\x74\x05', 0, True),
+                     lambda: m.tag_byte(True),
+                     lambda: m.tag_byte(3.0),
+                     lambda: m.call_census(b'x', AliasDict({'top': 0x3713300})),
+                     lambda: m.call_census(b'x', {'top': True}),
+                     lambda: m.rip_relative_refs(b'x', True),
+                     lambda: m.raw_occurrences(LyingBytes(b'x'), 0),
+                     lambda: m.raw_occurrences(b'x', 1.0),
+                     lambda: m.analyze('x'),
+                     lambda: m.executable(AliasStr('readelf'), []),
+                     lambda: m.executable('readelf', ('-wf',)),
+                     lambda: m.executable('readelf', [AliasStr('-wf')]),
+                     lambda: m.executable('readelf', [], marker=AliasStr('FDE')),
+                     lambda: m.generate(1, Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.tag_byte(3), 0x61)
+        self.assertEqual(m.tag_byte(4), 0x62)
+        self.assertEqual(m._call_target(b'\xe8\x01\x00\x00\x00', 0x1000, 0x1000), 0x1006)
+        self.assertEqual(m._branch_target8(b'\x74\x05', 0x1000, 0x1000), 0x1007)
+        self.assertEqual(m.raw_occurrences(b'\x01\x00\x00\x00', 1), {8: [], 4: [0]})
+
+
 if __name__ == '__main__':
     unittest.main()
