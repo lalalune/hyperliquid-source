@@ -83,5 +83,30 @@ class CheckpointLifecycleTests(unittest.TestCase):
                 self.assertFalse(output.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingBytearray(bytearray):
+            pass
+
+        class Alias(int):
+            pass
+
+        for make in (lambda: subject.mapping(LyingBytes(b'ELF')),
+                     lambda: subject.mapping(LyingBytearray(b'ELF')),
+                     lambda: subject.mapping('ELF'),
+                     lambda: subject.mapping(None),
+                     # Bad mode is refused before the image is read.
+                     lambda: subject.command_projection(b'', True),
+                     lambda: subject.command_projection(b'', 1.0),
+                     lambda: subject.command_projection(b'', Alias(1)),
+                     lambda: subject.command_projection(b'', '1')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+
+
 if __name__ == '__main__':
     unittest.main()
