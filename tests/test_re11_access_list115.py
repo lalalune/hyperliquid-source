@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -93,6 +94,36 @@ class AccessList115(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 self.assertNotEqual(self.image.code(va, 1)[0], byte)
                 self.assertGreater(self.run_direct(self.direct, override={va: byte}), 0)
+
+
+
+class Re11AccessList115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_access_list115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.fold(True, 2)
+        with self.assertRaises(ValueError):
+            tool.cap_to_buckets(True)
+        with self.assertRaises(ValueError):
+            tool.full_cap(True)
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.Stream('x').below(True)
+        with self.assertRaises(ValueError):
+            tool.event_text('ab')
+        self.assertEqual(tool.cap_to_buckets(16), 32)
+        self.assertEqual(tool.full_cap(16), 14)
+        self.assertEqual(tool.fold(3, 5), 15)
+        self.assertEqual(tool.event_text([('a', 1), ('b', 2)]), 'a:0x1;b:0x2')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
