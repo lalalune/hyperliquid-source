@@ -96,5 +96,25 @@ class TestAlloc(unittest.TestCase):
         self.assertEqual(rc.returncode, 0, rc.stdout + rc.stderr)
 
 
+
+class Node115LuAllocExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lu_alloc.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read_at('0123456789abcdef', 0x1000, 4)
+        with self.assertRaises(ValueError):
+            tool.read_at(b'0123456789abcdef', True, True)
+        with self.assertRaises(ValueError):
+            tool.read_at(b'0123456789abcdef', 0x1000, 1.5)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        self.assertEqual(tool.read_at(b'0123456789abcdef', 0x1000, 4), b'0123')
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
