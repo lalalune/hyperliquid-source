@@ -172,5 +172,28 @@ class ThreadHandleInternalsStaticTest(unittest.TestCase):
             subject.analyze(bytes(mutated))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        m = subject
+        for make in (lambda: m.check(1, 'a'),
+                     lambda: m.check(True, AliasStr('a')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.find_all(LyingBytes(b'x'), b'x'),
+                     lambda: m.find_all(b'x', LyingBytes(b'x')),
+                     lambda: m.owners(b'x', object()),
+                     lambda: m.fde_owner([(0, 1)], [0], True),
+                     lambda: m.fde_owner([[0, 1]], [0], 0),
+                     lambda: m.slot_calls(object(), 0),
+                     lambda: m._disp8_store(LyingBytes(b'x'), 0),
+                     lambda: m._disp8_store(b'x', True),
+                     lambda: m.exports(AliasStr('a')),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.Elf(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.find_all(b'aba', b'a'), [0, 2])
+
 if __name__ == '__main__':
     unittest.main()
