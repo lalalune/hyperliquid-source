@@ -38,7 +38,37 @@ LIMITS=('Only the shim\'s own 19 bytes are qualified. The transformation is stat
  'and are cited context, not re-derived. No captured code executed.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -47,6 +77,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     by_addend={}
@@ -61,12 +92,15 @@ def relocations(data):
 
 
 def _pin(body,base,va,hexbytes,what):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
+    _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'shim {what} changed')
 
 
 def shim_constants(body):
+    body = _exact_data(body, 'body')
     base=OWNER[0]
     if len(body)!=OWNER[1]-OWNER[0]:
         raise ValueError('shim body extent changed')
@@ -107,6 +141,7 @@ def argument_rows():
 
 
 def direct_refs(data,opcode):
+    data = _exact_data(data); _exact_int(opcode, 'opcode')
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(bytes([opcode]))
@@ -118,6 +153,7 @@ def direct_refs(data,opcode):
 
 
 def raw_va_occurrences(data,expected_field_offset):
+    data = _exact_data(data); _exact_int(expected_field_offset, 'expected_field_offset')
     needle=struct.pack('<Q',OWNER[0]);hits=[]
     for s in sections(data):
         if s['type']==8 or not s['size']:
@@ -133,6 +169,7 @@ def raw_va_occurrences(data,expected_field_offset):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     if (OWNER[0],OWNER[1]) not in fdes:
         raise ValueError('shim FDE changed')
@@ -194,6 +231,8 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
