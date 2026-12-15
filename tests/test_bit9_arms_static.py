@@ -228,5 +228,51 @@ class AuthenticatedBit9ArmsTest(unittest.TestCase):
             arms.authenticate(mutate(self.capture, 0x298A490, 0x54))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class Alias(int):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        value = arms.word_value('W0', None)
+        for make in (lambda: arms.hx(True),
+                     lambda: arms.hx(1.0),
+                     lambda: arms.sections(LyingBytes(b'x')),
+                     lambda: arms.relocations(b'x', LyingList()),
+                     lambda: arms.rip_census('x', []),
+                     lambda: arms.movabs_census(b'x', ()),
+                     lambda: arms.direct_call_census(b'x', [], True),
+                     lambda: arms.split_operands(AliasStr('rax, rbx')),
+                     lambda: arms.parse_memory(b'[rax]'),
+                     lambda: arms.parse_operand(AliasStr('rax')),
+                     lambda: arms.word_value(AliasStr('W0'), None),
+                     lambda: arms.word_value('W0', True),
+                     lambda: arms.mapped_bits(list(value), 0x200, 64),
+                     lambda: arms.mapped_bits(value, True, 64),
+                     lambda: arms.mapped_bits(value, 0x200, 64.0),
+                     lambda: arms.mapped_bits(
+                         ('W0', 0, Alias(0), arms.FULL64), 0x200, 64),
+                     lambda: arms.body_sha256(b'x', [], True, 1),
+                     lambda: arms.analyse(LyingBytes(b'x')),
+                     lambda: arms.authenticate('x'),
+                     lambda: arms.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(arms.hx(0x64DFA60), '0x64dfa60')
+        self.assertEqual(arms.split_operands('rax, [rbx+0x8]'),
+                         ['rax', '[rbx+0x8]'])
+        self.assertEqual(arms.parse_operand('rax')[0], 'reg')
+        self.assertEqual(arms.mapped_bits(value, 0x200, 64), [9])
+
+
 if __name__ == "__main__":
     unittest.main()
