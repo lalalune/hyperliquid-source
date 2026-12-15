@@ -38,6 +38,18 @@ class RingSpansTests(unittest.TestCase):
         for args in ((-1,0,0,0),(0,0,0,1<<64)):
             with self.assertRaises(ValueError): subject.model(*args)
 
+    def test_model_and_body_are_read_exactly(self):
+        class Word(int):
+            pass
+        for args in ((True,100,8,2),(10,100,8,True),(Word(10),100,8,2),
+                     (10,100,Word(8),2)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                subject.model(*args)
+        self.assertEqual(subject.model(10,100,8,2),(548,660,100,100))
+        with self.assertRaises(ValueError):
+            subject.decode(bytearray(self.body))
+        self.assertEqual(subject.decode(self.body),self.record['instructions'])
+
     def test_full_instruction_walk(self):
         self.assertEqual(subject.decode(self.body),self.record['instructions'])
         self.assertEqual(hashlib.sha256(self.body).hexdigest(),self.record['body']['sha256'])
