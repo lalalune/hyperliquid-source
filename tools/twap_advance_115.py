@@ -185,14 +185,15 @@ class Image:
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
 
     def relative(self):
-        """RELATIVE relocation map; a duplicated slot is refused, not last-wins."""
+        """RELATIVE relocation map; a slot also written by another record is refused."""
         relative = {}
+        seen = {}
         for slot, kind, addend, _ in self.relocations():
-            if kind != 8:
-                continue
-            if slot in relative:
-                raise EvidenceError("duplicate RELATIVE relocation for slot %#x" % slot)
-            relative[slot] = addend
+            if slot in seen and (kind == 8 or seen[slot] == 8):
+                raise EvidenceError("duplicate relocation for RELATIVE slot %#x" % slot)
+            seen.setdefault(slot, kind)
+            if kind == 8:
+                relative[slot] = addend
         return relative
 
     def location(self, slot, relative):
