@@ -237,7 +237,16 @@ def parse_eh_frame(data, section):
     return cies, frames
 
 
-def fde_for(va, frames):
+def _prefix_max_ends(frames):
+    ends = []
+    furthest = None
+    for frame in frames:
+        furthest = frame['end'] if furthest is None else max(furthest, frame['end'])
+        ends.append(furthest)
+    return ends
+
+
+def fde_for(va, frames, prefix_max_ends=None):
     low = 0
     high = len(frames)
     while low < high:
@@ -246,22 +255,26 @@ def fde_for(va, frames):
             low = middle + 1
         else:
             high = middle
+    if prefix_max_ends is None:
+        prefix_max_ends = _prefix_max_ends(frames)
     index = low - 1
-    steps = 0
-    while index >= 0 and steps < 32:
+    # Walk back over every frame that could still cover va: overlapping or
+    # nested FDEs mean the covering frame may start arbitrarily many frames
+    # earlier, so stop only when no earlier frame ends past va.
+    while index >= 0 and prefix_max_ends[index] > va:
         frame = frames[index]
         if frame['start'] <= va < frame['end']:
             return frame
         index -= 1
-        steps += 1
     return None
 
 
 def frame_lines(section_name, records, frames):
     lines = []
     covered = 0
+    prefix_max_ends = _prefix_max_ends(frames)
     for record in records:
-        frame = fde_for(record['va'], frames)
+        frame = fde_for(record['va'], frames, prefix_max_ends)
         if frame is None:
             lines.append('frame %s[%d] va=%s fde=none' % (
                 section_name, record['index'], hx(record['va'])))

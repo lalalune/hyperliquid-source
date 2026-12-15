@@ -149,5 +149,41 @@ class InitArrayCensusTest(unittest.TestCase):
             [path for path, _, _ in mismatches], ['excerpts.' + first])
 
 
+
+class FdeLookupTest(unittest.TestCase):
+    """Covering-frame lookup must not stop after an arbitrary frame count."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.checker = load_checker()
+
+    def nested_frames(self):
+        frames = [{'start': 0, 'end': 1000, 'cie': 0}]
+        frames += [{'start': 10 + i, 'end': 20 + i, 'cie': 0}
+                   for i in range(40)]
+        return frames
+
+    def test_covering_frame_beyond_32_starts_is_found(self):
+        frame = self.checker.fde_for(500, self.nested_frames())
+        self.assertIsNotNone(frame)
+        self.assertEqual((frame['start'], frame['end']), (0, 1000))
+
+    def test_nearest_containing_frame_still_wins(self):
+        frame = self.checker.fde_for(15, self.nested_frames())
+        self.assertEqual((frame['start'], frame['end']), (15, 25))
+
+    def test_uncovered_address_still_returns_none(self):
+        self.assertIsNone(self.checker.fde_for(1000, self.nested_frames()))
+        self.assertIsNone(self.checker.fde_for(5, [{'start': 10, 'end': 20,
+                                                    'cie': 0}]))
+
+    def test_frame_lines_count_the_nested_cover(self):
+        records = [{'index': 0, 'va': 500, 'word': 0, 'relative': []}]
+        lines, covered = self.checker.frame_lines(
+            '.init_array', records, self.nested_frames())
+        self.assertEqual(covered, 1)
+        self.assertIn('fde=0x0..0x3e8', lines[0])
+
+
 if __name__ == '__main__':
     unittest.main()
