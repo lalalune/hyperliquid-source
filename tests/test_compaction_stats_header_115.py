@@ -110,6 +110,69 @@ def test_key_two_is_never_read():
             == m.format_header("default", "Level"))
 
 
+def test_exact_string_and_map_inputs():
+    # Name, label and display strings are char* values read as exact
+    # strings: bytes/None/int crashed inside split with
+    # TypeError/AttributeError, and a str subclass could override
+    # split to render a different string than its face value.
+    class EvilStr(str):
+        def split(self, *args, **kwargs):
+            return ["HACKED"]
+
+    for bad in (b"Level", None, 123, EvilStr("Level")):
+        for call in (lambda: m.header_row(bad),
+                     lambda: m.format_header(bad, "Level"),
+                     lambda: m.format_header("default", bad)):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("accepted %r" % (bad,))
+    for bad in (b"Files", None, 123, EvilStr("Files")):
+        second = dict(m.SECOND)
+        second[1] = bad
+        try:
+            m.header_row("Level", second)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("accepted display name %r" % (bad,))
+    # The pair map is an exact dict: a list was read by index,
+    # rendering its elements as columns instead of map::at lookups.
+    class EvilDict(dict):
+        pass
+
+    for bad in (["c%d" % i for i in range(22)], EvilDict(m.SECOND),
+                "Level", 123):
+        for call in (lambda: m.header_row("Level", bad),
+                     lambda: m.format_header("default", "Level", bad)):
+            try:
+                call()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("accepted second %r" % (bad,))
+    # Only an exact integer key counts: True/3.0 hash and compare
+    # equal to column keys 1/3, so they must not alias the lookup.
+    for alias, key in ((True, 1), (3.0, 3)):
+        second = dict(m.SECOND)
+        second[alias] = second.pop(key)
+        try:
+            m.format_header("default", "Level", second)
+        except m.MissingKeyError as exc:
+            assert exc.args[0] == key
+        else:
+            raise AssertionError("alias key %r accepted" % (alias,))
+    # Keys the formatter never looks up stay unread, spelling and
+    # value alike: key 2 and extras may hold anything.
+    second = dict(m.SECOND)
+    second[2] = b"never read"
+    second[99] = object()
+    assert (m.format_header("default", "Level", second)
+            == m.format_header("default", "Level"))
+
+
 def test_empty_name_and_label():
     out = m.format_header("", "").decode("utf-8")
     assert out.startswith("\n** Compaction Stats [] **\n")
@@ -203,6 +266,7 @@ def main():
              test_column_keys, test_format_header_level,
              test_format_header_priority, test_dash_line_length_is_row_length,
              test_missing_key_throws, test_key_two_is_never_read,
+             test_exact_string_and_map_inputs,
              test_empty_name_and_label, test_percent_in_name_is_literal,
              test_snprintf_cross_check, test_long_name_truncation,
              test_row_format_literals_match_binary]
