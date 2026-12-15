@@ -128,6 +128,38 @@ class TestNativeWidth(unittest.TestCase):
         with self.assertRaises(ValueError):
             Buffer(capacity=True)
 
+    def test_int_subclass_capacity_refused(self):
+        class LyingInt(int):
+            def __and__(self, other):
+                return 0
+
+        with self.assertRaises(ValueError):
+            Buffer(capacity=LyingInt(64))
+        buf = Buffer(capacity=64)
+        buf.length = LyingInt(3)
+        with self.assertRaises(ValueError):
+            buf.bytes()
+
+    def test_non_bytes_chunk_and_initial_refused(self):
+        # bytes(3) would fabricate a NUL payload; a str initial
+        # crashed with TypeError instead of this refusal.
+        buf = Buffer(capacity=64)
+        for bad in (3, "Ip", None):
+            with self.assertRaises(ValueError):
+                buf.append_bytes(bad)
+            with self.assertRaises(ValueError):
+                Buffer(capacity=64, initial=bad)
+        self.assertEqual(buf.bytes(), b"")
+
+    def test_float_and_bool_payload_status_refused(self):
+        for bad in (0.0, False, True, "0"):
+            buf = Buffer(capacity=64)
+            with self.assertRaises(ValueError):
+                write_ip_variant(None, [buf],
+                                 writer_returning(b"1", bad))
+            # No closing brace is appended on a refused status.
+            self.assertEqual(buf.bytes(), b'{"Ip":1')
+
 
 if __name__ == "__main__":
     unittest.main()
