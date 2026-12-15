@@ -63,6 +63,24 @@ class TrackerEvidenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tracker.locate(fake, 0x1001, 1)
 
+    def test_locate_reads_span_operands_exactly(self):
+        fake = [{'type': 1, 'size': 8, 'address': 0x1000, 'offset': 4}]
+        self.assertEqual(tracker.locate(fake, 0x1001, 2)[1], 5)
+        for va, size in ((0x1000, True), (0x1000, 1.0)):
+            with self.subTest(va=va, size=size), self.assertRaises(ValueError):
+                tracker.locate(fake, va, size)
+        low = [{'type': 1, 'size': 8, 'address': 0, 'offset': 4}]
+        with self.assertRaises(ValueError):
+            tracker.locate(low, True, 1)
+        for row in ({'type': 1, 'size': 8, 'address': 0x1000, 'offset': True},
+                    {'type': 1, 'size': '8', 'address': 0x1000, 'offset': 4},
+                    {'type': 1, 'size': 8, 'address': 0x1000, 'offset': -4},
+                    {'type': 1, 'size': 8, 'address': 0x1000}):
+            with self.subTest(row=row), self.assertRaises(ValueError):
+                tracker.locate([row], 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tracker.locate(None, 0x1000, 1)
+
     def test_selected_fdes_are_digest_bound_and_distinct(self):
         rows = [self.image.function(spec) for spec in tracker.FUNCTIONS]
         self.assertEqual(len(rows), 7)
