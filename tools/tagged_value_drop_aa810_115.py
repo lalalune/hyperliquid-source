@@ -70,6 +70,22 @@ widening conversion's body are cited, not modelled here.
 VALUE_SIZE = 0x20
 ELEMENT_SIZE = 0x20
 PAIR_SIZE = 0x40
+MASK64 = (1 << 64) - 1
+
+
+def _tag(value):
+    """Read the +0x00 tag byte: an exact integer, low byte only."""
+    if type(value) is not int:
+        raise ValueError("tag must be an exact integer")
+    return value & 0xFF
+
+
+def _qword(name, value):
+    """Read a +0x08/+0x10/+0x18 word at native qword width."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
 
 NO_PAYLOAD_TAGS = frozenset(
     (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 16, 18))
@@ -85,7 +101,10 @@ class Value:
     __slots__ = ("tag", "a", "b", "c")
 
     def __init__(self, tag, a=0, b=0, c=0):
-        self.tag = tag & 0xFF
+        # The tag byte is read by every arm; A/B/C are stored
+        # verbatim and read exactly by the arm that touches them,
+        # so a no-payload value never has its words read at all.
+        self.tag = _tag(tag)
         self.a = a
         self.b = b
         self.c = c
@@ -121,6 +140,14 @@ def drop(value, heap, emit=None):
     landing-pad cleanup for the arm then runs over the remainder
     before the exception propagates.
     """
+    if type(value) is not Value:
+        raise ValueError("value must be an exact Value")
+    if emit is not None and not callable(emit):
+        raise ValueError("emit must be callable")
+    # Snapshot the tag once: a callback mutating the value mid-drop
+    # cannot switch arms, and each arm below snapshots the words it
+    # reads before the first effect it emits.
+    tag = _tag(value.tag)
     effects = []
 
     def record(effect):
@@ -133,62 +160,76 @@ def drop(value, heap, emit=None):
             record(effect)
         except Exception as second:
             raise CleanupPanic(PANIC_MESSAGE) from second
-    tag = value.tag
+
     if tag >= FIRST_PAIR_TAG:
-        base = value.b
-        for i in range(value.c):
+        a = _qword("word A", value.a)
+        c = _qword("word C", value.c)
+        # B is read for the pair addresses and the buffer dealloc;
+        # with no pairs and no capacity it stays unread.
+        base = _qword("word B", value.b) if c or a else 0
+        size = (a << 6) & MASK64
+        for i in range(c):
+            pair = (base + PAIR_SIZE * i) & MASK64
             try:
-                record(("twin", base + PAIR_SIZE * i))
+                record(("twin", pair))
             except Exception:
-                cleanup(("twin", base + PAIR_SIZE * i
-                         + ELEMENT_SIZE))
-                for j in range(i + 1, value.c):
-                    cleanup(("twin", base + PAIR_SIZE * j))
-                    cleanup(("twin", base + PAIR_SIZE * j
-                             + ELEMENT_SIZE))
-                if value.a != 0:
-                    cleanup(("dealloc", value.b, value.a << 6))
+                cleanup(("twin", (pair + ELEMENT_SIZE) & MASK64))
+                for j in range(i + 1, c):
+                    rest = (base + PAIR_SIZE * j) & MASK64
+                    cleanup(("twin", rest))
+                    cleanup(("twin", (rest + ELEMENT_SIZE) & MASK64))
+                if a != 0:
+                    cleanup(("dealloc", base, size))
                 raise
             try:
-                record(("twin", base + PAIR_SIZE * i
-                        + ELEMENT_SIZE))
+                record(("twin", (pair + ELEMENT_SIZE) & MASK64))
             except Exception:
-                for j in range(i + 1, value.c):
-                    cleanup(("twin", base + PAIR_SIZE * j))
-                    cleanup(("twin", base + PAIR_SIZE * j
-                             + ELEMENT_SIZE))
-                if value.a != 0:
-                    cleanup(("dealloc", value.b, value.a << 6))
+                for j in range(i + 1, c):
+                    rest = (base + PAIR_SIZE * j) & MASK64
+                    cleanup(("twin", rest))
+                    cleanup(("twin", (rest + ELEMENT_SIZE) & MASK64))
+                if a != 0:
+                    cleanup(("dealloc", base, size))
                 raise
-        if value.a != 0:
-            record(("dealloc", value.b, value.a << 6))
+        if a != 0:
+            record(("dealloc", base, size))
     elif tag in NO_PAYLOAD_TAGS:
         pass
     elif tag in BYTE_BUFFER_TAGS:
-        if value.a != 0:
-            record(("dealloc", value.b, value.a))
+        a = _qword("word A", value.a)
+        if a != 0:
+            # B is the dealloc pointer, read only on this arm;
+            # C is never read by the byte-buffer arms.
+            record(("dealloc", _qword("word B", value.b), a))
     elif tag in BOX_TAGS:
-        child = heap(value.a)
-        record(("self", value.a))
+        a = _qword("word A", value.a)
+        if not callable(heap):
+            raise ValueError("heap must be callable")
+        child = heap(a)
+        record(("self", a))
         try:
             effects.extend(drop(child, heap, emit))
         except CleanupPanic:
             raise
         except Exception:
-            cleanup(("dealloc", value.a, VALUE_SIZE))
+            cleanup(("dealloc", a, VALUE_SIZE))
             raise
-        record(("dealloc", value.a, VALUE_SIZE))
+        record(("dealloc", a, VALUE_SIZE))
     elif tag == VECTOR_TAG:
-        base = value.b
-        for i in range(value.c):
+        a = _qword("word A", value.a)
+        c = _qword("word C", value.c)
+        base = _qword("word B", value.b) if c or a else 0
+        size = (a << 5) & MASK64
+        for i in range(c):
             try:
-                record(("twin", base + ELEMENT_SIZE * i))
+                record(("twin", (base + ELEMENT_SIZE * i) & MASK64))
             except Exception:
-                for j in range(i + 1, value.c):
-                    cleanup(("twin", base + ELEMENT_SIZE * j))
-                if value.a != 0:
-                    cleanup(("dealloc", value.b, value.a << 5))
+                for j in range(i + 1, c):
+                    cleanup(("twin",
+                             (base + ELEMENT_SIZE * j) & MASK64))
+                if a != 0:
+                    cleanup(("dealloc", base, size))
                 raise
-        if value.a != 0:
-            record(("dealloc", value.b, value.a << 5))
+        if a != 0:
+            record(("dealloc", base, size))
     return effects
