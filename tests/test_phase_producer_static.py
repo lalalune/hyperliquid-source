@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -207,6 +208,39 @@ class PhaseProducerStaticTest(unittest.TestCase):
         mutated[hit] ^= 1
         with self.assertRaises(ValueError):
             subject.analyze(bytes(mutated))
+
+
+
+class PhaseProducerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'phase_producer_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check("false", "x")
+        with self.assertRaises(ValueError):
+            tool.check(1, "x")
+        with self.assertRaises(ValueError):
+            tool.sha("abc")
+        with self.assertRaises(ValueError):
+            tool.read(True, b"", 1)
+        with self.assertRaises(ValueError):
+            tool.classify_accesses("", "rsp")
+        with self.assertRaises(ValueError):
+            tool._counts("x")
+        with self.assertRaises(ValueError):
+            tool._hexsites({"rsp": {"0x0": [True]}})
+        with self.assertRaises(ValueError):
+            tool.exports(b"", 123)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertIsNone(tool.check(True, "x"))
+        self.assertEqual(tool._counts({"rsp": {"0x0": [1, 2]}}),
+                         {"rsp": {"0x0": 2}})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
