@@ -91,6 +91,30 @@ def _text(value, name):
     return value
 
 
+def _exact_bool(value, name):
+    # Lifecycle flags (destroyed/disposed/locked/constructed/once)
+    # are exact bools: a truthy spelling such as "false" is not the
+    # flag the destructor, dispose path or once-init tests.
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % name)
+    return value
+
+
+def _exact_pairs(value, name):
+    # The pattern vectors are exact list/tuple vectors of exact
+    # pairs: a dict entry would unpack its keys as (pattern,
+    # length), a dict vector its keys as entries, and a string
+    # vector its characters -- none is the documented vector.
+    if type(value) not in (list, tuple):
+        raise ValueError("%s must be an exact list or tuple" % name)
+    pairs = []
+    for entry in value:
+        if type(entry) not in (list, tuple) or len(entry) != 2:
+            raise ValueError("%s entries must be exact pairs" % name)
+        pairs.append((entry[0], entry[1]))
+    return pairs
+
+
 def shard_bits_for(hardware_concurrency):
     """Shard-bit count chosen by 0x60716d0.
 
@@ -155,8 +179,9 @@ class StatisticsImpl:
 
     def destroy(self):
         """Destructor 0x6070ea0: destroy shards, mutex, shared slot."""
-        if self.destroyed:
+        if _exact_bool(self.destroyed, "destroyed flag"):
             return
+        _exact_bool(self.mutex_locked, "mutex locked flag")
         self.destroyed = True
         self.shards = []
         self.mutex_locked = False
@@ -173,6 +198,9 @@ class CountedPtr:
 
     def __init__(self, obj, vptr):
         self.vptr = _exact(vptr, "vtable")
+        if obj is not None and not callable(
+                getattr(obj, "destroy", None)):
+            raise ValueError("managed object has no destructor")
         self.obj = obj
         self.use_count = 1
         self.weak_count = 1
@@ -193,6 +221,14 @@ class CountedPtr:
             raise ValueError("release of a zero use count")
         if weak <= 0:
             raise ValueError("release with a non-positive weak count")
+        disposed = _exact_bool(self.disposed, "disposed flag")
+        if _exact_bool(self.destroyed, "destroyed flag"):
+            raise ValueError("release of a destroyed control block")
+        if use == 1 and self.obj is not None and not disposed \
+                and not callable(getattr(self.obj, "destroy", None)):
+            # Refuse before the decrement: a dispose that cannot
+            # run must not leave the use count already dropped.
+            raise ValueError("managed object has no destructor")
         self.use_count = use - 1
         if self.use_count == 0:
             self.dispose()
@@ -200,13 +236,19 @@ class CountedPtr:
 
     def dispose(self):
         """_M_dispose: delete the managed object (0x6070ea0)."""
-        if self.obj is not None and not self.disposed:
+        disposed = _exact_bool(self.disposed, "disposed flag")
+        if self.obj is not None and not disposed:
+            if not callable(getattr(self.obj, "destroy", None)):
+                # Validate before marking disposed, so a refusal
+                # leaves the object reachable for a later dispose.
+                raise ValueError("managed object has no destructor")
             self.disposed = True
             self.obj.destroy()
             self.obj = None
 
     def destroy(self):
         """_M_destroy: delete the 0x18-byte control block."""
+        _exact_bool(self.destroyed, "destroyed flag")
         self.destroyed = True
 
 
@@ -297,18 +339,21 @@ class PatternEntry:
         self.extra_patterns = [
             (_text(pattern, "extra pattern"),
              _exact(prefix_len, "prefix length"))
-            for pattern, prefix_len in extra_patterns]
+            for pattern, prefix_len in _exact_pairs(
+                extra_patterns, "extra patterns")]
         self.sub_patterns = [
             (_exact(mode, "sub-pattern mode", 0xFFFFFFFF),
              _text(text, "sub-pattern text"))
-            for mode, text in sub_patterns]
+            for mode, text in _exact_pairs(
+                sub_patterns, "sub-patterns")]
 
     def _helper(self, pattern, prefix_len, query):
         pattern = _text(pattern, "pattern")
         prefix_len = _exact(prefix_len, "prefix length")
         query = _text(query, "query")
         """Helper 0x61f8430 for one (pattern, prefix_len) pair."""
-        if not self.sub_patterns:
+        sub_patterns = _exact_pairs(self.sub_patterns, "sub-patterns")
+        if not sub_patterns:
             # Empty sub-pattern vector: the stored length must equal
             # the query length and the bytes must match exactly
             # (0x61f8580; the flag is not consulted on this path).
@@ -323,7 +368,7 @@ class PatternEntry:
         if len(pattern) > prefix_len or not query.startswith(pattern):
             return False
         pos = prefix_len
-        for mode, text in self.sub_patterns:
+        for mode, text in sub_patterns:
             pos = submatch(mode, text, query, pos)
             if pos == -1:
                 return False
@@ -334,7 +379,8 @@ class PatternEntry:
         query = _text(query, "query")
         if self._helper(self.name, self.name_length, query):
             return True
-        for pattern, prefix_len in list(self.extra_patterns):
+        for pattern, prefix_len in _exact_pairs(
+                self.extra_patterns, "extra patterns"):
             if self._helper(pattern, prefix_len, query):
                 return True
         return False
@@ -352,7 +398,7 @@ class FactoryEntry:
     """
 
     def __init__(self, pattern):
-        if not isinstance(pattern, PatternEntry):
+        if type(pattern) is not PatternEntry:
             raise ValueError("pattern must be a PatternEntry")
         self.vptr = FACTORY_ENTRY_VPTR
         self.pattern = pattern
@@ -366,7 +412,7 @@ class FactoryEntry:
         occupant through 0x6070ea0. The name/unique_ptr arguments
         are ignored."""
         # Slot and old occupant validate before building/installing.
-        if not isinstance(slot, _Slot):
+        if type(slot) is not _Slot:
             raise ValueError("slot must be a Statistics slot")
         old = slot.get()
         if old is not None and not callable(getattr(old, "destroy", None)):
@@ -404,21 +450,38 @@ class ObjectLibrary:
         when full; the entry is appended (replacing any entry
         already present for that key)."""
         type_name = _text(type_name, "type name")
-        if not isinstance(entry, FactoryEntry):
+        if type(entry) is not FactoryEntry:
             raise ValueError("entry must be a FactoryEntry")
         if type(self.map) is not dict:
             raise ValueError("registry map must be the exact map")
+        if _exact_bool(self.locked, "registry locked flag"):
+            raise ValueError("registry is already locked")
+        # Validate the factory vector before taking the lock, so a
+        # refusal neither clobbers a held lock nor leaves this
+        # call's lock state behind.
+        vec = self.map.get(type_name)
+        if vec is not None and type(vec) is not list:
+            raise ValueError("factory vector is malformed")
         self.locked = True
         try:
-            vec = self.map.setdefault(type_name, [])
-            if type(vec) is not list:
-                raise ValueError("factory vector is malformed")
+            if vec is None:
+                vec = self.map[type_name] = []
             vec.append(entry)
         finally:
             self.locked = False
 
     def factories_for(self, type_name):
-        return list(self.map.get(_text(type_name, "type name"), []))
+        if type(self.map) is not dict:
+            raise ValueError("registry map must be the exact map")
+        vec = self.map.get(_text(type_name, "type name"))
+        if vec is None:
+            return []
+        if type(vec) is not list:
+            # A string vector would list its characters and a dict
+            # vector its keys as factories; neither is the vector
+            # register appends to.
+            raise ValueError("factory vector is malformed")
+        return list(vec)
 
 
 class _DefaultLibrary:
@@ -429,9 +492,11 @@ class _DefaultLibrary:
         self._constructed = False
 
     def get(self):
-        if not self._constructed:
+        if not _exact_bool(self._constructed, "constructed flag"):
             self._library = ObjectLibrary()
             self._constructed = True
+        elif type(self._library) is not ObjectLibrary:
+            raise ValueError("default library is malformed")
         return self._library
 
 
@@ -451,7 +516,7 @@ def register_builtin_statistics():
     """Once-init 0x6075bc0: register the BasicStatistics factory
     under the "Statistics" key of the default library."""
     global _once_done
-    if _once_done:
+    if _exact_bool(_once_done, "once flag"):
         return
     library = _default_library.get()
     pattern = PatternEntry("BasicStatistics")
@@ -480,6 +545,11 @@ def create_by_name(name, hardware_concurrency=8):
         obj = StatisticsImpl(hardware_concurrency=hardware_concurrency)
         return "ok", CountedPtr(obj, COUNTED_IMPL_VPTR)
     for entry in library.factories_for("Statistics"):
+        if type(entry) is not FactoryEntry \
+                or type(entry.pattern) is not PatternEntry:
+            # A destroyed factory (pattern cleared) or a foreign
+            # object in the vector is not a lookup candidate.
+            raise ValueError("registry entry is malformed")
         if entry.pattern.matches(name):
             slot = _Slot()
             entry.create(slot)
