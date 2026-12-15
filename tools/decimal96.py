@@ -50,6 +50,12 @@ ANCHORS = {
     0x3be4d50: '898c24c4000000',
 }
 
+def _exact_int(value, name):
+    # A limb/flag/parameter is a fixed-width integer field: a bool is not
+    # the field's 0/1 and a float spelling is not the field at all.
+    need(type(value) is int, name + ' must be an exact int')
+    return value
+
 def analyze(data, authenticate=True):
     if authenticate:
         need(len(data) == 105896032 and digest(data) == SHA, 'target identity mismatch')
@@ -90,12 +96,22 @@ def parameters(data):
 
 def limb_relation(lo, mid, hi, flags, params):
     """Hand-authored scalar equations for the selected path, not an emulator."""
+    lo = _exact_int(lo, 'lo')
+    mid = _exact_int(mid, 'mid')
+    hi = _exact_int(hi, 'hi')
     if not (lo | mid | hi):
         return (0, 0, 0, 0)
+    flags = _exact_int(flags, 'flags')
     scale = (flags >> 16) & 255
     if not scale:
         return flags, hi, lo, mid
-    m32, m64, inverse5 = params
+    try:
+        m32, m64, inverse5 = params
+    except (TypeError, ValueError):
+        raise ValueError('params must be the (m32, m64, inverse5) triple')
+    m32 = _exact_int(m32, 'm32')
+    m64 = _exact_int(m64, 'm64')
+    inverse5 = _exact_int(inverse5, 'inverse5')
     while scale:
         qhi = (hi*m32) >> 35
         nmid = ((hi-10*qhi) << 32) | mid
@@ -111,9 +127,13 @@ def limb_relation(lo, mid, hi, flags, params):
     return (flags & 0x80000000) | (scale << 16), hi, lo, mid
 
 def string_spec(lo, mid, hi, flags):
+    lo = _exact_int(lo, 'lo')
+    mid = _exact_int(mid, 'mid')
+    hi = _exact_int(hi, 'hi')
     n = (hi << 64) | (mid << 32) | lo
     if not n:
         return (0, 0, 0, 0)
+    flags = _exact_int(flags, 'flags')
     scale = (flags >> 16) & 255
     if not scale:
         return flags, hi, lo, mid
