@@ -163,7 +163,55 @@ INSTRUCTION_PINS = (
 
 # ---------- ELF plumbing ----------
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    if type(value) not in (str, Path):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
 def _segments(data):
+    data = _exact_data(data)
     e_phoff = struct.unpack_from('<Q', data, 0x20)[0]
     e_phentsize = struct.unpack_from('<H', data, 0x36)[0]
     e_phnum = struct.unpack_from('<H', data, 0x38)[0]
@@ -178,6 +226,7 @@ def _segments(data):
 
 
 def va2off(data, va):
+    data = _exact_data(data); _exact_int(va, 'va')
     for vaddr, offset, filesz in _segments(data):
         if vaddr <= va < vaddr + filesz:
             return offset + (va - vaddr)
@@ -185,11 +234,13 @@ def va2off(data, va):
 
 
 def read(data, va, size):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(size, 'size')
     off = va2off(data, va)
     return data[off:off + size]
 
 
 def _sections(data):
+    data = _exact_data(data)
     e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     e_shnum = struct.unpack_from('<H', data, 0x3c)[0]
@@ -208,6 +259,7 @@ def _sections(data):
 
 
 def _rela_map(data):
+    data = _exact_data(data)
     secs = _sections(data)
     relas = {}
     s = secs['.rela.dyn']
@@ -219,6 +271,7 @@ def _rela_map(data):
 
 
 def _sym_name(data, secs, idx):
+    data = _exact_data(data); _exact_dict(secs, 'secs'); _exact_int(idx, 'idx')
     dynsym = secs['.dynsym']
     dynstr = secs['.dynstr']
     off = dynsym[4] + idx * dynsym[9]
@@ -229,6 +282,7 @@ def _sym_name(data, secs, idx):
 
 def resolve_pointer(data, relas, va):
     """Effective value of an 8-byte slot after relocation."""
+    data = _exact_data(data); _exact_dict(relas, 'relas'); _exact_int(va, 'va')
     r = relas.get(va)
     if r is not None and r[1] == 8:
         return r[2]
@@ -237,6 +291,7 @@ def resolve_pointer(data, relas, va):
 
 
 def resolve_got(data, relas, secs, va):
+    data = _exact_data(data); _exact_dict(relas, 'relas'); _exact_dict(secs, 'secs'); _exact_int(va, 'va')
     r = relas.get(va)
     if r is None:
         return {'kind': 'none'}
@@ -267,6 +322,7 @@ def fde_extents():
 
 
 def body_record(data, extents, start, end):
+    data = _exact_data(data); _exact_dict(extents, 'extents'); _exact_int(start, 'start'); _exact_int(end, 'end')
     if extents.get(start) != end:
         raise ValueError('FDE extent drift at %#x' % start)
     blob = read(data, start, end - start)
@@ -291,6 +347,7 @@ def rip_census(data):
     point shifted by a 1- or 4-byte immediate) is
     checked alongside and reported separately.
     """
+    data = _exact_data(data)
     secs = _sections(data)
     tsec = secs['.text']
     tva, toff, tsize = tsec[3], tsec[4], tsec[5]
@@ -334,6 +391,7 @@ def rip_census(data):
 
 
 def e8_census(data, target):
+    data = _exact_data(data); _exact_int(target, 'target')
     secs = _sections(data)
     tsec = secs['.text']
     tva, toff, tsize = tsec[3], tsec[4], tsec[5]
@@ -352,6 +410,7 @@ def e8_census(data, target):
 
 
 def imm64_census(data, va):
+    data = _exact_data(data); _exact_int(va, 'va')
     pat = struct.pack('<Q', va)
     count = 0
     pos = 0
@@ -366,6 +425,7 @@ def imm64_census(data, va):
 # ---------- analysis ----------
 
 def _location(data, relas, static_va):
+    data = _exact_data(data); _exact_dict(relas, 'relas'); _exact_int(static_va, 'static_va')
     file_ptr = resolve_pointer(data, relas, static_va)
     file_len = struct.unpack_from(
         '<Q', read(data, static_va + 8, 8), 0)[0]
@@ -379,6 +439,7 @@ def _location(data, relas, static_va):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != TARGET_SIZE:
         raise ValueError('artifact size drift')
     if hashlib.sha256(data).hexdigest() != TARGET_SHA256:
@@ -435,6 +496,9 @@ def analyze(data):
 
 
 def frame_lines(spans):
+    _exact_set(spans, 'spans')
+    for _s in spans:
+        _exact_int(_s, 'span')
     text = subprocess.run(
         ['readelf', '-wf', str(TARGET)],
         check=True, capture_output=True, text=True).stdout
