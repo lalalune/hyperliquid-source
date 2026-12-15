@@ -24,7 +24,9 @@ Run: python3 tests/test_spot_scale_roundup_fc0_115.py
 import math
 import random
 import struct
+import os
 import sys
+import unittest
 from fractions import Fraction
 from pathlib import Path
 
@@ -288,6 +290,31 @@ def main():
     check_final(rng)
     check_flag_width()
     print("spot-scale-roundup checks pass (%d checks)" % CHECKS)
+
+
+
+class SpotScaleRoundupFc0115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'spot_scale_roundup_fc0_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._bits(1)
+        with self.assertRaises(ValueError):
+            tool._dbl(True)
+        with self.assertRaises(ValueError):
+            tool.round_leaf_sim(1)
+        with self.assertRaises(ValueError):
+            tool.reference('ab', 0.1, 1000)
+        with self.assertRaises(ValueError):
+            tool.wrapper(0.1, 1000, True, 10)
+        self.assertEqual(tool.wrapper(0.1, 1000, 0, 10), 1100)
+        self.assertEqual(tool.round_to_scale(95, 10, 1), 100)
+        self.assertEqual(tool.reference(0, 0.1, 1000), 1100)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
