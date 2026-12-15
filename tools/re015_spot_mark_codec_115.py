@@ -982,7 +982,7 @@ def run_serializer(image, entry, stubs, tag, cap, length):
     m.run(entry)
     _machine_snapshot(m)
     end = m.load(VEC_BASE + 16, 8)
-    _exact_int(end, length, MASK, 'serializer final length')
+    _exact_int(end, length, length + 1 + max(len(n) for n in _names_snapshot()), 'serializer final length')
     data = bytes(m.load(DATA_BASE + k, 1) for k in range(length, end))
     grows = []
     for site, target, args in m.calls:

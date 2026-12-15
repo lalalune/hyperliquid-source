@@ -274,15 +274,15 @@ class ExactRecordTests(unittest.TestCase):
     def test_driver_and_render_records_are_exact(self):
         ret = lambda: _crafted_image(b'\x48\x89\xf8\xc3' + b'\x00' * 60)
         for fn in (lambda: codec.run_serializer(ret(), 0x1000, {}, 256, 64, 0),
-                   lambda: codec.run_serializer(ret(), 0x1000, {}, 256, 64, 0),
+                   lambda: codec.run_serializer(ret(), 0x1000, {}, True, 64, 0),
                    lambda: codec.run_serializer(ret(), 0x1000, {}, 0, -1, 0),
                    lambda: codec.run_serializer(ret(), 0x1000, {}, 0, 1.0, 0),
                    lambda: codec.run_serializer(ret(), 0x1000, {}, 0, 2, 9),
-                   lambda: codec.run_visitor(ret(), 0x1000, {}, 'visitor_tagged', 'Local'),
-                   lambda: codec.run_visitor(ret(), 0x1000, {}, 'visitor_tagged', bytearray(b'Spot')),
-                   lambda: codec.run_visitor(ret(), 0x1000, {}, 'bogus', b'Local'),
-                   lambda: codec.run_visitor(ret(), 0x1000, {}, 'visitor_tagged', b'x' * 40),
-                   lambda: codec.run_visitor(_crafted_image(), 0x1000, {}, 'visitor_tagged', b'Local'),
+                   lambda: codec.run_visitor(ret(), 0x1000, {}, b'Spot', 'Local'),
+                   lambda: codec.run_visitor(ret(), 0x1000, {}, bytearray(b'Spot'), 0),
+                   lambda: codec.run_visitor(ret(), 0x1000, {}, b'Spot', 1.0),
+                   lambda: codec.run_visitor(ret(), 0x1000, {}, b'x' * 40, 0),
+                   lambda: codec.run_visitor(_crafted_image(), 0x1000, {}, b'Spot', 0),
                    lambda: codec.build('x'), lambda: codec.build(bytearray(b'x')),
                    lambda: codec.tsv(('a',), [(True,)]), lambda: codec.tsv(('a',), [(1.5,)]),
                    lambda: codec.tsv(('a', 'b'), [(1,)]), lambda: codec.render({}),
@@ -291,6 +291,17 @@ class ExactRecordTests(unittest.TestCase):
                 fn()
         got = codec.run_serializer(ret(), 0x1000, {}, 1, 64, 0)
         self.assertEqual(got[2], 0)
+        # A machine-written final length past the appended marker+name window
+        # is refused before any data is materialised.
+        huge = _crafted_image(b'\x48\xc7\xc0\x00\x00\x00\x30\x48\xc7\x40\x10\xff\xff\xff\x7f\xc3' + b'\x00' * 49)
+        with self.assertRaises(codec.Reject):
+            codec.run_serializer(huge, 0x1000, {}, 1, 64, 0)
+        # A visitor image returning its output pointer with a variant word is
+        # a valid run_visitor call: mov rax, OUT_BASE; mov byte [rax], 9;
+        # mov byte [rax+1], 1; ret  ->  ('ok', 0x09 | (1 << 8)).
+        vis = _crafted_image(b'\x48\xc7\xc0\x00\x00\x00\x20\xc6\x00\x09\xc6\x40\x01\x01\xc3' + b'\x00' * 50)
+        outcome, _ = codec.run_visitor(vis, 0x1000, {}, b'Mark', 0)
+        self.assertEqual(outcome, ('ok', 0x09 | (1 << 8)))
         self.assertEqual(codec.tsv(('a', 'b'), [(1, 'x')]), 'a\tb\n1\tx\n')
 
 if __name__ == '__main__':
