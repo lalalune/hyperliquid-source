@@ -1,3 +1,4 @@
+import os
 """Offline, target-grounded positive and corruption controls for RE-010."""
 
 from contextlib import contextmanager
@@ -497,6 +498,51 @@ class EvidenceTests(unittest.TestCase):
                                                 0x55faa80, 0x54a2f90, 0x54a3a00,
                                                 0x2c202b0, 0x2c206b0, 0x3ee6280,
                                                 0x4717c50}))
+
+
+
+class Re010SetReferrer115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_set_referrer_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        secs = [{'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16,
+                 'name': '.text', 'flags': 4}]
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.unique_section(secs, 123)
+        with self.assertRaises(ValueError):
+            tool.offset_for(secs, 16, True, 1)
+        with self.assertRaises(ValueError):
+            tool.offset_for(secs, True, 0x1000, 1)
+        with self.assertRaises(ValueError):
+            tool.packed_day_number({'a': 'x'}, 0)
+        with self.assertRaises(ValueError):
+            tool.selected_name_matches('12345678901', b'12345678', b'45678901')
+        with self.assertRaises(ValueError):
+            tool.selected_field_matches('ab', b'ab')
+        with self.assertRaises(ValueError):
+            tool.table('ab')
+        with self.assertRaises(ValueError):
+            tool.collect('ab')
+        with self.assertRaises(ValueError):
+            tool.normal_transition({'code_missing_status': 7}, code_found=1)
+        self.assertEqual(tool.unique_section(secs, '.text'), secs[0])
+        self.assertEqual(tool.offset_for(secs, 16, 0x1000, 4), 0)
+        self.assertTrue(tool.selected_name_matches(b'12345678901',
+                                                  b'12345678', b'45678901'))
+        self.assertTrue(tool.selected_field_matches(b'ab', b'ab'))
+        self.assertEqual(tool.table([('a', 1)]), b'a\t1\n')
+        self.assertEqual(tool.normal_transition({'code_missing_status': 7},
+                                                code_found=False),
+                         (7, False, False, 0, 1))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
