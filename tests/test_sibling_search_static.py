@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import unittest
@@ -74,6 +75,28 @@ class SiblingSearchPacketTest(unittest.TestCase):
     def test_join_sites_are_the_retained_three(self):
         joins = sorted(site for site, info in packet.SITES.items() if info['join'])
         self.assertEqual(joins, [0x2a89910, 0x55a0bf0, 0x55a16f0])
+
+
+
+class SiblingSearchStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sibling_search_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._sha256('ab')
+        with self.assertRaises(ValueError):
+            tool._check_pins('ab', 'cd', 'x')
+        with self.assertRaises(ValueError):
+            tool._slot_reads({}, True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool._sha256(b'ab'), 'fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603')
+        self.assertEqual(tool._slot_reads({}, 0x10), [])
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
