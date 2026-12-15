@@ -472,6 +472,15 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             item.json_bytes({'a': float('nan')})
 
+    def test_json_surrogate_strings_refused(self):
+        with self.assertRaises(ValueError):
+            item.json_bytes({'\ud800': 1})
+        with self.assertRaises(ValueError):
+            item.json_bytes({'a': '\ud800'})
+        with self.assertRaises(ValueError):
+            item.json_bytes(['\udfff'])
+        self.assertEqual(item.json_bytes({'a': 'é'}), b'{\n  "a": "\\u00e9"\n}\n')
+
 
 if __name__ == '__main__':
     unittest.main()

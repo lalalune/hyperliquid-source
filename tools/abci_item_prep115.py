@@ -427,8 +427,18 @@ def _exact_hex(value, message='instruction expectation must be exact hex'):
     return value
 
 
+def _exact_json_str(value):
+    try:
+        value.encode('utf-8')
+    except UnicodeEncodeError:
+        raise EvidenceError('JSON evidence strings must be valid UTF-8 text')
+    return value
+
+
 def _exact_json(value):
-    if value is None or type(value) in (bool, str, int):
+    if type(value) is str:
+        return _exact_json_str(value)
+    if value is None or type(value) in (bool, int):
         return value
     if type(value) is float:
         if value != value or value in (float('inf'), float('-inf')):
@@ -439,7 +449,7 @@ def _exact_json(value):
     if type(value) is dict:
         if any(type(k) is not str for k in value):
             raise EvidenceError('JSON evidence keys must be exact strs')
-        return {k: _exact_json(v) for k, v in value.items()}
+        return {_exact_json_str(k): _exact_json(v) for k, v in value.items()}
     raise EvidenceError('JSON evidence records must use exact JSON types')
 
 
