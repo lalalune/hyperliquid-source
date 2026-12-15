@@ -40,7 +40,26 @@ FIELDS={
  'caller_payload_offset_a':(0x2c6fa6a,'B'),'caller_payload_offset_b':(0x2c6fe1a,'B')}
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def require(ok,message):
+    if type(ok) is not bool:raise ValueError('condition is not an exact bool')
+    if type(message) is not str:raise ValueError('message is not an exact str')
     if not ok:raise ValueError(message)
 
 
@@ -50,8 +69,9 @@ def specification():
 
 
 def reader(data):
-    ss=sections(data)
+    data=_exact_data(data);ss=sections(data)
     def read(a,n):
+        _exact_int(a,'a');_exact_int(n,'n')
         ms=[s for s in ss if s['type']!=8 and s['address']<=a and a+n<=s['address']+s['size']]
         require(len(ms)==1,'expected one complete file-backed mapping')
         s=ms[0];o=s['offset']+a-s['address'];return bytes(data[o:o+n])
@@ -59,12 +79,14 @@ def reader(data):
 
 
 def parameters(data):
-    _,read=reader(data)
+    data=_exact_data(data);_,read=reader(data)
     return {name:struct.unpack('<'+fmt,read(a,struct.calcsize('<'+fmt)))[0] for name,(a,fmt) in FIELDS.items()}
 
 
 def render_integer(value,p,table):
     """Four-digit integer grouping equations; no instruction state or PC."""
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
+    table=_exact_data(table,'table')
     require(type(value)is int and 0<=value<=U64,'outside u64 rendering')
     original=value;parts=[]
     def pair(n):
@@ -89,7 +111,9 @@ def render_integer(value,p,table):
 
 def numeric_projection(value,p,table):
     """Conditional numeric-state equation; other states are not called errors."""
-    require(isinstance(value,bytes),'byte-slice model requires bytes')
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
+    table=_exact_data(table,'table')
+    require(type(value)is bytes,'byte-slice model requires exact bytes')
     fallback={'tag':p['string_tag'],'copied_bytes_hex':value.hex()}
     last=p['special_last'];special=p['special_word'].to_bytes(8,'little')+bytes([last]) if 0<=last<256 else None
     if value==special:return {'tag':p['numeric_tag'],'value':0}
@@ -113,12 +137,16 @@ def numeric_projection(value,p,table):
 
 def early_caller_gate(tag,al,p,which):
     """Only the selected early store branch, not the whole caller result."""
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
+    _exact_int(tag,'tag');_exact_int(al,'al')
+    if type(which) is not str:raise ValueError('which is not an exact str')
     require(which in ('a','b') and 0<=tag<65536 and 0<=al<256,'outside selected gate domain')
     return tag==p['caller_tag_'+which] and bool(al&p['caller_mask_'+which])
 
 
 def lookup_projection(value,p):
     """Raw namespace cutpoints; context-dependent paths are left unresolved."""
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
     require(type(value)is int and 0<=value<=U64,'outside u64 namespace')
     if value<p['lookup_bound']:return {'path':'context-dependent-direct','index':value}
     n=(value+p['lookup_sub_immediate'])&U64
@@ -130,6 +158,7 @@ def lookup_projection(value,p):
 
 
 def division_certificates(p):
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
     """Integer inequalities proving the observed reciprocal divisions."""
     rows=[]
     for name,m,d,s,maximum in [('lookup',p['lookup_multiplier'],10,64+p['lookup_shift'],U64),
@@ -144,7 +173,7 @@ def division_certificates(p):
 
 
 def caller_branches(data):
-    _,read=reader(data);result={}
+    data=_exact_data(data);_,read=reader(data);result={}
     for site in [0x2c6fa59,0x2c6fe09]:
         raw=read(site,6);require(raw[:2]==b'\x0f\x84','caller zero-branch opcode changed')
         result[str(site)]=site+6+int.from_bytes(raw[2:],'little',signed=True)
@@ -152,7 +181,7 @@ def caller_branches(data):
 
 
 def extract(data):
-    spec=specification();ss,read=reader(data);_,fs,_=fde_extents(data)
+    data=_exact_data(data);spec=specification();ss,read=reader(data);_,fs,_=fde_extents(data)
     sec=next(s for s in ss if s['name']=='.rela.dyn')
     rels={a:(i,v) for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']])}
     dyn=next(s for s in ss if s['name']=='.dynsym');strings_sec=next(s for s in ss if s['name']=='.dynstr');strings=data[strings_sec['offset']:strings_sec['offset']+strings_sec['size']]
@@ -189,7 +218,7 @@ def extract(data):
 
 
 def analyze(data):
-    spec=specification();p=parameters(data);require(p==spec['parameters'],'numeric projection parameters changed')
+    data=_exact_data(data);spec=specification();p=parameters(data);require(p==spec['parameters'],'numeric projection parameters changed')
     branches=caller_branches(data);require(branches==spec['caller_zero_branches'],'caller zero-branch destination changed')
     certificates=division_certificates(p);actual,exports=extract(data)
     for key in ['functions','relocations','decimal_pair_table']:require(actual[key]==spec[key],'numeric '+key+' bindings changed')
@@ -205,6 +234,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes();require(len(data)==SIZE and hashlib.sha256(data).hexdigest()==SHA,'expected pinned node115')
     report,exports=analyze(data);output.mkdir(parents=True,exist_ok=True)
     for name,text in exports.items():(output/name).write_bytes(text.encode())
