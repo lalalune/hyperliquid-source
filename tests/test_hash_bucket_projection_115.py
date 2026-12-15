@@ -138,6 +138,33 @@ def test_native_width_exactness():
             raise AssertionError("bool qword field not refused")
 
 
+def test_project_reads_key_and_hash_fn_exactly():
+    # The key slice is raw bytes handed to the hash callee: str/list/
+    # None keys crashed inside the callee with TypeError, a bytes
+    # subclass could override iteration so the callee hashes bytes
+    # other than the key's face value, and a non-callable hash_fn
+    # crashed as a bare TypeError at the call site.
+    class EvilBytes(bytes):
+        def __iter__(self):
+            return iter(b"HACKED!!")
+
+    for bad_key in ("hello", [104, 105], None, EvilBytes(b"hello"),
+                    bytearray(b"hello")):
+        try:
+            m.project(0x800000, 0x800000 + 56, bad_key, lambda k: 0)
+        except ValueError:
+            continue
+        raise AssertionError("accepted key %r" % (bad_key,))
+    for bad_fn in (None, 123, b"hash"):
+        try:
+            m.project(0x800000, 0x800000 + 56, b"hello", bad_fn)
+        except ValueError:
+            continue
+        raise AssertionError("accepted hash_fn %r" % (bad_fn,))
+    assert m.project(0x800000, 0x800000 + 56, b"hello",
+                     lambda k: 0) == 0x800000
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
