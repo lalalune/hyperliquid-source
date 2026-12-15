@@ -5,6 +5,7 @@ import mmap
 from pathlib import Path
 import re
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -287,6 +288,35 @@ class WideByteSelectTests(unittest.TestCase):
                 (out / 'MANIFEST.sha256').write_text(manifest)
                 with self.assertRaises(ValueError):
                     subject.verify_manifest(out)
+
+
+
+class Node115WideByteSelectExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_wide_byte_select.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.decode("x")
+        with self.assertRaises(ValueError):
+            tool.model("ab")
+        with self.assertRaises(ValueError):
+            tool.model((0, 1))
+        with self.assertRaises(ValueError):
+            tool.byte_address_rule(True, 255, {"index_limit": 32, "slot_shift": 5})
+        with self.assertRaises(ValueError):
+            tool.packet_bytes("x")
+        with self.assertRaises(ValueError):
+            tool.inspect(b"\\x00" * 64, authenticate="false")
+        self.assertEqual(tool.model([0, 1])["depth"], 1)
+        self.assertEqual(tool.byte_address_rule(
+            31, 255, {"index_limit": 32, "slot_shift": 5}), 255)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
