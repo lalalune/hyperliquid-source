@@ -41,7 +41,37 @@ LIMITS=('Only the callee\'s own 95 bytes are qualified. The argument is taken to
  'No captured code executed.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -50,6 +80,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     by_addend={}
@@ -64,12 +95,15 @@ def relocations(data):
 
 
 def _pin(body,base,va,hexbytes,what):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
+    _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'byte-arm {what} changed')
 
 
 def byte_arm_constants(body):
+    body = _exact_data(body, 'body')
     base=OWNER[0]
     if len(body)!=OWNER[1]-OWNER[0]:
         raise ValueError('byte-arm body extent changed')
@@ -116,6 +150,7 @@ def byte_arm(flag_set,indent_al,byte):
     flag_set, because the call happens only on that arm.
     byte: the ESI value; only its equality with 0x0a is observed.
     """
+    _exact_bool(flag_set, 'flag_set'); _exact_int(indent_al, 'indent_al'); _exact_int(byte, 'byte')
     if flag_set and indent_al!=0:
         return {'indent_call':True,'flag_written':False,'flag_value':None,
                 'outcome':'early_return_al_1'}
@@ -135,6 +170,7 @@ def truth_table():
 
 
 def direct_callers(data):
+    data = _exact_data(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     count=0;index=body.find(b'\xe8')
@@ -146,6 +182,7 @@ def direct_callers(data):
 
 
 def raw_va_occurrences(data,expected_field_offset):
+    data = _exact_data(data); _exact_int(expected_field_offset, 'expected_field_offset')
     needle=struct.pack('<Q',OWNER[0]);hits=[]
     for s in sections(data):
         if s['type']==8 or not s['size']:
@@ -161,6 +198,7 @@ def raw_va_occurrences(data,expected_field_offset):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     if (OWNER[0],OWNER[1]) not in fdes:
         raise ValueError('byte-arm FDE changed')
@@ -215,6 +253,8 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
