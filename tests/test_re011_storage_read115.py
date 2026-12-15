@@ -5,6 +5,7 @@ import itertools
 import mmap
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 
@@ -449,6 +450,44 @@ class StorageReadEvidenceTests(unittest.TestCase):
         self.assertEqual(summary['decimal_chunk_digits'], 19)
         self.assertEqual(summary['decimal_vectors'], 10)
         self.assertNotIn(b'\r\n', output['field-vectors.tsv'])
+
+
+
+class Re011StorageRead115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're011_storage_read115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.parse_edge(True, b'\xeb\x00')
+        with self.assertRaises(ValueError):
+            tool.guard_acquire(True, True, (1, 2, 3, 4, 5, 6, 7))
+        with self.assertRaises(ValueError):
+            tool.index_limbs(True, bytes(32))
+        with self.assertRaises(ValueError):
+            tool.result_word(True, 0, bytes(32))
+        with self.assertRaises(ValueError):
+            tool.hex_invalid_simd(True, (0, 1, 2, 3, 4))
+        with self.assertRaises(ValueError):
+            tool.fixed_hex(b'00', '0' * 256, 1)
+        with self.assertRaises(ValueError):
+            tool.radix_route(b'0x', [(b'0x', 16)])
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        self.assertEqual(tool.parse_edge(0x100, bytes.fromhex('ebfe')), ('jmp', 0x100))
+        self.assertEqual(tool.guard_acquire(0, True, (1, 2, 3, 4, 5, 6, 7)), ('fast', 4))
+        self.assertEqual(tool.index_limbs(0, bytes(32)), (0, 0, 0, 0))
+        self.assertEqual(tool.fixed_hex(b'00', bytes(256), 1), ('ok', b'\x00'))
+        self.assertEqual(tool.radix_route(b'0x61', {b'0x': 16}), (16, b'61'))
+        self.assertEqual(tool.hx(255), '0xff')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
