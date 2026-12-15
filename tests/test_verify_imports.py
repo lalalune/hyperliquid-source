@@ -7,6 +7,9 @@ import io
 import json
 
 
+import os
+
+
 from pathlib import Path
 
 
@@ -155,6 +158,29 @@ class VerifyImportsTests(unittest.TestCase):
 
     def test_skip_worktree_does_not_hide_modified_source(self):
         self.check_index_flag('skip-worktree')
+
+    def test_inherited_git_environment_cannot_redirect_pin_check(self):
+        # A caller environment (e.g. a git hook) may export GIT_DIR /
+        # GIT_WORK_TREE for a different repository. The pin check must
+        # still inspect the pinned source, not the inherited repository:
+        # here the manifest names the other repo's HEAD while the pinned
+        # source sits at a different commit, so verification must fail.
+        other = self.root / 'other'
+        other.mkdir()
+        def ogit(*args):
+            return subprocess.check_output(['git', '-C', str(other), *args], text=True).strip()
+        ogit('init', '-q')
+        ogit('config', 'user.email', 't@example.invalid')
+        ogit('config', 'user.name', 't')
+        (other / 'file').write_text('x')
+        ogit('add', 'file')
+        ogit('commit', '-q', '-m', 'other')
+        self.write_source(ogit('rev-parse', 'HEAD'))
+        env = {'GIT_DIR': str(other / '.git'), 'GIT_WORK_TREE': str(other)}
+        with patch.dict(os.environ, env):
+            with self.assertRaisesRegex(ValueError, 'Source commit mismatch'):
+                with contextlib.redirect_stdout(io.StringIO()):
+                    verify_imports.verify(self.root)
 
     def test_sources_manifest_must_list_repositories(self):
         for payload in ('[]', '{}', '{"repositories":{}}', '{"repositories":"refs/sub"}'):

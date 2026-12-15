@@ -13,7 +13,17 @@ SETUP = 'run git submodule update --init --recursive'
 
 
 def git(root, path, *args, env=None):
-    env = dict(os.environ if env is None else env, GIT_OPTIONAL_LOCKS='0')
+    # Inherited GIT_* variables (exported by git hooks, rebase or CI
+    # wrappers) would redirect these commands at a different repository
+    # or index than the pinned source. Drop them; the fresh-index check
+    # passes its own GIT_INDEX_FILE explicitly and only that survives.
+    source = os.environ if env is None else env
+    explicit_index = source.get('GIT_INDEX_FILE') if env is not None else None
+    env = {key: value for key, value in source.items()
+           if not key.startswith('GIT_')}
+    if explicit_index is not None:
+        env['GIT_INDEX_FILE'] = explicit_index
+    env['GIT_OPTIONAL_LOCKS'] = '0'
     try:
         return subprocess.check_output(['git', '-C', str(root / path), *args], text=True, stderr=subprocess.DEVNULL, env=env, encoding='utf-8').strip()
     except (subprocess.CalledProcessError, FileNotFoundError):
