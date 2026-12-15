@@ -67,7 +67,27 @@ CALLERS = {0x199ce60: [0x1b45512, 0x1b4587b], 0x32caf70: [0x3266b02, 0x3266e6b],
            0x49da420: [0x4bad4c2, 0x4bad82b]}
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def bind(data, fdes):
+    data = _exact_data(data)
+    if type(fdes) is not list:
+        raise ValueError('fdes is not an exact list')
     for va, expect in FIXED.items():
         if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
             raise ValueError(f'instruction at {va:#x} changed')
@@ -124,6 +144,8 @@ def bind(data, fdes):
 
 
 def render(result):
+    if type(result) is not dict:
+        raise ValueError('result is not an exact dict')
     return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
 
 
