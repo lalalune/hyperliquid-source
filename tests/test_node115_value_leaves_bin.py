@@ -177,5 +177,27 @@ class TestGreen(unittest.TestCase):
             self.assertEqual(got, want, rel)
 
 
+
+class Node115ValueLeavesBinExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_value_leaves_bin.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.va_to_off(True)
+        with self.assertRaises(ValueError):
+            tool.parse_range([16, 32])
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.ok(b"x")
+        self.assertEqual(tool.parse_range(["10", "20"]), (16, 32))
+        self.assertEqual(tool.parse_range("10..20"), (16, 32))
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
