@@ -162,16 +162,38 @@ class Image:
             raise EvidenceError("not an FDE start: %#x" % va)
         return start, end
 
+    def _only_section(self, name, types):
+        """The one section called name, of an expected type; refuse ambiguity."""
+        rows = [s for s in self.sections if s["name"] == name]
+        if len(rows) != 1:
+            raise EvidenceError("expected exactly one %s section, found %d" % (name, len(rows)))
+        if rows[0]["type"] not in types:
+            raise EvidenceError("%s has unexpected section type %d" % (name, rows[0]["type"]))
+        return rows[0]
+
     def text_bytes(self):
-        text = self.named[".text"]
+        text = self._only_section(".text", {1})  # SHT_PROGBITS
         return text["address"], bytes(self.blob[text["offset"]:text["offset"] + text["size"]])
 
     def relocations(self):
         """Yield (slot, type, addend, symbol index) for .rela.dyn."""
-        rela = self.named[".rela.dyn"]
+        rela = self._only_section(".rela.dyn", {4})  # SHT_RELA
+        if rela["size"] % 24:
+            raise EvidenceError("truncated RELA section")
         for at in range(rela["offset"], rela["offset"] + rela["size"], 24):
             slot, info, addend = struct.unpack_from("<QQq", self.blob, at)
             yield slot, info & 0xFFFFFFFF, addend, info >> 32
+
+    def relative(self):
+        """RELATIVE relocations by slot; a duplicate slot is refused, not last-wins."""
+        relative = {}
+        for slot, kind, addend, _ in self.relocations():
+            if kind != 8:
+                continue
+            if slot in relative:
+                raise EvidenceError("duplicate RELATIVE relocation for slot %#x" % slot)
+            relative[slot] = addend
+        return relative
 
     def location(self, slot, relative):
         """Decode one Location record; the path is kept only below the crate or std root."""
@@ -1152,7 +1174,7 @@ class Harness:
         self.machine = Machine(image, patches)
         self.machine.step_limit = STEP_LIMIT if not patches else MUTANT_STEP_LIMIT
         machine = self.machine
-        relative = {slot: addend for slot, kind, addend, _ in image.relocations() if kind == 8}
+        relative = image.relative()
         slots = {}
         for row in COPIES:
             start, end = image.exact_fde(row["slice"])
