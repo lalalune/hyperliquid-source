@@ -1,4 +1,6 @@
+import contextlib
 import importlib.util
+import io
 import unittest
 from pathlib import Path
 
@@ -19,6 +21,14 @@ class TestAbstractionKindCallers(unittest.TestCase):
             for row in group['sites']:
                 self.assertLessEqual(row['fde_start'], row['call_site'])
                 self.assertLess(row['call_site'], row['fde_end'])
+
+    def test_option_names_are_exact_not_abbreviated(self):
+        args = module.parse_args(['--out', 'packet', '--binary', 'hl-node'])
+        self.assertEqual((str(args.out), str(args.binary)), ('packet', 'hl-node'))
+        for argv in (['--ou', 'packet'], ['--out', 'packet', '--bin', 'hl-node']):
+            with self.subTest(argv=argv), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    module.parse_args(argv)
 
     def test_rejects_wrong_target_digest(self):
         with self.assertRaisesRegex(ValueError, 'target digest mismatch'):
