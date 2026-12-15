@@ -8,7 +8,9 @@ is cited by contract, as in the merged packets).
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -500,6 +502,32 @@ def main():
     test_arm2_direct_none()
     test_heap_key()
     print("ALL %d CHECKS PASSED" % CHECKS[0])
+
+
+
+class RecordWrite115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_write_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.varint_len(True)
+        with self.assertRaises(ValueError):
+            tool.decode_varint32('ab', True)
+        with self.assertRaises(ValueError):
+            tool.build_internal_key('ab', True)
+        with self.assertRaises(ValueError):
+            tool.clear_status('ab' * 8)
+        with self.assertRaises(ValueError):
+            tool.write_status(bytearray(16), True)
+        with self.assertRaises(ValueError):
+            tool.rwlock_wrlock('ab')
+        self.assertEqual(tool.encode_varint32(300), b'\xac\x02')
+        self.assertEqual(tool.build_internal_key(b'ab', 1)['total'], 11)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
