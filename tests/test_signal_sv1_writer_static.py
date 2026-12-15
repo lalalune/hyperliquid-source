@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -117,6 +118,31 @@ class SignalSv1WriterPacketTest(unittest.TestCase):
         self.assertEqual(self.records['got']['send']['symbol'], 'send')
         self.assertEqual(self.records['got']['sigaction']['symbol'],
                          'sigaction')
+
+
+
+class SignalSv1WriterStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'signal_sv1_writer_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Elf('ab')
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        elf = object.__new__(tool.Elf)
+        elf.segs = []
+        elf.data = b'ab'
+        with self.assertRaises(ValueError):
+            elf.va2off(True)
+        with self.assertRaises(ValueError):
+            elf.read(True, True)
+        with self.assertRaises(ValueError):
+            elf.resolve(True)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
