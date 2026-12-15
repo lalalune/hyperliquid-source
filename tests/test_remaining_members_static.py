@@ -3,6 +3,7 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
+import os
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
@@ -90,6 +91,30 @@ class RemainingMembersStaticTest(unittest.TestCase):
         self.assertEqual(m.BODIES['wide110_clone_search']['sha256'], clone)
         self.assertEqual(
             sum(1 for info in m.SITES.values() if not info['fallback']), 2)
+
+
+
+class RemainingMembersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'remaining_members_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._check_pins('ab', 'ab', 123)
+        with self.assertRaises(ValueError):
+            tool._scale_factor(123, 'rax')
+        with self.assertRaises(ValueError):
+            tool._reaches({}, True, 123)
+        self.assertEqual(tool._hx(255), '0xff')
+        self.assertEqual(tool._scale_factor('shl $0x2,%rax', 'rax'), (4, 'rax'))
+        self.assertEqual(tool._check_pins({1: ('aa', 'mov')}, {1: ('aa', 'mov')}, 'x'),
+                         {1: ('aa', 'mov')})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
