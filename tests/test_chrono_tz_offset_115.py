@@ -260,5 +260,58 @@ class Controls(Fixture):
             self.assertEqual(path.read_text().count("\n"), len(first))
 
 
+class ExactCaseAndMutants(unittest.TestCase):
+    """Spellings no call site produces must not alias a real case or mutant.
+
+    Construction only: no image is loaded and no body is run here.
+    """
+
+    def test_exact_cases_still_construct(self):
+        case = tool.Case(tool.WRAP, bytearray(b"2020-01-02T03:04:05Z"),
+                         date=("ok", 99), time=("err", 6), pset=0xFFFFFFFF, pval=-28800, crit=True)
+        self.assertEqual(case.data, b"2020-01-02T03:04:05Z")
+        self.assertEqual(tool.Case(tool.TZ, b"Zx", 1, 0, 1).label(), "tz|5a78|101")
+        self.assertEqual(tool.Spec().m, frozenset())
+        self.assertEqual(tool.Wrong(frozenset(("tz-zulu-ignored",))).m, frozenset(("tz-zulu-ignored",)))
+
+    def test_unknown_kind_is_refused_not_read_as_the_tail(self):
+        for kind in (0, tool.TZ + 1, float(tool.TZ), "tz", None, True):
+            with self.assertRaises(ValueError):
+                tool.Case(kind, b"+05:30")
+
+    def test_data_must_be_bytes_like(self):
+        for data in (5, [0x2B, 0x30, 0x35], "+05:30", None):
+            with self.assertRaises(ValueError):
+                tool.Case(tool.TZ, data)
+
+    def test_flags_are_flag_words(self):
+        for flags in ((2, 0, 0), (0, -1, 0), (0, 0, "false"), (True, 0, 0), (0, 0.5, 0), (0, 0, None)):
+            with self.assertRaises(ValueError):
+                tool.Case(tool.TZ, b"Zx", *flags)
+
+    def test_stub_results_are_exact(self):
+        for date in (("bogus", 10), ["ok", 10], ("ok", -1), ("ok", True), ("ok", 1.5),
+                     ("err", -1), ("err", 256), ("err", True), ("ok",), "ok", None):
+            with self.assertRaises(ValueError):
+                tool.Case(tool.WRAP, b"2020-01-02T03:04:05Z", date=date)
+            with self.assertRaises(ValueError):
+                tool.Case(tool.WRAP, b"2020-01-02T03:04:05Z", time=date)
+
+    def test_parsed_state_words_are_exact(self):
+        for kwargs in ({"pset": -1}, {"pset": 0x100000000}, {"pset": True}, {"pset": 1.0},
+                       {"pval": 0x80000000}, {"pval": -0x80000001}, {"pval": False}, {"crit": 1}):
+            with self.assertRaises(ValueError):
+                tool.Case(tool.WRAP, b"2020-01-02T03:04:05Z", **kwargs)
+
+    def test_mutants_must_be_known_names_in_a_frozenset(self):
+        for mutants in ("tz-zulu-ignored", "xtz-zulu-ignoredx", ["tz-zulu-ignored"],
+                        {"tz-zulu-ignored"}, frozenset(("tz-zulu-ignoredd",)),
+                        frozenset(("tz-zulu-ignored", "bogus")), None):
+            with self.assertRaises(ValueError):
+                tool.Spec(mutants)
+            with self.assertRaises(ValueError):
+                tool.Wrong(mutants)
+
+
 if __name__ == "__main__":
     unittest.main()
