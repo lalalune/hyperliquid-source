@@ -99,12 +99,23 @@ def read(data: bytes, va: int, size: int) -> bytes:
     raise ValueError(f"unmapped read at {hx(va)}")
 
 
+def _only_section(data: bytes, name: str) -> dict:
+    # A first-match lookup would silently decide which section's bytes
+    # the census reads when the name is duplicated.
+    matches = [s for s in sections(data) if s["name"] == name]
+    require(len(matches) == 1, f"expected exactly one {name} section")
+    return matches[0]
+
+
 def relocations(data: bytes) -> dict:
-    sec = next(s for s in sections(data) if s["name"] == ".rela.dyn")
+    sec = _only_section(data, ".rela.dyn")
+    require(sec["type"] == 4, ".rela.dyn is not an SHT_RELA section")
+    require(sec["size"] % 24 == 0, "truncated .rela.dyn record")
     out = {}
     raw = data[sec["offset"]:sec["offset"] + sec["size"]]
     for i in range(0, len(raw), 24):
         off, info, addend = struct.unpack_from("<QQq", raw, i)
+        require(off not in out, f"duplicate relocation slot {hx(off)}")
         out[off] = {"type": info & 0xFFFFFFFF, "addend": addend}
     return out
 
@@ -141,7 +152,7 @@ def is_header(rel: dict, data: bytes, fdes: dict, va: int) -> bool:
 
 
 def header_bases(rel: dict, data: bytes, fdes: dict) -> list:
-    sec = next(s for s in sections(data) if s["name"] == ".data.rel.ro")
+    sec = _only_section(data, ".data.rel.ro")
     return [va for va in range(sec["address"],
                                sec["address"] + sec["size"], 8)
             if is_header(rel, data, fdes, va)]
