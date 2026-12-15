@@ -3,6 +3,7 @@ import copy
 import hashlib
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 
@@ -295,6 +296,42 @@ class ScheduledObserverEvidenceTest(unittest.TestCase):
     def test_wrong_release_historical_input_is_rejected(self):
         with self.assertRaisesRegex(ValueError, 'SHA-256'):
             tool.Image(self.blob, tool.SHA94, tool.SIZE94)
+
+
+
+class Node115ScheduledFactorExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_scheduled_factor.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.need("false", "x")
+        with self.assertRaises(ValueError):
+            tool.need(False, 123)
+        with self.assertRaises(ValueError):
+            tool.lookup_length_bucket(20, [17, 7, 3])
+        with self.assertRaises(ValueError):
+            tool.lookup_length_bucket(20, (True, 7, 3))
+        with self.assertRaises(ValueError):
+            tool.matches_prefix(bytearray(b"abc"), b"ab")
+        with self.assertRaises(ValueError):
+            tool.factor_at("abc", 1)
+        with self.assertRaises(ValueError):
+            tool.factor_at((1, 2), True)
+        with self.assertRaises(ValueError):
+            tool.normalize_product(0, [1, 2, 3, 4, 5])
+        with self.assertRaises(ValueError):
+            tool.tsv("ab", [["x", "y"]])
+        with self.assertRaises(ValueError):
+            tool.tsv(["a"], "xy")
+        self.assertEqual(tool.lookup_length_bucket(20, (17, 7, 3)), "at_least_17")
+        self.assertTrue(tool.matches_prefix(b"abc", b"ab"))
+        self.assertEqual(tool.factor_at((1, 2), 1), 2)
+        self.assertEqual(tool.tsv(["a"], [["x"]]), b"a\nx\n")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
