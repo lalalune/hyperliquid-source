@@ -202,5 +202,47 @@ class SiblingHasherPanicStaticTests(unittest.TestCase):
         self.assertEqual(recorded, self.report)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import sibling_hasher_panic_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: m._sections(LyingBytes(b'x')),
+                     lambda: m._reader(AliasDict({}), b'x'),
+                     lambda: m._reader({AliasStr('.text'): {}}, b'x'),
+                     lambda: m._reader({'.text': AliasDict({})}, b'x'),
+                     lambda: m._relocations({}, 'x'),
+                     lambda: m._slot_bytes(True, 0),
+                     lambda: m._slot_bytes(0, 1.0),
+                     lambda: m._direct_call(0, True),
+                     lambda: m._uleb(LyingBytes(b'\x01'), 0),
+                     lambda: m._uleb(b'\x01', True),
+                     lambda: m._decode_lsda(lambda a, b: (0, b''), True, 0),
+                     lambda: m._parse_objdump(AliasStr('')),
+                     lambda: m._decode_body('x', None, 0, 1),
+                     lambda: m._decode_body(b'x', None, True, 1),
+                     lambda: m._instruction_census(AliasDict({})),
+                     lambda: m._instruction_census({True: (b'', 'nop')}),
+                     lambda: m._instruction_census({0: [b'', 'nop']}),
+                     lambda: m._instruction_census({0: (LyingBytes(b''), 'nop')}),
+                     lambda: m._instruction_census({0: (b'', AliasStr('nop'))}),
+                     lambda: m._call_census(b'x', {}, True),
+                     lambda: m.analyze('x'),
+                     lambda: m._objdump(1, 0, 1),
+                     lambda: m._objdump('x', 0, 1.0),
+                     lambda: m.generate(1, Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._direct_call(0x1000, 0x1006),
+                         b'\xe8\x01\x00\x00\x00')
+        self.assertEqual(m._slot_bytes(0x1000, 0x1007),
+                         b'\xff\x15\x01\x00\x00\x00')
+        self.assertEqual(m._uleb(b'\xe5\x8e\x26', 0), (624485, 3))
+        self.assertEqual(m._parse_objdump(' 1000:\t90 \tnop\n'),
+                         {0x1000: (b'\x90', 'nop')})
+        self.assertEqual(m._instruction_census({0x1000: (b'\x90', 'nop')})['instructions'], 1)
+
+
 if __name__ == '__main__':
     unittest.main()
