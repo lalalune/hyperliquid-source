@@ -2,6 +2,7 @@
 import copy
 import csv
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -321,6 +322,33 @@ class RegistryRefreshTests(unittest.TestCase):
             if name.endswith('.tsv'):
                 with (saved / name).open(newline='', encoding='ascii') as source:
                     self.assertEqual(len(list(csv.DictReader(source, delimiter='\t'))), len(rows))
+
+
+
+class Re21RegistryRefresh115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_registry_refresh115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.signed_byte(True)
+        with self.assertRaises(ValueError):
+            tool.fold64(True, 2)
+        with self.assertRaises(ValueError):
+            tool.small_key(True, 10)
+        with self.assertRaises(ValueError):
+            tool.check_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.hash20('ab', 1, 2)
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.fold64(3, 5), 15)
+        self.assertEqual(tool.model_reserve(15, 3, 2), {'action': 'in_place'})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
