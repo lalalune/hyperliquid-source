@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -175,3 +176,30 @@ class OutBufferOwnerTests(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
+
+
+
+class OutBufferOwnerStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'out_buffer_owner_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.should_free("x")
+        with self.assertRaises(ValueError):
+            tool.should_free(True)
+        with self.assertRaises(ValueError):
+            tool.inline_prefill(True)
+        with self.assertRaises(ValueError):
+            tool.inline_prefill(4, "events")
+        with self.assertRaises(ValueError):
+            tool.store_into_entry("abc", (1, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.access_census("x")
+        self.assertFalse(tool.should_free(0))
+        self.assertTrue(tool.should_free(0x20))
+        self.assertEqual(tool.inline_prefill(0x1a, []), (0x1a, 0x1a))
+        tool._exact_tables()
