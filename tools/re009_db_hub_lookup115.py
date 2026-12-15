@@ -6,7 +6,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
-import re
 import sys
 from pathlib import Path
 
@@ -55,7 +54,6 @@ CASE_KEYS = {
     "high_bits_low_zero": [0, 255],
     "high_bits_low_ff": [0, 255],
 }
-HEX = re.compile(r"^[0-9a-f]+$")
 
 
 def _sha256(data: bytes) -> str:
@@ -63,6 +61,10 @@ def _sha256(data: bytes) -> str:
 
 
 def _scan(keys: list[int], query: int) -> tuple[str, str]:
+    # Exact ints only: a bool is an int subclass, so True would alias
+    # the query/key byte 1, and a float query crashes the mask.
+    if type(query) is not int or any(type(key) is not int for key in keys):
+        raise ValueError("scan inputs must be exact ints")
     byte = query & 0xFF
     for index, key in enumerate(keys):
         if byte > key:
@@ -74,6 +76,10 @@ def _scan(keys: list[int], query: int) -> tuple[str, str]:
 
 
 def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str, int]:
+    # The pinned image and digest are read exactly: a bytearray or
+    # memoryview aliasing the image bytes is not the image.
+    if type(data) is not bytes or type(expected_sha256) is not str:
+        raise ValueError("node115 image must be exact bytes")
     if len(data) != TARGET_SIZE:
         raise ValueError("wrong node115 size")
     if _sha256(data) != expected_sha256:
@@ -86,33 +92,67 @@ def verify_binary(data: bytes, expected_sha256: str = TARGET_SHA256) -> dict[str
 
 
 def verify_windows(data: bytes) -> None:
+    if type(data) is not bytes:
+        raise ValueError("node115 image must be exact bytes")
     for label, offset, expected_hex in WINDOWS:
         expected = bytes.fromhex(expected_hex)
         if data[offset : offset + len(expected)] != expected:
             raise ValueError(f"wrong selected window: {label}")
 
 
+def _expected_case_rows() -> list[tuple[str, str, str, str, str]]:
+    # The pinned census: five byte cases swept over every query byte
+    # at height 1, then the height-zero and high-bits singletons.
+    rows = []
+    for case in ("empty", "single_zero", "single_255", "edges", "all_bytes"):
+        for query in range(256):
+            result, value_index = _scan(CASE_KEYS[case], query)
+            rows.append((case, "1", str(query), result, value_index))
+    for case, height, query in (
+        ("height_zero_hit", "0", 7),
+        ("height_zero_miss", "0", 8),
+        ("high_bits_low_zero", "1", 256),
+        ("high_bits_low_ff", "1", 511),
+    ):
+        result, value_index = _scan(CASE_KEYS[case], query)
+        rows.append((case, height, str(query), result, value_index))
+    return rows
+
+
 def verify_cases(text: str) -> int:
+    if type(text) is not str:
+        raise ValueError("cases must be exact text")
     reader = csv.DictReader(io.StringIO(text), delimiter="\t")
     if reader.fieldnames != ["case", "height", "query", "result", "value_index"]:
         raise ValueError("wrong case columns")
-    rows = 0
-    for row in reader:
+    rows = list(reader)
+    for row in rows:
+        if row["case"] not in CASE_KEYS:
+            raise ValueError(f"unknown case: {row['case']}")
+    if len(rows) != EXPECTED_CASES:
+        raise ValueError(
+            f"wrong case count: expected {EXPECTED_CASES}, got {len(rows)}"
+        )
+    # Read the census exactly, row for row: checking each row in
+    # isolation let any 1284 individually valid rows pass (one valid
+    # row repeated, a whole case dropped), let a height-zero case
+    # carry height "1"/"01"/"a" (the height was never compared with
+    # the case), and let int() spellings such as "+7"/"0_7" alias
+    # the pinned query.
+    for row, expected in zip(rows, _expected_case_rows()):
         case = row["case"]
         if case not in CASE_KEYS:
             raise ValueError(f"unknown case: {case}")
-        query = int(row["query"])
-        if not 0 <= query <= 0xFFFFFFFF:
-            raise ValueError(f"query outside u32: {query}")
-        if not HEX.fullmatch(row["height"]) and not row["height"].isdigit():
-            raise ValueError(f"malformed height: {row['height']}")
-        result, value_index = _scan(CASE_KEYS[case], query)
-        if (row["result"], row["value_index"]) != (result, value_index):
-            raise ValueError(f"case mismatch: {case} / {query}")
-        rows += 1
-    if rows != EXPECTED_CASES:
-        raise ValueError(f"wrong case count: expected {EXPECTED_CASES}, got {rows}")
-    return rows
+        actual = (
+            case,
+            row["height"],
+            row["query"],
+            row["result"],
+            row["value_index"],
+        )
+        if actual != expected or None in row:
+            raise ValueError(f"case mismatch: {case} / {row['query']}")
+    return len(rows)
 
 
 def verify(data: bytes | None = None, cases: str | None = None) -> dict[str, int]:
