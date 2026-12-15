@@ -100,3 +100,39 @@ class IPPermitStateTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        params = {'capacity_shift': 61, 'closed_mask': 1,
+                  'threshold': 2, 'delta': -2}
+        for make in (lambda: subject.read('x', 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.read(b'x', 0, 1.0),
+                     lambda: subject.parameters(LyingBytes(b'x')),
+                     lambda: subject.guard_passes([], 1),
+                     lambda: subject.guard_passes(params, True),
+                     lambda: subject.guard_passes(
+                         {'capacity_shift': 61.0}, 1),
+                     lambda: subject.attempt_projection(params, 4.0),
+                     lambda: subject.attempt_projection(
+                         {'closed_mask': True, 'threshold': 2,
+                          'delta': -2}, 4),
+                     lambda: subject.analyze('x'),
+                     lambda: subject.generate(AliasStr('x'),
+                                              Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertTrue(subject.guard_passes(params, (1 << 61) - 1))
+        self.assertFalse(subject.guard_passes(params, 1 << 61))
+        self.assertEqual(subject.attempt_projection(params, 4),
+                         ('eligible', 2))
+        self.assertEqual(subject.attempt_projection(params, 3),
+                         ('flag-gate', 3))
+
