@@ -174,5 +174,44 @@ class TestNativeWidthExactness(unittest.TestCase):
         self.assertEqual(result["special"], 0)
 
 
+class TestExactShapes(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class Fabricating(dict):
+            pass
+
+        class LyingList(list):
+            pass
+
+        acc = subject.new_acc()
+        for make in (
+                lambda: subject.accumulate(Fabricating(acc), elt()),
+                lambda: subject.accumulate(subject.new_acc(),
+                                           Fabricating(elt())),
+                lambda: run(LyingList([[elt()]])),
+                lambda: run(([[elt()]],)),
+                lambda: run([LyingList([elt()])]),
+                lambda: run([(elt(),)]),
+                lambda: run([[Fabricating(elt())]]),
+                lambda: subject.scan([[elt()]], None,
+                                     lambda: subject.SENTINEL),
+                lambda: subject.scan([[elt()]], lambda e: True, None),
+                lambda: subject.scan([], lambda e: True,
+                                     lambda: subject.SENTINEL,
+                                     acc=Fabricating(acc))):
+            with self.assertRaises(ValueError):
+                make()
+        self.assertEqual(acc, subject.new_acc())
+
+    def test_noncallable_virtual_refused_before_leaf_writes(self):
+        acc = subject.new_acc()
+        with self.assertRaises(ValueError):
+            subject.scan([[elt(f10=5)]], lambda e: True, None, acc=acc)
+        self.assertEqual(acc, subject.new_acc())
+
+    def test_empty_count_never_calls_oracles(self):
+        result = subject.scan([], None, None)
+        self.assertEqual(result["phase2"], "not-run")
+
+
 if __name__ == "__main__":
     unittest.main()
