@@ -123,16 +123,38 @@ BYTE_PINS = {
 }
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def check(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    if type(message) is not str:
+        raise ValueError('message is not an exact str')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
-    return hashlib.sha256(raw).hexdigest()
+    return hashlib.sha256(_exact_data(raw, 'raw')).hexdigest()
 
 
 def sections(data):
+    data = _exact_data(data)
     e_shoff = struct.unpack_from('<Q', data, 0x28)[0]
     e_shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     e_shnum = struct.unpack_from('<H', data, 0x3c)[0]
@@ -152,6 +174,10 @@ def sections(data):
 
 
 def va_slice(data, secs, va, size):
+    data = _exact_data(data)
+    if type(secs) is not dict:
+        raise ValueError('secs is not an exact dict')
+    _exact_int(va, 'va'); _exact_int(size, 'size')
     for sec in secs.values():
         if sec['addr'] <= va < sec['addr'] + sec['size']:
             off = sec['offset'] + (va - sec['addr'])
@@ -182,6 +208,9 @@ def fde_table():
 
 
 def fde_of(table, va):
+    if type(table) is not list:
+        raise ValueError('table is not an exact list')
+    _exact_int(va, 'va')
     import bisect
     starts = [s for s, _ in table]
     i = bisect.bisect_right(starts, va) - 1
@@ -341,6 +370,7 @@ def stored_scan(data, values):
 
 
 def analyze(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE, 'artifact size drift')
     check(sha(data) == TARGET_SHA256, 'artifact sha256 drift')
     secs = sections(data)
@@ -412,6 +442,8 @@ def analyze(data):
 
 
 def exports(role):
+    if type(role) is not str:
+        raise ValueError('role is not an exact str')
     return BODIES[role]
 
 
@@ -426,6 +458,8 @@ def frame_lines():
 
 
 def generate(records):
+    if type(records) is not dict:
+        raise ValueError('records is not an exact dict')
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'records.json').write_text(
         json.dumps(records, indent=1, sort_keys=True) + '\n')
