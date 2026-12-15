@@ -291,5 +291,22 @@ class ActualNode115Bindings(unittest.TestCase):
             self.assertEqual(files[0].read_bytes(), (json.dumps(self.report, sort_keys=True, indent=2) + "\n").encode())
 
 
+
+class Node115FieldAdapterDriftExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = drift
+        with self.assertRaises(ValueError):
+            tool.need('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.sha('data')
+        with self.assertRaises(ValueError):
+            tool.derive(bytearray(b'x'), b'y')
+        with self.assertRaises(ValueError):
+            tool.Image(b'\x00' * 64, True)
+        with self.assertRaises(ValueError):
+            tool.generate(type('S', (str,), {})('a'), 'b', 'c')
+        self.assertIsNone(tool.need(True, 'ok'))
+
+
 if __name__ == "__main__":
     unittest.main()
