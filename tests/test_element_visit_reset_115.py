@@ -128,6 +128,35 @@ def main():
           element_visit_reset({0x00: 1, 0x08: limit + 0x1000, 0x10: limit + 0x1000}, lambda p: None) == [])
     check("skipped arm leaves stack unread", site2_call_arg(object(), empty_arm_byte=1) is None)
 
+    # Exact shapes: dict subclass refused untouched; bad callback
+    # refused before field 0 is zeroed; empty range ignores it.
+    class Fabricating(dict):
+        pass
+
+    sub_obj = Fabricating({0x00: 7, 0x08: 0x1000, 0x10: 0x1180})
+    try:
+        element_visit_reset(sub_obj, lambda p: None)
+        raise AssertionError("dict subclass accepted")
+    except ValueError:
+        pass
+    check("dict subclass untouched", dict(sub_obj)[0x00] == 7)
+    bad_obj = {0x00: 7, 0x08: 0x1000, 0x10: 0x1180}
+    try:
+        element_visit_reset(bad_obj, None)
+        raise AssertionError("non-callable visit accepted")
+    except ValueError:
+        pass
+    check("bad visit leaves field 0", bad_obj[0x00] == 7)
+    check("empty range ignores visit",
+          element_visit_reset({0x00: 7, 0x08: 0x1000, 0x10: 0x1000}, None) == [])
+    check("null pointer ignores store_byte", site1_call_arg(0, store_byte=object()) is None)
+    try:
+        site1_call_arg(0x1000, store_byte=object())
+        raise AssertionError("non-callable store_byte accepted")
+    except ValueError:
+        pass
+    check("bad store_byte refused", True)
+
     # Packet checks: semantic records only, no per-instruction list.
     import json
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-element-visit-reset-115"
