@@ -449,6 +449,38 @@ class StaticEvidenceTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'invalid compact-ring input'):
                     subject.compact_remove_plan(*inputs)
 
+    def test_models_refuse_bool_and_float_inputs(self):
+        # A bool is an int subclass: True aliased 1 as the division
+        # value/multiplier/shift, as every compact-ring coordinate,
+        # and as the record value/selector/multiplier/offset, while
+        # floats returned float quotients or crashed the shifts.
+        multiplier = struct.unpack('<Q', self.image.read(0x2c2f06b, 8))[0]
+        for args in ((True, multiplier, 11), (10000, True, 11),
+                     (10000, multiplier, True), (10000.0, multiplier, 11),
+                     (10000, float(multiplier), 11),
+                     (10000, multiplier, 11.0)):
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    subject.fixed_division_model(*args)
+        self.assertEqual(subject.fixed_division_model(10000, multiplier, 11), 1)
+        for inputs in ((True, 0, 1, 0), (2, True, 2, 0), (2, 0, True, 0),
+                       (2, 0, 2, True), (2.0, 0, 1, 0)):
+            with self.subTest(inputs=inputs):
+                with self.assertRaisesRegex(ValueError, 'invalid compact-ring input'):
+                    subject.compact_remove_plan(*inputs)
+        self.assertEqual(subject.compact_remove_plan(2, 0, 2, 0), (1, []))
+        for args in ((True, 0, 10, 100), (1, True, 10, 100),
+                     (1, 0, True, 100), (1, 0, 10, True),
+                     (1.0, 0, 10, 100), (1, 0, 10.0, 100)):
+            with self.subTest(args=args):
+                with self.assertRaisesRegex(ValueError, 'invalid record arithmetic'):
+                    subject.record_arithmetic_model(*args)
+        self.assertEqual(subject.record_arithmetic_model(1, 1, 10, 100), 11)
+        # A bytearray spells the same bytes but is not the slice the
+        # parser compared; only exact bytes name a field.
+        self.assertIsNone(subject.field_key_model(bytearray(b'a')))
+        self.assertEqual(subject.field_key_model(b'a'), 0)
+
     def test_wrapper_threshold_boundary_and_internal_words(self):
         limit = struct.unpack('<Q', self.image.read(0x2a2fbb9, 8))[0]
         self.assertEqual(limit, 0x0ccccccccccccccc)
