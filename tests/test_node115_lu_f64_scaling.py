@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -87,6 +88,31 @@ class LuF64ScalingTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'Body reference changed'):
                     subject.verify()
                 body.write_text(original_body)
+
+
+
+class Node115LuF64ScalingExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_f64_scaling.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        secs = [dict(type=1, flags=0, address=0, offset=0, size=0x1000, name='.text')]
+        with self.assertRaises(ValueError):
+            tool._va_to_offset(b'\x00' * 16, secs, True)
+        with self.assertRaises(ValueError):
+            tool._va_to_offset(b'\x00' * 16, secs, 1.5)
+        with self.assertRaises(ValueError):
+            tool._read_cstr(b'\x00' * 16, secs, 0, True)
+        with self.assertRaises(ValueError):
+            tool._e8_counts(b'\x00' * 16, secs, [True])
+        with self.assertRaises(ValueError):
+            tool._location_at(b'\x00' * 16, secs, {True: 0}, 0)
+        self.assertEqual(tool._va_to_offset(b'\x00' * 16, secs, 0x10), 0x10)
+        self.assertEqual(tool._e8_counts(b'\x00' * 16, secs, [0x2000]), {0x2000: 0})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
