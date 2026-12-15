@@ -63,6 +63,8 @@ def direct_calls(binary: bytes) -> dict[int, list[tuple[int, bytes]]]:
 
 
 def verify_direct_call(raw: bytes, site: int, expected_target: int) -> None:
+    if type(raw) not in (bytes, bytearray) or type(site) is not int or type(expected_target) is not int:
+        raise EvidenceError("direct-call operands must be exact bytes/bytearray and int addresses")
     if len(raw) != 5 or raw[0] != 0xE8:
         raise EvidenceError(f"expected E8 rel32 at {site:#x}")
     actual = site + 5 + struct.unpack_from("<i", raw, 1)[0]
