@@ -10,7 +10,9 @@ requires its summary line. No test uses pytest (not installed
 on this VM); checks are counted by hand.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -278,6 +280,35 @@ def main():
     test_holder_teardown_vtable()
     test_vtable_slot_counts()
     print("all %d checks passed" % CHECKS)
+
+
+
+class SkiplistRepFactory115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'skiplist_rep_factory_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.huge_align(True)
+        with self.assertRaises(ValueError):
+            tool.shard_bits(True)
+        with self.assertRaises(ValueError):
+            tool.arena_block_size(True)
+        with self.assertRaises(ValueError):
+            tool.round_up_to(True, True)
+        with self.assertRaises(ValueError):
+            tool.owner_dispatch(True, True)
+        with self.assertRaises(ValueError):
+            tool.Memory().alloc(True)
+        mem = tool.Memory()
+        mem.write_qword(0x1000, 7)
+        self.assertEqual(mem.read_qword(0x1000), 7)
+        self.assertEqual(tool.huge_align(0x1001), 0x1010)
+        self.assertEqual(tool.shard_bits(9), 4)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
