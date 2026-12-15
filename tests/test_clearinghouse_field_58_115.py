@@ -76,5 +76,19 @@ class ClearinghouseField58Tests(unittest.TestCase):
         self._rejects(self._patch(0x445de8a + 9, b'b'))
 
 
+    def test_exact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class Fabricating(dict):
+            pass
+
+        for bad in (bytearray(self.data), LyingBytes(self.data),
+                    memoryview(self.data)):
+            self._rejects(bad)
+        with self.assertRaises(ValueError):
+            packet.render(Fabricating(self.result))
+
+
 if __name__ == '__main__':
     unittest.main()
