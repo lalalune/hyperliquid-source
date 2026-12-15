@@ -39,6 +39,224 @@ class DecodeError(Exception):
     pass
 
 
+class EvidenceError(DecodeError, ValueError):
+    """A record spelling the #115 index model cannot hold."""
+
+
+def _exact_int(value, label, *, minimum=None, maximum=None):
+    if type(value) is not int:
+        raise EvidenceError(f'{label} must be an exact integer, got {value!r}')
+    if minimum is not None and value < minimum:
+        raise EvidenceError(f'{label} must be at least {minimum}, got {value!r}')
+    if maximum is not None and value > maximum:
+        raise EvidenceError(f'{label} must be at most {maximum}, got {value!r}')
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise EvidenceError(f'{label} must be exact bytes, got {value!r}')
+    return value
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise EvidenceError(f'{label} must be an exact string, got {value!r}')
+    return value
+
+
+def _exact_ident(value, label):
+    _exact_str(value, label)
+    if not value or not value[0].isalpha() or not value.isalnum():
+        raise EvidenceError(f'{label} must be an exact identifier, got {value!r}')
+    return value
+
+
+def _exact_tag(value, label='tag word'):
+    return _exact_int(value, label, minimum=0, maximum=U64)
+
+
+def _section_snapshot(section, label='section record'):
+    if type(section) is not dict:
+        raise EvidenceError(f'{label} must be an exact record, got {section!r}')
+    for key in ('name', 'type', 'address', 'size', 'offset'):
+        if key not in section:
+            raise EvidenceError(f'{label} lacks the {key!r} field: {section!r}')
+    return {
+        'name': _exact_str(section['name'], f'{label} name'),
+        'type': _exact_int(section['type'], f'{label} type', minimum=0),
+        'address': _exact_int(section['address'], f'{label} address', minimum=0),
+        'size': _exact_int(section['size'], f'{label} size', minimum=0),
+        'offset': _exact_int(section['offset'], f'{label} offset', minimum=0),
+    }
+
+
+def _fde_record_snapshot(row, label):
+    if type(row) is not dict:
+        raise EvidenceError(f'{label} must be an exact record, got {row!r}')
+    for key in ('start', 'end'):
+        if key not in row:
+            raise EvidenceError(f'{label} lacks the {key!r} field: {row!r}')
+    start = _exact_int(row['start'], f'{label} start', minimum=0)
+    end = _exact_int(row['end'], f'{label} end', minimum=0)
+    if end <= start:
+        raise EvidenceError(f'{label} end must exceed its start: {row!r}')
+    return dict(row, start=start, end=end)
+
+
+def _fdes_snapshot(fdes):
+    if type(fdes) is not dict:
+        raise EvidenceError(f'FDE records must be an exact mapping, got {fdes!r}')
+    out = {}
+    for key, row in fdes.items():
+        start = _exact_int(key, 'FDE record start key', minimum=0)
+        snap = _fde_record_snapshot(row, f'FDE record {start:#x}')
+        if snap['start'] != start:
+            raise EvidenceError(f'FDE record key {start:#x} disagrees with its start {snap["start"]:#x}')
+        out[start] = snap
+    return out
+
+
+_SPEC_KEYS = frozenset(('enum', 'tag', 'niche_base', 'dataful', 'variants', 'suffix_action',
+                        'renames', 'unit', 'payload_at_zero', 'inlined'))
+
+
+def _spec_snapshot(spec):
+    if type(spec) is not dict:
+        raise EvidenceError(f'spec record must be an exact record, got {spec!r}')
+    if set(spec) != _SPEC_KEYS:
+        raise EvidenceError(f'spec record fields must be exactly {sorted(_SPEC_KEYS)}, got {sorted(spec)}')
+    variants = spec['variants']
+    if type(variants) is not list:
+        raise EvidenceError(f'spec variants must be an exact list, got {variants!r}')
+    variants = [_exact_ident(v, f'spec variant {i}') for i, v in enumerate(variants)]
+    if len(set(variants)) != len(variants):
+        raise EvidenceError('spec variants carry a duplicate variant name')
+    variant_set = set(variants)
+    dataful = _exact_ident(spec['dataful'], 'spec dataful')
+    if dataful not in variant_set:
+        raise EvidenceError(f'spec dataful {dataful!r} is not one of the spec variants')
+
+    def name_set(value, label):
+        if type(value) not in (set, frozenset):
+            raise EvidenceError(f'{label} must be an exact set, got {value!r}')
+        out = {_exact_ident(v, f'{label} entry') for v in value}
+        if not out <= variant_set:
+            raise EvidenceError(f'{label} names a variant outside the spec variants: {sorted(out - variant_set)}')
+        return out
+
+    renames = spec['renames']
+    if type(renames) is not dict:
+        raise EvidenceError(f'spec renames must be an exact mapping, got {renames!r}')
+    renames = {_exact_ident(k, 'spec rename key'): _exact_ident(v, 'spec rename value')
+               for k, v in renames.items()}
+    if not set(renames) <= variant_set:
+        raise EvidenceError('spec renames name a variant outside the spec variants')
+    inlined = spec['inlined']
+    if type(inlined) is not dict:
+        raise EvidenceError(f'spec inlined must be an exact mapping, got {inlined!r}')
+    inlined_out = {}
+    for key, value in inlined.items():
+        if type(key) is not tuple or len(key) != 2:
+            raise EvidenceError(f'spec inlined key must be an exact (copy, variant) pair, got {key!r}')
+        copy = _exact_int(key[0], 'spec inlined copy', minimum=0, maximum=U64)
+        rust = _exact_ident(key[1], 'spec inlined variant')
+        if rust not in variant_set:
+            raise EvidenceError(f'spec inlined names variant {rust!r} outside the spec variants')
+        _exact_str(value, 'spec inlined payload')
+        if not value or any(c < ' ' or c > '~' for c in value):
+            raise EvidenceError(f'spec inlined payload must be printable ASCII, got {value!r}')
+        inlined_out[(copy, rust)] = value
+    return {
+        'enum': _exact_ident(spec['enum'], 'spec enum'),
+        'tag': _exact_ident(spec['tag'], 'spec tag'),
+        'niche_base': _exact_int(spec['niche_base'], 'spec niche_base', minimum=0, maximum=U64),
+        'dataful': dataful,
+        'variants': variants,
+        'suffix_action': name_set(spec['suffix_action'], 'spec suffix_action'),
+        'renames': renames,
+        'unit': name_set(spec['unit'], 'spec unit'),
+        'payload_at_zero': name_set(spec['payload_at_zero'], 'spec payload_at_zero'),
+        'inlined': inlined_out,
+    }
+
+
+def _copy_snapshot(copy):
+    if type(copy) is not dict:
+        raise EvidenceError(f'copy record must be an exact record, got {copy!r}')
+    keys = frozenset(('start', 'end', 'form', 'base', 'default', 'table', 'body', 'entries',
+                      'arms', 'covered', 'sha256', 'stop_target'))
+    if set(copy) != keys:
+        raise EvidenceError(f'copy record fields must be exactly {sorted(keys)}, got {sorted(copy)}')
+    form = _exact_str(copy['form'], 'copy form')
+    if form not in ENTRY:
+        raise EvidenceError(f'copy form must be a known prologue form, got {form!r}')
+    entries = copy['entries']
+    if type(entries) is not list:
+        raise EvidenceError(f'copy entries must be an exact list, got {entries!r}')
+    entries = [_exact_int(e, f'copy entry {i}', minimum=0) for i, e in enumerate(entries)]
+    if len(set(entries)) != len(entries):
+        raise EvidenceError('copy entries carry a duplicate arm')
+    arms = copy['arms']
+    if type(arms) is not dict:
+        raise EvidenceError(f'copy arms must be an exact mapping, got {arms!r}')
+    arms_out = {}
+    for key, value in arms.items():
+        target = _exact_int(key, 'copy arm key', minimum=0)
+        if type(value) is not tuple or len(value) != 2:
+            raise EvidenceError(f'copy arm {target:#x} must be an exact (meaning, path) pair, got {value!r}')
+        meaning, path = value
+        if type(meaning) is not tuple or len(meaning) != 4:
+            raise EvidenceError(f'copy arm {target:#x} meaning must be an exact 4-tuple, got {meaning!r}')
+        names, payload, unit, callee = meaning
+        if type(names) is not tuple or len(names) != 4:
+            raise EvidenceError(f'copy arm {target:#x} names must be an exact 4-tuple, got {names!r}')
+        names = tuple(_exact_str(n, f'copy arm {target:#x} name') for n in names)
+        if type(path) is not list:
+            raise EvidenceError(f'copy arm {target:#x} path must be an exact list, got {path!r}')
+        path_out = []
+        for step_record in path:
+            if type(step_record) is not tuple or len(step_record) != 2:
+                raise EvidenceError(f'copy arm {target:#x} path step must be an exact pair, got {step_record!r}')
+            path_out.append((_exact_int(step_record[0], 'copy arm path va', minimum=0),
+                             _exact_int(step_record[1], 'copy arm path length', minimum=1)))
+        arms_out[target] = ((names, _exact_str(payload, 'copy arm payload'),
+                             _exact_str(unit, 'copy arm unit'),
+                             _exact_int(callee, 'copy arm serializer', minimum=0)), path_out)
+    if set(arms_out) != set(entries):
+        raise EvidenceError('copy arms and entries do not name the same arms')
+    digest = _exact_str(copy['sha256'], 'copy sha256')
+    if len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
+        raise EvidenceError(f'copy sha256 must be a lowercase SHA-256 hex digest, got {digest!r}')
+    start = _exact_int(copy['start'], 'copy start', minimum=0)
+    end = _exact_int(copy['end'], 'copy end', minimum=0)
+    if end <= start:
+        raise EvidenceError('copy end must exceed its start')
+    return {
+        'start': start, 'end': end, 'form': form,
+        'base': _exact_int(copy['base'], 'copy base', minimum=0, maximum=U64),
+        'default': _exact_int(copy['default'], 'copy default', minimum=0),
+        'table': _exact_int(copy['table'], 'copy table', minimum=0),
+        'body': _exact_int(copy['body'], 'copy body', minimum=0),
+        'entries': entries, 'arms': arms_out,
+        'covered': _exact_int(copy['covered'], 'copy covered', minimum=0),
+        'sha256': digest,
+        'stop_target': _exact_int(copy['stop_target'], 'copy stop_target', minimum=0),
+    }
+
+
+def _copies_snapshot(copies):
+    if type(copies) is not list:
+        raise EvidenceError(f'copy records must be an exact list, got {copies!r}')
+    return [_copy_snapshot(c) for c in copies]
+
+
+def _image_gate(img):
+    if type(img) is not Image:
+        raise EvidenceError(f'image record must be an exact Image, got {img!r}')
+    return img
+
+
 # ---------------------------------------------------------------- reconstruction (spec)
 # Declaration order of `enum Action` as reconstructed.  Index i is the variant index;
 # its niche tag word is NICHE_BASE + i, except the dataful variant that owns the niche.
@@ -88,12 +306,18 @@ INLINED = {
 SPEC = dict(enum='Action', tag='type', niche_base=0x86, dataful='VoteGlobal')
 
 
-def wire_name(spec, rust):
+def _wire_name(spec, rust):
     if rust in spec['renames']:
         return spec['renames'][rust]
     if rust in spec['suffix_action']:
         return rust + 'Action'
     return rust[0].lower() + rust[1:]
+
+
+def wire_name(spec, rust):
+    spec = _spec_snapshot(spec)
+    rust = _exact_ident(rust, 'variant name')
+    return _wire_name(spec, rust)
 
 
 def default_spec():
@@ -103,6 +327,10 @@ def default_spec():
 
 def spec_serialize(spec, tag, copy=None):
     """Reconstructed behaviour for one tag word in one copy: which arm runs and what it hands on."""
+    spec = _spec_snapshot(spec)
+    tag = _exact_tag(tag)
+    if copy is not None:
+        copy = _exact_int(copy, 'copy', minimum=0, maximum=U64)
     variants = spec['variants']
     index = tag - spec['niche_base'] if tag >= spec['niche_base'] else variants.index(spec['dataful'])
     if index >= len(variants):
@@ -114,29 +342,58 @@ def spec_serialize(spec, tag, copy=None):
         payload, unit = spec['inlined'][(copy, rust)], '-'
     else:
         payload, unit = 'self+%d' % (0 if rust in spec['payload_at_zero'] else 8), '-'
-    return (index, spec['enum'], rust, spec['tag'], wire_name(spec, rust), payload, unit)
+    return (index, spec['enum'], rust, spec['tag'], _wire_name(spec, rust), payload, unit)
 
 
 # ---------------------------------------------------------------- byte evaluation
 class Image:
     def __init__(self, data, secs=None, fdes=None):
-        self.data = data
-        self.secs = secs if secs is not None else [s for s in sections(data) if s['type'] != 8 and s['address']]
-        self.fdes = fdes if fdes is not None else {r['start']: r for r in fde_extents(data)[1]}
+        self.data = _exact_bytes(data, 'image data')
+        if secs is None:
+            parsed = sections(self.data)
+            if type(parsed) is not list:
+                raise EvidenceError(f'section records must be an exact list, got {parsed!r}')
+            snapshots = [_section_snapshot(s, f'section record {i}') for i, s in enumerate(parsed)]
+            self.secs = [s for s in snapshots if s['type'] != 8 and s['address'] != 0]
+        else:
+            if type(secs) is not list:
+                raise EvidenceError(f'section records must be an exact list, got {secs!r}')
+            self.secs = [_section_snapshot(s, f'section record {i}') for i, s in enumerate(secs)]
+        if fdes is None:
+            pair = fde_extents(self.data)
+            if type(pair) not in (list, tuple) or len(pair) != 2:
+                raise EvidenceError(f'FDE records must be an exact pair, got {pair!r}')
+            rows = pair[1]
+            if type(rows) is not list:
+                raise EvidenceError(f'FDE records must be an exact list, got {rows!r}')
+            built = {}
+            for i, row in enumerate(rows):
+                snap = _fde_record_snapshot(row, f'FDE record {i}')
+                if snap['start'] in built:
+                    raise EvidenceError(f'duplicate FDE record for start {snap["start"]:#x}')
+                built[snap['start']] = snap
+            self.fdes = built
+        else:
+            self.fdes = _fdes_snapshot(fdes)
 
     def patched(self, va, new):
+        va = _exact_int(va, 'va', minimum=0)
+        new = _exact_bytes(new, 'patched bytes')
         data = bytearray(self.data)
         off = self.file_offset(va, len(new))
         data[off:off + len(new)] = new
         return Image(bytes(data), self.secs, self.fdes)
 
     def file_offset(self, va, size):
+        va = _exact_int(va, 'va', minimum=0)
+        size = _exact_int(size, 'size', minimum=0)
         for s in self.secs:
             if s['address'] <= va and va + size <= s['address'] + s['size']:
                 return s['offset'] + va - s['address']
         raise DecodeError('unmapped va %#x' % va)
 
     def read(self, va, size):
+        size = _exact_int(size, 'size', minimum=0)
         off = self.file_offset(va, size)
         return self.data[off:off + size]
 
@@ -156,6 +413,8 @@ R64 = ('rax', 'rcx', 'rdx', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi')
 
 
 def prologue(img, start):
+    img = _image_gate(img)
+    start = _exact_int(start, 'copy start', minimum=0)
     b = img.read(start, 64)
     for form, parts in FORMS:
         p, vals, lea_end = 0, [], None
@@ -177,6 +436,8 @@ def prologue(img, start):
 
 def modrm(b, va):
     """REX.W 89/8b/8d with rm = rsp+disp (SIB 0x24), rip+disp32, rsi/rdi+disp8, or register."""
+    b = _exact_bytes(b, 'instruction bytes')
+    va = _exact_int(va, 'va', minimum=0)
     if len(b) < 3 or b[0] != 0x48 or b[1] not in (0x89, 0x8b, 0x8d):
         return None
     m = b[2]
@@ -184,12 +445,16 @@ def modrm(b, va):
     if mod == 3:
         return (3, ('mov', R64[rm], reg)) if b[1] == 0x89 else None
     if mod == 0 and rm == 5:
+        if len(b) < 7:
+            return None
         n, mem = 7, ('rip', va + 7 + struct.unpack_from('<i', b, 3)[0])
-    elif mod == 0 and rm == 4 and b[3] == 0x24:
+    elif mod == 0 and rm == 4 and len(b) >= 4 and b[3] == 0x24:
         n, mem = 4, ('stack', 0)
-    elif mod == 1 and rm == 4 and b[3] == 0x24:
+    elif mod == 1 and rm == 4 and len(b) >= 5 and b[3] == 0x24:
         n, mem = 5, ('stack', b[4])
     elif mod == 1 and R64[rm] in ('rsi', 'rdi'):
+        if len(b) < 4:
+            return None
         n, mem = 4, ('reg', R64[rm], b[3])
     else:
         return None
@@ -207,31 +472,34 @@ NARROW_LOADS = ((b'\x8b', 'u32'), (b'\x0f\xb6', 'u8'), (b'\x0f\xb7', 'u16'))
 
 def step(b, va):
     """(length, effect) of one whitelisted instruction; any other byte sequence fails closed."""
+    b = _exact_bytes(b, 'instruction bytes')
+    va = _exact_int(va, 'va', minimum=0)
+
     def i32(p):
         return struct.unpack_from('<i', b, p)[0]
     hit = modrm(b, va)
     if hit:
         return hit
-    if b[:4] == b'\x48\xc7\x04\x24':
+    if b[:4] == b'\x48\xc7\x04\x24' and len(b) >= 8:
         return 8, ('slotimm', 0, i32(4))
-    if b[:4] == b'\x48\xc7\x44\x24':
+    if b[:4] == b'\x48\xc7\x44\x24' and len(b) >= 9:
         return 9, ('slotimm', b[4], i32(5))
-    if b[:3] in (b'\x48\x83\xc6', b'\x48\x83\xc7'):
+    if b[:3] in (b'\x48\x83\xc6', b'\x48\x83\xc7') and len(b) >= 4:
         return 4, ('add', 'rsi' if b[2] == 0xc6 else 'rdi', b[3])
-    if b[:1] in (b'\xb9', b'\xba'):
+    if b[:1] in (b'\xb9', b'\xba') and len(b) >= 5:
         return 5, ('set', 'rcx' if b[0] == 0xb9 else 'rdx', ('imm', i32(1)))
     for pre, width in NARROW_LOADS:
         k = len(pre)
         if b[:k] == pre and len(b) > k + 1 and b[k] in (0x76, 0x7f):
             reg = 'rsi' if b[k] == 0x76 else 'rdi'
             return k + 2, ('load', reg, width, b[k + 1], reg)
-    if b[:1] == b'\xe8':
+    if b[:1] == b'\xe8' and len(b) >= 5:
         return 5, ('call', va + 5 + i32(1))
-    if b[:1] == b'\xe9':
+    if b[:1] == b'\xe9' and len(b) >= 5:
         return 5, ('jmp', va + 5 + i32(1))
-    if b[:1] == b'\xeb':
+    if b[:1] == b'\xeb' and len(b) >= 2:
         return 2, ('jmp', va + 2 + struct.unpack_from('<b', b, 1)[0])
-    if b[:3] == b'\x48\x83\xc4':
+    if b[:3] == b'\x48\x83\xc4' and len(b) >= 4:
         return 4, ('frame', b[3])
     if b[:1] == b'\x5b':
         return 1, ('pop',)
@@ -242,6 +510,11 @@ def step(b, va):
 
 def sweep(img, body, end):
     """Linear walk without following jumps; each arm ends in ret or an unconditional jmp."""
+    img = _image_gate(img)
+    body = _exact_int(body, 'body', minimum=0)
+    end = _exact_int(end, 'end', minimum=0)
+    if body > end:
+        raise EvidenceError('sweep body must not exceed its end')
     starts, va = [body], body
     while va < end:
         n, eff = step(img.read(va, min(16, end - va)), va)
@@ -254,6 +527,14 @@ def sweep(img, body, end):
 
 
 def run_arm(img, form, va, start, end, limit=64):
+    img = _image_gate(img)
+    form = _exact_str(form, 'prologue form')
+    if form not in ENTRY:
+        raise EvidenceError(f'prologue form must be a known prologue form, got {form!r}')
+    va = _exact_int(va, 'va', minimum=0)
+    start = _exact_int(start, 'start', minimum=0)
+    end = _exact_int(end, 'end', minimum=0)
+    limit = _exact_int(limit, 'step limit', minimum=0)
     regs = dict(ENTRY[form])
     slots, calls, path = {}, [], []
     for _ in range(limit):
@@ -289,9 +570,30 @@ def run_arm(img, form, va, start, end, limit=64):
     raise DecodeError('arm step limit at %#x' % path[0][0])
 
 
+def _slots_snapshot(slots, label='stack slots'):
+    if type(slots) is not dict:
+        raise EvidenceError(f'{label} must be an exact mapping, got {slots!r}')
+    out = {}
+    for key, value in slots.items():
+        slot = _exact_int(key, f'{label} key')
+        if type(value) is not tuple or not value or type(value[0]) is not str:
+            raise EvidenceError(f'{label} record at {slot} must be an exact tagged tuple, got {value!r}')
+        out[slot] = value
+    return out
+
+
 def slice_text(img, slots, at):
+    img = _image_gate(img)
+    slots = _slots_snapshot(slots)
+    at = _exact_int(at, 'stack slot', minimum=0)
     ptr, size = slots.get(at), slots.get(at + 8)
-    if not ptr or ptr[0] != 'addr' or not size or size[0] != 'imm' or not 0 < size[1] < 256:
+    if not ptr or ptr[0] != 'addr' or not size or size[0] != 'imm':
+        raise DecodeError('stack slot %#x is not a static string slice' % at)
+    if len(ptr) != 2 or len(size) != 2:
+        raise EvidenceError(f'stack slot {at:#x} records must be exact pairs, got {ptr!r} and {size!r}')
+    _exact_int(ptr[1], 'string slice address', minimum=0)
+    _exact_int(size[1], 'string slice size')
+    if not 0 < size[1] < 256:
         raise DecodeError('stack slot %#x is not a static string slice' % at)
     raw = img.read(ptr[1], size[1])
     if any(c < 0x21 or c > 0x7e for c in raw):
@@ -301,7 +603,28 @@ def slice_text(img, slots, at):
 
 def normalize(img, call):
     """Turn the call-site state into the arm's observable meaning."""
+    img = _image_gate(img)
+    if type(call) is not tuple or len(call) != 3:
+        raise EvidenceError(f'call record must be an exact (target, regs, slots) triple, got {call!r}')
     target, regs, slots = call
+    target = _exact_int(target, 'call target', minimum=0)
+    if type(regs) is not dict:
+        raise EvidenceError(f'register records must be an exact mapping, got {regs!r}')
+    for reg, value in regs.items():
+        _exact_str(reg, 'register name')
+        if type(value) is not tuple or not value or type(value[0]) is not str:
+            raise EvidenceError(f'register record {reg!r} must be an exact tagged tuple, got {value!r}')
+        if value[0] in ('self', 'stack', 'addr', 'imm'):
+            if len(value) != 2:
+                raise EvidenceError(f'register record {reg!r} must be an exact pair, got {value!r}')
+            _exact_int(value[1], f'register record {reg!r} value',
+                       minimum=None if value[0] == 'imm' else 0)
+        elif value[0] == 'load':
+            if len(value) != 3:
+                raise EvidenceError(f'register record {reg!r} must be an exact load record, got {value!r}')
+            _exact_str(value[1], f'register record {reg!r} width')
+            _exact_int(value[2], f'register record {reg!r} offset', minimum=0)
+    slots = _slots_snapshot(slots)
     order = ('rdi', 'rsi', 'rdx', 'rcx')
     arrays = [r for r in order if regs.get(r, ('',))[0] == 'stack']
     if len(arrays) != 1:
@@ -323,11 +646,14 @@ def normalize(img, call):
     else:
         payload = '-'
         (ptr, size), = units
+        _exact_int(size[1], 'unit name size', minimum=0)
         unit = img.read(ptr[1], size[1]).decode('ascii')
     return names, payload, unit, target
 
 
 def decode_copy(img, start):
+    img = _image_gate(img)
+    start = _exact_int(start, 'copy start', minimum=0)
     fde = img.fdes.get(start)
     if fde is None:
         raise DecodeError('no FDE starts at %#x' % start)
@@ -360,6 +686,9 @@ def decode_copy(img, start):
 
 def byte_serialize(img, copy, tag):
     """Evaluate the decoded prologue arithmetic (sub, cmovae) and the selected arm for one tag word."""
+    img = _image_gate(img)
+    copy = _copy_snapshot(copy)
+    tag = _exact_tag(tag)
     raw = (tag - copy['base']) & U64
     index = raw if tag >= copy['base'] else copy['default']
     if index >= len(copy['entries']):
@@ -370,11 +699,16 @@ def byte_serialize(img, copy, tag):
 
 def tags_for(spec_len, base):
     """Every tag word that reaches a table entry: all values below the niche base, then each niche value."""
+    spec_len = _exact_int(spec_len, 'variant count', minimum=0)
+    base = _exact_int(base, 'niche base', minimum=0, maximum=U64)
     return list(range(0, base)) + list(range(base, base + spec_len)) + [base + spec_len]
 
 
 def compare(img, copies, spec):
     """First mismatch between the reconstruction and the byte evaluation, or None."""
+    img = _image_gate(img)
+    copies = _copies_snapshot(copies)
+    spec = _spec_snapshot(spec)
     for copy in copies:
         for tag in tags_for(len(spec['variants']), SPEC['niche_base']):
             if spec_serialize(spec, tag, copy['start']) != byte_serialize(img, copy, tag):
@@ -430,6 +764,8 @@ def spec_mutants():
 
 def byte_mutants(img, first):
     """Patched images of the first copy; each must fail closed or disagree with the spec."""
+    img = _image_gate(img)
+    first = _exact_int(first, 'first copy', minimum=0)
     pro = prologue(img, first)
     table = pro['table']
     e0, e1 = img.read(table, 4), img.read(table + 4, 4)
@@ -453,6 +789,12 @@ def byte_mutants(img, first):
 
 
 def judge(img, copies, spec, mutant_img=None, first=None):
+    img = _image_gate(img)
+    copies = _copies_snapshot(copies)
+    spec = _spec_snapshot(spec)
+    if mutant_img is not None:
+        mutant_img = _image_gate(mutant_img)
+        first = _exact_int(first, 'first copy', minimum=0)
     if mutant_img is None:
         hit = compare(img, copies, spec)
         return ('killed', '%#x:%#x' % hit) if hit else ('survived', '-')
@@ -467,20 +809,46 @@ def judge(img, copies, spec, mutant_img=None, first=None):
 # ---------------------------------------------------------------- outputs
 def effect_text(eff):
     """Stable text for one decoded effect: integers above 9 in hex, nested tuples joined by ':'."""
+    if type(eff) is not tuple:
+        raise EvidenceError(f'effect record must be an exact tuple, got {eff!r}')
+
     def part(x):
-        if isinstance(x, tuple):
+        if type(x) is tuple:
             return ':'.join(part(y) for y in x)
-        if isinstance(x, int):
+        if type(x) is int:
             return '%#x' % x if x > 9 or x < 0 else str(x)
-        return str(x)
+        if type(x) is str:
+            return x
+        raise EvidenceError(f'effect record part must be an exact tuple, integer or string, got {x!r}')
     return ' '.join(part(x) for x in eff)
 
 
 def tsv(rows):
-    return ''.join('\t'.join(str(c) for c in row) + '\n' for row in rows)
+    if type(rows) is not list:
+        raise EvidenceError(f'table rows must be an exact list, got {rows!r}')
+    out = []
+    for row in rows:
+        if type(row) not in (list, tuple):
+            raise EvidenceError(f'table row must be an exact record, got {row!r}')
+        cells = []
+        for cell in row:
+            if type(cell) is str:
+                cells.append(cell)
+            elif type(cell) is int:
+                cells.append(str(cell))
+            else:
+                raise EvidenceError(f'table cell must be an exact string or integer, got {cell!r}')
+        out.append('\t'.join(cells) + '\n')
+    return ''.join(out)
 
 
 def rust_enum(spec, copies):
+    spec = _spec_snapshot(spec)
+    copies = _copies_snapshot(copies)
+    if not copies:
+        raise EvidenceError('rust enum evidence needs at least one decoded copy')
+    if len(copies[0]['entries']) < len(spec['variants']):
+        raise EvidenceError('first copy carries fewer arms than the spec variants')
     lines = [
         '// Reconstructed from node #115 (sha256 %s)' % SHA256,
         '// by tools/action_tag_serialize_115.py.  Variant order, serde names, unit payloads',
@@ -507,6 +875,7 @@ def rust_enum(spec, copies):
 
 
 def build(root):
+    root = _exact_str(root, 'build root')
     path = os.path.join(root, BINARY)
     with open(path, 'rb') as f:
         data = f.read()
