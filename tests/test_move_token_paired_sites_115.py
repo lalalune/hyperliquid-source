@@ -82,5 +82,19 @@ class MoveTokenPairedSitesTests(unittest.TestCase):
         self._rejects(self._patch(0x55886ac + 1, b'\x72'))
 
 
+
+class MoveTokenPairedSitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            packet._last(bytearray(b'ab'), b'b', True)
+        with self.assertRaises(ValueError):
+            packet._mov_to(b'\x48\x89\xd8', True, 3)
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertEqual(packet._last(b'abab', b'b'), 3)
+
+
 if __name__ == '__main__':
     unittest.main()
