@@ -4,6 +4,7 @@ import itertools
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -88,3 +89,28 @@ class RuntimeTagTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class RuntimeTagStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'runtime_tag_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.parameters('ab')
+        with self.assertRaises(ValueError):
+            tool.stable_tag('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.stable_tag({'first_mask': 1, 'second_mask': 2, 'word_sign_condition': 0x78, 'fallback_shift': 10, 'fallback_mask': 1, 'high_tag': 4, 'word_sign_tag': 3}, True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.stable_tag({'first_mask': 1 << 19, 'second_mask': 1 << 25, 'word_sign_condition': 0x78, 'fallback_shift': 10, 'fallback_mask': 1, 'high_tag': 4, 'word_sign_tag': 3}, (1 << 19) | (1 << 25)), 4)
+        tool._exact_tables()
