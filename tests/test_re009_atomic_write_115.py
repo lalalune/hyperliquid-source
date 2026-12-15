@@ -182,5 +182,32 @@ class AtomicWriteTest(unittest.TestCase):
         self.assertGreaterEqual(summary["negative_controls"], 30)
 
 
+class AtomicWriteExactOperandTests(unittest.TestCase):
+    """Synthetic cases only: no materialized image needed."""
+
+    def test_exact_cases_still_model_as_before(self):
+        self.assertEqual(tool.ensure_model(tool.base_case())[1], 0)
+        self.assertEqual(tool.write_model(tool.base_case())[1], 0)
+        self.assertEqual(
+            tool.ensure_model(tool.base_case(tag=7, b=1, disc=0))[1], 0)
+
+    def test_inexact_operands_are_refused(self):
+        for kw in ({"path": "/a/b"}, {"path": bytearray(b"/a/b")},
+                   {"tag": True}, {"tag": 7.0}, {"tag": 256},
+                   {"exists": "false"}, {"exists": 2}, {"disc": -1},
+                   {"b": "1"}, {"dir_len": 2**64}):
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                tool.ensure_model(tool.base_case(**kw))
+        for kw in ({"s1cap": "5"}, {"s4": True}, {"clen": -1}):
+            with self.subTest(kw=kw), self.assertRaises(ValueError):
+                tool.write_model(tool.base_case(**kw))
+
+    def test_unknown_variant_is_refused(self):
+        with self.assertRaises(ValueError):
+            tool.ensure_model(tool.base_case(), "no_such_variant")
+        with self.assertRaises(ValueError):
+            tool.write_model(tool.base_case(), "abs_always_zero")
+
+
 if __name__ == "__main__":
     unittest.main()
