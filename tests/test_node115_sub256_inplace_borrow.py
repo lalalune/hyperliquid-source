@@ -6,6 +6,7 @@ import mmap
 from pathlib import Path
 import random
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -248,6 +249,36 @@ class Sub256BorrowTests(unittest.TestCase):
                         ('0' if text[0] != '0' else '1') + text[1:]]:
             with self.assertRaises(ValueError):
                 verifier.check_manifest(changed)
+
+
+
+class Node115Sub256InplaceBorrowExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_sub256_inplace_borrow.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.demand("false", "x")
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.reg(True, 64)
+        with self.assertRaises(ValueError):
+            tool.mem(123, True)
+        with self.assertRaises(ValueError):
+            tool.decode("x", tool.START)
+        with self.assertRaises(ValueError):
+            tool.encoded("x")
+        with self.assertRaises(ValueError):
+            tool.readme_counts("x")
+        self.assertEqual(tool.model(5, 3)["difference"], 2)
+        self.assertEqual(tool.reg(0, 64), "rax")
+        self.assertEqual(tool.mem("rsi", 8)["displacement"], 8)
+        self.assertEqual(tool.encoded({"a": 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
