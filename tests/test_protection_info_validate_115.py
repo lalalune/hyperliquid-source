@@ -222,6 +222,50 @@ def test_varint32_fifth_byte_is_the_last_dword_shift():
     assert m.parse_length_prefix(bytes([0x80] * 4 + [0x10]), 0) == (0, 5)
 
 
+def test_exact_shapes_refused():
+    class LyingBytes(bytes):
+        pass
+
+    class LyingBytearray(bytearray):
+        pass
+
+    stub, calls = stub_hash_factory()
+    buf, protection = build_record(b"KEYDATA!", b"VALUE!", 0x5A, stub)
+    calls.clear()
+    for bad in (LyingBytes(buf), LyingBytearray(buf), list(buf),
+                "record", None, 12):
+        for make in (lambda b=bad: m.validate(b, 0, protection, stub),
+                     lambda b=bad: m.parse_length_prefix(b, 0)):
+            try:
+                make()
+            except TypeError:
+                pass
+            else:
+                raise AssertionError("inexact buffer accepted: %r" % (bad,))
+    assert calls == []
+    # Exact bytearray/memoryview spellings still validate.
+    assert m.validate(bytearray(buf), 0, protection, stub) == (True, None)
+    assert m.validate(memoryview(buf), 0, protection, stub) == (True, None)
+    # A non-callable hash is refused only once the fold is reached;
+    # an early parse failure never touches it.
+    assert m.validate(b"", 0, 0, None) == (False, m.MSG_KEY_PARSE)
+    try:
+        m.validate(buf, 0, protection, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable hash_fn accepted")
+    # Status must be the exact mutable record, not a lying stand-in.
+    for bad in (LyingBytearray(b"\xAB" * 16), [0xAB] * 16,
+                b"\xAB" * 16, bytearray(b"\xAB" * 15)):
+        try:
+            m.clear_status(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact status accepted: %r" % (bad,))
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
