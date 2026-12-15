@@ -76,8 +76,23 @@ def read(data,va,n):
     return o,bytes(data[o:o+n])
 
 
+def _only_section(data,name,expected_type,type_name):
+    # A first-match lookup would let a duplicated section silently
+    # decide which table/range pins the table and memcpy bindings;
+    # refuse ambiguity, absence, and a section that is not the
+    # table it claims to be (SHT_NOBITS has no file bytes to read).
+    matches=[s for s in sections(data) if s['name']==name]
+    if len(matches)!=1:
+        raise ValueError(f'expected exactly one {name} section')
+    if matches[0]['type']!=expected_type:
+        raise ValueError(f'{name} section is not {type_name}')
+    return matches[0]
+
+
 def relocations(data):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_only_section(data,'.rela.dyn',4,'SHT_RELA')
+    if sec['size']%24:
+        raise ValueError('truncated .rela.dyn section')
     by_offset={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
         by_offset.setdefault(a,[]).append((i&0xffffffff,i>>32,v))
@@ -85,11 +100,21 @@ def relocations(data):
 
 
 def dynsym_name(data,index):
-    ds=next(s for s in sections(data) if s['name']=='.dynsym')
-    st=next(s for s in sections(data) if s['name']=='.dynstr')
+    ds=_only_section(data,'.dynsym',11,'SHT_DYNSYM')
+    st=_only_section(data,'.dynstr',3,'SHT_STRTAB')
+    if index<0 or (index+1)*24>ds['size']:
+        raise ValueError('dynamic symbol index outside .dynsym')
     name_off=struct.unpack_from('<I',data,ds['offset']+24*index)[0]
-    end=data.find(b'\0',st['offset']+name_off)
-    return data[st['offset']+name_off:end].decode('ascii')
+    if name_off>=st['size']:
+        raise ValueError('dynamic symbol name outside .dynstr')
+    base=st['offset']+name_off
+    end=data.find(b'\0',base,st['offset']+st['size'])
+    if end<0:
+        raise ValueError('unterminated dynamic symbol name in .dynstr')
+    try:
+        return data[base:end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not valid ASCII') from None
 
 
 def table_binding(data):
@@ -143,7 +168,7 @@ def memcpy_binding(data):
 
 
 def address_as_data_count(data,va):
-    sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
+    sec=_only_section(data,'.rela.dyn',4,'SHT_RELA')
     needle=struct.pack('<Q',va);count=0;index=data.find(needle)
     while index!=-1:
         if not (sec['offset']<=index<sec['offset']+sec['size']):
@@ -153,7 +178,7 @@ def address_as_data_count(data,va):
 
 
 def rip_refs(data,target):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_only_section(data,'.text',1,'SHT_PROGBITS')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     refs=[]
     pats=[]
@@ -176,7 +201,7 @@ def rip_refs(data,target):
 
 
 def reference_census(data):
-    text=next(s for s in sections(data) if s['name']=='.text')
+    text=_only_section(data,'.text',1,'SHT_PROGBITS')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     direct=[]
     for op in (b'\xe8',b'\xe9'):
