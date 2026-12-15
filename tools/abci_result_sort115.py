@@ -397,8 +397,13 @@ def constants(data, secs):
     return result
 
 
+def _exact_int(value):
+    # bool is an int subclass; a u64/count operand must be a plain int.
+    return type(value) is int
+
+
 def classify_buffer(n, c):
-    if not isinstance(n, int) or n < 0 or n > U64_MAX:
+    if not _exact_int(n) or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
     half = n - (n >> 1)
     computed = max(min(n, c['entry_count_cap']), half)
@@ -415,7 +420,7 @@ def classify_buffer(n, c):
 
 
 def min_run(n, c):
-    if not isinstance(n, int) or n < 0 or n > U64_MAX:
+    if not _exact_int(n) or n < 0 or n > U64_MAX:
         raise ValueError('count outside unsigned 64-bit range')
     if n < 2:
         return None
@@ -443,7 +448,7 @@ def scan_run(rows):
 
 def validate_sorted_rows(rows):
     for index, item in enumerate(rows):
-        if len(item) != 2 or not isinstance(item[0], int) or not 0 <= item[0] <= U64_MAX:
+        if len(item) != 2 or not _exact_int(item[0]) or not 0 <= item[0] <= U64_MAX:
             raise ValueError('invalid synthetic row')
         if index and rows[index - 1][0] > item[0]:
             raise ValueError('synthetic run is not sorted')
@@ -516,11 +521,11 @@ def ring_lookup_model(capacity, head, keys, key):
     target restriction. It returns (0, position) for a hit, (1, position) for
     a miss. The byte-backed branches do not validate the caller's invariants.
     """
-    if not isinstance(capacity, int) or not 0 <= capacity <= 65536:
+    if not _exact_int(capacity) or not 0 <= capacity <= 65536:
         raise ValueError('invalid synthetic capacity')
-    if not isinstance(head, int) or head < 0 or (head >= capacity if capacity else head != 0):
+    if not _exact_int(head) or head < 0 or (head >= capacity if capacity else head != 0):
         raise ValueError('invalid synthetic head')
-    if len(keys) > capacity or not isinstance(key, int) or not 0 <= key <= U64_MAX:
+    if len(keys) > capacity or not _exact_int(key) or not 0 <= key <= U64_MAX:
         raise ValueError('invalid synthetic lookup input')
     validate_sorted_rows([(item, i) for i, item in enumerate(keys)])
     if not keys:
@@ -553,7 +558,8 @@ def ring_lookup_model(capacity, head, keys, key):
 
 
 def ring_decision(found_tag, count, c):
-    if found_tag not in (0, 1) or not 0 <= count <= U64_MAX:
+    if not _exact_int(found_tag) or found_tag not in (0, 1) \
+            or not _exact_int(count) or not 0 <= count <= U64_MAX:
         raise ValueError('invalid synthetic decision')
     if found_tag == 0:
         return 'replace'
@@ -562,7 +568,8 @@ def ring_decision(found_tag, count, c):
 
 def run_power(n, start, previous_length, current_length, c):
     """Selected nonzero-XOR case from the run scheduler's integer operands."""
-    if (n < 2 or not 0 <= start < n or not 0 <= previous_length <= start
+    if (not all(_exact_int(v) for v in (n, start, previous_length, current_length))
+            or n < 2 or not 0 <= start < n or not 0 <= previous_length <= start
             or not 0 < current_length <= n - start):
         raise ValueError('invalid synthetic run')
     scale = (c['run_power_scale'] + n - 1) // n
