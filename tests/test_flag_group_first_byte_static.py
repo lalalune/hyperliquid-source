@@ -158,5 +158,54 @@ class FlagGroupFirstByteTests(unittest.TestCase):
             self.assertFalse(out.exists())
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        insns = [(0x1000, 'mov', 'BYTE PTR [rsp+0x14],0x1')]
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._pin(LyingBytes(b'x'), 0, 0, '78', 'w'),
+                     lambda: m._pin(b'x', True, 0, '78', 'w'),
+                     lambda: m._pin(b'x', 0, 0, AliasStr('78'), 'w'),
+                     lambda: m._rip(b'x'*5, 0, 0, 5.0, 1),
+                     lambda: m._rip8(b'x'*2, 0, True, 2, 1),
+                     lambda: m.direct_call_sites(LyingBytes(b'x')),
+                     lambda: m.parse_asm(AliasStr('x')),
+                     lambda: m.split_ops(AliasStr('a,b')),
+                     lambda: m.dest_store(AliasStr('mov'), 'x'),
+                     lambda: m.dest_store('mov', AliasStr('x')),
+                     lambda: m.group_store_census(tuple(insns)),
+                     lambda: m.group_store_census([[0x1000, 'mov', 'x']]),
+                     lambda: m.group_store_census([(True, 'mov', 'x')]),
+                     lambda: m.branch_target(AliasStr('jmp'), '1000'),
+                     lambda: m.segment_scan(insns, AliasDict(), 'A'),
+                     lambda: m.segment_scan(insns, {True: b'x'}, 'A'),
+                     lambda: m.segment_scan(insns, {}, AliasStr('A')),
+                     lambda: m.validate_scans(tuple(insns), {}),
+                     lambda: m.decoded_consumer('x'),
+                     lambda: m.first_byte_value(AliasStr('A')),
+                     lambda: m.formatter_selection(True),
+                     lambda: m.formatter_selection(1.0),
+                     lambda: m.formatter_selection(256),
+                     lambda: m.selection_for_block(AliasStr('A')),
+                     lambda: m.consumer_trace(LyingBytes(b'x')),
+                     lambda: m.selection_table('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x', Path('y')),
+                     lambda: m.generate(Path('x'), 'y')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.first_byte_value('A'), 1)
+        self.assertEqual(m.first_byte_value('B'), 0)
+        self.assertEqual(m.formatter_selection(1)[2], b'Warn')
+        self.assertEqual(m.selection_for_block('B')['text'], 'Error')
+        self.assertEqual(m.split_ops('a,b'), ['a', 'b'])
+        self.assertEqual(m.branch_target('jmp', '1000 <x>'), 0x1000)
+
+
 if __name__=='__main__':
     unittest.main()
