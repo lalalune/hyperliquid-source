@@ -1,4 +1,5 @@
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -160,6 +161,31 @@ class NegativeControlTests(Base):
         looping = t.Image(self.data, {t.ARGV_FN: 0xeb, t.ARGV_FN + 1: 0xfe})
         with self.assertRaises(t.EmuError):
             t.Cpu(looping).run(t.ARGV_FN)
+
+
+
+class NodeRuntimeEnvCollectExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_runtime_env_collect.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.spec_split("a=b")
+        with self.assertRaises(ValueError):
+            tool.spec_argv(True, [b"x"])
+        with self.assertRaises(ValueError):
+            tool.signed(True, 8)
+        with self.assertRaises(ValueError):
+            tool.view_env("ok")
+        with self.assertRaises(ValueError):
+            tool.check_node("x")
+        self.assertEqual(tool.spec_env([b"a=b", b"c"], 0), ([(b"a", b"b")], 0, ()))
+        self.assertEqual(tool.spec_argv(2, [b"node", b"--x"]),
+                         ("ok", 2, ((True, b"node"), (True, b"--x"))))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
