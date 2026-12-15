@@ -107,5 +107,47 @@ class FamilyCallersPacketTests(unittest.TestCase):
             packet.analyze(_flip(self.data, off + 50))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        secs = [{'name': '.text', 'address': 0x1000,
+                 'offset': 0, 'size': 16}]
+        for make in (lambda: packet._hx(True),
+                     lambda: packet._hx(1.0),
+                     lambda: packet._raw_ref_scan('x', secs, set(), {}),
+                     lambda: packet._raw_ref_scan(
+                         LyingBytes(bytes(16)), secs, set(), {}),
+                     lambda: packet._raw_ref_scan(
+                         bytes(16), tuple(secs), set(), {}),
+                     lambda: packet._raw_ref_scan(
+                         bytes(16), secs, [0x1000], {}),
+                     lambda: packet._raw_ref_scan(
+                         bytes(16), secs, {True}, {}),
+                     lambda: packet._raw_ref_scan(
+                         bytes(16), secs, set(), {0x1000: True}),
+                     lambda: packet.analyze('x'),
+                     lambda: packet.analyze(LyingBytes(b'x')),
+                     lambda: packet._all_ranges([]),
+                     lambda: packet._all_ranges({'bodies': []}),
+                     lambda: packet.generate(b'x', AliasStr('y')),
+                     lambda: packet.generate(LyingBytes(b'x'), 'y'),
+                     lambda: packet.main('verify'),
+                     lambda: packet.main([AliasStr('x')])):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(packet._hx(0x2bbc750), '0x2bbc750')
+        scan = packet._raw_ref_scan(bytes(16), secs, {0x1000}, {})
+        self.assertEqual(scan[0x1000]['call'], [])
+        self.assertEqual(packet._all_ranges(
+            {'bodies': {'a': {'start': '0x10', 'end': '0x20'}}}),
+            [(0x10, 0x20)])
+
+
 if __name__ == '__main__':
     unittest.main()
