@@ -291,5 +291,72 @@ class GreetingEvidenceTests(unittest.TestCase):
         self.assertEqual((loc['file_name'], loc['line'], loc['column']), ('l1/src/abci/state.rs', 123, 37))
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Exact-read gates: aliases and malformed records are refused, never credited."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = m.INPUT.read_bytes()
+        m.verify_digest(cls.data)
+        cls.secs = m.sections(cls.data)
+        cls.read = staticmethod(lambda a, n: m.read_va(cls.data, cls.secs, a, n))
+        cls.windows = m.read_windows(cls.read)
+
+    def test_genuine_control(self):
+        self.assertEqual(len(m.build_reports(self.data)), 15)
+        self.assertEqual(m.map_copy(12, 10, 100, 10), 102)
+        self.assertEqual(m.unsigned_model(251, 251, 65536, 32, [251, 252, 253]).hex(), 'fbfb00')
+
+    def test_bytearray_data_refused(self):
+        with self.assertRaises(ValueError):
+            m.verify_digest(bytearray(self.data))
+        with self.assertRaises(ValueError):
+            m.verify_digest(None)
+        with self.assertRaises(ValueError):
+            m.build_reports(bytearray(self.data))
+
+    def test_record_aliases_refused(self):
+        sec = dict(name='data', type=1, flags=6, address=0x1000, size=32, offset=0)
+        with self.assertRaises(ValueError):
+            m.mapping([sec], 0x1000, True)
+        with self.assertRaises(ValueError):
+            m.mapping([sec], 0x1000, 1, executable=1)
+        with self.assertRaises(ValueError):
+            m.mapping([{k: v for k, v in sec.items() if k != 'flags'}], 0x1000, 1)
+        record = struct.pack('<QQq', 0x2000, 8, 0x1234)
+        rela = dict(name='.rela.dyn', type=4, offset=0, size=24)
+        with self.assertRaises(ValueError):
+            m.relative_relocations(record, [rela], [float(0x2000)])
+        with self.assertRaises(ValueError):
+            m.decode_rel_table(self.read, 0x60be64, True, 0x2cd6de0, 0x2cd72f9)
+
+    def test_malformed_records_refused_cleanly(self):
+        with self.assertRaises(ValueError):
+            m.map_copy(12.0, 10, 100, 10)
+        with self.assertRaises(ValueError):
+            m.map_copy(10, 10, 100, float('nan'))
+        with self.assertRaises(ValueError):
+            m.callsite_witness([dict(start=0x100, end=0x105)], 0x100, True)
+        with self.assertRaises(ValueError):
+            m.unsigned_model(True, 251, 65536, 32, [251, 252, 253])
+        with self.assertRaises(ValueError):
+            m.bucket_model(12, 4, 12, float('nan'))
+        with self.assertRaises(ValueError):
+            m.main(123)
+
+    def test_serializer_exactness(self):
+        with self.assertRaises(ValueError):
+            m.emit_json({'a': float('nan')})
+        with self.assertRaises(ValueError):
+            m.emit_json({1: 'x'})
+        with self.assertRaises(ValueError):
+            m.tsv(['a'], [[True]])
+        with self.assertRaises(ValueError):
+            m.tsv('ab', [['x', 'y']])
+        with self.assertRaises(ValueError):
+            m.direct_transfer(lambda a, n: bytearray(self.read(a, n)), 0x2acecde)
+
+
 if __name__ == '__main__':
     unittest.main()

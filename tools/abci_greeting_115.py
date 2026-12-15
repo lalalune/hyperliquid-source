@@ -273,14 +273,81 @@ RELOCS = [
 ]
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record: refused exactly, never credited by alias."""
+
+
+def _exact_bytes(value, what):
+    if type(value) is not bytes:
+        raise EvidenceError(f'{what} must be exact bytes')
+    return value
+
+
+def _exact_int(value, what):
+    if type(value) is not int:
+        raise EvidenceError(f'{what} must be an exact int')
+    return value
+
+
+def _exact_str(value, what):
+    if type(value) is not str:
+        raise EvidenceError(f'{what} must be an exact str')
+    return value
+
+
+def _sections_snapshot(secs, required):
+    if type(secs) is not list:
+        raise EvidenceError('section index must be an exact list')
+    for sec in secs:
+        if type(sec) is not dict:
+            raise EvidenceError('section record changed')
+        for key in sec:
+            _exact_str(key, 'section key')
+        for key in required:
+            if key not in sec:
+                raise EvidenceError('section record changed')
+        if 'name' in required:
+            _exact_str(sec['name'], 'section name')
+        for key in required:
+            if key == 'name':
+                continue
+            _exact_int(sec[key], f'section {key}')
+            if sec[key] < 0:
+                raise EvidenceError('section record changed')
+    return secs
+
+
+def _read_bytes(read, addr, length, what):
+    if not callable(read):
+        raise EvidenceError(f'{what} changed')
+    _exact_int(addr, 'virtual address')
+    _exact_int(length, 'read length')
+    try:
+        raw = read(addr, length)
+    except (KeyError, TypeError, AttributeError, IndexError, struct.error, OverflowError):
+        raise EvidenceError(f'{what} changed') from None
+    return _exact_bytes(raw, f'{what} read')
+
+
+def _read_exact(read, addr, length, what):
+    raw = _read_bytes(read, addr, length, what)
+    if len(raw) != length:
+        raise EvidenceError(f'{what} changed')
+    return raw
+
+
 def verify_digest(data):
+    _exact_bytes(data, 'evidence data')
     if hashlib.sha256(data).hexdigest() != TARGET:
         raise ValueError('node 115 SHA-256 mismatch')
 
 
 def mapping(secs, addr, length, *, executable=False):
-    if not isinstance(addr, int) or not isinstance(length, int) or addr < 0 or length <= 0:
+    if type(addr) is not int or type(length) is not int or addr < 0 or length <= 0:
         raise ValueError('invalid address or length')
+    if type(executable) is not bool:
+        raise EvidenceError('executable must be an exact bool')
+    secs = _sections_snapshot(secs, ('type', 'flags', 'address', 'offset', 'size'))
     matches = [s for s in secs if s['type'] != 8 and s['flags'] & 2
                and (not executable or s['flags'] & 4)
                and s['address'] <= addr and addr + length <= s['address'] + s['size']]
@@ -291,8 +358,9 @@ def mapping(secs, addr, length, *, executable=False):
 
 
 def read_va(data, secs, addr, length, *, executable=False):
+    _exact_bytes(data, 'evidence data')
     _, off = mapping(secs, addr, length, executable=executable)
-    if off + length > len(data):
+    if off < 0 or off + length > len(data):
         raise ValueError('address outside file')
     return data[off:off + length]
 
@@ -301,7 +369,7 @@ def read_windows(read):
     out = {}
     for name, addr, expected_hex in WINDOWS:
         expected = bytes.fromhex(expected_hex)
-        observed = read(addr, len(expected))
+        observed = _read_bytes(read, addr, len(expected), 'instruction window')
         if observed != expected:
             raise ValueError('instruction window differs: ' + name)
         if name in out:
@@ -311,18 +379,19 @@ def read_windows(read):
 
 
 def direct_transfer(read, addr):
-    op = read(addr, 1)[0]
+    _exact_int(addr, 'virtual address')
+    op = _read_exact(read, addr, 1, 'unsupported direct transfer encoding')[0]
     names = {0x70: 'jo', 0x72: 'jb', 0x73: 'jae', 0x74: 'je',
              0x75: 'jne', 0x76: 'jbe', 0x77: 'ja', 0x78: 'js',
              0x79: 'jns', 0x7e: 'jle', 0x7f: 'jg'}
     if op in (0xe8, 0xe9):
-        raw = read(addr, 5)
+        raw = _read_exact(read, addr, 5, 'unsupported direct transfer encoding')
         return ('call' if op == 0xe8 else 'jmp', addr + 5 + struct.unpack_from('<i', raw, 1)[0], raw)
     if op in names:
-        raw = read(addr, 2)
+        raw = _read_exact(read, addr, 2, 'unsupported direct transfer encoding')
         return names[op], addr + 2 + struct.unpack_from('<b', raw, 1)[0], raw
     if op == 0x0f:
-        raw = read(addr, 6)
+        raw = _read_exact(read, addr, 6, 'unsupported direct transfer encoding')
         short = raw[1] - 0x10
         if short in names:
             return names[short], addr + 6 + struct.unpack_from('<i', raw, 2)[0], raw
@@ -330,9 +399,13 @@ def direct_transfer(read, addr):
 
 
 def decode_rel_table(read, base, count, lower, upper):
+    _exact_int(base, 'table address')
+    _exact_int(count, 'table length')
+    _exact_int(lower, 'table lower bound')
+    _exact_int(upper, 'table upper bound')
     if not 0 < count <= 256:
         raise ValueError('invalid selected table length')
-    raw = read(base, 4 * count)
+    raw = _read_bytes(read, base, 4 * count, 'selected table')
     if len(raw) != 4 * count:
         raise ValueError('truncated table')
     offsets = [x[0] for x in struct.iter_unpack('<i', raw)]
@@ -343,6 +416,8 @@ def decode_rel_table(read, base, count, lower, upper):
 
 
 def relative_relocations(data, secs, wanted):
+    _exact_bytes(data, 'evidence data')
+    secs = _sections_snapshot(secs, ('name', 'type', 'offset', 'size'))
     candidates = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     if len(candidates) != 1 or candidates[0]['size'] % 24:
         raise ValueError('unsupported dynamic relocation section')
@@ -350,7 +425,15 @@ def relative_relocations(data, secs, wanted):
     if s['offset'] < 0 or s['offset'] + s['size'] > len(data):
         raise ValueError('dynamic relocation section outside file')
     body = data[s['offset']:s['offset'] + s['size']]
-    wanted = set(wanted)
+    try:
+        wanted_items = list(wanted)
+    except TypeError:
+        raise EvidenceError('wanted relocations must be exact ints') from None
+    for item in wanted_items:
+        _exact_int(item, 'wanted relocation')
+    if len(set(wanted_items)) != len(wanted_items):
+        raise EvidenceError('wanted relocations must be exact ints')
+    wanted = set(wanted_items)
     found = {}
     for off, info, addend in struct.iter_unpack('<QQq', body):
         if off in wanted:
@@ -370,7 +453,9 @@ def find_relocations(data, secs):
 
 
 def location_reference(read, site, opcode):
-    raw = read(site, 7)
+    _exact_int(site, 'virtual address')
+    _exact_bytes(opcode, 'Location reference opcode')
+    raw = _read_bytes(read, site, 7, 'unexpected Location reference encoding')
     if len(raw) != 7 or raw[:3] != opcode:
         raise ValueError('unexpected Location reference encoding')
     return site + len(raw) + struct.unpack_from('<i', raw, 3)[0], raw
@@ -378,9 +463,14 @@ def location_reference(read, site, opcode):
 
 def validate_historical(data):
     """Optional separately authenticated comparison; output files stay identical."""
+    _exact_bytes(data, 'evidence data')
     if hashlib.sha256(data).hexdigest() != HISTORICAL_TARGET:
         raise ValueError('node 94 SHA-256 mismatch')
-    secs = sections(data)
+    try:
+        secs = sections(data)
+    except (KeyError, TypeError, AttributeError, IndexError, struct.error, OverflowError):
+        raise EvidenceError('node 94 Location record differs') from None
+    secs = _sections_snapshot(secs, ('name', 'type', 'flags', 'address', 'offset', 'size'))
     read = lambda a, n: read_va(data, secs, a, n)
     slot = 0x56dfbf8
     pointer, size, line, column = struct.unpack('<QQII', read(slot, 24))
@@ -395,10 +485,33 @@ def validate_historical(data):
         raise ValueError('node 94 Location caller differs')
 
 
+def _uleb(data, pos, limit):
+    try:
+        result, next_pos = uleb(data, pos, limit)
+    except (KeyError, TypeError, AttributeError, IndexError, struct.error, OverflowError):
+        raise EvidenceError('unsupported LSDA call-site encoding') from None
+    return _exact_int(result, 'LSDA value'), _exact_int(next_pos, 'LSDA offset')
+
+
 def parse_lsda(data, secs, fde):
     """Decode selected ULEB call-site rows; leave action tables uninterpreted."""
+    _exact_bytes(data, 'evidence data')
+    if type(fde) is not dict:
+        raise EvidenceError('FDE record changed')
+    for key in fde:
+        _exact_str(key, 'FDE key')
+    if 'lsda' not in fde:
+        raise EvidenceError('FDE record changed')
     if fde['lsda'] is None:
         return []
+    _exact_int(fde['lsda'], 'LSDA address')
+    if fde['lsda'] < 0:
+        raise EvidenceError('LSDA address out of range')
+    if 'start' not in fde or 'end' not in fde:
+        raise EvidenceError('FDE record changed')
+    _exact_int(fde['start'], 'FDE start')
+    _exact_int(fde['end'], 'FDE end')
+    secs = _sections_snapshot(secs, ('name', 'type', 'flags', 'address', 'offset', 'size'))
     candidates = [s for s in secs if s['name'] == '.gcc_except_table' and s['type'] != 8]
     if len(candidates) != 1:
         raise ValueError('missing or ambiguous exception section')
@@ -415,23 +528,23 @@ def parse_lsda(data, secs, fde):
     encoding = data[pos + 1]
     pos += 2
     if encoding == 0x9b:
-        delta, pos = uleb(data, pos, limit)
+        delta, pos = _uleb(data, pos, limit)
         type_base = pos + delta
     else:
         type_base = limit
     if type_base > limit or pos >= limit or data[pos] != 1:
         raise ValueError('unsupported LSDA call-site encoding')
-    table_size, pos = uleb(data, pos + 1, limit)
+    table_size, pos = _uleb(data, pos + 1, limit)
     end = pos + table_size
     if end > limit or end > type_base:
         raise ValueError('LSDA call-site table outside bounds')
     rows = []
     while pos < end:
         begin = pos
-        start, pos = uleb(data, pos, end)
-        length, pos = uleb(data, pos, end)
-        landing, pos = uleb(data, pos, end)
-        action, pos = uleb(data, pos, end)
+        start, pos = _uleb(data, pos, end)
+        length, pos = _uleb(data, pos, end)
+        landing, pos = _uleb(data, pos, end)
+        action, pos = _uleb(data, pos, end)
         span = fde['end'] - fde['start']
         if start + length > span or (landing and landing >= span):
             raise ValueError('LSDA call-site or landing outside FDE')
@@ -445,6 +558,19 @@ def parse_lsda(data, secs, fde):
 
 
 def callsite_witness(entries, site, length):
+    _exact_int(site, 'call site')
+    _exact_int(length, 'call instruction length')
+    if type(entries) is not list:
+        raise EvidenceError('call-site entries must be an exact list')
+    for entry in entries:
+        if type(entry) is not dict:
+            raise EvidenceError('call-site entry changed')
+        for key in entry:
+            _exact_str(key, 'call-site entry key')
+        if 'start' not in entry or 'end' not in entry:
+            raise EvidenceError('call-site entry changed')
+        _exact_int(entry['start'], 'call-site start')
+        _exact_int(entry['end'], 'call-site end')
     if length <= 0:
         raise ValueError('invalid call instruction length')
     partial = [e for e in entries if site < e['end'] and e['start'] < site + length
@@ -458,12 +584,29 @@ def callsite_witness(entries, site, length):
 
 
 def map_copy(pos, src, dst, size, width=8):
+    _exact_int(pos, 'tracked position')
+    _exact_int(src, 'copy source')
+    _exact_int(dst, 'copy destination')
+    _exact_int(size, 'copy size')
+    _exact_int(width, 'tracked width')
     if width <= 0 or size < 0 or min(pos, src, dst) < 0 or not src <= pos or pos + width > src + size:
         raise ValueError('tracked value outside copied range')
     return dst + pos - src
 
 
 def tsv(header, rows):
+    if type(header) is not list or not header:
+        raise EvidenceError('tsv header must be an exact list')
+    for cell in header:
+        _exact_str(cell, 'tsv header cell')
+    if type(rows) is not list:
+        raise EvidenceError('tsv rows must be an exact list')
+    for row in rows:
+        if type(row) not in (list, tuple):
+            raise EvidenceError('tsv row changed')
+        for cell in row:
+            if type(cell) not in (str, int):
+                raise EvidenceError('tsv cell must be an exact str or int')
     f = io.StringIO(newline='')
     writer = csv.writer(f, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
@@ -471,17 +614,43 @@ def tsv(header, rows):
     return f.getvalue().encode('utf-8')
 
 
+def _exact_json(value, what):
+    if type(value) is dict:
+        for key, item in value.items():
+            _exact_str(key, f'{what} key')
+            _exact_json(item, what)
+    elif type(value) is list:
+        for item in value:
+            _exact_json(item, what)
+    elif type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError(f'{what} must be an exact finite float')
+    elif type(value) not in (str, int, bool) and value is not None:
+        raise EvidenceError(f'{what} must be an exact JSON record')
+    return value
+
+
 def emit_json(value):
+    _exact_json(value, 'json value')
     return (json.dumps(value, sort_keys=True, indent=2, ensure_ascii=True) + '\n').encode('ascii')
 
 
 def flow_rows(read, windows):
     """Evaluate only the pinned loads, stores and bounded memcpy equations."""
+    if type(windows) is not dict:
+        raise EvidenceError('instruction windows must be an exact dict')
+    for name, window in windows.items():
+        _exact_str(name, 'instruction window name')
+        if type(window) not in (list, tuple) or len(window) != 2:
+            raise EvidenceError('instruction window changed')
+        _exact_int(window[0], 'instruction window address')
+        _exact_bytes(window[1], 'instruction window bytes')
+
     def field(addr, size=4):
         if not any(start <= addr and addr + size <= start + len(raw)
                    for start, raw in windows.values()):
             raise ValueError('field is outside checked instruction windows')
-        raw = read(addr, size)
+        raw = _read_exact(read, addr, size, 'field is outside checked instruction windows')
         return int.from_bytes(raw, 'little', signed=False)
 
     rows = []
@@ -626,9 +795,17 @@ def flow_rows(read, windows):
 
 def unsigned_model(n, small, wide, shift, tags):
     """A synthetic model for the selected little-endian integer writes."""
-    if not isinstance(n, int) or n < 0 or n >= (1 << 64):
+    if type(n) is not int or n < 0 or n >= (1 << 64):
         raise ValueError('integer outside unsigned 64-bit domain')
-    if small <= 0 or wide <= small or shift <= 0 or shift >= 64 or len(tags) != 3:
+    _exact_int(small, 'encoding small bound')
+    _exact_int(wide, 'encoding wide bound')
+    _exact_int(shift, 'encoding shift')
+    if type(tags) is not list or len(tags) != 3:
+        raise ValueError('invalid encoding parameters')
+    for tag in tags:
+        if type(tag) is not int or not 0 <= tag <= 255:
+            raise ValueError('invalid encoding parameters')
+    if small <= 0 or wide <= small or shift <= 0 or shift >= 64:
         raise ValueError('invalid encoding parameters')
     if n < small:
         return bytes([n])
@@ -641,7 +818,9 @@ def unsigned_model(n, small, wide, shift, tags):
 
 def bucket_model(old_bucket, old_count, quotient, maximum):
     """Model selected bookkeeping after a nonzero-divisor quotient exists."""
-    if any(not isinstance(x, int) or x < 0 or x > maximum
+    if type(maximum) is not int or maximum < 0 or maximum >= (1 << 64):
+        raise ValueError('bucket value outside unsigned word')
+    if any(type(x) is not int or x < 0 or x > maximum
            for x in (old_bucket, old_count, quotient)):
         raise ValueError('bucket value outside unsigned word')
     if quotient > old_bucket:
@@ -651,10 +830,10 @@ def bucket_model(old_bucket, old_count, quotient, maximum):
 
 def preflight_witness(read):
     """Check the selected sentinel write does not overlap the saved pointer."""
-    saved = read(0x5a08fc2, 8)
-    output = read(0x5a09014, 8)
-    tag = read(0x5a07f28, 4)
-    sentinel = read(0x5a07f2e, 10)
+    saved = _read_exact(read, 0x5a08fc2, 8, 'unexpected preflight witness instruction')
+    output = _read_exact(read, 0x5a09014, 8, 'unexpected preflight witness instruction')
+    tag = _read_exact(read, 0x5a07f28, 4, 'unexpected preflight witness instruction')
+    sentinel = _read_exact(read, 0x5a07f2e, 10, 'unexpected preflight witness instruction')
     if (saved[:4] != bytes.fromhex('4c89b424') or output[:4] != bytes.fromhex('488dbc24')
             or tag[:3] != bytes.fromhex('41833e') or sentinel[:2] != bytes.fromhex('48b8')):
         raise ValueError('unexpected preflight witness instruction')
@@ -668,9 +847,9 @@ def preflight_witness(read):
 
 def parent_result_witness(read):
     """Check that the pointer load is just beyond the copied result prefix."""
-    result = read(0x2cb7761, 8)
-    copy_len = read(0x2cb7799, 5)
-    load = read(0x2cb77a4, 8)
+    result = _read_exact(read, 0x2cb7761, 8, 'unexpected parent result instruction')
+    copy_len = _read_exact(read, 0x2cb7799, 5, 'unexpected parent result instruction')
+    load = _read_exact(read, 0x2cb77a4, 8, 'unexpected parent result instruction')
     if (result[:4] != bytes.fromhex('488dbc24') or copy_len[:1] != b'\xba'
             or load[:4] != bytes.fromhex('488bac24')):
         raise ValueError('unexpected parent result instruction')
@@ -685,7 +864,7 @@ def parent_result_witness(read):
 
 def derive_constants(read):
     def pattern(addr, expected):
-        raw = read(addr, len(expected))
+        raw = _read_bytes(read, addr, len(expected), 'constant instruction pattern mismatch')
         if raw != expected:
             raise ValueError('constant instruction pattern mismatch')
         return raw
@@ -698,7 +877,7 @@ def derive_constants(read):
     marker_sites = [0x2cd6e3b, 0x2cd6fbc, 0x2cd6f7f, 0x2cd6f9a, 0x2cd6f64, 0x2cd7043]
     markers = []
     for index, addr in enumerate(marker_sites):
-        raw = read(addr, 4)
+        raw = _read_exact(read, addr, 4, 'unexpected writer marker instruction')
         if raw[:3] not in (bytes.fromhex('c60430'), bytes.fromhex('c60431')):
             raise ValueError('unexpected writer marker instruction')
         if raw[3] != index:
@@ -713,17 +892,67 @@ def derive_constants(read):
     return small, wide, shift, tags, marker_sites, markers, divisor, bucket, maximum
 
 
+def _delegated(call, what):
+    try:
+        return call()
+    except (KeyError, TypeError, AttributeError, IndexError, struct.error, OverflowError):
+        raise EvidenceError(what) from None
+
+
+def _fde_records(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('missing or ambiguous indexed FDE')
+    for fde in fdes:
+        if type(fde) is not dict:
+            raise EvidenceError('missing or ambiguous indexed FDE')
+        for key in fde:
+            _exact_str(key, 'FDE key')
+        for key in ('fde', 'cie', 'start', 'end'):
+            if key not in fde:
+                raise EvidenceError('missing or ambiguous indexed FDE')
+            _exact_int(fde[key], f'FDE {key}')
+        if 'lsda' not in fde or (fde['lsda'] is not None and type(fde['lsda']) is not int):
+            raise EvidenceError('missing or ambiguous indexed FDE')
+    return fdes
+
+
+def _index_records(index):
+    if type(index) is not list:
+        raise EvidenceError('missing or ambiguous indexed FDE')
+    for row in index:
+        if type(row) is not dict:
+            raise EvidenceError('missing or ambiguous indexed FDE')
+        for key in row:
+            _exact_str(key, 'unwind index key')
+        for key in ('start', 'fde'):
+            if key not in row:
+                raise EvidenceError('missing or ambiguous indexed FDE')
+            _exact_int(row[key], f'unwind index {key}')
+    return index
+
+
 def build_reports(data):
     verify_digest(data)
-    secs = sections(data)
+    secs = _delegated(lambda: sections(data), 'address lacks a unique file-backed section')
+    secs = _sections_snapshot(secs, ('name', 'type', 'flags', 'address', 'offset', 'size'))
     read = lambda a, n: read_va(data, secs, a, n)
     windows = read_windows(read)
-    _, fdes = eh_frame_records(data, secs)
-    _, index = unwind_index(data)
+    records = _delegated(lambda: eh_frame_records(data, secs), 'missing or ambiguous indexed FDE')
+    if type(records) is not tuple or len(records) != 2:
+        raise EvidenceError('missing or ambiguous indexed FDE')
+    _, fdes = records
+    fdes = _fde_records(fdes)
+    indexed = _delegated(lambda: unwind_index(data), 'missing or ambiguous indexed FDE')
+    if type(indexed) is not tuple or len(indexed) != 2:
+        raise EvidenceError('missing or ambiguous indexed FDE')
+    _, index = indexed
+    index = _index_records(index)
     by_start = {}
     for fde in fdes:
         by_start.setdefault(fde['start'], []).append(fde)
     idx = {row['start']: row for row in index}
+    if len(idx) != len(index):
+        raise EvidenceError('missing or ambiguous indexed FDE')
     selected = {}
     function_rows = []
     for label, start in FUNCTIONS:
@@ -736,6 +965,8 @@ def build_reports(data):
         sec, off = mapping(secs, start, f['end'] - start, executable=True)
         selected[start] = f
         body = data[off:off + f['end'] - start]
+        if len(body) != f['end'] - start:
+            raise EvidenceError('missing or ambiguous indexed FDE')
         function_rows.append((label, hex(start), hex(f['end']), sec['name'], hex(off),
                               hex(f['fde']), hex(f['cie']), '' if f['lsda'] is None else hex(f['lsda']),
                               hashlib.sha256(body).hexdigest()))
@@ -882,10 +1113,24 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--historical', type=Path, help='optional separately authenticated node 94 capture')
+    if argv is not None:
+        if type(argv) not in (list, tuple):
+            raise EvidenceError('argv must be an exact list of strings')
+        for arg in argv:
+            _exact_str(arg, 'argv entry')
+        argv = list(argv)
     args = parser.parse_args(argv)
-    reports = build_reports(INPUT.read_bytes())
+    try:
+        captured = INPUT.read_bytes()
+    except (AttributeError, TypeError):
+        raise EvidenceError('node 115 SHA-256 mismatch') from None
+    reports = build_reports(captured)
     if args.historical is not None:
-        validate_historical(args.historical.read_bytes())
+        try:
+            historical = args.historical.read_bytes()
+        except (AttributeError, TypeError):
+            raise EvidenceError('node 94 SHA-256 mismatch') from None
+        validate_historical(historical)
     args.out.mkdir(parents=True, exist_ok=True)
     for name in sorted(reports):
         (args.out / name).write_bytes(reports[name])
