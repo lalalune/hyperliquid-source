@@ -1,5 +1,6 @@
 """Physical evidence controls for the Node115 signed reader family."""
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -47,6 +48,37 @@ class SignedScalarEvidenceTests(unittest.TestCase):
         rows = native.capstone_rows((native.PACKET / f"{start:x}.capstone.tsv").read_text())
         with self.assertRaises(ValueError):
             native.verify_rows(type(self).read(start, size), start, [(start, b"")] + rows)
+
+
+
+class Node115SignedScalarExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_signed_scalar.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.need("false", "x")
+        with self.assertRaises(ValueError):
+            tool.need(False, 123)
+        with self.assertRaises(ValueError):
+            tool.image("x" * 64)
+        with self.assertRaises(ValueError):
+            tool.verify_rows("ab", 0x1000, [(0x1000, b"ab")])
+        with self.assertRaises(ValueError):
+            tool.verify_rows(b"ab", True, [(True, b"ab")])
+        with self.assertRaises(ValueError):
+            tool.verify_rows(b"ab", 0x1000, ((0x1000, b"ab"),))
+        with self.assertRaises(ValueError):
+            tool.capstone_rows(b"1000\t90\tnop\t\n")
+        with self.assertRaises(ValueError):
+            tool.gnu_rows(b" 1000: 90 nop\n")
+        tool.verify_rows(b"ab", 0x1000, [(0x1000, b"ab")])
+        self.assertEqual(tool.capstone_rows("1000\t90\tnop\t"), [(4096, b"\x90")])
+        self.assertEqual(tool.gnu_rows(" 1000: 90 nop\n"), [(4096, b"\x90")])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
