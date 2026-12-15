@@ -143,5 +143,26 @@ class MergeDelegateTests(unittest.TestCase):
             subject.analyze(bytes(b))
 
 
+
+class MergeDelegateExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        class LyingList(list):
+            def __len__(self):
+                return 0
+
+            def __iter__(self):
+                return iter(())
+
+        with self.assertRaises(ValueError):
+            subject.read(bytearray(b''), True, True)
+        with self.assertRaises(ValueError):
+            subject._pin(b'', 0, bytearray(b'x'), 'pin')
+        with self.assertRaises(ValueError):
+            subject._dynsym_name(b'', True)
+        with self.assertRaises(ValueError):
+            subject.generate(type('S', (str,), {})('binary'), subject.TARGET)
+        self.assertTrue(subject.SHA)
+
+
 if __name__ == '__main__':
     unittest.main()
