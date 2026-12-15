@@ -227,8 +227,22 @@ def _merge(acc, val):
     return (acc * P1 + P4) & MASK64
 
 
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError(f'{name} must be exact bytes')
+    return value
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact int')
+    return value
+
+
 def xxh64_reference(data, seed=0):
     """Clean-room XXH64 one-shot from the public specification."""
+    data = _exact_bytes(data, 'data')
+    seed = _exact_int(seed, 'seed')
     n = len(data)
     i = 0
     if n >= 32:
@@ -300,6 +314,7 @@ class XXH64StreamingState:
         """reset(state, seed): zero the state, seed the lanes; returns 0."""
         if self.freed:
             raise ValueError('reset after freeState')
+        seed = _exact_int(seed, 'seed')
         # 0x61db164..0x61db18c: total_len = 0, then rep stos zeroes the
         # rest of the 0x58-byte state (mem and the trailing bytes too).
         self.total_len = 0
@@ -333,7 +348,7 @@ class XXH64StreamingState:
             # 0x61db1d4..0x61db1d7: test data; je -> return 0, the state
             # (including total_len) is untouched.
             return 0
-        data = bytes(data)
+        data = _exact_bytes(data, 'data')
         n = len(data)
         if n == 0:
             # The binary routes a zero length through the small-copy
