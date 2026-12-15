@@ -1,4 +1,5 @@
 """Node #115 startup check flag source, .lz4 line-count branch, second caller. Mutations stay in a copy."""
+import os
 import sys
 import tempfile
 import unittest
@@ -76,6 +77,31 @@ class StartupCheckFlagTests(unittest.TestCase):
     def test_tolerance_string_rejected(self):
         # '.tolerance' -> '.toleranse'
         self._rejects(self._patch(0x4388e5 + 10, b's'))
+
+
+
+class StartupCheckFlag115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'startup_check_flag_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fixed('ab', True, 123)
+        with self.assertRaises(ValueError):
+            tool.rip_target('ab', True, 'cd', True)
+        with self.assertRaises(ValueError):
+            tool.scan('ab')
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
