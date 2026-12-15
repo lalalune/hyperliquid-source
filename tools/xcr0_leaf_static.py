@@ -31,7 +31,25 @@ LIMITS=('XCR0 probe leaf result, its static boundaries, and its sole consumer\'s
  '.rela.dyn scan, no #94 correspondence, or reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -42,6 +60,7 @@ def read(data,va,n):
 def leaf_semantics(body):
     """Pin the leaf's five instructions: xor ecx,ecx / xgetbv / shl rdx,0x20 /
     or rax,rdx / ret. ECX=0 selects XCR0; the result is the full 64-bit XCR0."""
+    body=_exact_data(body,'body')
     if len(body)!=13:
         raise ValueError('xcr0 leaf body length changed')
     if body[0x00:0x02]!=b'\x31\xc9':
@@ -59,6 +78,8 @@ def leaf_semantics(body):
 
 
 def _pin(body,base,va,hexbytes,what):
+    body=_exact_data(body,'body');_exact_int(base,'base');_exact_int(va,'va')
+    if type(hexbytes) is not str or type(what) is not str:raise ValueError('hexbytes/what are not exact strs')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'consumer xcr0 {what} changed')
@@ -72,6 +93,7 @@ def consumer_trace(data):
     mask field and its complement composition, and the two arms' shared
     convergence. No feature-name label is attached to any tested bit.
     """
+    data=_exact_data(data)
     start,end,_=OWNERS['consumer_refresh']
     _,body=read(data,start,end-start)
     def rip_target(va,insn_len,disp_at):
@@ -127,6 +149,7 @@ def consumer_trace(data):
 
 
 def call_census(data):
+    data=_exact_data(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
@@ -143,6 +166,7 @@ def call_census(data):
 
 
 def analyze(data):
+    data=_exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     owners=[]
     for role,(a,b,sha) in OWNERS.items():
@@ -176,6 +200,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
