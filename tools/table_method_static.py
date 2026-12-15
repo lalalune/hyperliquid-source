@@ -68,7 +68,69 @@ LIMITS=('Descriptor table method 0x141e8f0 only: the capacity/length '
  'correspondence, or reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_image(value, name):
+    if type(value) is not Image:
+        raise ValueError("%s is not an exact Image" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -77,6 +139,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     for a,i,v in struct.iter_unpack('<QQq',data[sec['offset']:sec['offset']+sec['size']]):
@@ -85,6 +148,7 @@ def relocations(data):
 
 
 def dynsym_name(data,index):
+    data = _exact_data(data); _exact_int(index, 'index')
     ds=next(s for s in sections(data) if s['name']=='.dynsym')
     st=next(s for s in sections(data) if s['name']=='.dynstr')
     name_off=struct.unpack_from('<I',data,ds['offset']+24*index)[0]
@@ -93,6 +157,7 @@ def dynsym_name(data,index):
 
 
 def table_binding(data):
+    data = _exact_data(data)
     by_offset=relocations(data)
     words=[]
     for spec in TABLE_WORDS:
@@ -129,6 +194,7 @@ def table_binding(data):
 
 
 def memcpy_binding(data):
+    data = _exact_data(data)
     by_offset=relocations(data)
     entries=by_offset.get(MEMCPY_SLOT,[])
     if len(entries)!=1 or entries[0][0]!=MEMCPY_RELOCATION[0] or \
@@ -143,6 +209,7 @@ def memcpy_binding(data):
 
 
 def address_as_data_count(data,va):
+    data = _exact_data(data); _exact_int(va, 'va')
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     needle=struct.pack('<Q',va);count=0;index=data.find(needle)
     while index!=-1:
@@ -153,6 +220,7 @@ def address_as_data_count(data,va):
 
 
 def rip_refs(data,target):
+    data = _exact_data(data); _exact_int(target, 'target')
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     refs=[]
@@ -176,6 +244,7 @@ def rip_refs(data,target):
 
 
 def reference_census(data):
+    data = _exact_data(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     direct=[]
@@ -206,6 +275,9 @@ def simulate_write(capacity,current_length,source_length,events=None):
     boundary and is modelled only as the event, with the length
     unchanged across it (the method reloads the same length word
     after the call)."""
+    _exact_int(capacity, 'capacity'); _exact_int(current_length, 'current_length'); _exact_int(source_length, 'source_length')
+    if events is not None:
+        _exact_list(events, 'events')
     length=current_length
     if source_length>capacity-length:
         if events is not None:
@@ -219,24 +291,31 @@ def simulate_write(capacity,current_length,source_length,events=None):
 
 
 def _pin(body,base,va,hexbytes,what):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
+    if len(hexbytes) % 2 or any(c not in '0123456789abcdefABCDEF' for c in hexbytes):
+        raise ValueError('hexbytes is not recorded hex pairs')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'method {what} changed')
 
 
 def _branch8(body,base,va,insn_len):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     return va+insn_len+struct.unpack_from('<b',body,va-base+insn_len-1)[0]
 
 
 def _call_target(body,base,va):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     return va+5+struct.unpack_from('<i',body,va-base+1)[0]
 
 
 def _rip_target(body,base,va,insn_len,disp_at):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def method_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['table_method']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what)
@@ -334,6 +413,7 @@ def method_trace(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     binding=table_binding(data)
     memcpy=memcpy_binding(data)
     census=reference_census(data)
@@ -391,6 +471,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
