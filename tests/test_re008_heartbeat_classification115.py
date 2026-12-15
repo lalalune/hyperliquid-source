@@ -48,5 +48,38 @@ class HeartbeatClassificationEvidenceTests(unittest.TestCase):
             subject.verify_cases("\n".join(lines) + "\n")
 
 
+class HeartbeatExactOperandTests(unittest.TestCase):
+    """classify/value read their operands exactly; this needs only
+    synthetic inputs, not the materialized image."""
+
+    def test_exact_operands_classify_as_before(self):
+        self.assertEqual(subject.classify(False, 1.0, 1.0, 0.5, False, 0.0),
+                         ("missing", "0"))
+        self.assertEqual(subject.classify(True, 1.0, 1.0, 0.5, False, 0.0)[0],
+                         "ratio")
+        self.assertEqual(subject.classify(True, 1.0, 1.0, 0.5, True, 0.0),
+                         ("skip", "3"))
+        self.assertEqual(subject.value(subject.bits(1.5)), 1.5)
+
+    def test_non_boolean_and_non_number_operands_refused(self):
+        for args in [("false", 1.0, 1.0, 0.5, False, 0.0),
+                     (True, 1.0, 1.0, 0.5, "false", 0.0),
+                     (1, 1.0, 1.0, 0.5, False, 0.0),
+                     (True, True, 1.0, 0.5, False, 0.0),
+                     (True, 1.0, "1", 0.5, False, 0.0),
+                     (True, 1.0, 1.0, 0.5, False, None)]:
+            with self.subTest(args=args):
+                with self.assertRaises(ValueError):
+                    subject.classify(*args)
+
+    def test_bit_patterns_are_exact_u64(self):
+        for raw in (True, -1, 2**64, 1.0, "1"):
+            with self.subTest(raw=raw):
+                with self.assertRaises(ValueError):
+                    subject.value(raw)
+        with self.assertRaises(ValueError):
+            subject.bits(True)
+
+
 if __name__ == "__main__":
     unittest.main()
