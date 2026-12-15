@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -131,6 +132,31 @@ class JsonU64Reader115(unittest.TestCase):
     def test_changed_expected_byte_rejected(self):
         va, old, _ = tool.BYTE_MUTANTS[0]
         self.assertNotEqual(self.image.code(va, 1)[0], old ^ 0xff)
+
+
+
+class Re19JsonU64115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're19_json_u64_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.digits(tool.Rng(1), True, 5)
+        with self.assertRaises(ValueError):
+            tool.make_case(True)
+        with self.assertRaises(ValueError):
+            list(tool.all_cases(True))
+        with self.assertRaises(ValueError):
+            tool.compare(True, 1)
+        with self.assertRaises(ValueError):
+            tool.token(tool.Rng(1), True)
+        self.assertEqual(tool.make_case(0)['id'], 0)
+        self.assertEqual(len(list(tool.all_cases(3))), 3)
+        self.assertEqual(tool.digits(tool.Rng(1), 1, 5), b'7')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
