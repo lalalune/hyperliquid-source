@@ -210,5 +210,52 @@ class ConfigFetchStaticTest(unittest.TestCase):
             subject.analyze(bytes(mutated))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.read(True, b'x'),
+                     lambda: subject.read(0, LyingBytes(b'x')),
+                     lambda: subject.read(0, b'x', 1.0),
+                     lambda: subject.read_string(Alias(0), b'x', 1),
+                     lambda: subject.section_name(0, 'x'),
+                     lambda: subject.check(1, 'x'),
+                     lambda: subject.check(True, AliasStr('x')),
+                     lambda: subject.sha(LyingBytes(b'x')),
+                     lambda: subject.owners('x'),
+                     lambda: subject.classify_accesses(
+                         AliasStr(''), {'rdi'}),
+                     lambda: subject.classify_accesses('', ['rdi']),
+                     lambda: subject.classify_accesses(
+                         '', {AliasStr('rdi')}),
+                     lambda: subject._hexsites(LyingDict()),
+                     lambda: subject.rip_map(b'x', AliasStr('config_fetch')),
+                     lambda: subject.rip_references(b'x', True),
+                     lambda: subject.dynsym_name(b'x', 1.0),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.generate('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        subject.check(True, 'ok')
+        self.assertEqual(
+            subject.sha(b''),
+            'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+        self.assertEqual(subject._hexsites({}), {})
+        self.assertEqual(
+            subject.classify_accesses('', {'rdi'}),
+            ({}, {}, {}, {}))
+
+
 if __name__ == '__main__':
     unittest.main()
