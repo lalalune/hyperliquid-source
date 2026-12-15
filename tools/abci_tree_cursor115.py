@@ -261,8 +261,125 @@ def require(condition, message):
     if not condition:
         raise ValueError(message)
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_data(value):
+    if type(value) not in (bytes, bytearray):
+        raise EvidenceError('evidence data must be exact bytes')
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_str(value, message='evidence value must be an exact str'):
+    if type(value) is not str:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_hex(value, message='instruction expectation must be exact hex'):
+    if type(value) is not str or not value or len(value) % 2 or any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _sections(rows):
+    if type(rows) is not list:
+        raise EvidenceError('section records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('section records must be exact dicts with exact str keys')
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            if field not in row:
+                raise EvidenceError('section record is missing ' + field)
+        _exact_str(row['name'], 'section name must be an exact str')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            _exact_int(row[field], 'section field must be an exact int: ' + field)
+        if row['type'] < 0 or row['flags'] < 0 or row['address'] < 0 or row['offset'] < 0 or row['size'] < 0:
+            raise EvidenceError('section extents must not be negative')
+    return rows
+
+
+def _indices(rows):
+    if type(rows) is not list:
+        raise EvidenceError('unwind records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('unwind records must be exact dicts with exact str keys')
+        for field in ('index', 'start', 'fde'):
+            if field not in row:
+                raise EvidenceError('unwind record is missing ' + field)
+            _exact_int(row[field], 'unwind field must be an exact int: ' + field)
+        if 'next_index_upper_bound' in row:
+            _exact_int(row['next_index_upper_bound'], 'unwind field must be an exact int: next_index_upper_bound')
+        if 'section' in row:
+            _exact_str(row['section'], 'unwind section must be an exact str')
+    return rows
+
+
+def _fde(record):
+    if type(record) is not dict or any(type(k) is not str for k in record):
+        raise EvidenceError('FDE records must be exact dicts with exact str keys')
+    for field in ('fde', 'cie', 'start', 'end'):
+        if field not in record:
+            raise EvidenceError('FDE record is missing ' + field)
+        _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+    if 'lsda' not in record:
+        raise EvidenceError('FDE record is missing lsda')
+    if record['lsda'] is not None:
+        _exact_int(record['lsda'], 'FDE field must be an exact int: lsda')
+    return record
+
+
+def _fdes(rows):
+    if type(rows) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in rows:
+        _fde(record)
+    return rows
+
+
+def _readers(data):
+    _exact_data(data)
+    try:
+        secs, table = unwind_index(data)
+        _sections(secs)
+        _indices(table)
+        _, fdes = eh_frame_records(data, secs)
+        _fdes(fdes)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid delegated evidence records')
+    return secs, table, fdes
+
+
 
 def checked_hash(data, expected):
+    _exact_data(data)
+    _exact_hex(expected, 'artifact digest must be exact hex')
     actual = hashlib.sha256(data).hexdigest()
     require(actual == expected, 'artifact SHA-256 mismatch')
     return actual
@@ -270,8 +387,11 @@ def checked_hash(data, expected):
 
 def read_va(data, secs, va, size):
     """Resolve a nonempty span only when exactly one file-backed section covers it."""
-    require(isinstance(va, int) and isinstance(size, int) and va >= 0 and size > 0,
-            'invalid virtual-address span')
+    _exact_data(data)
+    _sections(secs)
+    _exact_int(va, 'invalid virtual-address span')
+    _exact_int(size, 'invalid virtual-address span')
+    require(va >= 0 and size > 0, 'invalid virtual-address span')
     end = va + size
     require(end <= 1 << 64, 'virtual-address span overflows')
     matches = [s for s in secs if s['type'] != 8 and s['size'] and
@@ -286,12 +406,20 @@ def read_va(data, secs, va, size):
 
 
 def check_exact(actual, expected_hex, label):
+    if type(actual) not in (bytes, bytearray):
+        raise EvidenceError('observed bytes must be exact bytes')
+    _exact_hex(expected_hex)
+    _exact_str(label, 'byte-check label must be an exact str')
     expected = bytes.fromhex(expected_hex)
     require(actual == expected, 'unexpected bytes: ' + label)
 
 
 def displacement(site, raw, opcode):
     """Decode only the explicitly selected x86 encodings, not arbitrary bytes."""
+    _exact_int(site, 'transfer site must be an exact int')
+    if type(raw) not in (bytes, bytearray):
+        raise EvidenceError('transfer bytes must be exact bytes')
+    _exact_hex(opcode, 'transfer opcode must be exact hex')
     prefix = bytes.fromhex(opcode)
     require(raw.startswith(prefix), 'unexpected transfer opcode')
     if opcode in ('72', '73', '74', '75', '76', '77', '78', '79', 'eb'):
@@ -309,10 +437,15 @@ def displacement(site, raw, opcode):
 
 
 def selected_relocations(data, secs, wanted):
+    _exact_data(data)
+    _sections(secs)
+    if type(wanted) not in (list, tuple) or any(type(w) is not int for w in wanted):
+        raise EvidenceError('selected relocation slots must be exact ints')
     names = [s for s in secs if s['name'] == '.rela.dyn' and s['type'] == 4]
     require(len(names) == 1, 'missing or duplicate relocation section')
     rel = names[0]
     require(rel['size'] % 24 == 0, 'invalid relocation size')
+    require(rel['offset'] + rel['size'] <= len(data), 'relocation table exceeds input')
     found = {a: [] for a in wanted}
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         target, info, addend = struct.unpack_from('<QQq', data, off)
@@ -329,6 +462,10 @@ def selected_relocations(data, secs, wanted):
 
 
 def symbol_relocation(data, secs, target, expected_name):
+    _exact_data(data)
+    _sections(secs)
+    _exact_int(target, 'relocation slot must be an exact int')
+    _exact_str(expected_name, 'expected symbol must be an exact str')
     def unique(name, typ):
         matches = [s for s in secs if s['name'] == name and s['type'] == typ]
         require(len(matches) == 1, 'missing or duplicate symbol section')
@@ -337,6 +474,8 @@ def symbol_relocation(data, secs, target, expected_name):
     sym = unique('.dynsym', 11)
     strings = unique('.dynstr', 3)
     require(rel['size'] % 24 == 0 and sym['size'] % 24 == 0, 'invalid dynamic table size')
+    require(rel['offset'] + rel['size'] <= len(data) and sym['offset'] + sym['size'] <= len(data)
+            and strings['offset'] + strings['size'] <= len(data), 'dynamic table exceeds input')
     found = []
     for off in range(rel['offset'], rel['offset'] + rel['size'], 24):
         where, info, addend = struct.unpack_from('<QQq', data, off)
@@ -359,10 +498,22 @@ def symbol_relocation(data, secs, target, expected_name):
 
 
 def location(data, secs, relocs, addr, suffix):
+    _exact_data(data)
+    _sections(secs)
+    _exact_int(addr, 'Location address must be an exact int')
+    _exact_str(suffix, 'Location suffix must be an exact str')
+    if type(relocs) is not dict or any(type(k) is not int for k in relocs):
+        raise EvidenceError('relocation records must be an exact dict with exact int keys')
     raw, off, secname = read_va(data, secs, addr, 24)
     pointer_word, length, line, column = struct.unpack('<QQII', raw)
     require(pointer_word == 0 and 0 < length <= 256, 'invalid Location record')
-    target = int(relocs[addr]['addend'], 16)
+    entry = relocs.get(addr)
+    if type(entry) is not dict or type(entry.get('addend')) is not str:
+        raise EvidenceError('Location relocation record is malformed')
+    try:
+        target = int(entry['addend'], 16)
+    except ValueError:
+        raise EvidenceError('Location relocation addend must be exact hex')
     path, pathoff, pathsec = read_va(data, secs, target, length)
     suffix_bytes = suffix.encode('ascii')
     require(path.endswith(suffix_bytes), 'unexpected Location suffix')
@@ -378,6 +529,9 @@ def location(data, secs, relocs, addr, suffix):
 
 def selected_lsda(data, secs, fde):
     """Read the selected omit/omit/ULEB call-site tables only; no action decoding."""
+    _exact_data(data)
+    _sections(secs)
+    _fde(fde)
     addr = fde['lsda']
     require(addr is not None, 'selected FDE lacks LSDA')
     head, off, name = read_va(data, secs, addr, 4)
@@ -419,6 +573,8 @@ def selected_lsda(data, secs, fde):
 
 def parse_fields(body):
     """Decode the selected, pinned instruction operands shared by the two bodies."""
+    if type(body) not in (bytes, bytearray):
+        raise EvidenceError('cursor body must be exact bytes')
     require(len(body) == 0x2b4, 'unexpected body length')
     # Prefix and suffix checks prevent decoding an unrelated byte sequence.
     def extract(offset, prefix, size, suffix=b''):
@@ -485,6 +641,15 @@ def search_layout(data, secs):
 
 
 def tsv(columns, rows):
+    if type(columns) is not list or not columns or any(type(c) is not str for c in columns):
+        raise EvidenceError('table columns must be exact strs')
+    if type(rows) is not list:
+        raise EvidenceError('table rows must be an exact list')
+    for row in rows:
+        if type(row) is not dict or set(row) != set(columns) or any(type(k) is not str for k in row):
+            raise EvidenceError('table rows must carry exactly the table columns')
+        if any(type(v) not in (str, int) and v is not None for v in row.values()):
+            raise EvidenceError('table values must be exact strs or ints')
     out = io.StringIO(newline='')
     writer = csv.DictWriter(out, columns, delimiter='\t', lineterminator='\n', extrasaction='raise')
     writer.writeheader()
@@ -494,8 +659,7 @@ def tsv(columns, rows):
 
 def analyse(data, expected_sha=SHA115):
     digest = checked_hash(data, expected_sha)
-    secs, table = unwind_index(data)
-    _, all_fdes = eh_frame_records(data, secs)
+    secs, table, all_fdes = _readers(data)
     indexed = {x['start']: x for x in table}
     fdes_by_start = {}
     for fde in all_fdes:
@@ -506,6 +670,7 @@ def analyse(data, expected_sha=SHA115):
         found = fdes_by_start.get(start, [])
         require(len(found) == 1 and start in indexed, 'missing or ambiguous FDE')
         fde = found[0]
+        require(fde['lsda'] is not None, 'selected FDE lacks LSDA')
         require(fde['end'] == expected_end and indexed[start]['fde'] == fde['fde'],
                 'unwind header/FDE mismatch')
         body, off, name = read_va(data, secs, start, fde['end'] - start)
@@ -748,8 +913,7 @@ def analyse(data, expected_sha=SHA115):
 def historical(data):
     """Optional independent #94 identity/navigation check; never changes output."""
     checked_hash(data, SHA94)
-    secs, index = unwind_index(data)
-    _, fdes = eh_frame_records(data, secs)
+    secs, index, fdes = _readers(data)
     for start, end in ((0x32725d0, 0x3272b3a), (0x3273810, 0x327396c)):
         fs = [f for f in fdes if f['start'] == start]
         ti = [row for row in index if row['start'] == start]

@@ -702,5 +702,74 @@ class SyntheticRingSearchControls(unittest.TestCase):
 
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    @staticmethod
+    def _sec(name, typ, flags, addr, off, size):
+        return {'name': name, 'type': typ, 'flags': flags, 'address': addr, 'offset': off, 'size': size}
+
+    def setUp(self):
+        self.secs = [self._sec('.text', 1, 6, 0x1000, 0, 0x100),
+                     self._sec('.rela.dyn', 4, 2, 0x3000, 0x100, 24)]
+        self.data = bytearray(0x200)
+        self.data[0x100:0x118] = struct.pack('<QQq', 0x3008, 8, 0x1000)
+        self.data = bytes(self.data)
+
+    def test_genuine_records_still_read(self):
+        self.assertEqual(research.read_va(self.data, self.secs, 0x1004, 4)[1], 4)
+        self.assertEqual(research.displacement(0x1000, b'\xeb\x05', 'eb'), 0x1007)
+        research.check_exact(b'\x0f\x0b', '0f0b', 'panic')
+        self.assertEqual(research.selected_relocations(self.data, self.secs, (0x3008,))[0x3008]['type'], 8)
+        self.assertEqual(research.tsv(['a'], [{'a': 1}]), b'a\n1\n')
+
+    def test_non_bytes_data_refused(self):
+        with self.assertRaises(ValueError):
+            research.read_va('x' * 512, self.secs, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            research.read_va(None, self.secs, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            research.checked_hash('abc', hashlib.sha256(b'abc').hexdigest())
+
+    def test_bool_and_float_spans_refused(self):
+        with self.assertRaises(ValueError):
+            research.read_va(self.data, self.secs, 0x1000, True)
+        with self.assertRaises(ValueError):
+            research.read_va(self.data, self.secs, True, 4)
+        with self.assertRaises(ValueError):
+            research.displacement(True, b'\xeb\x00', 'eb')
+
+    def test_malformed_section_records_refused(self):
+        bad = [self._sec('.text', 1, 6, 0x1000, False, 0x100)]
+        with self.assertRaises(ValueError):
+            research.read_va(self.data, bad, 0x1000, 4)
+        bad = [self._sec('.text', '1', 6, 0x1000, 0, 0x100)]
+        with self.assertRaises(ValueError):
+            research.read_va(self.data, bad, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            research.read_va(self.data, [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0}], 0x1000, 4)
+        with self.assertRaises(ValueError):
+            research.read_va(self.data, (self.secs[0],), 0x1000, 4)
+
+    def test_malformed_pins_and_bodies_refused(self):
+        with self.assertRaises(ValueError):
+            research.check_exact(b'\x0f\x0b', b'0f0b', 'panic')
+        with self.assertRaises(ValueError):
+            research.check_exact(b'\x0f', 15, 'panic')
+        with self.assertRaises(ValueError):
+            research.displacement(0x1000, 'eb00', 'eb')
+        with self.assertRaises(ValueError):
+            research.parse_fields('x' * 0x2b4)
+
+    def test_malformed_fde_and_table_records_refused(self):
+        with self.assertRaises(ValueError):
+            research.selected_lsda(self.data, self.secs, {'start': 0x1000, 'end': 0x1100})
+        with self.assertRaises(ValueError):
+            research.tsv(['a', 'b'], [{'a': 1}])
+        with self.assertRaises(ValueError):
+            research.tsv([1], [{1: 2}])
+
+
 if __name__ == '__main__':
     unittest.main()
