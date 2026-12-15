@@ -361,5 +361,83 @@ class PrunePathTests(unittest.TestCase):
         self.assertIn('not a complete function census', summary['limitations'])
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    @staticmethod
+    def _sec(name, typ, flags, addr, off, size):
+        return {'name': name, 'type': typ, 'flags': flags, 'address': addr, 'offset': off, 'size': size}
+
+    def setUp(self):
+        self.secs = [self._sec('.text', 1, 6, 0x1000, 0, 0x100),
+                     self._sec('.rela.dyn', 4, 2, 0x2000, 0x100, 48),
+                     self._sec('.dynsym', 11, 2, 0x2100, 0x130, 48),
+                     self._sec('.dynstr', 3, 2, 0x2200, 0x160, 32)]
+        self.data = bytearray(0x200)
+        self.data[0:5] = b'\xe8\x00\x00\x00\x00'
+        self.data = bytes(self.data)
+
+    def test_genuine_records_still_read(self):
+        self.assertEqual(subject.file_offset(self.data, self.secs, 0x1000, 4), 0)
+        self.assertEqual(subject.decode_edge(self.data, self.secs, 0x1000, 'call')[1], 0x1005)
+        rows = subject.selected_windows(self.data, self.secs, [('w', 'new', 0x1000, 'e800000000')])
+        self.assertEqual(rows[0]['label'], 'w')
+        self.assertEqual(subject.sort_small([3, 1, 2]), [1, 2, 3])
+        self.assertEqual(subject.to_json({'a': 1}), b'{\n  "a": 1\n}\n')
+
+    def test_non_bytes_data_and_bad_flags_refused(self):
+        with self.assertRaises(ValueError):
+            subject.file_offset('x' * 512, self.secs, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            subject.file_offset(self.data, self.secs, 0x1000, 4, 'yes')
+        with self.assertRaises(ValueError):
+            subject.authenticate('abc', hashlib.sha256(b'abc').hexdigest())
+
+    def test_malformed_section_records_refused(self):
+        bad = [self._sec('.text', 1, 6, 4096.0, 0, 0x100)]
+        with self.assertRaises(ValueError):
+            subject.file_offset(self.data, bad, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            subject.file_offset(self.data, [{'name': '.text', 'type': 1, 'address': 0x1000, 'offset': 0, 'size': 0x100}], 0x1000, 4, True)
+        with self.assertRaises(ValueError):
+            subject.named_section(self.secs, 5)
+        with self.assertRaises(ValueError):
+            subject.named_section('abc', '.text')
+
+    def test_malformed_specs_refused(self):
+        with self.assertRaises(ValueError):
+            subject.selected_windows(self.data, self.secs, [('w', 'new', 0x1000, b'e800')])
+        with self.assertRaises(ValueError):
+            subject.selected_windows(self.data, self.secs, [('w', 'new', True, 'e8')])
+        with self.assertRaises(ValueError):
+            subject.selected_fields(self.data, self.secs, [('f', 0x1000, 0, True)], [('w', 'new', 0x1000, 'e800000000')])
+        with self.assertRaises(ValueError):
+            subject.decode_edge(self.data, self.secs, 0x1000, 5)
+
+    def test_malformed_delegated_records_refused(self):
+        table = [{'start': 0x1000, 'index': 0}]
+        fdes = [{'start': 0x1000, 'end': 0x1005, 'fde': 0x3000, 'cie': 0x2f00, 'lsda': None}]
+        spec = [('x', 0x1000, 0x1005, hashlib.sha256(self.data[:5]).hexdigest())]
+        with self.assertRaises(ValueError):
+            subject.selected_fdes(self.data, self.secs, table, fdes, spec)
+        with self.assertRaises(ValueError):
+            subject.dynamic_symbol(self.data, self.secs, True)
+        with self.assertRaises(ValueError):
+            subject.dynamic_symbol(self.data, self.secs, 0.0)
+
+    def test_malformed_output_records_refused(self):
+        with self.assertRaises(ValueError):
+            subject.to_json({'a': float('nan')})
+        with self.assertRaises(ValueError):
+            subject.to_json({1: 'x'})
+        with self.assertRaises(ValueError):
+            subject.to_json({'a': {1, 2}})
+        with self.assertRaises(ValueError):
+            subject.to_tsv([{'a': 1, 'b': 2}, {'a': 3}])
+        with self.assertRaises(ValueError):
+            subject.sort_small('abc')
+
+
 if __name__ == '__main__':
     unittest.main()
