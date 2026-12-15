@@ -320,6 +320,18 @@ def _exact_hex(value, message='instruction expectation must be exact hex'):
     return value
 
 
+def _exact_address_hex(value, message='address must be exact hex'):
+    # Stored addresses are canonical hex(int) strings: a '0x' prefix plus
+    # lowercase hex digits, with no sign, whitespace, digit separators, or
+    # leading zeros, at any digit length.
+    if type(value) is not str or not value.startswith('0x') or len(value) == 2 or any(c not in '0123456789abcdefABCDEF' for c in value[2:]):
+        raise EvidenceError(message)
+    parsed = int(value, 16)
+    if value != hex(parsed):
+        raise EvidenceError(message)
+    return parsed
+
+
 def _exact_json(value):
     if value is None or type(value) in (bool, str, int):
         return value
@@ -677,10 +689,7 @@ def location_record(data, secs, reloc_rows):
     hits = [r for r in reloc_rows if r['label'] == 'state_location_path']
     require(len(hits) == 1, 'state Location relocation missing or duplicate')
     row = hits[0]
-    try:
-        pointer = int(row['addend'], 16)
-    except ValueError:
-        raise EvidenceError('state Location addend must be exact hex')
+    pointer = _exact_address_hex(row['addend'], 'state Location addend must be exact hex')
     raw = read_va(data, secs, 0x64767a8, 24)
     length, line, column = struct.unpack_from('<QII', raw, 8)
     require(length == 20 and line == 123 and column == 37, 'state Location changed')
@@ -750,6 +759,7 @@ def collect_exception_rows(data, secs, fdes):
 
 
 def join_unwind_calls(edges, exceptions, functions):
+    """Join selected new calls to encoded call-site intervals, without action decoding."""
     for rows, fields, label in ((edges, ('scope', 'kind', 'label', 'site_va', 'raw_hex', 'target_va'), 'edge'),
                                 (exceptions, ('function', 'start_va', 'end_va_exclusive', 'landing_va', 'action'), 'exception'),
                                 (functions, ('label', 'start_va', 'end_va_exclusive', 'lsda_va'), 'function')):
@@ -764,8 +774,7 @@ def join_unwind_calls(edges, exceptions, functions):
             for f in fields:
                 if f.endswith('_va') or f.endswith('_va_exclusive'):
                     if r[f] != '-':
-                        _exact_hex(r[f][2:] if r[f].startswith('0x') else r[f], label + ' address must be exact hex: ' + f)
-    """Join selected new calls to encoded call-site intervals, without action decoding."""
+                        _exact_address_hex(r[f], label + ' address must be exact hex: ' + f)
     rows = []
     for edge in edges:
         if edge['scope'] != 'new' or edge['kind'] not in ('call', 'slot'):

@@ -426,6 +426,29 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             subject.dynamic_symbol(self.data, self.secs, 0.0)
 
+    def test_non_exact_location_addend_refused(self):
+        secs = [self._sec('.text', 1, 6, 0x6476000, 0, 0x1000)]
+        data = bytearray(0x1000)
+        struct.pack_into('<QII', data, 0x7a8 + 8, 20, 123, 37)
+        data[0x800:0x814] = b'l1/src/abci/state.rs'
+        data = bytes(data)
+        rows = [{'label': 'state_location_path', 'addend': '0x6476800'}]
+        self.assertEqual(subject.location_record(data, secs, rows)['path'], 'l1/src/abci/state.rs')
+        for bad in ('6476800', '0X6476800', '+0x6476800', '0x6476_800', ' 0x6476800', '0x06476800', '0x647680g', '0x'):
+            with self.assertRaises(ValueError):
+                subject.location_record(data, secs, [{'label': 'state_location_path', 'addend': bad}])
+
+    def test_join_accepts_odd_length_addresses_and_refuses_non_exact(self):
+        edges = [{'scope': 'new', 'kind': 'call', 'label': 'e', 'site_va': '0x64767a8',
+                  'raw_hex': 'e800000000', 'target_va': '0x6476800'}]
+        functions = [{'label': 'f', 'start_va': '0x6476000', 'end_va_exclusive': '0x6477000', 'lsda_va': '-'}]
+        joined = subject.join_unwind_calls(edges, [], functions)
+        self.assertEqual(joined[0]['status'], 'no-lsda')
+        with self.assertRaises(ValueError):
+            subject.join_unwind_calls([dict(edges[0], site_va='64767a8')], [], functions)
+        with self.assertRaises(ValueError):
+            subject.join_unwind_calls([dict(edges[0], site_va='0x064767a8')], [], functions)
+
     def test_malformed_output_records_refused(self):
         with self.assertRaises(ValueError):
             subject.to_json({'a': float('nan')})
