@@ -636,9 +636,13 @@ def model_rows(present, rows, c):
     means the conversion's high quotient did not fit in its returned word.
     """
     maximum = (1 << 64) - 1
-    require(isinstance(present, bool), 'invalid presence flag')
+    require(type(present) is bool, 'invalid presence flag')
+    require(type(rows) in (list, tuple), 'rows must be an exact list or tuple')
     values, paid, seen = [], [], False
-    for asset, current, prior, minimum in rows:
+    for row in rows:
+        require(type(row) is tuple and len(row) == 4,
+                'row must be an exact four-field tuple')
+        asset, current, prior, minimum = row
         require(all(type(v) is int and 0 <= v <= maximum for v in (asset, current, prior)),
                 'row outside u64')
         require(minimum is None or (type(minimum) is int and 0 <= minimum <= maximum),
@@ -664,7 +668,7 @@ def model_value(asset, amount, mark, exponent, name, c):
     require(all(type(v) is int and 0 <= v <= maximum for v in (asset, amount, mark)),
             'value input outside u64')
     require(type(exponent) is int and 0 <= exponent <= 19, 'invalid exponent')
-    require(isinstance(name, bytes), 'name must be bytes')
+    require(type(name) is bytes, 'name must be bytes')
     if asset == 0:
         return amount // 100
     if mark == 0:
@@ -687,6 +691,8 @@ def model_account_add(old, value):
 def model_event_enabled(word, sentinel):
     """Interpret the collector's 0-minus-word overflow branch."""
     require(type(word) is int and 0 <= word < 1 << 64, 'invalid collector word')
+    require(type(sentinel) is int and 0 <= sentinel < 1 << 64,
+            'invalid collector sentinel')
     return word != sentinel
 
 
