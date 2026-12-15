@@ -1,5 +1,6 @@
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -162,6 +163,35 @@ class BinaryTests(unittest.TestCase):
         self.assertEqual(len(bodies), len(rows))
         for line, r in zip(bodies, rows):
             self.assertEqual(line.split("\t")[5], r["sha256"])
+
+
+
+class RmpMapPairs115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rmp_map_pairs_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.array_header(True)
+        with self.assertRaises(ValueError):
+            tool.write_uint(True)
+        with self.assertRaises(ValueError):
+            tool.write_str('ab')
+        with self.assertRaises(ValueError):
+            tool.address_text('ab')
+        with self.assertRaises(ValueError):
+            tool.hexs(True)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.all_cases(True)
+        self.assertEqual(tool.array_header(16), b'\xdc\x00\x10')
+        self.assertEqual(tool.write_str(b'ab'), b'\xa2ab')
+        self.assertEqual(len(tool.all_cases(3)), 3)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
