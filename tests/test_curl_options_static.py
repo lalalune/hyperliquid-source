@@ -98,3 +98,38 @@ class CurlOptionsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingBytearray(bytearray):
+            pass
+
+        class Alias(int):
+            pass
+
+        body = bytearray(0x60)
+        body[0x47:0x49] = b'\x48\xb9'
+        body[0x55:0x57] = b'\x48\xb9'
+        body[0x49:0x51] = b'12345678'
+        body[0x57:0x5f] = b'abcdefgh'
+        body[0x5e] = body[0x49]
+        for make in (lambda: subject.read(LyingBytes(b'ELF'), 0, 1),
+                     lambda: subject.read(b'ELF', True, 1),
+                     lambda: subject.read(b'ELF', 0, 1.0),
+                     lambda: subject.read(b'ELF', Alias(0), 1),
+                     lambda: subject.default_fragment(LyingBytes(bytes(body))),
+                     lambda: subject.default_fragment(LyingBytearray(body)),
+                     lambda: subject.default_fragment('x' * 0x60),
+                     lambda: subject.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        # Exact spellings still splice the overlapping stores.
+        self.assertEqual(subject.default_fragment(bytes(body)),
+                         b'abcdefg12345678')
+        self.assertEqual(subject.default_fragment(bytearray(body)),
+                         b'abcdefg12345678')
