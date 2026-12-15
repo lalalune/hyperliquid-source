@@ -30,13 +30,32 @@ def specification():
     return json.loads(raw)
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:raise ValueError('expected unique file-backed mapping')
     s=matches[0];off=s['offset']+va-s['address'];return off,bytes(data[off:off+n])
 
 
 def parameters(data):
+    data=_exact_data(data)
     for site,raw in [(0x160bef0,'a9'),(0x160bf01,'f7c1'),(0x160bf13,'6685c9'),
                      (0x160bf20,'c1e8'),(0x160bf23,'83e0'),(0x160bf26,'fec0')]:
         b=bytes.fromhex(raw)
@@ -52,6 +71,8 @@ def parameters(data):
 
 def stable_tag(p,mask):
     """Stable nonzero cache-word relation, not a processor/feature detector."""
+    if type(p) is not dict:raise ValueError('p is not an exact dict')
+    _exact_int(mask,'mask')
     if not 0<mask<=U64:raise ValueError('requires stable nonzero raw cache word')
     if (mask&p['first_mask']) and (mask&p['second_mask']):return p['high_tag']
     sign=bool(mask&(1<<15))
@@ -62,6 +83,7 @@ def stable_tag(p,mask):
 
 
 def analyze(data):
+    data=_exact_data(data)
     p=parameters(data)
     if p!={'first_mask':1<<19,'second_mask':1<<25,'word_sign_condition':0x78,
            'fallback_shift':10,'fallback_mask':1,'high_tag':4,'word_sign_tag':3}:
@@ -114,6 +136,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:raise ValueError('expected pinned node115')
     report=analyze(data);spec=specification();output.mkdir(parents=True,exist_ok=True);frame_lines=[]
