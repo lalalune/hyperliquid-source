@@ -105,6 +105,23 @@ class TwapFinishRelaExactTest(unittest.TestCase):
         with self.assertRaises(subject.EvidenceError):
             image.relative()
 
+    def test_relative_then_glob_dat_slot_is_refused(self):
+        image = self.image([('.rela.dyn', 4, rela((0x2000, 8, 0x3000),
+                                                  (0x2000, 6, 0)))])
+        with self.assertRaises(subject.EvidenceError):
+            image.relative()
+
+    def test_glob_dat_then_relative_slot_is_refused(self):
+        image = self.image([('.rela.dyn', 4, rela((0x2000, 6, 0),
+                                                  (0x2000, 8, 0x3000)))])
+        with self.assertRaises(subject.EvidenceError):
+            image.relative()
+
+    def test_relative_and_glob_dat_distinct_slots_are_read(self):
+        image = self.image([('.rela.dyn', 4, rela((0x2000, 8, 0x3000),
+                                                  (0x2008, 6, 0)))])
+        self.assertEqual(image.relative(), {0x2000: 0x3000})
+
 
 if __name__ == '__main__':
     unittest.main()
