@@ -66,12 +66,107 @@ INPUT_BINDINGS = {0x36a265e: '660f28842400010000', 0x36a2667: '660f15c0', 0x36a2
                   0x36a2847: '488b5538', 0x36a284b: '488b4d40'}
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+
+def _exact_num(value, name):
+    if type(value) not in (int, float):
+        raise ValueError("%s is not an exact number" % name)
+    return value
+
+
+def _exact_callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_condition(value, name):
+    if type(value) not in (bool, list):
+        raise ValueError("%s is not an exact condition" % name)
+    return value
+
+
 def require(ok, message):
+    _exact_bool(ok, 'ok'); _exact_str(message, 'message')
     if not ok:
         raise ValueError(message)
 
 
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     rows = [s for s in sections(data) if s['type'] != 8 and s['address'] <= va and va+n <= s['address']+s['size']]
     require(len(rows) == 1, 'expected one file-backed mapping')
     s = rows[0]
@@ -80,30 +175,36 @@ def read(data, va, n):
 
 
 def code(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     return read(data, va, n)[1]
 
 
 def rel8(va, b, length=2):
+    _exact_int(va, 'va'); _exact_bytes(b, 'b'); _exact_int(length, 'length')
     return va+length+struct.unpack('<b', b[length-1:length])[0]
 
 
 def rel32(va, b, length):
+    _exact_int(va, 'va'); _exact_bytes(b, 'b'); _exact_int(length, 'length')
     return va+length+struct.unpack('<i', b[length-4:length])[0]
 
 
 def flags(kind, lhs, rhs):
     """CF/ZF after `ucomisd lhs, rhs` (f64) or unsigned `cmp lhs, rhs` (u64)."""
+    _exact_str(kind, 'kind'); _exact_num(lhs, 'lhs'); _exact_num(rhs, 'rhs')
     if kind == 'f64' and (math.isnan(lhs) or math.isnan(rhs)):
         return True, True
     return lhs < rhs, lhs == rhs
 
 
 def taken(cc, cf, zf):
+    _exact_str(cc, 'cc'); _exact_bool(cf, 'cf'); _exact_bool(zf, 'zf')
     return {'jb': cf, 'jae': not cf, 'jbe': cf or zf, 'ja': not (cf or zf)}[cc]
 
 
 def parse_loop(data, start, head):
     """Decode one inlined `slice.windows(2)` style check from its bytes."""
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(head, 'head')
     at = start
     b = code(data, at, 4)
     if b == bytes.fromhex('498d4608'):          # lea rax,[r14+8]: register-held slice
@@ -164,6 +265,12 @@ def parse_loop(data, start, head):
 
 def loop_passes(desc, values):
     """Independent interpretation of a decoded certificate (not a CPU model)."""
+    _exact_dict(desc, 'desc')
+    _exact_str(desc['exit_when_remaining'], 'exit_when_remaining'); _exact_str(desc['element'], 'element')
+    _exact_str(desc['lhs'], 'lhs'); _exact_str(desc['rhs'], 'rhs'); _exact_str(desc['continue_if'], 'continue_if')
+    _exact_list(values, 'values')
+    for _v in values:
+        _exact_num(_v, 'value')
     cc, threshold = desc['exit_when_remaining'].split()
     threshold = int(threshold)
     remaining, i = len(values), 0
@@ -180,6 +287,7 @@ def loop_passes(desc, values):
 
 
 def parse_helper(data):
+    data = _exact_data(data)
     a = HELPER[0]
     b = code(data, a, HELPER[1]-a)
     require(b[0x01:0x0c] == bytes.fromhex('488b7710488b17488b4f08'), 'helper window-state loads changed')
@@ -212,6 +320,14 @@ def parse_helper(data):
 
 def helper_any(desc, size, values):
     """Independent interpretation of the decoded helper certificate."""
+    _exact_dict(desc, 'desc')
+    _exact_str(desc['exit_if'], 'exit_if'); _exact_str(desc['continue_if'], 'continue_if')
+    _exact_dict(desc['size_below_2_nonempty'], 'size_below_2_nonempty')
+    _exact_int(desc['size_below_2_nonempty']['index'], 'index'); _exact_int(desc['size_below_2_nonempty']['len'], 'len')
+    _exact_int(size, 'size')
+    _exact_list(values, 'values')
+    for _v in values:
+        _exact_num(_v, 'value')
     exit_cc = desc['exit_if'].split()[1]
     cont_cc = desc['continue_if'].split()[1]
     remaining, i = len(values), 0
@@ -232,6 +348,7 @@ def helper_any(desc, size, values):
 
 
 def parse_pairs_and_ranges(data):
+    data = _exact_data(data)
     at = 0x36a2817
     b = code(data, at, 0x30)
     require(b[:6] == bytes.fromhex('660f10442450'), 'helper slice source changed')
@@ -287,6 +404,15 @@ def parse_pairs_and_ranges(data):
 
 
 def pair_passes(desc, pairs):
+    _exact_dict(desc, 'desc')
+    _exact_str(desc['first_component_fail_if'], 'first_component_fail_if')
+    _exact_str(desc['second_component_continue_if'], 'second_component_continue_if')
+    _exact_list(desc['caps_on_last_or_initial'], 'caps')
+    for _c in desc['caps_on_last_or_initial']:
+        _exact_dict(_c, 'cap'); _exact_num(_c['value'], 'cap value'); _exact_str(_c['fail_if'], 'cap fail_if')
+    _exact_list(pairs, 'pairs')
+    for _p in pairs:
+        _exact_tuple(_p, 'pair'); _exact_num(_p[0], 'pair first'); _exact_num(_p[1], 'pair second')
     prev_a = prev_b = 0.0
     fa = desc['first_component_fail_if'].split()[1]
     sb = desc['second_component_continue_if'].split()[1]
@@ -306,6 +432,9 @@ def pair_passes(desc, pairs):
 
 
 def range_passes(desc, value):
+    _exact_dict(desc, 'desc')
+    _exact_str(desc['lower_fail_if'], 'lower_fail_if'); _exact_str(desc['upper_fail_if'], 'upper_fail_if')
+    _exact_num(desc['upper'], 'upper'); _exact_num(value, 'value')
     cf, zf = flags('f64', 0.0, value)
     if taken(desc['lower_fail_if'].split()[1], cf, zf):
         return False
@@ -315,6 +444,7 @@ def range_passes(desc, value):
 
 def certificate(data):
     """Byte-derived semantic certificate; does not enforce the pinned body hashes."""
+    data = _exact_data(data)
     loops, at = [], None
     for start, head in LOOPS:
         require(at is None or at == start, 'checks are not contiguous')
@@ -330,12 +460,14 @@ def certificate(data):
 
 def analyze(data):
     """Public entry: authenticates the entire capture before any parsing."""
+    data = _exact_data(data)
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     return _analyze(data)
 
 
 def _analyze(data):
     """Obligation checks below the identity gate (used by corruption controls)."""
+    data = _exact_data(data)
     cert = certificate(data)
     _, fs, _ = fde_extents(data)
     fdes = {(f['start'], f['end']): f for f in fs}
@@ -391,6 +523,7 @@ CFG_TERMINAL = re.compile(r'^(ret|ud2|int3|hlt)\b')
 
 def native_cfg(asm, start, end):
     """Basic CFG of the caller from native GNU decoding (direct edges only)."""
+    _exact_str(asm, 'asm'); _exact_int(start, 'start'); _exact_int(end, 'end')
     rows = []
     for line in asm.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\t(?:[0-9a-f]{2} )+\s*\t(.*)$', line)
@@ -415,6 +548,9 @@ def native_cfg(asm, start, end):
 
 
 def writes(ins, regs):
+    _exact_str(ins, 'ins'); _exact_set(regs, 'regs')
+    for _r in regs:
+        _exact_str(_r, 'reg')
     m = re.match(r'^([a-z0-9]+)\s+([a-z0-9]+)\b', ins)
     if not m:
         return False
@@ -426,6 +562,10 @@ def writes(ins, regs):
 
 def forward_only(text, start, stop):
     """Every direct branch in [start, stop) targets a later address <= stop."""
+    _exact_dict(text, 'text')
+    for _k, _v in text.items():
+        _exact_int(_k, 'text va'); _exact_str(_v, 'text insn')
+    _exact_int(start, 'start'); _exact_int(stop, 'stop')
     for a, ins in text.items():
         if start <= a < stop and ins.startswith('j'):
             m = re.match(r'^j[a-z]+\s+([0-9a-f]+)\b', ins)
@@ -436,6 +576,13 @@ def forward_only(text, start, stop):
 
 def reach_until(succ, src, stop):
     """Instructions reachable from src along direct edges without passing stop."""
+    _exact_dict(succ, 'succ')
+    for _k, _vs in succ.items():
+        _exact_int(_k, 'succ va'); _exact_list(_vs, 'succ targets')
+        for _v in _vs:
+            if _v is not None:
+                _exact_int(_v, 'succ target')
+    _exact_int(src, 'src'); _exact_int(stop, 'stop')
     seen, stack = set(), [src]
     while stack:
         a = stack.pop()
@@ -448,6 +595,15 @@ def reach_until(succ, src, stop):
 
 def path_through(succ, src, dst, bad):
     """True if some direct-edge path src->...->dst visits an instruction in `bad`."""
+    _exact_dict(succ, 'succ')
+    for _k, _vs in succ.items():
+        _exact_int(_k, 'succ va'); _exact_list(_vs, 'succ targets')
+        for _v in _vs:
+            if _v is not None:
+                _exact_int(_v, 'succ target')
+    _exact_int(src, 'src'); _exact_int(dst, 'dst'); _exact_set(bad, 'bad')
+    for _b in bad:
+        _exact_int(_b, 'bad va')
     def reach(start, avoid_dst=False):
         seen, stack = set(), [start]
         while stack:
@@ -463,6 +619,7 @@ def path_through(succ, src, dst, bad):
 
 
 def generate(binary, output):
+    _exact_pathonly(binary, 'binary'); _exact_pathonly(output, 'output')
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')
