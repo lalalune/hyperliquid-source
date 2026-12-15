@@ -1,3 +1,4 @@
+import os
 import hashlib
 import tempfile
 import unittest
@@ -148,6 +149,54 @@ class Env79VariantMatcherTests(unittest.TestCase):
             payload = (PACKET / name).read_bytes()
             self.assertEqual(hashlib.sha256(payload).hexdigest(), digest,
                              f'MANIFEST entry for {name} does not verify')
+
+
+
+class Re010Env79VariantMatchers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_env79_variant_matchers_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.variant_table('ab', set())
+        with self.assertRaises(ValueError):
+            tool.variant_table([b'a'], [True])
+        with self.assertRaises(ValueError):
+            tool.reconstructed_match('x', [(b'x', 0)])
+        with self.assertRaises(ValueError):
+            tool.reconstructed_match(b'x', 'x')
+        with self.assertRaises(ValueError):
+            tool.reconstructed_unwind('x')
+        with self.assertRaises(ValueError):
+            tool._err('x')
+        with self.assertRaises(ValueError):
+            tool._positional('ab')
+        with self.assertRaises(ValueError):
+            tool.build_cases('ab')
+        with self.assertRaises(ValueError):
+            tool.fmt(True)
+        with self.assertRaises(ValueError):
+            tool.fmt(('ok', True))
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.mutated_image(123, b'ab')
+        with self.assertRaises(ValueError):
+            tool.fde_record([], True)
+        self.assertEqual(tool.sx(255, 8), -1)
+        self.assertEqual(tool.variant_table([b'a', b'b'], frozenset({1})),
+                         [(b'a', 0), (b'b', 0)])
+        self.assertEqual(tool.reconstructed_match(b'x', [(b'x', 0)]), ('ok', 0))
+        self.assertEqual(tool._positional([b'a']), [(b'a', 0)])
+        self.assertTrue(tool.build_cases([b'ab']))
+        self.assertEqual(tool.fmt(('ok', 1)), 'ok:1')
+        self.assertEqual(tool.fmt(None), '-')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
