@@ -71,6 +71,15 @@ def unwind_index(data):
     count = struct.unpack_from('<I', data, off + 8)[0]
     if 12 + count * 8 > header['size']:
         raise ValueError('Unwind table is truncated')
+    fde_section = next((s for s in secs if s['name'] == '.eh_frame'), None)
+    if fde_section is None or fde_section['type'] == 8:
+        raise ValueError('No .eh_frame')
+    # eh_frame_ptr is DW_EH_PE_pcrel|sdata4 (0x1b, checked above): the table
+    # is only the index of the .eh_frame it points at, so a header naming a
+    # different frame section must not index this one.
+    eh_frame_ptr = base + 4 + struct.unpack_from('<i', data, off + 4)[0]
+    if eh_frame_ptr != fde_section['address']:
+        raise ValueError(f'eh_frame_ptr {eh_frame_ptr:#x} does not point at .eh_frame {fde_section["address"]:#x}')
     executable = [s for s in secs if s['type'] != 8 and s['flags'] & 2 and s['flags'] & 4 and s['size']]
     entries = []
     for i in range(count):
@@ -82,8 +91,7 @@ def unwind_index(data):
         section = matches[0] if matches else None
         if section is None:
             raise ValueError(f'Unwind start outside executable sections: {start:#x}')
-        fde_section = next((s for s in secs if s['name'] == '.eh_frame'), None)
-        if fde_section is None or fde_section['type'] == 8 or not fde_section['address'] <= fde < fde_section['address'] + fde_section['size']:
+        if not fde_section['address'] <= fde < fde_section['address'] + fde_section['size']:
             raise ValueError('FDE pointer outside .eh_frame')
         entries.append({'index': i, 'start': start, 'fde': fde, 'section': section['name']})
     starts = [e['start'] for e in entries]

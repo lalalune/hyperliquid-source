@@ -30,7 +30,7 @@ def build(entries):
     section(4, 31, 3, 0, 0, 64 + 5 * 64, len(NAMES))     # .shstrtab
     data[64 + 5 * 64:64 + 5 * 64 + len(NAMES)] = NAMES
     data[HDR_OFF:HDR_OFF + 4] = bytes([1, 0x1b, 0x03, 0x3b])
-    struct.pack_into('<i', data, HDR_OFF + 4, 0)         # eh_frame_ptr (unused here)
+    struct.pack_into('<i', data, HDR_OFF + 4, 0x401000 - (HDR_VA + 4))  # eh_frame_ptr -> .eh_frame
     struct.pack_into('<I', data, HDR_OFF + 8, len(entries))
     for i, (start, fde) in enumerate(entries):
         struct.pack_into('<ii', data, HDR_OFF + 12 + i * 8, start - HDR_VA, fde - HDR_VA)
@@ -71,6 +71,24 @@ class UnwindIndexOrderingTests(unittest.TestCase):
         data = build([(0x400200, 0x401010), (0x400100, 0x401020)])
         with self.assertRaisesRegex(ValueError, 'not ordered'):
             unwind_index(data)
+
+
+class EhFramePtrTests(unittest.TestCase):
+    def test_eh_frame_ptr_not_pointing_at_eh_frame_rejected(self):
+        data = bytearray(build([(0x400100, 0x401010)]))
+        struct.pack_into('<i', data, HDR_OFF + 4, 0)  # points at HDR_VA + 4, not .eh_frame
+        with self.assertRaisesRegex(ValueError, 'eh_frame_ptr'):
+            unwind_index(bytes(data))
+
+    def test_eh_frame_ptr_into_middle_of_eh_frame_rejected(self):
+        data = bytearray(build([(0x400100, 0x401010)]))
+        struct.pack_into('<i', data, HDR_OFF + 4, 0x401010 - (HDR_VA + 4))
+        with self.assertRaisesRegex(ValueError, 'eh_frame_ptr'):
+            unwind_index(bytes(data))
+
+    def test_eh_frame_ptr_at_eh_frame_accepted(self):
+        _, entries = unwind_index(build([(0x400100, 0x401010)]))
+        self.assertEqual([e['fde'] for e in entries], [0x401010])
 
 
 if __name__ == '__main__':
