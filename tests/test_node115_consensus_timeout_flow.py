@@ -438,5 +438,24 @@ class FlowControls(unittest.TestCase):
                 self.assertGreater(len(list(itertools.islice(factory(), 3))), 0)
 
 
+
+class Node115ConsensusTimeoutFlowExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        from tools import node115_consensus_timeout_flow as tool
+        with self.assertRaises(ValueError):
+            tool.to_bits(True)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, True)
+        with self.assertRaises(ValueError):
+            tool.timer_sum(True, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.select_case(start=True)
+        with self.assertRaises(ValueError):
+            tool.predicate_case(tag=True, same='false')
+        with self.assertRaises(ValueError):
+            tool.load_image(type('S', (str,), {})('binary'))
+        self.assertEqual(tool.timer_sum(100, 10, 2, 5), (102, 15))
+
+
 if __name__ == "__main__":
     unittest.main()
