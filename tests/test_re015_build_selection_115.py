@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -377,6 +378,36 @@ class BuildSelection115Tests(unittest.TestCase):
             before = {p.name: p.read_bytes() for p in out.iterdir()}
             subject.emit(self.result, out)
             self.assertEqual(before, {p.name: p.read_bytes() for p in out.iterdir()})
+
+
+
+class Re015BuildSelection115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_build_selection_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.file_offset([], True, 1)
+        with self.assertRaises(ValueError):
+            tool.decode_branch('ab', 0x1000)
+        with self.assertRaises(ValueError):
+            tool.ascii_trim_split(b'a,b', True)
+        with self.assertRaises(ValueError):
+            tool.native_result_model(123, 0)
+        with self.assertRaises(ValueError):
+            tool.select_mode({'length': 1, 'program': b'x', 'debug': 1, 'release': 2}, 0, 0, 'x')
+        with self.assertRaises(ValueError):
+            tool.write_json('out', 'x.json', {})
+        self.assertEqual(tool.ascii_trim_split(b'a,b', 44), [b'a', b'b'])
+        self.assertEqual(tool.native_result_model('fork', 0), 'child_setup')
+        self.assertEqual(tool.counter_model(1, 0, False, True), 1)
+        self.assertEqual(tool.select_mode({'length': 1, 'program': b'x', 'debug': 1, 'release': 2}, 0, 0, b'x'), ('local_copy', 0))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
