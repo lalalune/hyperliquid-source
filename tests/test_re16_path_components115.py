@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -118,6 +119,30 @@ class NegativeTests(unittest.TestCase):
                 T.site_table(image())
         finally:
             T.PANIC_SITES = saved
+
+
+
+class Re16PathComponents115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're16_path_components115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.include_cur_dir(123)
+        with self.assertRaises(ValueError):
+            tool.include_cur_dir('ab')
+        with self.assertRaises(ValueError):
+            tool.classify(123)
+        with self.assertRaises(ValueError):
+            tool.trim_left(123)
+        with self.assertRaises(ValueError):
+            tool.len_before_body('ab', 0, 0)
+        self.assertEqual(tool.classify(b'ab'), 9)
+        self.assertEqual(tool.trim_left(b'/ab/'), 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
