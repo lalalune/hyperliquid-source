@@ -6,6 +6,7 @@ import itertools
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 from unittest.mock import patch
@@ -529,6 +530,56 @@ class SyntheticPrecedenceControls(unittest.TestCase):
         # Native qword read of each field length.
         self.assertEqual(subject.selected_conversion_path(
             [0, (1 << 64) + 100, 0, 0], [0x1a2] * 4, [True] * 4), ('success', None, 0x1a2))
+
+
+
+class Re010FeeTrial115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_fee_trial_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        secs = [{'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16,
+                 'name': '.text', 'flags': 4}]
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.verify_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.file_offset(secs, True, 1)
+        with self.assertRaises(ValueError):
+            tool.branch('ab', 0x1000)
+        with self.assertRaises(ValueError):
+            tool.branch(b'\x74\x00', True)
+        with self.assertRaises(ValueError):
+            tool.rel_call('12345', 0x1000)
+        with self.assertRaises(ValueError):
+            tool.rip_target('12345678', 0x1000, b'\xff\x15')
+        with self.assertRaises(ValueError):
+            tool.table_entry(123, 0x1000, 0, 4)
+        with self.assertRaises(ValueError):
+            tool.decoded_store('ab')
+        with self.assertRaises(ValueError):
+            tool.supports_template('abcd', [], [])
+        with self.assertRaises(ValueError):
+            tool.supports_template((1, 2.0, 3.0, 4.0), [], [])
+        with self.assertRaises(ValueError):
+            tool.selected_precedence(0, 1, 0x1a2, True, 0, 0, 10, 20, True)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab')
+        with self.assertRaises(ValueError):
+            tool.build(123)
+        self.assertEqual(tool.file_offset(secs, 0x1000, 4), 0)
+        self.assertEqual(tool.branch(b'\x74\x00', 0x1000), ('jcc_4', 2, 0x1002))
+        self.assertEqual(tool.rel_call(b'\xe8\x00\x00\x00\x00', 0x1000), 0x1005)
+        self.assertEqual(tool.supports_template((1.0, 2.0, 3.0, 4.0),
+                                               [(2.0, 1.0, 4.0, 3.0)], []), 'exact')
+        self.assertEqual(tool.selected_precedence(0, False, 0x1a2, True, 0, 0,
+                                                10, 20, True), ('word', 0x1a2))
+        self.assertEqual(tool.tsv([('a', 1)]), b'a\t1\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
