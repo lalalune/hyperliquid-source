@@ -57,6 +57,17 @@ def block_handle_encode(offset, size):
     return encode_varint64(offset) + encode_varint64(size)
 
 
+def _exact_data(data):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so the slice bounds would not describe the
+    # buffer actually read. Normalize first: a memoryview over
+    # multi-byte elements must read as its underlying bytes, not
+    # as oversized elements.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("data must be exact bytes, bytearray or memoryview")
+    return bytes(data)
+
+
 def get_varint64(data, pos=0, limit=None):
     """GetVarint64Ptr over a bytes buffer.
 
@@ -68,11 +79,7 @@ def get_varint64(data, pos=0, limit=None):
     A modelled slice outside ``data`` is also a failure, rather
     than a Python negative-index read or an IndexError.
     """
-    if not isinstance(data, (bytes, bytearray, memoryview)):
-        raise TypeError("data must be bytes-like")
-    # Normalize first: a memoryview over multi-byte elements must
-    # read as its underlying bytes, not as oversized elements.
-    data = bytes(data)
+    data = _exact_data(data)
     _exact(pos, "pos")
     if limit is not None:
         _exact(limit, "limit")
@@ -107,8 +114,9 @@ def block_handle_decode(data):
     final slice position), status ("ok" or "corruption") and
     message (None on success, "bad block handle" on failure).
     """
-    if isinstance(data, (bytes, bytearray, memoryview)):
-        data = bytes(data)
+    # Normalize once, up front, so the slice length below is the
+    # length of the buffer actually read.
+    data = _exact_data(data)
     first = get_varint64(data, 0, len(data))
     if first is None:
         return {"ok": False, "offset": 0, "size": 0, "consumed": 0,
