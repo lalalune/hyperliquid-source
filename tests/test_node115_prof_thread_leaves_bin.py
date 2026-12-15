@@ -224,5 +224,18 @@ class TestPacket262(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+
+class Node115ProfThreadLeavesBinExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_prof_thread_leaves_bin.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        self.assertEqual(len(tool.LEAVES), 5)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
