@@ -111,5 +111,14 @@ def project(host_base, host_end, key, hash_fn):
     """
     host_base = _exact(host_base, "host base") & MASK64
     host_end = _exact(host_end, "host end") & MASK64
+    # The key slice is raw bytes handed to the hash callee: a str/
+    # list/None key crashed inside the callee with TypeError, and a
+    # bytes subclass could override iteration so the callee hashes
+    # different bytes than the key's face value. The callee itself
+    # must be callable, not crash as a bare TypeError at the call.
+    if type(key) is not bytes:
+        raise ValueError("key must be exact bytes")
+    if not callable(hash_fn):
+        raise ValueError("hash_fn must be callable")
     span = _signed64((host_end - host_base) & MASK64)
     return entry_address(host_base, hash_fn(key), span)
