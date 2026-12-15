@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Unit tests for RE-001-node115-lu-handon.
 
@@ -111,6 +112,26 @@ class TestHandon(unittest.TestCase):
             target = (PACKET / path).resolve()
             self.assertEqual(hashlib.sha256(target.read_bytes()).hexdigest(),
                              digest, path)
+
+
+
+class Node115LuHandonExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_handon.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool.DATA = b'\x01\x02'
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.read(True, 1)
+        with self.assertRaises(ValueError):
+            tool.read(0x1000, True)
+        self.assertEqual(tool.read(0x1000, 2), b'\x01\x02')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
