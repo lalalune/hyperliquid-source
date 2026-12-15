@@ -101,3 +101,55 @@ class CacheSuffixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        body = bytearray(0xa0)
+        body[0x1d:0x21] = b'\x48\x83\x7e\x08'
+        body[0x21] = 10
+        body[0x27:0x29] = b'\x48\xb9'
+        body[0x29:0x31] = b'abci_sta'
+        body[0x38:0x3b] = b'\x48\x81\xf2'
+        body[0x3b:0x3f] = struct.pack('<I', 0x6574)
+        constants = {'length': 10, 'prefix': b'abci_sta',
+                     'tail_xor': 0x6574}
+        for make in (lambda: subject.read(LyingBytes(b'x'), 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.read(b'x', 0, 1.0),
+                     lambda: subject.read(b'x', Alias(0), 1),
+                     lambda: subject.selector_constants(
+                         LyingBytes(bytes(body))),
+                     lambda: subject.suffix_layout('x' * 0xa0),
+                     lambda: subject.matches_selector(
+                         LyingDict(constants), b'abci_state'),
+                     lambda: subject.matches_selector(
+                         dict(constants, length=True), b'abci_state'),
+                     lambda: subject.matches_selector(
+                         dict(constants, prefix=LyingBytes(b'abci_sta')),
+                         b'abci_state'),
+                     lambda: subject.matches_selector(
+                         dict(constants, tail_xor=Alias(0x6574)),
+                         b'abci_state'),
+                     lambda: subject.matches_selector(
+                         constants, LyingBytes(b'abci_state')),
+                     lambda: subject.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.selector_constants(bytes(body)),
+                         constants)
+        self.assertTrue(subject.matches_selector(constants,
+                                                 b'abci_state'))
+        self.assertFalse(subject.matches_selector(constants,
+                                                  b'abci_statf'))
