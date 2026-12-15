@@ -1,4 +1,5 @@
 """Node #115 periodic abci state paths and blocking wrapper. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -83,6 +84,32 @@ class PeriodicStatePathTests(unittest.TestCase):
     def test_statuses_name_rejected(self):
         # periodic_abci_state_statuses -> ...statuseS
         self._rejects(self._patch(0x7a1586 + 27, b'S'))
+
+
+
+class PeriodicStatePath115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'periodic_state_path_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.render({1: "x"})
+        with self.assertRaises(ValueError):
+            tool.slot_calls(b"", True)
+        with self.assertRaises(ValueError):
+            tool.str_name(b"", "x", 0)
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        with self.assertRaises(ValueError):
+            tool.generate("x", "y")
+        self.assertEqual(tool.render({"a": [1, True, None]}),
+                         b'{\n  "a": [\n    1,\n    true,\n    null\n  ]\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
