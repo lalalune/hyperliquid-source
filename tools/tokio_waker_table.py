@@ -152,12 +152,22 @@ def read(data: bytes, va: int, size: int) -> bytes:
     raise ValueError(f"unmapped read at {hx(va)}")
 
 
+def _only_section(data: bytes, name: str) -> dict:
+    # A name-keyed dict is last-wins and a next() lookup is first-match;
+    # either would silently decide which section's bytes the census
+    # reads when the name is duplicated.
+    matches = [s for s in sections(data) if s["name"] == name]
+    require(len(matches) == 1, f"expected exactly one {name} section")
+    return matches[0]
+
+
 def relocations(data: bytes) -> dict:
-    secs = {s["name"]: s for s in sections(data)}
     mapping: dict[int, dict] = {}
     counts = {"relative": 0, "glob_dat": 0, "jump_slot": 0, "total": 0}
     for name in (".rela.dyn", ".rela.plt"):
-        rela = secs[name]
+        rela = _only_section(data, name)
+        require(rela["type"] == 4, f"{name} is not an SHT_RELA section")
+        require(rela["size"] % 24 == 0, f"truncated {name} record")
         blob = data[rela["offset"]:rela["offset"] + rela["size"]]
         for off in range(0, len(blob), 24):
             addr, info, addend = struct.unpack_from("<QQq", blob, off)
@@ -171,6 +181,8 @@ def relocations(data: bytes) -> dict:
                 counts["jump_slot"] += 1
             else:
                 continue
+            require(addr not in mapping,
+                    f"duplicate relocation slot {hx(addr)}")
             mapping[addr] = {"type": rtype, "addend": addend}
     return {"map": mapping, "counts": counts}
 
@@ -226,7 +238,8 @@ def got_calls(blob: bytes, start: int) -> list[int]:
 
 
 def lea_refs(data: bytes, target: int) -> list[int]:
-    text = next(s for s in sections(data) if s["name"] == ".text")
+    text = _only_section(data, ".text")
+    require(text["type"] != 8, ".text is an SHT_NOBITS section")
     tb = text["address"]
     raw = data[text["offset"]:text["offset"] + text["size"]]
     pat = re.compile(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]"
