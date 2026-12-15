@@ -433,5 +433,31 @@ class BuilderApprovalTests(unittest.TestCase):
         self.assertEqual(json.loads(raw)['selected_fdes'], len(research.FUNCTIONS))
 
 
+
+class Node115BuilderApprovalExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_builder_approval as tool
+        c = dict(identity_error=1, number_error=2, system_limit=10,
+                 balance_limit=0, balance_error=3, count_limit=5,
+                 count_error=4, success=0, percentage_error=6,
+                 parsed_word_upper_exclusive=100, caller_special_tag=1,
+                 caller_dispatch_tag=2, caller_direct_mode=3,
+                 caller_flag_set_value=7, caller_flag_clear_value=8,
+                 length_limit=10, suffix='%')
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.caller_model(c, True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.system_model(c, True, 'false', 0, 0, False)
+        with self.assertRaises(ValueError):
+            tool.text_route(c, type('S', (str,), {})('5%'))
+        with self.assertRaises(ValueError):
+            tool.file_offset([], 0, 1, 'false')
+        with self.assertRaises(ValueError):
+            tool.generate(b'', type('S', (str,), {})('out'))
+        self.assertEqual(tool.hx(16), '0x10')
+
+
 if __name__ == '__main__':
     unittest.main()
