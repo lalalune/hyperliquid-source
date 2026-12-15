@@ -1,4 +1,5 @@
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -208,6 +209,49 @@ class ContentValueReaderTests(unittest.TestCase):
         m.cache.pop(self.fns['vr'][0].insns[8].va)
         with self.assertRaises(T.Fault):
             m.run(T.case(b'\x05'))
+
+
+
+class Re010ContentValueReader115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_content_value_reader_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pattern(True, n=4)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.h16('ab')
+        with self.assertRaises(ValueError):
+            tool.be('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.be(b'ab', True, 1)
+        with self.assertRaises(ValueError):
+            tool.case([1])
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', depth=True)
+        with self.assertRaises(ValueError):
+            next(tool.vr_cases(True))
+        with self.assertRaises(ValueError):
+            next(tool.ext_cases('x'))
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.reconstructed(123, {})
+        with self.assertRaises(ValueError):
+            tool.case_row('vr', True, {'buf': b'ab', 'peek': None, 'depth': 1})
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(len(tool.pattern(1, n=4)), 4)
+        self.assertEqual(tool.be(b'\x01\x02', 0, 2), 258)
+        self.assertEqual(tool.case(b'ab')['buf'], b'ab')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.case_row('vr', 0, tool.case(b'ab'))[0], '6162')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
