@@ -33,7 +33,25 @@ DIRECT = {0x14c2b1d:0x154c2c0,0x14c2c18:0x154c4e0,
           0x14c2b47:0x63f0a50,0x14c2c42:0x63f0a50}
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -42,6 +60,7 @@ def read(data,va,n):
 
 
 def probe_layout(body):
+    body=_exact_data(body,'body')
     fields=[]
     for at,opcode,width in [(0xc9,'4d397c1d',8),(0xd0,'4539641d',4),(0xd7,'4d39741d',8)]:
         if body[at:at+4]!=bytes.fromhex(opcode):
@@ -55,11 +74,15 @@ def probe_layout(body):
 
 def scalar_identity(layout,record,key):
     """Independent field projection used in corruption controls, not a CPU model."""
+    if type(layout) is not dict:
+        raise ValueError('layout is not an exact dict')
+    record=_exact_data(record,'record');key=_exact_data(key,'key')
     return all(record[f['record_offset']:f['record_offset']+f['width']]
                ==key[f['input_offset']:f['input_offset']+f['width']] for f in layout['fields'])
 
 
 def analyze(data):
+    data=_exact_data(data)
     _,fs,_=fde_extents(data)
     fdes={(f['start'],f['end']):f for f in fs}
     secs=sections(data);rs=next(s for s in secs if s['name']=='.rela.dyn')
@@ -126,6 +149,8 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
