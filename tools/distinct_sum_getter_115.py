@@ -35,7 +35,7 @@ State shapes (all plain dicts, no binary layout):
 
 Model-side notes (not binary behavior, stated explicitly): the
 binary has no null checks and would fault on a dangling pointer;
-a missing field raises KeyError, mirroring a fault. The binary
+a missing field raises ValueError, mirroring a fault. The binary
 tests membership two ways -- a linear scan of stored entries when
 its set's +0x18 field is 0, and a bucketed lookup otherwise -- but
 both compare the candidate key against a stored +8 field and skip
@@ -59,6 +59,30 @@ def _exact_int(value, what):
     return value
 
 
+def _exact_shape(value, kind, name):
+    """Reject containers aliasing a documented plain shape.
+
+    The state shapes above are plain dicts, lists and (key, value)
+    tuples.  Without this gate a dict subclass could fabricate the
+    chain, a node's count/groups or a member/head object on lookup,
+    a tuple chain/groups/group is walked as if it were the
+    documented list, a list element unpacks as a pair, and a dict
+    ``out`` accepts the store at key 0 -- none of which is the
+    documented shape, and all silently.  A list head/node/member
+    instead crashed with a bare TypeError.
+    """
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
+def _field(record, key, name):
+    try:
+        return record[key]
+    except KeyError:
+        raise ValueError("%s has no %r field" % (name, key)) from None
+
+
 def _s32(value):
     """Read a value as the signed 32-bit field the binary loads."""
     value &= 0xFFFFFFFF
@@ -75,23 +99,36 @@ def distinct_sum(head):
     """
     seen = set()
     total = 0
-    for node in head["chain"]:
+    _exact_shape(head, dict, "head object")
+    chain = _exact_shape(_field(head, "chain", "head object"),
+                         list, "chain")
+    for node in chain:
+        _exact_shape(node, dict, "cycle node")
         # The count is the signed 32-bit field at node + 0x50
         # (mov 0x50(%r14),%edx; test %edx,%edx; jle at
         # 0x5f91092, loop bound cmp %r12d,%edx at 0x5f9110b), so
         # it is read at that width: 0x80000000 is negative and
         # skips the node, and 2**32 + 1 counts one group.
-        count = _s32(_exact_int(node["count"], "group count"))
+        count = _s32(_exact_int(_field(node, "count", "cycle node"),
+                                "group count"))
         if count <= 0:
+            # A skipped node's groups stay unread, as in the binary.
             continue
-        if count > len(node["groups"]):
+        groups = _exact_shape(_field(node, "groups", "cycle node"),
+                              list, "groups")
+        if count > len(groups):
             # The native loop reads the first count groups; a model
             # that supplies fewer is missing required values, so it
             # must not silently return the prefix sum (the sibling
             # aggregate-sum model guards the same way).
             raise ValueError("fewer groups than count")
-        for group in node["groups"][:count]:
-            for key, value in group:
+        for group in groups[:count]:
+            _exact_shape(group, list, "group")
+            for element in group:
+                if type(element) is not tuple or len(element) != 2:
+                    raise ValueError(
+                        "element must be an exact (key, value) pair")
+                key, value = element
                 # The key is the qword at element + 0x08, compared
                 # at full 64-bit width (cmp 0x8(%rax),%rcx at
                 # 0x5f910f4), so keys differing only above bit 63
@@ -110,7 +147,8 @@ def forwarding_stub(member):
     Loads the distinct-sum head object at [member + 0x28] and
     returns the distinct sum's result unchanged.
     """
-    return distinct_sum(member["field28"])
+    _exact_shape(member, dict, "member object")
+    return distinct_sum(_field(member, "field28", "member object"))
 
 
 def distinct_sum_getter(outer, out):
@@ -119,9 +157,17 @@ def distinct_sum_getter(outer, out):
     Loads the member at [outer + 0x788], forwards it through the
     stub to the distinct sum, stores the result to out[0], and
     returns 1 unconditionally. There is no null check anywhere in
-    this behavior; a missing field raises KeyError, mirroring a
+    this behavior; a missing field raises ValueError, mirroring a
     fault.
     """
-    member = outer["field788"]
-    out[0] = forwarding_stub(member)
+    _exact_shape(outer, dict, "outer object")
+    member = _field(outer, "field788", "outer object")
+    result = forwarding_stub(member)
+    # Validate the store target before mutating it: ``out`` is the
+    # documented one-element list, not any object accepting [0] = x
+    # (a dict would silently take the store at key 0).
+    _exact_shape(out, list, "out")
+    if len(out) != 1:
+        raise ValueError("out must be a one-element list")
+    out[0] = result
     return 1
