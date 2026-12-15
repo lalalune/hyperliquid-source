@@ -6,7 +6,9 @@ Run from the repository root: python3 tests/test_record_fill_115.py
 """
 
 import json
+import os
 import sys
+import unittest
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -254,6 +256,29 @@ def main():
     count += 1
 
     print("%d model checks passed" % count)
+
+
+
+class RecordFill115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_fill_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.record_fill('ab', {}, 1, lambda families, dst: 0)
+        with self.assertRaises(ValueError):
+            tool.record_fill({0xD8: 1}, 'ab', 1, lambda families, dst: 0)
+        with self.assertRaises(ValueError):
+            tool.record_fill({0xD8: 1, 0x40: 2}, {0x134: 1, 0x58: 0, 0x7C: 0, 0x7F: 0, 0x70: 0, 0x7D: 0, 0x60: 0}, 3, 123)
+        with self.assertRaises(ValueError):
+            tool._read_field({1: 5}, True, 'x')
+        with self.assertRaises(ValueError):
+            tool.record_fill({0xD8: 1}, {0x134: 0, 0x58: 0, 0x7C: 0, 0x7F: 0, 0x70: 0}, True, lambda families, dst: 0)
+        self.assertEqual(tool.record_fill({0xD8: 7}, {0x134: 0, 0x58: 0, 0x7C: 0, 0x7F: 0, 0x70: 0}, 9, lambda families, dst: 0), {0x134: 0, 0x58: 7, 0x7C: 1, 0x7F: 1, 0x70: 9})
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
