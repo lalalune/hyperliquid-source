@@ -217,6 +217,35 @@ class ArtifactTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 a.check(p, bad)
 
+    def test_check_reads_size_and_sha256_exactly(self):
+        # check() also receives records that never went through
+        # load_manifest (verify_imports imports.json entries), so a
+        # bool/float size must not alias the byte count and an
+        # int/str subclass must not __eq__-match any size/digest.
+        p = self.root / 'node'
+        p.write_bytes(b'x')
+        sha = hashlib.sha256(b'x').hexdigest()
+        a.check(p, {'size': 1, 'sha256': sha})
+
+        class EvilInt(int):
+            def __eq__(self, other):
+                return True
+
+        class EvilStr(str):
+            def __eq__(self, other):
+                return True
+
+        for bad in ({'size': True, 'sha256': sha},
+                    {'size': 1.0, 'sha256': sha},
+                    {'size': EvilInt(999), 'sha256': sha},
+                    {'size': -1, 'sha256': sha},
+                    {'size': 1, 'sha256': EvilStr('0' * 64)},
+                    {'size': 1, 'sha256': sha.upper()},
+                    {'size': 1, 'sha256': sha[:-1]},
+                    {'size': 1, 'sha256': 'g' * 64}):
+            with self.assertRaisesRegex(ValueError, 'Invalid artifact record'):
+                a.check(p, bad)
+
     def test_manifest_entry_missing_path_rejected(self):
         manifest = {'files': [{'size': 4, 'sha256': '0' * 64}], 'signing_fingerprint': 'X'}
         (self.root / 'provenance').mkdir()
