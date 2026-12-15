@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 
@@ -313,6 +314,48 @@ class SyntheticModelTests(unittest.TestCase):
         for args in ((0, 64, 1), (0, True, True)):
             with self.subTest(args=args), self.assertRaises(ValueError):
                 f(*args)
+
+
+
+class Re010CvalidatorUnregister115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_cvalidator_unregister_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        secs = [{'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16,
+                 'name': '.text'}]
+        with self.assertRaises(ValueError):
+            tool.verify_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.expect('ab', '61', 'x')
+        with self.assertRaises(ValueError):
+            tool.va_offset(secs, True, 1)
+        with self.assertRaises(ValueError):
+            tool.decode_transfer('ab', 0x1000)
+        with self.assertRaises(ValueError):
+            tool.decode_transfer(b'\x75\x00', True)
+        with self.assertRaises(ValueError):
+            tool.rip_lea('1234567', 0x1000, '488d05')
+        with self.assertRaises(ValueError):
+            tool.rows_tsv('ab', [(1,)])
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.hx('ab')
+        with self.assertRaises(ValueError):
+            tool.owner_of(True, {})
+        with self.assertRaises(ValueError):
+            tool.generate('ab')
+        self.assertEqual(tool.decode_transfer(b'\x75\x00', 0x1000),
+                         ('jne', 0x1002, b'u\x00'))
+        self.assertEqual(tool.va_offset(secs, 0x1000, 4), 0)
+        self.assertEqual(tool.rows_tsv(['a'], [(1,)]), b'a\n1\n')
+        self.assertEqual(tool.hx(None), '')
+        self.assertEqual(tool.hx(255), '0xff')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
