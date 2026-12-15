@@ -534,7 +534,7 @@ def run_arm(img, form, va, start, end, limit=64):
     va = _exact_int(va, 'va', minimum=0)
     start = _exact_int(start, 'start', minimum=0)
     end = _exact_int(end, 'end', minimum=0)
-    limit = _exact_int(limit, 'step limit', minimum=0)
+    limit = _exact_int(limit, 'step limit', minimum=1)
     regs = dict(ENTRY[form])
     slots, calls, path = {}, [], []
     for _ in range(limit):

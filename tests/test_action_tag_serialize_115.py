@@ -314,6 +314,8 @@ class ExactRecordTests(_unittest.TestCase):
         with self.assertRaises(_T.EvidenceError):
             _T.run_arm(self.img, "B", self.start, self.start, self.end, limit=True)
         with self.assertRaises(_T.EvidenceError):
+            _T.run_arm(self.img, "B", self.start, self.start, self.end, limit=0)
+        with self.assertRaises(_T.EvidenceError):
             _T.slice_text(self.img, {0: ("addr", _TEXT_ADDR), 8: ("imm", True)}, 0)
         with self.assertRaises(_T.EvidenceError):
             _T.slice_text(self.img, [1], 0)
