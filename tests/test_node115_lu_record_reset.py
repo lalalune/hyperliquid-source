@@ -194,5 +194,26 @@ with patch.object(corpus, "paths", side_effect=with_extra), patch(
             self.assertEqual(bytes.fromhex("".join(f.read().split())), raw)
 
 
+
+class Node115LuRecordResetExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_record_reset.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.check(123, True)
+        with self.assertRaises(ValueError):
+            tool.off_text(True)
+        with self.assertRaises(ValueError):
+            tool.off_text(1.5)
+        self.assertEqual(tool.off_text(0x2000), 0x1000)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
