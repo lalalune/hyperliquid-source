@@ -102,5 +102,22 @@ class BindingTests(unittest.TestCase):
     def test_wrong_caller_target(self):
         self.corrupt(0x517beb5-0x1000+1)
 
+
+class Node115LexicographicWindowExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = b
+        with self.assertRaises(ValueError):
+            tool.need('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.model(True, 0, 0, 0, 0, 0, 0, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.analyze('x')
+        with self.assertRaises(ValueError):
+            tool.decode('body')
+        with self.assertRaises(ValueError):
+            tool.authenticate('data')
+        self.assertEqual(tool.model(0, 0, 0, 1, 0, 0, 5000, 0, 0), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
