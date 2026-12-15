@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Unit tests for RE-001-node115-lu-slow-dealloc.
 
@@ -138,6 +139,29 @@ class TestSlowDealloc(unittest.TestCase):
         for path, digest in listed.items():
             blob = (PACKET / path).read_bytes()
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, path)
+
+
+
+class Node115LuSlowDeallocExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_slow_dealloc.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.text_bytes(b'\x00' * 8192, True, 2)
+        with self.assertRaises(ValueError):
+            tool.text_bytes('x' * 8192, 0x1000, 2)
+        with self.assertRaises(ValueError):
+            tool.text_bytes(b'\x00' * 8192, 0x1000, True)
+        with self.assertRaises(ValueError):
+            tool.parse_rela_relative('x' * 64)
+        self.assertEqual(tool.text_bytes(b'\x01\x02' + b'\x00' * 8190, 0x1000, 2), b'\x01\x02')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
