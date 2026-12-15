@@ -49,7 +49,51 @@ LIMITS=('Callee behaviour for the derived-byte-selected record only: the entry s
  'or reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_seq(value, name):
+    if type(value) not in (list, tuple):
+        raise ValueError("%s is not an exact list/tuple" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -58,6 +102,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     callee_hits=[]
@@ -69,6 +114,7 @@ def relocations(data):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     by_offset,_=relocations(data)
     expected={SLOT_CALL_A:CALL_A_TARGET,SLOT_CALL_B:CALL_B_TARGET,SLOT_DEALLOC:DEALLOC_TARGET,
               GLOBAL_PAIR:GLOBAL_PAIR_VALUE,GLOBAL_RECORD:GLOBAL_RECORD_VALUE}
@@ -84,18 +130,25 @@ def drop_guard_fires(first_qword):
     """Model of the callee record-drop guard at 0x15ae524: the dealloc call
     runs iff the record's first qword is neither 0 (neg clears CF) nor the
     sentinel 0x8000000000000000 (neg overflows)."""
+    _exact_int(first_qword, 'first_qword')
+    if not 0 <= first_qword < (1 << 64):
+        raise ValueError('first_qword is not a recorded u64')
     return first_qword not in (0,SENTINEL)
 
 
 def record_variant(derived_byte):
     """Model of the consumer selection at 0x15a3f1f/0x15a4220: bit 0 of the
     derived byte selects the record whose first qword is the sentinel."""
+    _exact_int(derived_byte, 'derived_byte')
+    if not 0 <= derived_byte <= 255:
+        raise ValueError('derived_byte is not a recorded u8')
     return 'sentinel' if derived_byte & 1 else 'register'
 
 
 def address_as_data_count(data):
     """Occurrences of the callee VA as an 8-byte little-endian value outside
     the .rela.dyn byte range (relocation addends are counted separately)."""
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     needle=struct.pack('<Q',CALLEE);count=0;index=data.find(needle)
     while index!=-1:
@@ -106,6 +159,7 @@ def address_as_data_count(data):
 
 
 def direct_call_sites(data):
+    data = _exact_data(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     sites=[];index=body.find(b'\xe8')
@@ -117,20 +171,26 @@ def direct_call_sites(data):
 
 
 def _pin(body,base,va,hexbytes,what,who):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what'); _exact_str(who, 'who')
+    if len(hexbytes) % 2 or any(c not in '0123456789abcdefABCDEF' for c in hexbytes):
+        raise ValueError('hexbytes is not recorded hex pairs')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'{who} {what} changed')
 
 
 def _rip(body,base,va,insn_len,disp_at):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
 
 
 def callee_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['callee']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what,'callee')
@@ -281,6 +341,7 @@ def callee_trace(data):
 
 
 def consumer_derived_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['consumer_large']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what,'consumer')
@@ -350,6 +411,7 @@ def consumer_derived_trace(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     by_offset,callee_hits=relocations(data)
     if callee_hits:
@@ -391,6 +453,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
