@@ -5,7 +5,9 @@ no calls, and rax left holding 0x00ffffffffffffff at ret.
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -107,6 +109,25 @@ def main():
           "rejected subclass record left untouched")
 
     print("%d checks pass" % CHECKS[0])
+
+
+
+class RecordInit50930115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_init_50930_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(TypeError):
+            tool.initialize_record('ab')
+        with self.assertRaises(TypeError):
+            tool.initialize_record(bytes(256))
+        record = bytearray(256)
+        self.assertEqual(tool.initialize_record(record), tool.RETURN_RAX)
+        self.assertEqual(bytes(record[0x50:0x52]), b'\x00\x01')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
