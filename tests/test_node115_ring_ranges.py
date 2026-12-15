@@ -1,3 +1,4 @@
+import os
 """Static controls for the complete node #115 ring-range leaf; MIT."""
 from contextlib import contextmanager
 import mmap
@@ -274,6 +275,39 @@ class RingRangesTests(unittest.TestCase):
             (packet / 'unlisted').write_text('unexpected')
             with self.assertRaisesRegex(ValueError, 'file whitelist'):
                 self.verifier['verify'](packet=packet)
+
+
+
+class Node115RingRangesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_ring_ranges.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.require(False, 123)
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.mapped(123).__enter__()
+        with self.assertRaises(ValueError):
+            tool.decode("\xc3", 0x1000)
+        with self.assertRaises(ValueError):
+            tool.decode(b"\xc3", True)
+        with self.assertRaises(ValueError):
+            tool.records_bytes("x")
+        with self.assertRaises(ValueError):
+            tool.records_bytes({1: 2})
+        with self.assertRaises(ValueError):
+            tool.render_readme("x")
+        self.assertEqual(tool.project(8, 4096, 2, 3), (4912, 6136, 4096, 4096))
+        self.assertEqual(tool.decode(b"\xc3", 0x1000)[0]["mnemonic"], "ret")
+        self.assertEqual(tool.records_bytes({"a": 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
