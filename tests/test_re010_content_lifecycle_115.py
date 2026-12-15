@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -156,6 +157,56 @@ class LifecycleTests(unittest.TestCase):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             digest, name = line.split('  ')
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+
+
+class Re010ContentLifecycle115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_content_lifecycle_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pattern(True, n=4)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.h16('ab')
+        with self.assertRaises(ValueError):
+            tool.be(b'ab', True, 1)
+        with self.assertRaises(ValueError):
+            tool.utf8_check('ab')
+        with self.assertRaises(ValueError):
+            tool.case([1], 'x')
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', 123)
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', 'x', depth=True)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.fnname(True)
+        with self.assertRaises(ValueError):
+            tool.show((1,), lim=True)
+        with self.assertRaises(ValueError):
+            tool.Rng(1).pick('ab')
+        with self.assertRaises(ValueError):
+            tool.enc_len(tool.Rng(1), True, ((1, 1, 10),))
+        with self.assertRaises(ValueError):
+            tool.model_run({}, True)
+        with self.assertRaises(ValueError):
+            tool.utf8_model('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(len(tool.pattern(1, n=4)), 4)
+        self.assertIsNone(tool.utf8_check(b'ab'))
+        self.assertEqual(tool.case(b'ab', 'x')['label'], 'x')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertIn(tool.Rng(1).pick((10, 20)), (10, 20))
+        self.assertEqual(len(tool.enc_len(tool.Rng(1), 1, ((0xd9, 1, 256),))), 2)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
