@@ -1,5 +1,6 @@
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -366,6 +367,39 @@ class ImageGuard(unittest.TestCase):
             mapped = []
         with self.assertRaises(T.EvidenceError):
             T.Image.offset(Fake, 0x1000)
+
+
+
+class Re004ActionDispatch115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're004_action_dispatch_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.slot_index(True)
+        with self.assertRaises(ValueError):
+            tool.asset_id(True)
+        with self.assertRaises(ValueError):
+            tool.find_answer("a:b", 3)
+        with self.assertRaises(ValueError):
+            tool.find_answer(b"a:b", True)
+        with self.assertRaises(ValueError):
+            tool.real_res(True)
+        with self.assertRaises(ValueError):
+            tool.make_case(True, 1)
+        with self.assertRaises(ValueError):
+            tool.tsv("ab", [(1, 2)])
+        with self.assertRaises(ValueError):
+            tool.digest_of("x")
+        with self.assertRaises(ValueError):
+            tool.Lcg(True)
+        self.assertEqual(tool.asset_id(1), 1)
+        self.assertEqual(tool.find_answer(b"a:b", 3), (1, 1))
+        self.assertEqual(tool.tsv(("a", "b"), [(1, 2)]), "a\tb\n1\t2\n")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
