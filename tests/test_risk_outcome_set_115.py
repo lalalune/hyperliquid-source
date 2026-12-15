@@ -2,6 +2,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -439,6 +440,31 @@ class Packet(unittest.TestCase):
             self.assertEqual(f[5], ",".join(str(x) for x in tool.FLAG_CMPS[f[0]]))
         lines = (PACKET / "iter-next.tsv").read_text().splitlines()[1:]
         self.assertEqual(sorted(int(l.split("\t")[0], 16) for l in lines), sorted(tool.NEXTS))
+
+
+
+class RiskOutcomeSet115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'risk_outcome_set_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.addr(True)
+        with self.assertRaises(ValueError):
+            tool.mp_array(True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.is_ext(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.hexs(True)
+        self.assertEqual(tool.mp_array(1), bytes([0x91]))
+        self.assertEqual(tool.hexs(b'ab'), '6162')
+        self.assertEqual(len(tool.all_functions()), 29)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
