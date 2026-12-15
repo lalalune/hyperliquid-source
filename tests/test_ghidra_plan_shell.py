@@ -77,6 +77,30 @@ class GhidraPlanShellTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'native headless launcher'):
                 render_import_plan(root, root / 'p', 'name', root / 'node', root / 'log', windows=True)
 
+    def test_inexact_inputs_are_refused_not_rendered(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'support').mkdir()
+            (root / 'support/analyzeHeadless').touch()
+            (root / 'support/analyzeHeadless.bat').touch()
+            for windows in ('false', 1, None):
+                with self.assertRaisesRegex(ValueError, 'windows'):
+                    render_import_plan(root, root / 'p', 'name', root / 'node',
+                                       root / 'log', windows=windows)
+            for name in ('', '../escape', 'a/b', '-import', '.', None, 7):
+                with self.assertRaisesRegex(ValueError, 'project name'):
+                    render_import_plan(root, root / 'p', name, root / 'node',
+                                       root / 'log', windows=False)
+            with self.assertRaisesRegex(ValueError, 'ghidra'):
+                render_import_plan(123, root / 'p', 'name', root / 'node',
+                                   root / 'log', windows=False)
+            # A str Ghidra home renders the same plan as its Path form.
+            self.assertEqual(
+                render_import_plan(str(root), root / 'p', 'name', root / 'node',
+                                   root / 'log', windows=False),
+                render_import_plan(root, root / 'p', 'name', root / 'node',
+                                   root / 'log', windows=False))
+
 
 if __name__ == '__main__':
     unittest.main()
