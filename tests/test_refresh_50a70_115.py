@@ -12,7 +12,9 @@ root:
     python3 tests/test_refresh_50a70_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -420,6 +422,27 @@ def check_refresh_tables():
             (0x5d50a06, "488b7d08 4885ff 7405 e8ac036a00")):
         raw = bytes.fromhex(expected)
         check(hex(va), read_va(data, va, len(raw)) == raw)
+
+
+
+class Refresh50a70115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'refresh_50a70_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.Dest(True)
+        with self.assertRaises(ValueError):
+            tool.Source(counter=True, flag='x')
+        with self.assertRaises(ValueError):
+            tool.dispose_pointer(123, 123)
+        with self.assertRaises(ValueError):
+            tool.refresh('ab', tool.Source(), object())
+        self.assertEqual(tool.init_temp().flag_byte(), 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
