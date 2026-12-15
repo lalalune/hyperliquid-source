@@ -69,6 +69,10 @@ def parse_sections(handle):
         stop = names.find(b'\x00', header['name_off'])
         assert stop >= 0, 'malformed section name offset'
         name = names[header['name_off']:stop].decode('ascii', 'replace')
+        # The inventory looks sections up by name, so a second non-empty
+        # name would silently shadow one section with the other; refuse
+        # instead of deriving counts from whichever came first.
+        assert not name or name not in out, 'duplicate section name %r' % name
         if name not in out:
             out[name] = header
     return out

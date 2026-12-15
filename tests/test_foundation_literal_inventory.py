@@ -1,6 +1,8 @@
 '''Run the node #115 RE-015 literal inventory checker against saved evidence.'''
 import copy
 import importlib.util
+import io
+import struct
 import unittest
 from pathlib import Path
 
@@ -54,6 +56,60 @@ class LiteralInventoryTest(unittest.TestCase):
         recorded['unverified_claim'] = 'not derived from pinned bytes'
         self.assertIn('evidence fields', self.tool.compare(recorded, self.derived))
         self.assertEqual(['evidence record'], self.tool.compare([], self.derived))
+
+
+class DuplicateSectionTest(unittest.TestCase):
+    """Synthetic section tables only; no pinned target needed."""
+
+    def make_elf(self, pairs):
+        names = [name for name, _addr in pairs] + ['.shstrtab']
+        shstr = b'\x00'
+        offsets = {}
+        for name in names:
+            if name not in offsets:
+                offsets[name] = len(shstr)
+                shstr += name.encode() + b'\x00'
+        shstr_off = 64
+        shoff = shstr_off + len(shstr)
+        sections = ([(0, 0, 0, 0, 0)]
+                    + [(offsets[name], 1, addr, 0, 16) for name, addr in pairs]
+                    + [(offsets['.shstrtab'], 3, 0, shstr_off, len(shstr))])
+        header = bytearray(64)
+        header[:4] = b'\x7fELF'
+        header[4] = 2
+        header[5] = 1
+        struct.pack_into('<Q', header, 0x28, shoff)
+        struct.pack_into('<HHH', header, 0x3a, 64, len(sections),
+                         len(sections) - 1)
+        table = b''.join(
+            struct.pack('<IIQQQQIIQQ', name_off, stype, 0, addr, offset,
+                        size, 0, 0, 1, 0)
+            for name_off, stype, addr, offset, size in sections)
+        return io.BytesIO(bytes(header) + shstr + table)
+
+    def setUp(self):
+        self.tool = load_tool()
+
+    def test_unique_section_names_still_parse(self):
+        sections = self.tool.parse_sections(
+            self.make_elf([('.rodata', 0x1000), ('.data', 0x2000)]))
+        self.assertEqual(sections['.rodata']['addr'], 0x1000)
+        self.assertEqual(sections['.data']['addr'], 0x2000)
+
+    def test_duplicate_scan_section_is_refused(self):
+        with self.assertRaises(AssertionError):
+            self.tool.parse_sections(
+                self.make_elf([('.rodata', 0x1000), ('.rodata', 0x9000)]))
+
+    def test_duplicate_rela_dyn_is_refused(self):
+        with self.assertRaises(AssertionError):
+            self.tool.parse_sections(
+                self.make_elf([('.rela.dyn', 0x1000), ('.rela.dyn', 0x9000)]))
+
+    def test_duplicate_unnamed_sections_are_tolerated(self):
+        sections = self.tool.parse_sections(
+            self.make_elf([('', 0), ('', 0), ('.rodata', 0x1000)]))
+        self.assertEqual(sections['.rodata']['addr'], 0x1000)
 
 
 if __name__ == '__main__':
