@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -101,6 +102,23 @@ class TestEntryProbe(unittest.TestCase):
         self.assertIn("0x63b9680..0x63b968c", readme)
         self.assertIn("12 bytes", readme)
         self.assertIn("4 strict", readme)
+
+
+
+class Node115LuEntryprobeExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_entryprobe.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.check(123, True)
+        tool.check('x', True)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
