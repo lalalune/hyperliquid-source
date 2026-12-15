@@ -257,5 +257,173 @@ class RiskOutcomeKindCodec115(unittest.TestCase):
                                                **dict(dict(codes=self.codes[KEY1]), **bad)), good)
 
 
+# ---- exact-record tests (appended) ----
+
+
+def _crafted_image(raw=b'\xc3' + b'\x00' * 63):
+    img = codec.Image.__new__(codec.Image)
+    img.data = bytes(raw)
+    img.secs = [dict(name='.text', type=1, flags=6, address=0x1000, offset=0, size=len(raw))]
+    img.rela = dict(name='.rela.dyn', type=4, flags=2, address=0x2000, offset=len(raw), size=0)
+    img.cache = {}
+    return img
+
+
+_CODES = {'eof': 11, 'close': 22, 'other': 33, 'colon': 44}
+
+
+class ExactRecordTests(unittest.TestCase):
+    def test_words_classify_and_visitor_records_are_exact(self):
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)  # exact-int wrap is machine semantics
+        self.assertEqual(codec.sx(255, 8), -1)
+        for fn in (lambda: codec.u64(True), lambda: codec.u64(1.0), lambda: codec.sx(1, True),
+                   lambda: codec.sx(True, 8),
+                   lambda: codec.recon_classify(bytearray(b'Question')),
+                   lambda: codec.recon_classify('Question'),
+                   lambda: codec.recon_classify(memoryview(b'Question')),
+                   lambda: codec.recon_classify(b'Q', names='Question'),
+                   lambda: codec.recon_classify(b'Question', names=[b'Question']),
+                   lambda: codec.lossy('abc'), lambda: codec.lossy(bytearray(b'\xff')),
+                   lambda: codec.recon_visitor('bogus', 'tagged', b'xx'),
+                   lambda: codec.recon_visitor('str', 'bogus', b'Question'),
+                   lambda: codec.recon_visitor(True, 'tagged', b'xx'),
+                   lambda: codec.recon_visitor('str', 'result', b'xx', classify=lambda t, n: True),
+                   lambda: codec.recon_visitor('str', 'tagged', b'xx', classify=lambda t, n: 5),
+                   lambda: codec.recon_visitor('str', 'tagged', b'xx', classify=lambda t, n: -1),
+                   lambda: codec.recon_visitor('bytes', 'tagged', bytearray(b'\xff')),
+                   lambda: codec.wrong_prefix(bytearray(b'Questionx'), codec.NAMES),
+                   lambda: codec.wrong_casefold('QUESTION', codec.NAMES),
+                   lambda: codec.wrong_raw_error('bogus', 'tagged', b'xx', codec.NAMES),
+                   lambda: codec.esc(None), lambda: codec.esc(bytearray(b'ab'))):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.recon_classify(b'QuestionOutcome'), 2)
+        self.assertEqual(codec.recon_visitor('str', 'tagged', b'Question'), ('ok', 0x109, None, False))
+        self.assertEqual(codec.recon_visitor('bytes', 'tagged', b'\xff'),
+                         ('err', None, b'\xef\xbf\xbd', True))
+        self.assertEqual(codec.lossy(b'abc'), (b'abc', False))
+
+    def test_scan_and_reader_records_are_exact(self):
+        pool = codec.VARIANT_POOLS[0]
+        for fn in (lambda: codec.scan_string(b'ab"cd', True), lambda: codec.scan_string(b'ab"cd', -1),
+                   lambda: codec.scan_string(b'ab"cd', 1.0), lambda: codec.scan_string('ab"cd', 0),
+                   lambda: codec.scan_string(bytearray(b'ab"cd'), 0),
+                   lambda: codec.recon_reader('bogus', b'"Question"x', pool, 7, _CODES),
+                   lambda: codec.recon_reader(True, b'"Question":', pool, 7, _CODES),
+                   lambda: codec.recon_reader('ident', bytearray(b'"Question"'), pool, 7, _CODES),
+                   lambda: codec.recon_reader('ident', '"Question"', pool, 7, _CODES),
+                   lambda: codec.recon_reader('ident', b'"Nope"', float(pool), 7, _CODES),
+                   lambda: codec.recon_reader('ident', b'', pool, 7, {}),
+                   lambda: codec.recon_reader('ident', b'', pool, 7, {'eof': 1.5}),
+                   lambda: codec.recon_reader('key', b'', pool, 7, {'eof': 1}),
+                   lambda: codec.recon_reader('ident', b'x', pool, 1.5, _CODES),
+                   lambda: codec.recon_reader('ident', b'"Question"', pool, 7, _CODES,
+                                               classify=lambda t: True),
+                   lambda: codec.recon_reader('ident', b'"Question"', pool, 7, _CODES,
+                                               classify=lambda t: 9),
+                   lambda: codec.recon_reader('key', b'"Question":', pool, 7, _CODES, colon=':'),
+                   lambda: codec.recon_reader('key', b'"Question":', pool, 7, _CODES, colon=b'::'),
+                   lambda: codec.recon_reader('ident', b'"Question"', pool, 7, _CODES, fix_scan=1),
+                   lambda: codec.err_kind(('bogus',)), lambda: codec.err_kind(1.5),
+                   lambda: codec.show_reader(('bogus', 1, 2)),
+                   lambda: codec.show_reader(('ok', True, 2))):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.scan_string(b'ab"cd', 0), ('ok', 0, 2))
+        self.assertEqual(codec.recon_reader('ident', b'"Question"', pool, 7, _CODES), ('ok', 1, 10))
+        self.assertEqual(codec.recon_reader('key', b' "QuestionOutcome" :', pool, None, _CODES), ('ok', 2, 20))
+        self.assertEqual(codec.show_reader(('ok', 1, 10)), 'ok:1@10')
+        self.assertEqual(codec.err_kind(('fix_position', ('scan', 3))), 'fix_position>scan')
+
+    def test_reader_errors_and_stub_records_are_exact(self):
+        errors = codec.ReaderErrors()
+        for fn in (lambda: errors.new(1.5), lambda: errors.new(('scan', True)),
+                   lambda: errors.new(('peek_error', 1.5, 0)),
+                   lambda: errors.new(('unknown_variant', 'x', 1, 3)),
+                   lambda: errors.name(1.5), lambda: errors.name(True),
+                   lambda: codec.reader_stubs({0x1000: 'bogus'}, codec.ReaderErrors()),
+                   lambda: codec.reader_stubs('x', codec.ReaderErrors()),
+                   lambda: codec.reader_stubs({}, object())):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(errors.rows, [])
+        value = errors.new(('scan', 3))
+        self.assertEqual(errors.name(value), ('scan', 3))
+        m = codec.Machine(_crafted_image(), {})
+        for fn in (lambda: codec.free_stub(m, ()), lambda: codec.unknown_ptr_stub(m, ()),
+                   lambda: codec.lossy_stub(m, ()),
+                   lambda: codec.lossy_stub(m, (0x20000000, 0x10000000, 1.5, 0, 0)),
+                   lambda: codec.unknown_fill_stub(m, (1.5, 0, 0, 0, 0)),
+                   lambda: codec.unknown_fill_stub(m, (0x7ffffff0, 0, 0, 0, 0))):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.free_stub(m, (0, 0, 0, 0, 0)), 0)
+        self.assertEqual(codec.unknown_ptr_stub(m, (0, 0, 0, 0, 0)), codec.ERR_SENTINEL)
+
+    def test_machine_cache_and_insn_records_are_exact(self):
+        m = codec.Machine(_crafted_image(), {})
+        for fn in (lambda: m.store(0x20000000, -1, 1), lambda: m.store(0x20000000, 256, 1),
+                   lambda: m.store(0x20000000, 0x112233, 3), lambda: m.load(0x20000000, 0),
+                   lambda: m.load(0x20000000, True), lambda: m.get(('reg', True), 2),
+                   lambda: m.get(('bogus',), 8), lambda: m.put(('reg', 1), 1.5, 8),
+                   lambda: m.setflags(0, 8, of=1), lambda: m.setflags(0, 3),
+                   lambda: m.xget(('bogus',)), lambda: m.ea(('reg', 1)),
+                   lambda: m.run(0x1000, limit=True), lambda: m.run(4096.0, limit=5),
+                   lambda: codec.Insn(op='ret', bogus=1),
+                   lambda: codec.decode(_crafted_image(), 4096.0),
+                   lambda: codec.linear(_crafted_image(), 0x1010, 0x1000)):
+            with self.assertRaises(codec.Reject):
+                fn()
+        img = _crafted_image()
+        ins = codec.decode(img, 0x1000)
+        self.assertEqual(ins.op, 'ret')
+        img.cache[0x1000] = codec.Insn(va=0x1000, length=1, raw=b'\x90', op='ret', w=False, size=8)
+        with self.assertRaises(codec.Reject):
+            codec.decode(img, 0x1000)
+        img2 = _crafted_image(b'\xe8\x00\x00\x00\x00\xc3' + b'\x00' * 58)
+        bad = codec.Machine(img2, {0x1005: lambda mm, a: 1.5})
+        with self.assertRaises(codec.Reject):
+            bad.run(0x1000, limit=10)
+        self.assertEqual(bad.calls, [])
+        m.store(0x20000000, 0x41, 1)
+        self.assertEqual(m.load(0x20000000, 1), 0x41)
+
+    def test_driver_and_render_records_are_exact(self):
+        pool = codec.VARIANT_POOLS[0]
+        ret = lambda: _crafted_image(b'\x48\x89\xf8\xc3' + b'\x00' * 60)
+        flag0 = lambda: _crafted_image(b'\x48\x89\xf8\xc6\x07\x00\xc3' + b'\x00' * 58)
+        for fn in (lambda: codec.run_reader(ret(), 0x1000, {}, '"Question"'),
+                   lambda: codec.run_reader(ret(), 0x1000, {}, bytearray(b'"Question"')),
+                   lambda: codec.run_reader(ret(), 4096.0, {}, b'"Question"'),
+                   lambda: codec.run_reader(ret(), 0x1000, {0x1000: 'bogus'}, b'"Question"'),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'str', 'tagged', 'outcome_kind', {}, {},
+                                             'Question', pool),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'str', 'tagged', 'outcome_kind', {}, {},
+                                             bytearray(b'Question'), pool),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'bogus', 'tagged', 'outcome_kind', {}, {},
+                                             b'Question', pool),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'str', 'bogus', 'outcome_kind', {}, {},
+                                             b'Question', pool),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'str', 'tagged', 'bogus', {}, {},
+                                             b'Question', pool),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'str', 'tagged', 'outcome_kind', {}, {},
+                                             b'Question', float(pool)),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'str', 'tagged', 'outcome_kind', {}, {},
+                                             b'x' * 60, pool),
+                   lambda: codec.run_visitor(ret(), 0x1000, 'str', 'tagged', 'outcome_kind', {}, {},
+                                             b'Question', pool),
+                   lambda: codec.run_visitor(flag0(), 0x1000, 'str', 'result', 'outcome_kind', {}, {},
+                                             b'Question', pool),
+                   lambda: codec.build('x'), lambda: codec.build(bytearray(b'x')),
+                   lambda: codec.tsv(('a',), [(True,)]), lambda: codec.tsv(('a',), [(1.5,)]),
+                   lambda: codec.render({}), lambda: codec.render({'functions': []})):
+            with self.assertRaises(codec.Reject):
+                fn()
+        tag1 = _crafted_image(b'\x48\x89\xf8\x66\xc7\x07\x09\x01\xc3' + b'\x00' * 56)
+        self.assertEqual(
+            codec.run_visitor(tag1, 0x1000, 'str', 'tagged', 'outcome_kind', {}, {}, b'Question', pool)[0],
+            ('ok', 0x109, None, False))
+        self.assertEqual(codec.tsv(('a', 'b'), [(1, 'x')]), 'a\tb\n1\tx\n')
+
 if __name__ == '__main__':
     unittest.main()

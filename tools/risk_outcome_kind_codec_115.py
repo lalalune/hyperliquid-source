@@ -89,42 +89,504 @@ class Reject(Exception):
     pass
 
 
+def _exact_int(value, lo, hi, what):
+    if type(value) is not int or not lo <= value <= hi:
+        raise Reject('%s is not an exact integer in range' % what)
+    return value
+
+
+def _exact_bool(value, what):
+    if type(value) is not bool:
+        raise Reject('%s is not an exact boolean' % what)
+    return value
+
+
+def _exact_bytes(value, what):
+    if type(value) is not bytes:
+        raise Reject('%s is not exact bytes' % what)
+    return value
+
+
+def _exact_str(value, what):
+    if type(value) is not str:
+        raise Reject('%s is not an exact string' % what)
+    return value
+
+
+def _same(a, b):
+    if type(a) is not type(b):
+        return False
+    if isinstance(a, tuple):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+    if isinstance(a, list):
+        return len(a) == len(b) and all(_same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_same(a[k], b[k]) for k in a)
+    return a == b
+
+
+def _names_snapshot(names=None):
+    if names is None:
+        names = NAMES
+    if type(names) is not tuple or not names:
+        raise Reject('name table is not an exact tuple')
+    for n in names:
+        _exact_bytes(n, 'name')
+        if not n:
+            raise Reject('name table holds an empty name')
+    if len(set(names)) != len(names):
+        raise Reject('name table holds duplicate names')
+    return names
+
+
+def _codec_snapshot(codec):
+    if type(CODEC_NAMES) is not dict or type(CODEC_POOLS) is not dict:
+        raise Reject('codec tables are not exact dicts')
+    if set(CODEC_NAMES) != set(CODEC_POOLS):
+        raise Reject('codec tables disagree')
+    for key in CODEC_NAMES:
+        _exact_str(key, 'codec name')
+        _names_snapshot(CODEC_NAMES[key])
+        _pools_snapshot(CODEC_POOLS[key])
+    if type(codec) is not str or codec not in CODEC_NAMES:
+        raise Reject('codec is not a declared codec')
+    return CODEC_NAMES[codec], CODEC_POOLS[codec]
+
+
+_OPS = frozenset(('add', 'or', 'sub', 'xor', 'and', 'cmp', 'test', 'mov', 'lea', 'movsxd', 'movzx8',
+                  'movzx16', 'movups_load', 'movups_store', 'movd', 'pcmpeqb', 'pand', 'pmovmskb',
+                  'shl', 'neg', 'bt', 'dec',
+                  'je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg', 'jmp', 'jmpind', 'call', 'callslot',
+                  'inc', 'push', 'pop', 'ret', 'movimm'))
+_BRANCH_OPS = frozenset(('je', 'jne', 'jb', 'jae', 'jbe', 'ja', 'jle', 'jg', 'jmp', 'call'))
+_VISITOR_KINDS = frozenset(('bytes', 'str'))
+_VISITOR_FORMS = frozenset(('tagged', 'result'))
+_READER_KINDS = frozenset(('key', 'ident'))
+_VISITOR_ROLES = frozenset(('lossy', 'free', 'unknown_variant_tagged', 'unknown_variant_result'))
+_READER_ROLES = frozenset(('parse_str', 'unknown_variant_ptr', 'fix_position', 'peek_error', 'invalid_type',
+                           'overflow_panic'))
+
+
+def _rm_snapshot(rm):
+    if type(rm) is not tuple or not rm:
+        raise Reject('operand record is not an exact tuple')
+    if rm[0] == 'reg':
+        if len(rm) != 2:
+            raise Reject('register operand record has the wrong shape')
+        _exact_int(rm[1], 0, 15, 'register index')
+        return rm
+    if rm[0] == 'mem':
+        if len(rm) != 6:
+            raise Reject('memory operand record has the wrong shape')
+        _, base, index, scale, disp, riprel = rm
+        if base is not None:
+            _exact_int(base, 0, 15, 'base register')
+        if index is not None:
+            _exact_int(index, 0, 15, 'index register')
+        if type(scale) is not int or scale not in (1, 2, 4, 8):
+            raise Reject('operand scale is not an exact scale')
+        _exact_int(disp, -(1 << 63), MASK, 'operand displacement')
+        _exact_bool(riprel, 'rip-relative flag')
+        return rm
+    raise Reject('operand record has an unknown kind')
+
+
+def _insn_snapshot(ins):
+    if type(ins) is not Insn:
+        raise Reject('instruction record is not an Insn')
+    _exact_int(ins.va, 0, MASK, 'instruction address')
+    _exact_int(ins.length, 1, 16, 'instruction length')
+    _exact_bytes(ins.raw, 'instruction bytes')
+    if len(ins.raw) != ins.length:
+        raise Reject('instruction bytes do not match the instruction length')
+    if type(ins.op) is not str or ins.op not in _OPS:
+        raise Reject('instruction operation is not a known operation')
+    _exact_bool(ins.w, 'instruction width flag')
+    if type(ins.size) is not int or ins.size not in (1, 2, 4, 8, 16):
+        raise Reject('instruction size is not an exact width')
+    if ins.reg is not None:
+        _exact_int(ins.reg, 0, 15, 'instruction register')
+    if ins.rm is not None:
+        _rm_snapshot(ins.rm)
+    if ins.imm is not None:
+        _exact_int(ins.imm, -(1 << 63), MASK, 'instruction immediate')
+    if ins.target is not None:
+        _exact_int(ins.target, 0, MASK, 'instruction target')
+    if ins.ext is not None and ins.ext not in ('imm', 'to_reg', 'to_rm'):
+        raise Reject('instruction extension is not a known form')
+    if ins.op in _BRANCH_OPS and ins.target is None:
+        raise Reject('branch instruction has no target')
+    if ins.op in ('push', 'pop', 'movimm') and ins.reg is None:
+        raise Reject('instruction has no register')
+    if ins.op == 'movimm' and ins.imm is None:
+        raise Reject('immediate instruction has no immediate')
+    if ins.op in ('add', 'or', 'sub', 'xor', 'and', 'cmp', 'test', 'mov'):
+        if ins.ext is None or ins.rm is None:
+            raise Reject('arithmetic instruction has no operand form')
+        if ins.ext == 'imm' and ins.imm is None:
+            raise Reject('immediate instruction has no immediate')
+        if ins.ext in ('to_reg', 'to_rm') and ins.reg is None:
+            raise Reject('arithmetic instruction has no register')
+    if ins.op == 'lea' and (ins.reg is None or ins.rm is None or ins.rm[0] != 'mem'):
+        raise Reject('lea instruction has no memory operand')
+    if ins.op in ('movsxd', 'movzx8', 'movzx16') and (ins.reg is None or ins.rm is None):
+        raise Reject('extension instruction has no operand')
+    if ins.op in ('movups_load', 'movups_store', 'pcmpeqb', 'pand'):
+        if ins.reg is None or ins.rm is None or ins.size != 16:
+            raise Reject('vector instruction has no exact operand')
+    if ins.op in ('movd', 'pmovmskb'):
+        if ins.reg is None or ins.rm is None or ins.size != 4:
+            raise Reject('vector instruction has no exact operand')
+        if ins.op == 'pmovmskb' and ins.rm[0] != 'reg':
+            raise Reject('pmovmskb operand is not a register')
+    if ins.op == 'shl' and (ins.rm is None or ins.imm is None or ins.ext != 'imm'):
+        raise Reject('shift instruction has no exact operand')
+    if ins.op in ('neg', 'dec') and ins.rm is None:
+        raise Reject('instruction has no operand')
+    if ins.op == 'bt' and (ins.reg is None or ins.rm is None):
+        raise Reject('bit test instruction has no operand')
+    if ins.op == 'callslot' and (ins.rm is None or ins.rm[0] != 'mem'):
+        raise Reject('slot call has no memory operand')
+    if ins.op in ('inc', 'dec', 'jmpind') and ins.rm is None:
+        raise Reject('instruction has no operand')
+    return ins
+
+
+def _section_snapshot(sec, data_len):
+    if type(sec) is not dict or set(sec) != {'name', 'type', 'flags', 'address', 'offset', 'size'}:
+        raise Reject('section record has the wrong shape')
+    _exact_str(sec['name'], 'section name')
+    _exact_int(sec['type'], 0, (1 << 32) - 1, 'section type')
+    _exact_int(sec['flags'], 0, MASK, 'section flags')
+    _exact_int(sec['address'], 0, MASK, 'section address')
+    _exact_int(sec['offset'], 0, MASK, 'section offset')
+    _exact_int(sec['size'], 0, MASK, 'section size')
+    if sec['address'] + sec['size'] > (1 << 64):
+        raise Reject('section range overflows')
+    if sec['type'] != 8 and sec['offset'] + sec['size'] > data_len:
+        raise Reject('section range leaves the capture')
+    return sec
+
+
+def _image_snapshot(image):
+    for attr in ('data', 'secs', 'rela'):
+        if not hasattr(image, attr):
+            raise Reject('image record is missing %s' % attr)
+    _exact_bytes(image.data, 'image data')
+    if type(image.secs) is not list:
+        raise Reject('image sections are not an exact list')
+    for sec in image.secs:
+        _section_snapshot(sec, len(image.data))
+    _section_snapshot(image.rela, len(image.data))
+    if image.rela['type'] != 4 or image.rela['name'] != '.rela.dyn':
+        raise Reject('image relocation section is not .rela.dyn')
+    if type(image.cache) is not dict:
+        raise Reject('decode cache is not an exact dict')
+    for va, ins in image.cache.items():
+        _exact_int(va, 0, MASK, 'decode cache address')
+        _insn_snapshot(ins)
+        if ins.va != va:
+            raise Reject('decode cache entry is corrupt')
+    return image
+
+
+def _stub_key_snapshot(key):
+    if type(key) is int:
+        return _exact_int(key, 0, MASK, 'stub target')
+    if type(key) is tuple and len(key) == 2 and key[0] == 'slot':
+        _exact_int(key[1], 0, MASK, 'stub slot')
+        return key
+    raise Reject('stub key has the wrong shape')
+
+
+def _stubs_snapshot(stubs):
+    if type(stubs) is not dict:
+        raise Reject('stub table is not an exact dict')
+    for key, fn in stubs.items():
+        _stub_key_snapshot(key)
+        if not callable(fn):
+            raise Reject('stub entry is not callable')
+    return stubs
+
+
+def _args_snapshot(args):
+    if type(args) is not tuple or len(args) != 5:
+        raise Reject('call arguments are not an exact 5-tuple')
+    for a in args:
+        _exact_int(a, 0, MASK, 'call argument')
+    return args
+
+
+def _machine_snapshot(machine):
+    for attr in ('image', 'stubs', 'regs', 'xmm', 'mem', 'zf', 'cf', 'sf', 'of', 'calls', 'trace'):
+        if not hasattr(machine, attr):
+            raise Reject('machine record is missing %s' % attr)
+    _image_snapshot(machine.image)
+    _stubs_snapshot(machine.stubs)
+    if type(machine.regs) is not dict or set(machine.regs) != set(range(16)):
+        raise Reject('register record has the wrong shape')
+    for v in machine.regs.values():
+        _exact_int(v, 0, MASK, 'register word')
+    if type(machine.xmm) is not dict or set(machine.xmm) != set(range(16)):
+        raise Reject('vector register record has the wrong shape')
+    for v in machine.xmm.values():
+        _exact_int(v, 0, (1 << 128) - 1, 'vector register word')
+    if type(machine.mem) is not dict:
+        raise Reject('scratch memory record has the wrong shape')
+    for a, v in machine.mem.items():
+        _exact_int(a, 0x1000_0000, 0x7fff_ffff, 'scratch address')
+        _exact_int(v, 0, 0xff, 'scratch byte')
+    _exact_bool(machine.zf, 'zero flag')
+    _exact_bool(machine.cf, 'carry flag')
+    _exact_bool(machine.sf, 'sign flag')
+    _exact_bool(machine.of, 'overflow flag')
+    if type(machine.calls) is not list:
+        raise Reject('call record has the wrong shape')
+    for call in machine.calls:
+        if type(call) is not tuple or len(call) != 3:
+            raise Reject('call record has the wrong shape')
+        _exact_int(call[0], 0, MASK, 'call site')
+        _stub_key_snapshot(call[1])
+        _args_snapshot(call[2])
+    if type(machine.trace) is not list:
+        raise Reject('trace record has the wrong shape')
+    for pc in machine.trace:
+        _exact_int(pc, 0, MASK, 'trace address')
+    return machine
+
+
+def _machine_state(machine):
+    return (dict(machine.regs), dict(machine.xmm), dict(machine.mem),
+            (machine.zf, machine.cf, machine.sf, machine.of),
+            list(machine.calls), list(machine.trace))
+
+
+def _machine_restore(machine, state):
+    machine.regs, machine.xmm, machine.mem = dict(state[0]), dict(state[1]), dict(state[2])
+    machine.zf, machine.cf, machine.sf, machine.of = state[3]
+    machine.calls, machine.trace = list(state[4]), list(state[5])
+
+
+def _pools_snapshot(pools=None):
+    if pools is None:
+        pools = VARIANT_POOLS
+    if type(pools) is not tuple or not pools:
+        raise Reject('variant pool table is not an exact tuple')
+    for pool in pools:
+        _exact_int(pool, 0, MASK, 'variant pool')
+    if len(set(pools)) != len(pools):
+        raise Reject('variant pool table holds duplicates')
+    return pools
+
+
+def _roles_snapshot(roles, allowed):
+    if type(roles) is not dict:
+        raise Reject('role table is not an exact dict')
+    for key, role in roles.items():
+        _stub_key_snapshot(key)
+        if type(role) is not str or role not in allowed:
+            raise Reject('callee role is not a known role')
+    return roles
+
+
+def _tag_snapshot(tag, names):
+    if tag is None:
+        return None
+    return _exact_int(tag, 0, len(names) - 1, 'variant tag')
+
+
+def _visitor_outcome_snapshot(outcome, kind, form, text, names):
+    if type(outcome) is not tuple or len(outcome) != 4:
+        raise Reject('visitor outcome has the wrong shape')
+    status, value, shown, freed = outcome
+    _exact_bool(freed, 'owned-copy freed flag')
+    if status == 'ok':
+        if shown is not None or freed:
+            raise Reject('ok visitor outcome carries error data')
+        if form == 'result':
+            _exact_int(value, 0, len(names) - 1, 'result visitor tag')
+        elif type(value) is not int or value not in tuple(0x09 | (t << 8) for t in range(len(names))):
+            raise Reject('tagged visitor outcome is not a variant word')
+    elif status == 'err':
+        if value is not None:
+            raise Reject('error visitor outcome carries a value')
+        _exact_bytes(shown, 'error text')
+        if kind == 'str':
+            if not _same(shown, text) or freed:
+                raise Reject('str visitor error does not carry its input')
+        else:
+            want_shown, want_owned = lossy(text)
+            if not _same(shown, want_shown) or freed != want_owned:
+                raise Reject('bytes visitor error does not carry the converted text')
+    else:
+        raise Reject('visitor outcome status is not known')
+    return outcome
+
+
+def _error_snapshot(err, depth=0):
+    if depth > 4 or type(err) is not tuple or not err:
+        raise Reject('error record has the wrong shape')
+    head = err[0]
+    if head == 'scan':
+        if len(err) != 2:
+            raise Reject('scan error record has the wrong shape')
+        _exact_int(err[1], 0, MASK, 'scan error position')
+    elif head == 'unknown_variant':
+        if len(err) != 4:
+            raise Reject('unknown-variant error record has the wrong shape')
+        _exact_bytes(err[1], 'unknown variant text')
+        _exact_int(err[2], 0, MASK, 'unknown variant pool')
+        _exact_int(err[3], 1, MASK, 'unknown variant count')
+    elif head == 'fix_position':
+        if len(err) != 2:
+            raise Reject('fix-position error record has the wrong shape')
+        _error_snapshot(err[1], depth + 1)
+    elif head == 'peek_error':
+        if len(err) != 3:
+            raise Reject('peek error record has the wrong shape')
+        _exact_int(err[1], 0, MASK, 'peek error code')
+        _exact_int(err[2], 0, MASK, 'peek error position')
+    elif head == 'invalid_type':
+        if len(err) != 3:
+            raise Reject('invalid-type error record has the wrong shape')
+        _exact_int(err[1], 0, MASK, 'invalid-type position')
+        if err[2] is not None:
+            _exact_int(err[2], 0, MASK, 'invalid-type expected argument')
+    else:
+        raise Reject('error record has an unknown kind')
+    return err
+
+
+def _reader_outcome_snapshot(outcome, names):
+    if type(outcome) is not tuple or len(outcome) != 3:
+        raise Reject('reader outcome has the wrong shape')
+    status, value, index = outcome
+    _exact_int(index, 0, MASK, 'reader final index')
+    if status == 'ok':
+        _exact_int(value, 0, len(names) - 1, 'reader tag')
+    elif status == 'err':
+        _error_snapshot(value)
+    else:
+        raise Reject('reader outcome status is not known')
+    return outcome
+
+
+def _scan_snapshot(got, text, index):
+    if type(got) is not tuple or not got:
+        raise Reject('scan result has the wrong shape')
+    if got[0] == 'ok':
+        if len(got) != 3 or not _same(got[1], index):
+            raise Reject('scan result has the wrong shape')
+        _exact_int(got[2], index, len(text), 'scan end')
+    elif got[0] == 'err':
+        if len(got) != 2:
+            raise Reject('scan result has the wrong shape')
+        _exact_int(got[1], index, len(text), 'scan error position')
+    else:
+        raise Reject('scan result status is not known')
+    return got
+
+
+def _rows_snapshot(header, rows):
+    if type(header) not in (tuple, list) or not header:
+        raise Reject('table header has the wrong shape')
+    for h in header:
+        _exact_str(h, 'table header cell')
+    if type(rows) is not list:
+        raise Reject('table rows are not an exact list')
+    for row in rows:
+        if type(row) not in (tuple, list) or len(row) != len(header):
+            raise Reject('table row has the wrong shape')
+        for cell in row:
+            if type(cell) is int:
+                _exact_int(cell, -(1 << 63), MASK, 'table cell')
+            else:
+                _exact_str(cell, 'table cell')
+    return rows
+
+
+def _json_snapshot(value):
+    if value is None or type(value) is bool or type(value) is str:
+        return value
+    if type(value) is int:
+        return _exact_int(value, -(1 << 63), MASK, 'summary integer')
+    if type(value) is list:
+        for item in value:
+            _json_snapshot(item)
+        return value
+    if type(value) is dict:
+        for k, v in value.items():
+            _exact_str(k, 'summary key')
+            _json_snapshot(v)
+        return value
+    raise Reject('summary value is not an exact JSON value')
+
+
 def u64(x):
+    _exact_int(x, -(1 << 63), (1 << 65) - 1, 'machine word')
     return x & MASK
 
 
 def sx(value, bits):
+    _exact_int(value, -(1 << 63), (1 << 65) - 1, 'sign-extended value')
+    if type(bits) is not int or bits not in (8, 16, 32, 64):
+        raise Reject('sign-extension width is not an exact width')
     value &= (1 << bits) - 1
     return value - (1 << bits) if value >> (bits - 1) else value
 
 
 class Image:
     def __init__(self, data):
+        _exact_bytes(data, 'image data')
         self.data = data
-        self.secs = [s for s in elf_index.sections(data) if s['type'] != 8 and s['address']]
-        rela = [s for s in elf_index.sections(data) if s['type'] == 4 and s['name'] == '.rela.dyn']
+        try:
+            sections = elf_index.sections(data)
+        except (ValueError, struct.error) as exc:
+            raise Reject('capture sections do not parse: %s' % exc)
+        if type(sections) is not list:
+            raise Reject('section table is not an exact list')
+        for s in sections:
+            _section_snapshot(s, len(data))
+        self.secs = [s for s in sections if s['type'] != 8 and s['address']]
+        rela = [s for s in sections if s['type'] == 4 and s['name'] == '.rela.dyn']
         if len(rela) != 1:
             raise Reject('expected one .rela.dyn')
         self.rela = rela[0]
         self.cache = {}
+        _image_snapshot(self)
 
     def section_of(self, va):
+        _exact_int(va, 0, MASK, 'section address')
+        _image_snapshot(self)
         hits = [s for s in self.secs if s['address'] <= va < s['address'] + s['size']]
         if len(hits) != 1:
             raise Reject('VA 0x%x is not in exactly one file-backed section' % va)
         return hits[0]
 
     def read(self, va, n):
+        _exact_int(va, 0, MASK, 'read address')
+        _exact_int(n, 1, MASK, 'read length')
+        if va + n > (1 << 64):
+            raise Reject('read range overflows at 0x%x' % va)
         s = self.section_of(va)
         if va + n > s['address'] + s['size']:
             raise Reject('read crosses section end at 0x%x' % va)
         off = s['offset'] + va - s['address']
-        return self.data[off:off + n]
+        out = self.data[off:off + n]
+        if type(out) is not bytes or len(out) != n:
+            raise Reject('read at 0x%x is truncated' % va)
+        return out
 
     def relative_addends(self, wanted):
+        _image_snapshot(self)
+        if type(wanted) not in (set, frozenset):
+            raise Reject('wanted relocations are not an exact set')
+        wanted = frozenset(_exact_int(w, 0, MASK, 'wanted relocation') for w in wanted)
         out = {}
         base, size = self.rela['offset'], self.rela['size']
-        for pos in range(base, base + size - size % 24, 24):
+        if size % 24:
+            raise Reject('relocation section holds a truncated record')
+        for pos in range(base, base + size, 24):
             r_off, r_info, r_add = struct.unpack_from('<QQq', self.data, pos)
             if r_off in wanted and (r_info & 0xffffffff) == 8:
                 if r_off in out:
@@ -137,8 +599,11 @@ class Insn:
     __slots__ = ('va', 'length', 'raw', 'op', 'w', 'size', 'reg', 'rm', 'imm', 'target', 'ext')
 
     def __init__(self, **kw):
+        if set(kw) - set(self.__slots__):
+            raise Reject('instruction record holds an unknown field')
         for k in self.__slots__:
             setattr(self, k, kw.get(k))
+        _insn_snapshot(self)
 
 
 JCC8 = {0x74: 'je', 0x75: 'jne', 0x72: 'jb', 0x73: 'jae', 0x76: 'jbe', 0x77: 'ja', 0x7e: 'jle', 0x7f: 'jg',
@@ -149,8 +614,26 @@ JCC32 = {0x0f84: 'je', 0x0f85: 'jne', 0x0f82: 'jb', 0x0f83: 'jae', 0x0f86: 'jbe'
 
 def decode(image, va):
     """Decode one instruction of the supported subset; raise Reject otherwise."""
+    _exact_int(va, 0, MASK, 'decode address')
+    _image_snapshot(image)
     if va in image.cache:
-        return image.cache[va]
+        ins = image.cache[va]
+        _insn_snapshot(ins)
+        if ins.va != va or image.read(va, ins.length) != ins.raw:
+            raise Reject('decode cache entry at 0x%x is corrupt' % va)
+        return ins
+    try:
+        ins = _decode_fresh(image, va)
+    except (IndexError, struct.error, ValueError, TypeError, AttributeError, KeyError) as exc:
+        raise Reject('truncated instruction at 0x%x: %s' % (va, exc))
+    _insn_snapshot(ins)
+    if ins.va != va or image.read(va, ins.length) != ins.raw:
+        raise Reject('decoded instruction at 0x%x is corrupt' % va)
+    image.cache[va] = ins
+    return ins
+
+
+def _decode_fresh(image, va):
     raw = image.read(va, 16)
     i = 0
     opsize16 = rep = False
@@ -344,7 +827,6 @@ def decode(image, va):
     if kw.get('rm') and kw['rm'][0] == 'mem' and kw['rm'][5]:
         kw['rm'] = ('mem', None, None, 1, va + i + kw['rm'][4], True)
     ins = Insn(**kw)
-    image.cache[va] = ins
     return ins
 
 
@@ -352,6 +834,8 @@ class Machine:
     """Interpreter for the decoded subset.  Flags kept: ZF, CF, SF and OF."""
 
     def __init__(self, image, stubs):
+        _image_snapshot(image)
+        _stubs_snapshot(stubs)
         self.image = image
         self.stubs = stubs
         self.regs = {n: 0 for n in range(16)}
@@ -360,13 +844,19 @@ class Machine:
         self.zf = self.cf = self.sf = self.of = False
         self.calls = []
         self.trace = []
+        _machine_snapshot(self)
 
     def load(self, addr, n):
+        _exact_int(addr, 0, MASK, 'load address')
+        if type(n) is not int or n not in (1, 2, 4, 8, 16):
+            raise Reject('load width is not an exact width')
+        if addr + n > (1 << 64):
+            raise Reject('load range overflows at 0x%x' % addr)
         out = bytearray()
         for k in range(n):
             a = addr + k
             if a in self.mem:
-                out.append(self.mem[a])
+                out.append(_exact_int(self.mem[a], 0, 0xff, 'scratch byte'))
             elif a < 0x1000_0000 or a >= 0x8000_0000:
                 out += self.image.read(a, 1)
             else:
@@ -374,31 +864,46 @@ class Machine:
         return int.from_bytes(out, 'little')
 
     def store(self, addr, value, n):
+        _exact_int(addr, 0, MASK, 'store address')
+        if type(n) is not int or n not in (1, 2, 4, 8, 16):
+            raise Reject('store width is not an exact width')
+        _exact_int(value, 0, (1 << (8 * n)) - 1, 'stored word')
         if not (0x1000_0000 <= addr and addr + n <= 0x8000_0000):
             raise Reject('store outside scratch memory at 0x%x' % addr)
-        for k, b in enumerate(int(value & ((1 << (8 * n)) - 1)).to_bytes(n, 'little')):
+        for k, b in enumerate(value.to_bytes(n, 'little')):
             self.mem[addr + k] = b
 
     def ea(self, rm):
+        _rm_snapshot(rm)
+        if rm[0] != 'mem':
+            raise Reject('effective address operand is not a memory operand')
         _, base, index, scale, disp, riprel = rm
         if riprel:
             return disp
         a = disp
         if base is not None:
-            a += self.regs[base]
+            a += _exact_int(self.regs[base], 0, MASK, 'register word')
         if index is not None:
-            a += self.regs[index] * scale
+            a += _exact_int(self.regs[index], 0, MASK, 'register word') * scale
         return u64(a)
 
     def get(self, rm, size):
+        _rm_snapshot(rm)
+        if type(size) is not int or size not in (1, 2, 4, 8):
+            raise Reject('operand width is not an exact width')
         if rm[0] == 'reg':
-            return self.regs[rm[1]] & ((1 << (8 * size)) - 1)
+            return _exact_int(self.regs[rm[1]], 0, MASK, 'register word') & ((1 << (8 * size)) - 1)
         return self.load(self.ea(rm), size)
 
     def put(self, rm, value, size):
+        _rm_snapshot(rm)
+        if type(size) is not int or size not in (1, 2, 4, 8):
+            raise Reject('operand width is not an exact width')
+        _exact_int(value, 0, (1 << 65) - 1, 'operand word')
         value &= (1 << (8 * size)) - 1
         if rm[0] == 'reg':
             r = rm[1]
+            _exact_int(self.regs[r], 0, MASK, 'register word')
             if size >= 4:
                 self.regs[r] = value  # 32-bit writes zero-extend
             else:
@@ -408,11 +913,17 @@ class Machine:
             self.store(self.ea(rm), value, size)
 
     def xget(self, rm):
+        _rm_snapshot(rm)
         if rm[0] == 'reg':
-            return self.xmm[rm[1]]
+            return _exact_int(self.xmm[rm[1]], 0, (1 << 128) - 1, 'vector register word')
         return self.load(self.ea(rm), 16)
 
     def setflags(self, result, size, cf=False, of=False):
+        if type(size) is not int or size not in (1, 2, 4, 8):
+            raise Reject('flag width is not an exact width')
+        _exact_int(result, 0, (1 << 65) - 1, 'flag result')
+        _exact_bool(cf, 'carry flag')
+        _exact_bool(of, 'overflow flag')
         m = (1 << (8 * size)) - 1
         self.zf = (result & m) == 0
         self.sf = bool((result >> (8 * size - 1)) & 1)
@@ -420,6 +931,9 @@ class Machine:
         self.of = of
 
     def run(self, entry, limit=600):
+        _exact_int(entry, 0, MASK, 'entry address')
+        _exact_int(limit, 0, MASK, 'step limit')
+        _machine_snapshot(self)
         self.regs[4] = STACK_TOP - 8
         self.store(self.regs[4], RETURN_SENTINEL, 8)
         pc = entry
@@ -521,20 +1035,36 @@ class Machine:
             elif op == 'jmpind':
                 nxt = self.get(ins.rm, 8)
             elif op == 'push':
-                self.regs[4] -= 8
+                _exact_int(self.regs[4], 0, MASK, 'stack pointer')
+                _exact_int(self.regs[ins.reg], 0, MASK, 'register word')
+                new_rsp = self.regs[4] - 8
+                if not (0x1000_0000 <= new_rsp and new_rsp + 8 <= 0x8000_0000):
+                    raise Reject('push outside scratch memory at 0x%x' % new_rsp)
+                self.regs[4] = new_rsp
                 self.store(self.regs[4], self.regs[ins.reg], 8)
             elif op == 'pop':
-                self.regs[ins.reg] = self.load(self.regs[4], 8)
-                self.regs[4] += 8
+                _exact_int(self.regs[4], 0, MASK, 'stack pointer')
+                loaded = self.load(self.regs[4], 8)
+                self.regs[ins.reg] = loaded
+                self.regs[4] = _exact_int(self.regs[4] + 8, 0, MASK, 'stack pointer')
             elif op in ('call', 'callslot'):
                 key = ins.target if op == 'call' else ('slot', ins.rm[4])
+                _stub_key_snapshot(key)
                 if key not in self.stubs:
                     raise Reject('call to unmodelled target %s at 0x%x' % (key, pc))
-                args = tuple(self.regs[r] for r in (7, 6, 2, 1, 8))
+                args = _args_snapshot(tuple(self.regs[r] for r in (7, 6, 2, 1, 8)))
+                state = _machine_state(self)
                 self.calls.append((pc, key, args))
-                self.regs[0] = self.stubs[key](self, args)
-                for r in (1, 2, 6, 7, 8, 9, 10, 11):
-                    self.regs[r] = CLOBBER  # caller-saved clobber
+                try:
+                    returned = self.stubs[key](self, args)
+                    _exact_int(returned, 0, MASK, 'stub return word')
+                    self.regs[0] = returned
+                    for r in (1, 2, 6, 7, 8, 9, 10, 11):
+                        self.regs[r] = CLOBBER  # caller-saved clobber
+                    _machine_snapshot(self)
+                except Reject:
+                    _machine_restore(self, state)
+                    raise
             elif op == 'ret':
                 target = self.load(self.regs[4], 8)
                 self.regs[4] += 8
@@ -550,6 +1080,11 @@ class Machine:
 
 
 def linear(image, entry, end):
+    _exact_int(entry, 0, MASK, 'body entry')
+    _exact_int(end, 0, MASK, 'body end')
+    if end < entry:
+        raise Reject('body end precedes its entry')
+    _image_snapshot(image)
     rows = []
     pc = entry
     while pc < end:
@@ -569,7 +1104,9 @@ def linear(image, entry, end):
 
 def lossy_stub(machine, args):
     """from_utf8_lossy-shaped callee: writes Cow<str> (cap or borrowed niche, ptr, len) at rdi."""
-    out, ptr, length = args[0], args[1], args[2]
+    _machine_snapshot(machine)
+    out, ptr, length = _args_snapshot(args)[0], args[1], args[2]
+    _exact_int(length, 0, 65536, 'lossy input length')
     raw = bytes(machine.load(ptr + k, 1) for k in range(length))
     try:
         raw.decode('utf-8')
@@ -579,20 +1116,30 @@ def lossy_stub(machine, args):
         for k, b in enumerate(text):
             machine.store(OWNED_BASE + k, b, 1)
         cow = (len(text), OWNED_BASE, len(text))
+    if not (0x1000_0000 <= out and out + 24 <= 0x8000_0000):
+        raise Reject('lossy output outside scratch memory at 0x%x' % out)
     for k, v in enumerate(cow):
         machine.store(out + 8 * k, v, 8)
     return out
 
 
 def free_stub(machine, args):
+    _machine_snapshot(machine)
+    _args_snapshot(args)
     return 0
 
 
 def unknown_ptr_stub(machine, args):
+    _machine_snapshot(machine)
+    _args_snapshot(args)
     return ERR_SENTINEL
 
 
 def unknown_fill_stub(machine, args):
+    _machine_snapshot(machine)
+    _args_snapshot(args)
+    if not (0x1000_0000 <= args[0] and args[0] + len(ERR_FILL) <= 0x8000_0000):
+        raise Reject('error fill outside scratch memory at 0x%x' % args[0])
     for k, b in enumerate(ERR_FILL):
         machine.store(args[0] + k, b, 1)
     return args[0]
@@ -600,12 +1147,15 @@ def unknown_fill_stub(machine, args):
 
 # ---------------------------------------------------------------- reconstruction
 
-def recon_classify(text, names=NAMES):
+def recon_classify(text, names=None):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    _exact_bytes(text, 'classified text')
+    names = _names_snapshot(names)
     return names.index(text) if text in names else None
 
 
 def lossy(text):
+    _exact_bytes(text, 'lossy text')
     try:
         text.decode('utf-8')
         return text, False
@@ -613,19 +1163,32 @@ def lossy(text):
         return text.decode('utf-8', 'replace').encode('utf-8'), True
 
 
-def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
+def recon_visitor(kind, form, text, classify=None, names=None):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
-    tag = classify(text, names)
+    if type(kind) is not str or kind not in _VISITOR_KINDS:
+        raise Reject('visitor kind is not a known kind')
+    if type(form) is not str or form not in _VISITOR_FORMS:
+        raise Reject('visitor form is not a known form')
+    _exact_bytes(text, 'visitor input')
+    names = _names_snapshot(names)
+    if classify is None:
+        classify = recon_classify
+    if not callable(classify):
+        raise Reject('visitor classifier is not callable')
+    tag = _tag_snapshot(classify(text, names), names)
     if tag is not None:
-        return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
+        return _visitor_outcome_snapshot(
+            ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False), kind, form, text, names)
     if kind == 'str':
-        return ('err', None, text, False)
+        return _visitor_outcome_snapshot(('err', None, text, False), kind, form, text, names)
     shown, owned = lossy(text)
-    return ('err', None, shown, owned)
+    return _visitor_outcome_snapshot(('err', None, shown, owned), kind, form, text, names)
 
 
 # Deliberately wrong reconstructions (negative controls).
 def wrong_prefix(text, names):
+    _exact_bytes(text, 'classified text')
+    names = _names_snapshot(names)
     for k, n in enumerate(names):
         if text[:len(n)] == n:
             return k
@@ -633,16 +1196,22 @@ def wrong_prefix(text, names):
 
 
 def wrong_casefold(text, names):
+    _exact_bytes(text, 'classified text')
+    names = _names_snapshot(names)
     low = [n.lower() for n in names]
     return low.index(text.lower()) if text.lower() in low else None
 
 
 def wrong_swap(text, names):
+    _exact_bytes(text, 'classified text')
+    names = _names_snapshot(names)
     t = recon_classify(text, names)
     return {0: 1, 1: 0}.get(t, t)
 
 
 def wrong_first4(text, names):
+    _exact_bytes(text, 'classified text')
+    names = _names_snapshot(names)
     """Compares only the first dword of each name (drops the trailing word/byte compares)."""
     for k, n in enumerate(names):
         if len(text) == len(n) and text[:4] == n[:4]:
@@ -651,6 +1220,8 @@ def wrong_first4(text, names):
 
 
 def wrong_length_only(text, names):
+    _exact_bytes(text, 'classified text')
+    names = _names_snapshot(names)
     """Selects a name by the length gate alone (drops every byte compare)."""
     for k, n in enumerate(names):
         if len(text) == len(n):
@@ -659,6 +1230,8 @@ def wrong_length_only(text, names):
 
 
 def wrong_first_byte(text, names):
+    _exact_bytes(text, 'classified text')
+    names = _names_snapshot(names)
     """Selects a name by its length and first byte alone (drops the remaining compares)."""
     for k, n in enumerate(names):
         if len(text) == len(n) and text[:1] == n[:1]:
@@ -667,6 +1240,12 @@ def wrong_first_byte(text, names):
 
 
 def wrong_raw_error(kind, form, text, names):
+    if type(kind) is not str or kind not in _VISITOR_KINDS:
+        raise Reject('visitor kind is not a known kind')
+    if type(form) is not str or form not in _VISITOR_FORMS:
+        raise Reject('visitor form is not a known form')
+    _exact_bytes(text, 'visitor input')
+    names = _names_snapshot(names)
     tag = recon_classify(text, names)
     if tag is not None:
         return recon_visitor(kind, form, text, names=names)
@@ -683,26 +1262,42 @@ class ReaderErrors:
         self.rows = []
 
     def new(self, row):
+        if type(self.rows) is not list:
+            raise Reject('reader error record has the wrong shape')
+        for held in self.rows:
+            _error_snapshot(held)
+        _error_snapshot(row)
         self.rows.append(row)
         return ERR_BASE + len(self.rows) - 1
 
     def name(self, value):
+        _exact_int(value, 0, MASK, 'reader error value')
+        if type(self.rows) is not list:
+            raise Reject('reader error record has the wrong shape')
         k = value - ERR_BASE
         if not 0 <= k < len(self.rows):
             raise Reject('reader result is not a stub error: 0x%x' % value)
-        return self.rows[k]
+        return _error_snapshot(self.rows[k])
 
 
 def de_state(machine):
+    _machine_snapshot(machine)
     ptr = machine.load(DE_BASE + 0x18, 8)
-    length = machine.load(DE_BASE + 0x20, 8)
-    index = machine.load(DE_BASE + 0x28, 8)
+    length = _exact_int(machine.load(DE_BASE + 0x20, 8), 0, 65536, 'deserializer slice length')
+    index = _exact_int(machine.load(DE_BASE + 0x28, 8), 0, length, 'deserializer index')
     return ptr, length, index
 
 
 def reader_stubs(roles, errors):
     """Stubs for the reader callees, keyed like `roles`."""
+    _roles_snapshot(roles, _READER_ROLES)
+    if type(errors) is not ReaderErrors or type(errors.rows) is not list:
+        raise Reject('reader error record has the wrong shape')
+    for held in errors.rows:
+        _error_snapshot(held)
     def parse_str(machine, args):
+        _machine_snapshot(machine)
+        _args_snapshot(args)
         # Stand-in for the string scanner after the opening quote: the
         # string runs to the next '"'; a backslash, a control byte or the end
         # of input is a scanner error.  On success the index moves past the
@@ -725,26 +1320,39 @@ def reader_stubs(roles, errors):
         return out
 
     def unknown(machine, args):
+        _machine_snapshot(machine)
+        _args_snapshot(args)
         ptr, ln, pool, count = args[0], args[1], args[2], args[3]
+        _exact_int(ln, 0, 65536, 'unknown variant length')
+        _exact_int(pool, 0, MASK, 'unknown variant pool')
+        _exact_int(count, 1, MASK, 'unknown variant count')
         text = bytes(machine.load(ptr + k, 1) for k in range(ln))
         return errors.new(('unknown_variant', text, pool, count))
 
     def fix(machine, args):
+        _machine_snapshot(machine)
+        _args_snapshot(args)
         if args[1] != DE_BASE:
             raise Reject('fix_position deserializer argument differs')
         return errors.new(('fix_position', errors.name(args[0])))
 
     def peek(machine, args):
+        _machine_snapshot(machine)
+        _args_snapshot(args)
         if args[0] != DE_BASE:
             raise Reject('peek_error deserializer argument differs')
         return errors.new(('peek_error', machine.load(args[1], 8), de_state(machine)[2]))
 
     def invalid(machine, args):
+        _machine_snapshot(machine)
+        _args_snapshot(args)
         if args[0] != DE_BASE:
             raise Reject('invalid_type deserializer argument differs')
         return errors.new(('invalid_type', de_state(machine)[2], args[2]))
 
     def panic(machine, args):
+        _machine_snapshot(machine)
+        _args_snapshot(args)
         raise Reject('index overflow panic reached')
     table = {'parse_str': parse_str, 'unknown_variant_ptr': unknown, 'fix_position': fix,
              'peek_error': peek, 'invalid_type': invalid, 'overflow_panic': panic}
@@ -753,19 +1361,27 @@ def reader_stubs(roles, errors):
 
 def scan_string(text, index):
     """Model of the stubbed string scanner shared by interpretation and reconstruction."""
+    _exact_bytes(text, 'scanned text')
+    _exact_int(index, 0, len(text), 'scan index')
     k = index
     while k < len(text):
         c = text[k]
         if c == 0x22:
-            return ('ok', index, k)
+            return _scan_snapshot(('ok', index, k), text, index)
         if c == 0x5c or c < 0x20:
-            return ('err', k)
+            return _scan_snapshot(('err', k), text, index)
         k += 1
-    return ('err', k)
+    return _scan_snapshot(('err', k), text, index)
 
 
 def bind_reader_roles(image, rows, va):
     """Name each reader callee from its call-site shape."""
+    _image_snapshot(image)
+    _exact_int(va, 0, MASK, 'reader entry')
+    if type(rows) is not list:
+        raise Reject('body rows are not an exact list')
+    for r in rows:
+        _insn_snapshot(r)
     roles = {}
 
     def bind(key, role):
@@ -778,7 +1394,7 @@ def bind_reader_roles(image, rows, va):
         # argument set-up since the previous call only
         prev = rows[max(0, k - 4, calls[n - 1] + 1 if n else 0):k]
         if r.op == 'callslot':
-            if rows[k - 1].op == 'lea' and rows[k - 1].reg == 7 and rows[k - 1].rm[5]:
+            if k and rows[k - 1].op == 'lea' and rows[k - 1].reg == 7 and rows[k - 1].rm is not None and rows[k - 1].rm[0] == 'mem' and rows[k - 1].rm[5]:
                 bind(('slot', r.rm[4]), 'overflow_panic')
             else:
                 bind(('slot', r.rm[4]), 'parse_str')
@@ -788,13 +1404,13 @@ def bind_reader_roles(image, rows, va):
             if nxt.op != 'call':
                 raise Reject('no fix_position after the unknown-variant call in 0x%x' % va)
             bind(nxt.target, 'fix_position')
-        elif any(x.op == 'lea' and x.reg == 2 and x.rm[5] for x in prev):
+        elif any(x.op == 'lea' and x.reg == 2 and x.rm is not None and x.rm[0] == 'mem' and x.rm[5] for x in prev):
             bind(r.target, 'invalid_type')
     for k in calls:
         r = rows[k]
         if r.op == 'call' and r.target not in roles:
             bind(r.target, 'peek_error')
-    return roles
+    return _roles_snapshot(roles, _READER_ROLES)
 
 
 def recon_reader(kind, text, pool, expected, codes, names=NAMES, ws=JSON_WS, fix_scan=None, colon=b':',
@@ -804,6 +1420,32 @@ def recon_reader(kind, text, pool, expected, codes, names=NAMES, ws=JSON_WS, fix
     Returns (status, value, final index).  `value` is the tag on success and a
     nested error description otherwise.  Keyword arguments only exist for the
     negative controls."""
+    if type(kind) is not str or kind not in _READER_KINDS:
+        raise Reject('reader kind is not a known kind')
+    _exact_bytes(text, 'reader input')
+    if type(pool) is not int or pool not in _pools_snapshot():
+        raise Reject('variant pool is not a declared pool')
+    if expected is not None:
+        _exact_int(expected, 0, MASK, 'invalid-type expected argument')
+    if type(codes) is not dict or not set(codes) <= {'eof', 'close', 'other', 'colon'}:
+        raise Reject('reader error codes have the wrong shape')
+    _exact_int(codes.get('eof'), 0, MASK, 'reader eof code')
+    for code_name, code in codes.items():
+        if code is not None:
+            _exact_int(code, 0, MASK, 'reader error code')
+    if kind == 'key' and not {'close', 'other', 'colon'} <= set(codes):
+        raise Reject('key reader error codes are incomplete')
+    names = _names_snapshot(names)
+    _exact_bytes(ws, 'reader whitespace set')
+    if len(ws) > 256:
+        raise Reject('reader whitespace set is oversized')
+    _exact_bytes(colon, 'reader colon')
+    if len(colon) != 1:
+        raise Reject('reader colon is not one byte')
+    if fix_scan is not None:
+        _exact_bool(fix_scan, 'reader fix-scan flag')
+    if classify is not None and not callable(classify):
+        raise Reject('reader classifier is not callable')
     fix_scan = (kind == 'key') if fix_scan is None else fix_scan
     classify = classify or (lambda t: recon_classify(t, names))
     i = 0
@@ -811,35 +1453,42 @@ def recon_reader(kind, text, pool, expected, codes, names=NAMES, ws=JSON_WS, fix
     while i < n and text[i] in ws:
         i += 1
     if i >= n:
-        return ('err', ('peek_error', codes['eof'], i), i)
+        return _reader_outcome_snapshot(('err', ('peek_error', codes['eof'], i), i), names)
     c = text[i]
     if c != 0x22:
         if kind == 'ident':
-            return ('err', ('fix_position', ('invalid_type', i, expected)), i)
+            return _reader_outcome_snapshot(('err', ('fix_position', ('invalid_type', i, expected)), i), names)
         code = codes['close'] if c == 0x7d else codes['other']
-        return ('err', ('peek_error', code, i), i)
+        return _reader_outcome_snapshot(('err', ('peek_error', code, i), i), names)
     i += 1
     got = scan_string(text, i)
     if got[0] == 'err':
         err = ('scan', got[1])
-        return ('err', ('fix_position', err) if fix_scan else err, i)
+        return _reader_outcome_snapshot(('err', ('fix_position', err) if fix_scan else err, i), names)
     start, end = got[1], got[2]
     i = end + 1
-    tag = classify(text[start:end])
+    tag = _tag_snapshot(classify(text[start:end]), names)
     if tag is None:
-        return ('err', ('fix_position', ('unknown_variant', text[start:end], pool, len(names))), i)
+        return _reader_outcome_snapshot(
+            ('err', ('fix_position', ('unknown_variant', text[start:end], pool, len(names))), i), names)
     if kind == 'ident':
-        return ('ok', tag, i)
+        return _reader_outcome_snapshot(('ok', tag, i), names)
     while i < n and text[i] in ws:
         i += 1
     if i >= n:
-        return ('err', ('peek_error', codes['eof'], i), i)
+        return _reader_outcome_snapshot(('err', ('peek_error', codes['eof'], i), i), names)
     if text[i:i + 1] != colon:
-        return ('err', ('peek_error', codes['colon'], i), i)
-    return ('ok', tag, i + 1)
+        return _reader_outcome_snapshot(('err', ('peek_error', codes['colon'], i), i), names)
+    return _reader_outcome_snapshot(('ok', tag, i + 1), names)
 
 
 def run_reader(image, entry, roles, text):
+    _image_snapshot(image)
+    _exact_int(entry, 0, MASK, 'reader entry')
+    _roles_snapshot(roles, _READER_ROLES)
+    _exact_bytes(text, 'reader input')
+    if len(text) > 4096:
+        raise Reject('reader input exceeds the input window')
     errors = ReaderErrors()
     m = Machine(image, reader_stubs(roles, errors))
     for k in range(16):
@@ -856,21 +1505,37 @@ def run_reader(image, entry, roles, text):
     m.store(DE_BASE + 0x28, 0, 8)
     m.regs[7], m.regs[6] = OUT_BASE, DE_BASE
     m.run(entry, limit=4000)
+    _machine_snapshot(m)
+    names = _names_snapshot()
     if m.regs[0] != OUT_BASE:
         raise Reject('reader 0x%x does not return its output pointer' % entry)
     tag = m.load(OUT_BASE, 1)
     word = m.load(OUT_BASE + 8, 8)
-    index = m.load(DE_BASE + 0x28, 8)
-    if tag < len(NAMES):
+    index = _exact_int(m.load(DE_BASE + 0x28, 8), 0, len(text), 'reader final index')
+    if tag < len(names):
         if word != DE_BASE:
             raise Reject('reader 0x%x Ok does not carry the deserializer' % entry)
-        return ('ok', tag, index), m
-    if tag != len(NAMES):
+        return _reader_outcome_snapshot(('ok', tag, index), names), m
+    if tag != len(names):
         raise Reject('reader 0x%x wrote result byte %d' % (entry, tag))
-    return ('err', errors.name(word), index), m
+    return _reader_outcome_snapshot(('err', errors.name(word), index), names), m
 
 
 def run_visitor(image, entry, kind, form, codec, stubs, roles, text, pool):
+    _image_snapshot(image)
+    _exact_int(entry, 0, MASK, 'visitor entry')
+    if type(kind) is not str or kind not in _VISITOR_KINDS:
+        raise Reject('visitor kind is not a known kind')
+    if type(form) is not str or form not in _VISITOR_FORMS:
+        raise Reject('visitor form is not a known form')
+    names, pools = _codec_snapshot(codec)
+    _stubs_snapshot(stubs)
+    _roles_snapshot(roles, _VISITOR_ROLES)
+    _exact_bytes(text, 'visitor input')
+    if len(text) > 48:
+        raise Reject('visitor input exceeds the padded input window')
+    if type(pool) is not int or pool not in pools:
+        raise Reject('variant pool is not a declared pool')
     m = Machine(image, stubs)
     for k in range(32):
         m.store(OUT_BASE + k, 0xa5, 1)
@@ -882,15 +1547,23 @@ def run_visitor(image, entry, kind, form, codec, stubs, roles, text, pool):
         m.store(IN_BASE + k, b, 1)
     m.regs[7], m.regs[6], m.regs[2] = OUT_BASE, IN_BASE, len(text)
     m.run(entry)
+    _machine_snapshot(m)
     if m.regs[0] != OUT_BASE:
         raise Reject('visitor 0x%x does not return its output pointer' % entry)
-    seq = [roles[key] for _, key, _ in m.calls]
+    seq = []
+    for _, key, _ in m.calls:
+        _stub_key_snapshot(key)
+        if key not in roles:
+            raise Reject('visitor 0x%x called a callee with no role' % entry)
+        seq.append(roles[key])
     if not m.calls:
         if form == 'result':
             if m.load(OUT_BASE, 1) != 0:
                 raise Reject('result visitor 0x%x wrote a non-Ok byte without an error call' % entry)
-            return ('ok', m.load(OUT_BASE + 1, 1), None, False), m
-        return ('ok', m.load(OUT_BASE, 2), None, False), m
+            return _visitor_outcome_snapshot(
+                ('ok', m.load(OUT_BASE + 1, 1), None, False), kind, form, text, names), m
+        return _visitor_outcome_snapshot(
+            ('ok', m.load(OUT_BASE, 2), None, False), kind, form, text, names), m
     want_seq = (['lossy'] if kind == 'bytes' else []) + ['unknown_variant_' + form]
     if seq[:len(want_seq)] != want_seq or seq[len(want_seq):] not in ([], ['free']):
         raise Reject('visitor 0x%x call sequence %s' % (entry, seq))
@@ -901,8 +1574,10 @@ def run_visitor(image, entry, kind, form, codec, stubs, roles, text, pool):
         ptr, ln, got_pool, count = args[0], args[1], args[2], args[3]
     else:
         ptr, ln, got_pool, count = args[1], args[2], args[3], args[4]
-    if (got_pool, count) != (pool, len(CODEC_NAMES[codec])):
+    _args_snapshot(args)
+    if not _same((got_pool, count), (pool, len(names))):
         raise Reject('unknown-%s call arguments differ at 0x%x' % (codec, site))
+    _exact_int(ln, 0, 4096, 'error text length')
     shown = bytes(m.load(ptr + k, 1) for k in range(ln))
     if kind == 'bytes':
         cow = m.calls[0][2][0]
@@ -918,7 +1593,7 @@ def run_visitor(image, entry, kind, form, codec, stubs, roles, text, pool):
     else:
         if bytes(m.load(OUT_BASE + k, 1) for k in range(32)) != ERR_FILL:
             raise Reject('tagged visitor 0x%x does not carry the 32-byte error' % entry)
-    return ('err', None, shown, freed), m
+    return _visitor_outcome_snapshot(('err', None, shown, freed), kind, form, text, names), m
 
 
 MUTATION_BYTES = (0x00, 0x09, 0x0a, 0x80, 0xc3, 0xe2, 0xff) + tuple(range(0x20, 0x7f, 2))
@@ -929,11 +1604,12 @@ def visitor_inputs():
     have = set()
 
     def add(t):
+        _exact_bytes(t, 'visitor input')
         if t not in have:
             have.add(t)
             seen.append(t)
     add(b'')
-    every = NAMES
+    every = _names_snapshot()
     for n in every:
         add(n)
         for k in range(len(n) + 1):
@@ -963,6 +1639,7 @@ def visitor_inputs():
 
 
 def esc(b):
+    _exact_bytes(b, 'escaped bytes')
     return b.hex() if b else '-'
 
 
@@ -976,6 +1653,7 @@ def reader_inputs():
     seen, have = [], set()
 
     def add(t):
+        _exact_bytes(t, 'reader input')
         if t not in have:
             have.add(t)
             seen.append(t)
@@ -1001,11 +1679,38 @@ def reader_inputs():
 
 
 def build(data):
+    _exact_bytes(data, 'capture data')
     if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
     image = Image(data)
-    _, recs, _ = fde_extents.fde_extents(data)
-    by_start = {r['start']: r for r in recs}
+    _image_snapshot(image)
+    try:
+        _, recs, _ = fde_extents.fde_extents(data)
+    except (ValueError, struct.error) as exc:
+        raise Reject('unwind extents do not parse: %s' % exc)
+    if type(recs) is not list:
+        raise Reject('unwind extents are not an exact list')
+    by_start = {}
+    for r in recs:
+        if type(r) is not dict:
+            raise Reject('unwind extent record has the wrong shape')
+        for field in ('start', 'end', 'lsda'):
+            if field not in r:
+                raise Reject('unwind extent record is missing %s' % field)
+        _exact_int(r['start'], 0, MASK, 'extent start')
+        _exact_int(r['end'], r['start'], MASK, 'extent end')
+        if r['lsda'] is not None:
+            _exact_int(r['lsda'], 0, MASK, 'extent lsda')
+        for field, value in r.items():
+            if field in ('fde', 'cie', 'index', 'next_index_upper_bound'):
+                _exact_int(value, 0, MASK, 'extent %s' % field)
+            elif field == 'section':
+                _exact_str(value, 'extent section')
+            elif field not in ('start', 'end', 'lsda'):
+                raise Reject('unwind extent record holds an unknown field')
+        if r['start'] in by_start:
+            raise Reject('duplicate unwind extent start 0x%x' % r['start'])
+        by_start[r['start']] = r
     functions, insn_rows = [], []
     bodies = {}
     for role, va in FUNCTIONS:
@@ -1013,6 +1718,8 @@ def build(data):
             raise Reject('0x%x is not an FDE start' % va)
         rec = by_start[va]
         rows = linear(image, va, rec['end'])
+        for r in rows:
+            _insn_snapshot(r)
         bodies[va] = rows
         body = image.read(va, rec['end'] - va)
         calls = sorted(set('0x%x' % r.target for r in rows if r.op == 'call')
@@ -1081,20 +1788,20 @@ def build(data):
             raise Reject('reader 0x%x has %d code stores' % (va, len(stores)))
         codes = {}
         for exit_name, r in zip(READER_EXITS[kind], stores):
-            codes[exit_name] = r.imm
+            codes[exit_name] = _exact_int(r.imm, 0, MASK, 'reader error code')
             code_rows.append(('0x%x' % va, fam, kind, exit_name, '0x%x' % r.va, '%d' % r.imm))
         masks = [r for r in rows if r.op == 'movimm' and r.size == 8 and r.imm == sum(1 << b for b in WS_MASK_BITS)]
         if len(masks) != 1:
             raise Reject('reader 0x%x whitespace mask is not the JSON set' % va)
         bounds = sorted(set(r.imm for r in rows if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg'
                             and r.imm in (0x22, 0x3a, 0x7d)))
-        leas = [r for r in rows if r.op == 'lea' and r.rm[5]]
-        pool = [x.rm[4] for x in leas if x.rm[4] in VARIANT_POOLS]
+        leas = [r for r in rows if r.op == 'lea' and r.rm is not None and r.rm[0] == 'mem' and r.rm[5]]
+        pool = [x.rm[4] for x in leas if x.rm[4] in _pools_snapshot()]
         if len(set(pool)) != 1 or pool[0] != VARIANT_POOLS[fam - 1]:
             raise Reject('reader 0x%x pool reference differs' % va)
         expected = None
         if kind == 'ident':
-            inv = [r for r in rows if r.op == 'lea' and r.reg == 2 and r.rm[5] and r.rm[4] not in VARIANT_POOLS]
+            inv = [r for r in rows if r.op == 'lea' and r.reg == 2 and r.rm is not None and r.rm[0] == 'mem' and r.rm[5] and r.rm[4] not in _pools_snapshot()]
             if len(inv) != 1:
                 raise Reject('reader 0x%x has no unique expected-type argument' % va)
             expected = inv[0].rm[4]
@@ -1104,8 +1811,11 @@ def build(data):
                     and image.section_of(r.rm[4])['name'] == '.rodata':
                 n = {'movups_load': 16, 'movzx8': 1}.get(r.op, 8)
                 raw = image.read(r.rm[4], n)
-                reader_lit_rows.append(('0x%x' % va, '0x%x' % r.va, r.op, '0x%x' % r.rm[4], raw.hex(),
-                                        raw.decode('ascii')))
+                try:
+                    shown = raw.decode('ascii')
+                except UnicodeDecodeError:
+                    raise Reject('reader literal at 0x%x is not ascii' % r.rm[4])
+                reader_lit_rows.append(('0x%x' % va, '0x%x' % r.va, r.op, '0x%x' % r.rm[4], raw.hex(), shown))
         code_rows.append(('0x%x' % va, fam, kind, 'ws_mask', '0x%x' % masks[0].va, '0x%x' % masks[0].imm))
         code_rows.append(('0x%x' % va, fam, kind, 'byte_bounds', '-', ','.join('0x%x' % b for b in bounds)))
         if expected is not None:
@@ -1120,7 +1830,7 @@ def build(data):
     lit_rows, var_rows, pools = [], [], {}
     for va, fam, kind, form, codec in VISITORS:
         rows = bodies[va]
-        leas = [r for r in rows if r.op == 'lea' and r.rm[5]
+        leas = [r for r in rows if r.op == 'lea' and r.rm is not None and r.rm[0] == 'mem' and r.rm[5]
                 and image.section_of(r.rm[4])['name'] == '.data.rel.ro']
         if len(leas) != 1:
             raise Reject('visitor 0x%x does not reference exactly one pool' % va)
@@ -1130,21 +1840,30 @@ def build(data):
             if r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'reg' and r.rm[1] == 2:
                 lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'length_gate', '%d' % r.imm))
             elif r.op == 'cmp' and r.ext == 'imm' and r.rm[0] == 'mem' and r.size == 1:
+                _exact_int(r.imm, 0, 0xff, 'compare byte')
                 lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'byte+%d' % r.rm[4], chr(r.imm)))
             elif r.op == 'movimm' and r.size == 8:
-                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'movabs_imm64', r.imm.to_bytes(8, 'little').decode('ascii')))
+                _exact_int(r.imm, 0, MASK, 'compare immediate')
+                try:
+                    shown = r.imm.to_bytes(8, 'little').decode('ascii')
+                except UnicodeDecodeError:
+                    raise Reject('visitor literal at 0x%x is not ascii' % r.va)
+                lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'movabs_imm64', shown))
             elif r.op == 'pcmpeqb' and r.rm[0] == 'mem':
                 raw = image.read(r.rm[4], 16)
                 lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'pcmpeqb_rip_0x%x' % r.rm[4], raw.hex()))
             elif r.op == 'mov' and r.ext == 'imm' and r.rm[0] == 'mem' and r.rm[1] in (0, 7):
                 lit_rows.append(('0x%x' % va, '0x%x' % r.va, 'result_store%d+%d' % (8 * r.size, r.rm[4]), '0x%x' % r.imm))
     for va, fam, kind in READERS:
-        lea = [r for r in bodies[va] if r.op == 'lea' and r.rm[5] and r.rm[4] == reader_info[va]['pool']][0]
+        leas = [r for r in bodies[va] if r.op == 'lea' and r.rm is not None and r.rm[0] == 'mem' and r.rm[5] and r.rm[4] == reader_info[va]['pool']]
+        if not leas:
+            raise Reject('reader 0x%x pool lea differs' % va)
+        lea = leas[0]
         var_rows.append(('0x%x' % va, 'outcome_kind', fam, 'json', 'reader_' + kind, '0x%x' % lea.va,
                          '0x%x' % reader_info[va]['pool']))
     for codec, want_pools in sorted(CODEC_POOLS.items()):
         got = tuple(sorted(set(pools[v[0]] for v in VISITORS if v[4] == codec)))
-        if got != want_pools:
+        if not _same(got, _pools_snapshot(want_pools)):
             raise Reject('%s pool references differ: %s' % (codec, ['0x%x' % p for p in got]))
 
     table_rows = []
@@ -1158,12 +1877,18 @@ def build(data):
                 if slot not in relocs:
                     raise Reject('no RELATIVE relocation for %s slot 0x%x' % (codec, slot))
                 pos, add = relocs[slot]
+                _exact_int(pos, 0, MASK, 'relocation offset')
+                _exact_int(add, 0, MASK, 'relocation addend')
                 ln = struct.unpack('<Q', image.read(slot + 8, 8))[0]
+                _exact_int(ln, 0, 4096, 'variant name length')
                 text = image.read(add, ln)
                 texts.append(text)
-                table_rows.append((codec, '0x%x' % pool, k, '0x%x' % slot, '0x%x' % pos, '0x%x' % add, ln,
-                                   text.decode('ascii')))
-            if tuple(texts) != names:
+                try:
+                    shown = text.decode('ascii')
+                except UnicodeDecodeError:
+                    raise Reject('variant name at 0x%x is not ascii' % add)
+                table_rows.append((codec, '0x%x' % pool, k, '0x%x' % slot, '0x%x' % pos, '0x%x' % add, ln, shown))
+            if not _same(tuple(texts), _names_snapshot(names)):
                 raise Reject('%s name pool 0x%x differs from reconstruction order' % (codec, pool))
 
     path_counts = {}
@@ -1179,7 +1904,7 @@ def build(data):
             info = reader_info[va]
             got, m = run_reader(image, va, reader_roles[va], text)
             want = recon_reader(kind, text, info['pool'], info['expected'], info['codes'])
-            same = got == want
+            same = _same(got, want)
             rd_total += 1
             rd_ok += same
             key = (va, len(m.trace), got[0] if got[0] == 'ok' else 'err:' + err_kind(got[1]))
@@ -1189,7 +1914,7 @@ def build(data):
             for name, kw in READER_NEGATIVES.items():
                 args = dict(codes=info['codes'])
                 args.update(kw(kind, info))
-                neg_rd[name] += got != recon_reader(kind, text, info['pool'], info['expected'], **args)
+                neg_rd[name] += not _same(got, recon_reader(kind, text, info['pool'], info['expected'], **args))
             outs.append(show_reader(got) + ('' if same else '!'))
         row += outs
         row.append('match' if all(not o.endswith('!') for o in outs) else 'MISMATCH')
@@ -1211,15 +1936,15 @@ def build(data):
             names = CODEC_NAMES[codec]
             got, m = run_visitor(image, va, kind, form, codec, stubs, roles, text, pools[va])
             want = recon_visitor(kind, form, text, names=names)
-            same = got == want
+            same = _same(got, want)
             vis_total += 1
             vis_ok += same
             key = (va, len(m.trace), got[0] + ('+free' if got[3] else ''))
             path_counts[key] = path_counts.get(key, 0) + 1
             owned_frees += got[3]
             for name, fn in neg_vis.items():
-                neg_counts[name] += got != recon_visitor(kind, form, text, fn, names)
-            neg_counts['raw_error_text'] += got != wrong_raw_error(kind, form, text, names)
+                neg_counts[name] += not _same(got, recon_visitor(kind, form, text, fn, names))
+            neg_counts['raw_error_text'] += not _same(got, wrong_raw_error(kind, form, text, names))
             if got[0] == 'ok':
                 cell = 'ok:0x%x' % got[1]
             else:
@@ -1257,6 +1982,7 @@ def build(data):
 
 
 def err_kind(err):
+    _error_snapshot(err)
     out = []
     while isinstance(err, tuple):
         out.append(err[0])
@@ -1265,6 +1991,7 @@ def err_kind(err):
 
 
 def show_reader(got):
+    _reader_outcome_snapshot(got, _names_snapshot())
     status, value, index = got
     if status == 'ok':
         return 'ok:%d@%d' % (value, index)
@@ -1299,12 +2026,34 @@ READER_NEGATIVES = {
 
 
 def tsv(header, rows):
+    _rows_snapshot(header, rows)
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
 def render(result):
+    if type(result) is not dict or set(result) != {'functions', 'instructions', 'literals', 'reader_literals',
+            'reader_codes', 'variant_refs', 'variant_tables', 'callees', 'reader', 'visitor', 'paths',
+            'negatives', 'summary'}:
+        raise Reject('result record has the wrong shape')
+    _json_snapshot(result['summary'])
+    if type(result['summary']) is not dict:
+        raise Reject('result summary has the wrong shape')
     f = result['functions']
+    if type(f) is not list or not f:
+        raise Reject('result functions have the wrong shape')
+    for row in f:
+        if type(row) is not dict:
+            raise Reject('function record has the wrong shape')
+        for k, v in row.items():
+            _exact_str(k, 'function field')
+            if type(v) is int:
+                _exact_int(v, -(1 << 63), MASK, 'function field value')
+            else:
+                _exact_str(v, 'function field value')
     keys = list(f[0].keys())
+    for row in f:
+        if list(row.keys()) != keys:
+            raise Reject('function records do not share one shape')
     return {
         'functions.tsv': tsv(keys, [[row[k] for k in keys] for row in f]),
         'instructions.tsv': tsv(('role', 'function', 'va', 'length', 'bytes', 'op', 'target'), result['instructions']),
