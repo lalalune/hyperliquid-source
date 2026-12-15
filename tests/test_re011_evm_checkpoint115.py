@@ -363,6 +363,22 @@ class Node115CheckpointEvidenceTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     packet.split_es_key(bad, b'Es', 20, 32)
 
+    def test_composite_key_field_widths_are_read_exactly(self):
+        # Only the sum was checked before, so widths that no field has
+        # still split the 52-byte body: (-1, 53) and (53, -1) returned
+        # 51/1- and 52/0-byte fields, and True aliased a 1-byte field.
+        first, second = bytes(range(20)), bytes(range(32))
+        key = b'Es' + first + second
+        self.assertEqual(packet.split_es_key(key, b'Es', 20, 32),
+                         (first, second[::-1]))
+        for widths in ((-1, 53), (53, -1), (True, 51), (51, True),
+                       (20.0, 32), ('20', 32)):
+            with self.subTest(widths=widths):
+                with self.assertRaises(ValueError):
+                    packet.split_es_key(key, b'Es', *widths)
+        with self.assertRaises(ValueError):
+            packet.split_es_key(bytearray(key), b'Es', 20, 32)
+
     def test_batch_boundary_and_empty_tail(self):
         limit = self.vectors['batch_capacity']
         cases = [(0, (0, 0)), (1, (0, 1)), (limit-1, (0, limit-1)),
