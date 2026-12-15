@@ -87,6 +87,20 @@ class EncodedFormatTest(unittest.TestCase):
         self.assertEqual(self.module.read_encoded(buf, 0, 0x1b, 0x1000),
                          (0x1100, 4))
 
+    def test_oversized_uleb128_rejected(self):
+        # 10-byte ULEB128 whose final byte sets bit 64: above MASK64.
+        with self.assertRaises(self.module.CheckError):
+            self.module.read_encoded(b'\xff' * 9 + b'\x02', 0, 0x01, 0)
+        # The largest valid 64-bit ULEB128 still decodes exactly.
+        self.assertEqual(
+            self.module.read_encoded(b'\xff' * 9 + b'\x01', 0, 0x01, 0),
+            ((1 << 64) - 1, 10))
+
+    def test_truncated_fixed_width_raises_check_error(self):
+        for buf, enc in ((b'\x00' * 4, 0x00), (b'\x00' * 2, 0x0b)):
+            with self.assertRaises(self.module.CheckError):
+                self.module.read_encoded(buf, 0, enc, 0)
+
     def test_unknown_format_still_rejected(self):
         with self.assertRaises(self.module.CheckError):
             self.module.read_encoded(b'\x00' * 8, 0, 0x05, 0)

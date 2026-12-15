@@ -52,6 +52,8 @@ def uleb(buf, off):
         off += 1
         result |= (byte & 0x7f) << shift
         if not byte & 0x80:
+            if result > MASK64:
+                raise CheckError('oversized ULEB128 ending at 0x%x' % off)
             return result, off
         shift += 7
         if shift > 63:
@@ -79,33 +81,21 @@ def sleb(buf, off):
 def read_encoded(buf, off, enc, field_va):
     fmt = enc & 0x0f
     app = enc & 0x70
-    if fmt == 0x00:
-        # DW_EH_PE_absptr: native pointer width.
-        val = struct.unpack_from('<Q', buf, off)[0]
-        off += 8
+    # DW_EH_PE_absptr (0x00) is native pointer width; 0x01 is ULEB128,
+    # a variable-length value, not a fixed 8-byte one.
+    fixed = {0x00: '<Q', 0x02: '<H', 0x03: '<I', 0x04: '<Q',
+             0x0a: '<h', 0x0b: '<i', 0x0c: '<q'}
+    if fmt in fixed:
+        size = struct.calcsize(fixed[fmt])
+        if off + size > len(buf):
+            raise CheckError(
+                'truncated DW_EH_PE format 0x%02x at 0x%x' % (fmt, off))
+        val = struct.unpack_from(fixed[fmt], buf, off)[0]
+        off += size
     elif fmt == 0x01:
-        # DW_EH_PE_uleb128: variable length, not a fixed 8-byte value.
         val, off = uleb(buf, off)
-    elif fmt == 0x02:
-        val = struct.unpack_from('<H', buf, off)[0]
-        off += 2
-    elif fmt == 0x03:
-        val = struct.unpack_from('<I', buf, off)[0]
-        off += 4
-    elif fmt == 0x04:
-        val = struct.unpack_from('<Q', buf, off)[0]
-        off += 8
     elif fmt == 0x09:
         val, off = sleb(buf, off)
-    elif fmt == 0x0a:
-        val = struct.unpack_from('<h', buf, off)[0]
-        off += 2
-    elif fmt == 0x0b:
-        val = struct.unpack_from('<i', buf, off)[0]
-        off += 4
-    elif fmt == 0x0c:
-        val = struct.unpack_from('<q', buf, off)[0]
-        off += 8
     else:
         raise CheckError('unsupported DW_EH_PE format 0x%02x at 0x%x' % (fmt, off))
     if app == 0x10:
