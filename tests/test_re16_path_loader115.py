@@ -2,6 +2,7 @@ import hashlib
 import itertools
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -116,6 +117,30 @@ class PathLoader115(unittest.TestCase):
         again = list(itertools.islice(tool.all_cases(), 24))
         for a, b in zip(self.cases, again):
             self.assertEqual(a, b)
+
+
+
+class Re16PathLoader115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're16_path_loader115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.S(True)
+        with self.assertRaises(ValueError):
+            tool.sym(True)
+        with self.assertRaises(ValueError):
+            tool.ext_of(123)
+        with self.assertRaises(ValueError):
+            tool.eq_nocase('ab', b'ab')
+        with self.assertRaises(ValueError):
+            tool.model('ab')
+        self.assertEqual(tool.S(1), ('stack', 1))
+        self.assertEqual(tool.ext_of(b'a.rmp'), b'rmp')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
