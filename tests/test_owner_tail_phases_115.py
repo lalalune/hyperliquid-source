@@ -11,7 +11,9 @@ on this VM); checks are counted by hand.
 """
 
 import struct
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -468,6 +470,34 @@ def main():
     test_caller_args()
     test_vtables_and_typeinfo()
     print("all %d checks passed" % CHECKS)
+
+
+
+class OwnerTailPhases115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'owner_tail_phases_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.elem_ctor_ok(False)
+        with self.assertRaises(ValueError):
+            tool.descriptor_size(True)
+        with self.assertRaises(ValueError):
+            tool.small_install_gate("x", 1, 0)
+        with self.assertRaises(ValueError):
+            tool._double_from_u64(True)
+        with self.assertRaises(ValueError):
+            tool.caller_args({0x40: 1, 0x368: 2, 0x8E0: 3, 0: 4}, True, 5)
+        with self.assertRaises(ValueError):
+            tool.once_predicate(tool.Memory(), 0x1000, [0, 0])
+        self.assertTrue(tool.elem_ctor_ok(0))
+        self.assertFalse(tool.elem_ctor_ok(1))
+        self.assertEqual(tool.descriptor_size(256), (4, 63))
+        self.assertTrue(tool.small_install_gate(1, 0, 1))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
