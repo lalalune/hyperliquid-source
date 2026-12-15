@@ -183,5 +183,46 @@ class Forward1MapReadbackStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import forward1_map_readback_static as subject
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {'name': '.text', 'type': 1, 'flags': 6,
+               'address': 0x1000, 'offset': 0, 'size': 4}
+        for make in (lambda: subject.require(1, 'x'),
+                     lambda: subject.require(True, AliasStr('x')),
+                     lambda: subject.hx(True),
+                     lambda: subject.sha(LyingBytes(b'x')),
+                     lambda: subject.authenticate(LyingBytes(b'x')),
+                     lambda: subject.read(LyingBytes(b'1234'), [sec], 0x1000, 2),
+                     lambda: subject.read(b'1234', AliasList([sec]), 0x1000, 2),
+                     lambda: subject.read(b'1234', [AliasDict(sec)], 0x1000, 2),
+                     lambda: subject.read(b'1234', [dict(sec, address=True)], 0x1000, 2),
+                     lambda: subject.read(b'1234', [sec], True, 2),
+                     lambda: subject.resolve_e8(LyingBytes(b'\xe8\0\0\0\0'), 0x1000, 0x1000),
+                     lambda: subject.resolve_slot(b'123456', 0x1000, 0x1000, True),
+                     lambda: subject.check_pins(AliasDict({}), b'x', 0x1000),
+                     lambda: subject.check_pins({'pins': {0x1000: bytearray(b'x')}}, b'x', 0x1000),
+                     lambda: subject.check_pins({'calls': {0x1000: True}}, b'x', 0x1000),
+                     lambda: subject.check_pins({'slot_calls': {0x1000: [1, 2]}}, b'x', 0x1000),
+                     lambda: subject.decode_body(b'x', True, 2, {}),
+                     lambda: subject.decode_body(b'x', 1, 2, AliasDict({})),
+                     lambda: subject.text_instructions(AliasStr('')),
+                     lambda: subject.sites_matching('', AliasStr('x')),
+                     lambda: subject.readback_verdict((), False, True),
+                     lambda: subject.readback_verdict([], 1, True),
+                     lambda: subject.readback_verdict([], False, 1),
+                     lambda: subject.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.hx(0x10), '0x10')
+        self.assertEqual(subject.read(b'1234', [sec], 0x1000, 2), (0, b'12'))
+        self.assertEqual(subject.resolve_e8(b'\xe8\0\0\0\0', 0x1000, 0x1000), 0x1005)
+        subject.check_pins({'pins': {0x1000: b'\xe8'}}, b'\xe8', 0x1000)
+        self.assertEqual(subject.readback_verdict([], False, True), subject.READBACK)
+
 if __name__ == '__main__':
     unittest.main()
