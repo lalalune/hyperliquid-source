@@ -161,6 +161,28 @@ def test_bool_and_float_fields_refuse():
         pass
     assert obj == {0x70: 5}
 
+def test_object_read_exactly():
+    class Lying(dict):
+        def __contains__(self, key):
+            return True
+        def __getitem__(self, key):
+            return 0x1234
+        def __setitem__(self, key, value):
+            pass
+    lying = Lying()
+    for make in (lambda: get_field70(lying),
+                 lambda: get_field18(lying),
+                 lambda: raise_field70(lying, 1),
+                 lambda: get_field70({112.0: 7}),
+                 lambda: get_field18({24.0: 9}),
+                 lambda: raise_field70({112.0: 7}, 9)):
+        try:
+            make()
+            raise AssertionError("inexact object did not raise")
+        except ValueError:
+            pass
+    assert dict(lying) == {}
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -181,6 +203,7 @@ def main():
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
+        ("object read exactly", test_object_read_exactly),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))
