@@ -74,5 +74,28 @@ class SimulatePanicSourceTests(unittest.TestCase):
         self._rejects(self._patch(0x1b4587b, b'\x90'))
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        for make in (lambda: packet.bind(LyingBytes(b'x'), []),
+                     lambda: packet.bind('x', []),
+                     lambda: packet.bind(b'x', LyingList([])),
+                     lambda: packet.bind(b'x', ()),
+                     lambda: packet.render(LyingDict({})),
+                     lambda: packet.render([])):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(packet.render({'a': 1}), b'{\n  "a": 1\n}\n')
+
+
 if __name__ == '__main__':
     unittest.main()
