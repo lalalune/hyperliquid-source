@@ -103,21 +103,132 @@ REFERENCES = (
 )
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_bytes(value, message='evidence data must be exact bytes'):
+    if type(value) is not bytes:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _sections(data, needed):
+    _exact_bytes(data)
+    try:
+        rows = sections(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid section records')
+    if type(rows) is not list:
+        raise EvidenceError('section records must be an exact list')
+    seen = set()
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('section records must be exact dicts with exact str keys')
+        for field in ('name', 'type', 'address', 'offset', 'size'):
+            if field not in row:
+                raise EvidenceError('section record is missing ' + field)
+        if type(row['name']) is not str:
+            raise EvidenceError('section name must be an exact str')
+        for field in ('type', 'address', 'offset', 'size'):
+            _exact_int(row[field], 'section field must be an exact int: ' + field)
+        if row['address'] < 0 or row['offset'] < 0 or row['size'] < 0:
+            raise EvidenceError('section extents must not be negative')
+        if row['name'] in needed:
+            if row['name'] in seen:
+                raise EvidenceError('duplicate section record: ' + row['name'])
+            seen.add(row['name'])
+    return rows
+
+
+def _section_slice(data, sec):
+    raw = data[sec['offset']:sec['offset'] + sec['size']]
+    if len(raw) != sec['size']:
+        raise EvidenceError('short evidence read')
+    return raw
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in fdes:
+        if type(record) is not dict or any(type(k) is not str for k in record):
+            raise EvidenceError('FDE records must be exact dicts with exact str keys')
+        for field in ('start', 'end'):
+            if field not in record:
+                raise EvidenceError('FDE record is missing ' + field)
+            _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+    if len({record['start'] for record in fdes}) != len(fdes):
+        raise EvidenceError('duplicate FDE start')
+    return fdes
+
+
+def _exact_fixed_args(data, va, expect):
+    _exact_bytes(data)
+    _exact_int(va, 'instruction address must be an exact int')
+    if type(expect) is not str or len(expect) % 2 or any(c not in '0123456789abcdefABCDEF' for c in expect):
+        raise EvidenceError('instruction expectation must be exact hex')
+
+
+def _exact_rip_args(data, va, prefix, length):
+    _exact_bytes(data)
+    _exact_int(va, 'instruction address must be an exact int')
+    if type(prefix) is not bytes or not prefix:
+        raise EvidenceError('instruction prefix must be exact bytes')
+    _exact_int(length, 'instruction length must be an exact int')
+    if length < len(prefix) + 4:
+        raise EvidenceError('instruction length is too short')
+
+
 def read_va(data, va, size):
-    matches = [s for s in sections(data)
+    _exact_bytes(data)
+    _exact_int(va, 'evidence address must be an exact int')
+    _exact_int(size, 'evidence read size must be an exact int')
+    if size < 0:
+        raise EvidenceError('evidence read size must not be negative')
+    matches = [s for s in _sections(data, ('.text',))
                if s['type'] != 8 and s['address'] <= va and va + size <= s['address'] + s['size']]
     if len(matches) != 1:
         raise ValueError(f'expected one file-backed mapping at {va:#x}')
     off = matches[0]['offset'] + va - matches[0]['address']
-    return data[off:off + size]
+    result = data[off:off + size]
+    if len(result) != size:
+        raise EvidenceError('short evidence read')
+    return result
 
 
 def fixed(data, va, expect):
+    _exact_fixed_args(data, va, expect)
     if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def rip_target(data, va, prefix, length):
+    _exact_rip_args(data, va, prefix, length)
     raw = read_va(data, va, length)
     if raw[:len(prefix)] != prefix:
         raise ValueError(f'instruction at {va:#x} changed')
@@ -126,23 +237,29 @@ def rip_target(data, va, prefix, length):
 
 def relative_relocations(data):
     rel = {}
-    for sec in sections(data):
+    for sec in _sections(data, ('.text',)):
         if sec['type'] != 4:
             continue
         if sec['size'] % 24:
             raise ValueError(f"relocation section {sec['name']} is truncated")
-        for va, info, addend in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
+        for va, info, addend in struct.iter_unpack('<QQq', _section_slice(data, sec)):
             if info & 0xffffffff == 8:
+                if va in rel:
+                    raise EvidenceError('duplicate relocation record')
                 rel[va] = addend
     return rel
 
 
 def text(data):
-    sec = next(s for s in sections(data) if s['name'] == '.text')
-    return sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
+    sec = next((s for s in _sections(data, ('.text',)) if s['name'] == '.text'), None)
+    if sec is None:
+        raise EvidenceError('missing section record: .text')
+    return sec['address'], _section_slice(data, sec)
 
 
 def slot_calls(data, slot):
+    _exact_bytes(data)
+    _exact_int(slot, 'slot must be an exact int')
     base, code = text(data)
     out = []
     for m in re.finditer(rb'\xff\x15', code):
@@ -153,6 +270,7 @@ def slot_calls(data, slot):
 
 
 def frame_starts(fdes):
+    _exact_fdes(fdes)
     ordered = sorted(fdes, key=lambda f: f['start'])
     starts = [f['start'] for f in ordered]
 
@@ -166,6 +284,10 @@ def frame_starts(fdes):
 
 def lea_rdi(window, j):
     """Decode `lea rdi, [base+disp8/disp32]` at window[j]; return (disp, base is rsp) or None."""
+    _exact_bytes(window, 'instruction window must be exact bytes')
+    _exact_int(j, 'instruction window index must be an exact int')
+    if j < 0 or j + 2 >= len(window):
+        raise EvidenceError('instruction window index out of range')
     rex, op, modrm = window[j], window[j + 1], window[j + 2]
     if rex not in (0x48, 0x49, 0x4c, 0x4d) or op != 0x8d:
         return None
@@ -183,6 +305,7 @@ def lea_rdi(window, j):
 
 def writer_copies(data):
     """Every `mov edx, 0xb0` with a `lea rdi, [base+disp]` in the 24 bytes before it."""
+    _exact_bytes(data)
     base, code = text(data)
     total, decoded, state_like = 0, 0, []
     for m in re.finditer(rb'\xba\xb0\x00\x00\x00', code):
@@ -202,6 +325,8 @@ def writer_copies(data):
 
 
 def bind(data, fdes):
+    _exact_bytes(data)
+    _exact_fdes(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, prefix, length, target in REFERENCES:
@@ -271,16 +396,40 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    if type(result) is not dict:
+        raise EvidenceError('evidence result must be an exact dict')
+    return (json.dumps(_exact_json(result), indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
-    check(binary, identity)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be Paths')
+    try:
+        identity = manifest_item(ROOT, RELATIVE)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
+    if type(identity) is not dict or type(identity.get('sha256')) is not str:
+        raise EvidenceError('invalid artifact record')
+    try:
+        check(binary, identity)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    data = _exact_bytes(binary.read_bytes())
+    try:
+        extents = fde_extents(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid FDE records')
+    if type(extents) not in (list, tuple) or len(extents) != 3:
+        raise EvidenceError('invalid FDE records')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))
@@ -288,6 +437,8 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(a) is not str for a in argv)):
+        raise EvidenceError('argv must be exact strs')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
