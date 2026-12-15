@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -172,6 +173,42 @@ class X5ConsumerCallersPacketTests(unittest.TestCase):
             raw = (PACKET_DIR / name).read_bytes()
             self.assertEqual(hashlib.sha256(raw).hexdigest(), digest,
                              name)
+
+
+
+class PacketX5ConsumerCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'packet_x5_consumer_callers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.va_offset([(0, 0, 16)], True)
+        with self.assertRaises(ValueError):
+            tool.body_of([(0, 16)], True)
+        with self.assertRaises(ValueError):
+            tool.family_of({"zeroed_stack_byte_pair_before": "false",
+                            "lea_rdx_rip_before": True,
+                            "lea_rsi_rip_before": False,
+                            "test_rax_rax_after": True})
+        with self.assertRaises(ValueError):
+            tool.is_lea_rip("x", "rdx")
+        with self.assertRaises(ValueError):
+            tool.site_features("abc", 0)
+        self.assertEqual(tool.hx(0x2b41b70), "0x2b41b70")
+        self.assertEqual(tool.va_offset([(0x1000, 0x200, 0x100)], 0x1010), 0x210)
+        self.assertEqual(tool.body_of([(0, 16), (16, 32)], 20), (16, 32))
+        self.assertEqual(
+            tool.family_of({"zeroed_stack_byte_pair_before": True,
+                            "lea_rdx_rip_before": True,
+                            "lea_rsi_rip_before": False,
+                            "test_rax_rax_after": True}),
+            "flag_pair")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
