@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -214,6 +215,42 @@ class PacketTest(unittest.TestCase):
 
     def test_case_count_is_reproducible(self):
         self.assertEqual(len(state()['cases']) * len(T.BODIES), json.loads((PACKET / 'summary.json').read_text())['cases'])
+
+
+
+class Re007BorrowLendIdentifier115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're007_borrow_lend_identifier_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.classify("borrow")
+        with self.assertRaises(ValueError):
+            tool.classify(123)
+        with self.assertRaises(ValueError):
+            tool.esc("ab")
+        with self.assertRaises(ValueError):
+            tool.event_text("x")
+        with self.assertRaises(ValueError):
+            tool.fix_it_pool("x", 1)
+        with self.assertRaises(ValueError):
+            tool.check_sha("abc")
+        with self.assertRaises(ValueError):
+            tool.control_subset("abcdef")
+        with self.assertRaises(ValueError):
+            tool.tsv("ab", [(1, 2)])
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool.classify(b"borrow"), 0)
+        self.assertIsNone(tool.classify(b"nope"))
+        self.assertEqual(tool.esc(b"ab"), "6162")
+        self.assertEqual(tool.tsv(("a", "b"), [(1, 2)]), "a\tb\n1\t2\n")
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
