@@ -1317,6 +1317,22 @@ def exponent_handoff(data, acc, scale, dl, env, o, trace, state, resolve):
 
 def tail_model(data, idx, acc, dl, env, o=DEFAULT, *, resolve_exponent=False):
     """Returns (tag, payload, final index, trace) for one call of 0x3ef20f0."""
+    # The operands are the routine's own: the input byte string, the
+    # cursor into it, the u64 accumulator and the dl sign byte's
+    # register. Read them exactly, before any arm runs: a negative
+    # cursor would read the exponent marker from the end of the
+    # buffer (the dot arm alone guarded idx >= 0), a bool/float
+    # accumulator would ride out as the unsigned payload, and a str
+    # buffer's '.' never equals 0x2e, so a fraction would silently
+    # take the integer arm.
+    if type(data) is not bytes:
+        raise EvidenceError("tail data is not exact bytes: %r" % (data,))
+    if type(idx) is not int or idx < 0:
+        raise EvidenceError("tail index is not an exact non-negative int: %r" % (idx,))
+    if type(acc) is not int or not 0 <= acc <= M64X:
+        raise EvidenceError("tail accumulator is not an exact u64: %r" % (acc,))
+    if type(dl) is not int:
+        raise EvidenceError("tail dl is not an exact int: %r" % (dl,))
     positive = (dl & 0xFF) != 0
     if o["pos_ignored"]:
         positive = True
