@@ -289,20 +289,17 @@ def _exact_hex(value, message='instruction expectation must be exact hex'):
     return value
 
 
-def _exact_json(value):
-    if value is None or type(value) in (bool, str, int):
-        return value
-    if type(value) is float:
-        if value != value or value in (float('inf'), float('-inf')):
-            raise EvidenceError('JSON evidence numbers must be finite')
-        return value
-    if type(value) is list:
-        return [_exact_json(item) for item in value]
-    if type(value) is dict:
-        if any(type(k) is not str for k in value):
-            raise EvidenceError('JSON evidence keys must be exact strs')
-        return {k: _exact_json(v) for k, v in value.items()}
-    raise EvidenceError('JSON evidence records must use exact JSON types')
+def _exact_address_hex(value, message='address must be exact hex'):
+    # Stored addresses are canonical hex(int) strings: a '0x' prefix plus
+    # lowercase hex digits, with no sign, whitespace, digit separators, or
+    # leading zeros, at any digit length.
+    if type(value) is not str or not value.startswith('0x') or len(value) == 2 or any(c not in '0123456789abcdefABCDEF' for c in value[2:]):
+        raise EvidenceError(message)
+    parsed = int(value, 16)
+    if value != hex(parsed):
+        raise EvidenceError(message)
+    return parsed
+
 
 
 def _sections(rows):
@@ -510,10 +507,7 @@ def location(data, secs, relocs, addr, suffix):
     entry = relocs.get(addr)
     if type(entry) is not dict or type(entry.get('addend')) is not str:
         raise EvidenceError('Location relocation record is malformed')
-    try:
-        target = int(entry['addend'], 16)
-    except ValueError:
-        raise EvidenceError('Location relocation addend must be exact hex')
+    target = _exact_address_hex(entry['addend'], 'Location relocation addend must be exact hex')
     path, pathoff, pathsec = read_va(data, secs, target, length)
     suffix_bytes = suffix.encode('ascii')
     require(path.endswith(suffix_bytes), 'unexpected Location suffix')

@@ -762,6 +762,17 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             research.parse_fields('x' * 0x2b4)
 
+    def test_non_exact_location_addend_refused(self):
+        data = bytearray(0x200)
+        data[0x80:0x98] = struct.pack('<QQII', 0, 4, 7, 9)
+        data[0x05:0x09] = b'abcd'
+        data = bytes(data)
+        genuine = research.location(data, self.secs, {0x1080: {'addend': '0x1005'}}, 0x1080, 'cd')
+        self.assertEqual(genuine['path_va'], '0x1005')
+        for bad in ('1005', '0X1005', '+0x1005', '0x10_05', ' 0x1005', '0x1005 ', '0x01005', '0x100G', '0x', ''):
+            with self.assertRaises(ValueError):
+                research.location(data, self.secs, {0x1080: {'addend': bad}}, 0x1080, 'cd')
+
     def test_malformed_fde_and_table_records_refused(self):
         with self.assertRaises(ValueError):
             research.selected_lsda(self.data, self.secs, {'start': 0x1000, 'end': 0x1100})
