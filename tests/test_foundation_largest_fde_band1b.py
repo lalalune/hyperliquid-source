@@ -10,6 +10,7 @@ constants the checker compares against itself.
 from __future__ import annotations
 
 import copy
+import struct
 import importlib.util
 import subprocess
 import sys
@@ -179,6 +180,46 @@ class LargestFdeBand1bTest(unittest.TestCase):
                 self.tool.main()
         finally:
             self.tool.TARGET_REL = original
+
+
+class Dwarf64RecordTest(unittest.TestCase):
+    """DWARF64 escape records must be refused, not decoded as DWARF32."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tool = load_tool()
+
+    @staticmethod
+    def _cie():
+        body = struct.pack("<I", 0) + bytes([1]) + b"zR\x00" + bytes(
+            [1, 0x7C, 16, 1, 0x1B])
+        return struct.pack("<I", len(body)) + body
+
+    def test_dwarf32_fde_still_decodes_exactly(self):
+        cie = self._cie()
+        body = struct.pack("<I", len(cie) + 4) + struct.pack("<i", 0x1000) \
+            + struct.pack("<i", 0x40)
+        blob = cie + struct.pack("<I", len(body)) + body
+        _cies, fdes = self.tool.parse_eh_frame(blob, 0x400000)
+        self.assertEqual([(f["start"], f["range"]) for f in fdes],
+                         [(0x401019, 0x40)])
+
+    def test_dwarf64_fde_refused(self):
+        cie = self._cie()
+        body = struct.pack("<Q", len(cie) + 12) + struct.pack("<i", 0x1000) \
+            + struct.pack("<i", 0x40)
+        blob = cie + struct.pack("<I", 0xFFFFFFFF) \
+            + struct.pack("<Q", len(body)) + body
+        with self.assertRaises(AssertionError):
+            self.tool.parse_eh_frame(blob, 0x400000)
+
+    def test_dwarf64_cie_refused(self):
+        body = struct.pack("<Q", 0) + bytes([1]) + b"zR\x00" + bytes(
+            [1, 0x7C, 16, 1, 0x1B])
+        blob = struct.pack("<I", 0xFFFFFFFF) \
+            + struct.pack("<Q", len(body)) + body
+        with self.assertRaises(AssertionError):
+            self.tool.parse_eh_frame(blob, 0x400000)
 
 
 if __name__ == "__main__":

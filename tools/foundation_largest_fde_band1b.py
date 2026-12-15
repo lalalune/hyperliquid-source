@@ -239,8 +239,13 @@ def parse_eh_frame(section_bytes, section_va):
         if length == 0:
             break
         if length == 0xFFFFFFFF:
-            length = int.from_bytes(section_bytes[pos:pos + 8], 'little')
-            pos += 8
+            # DWARF64 escape: the record then carries an 8-byte CIE_id,
+            # but the body decode below (and parse_record_at, which
+            # already refuses the escape) is DWARF32-only. Refuse
+            # instead of shifting every FDE field by four bytes.
+            raise AssertionError(
+                '64-bit DWARF .eh_frame record at 0x{:x} is unsupported'.format(
+                    rec_start))
         body_start = pos
         body = section_bytes[body_start:body_start + length]
         assert len(body) == length, 'truncated .eh_frame record at 0x{:x}'.format(rec_start)
