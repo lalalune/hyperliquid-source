@@ -7,6 +7,7 @@ and packet files only; they never execute the node.
 """
 import hashlib
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -71,6 +72,22 @@ class TestVtableConsumers(unittest.TestCase):
             self.assertIn("drop_caller2.hex", r.stdout + r.stderr)
         finally:
             (PACKET / "drop_caller2.hex").write_text(src)
+
+
+
+class Node115LuVtableConsumersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_vtable_consumers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.fail(b'bad')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
