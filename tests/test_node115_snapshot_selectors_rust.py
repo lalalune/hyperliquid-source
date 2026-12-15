@@ -84,3 +84,32 @@ class Node115SelectorRustTests(unittest.TestCase):
                  mock.patch.object(subject.subprocess,'check_output',side_effect=AssertionError('compiler called')):
                 with self.assertRaisesRegex(ValueError,'frozen expectations differ'):
                     subject.build(bad,root/'compiler',root/'new')
+
+
+
+class Node115SnapshotSelectorsRustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_snapshot_selectors_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.need("false", "x")
+        with self.assertRaises(ValueError):
+            tool.need(False, 123)
+        with self.assertRaises(ValueError):
+            tool.sha("x")
+        with self.assertRaises(ValueError):
+            tool.sha(123)
+        with self.assertRaises(ValueError):
+            tool.worker(object(), True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.exit_gate(object(), True)
+        with self.assertRaises(ValueError):
+            tool.mode_gate(object(), 0, "1")
+        with self.assertRaises(ValueError):
+            tool.drive(type("M", (), {"pc": 1})(), "x", [])
+        self.assertEqual(tool.sha(b"x")[:8], "2d711642")
+        tool._exact_tables()
