@@ -1,5 +1,6 @@
 """Node #115 boxed output-setter result: engine value, runner and shared owner. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,33 @@ class OutputSetterStateTests(unittest.TestCase):
     def test_height_name_rejected(self):
         # fast_height -> fast_weight
         self._rejects(self._patch(packet.HEIGHT_NAME[0] + 5, b'w'))
+
+
+
+class OutputSetterState115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'output_setter_state_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.divisible(True)
+        with self.assertRaises(ValueError):
+            tool.divisible("x")
+        with self.assertRaises(ValueError):
+            tool.divisor(True, tool.LIMIT)
+        with self.assertRaises(ValueError):
+            tool.location(b"", "x", 0)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertTrue(tool.divisible(0))
+        self.assertFalse(tool.divisible(1))
+        self.assertEqual(tool.divisor(tool.MAGIC, tool.LIMIT), 10000)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
