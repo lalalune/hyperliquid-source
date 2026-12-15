@@ -132,7 +132,69 @@ MERGE = 0x5BBB55B
 VZEROUPPER = 0x5BBB622
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def hx(value):
+    _exact_int(value, 'value')
     return f"0x{value:x}"
 
 
@@ -140,6 +202,7 @@ def hx(value):
 
 
 def sections(data):
+    data = _exact_data(data)
     if data[:6] != b"\x7fELF\x02\x01" or len(data) < 64:
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
@@ -168,6 +231,13 @@ def sections(data):
 
 def va_to_offset(secs, va, length=1):
     """File offset of a VA through its section (never a fixed delta)."""
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(va, 'va'); _exact_int(length, 'length')
     for sec in secs:
         if sec["type"] == 8 or sec["size"] == 0:
             continue
@@ -177,6 +247,7 @@ def va_to_offset(secs, va, length=1):
 
 
 def readelf_frames(snapshot):
+    _exact_path(snapshot, 'snapshot')
     native = subprocess.check_output(
         ["readelf", "--debug-dump=frames", str(snapshot)], text=True)
     native = native.replace(str(snapshot), "<authenticated-node115>")
@@ -266,6 +337,7 @@ class Insn:
 
 
 def disassemble(snapshot, lo, hi):
+    _exact_path(snapshot, 'snapshot'); _exact_int(lo, 'lo'); _exact_int(hi, 'hi')
     native = subprocess.check_output(
         ["objdump", "-d", "-M", "intel",
          f"--start-address={lo:#x}", f"--stop-address={hi:#x}",
@@ -296,6 +368,7 @@ def disassemble(snapshot, lo, hi):
 
 
 def split_operands(text):
+    _exact_str(text, 'text')
     parts = []
     depth = 0
     current = ""
@@ -315,6 +388,7 @@ def split_operands(text):
 
 
 def parse_memory(operand):
+    _exact_str(operand, 'operand')
     m = re.match(r"^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\[([^]]*)\]$",
                  operand)
     if not m:
@@ -349,6 +423,7 @@ def parse_memory(operand):
 
 
 def parse_operand(operand):
+    _exact_str(operand, 'operand')
     operand = operand.strip()
     if operand in REG64:
         return ("reg", REG64[operand], WIDTH[operand], operand)
@@ -368,17 +443,30 @@ def parse_operand(operand):
 def base_mnemonic(mnemonic):
     """Strip the VEX 'v' prefix so the AVX and legacy-SSE forms
     of one vector instruction share a census name."""
+    _exact_str(mnemonic, 'mnemonic')
     if mnemonic.startswith("v") and mnemonic not in ("vzeroupper",):
         return mnemonic[1:]
     return mnemonic
 
 
 def body_sha256(data, secs, lo, hi):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(lo, 'lo'); _exact_int(hi, 'hi')
     off = va_to_offset(secs, lo, hi - lo)
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 
 
 def branch_target(insn):
+    if type(insn) is not Insn:
+        raise ValueError('insn is not an exact Insn')
+    _exact_int(insn.va, 'insn va'); _exact_bytes(insn.data, 'insn data')
+    _exact_str(insn.operands, 'insn operands')
     ops = split_operands(insn.operands) if insn.operands else []
     if not ops:
         return None
@@ -387,6 +475,20 @@ def branch_target(insn):
 
 
 def rip_refs(data, secs, insns):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
     refs = {}
     for insn in insns:
         if "rip" in insn.operands:
@@ -412,6 +514,14 @@ def rip_refs(data, secs, insns):
 
 
 def loop_census(insns, head, back):
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
+    _exact_int(head, 'head'); _exact_int(back, 'back')
     loop = [i for i in insns if head <= i.va <= back]
 
     def count(name, imm=None):
@@ -464,6 +574,14 @@ def epilogue_contract(insns, merge):
     """The shared contract points of a ChaCha-form epilogue:
     counter advance add, the [rdi+0x20] write-back, the output
     stores to rdx and the feed-forward add count."""
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
+    _exact_int(merge, 'merge')
     epi = [i for i in insns if i.va >= merge]
     if not epi or epi[0].mnemonic != "add" \
             or epi[0].operands != "rax,0x4":
@@ -500,6 +618,20 @@ def epilogue_contract(insns, merge):
 
 
 def trace_body(data, secs, insns):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
     lo, hi = BODY
     by_va = {i.va: i for i in insns}
     if insns[0].mnemonic != "sub" or insns[0].operands != "rsp,0x68":
@@ -702,6 +834,20 @@ def trace_body(data, secs, insns):
 def trace_f2_contract(data, secs, insns):
     """Re-derive the F2 body's shared contract points so the
     comparison is computed, not quoted."""
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
     digest = body_sha256(data, secs, F2_BODY[0], F2_BODY[1])
     if digest != F2_SHA256:
         raise ValueError("F2 comparison body hash mismatch")
@@ -735,6 +881,13 @@ def trace_f2_contract(data, secs, insns):
 
 
 def dispatcher_analysis(insns):
+    _exact_list(insns, 'insns')
+    for _i in insns:
+        if type(_i) is not Insn:
+            raise ValueError('insn is not an exact Insn')
+        _exact_int(_i.va, 'insn va'); _exact_bytes(_i.data, 'insn data')
+        _exact_str(_i.text, 'insn text'); _exact_str(_i.mnemonic, 'insn mnemonic')
+        _exact_str(_i.operands, 'insn operands'); _exact_str(_i.comment, 'insn comment')
     by_va = {i.va: i for i in insns}
     slot_load = by_va.get(0x5BBA80D)
     if slot_load is None or slot_load.comment_target() != 0x64DFA60:
@@ -800,6 +953,17 @@ def dispatcher_analysis(insns):
 
 
 def direct_transfer_census(data, secs, snapshot, ranges, target):
+    data = _exact_data(data)
+    _exact_list(secs, 'secs')
+    for _s in secs:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_path(snapshot, 'snapshot'); _exact_int(target, 'target')
+    _exact_list(ranges, 'ranges')
+    for _r in ranges:
+        _exact_tuple(_r, 'range'); _exact_int(_r[0], 'range lo'); _exact_int(_r[1], 'range hi')
     text_sec = next(s for s in secs if s["name"] == ".text")
     blob = data[text_sec["offset"]:text_sec["offset"] + text_sec["size"]]
     base = text_sec["address"]
@@ -843,6 +1007,7 @@ def direct_transfer_census(data, secs, snapshot, ranges, target):
 
 
 def analyse(data):
+    data = _exact_data(data)
     secs = sections(data)
     if body_sha256(data, secs, BODY[0], BODY[1]) != BODY_SHA256:
         raise ValueError("traced body hash mismatch")
@@ -1026,11 +1191,13 @@ def analyse(data):
 
 
 def authenticate(data):
+    data = _exact_data(data)
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         raise ValueError("input is not the pinned node #115 capture")
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     records, frames_text, targets_text, dispatcher_text = analyse(data)
