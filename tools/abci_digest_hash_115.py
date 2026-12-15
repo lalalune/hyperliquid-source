@@ -115,9 +115,72 @@ REFERENCES = (
 )
 
 
+
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_bytes(value, message='evidence data must be exact bytes'):
+    if type(value) is not bytes:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _text_pair(data):
+    try:
+        result = text(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid text section record')
+    if type(result) not in (list, tuple) or len(result) != 2:
+        raise EvidenceError('invalid text section record')
+    return _exact_int(result[0], 'text base must be an exact int'), _exact_bytes(result[1], 'text bytes must be exact bytes')
+
+
+def _read(data, va, size):
+    try:
+        result = read_va(data, va, size)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid evidence read')
+    if type(result) is not bytes or len(result) != size:
+        raise EvidenceError('short evidence read')
+    return result
+
 def lea_refs(data, start, end, targets):
     """Count RIP-relative lea instructions in [start, end) whose target is in targets."""
-    base, code = text(data)
+    _exact_bytes(data)
+    _exact_int(start, 'lea range start must be an exact int')
+    _exact_int(end, 'lea range end must be an exact int')
+    if type(targets) not in (set, frozenset) or any(type(t) is not int for t in targets):
+        raise EvidenceError('lea targets must be an exact set of exact ints')
+    base, code = _text_pair(data)
+    if not base <= start <= end <= base + len(code):
+        raise EvidenceError('lea range outside text')
     seg = code[start - base:end - base]
     n = 0
     for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]', seg):
@@ -129,7 +192,10 @@ def lea_refs(data, start, end, targets):
 
 def field_table(data):
     """`lea rax, [r15+disp32]` + `mov [rsp+disp32], rax` pairs from 0x4e34d06 to the slot allocation."""
-    base, code = text(data)
+    _exact_bytes(data)
+    base, code = _text_pair(data)
+    if not base <= 0x4e34d06 <= 0x4e35155 <= base + len(code):
+        raise EvidenceError('field table range outside text')
     seg = code[0x4e34d06 - base:0x4e35155 - base]
     offsets = [struct.unpack_from('<i', seg, m.start() + 3)[0]
                for m in re.finditer(rb'\x49\x8d\x87', seg)]
@@ -137,40 +203,89 @@ def field_table(data):
 
 
 def preset_slots(data):
-    base, code = text(data)
+    _exact_bytes(data)
+    base, code = _text_pair(data)
+    if not base <= 0x4e35173 <= 0x4e352fd <= base + len(code):
+        raise EvidenceError('preset slot range outside text')
     seg = code[0x4e35173 - base:0x4e352fd - base]
     return len(re.findall(rb'\x4c\x89\x60.|\x4c\x89\xa0....|\x4c\x89\x20', seg, re.S))
 
 
 def bind(data, fdes):
+    _exact_bytes(data)
+    if type(fdes) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in fdes:
+        if type(record) is not dict or any(type(k) is not str for k in record):
+            raise EvidenceError('FDE records must be exact dicts with exact str keys')
+        for field in ('start', 'end'):
+            if field not in record:
+                raise EvidenceError('FDE record is missing ' + field)
+            _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+    if len({record['start'] for record in fdes}) != len(fdes):
+        raise EvidenceError('duplicate FDE start')
     for va, expect in FIXED.items():
-        fixed(data, va, expect)
+        try:
+            fixed(data, va, expect)
+        except ValueError:
+            raise
+        except Exception:
+            raise EvidenceError(f'instruction at {va:#x} changed')
     for va, prefix, length, target in REFERENCES:
-        if rip_target(data, va, prefix, length) != target:
+        try:
+            actual = rip_target(data, va, prefix, length)
+        except ValueError:
+            raise
+        except Exception:
+            raise EvidenceError(f'reference at {va:#x} changed')
+        if type(actual) is not int or actual != target:
             raise ValueError(f'reference at {va:#x} changed')
-    rel = relative_relocations(data)
+    try:
+        rel = relative_relocations(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid relocation records')
+    if type(rel) is not dict or any(type(k) is not int or type(v) is not int for k, v in rel.items()):
+        raise EvidenceError('relocation records must map exact ints to exact ints')
     for slot, target in SLOTS.items():
         if rel.get(slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
-    if struct.unpack('<8I', read_va(data, IV, 32)) != BLAKE3_IV:
+    if struct.unpack('<8I', _read(data, IV, 32)) != BLAKE3_IV:
         raise ValueError('IV changed')
-    if read_va(data, BLAKE3_LIB[0], len(BLAKE3_LIB[1])) != BLAKE3_LIB[1]:
+    if _read(data, BLAKE3_LIB[0], len(BLAKE3_LIB[1])) != BLAKE3_LIB[1]:
         raise ValueError('blake3 path changed')
-    if read_va(data, LOG[0], len(LOG[1])) != LOG[1]:
+    if _read(data, LOG[0], len(LOG[1])) != LOG[1]:
         raise ValueError('log text changed')
     loc_file = rel.get(ABCI_HASH_LOC)
-    loc_len, loc_line, loc_col = struct.unpack('<QII', read_va(data, ABCI_HASH_LOC + 8, 16))
-    loc_name = read_va(data, loc_file, loc_len).decode()
+    if type(loc_file) is not int:
+        raise EvidenceError('missing abci_hash Location relocation')
+    loc_len, loc_line, loc_col = struct.unpack('<QII', _read(data, ABCI_HASH_LOC + 8, 16))
+    try:
+        loc_name = _read(data, loc_file, loc_len).decode()
+    except UnicodeDecodeError:
+        raise EvidenceError('invalid abci_hash Location name')
     if (loc_name, loc_line, loc_col) != ('l1/src/abci/abci_hash.rs', 28, 37):
         raise ValueError('abci_hash Location changed')
 
     ends = {f['start']: f['end'] for f in fdes}
+    if UPDATE not in ends:
+        raise EvidenceError('missing UPDATE FDE')
     blake_locs = {va for va, a in rel.items() if a == BLAKE3_LIB[0]}
     update_refs = lea_refs(data, UPDATE, ends[UPDATE], blake_locs)
     if update_refs != 13:
         raise ValueError('blake3 Location census changed')
-    callers = {name: [hex(v) for v in direct_calls(data, fn)]
-               for name, fn in (('digest', DIGEST), ('build', BUILD), ('hash', HASH))}
+    def calls(fn):
+        try:
+            result = direct_calls(data, fn)
+        except ValueError:
+            raise
+        except Exception:
+            raise EvidenceError('invalid caller census')
+        if type(result) is not list or any(type(v) is not int for v in result):
+            raise EvidenceError('caller census must be an exact list of exact ints')
+        return [hex(v) for v in result]
+    callers = {name: calls(fn) for name, fn in (('digest', DIGEST), ('build', BUILD), ('hash', HASH))}
     if callers['digest'] != ['0x5a07fce'] or callers['build'] != ['0x4e46129', '0x4e461c9']:
         raise ValueError('caller census changed')
     table = field_table(data)
@@ -216,16 +331,38 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    return (json.dumps(_exact_json(result), indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
-    check(binary, identity)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be Paths')
+    try:
+        identity = manifest_item(ROOT, RELATIVE)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
+    if type(identity) is not dict or type(identity.get('sha256')) is not str:
+        raise EvidenceError('invalid artifact record')
+    try:
+        check(binary, identity)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    data = _exact_bytes(binary.read_bytes())
+    try:
+        extents = fde_extents(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid FDE records')
+    if type(extents) not in (list, tuple) or len(extents) != 3:
+        raise EvidenceError('invalid FDE records')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))
@@ -233,6 +370,8 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(a) is not str for a in argv)):
+        raise EvidenceError('argv must be exact strs')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
