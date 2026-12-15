@@ -5,6 +5,7 @@ The binary must be present; nothing here is skipped. The tool never executes the
 import hashlib
 import pathlib
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -446,6 +447,40 @@ class NegativeControls(unittest.TestCase):
         sites = t.byte_sites(s.image, s.ext, m.seen)
         self.assertEqual({x["body"] for x in sites}, set(t.CODE))
         self.assertFalse(any(x["insn"] in t.EQUIVALENT_SITES for x in sites))
+
+
+
+class SendToEvmDataJson115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'send_to_evm_data_json_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.put('ab', True, True, True)
+        with self.assertRaises(ValueError):
+            tool.hexs(True)
+        with self.assertRaises(ValueError):
+            tool.who(True)
+        with self.assertRaises(ValueError):
+            tool.itoa_text(True, True)
+        with self.assertRaises(ValueError):
+            tool.model('ab')
+        with self.assertRaises(ValueError):
+            tool.all_cases(True)
+        with self.assertRaises(ValueError):
+            tool.call_text('ab')
+        buf = bytearray(4)
+        tool.put(buf, 0, 2, 0x1234)
+        self.assertEqual(bytes(buf), b'4\x12\x00\x00')
+        self.assertEqual(tool.hexs(b'\xab'), 'ab')
+        self.assertEqual(tool.itoa_text(123, 32), b'123')
+        self.assertEqual(len(tool.escape_table()), 256)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
