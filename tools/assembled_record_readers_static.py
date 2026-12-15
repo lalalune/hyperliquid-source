@@ -261,7 +261,43 @@ CENSUS_SLOTS = [
 ]
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
@@ -272,16 +308,21 @@ def read(data, va, n):
 
 
 def _pin(data, site, expected, label):
+    data = _exact_data(data); _exact_int(site, 'site')
+    expected = _exact_data(expected, 'expected'); _exact_str(label, 'label')
     if read(data, site, len(expected))[1] != expected:
         raise ValueError(f'{label} changed')
 
 
 def _pins(data, table, role):
+    data = _exact_data(data); _exact_dict(table, 'table'); _exact_str(role, 'role')
     for label, (site, expected) in table.items():
         _pin(data, site, expected, f'{role} {label}')
 
 
 def _slot_call(data, site, slot, label):
+    data = _exact_data(data); _exact_int(site, 'site')
+    _exact_int(slot, 'slot'); _exact_str(label, 'label')
     raw = read(data, site, 6)[1]
     require(raw[:2] in (b'\xff\x15', b'\xff%'),
             f'{label} is not a slot call')
@@ -290,6 +331,7 @@ def _slot_call(data, site, slot, label):
 
 
 def _relocations(data):
+    data = _exact_data(data)
     s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = {}
     for off in range(s['offset'], s['offset'] + s['size'], 24):
@@ -300,6 +342,7 @@ def _relocations(data):
 
 
 def _dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     ds = next(s for s in sections(data) if s['name'] == '.dynsym')
     dstr = next(s for s in sections(data) if s['name'] == '.dynstr')
     name_off = struct.unpack_from('<I', data, ds['offset'] + index * 24)[0]
@@ -308,6 +351,7 @@ def _dynsym_name(data, index):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     wanted = {
         'exit_reader': 0x64e1480, 'merge_delegate': 0x64eafd8,
@@ -328,6 +372,7 @@ def slot_bindings(data):
 
 
 def parse_objdump(text):
+    _exact_str(text, 'text')
     import re
     out = {}
     for line in text.splitlines():
@@ -340,6 +385,7 @@ def parse_objdump(text):
 
 
 def _region(site):
+    _exact_int(site, 'site')
     if site < PHASE2_START:
         return 'pre_phase2'
     if site < POSTLOOP_START:
@@ -352,6 +398,7 @@ def _region(site):
 
 
 def stack_census(textmap):
+    _exact_dict(textmap, 'textmap')
     out = {}
     for slot in CENSUS_SLOTS:
         rows = [{'site': hex(s), 'region': _region(s), 'text': t}
@@ -362,6 +409,7 @@ def stack_census(textmap):
 
 
 def direct_call_census(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.text')
     base, raw = sec['address'], data[sec['offset']:sec['offset'] + sec['size']]
     _, fs, _ = fde_extents(data)
@@ -390,6 +438,7 @@ def direct_call_census(data):
 
 
 def consumer_textmap(data):
+    data = _exact_data(data)
     with tempfile.TemporaryDirectory() as directory:
         snapshot = Path(directory) / 'node115.elf'
         snapshot.write_bytes(data)
@@ -411,6 +460,7 @@ def consumer_textmap(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     bindings = slot_bindings(data)
     _pins(data, CONSUMER_PINS, 'consumer')
     for role, table in HELPER_PIN_TABLES.items():
@@ -646,6 +696,8 @@ def _objdump(path, start, end):
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data = binary.read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')
