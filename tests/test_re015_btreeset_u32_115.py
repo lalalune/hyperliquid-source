@@ -2,6 +2,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -390,6 +391,43 @@ class Packet(unittest.TestCase):
             self.assertEqual(int(f[2]), ROWS[int(f[0], 16)]["insns"])
         lines = (PACKET / "iter-next.tsv").read_text().splitlines()[1:]
         self.assertEqual(sorted(int(l.split("\t")[0], 16) for l in lines), sorted(tool.NEXTS))
+
+
+
+class Re015BtreesetU32115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_btreeset_u32_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.mp_array(True)
+        with self.assertRaises(ValueError):
+            tool.mp_array(1, mut={'x'})
+        with self.assertRaises(ValueError):
+            tool.is_ext('_ExtStruct')
+        with self.assertRaises(ValueError):
+            tool.config_word('12345')
+        with self.assertRaises(ValueError):
+            tool.addr(True)
+        with self.assertRaises(ValueError):
+            tool.reference_bytes([True])
+        with self.assertRaises(ValueError):
+            tool.hexs('ab')
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.Stream('x').below(True)
+        self.assertEqual(tool.mp_array(1), b'\x91')
+        self.assertTrue(tool.is_ext(b'_ExtStruct'))
+        self.assertEqual(tool.addr(1), tool.TREE_AT + tool.NODE_STRIDE)
+        self.assertEqual(tool.reference_bytes([1, 2]).hex(), '920102')
+        self.assertEqual(tool.hexs(b'ab'), '6162')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
