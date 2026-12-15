@@ -87,10 +87,30 @@ def _dbl(bits):
 
 
 def _u64(name, value):
-    """Read a raw input at native u64 width (modulo 2**64)."""
-    if isinstance(value, bool) or not isinstance(value, int):
+    """Read a raw input at native u64 width (modulo 2**64).
+
+    The input is an exact native word: bool and int subclasses
+    are refused, since a subclass overriding __and__ could
+    corrupt the width mask (masking n=100 to 0, or a scale of
+    10 to the faulting scale 0), which no native u64 can do.
+    """
+    if type(value) is not int:
         raise TypeError("%s must be an int" % name)
     return value & _MASK64
+
+
+def _flag(value):
+    """Read the edx flag as an exact integer at 32-bit width.
+
+    The front test is test %edx,%edx and the final choice
+    retests only bl, so bits above bit 31 never participate;
+    bool and int subclasses are refused for the same reason
+    as in _u64 (a subclass __and__ masking flag 1 to 0 would
+    drop both the negation and the round-up).
+    """
+    if type(value) is not int:
+        raise TypeError("flag must be an int")
+    return value & 0xFFFFFFFF
 
 
 def u64_to_f64_sim(n):
@@ -203,7 +223,7 @@ def reference(flag, value, n):
         raise TypeError("value must be a float")
     n = _u64("n", n)
     # test %edx,%edx at 0x5a00fd0: only the low 32 bits count.
-    v = _dbl(_bits(value) ^ _SIGN) if flag & 0xFFFFFFFF else value
+    v = _dbl(_bits(value) ^ _SIGN) if _flag(flag) else value
     product = (v + 1.0) * u64_to_f64_sim(n)
     return reference_sim(round_leaf_sim(product))
 
@@ -214,7 +234,7 @@ def reference_closed(flag, value, n):
     if not isinstance(value, float):
         raise TypeError("value must be a float")
     n = _u64("n", n)
-    v = -value if flag & 0xFFFFFFFF else value
+    v = -value if _flag(flag) else value
     product = (v + 1.0) * float(n)
     return reference_spec(round_half_away(product))
 
@@ -236,7 +256,7 @@ def round_to_scale(ref, scale, flag):
         nxt = _MASK64  # inc wrapped to 0; the cmove restores -1
     # test %bl,%bl at 0x5a010d9: only the low byte counts here,
     # unlike the 32-bit front test.
-    chosen = nxt if flag & 0xFF else q
+    chosen = nxt if _flag(flag) & 0xFF else q
     product = chosen * scale
     if product > _MASK64:
         product = _MASK64  # mul overflow: the result stays -1
@@ -253,7 +273,7 @@ def round_to_scale_spec(ref, scale, flag):
         raise ValueError("scale 0 would fault the binary's division; "
                          "the pinned selector never returns it")
     q, _rem = divmod(ref, scale)
-    chosen = min(q + 1, _MASK64) if flag & 0xFF else q
+    chosen = min(q + 1, _MASK64) if _flag(flag) & 0xFF else q
     result = min(chosen * scale, _MASK64)
     return result if result != 0 else 1
 
