@@ -121,6 +121,22 @@ class FourSlotCopyTests(unittest.TestCase):
         rows = subject.decode(memoryview(array('H', body)))
         self.assertEqual(len(rows), len(subject.FORMS))
 
+    def test_int_subclass_index_rejected(self):
+        # An int subclass can override __and__ and corrupt the
+        # qword mask (masking index 4 to 0 takes the failure arm
+        # instead of copying); the index is a native qword, so
+        # refuse subclasses (bool included) like _exact elsewhere.
+        class EvilAnd(int):
+            def __and__(self, other):
+                return 0
+            __rand__ = __and__
+
+        slots = [bytes([i]) * 32 for i in range(8)]
+        self.assertEqual(subject.model(4, slots)[:2], (0, 5))
+        for bad in (EvilAnd(4), True):
+            with self.assertRaises(ValueError):
+                subject.model(bad, slots)
+
     def test_readme_counts(self):
         readme = (PACKET / 'README.md').read_text()
         match = re.search(r'Packet counts: (\d+) bytes; (\d+) instructions; (\d+) callees; (\d+) direct rel32 candidates; (\d+) padding bytes\.', readme)
