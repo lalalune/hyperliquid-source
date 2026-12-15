@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -256,3 +257,43 @@ class ProposerManifest(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+
+class ProposerSelection115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'proposer_selection115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.digest("abc")
+        with self.assertRaises(ValueError):
+            tool.Elf("x")
+        with self.assertRaises(ValueError):
+            tool.body(123, {})
+        with self.assertRaises(ValueError):
+            tool.body(object(), "x")
+        with self.assertRaises(ValueError):
+            tool.incoming("x")
+        with self.assertRaises(ValueError):
+            tool.capture("x")
+        with self.assertRaises(ValueError):
+            tool.verify(b"", "x")
+        elf = tool.Elf.__new__(tool.Elf)
+        elf.data = b""
+        elf.sections = []
+        elf.fdes = []
+        elf.relas = []
+        with self.assertRaises(ValueError):
+            elf.section(True)
+        with self.assertRaises(ValueError):
+            elf.read(True, 1)
+        with self.assertRaises(ValueError):
+            elf.fde(True)
+        with self.assertRaises(ValueError):
+            elf.relas_at(True, 1)
+        self.assertEqual(len(tool.digest(b"")), 64)
+        tool._exact_tables()
