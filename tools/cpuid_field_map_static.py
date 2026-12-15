@@ -44,7 +44,43 @@ from fde_extents import fde_extents  # noqa: E402
 from foundation_millis import decode_export  # noqa: E402
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data)
                if s["type"] != 8 and s["address"] <= va and va + n <= s["address"] + s["size"]]
     if len(matches) != 1:
@@ -55,6 +91,7 @@ def read(data, va, n):
 
 
 def sha256(data):
+    data = _exact_data(data)
     return hashlib.sha256(data).hexdigest()
 
 WORK_ITEM = ROOT / "research/work-items/RE-002-node115-cpuid-field-map"
@@ -78,14 +115,20 @@ SITE_LEAVES = {
 
 
 def C(leaf, sub, reg, bit):
+    _exact_int(leaf, 'leaf'); _exact_int(sub, 'sub')
+    _exact_str(reg, 'reg'); _exact_int(bit, 'bit')
     return ("cpuid", leaf, sub, reg, bit)
 
 
 def X(bit):
+    _exact_int(bit, 'bit')
     return ("xcr0", bit)
 
 
 def fmt(atom):
+    if type(atom) is not tuple or not atom:
+        raise ValueError('atom is not an exact non-empty tuple')
+    _exact_str(atom[0], 'atom kind')
     if atom == CONST:
         return "const"
     if atom == CALL:
@@ -348,6 +391,7 @@ for _bit in range(12, 64):
 
 
 def field_map_records(entries, word):
+    _exact_list(entries, 'entries'); _exact_str(word, 'word')
     out = []
     for bit, driver, mechanism, support, origin in entries:
         out.append({
@@ -669,10 +713,12 @@ WRITE_MNEMONICS = {"mov", "movabs", "or", "and", "xor", "shl", "shr", "sar", "le
 
 
 def reg_tokens(operands):
+    _exact_str(operands, 'operands')
     return {REG64[t] for t in REG_TOKEN.findall(operands)}
 
 
 def dest_reg(mnemonic, operands):
+    _exact_str(mnemonic, 'mnemonic'); _exact_str(operands, 'operands')
     if mnemonic not in WRITE_MNEMONICS or not operands:
         return None
     first = operands.split(",")[0].strip()
@@ -684,6 +730,7 @@ def dest_reg(mnemonic, operands):
 
 def parse_text(asm):
     """Parse an objdump export into {address: (mnemonic, operands)}."""
+    _exact_str(asm, 'asm')
     out = {}
     for line in asm.splitlines():
         m = re.match(r"^\s*([0-9a-f]+):\s*((?:[0-9a-f]{2}\s+)+)(.*)$", line)
@@ -699,6 +746,7 @@ def parse_text(asm):
 
 
 def trace(data):
+    data = _exact_data(data)
     secs = sections(data)
     owners = {}
     for role, (a, b, digest) in OWNERS.items():
@@ -715,6 +763,7 @@ def trace(data):
 
 
 def native_censuses(ins):
+    _exact_dict(ins, 'ins')
     a, b = HELPER
     addrs = sorted(x for x in ins if a <= x < b)
     cpuid_sites = [x for x in addrs if ins[x][0] == "cpuid"]
@@ -760,6 +809,7 @@ def native_censuses(ins):
 
 
 def call_census(data):
+    data = _exact_data(data)
     import struct
     text = next(s for s in sections(data) if s["name"] == ".text")
     body = data[text["offset"]:text["offset"] + text["size"]]
@@ -819,6 +869,7 @@ BRANCH_MNEMONICS = {"jmp", "je", "jne", "jb", "jbe", "ja", "jae", "jl", "jle",
 
 
 def split_ops(ops):
+    _exact_str(ops, 'ops')
     parts, depth, cur = [], 0, ""
     for ch in ops:
         if ch == "[":
@@ -836,11 +887,13 @@ def split_ops(ops):
 
 
 def slot_key(op):
+    _exact_str(op, 'op')
     m = SLOT_RE.search(op)
     return f"rbp-{m.group(1)}" if m else None
 
 
 def op_size(op, default=64):
+    _exact_str(op, 'op'); _exact_int(default, 'default')
     m = SIZE_RE.search(op)
     return {"BYTE": 8, "WORD": 16, "DWORD": 32, "QWORD": 64}[m.group(1)] if m else default
 
@@ -1246,11 +1299,13 @@ def prov_transfer(st, va, mn, ops):
 
 
 def branch_target(ops):
+    _exact_str(ops, 'ops')
     m = re.match(r"([0-9a-f]+)", ops)
     return int(m.group(1), 16) if m else None
 
 
 def provenance(ins):
+    _exact_dict(ins, 'ins')
     import collections
     a, b = HELPER
     addrs = sorted(x for x in ins if a <= x < b)
@@ -1383,6 +1438,7 @@ LIMITS = ("Complete bit-level source map for the composed words A (R12) and B (R
 
 
 def analyze(data):
+    data = _exact_data(data)
     owners = trace(data)
     for role, (a, b, _) in OWNERS.items():
         owners[role]["bytes"] = b - a
@@ -1407,6 +1463,7 @@ def analyze(data):
 
 
 def check_pins(ins_bytes):
+    _exact_dict(ins_bytes, 'ins_bytes')
     for va, raw, name in PINS:
         if ins_bytes.get(va) != raw:
             raise ValueError(f"node115 cpuid field map owner body changed at {va:#x} ({name})")
@@ -1421,6 +1478,8 @@ def check_pins(ins_bytes):
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data = binary.read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != \
             "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301":
