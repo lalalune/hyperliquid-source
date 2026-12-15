@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -185,6 +186,33 @@ class SpawnPayloadFieldsStaticTest(unittest.TestCase):
         mutated[hit] ^= 1
         with self.assertRaises(ValueError):
             subject.analyze(bytes(mutated))
+
+
+
+class SpawnPayloadFieldsStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'spawn_payload_fields_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool._pats(123, 0, ())
+        with self.assertRaises(ValueError):
+            tool.classify_accesses(123, [])
+        with self.assertRaises(ValueError):
+            tool._counts('ab')
+        with self.assertRaises(ValueError):
+            tool.read(True, b'', 1)
+        tool.check(True, 'x')
+        self.assertEqual(tool._pats('rsp', 0x10, (0, 8)), ['[rsp+0x10]', '[rsp+0x18]'])
+        self.assertEqual(len(tool.sha(b'')), 64)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
