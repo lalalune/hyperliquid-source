@@ -108,5 +108,29 @@ class ResolverTests(unittest.TestCase):
                              digest, f"MANIFEST mismatch for {path}")
 
 
+
+class Node115LuResolverExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_resolver.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.text_range(123)
+        with self.assertRaises(ValueError):
+            tool.parse_objdump(123)
+        with self.assertRaises(ValueError):
+            tool.verify(123, 'p', 'b')
+        import tempfile
+        with tempfile.NamedTemporaryFile(delete=False) as fh:
+            name = fh.name
+        self.assertEqual(tool.parse_objdump(name), [])
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
