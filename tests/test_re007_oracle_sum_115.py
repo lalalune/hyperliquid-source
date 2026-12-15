@@ -1,3 +1,4 @@
+import os
 """Target-free controls for the independent #115 nested-map specification."""
 
 import hashlib
@@ -328,6 +329,45 @@ class SizeHintSpecificationTests(unittest.TestCase):
         case = next(subject.deep_nested_cases())
         self.assertEqual(case.count(), 511)
         self.assertEqual(case.phases[0].outer_count(), 511)
+
+
+
+class Re007OracleSum115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're007_oracle_sum_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.saturating_sum([True])
+        with self.assertRaises(ValueError):
+            tool.saturating_sum('ab')
+        with self.assertRaises(ValueError):
+            tool.saturating_sum([1], True)
+        with self.assertRaises(ValueError):
+            tool.interesting(True)
+        with self.assertRaises(ValueError):
+            tool.phase_hint('x', 0, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.phase_hint(False, True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.combine_hints((True, 1), (0, 1))
+        with self.assertRaises(ValueError):
+            tool.filter_word(True)
+        with self.assertRaises(ValueError):
+            tool.direct_call_target(True, b'\\xe8\\x00\\x00\\x00\\x00')
+        with self.assertRaises(ValueError):
+            tool.check_digest('ab', 'x')
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            list(tool.generated_cases(True))
+        self.assertEqual(tool.saturating_sum([1, 2]), 3)
+        self.assertEqual(tool.phase_hint(False, 0, 1, 2), (3, 3))
+        self.assertEqual(tool.filter_word(1), 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
