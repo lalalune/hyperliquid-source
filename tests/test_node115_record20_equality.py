@@ -1,6 +1,7 @@
 import json
 import mmap
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -120,6 +121,36 @@ class Record20EqualityTests(unittest.TestCase):
             self.data[offset] = 0xcc
         with self.assertRaisesRegex(ValueError, 'caller opcode changed'):
             subject.caller_target(b'\x90\x00\x00\x00\x00', 0, subject.CALLERS[0])
+
+
+
+class Node115Record20EqualityExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_record20_equality.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.demand('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.demand(False, 123)
+        with self.assertRaises(ValueError):
+            tool.model('x' * 20, 'x' * 20, 1)
+        with self.assertRaises(ValueError):
+            tool.model(b'x' * 20, b'x' * 20, True)
+        with self.assertRaises(ValueError):
+            tool.model(b'x' * 20, b'x' * 20, 1.0)
+        with self.assertRaises(ValueError):
+            tool.extract(123, True)
+        with self.assertRaises(ValueError):
+            tool.caller_target(b'\xe8\x00\x00\x00\x00', 0.0, 0x1000)
+        with self.assertRaises(ValueError):
+            tool.decode_body('x' * 10)
+        self.assertTrue(tool.model(b'x' * 20, b'x' * 20, 1))
+        self.assertFalse(tool.model(b'x' * 20, b'y' * 20, 1))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
