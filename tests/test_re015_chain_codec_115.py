@@ -280,6 +280,11 @@ class ExactRecordTests(unittest.TestCase):
                 fn()
         got = codec.run_serializer(ret(), 0x1000, {}, 1, 64, 0)
         self.assertEqual(got[2], 0)
+        # A machine-written final length past the appended marker+name window
+        # is refused before any data is materialised.
+        huge = _crafted_image(b'\x48\xc7\xc0\x00\x00\x00\x30\x48\xc7\x40\x10\xff\xff\xff\x7f\xc3' + b'\x00' * 49)
+        with self.assertRaises(codec.Reject):
+            codec.run_serializer(huge, 0x1000, {}, 1, 64, 0)
         self.assertEqual(codec.tsv(('a', 'b'), [(1, 'x')]), 'a\tb\n1\tx\n')
 
 if __name__ == '__main__':
