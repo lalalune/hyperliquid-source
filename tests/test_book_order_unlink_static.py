@@ -213,5 +213,50 @@ class BookOrderUnlinkStaticTests(unittest.TestCase):
             self.assertEqual(ran.returncode, 0, ran.stdout + ran.stderr)
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialised node115 needed.
+    def test_inexact_shapes_refused(self):
+        import book_order_unlink_static as subject
+
+        class LyingBytes(bytes):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.require(1, 'x'),
+                     lambda: subject.hx(True),
+                     lambda: subject.sha('x'),
+                     lambda: subject.relative_relocations(LyingBytes(b'x')),
+                     lambda: subject.read(b'x', (), 0, 1),
+                     lambda: subject.location(b'x', [], {}, 1.0),
+                     lambda: subject.resolve(b'\x00' * 8, 0, 0, True),
+                     lambda: subject.authenticate('x'),
+                     lambda: subject.check_owner(b'x', 0, []),
+                     lambda: subject.saturating_dec(1.0),
+                     lambda: subject.saturating_sub(1, True),
+                     lambda: subject._u64('x', 0),
+                     lambda: subject._set_u64(b'12345678', 0, 1),
+                     lambda: subject.unlink_order(
+                         LyingList(), [0], [0], 0, 0, [0], None, 0, 1),
+                     lambda: subject.unlink_order(
+                         [bytearray(0x110)], [0], [0], True, 0, [0],
+                         None, 0, 1),
+                     lambda: subject.unlink_order(
+                         [bytearray(0x110)], [0], [0], 0, 0, [0],
+                         b'x', 0, 1),
+                     lambda: subject.generate(AliasStr('x'), Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(subject.hx(255), '0xff')
+        self.assertEqual(subject.saturating_sub(3, 5), 0)
+        self.assertEqual(
+            unlink_order([fresh_order(tag=2)], [1], [0], 0, 8, [9],
+                         None, 0, 4)[0], 'vacant')
+
+
 if __name__ == '__main__':
     unittest.main()
