@@ -159,5 +159,42 @@ class PacketCellLayoutsX4X5StaticTest(unittest.TestCase):
             subject.owners(bytes(data))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        m = subject
+        for make in (lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0, LyingBytes(b'x'), 1),
+                     lambda: m.read(0, b'x', 1.0),
+                     lambda: m.check('false', 'm'),
+                     lambda: m.check(True, AliasStr('m')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.sha('x'),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.check_pins('x'),
+                     lambda: m.rela_entries(LyingBytes(b'x')),
+                     lambda: m.relative_map('x'),
+                     lambda: m.tables(LyingBytes(b'x')),
+                     lambda: m.slots('x'),
+                     lambda: m.objdump_range(b'x', True, 1),
+                     lambda: m.objdump_range(LyingBytes(b'x'), 0, 1),
+                     lambda: m.exports(b'x', AliasStr('spawn_x4')),
+                     lambda: m.frame_lines(LyingBytes(b'x')),
+                     lambda: m.body_stores(AliasStr('x')),
+                     lambda: m.body_slots(AliasStr('x')),
+                     lambda: m.finish_store_audit('x'),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.generate('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertIsNone(m.check(True, 'm'))
+        self.assertIsNone(m.check([1], 'm'))
+        self.assertEqual(len(m.sha(b'x')), 64)
+        self.assertEqual(m.body_stores('  5cd9470:\t48 89\tmov %r14,0x20(%rbp)\n'),
+                         [(0x5cd9470, 'reg', '0x20', 'rbp', 'r14')])
+        self.assertEqual(m.body_slots('call # 64ecb50 <x>'), [0x64ecb50])
+
+
 if __name__ == '__main__':
     unittest.main()
