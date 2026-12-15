@@ -1,4 +1,5 @@
 """Node #115 simulate-panic stop checks and the writers of their fields. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,27 @@ class SimulatePanicHeightTests(unittest.TestCase):
     def test_byte2_store_rejected(self):
         # mov byte [rbx+0x39b0], 2 -> 3
         self._rejects(self._patch(0x2addc04 + 6, b'\x03'))
+
+
+
+class SimulatePanicHeight115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'simulate_panic_height_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.field_stores(b'', True)
+        with self.assertRaises(ValueError):
+            tool.location('ab', True)
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
