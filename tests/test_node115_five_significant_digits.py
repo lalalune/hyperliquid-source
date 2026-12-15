@@ -115,5 +115,22 @@ class FiveSignificantDigitsTests(unittest.TestCase):
                 bind.scan(data)
 
 
+
+class Node115FiveSignificantDigitsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = bind
+        with self.assertRaises(ValueError):
+            tool.immediate(b'\x01\x00', type('S', (str,), {})('zx32'))
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.direct_target(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            tool.run([], 'false')
+        with self.assertRaises(ValueError):
+            tool.generate(type('S', (str,), {})('binary'), 'out')
+        self.assertEqual(tool.significant5(123456), (10, 123450))
+
+
 if __name__ == '__main__':
     unittest.main()
