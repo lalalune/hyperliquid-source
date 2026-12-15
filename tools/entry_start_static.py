@@ -101,18 +101,48 @@ def anchors_ok(data, anchors):
             raise ValueError(f'entry opcode changed at {site:#x}')
 
 
+def _only_section(data, name, expected_type, type_name):
+    # A first-match lookup would let a duplicated section silently
+    # decide which table pins the entry handoff; refuse ambiguity,
+    # absence, and a section that is not the table it claims to be
+    # (SHT_NOBITS occupies no file bytes to read).
+    matches = [s for s in sections(data) if s['name'] == name]
+    if len(matches) != 1:
+        raise ValueError(f'expected exactly one {name} section')
+    if matches[0]['type'] != expected_type:
+        raise ValueError(f'{name} section is not {type_name}')
+    return matches[0]
+
+
 def relocations(data):
-    s = next(s for s in sections(data) if s['name'] == '.rela.dyn')
-    return {o: (i, v) for o, i, v in struct.iter_unpack('<QQq', data[s['offset']:s['offset'] + s['size']])}
+    s = _only_section(data, '.rela.dyn', 4, 'SHT_RELA')
+    if s['size'] % 24:
+        raise ValueError('truncated .rela.dyn section')
+    out = {}
+    for o, i, v in struct.iter_unpack(
+            '<QQq', data[s['offset']:s['offset'] + s['size']]):
+        if o in out:
+            raise ValueError('duplicate relocation slot in .rela.dyn')
+        out[o] = (i, v)
+    return out
 
 
 def dynsym_name(data, index):
-    syms = next(s for s in sections(data) if s['name'] == '.dynsym')
-    strs = next(s for s in sections(data) if s['name'] == '.dynstr')
+    syms = _only_section(data, '.dynsym', 11, 'SHT_DYNSYM')
+    strs = _only_section(data, '.dynstr', 3, 'SHT_STRTAB')
+    if index < 0 or (index + 1) * 24 > syms['size']:
+        raise ValueError('dynamic symbol index outside .dynsym')
     name_off = struct.unpack_from('<I', data, syms['offset'] + index * 24)[0]
+    if name_off >= strs['size']:
+        raise ValueError('dynamic symbol name outside .dynstr')
     base = strs['offset'] + name_off
-    end = data.find(b'\0', base)
-    return data[base:end].decode('ascii')
+    end = data.find(b'\0', base, strs['offset'] + strs['size'])
+    if end < 0:
+        raise ValueError('unterminated dynamic symbol name in .dynstr')
+    try:
+        return data[base:end].decode('ascii')
+    except UnicodeDecodeError:
+        raise ValueError('dynamic symbol name is not valid ASCII') from None
 
 
 def analyze(data):
