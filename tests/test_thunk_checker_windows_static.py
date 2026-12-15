@@ -151,5 +151,47 @@ class ThunkCheckerWindowsTests(unittest.TestCase):
         self.assertNotEqual(bad, self.records)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = packet
+        for make in (lambda: m.check(1, 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.sha('x'),
+                     lambda: m.read(True, b'x', 1),
+                     lambda: m.read(0, LyingBytes(b'x'), 1),
+                     lambda: m.read(0, b'x', 1.0),
+                     lambda: m.fde_extents('x'),
+                     lambda: m.body_record(b'x', 0, 1, AliasStr('a'), {(0, 1)}),
+                     lambda: m.body_record(b'x', 0, 1, 'a', [(0, 1)]),
+                     lambda: m.body_record(b'x', 0, 1, 'a', {(True, 1)}),
+                     lambda: m.owners(LyingBytes(b'x')),
+                     lambda: m.exports(b'x', AliasStr('thunk')),
+                     lambda: m.disasm_rows(b'x', 0, True),
+                     lambda: m.rela_refs(b'x', ('thunk',)),
+                     lambda: m.rela_refs(b'x', [AliasStr('thunk')]),
+                     lambda: m.branch_census(b'x', (0x2CD8370,)),
+                     lambda: m.branch_census(b'x', [True]),
+                     lambda: m.store_width(AliasStr('movq'), '%rax'),
+                     lambda: m.store_width('movq', AliasStr('%rax')),
+                     lambda: m.covering_stores(b'x', 0, 1, AliasStr('rbx'), 0),
+                     lambda: m.covering_stores(b'x', 0, 1, 'rbx', True),
+                     lambda: m.decode_table(b'x', True, 1),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate(AliasDict({})),
+                     lambda: m.main(('--generate',)),
+                     lambda: m.main([AliasStr('--generate')])):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.store_width('movups', '%xmm0'), 16)
+        self.assertEqual(m.store_width('movq', '%rax'), 8)
+        self.assertEqual(m.sha(b''),
+                         'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+        m.check(True, 'ok')
+
+
 if __name__ == '__main__':
     unittest.main()
