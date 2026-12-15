@@ -294,3 +294,52 @@ def test_native_width_exactness():
                     _producer(length=(1 << 64) + 42),
                     lambda h: 9, _consumer(0x101), events)
     assert result == 1
+
+
+def test_holder_events_and_box_read_exactly():
+    # A Holder subclass answering chain_head for itself, an events
+    # subclass whose append swallows the trace, and a wrapper box
+    # that is not exactly [[holder]] are not the records this
+    # routine reads: each is refused before any producer call.
+    class LyingHolder(Holder):
+        @property
+        def chain_head(self):
+            return _chain([0x111])
+
+        @chain_head.setter
+        def chain_head(self, value):
+            pass
+
+    class QuietEvents(list):
+        def append(self, event):
+            pass
+
+    holder = _holder([EXPECTED_SLOT, 0x222])
+    for bad_holder, bad_events in (
+            (LyingHolder(_chain([EXPECTED_SLOT, 0x222]),
+                         0x5D48710, 77), []),
+            (holder, QuietEvents())):
+        try:
+            insert(bad_holder, _producer(), lambda h: 9,
+                   _consumer(0), bad_events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact holder/events accepted")
+        assert list(bad_events) == []
+    for bad_box in ("ab", [[holder, holder]], [holder], [[holder], []]):
+        events = []
+        try:
+            wrapper(bad_box, _producer(), lambda h: 9,
+                    _consumer(0), events)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-exact box accepted: %r" % (bad_box,))
+        assert events == []
+    # Exact controls still run end to end, log included.
+    events = []
+    assert wrapper([[holder]], _producer(), lambda h: 9,
+                   _consumer(0), events) == 0
+    assert events[0] == ("producer", 1)
+    assert events[-1][0] == "log"
