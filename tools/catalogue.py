@@ -168,6 +168,18 @@ def validate_progress(components, progress, root):
     if len(set(ids)) != len(ids):
         raise ValueError('Duplicate component id')
     ids = set(ids)
+    # implementation_paths is counted and rendered verbatim, so a bare
+    # string would be counted by character and a path registered twice
+    # would inflate the published count the covered-area set deduplicates.
+    registered = set()
+    for c in components:
+        paths = c.get('implementation_paths', [])
+        if (not isinstance(paths, list)
+                or any(not isinstance(path, str) or not path for path in paths)
+                or len(set(paths)) != len(paths)
+                or registered & set(paths)):
+            raise ValueError('Invalid implementation_paths record')
+        registered.update(paths)
     if set(progress['components']) != ids:
         raise ValueError('Progress components differ from scope')
     for c in components:
