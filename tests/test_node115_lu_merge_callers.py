@@ -150,5 +150,33 @@ class TestMergeCallers(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+
+class Node115LuMergeCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_merge_callers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.off(True)
+        with self.assertRaises(ValueError):
+            tool.off(1.5)
+        with self.assertRaises(ValueError):
+            tool.mnemonic(b' 1000:\taa\tmov')
+        with self.assertRaises(ValueError):
+            tool.rel32(True, b'\x00' * 8192, 'call')
+        with self.assertRaises(ValueError):
+            tool.objdump_lines(True, 5)
+        tool.check('x', True)
+        self.assertEqual(tool.off(0x2000), 0x1000)
+        self.assertEqual(tool.mnemonic(' 1000:\taa\tmov rax,rbx'), 'mov')
+        self.assertEqual(tool.claimed_ranges({'range': '0x10..0x20'}), {(16, 32)})
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
