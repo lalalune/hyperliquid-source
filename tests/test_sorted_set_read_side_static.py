@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -155,6 +156,33 @@ class SortedSetReadSideStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(PacketError, message):
                     analyze(self.mutate_va_byte(va), TARGET)
+
+
+
+class SortedSetReadSideStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sorted_set_read_side_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.walk_signature('ab')
+        with self.assertRaises(ValueError):
+            tool.check_pins(123, {}, {})
+        with self.assertRaises(ValueError):
+            tool.raw_candidates('ab', 0)
+        tool.require(True, 'x')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(len(tool.sha(b'')), 64)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
