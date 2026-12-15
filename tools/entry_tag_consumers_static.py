@@ -279,7 +279,69 @@ SIBLING_VTABLES = {
 DEST_SLOT_PATTERN = b'\x24\x78\x02\x00\x00'
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             off = s['offset'] + va - s['address']
@@ -290,16 +352,22 @@ def read(data, va, n):
 
 
 def _pin(data, site, expected, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_bytes(expected, 'expected'); _exact_str(label, 'label')
     if read(data, site, len(expected))[1] != expected:
         raise ValueError(f'{label} changed')
 
 
 def _pins(data, table, role):
+    data = _exact_data(data)
+    _exact_dict(table, 'table'); _exact_str(role, 'role')
+    for _k, _v in table.items():
+        _exact_str(_k, 'label'); _exact_tuple(_v, 'pin'); _exact_int(_v[0], 'site'); _exact_bytes(_v[1], 'expected')
     for label, (site, expected) in table.items():
         _pin(data, site, expected, f'{role} {label}')
 
 
 def _slot_call(data, site, slot, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_int(slot, 'slot'); _exact_str(label, 'label')
     raw = read(data, site, 6)[1]
     require(raw[:2] in (b'\xff\x15', b'\xff%'),
             f'{label} is not a slot call')
@@ -308,11 +376,16 @@ def _slot_call(data, site, slot, label):
 
 
 def _slot_calls(data, table, role):
+    data = _exact_data(data)
+    _exact_dict(table, 'table'); _exact_str(role, 'role')
+    for _k, _v in table.items():
+        _exact_str(_k, 'label'); _exact_tuple(_v, 'pair'); _exact_int(_v[0], 'site'); _exact_int(_v[1], 'target')
     for label, (site, slot) in table.items():
         _slot_call(data, site, slot, f'{role} {label}')
 
 
 def _direct_call(data, site, target, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_int(target, 'target'); _exact_str(label, 'label')
     raw = read(data, site, 5)[1]
     require(raw[:1] == b'\xe8', f'{label} is not a direct call')
     rel = struct.unpack('<i', raw[1:])[0]
@@ -320,11 +393,16 @@ def _direct_call(data, site, target, label):
 
 
 def _direct_calls(data, table, role):
+    data = _exact_data(data)
+    _exact_dict(table, 'table'); _exact_str(role, 'role')
+    for _k, _v in table.items():
+        _exact_str(_k, 'label'); _exact_tuple(_v, 'pair'); _exact_int(_v[0], 'site'); _exact_int(_v[1], 'target')
     for label, (site, target) in table.items():
         _direct_call(data, site, target, f'{role} {label}')
 
 
 def _lea(data, site, target, label):
+    data = _exact_data(data); _exact_int(site, 'site'); _exact_int(target, 'target'); _exact_str(label, 'label')
     raw = read(data, site, 7)[1]
     require(raw[2] == 0x3d or raw[2] in (0x05, 0x0d, 0x15, 0x1d, 0x25,
                                         0x2d, 0x35, 0x3d),
@@ -334,11 +412,16 @@ def _lea(data, site, target, label):
 
 
 def _leas(data, table, role):
+    data = _exact_data(data)
+    _exact_dict(table, 'table'); _exact_str(role, 'role')
+    for _k, _v in table.items():
+        _exact_str(_k, 'label'); _exact_tuple(_v, 'pair'); _exact_int(_v[0], 'site'); _exact_int(_v[1], 'target')
     for label, (site, target) in table.items():
         _lea(data, site, target, f'{role} {label}')
 
 
 def _relocations(data):
+    data = _exact_data(data)
     s = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
     if s is None:
         raise ValueError('missing.rela.dyn section')
@@ -353,6 +436,7 @@ def _relocations(data):
 
 
 def _dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     ds = next(s for s in sections(data) if s['name'] == '.dynsym')
     dstr = next(s for s in sections(data) if s['name'] == '.dynstr')
     name_off = struct.unpack_from('<I', data, ds['offset'] + index * 24)[0]
@@ -361,6 +445,7 @@ def _dynsym_name(data, index):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     wanted = {
         'unwrap_failed': 0x64df6a0, 'panic_entry': 0x64df6b8,
@@ -396,6 +481,10 @@ EXPECTED_BINDINGS = {
 
 
 def vtable_row(data, rel, va):
+    data = _exact_data(data)
+    _exact_dict(rel, 'rel'); _exact_int(va, 'va')
+    for _k, _v in rel.items():
+        _exact_int(_k, 'relocation offset'); _exact_dict(_v, 'relocation')
     drop = rel[va]['addend']
     size = struct.unpack('<Q', read(data, va + 8, 8)[1])[0]
     align = struct.unpack('<Q', read(data, va + 0x10, 8)[1])[0]
@@ -405,6 +494,7 @@ def vtable_row(data, rel, va):
 
 
 def err_facts(data):
+    data = _exact_data(data)
     rel = _relocations(data)
     vt = vtable_row(data, rel, ERR_VTABLE)
     if vt['drop'] != hex(ERR_DROP) or vt['size'] != 24 \
@@ -444,6 +534,10 @@ def err_facts(data):
 
 
 def direct_call_census(data, targets):
+    data = _exact_data(data)
+    _exact_tuple(targets, 'targets')
+    for _t in targets:
+        _exact_int(_t, 'target')
     out = {t: [] for t in targets}
     for s in sections(data):
         if not (s['flags'] & 4) or s['type'] == 8 or not s['size']:
@@ -462,6 +556,7 @@ def direct_call_census(data, targets):
 
 
 def body_slot_calls(data, start, end):
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     _, raw = read(data, start, end - start)
     calls = {}
     i = raw.find(b'\xff\x15')
@@ -474,6 +569,7 @@ def body_slot_calls(data, start, end):
 
 
 def wrapper_census(data):
+    data = _exact_data(data)
     w = OWNERS['sole_caller_wrapper']
     calls = body_slot_calls(data, w[0], w[1])
     if calls != WRAPPER_SLOT_CALLS:
@@ -483,6 +579,7 @@ def wrapper_census(data):
 
 
 def dest_slot_census(data):
+    data = _exact_data(data)
     c = OWNERS['exit_consumer']
     _, raw = read(data, c[0], c[1] - c[0])
     hits = []
@@ -497,6 +594,7 @@ def dest_slot_census(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     bindings = slot_bindings(data)
     for name, want in EXPECTED_BINDINGS.items():
         if bindings[name]['addend'] != want:
@@ -688,6 +786,7 @@ def analyze(data):
 
 
 def _objdump(path, start, end):
+    _exact_path(path, 'path'); _exact_int(start, 'start'); _exact_int(end, 'end')
     return subprocess.check_output(
         ['objdump', '-d', '-M', 'intel', '--insn-width=16',
          f'--start-address={start:#x}', f'--stop-address={end:#x}',
@@ -744,6 +843,7 @@ WINDOWS = [
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('wrong node115 capture')
