@@ -90,6 +90,18 @@ class BudgetedChainTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             m.model({10: (SubInt(1), 20), 20: (1, 20)}, 10, 5)
 
+    def test_model_nodes_and_addresses_are_read_exactly(self):
+        nodes = {10: (0, 20), 20: (1, 20)}
+        self.assertEqual(m.model(nodes, 10, 5), (0, 20, 4, 0))
+        class Addr(int):
+            pass
+        for args in (([(0, 20)] * 21, 10, 5), (nodes, 10.0, 5),
+                     (nodes, Addr(10), 5), (nodes, 99, 5),
+                     ({10: [0, 20], 20: (1, 20)}, 10, 5),
+                     ({10: (0, True), 1: (1, 1)}, 10, 5)):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                m.model(*args)
+
     def test_readme_counts_match_json(self):
         r = self.record
         text = (PACKET/'README.md').read_text()
