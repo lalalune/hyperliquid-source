@@ -42,11 +42,13 @@ class CheckError(Exception):
     pass
 
 
-def uleb(buf, off):
+def uleb(buf, off, limit=None):
     result = 0
     shift = 0
+    if limit is None:
+        limit = len(buf)
     while True:
-        if off >= len(buf):
+        if off >= limit:
             raise CheckError('truncated ULEB128 at 0x%x' % off)
         byte = buf[off]
         off += 1
@@ -58,11 +60,13 @@ def uleb(buf, off):
             raise CheckError('oversized ULEB128 ending at 0x%x' % off)
 
 
-def sleb(buf, off):
+def sleb(buf, off, limit=None):
     result = 0
     shift = 0
+    if limit is None:
+        limit = len(buf)
     while True:
-        if off >= len(buf):
+        if off >= limit:
             raise CheckError('truncated SLEB128 at 0x%x' % off)
         byte = buf[off]
         off += 1
@@ -76,9 +80,15 @@ def sleb(buf, off):
             raise CheckError('oversized SLEB128 ending at 0x%x' % off)
 
 
-def read_encoded(buf, off, enc, field_va):
+def read_encoded(buf, off, enc, field_va, limit=None):
     fmt = enc & 0x0f
     app = enc & 0x70
+    if limit is None:
+        limit = len(buf)
+    width = {0x01: 8, 0x02: 2, 0x03: 4, 0x04: 8,
+             0x0a: 2, 0x0b: 4, 0x0c: 8}.get(fmt)
+    if width is not None and off + width > limit:
+        raise CheckError('truncated encoded value at 0x%x' % off)
     if fmt == 0x01:
         val = struct.unpack_from('<Q', buf, off)[0]
         off += 8
@@ -92,7 +102,7 @@ def read_encoded(buf, off, enc, field_va):
         val = struct.unpack_from('<Q', buf, off)[0]
         off += 8
     elif fmt == 0x09:
-        val, off = sleb(buf, off)
+        val, off = sleb(buf, off, limit)
     elif fmt == 0x0a:
         val = struct.unpack_from('<h', buf, off)[0]
         off += 2
@@ -162,29 +172,39 @@ def parse_eh_frame(buf, eh_va):
         end = body + length
         if end > total:
             raise CheckError('record at 0x%x overruns .eh_frame' % pos)
+        if length < 4:
+            raise CheckError('record at 0x%x shorter than its CIE_id' % pos)
         raw = buf[pos:end]
         ident = struct.unpack_from('<I', buf, body)[0]
         if ident == 0:
             cur = body + 4
+            if cur >= end:
+                raise CheckError('truncated CIE at 0x%x' % pos)
             version = buf[cur]
             cur += 1
             try:
-                stop = buf.index(NUL, cur)
+                stop = buf.index(NUL, cur, end)
             except ValueError:
                 raise CheckError('unterminated CIE augmentation at 0x%x' % cur)
             augmentation = buf[cur:stop].decode('latin-1')
             cur = stop + 1
-            code_align, cur = uleb(buf, cur)
-            data_align, cur = sleb(buf, cur)
-            ra_register, cur = uleb(buf, cur)
+            code_align, cur = uleb(buf, cur, end)
+            data_align, cur = sleb(buf, cur, end)
+            ra_register, cur = uleb(buf, cur, end)
             fde_encoding = None
             lsda_encoding = None
             personality_encoding = None
             personality_va = None
             if augmentation[:1] == 'z':
-                _, cur = uleb(buf, cur)
+                aug_len, cur = uleb(buf, cur, end)
+                if cur + aug_len > end:
+                    raise CheckError(
+                        'CIE augmentation at 0x%x overruns its record' % pos)
                 cursor = cur
                 for char in augmentation[1:]:
+                    if char in 'RLP' and cursor >= cur + aug_len:
+                        raise CheckError(
+                            'truncated CIE augmentation at 0x%x' % pos)
                     if char == 'R':
                         fde_encoding = buf[cursor]
                         cursor += 1
@@ -195,7 +215,8 @@ def parse_eh_frame(buf, eh_va):
                         personality_encoding = buf[cursor]
                         cursor += 1
                         personality_va, cursor = read_encoded(
-                            buf, cursor, personality_encoding, eh_va + cursor)
+                            buf, cursor, personality_encoding, eh_va + cursor,
+                            cur + aug_len)
                     elif char == 'S':
                         continue
                     else:
@@ -229,14 +250,17 @@ def parse_eh_frame(buf, eh_va):
                                  % (pos, cie_offset))
             cursor = body + 4
             enc = int(cie['fde_encoding'], 16) if cie['fde_encoding'] else 0
-            start_va, cursor = read_encoded(buf, cursor, enc, eh_va + cursor)
+            start_va, cursor = read_encoded(buf, cursor, enc, eh_va + cursor, end)
             fmt = enc & 0x0f
             if fmt == 0:
                 fmt = 0x03
-            size, cursor = read_encoded(buf, cursor, fmt, 0)
+            size, cursor = read_encoded(buf, cursor, fmt, 0, end)
             if cie['augmentation'][:1] == 'z':
-                aug_len, cursor = uleb(buf, cursor)
+                aug_len, cursor = uleb(buf, cursor, end)
                 cursor += aug_len
+                if cursor > end:
+                    raise CheckError(
+                        'FDE augmentation at 0x%x overruns its record' % pos)
             cie['fde_count'] += 1
             fdes.append({'cie_offset': '0x%x' % cie_offset,
                          'start_va': start_va, 'size': size})

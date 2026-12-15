@@ -9,6 +9,7 @@ parse and it never executes or copies the target.
 """
 import importlib.util
 import json
+import struct
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +60,49 @@ class CensusCheckerTest(unittest.TestCase):
         with self.assertRaises(self.module.CheckError):
             self.module.authenticate(self.module.TARGET_SIZE + 1,
                                      self.module.TARGET_SHA256)
+
+
+class RecordBoundaryTest(unittest.TestCase):
+    """Synthetic records only; no pinned target needed."""
+
+    def setUp(self):
+        self.module = load_checker()
+        cie_body = (struct.pack('<I', 0) + bytes([1]) + b'zR\x00'
+                    + bytes([1, 0x78, 16, 1, 0x1b, 0, 0]))
+        self.cie = struct.pack('<I', len(cie_body)) + cie_body
+
+    def fde(self, aug):
+        ident = len(self.cie) + 4
+        disp = 0x401000 - (0x1000 + len(self.cie) + 8)
+        body = (struct.pack('<I', ident) + struct.pack('<i', disp)
+                + struct.pack('<I', 0x40) + aug)
+        return struct.pack('<I', len(body)) + body
+
+    def test_valid_cie_and_fde_still_parse(self):
+        cies, fdes, terminator = self.module.parse_eh_frame(
+            self.cie + self.fde(bytes([0, 0, 0])) + struct.pack('<I', 0),
+            0x1000)
+        self.assertEqual(cies[0]['augmentation'], 'zR')
+        self.assertEqual(fdes, [{'cie_offset': '0x0',
+                                 'start_va': 0x401000, 'size': 0x40}])
+        self.assertEqual(terminator, len(self.cie) + len(self.fde(b'\x00\x00\x00')))
+
+    def test_truncated_cie_does_not_borrow_next_record_bytes(self):
+        trunc_body = struct.pack('<I', 0) + bytes([1])
+        trunc = struct.pack('<I', len(trunc_body)) + trunc_body
+        with self.assertRaises(self.module.CheckError):
+            self.module.parse_eh_frame(trunc + self.cie[4:], 0x1000)
+
+    def test_record_shorter_than_cie_id_is_refused(self):
+        short = struct.pack('<I', 1) + b'\x00\x00\x00\x00'
+        with self.assertRaises(self.module.CheckError):
+            self.module.parse_eh_frame(short + self.cie, 0x1000)
+
+    def test_fde_augmentation_overrunning_record_is_refused(self):
+        with self.assertRaises(self.module.CheckError):
+            self.module.parse_eh_frame(
+                self.cie + self.fde(bytes([0xff, 0x7f]))
+                + struct.pack('<I', 0), 0x1000)
 
 
 if __name__ == '__main__':
