@@ -132,20 +132,80 @@ REQUIRED_SITES = tuple(
 )
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def require(condition, message):
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def sha(body):
+    _exact_bytes(body, 'body')
     return hashlib.sha256(body).hexdigest()
 
 
 def relative_relocations(data):
+    data = _exact_data(data)
     result = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -158,6 +218,14 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    data = _exact_data(data)
+    if type(section_list) is not list:
+        raise ValueError('section_list is not an exact list')
+    for _s in section_list:
+        _exact_dict(_s, 'section')
+        for _k in ('type', 'address', 'size', 'offset'):
+            _exact_int(_s[_k], _k)
+    _exact_int(va, 'va'); _exact_int(size, 'size')
     matches = [
         section for section in section_list
         if section['type'] != 8
@@ -171,6 +239,17 @@ def read(data, section_list, va, size):
 
 
 def location(data, section_list, relas, record_va):
+    data = _exact_data(data)
+    if type(section_list) is not list:
+        raise ValueError('section_list is not an exact list')
+    for _s in section_list:
+        _exact_dict(_s, 'section')
+        for _k in ('type', 'address', 'size', 'offset'):
+            _exact_int(_s[_k], _k)
+    _exact_dict(relas, 'relas')
+    for _k, _v in relas.items():
+        _exact_int(_k, 'rela offset'); _exact_int(_v, 'rela target')
+    _exact_int(record_va, 'record_va')
     _, raw = read(data, section_list, record_va, 24)
     _, length, packed = struct.unpack('<QQQ', raw)
     file_va = relas.get(record_va)
@@ -187,6 +266,7 @@ def location(data, section_list, relas, record_va):
 def signed_key(value, side_byte):
     """The pinned key rule: +[order+0xb0] for a nonzero side byte at
     +0xd2, its two's-complement negation for a zero side byte."""
+    _exact_int(value, 'value'); _exact_u8(side_byte, 'side_byte')
     value &= 0xFFFFFFFFFFFFFFFF
     if side_byte:
         return value - (1 << 64) if value >> 63 else value
@@ -198,19 +278,23 @@ def append_index(head, length, capacity):
     """The pinned slot rule: (head + length) reduced by one conditional
     subtraction of capacity.  Valid because the grow step guarantees
     length < capacity and head < capacity at the store."""
+    _exact_int(head, 'head'); _exact_int(length, 'length'); _exact_int(capacity, 'capacity')
     total = head + length
     return total - capacity if total >= capacity else total
 
 
 def call_target(body, base, offset):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(offset, 'offset')
     return base + offset + 5 + struct.unpack_from('<i', body, offset + 1)[0]
 
 
 def slot_target(body, base, offset):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(offset, 'offset')
     return base + offset + 6 + struct.unpack_from('<i', body, offset + 2)[0]
 
 
 def lea_target(body, base, offset):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(offset, 'offset')
     return base + offset + 7 + struct.unpack_from('<i', body, offset + 3)[0]
 
 
@@ -220,6 +304,7 @@ def element0_origin(body, base):
     This is caller-local def/use evidence under ordinary ABI/stack premises,
     not execution or a proof of arbitrary opaque callee effects.
     """
+    _exact_bytes(body, 'body'); _exact_int(base, 'base')
     sites = (
         ('bind_order', 0x017, '4989f4'),
         ('load_order_word', 0x041, '498b9c24f0000000'),
@@ -242,6 +327,10 @@ def element0_origin(body, base):
 
 
 def owner_trace(body, base, spec):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base')
+    _exact_dict(spec, 'spec')
+    for _k in ('key_construction', 'level_lookup', 'shared_routine'):
+        _exact_int(spec[_k], _k)
     for offset, expected in EXACT_SITES:
         want = bytes.fromhex(expected)
         require(body[offset:offset + len(want)] == want,
@@ -308,11 +397,13 @@ def owner_trace(body, base, spec):
 
 
 def authenticate(data):
+    data = _exact_data(data)
     require(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
             'Node 115 artifact authentication failed')
 
 
 def analyze(data):
+    data = _exact_data(data)
     section_list = sections(data)
     frames, fdes, extents = fde_extents(data)
     by_range = {(item['start'], item['end']): item for item in fdes}
@@ -567,6 +658,7 @@ def analyze(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_pathonly(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data)
