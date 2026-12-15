@@ -144,6 +144,47 @@ def test_bool_and_float_fields_refuse():
     assert m.getter_e("x", out, {"count": 0, "ptr": True}) == 1
     assert out == [0]
 
+def test_exact_shapes_refused_before_refresh():
+    class Fabricating(dict):
+        pass
+
+    class LyingList(list):
+        pass
+
+    calls = []
+    refresh = lambda o: calls.append(o)
+    for make in (
+            lambda: m.getter_c("x", LyingList([None]),
+                               {"slot68": {"field_e0": 1}}),
+            lambda: m.getter_c("x", [None], Fabricating(
+                {"slot68": {"field_e0": 1}})),
+            lambda: m.getter_c("x", [None], {"slot68": Fabricating(
+                {"field_e0": 1})}),
+            lambda: m.getter_d("x", LyingList([None]),
+                               {"head_first": None}, refresh),
+            lambda: m.getter_d("x", [None], Fabricating(
+                {"head_first": None}), refresh),
+            lambda: m.getter_d("x", [None], {"head_first": None}, None),
+            lambda: m.getter_e("x", [None], Fabricating(
+                {"count": 1, "ptr": 2})),
+            lambda: m.getter_f("x", LyingList([None]), 1)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
+    assert calls == []
+    # A fabricating node is refused after the refresh, as reached.
+    try:
+        m.leaf560({"head_first": Fabricating({"payload": 1})}, refresh)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("fabricating node accepted")
+    assert len(calls) == 1
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
