@@ -178,6 +178,36 @@ def test_exact_pointer_and_node_shapes():
             continue
         raise AssertionError("malformed shape accepted: %r" % (fn,))
 
+
+def test_unvisited_node_map_entries_stay_unread():
+    class Token(str):
+        pass
+
+    leaf = {"next": None, "child": None}
+    # The entry null check deletes nothing without reading the map:
+    # a malformed key, or a map that is not a plain dict at all,
+    # cannot refuse a null-head teardown.
+    assert teardown(None, {4096.0: leaf}) == []
+    assert teardown(1 << 64, {4096.0: leaf}) == []
+    assert teardown(None, "not a map") == []
+    # Entries for nodes the walk never visits are likewise unread:
+    # float/bool/string-subclass keys naming other nodes do not
+    # refuse the teardown of the visited chain.
+    nodes = {"a": {"next": "b", "child": None},
+             "b": leaf,
+             4096.0: leaf,
+             True: leaf,
+             Token("c"): leaf}
+    assert teardown("a", nodes) == ["a", "b"]
+    # A visited pointer whose only entry sits under a malformed
+    # key is still refused, as an unknown node.
+    try:
+        teardown(0x1000, {4096.0: leaf})
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("float-keyed visited node accepted")
+
 TESTS = [
     test_null_head_deletes_nothing,
     test_single_node_no_child_no_next,
@@ -191,6 +221,7 @@ TESTS = [
     test_packet_records,
     test_node_pointers_read_at_qword_width,
     test_exact_pointer_and_node_shapes,
+    test_unvisited_node_map_entries_stay_unread,
 ]
 
 
