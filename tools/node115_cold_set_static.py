@@ -29,7 +29,25 @@ ANCHORS = {
 }
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def trace_cold_path(target):
+    target = _exact_data(target, 'target')
     decoder = Cs(CS_ARCH_X86, CS_MODE_64)
     decoder.detail = True
     rows = {}
@@ -78,6 +96,7 @@ def trace_cold_path(target):
 
 
 def extract(target):
+    target = _exact_data(target, 'target')
     if len(target) != 105896032 or hashlib.sha256(target).hexdigest() != TARGET:
         raise ValueError('Unexpected Node #115 capture')
     _, frames = eh_frame_records(target)
