@@ -260,5 +260,22 @@ class FiniteRatioClampTests(unittest.TestCase):
                 self.verifier.verify(packet)
 
 
+
+class Node115FiniteRatioClampExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = subject
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.model(tool.EPS, tool.EPS, True)
+        with self.assertRaises(ValueError):
+            tool.positive_ratio(True)
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.manifest_bytes({'x': bytearray(b'y')})
+        self.assertEqual(tool.model(tool.EPS, tool.EPS)['status'], 1)
+
+
 if __name__ == '__main__':
     unittest.main()
