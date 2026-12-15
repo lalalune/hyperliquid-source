@@ -266,7 +266,52 @@ REG_NAMES = ['rax', 'rcx', 'rdx', 'rbx', 'rsp', 'rbp', 'rsi', 'rdi',
              'r8', 'r9', 'r10', 'r11', 'r12', 'r13', 'r14', 'r15']
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
 def sections(data):
+    data = _exact_data(data)
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
@@ -288,6 +333,7 @@ def sections(data):
 
 
 def pt_loads(data):
+    data = _exact_data(data)
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
@@ -305,6 +351,14 @@ def pt_loads(data):
 
 def rela_map(data, secs):
     """Return ({offset: addend} RELATIVE, {offset: symidx} GLOB_DAT)."""
+    data = _exact_data(data)
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name')
+        if type(_v) is not tuple or len(_v) != 6:
+            raise ValueError('section record is not an exact 6-tuple')
+        for _x in _v:
+            _exact_int(_x, 'section field')
     rel, glob = {}, {}
     for _name, (typ, _a, offset, size, _l, entsize) in secs.items():
         if typ != 4:  # SHT_RELA
@@ -321,6 +375,14 @@ def rela_map(data, secs):
 
 
 def fde_starts(data, secs):
+    data = _exact_data(data)
+    _exact_dict(secs, 'secs')
+    for _k, _v in secs.items():
+        _exact_str(_k, 'section name')
+        if type(_v) is not tuple or len(_v) != 6:
+            raise ValueError('section record is not an exact 6-tuple')
+        for _x in _v:
+            _exact_int(_x, 'section field')
     _typ, addr, offset, _size, _l, _e = secs['.eh_frame_hdr']
     cnt = struct.unpack_from('<I', data, offset + 8)[0]
     return sorted(
@@ -338,6 +400,7 @@ def store_census(buf, base_va):
     starts one byte after a REX-carrying hit with the same
     disp/base is the same instruction and is dropped.
     """
+    buf = _exact_data(buf, 'buf'); _exact_int(base_va, 'base_va')
     hits = []
     i = 0
     n = len(buf)
@@ -414,6 +477,7 @@ def store_census(buf, base_va):
 
 
 def analyze(data):
+    data = _exact_data(data)
     result = {}
     result['artifact'] = {
         'bytes': len(data),
