@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -133,6 +134,35 @@ class ScopeInstantiationStaticTest(unittest.TestCase):
         mutated[off] ^= 0xff
         with self.assertRaises(AssertionError):
             subject.analyze(bytes(mutated))
+
+
+
+class ScopeInstantiationStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'scope_instantiation_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool.find_all('ab', 'a')
+        with self.assertRaises(ValueError):
+            tool.exports(123)
+        with self.assertRaises(ValueError):
+            tool.objdump_range(True, True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(tool.sha(b'ab')[:16], 'fb8e20fc2e4c3f24')
+        self.assertEqual(tool.find_all(b'abab', b'ab'), [0, 2])
+        self.assertEqual(tool.fde_owner([(0, 10), (10, 20)], [0, 10], 15), (10, 20))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
