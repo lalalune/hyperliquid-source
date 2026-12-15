@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -168,6 +169,38 @@ class Negative(unittest.TestCase):
     def test_control_rows_report_a_survivor_honestly(self):
         rows = T.range_controls(DATA, FDES)
         self.assertTrue(all(hit for _, hit in rows))
+
+
+
+class OpenOrderThreshold115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'open_order_threshold_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check_digest("x")
+        with self.assertRaises(ValueError):
+            tool.sections("x")
+        with self.assertRaises(ValueError):
+            tool.signed(True, 8)
+        with self.assertRaises(ValueError):
+            tool.signed(1, True)
+        with self.assertRaises(ValueError):
+            tool.f2b(True)
+        with self.assertRaises(ValueError):
+            tool.b2f(True)
+        with self.assertRaises(ValueError):
+            tool.head_name(True)
+        with self.assertRaises(ValueError):
+            tool.lookup_model([(1, (2,))], 1, 123)
+        with self.assertRaises(ValueError):
+            tool.map_shape("ab", 1)
+        self.assertTrue(tool.division_proof()["holds"])
+        self.assertEqual(tool.signed(0xFF, 8), -1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
