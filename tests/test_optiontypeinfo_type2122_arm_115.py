@@ -344,5 +344,29 @@ class TestNativeWidthExactness(unittest.TestCase):
                          "delegate")
 
 
+
+class OptiontypeinfoType2122Arm115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'optiontypeinfo_type2122_arm_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, "x", True)
+        with self.assertRaises(ValueError):
+            tool.equals_path("x", 0, "false")
+        with self.assertRaises(ValueError):
+            tool.no_equals_path("x", "reg")
+        with self.assertRaises(ValueError):
+            tool.apply_arm("comparator", "x=1", True, 0, "false", {})
+        with self.assertRaises(ValueError):
+            tool.serialize_type22("statistics", True, 0, 0, 123, None)
+        self.assertEqual(tool.entry_by_name("statistics")["type"], 22)
+        self.assertEqual(tool.parse_map("a=1"), (True, {"a": "1"}))
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
