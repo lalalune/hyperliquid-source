@@ -125,3 +125,33 @@ def test_bytes_like_buffers_and_exact_length():
         pass
     else:
         raise AssertionError("int-subclass length was accepted")
+
+
+def test_records_and_pairs_are_read_exactly():
+    # A list subclass lying in __len__/__getitem__ would fabricate
+    # a matching record in a stored-empty range; a tuple subclass
+    # lying in __iter__ would unpack to a fabricated pair. Both
+    # must refuse instead of reporting a false exact match.
+    class LyingList(list):
+        def __len__(self):
+            return 1
+
+        def __getitem__(self, index):
+            return (b"ab", 2)
+
+    class LyingTuple(tuple):
+        def __iter__(self):
+            yield b"ab"
+            yield 2
+
+    for records, key in (
+            (LyingList(), _rec(b"ab")),
+            ([LyingTuple((b"zz", 2))], _rec(b"ab")),
+            ([_rec(b"ab")], LyingTuple((b"zz", 2))),
+            (( _rec(b"ab"),), _rec(b"ab")),
+            ([[b"ab", 2]], _rec(b"ab"))):
+        try:
+            present(records, key)
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted inexact records: {records!r}")
