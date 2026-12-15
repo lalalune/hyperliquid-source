@@ -63,3 +63,46 @@ class CensusCheckerTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DuplicateSectionTest(unittest.TestCase):
+    """Synthetic ELF headers: no pinned target needed."""
+
+    def _elf(self, names):
+        import struct as _struct
+        shstr = b'\x00'
+        offsets = []
+        for name in names:
+            offsets.append(len(shstr))
+            shstr += name.encode('ascii') + b'\x00'
+        shoff = 64
+        shstr_off = shoff + 64 * (len(names) + 1)
+        data = bytearray(shstr_off + len(shstr))
+        data[0:4] = b'\x7fELF'
+        data[4] = 2
+        data[5] = 1
+        _struct.pack_into('<Q', data, 0x28, shoff)
+        _struct.pack_into('<HHH', data, 0x3a, 64, len(names) + 1, len(names))
+        for index, name_off in enumerate(offsets):
+            _struct.pack_into('<IIQQQQ', data, shoff + 64 * index,
+                              name_off, 1, 0, 0x1000 + index, 0, 0)
+        _struct.pack_into('<IIQQQQ', data, shoff + 64 * len(names),
+                          0, 3, 0, 0, shstr_off, len(shstr))
+        data[shstr_off:] = shstr
+        return bytes(data)
+
+    def test_unique_section_names_parse(self):
+        module = load_checker()
+        sections = module.elf_sections(self._elf(['.text', '.eh_frame']))
+        self.assertEqual(0x1000, sections['.text']['addr'])
+        self.assertEqual(0x1001, sections['.eh_frame']['addr'])
+
+    def test_duplicate_eh_frame_is_refused(self):
+        module = load_checker()
+        with self.assertRaises(module.CheckError):
+            module.elf_sections(self._elf(['.eh_frame', '.eh_frame']))
+
+    def test_duplicate_text_is_refused(self):
+        module = load_checker()
+        with self.assertRaises(module.CheckError):
+            module.elf_sections(self._elf(['.text', '.eh_frame', '.text']))

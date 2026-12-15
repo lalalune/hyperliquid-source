@@ -140,6 +140,8 @@ def elf_sections(data):
         except ValueError:
             raise CheckError('unterminated section name at 0x%x' % start)
         header['name'] = data[start:stop].decode('latin-1')
+        if header['name'] and header['name'] in sections:
+            raise CheckError('duplicate section name: %s' % header['name'])
         sections.setdefault(header['name'], header)
     return sections
 
