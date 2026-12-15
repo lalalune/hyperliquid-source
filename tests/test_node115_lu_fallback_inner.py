@@ -153,5 +153,21 @@ class TestFallbackInner(unittest.TestCase):
                                  path)
 
 
+
+class Node115LuFallbackInnerExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_fallback_inner.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.parse_sections('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.strict_count(123)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
