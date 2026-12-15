@@ -1,3 +1,4 @@
+import os
 """Target-grounded and corruption controls for the selected static flow."""
 import hashlib
 from pathlib import Path
@@ -296,6 +297,46 @@ class StaticConfigEvidenceTests(unittest.TestCase):
         for name,contents in self.files.items():
             with self.subTest(name=name):
                 self.assertEqual((packet / name).read_bytes(), contents)
+
+
+
+class Re015StaticConfig115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_static_config_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.span(b'ab', [dict(type=1, size=2, address=0, offset=0, name='a')], True, 1)
+        with self.assertRaises(ValueError):
+            tool.decode_lea(True, bytes.fromhex('488d3500000000'))
+        with self.assertRaises(ValueError):
+            tool.decode_branch(True, b'\x74\x00')
+        with self.assertRaises(ValueError):
+            tool.rule_match({'bytes': b'NvTestnet'}, 'NvTestnet')
+        with self.assertRaises(ValueError):
+            tool.directory_model({'error_tag': 2, 'mask': 0xf000, 'directory': 0x4000},
+                                 True, 0x4000, 0, 0, 1)
+        with self.assertRaises(ValueError):
+            tool.static_result_model(33, 'x', 0, 0)
+        with self.assertRaises(ValueError):
+            tool.missing_name_model(79, 'x', 0)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [(1,)])
+        with self.assertRaises(ValueError):
+            tool.collect('ab')
+        self.assertEqual(tool.span(b'ab', [dict(type=1, size=2, address=0, offset=0, name='a')], 1, 1),
+                         (1, b'b', 'a'))
+        self.assertEqual(tool.parse_template(b'\xc0\x01a\x00'), b'a')
+        self.assertEqual(tool.parse_template(bytearray(b'\xc0\x01a\x00')), bytearray(b'a'))
+        self.assertTrue(tool.rule_match({'bytes': b'NvTestnet'}, b'NvTestnet'))
+        self.assertEqual(tool.static_result_model(33, 1, 0, 0), 33)
+        self.assertEqual(tool.tsv(['a'], [(1,)]), b'a\n1\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
