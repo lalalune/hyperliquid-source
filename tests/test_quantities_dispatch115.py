@@ -313,5 +313,38 @@ class EvidenceFiles(unittest.TestCase):
         self.assertEqual(executed, json.loads((FOLDER / "measure.json").read_text())["instructions_executed"])
 
 
+
+class QuantitiesDispatch115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'quantities_dispatch115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64(b"\x01" + bytes(7), True)
+        with self.assertRaises(ValueError):
+            tool.expand(b"x", True)
+        with self.assertRaises(ValueError):
+            tool.oracle("n", b"k", "false", {})
+        with self.assertRaises(ValueError):
+            tool.oracle("n", b"k", True, {8: True})
+        with self.assertRaises(ValueError):
+            tool.pk(True)
+        with self.assertRaises(ValueError):
+            tool.asset_id(True)
+        with self.assertRaises(ValueError):
+            tool.render(True)
+        with self.assertRaises(ValueError):
+            tool.patch_map("x")
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool.asset_id(1), 1)
+        self.assertEqual(tool.render(16), "0x10")
+        self.assertEqual(len(tool.oracle("n", b"k", True, {})), 0x70)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
