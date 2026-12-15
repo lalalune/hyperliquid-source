@@ -114,7 +114,9 @@ CASES = PACKET / "cases.tsv"
 
 
 def _u32(v):
-    return v & 0xFFFFFFFF
+    if type(v) is not int or not 0 <= v <= 0xFFFFFFFF:
+        raise ValueError("priority must be an exact unsigned 32-bit word")
+    return v
 
 
 def decide(file_priority, op_priority):
@@ -135,6 +137,10 @@ def run_case(inputs):
     """Run one case: inputs has file_priority, op_priority (ints),
     and optionally invariant (one of body_sha256, source_sha256,
     fde_record, caller_census)."""
+    if type(inputs) is not dict:
+        raise ValueError("case inputs must be an exact dict")
+    if "invariant" in inputs and type(inputs["invariant"]) is not str:
+        raise ValueError("invariant must be an exact str")
     file_p = inputs["file_priority"]
     op_p = inputs["op_priority"]
     result = decide(file_p, op_p)
@@ -152,6 +158,8 @@ def run_case(inputs):
 
 def invariant_value(name):
     """The recorded expected value of a binding invariant."""
+    if type(name) is not str:
+        raise ValueError(name)
     if name == "body_sha256":
         return BODY_SHA256
     if name == "source_sha256":
