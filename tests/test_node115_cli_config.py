@@ -234,5 +234,20 @@ class Packaging(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate'): self.v.manifest(self.p, self.p, {'a'})
 
 
+
+class Node115CliConfigExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_cli_config as tool
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.unique([(True, 1), ('a', 2)])
+        with self.assertRaises(ValueError):
+            tool.native_bytes('0: c3\n', False, True, 'false')
+        with self.assertRaises(ValueError):
+            tool.export(type('S', (str,), {})('binary'), 'out')
+        self.assertEqual(tool.native_bytes('0: c3\n', 0, 1), [(0, b'\xc3')])
+
+
 if __name__ == '__main__':
     unittest.main()
