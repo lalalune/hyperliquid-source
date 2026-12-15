@@ -49,6 +49,13 @@ def _masked_map(mapping, name):
         raise ValueError("%s is not a map: %r" % (name, mapping))
     out = {}
     for key, value in mapping.items():
+        # Only exact pointer spellings name a node. A malformed key
+        # for a node the walk never visits is never read by the
+        # routine, so it must not refuse the teardown of the nodes
+        # that are visited; a visited pointer whose only entry sits
+        # under such a key still raises as an unknown node below.
+        if type(key) not in (str, int):
+            continue
         masked = _ptr(key, name)
         if masked in out:
             raise ValueError("%s keys collide at %r" % (name, masked))
@@ -69,6 +76,12 @@ def teardown(head, nodes):
     """Delete the tree rooted at the chain ``head``; return delete order."""
     order = []
     seen = set()
+    # The entry null check runs before any node is read: a null head
+    # (including a wide-zero spelling) deletes nothing and leaves the
+    # node map unread, whatever it contains.
+    head = _ptr(head, "chain head")
+    if head is None:
+        return order
     nodes = _masked_map(nodes, "node address")
 
     def walk(chain):
