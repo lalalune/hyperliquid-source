@@ -12,7 +12,9 @@ results, and vector growth.  Run from the repository root:
     python3 tests/test_register_ttl_objects_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -305,3 +307,27 @@ check(FILTER_OPTIONS == (("TTL", 0x6509440),
       "CF option globals")
 
 print("%d checks passed" % CHECKS[0])
+
+
+
+class RegisterTtlObjects115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'register_ttl_objects_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.PatternEntry(123)
+        with self.assertRaises(ValueError):
+            tool.create_merge_operator(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.create_compaction_filter(123)
+        with self.assertRaises(ValueError):
+            tool.sanitize_options(True)
+        with self.assertRaises(ValueError):
+            tool.register_ttl_objects('ab')
+        self.assertEqual(tool.sanitize_options(5)[1].ttl, 5)
+        self.assertEqual(len(tool.register_ttl_objects().libraries.items), 1)
+        tool._exact_tables()
