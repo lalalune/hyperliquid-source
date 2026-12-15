@@ -96,6 +96,13 @@ def _exact_int(value, what):
     return value
 
 
+def _exact_nonneg_int(value, what):
+    _exact_int(value, what)
+    if value < 0:
+        raise EvidenceError(f'{what} out of range')
+    return value
+
+
 def _exact_str(value, what):
     if type(value) is not str:
         raise EvidenceError(f'{what} must be an exact str')
@@ -198,7 +205,7 @@ def _exact_result(result):
     if type(pool_rec) is not dict or set(pool_rec) != {'va', 'names', 'starts'}:
         raise EvidenceError('name_pool record changed')
     _exact_str(pool_rec['va'], 'name_pool va')
-    _exact_int(pool_rec['names'], 'name_pool names')
+    _exact_nonneg_int(pool_rec['names'], 'name_pool names')
     _pair_list(pool_rec['starts'], 'name_pool starts')
     matcher_rec = result['matcher']
     if type(matcher_rec) is not dict or set(matcher_rec) != {'fde', 'pinned_indices', 'unknown_field_index'}:
@@ -209,8 +216,8 @@ def _exact_result(result):
         raise EvidenceError('matcher pinned_indices must be an exact dict')
     for key, value in pinned.items():
         _exact_str(key, 'pinned index name')
-        _exact_int(value, 'pinned index')
-    _exact_int(matcher_rec['unknown_field_index'], 'unknown_field_index')
+        _exact_nonneg_int(value, 'pinned index')
+    _exact_nonneg_int(matcher_rec['unknown_field_index'], 'unknown_field_index')
     builder_rec = result['builder']
     if type(builder_rec) is not dict or set(builder_rec) != {'fde', 'locus_group', 'slot_offsets'}:
         raise EvidenceError('builder record changed')
@@ -223,7 +230,7 @@ def _exact_result(result):
     for field in fields:
         if type(field) is not dict or set(field) != {'index', 'name', 'hash_slot_box_offset'}:
             raise EvidenceError('field record changed')
-        _exact_int(field['index'], 'field index')
+        _exact_nonneg_int(field['index'], 'field index')
         _exact_str(field['name'], 'field name')
         _exact_str(field['hash_slot_box_offset'], 'field hash_slot_box_offset')
     _pair_list(result['single_byte_fields'], 'single_byte_fields')
@@ -349,7 +356,7 @@ def render(result):
 
 
 def generate(binary=TARGET, output=PACKET):
-    if not isinstance(binary, Path) or not isinstance(output, Path):
+    if type(binary) is not Path or type(output) is not Path:
         raise EvidenceError('binary and output must be exact paths')
     try:
         identity = manifest_item(ROOT, RELATIVE)

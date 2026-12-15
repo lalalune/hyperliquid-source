@@ -132,6 +132,27 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             packet.generate(binary='hl-node')
 
+    def test_path_subclass_and_negative_counts_refused(self):
+        class SubPath(Path):
+            pass
+
+        with self.assertRaises(ValueError):
+            packet.generate(binary=SubPath(packet.TARGET))
+        with self.assertRaises(ValueError):
+            packet.generate(output=SubPath(packet.PACKET))
+        bad = packet.bind(self.data, self.fdes)
+        bad['fields'][0]['index'] = -1
+        with self.assertRaises(ValueError):
+            packet.render(bad)
+        bad2 = packet.bind(self.data, self.fdes)
+        bad2['name_pool']['names'] = -1
+        with self.assertRaises(ValueError):
+            packet.render(bad2)
+        bad3 = packet.bind(self.data, self.fdes)
+        bad3['matcher']['unknown_field_index'] = -1
+        with self.assertRaises(ValueError):
+            packet.render(bad3)
+
     def test_render_exactness(self):
         with self.assertRaises(ValueError):
             packet.render(None)
