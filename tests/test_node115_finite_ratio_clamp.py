@@ -236,6 +236,18 @@ class FiniteRatioClampTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'bit patterns'):
                 subject.model(x, y)
 
+    def test_model_reads_the_epsilon_exactly(self):
+        class Epsilon(int):
+            pass
+
+        one = 0x3ff0000000000000
+        for epsilon in (True, 1.0, Epsilon(subject.EPS), 'epsilon'):
+            with self.subTest(epsilon=type(epsilon).__name__), \
+                    self.assertRaises(ValueError):
+                subject.model(one, one, epsilon)
+        self.assertEqual(subject.model(subject.EPS, subject.EPS,
+                                       subject.EPS)['status'], 1)
+
     def test_verifier_and_manifest_corruption_controls(self):
         self.assertEqual(self.verifier.verify()['target']['sha256'], subject.SHA)
         with tempfile.TemporaryDirectory() as folder:
