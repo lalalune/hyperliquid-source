@@ -586,10 +586,45 @@ def unknown_fill_stub(machine, args):
 
 # ---------------------------------------------------------------- reconstruction
 
+def _exact_bytes(text):
+    # The visitors read a byte slice (&str / &[u8] bytes): only a
+    # bytes-like value models it. A str spelling silently matched
+    # nothing in recon_classify and then raised AttributeError in
+    # lossy, and a list of ints crashed the same way.
+    if not isinstance(text, (bytes, bytearray, memoryview)) or (
+            isinstance(text, memoryview) and text.itemsize != 1):
+        raise ValueError('text must be a bytes-like value: %r' % (text,))
+    return bytes(text)
+
+
+def _exact_names(names):
+    # The only name pools the bodies read are the pinned variant and
+    # field pools: a list/str/bytearray spelling of a pool, or any
+    # other table, is not one of them and must not classify.
+    if type(names) is not tuple or any(type(n) is not bytes for n in names) or (
+            names not in (NAMES, FIELD_NAMES)):
+        raise ValueError('names is not a pinned name pool: %r' % (names,))
+    return names
+
+
 def recon_serialize(tag, cap, length):
     """msgpack fixstr of the tag's name appended to a Vec<u8>; returns
     (appended bytes, grow calls as (length, additional), final length, result word)."""
+    # The dispatch head indexes its jump table with the tag byte
+    # unchecked, so only the enum's tags 0..3 are defined inputs: a
+    # bool tag aliased supply, -1 wrapped to withdraw and 4 crashed
+    # with IndexError instead of being refused.
+    if type(tag) is not int or not 0 <= tag < len(NAMES):
+        raise ValueError('tag is not an operation tag: %r' % (tag,))
     name = NAMES[tag]
+    # cap and length are the Vec<u8>'s usize capacity and length,
+    # so length never exceeds cap and the appended fixstr still
+    # fits: bool/float spellings aliased them, a negative length
+    # grew back to a plausible final length, and cap < length was
+    # modelled as a reserve instead of refused.
+    if type(cap) is not int or type(length) is not int or not (
+            0 <= length <= cap <= MASK) or length + 1 + len(name) > MASK:
+        raise ValueError('cap/length are not Vec bounds: %r/%r' % (cap, length))
     grows = []
     if cap == length:
         grows.append((length, 1))
@@ -604,10 +639,13 @@ def recon_serialize(tag, cap, length):
 
 def recon_classify(text, names=NAMES):
     """Exact byte-for-byte match against the name set; declaration order is the tag."""
+    text = _exact_bytes(text)
+    names = _exact_names(names)
     return names.index(text) if text in names else None
 
 
 def lossy(text):
+    text = _exact_bytes(text)
     try:
         text.decode('utf-8')
         return text, False
@@ -617,9 +655,28 @@ def lossy(text):
 
 def recon_visitor(kind, form, text, classify=recon_classify, names=NAMES):
     """Observable outcome of one visitor: (status, value, error text, freed owned copy)."""
+    text = _exact_bytes(text)
+    names = _exact_names(names)
+    if not callable(classify):
+        raise ValueError('classify is not callable: %r' % (classify,))
     tag = classify(text, names)
+    # A classifier answers None or a tag inside the pool: a bool
+    # tag leaked into the result (and packed as tag 1), and an
+    # out-of-pool tag was reported as an accepted variant/field.
+    if tag is not None and (type(tag) is not int or not 0 <= tag < len(names)):
+        raise ValueError('classify returned a non-tag: %r' % (tag,))
     if tag is not None:
+        # form is first read on the accepted arm (kind stays
+        # unread there): anything but the two output forms was
+        # silently read as the tagged-word form.
+        if form not in ('result', 'tagged'):
+            raise ValueError('form is not a visitor form: %r' % (form,))
         return ('ok', tag if form == 'result' else 0x09 | (tag << 8), None, False)
+    # kind is first read on the rejected arm (form stays unread
+    # there): anything but the two input kinds was silently read
+    # as the bytes visitor, lossy conversion and free included.
+    if kind not in ('str', 'bytes'):
+        raise ValueError('kind is not a visitor kind: %r' % (kind,))
     if kind == 'str':
         return ('err', None, text, False)
     shown, owned = lossy(text)
