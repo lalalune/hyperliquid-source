@@ -105,6 +105,25 @@ class FoldedProductUpdateTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             bind.model((0, 0, 0), 0, 1, block[:-1])
 
+    def test_model_reads_words_and_block_exactly(self):
+        class Bytes(bytes):
+            pass
+
+        block = (1).to_bytes(8, 'little') + bytes(8) + \
+            (0x89abcdef).to_bytes(4, 'little')
+        for words, candidate in (([1, 2, 3], block),
+                                 ({1: 9, 2: 9, 3: 9}, block),
+                                 ((1, 2, 3), bytearray(block)),
+                                 ((1, 2, 3), list(block)),
+                                 ((1, 2, 3), Bytes(block)),
+                                 ((1, 2, 3), 'x' * 20)):
+            with self.subTest(words=type(words).__name__,
+                              block=type(candidate).__name__), \
+                    self.assertRaises(ValueError):
+                bind.model(words, 4, 0, candidate)
+        self.assertEqual(bind.model((1, 2, 3), 4, 0, block),
+                         (0x89abcdef, 0, 12, 32))
+
     def test_readme_counts_are_records_counts(self):
         text = (PACKET / 'README.md').read_text()
         counts = self.record['counts']
