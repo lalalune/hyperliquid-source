@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -156,6 +157,36 @@ def test_strict_recount():
     strict = sum(1 for l in lines
                  if re.match(r"^\s*[0-9a-f]+:\t[0-9a-f ]+\t[a-z]", l))
     check(strict == 1015, "independent strict recount == 1015, got %d" % strict)
+
+
+
+class Node115LuBintableinitCallerExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import ast
+        src = open(os.path.join(ROOT, 'tools', 'node115_lu_bintableinit_caller.py')).read()
+        keep = [x for x in ast.parse(src).body
+                if isinstance(x, ast.FunctionDef)
+                and (x.name in ('ok', 'fail', 'hx', 'collect')
+                     or x.name.startswith('_exact'))]
+        ns = {'PASS': 0, 'FAIL': 0,
+              'SKIP_SUB': ('cited', 'census', 'survey'),
+              'SKIP_EXACT': ('callers', 'largest_caller_fde', 'fde')}
+        exec(compile(ast.Module(body=keep, type_ignores=[]), 'tool', 'exec'), ns)
+        with self.assertRaises(ValueError):
+            ns['ok']('false', 'x')
+        with self.assertRaises(ValueError):
+            ns['hx'](True)
+        with self.assertRaises(ValueError):
+            ns['hx'](1.9)
+        with self.assertRaises(ValueError):
+            ns['collect']({'exhibits': [{'range': '0x10..0x20'}]}, ())
+        ns['ok'](True, 'x')
+        self.assertEqual(ns['PASS'], 1)
+        self.assertEqual(ns['hx']('10'), 16)
+        self.assertEqual(ns['hx'](16), 16)
+        out = []
+        ns['collect']({'exhibits': [{'range': '0x10..0x20'}]}, out)
+        self.assertEqual(out, [(16, 32)])
 
 
 if __name__ == "__main__":
