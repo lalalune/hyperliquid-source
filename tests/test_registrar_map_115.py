@@ -305,5 +305,29 @@ class NativeWidthExactnessTests(unittest.TestCase):
         self.assertIn(a1, mem.cells)
 
 
+
+class RegistrarMap115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'registrar_map_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(1, 123, True)
+        with self.assertRaises(ValueError):
+            tool.string_assign('ab', 0x1000, 'hi')
+        with self.assertRaises(ValueError):
+            tool.ctor_replay(tool.RegistrarMap(tool.Memory()), 123)
+        with self.assertRaises(ValueError):
+            tool.static_init('ab')
+        self.assertEqual(tool.string_assign(tool.Memory(), 0x1000, 'hi').value(), 'hi')
+        reg, strings, atexit = tool.static_init(tool.Memory())
+        self.assertTrue(reg.is_empty_state())
+        self.assertEqual((len(strings), len(atexit)), (3, 4))
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
