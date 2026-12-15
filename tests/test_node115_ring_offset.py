@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 import random
+import os
 import sys
 import tempfile
 import unittest
@@ -125,6 +126,36 @@ class RingOffsetTests(unittest.TestCase):
                         k -= half
                 actual = (0, dx)
             self.assertEqual(subject.model(capacity, head, length), actual)
+
+
+
+class Node115RingOffsetExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_ring_offset.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        body = b"".join(bytes.fromhex(h) for h, _ in tool.FORMS)
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.offset(True)
+        with self.assertRaises(ValueError):
+            tool.offset(1.5)
+        with self.assertRaises(ValueError):
+            tool.decode(bytearray(body))
+        with self.assertRaises(ValueError):
+            tool.inspect(b"\x00" * 64, "false")
+        with self.assertRaises(ValueError):
+            tool.readme("x")
+        with self.assertRaises(ValueError):
+            tool.generate(b"\x00" * 64, "x")
+        self.assertEqual(tool.model(8, 2, 3), (0, 2))
+        self.assertEqual(tool.offset(tool.START), tool.TEXT_OFFSET + tool.START - tool.TEXT_START)
+        self.assertEqual(len(tool.decode(body)), len(tool.FORMS))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
