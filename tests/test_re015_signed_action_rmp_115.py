@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -308,6 +309,53 @@ class FlowTest(unittest.TestCase):
         for line in (FOLDER / "MANIFEST.sha256").read_text().splitlines():
             digest, name = line.split("  ", 1)
             self.assertEqual(hashlib.sha256((FOLDER / name).read_bytes()).hexdigest(), digest, name)
+
+
+
+class Re015SignedActionRmp115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_signed_action_rmp_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.mp_uint(True)
+        with self.assertRaises(ValueError):
+            tool.mp_uint(1, mut={'x'})
+        with self.assertRaises(ValueError):
+            tool.mp_str('ab')
+        with self.assertRaises(ValueError):
+            tool.sa_hex_uint(True)
+        with self.assertRaises(ValueError):
+            tool.nt_is_ext('_ExtStruct')
+        with self.assertRaises(ValueError):
+            tool.fh_key_written('nz', True, frozenset())
+        with self.assertRaises(ValueError):
+            tool.fh_key_written(123, 1, frozenset())
+        with self.assertRaises(ValueError):
+            tool.fh_fixkey('ab', frozenset())
+        with self.assertRaises(ValueError):
+            tool.fh_fallible_count(0x24599a0, True)
+        with self.assertRaises(ValueError):
+            tool.sa_fault_result(True, {})
+        with self.assertRaises(ValueError):
+            tool.sa_ascii_bytes(tool.Stream('x'), True)
+        with self.assertRaises(ValueError):
+            tool.nt_names(tool.Stream('x'), True)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        with self.assertRaises(ValueError):
+            tool.generate('out', layers='signed-action')
+        self.assertEqual(tool.mp_uint(0x80), b'\xcc\x80')
+        self.assertEqual(tool.mp_str(b'x' * 32)[:2], b'\xd9\x20')
+        self.assertEqual(tool.sa_hex_uint(255), b'0xff')
+        self.assertTrue(tool.nt_is_ext(b'_ExtStruct'))
+        self.assertEqual(tool.fh_fallible_count(0x24599a0, 1), 1)
+        self.assertEqual(tool.sa_field_list(0x2406120, {})[0],
+                         ('signatureChainId', 'i', 'u256', 0))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
