@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 import pathlib
@@ -509,6 +510,32 @@ class Callers(unittest.TestCase):
         rows, slots = tool.caller_rows(shared())
         self.assertEqual(sorted(row[0] for row in rows), sorted(hex(g) for g in tool.GATES))
         self.assertEqual(slots, {})
+
+
+
+class OrderValueGate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'order_value_gate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.const(True)
+        with self.assertRaises(ValueError):
+            tool.modrm_length("x", 0)
+        with self.assertRaises(ValueError):
+            tool.outcome_text("ab")
+        with self.assertRaises(ValueError):
+            tool.tsv("ab", [["x"]])
+        with self.assertRaises(ValueError):
+            tool.check_target("x")
+        self.assertEqual(tool.tsv(("a",), [["x"]]), "a\nx\n")
+        self.assertEqual(tool.outcome_text(("tag", 1)), "tag 0x1")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
