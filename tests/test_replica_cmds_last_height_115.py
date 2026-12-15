@@ -1,4 +1,5 @@
 """Node #115 last applied height from replica_cmds. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -80,6 +81,27 @@ class ReplicaCmdsLastHeightTests(unittest.TestCase):
     def test_error_text_rejected(self):
         # "no end heights found" -> "no end heights fonnd"
         self._rejects(self._patch(0x439f32 + 18, b'n'))
+
+
+
+class ReplicaCmdsLastHeight115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'replica_cmds_last_height_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.glob_dat_symbol('ab', True)
+        with self.assertRaises(ValueError):
+            tool.call_census('ab', 'ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.render({'a': 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
