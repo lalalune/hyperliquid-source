@@ -33,6 +33,34 @@ class ExchangeMiscReadersTests(unittest.TestCase):
     def test_epoch_date(self):
         self.assertEqual(packet.naive_date(packet.EPOCH_DATE), (1970, 1))
 
+    def test_census_does_not_wrap_at_text_start(self):
+        # The opcode/ModRM bytes precede the disp32. A disp pattern
+        # in the first two .text bytes must not borrow those bytes
+        # from the section tail via negative indexing and report a
+        # site at or before the .text base; a genuine site after
+        # them is still found.
+        import struct
+        disp = 0x39c8
+        pattern = struct.pack('<i', disp)
+        cases = [
+            pattern + b'\x00' * 8 + b'\x8b\x80',   # disp at offset 0
+            b'\x80' + pattern + b'\x00' * 8 + b'\x8b',  # disp at 1
+        ]
+        original = packet.text
+        try:
+            for code in cases:
+                packet.text = lambda data, code=code: (0x1000, code)
+                self.assertEqual(packet.census(b'', disp), [])
+            packet.text = lambda data: (0x1000, b'\x8b\x80' + pattern)
+            self.assertEqual(packet.census(b'', disp), [0x1001])
+            # disp is a disp32 field, read exactly: True must not
+            # alias disp 1, and out-of-range spellings are refused.
+            for bad in (True, 1.0, '1', None, 1 << 31, -(1 << 31) - 1):
+                with self.assertRaises(ValueError):
+                    packet.census(b'', bad)
+        finally:
+            packet.text = original
+
     def test_committed_packet_matches(self):
         self.assertEqual(packet.render(self.result), PACKET.read_bytes())
         with tempfile.TemporaryDirectory() as tmp:
