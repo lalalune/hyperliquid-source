@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import unittest
 
@@ -170,6 +171,32 @@ class NegativeControls(unittest.TestCase):
         data[IMAGE.text["offset"] + 7] ^= 1
         with self.assertRaises(T.ToolError):
             T.Image(bytes(data))
+
+
+
+class Re21JournalAccountOps115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_journal_account_ops115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.le(True, 2)
+        with self.assertRaises(ValueError):
+            tool.round16(True)
+        with self.assertRaises(ValueError):
+            tool.event_text('ab')
+        with self.assertRaises(ValueError):
+            tool.balance_of(True)
+        with self.assertRaises(ValueError):
+            tool.model('ab', frozenset(), {})
+        with self.assertRaises(ValueError):
+            tool.decode('ab', 0)
+        self.assertEqual(tool.le(1, 2), b'\x01\x00')
+        self.assertEqual(tool.round16(17), 32)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
