@@ -85,7 +85,37 @@ BIT9_DRIVER = "cpuid leaf 1 ecx bit 9"
 EXPECTED_FDE_COUNT = 135313
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_secs(secs):
+    if type(secs) is not list:
+        raise ValueError("secs is not an exact list")
+    return secs
+
+
 def hx(value):
+    _exact_int(value, 'value')
     return f"0x{value:x}"
 
 
@@ -93,6 +123,7 @@ def hx(value):
 
 
 def sections(data):
+    data = _exact_data(data)
     if data[:6] != b"\x7fELF\x02\x01" or len(data) < 64:
         raise ValueError("Expected ELF64 little-endian input")
     shoff = struct.unpack_from("<Q", data, 40)[0]
@@ -120,6 +151,7 @@ def sections(data):
 
 
 def relocations(data, secs):
+    data = _exact_data(data); _exact_secs(secs)
     rela = next(s for s in secs if s["name"] == ".rela.dyn")
     rows = []
     for i in range(rela["size"] // 24):
@@ -153,6 +185,7 @@ def readelf_frames(snapshot):
 
 
 def rip_census(data, secs):
+    data = _exact_data(data); _exact_secs(secs)
     """Every candidate RIP-relative site in executable sections.
 
     A modrm byte with mod=00, rm=101 is followed by a disp32; the
@@ -186,6 +219,7 @@ def rip_census(data, secs):
 
 
 def movabs_census(data, secs):
+    data = _exact_data(data); _exact_secs(secs)
     hits = []
     wanted = {SLOT_PTR, SLOT_REFRESH, *WORD_VAS}
     for sec in secs:
@@ -205,6 +239,7 @@ def movabs_census(data, secs):
 
 
 def direct_call_census(data, secs, callee):
+    data = _exact_data(data); _exact_secs(secs); _exact_int(callee, 'callee')
     sites = []
     for sec in secs:
         if not (sec["flags"] & 0x4) or sec["size"] == 0:
@@ -325,6 +360,7 @@ def disassemble(snapshot, lo, hi):
 
 
 def split_operands(text):
+    _exact_str(text, 'text')
     parts = []
     depth = 0
     current = ""
@@ -344,6 +380,7 @@ def split_operands(text):
 
 
 def parse_memory(operand):
+    _exact_str(operand, 'operand')
     """Parse 'QWORD PTR [base+index*scale+disp]' style operands."""
     m = re.match(r"^(?:(BYTE|WORD|DWORD|QWORD|XMMWORD) PTR )?\[([^]]*)\]$",
                  operand)
@@ -379,6 +416,7 @@ def parse_memory(operand):
 
 
 def parse_operand(operand):
+    _exact_str(operand, 'operand')
     operand = operand.strip()
     if operand in REG64:
         return ("reg", REG64[operand], WIDTH[operand], operand)
@@ -419,6 +457,9 @@ REFRESHFN_VALUE = ("REFRESHFN", 0, 0, FULL64)
 
 
 def word_value(name, cap):
+    _exact_str(name, 'name')
+    if cap is not None:
+        _exact_int(cap, 'cap')
     mask = FULL64 if cap is None else (1 << cap) - 1
     return (name, 0, 0, mask)
 
@@ -426,6 +467,12 @@ def word_value(name, cap):
 def mapped_bits(value, imm, width):
     """Original bit positions selected by an immediate mask applied
     to the value in its current (shifted, width-capped) state."""
+    if type(value) is not tuple or len(value) != 4:
+        raise ValueError('value is not an exact 4-tuple')
+    _exact_str(value[0], 'kind')
+    _exact_int(value[1], 'off'); _exact_int(value[2], 'shift')
+    _exact_int(value[3], 'mask'); _exact_int(imm, 'imm')
+    _exact_int(width, 'width')
     _kind, _off, shift, mask = value
     bits = []
     for b in range(width):
@@ -1393,12 +1440,15 @@ def normalised_stream(insns, fde):
 
 
 def body_sha256(data, secs, lo, hi):
+    data = _exact_data(data); _exact_secs(secs)
+    _exact_int(lo, 'lo'); _exact_int(hi, 'hi')
     text = next(s for s in secs if s["name"] == ".text")
     off = text["offset"] + (lo - text["address"])
     return hashlib.sha256(data[off:off + (hi - lo)]).hexdigest()
 
 
 def analyse(data):
+    data = _exact_data(data)
     secs = sections(data)
     rel = relocations(data, secs)
     slots_for_cache = sorted(o for o, _i, a in rel if a == CACHE_BASE)
@@ -1699,11 +1749,14 @@ def analyse(data):
 
 
 def authenticate(data):
+    data = _exact_data(data)
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA256:
         raise ValueError("input is not the pinned node #115 capture")
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data = Path(binary).read_bytes()
     authenticate(data)
     records, frames_text, consumers_text, targets_text = analyse(data)
