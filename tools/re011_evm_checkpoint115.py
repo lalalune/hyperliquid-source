@@ -467,6 +467,14 @@ def classify_key(key, prefix, tail_size):
 
 
 def split_es_key(key, prefix, first_size, second_size):
+    # Each field width is read exactly, not just their sum: a negative
+    # width compensated by the other field (or True aliasing width 1)
+    # otherwise slices the composite body at a width no field has and
+    # still returns a split, e.g. (-1, 53) or (53, -1) for a 52-byte body.
+    if (type(key) is not bytes or type(prefix) is not bytes
+            or type(first_size) is not int or type(second_size) is not int
+            or first_size < 0 or second_size < 0):
+        raise ValueError('invalid selected composite key')
     if classify_key(key, prefix, first_size + second_size) != 'decode':
         raise ValueError('invalid selected composite key')
     body = key[len(prefix):]
