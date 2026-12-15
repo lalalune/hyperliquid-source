@@ -272,5 +272,151 @@ class GovVoteCodec115(unittest.TestCase):
                             codec.recon_visitor('bytes', 'result', b'\xff'))
 
 
+# ---- exact-record tests (appended) ----
+
+
+def _crafted_image(raw=b'\xc3' + b'\x00' * 63):
+    img = codec.Image.__new__(codec.Image)
+    img.data = bytes(raw)
+    img.secs = [dict(name='.text', type=1, flags=6, address=0x1000, offset=0, size=len(raw))]
+    img.rela = dict(name='.rela.dyn', type=4, flags=2, address=0x2000, offset=len(raw), size=0)
+    img.cache = {}
+    return img
+
+
+class ExactRecordTests(unittest.TestCase):
+    def test_words_arm_and_serializer_records_are_exact(self):
+        self.assertEqual(codec.u64(-1), (1 << 64) - 1)
+        self.assertEqual(codec.sx(255, 8), -1)
+        self.assertEqual(codec.arm('vote', 0xff), 2)
+        with self.assertRaises(ValueError):
+            codec.recon_serialize('category', 4, 64, 0)
+        for fn in (lambda: codec.u64(True), lambda: codec.u64(1.0), lambda: codec.sx(1, 7),
+                   lambda: codec.sx(True, 8),
+                   lambda: codec.arm('vote', True), lambda: codec.arm('vote', -1),
+                   lambda: codec.arm('vote', 256), lambda: codec.arm('vote', 1.5),
+                   lambda: codec.arm('category', True), lambda: codec.arm('category', 1.5),
+                   lambda: codec.arm('bogus', 0),
+                   lambda: codec.recon_serialize('vote', 256, 64, 0),
+                   lambda: codec.recon_serialize('vote', -1, 64, 0),
+                   lambda: codec.recon_serialize('vote', True, 64, 0),
+                   lambda: codec.recon_serialize('vote', 1.5, 64, 0),
+                   lambda: codec.recon_serialize('category', True, 64, 0),
+                   lambda: codec.recon_serialize('vote', 0, 3, 64),
+                   lambda: codec.recon_serialize('vote', 0, 64.5, 0),
+                   lambda: codec.recon_serialize('vote', 0, True, 0),
+                   lambda: codec.recon_serialize('vote', 0, 64, -1),
+                   lambda: codec.recon_serialize('bogus', 0, 64, 0),
+                   lambda: codec.wrong_serialize_marker('vote', True, 64, 0),
+                   lambda: codec.wrong_serialize_strict('vote', 0, 3, 64),
+                   lambda: codec.wrong_serialize_no_reserve('vote', 0, 64.5, 0),
+                   lambda: codec.wrong_serialize_order('vote', -1, 64, 0),
+                   lambda: codec.wrong_serialize_mod3('vote', True, 64, 0),
+                   lambda: codec.wrong_serialize_mod3('vote', 256, 64, 0),
+                   lambda: codec.wrong_serialize_checked_table('vote', 256, 64, 0),
+                   lambda: codec.serializer_inputs('bogus')):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.recon_serialize('vote', 2, 0, 0), (b'\xa7abstain', [(0, 1)], 8, codec.OK_WORD))
+        self.assertEqual(codec.recon_serialize('category', 1, 0, 0)[1], [(0, 1), (1, 14)])
+        self.assertNotEqual(codec.wrong_serialize_mod3('vote', 4, 64, 0), codec.recon_serialize('vote', 4, 64, 0))
+
+    def test_visitor_and_control_records_are_exact(self):
+        for fn in (lambda: codec.recon_classify(bytearray(b'yes')),
+                   lambda: codec.recon_classify('yes'),
+                   lambda: codec.recon_classify(memoryview(b'yes')),
+                   lambda: codec.recon_classify(b'yes', [b'yes']),
+                   lambda: codec.recon_classify(b'', (b'', b'')),
+                   lambda: codec.lossy('yes'), lambda: codec.lossy(bytearray(b'\xff')),
+                   lambda: codec.recon_visitor('bogus', 'tagged', b'yes'),
+                   lambda: codec.recon_visitor('str', 'bogus', b'yes'),
+                   lambda: codec.recon_visitor('str', 'result', b'X', classify=lambda t, n: True),
+                   lambda: codec.recon_visitor('str', 'tagged', b'X', classify=lambda t, n: 99),
+                   lambda: codec.recon_visitor('str', 'tagged', b'X', classify=lambda t, n: -1),
+                   lambda: codec.recon_visitor('str', 'tagged', b'X', classify=lambda t, n: 1.5),
+                   lambda: codec.wrong_prefix(bytearray(b'yesx'), codec.NAMES),
+                   lambda: codec.wrong_casefold('YES', codec.NAMES),
+                   lambda: codec.wrong_swap(bytearray(b'yes'), codec.NAMES),
+                   lambda: codec.wrong_first4(bytearray(b'abstxxx'), codec.NAMES),
+                   lambda: codec.wrong_length_only(bytearray(b'xyz'), codec.NAMES),
+                   lambda: codec.wrong_first_byte(bytearray(b'nx'), codec.NAMES),
+                   lambda: codec.wrong_raw_error('str', 'bogus', b'X', codec.NAMES),
+                   lambda: codec.esc(None), lambda: codec.esc(bytearray(b'ab')), lambda: codec.esc('ab')):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.recon_classify(b'abstain'), 2)
+        self.assertEqual(codec.recon_visitor('str', 'tagged', b'no', names=codec.NAMES), ('ok', 0x109, None, False))
+        self.assertEqual(codec.recon_visitor('bytes', 'tagged', b'\xff'), ('err', None, b'\xef\xbf\xbd', True))
+        self.assertEqual(codec.esc(b''), '-')
+
+    def test_machine_records_are_exact(self):
+        m = codec.Machine(_crafted_image(), {})
+        for fn in (lambda: m.store(0x10000000, -1, 8), lambda: m.store(0x10000000, 256, 1),
+                   lambda: m.store(0x10000000, 0x112233, 3), lambda: m.load(0x10000000, 0),
+                   lambda: m.load(True, 1), lambda: m.get(('reg', True), 2),
+                   lambda: m.get(('bogus', 1), 1), lambda: m.ea(('reg', 1)),
+                   lambda: m.ea(('mem', None, None, 1, 1.5, False)),
+                   lambda: m.put(('reg', 0), 1.5, 4), lambda: m.put(('reg', 0), True, 4),
+                   lambda: m.put(('reg', 0), 0x112233, 3),
+                   lambda: m.setflags(0, 3), lambda: m.setflags(0, 4, cf=1),
+                   lambda: m.xget(('bogus', 1)), lambda: m.run(0x1000, limit=True),
+                   lambda: codec.Insn(va=1, length=1, raw=b'\x90', op='bogus', size=3),
+                   lambda: codec.Insn(va=1, length=1, raw=b'\x90', op='ret', bogus=1)):
+            with self.assertRaises(codec.Reject):
+                fn()
+        m.store(0x10000000, 0x41, 1)
+        self.assertEqual(m.load(0x10000000, 1), 0x41)
+        m.put(('reg', 1), 0x1234, 2)
+        self.assertEqual(m.get(('reg', 1), 2), 0x1234)
+        for forged in (1.5, True, 1 << 128):
+            bad = codec.Machine(_crafted_image(), {})
+            bad.xmm[0] = forged
+            with self.assertRaises(codec.Reject):
+                bad.run(0x1000, limit=3)
+
+    def test_stub_records_are_exact(self):
+        img = _crafted_image(b'\xe8\x00\x00\x00\x00\xc3' + b'\x00' * 58)
+        for bad in (1.5, True, (1, 2, 3)):
+            m = codec.Machine(img, {0x1005: lambda mm, a, v=bad: v})
+            with self.assertRaises(codec.Reject):
+                m.run(0x1000, limit=10)
+        m = codec.Machine(_crafted_image(), {})
+        for fn in (lambda: codec.grow_stub(m, ()), lambda: codec.lossy_stub(m, ()),
+                   lambda: codec.free_stub(m, ()), lambda: codec.unknown_ptr_stub(m, ()),
+                   lambda: codec.unknown_fill_stub(m, ()),
+                   lambda: codec.grow_stub(m, (codec.VEC_BASE, 99, 1, 1, 1))):
+            with self.assertRaises(codec.Reject):
+                fn()
+        m.store(codec.VEC_BASE, 8, 8)
+        self.assertEqual(codec.grow_stub(m, (codec.VEC_BASE, 0, 1, 1, 1)), 0)
+        self.assertEqual(m.load(codec.VEC_BASE, 8), 16)
+        for k, b in enumerate(b'abc'):
+            m.store(codec.IN_BASE + k, b, 1)
+        self.assertEqual(codec.lossy_stub(m, (codec.OUT_BASE, codec.IN_BASE, 3, 0, 0)), codec.OUT_BASE)
+        self.assertEqual(m.load(codec.OUT_BASE, 8), codec.BORROWED)
+
+    def test_driver_and_render_records_are_exact(self):
+        img = _crafted_image()
+        for fn in (lambda: codec.run_serializer(img, 0x3c32d70, {}, 256, 64, 0),
+                   lambda: codec.run_serializer(img, 0x3c31230, {}, 4, 64, 0),
+                   lambda: codec.run_serializer(img, 0x3c32d70, {}, 0, 3, 64),
+                   lambda: codec.run_serializer(img, 0x3c32d70, {}, 0, 64.5, 0),
+                   lambda: codec.run_serializer(img, 0x1000, {}, 0, 64, 0),
+                   lambda: codec.run_visitor(img, 0x23c18b0, 'str', 'tagged', 'vote', {}, {}, 'yes', codec.VARIANT_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x23c18b0, 'bogus', 'tagged', 'vote', {}, {}, b'yes', codec.VARIANT_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x23c18b0, 'str', 'tagged', 'vote', {}, {}, b'yes', 1.5),
+                   lambda: codec.run_visitor(img, 0x23c18b0, 'str', 'tagged', 'bogus', {}, {}, b'yes', codec.VARIANT_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x23c18b0, 'str', 'tagged', 'category', {}, {}, b'yes', codec.FIELD_POOLS[0]),
+                   lambda: codec.run_visitor(img, 0x23c18b0, 'str', 'tagged', 'vote', {}, {}, b'yes', codec.VARIANT_POOLS[1]),
+                   lambda: codec.chain_head([], 0x3c32d70), lambda: codec.dispatch_head([], 0x3c31230),
+                   lambda: codec.chain_head([], 1.5),
+                   lambda: codec.build('x'), lambda: codec.render({}),
+                   lambda: codec.tsv(('h',), [(True,)]), lambda: img.read(0x1000, 0),
+                   lambda: codec.linear(img, 0x2000, 0x1000)):
+            with self.assertRaises(codec.Reject):
+                fn()
+        self.assertEqual(codec.tsv(('h',), [('x',)]), 'h\nx\n')
+
+
 if __name__ == '__main__':
     unittest.main()
