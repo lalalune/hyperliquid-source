@@ -104,5 +104,21 @@ class Node115FactoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'target identity'):
             factory.collect(changed, self.spec)
 
+
+class Node115CliCommandFactoryExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_cli_command_factory as tool
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.read_va(b'abc', [{'type': 1, 'address': 0, 'size': 3,
+                                   'offset': 0}], True, 1)
+        with self.assertRaises(ValueError):
+            tool.instruction(b'', [], {'witnesses': {}}, '0x0', 'false')
+        with self.assertRaises(ValueError):
+            tool.collect(b'', {'targetBytes': True})
+        self.assertIsNone(tool.require(True, 'ok'))
+
+
 if __name__ == '__main__':
     unittest.main()
