@@ -7,6 +7,7 @@ runner below) — pytest is not installed on the author's VM.
 import json
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 
@@ -208,6 +209,31 @@ def test_native_width_exactness():
 
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
+
+
+class ShardAllocate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shard_allocate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fallback_decision('ab', False)
+        with self.assertRaises(ValueError):
+            tool.fallback_decision(1, 0)
+        with self.assertRaises(ValueError):
+            tool.Shard(True, True, 1)
+        with self.assertRaises(ValueError):
+            tool.ShardAllocator(True, 'ab', 123)
+        with self.assertRaises(ValueError):
+            tool.ShardAllocator(400, [], arena_allocate=123)
+        self.assertEqual(tool.round_up8(9), 16)
+        self.assertEqual(tool.fallback_decision(False, True), 0x23)
+        self.assertEqual(tool.Shard(5000, 128, True).bump(64), 5000)
+        tool._exact_tables()
+
 
 if __name__ == "__main__":
     for fn in TESTS:
