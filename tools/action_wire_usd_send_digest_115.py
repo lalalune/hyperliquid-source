@@ -128,9 +128,8 @@ def _section_snapshot(secs):
     for sec in secs:
         if type(sec) is not dict:
             raise EvidenceError("section record must be an exact mapping")
-        for key in ("name", "type", "address", "size", "offset"):
-            if key not in sec:
-                raise EvidenceError(f"section record lacks {key}")
+        if set(sec) != {"name", "type", "address", "size", "offset"}:
+            raise EvidenceError("section record must carry exactly the producer fields")
         out.append({
             "name": _exact_str(sec["name"], "section name"),
             "type": _exact_int(sec["type"], "section type", 0),
@@ -148,9 +147,8 @@ def _fde_snapshot(fdes):
     for fde in fdes:
         if type(fde) is not dict:
             raise EvidenceError("FDE record must be an exact mapping")
-        for key in ("start", "end", "section"):
-            if key not in fde:
-                raise EvidenceError(f"FDE record lacks {key}")
+        if set(fde) != {"start", "end", "section"}:
+            raise EvidenceError("FDE record must carry exactly the producer fields")
         out.append({
             "start": _exact_int(fde["start"], "FDE start", 0),
             "end": _exact_int(fde["end"], "FDE end", 0),

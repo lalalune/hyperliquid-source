@@ -136,6 +136,15 @@ class ExactRecordTests(unittest.TestCase):
         v = copy.deepcopy(base); v["amount"] = "1.26"
         self.assertNotEqual(evidence.make_vector(v)["final"]["digest"],
                             evidence.make_vector()["final"]["digest"])
+        # A destination without the 0x prefix is the same address
+        # word, accepted deliberately: the address word matches the
+        # prefixed form, while the digest still differs because the
+        # destination string itself is hashed into the vector.
+        bare = copy.deepcopy(base); bare["destination"] = base["destination"][2:]
+        self.assertEqual(evidence.word_address(bare["destination"]),
+                         evidence.word_address(base["destination"]))
+        self.assertNotEqual(evidence.make_vector(bare)["final"]["digest"],
+                            evidence.make_vector()["final"]["digest"])
         with self.assertRaises(ValueError):
             v = copy.deepcopy(base); v["time"] = 1 << 64
             evidence.make_vector(v)
@@ -150,6 +159,7 @@ class ExactRecordTests(unittest.TestCase):
             [{"name": ".text", "type": True, "address": 0, "size": 0x1000, "offset": 0x40}],
             [{"name": ".text", "type": 1, "address": 0.0, "size": 0x1000, "offset": 0x40}],
             [{"name": ".text", "type": 1, "address": 0, "size": 0x1000}],
+            [{"name": ".text", "type": 1, "address": 0, "size": 0x1000, "offset": 0x40, "extra": 1}],
             [{"name": b".text", "type": 1, "address": 0, "size": 0x1000, "offset": 0x40}],
             "not-a-list",
             [".text"],
@@ -165,6 +175,12 @@ class ExactRecordTests(unittest.TestCase):
             evidence._check_call(data, secs, 16.0, 22, True)
         with self.assertRaises(self.err):
             evidence._relocations(123, secs)
+        with self.assertRaises(self.err):
+            evidence._fde_snapshot([{"start": 0, "end": 1, "section": ".text", "extra": 1}])
+        with self.assertRaises(self.err):
+            evidence._fde_snapshot([{"start": 0, "end": 1}])
+        self.assertEqual(evidence._fde_snapshot([{"start": 0, "end": 1, "section": ".text"}]),
+                         [{"start": 0, "end": 1, "section": ".text"}])
         # exact-record controls
         sec, off = evidence._section_for_va(data, secs, 16, 6)
         self.assertEqual(off, 0x40 + 16)
