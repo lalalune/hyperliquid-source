@@ -14,6 +14,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -169,6 +170,31 @@ def main():
     shutil.rmtree(tmp, ignore_errors=True)
     print("PASS: %d FAIL: %d" % (len(passed), len(failed)))
     return 0 if not failed else 1
+
+
+
+class Node115LuBintableinitCaller6sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lu_bintableinit_caller_6sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.strict_lines(123)
+        with self.assertRaises(ValueError):
+            tool.addr_of(b'1000: aa')
+        with self.assertRaises(ValueError):
+            tool.parse_eh_frame('x')
+        with self.assertRaises(ValueError):
+            tool.collect({'exhibits': [{'range': '0x10..0x20'}]}, ())
+        self.assertEqual(tool.addr_of('1000: aa'), 0x1000)
+        out = []
+        tool.collect({'exhibits': [{'range': '0x10..0x20'}]}, out)
+        self.assertEqual(out, [(16, 32)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
