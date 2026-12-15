@@ -79,7 +79,15 @@ def resolved(root, packet, relative):
 def parse_manifest(path):
     """Return [(digest, relative)] for readable, duplicate-free entries."""
     rows, seen = [], set()
-    for line in path.read_text(encoding='utf-8', errors='replace').splitlines():
+    try:
+        text = path.read_text(encoding='utf-8')
+    except UnicodeDecodeError:
+        # errors='replace' would rewrite a non-UTF-8 path into a
+        # spelling that resolves nowhere, so the row would be
+        # grandfathered instead of rejected as malformed -- and the
+        # file it names would never be digest-checked.
+        raise ValueError(f'Malformed manifest entry in {path}: not valid UTF-8') from None
+    for line in text.splitlines():
         text = line.strip()
         if not text or text.startswith('#'):
             continue
