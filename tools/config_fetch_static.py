@@ -1106,7 +1106,39 @@ LIMITS = (
     'recorded mechanically; no field types are guessed.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_secs(secs):
+    if type(secs) is not list:
+        raise ValueError("secs is not an exact list")
+    return secs
+
+
 def read(va, data, size=None):
+    _exact_int(va, 'va'); data = _exact_data(data)
+    if size is not None:
+        _exact_int(size, 'size')
     for section in sections(data):
         if section['type'] == 8:
             continue
@@ -1120,6 +1152,7 @@ def read(va, data, size=None):
 
 
 def read_string(va, data, size):
+    _exact_int(va, 'va'); data = _exact_data(data); _exact_int(size, 'size')
     """Exactly size bytes at a VA, resolved through the
     section table like every other read in this tool."""
     _, raw = read(va, data, size)
@@ -1127,6 +1160,7 @@ def read_string(va, data, size):
 
 
 def section_name(va, data):
+    _exact_int(va, 'va'); data = _exact_data(data)
     for section in sections(data):
         if (section['address'] <= va and
                 va < section['address'] + section['size']):
@@ -1135,15 +1169,20 @@ def section_name(va, data):
 
 
 def check(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def sha(raw):
+    raw = _exact_data(raw, 'raw')
     return hashlib.sha256(raw).hexdigest()
 
 
 def owners(data):
+    data = _exact_data(data)
     check(len(data) == TARGET_SIZE and sha(data) == TARGET_SHA256,
           'unexpected node artifact')
     _, fdes, _ = fde_extents(data)
@@ -1169,6 +1208,7 @@ def owners(data):
 
 
 def check_pins(data):
+    data = _exact_data(data)
     records = {}
     for role, rows in PINS.items():
         _, body = read(int(OWNERS[role][0], 16), data,
@@ -1188,6 +1228,7 @@ def check_pins(data):
 
 
 def frame_lines(data):
+    data = _exact_data(data)
     import tempfile
     with tempfile.NamedTemporaryFile(suffix='.bin',
                                      delete=False) as tmp:
@@ -1208,6 +1249,7 @@ def frame_lines(data):
 
 
 def objdump_text(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = int(OWNERS[role][0], 16), int(OWNERS[role][1], 16)
     offset, body = read(start, data, end - start)
     import tempfile
@@ -1224,6 +1266,7 @@ def objdump_text(data, role):
 
 
 def exports(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start, end = OWNERS[role][0], OWNERS[role][1]
     text = subprocess.run(
         ['objdump', '-d', '-M', 'intel', '--no-show-raw-insn',
@@ -1233,6 +1276,7 @@ def exports(data, role):
 
 
 def aligned_text(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     """Instruction-aligned objdump of one owner body from the
     ELF itself (carries the rip-target comments)."""
     start, end = OWNERS[role][0], OWNERS[role][1]
@@ -1251,6 +1295,9 @@ _DIRECT = re.compile(r'^call\s+([0-9a-f]+)\s')
 
 
 def classify_accesses(text, regs):
+    _exact_str(text, 'text')
+    if type(regs) is not set or any(type(r) is not str for r in regs):
+        raise ValueError('regs is not an exact set of exact strs')
     """Classify bracket accesses by operand position.
 
     A mov-family bracket destination is a store, a bracket source
@@ -1307,12 +1354,15 @@ def classify_accesses(text, regs):
 
 
 def _hexsites(table):
+    if type(table) is not dict:
+        raise ValueError('table is not an exact dict')
     return {reg: {off.lstrip('+'): [hex(va) for va in vas]
                   for off, vas in sorted(offs.items())}
             for reg, offs in sorted(table.items())}
 
 
 def rip_map(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     """The body's rip-relative target map and direct-call
     map, read from instruction-aligned objdump text."""
     rip, direct = {}, {}
@@ -1338,6 +1388,7 @@ def rip_map(data, role):
 
 
 def rela_entries(data):
+    data = _exact_data(data)
     entries = {}
     for section in sections(data):
         if section['name'] != '.rela.dyn':
@@ -1350,6 +1401,7 @@ def rela_entries(data):
 
 
 def rip_references(data, target):
+    data = _exact_data(data); _exact_int(target, 'target')
     """Every rip-relative reference to target in .text (the
     series census: REX-prefixed modrm-checked scan plus the
     FF 15/FF 25 forms)."""
@@ -1375,6 +1427,7 @@ def rip_references(data, target):
 
 
 def dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     dynsym = next(s for s in sections(data) if s['name'] == '.dynsym')
     dynstr = next(s for s in sections(data) if s['name'] == '.dynstr')
     name_off = struct.unpack_from(
@@ -1385,6 +1438,7 @@ def dynsym_name(data, index):
 
 
 def slot_census(data):
+    data = _exact_data(data)
     entries = rela_entries(data)
     records = {}
     for name, (slot, rtype, addend) in SLOT_TABLE.items():
@@ -1407,6 +1461,7 @@ def slot_census(data):
 
 
 def config_slot_census(data):
+    data = _exact_data(data)
     _, fdes, _ = fde_extents(data)
     ordered = sorted((f['start'], f['end']) for f in fdes)
     starts = [s for s, _ in ordered]
@@ -1441,6 +1496,7 @@ def config_slot_census(data):
 
 
 def body_censuses(data):
+    data = _exact_data(data)
     records = {}
     text = objdump_text(data, 'config_fetch')
     stores, loads, leas, other = classify_accesses(text, {'rdi'})
@@ -1486,6 +1542,7 @@ def body_censuses(data):
 
 
 def call_maps(data):
+    data = _exact_data(data)
     records = {}
     for role, want_rip in RIP_MAPS.items():
         rip, direct = rip_map(data, role)
@@ -1513,6 +1570,7 @@ def call_maps(data):
 
 
 def strings_and_globals(data):
+    data = _exact_data(data)
     key = read_string(KEY_STRING, data, 7)
     check(key == 'hl-node', f'key string mismatch: {key!r}')
     file_str = read_string(FILE_STRING, data, 21)
@@ -1588,6 +1646,7 @@ def strings_and_globals(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     owner_records = owners(data)
     pin_records = check_pins(data)
     return {
@@ -1612,6 +1671,7 @@ def analyze(data):
 
 
 def generate(data):
+    data = _exact_data(data)
     OUT.mkdir(parents=True, exist_ok=True)
     records = analyze(data)
     (OUT / 'records.json').write_text(
