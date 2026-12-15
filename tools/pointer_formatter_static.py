@@ -59,7 +59,37 @@ LIMITS=('Pointer formatter 0x15eadd0 only: the two loads that dereference the '
  'reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -68,6 +98,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     fmt_hits=[]
@@ -79,6 +110,7 @@ def relocations(data):
 
 
 def chain_method_binding(data):
+    data = _exact_data(data)
     by_offset,_=relocations(data)
     if by_offset.get(CHAIN_METHOD_SLOT)!=[(8,CHAIN_METHOD)]:
         raise ValueError('chain method binding changed')
@@ -87,6 +119,7 @@ def chain_method_binding(data):
 
 
 def address_as_data_count(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     needle=struct.pack('<Q',FORMATTER);count=0;index=data.find(needle)
     while index!=-1:
@@ -97,6 +130,7 @@ def address_as_data_count(data):
 
 
 def reference_census(data):
+    data = _exact_data(data)
     _,fmt_hits=relocations(data)
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
@@ -135,6 +169,7 @@ def selection(flag_byte):
     a flag byte. Only indices 0..3 are pinned: the body indexes both
     tables unchecked, and the bytes past the fourth length entry are an
     unrelated string constant, so no entry past index 3 is established."""
+    _exact_int(flag_byte, 'flag_byte')
     if flag_byte not in SELECTIONS:
         raise ValueError('table index not pinned')
     return SELECTIONS[flag_byte]
@@ -148,22 +183,28 @@ def simulate_formatter(flag_byte,descriptor,write_method):
     table +0x18 is modelled by the write_method callable, invoked once
     as write_method(out, selected_pointer, selected_length); its
     result byte is the function's result (tail jump)."""
+    _exact_int(flag_byte, 'flag_byte'); descriptor = _exact_data(descriptor, 'descriptor')
     out,table=struct.unpack_from('<QQ',descriptor,0)
     pointer,length,_=selection(flag_byte)
     return write_method(out,pointer,length)
 
 
 def _pin(body,base,va,hexbytes,what):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
+    _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'formatter {what} changed')
 
 
 def _rip(body,base,va,insn_len,disp_at):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
+    _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def formatter_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['pointer_formatter']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what)
@@ -234,6 +275,7 @@ def formatter_trace(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     binding=chain_method_binding(data)
     census=reference_census(data)
     if census['direct'] or census['relocation_references'] or \
@@ -280,6 +322,8 @@ def analyze(data):
 
 
 def generate(binary,output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
