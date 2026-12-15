@@ -135,5 +135,56 @@ class ScopeInstantiationStaticTest(unittest.TestCase):
             subject.analyze(bytes(mutated))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        m = subject
+        elf = m.Elf.__new__(m.Elf)
+        for make in (lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.sha('x'),
+                     lambda: m.Elf(LyingBytes(b'x')),
+                     lambda: m.Elf('x'),
+                     lambda: elf.va2off(True),
+                     lambda: elf.off2va(0.0),
+                     lambda: elf.read(True, 1),
+                     lambda: elf.read(0, 1.0),
+                     lambda: elf.u64(True),
+                     lambda: elf.u32(0.0),
+                     lambda: m.find_all(LyingBytes(b'x'), b'x'),
+                     lambda: m.find_all(b'x', LyingBytes(b'x')),
+                     lambda: m.owners(LyingBytes(b'x'), elf),
+                     lambda: m.owners(b'x', object()),
+                     lambda: m.string_census(b'x', object()),
+                     lambda: m.location_census(LyingBytes(b'x'), elf),
+                     lambda: m.text_window(object()),
+                     lambda: m.direct_xrefs(elf, True),
+                     lambda: m.direct_xrefs(object(), 0),
+                     lambda: m.fde_owner(((0, 1),), [0], 0),
+                     lambda: m.fde_owner([[0, 1]], [0], 0),
+                     lambda: m.fde_owner([(True, 1)], [0], 0),
+                     lambda: m.fde_owner([(0, 1)], (0,), 0),
+                     lambda: m.fde_owner([(0, 1)], [True], 0),
+                     lambda: m.fde_owner([(0, 1)], [0], 0.0),
+                     lambda: m.stub_xref_census(b'x', object()),
+                     lambda: m.rip_xrefs(elf, True),
+                     lambda: m.reference_census(b'x', elf, True),
+                     lambda: m.data_pointer_census(LyingBytes(b'x'), elf),
+                     lambda: m.slots(b'x', object()),
+                     lambda: m.check_pins(LyingBytes(b'x'), elf),
+                     lambda: m.analyze('x'),
+                     lambda: m.objdump_range(True, 1),
+                     lambda: m.objdump_range(0, 1.0),
+                     lambda: m.exports(AliasStr('scope_decrement')),
+                     lambda: m.generate(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError, AssertionError)):
+                make()
+        self.assertIsNone(m.check(True, 'ok'))
+        self.assertEqual(m.find_all(b'aba', b'a'), [0, 2])
+        self.assertEqual(m.fde_owner([(0, 10)], [0], 5), (0, 10))
+        self.assertIsNone(m.fde_owner([(0, 10)], [0], 10))
+
+
 if __name__ == '__main__':
     unittest.main()
