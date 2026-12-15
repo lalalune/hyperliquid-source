@@ -175,6 +175,31 @@ def main():
     check(copy_active_handle(holder, Sub(1))[2] is None,
           "subclass global byte unread for a null control")
 
+    # Exact shapes: subclasses/list slots refused; unselected slot
+    # stays unread.
+    class HolderSub(Holder):
+        pass
+
+    class SelectorSub(Selector):
+        pass
+
+    class ControlSub(ControlBlock):
+        pass
+
+    expect_raises(TypeError, lambda: copy_active_handle(
+        HolderSub(("a", None), None, ("b", None))), "holder subclass")
+    expect_raises(TypeError, lambda: copy_active_handle(
+        Holder(("a", None), SelectorSub(0), ("b", None))),
+        "selector subclass")
+    expect_raises(TypeError, lambda: copy_active_handle(
+        Holder(["a", None], None, ("b", None))), "list slot")
+    expect_raises(TypeError, lambda: copy_active_handle(
+        Holder(("a", ControlSub(1)), None, ("b", None))),
+        "control subclass")
+    check(copy_active_handle(
+        Holder(("a", None), None, ["b", None]))[0] == "a",
+        "unselected list slot unread")
+
     print("%d checks pass" % CHECKS[0])
 
 
