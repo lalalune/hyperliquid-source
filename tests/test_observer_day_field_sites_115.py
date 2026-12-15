@@ -1,4 +1,5 @@
 """Node #115 +0x208 / +0x218 census sites. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,29 @@ class ObserverDayFieldSitesTests(unittest.TestCase):
         del trimmed[0x2cc8b73]
         with mock.patch.object(packet, 'SITES', trimmed):
             self._rejects(self.data)
+
+
+
+class ObserverDayFieldSites115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'observer_day_field_sites_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read_va(b"\x00" * 64, True, 2)
+        with self.assertRaises(ValueError):
+            tool.slot_calls(b"\x00" * 64, True)
+        with self.assertRaises(ValueError):
+            tool.disp32_operands(b"\x00" * 64, True)
+        with self.assertRaises(ValueError):
+            tool.framer("x")
+        with self.assertRaises(ValueError):
+            tool.render("x")
+        self.assertEqual(tool.render({"a": 1}), b'{\n  "a": 1\n}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
