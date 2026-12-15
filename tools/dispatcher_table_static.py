@@ -282,12 +282,57 @@ LIMITATIONS = (
  'not revisited here.')
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_set_of_ints(value, name):
+    if type(value) is not set or any(type(v) is not int for v in value):
+        raise ValueError("%s is not an exact set of exact ints" % name)
+    return value
+
+
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for s in sections(data):
         if (s['type'] != 8 and s['address'] <= va
                 and va + n <= s['address'] + s['size']):
@@ -297,6 +342,7 @@ def read(data, va, n):
 
 
 def va_to_offset(data, va):
+    data = _exact_data(data); _exact_int(va, 'va')
     for s in sections(data):
         if s['type'] != 8 and s['address'] <= va < s['address'] + s['size']:
             return s['offset'] + va - s['address']
@@ -304,6 +350,7 @@ def va_to_offset(data, va):
 
 
 def raw_section_headers(data):
+    data = _exact_data(data)
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
     rows = []
@@ -324,6 +371,7 @@ def relocations(data):
     is the dispatcher. Counts of the relocation kinds are kept
     for the census.
     """
+    data = _exact_data(data)
     headers = raw_section_headers(data)
     secs = sections(data)
     init = next(s for s in secs if s['name'] == '.init_array')
@@ -374,6 +422,7 @@ def relocations(data):
 
 
 def slot_records(data, rel):
+    data = _exact_data(data); _exact_dict(rel, 'rel')
     out = []
     for slot in sorted(SLOTS):
         kind, want = SLOTS[slot]
@@ -393,11 +442,13 @@ def slot_records(data, rel):
 
 
 def body_map(data):
+    data = _exact_data(data)
     _, rows, _ = fde_extents(data)
     return {f['start']: f for f in rows}
 
 
 def bodies(data, fdes):
+    data = _exact_data(data); _exact_dict(fdes, 'fdes')
     out = []
     for role in sorted(BODIES):
         start = BODIES[role]
@@ -412,6 +463,7 @@ def bodies(data, fdes):
 
 
 def run_pins(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     start = BODIES[role]
     for rel, want, _ in PINS.get(role, []):
         got = read(data, start + rel, len(bytes.fromhex(want)))
@@ -420,6 +472,7 @@ def run_pins(data, role):
 
 
 def all_pins(data):
+    data = _exact_data(data)
     out = []
     for role in sorted(PINS):
         run_pins(data, role)
@@ -430,6 +483,7 @@ def all_pins(data):
 
 
 def qword(data, rel_window, va):
+    data = _exact_data(data); _exact_dict(rel_window, 'rel_window'); _exact_int(va, 'va')
     entry = rel_window.get(va)
     if entry is not None:
         require(entry['type'] == 8, f'cell {va:#x} is not RELATIVE')
@@ -438,6 +492,7 @@ def qword(data, rel_window, va):
 
 
 def table_records(data, rel, fdes):
+    data = _exact_data(data); _exact_dict(rel, 'rel'); _exact_dict(fdes, 'fdes')
     entries = []
     for base in TABLE_BASES:
         drop = qword(data, rel['window'], base)
@@ -464,6 +519,7 @@ def table_records(data, rel, fdes):
 
 
 def relro_record(data):
+    data = _exact_data(data)
     phoff = struct.unpack_from('<Q', data, 32)[0]
     phentsize, phnum = struct.unpack_from('<HH', data, 54)
     for i in range(phnum):
@@ -478,6 +534,7 @@ def relro_record(data):
 
 
 def string_records(data):
+    data = _exact_data(data)
     out = []
     for role in sorted(STRINGS):
         va, length, text = STRINGS[role]
@@ -490,6 +547,7 @@ def string_records(data):
 
 
 def decode_location(data, rel, va):
+    data = _exact_data(data); _exact_dict(rel, 'rel'); _exact_int(va, 'va')
     entry = rel['window'].get(va)
     require(entry is not None and entry['type'] == 8,
             f'Location file cell at {va:#x} has no RELATIVE relocation')
@@ -501,6 +559,7 @@ def decode_location(data, rel, va):
 
 
 def location_records(data, rel):
+    data = _exact_data(data); _exact_dict(rel, 'rel')
     out = []
     for va in sorted(LOCATIONS):
         rec = decode_location(data, rel, va)
@@ -519,6 +578,7 @@ RIP_KINDS = {0x8d: 'lea', 0x8b: 'load', 0x89: 'store', 0x63: 'load',
 
 
 def text_census(data, fdes):
+    data = _exact_data(data); _exact_dict(fdes, 'fdes')
     import re
     text = next(s for s in sections(data) if s['name'] == '.text')
     tb, tl = text['address'], text['size']
@@ -618,6 +678,7 @@ def text_census(data, fdes):
 
 
 def init_array_record(data, rel, fdes):
+    data = _exact_data(data); _exact_dict(rel, 'rel'); _exact_dict(fdes, 'fdes')
     targets = sorted(
         (e['addend'] & 0xffffffffffffffff)
         for e in rel['init'].values() if e['type'] == 8)
@@ -630,6 +691,7 @@ def init_array_record(data, rel, fdes):
 
 
 def analyze(data):
+    data = _exact_data(data)
     rel = relocations(data)
     fdes = body_map(data)
     census = text_census(data, fdes)
@@ -664,6 +726,8 @@ def analyze(data):
 
 
 def decode_export(asm, start, end, blob):
+    _exact_str(asm, 'asm'); _exact_int(start, 'start'); _exact_int(end, 'end')
+    blob = _exact_data(blob, 'blob')
     import re
     starts, total = set(), 0
     for line in asm.splitlines():
@@ -676,6 +740,7 @@ def decode_export(asm, start, end, blob):
 
 
 def exports(data):
+    data = _exact_data(data)
     out = {}
     fdes = body_map(data)
     with tempfile.TemporaryDirectory() as td:
@@ -698,6 +763,8 @@ def exports(data):
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) not in (str, Path):
+        raise ValueError('binary/output are not exact Path/str')
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')
