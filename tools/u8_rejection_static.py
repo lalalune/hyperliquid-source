@@ -54,7 +54,25 @@ CONTROLS = {
 }
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s['offset'] + va - s['address'] for s in sections(data)
                if s['type'] != 8 and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -64,6 +82,7 @@ def read(data, va, n):
 
 
 def tag_constants(data):
+    data = _exact_data(data)
     raw = read(data, 0x18be19d, 3)[1]
     if raw[:2] != b'\xc6\x03':
         raise ValueError('carrier tag-store opcode changed')
@@ -78,6 +97,7 @@ def tag_constants(data):
 
 def constructor_graph(data):
     """A static basic-block supergraph; calls model normal fallthrough only."""
+    data = _exact_data(data)
     def destination(site, opcode):
         raw = read(data, site, 2)[1]
         if raw[0] != opcode:
@@ -97,6 +117,11 @@ def constructor_graph(data):
 
 
 def has_path(edges, start, end, blocked=None):
+    if type(edges) is not dict:
+        raise ValueError('edges is not an exact dict')
+    _exact_int(start, 'start'); _exact_int(end, 'end')
+    if blocked is not None:
+        _exact_int(blocked, 'blocked')
     pending, seen = [start], set()
     while pending:
         v = pending.pop()
@@ -110,6 +135,7 @@ def has_path(edges, start, end, blocked=None):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _, frames, _ = fde_extents(data)
     mapping = {(f['start'], f['end']): f for f in frames}
     if any(pair not in mapping for pair in RANGES.values()):
@@ -166,6 +192,8 @@ def analyze(data):
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data = binary.read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')
