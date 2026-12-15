@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -178,6 +179,34 @@ class Sha256PortableArmTests(unittest.TestCase):
     def test_every_round_constant_present_in_portable_arm(self):
         for round_index, constant, count in T.sha_constant_rows(self.image):
             self.assertGreaterEqual(count, 1, round_index)
+
+
+
+class Ripemd160Precompile115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'ripemd160_precompile_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(True, 2)
+        with self.assertRaises(ValueError):
+            tool.sse_arith(123, True, True)
+        with self.assertRaises(ValueError):
+            tool.rol32(True, True)
+        with self.assertRaises(ValueError):
+            tool.boolean(123, True, True, True)
+        with self.assertRaises(ValueError):
+            tool.ripemd160_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', 'ab')
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.ripemd160_digest(b'abc').hex(),
+                         '8eb208f7e05d987a9b044a8e98c6b087f15a0bfc')
+        self.assertEqual(tool.first_primes(3), [2, 3, 5])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
