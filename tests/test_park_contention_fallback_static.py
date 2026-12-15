@@ -210,5 +210,38 @@ class ParkContentionFallbackPacketTests(unittest.TestCase):
         self.assertEqual(on_disk, self.records)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        m = TOOL_MOD
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m.body_record(b'x', [(0, 1)], [0, 1], 'ab'),
+                     lambda: m.body_record(b'x', ((0, 1),), (0, 1), 'ab'),
+                     lambda: m.body_record(b'x', [(True, 1)], (0, 1), 'ab'),
+                     lambda: m.body_record(b'x', [(0, 1)], (0, 1), AliasStr('ab')),
+                     lambda: m.disasm_rows(b'x', True, 1),
+                     lambda: m._verified_sites(b'x', [(0, 1)], [0], 1),
+                     lambda: m._verified_sites(b'x', [(0, 1)], {True}, 1),
+                     lambda: m._verified_sites(b'x', [(0, 1)], {0}, True),
+                     lambda: m.rel32_census(b'x', [(0, 1)], True),
+                     lambda: m.parse_rela(LyingBytes(b'x')),
+                     lambda: m.chain_rela_hits('x'),
+                     lambda: m.raw_pointer_hits(LyingBytes(b'x'), 0),
+                     lambda: m.raw_pointer_hits(b'x', 1.0),
+                     lambda: m.jump_table('x'),
+                     lambda: m.location_record(b'x', 0, 0, True, 1, 1),
+                     lambda: m.message_record(b'x', 0, AliasStr('m')),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.exports(b'x', 0, 1.0),
+                     lambda: m.frame_lines([(0, 1)]),
+                     lambda: m.frame_lines({(True, 1)})):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.raw_pointer_hits(b'\x01\x00\x00\x00\x00\x00\x00\x00', 1), [0])
+
+
 if __name__ == '__main__':
     unittest.main()
