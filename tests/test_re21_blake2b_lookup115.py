@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -388,6 +389,32 @@ class InputAndStatusControls(unittest.TestCase):
         for invalid in (-1, 1 << 64, '1'):
             with self.assertRaises(ValueError):
                 re21.saturating_decrement(invalid)
+
+
+
+class Re21Blake2bLookup115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_blake2b_lookup115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fold64(True, 2)
+        with self.assertRaises(ValueError):
+            tool.key_hash(True, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.direct_index(True)
+        with self.assertRaises(ValueError):
+            tool.saturating_decrement(True)
+        with self.assertRaises(ValueError):
+            tool.digest_checked('ab')
+        with self.assertRaises(ValueError):
+            tool.derive_mode_records('ab')
+        self.assertEqual(tool.fold64(3, 5), 15)
+        self.assertEqual(len(tool.synthetic_cases()), 4)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
