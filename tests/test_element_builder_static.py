@@ -134,5 +134,53 @@ class ElementBuilderStaticTest(unittest.TestCase):
                 entry['stores_at_eight_displacements_nonstack'], 0, name)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        sec = {'name': '.text', 'type': 1, 'flags': 6,
+               'address': 0x1000, 'offset': 0, 'size': 4}
+        rows = {0x1000: ('90', 'nop')}
+        for make in (lambda: m._hx(True),
+                     lambda: m._section_bytes(LyingBytes(b'1234'), [sec], 0x1000, 0x1002),
+                     lambda: m._section_bytes(b'1234', AliasList([sec]), 0x1000, 0x1002),
+                     lambda: m._section_bytes(b'1234', [AliasDict(sec)], 0x1000, 0x1002),
+                     lambda: m._section_bytes(b'1234', [dict(sec, offset=True)], 0x1000, 0x1002),
+                     lambda: m._digest(b'1234', [sec], True, 0x1002),
+                     lambda: m._check_pins(AliasDict(rows), rows, 'x'),
+                     lambda: m._check_pins({True: ('90', 'nop')}, rows, 'x'),
+                     lambda: m._check_pins({0x1000: ['90', 'nop']}, rows, 'x'),
+                     lambda: m._check_pins(rows, rows, AliasStr('x')),
+                     lambda: m._rela_entries(LyingBytes(b'x'), [sec]),
+                     lambda: m._dynsym_name(b'x', [sec], True),
+                     lambda: m._slot_fact(b'x', [sec], AliasList([]), 0x1000, 8),
+                     lambda: m._slot_fact(b'x', [sec], [[1, 2, 3, 4]], 0x1000, 8),
+                     lambda: m._slot_fact(b'x', [sec], [(1, True, 3, 4)], 0x1000, 8),
+                     lambda: m._slot_fact(b'x', [sec], [], True, 8),
+                     lambda: m._slot_fact(b'x', [sec], [], 0x1000, 8, want_sym=AliasStr('memcpy')),
+                     lambda: m._base_mnem(AliasStr('movq')),
+                     lambda: m._reg_of(AliasStr('%rax')),
+                     lambda: m._parse_mem(AliasStr('0x8(%rax)')),
+                     lambda: m._split_ops(AliasStr('mov %rax,%rbx')),
+                     lambda: m._e8_callers(b'x', [sec], AliasList([]), {}),
+                     lambda: m._e8_callers(b'x', [sec], [], AliasDict({})),
+                     lambda: m._e8_callers(b'x', [sec], [], {True: 'x'}),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m._export_name(AliasStr('a'), 1, 2),
+                     lambda: m._export_name('a', True, 2),
+                     lambda: m.generate(LyingBytes(b'x'), 'out'),
+                     lambda: m.main(AliasList(['x', 'generate', 'out'])),
+                     lambda: m.main(['x', 'generate', AliasStr('out')])):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._section_bytes(b'1234', [sec], 0x1000, 0x1002), b'12')
+        self.assertEqual(m._check_pins(rows, dict(rows), 'x'), rows)
+        self.assertEqual(m._base_mnem('movq'), 'mov')
+        self.assertEqual(m._reg_of('%rax'), 'rax')
+        self.assertEqual(m._split_ops('mov %rax,%rbx'), ('mov', ['%rax', '%rbx']))
+        self.assertEqual(m._export_name('a', 1, 2), 'a_full_body_1_2_objdump.txt')
+
 if __name__ == '__main__':
     unittest.main()
