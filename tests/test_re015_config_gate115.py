@@ -1,3 +1,4 @@
+import os
 """Static, target-grounded controls for the RE-015 configuration path."""
 import collections
 import copy
@@ -413,6 +414,73 @@ class GateEvidenceTests(unittest.TestCase):
             self.assertEqual(first['consumer_cases'], 60)
             self.assertEqual(first['replacement_cases'], 7)
             self.assertEqual(first['handoff_cases'], 36)
+
+
+
+class Re015ConfigGate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_config_gate115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.field_match('x' * 26, [])
+        with self.assertRaises(ValueError):
+            tool.chain_key_match('Local', [(b'Local', 0)])
+        with self.assertRaises(ValueError):
+            tool.tree_lookup(True, None, 0)
+        with self.assertRaises(ValueError):
+            tool.replacement_release(True)
+        with self.assertRaises(ValueError):
+            tool.map_update_model([(2, 5)], True, 7)
+        with self.assertRaises(ValueError):
+            tool.name_key(True, (5, 18, 2, 3))
+        with self.assertRaises(ValueError):
+            tool.route_model(5, True, {2: 0})
+        with self.assertRaises(ValueError):
+            tool.route_model(5, 1, {2: 0}, allocation_ok=1)
+        with self.assertRaises(ValueError):
+            tool.handoff_model(True, 0)
+        with self.assertRaises(ValueError):
+            tool.consumer_model(2, True)
+        with self.assertRaises(ValueError):
+            tool.loader_model(1, True, True, 0)
+        with self.assertRaises(ValueError):
+            tool.loader_model(True, True, True, True)
+        with self.assertRaises(ValueError):
+            tool.successors([1])
+        with self.assertRaises(ValueError):
+            tool.verify_pins('ab')
+        with self.assertRaises(ValueError):
+            tool.write_tsv('x.tsv', ['a'], [(1,)])
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.exceptions(object(), {'lsda': None}, 'ab')
+        self.assertEqual(tool.decode(b'\xc3', 0x1000)[0]['kind'], 'ret')
+        self.assertEqual(tool.field_match(b'x' * 26, []), 13)
+        self.assertEqual(tool.chain_key_match(b'Local', [(b'Local', 0)]), 0)
+        self.assertEqual(tool.tree_lookup(2, None, 0), None)
+        self.assertEqual(tool.tree_lookup(2, {'pairs': [(2, 7)]}, 0), 7)
+        self.assertEqual(tool.replacement_release(1), True)
+        self.assertEqual(tool.map_update_model([(2, 5)], 2, 7), ([(2, 7)], 5, 'replace'))
+        self.assertEqual(tool.name_key(5, (5, 18, 2, 3)), 2)
+        self.assertEqual(tool.route_model(5, 1, None)['outcome'], 'missing')
+        self.assertEqual(tool.route_model(5, 1, {2: 0})['outcome'], 'present')
+        self.assertEqual(tool.handoff_model(0, 0)['route'], 'replace')
+        self.assertEqual(tool.consumer_model(2, 0), 'direct-handoff-then-drop')
+        self.assertEqual(tool.loader_model(True, True, True, 0), 'map-absent')
+        self.assertEqual(tool.successors({'kind': 'ret', 'va': 1, 'size': 1}), [])
+        self.assertEqual(tool.possible_rbp_writes({'kind': 'ret', 'va': 1, 'size': 1}), False)
+        self.assertEqual(tool.exceptions(object(), {'lsda': None}, {1}), [])
+        self.assertEqual(tool.hx(None), '')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
