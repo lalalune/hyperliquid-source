@@ -2,6 +2,7 @@ import hashlib
 import json
 import pathlib
 import struct
+import os
 import sys
 import unittest
 
@@ -495,6 +496,35 @@ class ReplayedControls(Fixture):
         self.assertTrue(all(row[2] == "real" for row in rows))
         for row in rows:
             self.assertLessEqual(int(row[5]), int(row[3]))
+
+
+
+class StakingValidatorSnapshot115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'staking_validator_snapshot115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(1, 2.0)
+        with self.assertRaises(ValueError):
+            tool.capacity(True)
+        with self.assertRaises(ValueError):
+            tool.address(True)
+        with self.assertRaises(ValueError):
+            tool.swapped('ab')
+        with self.assertRaises(ValueError):
+            tool.ring_flags('ab')
+        with self.assertRaises(ValueError):
+            tool.render('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.spec_lookup({'snaps': [{'epoch': 1, 'addrs': [b'x']}], 'epoch': 1, 'signer': b'x'}), (1, ()))
+        self.assertEqual(tool.ring_flags({'snaps': [{'epoch': 1}], 'spare': 0, 'head': 0, 'epoch': 1}), 0)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
