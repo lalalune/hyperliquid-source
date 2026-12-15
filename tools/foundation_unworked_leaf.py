@@ -201,8 +201,8 @@ def parse_eh_frame(data, eh_off, eh_addr, eh_size):
         if length32 == 0:
             break
         if length32 == 0xFFFFFFFF:
-            length, = struct.unpack_from("<Q", data, pos + 4)
-            header = 12
+            raise ValueError(
+                "DWARF64 .eh_frame record at 0x%x is unsupported" % pos)
         else:
             length = length32
             header = 4

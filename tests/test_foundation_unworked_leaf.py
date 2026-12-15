@@ -15,6 +15,7 @@ import importlib.util
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -197,6 +198,48 @@ class PacketCorruptionTest(unittest.TestCase):
             json.dump(evidence, handle, indent=2, sort_keys=True)
         with self.assertRaises(AssertionError):
             self.module.verify_packet(ROOT)
+
+
+class Dwarf64RecordTest(unittest.TestCase):
+    """DWARF64 escape records must be refused, not decoded as DWARF32."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.checker = load_checker()
+
+    @staticmethod
+    def _cie():
+        body = struct.pack("<I", 0) + bytes([1]) + b"zR\x00" + bytes(
+            [1, 0x7C, 16, 1, 0x1B])
+        return struct.pack("<I", len(body)) + body
+
+    def test_dwarf32_fde_still_decodes_exactly(self):
+        cie = self._cie()
+        body = struct.pack("<I", len(cie) + 4) + struct.pack("<i", 0x1000) \
+            + struct.pack("<i", 0x40)
+        blob = cie + struct.pack("<I", len(body)) + body
+        _cies, fdes = self.checker.parse_eh_frame(
+            blob, 0, 0x400000, len(blob))
+        self.assertEqual(
+            [(fde["start"], fde["end"]) for fde in fdes],
+            [(0x401019, 0x401059)])
+
+    def test_dwarf64_fde_refused(self):
+        cie = self._cie()
+        body = struct.pack("<Q", len(cie) + 12) + struct.pack("<i", 0x1000) \
+            + struct.pack("<i", 0x40)
+        blob = cie + struct.pack("<I", 0xFFFFFFFF) \
+            + struct.pack("<Q", len(body)) + body
+        with self.assertRaisesRegex(ValueError, "DWARF64"):
+            self.checker.parse_eh_frame(blob, 0, 0x400000, len(blob))
+
+    def test_dwarf64_cie_refused(self):
+        body = struct.pack("<Q", 0xFFFFFFFFFFFFFFFF) + bytes([1]) \
+            + b"zR\x00" + bytes([1, 0x7C, 16, 1, 0x1B])
+        blob = struct.pack("<I", 0xFFFFFFFF) \
+            + struct.pack("<Q", len(body)) + body
+        with self.assertRaisesRegex(ValueError, "DWARF64"):
+            self.checker.parse_eh_frame(blob, 0, 0x400000, len(blob))
 
 
 if __name__ == "__main__":
