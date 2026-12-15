@@ -2,6 +2,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -313,6 +314,57 @@ class Packet(unittest.TestCase):
             self.assertEqual(int(f[6], 16), ROWS[int(f[0], 16)]["chain"])
         lines = (PACKET / "chains.tsv").read_text().splitlines()[1:]
         self.assertEqual(sorted(int(l.split("\t")[0], 16) for l in lines), sorted(tool.CHAINS))
+
+
+
+class Re015RmpVecdequeU64115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_rmp_vecdeque_u64_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.mp_array(True)
+        with self.assertRaises(ValueError):
+            tool.is_ext('_ExtStruct')
+        with self.assertRaises(ValueError):
+            tool.config_word(bytearray(5))
+        with self.assertRaises(ValueError):
+            tool.write_uint(tool.VecSim(64, 0, []), True)
+        with self.assertRaises(ValueError):
+            tool.deque_slices(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.deque_slices(8, 6, 4, mut='dq-no-subcap')
+        with self.assertRaises(ValueError):
+            tool.walk_model([True], 0, 8, 0, 0, 'direct', 0, tool.VecSim(64, 0, []), None, [0], [], 0)
+        with self.assertRaises(ValueError):
+            tool.hdr_len(True)
+        with self.assertRaises(ValueError):
+            tool.make_body_case(tool.Stream('x'), True, 0)
+        with self.assertRaises(ValueError):
+            tool.big_case(True, 1, tool.Stream('x'))
+        with self.assertRaises(ValueError):
+            tool.evaluate(123, {}, {}, {}, [])
+        with self.assertRaises(ValueError):
+            tool.hexs('ab')
+        with self.assertRaises(ValueError):
+            tool.VecSim(True, 0, [])
+        with self.assertRaises(ValueError):
+            tool.Stream('x').take(True)
+        with self.assertRaises(ValueError):
+            tool.model(dict(kind='body', body=sorted(tool.BODIES)[0], name=b'x', cap=8, head=0, len=True, words=[5], fault=None, oom=False, cfg=bytes(5), prefix=b'', room=10, ser_tail=bytes(8), msg=(0, 0), k=0))
+        with self.assertRaises(ValueError):
+            tool.chain_model(dict(kind='chain', mode='direct', prefix=b'', room=10, words=[5], c1=0, e1=8, c2=0, e2=0, counter=True, fault=None, cfg=bytes(5), panic_loc=0))
+        self.assertEqual(tool.mp_array(1), b'\x91')
+        self.assertTrue(tool.is_ext(b'_ExtStruct'))
+        self.assertEqual(tool.deque_slices(8, 6, 4), (6, 8, 2, 4))
+        self.assertEqual(tool.hdr_len(16), 3)
+        self.assertEqual(tool.model(dict(kind='body', body=sorted(tool.BODIES)[0], name=b'x', cap=8, head=0, len=1, words=[5], fault=None, oom=False, cfg=bytes(5), prefix=b'', room=10, ser_tail=bytes(8), msg=(0, 0), k=0))['out'], b'\x91\x05')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
