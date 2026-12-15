@@ -117,7 +117,49 @@ _PIN_OFFSETS = {
 }
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_set_of_ints(value, name):
+    if type(value) is not set or any(type(v) is not int for v in value):
+        raise ValueError("%s is not an exact set of exact ints" % name)
+    return value
+
+
 def _pins(base):
+    _exact_int(base, 'base')
     return {base + offset: raw for offset, raw in _PIN_OFFSETS.items()}
 
 
@@ -341,19 +383,25 @@ class PacketError(RuntimeError):
 
 
 def require(condition, message):
+    if type(condition) is not bool:
+        raise ValueError('condition is not an exact bool')
+    _exact_str(message, 'message')
     if not condition:
         raise PacketError(message)
 
 
 def sha(data):
+    data = _exact_data(data)
     return hashlib.sha256(data).hexdigest()
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def authenticate(data):
+    data = _exact_data(data)
     digest = sha(data)
     require(digest == EXPECTED_SHA256,
             f'Artifact hash mismatch: {digest}')
@@ -372,6 +420,7 @@ def decode_body(data, start, end):
     decode to tile the body exactly); texts maps each start to
     its mnemonic text.
     """
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end')
     body = data[start - TEXT_FILE_OFFSET_DIFFERENCE:
                 end - TEXT_FILE_OFFSET_DIFFERENCE]
     with tempfile.NamedTemporaryFile(
@@ -395,6 +444,7 @@ def decode_body(data, start, end):
 
 
 def check_pins(name, spec, rows):
+    _exact_str(name, 'name'); _exact_dict(spec, 'spec'); _exact_dict(rows, 'rows')
     for address, expected in spec.get('pins', {}).items():
         raw = rows.get(address)
         require(raw is not None,
@@ -416,6 +466,9 @@ def check_pins(name, spec, rows):
 
 
 def walk_signature(texts):
+    _exact_dict(texts, 'texts')
+    if any(type(v) is not str for v in texts.values()):
+        raise ValueError('texts values are not exact strs')
     joined = '\n'.join(texts.values())
     return {
         'count': bool(COUNT_RE.search(joined)),
@@ -435,6 +488,7 @@ def raw_candidates(text_bytes, text_va):
     only a superset; every candidate is instruction-validated
     by decoding its FDE.
     """
+    text_bytes = _exact_data(text_bytes, 'text_bytes'); _exact_int(text_va, 'text_va')
     raw = set()
     for match in re.finditer(rb'\x0f\xb7|\x66[\x8b\x89\x83\x39\x3b]',
                              text_bytes):
@@ -470,6 +524,7 @@ def raw_candidates(text_bytes, text_va):
 
 
 def load_fdes(data):
+    data = _exact_data(data)
     summary, fdes, gaps = fde_extents(data)
     starts = sorted(fde['start'] for fde in fdes)
     by_start = {fde['start']: fde for fde in fdes}
@@ -477,6 +532,7 @@ def load_fdes(data):
 
 
 def find_fde(starts, by_start, va):
+    _exact_list(starts, 'starts'); _exact_dict(by_start, 'by_start'); _exact_int(va, 'va')
     import bisect
     index = bisect.bisect_right(starts, va) - 1
     if index < 0:
@@ -492,6 +548,7 @@ def call_site_census(data, starts, by_start):
     Each site is re-validated as an instruction start inside
     its containing FDE (decoded once per distinct caller).
     """
+    data = _exact_data(data); _exact_list(starts, 'starts'); _exact_dict(by_start, 'by_start')
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     text_bytes = data[text['offset']:text['offset'] + text['size']]
@@ -553,6 +610,9 @@ def call_site_census(data, starts, by_start):
 
 def flag_tests(data, caller_decode):
     """Pin the flag test consuming each search call's result."""
+    data = _exact_data(data)
+    if not callable(caller_decode):
+        raise TypeError('caller_decode is not callable')
     checked = {}
     all_sites = dict(EXPECTED_SITES)
     all_sites.update(VARIANT_CALLER_SITES)
@@ -582,6 +642,9 @@ def slot_reads(data, caller_decode):
     whose text reads the slot (a load or compare naming it as
     a source; lea address computations and stores excluded).
     """
+    data = _exact_data(data)
+    if not callable(caller_decode):
+        raise TypeError('caller_decode is not callable')
     report = {}
     for name, spec in SLOT_CENSUS.items():
         rows, texts = caller_decode(spec['fde_start'])
@@ -609,6 +672,7 @@ def slot_reads(data, caller_decode):
 def rela_census(data):
     """R_X86_64_RELATIVE entries of .rela.dyn: offset -> addend,
     plus the inverse map addend -> [offsets]."""
+    data = _exact_data(data)
     relas = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -626,6 +690,7 @@ def rela_census(data):
 
 
 def walk_census(data, starts, by_start):
+    data = _exact_data(data); _exact_list(starts, 'starts'); _exact_dict(by_start, 'by_start')
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     text_bytes = data[text['offset']:text['offset'] + text['size']]
@@ -652,6 +717,7 @@ def walk_census(data, starts, by_start):
 
 
 def hash_families(data, fdes):
+    data = _exact_data(data); _exact_list(fdes, 'fdes')
     families = {}
     for fde in fdes:
         body = data[fde['start'] - TEXT_FILE_OFFSET_DIFFERENCE:
@@ -679,6 +745,9 @@ def analyze(data, binary):
     # No whole-artifact authentication here: generate() authenticates
     # first, and analyze() reports the first specific check a mutated
     # byte fails (the counterfactual tests rely on that order).
+    data = _exact_data(data)
+    if type(binary) is not Path:
+        raise ValueError('binary is not an exact Path')
     digest = sha(data)
     summary, fdes, starts, by_start = load_fdes(data)
 
@@ -800,6 +869,8 @@ def analyze(data, binary):
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data, binary)
