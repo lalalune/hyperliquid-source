@@ -22,9 +22,16 @@ and atexit-registered, but the initializer inserts nothing into it.
 """
 from __future__ import annotations
 
+from types import MappingProxyType
+
 # The four map entries inserted by the initializer 0x6206ef0.
 # map address -> (key, key literal, pack, flags, insert site, atexit site)
-MAP_ENTRIES = {
+# The table is pinned by the binary: a plain dict let any caller rewrite
+# an entry in place (MAP_ENTRIES[0x6509440] = ...) and every later
+# entry_for/lookup/pack_source then read the rewritten pack/flags as
+# the initializer's. Freeze it so the pinned entries cannot be
+# rewritten through the export.
+MAP_ENTRIES = MappingProxyType({
     0x6509480: ("user_operator", 0x44C438, 0x100000016, 0x400,
                 0x62070C2, 0x62070F4),
     0x6509440: ("ttl", 0x4322BE, 0x2, 0x0,
@@ -33,7 +40,7 @@ MAP_ENTRIES = {
                 0x620740B, 0x620743B),
     0x65093C0: ("user_filter", 0x4385BB, 0x100000016, 0x1200,
                 0x6207575, 0x62075BE),
-}
+})
 
 # The fifth map: zeroed at the initializer entry (0x6206ef5) and
 # atexit-registered, no insert in the initializer.
