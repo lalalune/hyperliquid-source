@@ -188,3 +188,64 @@ def test_native_width_exactness():
             pass
         else:
             raise AssertionError("bool native field not refused")
+
+
+def test_maps_records_and_ids_read_exactly():
+    # The documented shapes are plain dicts keyed by opaque ids:
+    # a dict subclass must not fabricate records, a list is not a
+    # record, and True/1.0 must not alias node 1 as root, stored
+    # key, link, head, nxt/down or sentinel.
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"next": key, "a": 9, "b": 9, "flag": 0,
+                    "kind": 3, "nxt": None, "down": None}
+
+    scan = {1: {"next": 2, "a": 0, "b": 0, "flag": 0},
+            2: {"next": 1, "a": 9, "b": 9, "flag": 0}}
+    assert scan_list(scan, 1) == (9, 9)
+    walk = {1: {"kind": 3, "nxt": 2, "down": None},
+            2: {"kind": 0, "nxt": None, "down": None}}
+    assert walk_chain(walk, 1, "s") == ("found", 1)
+
+    bad_scans = (
+        lambda: scan_list(Lying(scan), 1),
+        lambda: scan_list([], 1),
+        lambda: scan_list({1: ["next", 1]}, 1),
+        lambda: scan_list({1: {"next": 1}}, True),
+        lambda: scan_list({1: {"next": 1}}, 1.0),
+        lambda: scan_list({True: {"next": True}}, 1),
+        lambda: scan_list({1: {"next": True}}, 1),
+        lambda: scan_list({1: {"next": 2},
+                           2: {"next": 1.0, "a": 9, "b": 9,
+                               "flag": 0}}, 1),
+        lambda: scan_list({1: {"next": 2}}, 1),
+        lambda: scan_list({1: {}}, 1),
+    )
+    bad_walks = (
+        lambda: walk_chain(Lying(walk), 1, "s"),
+        lambda: walk_chain({1: ["kind", 3]}, 1, "s"),
+        lambda: walk_chain(walk, True, "s"),
+        lambda: walk_chain(walk, 1.0, "s"),
+        lambda: walk_chain({True: {"kind": 3, "nxt": 2,
+                                   "down": None}}, 1, "s"),
+        lambda: walk_chain({1: {"kind": 3, "nxt": True,
+                                "down": None}}, 1, "s"),
+        lambda: walk_chain({1: {"kind": 1, "nxt": None,
+                                "down": 1.0}}, 1, "s"),
+        lambda: walk_chain(walk, 1, True),
+        lambda: walk_chain({1: {"kind": 3, "nxt": 2,
+                                "down": None}}, 1, "s"),
+    )
+    for fn in bad_scans + bad_walks:
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("inexact map/record/id not refused")
+
+    # Unread arms stay unread: the empty scan reads only the
+    # root link, and a skipped walk never touches its map.
+    assert scan_list({"root": {"next": "root"}}, "root") is None
+    result = run({"root": {"next": "root"}}, "root", [], True, True)
+    assert result["walk"] == "skipped"
