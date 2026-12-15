@@ -26,8 +26,71 @@ JUMP_TABLE = 0x799c8c
 STATES = 5
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_float(value, name):
+    if type(value) is not float:
+        raise ValueError("%s is not an exact float" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    # type(Path()) is the concrete PosixPath/WindowsPath.
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def match(data, va, template):
     """Match hex `template` ('..' = wildcard byte); return the wildcard bytes."""
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_str(template, 'template')
+    if len(template) % 2 or any(template[i:i+2] != '..' and any(c not in '0123456789abcdefABCDEF' for c in template[i:i+2]) for i in range(0, len(template), 2)):
+        raise ValueError('template is not recorded hex/wildcard pairs')
     parts = [template[i:i+2] for i in range(0, len(template), 2)]
     raw = code(data, va, len(parts))
     wild = bytearray()
@@ -40,11 +103,15 @@ def match(data, va, template):
 
 
 def disp(b):
+    b = _exact_data(b, 'b')
+    if len(b) not in (1, 4):
+        raise ValueError('disp operand is not 1 or 4 bytes')
     return struct.unpack('<b', b)[0] if len(b) == 1 else struct.unpack('<i', b)[0]
 
 
 def stack_store(data, va):
     """movsd [rsp+d],xmmN (disp8 or disp32); returns (xmm, d)."""
+    data = _exact_data(data); _exact_int(va, 'va')
     b = code(data, va, 9)
     require(b[:3] == bytes.fromhex('f20f11'), f'expected movsd store at {va:#x}')
     modrm = b[3]
@@ -54,6 +121,7 @@ def stack_store(data, va):
 
 
 def stack_load_xmm0(data, va):
+    data = _exact_data(data); _exact_int(va, 'va')
     b = code(data, va, 9)
     require(b[:5] in (bytes.fromhex('f20f104424'), bytes.fromhex('f20f108424')), f'expected movsd xmm0,[rsp+d] at {va:#x}')
     return b[5] if b[3] == 0x44 else struct.unpack_from('<i', b, 5)[0]
@@ -62,6 +130,7 @@ def stack_load_xmm0(data, va):
 def tier_loop(data):
     """Decode record fields, the dispatch states and each state's vector/value."""
     # List base and stride: rcx = [input+0x08]; end = rcx + len*3*16; next = rcx+0x30.
+    data = _exact_data(data)
     match(data, 0x36a1df7, '488b4310')                   # rax = [input+0x10] (len)
     match(data, 0x36a1e0c, '488b4908')                   # rcx = [input+0x08] (ptr)
     match(data, 0x36a1e10, '488d0440' '48c1e004')         # len*3 << 4
@@ -153,6 +222,7 @@ def tier_loop(data):
 
 def mm_extends(data):
     """Three extends over the 16-byte list at input+0x20 (ptr) / +0x28 (len)."""
+    data = _exact_data(data)
     match(data, 0x36a20ad, '488bac2438010000')        # rbp = spilled input
     require(disp(match(data, 0x36a20b5, '488b5d..')) == 0x20 and disp(match(data, 0x36a20b9, '4c8b7d..')) == 0x28, 'second list binding changed')
     groups = []
@@ -198,6 +268,7 @@ def mm_extends(data):
 
 def seeds_for_mm_slices(data):
     """Element 0 of the two vectors extended with the 16-byte list's +8 field."""
+    data = _exact_data(data)
     out = []
     for load_va, slot_store_va, seed_load_va, ptr_va, header in [(0x36a1c42, 0x36a1c47, 0x36a2054, 0x36a206a, 0x18),
                                                                   (0x36a1c5e, 0x36a1c66, 0x36a208c, 0x36a209f, 0x30)]:
@@ -223,6 +294,7 @@ SLICE8_BINDING = {0x36a23ff: '4989c6', 0x36a2402: '48c70000000000', 0x36a2415: '
 
 
 def slice8_binding(data):
+    data = _exact_data(data)
     for va, hexa in SLICE8_BINDING.items():
         match(data, va, hexa)
     return {'pointer': 'r14 = [rsp+0xf0] (header 0xe8), reloaded after growth at 0x36a29c4',
@@ -232,12 +304,14 @@ def slice8_binding(data):
 
 
 def certificate(data):
+    data = _exact_data(data)
     return {'tier_loop': tier_loop(data), 'second_list': mm_extends(data), 'mm_slice_seeds': seeds_for_mm_slices(data),
             'slice8_registers': slice8_binding(data)}
 
 
 def slice_sources(cert, gate_cert):
     """Join decoded appends with the gate packet's slice pointer slots."""
+    _exact_dict(cert, 'cert'); _exact_dict(gate_cert, 'gate_cert')
     appended = {a['pointer_slot']: f"tier[i]+{a['record_field']}"
                 for a in cert['tier_loop']['appends_per_record_in_state_order']}
     for g in cert['second_list']['extends']:
@@ -254,6 +328,7 @@ def slice_sources(cert, gate_cert):
 
 def model_slices(schedule, sources, seeds):
     """Build slices 1..9 from a synthetic schedule using the decoded sources."""
+    _exact_dict(schedule, 'schedule'); _exact_list(sources, 'sources'); _exact_dict(seeds, 'seeds')
     def field(src, rec):
         lst, off = src.split('+')
         return rec[int(off, 16)]
@@ -266,6 +341,7 @@ def model_slices(schedule, sources, seeds):
 
 def gate_passes(schedule, gate_cert, sources):
     """Claimed ordering/range gate over a synthetic schedule (normal path only)."""
+    _exact_dict(schedule, 'schedule'); _exact_dict(gate_cert, 'gate_cert'); _exact_list(sources, 'sources')
     seeds = {1: lambda s: s['in'][0x68], 2: lambda s: s['in'][0x70], 3: lambda s: s['in'][0x78],
              4: lambda s: s['in'][0x80], 5: lambda s: s['in'][0x70], 6: lambda s: s['in'][0x80],
              7: lambda s: 0, 8: lambda s: 0.0, 9: lambda s: 1.0}
@@ -281,11 +357,13 @@ def gate_passes(schedule, gate_cert, sources):
 
 
 def analyze(data):
+    data = _exact_data(data)
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     return _analyze(data)
 
 
 def _analyze(data):
+    data = _exact_data(data)
     cert = certificate(data)
     gate_report = gate._analyze(data)            # pins both FDE bodies, Location, seeds, failure return
     sources = slice_sources(cert, gate_report['certificate'])
@@ -299,6 +377,7 @@ def _analyze(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = binary.read_bytes()
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     report = analyze(data)
