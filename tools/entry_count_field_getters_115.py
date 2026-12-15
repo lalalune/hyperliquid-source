@@ -51,6 +51,14 @@ def _sign_extend32(value):
     return value - (1 << 32) if value & 0x80000000 else value
 
 
+
+def _exact_dict(value, name):
+    # Exact dict: a subclass could fabricate field reads or
+    # intercept stores.
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
 def count_getter(member788):
     """Getter A: (1, entry count) for the [sub + 0xb18, sub + 0xb20) range.
 
@@ -59,24 +67,24 @@ def count_getter(member788):
     arithmetic, so a malformed end < begin range yields a negative count
     exactly as sar does.
     """
-    sub = member788["sub30"]
+    sub = _exact_dict(_exact_dict(member788, "member")["sub30"], "sub")
     diff = _signed64(_wrap64(sub["end"]) - _wrap64(sub["begin"]))
     return 1, diff >> 4
 
 
 def signed_field_getter(obj):
     """Getter B: (1, sign-extended [obj + 0x1438])."""
-    return 1, _sign_extend32(obj["f1438"])
+    return 1, _sign_extend32(_exact_dict(obj, "obj")["f1438"])
 
 
 def field_770_getter(obj):
     """Getter C: (1, [obj + 0x770])."""
-    return 1, _wrap64(obj["f770"])
+    return 1, _wrap64(_exact_dict(obj, "obj")["f770"])
 
 
 def field_1228_getter(obj):
     """Getter D: (1, [obj + 0x1228])."""
-    return 1, _wrap64(obj["f1228"])
+    return 1, _wrap64(_exact_dict(obj, "obj")["f1228"])
 
 
 def guarded_field_getter(obj):
@@ -88,6 +96,7 @@ def guarded_field_getter(obj):
     """
     # Native cmp %rdx,%rax compares the full qwords, so both sides are
     # read at 64-bit width like every other field in this run.
+    _exact_dict(obj, "obj")
     if _wrap64(obj["ptr"]) == _wrap64(obj["sentinel"]):
         return 1, 0
     return 1, _wrap64(obj["field30"])
