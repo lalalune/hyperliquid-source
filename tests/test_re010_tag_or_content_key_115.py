@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 from pathlib import Path
@@ -69,6 +70,45 @@ class KeyReaderTest(unittest.TestCase):
         for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines():
             h, name = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), h, name)
+
+
+
+class Re010TagOrContentKey115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_tag_or_content_key_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pattern(True, n=4)
+        with self.assertRaises(ValueError):
+            tool.pattern(1, n=True)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.h16('ab')
+        with self.assertRaises(ValueError):
+            tool.case(True)
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', peek='x')
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', name='type')
+        with self.assertRaises(ValueError):
+            tool.case(b'ab', flag=True)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(len(tool.pattern(1, n=4)), 4)
+        self.assertEqual(tool.sx(255, 8), -1)
+        self.assertEqual(len(tool.h16(b'ab')), 16)
+        self.assertEqual(tool.case([1, 2])['buf'], b'\x01\x02')
+        self.assertEqual(tool.case(b'ab')['name'], b'type')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertTrue(tool.base_cases())
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
