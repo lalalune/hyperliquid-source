@@ -1,6 +1,7 @@
 import json
 import math
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -247,6 +248,42 @@ class Guards(unittest.TestCase):
             text = path.read_text()
             for marker in FORBIDDEN:
                 self.assertNotIn(marker, text, "%s in %s" % (marker, path.name))
+
+
+
+class QuantityMarkPass115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'quantity_mark_pass_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64_cast(1)
+        with self.assertRaises(ValueError):
+            tool.u64_cast(True)
+        with self.assertRaises(ValueError):
+            tool.round_away(1)
+        with self.assertRaises(ValueError):
+            tool.mark_count(True, 1.0, ())
+        with self.assertRaises(ValueError):
+            tool.mark_count(2, 1, ())
+        with self.assertRaises(ValueError):
+            tool.mark_count(2, 1.0, "round_floor")
+        with self.assertRaises(ValueError):
+            tool.pack_double(1)
+        with self.assertRaises(ValueError):
+            tool.gen_case(True)
+        with self.assertRaises(ValueError):
+            tool.outcome_name("abc")
+        with self.assertRaises(ValueError):
+            tool.corpus(True)
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool.mark_count(2, 1.0, ()), (2.0, 2))
+        self.assertEqual(tool.outcome_name(("ret",)), "ret")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
