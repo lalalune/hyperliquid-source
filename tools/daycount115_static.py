@@ -29,7 +29,27 @@ def days_from_civil(year,month,day):
     doy=(153*(month+(-3 if month>2 else 9))+2)//5+day-1
     return era*146097+y*365+y//4-y//100+doy-719468
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def analyze(data,strict=True):
+    data=_exact_data(data)
+    if type(strict) is not bool:
+        raise ValueError('strict is not an exact bool')
     if strict:require(len(data)==105896032 and hashlib.sha256(data).hexdigest()==SHA256,'Wrong captured target')
     im=Image(data);_,frames=eh_frame_records(data);found=[f for f in frames if f['start']==START]
     require(len(found)==1 and found[0]['end']==END,'Native constructor FDE changed')
