@@ -1,3 +1,4 @@
+import os
 """Offline extraction controls for the node-115 return-data evidence."""
 import csv
 import hashlib
@@ -450,6 +451,30 @@ class GateProjectionTests(unittest.TestCase):
         for bad in (3, 2.0, True):
             with self.subTest(status=bad), self.assertRaises(ValueError):
                 re21.action_gate(self.k,2,0,1,bad)
+
+
+
+class Re21ReturnData115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_return_data115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.digest('ab', 'x')
+        with self.assertRaises(ValueError):
+            tool.section_named('ab', 'x')
+        with self.assertRaises(ValueError):
+            tool.relative_target('ab')
+        with self.assertRaises(ValueError):
+            tool.write_json(123, {'a': 1})
+        with self.assertRaises(ValueError):
+            tool.copy_gate({}, True, 1, 0, 0, 1, 10, 100, 1)
+        self.assertEqual(tool.section_named([{'name': 'x', 'type': 1}], 'x')['name'], 'x')
+        self.assertEqual(tool.file_offset([{'name': 'x', 'type': 1, 'flags': 4, 'address': 0, 'offset': 0, 'size': 10}], 1, 2)[1], 1)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
