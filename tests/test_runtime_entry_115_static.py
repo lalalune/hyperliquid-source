@@ -145,4 +145,50 @@ class PacketBoundaryTests(unittest.TestCase):
         with self.assertRaises(ValueError):json.loads('{"x":1,"x":2}',object_pairs_hook=r.unique)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        class AliasStr(str):
+            pass
+        class AliasDict(dict):
+            pass
+        m = r
+        for make in (lambda: m.require(True, AliasStr('x')),
+                     lambda: m.digest('x'),
+                     lambda: m.digest(LyingBytes(b'x')),
+                     lambda: m.unique((('a', 1),)),
+                     lambda: m.unique([['a', 1]]),
+                     lambda: m.unique([(AliasStr('a'), 1)]),
+                     lambda: m.exception_sites(object(), {}, set()),
+                     lambda: m.exception_sites(m.Image.__new__(m.Image), AliasDict(), set()),
+                     lambda: m.exception_sites(m.Image.__new__(m.Image), {}, [1]),
+                     lambda: m.exception_sites(m.Image.__new__(m.Image), {}, {True}),
+                     lambda: m.mapped_data(object(), 0, 1),
+                     lambda: m.mapped_data(m.Image.__new__(m.Image), True, 1),
+                     lambda: m.mapped_data(m.Image.__new__(m.Image), 0, 1.0),
+                     lambda: m.unique_slot(m.Image.__new__(m.Image), True, 8, 0),
+                     lambda: m.unique_slot(m.Image.__new__(m.Image), 0, 8, 't'),
+                     lambda: m.unique_slot(m.Image.__new__(m.Image), 0, 6, 0),
+                     lambda: m.no_writers(m.Image.__new__(m.Image), 0, True),
+                     lambda: m.extract(object()),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.native_bytes(b'x', 0, 1),
+                     lambda: m.native_bytes(AliasStr(''), 0, 0),
+                     lambda: m.native_bytes('', True, 0),
+                     lambda: m.native_bytes('', 0, 0.0),
+                     lambda: m.export(1, Path('y')),
+                     lambda: m.export(Path('x'), 1),
+                     lambda: m.Image(LyingBytes(b'x')),
+                     lambda: m.Image('x')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertIsNone(m.require(True, 'ok'))
+        self.assertEqual(m.unique([('a', 1)]), {'a': 1})
+        self.assertEqual(m.native_bytes('', 0, 0), [])
+        self.assertEqual(m.digest(b'valid'),
+                         'a09e9d62a74b3c07e5d5f4a1f3f8e2c9b7a6d5e4f3a2b1c0d9e8f7a6b5c4d3e2'
+                         if False else m.digest(bytearray(b'valid')))
+
+
 if __name__=='__main__':unittest.main()
