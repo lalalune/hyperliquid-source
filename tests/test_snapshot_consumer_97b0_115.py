@@ -108,7 +108,7 @@ def test_format_f_against_libc():
 
 
 def test_registry():
-    assert REGISTRY == [
+    assert REGISTRY == (
         "db.wal_bytes_written",
         "db.wal_syncs",
         "db.user_bytes_written",
@@ -118,7 +118,7 @@ def test_registry():
         "db.user_writes_with_wal",
         "db.user_write_stall_micros",
         "write-buffer-manager-limit-stops",
-    ]
+    )
     assert len(PAIR_TABLE) == 21
     assert PAIR_TABLE[0] == (1, "NumFiles", "Files")
     assert PAIR_TABLE[10] == (11, "WriteAmp", "W-Amp")
@@ -201,12 +201,47 @@ def test_bool_and_float_inputs_refuse():
              (WALKER, 333), (WALKER, 444), (0x5EEC680, 555)]
     assert select_slot_now(links) == 555
 
+
+def test_exact_shapes_0345():
+    # Pinned tables cannot be rewritten in place.
+    for mutate in (lambda: REGISTRY.__setitem__(0, "evil"),
+                   lambda: PAIR_TABLE.clear()):
+        try:
+            mutate()
+        except (TypeError, AttributeError):
+            pass
+        else:
+            raise AssertionError("pinned table was rewritten")
+    assert build_map([0] * 9, 0, 0)["db.wal_bytes_written"] == "0"
+    # Bytes/dict counters and bytes links alias silently if iterated
+    # or unpacked; bool/int are not the double format_f renders;
+    # a bool key is not registry key 1; the out map is str -> str.
+    for make in (lambda: build_map(b"\x01" * 9, 0, 0),
+                 lambda: build_map({i: 100 for i in range(9)}, 0, 0),
+                 lambda: select_slot_now([b"\x01\x02"] * 5),
+                 lambda: format_f(True),
+                 lambda: format_f(1),
+                 lambda: map_at({0: "a", 1: "b"}, True),
+                 lambda: insert_or_assign(["a"], 0, "x"),
+                 lambda: insert_or_assign({}, "k", 1)):
+        try:
+            make()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape did not raise")
+    # Well-formed tuple shapes still read exactly as before.
+    assert build_map(tuple(range(9)), 0, 0)["db.uptime"] == "0.000000"
+    assert select_slot_now(tuple([(0x5EEC680, 10)] + [(WALKER, 2)] * 4)) == 10
+
+
 def main():
     tests = [test_div100, test_digit_count, test_to_decimal,
              test_digit_table_shape, test_u64_to_double,
              test_format_f_against_libc, test_registry, test_map_at,
              test_insert_or_assign, test_select_slot_now, test_build_map,
-             test_bool_and_float_inputs_refuse]
+             test_bool_and_float_inputs_refuse,
+             test_exact_shapes_0345]
     for fn in tests:
         fn()
         print("PASS", fn.__name__)
