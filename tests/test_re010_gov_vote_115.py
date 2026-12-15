@@ -351,5 +351,42 @@ class StaticModels(unittest.TestCase):
         self.assertEqual(vote.vote_decision(True, now, end, False, [(1 << 64) - 1, 1]), (0x116, None))
 
 
+class GovVoteExactReadTests(unittest.TestCase):
+    def test_decision_controls_still_hold(self):
+        self.assertIsNone(vote.validation_prefix(True, False, True, True))
+        self.assertEqual(
+            vote.vote_decision(True, (1, 0, 0), (2, 0, 0), False, [2, 3],
+                               (2, 0, 0)), (0x1a2, 20))
+        self.assertEqual(vote.effective_amount(7, (0, 0, 0), (0, 4, 4)),
+                         (7, 'clear_or_absent'))
+
+    def test_validation_and_vote_predicates_are_exact_booleans(self):
+        for args in ((1, False, True, True), (True, 1, True, True),
+                     (True, False, 0, True), (True, False, True, 'yes')):
+            with self.assertRaisesRegex(ValueError, 'exact booleans'):
+                vote.validation_prefix(*args)
+        for proposal, duplicate in ((1, False), (True, 1), ('yes', False)):
+            with self.assertRaisesRegex(ValueError, 'exact booleans'):
+                vote.vote_decision(proposal, (1, 0, 0), (2, 0, 0),
+                                   duplicate, [2])
+
+    def test_cursor_and_amount_containers_are_exact(self):
+        for cursor in (b'\x01\x00\x00', [1, 0, 0], 'abc'):
+            with self.assertRaisesRegex(ValueError, 'three components'):
+                vote.cursor_cmp(cursor, (1, 0, 0))
+        for amounts in (b'\x02\x03', {2: 3}, '23'):
+            with self.assertRaisesRegex(ValueError, 'exact list or tuple'):
+                vote.checked_sum(amounts)
+        with self.assertRaisesRegex(ValueError, 'exact list or tuple'):
+            vote.vote_decision(True, (1, 0, 0), (2, 0, 0), False, b'\x02\x03')
+
+    def test_lock_cursor_is_read_exactly_before_the_clear_check(self):
+        for locked in ([0], (0, 'x', True), b'\x00\x04\x04'):
+            with self.assertRaises(ValueError):
+                vote.effective_amount(7, (0, 0, 0), locked)
+        with self.assertRaises(ValueError):
+            vote.effective_amount(7, [1, 0, 0], None)
+
+
 if __name__ == '__main__':
     unittest.main()
