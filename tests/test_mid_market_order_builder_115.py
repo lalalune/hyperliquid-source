@@ -117,5 +117,23 @@ class MidMarketOrderBuilderTest(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
 
 
+
+class MidMarketOrderBuilderExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            tool.to_bits(True)
+        with self.assertRaises(ValueError):
+            tool.spec_round(True)
+        with self.assertRaises(ValueError):
+            tool.spec_mid(True, True)
+        with self.assertRaises(ValueError):
+            tool.spec_tick(True, True)
+        with self.assertRaises(ValueError):
+            tool.load_image(type('S', (str,), {})('binary'))
+        with self.assertRaises(ValueError):
+            tool.BuilderCase('x', True, 1)
+        self.assertEqual(tool.spec_mid(10, 20), 15)
+
+
 if __name__ == "__main__":
     unittest.main()
