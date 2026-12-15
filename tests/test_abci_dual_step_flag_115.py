@@ -80,5 +80,113 @@ class AbciDualStepFlagTests(unittest.TestCase):
         self._rejects(self._patch(0x2aebb5c + 6, b'\x01'))
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    def _fdes(self):
+        return [{'start': packet.STEP_A, 'end': packet.STEP_A + 0x85c, 'index': 1, 'section': '.text'},
+                {'start': packet.STEP_B, 'end': packet.STEP_B + 0x85c, 'index': 2, 'section': '.text'}]
+
+    def _bind_patches(self):
+        from unittest.mock import patch
+        targets = {va: t for va, _p, _l, t in packet.REFERENCES}
+        reads = {(va, len(text)): text for va, text in (packet.TAR_TEXT, packet.PRUNE_TEXT, packet.SLOW_NAME)}
+        reads[(packet.TAR_TEXT[0] - 1, 1)] = bytes([len(packet.TAR_TEXT[1])])
+        reads[(packet.PRUNE_TEXT[0] - 1, 1)] = bytes([len(packet.PRUNE_TEXT[1])])
+        calls = {packet.SPAWN_A: [0x5a08485], packet.SPAWN_B: [0x5a08ce5], packet.STEP_A: [0x5a0901f], packet.STEP_B: [0x5a6c16a], packet.WRAP_A: [0x5a6c5f8]}
+        setter = {'setter_bytes': {'0x18': 'constant 0', '0x23': 'argument 0x0 = 0'}}
+        return [patch.object(packet, 'fixed', lambda data, va, expect: None),
+                patch.object(packet, 'rip_target', lambda data, va, prefix, length: targets[va]),
+                patch.object(packet, 'relative_relocations', lambda data: dict(packet.RELOCS)),
+                patch.object(packet, 'read_va', lambda data, va, size: reads[(va, size)]),
+                patch.object(packet, 'direct_calls', lambda data, t: calls[t]),
+                patch.object(packet.output_flags_path_115, 'bind', lambda data: setter)]
+
+    def test_genuine_records_still_pass(self):
+        patches = self._bind_patches()
+        for p in patches: p.start()
+        try:
+            result = packet.bind(b'x', self._fdes())
+        finally:
+            for p in patches: p.stop()
+        self.assertEqual(result['flag_in_steps']['hour_buckets'], [h // 3 for h in range(24)])
+        self.assertEqual(packet.hour_bucket(23), 7)
+        self.assertIn(b'"a": 1', packet.render({'a': 1}))
+
+    def test_alias_records_are_refused(self):
+        with self.assertRaises(ValueError):
+            packet.hour_bucket(True)
+        with self.assertRaises(ValueError):
+            packet.hour_bucket(-1)
+        with self.assertRaises(ValueError):
+            packet.hour_bucket(256)
+        patches = self._bind_patches()
+        for p in patches: p.start()
+        try:
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(b'x'), self._fdes())
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', tuple(self._fdes()))
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', [{'start': float(packet.STEP_A), 'end': packet.STEP_A + 0x85c}])
+        finally:
+            for p in patches: p.stop()
+        with self.assertRaises(ValueError):
+            packet.render({'a': float('nan')})
+
+    def test_malformed_records_refuse_cleanly(self):
+        with self.assertRaises(ValueError):
+            packet.hour_bucket(1.5)
+        patches = self._bind_patches()
+        for p in patches: p.start()
+        try:
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', [{'start': 1}])
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', 'x')
+        finally:
+            for p in patches: p.stop()
+        from unittest.mock import patch
+        with patch.object(packet, 'fixed', lambda data, va, expect: None), \
+             patch.object(packet, 'rip_target', lambda data, va, prefix, length: {v: t for v, _p, _l, t in packet.REFERENCES}[va]), \
+             patch.object(packet, 'relative_relocations', lambda data: []):
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', self._fdes())
+        with patch.object(packet, 'fixed', lambda data, va, expect: None), \
+             patch.object(packet, 'rip_target', lambda data, va, prefix, length: {v: t for v, _p, _l, t in packet.REFERENCES}[va]), \
+             patch.object(packet, 'relative_relocations', lambda data: dict(packet.RELOCS)), \
+             patch.object(packet, 'read_va', lambda data, va, size: {(v, len(t)): t for v, t in (packet.TAR_TEXT, packet.PRUNE_TEXT, packet.SLOW_NAME)}[(va, size)] if size > 1 else b''), \
+             patch.object(packet, 'direct_calls', lambda data, t: []), \
+             patch.object(packet.output_flags_path_115, 'bind', lambda data: {'setter_bytes': {'0x18': 'constant 0'}}):
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', self._fdes())
+        with self.assertRaises(ValueError):
+            packet.main([123])
+
+    def test_serializer_exactness(self):
+        with self.assertRaises(ValueError):
+            packet.render({1: 'x'})
+        with self.assertRaises(ValueError):
+            packet.render({'a': (1, 2)})
+        with self.assertRaises(ValueError):
+            packet.render({'a': b'x'})
+
+    def test_generate_records_are_validated(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                packet.generate('binary', Path(tmp))
+            with patch.object(packet, 'manifest_item', lambda root, rel: {}), \
+                 patch.object(packet, 'check', lambda p, i: None):
+                with self.assertRaises(ValueError):
+                    packet.generate(Path(tmp) / 'bin', Path(tmp))
+            binp = Path(tmp) / 'bin'; binp.write_bytes(b'x')
+            with patch.object(packet, 'manifest_item', lambda root, rel: {'sha256': packet.SHA256}), \
+                 patch.object(packet, 'check', lambda p, i: None), \
+                 patch.object(packet, 'fde_extents', lambda data: (None, 'x', None)):
+                with self.assertRaises(ValueError):
+                    packet.generate(binp, Path(tmp) / 'out')
+
 if __name__ == '__main__':
     unittest.main()

@@ -146,35 +146,138 @@ RELOCS = {
 }
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_bytes(value, message='evidence data must be exact bytes'):
+    if type(value) is not bytes:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _read(data, va, size):
+    try:
+        result = read_va(data, va, size)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid evidence read')
+    if type(result) is not bytes or len(result) != size:
+        raise EvidenceError('short evidence read')
+    return result
+
+
+def _calls(data, target):
+    try:
+        result = direct_calls(data, target)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid caller census')
+    if type(result) is not list or any(type(v) is not int for v in result):
+        raise EvidenceError('caller census must be an exact list of exact ints')
+    return [hex(v) for v in result]
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in fdes:
+        if type(record) is not dict or any(type(k) is not str for k in record):
+            raise EvidenceError('FDE records must be exact dicts with exact str keys')
+        for field in ('start', 'end'):
+            if field not in record:
+                raise EvidenceError('FDE record is missing ' + field)
+            _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+    if len({record['start'] for record in fdes}) != len(fdes):
+        raise EvidenceError('duplicate FDE start')
+    return fdes
+
+
 def hour_bucket(hour):
     """The step's (hour * 0xab) >> 9 on a byte-sized hour."""
+    _exact_int(hour, 'hour must be an exact int')
+    if not 0 <= hour <= 0xff:
+        raise EvidenceError('hour must be byte-sized')
     return ((hour & 0xff) * 0xab) >> 9
 
 
 def bind(data, fdes):
+    _exact_bytes(data)
+    _exact_fdes(fdes)
     for va, expect in FIXED.items():
-        fixed(data, va, expect)
+        try:
+            fixed(data, va, expect)
+        except ValueError:
+            raise
+        except Exception:
+            raise EvidenceError(f'instruction at {va:#x} changed')
     for va, prefix, length, target in REFERENCES:
-        if rip_target(data, va, prefix, length) != target:
+        try:
+            actual = rip_target(data, va, prefix, length)
+        except ValueError:
+            raise
+        except Exception:
+            raise EvidenceError(f'reference at {va:#x} changed')
+        if type(actual) is not int or actual != target:
             raise ValueError(f'reference at {va:#x} changed')
-    rel = relative_relocations(data)
+    try:
+        rel = relative_relocations(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid relocation records')
+    if type(rel) is not dict or any(type(k) is not int or type(v) is not int for k, v in rel.items()):
+        raise EvidenceError('relocation records must map exact ints to exact ints')
     for slot, target in RELOCS.items():
         if rel.get(slot) != target:
             raise ValueError(f'relocation at {slot:#x} changed')
     for va, text in (TAR_TEXT, PRUNE_TEXT, SLOW_NAME):
-        if read_va(data, va, len(text)) != text:
+        if _read(data, va, len(text)) != text:
             raise ValueError(f'string at {va:#x} changed')
-    if read_va(data, TAR_TEXT[0] - 1, 1)[0] != len(TAR_TEXT[1]) or \
-            read_va(data, PRUNE_TEXT[0] - 1, 1)[0] != len(PRUNE_TEXT[1]):
+    if _read(data, TAR_TEXT[0] - 1, 1)[0] != len(TAR_TEXT[1]) or \
+            _read(data, PRUNE_TEXT[0] - 1, 1)[0] != len(PRUNE_TEXT[1]):
         raise ValueError('template literal lengths changed')
     buckets = [hour_bucket(h) for h in range(24)]
     if buckets != [h // 3 for h in range(24)]:
         raise ValueError('hour bucket arithmetic changed')
-    census = {hex(t): [hex(v) for v in direct_calls(data, t)]
+    census = {hex(t): _calls(data, t)
               for t in (SPAWN_A, SPAWN_B, STEP_A, STEP_B, WRAP_A)}
     if census[hex(SPAWN_A)] != ['0x5a08485'] or census[hex(SPAWN_B)] != ['0x5a08ce5']:
         raise ValueError('spawn call census changed')
-    setter = output_flags_path_115.bind(data)
+    try:
+        setter = output_flags_path_115.bind(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid setter record')
+    if type(setter) is not dict or type(setter.get('setter_bytes')) is not dict:
+        raise EvidenceError('invalid setter record')
+    if any(type(k) is not str or type(v) is not str for k, v in setter['setter_bytes'].items()):
+        raise EvidenceError('setter bytes must map exact strs to exact strs')
     if setter['setter_bytes'].get('0x18') != 'constant 0':
         raise ValueError('setter byte +0x18 is no longer the constant 0 (#5892)')
 
@@ -219,16 +322,40 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    if type(result) is not dict:
+        raise EvidenceError('evidence result must be an exact dict')
+    return (json.dumps(_exact_json(result), indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
-    check(binary, identity)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be Paths')
+    try:
+        identity = manifest_item(ROOT, RELATIVE)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
+    if type(identity) is not dict or type(identity.get('sha256')) is not str:
+        raise EvidenceError('invalid artifact record')
+    try:
+        check(binary, identity)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    data = _exact_bytes(binary.read_bytes())
+    try:
+        extents = fde_extents(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid FDE records')
+    if type(extents) not in (list, tuple) or len(extents) != 3:
+        raise EvidenceError('invalid FDE records')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))
@@ -236,6 +363,8 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(a) is not str for a in argv)):
+        raise EvidenceError('argv must be exact strs')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')
