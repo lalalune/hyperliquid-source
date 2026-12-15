@@ -201,5 +201,23 @@ class EthCallPathTests(unittest.TestCase):
         self.assertNotIn('z_vendor/nonexistent/', by_name)
 
 
+
+class Node115EthCallPathExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = m
+        sec = [{'address': 0x1000, 'offset': 0, 'size': 32, 'flags': 4, 'type': 1}]
+        with self.assertRaises(ValueError):
+            tool.file_offset(sec, True, 1)
+        with self.assertRaises(ValueError):
+            tool.read_va(b'\x00' * 32, sec, 0x1000, 1, 'false')
+        with self.assertRaises(ValueError):
+            tool.decode_branch(b'\xe8\x03\x00\x00\x00' + bytes(27), sec, 0x1000, bytearray(b'\xe8'))
+        with self.assertRaises(ValueError):
+            tool.section_named(sec, type('S', (str,), {})('x'))
+        with self.assertRaises(ValueError):
+            tool.generate(b'', type('S', (str,), {})('out'))
+        self.assertEqual(tool.file_offset(sec, 0x1000, 1), 0)
+
+
 if __name__ == '__main__':
     unittest.main()
