@@ -302,7 +302,69 @@ LIMITS = (
  'role.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -313,11 +375,13 @@ def read(data, va, n):
 
 
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec = next((s for s in sections(data) if s['name'] == '.rela.dyn'), None)
     require(sec is not None, 'missing.rela.dyn section')
     require(sec['size'] % 24 == 0, 'truncated.rela.dyn section')
@@ -330,6 +394,7 @@ def relocations(data):
 
 
 def dynsym_name(data, index):
+    data = _exact_data(data); _exact_int(index, 'index')
     sym = next((s for s in sections(data) if s['name'] == '.dynsym'), None)
     require(sym is not None, 'missing.dynsym section')
     strs = next((s for s in sections(data) if s['name'] == '.dynstr'), None)
@@ -345,6 +410,12 @@ def dynsym_name(data, index):
 
 def relative_at(by_offset, va):
     """Value a .data.rel.ro / .got cell holds after RELATIVE fixups."""
+    _exact_dict(by_offset, 'by_offset')
+    for _k, _v in by_offset.items():
+        _exact_int(_k, 'by_offset key'); _exact_list(_v, 'by_offset entries')
+        for _e in _v:
+            _exact_tuple(_e, 'relocation entry')
+    _exact_int(va, 'va')
     entries = by_offset.get(va, [])
     rel = [a for t, _, a in entries if t == 8]
     if rel:
@@ -353,6 +424,13 @@ def relative_at(by_offset, va):
 
 
 def qword(data, by_offset, va):
+    data = _exact_data(data)
+    _exact_dict(by_offset, 'by_offset')
+    for _k, _v in by_offset.items():
+        _exact_int(_k, 'by_offset key'); _exact_list(_v, 'by_offset entries')
+        for _e in _v:
+            _exact_tuple(_e, 'relocation entry')
+    _exact_int(va, 'va')
     v = relative_at(by_offset, va)
     if v is not None:
         return v
@@ -360,34 +438,41 @@ def qword(data, by_offset, va):
 
 
 def pin(body, rel, expected, message):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_bytes(expected, 'expected'); _exact_str(message, 'message')
     require(body[rel:rel + len(expected)] == expected,
             f'{message} changed')
 
 
 def call_target(body, rel, base):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_int(base, 'base')
     return base + rel + 5 + struct.unpack_from('<i', body, rel + 1)[0]
 
 
 def branch_target(body, rel, base, size):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_int(base, 'base'); _exact_int(size, 'size')
     return (base + rel + size
             + struct.unpack_from('<i', body, rel + size - 4)[0])
 
 
 def slot_at(body, rel, base):
     """Target slot of a call QWORD PTR [rip+disp32] at rel."""
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_int(base, 'base')
     return base + rel + 6 + struct.unpack_from('<i', body, rel + 2)[0]
 
 
 def lea_target(body, rel, base, size=7):
+    _exact_bytes(body, 'body'); _exact_int(rel, 'rel'); _exact_int(base, 'base'); _exact_int(size, 'size')
     return base + rel + size + struct.unpack_from('<i', body, rel + 3)[0]
 
 
 def body_of(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     a, b, _ = OWNERS[role]
     return a, read(data, a, b - a)[1]
 
 
 def run_pins(data, role):
+    data = _exact_data(data); _exact_str(role, 'role')
     base, body = body_of(data, role)
     for va, hexs, message in PINS.get(role, []):
         pin(body, va - base, bytes.fromhex(hexs), f'{role} {message}')
@@ -395,6 +480,13 @@ def run_pins(data, role):
 
 
 def decode_location(data, by_offset, va):
+    data = _exact_data(data)
+    _exact_dict(by_offset, 'by_offset')
+    for _k, _v in by_offset.items():
+        _exact_int(_k, 'by_offset key'); _exact_list(_v, 'by_offset entries')
+        for _e in _v:
+            _exact_tuple(_e, 'relocation entry')
+    _exact_int(va, 'va')
     fptr = qword(data, by_offset, va)
     flen = qword(data, by_offset, va + 8)
     line, col = struct.unpack('<II', read(data, va + 0x10, 8)[1])
@@ -403,6 +495,15 @@ def decode_location(data, by_offset, va):
 
 
 def location_records(data, by_offset, table):
+    data = _exact_data(data)
+    _exact_dict(by_offset, 'by_offset')
+    for _k, _v in by_offset.items():
+        _exact_int(_k, 'by_offset key'); _exact_list(_v, 'by_offset entries')
+        for _e in _v:
+            _exact_tuple(_e, 'relocation entry')
+    _exact_dict(table, 'table')
+    for _k, _v in table.items():
+        _exact_int(_k, 'table va'); _exact_tuple(_v, 'table row')
     out = []
     for va, (name, line, col) in sorted(table.items()):
         got = decode_location(data, by_offset, va)
@@ -413,6 +514,12 @@ def location_records(data, by_offset, table):
 
 
 def slot_records(data, by_offset):
+    data = _exact_data(data)
+    _exact_dict(by_offset, 'by_offset')
+    for _k, _v in by_offset.items():
+        _exact_int(_k, 'by_offset key'); _exact_list(_v, 'by_offset entries')
+        for _e in _v:
+            _exact_tuple(_e, 'relocation entry')
     out = []
     for slot, (kind, want) in sorted(SLOTS.items()):
         entries = by_offset.get(slot, [])
@@ -433,6 +540,7 @@ def slot_records(data, by_offset):
 
 
 def string_records(data):
+    data = _exact_data(data)
     out = []
     for va, (want, role) in sorted(STRINGS.items()):
         got = read(data, va, len(want))[1]
@@ -447,6 +555,7 @@ def string_records(data):
 
 
 def wrapper_a_semantics(data):
+    data = _exact_data(data)
     role = 'wrapper_a'
     base, body = run_pins(data, role)
     rel = lambda va: va - base
@@ -542,6 +651,7 @@ def wrapper_a_semantics(data):
 
 
 def wrapper_b_semantics(data):
+    data = _exact_data(data)
     role = 'wrapper_b'
     base, body = run_pins(data, role)
     rel = lambda va: va - base
@@ -595,6 +705,7 @@ def wrapper_b_semantics(data):
 
 
 def chain_semantics(data):
+    data = _exact_data(data)
     run_pins(data, 'adapter_a')
     run_pins(data, 'adapter_b')
     run_pins(data, 'main_shim')
@@ -645,6 +756,7 @@ def text_census(data):
     """One combined pass over .text: rel32 callers, rip-relative
     disp32 field starts, and GOT-slot call sites for the census
     targets and the builder slot."""
+    data = _exact_data(data)
     secs = sections(data)
     text = next(s for s in secs if s['name'] == '.text')
     tb = data[text['offset']:text['offset'] + text['size']]
@@ -715,6 +827,7 @@ def text_census(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')
     by_offset = relocations(data)
@@ -857,6 +970,7 @@ def analyze(data):
 
 
 def exports(data):
+    data = _exact_data(data)
     out = {}
     with tempfile.TemporaryDirectory() as td:
         snapshot = Path(td) / 'hl-node'
@@ -876,6 +990,7 @@ def exports(data):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = binary.read_bytes()
     if len(data) != SIZE or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('pinned node115 distribution changed')
