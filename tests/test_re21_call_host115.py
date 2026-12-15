@@ -1,3 +1,4 @@
+import os
 """Tests for the selected node-115 CALL-family static evidence packet."""
 import json
 from pathlib import Path
@@ -438,6 +439,30 @@ class SyntheticControls(unittest.TestCase):
             packet.synthetic_gas(-1, 0, 0, 0, 1, 0, False, 13)
         with self.assertRaises(ValueError):
             packet.synthetic_gas(0, 0, 0, 0, 1, 0, 1, 13)
+
+
+
+class Re21CallHost115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_call_host115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [])
+        with self.assertRaises(ValueError):
+            tool.json_bytes(object())
+        with self.assertRaises(ValueError):
+            tool.authenticate('ab')
+        with self.assertRaises(ValueError):
+            tool.relative_operand('ab', 0, 0)
+        with self.assertRaises(ValueError):
+            tool.loader_policy(1, True)
+        self.assertEqual(tool.tsv(('a', 'b'), [('x', 1)]), b'a\tb\nx\t1\n')
+        self.assertEqual(tool.loader_policy(True, False), ('reject', False, False, None))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
