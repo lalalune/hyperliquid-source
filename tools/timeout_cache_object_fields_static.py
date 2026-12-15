@@ -195,7 +195,68 @@ GLOBALS = {
 TEXT_VA = 0x1419300
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_float(value, name):
+    if type(value) is not float:
+        raise ValueError("%s is not an exact float" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    # type(Path()) is the concrete PosixPath/WindowsPath.
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def pt_loads(data):
+    data = _exact_data(data)
     phoff = struct.unpack_from('<Q', data, 0x20)[0]
     phentsize = struct.unpack_from('<H', data, 0x36)[0]
     phnum = struct.unpack_from('<H', data, 0x38)[0]
@@ -212,6 +273,12 @@ def pt_loads(data):
 
 
 def va2off(loads, va):
+    _exact_list(loads, 'loads'); _exact_int(va, 'va')
+    for _load in loads:
+        if type(_load) is not tuple or len(_load) != 3:
+            raise ValueError('load is not an exact 3-tuple')
+        for _v in _load:
+            _exact_int(_v, 'load field')
     for v, o, s in loads:
         if v <= va < v + s:
             return o + (va - v)
@@ -220,6 +287,7 @@ def va2off(loads, va):
 
 def rela_map(data):
     """Return ({offset: addend} for RELATIVE, {offset: name} for GLOB_DAT)."""
+    data = _exact_data(data)
     shoff = struct.unpack_from('<Q', data, 0x28)[0]
     shentsize = struct.unpack_from('<H', data, 0x3a)[0]
     shnum = struct.unpack_from('<H', data, 0x3c)[0]
@@ -266,6 +334,7 @@ def rela_map(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     result = {}
     result['artifact'] = {
         'bytes': len(data),
