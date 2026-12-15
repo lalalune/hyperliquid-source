@@ -111,5 +111,130 @@ class AbciStepObserverWindow115Tests(unittest.TestCase):
         self._rejects(self._patch(pad, b'\xff\x15' + struct.pack('<i', disp)))
 
 
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    def _genuine(self):
+        def sec(name, typ, addr, off, size):
+            return {'name': name, 'type': typ, 'flags': 6, 'address': addr, 'offset': off, 'size': size}
+        secs = [sec('.rodata', 1, 0x400000, 0, 0x80000), sec('.text', 1, 0x1500000, 0x80000, 0x4700000),
+                sec('.rela.dyn', 4, 0x6600000, 0x4780000, 144)]
+        data = bytearray(0x4780000 + 144)
+        def put(va, b):
+            for s in secs:
+                if s['address'] <= va < s['address'] + s['size'] and s['name'] in ('.rodata', '.text'):
+                    o = s['offset'] + va - s['address']; data[o:o + len(b)] = b; return
+            raise AssertionError(hex(va))
+        for va, prefix, length, target in packet.REFERENCES:
+            put(va, prefix + struct.pack('<i', target - (va + length)))
+        for va, h in packet.OBSERVER_FIXED.items():
+            put(va, bytes.fromhex(h))
+        for va, h in packet.CTOR_FIXED.items():
+            put(va, bytes.fromhex(h))
+        put(packet.MAX_TUPLE, struct.pack('<3I', 2147473118, 86399, 999999999))
+        put(packet.EPSILON, struct.pack('<d', -1e-15))
+        for rdi_va, rdi_bytes, call_va, store_va, store_bytes, zero, eight in packet.FLAG_SETTERS:
+            put(rdi_va, bytes.fromhex(rdi_bytes)); put(store_va, bytes.fromhex(store_bytes))
+            put(zero[0], bytes.fromhex(zero[1])); put(eight[0], bytes.fromhex(eight[1]))
+            put(eight[2], bytes.fromhex(eight[3]))
+            put(call_va, b'\xff\x15' + struct.pack('<i', packet.CTOR_SLOT - (call_va + 6)))
+        for i in range(30):
+            va = 0x1600000 + i * 0x1000
+            put(va, b'\xff\x15' + struct.pack('<i', packet.CTOR_SLOT - (va + 6)))
+        for va in packet.OTHER_FLAG_STORES:
+            put(va, bytes.fromhex('41c6865c02000000'))
+        for i, (va, tgt) in enumerate(packet.SLOTS.items()):
+            data[0x4780000 + 24 * i:0x4780000 + 24 * i + 24] = struct.pack('<QQq', va, 8, tgt)
+        fdes = [{'start': packet.OBSERVER, 'end': packet.OBSERVER_END},
+                {'start': packet.CTOR, 'end': packet.CTOR_END}]
+        return bytes(data), secs, fdes
+
+    def _patched(self, secs):
+        from unittest.mock import patch
+        return patch.object(packet, 'sections', lambda data: secs)
+
+    def test_genuine_records_still_pass(self):
+        data, secs, fdes = self._genuine()
+        with self._patched(secs):
+            result = packet.bind(data, fdes)
+            self.assertEqual(result['constructor']['slot']['slot_calls'], 35)
+            self.assertEqual(len(result['flag_25c']['set_to_1_after_constructor']), 5)
+            self.assertEqual(result['observer_window']['deadline']['on_failure']['tuple'],
+                             [2147473118, 86399, 999999999])
+            self.assertIn(b'"sha256"', packet.render(result))
+
+    def test_malformed_data_and_fdes_refused(self):
+        data, secs, fdes = self._genuine()
+        with self._patched(secs):
+            for bad in (bytearray(data), 'x', None):
+                with self.assertRaises(ValueError):
+                    packet.bind(bad, fdes)
+            for bad_fdes in (tuple(fdes), [dict(fdes[0], start=float(fdes[0]['start']))] + fdes[1:],
+                             [{k: v for k, v in fdes[0].items() if k != 'end'}] + fdes[1:]):
+                with self.assertRaises(ValueError):
+                    packet.bind(data, bad_fdes)
+            with self.assertRaises(ValueError):
+                packet.frame(fdes, packet.OBSERVER + 0.5)
+            with self.assertRaises(ValueError):
+                packet.frame(tuple(fdes), packet.OBSERVER)
+
+    def test_malformed_sections_refused(self):
+        data, secs, fdes = self._genuine()
+        missing = [dict(s) for s in secs]; del missing[0]['size']
+        with self._patched(missing):
+            with self.assertRaises(ValueError):
+                packet.bind(data, fdes)
+        dup = secs + [dict(secs[1], address=0x7000000, offset=0, size=16)]
+        with self._patched(dup):
+            with self.assertRaises(ValueError):
+                packet.bind(data, fdes)
+        with self._patched([s for s in secs if s['name'] != '.text']):
+            with self.assertRaises(ValueError):
+                packet.text(data)
+        beyond = [dict(s, size=24 * 400) if s['type'] == 4 else s for s in secs]
+        with self._patched(beyond):
+            with self.assertRaises(ValueError):
+                packet.relocations(data)
+
+    def test_malformed_reads_refused(self):
+        data, secs, fdes = self._genuine()
+        with self._patched(secs):
+            with self.assertRaises(ValueError):
+                packet.read_va(data, 0x4679d0 + 0.5, 4)
+            with self.assertRaises(ValueError):
+                packet.read_va(data, 0x4679d0, -4)
+            with self.assertRaises(ValueError):
+                packet.fixed(data, next(iter(packet.OBSERVER_FIXED)), b'\x00')
+            with self.assertRaises(ValueError):
+                packet.rip_target(data, packet.REFERENCES[0][0], packet.REFERENCES[0][1], 3)
+            with self.assertRaises(ValueError):
+                packet.census(data, 'x', packet.CTOR_SLOT)
+            with self.assertRaises(ValueError):
+                packet.census(data, float(packet.CTOR), packet.CTOR_SLOT)
+            with self.assertRaises(ValueError):
+                packet.byte_stores(data, 0x25c + 0.5)
+            with self.assertRaises(ValueError):
+                packet.byte_stores(data, -1)
+        short = [dict(s, size=0x5000000) if s['name'] == '.rodata' else s for s in secs]
+        with self._patched(short):
+            with self.assertRaises(ValueError):
+                packet.read_va(data, 0x4A80070, 16)
+
+    def test_render_and_entrypoints_refused(self):
+        from unittest.mock import patch
+        for bad in ([1], {'a': float('nan')}, {'a': float('inf')}, {'a': (1, 2)}, {1: 'x'}, {'a': b'x'}):
+            with self.assertRaises(ValueError):
+                packet.render(bad)
+        with self.assertRaises(ValueError):
+            packet.generate(binary='x')
+        with patch.object(packet, 'manifest_item', lambda root, rel: {}):
+            with self.assertRaises(ValueError):
+                packet.generate(binary=Path('/tmp/nope'))
+        with self.assertRaises(ValueError):
+            packet.main([1])
+        with self.assertRaises(ValueError):
+            packet.main('--check')
+
+
 if __name__ == '__main__':
     unittest.main()
