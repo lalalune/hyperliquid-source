@@ -1,3 +1,5 @@
+import os
+import unittest
 """Pinned byte-policy evidence, native counterfacts and real own-code Rust."""
 import hashlib,importlib.util,json,os,sys,tempfile,unittest
 from pathlib import Path
@@ -55,3 +57,24 @@ class NumericRustTests(unittest.TestCase):
         for row in actual['compiled_source_controls']+actual['native_operand_controls']:
             self.assertTrue(row['rejected']);self.assertNotEqual(row['expected'],row['changed'])
 if __name__=='__main__':unittest.main()
+
+
+
+class NumericSelector115RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'numeric_selector115_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require("false", "x")
+        with self.assertRaises(ValueError):
+            tool.own_machine(123)
+        with self.assertRaises(ValueError):
+            tool.evaluate(None, "x")
+        with self.assertRaises(ValueError):
+            tool.native_record(123)
+        self.assertEqual(tool.corpus()[:3], [b"PURR/USDC", b"", b"#0"])
+        tool._exact_tables()
