@@ -70,5 +70,28 @@ class FieldIStopKindTests(unittest.TestCase):
         self._rejects(self._patch(0x548bfc9 + 8, b'\x01'))
 
 
+class ArmsExactTests(unittest.TestCase):
+    """arms() reads the site rule and the Option byte exactly; this
+    needs only the synthetic rule, not the materialized image."""
+
+    def test_exact_bytes_arm_as_before(self):
+        self.assertTrue(packet.arms('Some((h, true))', 1))
+        self.assertFalse(packet.arms('Some((h, true))', 0))
+        self.assertTrue(packet.arms('Some((h, false))', 0))
+        self.assertFalse(packet.arms('Some((h, false))', 1))
+        self.assertFalse(packet.arms('Some((h, true))', 2))
+        self.assertFalse(packet.arms('Some((h, false))', 2))
+
+    def test_unknown_rule_and_out_of_range_byte_refused(self):
+        for rule, byte in [('Some((h, maybe))', 0), ('', 0), (None, 0),
+                           ('Some((h, true))', 3), ('Some((h, true))', -1),
+                           ('Some((h, false))', True),
+                           ('Some((h, true))', 1.0),
+                           ('Some((h, true))', '1')]:
+            with self.subTest(rule=rule, byte=byte):
+                with self.assertRaises(ValueError):
+                    packet.arms(rule, byte)
+
+
 if __name__ == '__main__':
     unittest.main()
