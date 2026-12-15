@@ -1,4 +1,5 @@
 """Node #115 slow abci driver receive loop. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -78,6 +79,30 @@ class SlowAbciDriverRecvTests(unittest.TestCase):
     def test_apply_name_rejected(self):
         # spawn_slow_abci_driver_apply_block -> ..._apply_blocK
         self._rejects(self._patch(0x93b00f + 33, b'K'))
+
+
+
+class SlowAbciDriverRecv115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'slow_abci_driver_recv_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.gap_seconds(True, True)
+        with self.assertRaises(ValueError):
+            tool.gap_seconds('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.fixed(b'', True, True)
+        with self.assertRaises(ValueError):
+            tool.location(b'', 'ab', True)
+        self.assertEqual(tool.render({}), b'{}\n')
+        self.assertEqual(tool.gap_seconds(0, 250000000), 0.25)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
