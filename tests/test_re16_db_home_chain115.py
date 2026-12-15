@@ -1,6 +1,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -222,6 +223,32 @@ class HandWrittenFlowTests(unittest.TestCase):
         c = base_case("d", b=b, entries=[(tool.SENT, 0x2000, 3, b)], lcap=0)
         got = self.run_real("d", c)
         self.assertEqual(got["calls"][-1][0], "expect_failed")
+
+
+
+class Re16DbHomeChain115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're16_db_home_chain115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.frame(True, 1)
+        with self.assertRaises(ValueError):
+            tool.st(True)
+        with self.assertRaises(ValueError):
+            tool.sym(True, 0)
+        with self.assertRaises(ValueError):
+            tool.rstring(123)
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        self.assertEqual(tool.frame(1, 2), -18)
+        self.assertEqual(tool.st(1), ('stack', 1))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
