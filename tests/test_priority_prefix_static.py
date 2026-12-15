@@ -103,3 +103,33 @@ class PriorityPrefixTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'pinned node115'):
                 subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class Alias(int):
+            pass
+
+        prefix = bytearray(0x169)
+        for site, (opcode, _) in subject.BRANCHES.items():
+            prefix[site:site + 2] = bytes([0x0f, opcode])
+        prefix[0x164] = 0xe9
+        for make in (lambda: subject.read(LyingBytes(b'x'), 0, 1),
+                     lambda: subject.read('x', 0, 1),
+                     lambda: subject.read(b'x', True, 1),
+                     lambda: subject.read(b'x', 0, 1.0),
+                     lambda: subject.read(b'x', Alias(0), 1),
+                     lambda: subject.numeric_certificate(
+                         LyingBytes(bytes(prefix))),
+                     lambda: subject.transfer_certificate('x'),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        gates = subject.numeric_certificate(bytes(prefix))
+        self.assertEqual(len(gates), 2)
+        self.assertIn(0x164, subject.transfer_certificate(bytes(prefix)))
