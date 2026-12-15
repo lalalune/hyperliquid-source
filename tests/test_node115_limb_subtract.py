@@ -124,6 +124,26 @@ class LimbSubtractTests(unittest.TestCase):
             self.assertEqual(sum(x << (64 * j) for j, x in enumerate(result)), (av - bv) % (1 << 256))
             self.assertEqual(borrow, int(av < bv))
 
+    def test_operands_limbs_and_body_are_read_exactly(self):
+        class Word(int):
+            pass
+        for a, b in (([Word(1), 0, 0, 0], [0] * 4),
+                     ([0] * 4, [0, 0, 0, Word(1)]),
+                     (bytes(4), [0] * 4),
+                     ({0: 0, 1: 0, 2: 0, 3: 0}, [0] * 4),
+                     (iter([0] * 4), [0] * 4)):
+            with self.subTest(a=a, b=b), self.assertRaises(ValueError):
+                bind.model(a, b)
+        m = (1 << 64) - 1
+        self.assertEqual(bind.model([0, 1, 0, 0], [1, 0, 0, 0]),
+                         ([m, 0, 0, 0], 0))
+        self.assertEqual(bind.model((0, 1, 0, 0), (1, 0, 0, 0)),
+                         ([m, 0, 0, 0], 0))
+        body = b''.join(bytes.fromhex(raw) for raw, _ in bind.OPS)
+        with self.assertRaises(ValueError):
+            bind.decode_body(bytearray(body))
+        self.assertEqual(len(bind.decode_body(body)), len(bind.OPS))
+
     def test_readme_counts_match_records(self):
         r = self.record
         text = (PACKET / 'README.md').read_text()
