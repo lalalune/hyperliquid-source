@@ -127,6 +127,13 @@ def disassemble(target, start, end):
         cwd = None
     output = run([objdump, '-d', '--start-address=0x%x' % start,
                   '--stop-address=0x%x' % end, display_path], cwd=cwd)
+    cursor = start
+    for address, raw, _has_instruction in objdump_rows(output):
+        if address != cursor:
+            raise AssertionError(
+                'objdump rows are not contiguous for %x..%x: row at %x, expected %x'
+                % (start, end, address, cursor))
+        cursor += len(raw)
     addresses, decoded_bytes = parse_objdump(output)
     if decoded_bytes != end - start:
         raise AssertionError('objdump decoded %d bytes for %x..%x (%d expected)' %
