@@ -1,5 +1,6 @@
 import itertools
 import pathlib
+import os
 import sys
 import unittest
 
@@ -94,6 +95,31 @@ class NegativeControls(unittest.TestCase):
         m = tool.build_machine(IMAGE)
         got = tool.run_case(m, dict(c, hash=bytes([c["hash"][0] ^ 1]) + c["hash"][1:]))
         self.assertNotEqual(want, got)
+
+
+
+class Re11CodeObjectPrep115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_code_object_prep115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.inc_traps(True)
+        with self.assertRaises(ValueError):
+            tool.key_hash('ab', 1, 2)
+        with self.assertRaises(ValueError):
+            tool.table_layout(True)
+        with self.assertRaises(ValueError):
+            tool.hsh_hex(True)
+        with self.assertRaises(ValueError):
+            tool.digest(True)
+        self.assertEqual(tool.inc_traps(0), False)
+        self.assertEqual(tool.table_layout(1), 48)
+        self.assertEqual(tool.digest({'a': 1}), '240f5ff949')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
