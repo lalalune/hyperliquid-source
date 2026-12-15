@@ -207,5 +207,47 @@ class OrphanQueueWriterPacketTests(unittest.TestCase):
                          ['bytes'], 'bf03000000')
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class Alias(int):
+            pass
+
+        secs = {'.text': {'addr': 0x1000, 'offset': 0, 'size': 4}}
+        for make in (lambda: TOOL_MOD.check(1, 'x'),
+                     lambda: TOOL_MOD.check(True, b'x'),
+                     lambda: TOOL_MOD.sha(LyingBytes(b'x')),
+                     lambda: TOOL_MOD.sha('x'),
+                     lambda: TOOL_MOD.sections(LyingBytes(b'x')),
+                     lambda: TOOL_MOD.va_slice(
+                         LyingBytes(b'abcd'), secs, 0x1000, 2),
+                     lambda: TOOL_MOD.va_slice(
+                         b'abcd', LyingDict(secs), 0x1000, 2),
+                     lambda: TOOL_MOD.va_slice(b'abcd', secs, True, 2),
+                     lambda: TOOL_MOD.va_slice(b'abcd', secs, 0x1000, 2.0),
+                     lambda: TOOL_MOD.va_qword(b'abcd', secs, Alias(0x1000)),
+                     lambda: TOOL_MOD.fde_of(LyingList([]), 0),
+                     lambda: TOOL_MOD.fde_of([], True),
+                     lambda: TOOL_MOD.analyze(LyingBytes(b'x')),
+                     lambda: TOOL_MOD.exports(b'reap'),
+                     lambda: TOOL_MOD.generate(LyingDict({}))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        TOOL_MOD.check(True, 'ok')
+        self.assertEqual(TOOL_MOD.va_slice(b'abcd', secs, 0x1000, 2),
+                         b'ab')
+        self.assertEqual(TOOL_MOD.fde_of([(0x1000, 0x1010)], 0x1004),
+                         (0x1000, 0x1010))
+
+
 if __name__ == '__main__':
     unittest.main()
