@@ -2,6 +2,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -300,6 +301,51 @@ class Packet(unittest.TestCase):
     def test_summary_binary_digest(self):
         summary = json.loads((PACKET / "summary.json").read_text())
         self.assertEqual(summary["binary_sha256"], tool.SHA256)
+
+
+
+class Re015RmpWriteUintB115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_rmp_write_uint_b_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.max8(True)
+        with self.assertRaises(ValueError):
+            tool.tzcnt(True)
+        with self.assertRaises(ValueError):
+            tool.put(bytearray(8), True, 1, 65)
+        with self.assertRaises(ValueError):
+            tool.hexs('ab')
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.Stream('x').below(True)
+        with self.assertRaises(ValueError):
+            tool.decode(b'\x90', True)
+        with self.assertRaises(ValueError):
+            tool.random_cases('226', True)
+        with self.assertRaises(ValueError):
+            tool.VecModel(True, 0, {}, None)
+        with self.assertRaises(ValueError):
+            tool.VecModel(0, 0, {}, None, mut={'x'})
+        with self.assertRaises(ValueError):
+            tool.write_uint_b(tool.VecModel(64, 0, {}, None), True)
+        with self.assertRaises(ValueError):
+            tool.machine(object(), override='x')
+        with self.assertRaises(ValueError):
+            tool.compare('x', {}, {})
+        self.assertEqual(tool.max8(3), 8)
+        self.assertEqual(tool.tzcnt(8), 3)
+        self.assertEqual(tool.hexs(b'ab'), '6162')
+        self.assertEqual(len(tool.fn_list()), 19)
+        self.assertEqual(tool.write_uint_b(tool.VecModel(64, 0, {}, None), 0x80), (2, 0xcc))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
