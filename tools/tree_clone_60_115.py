@@ -34,6 +34,20 @@ def _dword(name, value):
     return value & MASK32
 
 
+def _string(name, value):
+    """Read a modelled string field exactly.
+
+    The native builder rebuilds both strings, so the clone must
+    never alias the source object. A non-str value (list, dict,
+    bytes, None, a str subclass) would be copied by reference
+    here, letting a mutation through the clone reach the source
+    the routine promises never to modify.
+    """
+    if type(value) is not str:
+        raise ValueError("%s is not a string: %r" % (name, value))
+    return value
+
+
 class TreeNode:
     """One 0x60-byte two-string tree node."""
 
@@ -70,7 +84,8 @@ def _clone_chain(first_src, first_link, ancestors):
             raise ValueError("cyclic tree structure")
         seen.add(id(src))
         new = TreeNode(_dword("tag", src.tag), link=link,
-                       string_a=src.string_a, string_b=src.string_b)
+                       string_a=_string("string A", src.string_a),
+                       string_b=_string("string B", src.string_b))
         if prev_new is not None:
             prev_new.next = new
         else:
