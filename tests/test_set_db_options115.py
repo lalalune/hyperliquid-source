@@ -16,6 +16,7 @@ periodic_task_scheduler_ +0x1748, write_thread_ +0xd40).
 """
 
 import struct
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -363,6 +364,37 @@ class CasesTest(unittest.TestCase):
                        for msg in expected.get("log", [])):
                     count += 1
         self.assertGreater(count, 0)
+
+
+
+class SetDbOptions115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'set_db_options115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._state_id(123)
+        with self.assertRaises(ValueError):
+            tool.status_from_dict('ab')
+        with self.assertRaises(ValueError):
+            tool.status_ctor(True, 123)
+        with self.assertRaises(ValueError):
+            tool.default_column_family(True, 123)
+        with self.assertRaises(ValueError):
+            tool.get_bg_job_limits(True, True, True, 1)
+        with self.assertRaises(ValueError):
+            tool.build_db_options('ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.set_db_options('ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool._read_uleb('ab', True)
+        self.assertEqual(tool.default_column_family()['name'], 'default')
+        self.assertEqual(tool.status_tostring(tool.status_ctor(1, 'x')), 'NotFound: x')
+        self.assertEqual(tool.get_bg_job_limits(1, 1, 1), {'max_flushes': 1, 'max_compactions': 1})
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
