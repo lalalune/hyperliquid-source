@@ -149,5 +149,22 @@ class LuLazyLockGlobalStaticTest(unittest.TestCase):
             text_census(self.mutated(0x150bd74, 2, 0x06))
 
 
+
+class LuLazyLockGlobalExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import lu_lazylock_global_static as packet
+        with self.assertRaises(ValueError):
+            packet.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            packet.read(bytearray(b''), True, True)
+        with self.assertRaises(ValueError):
+            packet.dynsym_name(b'', True)
+        with self.assertRaises(ValueError):
+            packet.decode_location(b'', {True: ('RELATIVE', 0)}, 0)
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertIsNone(packet.require(True, 'ok'))
+
+
 if __name__ == '__main__':
     unittest.main()
