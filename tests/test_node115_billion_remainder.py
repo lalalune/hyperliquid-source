@@ -93,5 +93,19 @@ class BillionRemainderTests(unittest.TestCase):
             bind.direct_target(call['site'], b'\x90' + raw[1:])
 
 
+
+class Node115BillionRemainderExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            bind.direct_target(True, b'\xe8\x00\x00\x00\x00')
+        with self.assertRaises(ValueError):
+            bind.scan('x')
+        with self.assertRaises(ValueError):
+            bind.generate(type('S', (str,), {})('binary'), type('S', (str,), {})('out'))
+        with self.assertRaises(ValueError):
+            bind.frame('x', b'')
+        self.assertEqual(bind.direct_target(bind.START - 5, b'\xe8\x00\x00\x00\x00'), bind.START)
+
+
 if __name__ == '__main__':
     unittest.main()
