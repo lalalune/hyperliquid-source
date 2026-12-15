@@ -5,6 +5,7 @@ Runnable under plain python3 (pytest is not installed on this VM):
 """
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -224,6 +225,35 @@ class MaterializeTests(unittest.TestCase):
         blob = json.dumps(record)
         self.assertNotIn("endbr64", blob)
         self.assertNotIn("movq", blob)
+
+
+
+class PerGroupMaterialize115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'per_group_materialize_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, True, "x")
+        with self.assertRaises(ValueError):
+            tool._bytes_like(type("B", (bytearray,), {})(b"ab"), "seg")
+        with self.assertRaises(ValueError):
+            tool.materialize({}, "x", lambda *a: 0)
+        with self.assertRaises(ValueError):
+            tool.materialize({}, {"byte_span": 0, "elements": []}, 123)
+        with self.assertRaises(ValueError):
+            tool.materialize({}, {"byte_span": 8, "elements": "x"},
+                             lambda *a: 0)
+        out = {}
+        result = tool.materialize(out, {"byte_span": 0, "elements": []},
+                                  lambda *a: 7)
+        self.assertEqual((out, result["slots"]), ({"count": 0, "buffer": 7}, []))
+        self.assertEqual(tool.factory_value(1, 2), 1 | (2 << 62))
+        self.assertEqual(tool._bytes_like(bytearray(b"ab"), "seg"), b"ab")
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
