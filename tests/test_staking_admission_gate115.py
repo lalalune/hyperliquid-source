@@ -2,6 +2,7 @@ import hashlib
 import json
 import pathlib
 import struct
+import os
 import sys
 import unittest
 
@@ -308,6 +309,40 @@ class Regeneration(Fixture):
         self.assertEqual(measure["negative_controls"], measure["negative_detected"])
         self.assertGreaterEqual(summary["cases"], 10000)
         self.assertEqual(summary["byte_edits_survived"], 0)
+
+
+
+class StakingAdmissionGate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'staking_admission_gate115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(1, 2.0)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            tool.sig(True)
+        with self.assertRaises(ValueError):
+            tool.tag4('ab')
+        with self.assertRaises(ValueError):
+            tool.layout('ab')
+        with self.assertRaises(ValueError):
+            tool.blank_world(True, b's' * 20)
+        with self.assertRaises(ValueError):
+            tool.render('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(len(tool.sig(1)), 20)
+        self.assertEqual(tool.layout([b'b', b'a']), (([b'a', b'b'], []), 0))
+        self.assertEqual(tool.tree_search([b'a', b'b'], b'b'), (True, 2))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
