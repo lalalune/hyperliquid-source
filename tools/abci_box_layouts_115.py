@@ -45,9 +45,109 @@ PAIRS = {
 }
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_bytes(value, message='evidence data must be exact bytes'):
+    if type(value) is not bytes:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is tuple:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _read(data, va, size):
+    try:
+        result = read_va(data, va, size)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid evidence read')
+    if type(result) is not bytes or len(result) != size:
+        raise EvidenceError('short evidence read')
+    return result
+
+
+def _calls(data, target):
+    try:
+        result = direct_calls(data, target)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid caller census')
+    if type(result) is not list or any(type(v) is not int for v in result):
+        raise EvidenceError('caller census must be an exact list of exact ints')
+    return [hex(v) for v in result]
+
+
+def _exact_fdes(fdes):
+    if type(fdes) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in fdes:
+        if type(record) is not dict or any(type(k) is not str for k in record):
+            raise EvidenceError('FDE records must be exact dicts with exact str keys')
+        for field in ('start', 'end'):
+            if field not in record:
+                raise EvidenceError('FDE record is missing ' + field)
+            _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+    if len({record['start'] for record in fdes}) != len(fdes):
+        raise EvidenceError('duplicate FDE start')
+    return fdes
+
+
 def _ranges(data):
+    _exact_bytes(data)
     from elf_index import sections
-    secs = {x['name']: x for x in sections(data)}
+    try:
+        rows = sections(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid section records')
+    if type(rows) is not list:
+        raise EvidenceError('section records must be an exact list')
+    secs = {}
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('section records must be exact dicts with exact str keys')
+        for field in ('name', 'address', 'size'):
+            if field not in row:
+                raise EvidenceError('section record is missing ' + field)
+        if type(row['name']) is not str:
+            raise EvidenceError('section name must be an exact str')
+        _exact_int(row['address'], 'section address must be an exact int')
+        _exact_int(row['size'], 'section size must be an exact int')
+        if row['address'] < 0 or row['size'] < 0:
+            raise EvidenceError('section extents must not be negative')
+        if row['name'] in ('.text', '.rodata') and row['name'] in secs:
+            raise EvidenceError('duplicate section record: ' + row['name'])
+        secs[row['name']] = row
+    for n in ('.text', '.rodata'):
+        if n not in secs:
+            raise EvidenceError('missing section record: ' + n)
     return {n: (secs[n]['address'], secs[n]['address'] + secs[n]['size']) for n in ('.text', '.rodata')}
 
 
@@ -63,8 +163,16 @@ def classify(data, a0, b0, length, starts):
              (each copy has its own jump table).
     'other': none of these (reported, never ignored).
     """
-    A = read_va(data, a0, length)
-    B = read_va(data, b0, length)
+    _exact_bytes(data)
+    _exact_int(a0, 'classification start must be an exact int')
+    _exact_int(b0, 'classification start must be an exact int')
+    _exact_int(length, 'classification length must be an exact int')
+    if length < 0:
+        raise EvidenceError('classification length must not be negative')
+    if type(starts) not in (set, frozenset) or any(type(v) is not int for v in starts):
+        raise EvidenceError('FDE starts must be an exact set of exact ints')
+    A = _read(data, a0, length)
+    B = _read(data, b0, length)
     ro = _ranges(data)['.rodata']
     out = {'field': [], 'same': [], 'pair': [], 'table': [], 'other': []}
     p = 0
@@ -143,15 +251,21 @@ DISPATCHER_OTHER = [0x9259, 0x925a, 0x9af4, 0x9af5]     # imm bytes of the two a
 
 
 def fixed(data, va, expect):
-    if read_va(data, va, len(expect) // 2) != bytes.fromhex(expect):
+    _exact_bytes(data)
+    _exact_int(va, 'instruction address must be an exact int')
+    if type(expect) is not str or len(expect) % 2 or any(c not in '0123456789abcdefABCDEF' for c in expect):
+        raise EvidenceError('instruction expectation must be exact hex')
+    if _read(data, va, len(expect) // 2) != bytes.fromhex(expect):
         raise ValueError(f'instruction at {va:#x} changed')
 
 
 def bind(data, fdes):
+    _exact_bytes(data)
+    _exact_fdes(fdes)
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va in ALLOC_CALLS:
-        raw = read_va(data, va, 6)
+        raw = _read(data, va, 6)
         if raw[:2] != b'\xff\x15' or va + 6 + struct.unpack_from('<i', raw, 2)[0] != ALLOC_SLOT:
             raise ValueError(f'allocation call at {va:#x} changed')
     if 0x4e38 - 0x42c8 != SHIFT:
@@ -179,7 +293,7 @@ def bind(data, fdes):
         }
     if min(shifted) != 0x7c0:
         raise ValueError('lowest shifted offset changed')
-    calls = {hex(t): [hex(v) for v in direct_calls(data, t)]
+    calls = {hex(t): _calls(data, t)
              for t in (0x54c9a90, 0x54c9b80, 0x5a07ec0, 0x5a08720, 0x548ce30)}
     if calls[hex(0x54c9a90)] != ['0x538e830'] or calls[hex(0x54c9b80)] != ['0x5399650']:
         raise ValueError('setter call census changed')
@@ -202,16 +316,40 @@ def bind(data, fdes):
 
 
 def render(result):
-    return (json.dumps(result, indent=2, sort_keys=True) + '\n').encode()
+    if type(result) is not dict:
+        raise EvidenceError('evidence result must be an exact dict')
+    return (json.dumps(_exact_json(result), indent=2, sort_keys=True) + '\n').encode()
 
 
 def generate(binary=TARGET, output=PACKET):
-    identity = manifest_item(ROOT, RELATIVE)
-    check(binary, identity)
+    if not isinstance(binary, Path) or not isinstance(output, Path):
+        raise EvidenceError('binary and output must be Paths')
+    try:
+        identity = manifest_item(ROOT, RELATIVE)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
+    if type(identity) is not dict or type(identity.get('sha256')) is not str:
+        raise EvidenceError('invalid artifact record')
+    try:
+        check(binary, identity)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid artifact record')
     if identity['sha256'] != SHA256:
         raise ValueError('pinned node #115 digest changed')
-    data = binary.read_bytes()
-    _, fdes, _ = fde_extents(data)
+    data = _exact_bytes(binary.read_bytes())
+    try:
+        extents = fde_extents(data)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid FDE records')
+    if type(extents) not in (list, tuple) or len(extents) != 3:
+        raise EvidenceError('invalid FDE records')
+    _, fdes, _ = extents
     result = bind(data, fdes)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'evidence.json').write_bytes(render(result))
@@ -219,6 +357,8 @@ def generate(binary=TARGET, output=PACKET):
 
 
 def main(argv=None):
+    if argv is not None and (type(argv) not in (list, tuple) or any(type(a) is not str for a in argv)):
+        raise EvidenceError('argv must be exact strs')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, default=PACKET)
     parser.add_argument('--check', action='store_true')

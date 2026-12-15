@@ -90,5 +90,135 @@ class AbciBoxLayoutsTests(unittest.TestCase):
         self._rejects(self._patch(0x538e831, struct.pack('<i', rel + 0x10)))
 
 
+
+class ExactRecordTests(unittest.TestCase):
+    """Malformed evidence records must be refused cleanly, never credited or leaked."""
+
+    def _reads(self):
+        reads = {(va, len(h) // 2): bytes.fromhex(h) for va, h in packet.FIXED.items()}
+        for va in packet.ALLOC_CALLS:
+            reads[(va, 6)] = b'\xff\x15' + struct.pack('<i', packet.ALLOC_SLOT - (va + 6))
+        return reads
+
+    def _classify(self, data, a0, b0, length, starts):
+        name = next(n for n, (a, b, _l) in packet.PAIRS.items() if a == a0)
+        exp = packet.EXPECTED[name]
+        out = {'field': [(0, 0x7c0, 0x7c0 + packet.SHIFT)] + [(16 + i * 16, 0x1000 + i * 8, 0x1000 + i * 8 + packet.SHIFT) for i in range(exp['field'] - 1)],
+               'same': [(0, 0x100000 + i * 8, 0x100000 + i * 8 + a0 - b0) for i in range(exp['same'])],
+               'pair': [(0, 0x1000000, 0x1004000) for _ in range(exp['pair'])],
+               'table': [(0, 0x900100, 0x900200) for _ in range(exp['table'])],
+               'other': list(packet.DISPATCHER_OTHER) if name == 'dispatcher' else []}
+        return out
+
+    def _fdes(self):
+        fdes = []
+        for a0, b0, length in packet.PAIRS.values():
+            fdes.append({'start': a0, 'end': a0 + length, 'index': 1, 'section': '.text'})
+            fdes.append({'start': b0, 'end': b0 + length, 'index': 2, 'section': '.text'})
+        return fdes
+
+    def _bind_patches(self):
+        from unittest.mock import patch
+        reads = self._reads()
+        calls = {0x54c9a90: [0x538e830], 0x54c9b80: [0x5399650], 0x5a07ec0: [0x5a0901f], 0x5a08720: [0x5a6c16a], 0x548ce30: [0x5a6c096]}
+        return [patch.object(packet, 'read_va', lambda data, va, size: reads[(va, size)]),
+                patch.object(packet, 'classify', self._classify),
+                patch.object(packet, 'direct_calls', lambda data, t: calls[t])]
+
+    def test_genuine_records_still_pass(self):
+        patches = self._bind_patches()
+        for p in patches: p.start()
+        try:
+            result = packet.bind(b'x', self._fdes())
+        finally:
+            for p in patches: p.stop()
+        self.assertEqual(result['shifted_offset_range_a'][0], '0x7c0')
+        self.assertEqual(result['pairs']['dispatcher']['counts']['field'], 175)
+        self.assertIn(b'"a": 1', packet.render({'a': 1}))
+        self.assertIn(b'"t": [', packet.render({'t': (1, 'x')}))
+
+    def test_genuine_classify_still_passes(self):
+        from unittest.mock import patch
+        import elf_index
+        a0, b0 = 0x1000, 0x2000
+        seg_a = bytearray(64); seg_b = bytearray(64)
+        seg_a[8:12] = struct.pack('<i', 0x7c0); seg_b[8:12] = struct.pack('<i', 0x7c0 + packet.SHIFT)
+        segs = {a0: bytes(seg_a), b0: bytes(seg_b)}
+        rows = [{'name': '.text', 'address': 0, 'size': 0x10000}, {'name': '.rodata', 'address': 0x900000, 'size': 0x1000}]
+        with patch.object(packet, 'read_va', lambda data, va, size: segs[va][:size]), \
+             patch.object(elf_index, 'sections', lambda data: rows):
+            out = packet.classify(b'x', a0, b0, 64, {a0, b0})
+        self.assertEqual(out['field'], [(8, 0x7c0, 0x7c0 + packet.SHIFT)])
+
+    def test_alias_records_are_refused(self):
+        patches = self._bind_patches()
+        for p in patches: p.start()
+        try:
+            with self.assertRaises(ValueError):
+                packet.bind(bytearray(b'x'), self._fdes())
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', tuple(self._fdes()))
+            fdes = self._fdes(); fdes[0] = {'start': float(fdes[0]['start']), 'end': fdes[0]['end']}
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', fdes)
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', self._fdes() + [dict(self._fdes()[0])])
+        finally:
+            for p in patches: p.stop()
+        with self.assertRaises(ValueError):
+            packet.classify(b'x', float(0x1000), 0x2000, 64, {0x1000})
+        with self.assertRaises(ValueError):
+            packet.classify(b'x', 0x1000, 0x2000, 64, [0x1000])
+        with self.assertRaises(ValueError):
+            packet.fixed(b'x', 0x54c9af2, b'48c7')
+        with self.assertRaises(ValueError):
+            packet.render({'a': float('nan')})
+
+    def test_malformed_records_refuse_cleanly(self):
+        from unittest.mock import patch
+        import elf_index
+        patches = self._bind_patches()
+        for p in patches: p.start()
+        try:
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', [{'start': 1}])
+            with self.assertRaises(ValueError):
+                packet.bind(b'x', 'x')
+        finally:
+            for p in patches: p.stop()
+        with patch.object(packet, 'read_va', lambda data, va, size: bytes(size - 1)):
+            with self.assertRaises(ValueError):
+                packet.classify(b'x', 0x1000, 0x2000, 64, {0x1000})
+        with patch.object(packet, 'read_va', lambda data, va, size: bytes(size)), \
+             patch.object(elf_index, 'sections', lambda data: [{'name': '.text', 'address': 0, 'size': 1}]):
+            with self.assertRaises(ValueError):
+                packet.classify(b'x', 0x1000, 0x2000, 64, {0x1000})
+        with self.assertRaises(ValueError):
+            packet.main([123])
+
+    def test_serializer_exactness(self):
+        with self.assertRaises(ValueError):
+            packet.render({1: 'x'})
+        with self.assertRaises(ValueError):
+            packet.render({'a': b'x'})
+        with self.assertRaises(ValueError):
+            packet.render(None)
+
+    def test_generate_records_are_validated(self):
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                packet.generate('binary', Path(tmp))
+            with patch.object(packet, 'manifest_item', lambda root, rel: {}), \
+                 patch.object(packet, 'check', lambda p, i: None):
+                with self.assertRaises(ValueError):
+                    packet.generate(Path(tmp) / 'bin', Path(tmp))
+            binp = Path(tmp) / 'bin'; binp.write_bytes(b'x')
+            with patch.object(packet, 'manifest_item', lambda root, rel: {'sha256': packet.SHA256}), \
+                 patch.object(packet, 'check', lambda p, i: None), \
+                 patch.object(packet, 'fde_extents', lambda data: (None, 'x', None)):
+                with self.assertRaises(ValueError):
+                    packet.generate(binp, Path(tmp) / 'out')
+
 if __name__ == '__main__':
     unittest.main()
