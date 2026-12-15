@@ -103,5 +103,19 @@ class Interpreter(unittest.TestCase):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes(), name)
 
 
+
+class Node115BlstModarithExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            m.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            m.mask(True)
+        with self.assertRaises(ValueError):
+            m.cneg(3, 'false', 7)
+        with self.assertRaises(ValueError):
+            m.digest(bytearray(b'x'))
+        self.assertEqual(m.cneg(3, 1, 7), 4)
+
+
 if __name__ == '__main__':
     unittest.main()
