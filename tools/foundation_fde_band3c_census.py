@@ -252,6 +252,9 @@ def verify_manifest(packet):
             raise AssertionError('duplicate manifest path: %s' % name)
         listed[name] = digest
     present = sorted(path.name for path in packet.iterdir() if path.is_file() and path.name != 'MANIFEST.sha256')
+    missing = [name for name in REQUIRED if name != 'MANIFEST.sha256' and name not in listed]
+    if missing:
+        raise AssertionError('manifest omits required packet file: %s' % ', '.join(missing))
     if present != sorted(listed):
         raise AssertionError('manifest file set differs from packet')
     for name, digest in listed.items():

@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -45,6 +46,32 @@ class PacketControls(unittest.TestCase):
                 'prologue_hex=', 'prologue_hex=00', 1), encoding='utf-8')
             with self.assertRaisesRegex(AssertionError, 'manifest mismatch'):
                 census.verify_manifest(packet)
+
+    def test_manifest_omitting_required_file_is_rejected(self):
+        # Deleting a required packet file and regenerating the manifest
+        # over what remains must not verify: REQUIRED is the packet shape,
+        # not whatever files happen to be present.
+        with tempfile.TemporaryDirectory() as temp:
+            packet = Path(temp)
+            for name in census.REQUIRED:
+                if name not in ('README.md', 'MANIFEST.sha256'):
+                    (packet / name).write_text('x ' + name + '\n', encoding='utf-8')
+            lines = []
+            for name in sorted(path.name for path in packet.iterdir()):
+                digest = hashlib.sha256((packet / name).read_bytes()).hexdigest()
+                lines.append('%s  %s\n' % (digest, name))
+            (packet / 'MANIFEST.sha256').write_text(''.join(lines), encoding='utf-8')
+            with self.assertRaisesRegex(AssertionError, 'omits required packet file: README.md'):
+                census.verify_manifest(packet)
+            # The complete required set with a matching manifest verifies.
+            (packet / 'README.md').write_text('x README.md\n', encoding='utf-8')
+            lines = []
+            for name in sorted(path.name for path in packet.iterdir()
+                               if path.name != 'MANIFEST.sha256'):
+                digest = hashlib.sha256((packet / name).read_bytes()).hexdigest()
+                lines.append('%s  %s\n' % (digest, name))
+            (packet / 'MANIFEST.sha256').write_text(''.join(lines), encoding='utf-8')
+            census.verify_manifest(packet)
 
 
 if __name__ == '__main__':
