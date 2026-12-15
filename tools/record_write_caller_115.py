@@ -58,17 +58,613 @@ class Status:
     """A 16-byte Status {+0 u32 code, +4 u16 code2, +8 msg ptr}."""
 
     def __init__(self, code=0, code2=0, msg=None):
+        _exact_int(code, "code", 1 << 512, -(1 << 512))
+        _exact_int(code2, "code2", 1 << 512, -(1 << 512))
+        if msg is not None:
+            if type(msg) not in (str, bytes):
+                raise ValueError("msg must be exact text or bytes")
         self.code = code
         self.code2 = code2
         self.msg = msg
 
     def __eq__(self, other):
+        if type(other) is bool or type(other) is float or (isinstance(other, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(other) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("other must be exact")
         return (isinstance(other, Status) and self.code == other.code
                 and self.code2 == other.code2 and self.msg == other.msg)
 
     def __repr__(self):
         return "Status(%#x, %#x, %r)" % (self.code, self.code2, self.msg)
 
+
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    from pathlib import Path as _Path
+    if type(value) not in (_Path, type(_Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_value(value, label):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_value(key, label)
+            _exact_value(item, label)
+    elif type(value) in (list, tuple, set, frozenset):
+        for item in value:
+            _exact_value(item, label)
+    elif type(value) not in (str, bytes, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_data_mutable(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("data must be exact bytes or bytearray")
+    return data
+
+
+def _exact_sections(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        if set(sec) != {"type", "flags", "address", "offset", "size", "name"}:
+            raise ValueError("section keys must be exact")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[field], "section " + field)
+        _exact_str(sec["name"], "section name")
+    return secs
+
+
+def _exact_rows(rows, label="rows"):
+    _exact_dict(rows, label)
+    for va, row in rows.items():
+        _exact_int(va, label + " address")
+        _exact_tuple(row, label + " entry", 2)
+        if type(row[0]) is not str or not row[0] or len(row[0]) % 2:
+            raise ValueError("%s bytes must be exact hex text" % label)
+        bytes.fromhex(row[0])
+        _exact_str(row[1], label + " text")
+    return rows
+
+
+def _exact_range(entry, label):
+    _exact_tuple(entry, label, 2)
+    _exact_int(entry[0], label + " start")
+    _exact_int(entry[1], label + " end")
+    if entry[1] <= entry[0]:
+        raise ValueError("%s end must exceed start" % label)
+    return entry
+
+def _exact_pinned(value, label, allow_bool=False, allow_float=False):
+    if type(value) is dict:
+        if not value:
+            raise ValueError("%s must be nonempty" % label)
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple, float, bool):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_pinned(key, label, allow_bool, allow_float)
+            _exact_pinned(item, label, allow_bool, allow_float)
+    elif type(value) in (list, tuple, set, frozenset):
+        if not value:
+            raise ValueError("%s must be nonempty" % label)
+        for item in value:
+            _exact_pinned(item, label, allow_bool, allow_float)
+    elif type(value) is bool:
+        if not allow_bool:
+            raise ValueError("%s values must not be bool" % label)
+    elif type(value) is float:
+        if not allow_float:
+            raise ValueError("%s values must not be float" % label)
+    elif type(value) is int:
+        if not -(1 << 512) <= value <= (1 << 512):
+            raise ValueError("%s values must be in range" % label)
+    elif type(value) not in (str, bytes, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_hex_text(value, label):
+    _exact_str(value, label)
+    if not value or len(value) % 2:
+        raise ValueError("%s must be exact hex text" % label)
+    bytes.fromhex(value)
+    return value
+
+
+
+
+def _exact_callable(value, label):
+    if not callable(value):
+        raise ValueError("%s must be callable" % label)
+    return value
+
+
+def _exact_out_int(value, label):
+    _exact_list(value, label)
+    if len(value) != 1:
+        raise ValueError("%s must hold one value" % label)
+    _exact_int(value[0], label + " value")
+    return value
+
+
+def _exact_out_result(value):
+    _exact_list(value, "result")
+    if len(value) != 1 or (value[0] is not None and type(value[0]) is not bytes):
+        raise ValueError("result must hold exact bytes or None")
+    return value
+
+
+def _exact_out_fragment(value):
+    if value is None:
+        return value
+    _exact_list(value, "fragment checksum")
+    if len(value) != 1 or (value[0] is not None and type(value[0]) is not int):
+        raise ValueError("fragment checksum must hold an exact integer or None")
+    return value
+
+
+def _exact_param(param):
+    _exact_dict(param, "param")
+    _exact_value(param, "param")
+    return param
+
+
+def _exact_case(case):
+    _exact_dict(case, "case")
+    for field in ("group", "scenario", "param", "expected"):
+        _exact_str(case.get(field), "case " + field)
+    if "id" in case:
+        _exact_str(case["id"], "case id")
+    return case
+
+
+def _exact_script(script, label="script"):
+    _exact_list(script, label)
+    for entry in script:
+        _exact_dict(entry, label + " entry")
+        _exact_value(entry, label + " entry")
+    return script
+
+
+def _exact_secs(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        for field in ("type", "address", "offset", "size"):
+            _exact_int(sec.get(field), "section " + field)
+        if "name" in sec:
+            _exact_str(sec["name"], "section name")
+        if "flags" in sec:
+            _exact_int(sec["flags"], "section flags")
+    return secs
+
+
+def _exact_extents(extents, label="extents"):
+    if type(extents) not in (list, set, tuple) or not extents:
+        raise ValueError("%s must be an exact nonempty container" % label)
+    for extent in extents:
+        _exact_tuple(extent, label + " entry", 2)
+        _exact_int(extent[0], label + " start")
+        _exact_int(extent[1], label + " end")
+        if extent[1] <= extent[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return extents
+
+
+def _exact_roles(roles):
+    _exact_list(roles, "roles")
+    if not roles or any(type(role) is not str for role in roles):
+        raise ValueError("roles must be exact text")
+    return roles
+
+
+
+def _exact_by_offset(by_offset):
+    _exact_dict(by_offset, "relocations")
+    for va, entry in by_offset.items():
+        _exact_int(va, "relocation address")
+        _exact_tuple(entry, "relocation entry", 2)
+        _exact_str(entry[0], "relocation kind")
+        if type(entry[1]) is int:
+            _exact_int(entry[1], "relocation target", 1 << 64, -(1 << 63))
+        else:
+            _exact_str(entry[1], "relocation target")
+    return by_offset
+
+
+def _exact_targets(targets):
+    if type(targets) not in (list, tuple, set) or not targets:
+        raise ValueError("targets must be an exact nonempty container")
+    for target in targets:
+        _exact_int(target, "target")
+    return targets
+
+
+def _exact_handle(handle):
+    _exact_dict(handle, "handle")
+    if set(handle) != {"root", "height", "size"}:
+        raise ValueError("handle keys must be exact")
+    for field in ("root", "height", "size"):
+        _exact_int(handle[field], "handle " + field)
+    return handle
+
+
+def _exact_pin_table(table, hex_text=False):
+    _exact_dict(table, "pin table")
+    for label, entry in table.items():
+        _exact_str(label, "pin label")
+        _exact_tuple(entry, "pin entry", 2)
+        _exact_int(entry[0], "pin site")
+        if hex_text:
+            _exact_hex_text(entry[1], "pin bytes")
+        elif type(entry[1]) is not bytes or not entry[1]:
+            raise ValueError("pin bytes must be exact nonempty bytes")
+    return table
+
+
+def _exact_secs_map(secs):
+    _exact_dict(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for name, sec in secs.items():
+        _exact_str(name, "section name")
+        _exact_dict(sec, "section")
+        if set(sec) != {"type", "flags", "address", "offset", "size", "name"}:
+            raise ValueError("section keys must be exact")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[field], "section " + field)
+        _exact_str(sec["name"], "section name")
+    return secs
+
+
+def _exact_starts(starts, by_start):
+    _exact_list(starts, "starts")
+    if not starts:
+        raise ValueError("starts must be nonempty")
+    for start in starts:
+        _exact_int(start, "start")
+    _exact_dict(by_start, "bodies")
+    for start, body in by_start.items():
+        _exact_int(start, "body start")
+        _exact_dict(body, "body")
+        _exact_int(body.get("start"), "body start")
+        _exact_int(body.get("end"), "body end")
+        if body["end"] <= body["start"]:
+            raise ValueError("body extents must be nonempty")
+    return starts
+
+
+
+def _exact_image_data(value, label="data"):
+    if type(value) in (bytes, bytearray):
+        return value
+    if type(value).__name__ == "mmap" and type(value).__module__ == "mmap":
+        return value
+    raise ValueError("%s must be exact bytes, bytearray or mmap" % label)
+
+
+def _exact_spec(spec):
+    _exact_dict(spec, "spec")
+    for key in spec:
+        _exact_str(key, "spec key")
+    _exact_value(spec, "spec")
+    return spec
+
+
+def _exact_image(image):
+    if type(image) in (str, bytes, bytearray, int, float, bool, list, tuple,
+                       dict, set, frozenset, type(None)):
+        raise ValueError("image must be an exact image object")
+    if not (callable(getattr(image, "read", None)) or
+            callable(getattr(image, "offset", None))):
+        raise ValueError("image must be an exact image object")
+    return image
+
+
+def _exact_secs(secs):
+    _exact_list(secs, "sections")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        for key, value in sec.items():
+            _exact_str(key, "section key")
+            if key == "name":
+                _exact_str(value, "section name")
+            else:
+                _exact_int(value, "section " + key, 1 << 64, -(1 << 63))
+    return secs
+
+
+def _exact_fde(fde):
+    _exact_dict(fde, "fde")
+    for key, value in fde.items():
+        _exact_str(key, "fde key")
+        if value is not None:
+            _exact_int(value, "fde " + key)
+    return fde
+
+
+def _exact_condition(condition, message):
+    _exact_bool(condition, "condition")
+    _exact_str(message, "message")
+    return condition
+
+
+def _exact_secs_any(secs, label="sections"):
+    if type(secs) is dict:
+        rows = list(secs.values())
+        for key in secs:
+            _exact_str(key, label + " key")
+    elif type(secs) is list:
+        rows = secs
+    else:
+        raise ValueError("%s must be an exact list or dict" % label)
+    if not rows:
+        raise ValueError("%s must be nonempty" % label)
+    for sec in rows:
+        _exact_dict(sec, label + " entry")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec.get(field), label + " " + field)
+        _exact_str(sec.get("name"), label + " name")
+    return secs
+
+
+def _exact_segs(segs):
+    _exact_list(segs, "segments")
+    if not segs:
+        raise ValueError("segments must be nonempty")
+    for seg in segs:
+        _exact_tuple(seg, "segment", 3)
+        for value in seg:
+            _exact_int(value, "segment field")
+    return segs
+
+
+def _exact_obj(value, label):
+    if type(value) in (str, bytes, bytearray, int, float, bool, list,
+                       tuple, dict, set, frozenset, type(None)):
+        raise ValueError("%s must be an exact object" % label)
+    return value
+
+
+def _exact_schedule(schedule):
+    if schedule is None:
+        return schedule
+    if type(schedule) not in (list, tuple):
+        raise ValueError("schedule must be an exact list or tuple")
+    for entry in schedule:
+        if entry is not None:
+            _exact_int(entry, "schedule entry")
+    return schedule
+
+
+def _exact_feat(feat):
+    _exact_dict(feat, "features")
+    for key, value in feat.items():
+        _exact_str(key, "feature name")
+        _exact_bool(value, "feature " + key)
+    return feat
+
+
+def _exact_params(parameters):
+    _exact_dict(parameters, "parameters")
+    if not parameters:
+        raise ValueError("parameters must be nonempty")
+    for key, value in parameters.items():
+        _exact_str(key, "parameter name")
+        _exact_int(value, "parameter " + key, 1 << 128, -(1 << 128))
+    return parameters
+
+
+def _exact_int_dict(value, label):
+    _exact_dict(value, label)
+    for key, item in value.items():
+        _exact_int(key, label + " key", 1 << 128, -(1 << 128))
+        _exact_int(item, label + " value", 1 << 128, -(1 << 128))
+    return value
+
+
+
+def _exact_tables():
+    _exact_int(ABORTED_MEMORY_LIMIT, "aborted memory limit", 1 << 512, -(1 << 512))
+    _exact_int(CANONICAL_PRODUCT1, "canonical product1", 1 << 512, -(1 << 512))
+    _exact_int(CANONICAL_PRODUCT2, "canonical product2", 1 << 512, -(1 << 512))
+    _exact_str(DIGEST, "digest")
+    _exact_tuple(FALLBACK_HASH_SEEDS, "fallback hash seeds")
+    _exact_pinned(FALLBACK_HASH_SEEDS, "fallback hash seeds")
+    _exact_str(FALLBACK_KEY_TOO_LARGE, "fallback key too large")
+    _exact_str(FALLBACK_VALUE_TOO_LARGE, "fallback value too large")
+    _exact_int(HASH_SEED, "hash seed", 1 << 512, -(1 << 512))
+    _exact_dict(PRODUCE_REQUEST, "produce request")
+    _exact_pinned(PRODUCE_REQUEST, "produce request")
+    _exact_int(SIBLING_FOLD_SEED, "sibling fold seed", 1 << 512, -(1 << 512))
+    _exact_int(SNAPSHOT_TYPEINFO, "snapshot typeinfo", 1 << 512, -(1 << 512))
+    _exact_int(SNAPSHOT_TYPEINFO_PTR, "snapshot typeinfo ptr", 1 << 512, -(1 << 512))
+    _exact_int(SNAPSHOT_VTABLE, "snapshot vtable", 1 << 512, -(1 << 512))
+    _exact_tuple(SNAPSHOT_VTABLE_SLOTS, "snapshot vtable slots")
+    _exact_pinned(SNAPSHOT_VTABLE_SLOTS, "snapshot vtable slots")
+    _exact_str(STRING_APPEND_OVERFLOW, "string append overflow")
+    _exact_int(U32_MAX, "u32 max", 1 << 512, -(1 << 512))
+    _exact_str(VALIDATOR_BAD_CF, "validator bad cf")
 
 def empty_status():
     return Status(0, 0, None)
@@ -78,6 +674,8 @@ def status_move(dst, src):
     """Status move-assign 0x5fb71b0: copy the 6 header bytes and
     the message pointer, zero the source, delete[] the
     destination's old message (modelled as dropping it)."""
+    _exact_obj(dst, "dst")
+    _exact_obj(src, "src")
     dst.code, dst.code2, dst.msg = src.code, src.code2, src.msg
     src.code, src.code2, src.msg = 0, 0, None
     return dst
@@ -85,11 +683,16 @@ def status_move(dst, src):
 
 def status_build(code, msg):
     """Status builder 0x61cf670: Status{code, code2=0, msg}."""
+    _exact_int(code, "code", 1 << 512, -(1 << 512))
+    if msg is not None:
+        if type(msg) not in (str, bytes):
+            raise ValueError("msg must be exact text or bytes")
     return Status(code, 0, msg)
 
 
 def varint_encode(value):
     """Varint32 encoder 0x61bd410: unsigned LEB128, 7 bits per byte."""
+    _exact_int(value, "value", 1 << 512, -(1 << 512))
     out = bytearray()
     value &= U32_MAX
     while True:
@@ -105,6 +708,8 @@ def varint_encode(value):
 def varint_decode(buf, pos=0):
     """Varint decoder 0x61bd4f0: returns (value, next_pos). The
     short form is a single byte; the long form is LEB128."""
+    _exact_image_data(buf, "buf")
+    _exact_int(pos, "pos", 1 << 512, -(1 << 512))
     if buf[pos] & 0x80:
         value = 0
         shift = 0
@@ -137,6 +742,9 @@ def produce_request_init():
 def strdup_into(slot, value):
     """Strdup helper 0x61cf610: allocate a copy of the string and
     store its pointer in slot[0]; returns the slot."""
+    _exact_list(slot, "slot")
+    if type(value) is bool or type(value) is float or (isinstance(value, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(value) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("value must be exact")
     slot[0] = bytes(value) if isinstance(value, (bytes, bytearray)) else value
     return slot
 
@@ -146,10 +754,18 @@ def hash_combine(out, a_data, a_len, b_data, b_len, hash64, seed=HASH_SEED):
     H is the contract-only 64-bit hash 0x61c3530, injected.
     The combine itself always uses HASH_SEED; the sibling
     fold passes SIBLING_FOLD_SEED."""
+    _exact_list(out, "out")
+    _exact_image_data(a_data, "a_data")
+    _exact_int(a_len, "a_len", 1 << 512, -(1 << 512))
+    _exact_image_data(b_data, "b_data")
+    _exact_int(b_len, "b_len", 1 << 512, -(1 << 512))
+    _exact_callable(hash64, "hash64")
+    _exact_int(seed, "seed", 1 << 512, -(1 << 512))
     out[0] ^= hash64(a_data, a_len, seed) ^ hash64(b_data, b_len, seed)
 
 
 def _next_prime(n):
+    _exact_int(n, "n", 1 << 512, -(1 << 512))
     p = n
     while True:
         if p > 1 and all(p % d for d in range(2, int(p ** 0.5) + 1)):
@@ -177,6 +793,7 @@ def hashmap_rehash(table):
     _Prime_rehash_policy growth (next prime at or above twice
     the old count); the exact prime list is not pinned, only
     the growth and the reinsertion."""
+    _exact_obj(table, "table")
     new_count = _next_prime(2 * table.count)
     new_buckets = [[] for _ in range(new_count)]
     for chain in table.buckets:
@@ -191,6 +808,8 @@ def hashmap_find_or_insert(table, key):
     (a one-element list) of the node for key, creating a node
     with value 0 when absent; rehashes when the load would
     exceed the 1.0 load factor."""
+    _exact_obj(table, "table")
+    _exact_int(key, "key", 1 << 512, -(1 << 512))
     idx = key % table.count
     for node in table.buckets[idx]:
         if node["key"] == key:
@@ -219,6 +838,8 @@ def map_lower_bound(tree, key):
     """Map lower_bound 0x5fb7040: returns (node or None, hint key
     or None) where the hint is the first key >= the searched
     key (the node the insert would attach to)."""
+    _exact_obj(tree, "tree")
+    _exact_int(key, "key", 1 << 512, -(1 << 512))
     for k in sorted(tree.entries):
         if k >= key:
             return (tree.entries[k] if k == key else None, k)
@@ -229,6 +850,8 @@ def map_insert(tree, key):
     """The inline map insert: returns the existing node when the
     key is present, else allocates a 0x40-byte node with the key
     at +0x20 and inserts it."""
+    _exact_obj(tree, "tree")
+    _exact_int(key, "key", 1 << 512, -(1 << 512))
     if key in tree.entries:
         return tree.entries[key]
     node = {"key": key, "value": 0}
@@ -239,6 +862,8 @@ def map_insert(tree, key):
 def register_min(handle, value):
     """Min-register 0x5f0a1a0: *(handle+0xc38) = min(current,
     value), with 0 treated as unset, via a lock-CAS loop."""
+    _exact_dict(handle, "handle")
+    _exact_int(value, "value", 1 << 512, -(1 << 512))
     current = handle.get("reg_c38", 0)
     if current == 0 or value < current:
         handle["reg_c38"] = value
@@ -248,6 +873,9 @@ def validate(owner, out, slots):
     """Validator 0x5fb9a10: (owner, arg3, &Status) -> bool.
     slots: slot10() -> bool, slot18() -> int, slot20() ->
     handle, register(handle, value) -> None."""
+    _exact_dict(owner, "owner")
+    _exact_obj(out, "out")
+    _exact_dict(slots, "slots")
     if not slots["slot10"]():
         if owner.get("f28"):
             out.code, out.code2, out.msg = 0, 0, None
@@ -277,6 +905,16 @@ def fallback(out, obj, arg3, arg4, arg5, hash64):
     std::string, so the setter bumps its size by 1 before the
     leading-byte append: the byte at the old size index is
     whatever the buffer held (a stale byte)."""
+    _exact_obj(out, "out")
+    _exact_dict(obj, "obj")
+    if type(arg3) is bool or type(arg3) is float or (isinstance(arg3, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg3) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg3 must be exact")
+    if type(arg4) is bool or type(arg4) is float or (isinstance(arg4, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg4) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg4 must be exact")
+    if type(arg5) is bool or type(arg5) is float or (isinstance(arg5, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg5) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg5 must be exact")
+    if hash64 is not None:
+        _exact_callable(hash64, "hash64")
     if arg4["len8"] > U32_MAX:
         out.code, out.code2, out.msg = 4, 0, FALLBACK_KEY_TOO_LARGE
         return out
@@ -331,6 +969,10 @@ def _key_set(key, pos, byte):
     """Write one byte into the key buffer at pos, extending the
     buffer with zeroes when the position is past its end (the
     buffer retains stale bytes past the string's size)."""
+    if type(key) is not bytearray:
+        raise ValueError("key must be an exact bytearray")
+    _exact_int(pos, "pos", 1 << 512, -(1 << 512))
+    _exact_int(byte, "byte", 1 << 512, -(1 << 512))
     while len(key) <= pos:
         key.append(0)
     key[pos] = byte
@@ -352,6 +994,17 @@ def sibling_write(out, handle, tag, direct, key, value, arg7, slots):
     record, trailer_hi, value, value_end); insert(out,
     handle, tag, direct, key, value, arg7, flag, node_value,
     hashmap_slot) -> Status."""
+    _exact_obj(out, "out")
+    if type(handle) is bool or type(handle) is float or (isinstance(handle, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(handle) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("handle must be exact")
+    _exact_int(tag, "tag", 1 << 512, -(1 << 512))
+    if type(direct) is bool or type(direct) is float or (isinstance(direct, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(direct) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("direct must be exact")
+    _exact_dict(key, "key")
+    _exact_dict(value, "value")
+    if type(arg7) is bool or type(arg7) is float or (isinstance(arg7, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg7) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg7 must be exact")
+    _exact_dict(slots, "slots")
     key_bytes = slots["key_build"](key, tag)
     prod1 = handle["product1"]
     if prod1["vtable_slot98"] == CANONICAL_PRODUCT1:
@@ -418,6 +1071,8 @@ def post_hook(owner, slots):
     check_fn(obj) -> bool (0x5f13440); size_fn(obj, total) ->
     int (0x5f13430); slot78(obj) -> int; flush(obj, arg)
     (0x5f44db0)."""
+    _exact_dict(owner, "owner")
+    _exact_dict(slots, "slots")
     if owner.get("f18"):
         state = slots["slot30"]()
         if state.get("field_c68") == 1:
@@ -456,6 +1111,18 @@ def _produce(owner, arg3, arg4, arg5, arg7, slots, handle):
     that the shared tail then processes. When the produce
     object or the +0x30 field is missing, the default outcome
     is Status code 3."""
+    _exact_dict(owner, "owner")
+    if type(arg3) is bool or type(arg3) is float or (isinstance(arg3, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg3) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg3 must be exact")
+    if type(arg4) is bool or type(arg4) is float or (isinstance(arg4, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg4) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg4 must be exact")
+    if type(arg5) is bool or type(arg5) is float or (isinstance(arg5, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg5) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg5 must be exact")
+    if type(arg7) is bool or type(arg7) is float or (isinstance(arg7, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg7) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg7 must be exact")
+    _exact_dict(slots, "slots")
+    if type(handle) is bool or type(handle) is float or (isinstance(handle, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(handle) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("handle must be exact")
     if owner.get("f40") is None or owner.get("f30"):
         return Status(3, 0, None)
     snapshot = {"vtable": SNAPSHOT_VTABLE, "tag": owner.get("count8", 0),
@@ -532,6 +1199,19 @@ def record_write_caller(out, owner, arg3, arg4, arg5, direct, arg7, slots):
     optional on_complete callback (the -0x88 slot, never
     written in the function: its construction site is not
     pinned, so it defaults to unset)."""
+    _exact_obj(out, "out")
+    _exact_dict(owner, "owner")
+    if type(arg3) is bool or type(arg3) is float or (isinstance(arg3, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg3) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg3 must be exact")
+    if type(arg4) is bool or type(arg4) is float or (isinstance(arg4, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg4) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg4 must be exact")
+    if type(arg5) is bool or type(arg5) is float or (isinstance(arg5, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg5) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg5 must be exact")
+    if type(direct) is bool or type(direct) is float or (isinstance(direct, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(direct) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("direct must be exact")
+    if type(arg7) is bool or type(arg7) is float or (isinstance(arg7, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg7) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg7 must be exact")
+    _exact_dict(slots, "slots")
     result = _record_write_caller_inner(owner, arg3, arg4, arg5,
                                         direct, arg7, slots)
     status_move(out, result)
@@ -541,6 +1221,18 @@ def record_write_caller(out, owner, arg3, arg4, arg5, direct, arg7, slots):
 
 
 def _record_write_caller_inner(owner, arg3, arg4, arg5, direct, arg7, slots):
+    _exact_dict(owner, "owner")
+    if type(arg3) is bool or type(arg3) is float or (isinstance(arg3, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg3) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg3 must be exact")
+    if type(arg4) is bool or type(arg4) is float or (isinstance(arg4, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg4) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg4 must be exact")
+    if type(arg5) is bool or type(arg5) is float or (isinstance(arg5, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg5) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg5 must be exact")
+    if type(direct) is bool or type(direct) is float or (isinstance(direct, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(direct) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("direct must be exact")
+    if type(arg7) is bool or type(arg7) is float or (isinstance(arg7, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg7) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg7 must be exact")
+    _exact_dict(slots, "slots")
     # Closed path: delegate and return.
     if owner.get("b1") and owner.get("a0") is not None:
         st = Status()
@@ -603,6 +1295,15 @@ def _record_write_caller_inner(owner, arg3, arg4, arg5, direct, arg7, slots):
 def _common_tail_status(owner, arg3, arg4, arg5, slots, st):
     """The shared tail as a Status (the move into the caller's
     out happens in record_write_caller)."""
+    _exact_dict(owner, "owner")
+    if type(arg3) is bool or type(arg3) is float or (isinstance(arg3, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg3) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg3 must be exact")
+    if type(arg4) is bool or type(arg4) is float or (isinstance(arg4, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg4) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg4 must be exact")
+    if type(arg5) is bool or type(arg5) is float or (isinstance(arg5, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(arg5) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("arg5 must be exact")
+    _exact_dict(slots, "slots")
+    _exact_obj(st, "st")
     if st.code == 0x0D:
         if owner.get("b0", 0) != 0:
             owner["count8"] = owner.get("count8", 0) + 1
