@@ -582,6 +582,29 @@ class ExactRecordTests(unittest.TestCase):
         self.assertEqual(self.image.offset(0x400000), 0x1000)
         self.assertEqual(self.image.fde(0x400000), (0x400000, 0x400100))
         self.assertEqual(T.glob_dat_names(self.image), {0x64DF000: "memcpy"})
+        dup = _synthetic_image()
+        dup.sections = dup.sections + [dict(dup.sections[0])]
+        dup.mapped = sorted((s for s in dup.sections if s["type"] != 8 and s["address"] and s["size"]),
+                            key=lambda s: s["address"])
+        dup.named = {s["name"]: s for s in dup.sections}
+        with self.assertRaises(T.EvidenceError):
+            T.glob_dat_names(dup)
+        overrun = _synthetic_image()
+        overrun.sections[0] = dict(overrun.sections[0], size=len(overrun.blob))
+        overrun.mapped = sorted((s for s in overrun.sections if s["type"] != 8 and s["address"] and s["size"]),
+                                key=lambda s: s["address"])
+        overrun.named = {s["name"]: s for s in overrun.sections}
+        with self.assertRaises(T.EvidenceError):
+            T.glob_dat_names(overrun)
+        nobits = _synthetic_image()
+        nobits.sections = nobits.sections + [{"type": 8, "name": ".bss", "address": 0x600000, "size": 0x10000, "offset": 0x4000}]
+        nobits.named = {s["name"]: s for s in nobits.sections}
+        self.assertEqual(T.glob_dat_names(nobits), {0x64DF000: "memcpy"})
+        past_str = _synthetic_image()
+        _struct.pack_into("<I", past_str.blob, 0x2800 + 24, 15)
+        past_str.blob[0x290F] = 0x41
+        with self.assertRaises(T.EvidenceError):
+            T.glob_dat_names(past_str)
         with self.assertRaises(T.EvidenceError):
             T.detect_mutants(rig, self.labels, [], self.image)
         with self.assertRaises(T.EvidenceError):

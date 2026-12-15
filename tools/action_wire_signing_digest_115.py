@@ -224,6 +224,14 @@ def _image_snapshot(image):
         raise EvidenceError('section table is not an exact record')
     for s in image.sections:
         _section_snapshot(s)
+    names = [s['name'] for s in image.sections]
+    if len(set(names)) != len(names):
+        raise EvidenceError('section names are not an exact record')
+    for s in image.sections:
+        # SHT_NOBITS (type 8) occupies no file bytes; every other section's
+        # extent must lie inside the blob it is read from.
+        if s['type'] != 8 and s['offset'] + s['size'] > len(image.blob):
+            raise EvidenceError('section extent is not an exact record')
     expected = sorted((s for s in image.sections if s['type'] != 8 and s['address'] and s['size']),
                       key=lambda s: s['address'])
     if image.mapped != expected:
@@ -1912,14 +1920,15 @@ def glob_dat_names(image):
         _exact_int(kind, 0, (1 << 32) - 1, 'relocation type')
         _exact_int(sym, 0, (1 << 32) - 1, 'relocation symbol')
         if kind == 6 and sym:
-            if dynsym["offset"] + sym * 24 + 4 > len(blob):
+            if sym * 24 + 24 > dynsym["size"]:
                 raise EvidenceError('symbol record is not an exact record')
             name_off = struct.unpack_from("<I", blob, dynsym["offset"] + sym * 24)[0]
             start = dynstr["offset"] + name_off
-            if start > len(blob):
+            dynstr_end = dynstr["offset"] + dynstr["size"]
+            if start >= dynstr_end:
                 raise EvidenceError('symbol name is not an exact record')
             try:
-                end = blob.index(b"\0", start)
+                end = blob.index(b"\0", start, dynstr_end)
                 out[slot] = bytes(blob[start:end]).decode().split("@")[0]
             except (ValueError, UnicodeDecodeError):
                 raise EvidenceError('symbol name is not an exact record')
