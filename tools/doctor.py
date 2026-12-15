@@ -20,16 +20,17 @@ def _ghidra_version_key(directory):
 
 
 def locate_ghidra():
-    explicit = os.environ.get('GHIDRA_INSTALL_DIR')
+    # An explicitly configured install (documented or legacy variable) is
+    # authoritative: if it has no headless launcher, report Ghidra as
+    # unavailable instead of silently substituting an auto-discovered
+    # install, whose version would not be the one the operator pinned.
+    explicit = os.environ.get('GHIDRA_INSTALL_DIR') or os.environ.get('GHIDRA_HOME')
     if explicit:
         directory = Path(explicit)
         return directory if any((directory / name).is_file() for name in
                                 ('support/analyzeHeadless', 'support/analyzeHeadless.bat')) else None
-    candidates = []
-    if os.environ.get('GHIDRA_HOME'):
-        candidates.append(Path(os.environ['GHIDRA_HOME']))
-    candidates.extend(sorted((Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'),
-                             key=_ghidra_version_key, reverse=True))
+    candidates = sorted((Path.home() / '.local/share/rea-tools').glob('ghidra_*_PUBLIC'),
+                        key=_ghidra_version_key, reverse=True)
     for directory in candidates:
         for script_name in ['support/analyzeHeadless', 'support/analyzeHeadless.bat']:
             if (directory / script_name).is_file():

@@ -65,6 +65,17 @@ class DoctorGhidraSelectionTests(unittest.TestCase):
             self.assertEqual(self.invoke(root, GHIDRA_HOME=legacy)['home'], str(legacy))
             self.assertEqual(self.invoke(root)['home'], str(automatic))
 
+    def test_invalid_legacy_home_is_not_replaced_by_automatic_discovery(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.installation(root / '.local/share/rea-tools/ghidra_99_PUBLIC', 'fixture-auto')
+            for legacy in (root / 'missing', root / 'empty'):
+                legacy.mkdir(exist_ok=True)
+                with self.subTest(legacy=legacy.name):
+                    result = self.invoke(root, GHIDRA_HOME=legacy)
+                    self.assertFalse(result['available'])
+                    self.assertIsNone(result['home'])
+
 
 if __name__ == '__main__':
     unittest.main()
