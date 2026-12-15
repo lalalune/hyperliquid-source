@@ -2,6 +2,7 @@
 import hashlib
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -314,6 +315,46 @@ class PacketFiles(unittest.TestCase):
                 floor = 80 if role == "uint-body" else 40
                 self.assertGreaterEqual(int(hit) * 100, int(total) * floor, fn)
         self.assertEqual(seen, {"uint-body": 6, "uint-writer": 6})
+
+
+
+class Re015RmpSeqWide115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're015_rmp_seq_wide_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        case = dict(body=0x226ff00, layout='b', k=1, kind='body', prefix=b'', ser_tail=bytes(8), cfg=bytes(5), fault=None, oom=False, name=b'x', vcap=0, room=200, words=[5], n=1, errw=0)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.discover(123, {})
+        with self.assertRaises(ValueError):
+            tool.split_abi(123, {}, {}, 'x', {})
+        with self.assertRaises(ValueError):
+            tool.model_b(dict(case, n=True), {'msg': (1, 2)})
+        with self.assertRaises(ValueError):
+            tool.model_b(dict(case, name=b'_ExtStruct'), {'msg': (True, 2)})
+        with self.assertRaises(ValueError):
+            tool.evaluate_b(123, {}, {}, [])
+        with self.assertRaises(ValueError):
+            tool.word_pool(tool.vd.Stream('x'), True, 1)
+        with self.assertRaises(ValueError):
+            tool.make_case_b(tool.vd.Stream('x'), True, 'b', 0, {'msg': (0, 0)})
+        with self.assertRaises(ValueError):
+            tool.all_cases_b({}, {}, True)
+        with self.assertRaises(ValueError):
+            tool.writer_sites(123, {}, [True])
+        with self.assertRaises(ValueError):
+            tool.hexs('ab')
+        with self.assertRaises(ValueError):
+            tool.main(argv='x')
+        self.assertEqual(tool.model_b(case, {'msg': (1, 2)})['out'], b'\x91\x05')
+        self.assertEqual(len(tool.word_pool(tool.vd.Stream('x'), 0, 2)), 2)
+        self.assertEqual(tool.all_cases_b({}, {}, 1), [])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
