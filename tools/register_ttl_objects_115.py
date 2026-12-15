@@ -227,6 +227,8 @@ class GrowableVector:
         self.capacity = 1 if self.capacity == 0 else 2 * self.capacity
 
     def append(self, item):
+        if type(item) is bool or type(item) is float or (isinstance(item, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(item) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("item must be exact")
         if len(self.items) == self.capacity:
             self._grow()
         self.items.append(item)
@@ -246,6 +248,16 @@ class StdFunction:
 
     def __init__(self, functor, manager, invoker, typeinfo,
                  target=None):
+        if type(functor) is bool or type(functor) is float or (isinstance(functor, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(functor) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("functor must be exact")
+        if type(manager) is bool or type(manager) is float or (isinstance(manager, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(manager) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("manager must be exact")
+        if type(invoker) is bool or type(invoker) is float or (isinstance(invoker, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(invoker) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("invoker must be exact")
+        if type(typeinfo) is bool or type(typeinfo) is float or (isinstance(typeinfo, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(typeinfo) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("typeinfo must be exact")
+        if type(target) is bool or type(target) is float or (isinstance(target, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(target) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("target must be exact")
         self.functor = functor
         self.manager = manager
         self.invoker = invoker
@@ -261,6 +273,11 @@ class StdFunction:
         return self.target(*args)
 
     def manager_call(self, to, from_, op):
+        if type(to) is bool or type(to) is float or (isinstance(to, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(to) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("to must be exact")
+        if type(from_) is bool or type(from_) is float or (isinstance(from_, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(from_) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("from_ must be exact")
+        _exact_int(op, "op", 1 << 512, -(1 << 512))
         if op == 0:
             to[0] = self.typeinfo
             return True
@@ -295,6 +312,8 @@ class OutSlot:
         self.disposed = []
 
     def install(self, new):
+        if type(new) is bool or type(new) is float or (isinstance(new, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(new) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("new must be exact")
         old = self.ptr
         self.ptr = new
         if old is not None:
@@ -316,6 +335,7 @@ class PatternEntry:
     SIZE = 0x70
 
     def __init__(self, pattern):
+        _exact_str(pattern, "pattern")
         self.vtable = PATTERN_VTABLE
         self.typeinfo = PATTERN_TYPEINFO
         self.pattern = pattern
@@ -334,6 +354,7 @@ class PatternEntry:
         element's mode (2: reach the end; 3/4: remainder after
         an optional '-' is digits / dotted digits with at least
         one digit; other modes accept)."""
+        _exact_str(name, "name")
         if not self.elements:
             return name == self.pattern
         if not name.startswith(self.pattern):
@@ -379,6 +400,10 @@ class FactoryEntry:
     SIZE = 0x30
 
     def __init__(self, name, pattern, creator):
+        _exact_str(name, "name")
+        _exact_str(pattern, "pattern")
+        if type(creator) is bool or type(creator) is float or (isinstance(creator, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(creator) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("creator must be exact")
         self.name = name
         self.pattern_entry = PatternEntry(pattern)
         self.functor = 0
@@ -404,6 +429,7 @@ class FactoryEntry:
         # operator delete(node, 0x30) -- the block is freed.
 
     def matches(self, name):
+        _exact_str(name, "name")
         return self.pattern_entry.matches(name)
 
     def accessor(self):
@@ -424,6 +450,7 @@ class ObjectLibrary:
     SIZE = 0x80
 
     def __init__(self, name=LIBRARY_NAME):
+        _exact_str(name, "name")
         self.vtable = LIBRARY_VTABLE
         self.typeinfo = LIBRARY_TYPEINFO
         self.counts = LIBRARY_COUNTS
@@ -446,6 +473,8 @@ class ObjectLibrary:
         """find-or-insert 0x5fd1da0 on the map, then append one
         qword to that name's vector (vec-insert 0x5fd17c0 on
         the full path)."""
+        _exact_str(name, "name")
+        _exact_obj(entry, "entry")
         vec = self.entries.get(name)
         if vec is None:
             vec = GrowableVector()
@@ -464,6 +493,7 @@ class ObjectLibrary:
             self.unlock()
 
     def find_factory(self, name):
+        _exact_str(name, "name")
         vec = self.entries.get(name)
         return list(vec.items) if vec is not None else []
 
@@ -478,6 +508,7 @@ class ObjectRegistry:
         self.mutex_locked = False
 
     def append_library(self, library):
+        _exact_obj(library, "library")
         self.libraries.append(library)
 
 
@@ -492,6 +523,10 @@ class TtlObject:
     0x6099ce0."""
 
     def __init__(self, vtable, typeinfo, size):
+        _exact_int(vtable, "vtable", 1 << 512, -(1 << 512))
+        if type(typeinfo) is bool or type(typeinfo) is float or (isinstance(typeinfo, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(typeinfo) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("typeinfo must be exact")
+        _exact_int(size, "size", 1 << 512, -(1 << 512))
         self.vtable = vtable
         self.typeinfo = typeinfo
         self.size = size
@@ -500,6 +535,11 @@ class TtlObject:
         self.destroyed_via_d1 = False
 
     def register_options(self, name, option_global, field):
+        _exact_str(name, "name")
+        if type(option_global) is bool or type(option_global) is float or (isinstance(option_global, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(option_global) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("option_global must be exact")
+        if type(field) is bool or type(field) is float or (isinstance(field, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(field) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("field must be exact")
         self.options.append((name, option_global, field))
 
     def destroy_via_d1(self):
@@ -513,6 +553,12 @@ class TtlMergeOperator(TtlObject):
     ``TtlMergeOptions`` (global 0x6509480)."""
 
     def __init__(self, wrapped=None, wrapped_cb=None, clock=None):
+        if type(wrapped) is bool or type(wrapped) is float or (isinstance(wrapped, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("wrapped must be exact")
+        if type(wrapped_cb) is bool or type(wrapped_cb) is float or (isinstance(wrapped_cb, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped_cb) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("wrapped_cb must be exact")
+        if type(clock) is bool or type(clock) is float or (isinstance(clock, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(clock) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("clock must be exact")
         super().__init__(MERGE_OPERATOR_VTABLE,
                          MERGE_OPERATOR_TYPEINFO, MERGE_OPERATOR_SIZE)
         self.wrapped = wrapped
@@ -534,6 +580,13 @@ class TtlCompactionFilterFactory(TtlObject):
 
     def __init__(self, ttl=0, clock=None, wrapped=None,
                  wrapped_cb=None):
+        _exact_int(ttl, "ttl", 1 << 512, -(1 << 512))
+        if type(clock) is bool or type(clock) is float or (isinstance(clock, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(clock) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("clock must be exact")
+        if type(wrapped) is bool or type(wrapped) is float or (isinstance(wrapped, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("wrapped must be exact")
+        if type(wrapped_cb) is bool or type(wrapped_cb) is float or (isinstance(wrapped_cb, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped_cb) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("wrapped_cb must be exact")
         super().__init__(FILTER_FACTORY_VTABLE,
                          FILTER_FACTORY_TYPEINFO, FILTER_FACTORY_SIZE)
         self.ttl = ttl
@@ -559,6 +612,13 @@ class TtlCompactionFilter(TtlObject):
 
     def __init__(self, ttl=0, clock=None, filter_=None,
                  owned=None):
+        _exact_int(ttl, "ttl", 1 << 512, -(1 << 512))
+        if type(clock) is bool or type(clock) is float or (isinstance(clock, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(clock) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("clock must be exact")
+        if type(filter_) is bool or type(filter_) is float or (isinstance(filter_, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(filter_) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("filter_ must be exact")
+        if type(owned) is bool or type(owned) is float or (isinstance(owned, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(owned) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+            raise ValueError("owned must be exact")
         super().__init__(FILTER_VTABLE, FILTER_TYPEINFO,
                          FILTER_SIZE)
         self.filter = filter_ if filter_ is not None else owned
@@ -572,12 +632,637 @@ class TtlCompactionFilter(TtlObject):
 
 # --- creators -----------------------------------------------------------
 
+def _exact_int(value, label, maximum=(1 << 64) - 1, minimum=0):
+    if type(value) is not int or not minimum <= value <= maximum:
+        raise ValueError("%s must be an exact integer in range" % label)
+    return value
+
+
+def _exact_data(data):
+    if type(data) is not bytes:
+        raise ValueError("data must be exact bytes")
+    return data
+
+
+def _exact_str(value, label):
+    if type(value) is not str:
+        raise ValueError("%s must be exact text" % label)
+    return value
+
+
+def _exact_bytes(value, label):
+    if type(value) is not bytes:
+        raise ValueError("%s must be exact bytes" % label)
+    return value
+
+
+def _exact_bool(value, label):
+    if type(value) is not bool:
+        raise ValueError("%s must be an exact bool" % label)
+    return value
+
+
+def _exact_float(value, label):
+    if type(value) is not float:
+        raise ValueError("%s must be an exact float" % label)
+    return value
+
+
+def _exact_list(value, label):
+    if type(value) is not list:
+        raise ValueError("%s must be an exact list" % label)
+    return value
+
+
+def _exact_tuple(value, label, length=None):
+    if type(value) is not tuple or (length is not None and len(value) != length):
+        raise ValueError("%s must be an exact tuple" % label)
+    return value
+
+
+def _exact_dict(value, label):
+    if type(value) is not dict:
+        raise ValueError("%s must be an exact dict" % label)
+    return value
+
+
+def _exact_set(value, label):
+    if type(value) is not set:
+        raise ValueError("%s must be an exact set" % label)
+    return value
+
+
+def _exact_hex_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, expect in table.items():
+        _exact_int(va, label + " address")
+        if type(expect) is not str or not expect or len(expect) % 2:
+            raise ValueError("%s values must be exact hex text" % label)
+        bytes.fromhex(expect)
+    return table
+
+
+def _exact_int_table(table, label):
+    _exact_dict(table, label)
+    if not table:
+        raise ValueError("%s must be nonempty" % label)
+    for va, target in table.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target")
+    return table
+
+
+def _exact_calls(calls, label="calls"):
+    _exact_tuple(calls, label)
+    if not calls:
+        raise ValueError("%s must be nonempty" % label)
+    for call in calls:
+        _exact_tuple(call, label + " entry", 2)
+        _exact_int(call[0], label + " address")
+        _exact_int(call[1], label + " target")
+    return calls
+
+
+def _exact_references(references):
+    _exact_tuple(references, "references")
+    if not references:
+        raise ValueError("references must be nonempty")
+    for reference in references:
+        _exact_tuple(reference, "reference", 4)
+        va, prefix, length, target = reference
+        _exact_int(va, "reference address")
+        if type(prefix) is not bytes or not prefix:
+            raise ValueError("reference prefix must be exact nonempty bytes")
+        _exact_int(length, "reference length", 64)
+        if length <= len(prefix):
+            raise ValueError("reference length must exceed its prefix")
+        _exact_int(target, "reference target")
+    return references
+
+
+def _exact_spans(spans, label="spans"):
+    _exact_tuple(spans, label)
+    if not spans:
+        raise ValueError("%s must be nonempty" % label)
+    for span in spans:
+        _exact_tuple(span, label + " entry", 2)
+        _exact_int(span[0], label + " start")
+        _exact_int(span[1], label + " end")
+        if span[1] <= span[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return spans
+
+
+def _exact_fdes(fdes):
+    _exact_list(fdes, "fdes")
+    if not fdes:
+        raise ValueError("fdes must be nonempty")
+    starts = set()
+    for fde in fdes:
+        _exact_dict(fde, "fde")
+        start = _exact_int(fde.get("start"), "fde start")
+        end = _exact_int(fde.get("end"), "fde end")
+        if end <= start or start in starts:
+            raise ValueError("fde extents must be nonempty and unique")
+        starts.add(start)
+    return fdes
+
+
+def _exact_result(value, label="result"):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) is not str:
+                raise ValueError("%s keys must be exact text" % label)
+            _exact_result(item, label)
+    elif type(value) is list:
+        for item in value:
+            _exact_result(item, label)
+    elif type(value) not in (str, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact JSON values" % label)
+    return value
+
+
+def _exact_path(value, label):
+    from pathlib import Path as _Path
+    if type(value) not in (_Path, type(_Path())):
+        raise ValueError("%s must be an exact Path" % label)
+    return value
+
+
+def _exact_path_or_text(value, label):
+    if type(value) is str:
+        return value
+    return _exact_path(value, label)
+
+
+def _exact_argv(argv):
+    if argv is not None and (type(argv) is not list or any(
+            type(arg) is not str for arg in argv)):
+        raise ValueError("argv must be an exact list of exact text")
+    return argv
+
+
+def _exact_rel(rel, label="relocations"):
+    _exact_dict(rel, label)
+    for va, target in rel.items():
+        _exact_int(va, label + " address")
+        _exact_int(target, label + " target", (1 << 64) - 1, -(1 << 63))
+    return rel
+
+
+
+def _exact_value(value, label):
+    if type(value) is dict:
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_value(key, label)
+            _exact_value(item, label)
+    elif type(value) in (list, tuple, set, frozenset):
+        for item in value:
+            _exact_value(item, label)
+    elif type(value) not in (str, bytes, int, float, bool, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_data_mutable(data):
+    if type(data) not in (bytes, bytearray):
+        raise ValueError("data must be exact bytes or bytearray")
+    return data
+
+
+def _exact_sections(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        if set(sec) != {"type", "flags", "address", "offset", "size", "name"}:
+            raise ValueError("section keys must be exact")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[field], "section " + field)
+        _exact_str(sec["name"], "section name")
+    return secs
+
+
+def _exact_rows(rows, label="rows"):
+    _exact_dict(rows, label)
+    for va, row in rows.items():
+        _exact_int(va, label + " address")
+        _exact_tuple(row, label + " entry", 2)
+        if type(row[0]) is not str or not row[0] or len(row[0]) % 2:
+            raise ValueError("%s bytes must be exact hex text" % label)
+        bytes.fromhex(row[0])
+        _exact_str(row[1], label + " text")
+    return rows
+
+
+def _exact_range(entry, label):
+    _exact_tuple(entry, label, 2)
+    _exact_int(entry[0], label + " start")
+    _exact_int(entry[1], label + " end")
+    if entry[1] <= entry[0]:
+        raise ValueError("%s end must exceed start" % label)
+    return entry
+
+def _exact_pinned(value, label, allow_bool=False, allow_float=False):
+    if type(value) is dict:
+        if not value:
+            raise ValueError("%s must be nonempty" % label)
+        for key, item in value.items():
+            if type(key) not in (str, int, bytes, tuple, float, bool):
+                raise ValueError("%s keys must be exact" % label)
+            _exact_pinned(key, label, allow_bool, allow_float)
+            _exact_pinned(item, label, allow_bool, allow_float)
+    elif type(value) in (list, tuple, set, frozenset):
+        if not value:
+            raise ValueError("%s must be nonempty" % label)
+        for item in value:
+            _exact_pinned(item, label, allow_bool, allow_float)
+    elif type(value) is bool:
+        if not allow_bool:
+            raise ValueError("%s values must not be bool" % label)
+    elif type(value) is float:
+        if not allow_float:
+            raise ValueError("%s values must not be float" % label)
+    elif type(value) is int:
+        if not -(1 << 512) <= value <= (1 << 512):
+            raise ValueError("%s values must be in range" % label)
+    elif type(value) not in (str, bytes, type(None)):
+        raise ValueError("%s values must be exact" % label)
+    return value
+
+
+def _exact_hex_text(value, label):
+    _exact_str(value, label)
+    if not value or len(value) % 2:
+        raise ValueError("%s must be exact hex text" % label)
+    bytes.fromhex(value)
+    return value
+
+
+
+
+def _exact_callable(value, label):
+    if not callable(value):
+        raise ValueError("%s must be callable" % label)
+    return value
+
+
+def _exact_out_int(value, label):
+    _exact_list(value, label)
+    if len(value) != 1:
+        raise ValueError("%s must hold one value" % label)
+    _exact_int(value[0], label + " value")
+    return value
+
+
+def _exact_out_result(value):
+    _exact_list(value, "result")
+    if len(value) != 1 or (value[0] is not None and type(value[0]) is not bytes):
+        raise ValueError("result must hold exact bytes or None")
+    return value
+
+
+def _exact_out_fragment(value):
+    if value is None:
+        return value
+    _exact_list(value, "fragment checksum")
+    if len(value) != 1 or (value[0] is not None and type(value[0]) is not int):
+        raise ValueError("fragment checksum must hold an exact integer or None")
+    return value
+
+
+def _exact_param(param):
+    _exact_dict(param, "param")
+    _exact_value(param, "param")
+    return param
+
+
+def _exact_case(case):
+    _exact_dict(case, "case")
+    for field in ("group", "scenario", "param", "expected"):
+        _exact_str(case.get(field), "case " + field)
+    if "id" in case:
+        _exact_str(case["id"], "case id")
+    return case
+
+
+def _exact_script(script, label="script"):
+    _exact_list(script, label)
+    for entry in script:
+        _exact_dict(entry, label + " entry")
+        _exact_value(entry, label + " entry")
+    return script
+
+
+def _exact_secs(secs):
+    _exact_list(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        for field in ("type", "address", "offset", "size"):
+            _exact_int(sec.get(field), "section " + field)
+        if "name" in sec:
+            _exact_str(sec["name"], "section name")
+        if "flags" in sec:
+            _exact_int(sec["flags"], "section flags")
+    return secs
+
+
+def _exact_extents(extents, label="extents"):
+    if type(extents) not in (list, set, tuple) or not extents:
+        raise ValueError("%s must be an exact nonempty container" % label)
+    for extent in extents:
+        _exact_tuple(extent, label + " entry", 2)
+        _exact_int(extent[0], label + " start")
+        _exact_int(extent[1], label + " end")
+        if extent[1] <= extent[0]:
+            raise ValueError("%s must be nonempty ranges" % label)
+    return extents
+
+
+def _exact_roles(roles):
+    _exact_list(roles, "roles")
+    if not roles or any(type(role) is not str for role in roles):
+        raise ValueError("roles must be exact text")
+    return roles
+
+
+
+def _exact_by_offset(by_offset):
+    _exact_dict(by_offset, "relocations")
+    for va, entry in by_offset.items():
+        _exact_int(va, "relocation address")
+        _exact_tuple(entry, "relocation entry", 2)
+        _exact_str(entry[0], "relocation kind")
+        if type(entry[1]) is int:
+            _exact_int(entry[1], "relocation target", 1 << 64, -(1 << 63))
+        else:
+            _exact_str(entry[1], "relocation target")
+    return by_offset
+
+
+def _exact_targets(targets):
+    if type(targets) not in (list, tuple, set) or not targets:
+        raise ValueError("targets must be an exact nonempty container")
+    for target in targets:
+        _exact_int(target, "target")
+    return targets
+
+
+def _exact_handle(handle):
+    _exact_dict(handle, "handle")
+    if set(handle) != {"root", "height", "size"}:
+        raise ValueError("handle keys must be exact")
+    for field in ("root", "height", "size"):
+        _exact_int(handle[field], "handle " + field)
+    return handle
+
+
+def _exact_pin_table(table, hex_text=False):
+    _exact_dict(table, "pin table")
+    for label, entry in table.items():
+        _exact_str(label, "pin label")
+        _exact_tuple(entry, "pin entry", 2)
+        _exact_int(entry[0], "pin site")
+        if hex_text:
+            _exact_hex_text(entry[1], "pin bytes")
+        elif type(entry[1]) is not bytes or not entry[1]:
+            raise ValueError("pin bytes must be exact nonempty bytes")
+    return table
+
+
+def _exact_secs_map(secs):
+    _exact_dict(secs, "sections")
+    if not secs:
+        raise ValueError("sections must be nonempty")
+    for name, sec in secs.items():
+        _exact_str(name, "section name")
+        _exact_dict(sec, "section")
+        if set(sec) != {"type", "flags", "address", "offset", "size", "name"}:
+            raise ValueError("section keys must be exact")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec[field], "section " + field)
+        _exact_str(sec["name"], "section name")
+    return secs
+
+
+def _exact_starts(starts, by_start):
+    _exact_list(starts, "starts")
+    if not starts:
+        raise ValueError("starts must be nonempty")
+    for start in starts:
+        _exact_int(start, "start")
+    _exact_dict(by_start, "bodies")
+    for start, body in by_start.items():
+        _exact_int(start, "body start")
+        _exact_dict(body, "body")
+        _exact_int(body.get("start"), "body start")
+        _exact_int(body.get("end"), "body end")
+        if body["end"] <= body["start"]:
+            raise ValueError("body extents must be nonempty")
+    return starts
+
+
+
+def _exact_image_data(value, label="data"):
+    if type(value) in (bytes, bytearray):
+        return value
+    if type(value).__name__ == "mmap" and type(value).__module__ == "mmap":
+        return value
+    raise ValueError("%s must be exact bytes, bytearray or mmap" % label)
+
+
+def _exact_spec(spec):
+    _exact_dict(spec, "spec")
+    for key in spec:
+        _exact_str(key, "spec key")
+    _exact_value(spec, "spec")
+    return spec
+
+
+def _exact_image(image):
+    if type(image) in (str, bytes, bytearray, int, float, bool, list, tuple,
+                       dict, set, frozenset, type(None)):
+        raise ValueError("image must be an exact image object")
+    if not (callable(getattr(image, "read", None)) or
+            callable(getattr(image, "offset", None))):
+        raise ValueError("image must be an exact image object")
+    return image
+
+
+def _exact_secs(secs):
+    _exact_list(secs, "sections")
+    for sec in secs:
+        _exact_dict(sec, "section")
+        for key, value in sec.items():
+            _exact_str(key, "section key")
+            if key == "name":
+                _exact_str(value, "section name")
+            else:
+                _exact_int(value, "section " + key, 1 << 64, -(1 << 63))
+    return secs
+
+
+def _exact_fde(fde):
+    _exact_dict(fde, "fde")
+    for key, value in fde.items():
+        _exact_str(key, "fde key")
+        if value is not None:
+            _exact_int(value, "fde " + key)
+    return fde
+
+
+def _exact_condition(condition, message):
+    _exact_bool(condition, "condition")
+    _exact_str(message, "message")
+    return condition
+
+
+def _exact_secs_any(secs, label="sections"):
+    if type(secs) is dict:
+        rows = list(secs.values())
+        for key in secs:
+            _exact_str(key, label + " key")
+    elif type(secs) is list:
+        rows = secs
+    else:
+        raise ValueError("%s must be an exact list or dict" % label)
+    if not rows:
+        raise ValueError("%s must be nonempty" % label)
+    for sec in rows:
+        _exact_dict(sec, label + " entry")
+        for field in ("type", "flags", "address", "offset", "size"):
+            _exact_int(sec.get(field), label + " " + field)
+        _exact_str(sec.get("name"), label + " name")
+    return secs
+
+
+def _exact_segs(segs):
+    _exact_list(segs, "segments")
+    if not segs:
+        raise ValueError("segments must be nonempty")
+    for seg in segs:
+        _exact_tuple(seg, "segment", 3)
+        for value in seg:
+            _exact_int(value, "segment field")
+    return segs
+
+
+def _exact_obj(value, label):
+    if type(value) in (str, bytes, bytearray, int, float, bool, list,
+                       tuple, dict, set, frozenset, type(None)):
+        raise ValueError("%s must be an exact object" % label)
+    return value
+
+
+def _exact_schedule(schedule):
+    if schedule is None:
+        return schedule
+    if type(schedule) not in (list, tuple):
+        raise ValueError("schedule must be an exact list or tuple")
+    for entry in schedule:
+        if entry is not None:
+            _exact_int(entry, "schedule entry")
+    return schedule
+
+
+def _exact_feat(feat):
+    _exact_dict(feat, "features")
+    for key, value in feat.items():
+        _exact_str(key, "feature name")
+        _exact_bool(value, "feature " + key)
+    return feat
+
+
+def _exact_params(parameters):
+    _exact_dict(parameters, "parameters")
+    if not parameters:
+        raise ValueError("parameters must be nonempty")
+    for key, value in parameters.items():
+        _exact_str(key, "parameter name")
+        _exact_int(value, "parameter " + key, 1 << 128, -(1 << 128))
+    return parameters
+
+
+def _exact_int_dict(value, label):
+    _exact_dict(value, label)
+    for key, item in value.items():
+        _exact_int(key, label + " key", 1 << 128, -(1 << 128))
+        _exact_int(item, label + " value", 1 << 128, -(1 << 128))
+    return value
+
+
+
+def _exact_tables():
+    _exact_int(COUNT, "count", 1 << 512, -(1 << 512))
+    _exact_int(CREATE_COMPACTION_FILTER, "create compaction filter", 1 << 512, -(1 << 512))
+    _exact_int(CREATE_COMPACTION_FILTER_CALL, "create compaction filter call", 1 << 512, -(1 << 512))
+    _exact_int(CREATOR, "creator", 1 << 512, -(1 << 512))
+    _exact_dict(CREATORS, "creators")
+    _exact_pinned(CREATORS, "creators")
+    _exact_int(CREATOR_COLD, "creator cold", 1 << 512, -(1 << 512))
+    _exact_dict(CREATOR_FUNCS, "creator funcs")
+    _exact_int(FILTER_CTOR, "filter ctor", 1 << 512, -(1 << 512))
+    _exact_int(FILTER_FACTORY_CTOR, "filter factory ctor", 1 << 512, -(1 << 512))
+    _exact_tuple(FILTER_FACTORY_OPTIONS, "filter factory options")
+    _exact_pinned(FILTER_FACTORY_OPTIONS, "filter factory options")
+    _exact_int(FILTER_FACTORY_SIZE, "filter factory size", 1 << 512, -(1 << 512))
+    _exact_str(FILTER_FACTORY_TYPEINFO, "filter factory typeinfo")
+    _exact_int(FILTER_FACTORY_VTABLE, "filter factory vtable", 1 << 512, -(1 << 512))
+    _exact_tuple(FILTER_OPTIONS, "filter options")
+    _exact_pinned(FILTER_OPTIONS, "filter options")
+    _exact_int(FILTER_SIZE, "filter size", 1 << 512, -(1 << 512))
+    _exact_str(FILTER_TYPEINFO, "filter typeinfo")
+    _exact_int(FILTER_VTABLE, "filter vtable", 1 << 512, -(1 << 512))
+    _exact_int(FIND_OR_INSERT, "find or insert", 1 << 512, -(1 << 512))
+    _exact_int(LIBRARY_COUNTS, "library counts", 1 << 512, -(1 << 512))
+    _exact_str(LIBRARY_NAME, "library name")
+    _exact_int(LIBRARY_TYPEINFO, "library typeinfo", 1 << 512, -(1 << 512))
+    _exact_int(LIBRARY_VTABLE, "library vtable", 1 << 512, -(1 << 512))
+    _exact_int(MERGE_OPERATOR_CTOR, "merge operator ctor", 1 << 512, -(1 << 512))
+    _exact_tuple(MERGE_OPERATOR_OPTIONS, "merge operator options")
+    _exact_pinned(MERGE_OPERATOR_OPTIONS, "merge operator options")
+    _exact_int(MERGE_OPERATOR_SIZE, "merge operator size", 1 << 512, -(1 << 512))
+    _exact_str(MERGE_OPERATOR_TYPEINFO, "merge operator typeinfo")
+    _exact_int(MERGE_OPERATOR_VTABLE, "merge operator vtable", 1 << 512, -(1 << 512))
+    _exact_int(ONCE_CONTROL, "once control", 1 << 512, -(1 << 512))
+    _exact_int(ONCE_WRAPPER, "once wrapper", 1 << 512, -(1 << 512))
+    _exact_int(PATTERN_TYPEINFO, "pattern typeinfo", 1 << 512, -(1 << 512))
+    _exact_int(PATTERN_VTABLE, "pattern vtable", 1 << 512, -(1 << 512))
+    _exact_int(REGISTER_FN, "register fn", 1 << 512, -(1 << 512))
+    _exact_int(REGISTER_HELPER, "register helper", 1 << 512, -(1 << 512))
+    _exact_int(REGISTER_INVOKER, "register invoker", 1 << 512, -(1 << 512))
+    _exact_int(REGISTER_MANAGER, "register manager", 1 << 512, -(1 << 512))
+    _exact_int(REGISTER_OPTIONS, "register options", 1 << 512, -(1 << 512))
+    _exact_int(REG_GETTER, "reg getter", 1 << 512, -(1 << 512))
+    _exact_int(SANITIZE_CFF_CALL, "sanitize cff call", 1 << 512, -(1 << 512))
+    _exact_int(SANITIZE_CF_CALL, "sanitize cf call", 1 << 512, -(1 << 512))
+    _exact_int(SANITIZE_MO_CALL, "sanitize mo call", 1 << 512, -(1 << 512))
+    _exact_int(SANITIZE_OPTIONS, "sanitize options", 1 << 512, -(1 << 512))
+    _exact_int(SHARED_PTR_RELEASE, "shared ptr release", 1 << 512, -(1 << 512))
+    _exact_int(STRING_ASSIGN, "string assign", 1 << 512, -(1 << 512))
+    _exact_int(STRING_BUILD, "string build", 1 << 512, -(1 << 512))
+    _exact_int(TRIGGER_CREATE_CF, "trigger create cf", 1 << 512, -(1 << 512))
+    _exact_int(TRIGGER_CREATE_CF_CALL, "trigger create cf call", 1 << 512, -(1 << 512))
+    _exact_int(TRIGGER_OPEN, "trigger open", 1 << 512, -(1 << 512))
+    _exact_int(TRIGGER_OPEN_CALL, "trigger open call", 1 << 512, -(1 << 512))
+    _exact_int(VEC_INSERT, "vec insert", 1 << 512, -(1 << 512))
+    _exact_int(VEC_INSERT_LIBRARIES, "vec insert libraries", 1 << 512, -(1 << 512))
+
 def create_merge_operator(name, out_slot):
     """Invoker 0x62056b0: new 0x38, C1 with an empty shared_ptr
     and a null clock; installs into the out unique_ptr
     (replacing and D1-destroying any previous object) and
     returns the new pointer.  The name argument is ignored by
     the creator (the entry pattern is fixed)."""
+    _exact_str(name, "name")
+    _exact_obj(out_slot, "out_slot")
     obj = TtlMergeOperator(wrapped=None, wrapped_cb=None, clock=None)
     return out_slot.install(obj)
 
@@ -586,6 +1271,8 @@ def create_compaction_filter_factory(name, out_slot):
     """Invoker 0x6205c60: new 0x40, C2 with ttl 0, a null clock
     and an empty shared_ptr; installs into the out unique_ptr
     and returns the new pointer."""
+    _exact_str(name, "name")
+    _exact_obj(out_slot, "out_slot")
     obj = TtlCompactionFilterFactory(ttl=0, clock=None)
     return out_slot.install(obj)
 
@@ -594,6 +1281,7 @@ def create_compaction_filter(name):
     """Invoker 0x6202ca0: new 0x40, C2 with ttl 0, a null clock,
     a null filter and an empty unique_ptr; returns the raw
     pointer directly, installing into no out slot."""
+    _exact_str(name, "name")
     return TtlCompactionFilter(ttl=0, clock=None, filter_=None,
                                owned=None)
 
@@ -618,6 +1306,7 @@ class OnceControl:
         self.runs = 0
 
     def run_once(self, fn):
+        _exact_callable(fn, "fn")
         if self.done:
             return False
         self.runs += 1
@@ -640,6 +1329,8 @@ def _creator(library, name):
     block 3 uses inline find-or-insert + append.  The name
     argument is ignored -- the register function always passes
     the empty string."""
+    _exact_obj(library, "library")
+    _exact_str(name, "name")
     assert name == ""
     for entry_name in ("MergeOperator", "CompactionFilterFactory",
                        "CompactionFilter"):
@@ -667,6 +1358,9 @@ def _register_helper(library, name, slot):
     find-or-insert 0x5fd1da0 on the map, appends ONE qword
     (the record pointer, moved then zeroed) to that name's
     vector, unlocks."""
+    _exact_obj(library, "library")
+    _exact_str(name, "name")
+    _exact_list(slot, "slot")
     library.lock()
     try:
         entry = slot[0]
@@ -684,6 +1378,8 @@ def register_ttl_objects(registry=None):
     registry libraries vector, runs the creator, destroys the
     std::function (manager op 3) and releases the registry
     copy."""
+    if registry is not None:
+        _exact_obj(registry, "registry")
     if registry is None:
         registry = ObjectRegistry()
     library = ObjectLibrary(LIBRARY_NAME)
@@ -738,6 +1434,15 @@ def sanitize_options(ttl, clock=None, wrapped_merge=None,
     CompactionFilter C2 at 0x6205a5d, CompactionFilterFactory
     C2 at 0x6205b6c -- with the configured ttl/clock/wrapped
     instances."""
+    _exact_int(ttl, "ttl", 1 << 512, -(1 << 512))
+    if type(clock) is bool or type(clock) is float or (isinstance(clock, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(clock) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("clock must be exact")
+    if type(wrapped_merge) is bool or type(wrapped_merge) is float or (isinstance(wrapped_merge, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped_merge) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("wrapped_merge must be exact")
+    if type(wrapped_factory) is bool or type(wrapped_factory) is float or (isinstance(wrapped_factory, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped_factory) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("wrapped_factory must be exact")
+    if type(wrapped_filter) is bool or type(wrapped_filter) is float or (isinstance(wrapped_filter, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped_filter) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("wrapped_filter must be exact")
     merge = TtlMergeOperator(wrapped=wrapped_merge, clock=clock)
     filt = TtlCompactionFilter(ttl=ttl, clock=clock,
                                filter_=wrapped_filter)
@@ -751,6 +1456,12 @@ def create_compaction_filter_from_factory(factory, ttl,
                                           wrapped_filter=None):
     """TtlCompactionFilterFactory::CreateCompactionFilter
     0x6202ba0: calls the CompactionFilter C2 at 0x6202c01."""
+    _exact_obj(factory, "factory")
+    _exact_int(ttl, "ttl", 1 << 512, -(1 << 512))
+    if type(clock) is bool or type(clock) is float or (isinstance(clock, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(clock) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("clock must be exact")
+    if type(wrapped_filter) is bool or type(wrapped_filter) is float or (isinstance(wrapped_filter, (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)) and type(wrapped_filter) not in (str, bytes, bytearray, list, tuple, dict, set, frozenset, int)):
+        raise ValueError("wrapped_filter must be exact")
     return TtlCompactionFilter(ttl=ttl, clock=clock,
                                filter_=wrapped_filter)
 
@@ -760,6 +1471,11 @@ def create(registry, name, pattern_name, out_slot=None):
     the TTL library, checks the pattern, and runs the creator
     lambda.  Returns the created object (and, for the two
     installing creators, the out slot's new contents)."""
+    _exact_obj(registry, "registry")
+    _exact_str(name, "name")
+    _exact_str(pattern_name, "pattern_name")
+    if out_slot is not None:
+        _exact_obj(out_slot, "out_slot")
     if len(registry.libraries) == 0:
         return None
     entries = registry.libraries.items[0].find_factory(name)
