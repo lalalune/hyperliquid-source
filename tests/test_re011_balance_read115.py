@@ -1,3 +1,4 @@
+import os
 """Offline controls for selected node 115 balance-read witnesses."""
 
 import hashlib
@@ -578,6 +579,39 @@ class BalanceEvidenceTests(unittest.TestCase):
         for name, value in self.files.items():
             self.assertFalse(name.startswith('/'))
             self.assertTrue(value.endswith(b'\n'), name)
+
+
+
+class Re011BalanceRead115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're011_balance_read115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require(1, 'x')
+        with self.assertRaises(ValueError):
+            tool.require(True, 123)
+        with self.assertRaises(ValueError):
+            tool.digest('ab')
+        with self.assertRaises(ValueError):
+            tool.element_wrapper_model(True, 1, 0)
+        with self.assertRaises(ValueError):
+            tool.classify_field('address', (b'address', b'blockId', b'block_id'))
+        with self.assertRaises(ValueError):
+            tool.outcome_model(True, 0, 0, bytes(32))
+        with self.assertRaises(ValueError):
+            tool.tsv('ab', [(1,)])
+        with self.assertRaises(ValueError):
+            tool.acquire_model(True, True, (8, 16, 16, 0, 0))
+        self.assertEqual(tool.element_wrapper_model(1, 1, 0), (1, None))
+        self.assertEqual(tool.classify_field(b'address', (b'address', b'blockId', b'block_id')), 'address')
+        self.assertEqual(tool.metric_count_model(1), 2)
+        self.assertEqual(tool.acquire_model(0, True, (8, 16, 16, 0, 0)), ('fast', 16))
+        self.assertEqual(tool.tsv(['a'], [(1,)]), b'a\n1\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
