@@ -45,9 +45,40 @@ def test_command(python, start, path):
         except (SyntaxError, UnicodeError):
             tree = None  # Let normal discovery report the original import error.
         if tree is not None:
+            def _base_name(base):
+                if isinstance(base, ast.Attribute):
+                    return base.attr
+                if isinstance(base, ast.Name):
+                    return base.id
+                return None
+
+            def _isolated(node):
+                return isinstance(node, ast.ClassDef) and any(
+                    _base_name(base) == 'IsolatedAsyncioTestCase'
+                    for base in node.bases)
+
+            # Neither child can await an async test: unittest passes an
+            # async TestCase method without awaiting it, and the pytest
+            # child runs with plugin autoload disabled, so no asyncio
+            # plugin collects async functions or plain-class methods.
+            # Refuse those shapes instead of reporting them as passed;
+            # IsolatedAsyncioTestCase is the one class unittest awaits.
+            unsupported_async = any(
+                isinstance(node, ast.AsyncFunctionDef)
+                and node.name.startswith('test_') for node in tree.body) or any(
+                isinstance(node, ast.ClassDef) and not _isolated(node) and any(
+                    isinstance(child, ast.AsyncFunctionDef)
+                    and child.name.startswith('test_')
+                    for child in node.body)
+                for node in tree.body)
+            if unsupported_async:
+                raise ValueError(
+                    'async test functions/methods are not run by either '
+                    'child; use IsolatedAsyncioTestCase: ' + path.name)
             functions = any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
                             and node.name.startswith('test_') for node in tree.body)
             pytest_classes = any(isinstance(node, ast.ClassDef)
+                                 and not _isolated(node)
                                  and node.name.startswith('Test')
                                  and not any(isinstance(base, ast.Attribute)
                                              and base.attr == 'TestCase'
@@ -57,6 +88,7 @@ def test_command(python, start, path):
                                  for node in tree.body)
             plain_classes = any(
             isinstance(node, ast.ClassDef)
+            and not _isolated(node)
             and not node.name.startswith('Test')
             and not any(isinstance(base, ast.Attribute)
                         and base.attr == 'TestCase'
@@ -79,7 +111,8 @@ def test_command(python, start, path):
                 isinstance(node, ast.ClassDef) and any(
                     isinstance(base, ast.Attribute) and base.attr == 'TestCase'
                     or isinstance(base, ast.Name) and base.id == 'TestCase'
-                    for base in node.bases) for node in tree.body)
+                    for base in node.bases) or _isolated(node)
+                for node in tree.body)
             module_checks = any(
                 isinstance(node, (ast.For, ast.While))
                 or (isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
@@ -114,7 +147,12 @@ def run(start):
     for ordinal, path in enumerate(files or [None], 1):
         if path is not None:
             print(f'\n[{ordinal}/{len(files)}] {path.name}', file=sys.stderr, flush=True)
-        command = test_command(python, start, path)
+        try:
+            command = test_command(python, start, path)
+        except ValueError as error:
+            print(f'Could not run test file: {error}', file=sys.stderr, flush=True)
+            failed += 1
+            continue
         try:
             env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD='1')
             child = subprocess.Popen(command, env=env)
