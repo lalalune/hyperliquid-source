@@ -134,11 +134,12 @@ def inspect(data, authenticate=True):
 
 def model(index, slots):
     """Independent raw-slot model; returns status and updated list without mutation."""
-    if isinstance(index, bool) or not isinstance(index, int):
-        raise ValueError('index must be u64')
     # Index is the qword at [rdi+0x30] (mov rax,[rdi+0x30]):
-    # read it at native qword width.
-    index &= (1 << 64) - 1
+    # read it at native qword width, as an exact integer. An int
+    # subclass can override __and__ and corrupt the qword mask
+    # (masking a valid index to 0 takes the failure arm), which no
+    # native qword can do, so refuse bool and subclasses alike.
+    index = _exact(index, 64, 'index')
     result = list(slots)
     if index < 4 or index > 1023:
         return 45, index, result
