@@ -30,5 +30,19 @@ class ColdSetTests(unittest.TestCase):
                     cold.trace_cold_path(mutant)
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        for make in (lambda: cold.trace_cold_path(LyingBytes(b'x')),
+                     lambda: cold.trace_cold_path('x'),
+                     lambda: cold.extract(LyingBytes(b'x')),
+                     lambda: cold.extract(None)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+
+
 if __name__ == '__main__':
     unittest.main()
