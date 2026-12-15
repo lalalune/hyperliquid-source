@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 import json
@@ -108,6 +109,38 @@ class ActionVariantBytesTest(unittest.TestCase):
         s = json.loads((Path(self.tmp.name) / 'summary.json').read_text())
         self.assertEqual(s['binary_sha256'], tool.SHA256)
         self.assertEqual(s['variant_count'], 92)
+
+
+
+class Re010ActionVariantBytes115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_action_variant_bytes_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sx(True, 8)
+        with self.assertRaises(ValueError):
+            tool.reconstructed_visit_bytes('ab', [b'ab'])
+        with self.assertRaises(ValueError):
+            tool.reconstructed_visit_bytes(b'ab', 'ab')
+        with self.assertRaises(ValueError):
+            tool.reconstructed_unwind('ab')
+        with self.assertRaises(ValueError):
+            tool._lossy_err('ab')
+        with self.assertRaises(ValueError):
+            tool.build_cases('ab')
+        with self.assertRaises(ValueError):
+            tool.fmt(True)
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(tool.reconstructed_visit_bytes(b'ab', [b'ab']),
+                         ('ok', 0))
+        self.assertEqual(tool._lossy_err(b'ab'), ('unknown', b'ab', 0))
+        self.assertEqual(tool.fmt(('ok', 1)), 'ok:1')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
