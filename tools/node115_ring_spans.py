@@ -42,6 +42,7 @@ def sha(data):
 
 def decode(body):
     """Strictly decode this supported instruction stream; reject any other encoding."""
+    need(type(body) is bytes, 'body must be exact bytes')
     need(len(body) == SIZE, 'body extent changed')
     rows, pos, branches = [], 0, []
     for raw, text in OPS:
@@ -80,7 +81,7 @@ def decode_call(raw, site, target):
 def model(x, base, index, count):
     """Register-level rule, including all unsigned 64-bit wraparound."""
     mask = (1 << 64)-1
-    if not all(isinstance(v,int) and 0 <= v <= mask for v in (x,base,index,count)):
+    if not all(type(v) is int and 0 <= v <= mask for v in (x,base,index,count)):
         raise ValueError('expected four u64 words')
     if count == 0:
         first = end = wrap = 0
