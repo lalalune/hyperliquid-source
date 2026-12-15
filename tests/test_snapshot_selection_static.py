@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -109,3 +110,29 @@ class SnapshotSelectionTests(unittest.TestCase):
             p.write_bytes(self.data[:4096])
             with self.assertRaisesRegex(ValueError,'pinned node115'):subject.generate(p,out)
             self.assertFalse(out.exists())
+
+
+
+class SnapshotSelectionStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'snapshot_selection_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.parameters(b'', True)
+        with self.assertRaises(ValueError):
+            tool.local_route(True, 0, 0)
+        with self.assertRaises(ValueError):
+            tool.exit_helper_projection(True, 0)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool.local_route({'condition': 0x81, 'threshold': 101}, 0, 0), 'explicit-selection-route')
+        self.assertEqual(tool.exit_helper_projection({'lower': 239, 'upper': 351, 'bias': -240, 'table_last': 25}, 0x158), 'return-without-internal-call')
+        tool._exact_tables()
