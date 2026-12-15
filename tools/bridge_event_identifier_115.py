@@ -69,8 +69,46 @@ INT_LIMIT = 5
 FILL = {'invalid_value': 0xa0, 'invalid_type': 0xe0}
 SENT = {'invalid_value': 0xe771_0000_0000_0001, 'invalid_type': 0xe773_0000_0000_0001}
 
+class EvidenceError(Reject, ValueError):
+    """An input record is not spelled exactly as the #115 index model requires."""
+
+
+def _exact_int(value, what, lo=None, hi=None):
+    if type(value) is not int:
+        raise EvidenceError('%s is not an exact integer record' % what)
+    if lo is not None and value < lo:
+        raise EvidenceError('%s is below its exact record range' % what)
+    if hi is not None and value > hi:
+        raise EvidenceError('%s is above its exact record range' % what)
+    return value
+
+
+def _exact_bytes(value, what):
+    if type(value) is not bytes:
+        raise EvidenceError('%s is not an exact bytes record' % what)
+    return value
+
+
+def _exact_str(value, what):
+    if type(value) is not str:
+        raise EvidenceError('%s is not an exact string record' % what)
+    return value
+
+
+def _exact_form(value):
+    if type(value) is not str or value not in ('result', 'tagged'):
+        raise EvidenceError('host form is not an exact record')
+    return value
+
+
+def _exact_family(value):
+    return _exact_int(value, 'family', 1, len(ev.VARIANT_POOLS))
+
+
 
 def fill_for(role):
+    if type(role) is not str or role not in FILL:
+        raise EvidenceError('error role is not an exact record')
     return bytes((FILL[role] + k) & 0xff for k in range(32))
 
 
@@ -80,6 +118,9 @@ class Recorder:
     """Callee stubs of one host.  `events` is the ordered call record."""
 
     def __init__(self, form, image, by_start):
+        _exact_form(form)
+        if type(by_start) is not dict:
+            raise EvidenceError('FDE index is not an exact record')
         self.form = form
         self.image = image
         self.by_start = by_start
@@ -152,6 +193,8 @@ class Recorder:
 
 
 def unique(seq):
+    if type(seq) is not list:
+        raise EvidenceError('sequence is not an exact list record')
     out = []
     for x in seq:
         if x not in out:
@@ -160,6 +203,12 @@ def unique(seq):
 
 
 def bind_visitor(image, rec, entry, kind, form):
+    _exact_int(entry, 'visitor entry', 0)
+    if type(kind) is not str or kind not in ('str', 'bytes'):
+        raise EvidenceError('visitor kind is not an exact record')
+    _exact_form(form)
+    if entry not in rec.by_start:
+        raise EvidenceError('visitor entry is not an FDE start record')
     rows = mi.linear(image, entry, rec.by_start[entry]['end'])
     slots = unique(r.rm[4] for r in rows if r.op == 'callslot')
     calls = [r.target for r in rows if r.op == 'call']
@@ -182,7 +231,12 @@ def bind_visitor(image, rec, entry, kind, form):
 
 def bind_host(image, entry, family, form):
     """(stubs, recorder, roles, rows) for one host.  Roles come from the body shape."""
+    _exact_int(entry, 'host entry', 0)
+    _exact_family(family)
+    _exact_form(form)
     by_start = mi.fde_index(image)
+    if entry not in by_start:
+        raise EvidenceError('host entry is not an FDE start record')
     rows = mi.linear(image, entry, by_start[entry]['end'])
     rec = Recorder(form, image, by_start)
     direct = unique(r.target for r in rows if r.op == 'call')
@@ -218,7 +272,15 @@ def bind_host(image, entry, family, form):
 
 def it_pool_of(rows, roles):
     """The invalid-type pool: the last rip-relative lea before the invalid-type call."""
+    if type(rows) is not list or type(roles) is not dict or 'invalid_type' not in roles:
+        raise EvidenceError('rows/roles are not exact records')
     key = roles['invalid_type']
+    if type(key) is tuple:
+        if len(key) != 2 or key[0] != 'slot':
+            raise EvidenceError('invalid-type callee key is not an exact record')
+        _exact_int(key[1], 'invalid-type slot', 0)
+    else:
+        _exact_int(key, 'invalid-type callee', 0)
     for i, r in enumerate(rows):
         if r.op in ('call', 'callslot') and mi.call_key(r) == key:
             for q in reversed(rows[max(0, i - 8):i]):
@@ -229,6 +291,8 @@ def it_pool_of(rows, roles):
 
 def tables_of(image, rows):
     """Every jump table of the body: (table va, entry count, [target va ...])."""
+    if type(rows) is not list:
+        raise EvidenceError('rows are not an exact list record')
     out = []
     for idx, r in enumerate(rows):
         if r.op != 'jmpind':
@@ -237,7 +301,11 @@ def tables_of(image, rows):
         cmp_ = next(q for q in reversed(rows[:idx]) if q.op == 'cmp' and q.ext == 'imm' and q.rm[0] == 'reg')
         n = cmp_.imm + 1
         table = lea.rm[4]
-        targets = [table + mi.sx(struct.unpack('<I', image.read(table + 4 * k, 4))[0], 32) for k in range(n)]
+        raw = [image.read(table + 4 * k, 4) for k in range(n)]
+        for chunk in raw:
+            if type(chunk) is not bytes or len(chunk) != 4:
+                raise EvidenceError('jump table entry is not an exact 4-byte record')
+        targets = [table + mi.sx(struct.unpack('<I', chunk)[0], 32) for chunk in raw]
         out.append((table, n, targets))
     return out
 
@@ -279,7 +347,53 @@ class Flaws:
            'free_before_visit', 'drop_c2_first') + VISITOR
 
 
+_ARM_SET = frozenset(('int8', 'int64', 'other', 'str', 'string', 'bytes', 'bytebuf'))
+_NAME_ARMS = frozenset(('str', 'string', 'bytes', 'bytebuf'))
+_OWNED_ARMS = frozenset(('string', 'bytebuf'))
+
+
+def _exact_flaws(flaws):
+    if type(flaws) is not frozenset:
+        raise EvidenceError('flaw switches are not an exact frozenset record')
+    for name in flaws:
+        if type(name) is not str or name not in Flaws.ALL:
+            raise EvidenceError('flaw switch is not an exact record')
+    return flaws
+
+
+def _case_snapshot(case):
+    """Exact (arm, tag, value, data, cap, c2) of one identifier case record."""
+    fields = []
+    for attr in ('arm', 'tag', 'value', 'data', 'cap', 'c2'):
+        if not hasattr(case, attr):
+            raise EvidenceError('case record is missing its %s field' % attr)
+        fields.append(getattr(case, attr))
+    arm, tag, value, data, cap, c2 = fields
+    if type(arm) is not str or arm not in _ARM_SET:
+        raise EvidenceError('case arm is not an exact record')
+    _exact_int(tag, 'case tag', 0, 0xff)
+    if (ARMS.get(tag) or 'other') != arm:
+        raise EvidenceError('case arm does not match its exact tag record')
+    _exact_int(value, 'case value', 0)
+    if arm == 'int8':
+        _exact_int(value, 'case value', 0, 0xff)
+    elif arm == 'int64':
+        _exact_int(value, 'case value', 0, 2 ** 64 - 1)
+    elif value != 0:
+        raise EvidenceError('case value is not the exact zero record for this arm')
+    _exact_bytes(data, 'case data')
+    if arm not in _NAME_ARMS and data != b'':
+        raise EvidenceError('case data is not the exact empty record for this arm')
+    _exact_int(cap, 'case cap', 0)
+    if arm not in _OWNED_ARMS and cap != 0:
+        raise EvidenceError('case cap is not the exact zero record for this arm')
+    _exact_int(c2, 'case c2 tag', 0, 0xff)
+    return arm, tag, value, data, cap, c2
+
+
 def classify(text, flaws):
+    _exact_bytes(text, 'name text')
+    _exact_flaws(flaws)
     for name in Flaws.VISITOR:
         if name in flaws:
             return getattr(ev, 'wrong_' + name)(text, NAMES)
@@ -288,6 +402,13 @@ def classify(text, flaws):
 
 def visitor_events(kind, text, pool, flaws, events):
     """Events of one name visitor run and its index (None on a miss)."""
+    if type(kind) is not str or kind not in ('str', 'bytes'):
+        raise EvidenceError('visitor kind is not an exact record')
+    _exact_bytes(text, 'name text')
+    _exact_int(pool, 'variant pool', 0)
+    _exact_flaws(flaws)
+    if type(events) is not list:
+        raise EvidenceError('event record is not an exact list')
     t = classify(text, flaws)
     if t is not None:
         return t
@@ -306,14 +427,18 @@ def visitor_events(kind, text, pool, flaws, events):
 
 def recon(case, family, it_pool, flaws=frozenset()):
     """(outcome, events).  outcome = ('ok', index) or ('err', role)."""
+    _exact_family(family)
+    _exact_int(it_pool, 'invalid-type pool', 0)
+    _exact_flaws(flaws)
+    _arm, _tag, _value, _data, _cap, _c2 = _case_snapshot(case)
     pool = ev.VARIANT_POOLS[family - 1]
     events = []
-    arm = ARMS.get(case.tag)
-    if 'int16_as_int8' in flaws and case.tag in (2, 3):
+    arm = ARMS.get(_tag)
+    if 'int16_as_int8' in flaws and _tag in (2, 3):
         arm = 'int8'
     drop_c1_done = False
     if arm in ('int8', 'int64'):
-        v = case.value if arm == 'int8' else (case.value & 0xff if 'int64_low_byte' in flaws else case.value)
+        v = _value if arm == 'int8' else (_value & 0xff if 'int64_low_byte' in flaws else _value)
         limit = 4 if 'int_bound_low' in flaws else 6 if 'int_bound_high' in flaws else INT_LIMIT
         if v <= limit:
             result = ('ok', v + 1 if 'ok_index_plus_one' in flaws else v)
@@ -323,31 +448,31 @@ def recon(case, family, it_pool, flaws=frozenset()):
     elif arm in ('str', 'string', 'bytes', 'bytebuf'):
         kind = 'str' if arm in ('str', 'string') else 'bytes'
         if 'drop_before_visit' in flaws and arm == 'bytes':
-            events.append(('drop', 'c1', case.tag))
+            events.append(('drop', 'c1', _tag))
             drop_c1_done = True
-        if 'free_before_visit' in flaws and arm in ('string', 'bytebuf') and case.cap:
-            events.append(('free', DATA_BASE, case.cap, 0))
-        t = visitor_events(kind, case.data, pool, flaws, events)
+        if 'free_before_visit' in flaws and arm in ('string', 'bytebuf') and _cap:
+            events.append(('free', DATA_BASE, _cap, 0))
+        t = visitor_events(kind, _data, pool, flaws, events)
         result = ('ok', t) if t is not None else ('err', 'unknown_variant')
     else:
-        events.append(('it', case.tag, it_pool))
+        events.append(('it', _tag, it_pool))
         result = ('err', 'invalid_type')
         if 'invalid_type_drops_c1' in flaws:
-            events.append(('drop', 'c1', case.tag))
+            events.append(('drop', 'c1', _tag))
     if arm in ('string', 'bytebuf'):
-        if ((case.cap and 'free_never' not in flaws) or 'free_always' in flaws) and 'free_before_visit' not in flaws:
-            events.append(('free', DATA_BASE, case.cap, 0))
+        if ((_cap and 'free_never' not in flaws) or 'free_always' in flaws) and 'free_before_visit' not in flaws:
+            events.append(('free', DATA_BASE, _cap, 0))
         if (arm == 'string' and 'string_drops_c1' in flaws) or (arm == 'bytebuf' and 'bytebuf_drops_c1' in flaws):
-            events.append(('drop', 'c1', case.tag))
+            events.append(('drop', 'c1', _tag))
     elif arm is not None and 'no_drop_c1' not in flaws and not drop_c1_done:
-        events.append(('drop', 'c1', case.tag))
-    if result[0] == 'err' and (case.c2 != NICHE_TAG or 'drop_c2_always' in flaws):
+        events.append(('drop', 'c1', _tag))
+    if result[0] == 'err' and (_c2 != NICHE_TAG or 'drop_c2_always' in flaws):
         if 'drop_c2_first' in flaws:
-            events.insert(0, ('drop', 'c2', case.c2))
+            events.insert(0, ('drop', 'c2', _c2))
         else:
-            events.append(('drop', 'c2', case.c2))
+            events.append(('drop', 'c2', _c2))
     elif result[0] == 'ok' and 'drop_c2_on_ok' in flaws:
-        events.append(('drop', 'c2', case.c2))
+        events.append(('drop', 'c2', _c2))
     if 'unknown_is_last' in flaws and result == ('err', 'unknown_variant'):
         result = ('ok', COUNT - 1)
     return result, events
@@ -357,6 +482,9 @@ def recon(case, family, it_pool, flaws=frozenset()):
 
 def run_case(image, entry, form, stubs, rec, case):
     """Run one host.  Returns (outcome, events, steps)."""
+    _exact_form(form)
+    _exact_int(entry, 'host entry', 0)
+    _case_snapshot(case)
     rec.events = []
     m = mi.Machine(image, stubs)
     for k in range(0x400):
@@ -391,6 +519,10 @@ def run_case(image, entry, form, stubs, rec, case):
 
 
 def executed_pcs(image, entry, form, stubs, rec, cases):
+    _exact_form(form)
+    _exact_int(entry, 'host entry', 0)
+    if type(cases) is not list:
+        raise EvidenceError('cases are not an exact list record')
     pcs = set()
     for case in cases:
         rec.events = []
@@ -408,6 +540,12 @@ def executed_pcs(image, entry, form, stubs, rec, cases):
 
 def damage_sites(rows, executed):
     """Executed `cmp reg/mem, imm8` instructions: flipping bit 3 of the immediate byte."""
+    if type(rows) is not list:
+        raise EvidenceError('rows are not an exact list record')
+    if type(executed) not in (set, frozenset):
+        raise EvidenceError('executed pcs are not an exact set record')
+    for pc in executed:
+        _exact_int(pc, 'executed pc', 0)
     sites = []
     for r in rows:
         if r.va in executed and r.op == 'cmp' and r.ext == 'imm' and r.imm in (1, 5, 9, 0xe, 0x16):
@@ -417,6 +555,11 @@ def damage_sites(rows, executed):
 
 def run_damage(data, entry, family, form, patches, cases):
     """First case label on which the damaged body disagrees with the reconstruction (or is rejected)."""
+    _exact_int(entry, 'host entry', 0)
+    _exact_family(family)
+    _exact_form(form)
+    if type(cases) is not list or type(patches) is not dict:
+        raise EvidenceError('damage inputs are not exact records')
     image = mi.Image(data)
     image.patches = dict(patches)
     try:
@@ -437,21 +580,64 @@ def run_damage(data, entry, family, form, patches, cases):
 
 def swap_patch(table, targets, k, j):
     """Patch table entry k so that it points where entry j points."""
+    _exact_int(table, 'jump table', 0)
+    if type(targets) is not list or not targets:
+        raise EvidenceError('jump targets are not an exact list record')
+    for target in targets:
+        _exact_int(target, 'jump target', 0)
+    _exact_int(k, 'table index', 0, len(targets) - 1)
+    _exact_int(j, 'table index', 0, len(targets) - 1)
     new = struct.pack('<i', targets[j] - table)
     pos = table + 4 * k
     return {pos + i: new[i] for i in range(4)}, pos
 
 
 def check_sha(data):
-    if hashlib.sha256(bytes(data)).hexdigest() != SHA115:
+    if type(data) is not bytes:
+        raise EvidenceError('input is not node #115')
+    if hashlib.sha256(data).hexdigest() != SHA115:
         raise Reject('input is not node #115')
 
 
 def esc(b):
+    _exact_bytes(b, 'event bytes')
     return b.hex() if b else '-'
 
 
+_EVENT_SHAPES = {'iv': 3, 'it': 3, 'drop': 3, 'free': 4, 'lossy': 2, 'uv': 4, 'vfree': 4}
+
+
+def _events_snapshot(events):
+    if type(events) is not list:
+        raise EvidenceError('events are not an exact list record')
+    for e in events:
+        if type(e) is not tuple or not e or type(e[0]) is not str or e[0] not in _EVENT_SHAPES:
+            raise EvidenceError('event is not an exact record')
+        if len(e) != _EVENT_SHAPES[e[0]]:
+            raise EvidenceError('event field count is not an exact record')
+        if e[0] in ('lossy', 'uv'):
+            _exact_bytes(e[1], 'event bytes')
+        if e[0] == 'drop':
+            if type(e[1]) is not str or e[1] not in ('c1', 'c2'):
+                raise EvidenceError('drop target is not an exact record')
+            _exact_int(e[2], 'drop tag', 0, 0xff)
+        elif e[0] == 'it':
+            _exact_int(e[1], 'invalid-type tag', 0, 0xff)
+            _exact_int(e[2], 'invalid-type pool', 0)
+        elif e[0] == 'iv':
+            _exact_int(e[1], 'invalid-value kind', 0)
+            _exact_int(e[2], 'invalid-value value', 0)
+        elif e[0] == 'uv':
+            _exact_int(e[2], 'variant pool', 0)
+            _exact_int(e[3], 'variant count', 0)
+        elif e[0] in ('free', 'vfree'):
+            for field in e[1:]:
+                _exact_int(field, 'event field', 0)
+    return events
+
+
 def event_text(events):
+    _events_snapshot(events)
     parts = []
     for e in events:
         if e[0] in ('uv', 'lossy'):
@@ -464,6 +650,8 @@ def event_text(events):
 # ---------------------------------------------------------------- build
 
 def build(data, sample_rows=4100, control_stride=23):
+    _exact_int(sample_rows, 'sample rows', 1)
+    _exact_int(control_stride, 'control stride', 1)
     check_sha(data)
     image = mi.Image(data)
     by_start = mi.fde_index(image)
@@ -501,7 +689,10 @@ def build(data, sample_rows=4100, control_stride=23):
         for tab in tables[1:]:
             for value, target in enumerate(tab[2]):
                 table_rows.append(('0x%x' % entry, '0x%x' % tab[0], value, '0x%x' % target, 'index'))
-        default = [r for r in rows if r.op == 'ja'][0].target
+        ja_rows = [r for r in rows if r.op == 'ja']
+        if not ja_rows:
+            raise Reject('host 0x%x has no ja default arm' % entry)
+        default = ja_rows[0].target
         for tag, target in enumerate(top[2], 1):
             if (tag in ARMS) == (target == default):
                 raise Reject('arm map disagrees with the jump table at tag %d' % tag)
@@ -580,10 +771,31 @@ def build(data, sample_rows=4100, control_stride=23):
 
 
 def tsv(header, rows):
+    if type(header) is not tuple or not header:
+        raise EvidenceError('tsv header is not an exact tuple record')
+    for cell in header:
+        _exact_str(cell, 'tsv header cell')
+    if type(rows) is not list:
+        raise EvidenceError('tsv rows are not an exact list record')
+    for row in rows:
+        if type(row) is not tuple or len(row) != len(header):
+            raise EvidenceError('tsv row is not an exact record')
+        for cell in row:
+            if type(cell) is not str and type(cell) is not int:
+                raise EvidenceError('tsv cell is not an exact record')
     return '\t'.join(header) + '\n' + ''.join('\t'.join(str(c) for c in r) + '\n' for r in rows)
 
 
 def render(result):
+    if type(result) is not dict:
+        raise EvidenceError('result is not an exact dict record')
+    for key in ('functions', 'instructions', 'tables', 'callees', 'cases', 'paths', 'negatives', 'damage', 'summary'):
+        if key not in result:
+            raise EvidenceError('result is missing its %s record' % key)
+    if type(result['summary']) is not dict:
+        raise EvidenceError('summary is not an exact dict record')
+    for key in ('cases', 'negative_controls', 'negative_detected'):
+        _exact_int(result['summary'].get(key), 'summary %s' % key, 0)
     s = result['summary']
     return {
         'functions.tsv': tsv(('entry', 'family', 'form', 'fde_end', 'fde_bytes', 'decoded_instructions', 'lsda', 'sha256'),

@@ -226,3 +226,107 @@ class PacketTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactRecordTests(unittest.TestCase):
+    """Inexact spellings of a case/record must fail closed, never alias or leak raw errors."""
+
+    POOL = 0x1234
+
+    def case(self, arm, tag, value=0, data=b'', cap=0, c2=0x16):
+        return T.mi.Case(arm, tag, value=value, data=data, cap=cap, c2=c2)
+
+    def test_exact_cases_still_reconstruct(self):
+        self.assertEqual(T.recon(self.case('int8', 1, value=3), 1, self.POOL),
+                         (('ok', 3), [('drop', 'c1', 1)]))
+        self.assertEqual(T.recon(self.case('int64', 4, value=9, c2=3), 2, self.POOL)[0],
+                         ('err', 'invalid_value'))
+        self.assertEqual(T.recon(self.case('str', 13, data=b'Deposit'), 1, self.POOL)[0], ('ok', 0))
+        self.assertEqual(T.recon(self.case('other', 7, c2=3), 3, self.POOL)[0], ('err', 'invalid_type'))
+
+    def test_inexact_case_fields_are_refused(self):
+        bad = [
+            self.case('int8', True, value=2),
+            self.case('int8', 1.0, value=2),
+            self.case('int8', 1, value=-1),
+            self.case('int8', 1, value=True),
+            self.case('int8', 1, value=1.0),
+            self.case('int8', 1, value='x'),
+            self.case('int8', 1, value=256),
+            self.case('str', 13, data='Deposit'),
+            self.case('str', 13, data=bytearray(b'Deposit')),
+            self.case('string', 12, data=b'Deposit', cap=True),
+            self.case('string', 12, data=b'Deposit', cap=-1),
+            self.case('int8', 1, value=2, cap=5),
+            self.case('int8', 1, value=2, data=b'X'),
+            self.case('int8', 1, value=9, c2=True),
+            self.case('str', 1, value=2),
+            self.case(123, 1, value=2),
+        ]
+        for case in bad:
+            with self.assertRaises(T.EvidenceError):
+                T.recon(case, 1, self.POOL)
+        with self.assertRaises(T.EvidenceError):
+            T.recon(None, 1, self.POOL)
+
+    def test_inexact_recon_arguments_are_refused(self):
+        good = self.case('str', 13, data=b'Nope')
+        for family in (0, True, 4, 'x'):
+            with self.assertRaises(T.EvidenceError):
+                T.recon(good, family, self.POOL)
+        with self.assertRaises(T.EvidenceError):
+            T.recon(self.case('other', 7), 1, 'x')
+        for flaws in (['int_bound_low'], 'prefix', frozenset(['bogus'])):
+            with self.assertRaises(T.EvidenceError):
+                T.recon(self.case('int8', 1, value=2), 1, self.POOL, flaws)
+
+    def test_inexact_helper_records_are_refused(self):
+        with self.assertRaises(T.EvidenceError):
+            T.fill_for('x')
+        with self.assertRaises(T.EvidenceError):
+            T.unique('ab')
+        with self.assertRaises(T.EvidenceError):
+            T.unique((1, 2))
+        with self.assertRaises(T.EvidenceError):
+            T.esc('ab')
+        with self.assertRaises(T.EvidenceError):
+            T.esc(bytearray(b'\x01'))
+        with self.assertRaises(T.EvidenceError):
+            T.classify('Deposit', frozenset())
+        with self.assertRaises(T.EvidenceError):
+            T.classify(b'Deposit', 'prefix')
+        with self.assertRaises(T.EvidenceError):
+            T.visitor_events('bogus', b'Nope', self.POOL, frozenset(), [])
+        with self.assertRaises(T.EvidenceError):
+            T.Recorder('x', None, {})
+
+    def test_inexact_output_records_are_refused(self):
+        with self.assertRaises(T.EvidenceError):
+            T.event_text('ab')
+        with self.assertRaises(T.EvidenceError):
+            T.event_text([('uv',)])
+        with self.assertRaises(T.EvidenceError):
+            T.event_text([('drop', 'c1', True)])
+        with self.assertRaises(T.EvidenceError):
+            T.event_text([('bogus', 1)])
+        with self.assertRaises(T.EvidenceError):
+            T.tsv('ab', [])
+        with self.assertRaises(T.EvidenceError):
+            T.tsv(('a',), [(1.5,)])
+        with self.assertRaises(T.EvidenceError):
+            T.tsv(('a', 'b'), [('x',)])
+        with self.assertRaises(T.EvidenceError):
+            T.swap_patch(0x1000, [0x2000], 9, 0)
+        with self.assertRaises(T.EvidenceError):
+            T.swap_patch(0x1000, (0x2000, 0x2100), 0, 1)
+        with self.assertRaises(T.EvidenceError):
+            T.check_sha('x')
+        with self.assertRaises(T.EvidenceError):
+            T.check_sha(bytearray(10))
+        with self.assertRaises(T.EvidenceError):
+            T.it_pool_of([], {})
+        with self.assertRaises(T.EvidenceError):
+            T.damage_sites([], [1, 2])
+        with self.assertRaises(T.EvidenceError):
+            T.build(b'x', control_stride=0)
+
