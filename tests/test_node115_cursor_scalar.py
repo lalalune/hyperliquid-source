@@ -51,6 +51,20 @@ class CursorScalarTests(unittest.TestCase):
                            (b'\xe0\xff\xff', 0xfff), (b'\xff\xff\xff\xff', 0x1fffff)):
             self.assertEqual(bind.model(raw, 0, 1), (1, value, len(raw)))
 
+    def test_model_reads_its_inputs_exactly(self):
+        class Bytes(bytes):
+            pass
+
+        class Int(int):
+            pass
+
+        for args in ((bytearray(b'A'), 0, 1), (Bytes(b'A'), 0, 1), ([65], 0, 1),
+                     ('A', 0, 1), (b'A', True, 1), (b'A', 0, True),
+                     (b'A', Int(0), 1), (b'A', 0.0, 1), (b'A', 0, '1')):
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                bind.model(*args)
+        self.assertEqual(bind.model(b'A', 0, 1), (1, 65, 1))
+
     def test_missing_accessible_continuation(self):
         with self.assertRaises(ValueError):
             bind.model(b'\xf0\x80', 0, 2)
