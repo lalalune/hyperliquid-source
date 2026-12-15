@@ -180,6 +180,8 @@ def inspect(data):
 
 def model(nodes, start, budget):
     """Model only valid, nonaliasing node/output memory; nodes map keys to (u16, next)."""
+    if type(nodes) is not dict or type(start) is not int:
+        raise ValueError('nodes must map exact node addresses')
     if type(budget) is not int:
         raise ValueError('budget is not a u64')
     # Budget arrives in rdx and is decremented as a qword
@@ -187,7 +189,12 @@ def model(nodes, start, budget):
     budget &= (1 << 64) - 1
     current = start
     while True:
-        flag, successor = nodes[current]
+        if type(current) is not int or current not in nodes:
+            raise ValueError('unknown node address')
+        node = nodes[current]
+        if type(node) is not tuple or len(node) != 2:
+            raise ValueError('node must be a (flag, successor) pair')
+        flag, successor = node
         if type(flag) is not int:
             raise ValueError('flag is not a u16')
         # cmp word [rsi+0x2ca],0 reads only the low word.
