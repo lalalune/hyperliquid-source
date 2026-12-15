@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -639,6 +640,33 @@ class ExpBitwise115(unittest.TestCase):
                 with self.subTest(va=hex(va)):
                     self.assertNotEqual(self.image.code(va, 1)[0], byte)
                     self.assertTrue(self.detected(run, cases, override={va: byte}))
+
+
+
+class Re11ArithExpBitwise115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_arith_exp_bitwise115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.signed(True)
+        with self.assertRaises(ValueError):
+            tool.wtag(True)
+        with self.assertRaises(ValueError):
+            tool.limbs(True)
+        with self.assertRaises(ValueError):
+            tool.ar_apply(3, True, 1)
+        with self.assertRaises(ValueError):
+            tool.ex_power(True, 2)
+        self.assertEqual(tool.ar_apply(3, 5, 2), 3)
+        self.assertEqual(tool.wtag(1), '0x1')
+        self.assertEqual(tool.signed(1), 1)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
