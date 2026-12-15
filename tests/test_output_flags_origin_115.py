@@ -1,4 +1,5 @@
 """Node #115 output-flag struct origin and setter byte +0x18. Mutations stay in a copied image."""
+import os
 import sys
 import tempfile
 import unittest
@@ -84,6 +85,33 @@ class OutputFlagsOriginTests(unittest.TestCase):
     def test_constant_rejected(self):
         # 15.0 -> 16.0 (0x4030...)
         self._rejects(self._patch(0x51d0876 + 6, b'\x30'))
+
+
+
+class OutputFlagsOrigin115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'output_flags_origin_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.frame([{"start": 0, "end": 10}], True)
+        with self.assertRaises(ValueError):
+            tool.frame("x", 1)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.fixed(b"", 0, 123)
+        with self.assertRaises(ValueError):
+            tool.jump_case(b"", "x")
+        with self.assertRaises(ValueError):
+            tool.target(b"", 0, "ab", 2)
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool.frame([{"start": 0, "end": 10}], 5), (0, 10))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
