@@ -177,5 +177,33 @@ class ForwardCalleeIndexUseStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import forward_callee_index_use_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        for make in (lambda: m.require(1, 'a'),
+                     lambda: m.require(True, AliasStr('a')),
+                     lambda: m.hx(True),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.relative_relocations(LyingBytes(b'x')),
+                     lambda: m.read(b'x', (), 0, 1),
+                     lambda: m.read(b'x', [AliasDict({})], 0, 1),
+                     lambda: m.read(b'x', [], True, 1),
+                     lambda: m.resolve_e8(LyingBytes(b'x'), 0, 0),
+                     lambda: m.resolve_slot(b'x', 0, 0, True),
+                     lambda: m.base_reg(AliasStr('rax')),
+                     lambda: m.expr_regs(AliasStr('rax')),
+                     lambda: m.parse_asm(AliasStr('nop')),
+                     lambda: m.reads_reg(AliasStr('mov'), 'rax', 'rax'),
+                     lambda: m.fwd1_verdict(1, True),
+                     lambda: m.fwd2_verdict(True, True, 1),
+                     lambda: m.authenticate(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.hx(0x2a), '0x2a')
+        self.assertEqual(m.base_reg(' RAX '), 'rax')
+
 if __name__ == '__main__':
     unittest.main()
