@@ -69,5 +69,51 @@ class SharedAdmissionEvidenceTests(unittest.TestCase):
             T.verify_marker(bytes(damaged), text, site, expected, '0x120 store')
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class LyingStr(str):
+            pass
+
+        class Alias(int):
+            pass
+
+        text = {'address': 0x1000, 'offset': 0, 'size': 0x100}
+        for make in (lambda: T.parse_site_values(LyingStr('-'), 3),
+                     lambda: T.parse_site_values('-', True),
+                     lambda: T.parse_site_values('-', 3.0),
+                     lambda: T.verify_call(LyingBytes(b'\xe8'), text,
+                                           0x1000, 'direct', 0x1000),
+                     lambda: T.verify_call(b'\xe8', LyingDict(text),
+                                           0x1000, 'direct', 0x1000),
+                     lambda: T.verify_call(b'\xe8', text, True,
+                                           'direct', 0x1000),
+                     lambda: T.verify_call(b'\xe8', text, 0x1000,
+                                           LyingStr('direct'), 0x1000),
+                     lambda: T.verify_call(b'\xe8', text, 0x1000,
+                                           'direct', Alias(0x1000)),
+                     lambda: T.verify_marker(b'\x00', text, 0x1000,
+                                             LyingBytes(b'\x00'),
+                                             '0x0f tag'),
+                     lambda: T.verify_marker(b'\x00', text, 0x1000,
+                                             b'\x00', LyingStr('0x0f tag')),
+                     lambda: T.verify_records(LyingBytes(b'x'), []),
+                     lambda: T.verify_records(b'x', LyingList([])),
+                     lambda: T.verify_records(b'x', ())):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(T.parse_site_values('-', 3), [])
+        self.assertEqual(T.parse_site_values('a:b:c', 3), [['a', 'b', 'c']])
+
+
 if __name__ == '__main__':
     unittest.main()
