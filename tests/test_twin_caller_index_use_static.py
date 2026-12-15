@@ -189,5 +189,69 @@ class TwinCallerIndexUseStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import twin_caller_index_use_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        for make in (lambda: m.require(1, 'x'),
+                     lambda: m.require(True, AliasStr('x')),
+                     lambda: m.hx(True),
+                     lambda: m.hx(1.0),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.sha('x'),
+                     lambda: m.relative_relocations('x'),
+                     lambda: m.read(b'x', AliasList([]), 0, 1),
+                     lambda: m.read(b'x', [AliasDict({})], 0, 1),
+                     lambda: m.read(b'x', [], True, 1),
+                     lambda: m.resolve_e8(LyingBytes(b'12345'), 0, 0),
+                     lambda: m.resolve_e8(b'12345', True, 0),
+                     lambda: m.resolve_slot(b'123456', 0, 0, 1.0),
+                     lambda: m.base_reg(AliasStr('rax')),
+                     lambda: m.expr_regs(1),
+                     lambda: m.split_ops(AliasStr('rax')),
+                     lambda: m.parse_asm(b'x'),
+                     lambda: m.reads_reg(AliasStr('mov'), 'rax, rbx', 'rbx'),
+                     lambda: m.writes_reg('mov', 'rax, rbx', AliasStr('rax')),
+                     lambda: m.store_source_reg('mov', 1),
+                     lambda: m.branch_target(AliasStr('jmp'), '1000'),
+                     lambda: m.flow_verdict(True, [], True),
+                     lambda: m.flow_verdict(2, (0x1000,), True),
+                     lambda: m.flow_verdict(2, [True], True),
+                     lambda: m.flow_verdict(2, [], 1),
+                     lambda: m.caller_scan(AliasList([]), {}),
+                     lambda: m.caller_scan([(True, 'nop', '')], {}),
+                     lambda: m.caller_scan([(0, AliasStr('nop'), '')], {}),
+                     lambda: m.caller_scan([], AliasDict({})),
+                     lambda: m.authenticate(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.analyze(b'x', 1),
+                     lambda: m.generate(1, Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertIsNone(m.require(True, 'ok'))
+        self.assertEqual(m.hx(255), '0xff')
+        self.assertEqual(m.sha(b''),
+                         'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+        self.assertEqual(m.base_reg('eax'), 'rax')
+        self.assertEqual(m.base_reg('r12d'), 'r12')
+        self.assertEqual(m.expr_regs('rax+rbx'), {'rax', 'rbx'})
+        self.assertEqual(m.split_ops('rax, [rbx+8]'), ['rax', '[rbx+8]'])
+        self.assertEqual(m.parse_asm(' 1000:\t90 \tnop\n'),
+                         [(0x1000, 'nop', '')])
+        self.assertTrue(m.reads_reg('mov', 'rax, rbx', 'rbx'))
+        self.assertTrue(m.writes_reg('mov', 'rax, rbx', 'rax'))
+        self.assertEqual(
+            m.store_source_reg('mov', 'QWORD PTR [rax], rbx'), 'rbx')
+        self.assertEqual(m.branch_target('jmp', '1000'), 0x1000)
+        self.assertTrue(m.flow_verdict(2, [], True).startswith(
+            'insert-path-local'))
+        self.assertEqual(
+            m.resolve_e8(b'\xe8\x01\x00\x00\x00', 0x1000, 0x1000),
+            0x1006)
+
+
 if __name__ == '__main__':
     unittest.main()
