@@ -71,5 +71,34 @@ class PackedWordStepTests(unittest.TestCase):
         self.assertEqual(len(actual['native_operand_controls']), 4)
 
 
+
+class PackedWordStep115RustExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'packed_word_step115_rust.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        params = {'capacity_shift': 61, 'state_read_offset': 48, 'state_init_offset': 48, 'cas_offset': 48, 'closed_mask': 1, 'threshold': 2, 'delta': -2}
+        with self.assertRaises(ValueError):
+            tool.expected_init(params, True)
+        with self.assertRaises(ValueError):
+            tool.expected_step(params, True, ())
+        with self.assertRaises(ValueError):
+            tool.expected_step(params, 4, "x")
+        with self.assertRaises(ValueError):
+            tool.expected_step(dict(params, delta=True), 4, ())
+        with self.assertRaises(ValueError):
+            tool.own_machine("x", "step")
+        with self.assertRaises(ValueError):
+            tool.evaluate("x", 1)
+        with self.assertRaises(ValueError):
+            tool.verify(123, "x")
+        self.assertEqual(tool.expected_init(params, 1), [1, 2])
+        self.assertEqual(tool.expected_step(params, 4, ()), [2, 2, [[4, 4, 2, True]]])
+        tool._exact_tables()
+
+
 if __name__ == '__main__':
     unittest.main()
