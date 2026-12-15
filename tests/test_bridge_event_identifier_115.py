@@ -300,6 +300,16 @@ class ExactRecordTests(unittest.TestCase):
         with self.assertRaises(T.EvidenceError):
             T.Recorder('x', None, {})
 
+    def test_bind_paths_pass_exact_lists_to_unique(self):
+        # Regression: unique() refuses non-list records, so bind_host and
+        # bind_visitor must materialize their generator inputs first; both
+        # paths run here against the real capture.
+        s = state()
+        entry, family, form = T.HOSTS[0]
+        stubs, rec, roles, rows = T.bind_host(s['image'], entry, family, form)
+        self.assertEqual(sorted(rec.vstubs), sorted([roles['str_visitor'], roles['bytes_visitor']]))
+        self.assertEqual(T.unique([3, 1, 3, 2]), [3, 1, 2])
+
     def test_inexact_output_records_are_refused(self):
         with self.assertRaises(T.EvidenceError):
             T.event_text('ab')

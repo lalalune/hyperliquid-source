@@ -210,7 +210,7 @@ def bind_visitor(image, rec, entry, kind, form):
     if entry not in rec.by_start:
         raise EvidenceError('visitor entry is not an FDE start record')
     rows = mi.linear(image, entry, rec.by_start[entry]['end'])
-    slots = unique(r.rm[4] for r in rows if r.op == 'callslot')
+    slots = unique([r.rm[4] for r in rows if r.op == 'callslot'])
     calls = [r.target for r in rows if r.op == 'call']
     st = {}
     if kind == 'bytes':
@@ -239,8 +239,8 @@ def bind_host(image, entry, family, form):
         raise EvidenceError('host entry is not an FDE start record')
     rows = mi.linear(image, entry, by_start[entry]['end'])
     rec = Recorder(form, image, by_start)
-    direct = unique(r.target for r in rows if r.op == 'call')
-    slots = unique(r.rm[4] for r in rows if r.op == 'callslot')
+    direct = unique([r.target for r in rows if r.op == 'call'])
+    slots = unique([r.rm[4] for r in rows if r.op == 'callslot'])
     visitors = [t for t in direct if t in VIS]
     others = [t for t in direct if t not in VIS]
     roles = {}
