@@ -270,9 +270,23 @@ def read(data, va, n):
     raise ValueError(f'unmapped read at {va:#x}')
 
 
+def _only_section(data, name):
+    # A next() lookup is first-match; it would silently decide
+    # which section's bytes the census reads when the name is
+    # duplicated, and raise StopIteration when it is missing.
+    matches = [s for s in sections(data) if s['name'] == name]
+    require(len(matches) == 1,
+            f'expected exactly one {name} section')
+    return matches[0]
+
+
 def raw_section_headers(data):
+    require(len(data) >= 64, 'truncated ELF header')
     shoff = struct.unpack_from('<Q', data, 40)[0]
     entsize, count = struct.unpack_from('<HH', data, 58)
+    require(entsize >= 64 and count
+            and shoff + entsize * count <= len(data),
+            'truncated section header table')
     rows = []
     for i in range(count):
         vals = struct.unpack_from('<IIQQQQIIQQ', data,
@@ -289,9 +303,25 @@ def relocations(data):
     counts = {'relative': 0, 'glob_dat': 0, 'jump_slot': 0,
               'total': 0}
     for s in headers:
-        if s['type'] != 4 or not s['entsize']:
+        if s['type'] != 4:
             continue
+        # A zero/wrong entsize silently skipped or misread the
+        # whole table, and a size that is not a whole number of
+        # records dropped the truncated tail; either pins the
+        # census from a partial relocation map.
+        require(s['entsize'] == 24,
+                'relocation section entsize is not 24')
+        require(s['size'] % 24 == 0,
+                'truncated relocation record')
+        require(s['offset'] + s['size'] <= len(data),
+                'relocation section outside file')
+        require(s['link'] < len(headers),
+                'relocation section link out of range')
         dynsym = headers[s['link']]
+        require(dynsym['link'] < len(headers),
+                'dynsym section link out of range')
+        require(dynsym['entsize'] == 24,
+                'dynsym section entsize is not 24')
         strtab = headers[dynsym['link']]
         for j in range(s['size'] // s['entsize']):
             r_off, r_info, r_add = struct.unpack_from(
@@ -307,11 +337,21 @@ def relocations(data):
             symbol = None
             if rtype in (6, 7):
                 sym = r_info >> 32
+                require((sym + 1) * dynsym['entsize']
+                        <= dynsym['size'],
+                        'relocation symbol index out of range')
                 st_name = struct.unpack_from(
                     '<I', data,
                     dynsym['offset'] + sym * dynsym['entsize'])[0]
-                end = data.index(b'\0', strtab['offset'] + st_name)
+                require(st_name < strtab['size'],
+                        'relocation symbol name out of range')
+                end = data.find(b'\0', strtab['offset'] + st_name,
+                                strtab['offset'] + strtab['size'])
+                require(end >= 0,
+                        'unterminated relocation symbol name')
                 symbol = data[strtab['offset'] + st_name:end].decode()
+            require(r_off not in relmap,
+                    f'duplicate relocation slot {r_off:#x}')
             relmap[r_off] = {'type': rtype,
                              'addend': r_add & 0xffffffffffffffff,
                              'symbol': symbol}
@@ -536,7 +576,8 @@ def _rip_refs(raw, tb, lo, hi, fdes, starts):
 
 def reference_census(data, rel, fdes):
     import re
-    text = next(s for s in sections(data) if s['name'] == '.text')
+    text = _only_section(data, '.text')
+    require(text['type'] != 8, '.text is an SHT_NOBITS section')
     tb, tl = text['address'], text['size']
     raw = data[text['offset']:text['offset'] + tl]
     starts = sorted(fdes)
