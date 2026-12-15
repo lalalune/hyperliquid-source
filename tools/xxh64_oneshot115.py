@@ -145,6 +145,18 @@ def _u64(data, off):
     return struct.unpack_from('<Q', data, off)[0]
 
 
+def _exact_bytes(name, value):
+    if type(value) is not bytes:
+        raise ValueError(f'{name} must be exact bytes')
+    return value
+
+
+def _exact_int(name, value):
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact int')
+    return value
+
+
 def rol64(value, count):
     return ((value << count) | (value >> (64 - count))) & MASK64
 
@@ -160,6 +172,10 @@ def _avalanche(h):
 
 def xxh64_null(seed, length):
     """The null-input rule: no buffer load, h = seed + P5 + n, avalanche."""
+    seed = _exact_int('seed', seed)
+    length = _exact_int('length', length)
+    if length < 0:
+        raise ValueError('length must not be negative')
     return _avalanche((seed + P5 + length) & MASK64)
 
 
@@ -187,6 +203,8 @@ def xxh64_model(data, seed=0):
     1-byte rounds, avalanche. ``data`` must be non-null (see
     ``xxh64_null`` for the null-pointer rule).
     """
+    data = _exact_bytes('data', data)
+    seed = _exact_int('seed', seed)
     n = len(data)
     i = 0
     # 0x61dae24..0x61dae48: rax = P5 + seed + n (kept for the short path).
@@ -259,6 +277,8 @@ def _merge(acc, val):
 
 def xxh64_reference(data, seed=0):
     """Clean-room XXH64 from the public specification (while loops)."""
+    data = _exact_bytes('data', data)
+    seed = _exact_int('seed', seed)
     n = len(data)
     i = 0
     if n >= 32:
@@ -313,7 +333,8 @@ class XXH64Stream:
         self.reset(seed)
 
     def reset(self, seed):
-        self.seed = seed
+        self.seed = _exact_int('seed', seed)
+        seed = self.seed
         self.total = 0
         self.buf = bytearray()
         self.v1 = (seed + P1 + P2) & MASK64
@@ -323,7 +344,7 @@ class XXH64Stream:
         self.lanes_started = False
 
     def update(self, data):
-        data = bytes(data)
+        data = _exact_bytes('data', data)
         self.total += len(data)
         self.buf += data
         while len(self.buf) >= 32:
