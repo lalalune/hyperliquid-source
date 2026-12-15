@@ -91,5 +91,19 @@ class MoveTokenCallersTests(unittest.TestCase):
         self._rejects(self._patch(0x5593ce5 + 1, b'\x00'))
 
 
+
+class MoveTokenCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            packet.decode_r8(bytearray(b'\x41\xb8\x01\x00\x00\x00'))
+        with self.assertRaises(ValueError):
+            packet.classify(('const', True), ('const', 0))
+        with self.assertRaises(ValueError):
+            packet.render({True: 1})
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), packet.PACKET)
+        self.assertEqual(packet.classify(('const', 1), ('const', 0)), 'can-move')
+
+
 if __name__ == '__main__':
     unittest.main()
