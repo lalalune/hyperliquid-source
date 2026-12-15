@@ -2,6 +2,7 @@
 import hashlib
 from pathlib import Path
 import struct
+import os
 import sys
 import unittest
 
@@ -412,6 +413,44 @@ class CancelRoutingEvidenceTests(unittest.TestCase):
             with self.subTest(args=args):
                 with self.assertRaises(ValueError):
                     packet.counter_model(*args, self.limit, self.success)
+
+
+
+class Re010CancelRouting115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_cancel_routing_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        secs = [{'type': 1, 'address': 0x1000, 'offset': 0, 'size': 16,
+                 'name': '.text'}]
+        with self.assertRaises(ValueError):
+            tool.divide_magic(True, 1 << 75)
+        with self.assertRaises(ValueError):
+            tool.candidate_partition(True, 10, 20, 30)
+        with self.assertRaises(ValueError):
+            tool.clear_model(1, 1, True, 99)
+        with self.assertRaises(ValueError):
+            tool.walk_model(True, {True: [2], 2: []})
+        with self.assertRaises(ValueError):
+            tool.counter_model(True, 0, 0, 0, 10, 7)
+        with self.assertRaises(ValueError):
+            tool.file_offset(secs, True, 1)
+        with self.assertRaises(ValueError):
+            tool.verify_digest('ab')
+        with self.assertRaises(ValueError):
+            tool.emit_tsv('x', ['a'], [(1,)])
+        with self.assertRaises(ValueError):
+            tool.preflight_model(1, 'x', 10, 7, 8, 1)
+        self.assertEqual(tool.divide_magic(1, 1 << 75), 1)
+        self.assertEqual(tool.candidate_partition(5, 10, 20, 30), (0, 5))
+        self.assertEqual(tool.clear_model(True, 1, False, 99), (0, 99))
+        self.assertEqual(tool.walk_model(1, {1: [2], 2: []}), (2, (2, 1)))
+        self.assertEqual(tool.counter_model(1, 0, 0, 1, 10, 7), (7, 1, 1))
+        self.assertEqual(tool.file_offset(secs, 0x1000, 4), 0)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
