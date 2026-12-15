@@ -2,6 +2,7 @@
 """Tests for the node #115 node-list teardown model."""
 import os
 import sys
+import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from node_list_teardown_5a940_115 import (  # noqa: E402
@@ -92,3 +93,23 @@ def test_exact_shapes_refused():
     _expect_value_error(lambda: destroy_holder({"a": 1}, "heap", 0))
     _expect_value_error(lambda: destroy_holder((None,), "heap", 0))
     _expect_value_error(lambda: destroy_holder([], S("heap"), 0))
+
+
+
+class NodeListTeardown5a940115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node_list_teardown_5a940_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._qword(123, 1)
+        with self.assertRaises(ValueError):
+            tool.destroy_holder(["x"], "heap", 1)
+        with self.assertRaises(ValueError):
+            tool.destroy_holder([True], "heap", 1)
+        self.assertEqual(tool.destroy_node(), [("free_node", 56)])
+        self.assertEqual(tool.destroy_holder([None], "heap", 1)[0], ("free_node", 56))
+        tool._exact_tables()
