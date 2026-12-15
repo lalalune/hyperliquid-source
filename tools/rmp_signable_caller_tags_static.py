@@ -85,7 +85,58 @@ FALLBACK = {
 }
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
@@ -93,6 +144,7 @@ def read(data, va, n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = {}
     for off, info, add in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
@@ -102,33 +154,39 @@ def relocations(data):
 
 
 def _pin(body, base, va, hexbytes, what):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     want = bytes.fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
 
 def _call_target(body, base, va, insn_len=5):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     disp = struct.unpack_from('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _branch_target(body, base, va, insn_len, disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     disp = struct.unpack_from('<i', body, va - base + disp_at)[0]
     return va + insn_len + disp
 
 
 def _branch_target8(body, base, va):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     disp = struct.unpack_from('<b', body, va - base + 1)[0]
     return va + 2 + disp
 
 
 def tag_byte(tag):
+    _exact_int(tag, 'tag')
     return TAG_BYTE_BASE - (1 if tag == TAG_EQUAL else 0)
 
 
 def arm_heads(body, base):
     """Sites of the 27-byte arm-head template: the incoming tag byte is
     captured into ebp (movzx ebp,dl) before the per-variant helper call."""
+    _exact_bytes(body, 'body'); _exact_int(base, 'base')
     sites = []
     idx = body.find(ARM_HEAD)
     while idx != -1:
@@ -141,6 +199,7 @@ def arm_heads(body, base):
 
 
 def branch_sites(body, base, opcode, insn_len, disp_at, target):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_bytes(opcode, 'opcode'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at'); _exact_int(target, 'target')
     sites = []
     idx = body.find(opcode)
     while idx != -1:
@@ -154,6 +213,7 @@ def branch_sites(body, base, opcode, insn_len, disp_at, target):
 def jmp_sites(body, base, target):
     """All unconditional-jump sites reaching target, in both the rel32
     form (e9) and the rel8 form (eb) the compiler emitted."""
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(target, 'target')
     sites = branch_sites(body, base, b'\xe9', 5, 1, target)
     idx = body.find(b'\xeb')
     while idx != -1:
@@ -168,6 +228,7 @@ def jmp_sites(body, base, target):
 def jne_sites(body, base, target):
     """All conditional-jump (jne) sites reaching target, in both the
     rel32 form (0f 85) and the rel8 form (75) the compiler emitted."""
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(target, 'target')
     sites = branch_sites(body, base, b'\x0f\x85', 6, 2, target)
     idx = body.find(b'\x75')
     while idx != -1:
@@ -182,6 +243,16 @@ def jne_sites(body, base, target):
 def table_partition(data, grand, arms):
     """Read the dispatcher's jump table and partition its entries into
     the direct-call pad, the arm heads, and (grand_a) the equality gate."""
+    data = _exact_data(data)
+    _exact_dict(grand, 'grand')
+    for _k in ('table', 'pad', 'pad_entries'):
+        _exact_int(grand[_k], _k)
+    if grand['gate'] is not None:
+        _exact_int(grand['gate'], 'gate')
+    if type(arms) is not set:
+        raise ValueError('arms is not an exact set')
+    for _a in arms:
+        _exact_int(_a, 'arm')
     table = grand['table']
     counts = {}
     arm_indices = []
@@ -214,6 +285,7 @@ def table_partition(data, grand, arms):
 def call_census(data):
     """Every direct call/jump site in .text for the two callers and the
     serializer, with the containing FDE start for each site."""
+    data = _exact_data(data)
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -241,6 +313,7 @@ def call_census(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != TARGET_SIZE:
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
@@ -391,6 +464,13 @@ def analyze(data):
 
 
 def executable(path, args, marker=None):
+    _exact_str(path, 'path')
+    if type(args) is not list:
+        raise ValueError('args is not an exact list')
+    for _a in args:
+        _exact_str(_a, 'arg')
+    if marker is not None:
+        _exact_str(marker, 'marker')
     out = subprocess.run([path, *args], check=True, stdout=subprocess.PIPE).stdout.decode()
     if 'LLVM' in out or (marker is not None and marker not in out):
         raise ValueError(f'unexpected {path} output')
@@ -398,6 +478,7 @@ def executable(path, args, marker=None):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         raise ValueError('expected pinned node115')
