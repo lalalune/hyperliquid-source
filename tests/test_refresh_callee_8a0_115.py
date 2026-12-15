@@ -252,6 +252,86 @@ def test_native_width_exactness():
                         produce80=-1)["produce80"] == (1 << 64) - 1)
 
 
+def test_exact_state_snapshot_produce_and_name_shapes():
+    class StateDict(dict):
+        pass
+
+    class NameStr(str):
+        pass
+
+    def refuses(fn, label):
+        try:
+            fn()
+        except ValueError:
+            check(label, True)
+        else:
+            check(label, False)
+
+    # Records and text are read exactly, not through truthiness,
+    # %-formatting or a subclass spelling.
+    refuses(lambda: refresh_step(
+        StateDict(fresh_state()), 0, iter([150, 160]), produce(),
+        "db", 0x1234, 42), "dict-subclass state refused")
+    state = fresh_state()
+    state["subobject_present"] = "false"
+    refuses(lambda: refresh_step(
+        state, 0, iter([150, 160]), produce(), "db", 0x1234, 42),
+        "truthy subobject_present refused")
+    refuses(lambda: format_name(b"db", 0x1234, 42),
+            "bytes name refused")
+    refuses(lambda: format_name(NameStr("db"), 0x1234, 42),
+            "str-subclass name refused")
+    refuses(lambda: move_string(123), "non-string move refused")
+    refuses(lambda: walk_slots({0: WALKER}, WALKER),
+            "dict slots refused")
+    refuses(lambda: walk_slots(iter([WALKER]), WALKER),
+            "iterator slots refused")
+
+    # A refusal on the progress path (bad produce value, bad
+    # second walk value) leaves every state field untouched:
+    # counter_lo is not stored and the old snapshot survives.
+    for bad_produce, walk, label in (
+            ({"produce70": True, "produce78": 22},
+             iter([150, 160]), "bool produce70"),
+            (produce(), iter([150, True]), "bool observed value")):
+        snap = fill_snapshot(5, 0x5EED000, "db", 0x1234, 42, 11, 22)
+        state = fresh_state(snapshot=snap)
+        before = dict(state)
+        refuses(lambda: refresh_step(
+            state, 0, walk, bad_produce, "db", 0x1234, 42),
+            label + " refused")
+        check(label + " leaves state untouched",
+              state == before and state["snapshot"] is snap)
+
+    # The no-progress counter is a dword: bool/float spellings
+    # refuse before the bump, and the bump wraps at 2**32.
+    state = fresh_state()
+    state["no_progress"] = True
+    refuses(lambda: refresh_step(
+        state, 1, iter([200000]), produce(), "db", 0x1234, 42),
+        "bool no-progress counter refused")
+    check("bool no-progress leaves counter untouched",
+          state["no_progress"] is True)
+    state = fresh_state()
+    state["no_progress"] = 0xFFFFFFFF
+    result = refresh_step(state, 1, iter([200000]), produce(),
+                          "db", 0x1234, 42)
+    check("no-progress bump wraps at dword",
+          result["path"] == "no-progress"
+          and state["no_progress"] == 0)
+
+    # Exact-shape controls: the documented records still refresh.
+    state = fresh_state()
+    result = refresh_step(state, 0, iter([150, 160]), produce(),
+                          "db", 0x1234, 42)
+    check("exact records still progress",
+          result["path"] == "progress"
+          and state["snapshot"]["name"] == "db@0x1234#42")
+    check("exact string still moves", move_string("hi") == ("hi", ""))
+    check("tuple slots still walk",
+          walk_slots((WALKER, 0x5D4D500), WALKER) == (1, 0x5D4D500))
+
+
 def main():
     for name, fn in sorted(dict(globals()).items()):
         if name.startswith("test_"):
