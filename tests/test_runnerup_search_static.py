@@ -1,3 +1,4 @@
+import os
 import sys
 import tempfile
 import unittest
@@ -81,6 +82,30 @@ class RunnerupSearchPacketTest(unittest.TestCase):
         self.assertEqual(record_forms, {'lea': 48, 'register': 2})
         flag_only = sorted(s for s, i in packet.SITES.items() if i['class'] == 'flag_only')
         self.assertEqual(flag_only, [0x44781ad])
+
+
+
+class RunnerupSearchStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'runnerup_search_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._sha256('ab')
+        with self.assertRaises(ValueError):
+            tool._check_pins('ab', 'ab', 123)
+        with self.assertRaises(ValueError):
+            tool._section_bytes('ab', 'ab', True, True)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 'ab')
+        self.assertEqual(tool._sha256(b'ab')[:16], 'fb8e20fc2e4c3f24')
+        self.assertEqual(tool._slot_reads({}, 0x10), [])
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
