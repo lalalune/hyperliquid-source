@@ -591,12 +591,20 @@ def pair_records(image, first, second, instructions):
 
 
 def fixed_division_model(value, multiplier, shift):
-    demand(isinstance(value, int) and 0 <= value < 1 << 64, 'value outside u64')
+    # Exact ints only: a bool is an int subclass, so True would alias
+    # the value/multiplier/shift 1, and a float multiplier would
+    # return a float quotient (a float shift crashes the shift).
+    demand(type(value) is int and 0 <= value < 1 << 64, 'value outside u64')
+    demand(type(multiplier) is int and 0 <= multiplier < 1 << 64,
+           'multiplier outside u64')
+    demand(type(shift) is int and 0 <= shift < 64, 'shift outside u6')
     return (value * multiplier) >> (64 + shift)
 
 
 def field_key_model(value):
     """Synthetic spelling model for the four pinned comparison paths."""
+    if type(value) is not bytes:
+        return None
     if value in (b'a', b'asset'):
         return 0
     if value in (b't', b'twapId'):
@@ -610,7 +618,7 @@ def compact_remove_plan(capacity, head, length, index):
     A copy is (destination index, source index, element count). This model is
     limited to valid compact-ring removals; it is not a general circular copy.
     """
-    demand(all(isinstance(n, int) for n in (capacity, head, length, index))
+    demand(all(type(n) is int for n in (capacity, head, length, index))
            and 0 < capacity <= ((1 << 64) - 1) // 112 and 0 <= head < capacity and 0 < length <= capacity
            and 0 <= index < length, 'invalid compact-ring input')
     row = (head + index) % capacity
@@ -654,8 +662,11 @@ def compact_remove_plan(capacity, head, length, index):
 def record_arithmetic_model(value, selector, multiplier, offset):
     """Synthetic unsigned model for the selected selector-less-than-two path."""
     maximum = (1 << 64) - 1
-    demand(isinstance(value, int) and 0 <= value <= maximum and selector in (0, 1)
-           and multiplier > 0 and 0 < offset <= maximum, 'invalid record arithmetic input')
+    demand(type(value) is int and 0 <= value <= maximum
+           and type(selector) is int and selector in (0, 1)
+           and type(multiplier) is int and multiplier > 0
+           and type(offset) is int and 0 < offset <= maximum,
+           'invalid record arithmetic input')
     tenfold = min(value * multiplier, maximum)
     combined = min(tenfold + selector, maximum)
     shifted = min(combined + offset, maximum)
