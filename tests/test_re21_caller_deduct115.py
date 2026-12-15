@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -99,6 +100,32 @@ class CallerDeduct115(unittest.TestCase):
             self.assertEqual(sorted(manifest[1::2]), sorted(produced + ["README.md"]))
             for digest, name in zip(manifest[0::2], manifest[1::2]):
                 self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+
+
+class Re21CallerDeduct115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_caller_deduct115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.grow_count(True, 2, 3)
+        with self.assertRaises(ValueError):
+            tool.old_entry(True)
+        with self.assertRaises(ValueError):
+            tool.model('ab')
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.word256(123)
+        self.assertEqual(tool.grow_count(1, 2, 3), 1)
+        self.assertEqual(tool.old_entry(1)[:4], bytes((8, 21, 34, 47)))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
