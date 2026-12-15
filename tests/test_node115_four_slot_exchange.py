@@ -98,5 +98,22 @@ class FourSlotExchange(unittest.TestCase):
         self.assertEqual(self.record['fde']['next_fde_start'], self.record['window']['end'])
 
 
+
+class Node115FourSlotExchangeExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = bind
+        with self.assertRaises(ValueError):
+            tool.model((b'a', b'b', b'c', b'd'))
+        with self.assertRaises(ValueError):
+            tool.model('abcd')
+        with self.assertRaises(ValueError):
+            tool.digest('x')
+        with self.assertRaises(ValueError):
+            tool.check_relocation(bytes(24), True)
+        with self.assertRaises(ValueError):
+            tool.inspect(b'', authenticate='false')
+        self.assertEqual(tool.model([b'a', b'b', b'c', b'd']), ([b'd', b'b', b'c', b'a'], 0))
+
+
 if __name__ == '__main__':
     unittest.main()
