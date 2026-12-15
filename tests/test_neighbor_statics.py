@@ -206,5 +206,20 @@ class NeighborStaticsTest(unittest.TestCase):
             message_census(data, relocations(data))
 
 
+
+class NeighborStaticsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import neighbor_statics as packet
+        with self.assertRaises(ValueError):
+            packet.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            packet.read(bytearray(b''), True, True)
+        with self.assertRaises(ValueError):
+            packet.generate(type('S', (str,), {})('binary'), 'out')
+        with self.assertRaises(ValueError):
+            packet.slot_records(b'', {True: 1})
+        self.assertIsNone(packet.require(True, 'ok'))
+
+
 if __name__ == '__main__':
     unittest.main()
