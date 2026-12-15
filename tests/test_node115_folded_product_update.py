@@ -118,5 +118,21 @@ class FoldedProductUpdateTests(unittest.TestCase):
         self.assertEqual(int(re.search(r'(\d+) `cc` bytes', text).group(1)), len(bytes.fromhex(self.record['window']['padding_hex'])))
 
 
+
+class Node115FoldedProductUpdateExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = bind
+        block = bytes(range(20))
+        with self.assertRaises(ValueError):
+            tool.fold(True, 2)
+        with self.assertRaises(ValueError):
+            tool.model([1, 2, 3], 4, 0, block)
+        with self.assertRaises(ValueError):
+            tool.model((1, 2, 3), 4, 0, bytearray(block))
+        with self.assertRaises(ValueError):
+            tool.decode('body', dict(tool.FDE))
+        self.assertEqual(tool.fold(1 << 63, 2), 1)
+
+
 if __name__ == '__main__':
     unittest.main()
