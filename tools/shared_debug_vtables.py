@@ -263,12 +263,22 @@ def read(data: bytes, va: int, size: int) -> bytes:
     raise ValueError(f"unmapped read at {hx(va)}")
 
 
+def _only_section(data: bytes, name: str) -> dict:
+    # A name-keyed dict is last-wins and a next() lookup is first-match;
+    # either would silently decide which section's bytes the census
+    # reads when the name is duplicated.
+    matches = [s for s in sections(data) if s["name"] == name]
+    require(len(matches) == 1, f"expected exactly one {name} section")
+    return matches[0]
+
+
 def relocations(data: bytes) -> dict:
-    secs = {s["name"]: s for s in sections(data)}
     mapping: dict[int, dict] = {}
     counts = {"relative": 0, "glob_dat": 0, "jump_slot": 0, "total": 0}
     for name in (".rela.dyn", ".rela.plt"):
-        rela = secs[name]
+        rela = _only_section(data, name)
+        require(rela["type"] == 4, f"{name} is not an SHT_RELA section")
+        require(rela["size"] % 24 == 0, f"truncated {name} record")
         blob = data[rela["offset"]:rela["offset"] + rela["size"]]
         for off in range(0, len(blob), 24):
             addr, info, addend = struct.unpack_from("<QQq", blob, off)
@@ -282,6 +292,8 @@ def relocations(data: bytes) -> dict:
                 counts["jump_slot"] += 1
             else:
                 continue
+            require(addr not in mapping,
+                    f"duplicate relocation slot {hx(addr)}")
             mapping[addr] = {"type": rtype, "addend": addend}
     return {"map": mapping, "counts": counts}
 
@@ -310,7 +322,7 @@ def is_header(rel: dict, data: bytes, fdes: dict, va: int) -> bool:
 
 
 def header_bases(rel: dict, data: bytes, fdes: dict) -> list[int]:
-    sec = next(s for s in sections(data) if s["name"] == ".data.rel.ro")
+    sec = _only_section(data, ".data.rel.ro")
     return [va for va in range(sec["address"],
                                sec["address"] + sec["size"], 8)
             if is_header(rel, data, fdes, va)]
@@ -549,7 +561,7 @@ def analyze(data: bytes) -> dict:
             "vtable census drifted from the recorded set")
 
     # Reference census over all 32 bases.
-    text = next(s for s in sections(data) if s["name"] == ".text")
+    text = _only_section(data, ".text")
     tb, tsize = text["address"], text["size"]
     raw = data[text["offset"]:text["offset"] + tsize]
     targets = set(census)
