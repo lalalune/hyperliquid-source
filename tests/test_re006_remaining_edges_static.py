@@ -1,3 +1,4 @@
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -114,6 +115,39 @@ class RemainingEdgesPacketTests(unittest.TestCase):
         offset = _file_offset(self.data, 0x2BFD1A9)
         with self.assertRaises(packet.PacketError):
             packet.analyze(_flip(self.data, offset))
+
+
+
+class Re006RemainingEdgesStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're006_remaining_edges_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._hx(True)
+        with self.assertRaises(ValueError):
+            tool._hx("x")
+        with self.assertRaises(ValueError):
+            tool._norm(b"a  b")
+        with self.assertRaises(ValueError):
+            tool._pins("x")
+        with self.assertRaises(ValueError):
+            tool._pins({"1": [True]})
+        with self.assertRaises(ValueError):
+            tool._flag_of("x")
+        with self.assertRaises(ValueError):
+            tool.analyze("abc")
+        with self.assertRaises(ValueError):
+            tool.generate("abc", "x")
+        with self.assertRaises(ValueError):
+            tool.main("verify")
+        self.assertEqual(tool._hx(16), "0x10")
+        self.assertEqual(tool._norm("a  b"), "a b")
+        self.assertEqual(tool._pins({"1": ["a"]}), {1: ("a",)})
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
