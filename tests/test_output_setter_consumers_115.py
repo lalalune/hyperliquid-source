@@ -1,5 +1,6 @@
 """Node #115 output setter result path and second parent future. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -83,6 +84,31 @@ class OutputSetterConsumersTests(unittest.TestCase):
     def test_matcher_tag_rejected(self):
         # mov qword [rbx], 3 -> 4
         self._rejects(self._patch(0x56551ef + 3, b'\x04'))
+
+
+
+class OutputSetterConsumers115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'output_setter_consumers_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.frame_of([{"start": 0, "end": 10}], True)
+        with self.assertRaises(ValueError):
+            tool.frame_of("x", 1)
+        with self.assertRaises(ValueError):
+            tool.render("abc")
+        with self.assertRaises(ValueError):
+            tool.rip_target(b"", 0, "ab", 2)
+        with self.assertRaises(ValueError):
+            tool.bind("abc", [])
+        with self.assertRaises(ValueError):
+            tool.main("x")
+        self.assertEqual(tool.frame_of([{"start": 0, "end": 10}], 5), (0, 10))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
