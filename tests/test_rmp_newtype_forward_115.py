@@ -1,6 +1,7 @@
 """Tests for tools/rmp_newtype_forward_115.py (node #115 forwarding rmp newtype serializers)."""
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -348,6 +349,34 @@ class FamilyTest(unittest.TestCase):
             for row in T.controls(self.image, self.ext, self.msgs, results, mine):
                 if row[0] == "bytes":
                     self.assertIsNotNone(row[2], row)
+
+
+
+class RmpNewtypeForward115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rmp_newtype_forward_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.is_ext(123, 'ab')
+        with self.assertRaises(ValueError):
+            tool.ring_record(True, True, True, True, True)
+        with self.assertRaises(ValueError):
+            tool.copy_family(True)
+        with self.assertRaises(ValueError):
+            tool.leaves(True)
+        with self.assertRaises(ValueError):
+            tool.hexs(True)
+        with self.assertRaises(ValueError):
+            tool.arm_of('ab')
+        self.assertEqual(tool.ring_record(8, 0x1000, 5, 0, 0x20),
+                         [2, 4096, 4096, 4096, 4096])
+        self.assertEqual(tool.copy_family(1), '226')
+        self.assertEqual(len(tool.all_cases(1)), 59)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
