@@ -196,5 +196,39 @@ def strip_header(text):
     return text
 
 
+
+class Node115TlsStateContinueExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_tls_state_continue.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.va_to_off(True)
+        with self.assertRaises(ValueError):
+            tool.parse_range([True, 2])
+        with self.assertRaises(ValueError):
+            tool.parse_pair(True, 2)
+        with self.assertRaises(ValueError):
+            tool.strict_count(b" 1:\\taa\\tmov")
+        with self.assertRaises(ValueError):
+            tool.overlaps((True, 5), (2, 3))
+        with self.assertRaises(ValueError):
+            tool.collect_exhibit_ranges(({"exhibits": []},))
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.check_e8_e9(b"\\x00" * 8192, True, 0xe8, 0)
+        self.assertEqual(tool.parse_range("0x10..0x20"), (16, 32))
+        self.assertEqual(tool.parse_range(["0x10", "0x20"]), (16, 32))
+        self.assertEqual(tool.collect_exhibit_ranges(
+            {"exhibits": [{"range": "0x10..0x20"}]}), [(16, 32)])
+        self.assertTrue(tool.check_e8_e9(
+            b"\xe8\x00\x00\x00\x00", 0x1000, 0xe8, 0x1005))
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
