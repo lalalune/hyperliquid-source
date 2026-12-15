@@ -35,7 +35,14 @@ TEST_BRANCHES=[0x41c587d,0x41c58be,0x41c5907,0x41c594d,0x41c5999,0x41c59e6,0x41c
 BINDINGS={0x64e95c8:0x5c449c0,0x64df6a0:0x1680c30,0x64df4a0:0x635de30,0x6482050:0x43e2bd}
 
 
+def _exact(value,name):
+    if type(value) is not int:
+        raise ValueError(f'{name} must be an exact int')
+    return value
+
+
 def read(data,va,n):
+    _exact(va,'va');_exact(n,'n')
     rows=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(rows)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -45,6 +52,7 @@ def read(data,va,n):
 
 def reciprocal(c,shift,d,maximum):
     """Two-endpoint proof for all n in [0,N], not a sampled input test."""
+    _exact(c,'multiplier');_exact(shift,'shift');_exact(d,'divisor');_exact(maximum,'maximum')
     scale=1<<shift;error=c*d-scale
     if c<=0 or error<0:
         raise ValueError('reciprocal rounds downward')
@@ -75,6 +83,7 @@ def parameters(data):
 
 def divisible_ten(x,inverse,bound):
     """Closed modular predicate extracted from IMUL/ROR/CMP, no CPU interpreter."""
+    _exact(x,'x');_exact(inverse,'inverse');_exact(bound,'bound')
     product=(x*inverse)&U64
     rotated=(product>>1)|((product&1)<<63)
     return rotated<=bound
@@ -82,6 +91,7 @@ def divisible_ten(x,inverse,bound):
 
 def normal_form(n):
     """Independent mathematical normal form; not a recovered target implementation."""
+    _exact(n,'n')
     if not 0<=n<(1<<63):
         raise ValueError('normal-form domain is the unsigned low63 bits')
     if n==0:
@@ -94,10 +104,17 @@ def normal_form(n):
 
 def limb_relation(n,params):
     """Algebraic split-limb recurrence used only to check the preparation theorem."""
+    _exact(n,'n')
     if not 0<=n<(1<<63):
         raise ValueError('limb-relation domain is the unsigned low63 bits')
     if n==0:
         return 0,0
+    if type(params) is not dict or type(params.get('high')) is not list:
+        raise ValueError('params must be an exact dict with an exact high list')
+    for r in params['high']:
+        if type(r) is not dict:
+            raise ValueError('high row must be an exact dict')
+        _exact(r['preshift'],'preshift');_exact(r['multiplier'],'multiplier');_exact(r['shift'],'shift')
     high0=n>>32;low=n&U32
     highs=[high0]+[((high0>>r['preshift'])*r['multiplier'])>>r['shift'] for r in params['high']]
     for k in range(8):
