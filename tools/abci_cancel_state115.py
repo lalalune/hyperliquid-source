@@ -356,7 +356,135 @@ RELOCATIONS = [
 ]
 
 
+class EvidenceError(ValueError):
+    """Malformed evidence record refused cleanly instead of credited or leaked."""
+
+
+def _exact_data(value):
+    if type(value) not in (bytes, bytearray):
+        raise EvidenceError('evidence data must be exact bytes')
+    return value
+
+
+def _exact_int(value, message='evidence value must be an exact int'):
+    if type(value) is not int:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_str(value, message='evidence value must be an exact str'):
+    if type(value) is not str:
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_hex(value, message='digest must be exact hex'):
+    if type(value) is not str or not value or len(value) % 2 or any(c not in '0123456789abcdefABCDEF' for c in value):
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_address_hex(value, message='address field must be canonical hex'):
+    if type(value) is not str or not value.startswith('0x') or len(value) < 3 or any(c not in '0123456789abcdef' for c in value[2:]):
+        raise EvidenceError(message)
+    if value != hex(int(value, 16)):
+        raise EvidenceError(message)
+    return value
+
+
+def _exact_json(value):
+    if value is None or type(value) in (bool, str, int):
+        return value
+    if type(value) is float:
+        if value != value or value in (float('inf'), float('-inf')):
+            raise EvidenceError('JSON evidence numbers must be finite')
+        return value
+    if type(value) is list:
+        return [_exact_json(item) for item in value]
+    if type(value) is dict:
+        if any(type(k) is not str for k in value):
+            raise EvidenceError('JSON evidence keys must be exact strs')
+        return {k: _exact_json(v) for k, v in value.items()}
+    raise EvidenceError('JSON evidence records must use exact JSON types')
+
+
+def _sections(rows):
+    if type(rows) is not list:
+        raise EvidenceError('section records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('section records must be exact dicts with exact str keys')
+        for field in ('name', 'type', 'flags', 'address', 'offset', 'size'):
+            if field not in row:
+                raise EvidenceError('section record is missing ' + field)
+        _exact_str(row['name'], 'section name must be an exact str')
+        for field in ('type', 'flags', 'address', 'offset', 'size'):
+            _exact_int(row[field], 'section field must be an exact int: ' + field)
+        if row['type'] < 0 or row['flags'] < 0 or row['address'] < 0 or row['offset'] < 0 or row['size'] < 0:
+            raise EvidenceError('section extents must not be negative')
+    return rows
+
+
+def _indices(rows):
+    if type(rows) is not list:
+        raise EvidenceError('unwind records must be an exact list')
+    for row in rows:
+        if type(row) is not dict or any(type(k) is not str for k in row):
+            raise EvidenceError('unwind records must be exact dicts with exact str keys')
+        for field in ('index', 'start', 'fde'):
+            if field not in row:
+                raise EvidenceError('unwind record is missing ' + field)
+            _exact_int(row[field], 'unwind field must be an exact int: ' + field)
+    return rows
+
+
+def _fdes(rows):
+    if type(rows) is not list:
+        raise EvidenceError('FDE records must be an exact list')
+    for record in rows:
+        if type(record) is not dict or any(type(k) is not str for k in record):
+            raise EvidenceError('FDE records must be exact dicts with exact str keys')
+        for field in ('fde', 'cie', 'start', 'end'):
+            if field not in record:
+                raise EvidenceError('FDE record is missing ' + field)
+            _exact_int(record[field], 'FDE field must be an exact int: ' + field)
+        if 'lsda' not in record:
+            raise EvidenceError('FDE record is missing lsda')
+        if record['lsda'] is not None:
+            _exact_int(record['lsda'], 'FDE field must be an exact int: lsda')
+    return rows
+
+
+def _relocs(relocs):
+    if type(relocs) is not dict or any(type(k) is not int for k in relocs):
+        raise EvidenceError('relocation records must be an exact dict with exact int keys')
+    for value in relocs.values():
+        if type(value) is not list:
+            raise EvidenceError('relocation records must be exact lists')
+        for row in value:
+            if type(row) is not tuple or len(row) != 4 or any(type(v) is not int for v in row):
+                raise EvidenceError('relocation records must be exact int tuples')
+    return relocs
+
+
+def _readers(data):
+    _exact_data(data)
+    try:
+        secs, unwind = unwind_index(data)
+        _sections(secs)
+        _indices(unwind)
+        _, fdes = eh_frame_records(data, secs)
+        _fdes(fdes)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid delegated evidence records')
+    return secs, unwind, fdes
+
+
 def digest_checked(data, expected):
+    _exact_data(data)
+    _exact_hex(expected, 'artifact digest must be exact hex')
     actual = hashlib.sha256(data).hexdigest()
     if actual != expected:
         raise ValueError('input SHA-256 mismatch')
@@ -365,6 +493,8 @@ def digest_checked(data, expected):
 
 def mapped_offset(data, secs, va, size):
     """Find exactly one file-backed section covering the complete range."""
+    _exact_data(data)
+    _sections(secs)
     if (type(va) is not int or type(size) is not int or va < 0 or size <= 0
             or va >= 1 << 64 or size > (1 << 64) - va):
         raise ValueError('invalid virtual address range')
@@ -387,6 +517,8 @@ def read_va(data, secs, va, size):
 
 
 def unique_section(secs, name):
+    _sections(secs)
+    _exact_str(name, 'section name must be an exact str')
     found = [s for s in secs if s['name'] == name and s['type'] != 8]
     if len(found) != 1:
         raise ValueError('missing or duplicate section: ' + name)
@@ -394,6 +526,7 @@ def unique_section(secs, name):
 
 
 def relative_relocations(data, secs):
+    _exact_data(data)
     sec = unique_section(secs, '.rela.dyn')
     start, size = sec['offset'], sec['size']
     if size % 24 or start + size > len(data):
@@ -406,6 +539,10 @@ def relative_relocations(data, secs):
 
 
 def selected_relocation(relocs, slot, target=None):
+    _relocs(relocs)
+    _exact_int(slot, 'relocation slot must be an exact int')
+    if target is not None:
+        _exact_int(target, 'relocation target must be an exact int')
     rows = relocs.get(slot, [])
     if len(rows) != 1:
         raise ValueError('missing or duplicate relocation')
@@ -416,6 +553,11 @@ def selected_relocation(relocs, slot, target=None):
 
 
 def imported_symbol(data, secs, relocs, slot, expected_name):
+    _exact_data(data)
+    _relocs(relocs)
+    _exact_int(slot, 'import slot must be an exact int')
+    if type(expected_name) is not bytes:
+        raise EvidenceError('expected import name must be exact bytes')
     rows = relocs.get(slot, [])
     if len(rows) != 1:
         raise ValueError('missing or duplicate import relocation')
@@ -442,6 +584,7 @@ def imported_symbol(data, secs, relocs, slot, expected_name):
 
 
 def read_location(data, secs, relocs, va):
+    _exact_int(va, 'Location address must be an exact int')
     _, _, path_va, reloff = selected_relocation(relocs, va)
     raw = read_va(data, secs, va, 24)
     length, line, col = struct.unpack_from('<QII', raw, 8)
@@ -457,12 +600,16 @@ def read_location(data, secs, relocs, va):
 
 
 def exact_window(actual, expected):
+    _exact_data(actual)
+    _exact_data(expected)
     if actual != expected:
         raise ValueError('selected byte window mismatch')
 
 
 def decode_transfer(va, raw):
     """Decode only selected, complete relative transfer and LEA/MOV forms."""
+    _exact_int(va, 'transfer address must be an exact int')
+    _exact_data(raw)
     if len(raw) == 2 and (0x70 <= raw[0] <= 0x7f or raw[0] == 0xeb):
         return va + 2 + struct.unpack_from('<b', raw, 1)[0]
     if len(raw) == 5 and raw[0] in (0xe8, 0xe9):
@@ -477,12 +624,17 @@ def decode_transfer(va, raw):
 
 
 def validate_transfer(va, actual, expected, target):
+    _exact_int(target, 'transfer target must be an exact int')
     exact_window(actual, expected)
     if decode_transfer(va, actual) != target:
         raise ValueError('selected transfer target mismatch')
 
 
 def selected_functions(data, secs, table, fdes):
+    _exact_data(data)
+    _sections(secs)
+    _indices(table)
+    _fdes(fdes)
     by_start = {}
     for f in fdes:
         by_start.setdefault(f['start'], []).append(f)
@@ -511,12 +663,16 @@ def selected_functions(data, secs, table, fdes):
 
 def evidence_scope(va, length):
     """Separate new FDEs from byte witnesses in prior analysis boundaries."""
+    _exact_int(va, 'scope address must be an exact int')
+    _exact_int(length, 'scope length must be an exact int')
     if any(start <= va and va + length <= end for _, start, end in FUNCTIONS):
         return 'new'
     return 'prior-boundary'
 
 
 def marker_kind(marker, map_min, array_min, other_min, mask):
+    for bound in (map_min, array_min, other_min, mask):
+        _exact_int(bound, 'marker bounds and mask must be exact ints')
     if type(marker) is not int or not 0 <= marker <= 255:
         raise ValueError('marker must be a byte')
     if map_min <= marker < array_min:
@@ -543,6 +699,8 @@ def adjacent_equal(a, b):
 
 
 def map_plan(count, duplicate, small_limit, compact_limit):
+    _exact_int(small_limit, 'map limits must be exact ints')
+    _exact_int(compact_limit, 'map limits must be exact ints')
     if type(count) is not int or not 0 <= count < (1 << 64) or type(duplicate) is not bool:
         raise ValueError('invalid map model input')
     if count < 2:
@@ -559,6 +717,8 @@ def map_plan(count, duplicate, small_limit, compact_limit):
 
 def clone_count_case(count, limit, stride):
     """Model the selected count guard, leaving allocation results unknown."""
+    _exact_int(limit, 'clone limit must be an exact int')
+    _exact_int(stride, 'clone stride must be an exact int')
     if type(count) is not int or not 0 <= count < (1 << 64):
         raise ValueError('count is not a u64')
     if count > limit:
@@ -579,6 +739,7 @@ def clone_representation(word, length, pointer, marker):
 
 
 def node_insert_case(count, limit):
+    _exact_int(limit, 'node limit must be an exact int')
     if type(count) is not int or not 0 <= count < (1 << 16):
         raise ValueError('node length is not a u16')
     return 'full-error' if count >= limit else 'write'
@@ -596,6 +757,8 @@ def project_range(source, destination, length, offset, width):
 
 def field_events(events):
     """Model successfully decoded t/n values and the earlier duplicate guards."""
+    if type(events) is not list or any(type(e) is not tuple or len(e) != 2 for e in events):
+        raise EvidenceError('field events must be an exact list of exact pairs')
     seen = set()
     values = {'t': 0, 'n': 0}
     for key, value in events:
@@ -611,6 +774,10 @@ def field_events(events):
 
 
 def decode_dispatch(raw, base, first_byte, expected_hash):
+    _exact_data(raw)
+    _exact_int(base, 'dispatch base must be an exact int')
+    _exact_int(first_byte, 'dispatch first byte must be an exact int')
+    _exact_hex(expected_hash, 'dispatch digest must be exact hex')
     if len(raw) != 33 * 4 or hashlib.sha256(raw).hexdigest() != expected_hash:
         raise ValueError('selected JSON table bytes differ')
     rows = []
@@ -625,6 +792,10 @@ def decode_dispatch(raw, base, first_byte, expected_hash):
 
 
 def tsv(header, rows):
+    if type(header) is not list or any(type(h) is not str for h in header):
+        raise EvidenceError('TSV header must be an exact list of exact strs')
+    if type(rows) is not list or any(type(r) is not list for r in rows):
+        raise EvidenceError('TSV rows must be an exact list of exact lists')
     stream = io.StringIO(newline='')
     writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
     writer.writerow(header)
@@ -633,13 +804,12 @@ def tsv(header, rows):
 
 
 def json_text(value):
-    return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + '\n'
+    return json.dumps(_exact_json(value), indent=2, sort_keys=True, ensure_ascii=True) + '\n'
 
 
 def collect(data):
     digest = digest_checked(data, TARGET_SHA256)
-    secs, unwind = unwind_index(data)
-    _, fdes = eh_frame_records(data, secs)
+    secs, unwind, fdes = _readers(data)
     funcs = selected_functions(data, secs, unwind, fdes)
     relocs = relative_relocations(data, secs)
     loc = read_location(data, secs, relocs, 0x64767a8)
@@ -893,9 +1063,9 @@ def collect(data):
 
 def compare_historical(old, current):
     """Optional authenticated cross-release comparison of two bounded windows."""
+    _exact_data(current)
     digest_checked(old, OLD_SHA256)
-    old_secs, old_unwind = unwind_index(old)
-    _, old_fdes = eh_frame_records(old, old_secs)
+    old_secs, old_unwind, old_fdes = _readers(old)
     old_map = [f for f in old_fdes if f['start'] == 0x4c64890]
     old_index = [u for u in old_unwind if u['start'] == 0x4c64890]
     if len(old_map) != 1 or len(old_index) != 1 or old_map[0]['end'] != 0x4c64a96 or old_map[0]['fde'] != old_index[0]['fde']:
@@ -903,7 +1073,13 @@ def compare_historical(old, current):
     old_location = read_location(old, old_secs, relative_relocations(old, old_secs), 0x56dfbf8)
     if (old_location['line'], old_location['column'], old_location['source_length']) != (107, 37, 49):
         raise ValueError('historical Location mismatch')
-    current_secs = sections(current)
+    try:
+        current_secs = sections(current)
+    except ValueError:
+        raise
+    except Exception:
+        raise EvidenceError('invalid delegated section records')
+    _sections(current_secs)
     old_bytes = read_va(old, old_secs, 0x4c648b1, 20)
     new_bytes = read_va(current, current_secs, 0x4d93401, 20)
     if old_bytes != new_bytes or old_bytes.hex() != '8b6e084c8b3e31d24d85ff0f95c283fd0183daff':

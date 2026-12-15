@@ -309,3 +309,63 @@ class ScheduledCancelStudy(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ExactRecordTests(unittest.TestCase):
+    def secs(self):
+        def sec(n, t, f, a, o, s):
+            return {'name': n, 'type': t, 'flags': f, 'address': a, 'offset': o, 'size': s}
+        return [sec('.text', 1, 6, 0x1000, 0, 0x100), sec('.rela.dyn', 4, 2, 0x2000, 0x100, 48)]
+
+    def test_str_data_refused(self):
+        with self.assertRaises(ValueError):
+            study.digest_checked('abc', hashlib.sha256(b'abc').hexdigest())
+        with self.assertRaises(ValueError):
+            study.collect('abc')
+
+    def test_section_records_exact(self):
+        data = bytes(0x200)
+        bad = [{'name': '.text', 'type': 1, 'flags': 6, 'address': 0x1000, 'offset': 0}]
+        with self.assertRaises(ValueError):
+            study.mapped_offset(data, bad, 0x1000, 4)
+        with self.assertRaises(ValueError):
+            study.mapped_offset(data, 'abc', 0x1000, 4)
+        self.assertEqual(study.mapped_offset(data, self.secs(), 0x1004, 4), (4, '.text'))
+
+    def test_relocation_records_exact(self):
+        with self.assertRaises(ValueError):
+            study.selected_relocation({True: [(8, 0, 0x1000, 0)]}, True)
+        with self.assertRaises(ValueError):
+            study.selected_relocation('abc', 0x1000)
+        self.assertEqual(study.selected_relocation({0x1000: [(8, 0, 0x1000, 0)]}, 0x1000), (8, 0, 0x1000, 0))
+
+    def test_transfer_and_window_exact(self):
+        with self.assertRaises(ValueError):
+            study.decode_transfer(True, b'\xeb\x00')
+        with self.assertRaises(ValueError):
+            study.decode_transfer(4096.0, b'\xeb\x05')
+        self.assertEqual(study.decode_transfer(0x1000, b'\xeb\x05'), 0x1007)
+
+    def test_model_limits_exact(self):
+        with self.assertRaises(ValueError):
+            study.clone_count_case(2, 10, 8.0)
+        with self.assertRaises(ValueError):
+            study.map_plan(5, False, 10, '100')
+        with self.assertRaises(ValueError):
+            study.marker_kind(0x90, 0x80, 0xa0, 0xc0, 'x')
+        self.assertEqual(study.clone_count_case(2, 10, 8), ('allocate', 16))
+
+    def test_output_records_exact(self):
+        with self.assertRaises(ValueError):
+            study.tsv([1], [[2]])
+        with self.assertRaises(ValueError):
+            study.tsv(['a'], 'abc')
+        with self.assertRaises(ValueError):
+            study.json_text({'a': float('nan')})
+        self.assertEqual(study.tsv(['a'], [['x']]), 'a\nx\n')
+
+    def test_non_exact_address_hex_refused(self):
+        for bad in ('1_0', '+0x10', '0x010', '0X10', '10'):
+            with self.assertRaises(ValueError):
+                study._exact_address_hex(bad)
+        self.assertEqual(study._exact_address_hex('0x10'), '0x10')
