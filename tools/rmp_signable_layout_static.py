@@ -42,7 +42,69 @@ TAG_BYTE_BASE = 0x62
 RESULT_MARK = 0x539
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_seq(value, name):
+    if type(value) not in (list, tuple):
+        raise ValueError("%s is not an exact list/tuple" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     for sec in sections(data):
         if sec['type'] != 8 and sec['address'] <= va and va + n <= sec['address'] + sec['size']:
             return data[sec['offset'] + va - sec['address']:sec['offset'] + va - sec['address'] + n]
@@ -50,6 +112,7 @@ def read(data, va, n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
     out = {}
     for off, info, add in struct.iter_unpack('<QQq', data[sec['offset']:sec['offset'] + sec['size']]):
@@ -59,17 +122,22 @@ def relocations(data):
 
 
 def _pin(body, base, va, hexbytes, what):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
+    if len(hexbytes) % 2 or any(c not in '0123456789abcdefABCDEF' for c in hexbytes):
+        raise ValueError('hexbytes is not recorded hex pairs')
     want = bytes.fromhex(hexbytes)
     if body[va - base:va - base + len(want)] != want:
         raise ValueError(f'byte pin failed for {what} at {va:#x}')
 
 
 def _call_target(body, base, va, insn_len=5):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len')
     disp = struct.unpack_from('<i', body, va - base + 1)[0]
     return va + insn_len + disp
 
 
 def _rip_target(body, base, va, insn_len, disp_at):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     disp = struct.unpack_from('<i', body, va - base + disp_at)[0]
     return va + insn_len + disp
 
@@ -140,10 +208,14 @@ CALLER_PINS = [
 
 def tag_byte(tag):
     """Tag policy on the admitted u8 domain used by the measured callers."""
+    _exact_int(tag, 'tag')
+    if not 0 <= tag <= 255:
+        raise ValueError('tag is not a recorded u8')
     return TAG_BYTE_BASE - (1 if tag == TAG_EQUAL else 0)
 
 
 def branch_facts(body, base):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base')
     facts = {}
     for name, (va, expected_condition, expected_target, expected_size) in BRANCHES.items():
         at = va - base
@@ -190,6 +262,7 @@ def write_order():
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != TARGET_SIZE:
         raise ValueError('expected pinned node115')
     _summary, extents, _records = fde_extents(data)
@@ -274,6 +347,7 @@ def analyze(data):
 
 
 def unwrap_site(data):
+    data = _exact_data(data)
     rel = relocations(data)
     if rel.get(LOC_VA) != SOURCE_FILE_VA:
         raise ValueError('location relocation mismatch')
@@ -290,6 +364,7 @@ def unwrap_site(data):
 
 
 def direct_callers(data):
+    data = _exact_data(data)
     text = next(s for s in sections(data) if s['name'] == '.text')
     blob = data[text['offset']:text['offset'] + text['size']]
     base = text['address']
@@ -311,6 +386,11 @@ def direct_callers(data):
 
 
 def executable(path, args, marker=None):
+    _exact_str(path, 'path'); _exact_list(args, 'args')
+    for _a in args:
+        _exact_str(_a, 'arg')
+    if marker is not None:
+        _exact_str(marker, 'marker')
     out = subprocess.run([path, *args], check=True, stdout=subprocess.PIPE).stdout.decode()
     if 'LLVM' in out or (marker is not None and marker not in out):
         raise ValueError(f'unexpected {path} output')
@@ -318,6 +398,7 @@ def executable(path, args, marker=None):
 
 
 def generate(binary, output):
+    _exact_pathlike(binary, 'binary'); _exact_pathlike(output, 'output')
     data = Path(binary).read_bytes()
     if len(data) != TARGET_SIZE or hashlib.sha256(data).hexdigest() != TARGET_SHA256:
         raise ValueError('expected pinned node115')
