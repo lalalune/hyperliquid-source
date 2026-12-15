@@ -30,7 +30,25 @@ BRANCHES = {0x14: (0x84, 0x169), 0x21: (0x84, 0x169),
             0x11b: (0x85, 0x31b), 0x127: (0x85, 0x38c)}
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data, va, n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches = [s for s in sections(data) if s['type'] != 8
                and s['address'] <= va and va + n <= s['address'] + s['size']]
     if len(matches) != 1:
@@ -41,6 +59,7 @@ def read(data, va, n):
 
 
 def numeric_certificate(prefix):
+    prefix = _exact_data(prefix, 'prefix')
     """Algebra on the two captured bit tests, not an instruction interpreter."""
     addend = struct.unpack_from('<Q', prefix, 0x53)[0]
     gates = []
@@ -60,6 +79,7 @@ def numeric_certificate(prefix):
 
 
 def transfer_certificate(prefix):
+    prefix = _exact_data(prefix, 'prefix')
     edges = {}
     for site, (opcode, _) in BRANCHES.items():
         raw = prefix[site:site+6]
@@ -73,6 +93,7 @@ def transfer_certificate(prefix):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _, fs, _ = fde_extents(data)
     frames = {(f['start'], f['end']): f for f in fs}
     relsec = next(s for s in sections(data) if s['name'] == '.rela.dyn')
@@ -124,6 +145,8 @@ def analyze(data):
 
 
 def generate(binary, output):
+    if type(binary) is not Path or type(output) is not Path:
+        raise ValueError('binary/output are not exact Paths')
     data = binary.read_bytes()
     if len(data) != 105896032 or hashlib.sha256(data).hexdigest() != SHA:
         raise ValueError('expected pinned node115')
