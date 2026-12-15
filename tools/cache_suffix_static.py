@@ -25,7 +25,25 @@ KEYS={0x64b6818:b'node_metadata',0x649dbf8:b'node_artifact_2'}
 BINDINGS={0x64df720:0x167fa70,0x64df6e8:0x141e3a0,0x64df4a0:0x635de30,0x64df9f0:0x5c87d50,0x64e0918:0x64f06c0}
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
 def read(data,va,n):
+    data=_exact_data(data);_exact_int(va,'va');_exact_int(n,'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -34,12 +52,14 @@ def read(data,va,n):
 
 
 def selector_constants(body):
+    body=_exact_data(body,'body')
     if body[0x1d:0x21]!=b'\x48\x83\x7e\x08' or body[0x27:0x29]!=b'\x48\xb9' or body[0x38:0x3b]!=b'\x48\x81\xf2':
         raise ValueError('selector operand opcode changed')
     return {'length':body[0x21], 'prefix':body[0x29:0x31], 'tail_xor':struct.unpack_from('<I',body,0x3b)[0]}
 
 
 def suffix_layout(body):
+    body=_exact_data(body,'body')
     return {'special_pointer':0x5942a24+7+struct.unpack_from('<i',body,0x47)[0],
             'default_pointer':0x5942a2b+7+struct.unpack_from('<i',body,0x4e)[0],
             'base_length':body[0x5c],
@@ -48,10 +68,18 @@ def suffix_layout(body):
 
 def matches_selector(constants,key):
     """Algebraic equality condition of the observed length + 8/2-byte tests."""
+    if type(constants) is not dict:
+        raise ValueError('constants is not an exact dict')
+    _exact_int(constants['length'],'length')
+    if type(constants['prefix']) is not bytes:
+        raise ValueError('prefix is not exact bytes')
+    _exact_int(constants['tail_xor'],'tail_xor')
+    key=_exact_data(key,'key')
     return len(key)==constants['length'] and len(key)>=10 and key[:8]==constants['prefix'] and int.from_bytes(key[8:10],'little')==constants['tail_xor']
 
 
 def analyze(data):
+    data=_exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     body=read(data,0x59429e0,350)[1];constants=selector_constants(body)
     if constants!={'length':10,'prefix':b'abci_sta','tail_xor':0x6574}:
