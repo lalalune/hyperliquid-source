@@ -41,11 +41,12 @@ def _byte_sign(a, b):
 
 
 def _effective(record):
-    try:
-        buffer, length = record
-    except (TypeError, ValueError):
-        raise ValueError(
-            "record must be a (buffer, length) pair") from None
+    # Read the pair exactly: a tuple subclass can lie in __iter__
+    # and unpack to a fabricated (buffer, length) that differs
+    # from the stored record, reporting a false exact match.
+    if type(record) is not tuple or len(record) != 2:
+        raise ValueError("record must be a (buffer, length) pair")
+    buffer, length = record
     # The buffer is the record's data pointer target: only a
     # bytes-like buffer models it. bytes() alone would alias an
     # int buffer to that many NUL bytes (bytes(2) == b"\x00\x00",
@@ -90,8 +91,18 @@ def key_less_candidate(key, cand):
     return diff < 0
 
 
+def _exact_records(records):
+    # Read the range exactly: a list subclass can lie in
+    # __len__/__getitem__ and fabricate a matching record in an
+    # otherwise empty range, or hide a stored one.
+    if type(records) is not list:
+        raise ValueError("records must be a list of records")
+    return records
+
+
 def lower_bound(records, key):
     """Index of the first record not less than key (len if none)."""
+    records = _exact_records(records)
     # 0x5d5ad4f skips the key loads for an empty interval.
     first, count = 0, len(records)
     while count > 0:
