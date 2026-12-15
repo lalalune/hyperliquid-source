@@ -70,7 +70,68 @@ class PacketError(AssertionError):
     """The artifact does not authenticate against node 115."""
 
 
+def _exact_data(data, name="data"):
+    # Exact bytes-like only: a subclass could lie about its length
+    # or contents, so bounds would not describe the buffer read.
+    # Normalize once to plain bytes.
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    # bool/float/subclass spellings are not the recorded operand.
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_float(value, name):
+    if type(value) is not float:
+        raise ValueError("%s is not an exact float" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) not in (set, frozenset):
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_pathlike(value, name):
+    # type(Path()) is the concrete PosixPath/WindowsPath.
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact str/Path" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
 def _hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
@@ -80,6 +141,13 @@ FROZEN = {'bodies': {'inner_c750': [45860688, 45863075, '1e485c8260263eee0fb80e2
 
 def _raw_ref_scan(data, secs, targets, slots):
     """Raw references to any target start in .text (superset scan)."""
+    data = _exact_data(data); _exact_list(secs, 'secs'); _exact_set(targets, 'targets'); _exact_dict(slots, 'slots')
+    for _sec in secs:
+        _exact_dict(_sec, 'section')
+    for _t in targets:
+        _exact_int(_t, 'target')
+    for _slot, _tgt in slots.items():
+        _exact_int(_slot, 'slot'); _exact_int(_tgt, 'slot target')
     text_sec = next(s for s in secs if s['name'] == '.text')
     va0, fo0, size = text_sec['address'], text_sec['offset'], text_sec['size']
     blob = data[fo0:fo0 + size]
@@ -125,6 +193,7 @@ def _raw_ref_scan(data, secs, targets, slots):
 
 
 def analyze(data):
+    data = _exact_data(data)
     if len(data) != NODE_SIZE \
             or hashlib.sha256(data).hexdigest() != NODE_SHA256:
         raise PacketError('artifact does not authenticate as node 115')
@@ -285,6 +354,7 @@ def analyze(data):
 
 
 def _all_ranges(records):
+    _exact_dict(records, 'records'); _exact_dict(records.get('bodies'), 'bodies')
     out = []
     for body in records['bodies'].values():
         out.append((int(body['start'], 16), int(body['end'], 16)))
@@ -292,6 +362,7 @@ def _all_ranges(records):
 
 
 def generate(data, out_dir):
+    data = _exact_data(data); _exact_pathlike(out_dir, 'out_dir')
     records = analyze(data)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -330,6 +401,9 @@ def _verify():
 
 
 def main(argv):
+    _exact_list(argv, 'argv')
+    for _arg in argv:
+        _exact_str(_arg, 'argv entry')
     if len(argv) == 3 and argv[1] == 'generate':
         artifact = ROOT / 'artifacts/node/115/hl-node'
         generate(artifact.read_bytes(), argv[2])
