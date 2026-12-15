@@ -32,13 +32,34 @@ def is_lfs_pointer(path, item):
             and f"oid sha256:{item['sha256']}" in lines and f"size {item['size']}" in lines)
 
 
+def _validate_identity(item, path=None):
+    """Return the exact (size, sha256) an artifact record pins.
+
+    check() is also called with records that never went through
+    load_manifest (verify_imports passes imports.json entries
+    straight in), so the identity must be validated here, not only
+    at manifest load: a bool/float size aliases the real byte count
+    (True == 1, 4.0 == 4), and an int/str subclass can override
+    __eq__ to match any size or digest at all.
+    """
+    label = f'Invalid artifact record: {path}' if path is not None \
+        else 'Invalid artifact record'
+    if type(item) is not dict or 'size' not in item or 'sha256' not in item:
+        raise ValueError(label)
+    size, sha256 = item['size'], item['sha256']
+    if (type(size) is not int or size < 0
+            or type(sha256) is not str or len(sha256) != 64
+            or any(ch not in '0123456789abcdef' for ch in sha256)):
+        raise ValueError(label)
+    return size, sha256
+
+
 def check(path, item):
     path = Path(path)
-    if type(item) is not dict or 'size' not in item or 'sha256' not in item:
-        raise ValueError(f'Invalid artifact record: {path}')
+    size, sha256 = _validate_identity(item, path)
     if not path.is_file():
         raise ValueError(f'Missing artifact: {path}')
-    if path.stat().st_size != item['size'] or digest(path) != item['sha256']:
+    if path.stat().st_size != size or digest(path) != sha256:
         if is_lfs_pointer(path, item):
             raise ValueError(f'Git LFS pointer, not the artifact: {path}; run git lfs pull')
         raise ValueError(f'Artifact size/SHA-256 mismatch: {path}')
@@ -73,12 +94,10 @@ def load_manifest(root=ROOT):
         missing = [key for key in ('size', 'sha256') if key not in item]
         if missing:
             raise ValueError(f"provenance/artifacts.json entry for {item['path']} is missing {', '.join(missing)}")
+        _validate_identity(item)
         # A null URL identifies a pinned input recoverable only from Git or LFS.
-        if (type(item['size']) is not int or item['size'] < 0
-                or not isinstance(item['sha256'], str)
-                or len(item['sha256']) != 64
-                or any(ch not in '0123456789abcdef' for ch in item['sha256'])
-                or (item.get('recovery_url') is not None and not isinstance(item['recovery_url'], str))):
+        if (item.get('recovery_url') is not None
+                and not isinstance(item['recovery_url'], str)):
             raise ValueError('Invalid artifact record')
     paths = [_relative_artifact_path(item['path']) for item in manifest['files']]
     if len(set(paths)) != len(paths):
