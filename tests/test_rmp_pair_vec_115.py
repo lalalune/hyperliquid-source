@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -119,6 +120,35 @@ class PairVecTest(unittest.TestCase):
                  and c["fields"][0] is None)
         out = t.model(c)["out"][len(c["prefix"]):]
         self.assertEqual(out[:2], b"\x92\xc0")
+
+
+
+class RmpPairVec115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rmp_pair_vec_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.mp_array(True, 'ab')
+        with self.assertRaises(ValueError):
+            tool.mp_str_head(True)
+        with self.assertRaises(ValueError):
+            tool.buffered(True)
+        with self.assertRaises(ValueError):
+            tool.iterations(True)
+        with self.assertRaises(ValueError):
+            tool.config_word('ab')
+        with self.assertRaises(ValueError):
+            tool.hexs(True)
+        with self.assertRaises(ValueError):
+            tool.fail_rec(True)
+        self.assertEqual(tool.mp_array(1), bytes([0x91]))
+        self.assertEqual(tool.iterations(3), 3)
+        self.assertTrue(tool.buffered(1 << 32))
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
