@@ -383,25 +383,91 @@ REMOVE_VERDICT = (
     'absent; its callers consume rdx as the slab slot index')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
 def require(condition, message):
+    _exact_bool(condition, 'condition'); _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def hx(value):
+    _exact_int(value, 'value')
     return f'0x{value:x}'
 
 
 def sha(body):
+    body = _exact_data(body, 'body')
     return hashlib.sha256(body).hexdigest()
 
 
 def authenticate(data):
+    data = _exact_data(data)
     require(len(data) == TARGET_SIZE, 'Unexpected node 115 size')
     require(sha(data) == TARGET_SHA256, 'Unexpected node 115 digest')
 
 
 def relative_relocations(data):
+    data = _exact_data(data)
     result = {}
     for section in sections(data):
         if section['name'] == '.rela.dyn':
@@ -416,6 +482,14 @@ def relative_relocations(data):
 
 
 def read(data, section_list, va, size):
+    data = _exact_data(data)
+    _exact_list(section_list, 'section_list')
+    for _s in section_list:
+        _exact_dict(_s, 'section'); _exact_str(_s['name'], 'section name')
+        for _k in ('type', 'flags', 'address', 'offset', 'size'):
+            if _k in _s:
+                _exact_int(_s[_k], 'section ' + _k)
+    _exact_int(va, 'va'); _exact_int(size, 'size')
     matches = [
         section for section in section_list
         if section['type'] != 8
@@ -429,18 +503,31 @@ def read(data, section_list, va, size):
 
 
 def resolve_e8(body, base, va):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va')
     offset = va - base
     disp = struct.unpack_from('<i', body, offset + 1)[0]
     return va + 5 + disp
 
 
 def resolve_slot(body, base, va, length):
+    body = _exact_data(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(length, 'length')
     offset = va - base
     disp = struct.unpack_from('<i', body, offset + length - 4)[0]
     return va + length + disp
 
 
 def check_pins(spec, body, start):
+    _exact_dict(spec, 'spec'); body = _exact_data(body, 'body'); _exact_int(start, 'start')
+    for _k in ('pins', 'calls', 'slot_calls'):
+        if _k in spec:
+            _exact_dict(spec[_k], _k)
+    for _va, _exp in spec.get('pins', {}).items():
+        _exact_int(_va, 'pin va'); _exact_bytes(_exp, 'pin bytes')
+    for _va, _t in spec.get('calls', {}).items():
+        _exact_int(_va, 'call va'); _exact_int(_t, 'call target')
+    for _va, _pair in spec.get('slot_calls', {}).items():
+        _exact_int(_va, 'slot va'); _exact_tuple(_pair, 'slot pair')
+        _exact_int(_pair[0], 'slot'); _exact_int(_pair[1], 'slot target')
     for va, expected in spec.get('pins', {}).items():
         offset = va - start
         require(body[offset:offset + len(expected)] == expected,
@@ -465,6 +552,7 @@ def decode_body(data, start, end, cache):
     Returns (text, rows) where rows maps each native instruction
     start to (opcode, size, source text) via decode_export.
     """
+    data = _exact_data(data); _exact_int(start, 'start'); _exact_int(end, 'end'); _exact_dict(cache, 'cache')
     key = (start, end)
     if key in cache:
         return cache[key]
@@ -489,6 +577,7 @@ _LINE = re.compile(r'^\s+([0-9a-f]+):\t[0-9a-f ]+\t(.*)$')
 
 
 def text_instructions(text):
+    _exact_str(text, 'text')
     result = []
     for line in text.splitlines():
         match = _LINE.match(line)
@@ -498,12 +587,14 @@ def text_instructions(text):
 
 
 def sites_matching(text, pattern):
+    _exact_str(text, 'text'); _exact_str(pattern, 'pattern')
     regex = re.compile(pattern)
     return [va for va, ins in text_instructions(text) if regex.search(ins)]
 
 
 def readback_verdict(get_fdes, contains_reads_value,
                      remove_returns_value):
+    _exact_list(get_fdes, 'get_fdes'); _exact_bool(contains_reads_value, 'contains_reads_value'); _exact_bool(remove_returns_value, 'remove_returns_value')
     if get_fdes:
         return 'a standalone get FDE exists'
     if contains_reads_value:
@@ -525,6 +616,7 @@ MEM_STORE = re.compile(
 
 
 def analyze(data, binary=TARGET):
+    data = _exact_data(data); _exact_path(binary, 'binary')
     section_list = sections(data)
     summary, fdes, _gaps = fde_extents(data)
     by_range = {(item['start'], item['end']): item for item in fdes}
@@ -959,6 +1051,7 @@ def analyze(data, binary=TARGET):
 
 
 def generate(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     authenticate(data)
     report = analyze(data, binary)
