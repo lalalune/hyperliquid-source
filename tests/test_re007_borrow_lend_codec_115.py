@@ -225,6 +225,77 @@ class BorrowLendCodec115(unittest.TestCase):
             self.assertEqual((r_off, r_info & 0xffffffff, r_add), (int(slot, 16), 8, int(va, 16)))
             self.assertEqual(IMAGE.read(int(va, 16), length).decode(), text)
 
+    def test_reconstruction_inputs_are_read_exactly(self):
+        # Only tags 0..3 are defined inputs to the unchecked jump
+        # table: a bool tag must not alias supply, -1 must not wrap
+        # to withdraw, and an out-of-range tag is refused, not an
+        # IndexError.
+        for tag in (True, 1.0, -1, 4, 'borrow'):
+            with self.subTest(tag=tag):
+                with self.assertRaises(ValueError):
+                    codec.recon_serialize(tag, 64, 0)
+        # cap/length are Vec<u8> usize bounds with length <= cap:
+        # bool/float/negative spellings, cap < length and bounds
+        # past u64 (or with no room for the fixstr) are refused.
+        for cap, length in ((True, 1), (64.0, 0), (64, 0.0), (0, -1),
+                            (-1, -1), (0, 64), (1 << 64, 0),
+                            ((1 << 64) - 1, (1 << 64) - 1)):
+            with self.subTest(cap=cap, length=length):
+                with self.assertRaises(ValueError):
+                    codec.recon_serialize(0, cap, length)
+        self.assertEqual(codec.recon_serialize(0, 64, 0),
+                         (b'\xa6borrow', [], 7, codec.OK_WORD))
+        # The visitor text is a byte slice and the name pool is one
+        # of the two pinned pools: str/list text and list/str/
+        # bytearray spellings of a pool do not classify.
+        for text in ('borrow', [98, 111, 114, 114, 111, 119], None):
+            with self.subTest(text=text):
+                with self.assertRaises(ValueError):
+                    codec.recon_classify(text)
+                with self.assertRaises(ValueError):
+                    codec.lossy(text)
+                with self.assertRaises(ValueError):
+                    codec.recon_visitor('bytes', 'result', text)
+        for names in (list(codec.NAMES), ('borrow', 'supply', 'repay', 'withdraw'),
+                      (bytearray(b'borrow'),) + codec.NAMES[1:],
+                      codec.NAMES + (b'extra',), b'borrow'):
+            with self.subTest(names=names):
+                with self.assertRaises(ValueError):
+                    codec.recon_classify(b'borrow', names)
+        self.assertEqual(codec.recon_classify(bytearray(b'borrow')), 0)
+        self.assertEqual(codec.lossy(bytearray(b'rep\xff')),
+                         (b'rep\xef\xbf\xbd', True))
+        self.assertEqual(codec.recon_classify(b'amount', codec.FIELD_NAMES), 2)
+        # kind/form are read exactly on the arm that reads them,
+        # and a classifier may only answer None or an in-pool tag.
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('bogus', 'result', b'borrox')
+        with self.assertRaises(ValueError):
+            codec.recon_visitor(b'str', 'result', b'borrox')
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('str', 'bogus', b'borrow')
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('str', 'result', b'borrow', classify=None)
+        for tag in (True, 1.0, -1, 4):
+            with self.subTest(classify_tag=tag):
+                with self.assertRaises(ValueError):
+                    codec.recon_visitor('str', 'result', b'borrow',
+                                        classify=lambda text, names: tag)
+        with self.assertRaises(ValueError):
+            codec.recon_visitor('str', 'result', b'amount',
+                                classify=lambda text, names: 3,
+                                names=codec.FIELD_NAMES)
+
+    def test_unread_visitor_arms_stay_unread(self):
+        # kind is not read on the accepted arm and form is not
+        # read on the rejected arm, as before.
+        self.assertEqual(codec.recon_visitor('bogus', 'tagged', b'repay'),
+                         ('ok', 9 | 2 << 8, None, False))
+        self.assertEqual(codec.recon_visitor('str', 'bogus', b'borrox'),
+                         ('err', None, b'borrox', False))
+        self.assertEqual(codec.recon_visitor('bytes', None, b'rep\xff'),
+                         ('err', None, b'rep\xef\xbf\xbd', True))
+
     def test_wrong_reconstructions_disagree(self):
         names = codec.NAMES
         self.assertEqual(codec.wrong_prefix(b'borrowx', names), 0)
