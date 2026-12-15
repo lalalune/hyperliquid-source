@@ -139,6 +139,51 @@ def test_pipeline():
                  lambda: pipeline_prologue(
                      1, [(0, 8)], Alias(0, 1), steps=[]))
 
+    # The group array, its entries and the step record are read
+    # exactly too: a container subclass must not report entries
+    # that are not stored or swallow step records.
+    class LyingGroups(list):
+        # Empty underneath; claims three non-empty groups.
+        def __len__(self):
+            return 3
+
+        def __getitem__(self, index):
+            return (index * 8, index * 8 + 8)
+
+    class LyingEntry(tuple):
+        # Stored (0, 0) empty; iterates as (0, 8) non-empty.
+        def __iter__(self):
+            return iter((0, 8))
+
+    class SwallowingSteps(list):
+        def append(self, item):
+            pass
+
+    expect_error("lying groups refused",
+                 lambda: trim_trailing_empty_groups(3, LyingGroups()))
+    expect_error("mapping groups refused",
+                 lambda: trim_trailing_empty_groups(
+                     2, {0: (0, 8), 1: (8, 16)}))
+    expect_error("lying entry refused",
+                 lambda: trim_trailing_empty_groups(
+                     1, [LyingEntry((0, 0))]))
+    expect_error("mapping entry refused",
+                 lambda: trim_trailing_empty_groups(
+                     1, [{0: 999, 1: 999}]))
+    expect_error("short entry refused",
+                 lambda: trim_trailing_empty_groups(1, [(0,)]))
+    expect_error("swallowing steps refused",
+                 lambda: pipeline_prologue(
+                     1, [(0, 8)], 1, SwallowingSteps()))
+    expect_error("tuple steps refused",
+                 lambda: pipeline_prologue(1, [(0, 8)], 1, ()))
+    # Honest tuple groups/entries still trim, and the negative
+    # count early return still never reads the group array.
+    check("tuple groups trim", trim_trailing_empty_groups(
+        2, ((0, 8), (0, 0))), 1)
+    check("negative count does not read groups",
+          trim_trailing_empty_groups(-2, LyingGroups()), -2)
+
 
 def test_packet():
     here = os.path.join(os.path.dirname(__file__), "..",
