@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -225,6 +226,33 @@ class SharedInsertReturnStaticTests(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 with self.assertRaisesRegex(ValueError, message):
                     analyze(self.mutate_va_byte(va))
+
+
+
+class SharedInsertReturnStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'shared_insert_return_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.require('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.saturating_add(True, True)
+        with self.assertRaises(ValueError):
+            tool.effective_mode(True, True, True, True)
+        with self.assertRaises(ValueError):
+            tool.slot_decision(True, True, True)
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        self.assertEqual(tool.hx(255), '0xff')
+        self.assertEqual(tool.saturating_add(1, 2), 3)
+        self.assertEqual(tool.slot_decision(1, 1, 0), ('append', 1))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
