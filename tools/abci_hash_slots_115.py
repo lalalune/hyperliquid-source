@@ -119,8 +119,12 @@ def entry_table(data):
     code = read_va(data, lo, hi - lo)
     i, regs, stores = 0, {}, {}
     while i < len(code):
+        if i + 2 >= len(code):
+            raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
         rex, op = code[i], code[i + 1]
         if code[i:i + 5] == b'\x48\x89\x7c\x24\x10':    # mov [rsp+0x10], rdi
+            if 0x10 in stores:
+                raise ValueError(f'duplicate entry-table store at {lo + i:#x}')
             stores[0x10] = ('array', None)
             i += 5
             continue
@@ -129,20 +133,32 @@ def entry_table(data):
         modrm = code[i + 2]
         mod, reg, rm = modrm >> 6, ((rex >> 2) & 1) << 3 | (modrm >> 3) & 7, modrm & 7
         if op == 0x8d and mod == 0 and rm == 5:          # lea reg, [rip+d32]
+            if i + 7 > len(code):
+                raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
             regs[reg] = ('vtable', lo + i + 7 + struct.unpack_from('<i', code, i + 3)[0])
             i += 7
         elif op == 0x8b and rm == 7 and mod in (1, 2):   # mov reg, [rdi+d8/d32]
+            if i + (7 if mod == 2 else 4) > len(code):
+                raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
             disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 3)[0]
             regs[reg] = ('pointer', disp)
             i += 7 if mod == 2 else 4
-        elif op == 0x89 and rm == 4 and code[i + 3] == 0x24 and mod in (1, 2):  # mov [rsp+d], reg
+        elif op == 0x89 and rm == 4 and i + 3 < len(code) and code[i + 3] == 0x24 and mod in (1, 2):  # mov [rsp+d], reg
+            if i + (8 if mod == 2 else 5) > len(code):
+                raise ValueError(f'truncated entry-table instruction at {lo + i:#x}')
+            if reg not in regs:
+                raise ValueError(f'entry-table store of unloaded register at {lo + i:#x}')
             disp = struct.unpack_from('<i' if mod == 2 else '<b', code, i + 4)[0]
+            if disp in stores:
+                raise ValueError(f'duplicate entry-table store at {lo + i:#x}')
             stores[disp] = regs[reg]
             i += 8 if mod == 2 else 5
         else:
             raise ValueError(f'unexpected entry-table form at {lo + i:#x}')
     entries = []
     for k in range(SLOTS):
+        if 0x10 + 0x10 * k not in stores or 0x18 + 0x10 * k not in stores:
+            raise ValueError(f'entry {k} is missing a data or vtable store')
         data_ref, vtable = stores[0x10 + 0x10 * k], stores[0x18 + 0x10 * k]
         if vtable[0] != 'vtable':
             raise ValueError(f'entry {k} has no vtable')
