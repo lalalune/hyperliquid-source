@@ -108,7 +108,17 @@ def alloc_boundary(old_size, old_ptr, count, align, width, allocate,
     count = _word("count", count)
     align = _word("align", align)
     width = _word("width", width)
-    out = bytearray(initial if initial is not None else bytes(24))
+    # The result struct is 24 raw bytes: a bytes-like spelling
+    # counts, measured in underlying bytes (a multi-byte-format
+    # memoryview of three qwords is the struct); a list of ints
+    # or a string is not the struct and must refuse cleanly
+    # instead of being read as its bytes or crashing in bytearray().
+    if initial is None:
+        out = bytearray(24)
+    elif isinstance(initial, (bytes, bytearray, memoryview)):
+        out = bytearray(bytes(initial))
+    else:
+        raise ValueError("result struct is 24 bytes")
     if len(out) != 24:
         raise ValueError("result struct is 24 bytes")
     calls = []
