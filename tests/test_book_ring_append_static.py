@@ -154,5 +154,49 @@ class BookRingAppendStaticTests(unittest.TestCase):
                     analyze(self.mutate_va_byte(va))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        import book_ring_append_static as m
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        sec = [{'type': 1, 'address': 0, 'size': 4, 'offset': 0}]
+        for make in (lambda: m.require(True, AliasStr('x')),
+                     lambda: m.hx(True), lambda: m.hx(1.0),
+                     lambda: m.sha(LyingBytes(b'x')), lambda: m.sha('x'),
+                     lambda: m.relative_relocations(LyingBytes(b'x')),
+                     lambda: m.read(LyingBytes(b'xxxx'), sec, 0, 1),
+                     lambda: m.read(b'xxxx', tuple(sec), 0, 1),
+                     lambda: m.read(b'xxxx', [AliasDict(sec[0])], 0, 1),
+                     lambda: m.read(b'xxxx', [{'type': True, 'address': 0, 'size': 4, 'offset': 0}], 0, 1),
+                     lambda: m.read(b'xxxx', sec, True, 1),
+                     lambda: m.read(b'xxxx', sec, 0, 1.0),
+                     lambda: m.location(b'x'*32, sec, AliasDict(), 0),
+                     lambda: m.location(b'x'*32, sec, {True: 0}, 0),
+                     lambda: m.location(b'x'*32, sec, {0: 1.0}, 0),
+                     lambda: m.location(b'x'*32, sec, {}, True),
+                     lambda: m.signed_key(True, 1), lambda: m.signed_key(5, True),
+                     lambda: m.signed_key(5, 256), lambda: m.signed_key(5.0, 1),
+                     lambda: m.append_index(True, 0, 4),
+                     lambda: m.append_index(0, 0.0, 4),
+                     lambda: m.call_target(LyingBytes(b'x'*5), 0, 0),
+                     lambda: m.slot_target(b'x'*6, True, 0),
+                     lambda: m.lea_target(b'x'*7, 0, 0.0),
+                     lambda: m.element0_origin(LyingBytes(b'x'), 0),
+                     lambda: m.owner_trace(b'x', 0, AliasDict()),
+                     lambda: m.owner_trace(b'x', 0, {'key_construction': True, 'level_lookup': 0, 'shared_routine': 0}),
+                     lambda: m.authenticate(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate(1, Path('y')),
+                     lambda: m.generate(Path('x'), 'y')):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.signed_key(5, 0), -5)
+        self.assertEqual(m.signed_key(5, 0x80), 5)
+        self.assertEqual(m.append_index(3, 2, 4), 1)
+        self.assertEqual(m.read(b'xxxx', sec, 0, 2), (0, b'xx'))
+        self.assertEqual(m.hx(0x5911890), '0x5911890')
+
+
 if __name__ == '__main__':
     unittest.main()
