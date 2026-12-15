@@ -96,5 +96,21 @@ class BytePrefixStepTests(unittest.TestCase):
                          len(bytes.fromhex(w['padding_hex']))))
 
 
+
+class Node115BytePrefixStepExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import node115_byte_prefix_step as tool
+        with self.assertRaises(ValueError):
+            tool.direct_refs(b'\xe8\x00\x00\x00\x00',
+                             {'offset': True, 'size': 5, 'address': 0x1000})
+        with self.assertRaises(ValueError):
+            tool.inspect(b'', 1)
+        with self.assertRaises(ValueError):
+            tool.inspect(b'', 'false')
+        with self.assertRaises(ValueError):
+            tool.decode('body')
+        self.assertEqual(tool.model(0x41)[0], 2)
+
+
 if __name__ == '__main__':
     unittest.main()
