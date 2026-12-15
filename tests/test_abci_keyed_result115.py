@@ -520,6 +520,39 @@ class ExactRecordTests(unittest.TestCase):
         self.assertEqual(packet._exact_address_hex('0x1a'), '0x1a')
         self.assertEqual(packet._exact_address_hex('0x0'), '0x0')
 
+    def test_non_str_hex_slots_refused_cleanly(self):
+        for bad in (0x10, None, True, b'0x10'):
+            with self.subTest(bad=repr(bad)), self.assertRaises(ValueError):
+                packet._exact_address_hex(bad)
+        values = dict.fromkeys((
+            'future_store_pointer', 'future_load_pointer', 'future_output_pointer',
+            'wrapper_pointer_load', 'wrapper_output_store', 'wrapper_return_pointer',
+            'parent_extracted_stack', 'parent_copy_destination', 'parent_task_copy_length',
+            'constructor_copy_length', 'future_sentinel', 'wrapper_sentinel',
+            'handler_map_offset', 'root_context_map_offset', 'key_bytes',
+            'insert_element_size', 'root_record_stride', 'insert_value_pointer',
+            'root_key_in_row', 'root_value_from_key', 'handler_accumulator_offset',
+            'root_value_accumulator_offset', 'nested_accumulator_offset', 'input_tag',
+            'dispatch_tag', 'expired_error_code', 'nested_error_code',
+            'root_group_index_bytes', 'root_rows_pointer_offset', 'root_rows_length_offset',
+            'root_value_child_count', 'expired_multiplier', 'nested_multiplier_shift',
+            'root_alloc_shift', 'root_overflow_shift', 'root_alloc_limit',
+            'sort_lower_limit', 'sort_upper_limit', 'parent_task_pointer',
+            'parent_task_base', 'parent_copy_length'), 0)
+        good_desc = [('key', '0x10', 'x', '0x0', '0x0', '0x0', '0x0', '0x0')]
+        good_refs = [('handler_location', 0, 0, 0, '0x0')]
+        bad_desc = [('key', 0x10, 'x', '0x0', '0x0', '0x0', '0x0', '0x0')]
+        with self.assertRaises(ValueError):
+            packet.verify_joins(values, bad_desc, {}, good_refs, ('0x0',), ('0x0',))
+        bad_desc_slot = [('key', '0x10', 'x', None, '0x0', '0x0', '0x0', '0x0')]
+        with self.assertRaises(ValueError):
+            packet.verify_joins(values, bad_desc_slot, {}, good_refs, ('0x0',), ('0x0',))
+        bad_refs = [('handler_location', 0, 0, 0, None)]
+        with self.assertRaises(ValueError):
+            packet.verify_joins(values, good_desc, {}, bad_refs, ('0x0',), ('0x0',))
+        with self.assertRaises(ValueError):
+            packet.verify_joins(values, good_desc, {}, good_refs, (0x10,), ('0x0',))
+
 
 if __name__ == '__main__':
     unittest.main()
