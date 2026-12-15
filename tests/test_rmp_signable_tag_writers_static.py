@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import tempfile
 import unittest
@@ -146,6 +147,32 @@ class RmpSignableTagWritersTests(unittest.TestCase):
                 data[add_off] ^= 1
         with self.assertRaisesRegex(ValueError, 'binding'):
             writers.analyze(bytes(data))
+
+
+
+class RmpSignableTagWritersStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'rmp_signable_tag_writers_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read('ab', True, True)
+        with self.assertRaises(ValueError):
+            tool._le_bytes(True, True)
+        with self.assertRaises(ValueError):
+            tool.dynsym_name('ab', True)
+        with self.assertRaises(ValueError):
+            tool._pin('ab', True, True, 123, 123)
+        with self.assertRaises(ValueError):
+            tool.analyze('ab')
+        with self.assertRaises(ValueError):
+            tool.generate(123, 123)
+        self.assertEqual(tool._le_bytes(0x1234, 2), b'4\x12')
+        self.assertEqual(tool._imm32(b'\x78\x56\x34\x12', 0x1000, 0x1000), 0x12345678)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
