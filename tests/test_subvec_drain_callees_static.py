@@ -165,5 +165,42 @@ class SubvecDrainCalleesTests(unittest.TestCase):
             subject.analyze(bytes(self.mutate(0x474e2c5)))
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._pin(b'x', True, b'x', 'l'),
+                     lambda: m._pin(b'x', 0, LyingBytes(b'x'), 'l'),
+                     lambda: m._pin(b'x', 0, b'x', AliasStr('l')),
+                     lambda: m._pins(b'x', AliasDict({'a': (0, b'x')}), 'r'),
+                     lambda: m._pins(b'x', {'a': [0, b'x']}, 'r'),
+                     lambda: m._pins(b'x', {'a': (True, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {'a': (0, LyingBytes(b'x'))}, 'r'),
+                     lambda: m._slot_call(b'x', 0, True, 'l'),
+                     lambda: m._relocations(LyingBytes(b'x')),
+                     lambda: m.slot_bindings('x'),
+                     lambda: m._objdump('x', 0, 1),
+                     lambda: m._objdump(Path('x'), True, 1),
+                     lambda: m._decoded(b'x', 0, 1.0),
+                     lambda: m._mask(LyingBytes(b'\x90')),
+                     lambda: m._mask('x'),
+                     lambda: m._pair_shape(b'x', AliasStr('a'), 'b'),
+                     lambda: m.shape_compare(LyingBytes(b'x')),
+                     lambda: m.header_census('x'),
+                     lambda: m.direct_call_census(LyingBytes(b'x')),
+                     lambda: m.analyze('x'),
+                     lambda: m.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m._mask(b'\xe8\x01\x00\x00\x00'),
+                         (b'\xe8\x00\x00\x00\x00', 'rel32'))
+        self.assertEqual(m._mask(b'\x90'), (b'\x90', None))
+
+
 if __name__ == '__main__':
     unittest.main()
