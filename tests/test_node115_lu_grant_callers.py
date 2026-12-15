@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 import shutil
+import os
 import sys
 import tempfile
 import unittest
@@ -112,6 +113,28 @@ class GrantCallersTests(unittest.TestCase):
         self.assertEqual(tail, record["instructions"]["tail"])
         self.assertEqual(body + tail, record["instructions"]["total"])
         self.assertEqual(nops, record["instructions"]["nops"])
+
+
+
+class Node115LuGrantCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_grant_callers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.va_to_off({'.text': (0, 0, 16, 1)}, True)
+        with self.assertRaises(ValueError):
+            tool._expect(b'\x00' * 8192, 0x1000, 'x', 'm')
+        with self.assertRaises(ValueError):
+            tool.parse_sections('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.census('x', {'.text': (0, 0, 16, 1)})
+        self.assertEqual(tool.va_to_off({'.text': (0x1000, 0, 0x1000, 1)}, 0x1fff), 0xfff)
+        tool._expect(b'\x01', 0x1000, b'\x01', 'm')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
