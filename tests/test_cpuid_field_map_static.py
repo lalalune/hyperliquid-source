@@ -214,5 +214,53 @@ class AuthenticatedCpuidFieldMapTest(unittest.TestCase):
                 fieldmap.generate(wrong_digest, Path(temporary) / "out2")
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+
+        class LyingDict(dict):
+            pass
+
+        class Alias(int):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: fieldmap.read(LyingBytes(b'x'), 0, 1),
+                     lambda: fieldmap.read(b'x', True, 1),
+                     lambda: fieldmap.sha256('x'),
+                     lambda: fieldmap.C(True, 0, 'ecx', 9),
+                     lambda: fieldmap.C(1, 0, AliasStr('ecx'), 9),
+                     lambda: fieldmap.X(1.0),
+                     lambda: fieldmap.fmt(['cpuid', 1, 0, 'ecx', 9]),
+                     lambda: fieldmap.field_map_records((), 'A'),
+                     lambda: fieldmap.reg_tokens(AliasStr('rax')),
+                     lambda: fieldmap.dest_reg('mov', b'rax'),
+                     lambda: fieldmap.parse_text(b''),
+                     lambda: fieldmap.trace(LyingBytes(b'x')),
+                     lambda: fieldmap.native_censuses(LyingDict()),
+                     lambda: fieldmap.call_census('x'),
+                     lambda: fieldmap.split_ops(AliasStr('rax, rbx')),
+                     lambda: fieldmap.slot_key(b'[rbp-0x8]'),
+                     lambda: fieldmap.op_size('rax', True),
+                     lambda: fieldmap.branch_target(AliasStr('5cae35e')),
+                     lambda: fieldmap.provenance([]),
+                     lambda: fieldmap.analyze(LyingBytes(b'x')),
+                     lambda: fieldmap.check_pins(LyingDict()),
+                     lambda: fieldmap.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(fieldmap.C(1, 0, 'ecx', 9),
+                         ('cpuid', 1, 0, 'ecx', 9))
+        self.assertEqual(fieldmap.fmt(fieldmap.X(2)), 'xcr0 bit 2')
+        self.assertEqual(fieldmap.split_ops('rax, [rbx+0x8]'),
+                         ['rax', '[rbx+0x8]'])
+        self.assertEqual(fieldmap.branch_target('5cae35e <x>'),
+                         0x5CAE35E)
+
+
 if __name__ == "__main__":
     unittest.main()
