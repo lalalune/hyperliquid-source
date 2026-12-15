@@ -162,3 +162,20 @@ def test_native_width_exactness():
         except ValueError:
             continue
         raise AssertionError("no ValueError for %r" % (pair,))
+
+
+def test_build_footer_reads_handles_as_exact_pairs():
+    # Handles are (offset, size) pairs: unpacking alone read a bytes
+    # handle as its two byte values, a dict as its two keys (values
+    # ignored), and list/generator handles, silently encoding a
+    # handle the caller never spelled as a pair.
+    for bad in (b"\x05\x07", {5: 99, 7: 99}, [5, 7],
+                (x for x in (5, 7)), (5,), (5, 7, 9), "ab", None):
+        for args in ((0, 0, BLOCK_CURRENT, bad, (0, 0)),
+                     (0, 0, BLOCK_CURRENT, (0, 0), bad)):
+            try:
+                build_footer(*args)
+            except ValueError:
+                continue
+            raise AssertionError("no ValueError for handle %r" % (bad,))
+    assert len(build_footer(0, 0, BLOCK_CURRENT, (5, 7), (0, 0))) == 48
