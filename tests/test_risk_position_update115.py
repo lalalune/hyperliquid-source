@@ -2,6 +2,7 @@ import hashlib
 import json
 import pathlib
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -446,6 +447,33 @@ class ArmTest(unittest.TestCase):
         b = tool.digest_of(self.harness.run(tool.mk("b", delta=5, px=2, cap=2)))
         self.assertEqual(a, tool.digest_of(self.harness.run(tool.mk("a2", delta=4, px=2, cap=2))))
         self.assertNotEqual(a[2], b[2])
+
+
+
+class RiskPositionUpdate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'risk_position_update115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.sat(True)
+        with self.assertRaises(ValueError):
+            tool.sign(True)
+        with self.assertRaises(ValueError):
+            tool.to_i64(True)
+        with self.assertRaises(ValueError):
+            tool.sse_arith(123, True, True)
+        with self.assertRaises(ValueError):
+            tool.mk(123, mode=True)
+        with self.assertRaises(ValueError):
+            tool.panic_args('ab')
+        self.assertEqual(tool.sign(-5), -1)
+        self.assertEqual(tool.mk('x').args[0], 1)
+        self.assertEqual(len(tool.named_cases()), 64)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
