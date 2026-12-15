@@ -193,5 +193,21 @@ class EvidenceTests(unittest.TestCase):
         self.assertGreaterEqual(stored['negative_controls'], 30)
 
 
+
+class Node115BlstFieldOpsExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        with self.assertRaises(ValueError):
+            ops.mask(True)
+        with self.assertRaises(ValueError):
+            ops.to_bytes(True, True)
+        with self.assertRaises(ValueError):
+            ops.decode(bytearray(b'\xc3'), True)
+        with self.assertRaises(ValueError):
+            ops.spec_by_name(type('S', (str,), {})('add_mod_256'))
+        with self.assertRaises(ValueError):
+            ops.hexval(True)
+        self.assertEqual(ops.mask(8), 255)
+
+
 if __name__ == '__main__':
     unittest.main()
