@@ -7,6 +7,7 @@ and packet files only; they never execute the node.
 """
 import hashlib
 import subprocess
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -69,6 +70,32 @@ class TestCoopContext(unittest.TestCase):
             self.assertIn("proceed.hex", r.stdout + r.stderr)
         finally:
             (PACKET / "proceed.hex").write_text(src)
+
+
+
+class Node115LuCoopContextExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_coop_context.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        coop = bytearray(0x60)
+        coop[4:7] = bytes.fromhex('48c7c3')
+        coop[0x0b:0x0f] = bytes.fromhex('640fb643')
+        coop[0x41:0x44] = bytes.fromhex('64807b')
+        coop[0x48:0x4c] = bytes.fromhex('64488b43')
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.tls_offsets('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.validate_tls_record(bytes(coop), [])
+        offsets = tool.tls_offsets(bytes(coop))
+        self.assertEqual(tool.validate_tls_record(
+            bytes(coop), {'tls_offsets': offsets}), offsets)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
