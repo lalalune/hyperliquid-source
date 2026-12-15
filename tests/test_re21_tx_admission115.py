@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -74,6 +75,33 @@ class TxAdmission115(unittest.TestCase):
             manifest = (PACKET / "MANIFEST.sha256").read_text().split()
             for digest, name in zip(manifest[0::2], manifest[1::2]):
                 self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+
+
+class Re21TxAdmission115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're21_tx_admission115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool._err(True)
+        with self.assertRaises(ValueError):
+            tool.decode('ab', 0)
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool._base_ctx(True, 1)
+        with self.assertRaises(ValueError):
+            tool.validate('ab')
+        self.assertEqual(tool._err(1)['tag'], 1)
+        self.assertEqual(len(tool.path_cases()), 1551)
+        self.assertEqual(len(tool.admit_cases()), 3248)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
