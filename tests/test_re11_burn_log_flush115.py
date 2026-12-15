@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -104,6 +105,31 @@ class BurnLogFlush(unittest.TestCase):
         self.assertNotEqual(a["c_lo"], b["c_lo"])
         self.assertEqual(self.ctx.F[0x2972200]["emitter"], 0x2970eb0)
         self.assertEqual(self.ctx.F[0x4324300]["emitter"], 0x4322d00)
+
+
+
+class Re11BurnLogFlush115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_burn_log_flush115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.heap_addr(True, 1, False)
+        with self.assertRaises(ValueError):
+            tool.heap_addr(0, 1, 'x')
+        with self.assertRaises(ValueError):
+            tool.topic_pad(True)
+        with self.assertRaises(ValueError):
+            tool.be_value(True)
+        with self.assertRaises(ValueError):
+            tool.tsv_line('ab')
+        self.assertEqual(tool.be_value(1), b'\x00')
+        self.assertEqual(tool.tsv_line(['a', 'b']), 'a\tb\n')
+        self.assertIsInstance(tool.heap_addr(0, 1, 0), int)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
