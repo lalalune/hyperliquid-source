@@ -162,12 +162,67 @@ def test_getter_reads_field788_then_field28():
 
 
 def test_missing_field_raises():
-    try:
-        distinct_sum_getter({"field788": {}}, [None])
-    except KeyError:
-        pass
-    else:
-        raise AssertionError("expected KeyError for a missing field")
+    for call in (
+        lambda: distinct_sum_getter({"field788": {}}, [None]),
+        lambda: distinct_sum_getter({}, [None]),
+        lambda: forwarding_stub({}),
+        lambda: distinct_sum({}),
+        lambda: distinct_sum({"chain": [{}]}),
+        lambda: distinct_sum({"chain": [{"count": 1}]}),
+    ):
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("expected ValueError for a missing field")
+
+
+def test_shapes_read_exactly():
+    class Lying(dict):
+        def __getitem__(self, key):
+            return {"chain": [node(1, [[(1, 100)]])]}
+
+    good_head = {"chain": [node(1, [[(1, 7)]])]}
+    bad_calls = (
+        # A dict subclass fabricating the chain / member / outer.
+        lambda: distinct_sum(Lying()),
+        lambda: forwarding_stub(Lying()),
+        lambda: distinct_sum_getter(Lying(), [None]),
+        # List shapes crashed with TypeError; tuple shapes were
+        # silently walked as the documented lists.
+        lambda: distinct_sum([("chain", [])]),
+        lambda: distinct_sum({"chain": (node(1, [[(1, 7)]]),)}),
+        lambda: distinct_sum({"chain": [[1, [[(1, 7)]]]]}),
+        lambda: distinct_sum({"chain": [node(1, ([(1, 7)],))]}),
+        lambda: distinct_sum({"chain": [node(1, [((1, 7),)])]}),
+        # Elements are exact (key, value) tuples.
+        lambda: distinct_sum({"chain": [node(1, [[[1, 7]]])]}),
+        lambda: distinct_sum({"chain": [node(1, [[(1, 7, 9)]])]}),
+        lambda: distinct_sum({"chain": [node(1, [["ab"]])]}),
+        # The store target is a one-element list, not a dict taking
+        # the store at key 0 or a wrong-length list.
+        lambda: distinct_sum_getter(
+            {"field788": {"field28": good_head}}, {0: None}),
+        lambda: distinct_sum_getter(
+            {"field788": {"field28": good_head}}, []),
+        lambda: distinct_sum_getter(
+            {"field788": {"field28": good_head}}, [None, None]),
+    )
+    for call in bad_calls:
+        try:
+            call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("malformed shape accepted")
+    # Unread arms stay unread: a skipped node's groups, groups
+    # beyond count, and a duplicate key's value.
+    assert distinct_sum({"chain": [{"count": 0}]}) == 0
+    assert distinct_sum({"chain": [node(0, "junk"),
+                                    node(1, [[(1, 7)], "junk"])]}) == 7
+    assert distinct_sum(
+        {"chain": [node(1, [[(1, 7), (1, "x")]])]}) == 7
 
 
 def test_packet_records():
