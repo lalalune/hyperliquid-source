@@ -8,6 +8,7 @@ and is exercised separately (verifier exit 0).
 import re
 import struct
 import unittest
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,6 +139,26 @@ class TestAcquireReleaseCallers(unittest.TestCase):
             for p0, p1 in priors:
                 self.assertTrue(end <= p0 or start >= p1,
                                 f"{start:#x}..{end:#x} overlaps {p0:#x}..{p1:#x}")
+
+
+
+class Node115LuAcquireReleaseCallersExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(ROOT, 'tools', 'node115_lu_acquire_release_callers.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.text_bytes('0123456789abcdef', 0x1000, 4)
+        with self.assertRaises(ValueError):
+            tool.text_bytes(b'0123456789abcdef', True, True)
+        with self.assertRaises(ValueError):
+            tool.text_bytes(b'0123456789abcdef', 0x1000, 1.5)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        self.assertEqual(tool.text_bytes(b'0123456789abcdef', 0x1000, 4), b'0123')
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
