@@ -57,15 +57,52 @@ WHITESPACE = frozenset(list(range(9, 14)) + [0x20, 0x85, 0xA0, 0x1680] + list(ra
 MINUS_SIGN = 0x2212
 
 
+def _exact_stub(name, res):
+    # A stubbed parse_internal result is ("ok", consumed) with a usize
+    # consumption (the stub caps it at the window, so it may exceed the
+    # window) or ("err", tag) with the one tag byte the body writes.
+    # Anything else aliased: a non-"err" word was read as "ok", a negative
+    # consumption walked begin backwards, and an out-of-byte tag was masked
+    # to a different error in both the rule list and the harness.
+    if type(res) is not tuple or len(res) != 2 or res[0] not in ("ok", "err") or type(res[1]) is not int:
+        raise ValueError("%s is not a stub result: %r" % (name, res))
+    if res[0] == "ok" and res[1] < 0:
+        raise ValueError("%s consumption is not a usize: %r" % (name, res))
+    if res[0] == "err" and not 0 <= res[1] <= 0xFF:
+        raise ValueError("%s tag is not a tag byte: %r" % (name, res))
+    return res
+
+
 class Case:
     """One input. TZ uses data and the three flags; WRAP uses data, the stub results and the parsed-state words."""
 
     __slots__ = ("kind", "data", "zulu", "missing", "minus", "date", "time", "pset", "pval", "crit")
 
     def __init__(self, kind, data, zulu=0, missing=0, minus=0, date=("ok", 0), time=("ok", 0), pset=0, pval=0, crit=False):
+        # Read every field exactly as the bodies/harness hold it, so a
+        # spelling no call site produces cannot alias a real input: an
+        # unknown kind fell through to the tail in Spec.run/Harness.run, an
+        # int/list data became zero bytes / a byte list, any truthy flag
+        # (2, -1, "false") set a bool the harness passes as a register word,
+        # and pset was masked to u32 while pval had to fit the i32 word.
+        if type(kind) is not int or kind not in (TZ, WRAP, ZONE):
+            raise ValueError("kind is not a body address: %r" % (kind,))
+        if not isinstance(data, (bytes, bytearray, memoryview)) or (
+                isinstance(data, memoryview) and data.itemsize != 1):
+            raise ValueError("data is not a bytes-like value: %r" % (data,))
+        for name, flag in (("zulu", zulu), ("missing", missing), ("minus", minus)):
+            if type(flag) is not int or flag not in (0, 1):
+                raise ValueError("%s is not a flag word: %r" % (name, flag))
+        if type(pset) is not int or not 0 <= pset <= 0xFFFFFFFF:
+            raise ValueError("pset is not a u32 word: %r" % (pset,))
+        if type(pval) is not int or not -0x80000000 <= pval <= 0x7FFFFFFF:
+            raise ValueError("pval is not an i32 word: %r" % (pval,))
+        if type(crit) is not bool:
+            raise ValueError("crit is not a bool: %r" % (crit,))
         self.kind, self.data = kind, bytes(data)
         self.zulu, self.missing, self.minus = zulu, missing, minus
-        self.date, self.time, self.pset, self.pval, self.crit = date, time, pset, pval, crit
+        self.date, self.time = _exact_stub("date", date), _exact_stub("time", time)
+        self.pset, self.pval, self.crit = pset, pval, crit
 
     def label(self):
         if self.kind == TZ:
@@ -79,6 +116,14 @@ class Spec:
     """Chrono scan rules. `mutants` names deliberate mistakes; the empty set is the claim under test."""
 
     def __init__(self, mutants=frozenset()):
+        # `mutants` is the frozenset of deliberate-mistake names below. A
+        # string spelling aliased by substring ("xtz-zulu-ignoredx" switched
+        # that mutant on), a list/set was read as the same membership test,
+        # and an unknown/typo'd name silently applied no mistake at all, so
+        # the case set "contradicting" it proved nothing.
+        known = frozenset(SPEC_MUTANTS + ZONE_MUTANTS + WRONG_MUTANTS)
+        if type(mutants) is not frozenset or not mutants <= known:
+            raise ValueError("mutants is not a set of known rule mutants: %r" % (mutants,))
         self.m = mutants
         self.pos = None
 
