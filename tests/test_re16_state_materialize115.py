@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -97,6 +98,32 @@ class StateMaterialize115(unittest.TestCase):
         patched = Patched(self.image.data, check=False)
         with self.assertRaises(tool.ToolError):
             tool.static_evidence(patched)
+
+
+
+class Re16StateMaterialize115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're16_state_materialize115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.sym(True)
+        with self.assertRaises(ValueError):
+            tool.u('ab', 0, 1)
+        with self.assertRaises(ValueError):
+            tool.model('ab')
+        with self.assertRaises(ValueError):
+            tool.Stream(123)
+        with self.assertRaises(ValueError):
+            tool.Stream('x').below(True)
+        self.assertEqual(tool.sym(1), ('abs', 1))
+        self.assertEqual(len(tool.all_cases()), 6000)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
