@@ -103,12 +103,17 @@ FIXED = {
 
 def _bytes_like(value, name):
     # A native byte buffer: str/list spellings never alias. No
-    # copy: the image is ~106 MB, so return the buffer itself
-    # (a multi-byte memoryview is viewed as underlying bytes).
-    if isinstance(value, (bytes, bytearray)):
+    # copy: the image is ~106 MB, so return the buffer itself.
+    # A memoryview is materialized: sections() slices it and calls
+    # .find() on the name table, which a view does not support.
+    # Exact types only: a bytes/bytearray subclass can override
+    # __getitem__/__len__ and fabricate the slices read_va returns,
+    # so bind() would certify bytes that are not in the image whose
+    # buffer sections()/struct actually parse.
+    if type(value) in (bytes, bytearray):
         return value
-    if isinstance(value, memoryview):
-        return value.cast("B")
+    if type(value) is memoryview:
+        return value.cast("B").tobytes()
     raise ValueError("%s must be a bytes-like buffer" % name)
 
 
@@ -138,6 +143,8 @@ def rip_target(data, va, prefix, length):
     length = _bounded(length, "instruction length")
     if len(prefix) > length:
         raise ValueError("instruction prefix longer than length")
+    if length < len(prefix) + 4:
+        raise ValueError("instruction length leaves no room for the rel32")
     raw = read_va(data, va, length)
     if bytes(raw[:len(prefix)]) != bytes(prefix):
         raise ValueError(f'instruction at {va:#x} changed')

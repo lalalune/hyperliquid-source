@@ -30,9 +30,32 @@ class UserStateValueTests(unittest.TestCase):
                      lambda: packet.read_va(self.data, 0x1000, 1 << 64),
                      lambda: packet.read_va(self.data, -1, 1),
                      lambda: packet.rip_target(
-                         self.data, 0x1000, b"\xe8\x00", 1)):
+                         self.data, 0x1000, b"\xe8\x00", 1),
+                     lambda: packet.rip_target(
+                         self.data, 0x1000, b"\xe8", 4)):
             with self.assertRaises(ValueError):
                 make()
+
+    def test_image_subclass_rejected(self):
+        # A subclass can fabricate slices via __getitem__ while its
+        # underlying buffer holds different bytes; bind must refuse it
+        # instead of certifying the fabricated instruction bytes.
+        good = self.data
+        class EvilBytes(bytes):
+            def __getitem__(self, key):
+                return good[key]
+        class EvilBytearray(bytearray):
+            def __getitem__(self, key):
+                return good[key]
+        for evil in (EvilBytes(b"\x00" * len(good)),
+                     EvilBytearray(b"\x00" * len(good))):
+            with self.assertRaises(ValueError):
+                packet.bind(evil)
+        # Exact buffers and views of them still bind.
+        self.assertEqual(sorted(packet.bind(bytearray(good))['fields']),
+                         ['D', 'S', 'l', 'p', 'r', 'u'])
+        self.assertEqual(sorted(packet.bind(memoryview(good))['fields']),
+                         ['D', 'S', 'l', 'p', 'r', 'u'])
 
     def test_fields(self):
         f = self.result['fields']
