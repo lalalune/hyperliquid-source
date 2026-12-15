@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -168,6 +169,30 @@ class SiblingJoinOwnershipTests(unittest.TestCase):
                            ).hexdigest(), digest)
         with self.assertRaises(ValueError):
             owners(bytes(raw))
+
+
+
+class SiblingJoinOwnershipStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'sibling_join_ownership_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('false', 'x')
+        with self.assertRaises(ValueError):
+            tool.sha('ab')
+        with self.assertRaises(ValueError):
+            tool._containing('ab', 1)
+        with self.assertRaises(ValueError):
+            tool.exports(b'', True)
+        with self.assertRaises(ValueError):
+            tool.read(True, 'ab', True)
+        self.assertEqual(tool.sha(b'ab'), 'fb8e20fc2e4c3f248c60c39bd652f3c1347298bb977b8b4d5903b85055620603')
+        self.assertEqual(tool._containing([0, 10, 20], 15), 10)
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
