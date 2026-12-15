@@ -181,5 +181,55 @@ class CfgByteConsumersStaticTest(unittest.TestCase):
             analyze(data)
 
 
+class ExactShapeTests(unittest.TestCase):
+    # Pure gates only: no materialized node115 needed.
+    def test_inexact_shapes_refused(self):
+        import cfg_byte_consumers_static as subject
+
+        class LyingBytes(bytes):
+            pass
+
+        class LyingList(list):
+            pass
+
+        class Alias(int):
+            pass
+
+        class AliasStr(str):
+            pass
+
+        for make in (lambda: subject.require(1, 'x'),
+                     lambda: subject.require(True, AliasStr('x')),
+                     lambda: subject.segments(LyingBytes(b'x')),
+                     lambda: subject.read(b'x', LyingList(), 0, 1),
+                     lambda: subject.read(b'x', [], True, 1),
+                     lambda: subject.disasm(AliasStr('x'), 0, 1),
+                     lambda: subject.disasm('x', Alias(0), 1),
+                     lambda: subject.reg_width(b'rax'),
+                     lambda: subject.width_of(AliasStr('mov %rax'), (0, 1)),
+                     lambda: subject.width_of('mov %rax', [0, 1]),
+                     lambda: subject.kind_of('mov %rax', 1),
+                     lambda: subject.accesses(LyingList(), {'%r12'}),
+                     lambda: subject.accesses([], ['%r12']),
+                     lambda: subject.accesses([], {AliasStr('%r12')}),
+                     lambda: subject.accesses([], {'%r12'}, maxva=True),
+                     lambda: subject.covering((), 0, 1),
+                     lambda: subject.insn_at([], 1.0),
+                     lambda: subject.pin([], 0, AliasStr('x'), 'x'),
+                     lambda: subject.pin_prefix([], 0, 'x', b'x'),
+                     lambda: subject.census_tuples(()),
+                     lambda: subject.analyze(LyingBytes(b'x')),
+                     lambda: subject.frames_for(AliasStr('x')),
+                     lambda: subject.generate('x', Path('y'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        subject.require(True, 'ok')
+        self.assertEqual(subject.reg_width('rax'), 8)
+        self.assertEqual(subject.kind_of('cmpb $0x1,0x8(%r12)', True),
+                         'compare')
+        self.assertEqual(subject.accesses([], {'%r12'}), [])
+        self.assertEqual(subject.census_tuples([]), [])
+
+
 if __name__ == '__main__':
     unittest.main()
