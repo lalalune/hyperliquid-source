@@ -97,6 +97,44 @@ class Xxh32LastByteTests(unittest.TestCase):
         long_data = bytes(0xAB for _ in range(1024))
         self.assertEqual(m.checksum_xxh32_arm(long_data, 0xFF), 0x8AB0E4DD)
 
+    def test_exact_data_seed_and_last_byte(self):
+        # A list of byte values used to hash exactly like the bytes
+        # it spells, a bool seed exactly like seed 1, and a bool
+        # last_byte exactly like last_byte 1; falsy non-bytes were
+        # silently accepted as an empty streaming update.
+        for bad_data in ([97, 98, 99], bytearray(b'abc'), 'abc', 3,
+                         None):
+            with self.assertRaises(ValueError):
+                m.xxh32_oneshot(bad_data, 0)
+            with self.assertRaises(ValueError):
+                m.checksum_xxh32_arm(bad_data, 0)
+            with self.assertRaises(ValueError):
+                m.checksum_xxh32_arm_reference(bad_data, 0)
+        for bad_seed in (True, 1.0, '1', None):
+            with self.assertRaises(ValueError):
+                m.xxh32_oneshot(b'abc', bad_seed)
+            with self.assertRaises(ValueError):
+                m.XXH32State(bad_seed)
+        for bad_last in (True, 1.0, '1', None, -1, 256):
+            with self.assertRaises(ValueError):
+                m.checksum_xxh32_arm(b'abc', bad_last)
+            with self.assertRaises(ValueError):
+                m.checksum_xxh32_arm_reference(b'abc', bad_last)
+        state = m.XXH32State(0)
+        for bad_chunk in (5, True, [97], bytearray(b'a'), 'a', None,
+                          [], 0, ''):
+            with self.assertRaises(ValueError):
+                state.update(bad_chunk)
+        # Refused chunks/reset leave the stream untouched; exact
+        # inputs and seed wrapping are unchanged.
+        state.update(b'abc')
+        with self.assertRaises(ValueError):
+            state.reset(True)
+        self.assertEqual(state.digest(), m.xxh32_oneshot(b'abc', 0))
+        self.assertEqual(m.xxh32_oneshot(b'abc', 1 << 32),
+                         m.xxh32_oneshot(b'abc', 0))
+        self.assertEqual(m.checksum_xxh32_arm(b'', 0x61), 0x550D7456)
+
     def test_model_matches_reference_on_all_cases(self):
         cases = m.generate_cases()
         self.assertEqual(len(cases), m.CASE_COUNT)
