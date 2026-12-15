@@ -362,5 +362,39 @@ class Committed(unittest.TestCase):
             self.assertGreaterEqual(measure["cases"], 10000)
 
 
+
+class StakingListedSet115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'staking_listed_set115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fdiv(1, 2.0)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.key_of(True)
+        with self.assertRaises(ValueError):
+            tool.r16(True)
+        with self.assertRaises(ValueError):
+            tool.gap_list(True, 1)
+        with self.assertRaises(ValueError):
+            tool.grow_values('ab', 1, 3)
+        with self.assertRaises(ValueError):
+            tool.builder_model('ab')
+        with self.assertRaises(ValueError):
+            tool.render('ab', 123)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.fdiv(1.0, 2.0), 0.5)
+        self.assertEqual(tool.r16(17), 32)
+        self.assertEqual(tool.gap_list(3, 1), [0, 1, 2, 3])
+        self.assertEqual(tool.grow_values('asc', 1, 3), [1, 2, 3])
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
