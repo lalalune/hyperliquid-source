@@ -137,5 +137,22 @@ class TestWriteSurface(unittest.TestCase):
         self.assertIn("ALL CHECKS PASSED", r.stdout)
 
 
+
+class Node115WriteSurfaceExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_write_surface.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.fail(b"x")
+        self.assertIs(tool.fail("x"), False)
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
