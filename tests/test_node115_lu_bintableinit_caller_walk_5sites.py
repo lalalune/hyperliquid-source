@@ -179,5 +179,42 @@ class TestPacket279(unittest.TestCase):
         self.assertEqual(rets, [0x63BDAD2])
 
 
+
+class Node115LuBintableinitCallerWalk5sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'node115_lu_bintableinit_caller_walk_5sites.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.uleb('\x01', 0)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            tool.read_enc(b'\x01\x00', 0, True)
+        with self.assertRaises(ValueError):
+            tool.parse_sections('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.parse_fdes(b'\x00' * 32, 'x')
+        with self.assertRaises(ValueError):
+            tool.is_addr(True)
+        with self.assertRaises(ValueError):
+            tool._pair(True, 2)
+        with self.assertRaises(ValueError):
+            tool._pair(1.5, 2)
+        with self.assertRaises(ValueError):
+            tool.collect_ranges('0x10..0x20', path=b'x')
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        self.assertEqual(tool.read_enc(b'\x01\x00', 0, 2), (1, 2))
+        self.assertTrue(tool.is_addr('0x12345'))
+        self.assertEqual(tool._pair('10', '20'), (16, 32))
+        self.assertEqual(tool.collect_ranges('0x10..0x20'), [(16, 32, '')])
+        tool._exact_tables()
+
+
 if __name__ == "__main__":
     unittest.main()
