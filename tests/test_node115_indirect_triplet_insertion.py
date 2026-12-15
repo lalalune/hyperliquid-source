@@ -301,5 +301,22 @@ class IndirectTripletInsertionTests(unittest.TestCase):
                 self.verify(packet)
 
 
+
+class Node115IndirectTripletInsertionExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = subject
+        with self.assertRaises(ValueError):
+            tool.require('false', 'boom')
+        with self.assertRaises(ValueError):
+            tool.key_value((0, 0, 0))
+        with self.assertRaises(ValueError):
+            tool.insertion_order([(0, 0, 0)], 1)
+        with self.assertRaises(ValueError):
+            tool.entry_action(True, 1)
+        with self.assertRaises(ValueError):
+            tool.decode(b'\xc3', True)
+        self.assertEqual(tool.insertion_order([[2, 0, 0], [1, 0, 0]], 1), [1, 0])
+
+
 if __name__ == '__main__':
     unittest.main()
