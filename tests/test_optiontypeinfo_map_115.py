@@ -9,7 +9,9 @@ end to end -- name -> map offset -> ctor pack -> DBOptions source
 byte -- not only constants.
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
@@ -161,3 +163,27 @@ def test_names_at_offset():
     assert m.names_at(0x1A0) == ["log_readahead_size"]
     assert m.lookup("no_such_option") is None
     assert m.offset_of("no_such_option") is None
+
+
+
+class OptiontypeinfoMap115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'optiontypeinfo_map_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._exact(5, "x", True)
+        with self.assertRaises(ValueError):
+            tool._exact(True, "x")
+        with self.assertRaises(ValueError):
+            tool.lookup(123)
+        with self.assertRaises(ValueError):
+            tool.names_at(True)
+        with self.assertRaises(ValueError):
+            tool.is_padding(True)
+        self.assertIsInstance(tool.lookup("max_background_jobs"), tuple)
+        self.assertFalse(tool.is_padding(0))
+        tool._exact_tables()
