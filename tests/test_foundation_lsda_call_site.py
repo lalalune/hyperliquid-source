@@ -100,3 +100,30 @@ class LsdaCallSiteTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class DuplicateSectionTest(unittest.TestCase):
+    """Synthetic section tables; no pinned target needed."""
+
+    @staticmethod
+    def _sections(*names):
+        return [{'index': i, 'name': name, 'va': 0x1000 + i * 0x100,
+                 'offset': i * 0x100, 'size': 0x80}
+                for i, name in enumerate(names)]
+
+    def test_unique_required_sections_still_resolve(self):
+        found = lsda.select_required_sections(
+            self._sections('', '.text', '.eh_frame', '.gcc_except_table'))
+        self.assertEqual(sorted(found), ['.eh_frame', '.gcc_except_table', '.text'])
+        self.assertEqual(found['.eh_frame']['index'], 2)
+
+    def test_duplicate_eh_frame_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'duplicate required section .eh_frame'):
+            lsda.select_required_sections(
+                self._sections('', '.text', '.eh_frame', '.gcc_except_table', '.eh_frame'))
+
+    def test_duplicate_gcc_except_table_is_refused(self):
+        with self.assertRaisesRegex(ValueError, 'duplicate required section .gcc_except_table'):
+            lsda.select_required_sections(
+                self._sections('', '.text', '.eh_frame', '.gcc_except_table',
+                               '.gcc_except_table'))

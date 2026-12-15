@@ -338,6 +338,20 @@ def negative_controls(eh_blob, eh_va, gcc_blob, gcc_va, lsda_va, record):
     return results
 
 
+def select_required_sections(sections):
+    found = {}
+    for section in sections:
+        if section['name'] in REQUIRED_SECTIONS:
+            if section['name'] in found:
+                raise ValueError(
+                    'duplicate required section %s' % section['name'])
+            found[section['name']] = section
+    for name in REQUIRED_SECTIONS:
+        if name not in found:
+            raise ValueError('missing required section %s' % name)
+    return found
+
+
 def analyse(path=TARGET):
     with open(path, 'rb') as handle:
         data = handle.read()
@@ -349,13 +363,7 @@ def analyse(path=TARGET):
         raise ValueError('target size %d is not the pinned %d'
                          % (len(data), TARGET_SIZE))
     sections = parse_sections(data)
-    found = {}
-    for section in sections:
-        if section['name'] in REQUIRED_SECTIONS:
-            found[section['name']] = section
-    for name in REQUIRED_SECTIONS:
-        if name not in found:
-            raise ValueError('missing required section %s' % name)
+    found = select_required_sections(sections)
     eh = found['.eh_frame']
     gcc = found['.gcc_except_table']
     eh_blob = data[eh['offset']:eh['offset'] + eh['size']]
