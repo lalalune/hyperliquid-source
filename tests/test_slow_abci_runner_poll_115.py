@@ -1,5 +1,6 @@
 """Node #115 slow abci runner pair, driver thread and constant blocks. Mutations stay in a copied image."""
 import struct
+import os
 import sys
 import tempfile
 import unittest
@@ -80,6 +81,27 @@ class SlowAbciRunnerPollTests(unittest.TestCase):
         # base/src/lock_id.rs -> base/src/lock_idDrs at the 0x4f19fa0 reference
         target = packet.rip_target(self.data, 0x4f1a239, b'\x48\x8d\x05', 7)
         self._rejects(self._patch(target + 16, b'D'))
+
+
+
+class SlowAbciRunnerPoll115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'slow_abci_runner_poll_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.render('ab')
+        with self.assertRaises(ValueError):
+            tool.slot_calls(b'', True)
+        with self.assertRaises(ValueError):
+            tool.imm32_sites(b'', True)
+        with self.assertRaises(ValueError):
+            tool.main('ab')
+        self.assertEqual(tool.render({}), b'{}\n')
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
