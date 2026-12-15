@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -103,6 +104,30 @@ class TransientStorage115(unittest.TestCase):
             with self.subTest(va=hex(va)):
                 self.assertNotEqual(self.image.code(va, 1)[0], byte)
                 self.assertTrue(self.detected(override={va: byte}))
+
+
+
+class Re11TransientStorage115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_transient_storage115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.wtag(True)
+        with self.assertRaises(ValueError):
+            tool.layout(True, [], [], [])
+        with self.assertRaises(ValueError):
+            tool.key_hash(True, 1, 2)
+        with self.assertRaises(ValueError):
+            tool.addr_hash(True, 1, 2)
+        self.assertEqual(tool.wtag(1), '0x1')
+        self.assertEqual(len(tool.layout(1, [], [], [])), 3)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
