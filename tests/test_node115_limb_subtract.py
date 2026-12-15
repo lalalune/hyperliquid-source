@@ -144,5 +144,25 @@ class LimbSubtractTests(unittest.TestCase):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (PACKET / name).read_bytes())
 
 
+
+class Node115LimbSubtractExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = bind
+        with self.assertRaises(ValueError):
+            tool.model((0, 0, 0, 0), [0, 0, 0, 0])
+        with self.assertRaises(ValueError):
+            tool.model([type('I', (int,), {})(1), 0, 0, 0], [0, 0, 0, 0])
+        with self.assertRaises(ValueError):
+            tool.decode_call(bytes([0xe8, 0, 0, 0, 0]), True, 6)
+        with self.assertRaises(ValueError):
+            tool.check_fde((dict(tool.FDE),))
+        with self.assertRaises(ValueError):
+            tool.readme([])
+        with self.assertRaises(ValueError):
+            tool.generate(type('S', (str,), {})('out'))
+        self.assertEqual(tool.model([0, 0, 0, 0], [1, 0, 0, 0]),
+                         ([(1 << 64) - 1] * 4, 1))
+
+
 if __name__ == '__main__':
     unittest.main()
