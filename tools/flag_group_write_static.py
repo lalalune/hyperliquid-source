@@ -47,7 +47,101 @@ LIMITS=('Write target 0x1680500 only: the tagged fourth argument (odd is an inli
  'correspondence, or reconstruction gate is claimed.')
 
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
+def _exact_bool(value, name):
+    if type(value) is not bool:
+        raise ValueError("%s is not an exact bool" % name)
+    return value
+
+
+def _exact_pathonly(value, name):
+    if type(value) is not type(Path()):
+        raise ValueError("%s is not an exact Path" % name)
+    return value
+
+
+def _exact_list(value, name):
+    if type(value) is not list:
+        raise ValueError("%s is not an exact list" % name)
+    return value
+
+
+def _exact_tuple(value, name):
+    if type(value) is not tuple:
+        raise ValueError("%s is not an exact tuple" % name)
+    return value
+
+
+
+def _exact_num(value, name):
+    if type(value) not in (int, float):
+        raise ValueError("%s is not an exact number" % name)
+    return value
+
+
+def _exact_callable(value, name):
+    if not callable(value):
+        raise ValueError("%s is not callable" % name)
+    return value
+
+
+def _exact_set(value, name):
+    if type(value) is not set:
+        raise ValueError("%s is not an exact set" % name)
+    return value
+
+
+def _exact_condition(value, name):
+    if type(value) not in (bool, list):
+        raise ValueError("%s is not an exact condition" % name)
+    return value
+
+
 def read(data,va,n):
+    data = _exact_data(data); _exact_int(va, 'va'); _exact_int(n, 'n')
     matches=[s for s in sections(data) if s['type']!=8 and s['address']<=va and va+n<=s['address']+s['size']]
     if len(matches)!=1:
         raise ValueError('expected one file-backed mapping')
@@ -56,6 +150,7 @@ def read(data,va,n):
 
 
 def relocations(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     by_offset={}
     target_hits=[]
@@ -67,6 +162,7 @@ def relocations(data):
 
 
 def slot_bindings(data):
+    data = _exact_data(data)
     by_offset,_=relocations(data)
     if by_offset.get(SLOT_WRITE)!=[(8,WRITE)]:
         raise ValueError('slot binding changed')
@@ -74,6 +170,7 @@ def slot_bindings(data):
 
 
 def table_method(data,table):
+    data = _exact_data(data); _exact_int(table, 'table')
     by_offset,_=relocations(data)
     va=table+TABLE_METHOD_OFFSET
     if by_offset.get(va):
@@ -84,6 +181,7 @@ def table_method(data,table):
 
 
 def table_methods(data):
+    data = _exact_data(data)
     out={}
     for table,expected in ((CONSUMER_TABLE,CONSUMER_METHOD),(ADAPTER_TABLE,ADAPTER_METHOD)):
         got=table_method(data,table)
@@ -94,6 +192,7 @@ def table_methods(data):
 
 
 def address_as_data_count(data):
+    data = _exact_data(data)
     sec=next(s for s in sections(data) if s['name']=='.rela.dyn')
     needle=struct.pack('<Q',WRITE);count=0;index=data.find(needle)
     while index!=-1:
@@ -104,6 +203,10 @@ def address_as_data_count(data):
 
 
 def slot_call_census(data,fdes):
+    data = _exact_data(data)
+    _exact_list(fdes, 'fdes')
+    for _f in fdes:
+        _exact_dict(_f, 'fde'); _exact_int(_f['start'], 'fde start'); _exact_int(_f['end'], 'fde end')
     text=next(s for s in sections(data) if s['name']=='.text')
     body=data[text['offset']:text['offset']+text['size']];base=text['address']
     def via_slot(op):
@@ -147,6 +250,7 @@ def tagged_path(tagged):
     """The fourth argument is a tagged word: odd carries an inline length
     (tagged >> 1) for one literal write of the third argument; even is an
     arguments-block pointer and selects the template scan."""
+    _exact_int(tagged, 'tagged')
     if tagged&1:
         return ('inline_length',tagged>>1)
     return ('scan',None)
@@ -161,6 +265,7 @@ def parse_tag(tag,payload):
     u16. Bits 4 and 5 mark fields A and B indirect (the u16 read is an
     argument index whose record supplies the value). Bit 6 is never
     tested by the target."""
+    _exact_u8(tag, 'tag'); _exact_bytes(payload, 'payload')
     spec=DEFAULT_SPEC;field_a=0;field_b=0;explicit=None;pos=0
     if tag&1:
         spec=struct.unpack_from('<I',payload,pos)[0];pos+=4
@@ -178,20 +283,24 @@ def parse_tag(tag,payload):
 def descriptor_block(spec,field_a,field_b):
     """The third word of the 24-byte descriptor handed to a formatter:
     the spec dword, then field A and field B as u16s."""
+    _exact_int(spec, 'spec'); _exact_int(field_a, 'field_a'); _exact_int(field_b, 'field_b')
     return struct.pack('<IHH',spec,field_a,field_b)
 
 
 def record_value(block,index):
+    _exact_bytes(block, 'block'); _exact_int(index, 'index')
     return struct.unpack_from('<Q',block,index*16)[0]
 
 
 def record_formatter(block,index):
+    _exact_bytes(block, 'block'); _exact_int(index, 'index')
     return struct.unpack_from('<Q',block,index*16+8)[0]
 
 
 def record_field(block,index):
     """The u16 read by the indirection bits: the low half of the record's
     formatter word at +0x8."""
+    _exact_bytes(block, 'block'); _exact_int(index, 'index')
     return struct.unpack_from('<H',block,index*16+8)[0]
 
 
@@ -199,6 +308,7 @@ def simulate_inline(data,tagged,write_literal):
     """Odd fourth argument: a single tail-called literal write of the
     third argument's first tagged>>1 bytes through the table method;
     its error byte is the function's result."""
+    _exact_bytes(data, 'data'); _exact_int(tagged, 'tagged'); _exact_callable(write_literal, 'write_literal')
     kind,length=tagged_path(tagged)
     if kind!='inline_length':
         raise ValueError('not an inline tagged word')
@@ -213,6 +323,7 @@ def simulate_scan(template,args_block,write_literal,dispatch):
     terminator returns 0. Models the pinned bytes, including the
     counter rule: after a dispatch the sequential index becomes the
     dispatched index plus one."""
+    _exact_bytes(template, 'template'); _exact_bytes(args_block, 'args_block'); _exact_callable(write_literal, 'write_literal'); _exact_callable(dispatch, 'dispatch')
     if not template:
         raise ValueError('empty template stream')
     if template[0]==0:
@@ -251,20 +362,24 @@ def simulate_scan(template,args_block,write_literal,dispatch):
 
 
 def _pin(body,base,va,hexbytes,what):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_str(hexbytes, 'hexbytes'); _exact_str(what, 'what')
     off=va-base;want=bytes.fromhex(hexbytes)
     if body[off:off+len(want)]!=want:
         raise ValueError(f'write target {what} changed')
 
 
 def _rip(body,base,va,insn_len,disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<i',body,disp_at-base)[0]
 
 
 def _rip8(body,base,va,insn_len,disp_at):
+    _exact_bytes(body, 'body'); _exact_int(base, 'base'); _exact_int(va, 'va'); _exact_int(insn_len, 'insn_len'); _exact_int(disp_at, 'disp_at')
     return va+insn_len+struct.unpack_from('<b',body,disp_at-base)[0]
 
 
 def write_target_trace(data):
+    data = _exact_data(data)
     start,end,_=OWNERS['write_target']
     _,body=read(data,start,end-start)
     def pin(va,hx,what): _pin(body,start,va,hx,what)
@@ -493,6 +608,7 @@ def write_target_trace(data):
 
 
 def analyze(data):
+    data = _exact_data(data)
     _,fs,_=fde_extents(data);fdes={(f['start'],f['end']):f for f in fs}
     by_offset,target_hits=relocations(data)
     if target_hits!=[SLOT_WRITE]:
@@ -563,6 +679,7 @@ def analyze(data):
 
 
 def generate(binary,output):
+    _exact_pathonly(binary, 'binary'); _exact_pathonly(output, 'output')
     data=binary.read_bytes()
     if len(data)!=105896032 or hashlib.sha256(data).hexdigest()!=SHA:
         raise ValueError('expected pinned node115')
