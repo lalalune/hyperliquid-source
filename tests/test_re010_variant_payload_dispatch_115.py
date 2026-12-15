@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -123,6 +124,53 @@ class Evidence(unittest.TestCase):
         self.assertEqual(s['functions']['F18']['cases'], len(t.build_cases(SPEC, FNS['F18'])))
         self.assertEqual(s['image_mutants']['survived'], 0)
         self.assertEqual(s['model_mutants']['killed'], s['model_mutants']['total'])
+
+
+
+class Re010VariantPayloadDispatch115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're010_variant_payload_dispatch_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.pattern(1, 0, 'x', 4)
+        with self.assertRaises(ValueError):
+            tool.pattern('s', True, 'x', 4)
+        with self.assertRaises(ValueError):
+            tool.stub_bytes('s', 0, 'x', 4, (True, 1))
+        with self.assertRaises(ValueError):
+            tool.ident_bytes('s', True, 0)
+        with self.assertRaises(ValueError):
+            tool.decompose_marker(True)
+        with self.assertRaises(ValueError):
+            tool.parse_spec(123)
+        with self.assertRaises(ValueError):
+            tool.parse_segs('E')
+        with self.assertRaises(ValueError):
+            tool.head_matches('ab', '*')
+        with self.assertRaises(ValueError):
+            tool.head_matches(b'ab', (True, 1))
+        with self.assertRaises(ValueError):
+            tool.initial_des('ab', None)
+        with self.assertRaises(ValueError):
+            tool.hx(True)
+        with self.assertRaises(ValueError):
+            tool.hx('x')
+        with self.assertRaises(ValueError):
+            tool.generate(123)
+        self.assertEqual(len(tool.pattern('s', 0, 'x', 4)), 4)
+        self.assertEqual(len(tool.ident_bytes('s', 9, 0)), 32)
+        self.assertEqual(tool.decompose_marker(0x7f), (0, 0x7f))
+        self.assertTrue(tool.parse_segs(['E']))
+        self.assertTrue(tool.head_matches(b'\x01\x00', (1, 1)))
+        self.assertEqual(tool.hx(b'ab'), '6162')
+        self.assertEqual(tool.hx(None), '-')
+        self.assertEqual(len(tool.initial_des(b'ab', None)), 40)
+        self.assertIn('F18', tool.parse_spec('F18 0 | 9/1 ; 18bf310~sp+8~-~-~-~- ; X'))
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
