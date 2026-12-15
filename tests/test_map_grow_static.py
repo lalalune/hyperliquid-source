@@ -132,5 +132,49 @@ class MapGrowTests(unittest.TestCase):
         self.assertEqual(got, self.report)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        m = subject
+        for make in (lambda: m.read(LyingBytes(b'x'), 0, 1),
+                     lambda: m.read(b'x', True, 1),
+                     lambda: m.read(b'x', 0, 1.0),
+                     lambda: m._pin(LyingBytes(b'x'), 0, b'x', 'l'),
+                     lambda: m._pin(b'x', True, b'x', 'l'),
+                     lambda: m._pin(b'x', 0, LyingBytes(b'x'), 'l'),
+                     lambda: m._pin(b'x', 0, b'x', AliasStr('l')),
+                     lambda: m._pins(b'x', AliasDict(), 'r'),
+                     lambda: m._pins(b'x', {'a': [0, b'x']}, 'r'),
+                     lambda: m._pins(b'x', {'a': (True, b'x')}, 'r'),
+                     lambda: m._pins(b'x', {'a': (0, LyingBytes(b'x'))}, 'r'),
+                     lambda: m._slot_call(b'x', 0, True, 'l'),
+                     lambda: m._relocations(LyingBytes(b'x')),
+                     lambda: m._dynsym_names('x'),
+                     lambda: m.slot_bindings(LyingBytes(b'x')),
+                     lambda: m._text('x'),
+                     lambda: m.direct_call_census(b'x', [0x4742aa0]),
+                     lambda: m.direct_call_census(b'x', (True,)),
+                     lambda: m.slot_call_census(b'x', float(0x64eaf78)),
+                     lambda: m.capacity(True),
+                     lambda: m.capacity(16.0),
+                     lambda: m.buckets_for(True),
+                     lambda: m.buckets_for(15.0),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m._objdump('x', 0, 1),
+                     lambda: m._objdump(Path('x'), True, 1),
+                     lambda: m.generate(1, Path('y')),
+                     lambda: m.generate(Path('x'), 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.capacity(1), 0)
+        self.assertEqual(m.capacity(16), 14)
+        self.assertEqual(m.capacity(128), 112)
+        self.assertEqual(m.buckets_for(3), 4)
+        self.assertEqual(m.buckets_for(15), 32)
+        self.assertEqual(m.buckets_for(29), 64)
+
+
 if __name__ == '__main__':
     unittest.main()
