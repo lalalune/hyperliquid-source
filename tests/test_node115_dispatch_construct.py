@@ -164,5 +164,22 @@ class TestDispatchConstruct(unittest.TestCase):
         self.assertIn("ALL CHECKS PASSED", proc.stdout)
 
 
+
+class Node115DispatchConstructExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        tool = V
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.rel32_target(b'\x00' * 16, True)
+        with self.assertRaises(ValueError):
+            tool.read_cstr(b'a\x00', 'false')
+        with self.assertRaises(ValueError):
+            tool.strict_count(type('S', (str,), {})('x'))
+        with self.assertRaises(ValueError):
+            tool.collect_claimed(type('S', (str,), {})('x'))
+        self.assertEqual(tool.read_cstr(b'a\x00b', 0), 'a')
+
+
 if __name__ == "__main__":
     unittest.main()
