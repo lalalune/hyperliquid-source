@@ -1,4 +1,5 @@
 import pathlib
+import os
 import sys
 import unittest
 
@@ -83,6 +84,29 @@ class CallHost115(unittest.TestCase):
         self.assertEqual(t.sat_s64((1 << 63) - 1, 1), (1 << 63) - 1)
         self.assertEqual(t.sat_s64(1 << 63, (1 << 64) - 1), 1 << 63)
         self.assertEqual(t.sat_s64(5, 7), 12)
+
+
+
+class Re11CallHost115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're11_call_host115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.u64(True)
+        with self.assertRaises(ValueError):
+            tool.sat_s64(True, 1)
+        with self.assertRaises(ValueError):
+            tool.norm_events('ab')
+        with self.assertRaises(ValueError):
+            tool.decode('ab', 1)
+        self.assertEqual(tool.u64(5), 5)
+        self.assertEqual(tool.sat_s64(1, 2), 3)
+        self.assertEqual(tool.norm_events([('a', 1)]), [('a', 1)])
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
