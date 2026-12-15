@@ -194,6 +194,40 @@ def main():
         check("refused triple applies no store", obj, before)
     count += 1
 
+    # A dict-subclass obj is refused before any read or store: its
+    # __getitem__ could report a current qword of 0 for a stored
+    # 100 (letting a smaller value lower a field neither leaf may
+    # lower) and its __setitem__ could swallow the store.
+    class LyingDict(dict):
+        def __getitem__(self, key):
+            return 0
+
+    class SwallowDict(dict):
+        def __setitem__(self, key, value):
+            pass
+
+    for leaf, obj, value in (
+            (advance_past, LyingDict({0xD8: 100}), 50),
+            (max_store, LyingDict({0xE0: 100}), 50),
+            (advance_past, SwallowDict({0xD8: 5}), 10),
+            (max_store, SwallowDict({0xE0: 5}), 10)):
+        before = dict(obj)
+        try:
+            leaf(obj, value)
+            raise AssertionError("dict subclass obj did not raise")
+        except ValueError:
+            pass
+        check("dict subclass leaves field unchanged", dict(obj), before)
+    obj = LyingDict({0xD8: 100, 0xE0: 100})
+    try:
+        shared_caller_sequence(obj, 50, 50, 50)
+        raise AssertionError("dict subclass triple did not raise")
+    except ValueError:
+        pass
+    check("dict subclass triple applies no store", dict(obj),
+          {0xD8: 100, 0xE0: 100})
+    count += 1
+
     # Packet checks: records bind the digest and both censuses.
     records = json.loads((PACKET / "records.json").read_text())
     check("records digest", records["artifact_sha256"],
