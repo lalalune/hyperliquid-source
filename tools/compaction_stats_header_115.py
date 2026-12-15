@@ -60,14 +60,19 @@ COLUMN_KEYS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
 MAXLEN = 2000
 
 
-def _c_string(text):
+def _c_string(text, name="string"):
     """The part of `text` a C ``%s`` conversion reads: up to the NUL.
 
     The formatter passes char* values to __snprintf_chk, so a name,
     label or display string containing an embedded NUL ends there;
     the bytes after it are not part of the string the binary formats,
-    and must not lengthen the row or the dash underline either.
+    and must not lengthen the row or the dash underline either. The
+    value must be an exact string: bytes/None/int crashed inside
+    split with TypeError/AttributeError, and a str subclass could
+    override split to render a different string than its face value.
     """
+    if type(text) is not str:
+        raise ValueError("%s must be an exact string" % name)
     return text.split("\x00", 1)[0]
 HEADER_FMT = "\n** Compaction Stats [%s] **\n"
 ROW_FMT = "%s    %s   %s     %s %s  %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n"
@@ -76,6 +81,35 @@ DASH_FMT = "%s\n"
 
 class MissingKeyError(KeyError):
     """Analogue of the binary's __throw_out_of_range("map::at")."""
+
+
+def _display_names(second):
+    """The pair map's second strings as an exact dict.
+
+    A list was read by index in header_row, silently rendering its
+    elements as columns instead of the map::at lookups the binary
+    performs; a dict subclass could likewise alias the lookups.
+    """
+    if second is None:
+        return SECOND
+    if type(second) is not dict:
+        raise ValueError("second must be an exact dict")
+    return second
+
+
+def _column_name(names, key):
+    """The display string for one looked-up column key.
+
+    Only an exact integer key counts: a bool/float key (True, 3.0)
+    hashes and compares equal to the column key (1, 3), so plain
+    membership/lookup would alias it. Keys the formatter never
+    looks up (key 2, extras) stay unread, value and spelling alike.
+    """
+    for candidate in names:
+        if type(candidate) is int and candidate == key:
+            return _c_string(names[candidate],
+                             "display name for key %d" % key)
+    raise MissingKeyError(key)
 
 
 def _snprintf(buf, offset, maxlen, text):
@@ -94,8 +128,9 @@ def _snprintf(buf, offset, maxlen, text):
 
 def header_row(label, second=None):
     """The 21-column header row (without truncation) for a label."""
-    names = second if second is not None else SECOND
-    cols = [_c_string(label)] + [_c_string(names[k]) for k in COLUMN_KEYS]
+    names = _display_names(second)
+    cols = ([_c_string(label, "label")]
+            + [_column_name(names, k) for k in COLUMN_KEYS])
     if len(cols) != 21:
         raise AssertionError("header row must have 21 columns")
     return ROW_FMT % tuple(cols)
@@ -112,14 +147,13 @@ def format_header(name, label, second=None):
     Raises MissingKeyError when a looked-up pair-map key is absent,
     mirroring the binary's map::at throw.
     """
-    names = second if second is not None else SECOND
+    names = _display_names(second)
     for key in COLUMN_KEYS:
-        if key not in names:
-            raise MissingKeyError(key)
+        _column_name(names, key)
     # The caller's stack buffer is 2024 bytes; the formatter never
     # writes past offset 2000 (the three snprintf budgets sum to 2000).
     buf = bytearray(2024)
-    header = HEADER_FMT % _c_string(name)
+    header = HEADER_FMT % _c_string(name, "name")
     n1 = _snprintf(buf, 0, MAXLEN, header)
     pos1 = min(n1, MAXLEN)
     row = header_row(label, names)
