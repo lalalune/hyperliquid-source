@@ -53,16 +53,68 @@ ANCHORS = {
     'callback_direct': (0x2c7bb70, '50ffd758c3'),
 }
 
+def _exact_data(data, name="data"):
+    if type(data) not in (bytes, bytearray, memoryview):
+        raise TypeError("%s must be exact bytes, bytearray or "
+                        "memoryview" % name)
+    return bytes(data)
+
+
+def _exact_int(value, name):
+    if type(value) is not int:
+        raise ValueError("%s is not an exact int" % name)
+    return value
+
+
+def _exact_str(value, name):
+    if type(value) is not str:
+        raise ValueError("%s is not an exact str" % name)
+    return value
+
+
+def _exact_dict(value, name):
+    if type(value) is not dict:
+        raise ValueError("%s is not an exact dict" % name)
+    return value
+
+
+def _exact_bytes(value, name):
+    if type(value) is not bytes:
+        raise ValueError("%s is not exact bytes" % name)
+    return value
+
+
+def _exact_path(value, name):
+    if type(value) not in (str, type(Path())):
+        raise ValueError("%s is not an exact Path or str" % name)
+    return value
+
+
+def _exact_u8(value, name):
+    _exact_int(value, name)
+    if not 0 <= value <= 255:
+        raise ValueError("%s is not a recorded u8" % name)
+    return value
+
+
 def require(condition, message):
+    _exact_str(message, 'message')
     if not condition:
         raise ValueError(message)
 
 
 def digest(data):
+    data = _exact_data(data)
     return hashlib.sha256(data).hexdigest()
 
 
 def unique(pairs):
+    if type(pairs) is not list:
+        raise ValueError('pairs is not an exact list')
+    for _p in pairs:
+        if type(_p) is not tuple or len(_p) != 2:
+            raise ValueError('pair is not an exact 2-tuple')
+        _exact_str(_p[0], 'key')
     result = dict(pairs)
     require(len(result) == len(pairs), 'duplicate JSON key')
     return result
@@ -70,6 +122,7 @@ def unique(pairs):
 
 class Image:
     def __init__(self, data):
+        data = _exact_data(data)
         self.data = bytes(data)
         self.sections = sections(self.data)
         self.by_name = {s['name']: s for s in self.sections}
@@ -152,6 +205,13 @@ def instruction(ins):
 
 def exception_sites(image, frame, starts):
     """Read the bounded LSDA header/call-site table; action semantics stay open."""
+    if type(image) is not Image:
+        raise ValueError('image is not an exact Image')
+    _exact_dict(frame, 'frame')
+    if type(starts) is not set:
+        raise ValueError('starts is not an exact set')
+    for _s in starts:
+        _exact_int(_s, 'start')
     va = frame['lsda']
     if va is None:
         return None
@@ -196,6 +256,9 @@ def exception_sites(image, frame, starts):
 
 def mapped_data(image, address, size):
     """Distinguish file bytes from the actual writable PT_LOAD zero tail."""
+    if type(image) is not Image:
+        raise ValueError('image is not an exact Image')
+    _exact_int(address, 'address'); _exact_int(size, 'size')
     data = image.data
     off = struct.unpack_from('<Q', data, 32)[0]
     entsize, count = struct.unpack_from('<HH', data, 54)
@@ -218,6 +281,13 @@ def mapped_data(image, address, size):
 
 
 def unique_slot(image, slot, kind, target):
+    if type(image) is not Image:
+        raise ValueError('image is not an exact Image')
+    _exact_int(slot, 'slot'); _exact_int(kind, 'kind')
+    if kind == 8:
+        _exact_int(target, 'target')
+    else:
+        _exact_str(target, 'target')
     require(not any(slot - 7 <= x < slot + 8 and x != slot for x in image.relocations),
             'overlapping slot writer')
     b = image.binding(slot)
@@ -231,11 +301,16 @@ def unique_slot(image, slot, kind, target):
 
 
 def no_writers(image, start, size):
+    if type(image) is not Image:
+        raise ValueError('image is not an exact Image')
+    _exact_int(start, 'start'); _exact_int(size, 'size')
     require(not any(start - 7 <= slot < start + size for slot in image.relocations),
             'unexpected relocation overlapping selected data')
 
 
 def extract(image):
+    if type(image) is not Image:
+        raise ValueError('image is not an exact Image')
     require(struct.unpack_from('<Q', image.data, 24)[0] == 0x1419300, 'ELF entry changed')
     comment = image.by_name['.comment']
     comment_raw = image.data[comment['offset']:comment['offset'] + comment['size']]
@@ -332,12 +407,14 @@ def extract(image):
 
 
 def analyze(data):
+    data = _exact_data(data)
     require(len(data)==105896032 and digest(data)==SHA256,'node115 identity mismatch')
     return extract(Image(data))
 
 
 def native_bytes(text, start, end):
     """Only collect actual disassembler instruction byte columns; no text emulation."""
+    _exact_str(text, 'text'); _exact_int(start, 'start'); _exact_int(end, 'end')
     rows = []
     for line in text.splitlines():
         m = re.match(r'^\s*([0-9a-f]+):\s+((?:[0-9a-f]{2}(?:\s+|$))+)', line)
@@ -372,6 +449,7 @@ def native_bytes(text, start, end):
 
 
 def export(binary, output):
+    _exact_path(binary, 'binary'); _exact_path(output, 'output')
     data = Path(binary).read_bytes()
     report = analyze(data)
     output = Path(output)
