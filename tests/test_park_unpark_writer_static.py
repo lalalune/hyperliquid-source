@@ -1,3 +1,4 @@
+import os
 """Tests for the RE-005 park unpark-writer packet.
 
 The tool re-derives, from the authenticated hl-node 115
@@ -164,6 +165,31 @@ class ParkUnparkWriterPacketTests(unittest.TestCase):
         on_disk = json.loads(
             (PACKET / 'records.json').read_text())
         self.assertEqual(self.records, on_disk)
+
+
+
+class ParkUnparkWriterStaticExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'park_unpark_writer_static.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.read(b"", True, 1)
+        with self.assertRaises(ValueError):
+            tool.raw_pointer_hits(b"\x01\x00\x00\x00\x00\x00\x00\x00", True)
+        with self.assertRaises(ValueError):
+            tool.message_record(b"", 0, 123)
+        with self.assertRaises(ValueError):
+            tool.lea_census(b"", [(0, 10)], True)
+        with self.assertRaises(ValueError):
+            tool.frame_lines("x")
+        self.assertEqual(
+            tool.raw_pointer_hits(b"\x01\x00\x00\x00\x00\x00\x00\x00", 1),
+            [0])
+        tool._exact_tables()
 
 
 if __name__ == '__main__':
