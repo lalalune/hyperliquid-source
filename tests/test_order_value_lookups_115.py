@@ -1,6 +1,7 @@
 import filecmp
 import json
 import pathlib
+import os
 import sys
 import tempfile
 import unittest
@@ -374,6 +375,32 @@ class Evidence(unittest.TestCase):
         self.assertEqual(measure["damage_controls"], len(damage))
         self.assertEqual(measure["negative_controls"], measure["mutants_killed"] + len(flaws) + len(damage))
         self.assertTrue(all(r.endswith("detected") for r in flaws + damage))
+
+
+
+class OrderValueLookups115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'order_value_lookups_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.hash_of("k", 1, 2)
+        with self.assertRaises(ValueError):
+            tool.hash_of(b"k", True, 2)
+        with self.assertRaises(ValueError):
+            tool.seed_of(123)
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.tsv("ab", ["x"])
+        self.assertEqual(tool.tsv(("a",), ["x"]), "a\nx\n")
+        self.assertEqual(len(tool.digest(b"x")), 64)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
