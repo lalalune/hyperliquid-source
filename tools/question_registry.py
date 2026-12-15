@@ -332,8 +332,16 @@ def record_contradiction(root, question_id, *, url, summary, against_review_url)
         "status": "open",
     })
     row["contradictions"] = contradictions
+    original = path.read_bytes()
     path.write_text(json.dumps(row, indent=2) + "\n", encoding="utf-8")
-    return load_questions(root)
+    try:
+        return load_questions(root)
+    except ValueError:
+        # A rejected entry (bad URL, blank summary, ...) must not stay on
+        # disk: the persisted invalid record would make every later
+        # load_questions() fail, bricking the registry until hand-repaired.
+        path.write_bytes(original)
+        raise
 
 
 def validate_reservations(data, known_question_ids, now=None):
