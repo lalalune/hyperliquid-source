@@ -58,6 +58,8 @@ BRANCH_TARGETS = [0x55ffa0d,0x55ffa0d,0x55ffa11,0x55ffa1c,
 
 
 def decode(body):
+    if type(body) is not bytes:
+        raise ValueError('body must be exact bytes')
     pos = 0
     rows, targets = [], []
     for spec in SEQUENCE:
@@ -101,6 +103,8 @@ def frame(data):
 
 
 def check_call(site, raw):
+    if type(site) is not int or type(raw) is not bytes:
+        raise ValueError('caller target changed')
     if len(raw) != 5 or raw[0] != 0xe8 or site + 5 + struct.unpack_from('<i',raw,1)[0] != START:
         raise ValueError('caller target changed')
     return {'site':site, 'bytes':bytes(raw).hex(), 'opcode':'call rel32', 'target':START}
@@ -179,7 +183,9 @@ def analyze(data):
 
 def model(first, second, tick, base, cutoff):
     """Machine-level normal-return relation; words are unsigned raw bit patterns."""
-    if any(isinstance(x, bool) or not isinstance(x, int) for x in (*first,*second,tick,base,cutoff)):
+    if type(first) is not tuple or type(second) is not tuple or len(first) != 3 or len(second) != 3:
+        raise ValueError('out of range')
+    if any(type(x) is not int for x in (*first,*second,tick,base,cutoff)):
         raise ValueError('out of range')
     # Tuple fields are dwords (mov eax,dword [rdi+0x60] etc.) and
     # tick/base/cutoff are qwords (mov rcx,[rdi+0x28] / mov rax,[rdi+0x10]):
