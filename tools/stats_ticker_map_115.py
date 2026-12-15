@@ -120,21 +120,37 @@ def _exact(value, name):
     return value & 0xFFFFFFFFFFFFFFFF
 
 
+def _exact_shape(value, kind, name):
+    # The documented state shapes are plain dicts, lists and
+    # (ticker_id, name) tuples. A subclass or other container
+    # could fabricate entries through overridden accessors, or
+    # alias the shape outright (a dict of shards indexed by int,
+    # a two-character string unpacked as an entry), so each
+    # container is read as its exact shape at dereference.
+    if type(value) is not kind:
+        raise ValueError("%s must be an exact %s" % (name, kind.__name__))
+    return value
+
+
 def ticker_sum(shards, shard_bits, ticker):
     """0x6070430: sum over 2**shard_bits shards of the u64 at
     shard_base + shard*0xce40 + ticker*8. `shards` is a list of
     dicts {ticker: count}; missing entries count as 0."""
     if type(shard_bits) is not int or shard_bits < 0:
         raise ValueError("shard_bits must be an exact non-negative integer")
+    _exact_shape(shards, list, "shards")
     if (1 << shard_bits) > len(shards):
         raise ValueError("shard_bits exceeds the shard list")
     ticker = _exact(ticker, "ticker")
     total = 0
     for shard in range(1 << shard_bits):
+        # Only the addressed shards are read; entries past
+        # 2**shard_bits stay untouched, malformed or not.
+        entries = _exact_shape(shards[shard], dict, "shard")
         # Shard keys are ticker ids (u64 slot indices): a bool/float
         # key hashes and compares equal to the exact ticker, so
         # scan keys exactly instead of using dict membership.
-        for key, count in shards[shard].items():
+        for key, count in entries.items():
             if type(key) is not int:
                 raise ValueError("ticker key must be an exact integer")
             if key & 0xFFFFFFFFFFFFFFFF == ticker:
@@ -155,10 +171,26 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
     is unlocked on that path too (the shared cleanup
     fragment). `trace` records the lock/unlock bracketing
     when supplied."""
+    if out is None:
+        # The null map returns false without locking; tickers,
+        # shards and trace are never read on this arm.
+        return False
+    # Read every container as its documented plain shape before
+    # clearing the caller's map, so a refused fill leaves the
+    # map and the trace intact. A name is an exact string, or
+    # None for the null name whose logic_error keeps its native
+    # clear/lock order below.
+    _exact_shape(out, dict, "out")
     if trace is None:
         trace = []
-    if out is None:
-        return False
+    _exact_shape(trace, list, "trace")
+    _exact_shape(tickers, list, "tickers")
+    for entry in tickers:
+        if type(entry) is not tuple or len(entry) != 2:
+            raise ValueError(
+                "ticker entry must be an exact (ticker_id, name) tuple")
+        if entry[1] is not None and type(entry[1]) is not str:
+            raise ValueError("ticker name must be an exact string")
     # Sum (and thereby validate) every ticker before clearing the
     # caller's map, so a malformed count spelling leaves it intact;
     # the null-name logic_error keeps its native clear/lock order.
@@ -180,12 +212,17 @@ def fill_ticker_map(out, tickers, shards, shard_bits, trace=None):
 
 def ticker_map_items(mapping):
     """std::map iteration order: keys sorted."""
+    _exact_shape(mapping, dict, "mapping")
+    for name in mapping:
+        if type(name) is not str:
+            raise ValueError("ticker name must be an exact string")
     return [(name, mapping[name]) for name in sorted(mapping)]
 
 
 def rebuild_slot_target(vtable_slots):
     """Slot 0x2d0 of a DB-family vtable: the rebuild routine.
     `vtable_slots` is a {slot offset: target} dict."""
+    _exact_shape(vtable_slots, dict, "vtable_slots")
     # Slot offsets are native addresses: a float key such as
     # 720.0 hashes and compares equal to 0x2d0, so scan exactly.
     for key, target in vtable_slots.items():
@@ -199,4 +236,6 @@ def rebuild_slot_target(vtable_slots):
 def override_slots(class_name):
     """The slots a DBImpl subclass overrides, as a sorted
     list of offsets."""
+    if type(class_name) is not str:
+        raise ValueError("class_name must be an exact string")
     return sorted(DB_OVERRIDES[class_name])
