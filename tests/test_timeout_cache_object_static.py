@@ -152,5 +152,50 @@ class TimeoutCacheObjectPacketTests(unittest.TestCase):
                              digest, name)
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        class AliasStr(str):
+            pass
+        class AliasDict(dict):
+            pass
+        m = TOOL_MOD
+        for make in (lambda: m.check(1, 'x'),
+                     lambda: m.check('true', 'x'),
+                     lambda: m.check(True, AliasStr('x')),
+                     lambda: m.sha('x'),
+                     lambda: m.sha(LyingBytes(b'x')),
+                     lambda: m.sections(LyingBytes(b'x')),
+                     lambda: m.va_slice(b'x', [], 0, 1),
+                     lambda: m.va_slice(b'x', AliasDict(), 0, 1),
+                     lambda: m.va_slice(b'x', {}, True, 1),
+                     lambda: m.va_slice(b'x', {}, 0, 1.0),
+                     lambda: m.fde_of(((0, 1),), 0),
+                     lambda: m.fde_of([], True),
+                     lambda: m.rel32_census(b'x', {}, (0x5cee650,)),
+                     lambda: m.rel32_census(b'x', {}, [True]),
+                     lambda: m.rip_census(b'x', {}, (), {}),
+                     lambda: m.rip_census(b'x', {}, [], AliasDict()),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m.exports(AliasStr('refresh')),
+                     lambda: m.exports('nope'),
+                     lambda: m.generate([]),
+                     lambda: m.generate(AliasDict()),
+                     lambda: m.main(('--generate',)),
+                     lambda: m.main([1])):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertIsNone(m.check(True, 'ok'))
+        self.assertEqual(
+            m.sha(b''),
+            'e3b0c44298fc1c149afbf4c8996fb924'
+            '27ae41e4649b934ca495991b7852b855')
+        self.assertEqual(m.fde_of([(0x10, 0x20)], 0x15), (0x10, 0x20))
+        self.assertIsNone(m.fde_of([], 0))
+        secs = {'s': {'type': 1, 'addr': 0, 'offset': 0, 'size': 4}}
+        self.assertEqual(m.va_slice(b'abcd', secs, 1, 2), b'bc')
+
+
 if __name__ == '__main__':
     unittest.main()
