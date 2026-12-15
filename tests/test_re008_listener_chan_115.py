@@ -2,6 +2,7 @@
 
 import json
 import pathlib
+import os
 import sys
 import unittest
 
@@ -796,6 +797,36 @@ class MutantPlanTests(unittest.TestCase):
             self.assertTrue(low <= int(row["patched_byte"], 16) < high)
             self.assertTrue(low <= int(row["instruction"], 16) < high)
             self.assertLessEqual(int(row["new_value"], 16), 0xFF)
+
+
+
+class Re008ListenerChan115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 're008_listener_chan_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.get64(bytearray(100), True)
+        with self.assertRaises(ValueError):
+            tool.put64(bytearray(100), tool.HEAP_BASE, True)
+        with self.assertRaises(ValueError):
+            tool.put64('ab', tool.HEAP_BASE, 1)
+        with self.assertRaises(ValueError):
+            tool.Rng(True)
+        with self.assertRaises(ValueError):
+            tool.to_bits(1)
+        with self.assertRaises(ValueError):
+            tool.main('x')
+        with self.assertRaises(ValueError):
+            tool.build(123)
+        _d = bytearray(64)
+        tool.put64(_d, tool.HEAP_BASE, 7)
+        self.assertEqual(tool.get64(_d, tool.HEAP_BASE), 7)
+        self.assertEqual(len(tool.blank_image()), tool.IMAGE_SIZE)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
