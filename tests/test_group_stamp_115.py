@@ -188,6 +188,38 @@ def test_native_width_exactness():
     assert has_zero_stamp([[1 << 64]], 1) is True
 
 
+def test_groups_are_read_exactly():
+    # The group-entry array and each group are sequences of stamps:
+    # a mapping's keys or a bytes value's byte values must not alias
+    # element stamps, and a mapping groups value must refuse with
+    # ValueError instead of crashing on the slice.
+    for fn in (lambda: has_zero_stamp([{0: "x"}], 1),
+               lambda: has_zero_stamp([b"\x00"], 1),
+               lambda: max_stamp([b"\x05\x09"], 1),
+               lambda: max_stamp([{5: 1, 9: 1}], 1),
+               lambda: has_zero_stamp({0: [0]}, 1),
+               lambda: max_stamp("ab", 1),
+               lambda: apply_group_stamp(1, [b"\x00\x07"], 999, 0),
+               lambda: apply_group_stamp(1, {0: [0]}, 999, 0)):
+        try:
+            fn()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("non-sequence groups not refused")
+    # Controls: list/tuple groups, the non-positive-count no-read
+    # path, the supplied-prefix short-circuit and groups beyond the
+    # count staying unread are unchanged.
+    assert has_zero_stamp(([5], (0, 7)), 2) is True
+    assert max_stamp(([5, 9], (2,)), 2) == 9
+    assert has_zero_stamp({0: [0]}, 0) is False
+    assert max_stamp({0: [7]}, -1) == 0
+    assert has_zero_stamp([[0], b"\x01"], 3) is True
+    out = apply_group_stamp(1, [[5, 9], b"\x00"], 999, 0)
+    assert out["groups"] == [[5, 9], b"\x00"]
+    assert out["slot"] == 10
+
+
 TESTS = [v for k, v in sorted(list(globals().items())) if k.startswith("test_")]
 
 if __name__ == "__main__":
