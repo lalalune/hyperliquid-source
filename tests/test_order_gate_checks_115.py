@@ -1,5 +1,6 @@
 import hashlib
 import pathlib
+import os
 import sys
 import unittest
 
@@ -275,6 +276,36 @@ class Controls(Base):
             return [(c.idx, c.flag, c.ref, tuple(c.index), tuple(c.kinds), c.a_tag, c.b_tag, c.a_byte,
                      None if c.a is None else (c.a.len, c.a.payload, c.a.value)) for c in t.cases("margin_check", 40)]
         self.assertEqual(digest_of(), digest_of())
+
+
+
+class OrderGateChecks115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'order_gate_checks_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.fail(123)
+        with self.assertRaises(ValueError):
+            tool.seed_of(123)
+        with self.assertRaises(ValueError):
+            tool.region(True)
+        with self.assertRaises(ValueError):
+            tool.region("x")
+        with self.assertRaises(ValueError):
+            tool.digest("x")
+        with self.assertRaises(ValueError):
+            tool.tsv("ab", ["x"])
+        with self.assertRaises(ValueError):
+            tool.panic_hook(True)
+        with self.assertRaises(ValueError):
+            list(tool.cases("resolve", True))
+        self.assertEqual(tool.tsv(("a",), ["x"]), "a\nx\n")
+        self.assertEqual(len(tool.digest(b"x")), 64)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
