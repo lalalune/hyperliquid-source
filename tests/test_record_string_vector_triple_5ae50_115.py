@@ -1,3 +1,5 @@
+import os
+import unittest
 """Model tests for node #115 routine 0x5d5ae50 (record string-vector
 triple destructor)."""
 from tools.record_string_vector_triple_5ae50_115 import destroy
@@ -226,3 +228,25 @@ def test_exact_shapes_and_validate_before_events():
     assert destroy(holder, events) is events
     assert events == [("sentinel",), ("free_span", 100),
                       ("free_span", 200)]
+
+
+
+class RecordStringVectorTriple5ae50115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_string_vector_triple_5ae50_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool._span(True, 10)
+        with self.assertRaises(ValueError):
+            tool._field('ab', 'x', 'n')
+        with self.assertRaises(ValueError):
+            tool._qword(123, True)
+        with self.assertRaises(ValueError):
+            tool.destroy('ab')
+        self.assertEqual(tool._span(5, 10), 5)
+        self.assertEqual(tool.destroy({'records': [], 'begin': None, 'cap': None}), [])
+        tool._exact_tables()
