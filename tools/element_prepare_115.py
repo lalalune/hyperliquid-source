@@ -58,9 +58,13 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
             raise IndexError("first array index out of range")
         if len(collection["second"]) < max(0, total - 8):
             raise IndexError("second array index out of range")
-        counter = holder.get("counter")
-        if not isinstance(counter, int) or isinstance(counter, bool):
-            raise ValueError("holder must carry an integer counter")
+        # The counter is re-read with _exact at the increment store
+        # after each callback, so the pre-check must use the same
+        # exact-int rule: an int subclass passing isinstance here
+        # would otherwise zero and prepare the first element before
+        # the increment store refuses it, leaving a half-prepared
+        # run no native execution produces.
+        _exact(holder.get("counter"), "counter")
 
     if guard_log is None:
         guard_log = []
