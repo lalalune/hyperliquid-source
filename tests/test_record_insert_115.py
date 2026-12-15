@@ -5,7 +5,9 @@ Usage (from the repository root):
     python3 tests/test_record_insert_115.py
 """
 
+import os
 import sys
+import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -526,6 +528,32 @@ def main():
           "slot 0 asked for the key total")
 
     print("ALL %d CHECKS PASSED" % CHECKS[0])
+
+
+
+class RecordInsert115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'record_insert_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.varint_len(True)
+        with self.assertRaises(ValueError):
+            tool.encode_varint32(True)
+        with self.assertRaises(ValueError):
+            tool.decode_varint32('ab', True)
+        with self.assertRaises(ValueError):
+            tool.hash32('ab', True)
+        with self.assertRaises(ValueError):
+            tool.min_install(True, 2, 3)
+        with self.assertRaises(ValueError):
+            tool.fresh_owner(True, True)
+        self.assertEqual(tool.encode_varint32(300), b'\xac\x02')
+        self.assertEqual(tool.hash32(b'ab', 1), 524331271)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
