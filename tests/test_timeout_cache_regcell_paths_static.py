@@ -152,5 +152,35 @@ class TimeoutCacheRegcellPathsStaticTest(unittest.TestCase):
                           'line': 219, 'col': 49})
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        class LyingBytes(bytes):
+            pass
+        class AliasStr(str):
+            pass
+        class AliasDict(dict):
+            pass
+        m = subject
+        for make in (lambda: m.sections('x'),
+                     lambda: m.sections(LyingBytes(b'x')),
+                     lambda: m.pt_loads(LyingBytes(b'x')),
+                     lambda: m.rela_map(b'x', AliasDict()),
+                     lambda: m.rela_map(b'x', {AliasStr('.rela.dyn'): (4, 0, 0, 0, 0, 24)}),
+                     lambda: m.rela_map(b'x', {'.rela.dyn': [4, 0, 0, 0, 0, 24]}),
+                     lambda: m.rela_map(b'x', {'.rela.dyn': (4, 0, 0, 0, 0, True)}),
+                     lambda: m.fde_starts(b'x', {'.eh_frame_hdr': (1, 0, 0, 0, 0)}),
+                     lambda: m.fde_starts(LyingBytes(b'x'), {}),
+                     lambda: m.store_census('x', 0),
+                     lambda: m.store_census(LyingBytes(b'x'), 0),
+                     lambda: m.store_census(b'x', True),
+                     lambda: m.store_census(b'x', 0.0),
+                     lambda: m.analyze(LyingBytes(b'x'))):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(m.rela_map(b'x', {}), ({}, {}))
+        self.assertEqual(m.store_census(b'', 0x5cdf460), [])
+        self.assertEqual(m.store_census(bytearray(b'\x90'), 0), [])
+
+
 if __name__ == '__main__':
     unittest.main()
