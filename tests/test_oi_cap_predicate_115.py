@@ -2,6 +2,7 @@
 
 import itertools
 import pathlib
+import os
 import sys
 import unittest
 
@@ -141,6 +142,36 @@ class OiCapPredicateTests(unittest.TestCase):
         self.assertTrue(all(ok for _, ok in state["controls"]))
         files = tool.render(self.image, state)
         self.assertIn("measure.json", files)
+
+
+
+class OiCapPredicate115ExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'tools', 'oi_cap_predicate_115.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        with self.assertRaises(ValueError):
+            tool.to_float(True)
+        with self.assertRaises(ValueError):
+            tool.signed(True)
+        with self.assertRaises(ValueError):
+            tool.threshold("10")
+        with self.assertRaises(ValueError):
+            tool.threshold(10, 123)
+        with self.assertRaises(ValueError):
+            tool.lookup([1, 2], 0)
+        with self.assertRaises(ValueError):
+            tool.min_items(True)
+        with self.assertRaises(ValueError):
+            tool.verify_digest("x")
+        with self.assertRaises(ValueError):
+            tool.load_image(123)
+        self.assertEqual(tool.threshold(100), 90)
+        self.assertEqual(tool.signed(5), 5)
+        tool._exact_tables()
 
 
 if __name__ == "__main__":
