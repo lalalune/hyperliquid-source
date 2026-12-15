@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unittest
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -169,3 +170,64 @@ check("independent bsr recount",
 
 print("PASS count: %d, FAIL count: %d" % (len(PASS), len(FAIL)))
 sys.exit(1 if FAIL else 0)
+
+
+
+class Node115LuBintableinitCallerWalkRsp3exit2sitesExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import ast
+        import bisect
+        import re
+        import struct
+        import types
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(root, 'tools', 'node115_lu_bintableinit_caller_walk_rsp_3exit_2sites.py')
+        tree = ast.parse(open(path).read())
+        keep = []
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef):
+                keep.append(node)
+            elif isinstance(node, ast.Assign):
+                value = node.value
+                if isinstance(value, (ast.Constant, ast.List, ast.Tuple,
+                                      ast.Dict, ast.Set)):
+                    keep.append(node)
+                elif (isinstance(value, ast.Call) and
+                        ast.unparse(value.func).startswith(
+                            ('os.path.', 're.compile'))):
+                    keep.append(node)
+        ns = {'os': os, 're': re, 'struct': struct, 'bisect': bisect,
+              '__file__': path, 'starts': [0x1000, 0x2000],
+              'fdes': [(0x1000, 0x2000), (0x2000, 0x3000)],
+              'data': b'\x00' * 64}
+        exec(compile(ast.Module(body=keep, type_ignores=[]), 'tool', 'exec'), ns)
+        tool = types.SimpleNamespace(**ns)
+        with self.assertRaises(ValueError):
+            tool.check('x', 'false')
+        with self.assertRaises(ValueError):
+            tool.toff(True)
+        with self.assertRaises(ValueError):
+            tool.num(True)
+        with self.assertRaises(ValueError):
+            tool.num(1.9)
+        with self.assertRaises(ValueError):
+            tool.uleb('\x01', 0)
+        with self.assertRaises(ValueError):
+            tool.uleb(b'\x01\x02', True)
+        with self.assertRaises(ValueError):
+            tool.read_encoded(b'\x01\x00', 0, True)
+        with self.assertRaises(ValueError):
+            tool.parse_sections('x' * 100)
+        with self.assertRaises(ValueError):
+            tool.parse_fdes(b'\x00' * 32, 'x')
+        with self.assertRaises(ValueError):
+            tool.enclosing(True)
+        with self.assertRaises(ValueError):
+            tool.addr_of(b' 1000:\taa')
+        self.assertEqual(tool.toff(0x2000), 0x1000)
+        self.assertEqual(tool.num('10'), 16)
+        self.assertEqual(tool.uleb(b'\x01', 0), (1, 1))
+        self.assertEqual(tool.addr_of(' 1000:\taa'), 4096)
+        tool.collect({'exhibits': [{'range': '10..20'}]})
+        self.assertIn((16, 32), tool.priors)
+        tool._exact_tables()
